@@ -1,0 +1,167 @@
+# Architecture
+
+Web-first, but structured so desktop (Tauri) and mobile (React Native) can be
+added later **without rewriting business logic**. The single most important
+design decision is the portability seam: all domain logic lives in a
+framework-agnostic core, and every client talks to one backend.
+
+## Stack (recommended)
+
+| Layer            | Choice                              | Why |
+|------------------|-------------------------------------|-----|
+| Monorepo         | pnpm workspaces + Turborepo         | Shared types, one toolchain, cached builds. |
+| Language (MVP)   | TypeScript everywhere               | One language across web + api + shared types = fast iteration, fewer bugs. |
+| Web              | React + Vite                        | Mature, portable patterns; easy to share components with RN later. |
+| API              | Fastify + TypeScript                | Fast, typed, owns vendor keys/caching/auth. |
+| Domain core      | Pure TS (`packages/core`)           | No Node/DOM/React → reusable by every future client. |
+| Data clients     | `packages/dota-client` (STRATZ GraphQL + OpenDota REST) | Server-side only; maps vendor data to core types. |
+| DB               | PostgreSQL + Drizzle                | TS-native, SQL stays visible. |
+| Cache            | Redis                               | Cache immutable finished-match data; protect free API quotas. |
+| Charts/UI        | recharts + Tailwind                 | One chart lib, shared design tokens. |
+| Auth             | Token-based (bearer)                | Works for web now AND native clients later. |
+
+### Polyglot, deferred (Phase 2+ — only when justified)
+- `services/replay-parser` — **Go** with `dotabuff/manta` for local `.dem`
+  parsing, when we need data STRATZ doesn't expose.
+- `services/ml-coach` — **Python + FastAPI** for custom models / LLM
+  orchestration when heuristics aren't enough.
+- These sit **behind stable interfaces defined in `packages/core`**, so adding
+  them doesn't ripple through the app.
+
+> Karpathy "Simplicity First" applied: STRATZ has already parsed every public
+> match. Do **not** build a replay parser for the MVP — consume STRATZ/OpenDota
+> and add local parsing only when a concrete need appears.
+
+## Portability seams (build these from day 1)
+
+1. **Core is pure.** No platform APIs in `packages/core`. Define ports
+   (interfaces); implement adapters in apps. → mobile/desktop reuse the logic.
+2. **API-first.** Web never calls vendors directly; it calls `apps/api`. Desktop
+   and mobile will call the same API. One backend, many shells.
+3. **Token auth, not cookie-only.** Native clients can't rely on browser cookies.
+4. **UI split.** Platform-neutral components in `packages/ui`; web-only glue in
+   `apps/web`. React Native can later reuse `ui` + `core`.
+
+Adding desktop later = a **Tauri** shell that loads the same web UI and adds a
+local read-only GSI listener (Rust side) for post-match capture. Adding mobile
+later = an **Expo** app reusing `core` + most of `ui`. Neither requires touching
+business logic.
+
+## Data flow (MVP)
+
+```
+Player → web (React) → apps/api → packages/dota-client → STRATZ / OpenDota
+                          │              │
+                          │              └─ map vendor JSON → core domain types
+                          ├─ cache (Redis): finished matches = hard cache
+                          └─ packages/core: phase split, benchmark, build CoachInsight[]
+web ← Report (JSON) ← apps/api
+```
+
+## The fair-play boundary (in architecture terms)
+
+- All coaching is computed **after** a match from the user's own data.
+- The only real-time component we'd ever add is a **read-only** GSI listener on
+  desktop, used to **capture** a finished game for later review — never to feed a
+  live edge.
+- Forbidden everywhere: game-memory reads, process injection, input automation,
+  game-file modification. These are also the VAC-risk vectors, so staying clean
+  protects users' accounts.
+- Custom games (separate `dota-custom/` workshop project, Lua + Panorama) are the
+  one place "in-game" logic is allowed, because the lobby is local and sanctioned.
+
+## What already exists (don't reinvent)
+
+- **Last-hit / mechanics trainers** already exist as custom games (Training
+  Polygon is the de-facto standard; "Last Hit Exercises" even covers under-tower).
+  Our trainers should either deep-link to these or only build a custom if we add
+  something they lack (e.g. difficulty adapted to the user's replay-detected
+  weaknesses, scored into our progress tracker).
+- **Coaching/analytics tools** (LaneMind, Dota Coach AI) exist — differentiate on
+  the *coaching report quality* and the integrated post-match → drills → progress
+  loop, not on raw stats.
+
+## SEO strategy (refinement)
+
+SEO and the app are two different rendering problems; don't solve them with one
+tool. The authenticated app (dashboards, reports, trainers) sits behind login and
+needs no SEO — a CSR SPA on Vite is fine there. SEO matters for **public,
+content surfaces**, and for a stats product the biggest lever is **programmatic
+SEO**: thousands of indexable hero / player / match / guide pages (this is how
+Dotabuff/OpenDota/STRATZ grow). Don't rely on Googlebot rendering SPA JS — it can,
+but it's a slower, less reliable second wave for ranking-critical pages. Serve
+real server-rendered HTML for public routes.
+
+Two clean options (decision deferred without cost, because logic lives in `core`):
+
+1. **One app, selective SSR.** Migrate the web shell to **TanStack Start** — also
+   Vite-based, so the move from our Vite SPA is smooth; SSR on by default, opt out
+   per route (`ssr: false` for `/dashboard`), end-to-end type-safe. (RC heading to
+   1.0 — pin versions in prod.) More battle-tested alternative: **React Router v7
+   framework mode**. Most mature for heavy SEO/content: **Next.js** (RSC-first,
+   Vercel-optimised, stronger lock-in).
+2. **Split surfaces.** Keep the app as a Vite SPA; build the public/marketing/
+   programmatic-SEO site as a separate app in the monorepo using **Astro** (great
+   for content/SSG/islands) or Next. Isolates SEO complexity from the app.
+
+Regardless of framework: SSR/SSG for public routes, per-route head/meta/OG +
+JSON-LD structured data, descriptive URLs (`/heroes/anti-mage`), sitemap +
+internal linking, ISR/SSG for the many stat pages (finished-match data is
+immutable → cache hard).
+
+> Update to the earlier "React + Vite" line in the stack table: correct for the
+> app shell; add SSR via TanStack Start (or a split Astro content app) when SEO
+> becomes a priority.
+
+## Monorepo orchestrator — Turborepo now, Nx later (refinement)
+
+Separate two layers people conflate:
+- **pnpm workspaces** = the real foundation: package install + linking + code
+  sharing. This is what we depend on.
+- **Turborepo / Nx / moon** = a task-orchestration + caching layer on top. They
+  don't install packages; they run tasks fast, in dependency order, with caching.
+
+**Turborepo is JS/TS-only** — it infers projects from `package.json` workspaces
+and does not build Rust (Tauri) or native (Expo); those have their own toolchains
+(cargo/Tauri CLI, Metro/EAS). Turbo can still orchestrate the JS parts of every
+app and run `desktop#build`/`mobile#build` tasks that shell out to native tools in
+the right order — but native build outputs are "islands" to it (no cross-language
+graph, no caching of those outputs).
+
+Why Turborepo is still the right default **now**: the entire MVP is TypeScript
+(web, api, core, ui, dota-client, config). Turbo gives minimal config, great
+caching, dependency-aware ordering, and an easy onramp — and the choice is
+reversible because it sits on pnpm and Turbo→Nx migration is well-documented.
+
+**Trigger to reconsider:** when we actually add the Go parser / Python ML / Tauri
+/ Expo and the polyglot graph + native builds become central. Then move to **Nx**
+(first-party/community plugins for Cargo, Python, Go, .NET; sees the full
+cross-language dependency chain — e.g. Go API → frontend; affected analysis,
+distributed CI, module-boundary guardrails for AI agents, `nx release`). Choose
+**moon** instead if exact-toolchain pinning across machines is the priority.
+**Bazel** only at large, correctness-driven, polyglot scale.
+
+### Monorepo caveats for the future mobile/desktop apps
+- **Expo + pnpm has sharp edges.** pnpm's default isolated (non-hoisted) install
+  is stricter and some React Native libs break under it; duplicate React/
+  React Native versions cause runtime errors. Likely need `nodeLinker: hoisted`
+  in `pnpm-workspace.yaml`.
+- **"Share UI across web + native" is partly aspirational.** `packages/core`
+  (logic) and types share cleanly. But web components (`div`) ≠ RN components
+  (`View`) — real UI sharing needs React Native Web / a universal layer (Tamagui
+  etc.), a real cost. In the monorepo, share **logic and types** confidently;
+  treat shared UI as optional. Some teams keep mobile in a separate repo for this.
+
+## LLM provider abstraction (see ADR-0002)
+
+Coach-report generation goes through an `LlmCoach` **port** in `packages/core`
+(no provider imports). Adapters: **Local** (Ollama/LM Studio) for free dev &
+testing, **Anthropic** (API key) for production, **BYOK** for user-supplied keys.
+Provider is config-selected. Dev costs ~$0; production cost is controlled by
+tiered models + caching + caps and partly shifted to users via BYOK.
+
+Important: the founder's Claude **Max subscription powers Claude Code for
+*building* the app** (interactive coding) — it is **not** the app's runtime LLM
+backend. Programmatic experimentation can use the Max plan's Agent SDK monthly
+credit; production at scale uses an API key. Subscription OAuth is never wired
+into the backend (ToS + reliability). Full rationale: `docs/adr/0002-llm-provider-abstraction.md`.

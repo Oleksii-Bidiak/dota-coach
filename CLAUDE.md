@@ -1,0 +1,147 @@
+# DotaCoach — AI coaching platform for Dota 2
+
+Post-match coaching and analytics that help solo players and teams improve macro
+strategy, micro mechanics, drafting and tactics. Web-first, built to extend to
+desktop and mobile later without a rewrite.
+
+> This file is always loaded. Keep it under ~150 lines. Put procedures in
+> `.claude/skills/`, path-scoped conventions in `.claude/rules/`, and anything
+> that must run with zero exceptions in `.claude/hooks/`.
+
+---
+
+## ⛔ FAIR PLAY — product invariant (non-negotiable)
+
+This is the single rule the whole product is built around. It applies to every
+feature, every PR, every line of code.
+
+1. **No in-match advantage.** Nothing we ship may give a player information or
+   automation during a live match that they could not get themselves by playing.
+   Coaching is **post-match only**.
+2. **The only exception is a Dota custom game** (our own lobby), where everything
+   is local and allowed by Valve's rules.
+3. **Never** read game memory, inject into the game process, automate input
+   (clicks/keys), or modify game files. Read-only official GSI only — and GSI is
+   used for post-match capture / customs, never for live edge.
+4. If a task drifts toward live assistance, **stop and surface it** rather than
+   implementing it. When unsure whether something crosses the line, ask.
+
+Detail + review checklist: `.claude/rules/fair-play.md` and the
+`fair-play-reviewer` subagent. A PreToolUse hook (`fair-play-guard.sh`) also
+flags edits that touch Dota config dirs or add risky native deps.
+
+---
+
+## How we work here (behavioural baseline)
+
+Derived from Andrej Karpathy's observations on LLM coding pitfalls
+(canonical source: `forrestchang/andrej-karpathy-skills`, MIT). Install the
+upstream plugin for the full version: `/plugin install andrej-karpathy-skills`.
+Condensed:
+
+- **Think before coding.** State your interpretation and assumptions first. If a
+  request has more than one reading, list them and ask — don't guess silently.
+- **Simplicity first.** Write the minimum that solves the stated problem. No
+  speculative abstractions, no "flexibility" nobody asked for.
+- **Surgical changes.** Touch only what the task requires. Every changed line
+  must trace to the request. Don't refactor or delete adjacent code unless asked
+  (you may remove imports/vars your own change orphaned).
+- **Goal-driven execution.** Turn the task into verifiable success criteria
+  (tests, scripts, screenshots) and loop until they pass.
+
+## Documentation is the single source of truth
+
+Docs lead, code follows. Non-trivial features start with a spec in `docs/specs/`
+(skill `write-spec`); cross-cutting decisions get an ADR in `docs/adr/`. Any
+behaviour/contract change updates its doc **in the same commit**. Full rule:
+`.claude/rules/documentation.md`. When code and a doc disagree, the doc wins (or
+the doc is updated first, deliberately).
+
+## Quality bar & review
+
+Clean, reusable code per `.claude/rules/code-quality.md`. For any non-trivial
+change, run the **`code-reviewer`** subagent before committing; after a feature,
+run **`docs-sync-reviewer`**. Logic lives in `packages/core`, shared UI in
+`packages/ui` — apps compose, they don't re-implement.
+
+## Workflow (MVP: solo, `develop`-only)
+
+All MVP work lands on **`develop`** — no feature branches, no PRs (overhead for a
+team of one). `main` is reserved for the first beta release. Conventional Commits,
+commit per logical step. Full details: `docs/WORKFLOW.md`.
+
+## Commands
+
+```bash
+pnpm install              # bootstrap workspace
+pnpm dev                  # run web + api in watch mode (turbo)
+pnpm build                # build all packages
+pnpm test                 # run unit tests (vitest)
+pnpm test:e2e             # playwright e2e
+pnpm lint                 # eslint + typecheck across workspace
+pnpm typecheck            # tsc --noEmit across workspace
+pnpm db:migrate           # drizzle migrations
+pnpm db:studio            # drizzle studio
+```
+
+Always run `pnpm lint` and `pnpm test` before declaring a task done.
+
+## Repo map
+
+```
+apps/
+  web/        React + Vite SPA. Talks ONLY to apps/api over HTTP.
+  api/        Fastify + TS. Owns vendor keys, caching, auth, business endpoints.
+packages/
+  core/       Framework-agnostic domain logic (pure TS — no Node, no DOM, no React).
+              This is the seam that lets desktop/mobile reuse logic later.
+  dota-client/ Typed STRATZ (GraphQL) + OpenDota (REST) clients. Server-side only.
+  ui/         Shared React components (web now, reusable by RN later).
+  config/     Shared eslint / tsconfig / tailwind presets.
+services/     (future, behind stable interfaces)
+  replay-parser/  Go + dotabuff/manta for local .dem parsing (Phase 2+).
+  ml-coach/       Python + FastAPI for models / LLM orchestration (Phase 2+).
+apps/desktop/   (future) Tauri shell + local read-only GSI listener.
+apps/mobile/    (future) Expo / React Native, reuses packages/core + ui.
+```
+
+Path-scoped conventions live next to the code as `.claude/rules/*.md` and in
+subdirectory `CLAUDE.md` files (e.g. `packages/core/CLAUDE.md`).
+
+> Note on rules: path-scoped rules load when Claude *reads* a matching file, not
+> when it *creates* one (known gap). Creation-time-critical rules (like fair
+> play) stay in this file or in an unscoped rule so they're always present.
+
+## Tooling preferences
+
+- Use `pnpm`, never `npm`/`yarn`.
+- Use the `gh` CLI for GitHub (issues, PRs) — far more context-efficient than the
+  raw API and avoids rate limits.
+- Prefer Drizzle (TS-native) over an ORM that hides SQL.
+- New runtime dependency? Justify it in the PR description first.
+
+## Context / compaction policy
+
+When compacting (`/compact`) or summarising this session, preserve:
+- any decision related to the **fair-play invariant**;
+- public API/endpoint and DB schema changes and their rationale;
+- the list of files modified and why;
+- failed approaches (one line each) so they aren't retried.
+
+Keep raw STRATZ/OpenDota JSON and `.dem` contents OUT of the main context — route
+them through the `dota-client` package or the relevant subagent instead of
+reading them inline. `/clear` between unrelated tasks.
+
+## Where to look
+
+- Architecture & portability seams → `docs/ARCHITECTURE.md`
+- Phased build plan → `docs/ROADMAP.md`
+- How we work (branching, commits, gates) → `docs/WORKFLOW.md`
+- Decisions log → `docs/adr/` · Feature specs → `docs/specs/`
+- Go-to-market / monetization → `docs/business/`
+- Domain knowledge (roles, lanes, terms) → skill `dota-domain`
+- Building a coach report → skill `coach-report`
+- Writing a spec/ADR → skill `write-spec`
+- Querying STRATZ → skill `stratz-graphql` + subagent `stratz-schema-explorer`
+- Reviewing changes → subagents `code-reviewer`, `docs-sync-reviewer`,
+  `fair-play-reviewer`

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "opendota": {
+      "command": "npx",
+      "args": ["-y", "opendota-mcp-server"],
+      "env": {
+        "OPENDOTA_API_KEY": "${OPENDOTA_API_KEY}"
+      }
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    }
+  }
+}

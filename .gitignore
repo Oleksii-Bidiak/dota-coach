@@ -1,0 +1,24 @@
+# deps / build
+node_modules/
+dist/
+.turbo/
+coverage/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Dota replays (never commit; also denied from Claude's reads in settings.json)
+data/replays/
+*.dem
+
+# Claude Code personal overrides (not shared with the team)
+.claude/settings.local.json
+
+# misc
+.DS_Store
+*.log
