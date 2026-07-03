@@ -11,9 +11,13 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 ---
 
 ## Phase 0 — Foundation (repo + rails)
-- Monorepo (pnpm + turbo), `core` / `dota-client` / `ui` / `config` packages,
-  `apps/web` + `apps/api` skeletons.
-- Postgres + Drizzle, Redis cache, token auth, CI (lint + typecheck + test).
+
+- Monorepo (pnpm + turbo), `core` / `dota-client` / `config` packages,
+  `apps/web` + `apps/api` skeletons. (`packages/ui` is created with the first
+  shared component — no empty shells.)
+- Postgres + Drizzle; caching lives in Postgres for the MVP (ADR-0006, Redis
+  deferred). CI (lint + typecheck + test). Token auth lands with Phase 1
+  slice 1, where the first protected endpoint appears.
 - Claude Code config (this `.claude/` setup) wired and verified with `/hooks`,
   `/context`, `/memory`.
 - Docs scaffolding in place: `WORKFLOW.md`, `adr/` (ADR-0001), `specs/TEMPLATE`,
@@ -21,7 +25,9 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 - **Gate:** `pnpm dev` runs web+api; a stub endpoint round-trips; CI green.
 
 ## Phase 1 — MVP (the core loop)
+
 Vertical slices, in order:
+
 1. **Connect + import.** Sign in, link Steam ID, pull recent matches
    (STRATZ/OpenDota → mapped to `core` types) → list view.
 2. **Stats dashboard.** Per-role/hero stats + bracket benchmarks + trends.
@@ -31,18 +37,21 @@ Vertical slices, in order:
    the user is improving on their chosen goal.
 5. **Draft trainer.** Scenario pick/ban + composition audit with bracket-aware
    scoring (skill `draft-trainer`).
+
 - **Gate:** a new user can link account → get a real report → set a focus → see
   progress next game. e2e covers this path.
 
 ## Phase 2 — Depth + extra features
+
 Prioritised additions (pick by user feedback):
+
 - **Replay auto-tagging:** flag missed last hits, deaths to repeated ganks, bad
   rotations, missed Roshan — with jump-to-timestamp.
 - **Decision quizzes:** freeze-frames from the user's own matches ("what now?").
 - **Vision/warding review:** ward placement heatmaps and uptime.
 - **Item-timing benchmarking:** key item timings vs bracket.
 - **"Shadow a pro":** compare the user's match to a pro on the same hero.
-- **Mental game:** detect tilt patterns from match *cadence* (post-hoc), suggest
+- **Mental game:** detect tilt patterns from match _cadence_ (post-hoc), suggest
   breaks. (No clinical claims; supportive nudges only.)
 - **Drill generator:** outputs a Training-Polygon / demo-mode routine or
   deep-links to the right existing custom game, tied to detected weaknesses.
@@ -50,15 +59,18 @@ Prioritised additions (pick by user feedback):
   need data beyond STRATZ.
 
 ## Phase 3 — Teams
+
 - Shared VOD review, role-discipline tracking, synergy/draft analysis, scrim
   notes, team goals. Multi-user permissions.
 
 ## Phase 4 — New shells (when demand is real)
+
 - **Desktop (Tauri):** same web UI + read-only GSI listener for post-match
   capture. **Fair-play reviewer must sign off.**
 - **Mobile (Expo):** reuse `core` + `ui`; review-on-the-go, dashboards, quizzes.
 
 ## Phase 5 — Custom game (optional, separate track)
+
 - Only if we can beat existing trainers: a `dota-custom/` workshop project
   (Lua + Panorama) with adaptive last-hit/under-tower drills scored into our
   progress tracker. Treat as its own sub-project with its own toolchain.
@@ -66,6 +78,7 @@ Prioritised additions (pick by user feedback):
 ---
 
 ## Cross-cutting quality gates (every phase)
+
 - Fair-play review on anything touching GSI/native/the client.
 - `pnpm lint && pnpm test` green before merge (enforced by the Stop hook).
 - Commit per task step for easy rollback.

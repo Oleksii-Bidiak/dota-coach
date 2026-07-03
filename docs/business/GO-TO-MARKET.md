@@ -11,19 +11,20 @@
   International. The base is stable-to-slightly-growing after 12+ years.
 - **Desktop-only.** No console/mobile client — the whole audience is on
   Windows/Mac/Linux via Steam. Relevant for where we meet users (and why a future
-  *companion* mobile app is review-on-the-go, not gameplay).
+  _companion_ mobile app is review-on-the-go, not gameplay).
 - **Geography matters for pricing.** The core regions are Russia, the
   Philippines, China, Peru, and Ukraine — i.e. largely **lower-ARPU, PPP-sensitive
   markets**, not the US/WEU. Flat Western SaaS pricing would price out the core
   audience. Regional/PPP pricing is a first-class requirement, not an afterthought.
 - **Players already pay to improve.** A human coaching + boosting market exists
   (e.g. VikingDOTA-style replay analysis and per-MMR coaches). That's proof of
-  willingness to pay — our job is to be the affordable, scalable, *honest*
+  willingness to pay — our job is to be the affordable, scalable, _honest_
   alternative to a $20–60 human session.
 
 ## 2. Ideal customer profile (ICP)
 
 Primary, in priority order:
+
 1. **The frustrated grinder (Archon–Divine, ~core 60–70% of ranked).** Motivated,
    plays a lot, emotionally invested in MMR, has some disposable income, and is
    actively searching "how to climb". Biggest, most reachable, most willing-to-pay
@@ -45,18 +46,18 @@ Explicit non-targets at launch: hard-stuck Heralds wanting magic, and Immortals
 measurable next step."**
 
 The moat isn't raw stats (STRATZ/OpenDota give those free) — it's the **closed
-improvement loop**: report → targeted drill → progress tracking, tied to *your*
+improvement loop**: report → targeted drill → progress tracking, tied to _your_
 replays and bracket. Differentiation vs the field:
 
-| Competitor type | What they do | Our edge |
-|---|---|---|
-| Stats sites (Dotabuff/OpenDota/STRATZ) | Data, dashboards | We turn data into *actionable coaching* + a loop, not tables |
-| LaneMind | Desktop live overlay + post-game, BYOK/credits | We're web-first, fair-play *by design*, focused on the coaching loop over live overlay |
-| Dota Coach AI | Free draft assistant, replay analysis coming | We compete on report depth + drills + progress, plus a draft *trainer* (teaching), not just an assistant |
-| Human coaches / boosting | Expensive, not scalable, boosting = bannable | Affordable, instant, scalable, and **honest** (no boosting, ever) |
+| Competitor type                        | What they do                                   | Our edge                                                                                                 |
+| -------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Stats sites (Dotabuff/OpenDota/STRATZ) | Data, dashboards                               | We turn data into _actionable coaching_ + a loop, not tables                                             |
+| LaneMind                               | Desktop live overlay + post-game, BYOK/credits | We're web-first, fair-play _by design_, focused on the coaching loop over live overlay                   |
+| Dota Coach AI                          | Free draft assistant, replay analysis coming   | We compete on report depth + drills + progress, plus a draft _trainer_ (teaching), not just an assistant |
+| Human coaches / boosting               | Expensive, not scalable, boosting = bannable   | Affordable, instant, scalable, and **honest** (no boosting, ever)                                        |
 
 **Fair play is also positioning**, not just ethics: in a market adjacent to
-boosting and cheats, "the tool that can never get you banned and only makes *you*
+boosting and cheats, "the tool that can never get you banned and only makes _you_
 better" is a trust differentiator — especially for account-protective players.
 
 ## 4. Monetization model
@@ -64,13 +65,13 @@ better" is a trust differentiator — especially for account-protective players.
 **Freemium SaaS subscription**, with PPP regional pricing and a BYOK escape hatch
 to manage AI cost.
 
-| Tier | Price (anchor, USD; PPP-adjusted per region) | Who | What |
-|---|---|---|---|
-| **Free** | $0 | Top of funnel | Stats dashboard, limited benchmarks, **1 coach report / week**, draft-trainer taster, set 1 focus goal |
-| **Pro** | ~$6–9 / mo (or ~$60/yr) | The grinder | Unlimited reports, deep phase analysis, replay auto-tagging, full draft trainer + drills, progress tracking, vision review |
-| **Team** | ~$25–40 / mo per team (multi-seat) | Teams/coaches | Everything in Pro for the roster + team analytics, role discipline, synergy/draft review, scrim notes |
-| **BYOK** | Free/cheap base | Cost-sensitive / power users | Bring your own LLM + STRATZ keys; we provide the product, you pay inference. Mirrors LaneMind's model; protects our margin |
-| **Credits** (alt) | pay-per-report | Casuals who won't subscribe | One-off deep replay analysis without a subscription |
+| Tier              | Price (anchor, USD; PPP-adjusted per region) | Who                          | What                                                                                                                       |
+| ----------------- | -------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Free**          | $0                                           | Top of funnel                | Stats dashboard, limited benchmarks, **1 coach report / week**, draft-trainer taster, set 1 focus goal                     |
+| **Pro**           | ~$6–9 / mo (or ~$60/yr)                      | The grinder                  | Unlimited reports, deep phase analysis, replay auto-tagging, full draft trainer + drills, progress tracking, vision review |
+| **Team**          | ~$25–40 / mo per team (multi-seat)           | Teams/coaches                | Everything in Pro for the roster + team analytics, role discipline, synergy/draft review, scrim notes                      |
+| **BYOK**          | Free/cheap base                              | Cost-sensitive / power users | Bring your own LLM + STRATZ keys; we provide the product, you pay inference. Mirrors LaneMind's model; protects our margin |
+| **Credits** (alt) | pay-per-report                               | Casuals who won't subscribe  | One-off deep replay analysis without a subscription                                                                        |
 
 Pricing anchors: a single human replay review costs $20–60; a monthly Pro sub is
 cheaper than *one* session. Compare also to game subs/Discord Nitro (~$5–10) the
@@ -91,12 +92,13 @@ The dominant variable cost is **LLM inference** for coach reports/narratives, pl
   per-report before launch (cost/report × free-tier volume = the number to watch).
 
 CAC should be low because the strongest channel is organic (below). LTV is
-helped by a **natural retention cadence**: users come back after *every match* to
+helped by a **natural retention cadence**: users come back after _every match_ to
 review — the product has a built-in reason to re-engage daily.
 
 ## 6. Go-to-market channels
 
 Ranked by expected CAC efficiency for this audience:
+
 1. **Programmatic SEO** (highest leverage, lowest CAC). Thousands of indexable
    hero/matchup/player/guide pages → organic discovery → free tier → Pro. This is
    why the SEO architecture (see ARCHITECTURE.md) is a growth decision, not a
@@ -115,6 +117,7 @@ Ranked by expected CAC efficiency for this audience:
 ## 7. Path to commercial (phases → revenue)
 
 Maps onto `docs/ROADMAP.md`:
+
 - **Closed beta (free).** Goal: validate that reports change behaviour and that
   retention cadence is real. Harvest testimonials + before/after MMR stories. No
   payment yet. Instrument everything.
@@ -124,7 +127,7 @@ Maps onto `docs/ROADMAP.md`:
   free→Pro conversion. This is the first revenue.
 - **Add Team tier** once individual retention is proven — higher ARPU, lower churn.
 - **Expand surfaces** (desktop capture, companion mobile, optional custom game)
-  *if* they pull their weight, each behind a fair-play review.
+  _if_ they pull their weight, each behind a fair-play review.
 
 ## 8. Metrics that matter
 
@@ -138,30 +141,30 @@ Maps onto `docs/ROADMAP.md`:
 
 ## 9. Risks & mitigations
 
-| Risk | Mitigation |
-|---|---|
-| **Vendor dependency** (STRATZ/OpenDota change terms, rate-limit, or charge) | Abstract behind `dota-client`; cache aggressively; have a Go/manta local-parser fallback path designed (Phase 2) |
-| **LLM cost blows up margin** | Tiered models, caching, free-tier caps, BYOK |
-| **Low ARPU in core regions** | PPP/regional pricing from day one; BYOK; ad-free free tier that's genuinely useful |
-| **Valve ToS / API ambiguity** (GSI unofficial for Dota) | Fair-play invariant; post-match/read-only; no memory/automation; "not affiliated with Valve" notice; legal review before any desktop GSI feature |
-| **Patch dependency** (a balance patch invalidates benchmarks/meta) | Bracket-relative benchmarks; fast data refresh; treat patches as recurring planned work |
-| **Competition / commoditization** | Compete on the *loop* and report quality, not raw stats; trust via fair play |
-| **Solo-founder bandwidth** | Lean scope, AI-assisted dev, docs-as-SSOT so nothing lives only in your head, ruthless MVP cuts (customs out) |
+| Risk                                                                        | Mitigation                                                                                                                                       |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Vendor dependency** (STRATZ/OpenDota change terms, rate-limit, or charge) | Abstract behind `dota-client`; cache aggressively; have a Go/manta local-parser fallback path designed (Phase 2)                                 |
+| **LLM cost blows up margin**                                                | Tiered models, caching, free-tier caps, BYOK                                                                                                     |
+| **Low ARPU in core regions**                                                | PPP/regional pricing from day one; BYOK; ad-free free tier that's genuinely useful                                                               |
+| **Valve ToS / API ambiguity** (GSI unofficial for Dota)                     | Fair-play invariant; post-match/read-only; no memory/automation; "not affiliated with Valve" notice; legal review before any desktop GSI feature |
+| **Patch dependency** (a balance patch invalidates benchmarks/meta)          | Bracket-relative benchmarks; fast data refresh; treat patches as recurring planned work                                                          |
+| **Competition / commoditization**                                           | Compete on the _loop_ and report quality, not raw stats; trust via fair play                                                                     |
+| **Solo-founder bandwidth**                                                  | Lean scope, AI-assisted dev, docs-as-SSOT so nothing lives only in your head, ruthless MVP cuts (customs out)                                    |
 
 ## 10. Legal / ops checklist (pre-monetization)
+
 - Stripe (with regional pricing); handle EU VAT / sales tax.
 - Privacy: you process Steam IDs and match data — privacy policy + ToS, GDPR-aware
   (core EU/UA users), clear data deletion.
 - "Not affiliated with or endorsed by Valve Corporation" disclaimer.
 - Respect STRATZ/OpenDota API terms (attribution, rate limits).
-EOF
 
 ## 11. Audience expansion — new players (the lifecycle funnel)
 
 A second, large, and genuinely **underserved** segment: brand-new players. Dota
 2 has one of the harshest onboarding curves in gaming (124 heroes, dense jargon,
-unforgiving mechanics), and most existing tools target *improvement for ranked
-players*, not *onboarding for newcomers*. That's a real gap.
+unforgiving mechanics), and most existing tools target _improvement for ranked
+players_, not _onboarding for newcomers_. That's a real gap.
 
 **Reframe the ICP as a lifecycle funnel, not a single segment:**
 
@@ -172,6 +175,7 @@ grows with the user across their whole Dota life, instead of catching them only
 when they plateau.
 
 ### Honest assessment (BA pushback)
+
 - New players are a **huge TAM** but a **weak direct-monetization** segment: low
   willingness to pay, high churn, and a large fraction quit Dota entirely in the
   first weeks. Don't expect beginners to pay much.
@@ -182,19 +186,22 @@ when they plateau.
   "the tool that's actually nice to new players."
 
 ### Product implications
+
 - Beginner mode is a **different UX** (structured curriculum, jargon decoder,
   gentle tone, beginner-friendly hero suggestions, mechanics trainers front and
   centre, deep-links to Training Polygon / existing customs) but the **same
   engine**: it's a "beginner" persona/profile on the existing `coach-report` +
   `dota-domain` skills, not a second product. The reusable, port-based
   architecture is exactly what makes this cheap to add later.
-- Mechanics trainers and the "deep-link to existing customs" idea become *more*
+- Mechanics trainers and the "deep-link to existing customs" idea become _more_
   central here (beginners need reps, not macro nuance).
 
 ### Focus recommendation (the decision to make)
+
 **Decided: Option A — grinder-first** (see `docs/adr/0003-launch-wedge-grinder-first.md`).
 For a solo founder pre-beta, don't build two full UXes at once. Pick one wedge to
 launch and design the other in:
+
 - **Option A — Grinder-first (recommended).** Launch the paying wedge
   (Archon–Divine improvement), add a free beginner "fundamentals" module later as
   a top-of-funnel + SEO engine. Revenue sooner, focus tighter.

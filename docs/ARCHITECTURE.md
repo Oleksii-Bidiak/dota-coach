@@ -7,20 +7,21 @@ framework-agnostic core, and every client talks to one backend.
 
 ## Stack (recommended)
 
-| Layer            | Choice                              | Why |
-|------------------|-------------------------------------|-----|
-| Monorepo         | pnpm workspaces + Turborepo         | Shared types, one toolchain, cached builds. |
-| Language (MVP)   | TypeScript everywhere               | One language across web + api + shared types = fast iteration, fewer bugs. |
-| Web              | React + Vite                        | Mature, portable patterns; easy to share components with RN later. |
-| API              | Fastify + TypeScript                | Fast, typed, owns vendor keys/caching/auth. |
-| Domain core      | Pure TS (`packages/core`)           | No Node/DOM/React → reusable by every future client. |
-| Data clients     | `packages/dota-client` (STRATZ GraphQL + OpenDota REST) | Server-side only; maps vendor data to core types. |
-| DB               | PostgreSQL + Drizzle                | TS-native, SQL stays visible. |
-| Cache            | Redis                               | Cache immutable finished-match data; protect free API quotas. |
-| Charts/UI        | recharts + Tailwind                 | One chart lib, shared design tokens. |
-| Auth             | Token-based (bearer)                | Works for web now AND native clients later. |
+| Layer          | Choice                                                             | Why                                                                                      |
+| -------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Monorepo       | pnpm workspaces + Turborepo                                        | Shared types, one toolchain, cached builds.                                              |
+| Language (MVP) | TypeScript everywhere                                              | One language across web + api + shared types = fast iteration, fewer bugs.               |
+| Web            | React + Vite                                                       | Mature, portable patterns; easy to share components with RN later.                       |
+| API            | Fastify + TypeScript                                               | Fast, typed, owns vendor keys/caching/auth.                                              |
+| Domain core    | Pure TS (`packages/core`)                                          | No Node/DOM/React → reusable by every future client.                                     |
+| Data clients   | `packages/dota-client` (STRATZ GraphQL + OpenDota REST)            | Server-side only; maps vendor data to core types.                                        |
+| DB             | PostgreSQL + Drizzle                                               | TS-native, SQL stays visible.                                                            |
+| Cache          | PostgreSQL (`jsonb` + benchmark tables); Redis deferred (ADR-0006) | Cache immutable finished-match data; protect free API quotas; one less service pre-beta. |
+| Charts/UI      | recharts + Tailwind                                                | One chart lib, shared design tokens.                                                     |
+| Auth           | Token-based (bearer)                                               | Works for web now AND native clients later.                                              |
 
 ### Polyglot, deferred (Phase 2+ — only when justified)
+
 - `services/replay-parser` — **Go** with `dotabuff/manta` for local `.dem`
   parsing, when we need data STRATZ doesn't expose.
 - `services/ml-coach` — **Python + FastAPI** for custom models / LLM
@@ -53,7 +54,7 @@ business logic.
 Player → web (React) → apps/api → packages/dota-client → STRATZ / OpenDota
                           │              │
                           │              └─ map vendor JSON → core domain types
-                          ├─ cache (Redis): finished matches = hard cache
+                          ├─ cache (Postgres, ADR-0006): finished matches = hard cache
                           └─ packages/core: phase split, benchmark, build CoachInsight[]
 web ← Report (JSON) ← apps/api
 ```
@@ -78,7 +79,7 @@ web ← Report (JSON) ← apps/api
   something they lack (e.g. difficulty adapted to the user's replay-detected
   weaknesses, scored into our progress tracker).
 - **Coaching/analytics tools** (LaneMind, Dota Coach AI) exist — differentiate on
-  the *coaching report quality* and the integrated post-match → drills → progress
+  the _coaching report quality_ and the integrated post-match → drills → progress
   loop, not on raw stats.
 
 ## SEO strategy (refinement)
@@ -116,6 +117,7 @@ immutable → cache hard).
 ## Monorepo orchestrator — Turborepo now, Nx later (refinement)
 
 Separate two layers people conflate:
+
 - **pnpm workspaces** = the real foundation: package install + linking + code
   sharing. This is what we depend on.
 - **Turborepo / Nx / moon** = a task-orchestration + caching layer on top. They
@@ -142,6 +144,7 @@ distributed CI, module-boundary guardrails for AI agents, `nx release`). Choose
 **Bazel** only at large, correctness-driven, polyglot scale.
 
 ### Monorepo caveats for the future mobile/desktop apps
+
 - **Expo + pnpm has sharp edges.** pnpm's default isolated (non-hoisted) install
   is stricter and some React Native libs break under it; duplicate React/
   React Native versions cause runtime errors. Likely need `nodeLinker: hoisted`
@@ -161,7 +164,7 @@ Provider is config-selected. Dev costs ~$0; production cost is controlled by
 tiered models + caching + caps and partly shifted to users via BYOK.
 
 Important: the founder's Claude **Max subscription powers Claude Code for
-*building* the app** (interactive coding) — it is **not** the app's runtime LLM
+_building_ the app** (interactive coding) — it is **not** the app's runtime LLM
 backend. Programmatic experimentation can use the Max plan's Agent SDK monthly
 credit; production at scale uses an API key. Subscription OAuth is never wired
 into the backend (ToS + reliability). Full rationale: `docs/adr/0002-llm-provider-abstraction.md`.
