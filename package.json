@@ -1,0 +1,23 @@
+{
+  "name": "dotacoach",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "lint": "turbo run lint typecheck",
+    "typecheck": "turbo run typecheck",
+    "db:migrate": "pnpm --filter @dotacoach/api db:migrate",
+    "db:studio": "pnpm --filter @dotacoach/api db:studio"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "turbo": "^2.5.0"
+  }
+}
