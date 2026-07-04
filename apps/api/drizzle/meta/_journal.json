@@ -8,6 +8,13 @@
       "when": 1783124624276,
       "tag": "0000_bent_drax",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1783175490649,
+      "tag": "0001_red_the_fury",
+      "breakpoints": true
     }
   ]
 }

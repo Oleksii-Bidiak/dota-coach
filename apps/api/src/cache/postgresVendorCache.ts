@@ -1,7 +1,7 @@
-import { and, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 
 import type { createDb } from "../db";
-import { benchmarks, matches } from "../db/schema";
+import { benchmarks, matches, playerMatchSummaries } from "../db/schema";
 import type { VendorCache } from "./vendorCache";
 
 /** Postgres adapter for the vendor cache (ADR-0006). */
@@ -9,6 +9,31 @@ export function createPostgresVendorCache(
   db: ReturnType<typeof createDb>,
 ): VendorCache {
   return {
+    async getPlayerSummaries(steamAccountId, limit) {
+      // Match ids grow over time, so id-descending = newest first.
+      const rows = await db
+        .select({ raw: playerMatchSummaries.raw })
+        .from(playerMatchSummaries)
+        .where(eq(playerMatchSummaries.steamAccountId, steamAccountId))
+        .orderBy(desc(playerMatchSummaries.matchId))
+        .limit(limit);
+      return rows.map((row) => row.raw);
+    },
+
+    async putPlayerSummaries(steamAccountId, rows) {
+      if (rows.length === 0) return;
+      // A finished match's summary is immutable — first write wins.
+      await db
+        .insert(playerMatchSummaries)
+        .values(
+          rows.map((row) => ({
+            steamAccountId,
+            matchId: row.matchId,
+            raw: row.raw,
+          })),
+        )
+        .onConflictDoNothing();
+    },
     async getMatch(matchId) {
       const rows = await db
         .select({ raw: matches.raw })

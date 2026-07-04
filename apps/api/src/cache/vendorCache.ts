@@ -12,6 +12,13 @@ export interface VendorCache {
     maxAgeMs: number,
   ): Promise<unknown>;
   putBenchmark(heroId: number, bracket: string, raw: unknown): Promise<void>;
+  /** Newest-first raw history rows for a player (SPEC-0002). */
+  getPlayerSummaries(steamAccountId: number, limit: number): Promise<unknown[]>;
+  /** First write wins per (player, match) — summaries are immutable. */
+  putPlayerSummaries(
+    steamAccountId: number,
+    rows: { matchId: number; raw: unknown }[],
+  ): Promise<void>;
 }
 
 /**
@@ -23,10 +30,29 @@ export function createMemoryVendorCache(
 ): VendorCache {
   const matches = new Map<number, unknown>();
   const benchmarks = new Map<string, { raw: unknown; fetchedAt: number }>();
+  const summaries = new Map<number, Map<number, unknown>>();
   const benchmarkKey = (heroId: number, bracket: string): string =>
     `${heroId}:${bracket}`;
 
   return {
+    getPlayerSummaries: (steamAccountId, limit) => {
+      const rows = summaries.get(steamAccountId) ?? new Map<number, unknown>();
+      // Match ids grow over time, so id-descending = newest first.
+      const ordered = [...rows.entries()]
+        .sort(([a], [b]) => b - a)
+        .slice(0, limit)
+        .map(([, raw]) => raw);
+      return Promise.resolve(ordered);
+    },
+    putPlayerSummaries: (steamAccountId, rows) => {
+      const existing =
+        summaries.get(steamAccountId) ?? new Map<number, unknown>();
+      for (const row of rows) {
+        if (!existing.has(row.matchId)) existing.set(row.matchId, row.raw);
+      }
+      summaries.set(steamAccountId, existing);
+      return Promise.resolve();
+    },
     getMatch: (matchId) => Promise.resolve(matches.get(matchId)),
     putMatch: (matchId, raw) => {
       matches.set(matchId, raw);

@@ -1,0 +1,30 @@
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+
+import { generatePeriodReport } from "../services/periodService";
+import type { ReportDeps } from "../services/reportService";
+import { parseOr400 } from "./validation";
+
+const bodySchema = z.object({
+  steamAccountId: z.number().int().positive(),
+  historySize: z.number().int().min(30).max(500).default(200),
+  refresh: z.boolean().default(false),
+  /** Player wall-clock offset in minutes vs UTC (SPEC-0002 night split). */
+  timezoneOffsetMinutes: z.number().int().min(-840).max(840).default(0),
+});
+
+export function registerPeriodReportRoutes(
+  app: FastifyInstance,
+  deps: ReportDeps,
+): void {
+  app.post("/api/period-reports", async (request, reply) => {
+    const body = parseOr400(bodySchema, request.body, reply);
+    if (body === undefined) return reply;
+
+    const report = await generatePeriodReport(
+      { ...deps, warn: (message) => request.log.warn(message) },
+      body,
+    );
+    return { report };
+  });
+}

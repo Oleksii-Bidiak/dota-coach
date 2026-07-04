@@ -1,7 +1,9 @@
-import { AnalysisError } from "@dotacoach/core";
+import { AnalysisError, PeriodAnalysisError } from "@dotacoach/core";
 import { DotaClientError } from "@dotacoach/dota-client";
 import Fastify, { type FastifyInstance } from "fastify";
 
+import { BudgetExhaustedError } from "./budget/callBudget";
+import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
 import { registerReportRoutes } from "./routes/reports";
 import { ReportRequestError, type ReportDeps } from "./services/reportService";
@@ -42,6 +44,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   if (options.deps !== undefined) {
     registerPlayerRoutes(app, options.deps);
     registerReportRoutes(app, options.deps);
+    registerPeriodReportRoutes(app, options.deps);
   } else {
     const notConfigured = envelope(
       "NOT_CONFIGURED",
@@ -51,6 +54,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       reply.status(503).send(notConfigured),
     );
     app.post("/api/reports", async (_request, reply) =>
+      reply.status(503).send(notConfigured),
+    );
+    app.post("/api/period-reports", async (_request, reply) =>
       reply.status(503).send(notConfigured),
     );
   }
@@ -77,10 +83,19 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       void reply.status(422).send(envelope(error.code, error.message));
       return;
     }
-    if (error instanceof AnalysisError) {
-      // Both AnalysisError codes describe an unprocessable request, not a
-      // server fault — 422 with the actionable message.
+    if (
+      error instanceof AnalysisError ||
+      error instanceof PeriodAnalysisError
+    ) {
+      // These codes describe an unprocessable request, not a server fault —
+      // 422 with the actionable message.
       void reply.status(422).send(envelope(error.code, error.message));
+      return;
+    }
+    if (error instanceof BudgetExhaustedError) {
+      // Self-imposed quota cap (SPEC-0002): same client experience as a
+      // vendor rate limit, but the message names the real cause.
+      void reply.status(429).send(envelope("QUOTA_BUDGET", error.message));
       return;
     }
     app.log.error(error);

@@ -94,6 +94,7 @@ function fakeClient(overrides: Partial<DotaClient> = {}): DotaClient {
     fetchRecentRankedMatches: vi.fn(async () => summaries),
     fetchMatchRaw: vi.fn(async () => rawStratzMatch()),
     fetchHeroBenchmarkRaw: vi.fn(async () => rawBenchmark),
+    fetchPlayerMatchHistoryRaw: vi.fn(async () => []),
     ...overrides,
   };
 }

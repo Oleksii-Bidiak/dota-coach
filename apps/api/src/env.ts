@@ -24,6 +24,11 @@ const envSchema = z.object({
   DATABASE_URL: z.string().optional(),
   /** Optional: without it the data routes answer 503 NOT_CONFIGURED. */
   STRATZ_API_TOKEN: z.string().optional(),
+  /**
+   * Hard daily cap on outgoing STRATZ calls (default token allows 10 000/day;
+   * 8 000 leaves interactive headroom). Calls past the cap are refused.
+   */
+  STRATZ_DAILY_CALL_BUDGET: z.coerce.number().int().positive().default(8000),
 });
 
 export type Env = z.infer<typeof envSchema>;
