@@ -27,9 +27,6 @@ the contracts.
       deterministic → a report becomes user data; also needed for progress
       tracking). Backup becomes mandatory (`pnpm db:backup` exists; consider
       a scheduled dump).
-- [ ] **(founder, manual)** `.env.local` + `.env.example`: DATABASE_URL port
-      5432 → **5433** (5432 is another project's container; agent is
-      deny-listed from `.env*`).
 
 ## P1 — high value, not blocking v1b
 
@@ -60,6 +57,12 @@ the contracts.
       own call budget vendor key.
 - [ ] **Skill catalog detectors** — work through `docs/SKILL-CATALOG.md`
       top-to-bottom as data tiers unlock.
+- [ ] **New-player curriculum ("знання гри")** — SKILL-CATALOG §6 as a
+      sequenced quiz/cards onboarding track (founder aim 2026-07-05: lower
+      the entry barrier); static game data only, needs its own spec when
+      prioritized.
+- [ ] **Patch-aware benchmarks & content** — patch dimension on benchmarks
+      and matchup tables + per-pool patch digest (SKILL-CATALOG proposal 6).
 - [ ] **Decision quizzes** (Phase 2): freeze-frames from the user's own
       matches; the honest format when detector certainty is low.
 - [ ] **Deploy pipeline** (Railway/Fly + managed Postgres with PITR) — when
@@ -78,3 +81,7 @@ the contracts.
 - [x] Vendor call budget (ADR-0007) — `0ce8ec1`
 - [x] Eval case seed: founder's WK match 8879735392 frozen + v1a baseline
       recorded (2026-07-04)
+- [x] (founder, manual) `.env.local` + `.env.example` DATABASE_URL port →
+      5433 — done 2026-07-05
+- [x] Skill catalog expanded: laning cluster, ganks/diving, знання-гри
+      entry-barrier track, patch adaptation (2026-07-05)
