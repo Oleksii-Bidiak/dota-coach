@@ -1,0 +1,208 @@
+import { describe, expect, it } from "vitest";
+
+import { DotaClientError } from "../errors";
+import {
+  mapStratzHeroBenchmark,
+  mapStratzMatch,
+  mapStratzRecentMatches,
+} from "./map";
+
+function rawPlayer(overrides: Record<string, unknown> = {}) {
+  return {
+    steamAccountId: 111,
+    heroId: 1,
+    isRadiant: true,
+    isVictory: true,
+    position: "POSITION_1",
+    kills: 8,
+    deaths: 4,
+    assists: 10,
+    goldPerMinute: 512,
+    experiencePerMinute: 560,
+    numLastHits: 220,
+    numDenies: 12,
+    networth: 21000,
+    heroDamage: 25000,
+    towerDamage: 5200,
+    imp: 14,
+    stats: {
+      lastHitsPerMinute: [3, 4, 5, 6, 5, 6, 7, 6, 5, 8, 9, 10],
+      deathEvents: [{ time: 380 }, { time: 250 }],
+      wards: [
+        { time: 300, type: 0 },
+        { time: 900, type: 1 },
+        { time: 1500, type: 0 },
+      ],
+    },
+    ...overrides,
+  };
+}
+
+function rawMatch(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 7654321001,
+    didRadiantWin: true,
+    durationSeconds: 2400,
+    startDateTime: 1751500000,
+    lobbyType: "RANKED",
+    rank: 54,
+    players: [rawPlayer()],
+    ...overrides,
+  };
+}
+
+describe("mapStratzMatch", () => {
+  it("maps the vendor payload to the core Match", () => {
+    const match = mapStratzMatch(rawMatch());
+    expect(match.matchId).toBe(7654321001);
+    expect(match.isRanked).toBe(true);
+    expect(match.bracket).toBe("legend");
+    const player = match.players[0]!;
+    expect(player.role).toBe("pos1");
+    expect(player.won).toBe(true);
+    expect(player.lastHits).toBe(220);
+    expect(player.deathTimes).toEqual([250, 380]); // sorted ascending
+    expect(player.observerWardsPlaced).toBe(2); // sentry excluded
+    expect(player.lastHitsAtTen).toBe(55); // sum of first 10 per-minute values
+  });
+
+  it("reads a cumulative last-hit series via the reconciliation guard", () => {
+    const cumulative = [3, 7, 12, 18, 23, 29, 36, 42, 47, 55, 64, 70];
+    const match = mapStratzMatch(
+      rawMatch({
+        players: [rawPlayer({ stats: { lastHitsPerMinute: cumulative } })],
+      }),
+    );
+    expect(match.players[0]!.lastHitsAtTen).toBe(64);
+  });
+
+  it("omits cs@10 when the series cannot be reconciled with the total", () => {
+    const impossible = Array.from({ length: 12 }, () => 100);
+    const match = mapStratzMatch(
+      rawMatch({
+        players: [
+          rawPlayer({
+            numLastHits: 50,
+            stats: { lastHitsPerMinute: impossible },
+          }),
+        ],
+      }),
+    );
+    expect(match.players[0]!.lastHitsAtTen).toBeUndefined();
+  });
+
+  it("degrades unparsed extras to undefined instead of guessing", () => {
+    const match = mapStratzMatch(
+      rawMatch({
+        lobbyType: null,
+        rank: null,
+        players: [
+          rawPlayer({
+            position: null,
+            stats: null,
+            imp: null,
+            networth: null,
+          }),
+        ],
+      }),
+    );
+    expect(match.isRanked).toBeUndefined();
+    expect(match.bracket).toBeUndefined();
+    const player = match.players[0]!;
+    expect(player.role).toBeUndefined();
+    expect(player.deathTimes).toBeUndefined();
+    expect(player.lastHitsAtTen).toBeUndefined();
+    expect(player.observerWardsPlaced).toBeUndefined();
+    expect(player.imp).toBeUndefined();
+  });
+
+  it("throws a typed error on an unexpected vendor shape", () => {
+    expect(() => mapStratzMatch({ nonsense: true })).toThrowError(
+      DotaClientError,
+    );
+    try {
+      mapStratzMatch({ nonsense: true });
+    } catch (error) {
+      expect((error as DotaClientError).code).toBe("VENDOR_ERROR");
+    }
+  });
+});
+
+describe("mapStratzRecentMatches", () => {
+  const response = {
+    player: {
+      matches: [
+        {
+          id: 1,
+          didRadiantWin: false,
+          durationSeconds: 1900,
+          startDateTime: 1751400000,
+          players: [
+            { heroId: 14, isVictory: true, kills: 5, deaths: 2, assists: 9 },
+          ],
+        },
+      ],
+    },
+  };
+
+  it("maps the picker rows", () => {
+    expect(mapStratzRecentMatches(response)).toEqual([
+      {
+        matchId: 1,
+        heroId: 14,
+        won: true,
+        durationSeconds: 1900,
+        startDateTime: 1751400000,
+        kills: 5,
+        deaths: 2,
+        assists: 9,
+      },
+    ]);
+  });
+
+  it("treats a null player as not found (private or wrong id)", () => {
+    try {
+      mapStratzRecentMatches({ player: null });
+      expect.unreachable();
+    } catch (error) {
+      expect((error as DotaClientError).code).toBe("NOT_FOUND");
+      expect((error as DotaClientError).message).toContain("public");
+    }
+  });
+});
+
+describe("mapStratzHeroBenchmark", () => {
+  it("weights rows by matchCount and reports the sample size", () => {
+    const benchmark = mapStratzHeroBenchmark(
+      {
+        heroStats: {
+          stats: [
+            { heroId: 1, matchCount: 100, goldPerMinute: 500, deaths: 8 },
+            { heroId: 1, matchCount: 300, goldPerMinute: 540, deaths: 6 },
+            { heroId: 2, matchCount: 900, goldPerMinute: 999 }, // other hero — ignored
+          ],
+        },
+      },
+      1,
+      "legend",
+    );
+    expect(benchmark?.bracket).toBe("legend");
+    expect(benchmark?.metrics.gpm).toBe(530);
+    expect(benchmark?.metrics.deaths).toBe(6.5);
+    expect(benchmark?.metrics.xpm).toBeUndefined();
+    expect(benchmark?.sampleSize).toBe(400);
+  });
+
+  it("returns undefined when there is nothing usable — never a fake benchmark", () => {
+    expect(
+      mapStratzHeroBenchmark({ heroStats: { stats: [] } }, 1, "legend"),
+    ).toBeUndefined();
+    expect(
+      mapStratzHeroBenchmark(
+        { heroStats: { stats: [{ heroId: 1 }] } },
+        1,
+        "legend",
+      ),
+    ).toBeUndefined();
+  });
+});

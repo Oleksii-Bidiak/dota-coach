@@ -8,11 +8,17 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dotacoach/core": "workspace:*",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@dotacoach/config": "workspace:*",
     "eslint": "^9.30.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
   }
 }

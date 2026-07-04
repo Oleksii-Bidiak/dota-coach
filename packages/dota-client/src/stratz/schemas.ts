@@ -1,0 +1,97 @@
+import { z } from "zod";
+
+/**
+ * Zod guards for the STRATZ responses — the edge where vendor JSON becomes
+ * trusted data. Required fields are the aggregates a report cannot exist
+ * without; everything else is nullish and degrades to omission downstream.
+ */
+
+export const stratzMatchPlayerSchema = z.object({
+  steamAccountId: z.number(),
+  heroId: z.number(),
+  isRadiant: z.boolean(),
+  isVictory: z.boolean(),
+  /** e.g. "POSITION_1" .. "POSITION_5"; null when STRATZ couldn't resolve it. */
+  position: z.string().nullish(),
+  kills: z.number(),
+  deaths: z.number(),
+  assists: z.number(),
+  goldPerMinute: z.number(),
+  experiencePerMinute: z.number(),
+  numLastHits: z.number(),
+  numDenies: z.number(),
+  networth: z.number().nullish(),
+  heroDamage: z.number().nullish(),
+  towerDamage: z.number().nullish(),
+  imp: z.number().nullish(),
+  stats: z
+    .object({
+      lastHitsPerMinute: z.array(z.number()).nullish(),
+      deathEvents: z.array(z.object({ time: z.number() })).nullish(),
+      /** VERIFY-LIVE: ward `type` assumed 0 = observer, 1 = sentry. */
+      wards: z
+        .array(z.object({ time: z.number(), type: z.number() }))
+        .nullish(),
+    })
+    .nullish(),
+});
+
+export const stratzMatchSchema = z.object({
+  id: z.number(),
+  didRadiantWin: z.boolean(),
+  durationSeconds: z.number(),
+  startDateTime: z.number(),
+  /** LobbyTypeEnum as a string, e.g. "RANKED"; null on very old matches. */
+  lobbyType: z.string().nullish(),
+  /** Average rank tier of the lobby (two digits, e.g. 54 = Legend ★4). */
+  rank: z.number().nullish(),
+  players: z.array(stratzMatchPlayerSchema).min(1),
+});
+
+export type StratzMatch = z.infer<typeof stratzMatchSchema>;
+
+export const recentMatchesSchema = z.object({
+  player: z
+    .object({
+      matches: z.array(
+        z.object({
+          id: z.number(),
+          didRadiantWin: z.boolean(),
+          durationSeconds: z.number(),
+          startDateTime: z.number(),
+          players: z
+            .array(
+              z.object({
+                heroId: z.number(),
+                isVictory: z.boolean(),
+                kills: z.number(),
+                deaths: z.number(),
+                assists: z.number(),
+              }),
+            )
+            .min(1),
+        }),
+      ),
+    })
+    .nullish(),
+});
+
+/** One aggregate row; STRATZ may return several (e.g. per time window). */
+export const heroStatsRowSchema = z.object({
+  heroId: z.number(),
+  matchCount: z.number().nullish(),
+  goldPerMinute: z.number().nullish(),
+  experiencePerMinute: z.number().nullish(),
+  cs: z.number().nullish(),
+  kills: z.number().nullish(),
+  deaths: z.number().nullish(),
+  assists: z.number().nullish(),
+});
+
+export const heroBenchmarkResponseSchema = z.object({
+  heroStats: z
+    .object({
+      stats: z.array(heroStatsRowSchema).nullish(),
+    })
+    .nullish(),
+});

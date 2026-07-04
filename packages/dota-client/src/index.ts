@@ -1,26 +1,18 @@
 /**
- * Typed clients for STRATZ (GraphQL) and OpenDota (REST). Server-side only —
- * never import this package from apps/web. Real queries arrive with Phase 1
- * slice 1 (docs/ROADMAP.md); this skeleton pins the package boundary and the
- * error contract (rule: .claude/rules/dota-data.md).
+ * Typed STRATZ client. Server-side only — never import this package from
+ * apps/web. Every public function returns domain types from @dotacoach/core
+ * or a raw payload destined for the Postgres cache (ADR-0006); vendor shapes
+ * never leak past the `mapStratz*` edge (rule: .claude/rules/dota-data.md).
  */
-
-/** Vendor access configuration. Keys come from env — never hardcoded. */
-export interface DotaClientConfig {
-  stratzApiToken: string;
-  openDotaApiKey?: string;
-}
-
-/**
- * The only error shape this package throws. Raw vendor errors/responses are
- * never propagated upward.
- */
-export class DotaClientError extends Error {
-  constructor(
-    readonly code: "RATE_LIMITED" | "NOT_FOUND" | "VENDOR_ERROR",
-    message: string,
-  ) {
-    super(message);
-    this.name = "DotaClientError";
-  }
-}
+export { DotaClientError } from "./errors";
+export {
+  createStratzClient,
+  type DotaClient,
+  type DotaClientConfig,
+  type StratzTransport,
+} from "./stratz/client";
+export {
+  mapStratzHeroBenchmark,
+  mapStratzMatch,
+  mapStratzRecentMatches,
+} from "./stratz/map";

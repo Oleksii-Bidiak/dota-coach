@@ -1,0 +1,144 @@
+import type { Bracket, MatchSummary } from "@dotacoach/core";
+
+import { DotaClientError } from "../errors";
+import { mapStratzRecentMatches } from "./map";
+import {
+  HERO_BENCHMARK_QUERY,
+  MATCH_FOR_REPORT_QUERY,
+  RECENT_RANKED_MATCHES_QUERY,
+} from "./queries";
+import { heroBenchmarkResponseSchema } from "./schemas";
+
+const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
+const MAX_ATTEMPTS = 3;
+
+/** Vendor access configuration. Keys come from env — never hardcoded. */
+export interface DotaClientConfig {
+  stratzApiToken: string;
+}
+
+/** Injectable I/O seams so the retry/backoff logic is testable without a network. */
+export interface StratzTransport {
+  fetchImpl?: typeof fetch;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+/**
+ * What the API layer consumes. Raw fetchers return the vendor payload for the
+ * Postgres jsonb cache (ADR-0006); the api maps cached payloads with the
+ * `mapStratz*` functions exported next to this client.
+ */
+export interface DotaClient {
+  fetchRecentRankedMatches(
+    steamAccountId: number,
+    limit?: number,
+  ): Promise<MatchSummary[]>;
+  /** Raw STRATZ match payload — cache it, then map with `mapStratzMatch`. */
+  fetchMatchRaw(matchId: number): Promise<unknown>;
+  /** Raw heroStats payload — cache it, then map with `mapStratzHeroBenchmark`. */
+  fetchHeroBenchmarkRaw(heroId: number, bracket: Bracket): Promise<unknown>;
+}
+
+interface GraphQLEnvelope {
+  data?: unknown;
+  errors?: { message?: string }[];
+}
+
+export function createStratzClient(
+  config: DotaClientConfig,
+  transport: StratzTransport = {},
+): DotaClient {
+  const fetchImpl = transport.fetchImpl ?? fetch;
+  const sleep =
+    transport.sleep ??
+    ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+
+  async function execute(
+    query: string,
+    variables: Record<string, unknown>,
+  ): Promise<unknown> {
+    for (let attempt = 1; ; attempt += 1) {
+      const response = await fetchImpl(STRATZ_GRAPHQL_URL, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          // STRATZ requires this exact User-Agent for API access.
+          "user-agent": "STRATZ_API",
+          authorization: `Bearer ${config.stratzApiToken}`,
+        },
+        body: JSON.stringify({ query, variables }),
+      });
+
+      if (response.status === 429) {
+        if (attempt >= MAX_ATTEMPTS) {
+          throw new DotaClientError(
+            "RATE_LIMITED",
+            "STRATZ rate limit reached — try again in a minute",
+          );
+        }
+        const retryAfter = Number(response.headers.get("retry-after"));
+        const backoffMs =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? retryAfter * 1000
+            : 1000 * 2 ** (attempt - 1);
+        await sleep(backoffMs);
+        continue;
+      }
+      if (!response.ok) {
+        throw new DotaClientError(
+          "VENDOR_ERROR",
+          `STRATZ responded with HTTP ${response.status}`,
+        );
+      }
+
+      const envelope = (await response.json()) as GraphQLEnvelope;
+      if (envelope.errors !== undefined && envelope.errors.length > 0) {
+        // Summarised message only; the vendor's raw error never travels upward.
+        throw new DotaClientError(
+          "VENDOR_ERROR",
+          `STRATZ rejected the query: ${envelope.errors[0]?.message ?? "unknown error"}`,
+        );
+      }
+      return envelope.data;
+    }
+  }
+
+  return {
+    async fetchRecentRankedMatches(steamAccountId, limit = 10) {
+      const data = await execute(RECENT_RANKED_MATCHES_QUERY, {
+        steamAccountId,
+        take: limit,
+      });
+      return mapStratzRecentMatches(data);
+    },
+
+    async fetchMatchRaw(matchId) {
+      const data = await execute(MATCH_FOR_REPORT_QUERY, { matchId });
+      const match = (data as Record<string, unknown> | null | undefined)?.[
+        "match"
+      ];
+      if (match == null) {
+        throw new DotaClientError(
+          "NOT_FOUND",
+          `STRATZ has no match ${matchId} — it may not be parsed yet; try again in a few minutes`,
+        );
+      }
+      return match;
+    },
+
+    async fetchHeroBenchmarkRaw(heroId, bracket) {
+      const data = await execute(HERO_BENCHMARK_QUERY, {
+        heroIds: [heroId],
+        bracketIds: [bracket.toUpperCase()],
+      });
+      // Fail fast before an unusable payload lands in the benchmarks cache.
+      if (!heroBenchmarkResponseSchema.safeParse(data).success) {
+        throw new DotaClientError(
+          "VENDOR_ERROR",
+          "STRATZ heroStats response has an unexpected shape",
+        );
+      }
+      return data;
+    },
+  };
+}

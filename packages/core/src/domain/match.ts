@@ -56,6 +56,11 @@ export interface Match {
   durationSeconds: number;
   /** Unix seconds of the match start. */
   startDateTime: number;
+  /**
+   * Whether this was a ranked lobby. Reports are ranked-only in v1 (spec 0001);
+   * absent when the vendor didn't say — callers reject only a known `false`.
+   */
+  isRanked?: boolean;
   /** Bracket derived from the match's average rank; absent for uncalibrated lobbies. */
   bracket?: Bracket;
   players: PlayerPerformance[];
