@@ -77,10 +77,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       void reply.status(422).send(envelope(error.code, error.message));
       return;
     }
-    if (
-      error instanceof AnalysisError &&
-      error.code === "PLAYER_NOT_IN_MATCH"
-    ) {
+    if (error instanceof AnalysisError) {
+      // Both AnalysisError codes describe an unprocessable request, not a
+      // server fault — 422 with the actionable message.
       void reply.status(422).send(envelope(error.code, error.message));
       return;
     }

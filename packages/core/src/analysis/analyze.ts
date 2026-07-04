@@ -39,6 +39,9 @@ const MAX_STRENGTHS = 2;
 export function analyzeMatch(input: AnalyzeMatchInput): Report {
   const { match, steamAccountId, bracket, role, benchmark } = input;
 
+  // The api's report service resolves the player too — this deliberately
+  // repeats the check because core is a public pure function that can't
+  // trust its callers (don't "simplify" either side away).
   const player = match.players.find((p) => p.steamAccountId === steamAccountId);
   if (player === undefined) {
     throw new AnalysisError(
@@ -75,11 +78,16 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
   if (!findings.some((f) => f.insight.severity === "strength")) {
     findings.push(fallbackStrength(player, match));
   }
-  if (findings.length < MIN_INSIGHTS) {
-    findings.push(coverageNote(player, benchmark));
-  }
 
-  const insights = selectInsights(findings);
+  // The 4–7 floor is judged on the FINAL selection (the strength cap trims
+  // findings). When it still falls short the report says why (coverage note)
+  // and stays short — padding it with invented insights is the one thing this
+  // function must never do (spec 0001).
+  let insights = selectInsights(findings);
+  if (insights.length < MIN_INSIGHTS) {
+    findings.push(coverageNote(player, benchmark));
+    insights = selectInsights(findings);
+  }
   const nextGameFocus = pickFocus(findings);
 
   return {
@@ -94,7 +102,9 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
 
 /**
  * Orders strengths → major → minor (report schema) and trims to the cap.
- * Strengths are capped so the fixes — the reason the user is here — keep room.
+ * Strengths are capped so the fixes — the reason the user is here — keep
+ * room; the cap relaxes when there aren't enough problems to reach the 4–7
+ * floor (a clean game deserves its real strengths, not an empty report).
  */
 function selectInsights(findings: Finding[]): CoachInsight[] {
   const byMagnitude = (a: CoachInsight, b: CoachInsight): number => {
@@ -109,10 +119,17 @@ function selectInsights(findings: Finding[]): CoachInsight[] {
       .filter((f) => f.insight.severity === severity)
       .map((f) => f.insight);
 
-  const strengths = of("strength").slice(0, MAX_STRENGTHS);
+  const strengths = of("strength");
   const majors = of("major").sort(byMagnitude);
   const minors = of("minor");
-  return [...strengths, ...majors, ...minors].slice(0, MAX_INSIGHTS);
+  const strengthBudget = Math.max(
+    MAX_STRENGTHS,
+    MIN_INSIGHTS - majors.length - minors.length,
+  );
+  return [...strengths.slice(0, strengthBudget), ...majors, ...minors].slice(
+    0,
+    MAX_INSIGHTS,
+  );
 }
 
 /** Exactly one measurable goal: worst problem first, maintenance goal as last resort. */

@@ -74,6 +74,32 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
   });
 });
 
+describe("analyzeMatch — insight floor (review regression)", () => {
+  it("relaxes the strength cap so a clean game still gets 4+ real insights", () => {
+    // Everything went well: deathless laning, high cs@10, GPM/deaths/KP/IMP
+    // all on the strong side — six strength findings, zero problems.
+    const cleanPlayer = makePlayer({
+      kills: 14,
+      deaths: 4,
+      goldPerMinute: 600,
+      experiencePerMinute: 600,
+      imp: 24,
+      lastHitsAtTen: 60,
+      deathTimes: [1200, 1800],
+    });
+    const report = analyzeMatch({
+      match: makeMatch(cleanPlayer),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+    expect(report.insights.length).toBeGreaterThanOrEqual(4);
+    expect(report.insights.length).toBeLessThanOrEqual(7);
+    expect(report.insights.every((i) => i.severity === "strength")).toBe(true);
+  });
+});
+
 describe("analyzeMatch — degraded data (spec 0001 edge cases)", () => {
   const strippedPlayer = makePlayer({
     deathTimes: undefined,
@@ -104,6 +130,12 @@ describe("analyzeMatch — degraded data (spec 0001 edge cases)", () => {
     expect(note?.evidence).toContain("death timings");
     expect(note?.evidence).toContain("bracket benchmarks");
     expect(report.nextGameFocus.length).toBeGreaterThan(0);
+    // A thin-data match stays honestly short (fallback strength + the note):
+    // the 4–7 floor is never met by padding with invented insights.
+    expect(report.insights.map((i) => i.id)).toEqual([
+      "macro.persistence",
+      "macro.data-coverage",
+    ]);
   });
 });
 

@@ -63,7 +63,9 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 - [ ] Given a selected ranked match, when a report is requested, then a `Report`
       is returned with: 4–7 insights, ≥1 `severity:"strength"`, exactly one
       `nextGameFocus`, and every insight has non-empty `evidence` referencing that
-      match (timestamps or a real metric).
+      match (timestamps or a real metric). The 4-insight floor applies to fully
+      parsed matches; a thin-data match returns fewer real insights plus a
+      data-coverage note — it is **never** padded with invented insights.
 - [ ] Benchmarks compare the player to their **own bracket and role** (a Legend
       carry vs other Legend carries), verified by a unit test on the benchmark fn.
 - [ ] No output is framed as live/in-match guidance (fair-play assertion test on
