@@ -4,6 +4,7 @@ import { DotaClientError } from "../errors";
 import {
   mapStratzHeroBenchmark,
   mapStratzMatch,
+  mapStratzMatchFacts,
   mapStratzRecentMatches,
 } from "./map";
 
@@ -167,6 +168,76 @@ describe("mapStratzRecentMatches", () => {
     } catch (error) {
       expect((error as DotaClientError).code).toBe("NOT_FOUND");
       expect((error as DotaClientError).message).toContain("public");
+    }
+  });
+});
+
+describe("mapStratzMatchFacts", () => {
+  const rawHistoryRow = (overrides: Record<string, unknown> = {}) => ({
+    id: 8_900_000_001,
+    didRadiantWin: false,
+    durationSeconds: 2650,
+    startDateTime: 1751600000,
+    rank: 63,
+    players: [
+      {
+        heroId: 42,
+        isVictory: true,
+        position: "POSITION_3",
+        kills: 6,
+        deaths: 7,
+        assists: 18,
+        goldPerMinute: 433,
+        partyId: null,
+        imp: 4,
+      },
+    ],
+    ...overrides,
+  });
+
+  it("maps a history row to MatchFacts (partyId null = known solo)", () => {
+    const facts = mapStratzMatchFacts(rawHistoryRow());
+    expect(facts).toEqual({
+      matchId: 8_900_000_001,
+      heroId: 42,
+      won: true,
+      startDateTime: 1751600000,
+      durationSeconds: 2650,
+      role: "pos3",
+      kills: 6,
+      deaths: 7,
+      assists: 18,
+      goldPerMinute: 433,
+      imp: 4,
+      lobbyAverageRank: 63,
+      inParty: false,
+    });
+  });
+
+  it("keeps party membership and degrades absent extras", () => {
+    const row = rawHistoryRow();
+    (row.players as Record<string, unknown>[])[0] = {
+      heroId: 42,
+      isVictory: false,
+      kills: 2,
+      deaths: 9,
+      assists: 5,
+      partyId: 12345,
+    };
+    const facts = mapStratzMatchFacts(row);
+    expect(facts.inParty).toBe(true);
+    expect(facts.role).toBeUndefined();
+    expect(facts.goldPerMinute).toBeUndefined();
+    expect(facts.imp).toBeUndefined();
+  });
+
+  it("throws a typed error on vendor drift", () => {
+    try {
+      mapStratzMatchFacts({ id: "not-a-number" });
+      expect.unreachable("should have thrown");
+    } catch (error) {
+      expect(error).toBeInstanceOf(DotaClientError);
+      expect((error as DotaClientError).code).toBe("VENDOR_ERROR");
     }
   });
 });

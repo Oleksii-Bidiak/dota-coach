@@ -1,3 +1,4 @@
+import type { Match } from "../domain/match";
 import {
   PERIOD_FACTORS,
   type MatchFacts,
@@ -485,3 +486,26 @@ export function analyzePeriod(
 /** Compile-time pin: every finding factor comes from the registered list. */
 export const REGISTERED_PERIOD_FACTORS: readonly PeriodFactorId[] =
   PERIOD_FACTORS;
+
+/**
+ * Deep-payload enrichment for window matches (SPEC-0002): cs@10 and kill
+ * participation come from the full match, not the summary row. Returns only
+ * what the payload actually carries — absent data stays absent.
+ */
+export function matchFactsEnrichment(
+  match: Match,
+  steamAccountId: number,
+): Pick<MatchFacts, "lastHitsAtTen" | "killParticipation"> {
+  const self = match.players.find((p) => p.steamAccountId === steamAccountId);
+  if (self === undefined) return {};
+  const teamKills = match.players
+    .filter((p) => p.isRadiant === self.isRadiant)
+    .reduce((sum, p) => sum + p.kills, 0);
+  return {
+    lastHitsAtTen: self.lastHitsAtTen,
+    killParticipation:
+      teamKills > 0
+        ? Math.min(1, (self.kills + self.assists) / teamKills)
+        : undefined,
+  };
+}

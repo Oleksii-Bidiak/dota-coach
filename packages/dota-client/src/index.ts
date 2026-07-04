@@ -14,5 +14,6 @@ export {
 export {
   mapStratzHeroBenchmark,
   mapStratzMatch,
+  mapStratzMatchFacts,
   mapStratzRecentMatches,
 } from "./stratz/map";

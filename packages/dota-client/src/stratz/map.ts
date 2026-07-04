@@ -3,6 +3,7 @@ import {
   type Bracket,
   type HeroBenchmark,
   type Match,
+  type MatchFacts,
   type MatchSummary,
   type PlayerPerformance,
   type Role,
@@ -12,6 +13,7 @@ import {
 import { DotaClientError } from "../errors";
 import {
   heroBenchmarkResponseSchema,
+  historyMatchSchema,
   recentMatchesSchema,
   stratzMatchSchema,
   type stratzMatchPlayerSchema,
@@ -148,6 +150,43 @@ export function mapStratzRecentMatches(raw: unknown): MatchSummary[] {
       assists: self.assists,
     };
   });
+}
+
+/**
+ * Maps one raw history row (as cached in player_match_summaries) to the core
+ * MatchFacts. Rows are validated with the same schema at write time, so a
+ * failure here means vendor drift — fail loudly rather than skip silently.
+ */
+export function mapStratzMatchFacts(raw: unknown): MatchFacts {
+  const parsed = historyMatchSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DotaClientError(
+      "VENDOR_ERROR",
+      `STRATZ history row has an unexpected shape: ${parsed.error.issues
+        .slice(0, 3)
+        .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+        .join("; ")}`,
+    );
+  }
+  const row = parsed.data;
+  const self = row.players[0]!;
+  return {
+    matchId: row.id,
+    heroId: self.heroId,
+    won: self.isVictory,
+    startDateTime: row.startDateTime,
+    durationSeconds: row.durationSeconds,
+    role: roleFromPosition(self.position),
+    kills: self.kills,
+    deaths: self.deaths,
+    assists: self.assists,
+    goldPerMinute: self.goldPerMinute ?? undefined,
+    imp: self.imp ?? undefined,
+    lobbyAverageRank: row.rank ?? undefined,
+    // partyId is null when the player queued solo (live-verified); an absent
+    // field (older cached row) stays unknown.
+    inParty: self.partyId === undefined ? undefined : self.partyId !== null,
+  };
 }
 
 /**

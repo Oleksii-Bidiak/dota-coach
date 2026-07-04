@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import type { Match, PlayerPerformance } from "../domain/match";
 import type { MatchFacts } from "../domain/period";
 import { PERIOD_FACTORS } from "../domain/period";
 import {
   analyzePeriod,
+  matchFactsEnrichment,
   MIN_HISTORY_GAMES,
   PeriodAnalysisError,
   WINDOW_MIN,
@@ -220,5 +222,61 @@ describe("analyzePeriod — degraded data", () => {
     expect(report.findings.length).toBeGreaterThanOrEqual(2);
     expect(report.best.bracket).toBeUndefined();
     expect(report.dataCoverage).toMatch(/party\/solo flag unavailable/);
+  });
+});
+
+describe("matchFactsEnrichment", () => {
+  function performance(
+    overrides: Partial<PlayerPerformance>,
+  ): PlayerPerformance {
+    return {
+      steamAccountId: 1,
+      heroId: 10,
+      isRadiant: true,
+      won: true,
+      kills: 5,
+      deaths: 3,
+      assists: 7,
+      goldPerMinute: 500,
+      experiencePerMinute: 500,
+      lastHits: 100,
+      denies: 5,
+      ...overrides,
+    };
+  }
+  const match: Match = {
+    matchId: 1,
+    didRadiantWin: true,
+    durationSeconds: 2400,
+    startDateTime: T0,
+    players: [
+      performance({ steamAccountId: 42, lastHitsAtTen: 38 }),
+      performance({ steamAccountId: 2, kills: 10 }),
+      performance({ steamAccountId: 3, isRadiant: false, kills: 4 }),
+    ],
+  };
+
+  it("computes cs@10 and kill participation from the deep payload", () => {
+    // Radiant team kills = 5 + 10; KP = (5 + 7) / 15.
+    expect(matchFactsEnrichment(match, 42)).toEqual({
+      lastHitsAtTen: 38,
+      killParticipation: 0.8,
+    });
+  });
+
+  it("returns nothing for a player who is not in the match", () => {
+    expect(matchFactsEnrichment(match, 999)).toEqual({});
+  });
+
+  it("omits KP when the team somehow has zero kills", () => {
+    const bloodless: Match = {
+      ...match,
+      players: match.players.map((p) =>
+        p.isRadiant ? { ...p, kills: 0 } : p,
+      ),
+    };
+    const enrichment = matchFactsEnrichment(bloodless, 42);
+    expect(enrichment.killParticipation).toBeUndefined();
+    expect(enrichment.lastHitsAtTen).toBe(38);
   });
 });

@@ -149,6 +149,41 @@ describe("createStratzClient — entities", () => {
     ).rejects.toMatchObject({ code: "VENDOR_ERROR" });
   });
 
+  it("pages match history with take/skip and returns the raw rows", async () => {
+    const rows = [{ id: 1 }, { id: 2 }];
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ data: { player: { matches: rows } } }),
+    );
+    const { client } = makeClient(fetchImpl as unknown as typeof fetch);
+
+    const page = await client.fetchPlayerMatchHistoryRaw(111, {
+      take: 100,
+      skip: 200,
+    });
+
+    expect(page).toEqual(rows);
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(JSON.parse(init.body as string).variables).toEqual({
+      steamAccountId: 111,
+      take: 100,
+      skip: 200,
+    });
+  });
+
+  it("treats a null player in history as NOT_FOUND", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ data: { player: null } }),
+    );
+    const { client } = makeClient(fetchImpl as unknown as typeof fetch);
+
+    await expect(
+      client.fetchPlayerMatchHistoryRaw(111, { take: 100, skip: 0 }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
   it("maps the bracket to its STRATZ bracket pair (live-verified)", async () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse({ data: { heroStats: { stats: [] } } }),

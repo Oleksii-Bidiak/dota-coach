@@ -77,6 +77,43 @@ export const recentMatchesSchema = z.object({
 });
 
 /**
+ * One raw history row — a ranked match summary for one player, destined for
+ * the player_match_summaries jsonb cache (SPEC-0002). `partyId` is null when
+ * the player queued solo (live-verified 2026-07-04).
+ */
+export const historyMatchSchema = z.object({
+  id: z.number(),
+  didRadiantWin: z.boolean(),
+  durationSeconds: z.number(),
+  startDateTime: z.number(),
+  /** Lobby average rank tier (e.g. 54); null on uncalibrated lobbies. */
+  rank: z.number().nullish(),
+  players: z
+    .array(
+      z.object({
+        heroId: z.number(),
+        isVictory: z.boolean(),
+        position: z.string().nullish(),
+        kills: z.number(),
+        deaths: z.number(),
+        assists: z.number(),
+        goldPerMinute: z.number().nullish(),
+        partyId: z.number().nullish(),
+        imp: z.number().nullish(),
+      }),
+    )
+    .min(1),
+});
+
+export const playerMatchHistorySchema = z.object({
+  player: z
+    .object({
+      matches: z.array(z.unknown()),
+    })
+    .nullish(),
+});
+
+/**
  * One aggregate row (HeroPositionTimeDetailType); STRATZ may return several.
  * Live-verified 2026-07-04: there is NO per-minute XP field upstream (`xp` is
  * an average total, not XPM) — so the benchmark carries no xpm metric and the

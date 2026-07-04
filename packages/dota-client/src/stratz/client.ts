@@ -5,9 +5,13 @@ import { mapStratzRecentMatches } from "./map";
 import {
   HERO_BENCHMARK_QUERY,
   MATCH_FOR_REPORT_QUERY,
+  PLAYER_MATCH_HISTORY_QUERY,
   RECENT_RANKED_MATCHES_QUERY,
 } from "./queries";
-import { heroBenchmarkResponseSchema } from "./schemas";
+import {
+  heroBenchmarkResponseSchema,
+  playerMatchHistorySchema,
+} from "./schemas";
 
 const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
 const MAX_ATTEMPTS = 3;
@@ -51,6 +55,14 @@ export interface DotaClient {
   ): Promise<MatchSummary[]>;
   /** Raw STRATZ match payload — cache it, then map with `mapStratzMatch`. */
   fetchMatchRaw(matchId: number): Promise<unknown>;
+  /**
+   * One page of raw ranked-history rows (newest first) — cache each row, then
+   * map with `mapStratzMatchFacts`. `take` is capped at 100 by STRATZ.
+   */
+  fetchPlayerMatchHistoryRaw(
+    steamAccountId: number,
+    page: { take: number; skip: number },
+  ): Promise<unknown[]>;
   /** Raw heroStats payload — cache it, then map with `mapStratzHeroBenchmark`. */
   fetchHeroBenchmarkRaw(heroId: number, bracket: Bracket): Promise<unknown>;
 }
@@ -151,6 +163,28 @@ export function createStratzClient(
         );
       }
       return match;
+    },
+
+    async fetchPlayerMatchHistoryRaw(steamAccountId, page) {
+      const data = await execute(PLAYER_MATCH_HISTORY_QUERY, {
+        steamAccountId,
+        take: page.take,
+        skip: page.skip,
+      });
+      const parsed = playerMatchHistorySchema.safeParse(data);
+      if (!parsed.success) {
+        throw new DotaClientError(
+          "VENDOR_ERROR",
+          "STRATZ match-history response has an unexpected shape",
+        );
+      }
+      if (parsed.data.player == null) {
+        throw new DotaClientError(
+          "NOT_FOUND",
+          "STRATZ has no data for this Steam account — check the id, and make sure the Dota profile is public (Expose Public Match Data)",
+        );
+      }
+      return parsed.data.player.matches;
     },
 
     async fetchHeroBenchmarkRaw(heroId, bracket) {

@@ -75,6 +75,38 @@ export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
 `;
 
 /**
+ * One page of ranked match history for period analysis (SPEC-0002).
+ * Live-verified 2026-07-04: take ≤100 + skip paging, rank (lobby average),
+ * partyId (null = solo), gpm/imp/position on summary players. No isParsed
+ * filter — aggregate fields exist on unparsed matches too, and history
+ * completeness matters more than stats depth here.
+ */
+export const PLAYER_MATCH_HISTORY_QUERY = /* GraphQL */ `
+  query PlayerMatchHistory($steamAccountId: Long!, $take: Int!, $skip: Int!) {
+    player(steamAccountId: $steamAccountId) {
+      matches(request: { take: $take, skip: $skip, lobbyTypeIds: [7] }) {
+        id
+        didRadiantWin
+        durationSeconds
+        startDateTime
+        rank
+        players(steamAccountId: $steamAccountId) {
+          heroId
+          isVictory
+          position
+          kills
+          deaths
+          assists
+          goldPerMinute
+          partyId
+          imp
+        }
+      }
+    }
+  }
+`;
+
+/**
  * Bracket-filtered per-hero averages (ADR-0005). Live-verified 2026-07-04:
  * STRATZ aggregates benchmarks by bracket PAIR (RankBracketBasicEnum, e.g.
  * LEGEND_ANCIENT) — the closest available granularity to "own bracket".

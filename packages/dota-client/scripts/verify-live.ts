@@ -19,6 +19,7 @@ import {
   createStratzClient,
   mapStratzHeroBenchmark,
   mapStratzMatch,
+  mapStratzMatchFacts,
 } from "../src/index";
 import type { Bracket, MatchSummary } from "@dotacoach/core";
 
@@ -63,12 +64,14 @@ async function step(name: string, run: () => Promise<string>): Promise<void> {
 }
 
 let matches: MatchSummary[] = [];
+let probeAccount: number | undefined;
 await step("recent ranked matches", async () => {
   let lastError: unknown;
   for (const account of PROBE_ACCOUNTS) {
     try {
       matches = await client.fetchRecentRankedMatches(account, 5);
       if (matches.length > 0) {
+        probeAccount = account;
         const first = matches[0]!;
         return `account ${account}: ${matches.length} rows; latest hero ${first.heroId} ${first.won ? "WIN" : "LOSS"} ${Math.round(first.durationSeconds / 60)}min`;
       }
@@ -78,6 +81,26 @@ await step("recent ranked matches", async () => {
   }
   if (lastError !== undefined) throw lastError;
   throw new Error("query shape OK but no probe account returned rows");
+});
+
+await step("match history page + facts mapping", async () => {
+  if (probeAccount === undefined)
+    throw new Error("skipped: no account from step 1");
+  const rows = await client.fetchPlayerMatchHistoryRaw(probeAccount, {
+    take: 100,
+    skip: 0,
+  });
+  if (rows.length === 0) return "0 rows (shape OK)";
+  const facts = rows.map((row) => mapStratzMatchFacts(row));
+  const has = (predicate: (f: (typeof facts)[number]) => boolean) =>
+    `${facts.filter(predicate).length}/${facts.length}`;
+  return (
+    `${facts.length} rows; role ${has((f) => f.role !== undefined)}, ` +
+    `gpm ${has((f) => f.goldPerMinute !== undefined)}, ` +
+    `lobbyRank ${has((f) => f.lobbyAverageRank !== undefined)}, ` +
+    `party-known ${has((f) => f.inParty !== undefined)}, ` +
+    `imp ${has((f) => f.imp !== undefined)}`
+  );
 });
 
 let bracket: Bracket | undefined;

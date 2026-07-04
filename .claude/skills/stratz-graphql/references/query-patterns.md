@@ -11,14 +11,15 @@ before relying on them — STRATZ iterates fast and fields change.
 
 ## Field → core type mapping (fill in as you build)
 
-| use case            | STRATZ entry point (live-verified)                                                     | core return type                  | live-verified                                                                                           |
-| ------------------- | -------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| match overview      | `match(id)`                                                                            | `Match`                           | **yes** (2026-07-04)                                                                                    |
-| player performance  | `match.players` (+ optional `stats { lastHitsPerMinute, deathEvents { time } }`)       | `PlayerPerformance`               | **yes** (2026-07-04) — all stats fields 10/10 on a parsed match                                         |
-| player recent games | `player(steamAccountId).matches(request: { take, isParsed: true, lobbyTypeIds: [7] })` | `MatchSummary[]`                  | **yes** (2026-07-04) — `lobbyTypeIds` is `[Byte]`, **7 = RANKED**; `take ≤100` + `skip` paging verified |
-| hero benchmarks     | `heroStats.stats(heroIds, bracketBasicIds)`                                            | `HeroBenchmark`                   | **yes** (2026-07-04) — see caveats below                                                                |
-| draft / picks-bans  | `match.pickBans`                                                                       | `DraftState`                      | not used yet                                                                                            |
-| contribution score  | `match.players.imp`                                                                    | part of `PlayerPerformance` (IMP) | **yes** (2026-07-04)                                                                                    |
+| use case            | STRATZ entry point (live-verified)                                                            | core return type                  | live-verified                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| match overview      | `match(id)`                                                                                   | `Match`                           | **yes** (2026-07-04)                                                                                    |
+| player performance  | `match.players` (+ optional `stats { lastHitsPerMinute, deathEvents { time } }`)              | `PlayerPerformance`               | **yes** (2026-07-04) — all stats fields 10/10 on a parsed match                                         |
+| player recent games | `player(steamAccountId).matches(request: { take, isParsed: true, lobbyTypeIds: [7] })`        | `MatchSummary[]`                  | **yes** (2026-07-04) — `lobbyTypeIds` is `[Byte]`, **7 = RANKED**; `take ≤100` + `skip` paging verified |
+| hero benchmarks     | `heroStats.stats(heroIds, bracketBasicIds)`                                                   | `HeroBenchmark`                   | **yes** (2026-07-04) — see caveats below                                                                |
+| draft / picks-bans  | `match.pickBans`                                                                              | `DraftState`                      | not used yet                                                                                            |
+| contribution score  | `match.players.imp`                                                                           | part of `PlayerPerformance` (IMP) | **yes** (2026-07-04)                                                                                    |
+| match history page  | `player.matches(request: { take ≤100, skip, lobbyTypeIds: [7] })` + `rank`, `players.partyId` | `MatchFacts` (SPEC-0002)          | **yes** (2026-07-04) — 100-row probe: roles 98%, gpm/rank/party 100%, imp 85%                           |
 
 > Re-verify anytime with `pnpm --filter @dotacoach/dota-client verify:live`
 > (≤5 calls; optional `STRATZ_VERIFY_ACCOUNT=<steam32>`). If a query 400s, fix
