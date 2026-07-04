@@ -87,3 +87,19 @@ wrong"), GA is the wrong tool — that's comparison-to-distribution, not search.
   scorer + search first.
 - Revisit when: vendor aggregates prove insufficient (build own sampler), or
   prioritisation/draft quality demands ML/GA respectively.
+
+## Addendum (2026-07-04): benchmark granularity is bracket-PAIR, not per-medal
+
+Live verification (SPEC-0002 live run, `verify:live`) found STRATZ `heroStats`
+aggregates only accept `RankBracketBasicEnum` — four paired brackets
+(Herald+Guardian, Crusader+Archon, Legend+Ancient, Divine+Immortal), not our
+eight-medal `Bracket`; they also carry **no per-minute gold/XP**
+(`goldPerMinute` is null upstream, no XPM field exists), so farm/XP benchmark
+comparisons degrade to omission. `packages/dota-client` maps each medal to its
+pair before querying, i.e. a Legend player is benchmarked against the
+Legend+Ancient pool. This **narrows, not reverses** the "bracket-relative"
+decision above — "a Legend carry vs Legend carries" reads in practice as "vs
+the Legend+Ancient pool". Revisit via the existing rejected-alternative path
+(own representative-sampling pipeline) if per-medal granularity or per-minute
+farm benchmarks become a product requirement; `positionIds` (role-filtered
+aggregates) exists upstream and is the cheapest next improvement.

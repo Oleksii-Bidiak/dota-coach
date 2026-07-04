@@ -120,7 +120,7 @@ to the mean and matchmaking pull make causal claims dishonest).
       _(verified: core fair-play test)_
 - [x] Window/factor/selection logic is pure `packages/core` code with unit
       tests; API adds integration tests for the endpoint.
-      _(verified: 20 core tests + 12 api tests)_
+      _(verified: 17 core tests + 12 api tests)_
 
 ## Fair-play check
 

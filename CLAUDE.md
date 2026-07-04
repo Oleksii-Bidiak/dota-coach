@@ -82,6 +82,7 @@ pnpm lint                 # eslint + typecheck across workspace
 pnpm typecheck            # tsc --noEmit across workspace
 pnpm db:migrate           # drizzle migrations
 pnpm db:studio            # drizzle studio
+pnpm db:backup            # gzip pg_dump of the dev DB into backups/
 ```
 
 Always run `pnpm lint` and `pnpm test` before declaring a task done.
@@ -108,8 +109,8 @@ apps/mobile/    (future) Expo / React Native, reuses packages/core + ui.
 Path-scoped conventions live next to the code as `.claude/rules/*.md` and in
 subdirectory `CLAUDE.md` files (e.g. `packages/core/CLAUDE.md`).
 
-> Note on rules: path-scoped rules load when Claude *reads* a matching file, not
-> when it *creates* one (known gap). Creation-time-critical rules (like fair
+> Note on rules: path-scoped rules load when Claude _reads_ a matching file, not
+> when it _creates_ one (known gap). Creation-time-critical rules (like fair
 > play) stay in this file or in an unscoped rule so they're always present.
 
 ## Tooling preferences
@@ -123,6 +124,7 @@ subdirectory `CLAUDE.md` files (e.g. `packages/core/CLAUDE.md`).
 ## Context / compaction policy
 
 When compacting (`/compact`) or summarising this session, preserve:
+
 - any decision related to the **fair-play invariant**;
 - public API/endpoint and DB schema changes and their rationale;
 - the list of files modified and why;

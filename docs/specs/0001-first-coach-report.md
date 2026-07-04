@@ -67,9 +67,12 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
       parsed matches; a thin-data match returns fewer real insights plus a
       data-coverage note — it is **never** padded with invented insights.
       _(verified: `packages/core/src/analysis/analyze.test.ts`)_
-- [x] Benchmarks compare the player to their **own bracket and role** (a Legend
-      carry vs other Legend carries), verified by a unit test on the benchmark fn.
-      _(verified: `analyzeMatch` rejects cross-bracket/cross-hero benchmarks)_
+- [x] Benchmarks compare the player to their **own bracket-pair and hero** (a
+      Legend player vs the Legend+Ancient pool on the same hero — per-medal
+      granularity doesn't exist upstream, see the ADR-0005 addendum).
+      Role-filtering is not yet implemented (STRATZ `positionIds` is available;
+      ADR-0005 follow-up). _(verified: `analyzeMatch` rejects
+      cross-bracket/cross-hero benchmarks)_
 - [ ] No output is framed as live/in-match guidance (fair-play assertion test on
       report text + a `fair-play-reviewer` pass).
 - [x] Numbers are never fabricated: if a metric is absent from the data, the
@@ -97,10 +100,12 @@ involved in this slice.
 
 - **Source:** STRATZ `match(id)` + `match.players` (GPM, XPM, last hits, deaths,
   IMP, role), match average rank for `bracket`; benchmarks from bracket-filtered
-  `heroStats` aggregates (ADR-0005). Request only needed fields (skill
-  `stratz-graphql`). OpenDota fallback is deferred past v1a. STRATZ responses
-  are zod-validated at the edge in `packages/dota-client`; exact field names
-  are marked for verification on the first live run with a real token.
+  `heroStats` aggregates (ADR-0005 + its 2026-07-04 addendum: STRATZ aggregates
+  by bracket PAIR and carries no per-minute gold/XP, so farm/XP comparisons
+  degrade). Request only needed fields (skill `stratz-graphql`). OpenDota
+  fallback is deferred past v1a. STRATZ responses are zod-validated at the edge
+  in `packages/dota-client`; all field names were live-verified 2026-07-04
+  (re-check anytime with `pnpm --filter @dotacoach/dota-client verify:live`).
 - **Core types:** `Match`, `PlayerPerformance`, `Report`, `CoachInsight`,
   `Role`, `Bracket`; port `LlmCoach` (v1b).
 - **Infra:** Postgres — raw finished-match `jsonb` cached immutably, hero
