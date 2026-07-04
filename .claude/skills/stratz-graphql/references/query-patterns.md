@@ -11,17 +11,39 @@ before relying on them — STRATZ iterates fast and fields change.
 
 ## Field → core type mapping (fill in as you build)
 
-| use case            | STRATZ entry point (verify!)                                                     | core return type                  | live-verified                                          |
-| ------------------- | -------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------ |
-| match overview      | `match(id)`                                                                      | `Match`                           | no — zod-guarded in `stratz/queries.ts`                |
-| player performance  | `match.players` (+ optional `stats { lastHitsPerMinute, deathEvents { time } }`) | `PlayerPerformance`               | no — optional fields degrade gracefully                |
-| player recent games | `player(steamAccountId).matches(request: { take, lobbyTypeIds: [RANKED] })`      | `MatchSummary[]`                  | no                                                     |
-| hero benchmarks     | `heroStats.stats(heroIds, bracketIds)`                                           | `HeroBenchmark`                   | no — most uncertain shape; report degrades if it fails |
-| draft / picks-bans  | `match.pickBans`                                                                 | `DraftState`                      | not used yet                                           |
-| contribution score  | `match.players.imp`                                                              | part of `PlayerPerformance` (IMP) | no                                                     |
+| use case            | STRATZ entry point (live-verified)                                                     | core return type                  | live-verified                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| match overview      | `match(id)`                                                                            | `Match`                           | **yes** (2026-07-04)                                                                                    |
+| player performance  | `match.players` (+ optional `stats { lastHitsPerMinute, deathEvents { time } }`)       | `PlayerPerformance`               | **yes** (2026-07-04) — all stats fields 10/10 on a parsed match                                         |
+| player recent games | `player(steamAccountId).matches(request: { take, isParsed: true, lobbyTypeIds: [7] })` | `MatchSummary[]`                  | **yes** (2026-07-04) — `lobbyTypeIds` is `[Byte]`, **7 = RANKED**; `take ≤100` + `skip` paging verified |
+| hero benchmarks     | `heroStats.stats(heroIds, bracketBasicIds)`                                            | `HeroBenchmark`                   | **yes** (2026-07-04) — see caveats below                                                                |
+| draft / picks-bans  | `match.pickBans`                                                                       | `DraftState`                      | not used yet                                                                                            |
+| contribution score  | `match.players.imp`                                                                    | part of `PlayerPerformance` (IMP) | **yes** (2026-07-04)                                                                                    |
 
-> First run with a real `STRATZ_API_TOKEN`: if a query 400s, fix the field in
-> `packages/dota-client/src/stratz/queries.ts`, then flip the row to "yes".
+> Re-verify anytime with `pnpm --filter @dotacoach/dota-client verify:live`
+> (≤5 calls; optional `STRATZ_VERIFY_ACCOUNT=<steam32>`). If a query 400s, fix
+> the field in `packages/dota-client/src/stratz/queries.ts`, then update this
+> table.
+
+## Live findings (2026-07-04)
+
+- **Benchmarks aggregate by bracket PAIR** (`RankBracketBasicEnum`:
+  HERALD_GUARDIAN, CRUSADER_ARCHON, LEGEND_ANCIENT, DIVINE_IMMORTAL) — per-medal
+  aggregates don't exist upstream. The client maps our `Bracket` to its pair.
+- **No per-minute gold/XP in heroStats**: `goldPerMinute` returns null,
+  `experiencePerMinute` doesn't exist (`xp`/`networth` are per-game averages,
+  `time` = avg duration in minutes). Farm/XP benchmark comparisons degrade;
+  candidate follow-up: derive `cs/time` per-minute benchmarks honestly.
+- `heroStats.stats` also offers `positionIds` (role-filtered benchmarks —
+  ADR-0005 follow-up), `killContributionAverage`, `campsStacked`, `teamKills`
+  (future detectors).
+- **SPEC-0002 fields verified** on match summaries: `rank` (lobby average — a
+  usable medal-at-match-time proxy), `players.partyId` (null when solo),
+  `players.{goldPerMinute, position, imp}`; `steamAccount.seasonRank` is the
+  _current_ medal only.
+- Probe account with public ranked history: `106863163`. Pro accounts
+  (Arteezy/Miracle) surface mostly PRACTICE lobbies — don't use them to verify
+  ranked filters.
 
 ## Notes
 

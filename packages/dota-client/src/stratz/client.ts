@@ -12,6 +12,22 @@ import { heroBenchmarkResponseSchema } from "./schemas";
 const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
 const MAX_ATTEMPTS = 3;
 
+/**
+ * STRATZ aggregates hero benchmarks by bracket pair (RankBracketBasicEnum) —
+ * per-medal aggregates don't exist upstream, so e.g. a Legend player is
+ * benchmarked against the Legend+Ancient pool (live-verified 2026-07-04).
+ */
+const BRACKET_TO_BASIC_PAIR: Record<Bracket, string> = {
+  herald: "HERALD_GUARDIAN",
+  guardian: "HERALD_GUARDIAN",
+  crusader: "CRUSADER_ARCHON",
+  archon: "CRUSADER_ARCHON",
+  legend: "LEGEND_ANCIENT",
+  ancient: "LEGEND_ANCIENT",
+  divine: "DIVINE_IMMORTAL",
+  immortal: "DIVINE_IMMORTAL",
+};
+
 /** Vendor access configuration. Keys come from env — never hardcoded. */
 export interface DotaClientConfig {
   stratzApiToken: string;
@@ -85,9 +101,20 @@ export function createStratzClient(
         continue;
       }
       if (!response.ok) {
+        // GraphQL validation failures arrive as HTTP 400 with an errors body;
+        // surface the first message (summarized, never the raw payload) so a
+        // wrong field name is diagnosable from the error alone.
+        let detail = "";
+        try {
+          const body = (await response.json()) as GraphQLEnvelope;
+          const first = body.errors?.[0]?.message;
+          if (first !== undefined) detail = ` — ${first}`;
+        } catch {
+          // non-JSON body: keep the status-only message
+        }
         throw new DotaClientError(
           "VENDOR_ERROR",
-          `STRATZ responded with HTTP ${response.status}`,
+          `STRATZ responded with HTTP ${response.status}${detail}`,
         );
       }
 
@@ -129,7 +156,7 @@ export function createStratzClient(
     async fetchHeroBenchmarkRaw(heroId, bracket) {
       const data = await execute(HERO_BENCHMARK_QUERY, {
         heroIds: [heroId],
-        bracketIds: [bracket.toUpperCase()],
+        bracketBasicIds: [BRACKET_TO_BASIC_PAIR[bracket]],
       });
       // Fail fast before an unusable payload lands in the benchmarks cache.
       if (!heroBenchmarkResponseSchema.safeParse(data).success) {

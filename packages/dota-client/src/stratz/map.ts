@@ -173,9 +173,10 @@ export function mapStratzHeroBenchmark(
   );
   if (rows.length === 0) return undefined;
 
+  // No gpm/xpm here: STRATZ heroStats returns goldPerMinute as null and has
+  // no per-minute XP at all (live-verified 2026-07-04) — farm/XP detectors
+  // degrade to no-comparison instead of using a fabricated number.
   const fields = {
-    gpm: "goldPerMinute",
-    xpm: "experiencePerMinute",
     lastHits: "cs",
     kills: "kills",
     deaths: "deaths",

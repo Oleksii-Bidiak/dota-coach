@@ -1,0 +1,116 @@
+/**
+ * Live verification of the STRATZ queries in src/stratz/queries.ts.
+ *
+ * Usage: pnpm --filter @dotacoach/dota-client verify:live
+ * Optional: STRATZ_VERIFY_ACCOUNT=<steam32> to probe a specific account.
+ *
+ * Runs every production query against the real API using the token from the
+ * repo-root `.env.local` / `.env` and prints ONE compact line per query —
+ * raw payloads are never printed (they belong in the Postgres cache, not in
+ * a terminal or an AI context). After a green run, flip the "live-verified"
+ * rows in `.claude/skills/stratz-graphql/references/query-patterns.md`.
+ *
+ * Quota cost: ≤5 calls per run (default token: 10 000/day).
+ */
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+import {
+  createStratzClient,
+  mapStratzHeroBenchmark,
+  mapStratzMatch,
+} from "../src/index";
+import type { Bracket, MatchSummary } from "@dotacoach/core";
+
+// loadEnvFile never overrides already-set vars: real env wins, first file wins.
+for (const candidate of [
+  ".env.local",
+  ".env",
+  "../../.env.local",
+  "../../.env",
+]) {
+  const path = resolve(process.cwd(), candidate);
+  if (existsSync(path)) process.loadEnvFile(path);
+}
+
+const token = process.env["STRATZ_API_TOKEN"];
+if (token === undefined || token === "") {
+  console.error("FAIL: STRATZ_API_TOKEN not found in env / .env.local / .env");
+  process.exit(1);
+}
+
+/**
+ * Public probe accounts — the dota-analytics probe account first (verified
+ * public 2026-06-18), well-known public pro accounts as fallbacks. No
+ * personal data involved; we only need *some* account with parsed ranked
+ * matches to exercise the query shapes.
+ */
+const PROBE_ACCOUNTS = process.env["STRATZ_VERIFY_ACCOUNT"]
+  ? [Number(process.env["STRATZ_VERIFY_ACCOUNT"])]
+  : [70388657, 86745912, 105248644];
+
+const client = createStratzClient({ stratzApiToken: token });
+
+let failed = false;
+async function step(name: string, run: () => Promise<string>): Promise<void> {
+  try {
+    console.log(`PASS ${name}: ${await run()}`);
+  } catch (error) {
+    failed = true;
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`FAIL ${name}: ${message}`);
+  }
+}
+
+let matches: MatchSummary[] = [];
+await step("recent ranked matches", async () => {
+  let lastError: unknown;
+  for (const account of PROBE_ACCOUNTS) {
+    try {
+      matches = await client.fetchRecentRankedMatches(account, 5);
+      if (matches.length > 0) {
+        const first = matches[0]!;
+        return `account ${account}: ${matches.length} rows; latest hero ${first.heroId} ${first.won ? "WIN" : "LOSS"} ${Math.round(first.durationSeconds / 60)}min`;
+      }
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (lastError !== undefined) throw lastError;
+  throw new Error("query shape OK but no probe account returned rows");
+});
+
+let bracket: Bracket | undefined;
+let heroId: number | undefined;
+await step("match payload + mapping", async () => {
+  const matchId = matches[0]?.matchId;
+  if (matchId === undefined)
+    throw new Error("skipped: no match id from step 1");
+  const raw = await client.fetchMatchRaw(matchId);
+  const match = mapStratzMatch(raw);
+  bracket = match.bracket;
+  heroId = match.players[0]?.heroId;
+  const counted = (predicate: (p: (typeof match.players)[number]) => boolean) =>
+    `${match.players.filter(predicate).length}/${match.players.length}`;
+  return (
+    `match ${matchId}: ranked=${String(match.isRanked)}, bracket=${match.bracket ?? "?"}, ` +
+    `roles ${counted((p) => p.role !== undefined)}, ` +
+    `cs@10 ${counted((p) => p.lastHitsAtTen !== undefined)}, ` +
+    `deathTimes ${counted((p) => p.deathTimes !== undefined)}, ` +
+    `obsWards ${counted((p) => p.observerWardsPlaced !== undefined)}, ` +
+    `imp ${counted((p) => p.imp !== undefined)}`
+  );
+});
+
+await step("hero benchmark", async () => {
+  if (heroId === undefined) throw new Error("skipped: no hero from step 2");
+  const target = bracket ?? "legend";
+  const raw = await client.fetchHeroBenchmarkRaw(heroId, target);
+  const mapped = mapStratzHeroBenchmark(raw, heroId, target);
+  if (mapped === undefined) {
+    return `response shape OK for hero ${heroId} @ ${target}, but no usable rows (report degrades — spec-allowed)`;
+  }
+  return `hero ${heroId} @ ${target}: metrics [${Object.keys(mapped.metrics).join(", ")}], sample ${mapped.sampleSize ?? "?"}`;
+});
+
+process.exit(failed ? 1 : 0);

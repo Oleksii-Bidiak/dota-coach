@@ -177,9 +177,9 @@ describe("mapStratzHeroBenchmark", () => {
       {
         heroStats: {
           stats: [
-            { heroId: 1, matchCount: 100, goldPerMinute: 500, deaths: 8 },
-            { heroId: 1, matchCount: 300, goldPerMinute: 540, deaths: 6 },
-            { heroId: 2, matchCount: 900, goldPerMinute: 999 }, // other hero — ignored
+            { heroId: 1, matchCount: 100, cs: 150, deaths: 8 },
+            { heroId: 1, matchCount: 300, cs: 190, deaths: 6 },
+            { heroId: 2, matchCount: 900, cs: 999 }, // other hero — ignored
           ],
         },
       },
@@ -187,8 +187,11 @@ describe("mapStratzHeroBenchmark", () => {
       "legend",
     );
     expect(benchmark?.bracket).toBe("legend");
-    expect(benchmark?.metrics.gpm).toBe(530);
+    expect(benchmark?.metrics.lastHits).toBe(180);
     expect(benchmark?.metrics.deaths).toBe(6.5);
+    // Live-verified 2026-07-04: STRATZ heroStats carries no per-minute
+    // gold/XP — the mapper must not invent them.
+    expect(benchmark?.metrics.gpm).toBeUndefined();
     expect(benchmark?.metrics.xpm).toBeUndefined();
     expect(benchmark?.sampleSize).toBe(400);
   });

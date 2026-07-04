@@ -76,12 +76,15 @@ export const recentMatchesSchema = z.object({
     .nullish(),
 });
 
-/** One aggregate row; STRATZ may return several (e.g. per time window). */
+/**
+ * One aggregate row (HeroPositionTimeDetailType); STRATZ may return several.
+ * Live-verified 2026-07-04: there is NO per-minute XP field upstream (`xp` is
+ * an average total, not XPM) — so the benchmark carries no xpm metric and the
+ * XP detector degrades rather than compare against a fabricated number.
+ */
 export const heroStatsRowSchema = z.object({
   heroId: z.number(),
   matchCount: z.number().nullish(),
-  goldPerMinute: z.number().nullish(),
-  experiencePerMinute: z.number().nullish(),
   cs: z.number().nullish(),
   kills: z.number().nullish(),
   deaths: z.number().nullish(),

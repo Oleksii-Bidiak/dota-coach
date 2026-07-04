@@ -149,7 +149,7 @@ describe("createStratzClient — entities", () => {
     ).rejects.toMatchObject({ code: "VENDOR_ERROR" });
   });
 
-  it("passes the bracket as a STRATZ enum value", async () => {
+  it("maps the bracket to its STRATZ bracket pair (live-verified)", async () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse({ data: { heroStats: { stats: [] } } }),
     );
@@ -161,9 +161,10 @@ describe("createStratzClient — entities", () => {
       string,
       RequestInit,
     ];
+    // STRATZ aggregates benchmarks per bracket pair, not per medal.
     expect(JSON.parse(init.body as string).variables).toEqual({
       heroIds: [1],
-      bracketIds: ["LEGEND"],
+      bracketBasicIds: ["LEGEND_ANCIENT"],
     });
   });
 });
