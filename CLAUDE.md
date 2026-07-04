@@ -136,9 +136,12 @@ reading them inline. `/clear` between unrelated tasks.
 
 ## Where to look
 
+- **What's next (task queue)** → `docs/BACKLOG.md` — pick from the top,
+  move finished lines to Done with the commit hash
 - Architecture & portability seams → `docs/ARCHITECTURE.md`
 - Phased build plan → `docs/ROADMAP.md`
-- How we work (branching, commits, gates) → `docs/WORKFLOW.md`
+- Coachable skills ↔ data tiers → `docs/SKILL-CATALOG.md`
+- How we work (branching, commits, gates, AI sessions) → `docs/WORKFLOW.md`
 - Decisions log → `docs/adr/` · Feature specs → `docs/specs/`
 - Go-to-market / monetization → `docs/business/`
 - Domain knowledge (roles, lanes, terms) → skill `dota-domain`
