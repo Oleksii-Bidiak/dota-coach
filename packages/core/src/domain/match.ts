@@ -1,0 +1,62 @@
+import type { Bracket, Role } from "./player";
+
+/**
+ * One row in the "pick a match" list. Deliberately thin — enough to recognise
+ * the game (hero, result, when, how long), nothing more.
+ */
+export interface MatchSummary {
+  /** Dota match ids fit safely in a JS number (< 2^53). */
+  matchId: number;
+  heroId: number;
+  won: boolean;
+  durationSeconds: number;
+  /** Unix seconds of the match start. */
+  startDateTime: number;
+  kills: number;
+  deaths: number;
+  assists: number;
+}
+
+/**
+ * A single player's numbers for one finished match. Required fields are the
+ * aggregates every parsed match has; optional fields depend on how deeply the
+ * vendor parsed the match and MUST degrade gracefully downstream — an absent
+ * metric is omitted from the report, never guessed (spec 0001).
+ */
+export interface PlayerPerformance {
+  steamAccountId: number;
+  heroId: number;
+  isRadiant: boolean;
+  won: boolean;
+  /** Position resolved by the vendor; absent when the match is too shallowly parsed. */
+  role?: Role;
+  kills: number;
+  deaths: number;
+  assists: number;
+  goldPerMinute: number;
+  experiencePerMinute: number;
+  lastHits: number;
+  denies: number;
+  networth?: number;
+  heroDamage?: number;
+  towerDamage?: number;
+  /** STRATZ Individual Match Performance, −100..100. Headline only — pair with evidence. */
+  imp?: number;
+  /** Cumulative last hits at the 10:00 mark (laning economy). */
+  lastHitsAtTen?: number;
+  /** Match-clock seconds of each death, ascending. */
+  deathTimes?: number[];
+  observerWardsPlaced?: number;
+}
+
+/** A finished match with all ten performances, mapped from the vendor at the edge. */
+export interface Match {
+  matchId: number;
+  didRadiantWin: boolean;
+  durationSeconds: number;
+  /** Unix seconds of the match start. */
+  startDateTime: number;
+  /** Bracket derived from the match's average rank; absent for uncalibrated lobbies. */
+  bracket?: Bracket;
+  players: PlayerPerformance[];
+}
