@@ -12,10 +12,16 @@ your bracket+role). v1b (auth + LLM narrative) is next. See `docs/ROADMAP.md`.
 
 ```bash
 pnpm install
-cp .env.example .env        # fill in STRATZ_API_TOKEN (data routes 503 without it)
-docker compose up -d        # Postgres vendor cache (dev falls back to in-memory)
+cp .env.example .env.local  # fill in STRATZ_API_TOKEN (data routes 503 without it)
+                            # and DATABASE_URL=postgres://dotacoach:dotacoach@localhost:5433/dotacoach
+docker compose up -d        # Postgres vendor cache on host port 5433 (5432 is
+                            # often taken by other local Postgres instances)
+pnpm db:migrate             # apply schema
 pnpm dev                    # api on :3001, web on :5173 (proxies /api)
 ```
+
+The api loads `.env.local` / `.env` from the app dir or repo root at boot;
+real environment variables always win.
 
 Open http://localhost:5173 — enter your Steam account ID and pick a match.
 
@@ -28,6 +34,7 @@ pnpm test         # unit tests (vitest)
 pnpm lint         # eslint + typecheck across the workspace
 pnpm db:migrate   # drizzle migrations (apps/api)
 pnpm db:studio    # drizzle studio
+pnpm db:backup    # gzip pg_dump of the dev DB into backups/ (never use `docker compose down -v`!)
 ```
 
 ## Layout

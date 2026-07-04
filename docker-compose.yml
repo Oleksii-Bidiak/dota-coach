@@ -6,7 +6,9 @@ services:
       POSTGRES_PASSWORD: dotacoach
       POSTGRES_DB: dotacoach
     ports:
-      - "5432:5432"
+      # Host port 5433: 5432 is commonly taken by other local Postgres
+      # instances (e.g. another project's container).
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
