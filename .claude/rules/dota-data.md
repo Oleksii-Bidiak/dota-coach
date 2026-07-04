@@ -17,6 +17,10 @@ their data as the source of truth for MVP (no local replay parsing yet).
 - Every public function returns **domain types from `packages/core`**, not raw
   vendor JSON. Map at the edge so the rest of the app never depends on vendor
   shapes (and we can swap to a local parser later without ripple).
+  - **One sanctioned exception (ADR-0006):** `fetch*Raw` functions return the
+    raw payload so `apps/api` can store it in the Postgres jsonb cache, then
+    map it with the exported `mapStratz*` functions. Raw payloads go straight
+    into the cache — never into business logic.
 - All network errors are typed and retried with backoff; never throw raw vendor
   errors upward.
 - This package is **server-side only**. It must never be imported by `apps/web`.

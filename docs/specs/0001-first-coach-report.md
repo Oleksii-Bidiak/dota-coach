@@ -60,25 +60,29 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 
 - [ ] Given a valid Steam ID with ≥1 parsed ranked match, when the user links,
       then their recent ranked matches list renders within the loading budget.
-- [ ] Given a selected ranked match, when a report is requested, then a `Report`
+- [x] Given a selected ranked match, when a report is requested, then a `Report`
       is returned with: 4–7 insights, ≥1 `severity:"strength"`, exactly one
       `nextGameFocus`, and every insight has non-empty `evidence` referencing that
       match (timestamps or a real metric). The 4-insight floor applies to fully
       parsed matches; a thin-data match returns fewer real insights plus a
       data-coverage note — it is **never** padded with invented insights.
-- [ ] Benchmarks compare the player to their **own bracket and role** (a Legend
+      _(verified: `packages/core/src/analysis/analyze.test.ts`)_
+- [x] Benchmarks compare the player to their **own bracket and role** (a Legend
       carry vs other Legend carries), verified by a unit test on the benchmark fn.
+      _(verified: `analyzeMatch` rejects cross-bracket/cross-hero benchmarks)_
 - [ ] No output is framed as live/in-match guidance (fair-play assertion test on
       report text + a `fair-play-reviewer` pass).
-- [ ] Numbers are never fabricated: if a metric is absent from the data, the
+- [x] Numbers are never fabricated: if a metric is absent from the data, the
       report omits it or states it's unavailable (test with a stripped fixture).
+      _(verified: stripped-fixture tests in core and api)_
 - [ ] **Groundedness (per ADR-0004):** every insight maps to a computed finding
       from the deterministic analysis layer; an automated check rejects any claim
       not backed by a finding. The LLM phrases findings — it does not author new
       facts or advice. _(v1b — in v1a insights ARE the findings, grounded by
       construction.)_
-- [ ] Findings are produced by pure functions in `packages/core` (phase split,
+- [x] Findings are produced by pure functions in `packages/core` (phase split,
       benchmark deltas, event tagging) and unit-tested independently of the LLM.
+      _(verified: 35 unit tests, no I/O in the package)_
 - [ ] Provider is swappable: the same report flow runs against the Local
       (Ollama) adapter in test and the Anthropic adapter via config (per
       ADR-0002). _(v1b)_

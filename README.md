@@ -4,19 +4,20 @@ Honest, **post-match** AI coaching for Dota 2: every match becomes a specific
 lesson and a measurable next step. No live in-match assistance, ever — see the
 fair-play invariant in `CLAUDE.md`.
 
-**Status:** Phase 0 (foundation) — monorepo skeleton with a working web ⇄ api
-round-trip. See `docs/ROADMAP.md` for what lands next.
+**Status:** Phase 1, spec 0001 **v1a** shipped — enter a Steam account ID, pick
+a recent ranked match, get a deterministic coach report (benchmarked against
+your bracket+role). v1b (auth + LLM narrative) is next. See `docs/ROADMAP.md`.
 
 ## Quickstart
 
 ```bash
 pnpm install
-cp .env.example .env        # fill in STRATZ_API_TOKEN when slice 1 lands
-docker compose up -d        # Postgres (not required for the Phase 0 skeleton)
+cp .env.example .env        # fill in STRATZ_API_TOKEN (data routes 503 without it)
+docker compose up -d        # Postgres vendor cache (dev falls back to in-memory)
 pnpm dev                    # api on :3001, web on :5173 (proxies /api)
 ```
 
-Open http://localhost:5173 — the page shows the API health round-trip.
+Open http://localhost:5173 — enter your Steam account ID and pick a match.
 
 ## Commands
 

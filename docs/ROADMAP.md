@@ -16,8 +16,9 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
   `apps/web` + `apps/api` skeletons. (`packages/ui` is created with the first
   shared component — no empty shells.)
 - Postgres + Drizzle; caching lives in Postgres for the MVP (ADR-0006, Redis
-  deferred). CI (lint + typecheck + test). Token auth lands with Phase 1
-  slice 1, where the first protected endpoint appears.
+  deferred). CI (lint + typecheck + test). Token auth lands with spec 0001
+  **v1b** (the v1a tracer slice shipped deliberately auth-less — see the spec's
+  slicing note).
 - Claude Code config (this `.claude/` setup) wired and verified with `/hooks`,
   `/context`, `/memory`.
 - Docs scaffolding in place: `WORKFLOW.md`, `adr/` (ADR-0001), `specs/TEMPLATE`,
@@ -25,6 +26,10 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 - **Gate:** `pnpm dev` runs web+api; a stub endpoint round-trips; CI green.
 
 ## Phase 1 — MVP (the core loop)
+
+> **Status (2026-07-04):** slices 1 & 3 shipped as spec 0001 **v1a** — auth-less
+> Steam ID entry → ranked match list → deterministic coach report. **v1b**
+> (bearer auth + LLM-phrased narrative over the same findings) is next.
 
 Vertical slices, in order:
 

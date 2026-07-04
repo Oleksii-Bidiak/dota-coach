@@ -50,3 +50,13 @@ API where an in-DB cache becomes a bottleneck.
   MVP concern).
 - Revisit when: any trigger above fires. The repository-module seam keeps the
   migration cheap.
+
+## Addendum (2026-07-04): dev-only in-memory fallback
+
+`apps/api`'s `buildDeps` falls back to an in-memory `VendorCache` when
+`DATABASE_URL` is unset, logging a boot warning (`apps/api/src/server.ts`).
+This narrows, not reverses, the rejected "in-process memory cache" alternative:
+it exists solely so `pnpm dev` runs without a live Postgres container, never
+survives a restart, and is never selected once `DATABASE_URL` is set — i.e.
+never in any deployed environment. If the memory fallback ever gets relied on
+beyond local dev, treat that as a trigger to revisit this ADR.
