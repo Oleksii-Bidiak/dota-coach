@@ -4,7 +4,7 @@ import { buildApp, type AppDeps } from "./app";
 import { createMemoryVendorCache } from "./cache/vendorCache";
 import { createPostgresVendorCache } from "./cache/postgresVendorCache";
 import { createDb } from "./db";
-import { loadEnv, type Env } from "./env";
+import { loadEnv, loadEnvFiles, type Env } from "./env";
 
 function buildDeps(env: Env): AppDeps | undefined {
   if (env.STRATZ_API_TOKEN === undefined) return undefined;
@@ -17,6 +17,7 @@ function buildDeps(env: Env): AppDeps | undefined {
   };
 }
 
+loadEnvFiles();
 const env = loadEnv();
 const deps = buildDeps(env);
 const app = buildApp({ logger: true, deps });
