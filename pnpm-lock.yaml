@@ -76,6 +76,9 @@ importers:
       '@dotacoach/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@dotacoach/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@tailwindcss/vite':
         specifier: ^4.1.0
         version: 4.3.2(vite@7.3.6(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.22.5))
