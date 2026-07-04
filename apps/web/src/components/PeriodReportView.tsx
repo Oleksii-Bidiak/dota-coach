@@ -29,7 +29,7 @@ function WindowCard({ window }: { window: PeriodWindow }) {
       <p className="text-xs opacity-70">
         {formatDate(window.startDateTime)} – {formatDate(window.endDateTime)} ·{" "}
         {window.games} games
-        {window.bracket !== undefined && ` · ${window.bracket}`}
+        {window.bracket !== undefined && ` · ${window.bracket} (lobby avg)`}
       </p>
     </div>
   );

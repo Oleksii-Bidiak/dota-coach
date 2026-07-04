@@ -50,8 +50,10 @@ const STEAM32_MAX = 4294967295n;
  * `undefined` when nothing usable is found — never guesses.
  */
 export function parseSteamAccountId(input: string): number | undefined {
+  // Query strings / fragments can carry unrelated digits (?date=20260704).
+  const path = input.trim().split(/[?#]/)[0] ?? "";
   // The id is the last run of 6+ digits (profile URLs may carry other digits).
-  const runs = input.trim().match(/\d{6,}/g);
+  const runs = path.match(/\d{6,}/g);
   const digits = runs?.[runs.length - 1];
   if (digits === undefined) return undefined;
   let value: bigint;

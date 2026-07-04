@@ -51,6 +51,14 @@ describe("parseSteamAccountId", () => {
     );
   });
 
+  it("ignores digits in query strings and fragments", () => {
+    expect(
+      parseSteamAccountId(
+        "https://www.dotabuff.com/players/86745912?date=20260704",
+      ),
+    ).toBe(86745912);
+  });
+
   it("returns undefined for garbage instead of guessing", () => {
     expect(parseSteamAccountId("")).toBeUndefined();
     expect(parseSteamAccountId("my profile")).toBeUndefined();

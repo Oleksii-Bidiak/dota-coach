@@ -83,7 +83,6 @@ export const recentMatchesSchema = z.object({
  */
 export const historyMatchSchema = z.object({
   id: z.number(),
-  didRadiantWin: z.boolean(),
   durationSeconds: z.number(),
   startDateTime: z.number(),
   /** Lobby average rank tier (e.g. 54); null on uncalibrated lobbies. */

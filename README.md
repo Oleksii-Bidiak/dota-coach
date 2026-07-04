@@ -4,9 +4,12 @@ Honest, **post-match** AI coaching for Dota 2: every match becomes a specific
 lesson and a measurable next step. No live in-match assistance, ever — see the
 fair-play invariant in `CLAUDE.md`.
 
-**Status:** Phase 1, spec 0001 **v1a** shipped — enter a Steam account ID, pick
-a recent ranked match, get a deterministic coach report (benchmarked against
-your bracket+role). v1b (auth + LLM narrative) is next. See `docs/ROADMAP.md`.
+**Status:** Phase 1 — spec 0001 **v1a** shipped (enter a Steam account ID /
+Steam64 / profile URL, pick a recent ranked match, get a deterministic coach
+report benchmarked against your bracket) and spec **0002** shipped (period
+analysis: your best vs worst stretch of ranked games → habit-level findings +
+one development focus). STRATZ queries are live-verified. v1b (auth + LLM
+narrative) is next. See `docs/ROADMAP.md`.
 
 ## Quickstart
 

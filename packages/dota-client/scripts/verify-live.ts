@@ -17,6 +17,7 @@ import { resolve } from "node:path";
 
 import {
   createStratzClient,
+  DotaClientError,
   mapStratzHeroBenchmark,
   mapStratzMatch,
   mapStratzMatchFacts,
@@ -58,7 +59,11 @@ async function step(name: string, run: () => Promise<string>): Promise<void> {
     console.log(`PASS ${name}: ${await run()}`);
   } catch (error) {
     failed = true;
-    const message = error instanceof Error ? error.message : String(error);
+    let message = error instanceof Error ? error.message : String(error);
+    // The vendor diagnostic lives in `detail` — essential here, log-only in prod.
+    if (error instanceof DotaClientError && error.detail !== undefined) {
+      message += ` — ${error.detail}`;
+    }
     console.error(`FAIL ${name}: ${message}`);
   }
 }

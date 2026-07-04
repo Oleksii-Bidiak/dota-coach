@@ -42,9 +42,8 @@ export class PeriodAnalysisError extends Error {
 
 export interface PeriodAnalysisOptions {
   /**
-   * Minutes to add to UTC to get the player's wall clock (the api passes the
-   * server's offset — same machine as the player in the MVP). Without it the
-   * night-games split falls back to UTC.
+   * Minutes to add to UTC to get the player's wall clock (the web app sends
+   * the browser's offset). Without it the night-games split falls back to UTC.
    */
   timezoneOffsetMinutes?: number;
 }
@@ -149,7 +148,7 @@ function heroPool(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
         Math.abs(b.topShare - w.topShare),
         Math.abs(b.distinct - w.distinct) / best.length,
       ),
-      focus: `Next 10 ranked games: stick to at most 3 heroes — your best stretch ran on ${b.distinct}.`,
+      focus: `Next 10 ranked games: stick to at most ${b.distinct} heroes — the pool your best stretch ran on.`,
     },
   };
 }
@@ -249,7 +248,8 @@ function sessionCadence(
 function partyShare(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
   const describe = (facts: MatchFacts[]) => {
     const known = facts.filter((f) => f.inParty !== undefined);
-    if (known.length === 0) return undefined;
+    // Same bar as the other factors: at least half the window must carry data.
+    if (known.length * 2 < facts.length) return undefined;
     return {
       share: known.filter((f) => f.inParty === true).length / known.length,
       sample: known.length,

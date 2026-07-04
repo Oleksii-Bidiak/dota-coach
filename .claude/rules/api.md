@@ -17,6 +17,11 @@ globs: apps/api/**/*.ts
   benchmarks carry `fetched_at` and refresh on staleness. Redis only when an
   ADR-0006 trigger fires. Caching is both a cost control and a courtesy to
   free APIs.
+- Every outgoing vendor call goes through the daily call budget
+  (`src/budget/callBudget.ts`, `STRATZ_DAILY_CALL_BUDGET`): free vendor tiers
+  can silently roll into paid ones, so calls past the cap are refused (429
+  `QUOTA_BUDGET`), never silently made. Bulk fetch loops stay sequential —
+  never burst-parallel against a shared free API.
 - Auth via bearer tokens (not cookie-only) so native clients work later.
 - Keep handlers thin: parse → call core/service → shape response. Logic lives in
   `packages/core` or service modules, not in routes.

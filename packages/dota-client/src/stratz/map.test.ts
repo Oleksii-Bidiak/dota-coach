@@ -175,7 +175,6 @@ describe("mapStratzRecentMatches", () => {
 describe("mapStratzMatchFacts", () => {
   const rawHistoryRow = (overrides: Record<string, unknown> = {}) => ({
     id: 8_900_000_001,
-    didRadiantWin: false,
     durationSeconds: 2650,
     startDateTime: 1751600000,
     rank: 63,

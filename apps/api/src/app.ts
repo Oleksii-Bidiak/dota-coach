@@ -72,8 +72,12 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       );
   });
 
-  app.setErrorHandler((error, _request, reply) => {
+  app.setErrorHandler((error, request, reply) => {
     if (error instanceof DotaClientError) {
+      if (error.detail !== undefined) {
+        // Vendor diagnostics go to the log; the envelope stays generic.
+        request.log.warn(`vendor detail: ${error.detail}`);
+      }
       void reply
         .status(DOTA_CLIENT_STATUS[error.code])
         .send(envelope(error.code, error.message));

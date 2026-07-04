@@ -42,6 +42,8 @@ export async function generatePeriodReport(
     steamAccountId,
     historySize,
   );
+  // By design, a larger historySize alone does NOT top up an already-usable
+  // cache — that keeps repeats at zero vendor calls; `refresh` re-pages.
   if (rawRows.length < MIN_HISTORY_GAMES || request.refresh === true) {
     await ingestHistory(deps, steamAccountId, historySize);
     rawRows = await deps.cache.getPlayerSummaries(steamAccountId, historySize);

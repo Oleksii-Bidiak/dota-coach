@@ -30,7 +30,6 @@ function rawHistoryRow(index: number, overrides: Record<string, unknown> = {}) {
   };
   return {
     id: 8_000_000_000 + index,
-    didRadiantWin: true,
     durationSeconds: 2400,
     startDateTime: T0 + index * 6 * HOUR,
     rank: 54,
@@ -150,6 +149,24 @@ describe("POST /api/period-reports", () => {
     );
     expect(history.mock.calls.length).toBe(historyCalls);
     expect(deep.mock.calls.length).toBe(deepCalls);
+  });
+
+  it("ingests a long history in ≤ ceil(historySize/100) page calls (SPEC-0002)", async () => {
+    // 250 rows: strong first hundred, weak tail — windows stay distinguishable.
+    const long = Array.from({ length: 250 }, (_, i) =>
+      rawHistoryRow(i, {
+        player: { isVictory: i < 100 ? i % 10 < 7 : i % 10 < 3 },
+      }),
+    ).reverse();
+    const { deps, history } = buildDeps(long);
+    const app = buildApp({ deps });
+
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      historySize: 200,
+    });
+    expect(response.statusCode).toBe(200);
+    expect(history.mock.calls.length).toBe(2); // 2 × take:100, no more
   });
 
   it("re-pages the history when refresh is requested", async () => {

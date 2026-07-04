@@ -114,28 +114,30 @@ export function createStratzClient(
       }
       if (!response.ok) {
         // GraphQL validation failures arrive as HTTP 400 with an errors body;
-        // surface the first message (summarized, never the raw payload) so a
-        // wrong field name is diagnosable from the error alone.
-        let detail = "";
+        // keep the first message as `detail` (logs / verify:live only) so a
+        // wrong field name stays diagnosable — the client-facing message
+        // never carries vendor text (rule: api.md).
+        let detail: string | undefined;
         try {
           const body = (await response.json()) as GraphQLEnvelope;
-          const first = body.errors?.[0]?.message;
-          if (first !== undefined) detail = ` — ${first}`;
+          detail = body.errors?.[0]?.message;
         } catch {
-          // non-JSON body: keep the status-only message
+          // non-JSON body: no detail to keep
         }
         throw new DotaClientError(
           "VENDOR_ERROR",
-          `STRATZ responded with HTTP ${response.status}${detail}`,
+          `STRATZ responded with HTTP ${response.status}`,
+          detail,
         );
       }
 
       const envelope = (await response.json()) as GraphQLEnvelope;
       if (envelope.errors !== undefined && envelope.errors.length > 0) {
-        // Summarised message only; the vendor's raw error never travels upward.
+        // Vendor text stays in `detail` (logs only), never in the message.
         throw new DotaClientError(
           "VENDOR_ERROR",
-          `STRATZ rejected the query: ${envelope.errors[0]?.message ?? "unknown error"}`,
+          "STRATZ rejected the query",
+          envelope.errors[0]?.message,
         );
       }
       return envelope.data;

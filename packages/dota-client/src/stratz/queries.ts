@@ -86,7 +86,6 @@ export const PLAYER_MATCH_HISTORY_QUERY = /* GraphQL */ `
     player(steamAccountId: $steamAccountId) {
       matches(request: { take: $take, skip: $skip, lobbyTypeIds: [7] }) {
         id
-        didRadiantWin
         durationSeconds
         startDateTime
         rank

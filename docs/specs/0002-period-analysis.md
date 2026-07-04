@@ -1,6 +1,7 @@
 # Spec: 0002 — Period analysis (best/worst window → habit findings)
 
-- **Status:** draft — for founder review
+- **Status:** implemented (approved by founder + shipped 2026-07-04; deviations
+  from the draft are recorded inline as _[implemented as]_ notes)
 - **Owner:** founder
 - **Related:** ROADMAP Phase 1 (slices 2 & 4); SPEC-0001 (report pipeline);
   ADR-0004 (grounding), ADR-0005 (bracket benchmarks), ADR-0006 (Postgres
@@ -24,10 +25,13 @@ and named as such — never as MMR deltas.
 ## Scope
 
 - **In:** ingest a player's ranked-match history (summaries) into the existing
-  Postgres vendor cache plus a derived `player_match_facts` table; detect the
-  best and worst windows; compare a **pre-registered factor list** between
-  them; return a `PeriodReport` (habit findings + exactly one development
-  focus); render it in the web app.
+  Postgres vendor cache; detect the best and worst windows; compare a
+  **pre-registered factor list** between them; return a `PeriodReport` (habit
+  findings + exactly one development focus); render it in the web app.
+  _[implemented as:_ raw rows land in `player_match_summaries` and MatchFacts
+  are mapped in-process per request — the draft's derived `player_match_facts`
+  SQL table is deferred until SQL-side aggregation is actually needed
+  (Simplicity First; ~500 rows map in milliseconds)._]_
 - **Out:** per-match MMR claims; tilt/mental-health framing (cadence facts
   only, no clinical language); scheduled/automatic re-ingest (manual refresh
   in this slice); per-minute time-series detectors (Phase 2); team/multi-player
@@ -44,7 +48,11 @@ and named as such — never as MMR deltas.
   `PeriodReport` returned and rendered.
 - **Output — `PeriodReport`:**
   - `windows`: best and worst, each with date range, games count, winrate,
-    and medal at the window edges when resolvable (omitted otherwise).
+    and a bracket when resolvable (omitted otherwise). _[implemented as:_ the
+    bracket is the median **lobby-average rank** of the window's matches
+    (live verification showed STRATZ has no historical per-match player
+    medal — `seasonRank` is current-only), and the UI labels it "lobby avg"
+    so it is never mistaken for the player's own medal._]_
   - `findings[]` (2–6): each names a factor from the pre-registered list,
     gives its value in both windows **with sample sizes**, and is phrased as a
     correlation/hypothesis ("у найкращому вікні… у найгіршому…"), never as a
@@ -85,26 +93,34 @@ to the mean and matchmaking pull make causal claims dishonest).
 
 ## Acceptance criteria (testable)
 
-- [ ] Given ≥60 cached ranked matches, when analysis runs, then both windows
+- [x] Given ≥60 cached ranked matches, when analysis runs, then both windows
       have ≥15 games, findings number 2–6, each finding carries both windows'
       values and sample sizes, and exactly one `developmentFocus` is returned.
-      (unit tests on window selection + selection logic)
-- [ ] Finding ids are a subset of the pre-registered factor list — a test
+      _(verified: `packages/core/src/analysis/period.test.ts`)_
+- [x] Finding ids are a subset of the pre-registered factor list — a test
       enumerates allowed ids and fails on anything new. (anti-fishing pin)
-- [ ] Given a uniform-winrate fixture, the API responds 422
-      `WINDOWS_INDISTINGUISHABLE`; no findings are fabricated. (integration test)
-- [ ] Given a fixture missing a factor's data (no party flag), that factor is
+      _(verified: "only uses factors from the pre-registered list")_
+- [x] Given a uniform-winrate fixture, the API responds 422
+      `WINDOWS_INDISTINGUISHABLE`; no findings are fabricated.
+      _(verified: `apps/api/src/routes/periodRoutes.test.ts`)_
+- [x] Given a fixture missing a factor's data (no party flag), that factor is
       absent from findings and named in `dataCoverage`. (stripped-fixture test)
-- [ ] Repeat analysis of an already-ingested player performs **zero** vendor
-      calls (integration test with a counting fake client); first ingest of a
-      500-match history performs ≤ ceil(500/100) summary calls plus deep
+      _(verified: core "degraded data" suite)_
+- [x] Repeat analysis of an already-ingested player performs **zero** vendor
+      calls; ingest pages ≤ ceil(historySize/100) summary calls plus deep
       fetches only for matches inside the two windows.
-- [ ] `player_match_facts` is rebuildable from the raw jsonb cache alone
-      (rebuild test) — the DB stays fully recoverable.
-- [ ] Fair-play wording assertion (same regex family as SPEC-0001) passes on
+      _(verified: api integration tests with a counting fake client; live
+      smoke 2026-07-04: first run 42 calls / 14s, repeat 0 calls / 0.1s)_
+- [x] Facts stay rebuildable from the raw jsonb cache alone — the DB stays
+      fully recoverable. _(holds by construction: MatchFacts are mapped
+      in-process from `player_match_summaries` rows on every request; there
+      is no derived table to drift)_
+- [x] Fair-play wording assertion (same regex family as SPEC-0001) passes on
       the period-report text; no live/in-match framing.
-- [ ] Window/factor/selection logic is pure `packages/core` code with unit
+      _(verified: core fair-play test)_
+- [x] Window/factor/selection logic is pure `packages/core` code with unit
       tests; API adds integration tests for the endpoint.
+      _(verified: 20 core tests + 12 api tests)_
 
 ## Fair-play check
 
@@ -114,26 +130,36 @@ between-match habit change. Green zone.
 
 ## Data & dependencies
 
-- **STRATZ (primary):** `player.matches` paged summaries (~100/call — verify
-  live); existing match payload query for deep fetches inside windows; medal
-  via per-match seasonRank if available (verify live; degrade to winrate-only
-  windows). Default-token quota envelope: 20/s · 250/min · 2000/h · 10000/day;
-  a client-side limiter (~150/min) keeps bulk ingest under the per-minute cap
-  and interactive requests take priority over ingest.
+- **STRATZ (primary):** `player.matches` paged summaries (take ≤100/call +
+  `skip` — live-verified 2026-07-04); existing match payload query for deep
+  fetches inside windows; per-match `rank` (lobby average) as the bracket
+  proxy. Default-token quota envelope: 20/s · 250/min · 2000/h · 10000/day.
+  _[implemented as:_ quota protection is a **hard daily budget**
+  (`STRATZ_DAILY_CALL_BUDGET`, default 8000, counted per UTC day in
+  `vendor_call_counters`, retries included; exhaustion → 429 `QUOTA_BUDGET`)
+  plus strictly sequential ingest/enrichment fetches. A per-minute limiter
+  with interactive-priority queueing is deferred until background ingest
+  actually competes with interactive traffic._]_
 - **OpenDota (verified probe 2026-06-18, `../dota-analytics/docs/opendota_probe.md`):**
   fallback and Phase-2 time-series source (`lh_t`, `gold_t`/`xp_t`,
   `teamfights`, `purchase_log`, `obs_log`, `lane_efficiency_pct`); parsed-only
   fields need `POST /request/{match_id}` + polling — deferred past this slice.
-- **DB:** new `player_match_facts` table, one row per player-match (steam
-  account id, match id, hero id, role, won, started_at, duration, gpm,
-  cs@10, deaths, kill participation, party flag?, medal?), extracted from the
-  cached jsonb at ingest; exists so window/factor analysis is a SQL/pure-fn
-  pass over typed columns instead of re-parsing jsonb. Derived data only —
-  raw jsonb cache stays the source of truth (ADR-0006).
+- **DB:** new `player_match_summaries` table — one raw jsonb row per
+  (player, match), immutable, first write wins (ADR-0006 spirit); MatchFacts
+  are mapped from these rows in-process per request. The draft's derived
+  `player_match_facts` typed table is **deferred**: ~500 rows map in
+  milliseconds, and a derived table would only earn its keep once SQL-side
+  aggregation across many players is needed. Plus `vendor_call_counters`
+  for the daily call budget.
 - **Core types:** `MatchFacts`, `PeriodWindow`, `PeriodFinding`,
   `PeriodReport`.
-- **API:** `POST /api/period-reports` `{ steamAccountId, historySize? }` →
-  `PeriodReport`; reuses SPEC-0001 error envelope and deps injection.
+- **API:** `POST /api/period-reports`
+  `{ steamAccountId, historySize?, refresh?, timezoneOffsetMinutes? }` →
+  `{ report: PeriodReport }`; reuses SPEC-0001 error envelope and deps
+  injection. `refresh` forces a re-page of the history (a larger
+  `historySize` alone never tops up a usable cache — that guarantee is what
+  keeps repeats at zero vendor calls); the timezone offset feeds the
+  night-games split.
 
 ## Non-goals / future
 
