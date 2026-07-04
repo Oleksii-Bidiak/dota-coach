@@ -38,3 +38,29 @@ export function bracketFromRankTier(
   if (medal < 1) return undefined;
   return BRACKETS[medal - 1];
 }
+
+/** Steam64 = Steam32 + this offset; Steam64 ids exceed 2^53, hence BigInt. */
+const STEAM64_OFFSET = 76561197960265728n;
+/** Steam32 account ids are unsigned 32-bit. */
+const STEAM32_MAX = 4294967295n;
+
+/**
+ * Extracts a Steam32 account id from whatever a player pastes: a Steam32 id,
+ * a Steam64 id, or a profile URL (steamcommunity/Dotabuff/STRATZ). Returns
+ * `undefined` when nothing usable is found — never guesses.
+ */
+export function parseSteamAccountId(input: string): number | undefined {
+  // The id is the last run of 6+ digits (profile URLs may carry other digits).
+  const runs = input.trim().match(/\d{6,}/g);
+  const digits = runs?.[runs.length - 1];
+  if (digits === undefined) return undefined;
+  let value: bigint;
+  try {
+    value = BigInt(digits);
+  } catch {
+    return undefined;
+  }
+  if (value >= STEAM64_OFFSET) value -= STEAM64_OFFSET;
+  if (value <= 0n || value > STEAM32_MAX) return undefined;
+  return Number(value);
+}

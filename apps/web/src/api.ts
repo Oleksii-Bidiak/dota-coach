@@ -1,4 +1,4 @@
-import type { MatchSummary, Report } from "@dotacoach/core";
+import type { MatchSummary, PeriodReport, Report } from "@dotacoach/core";
 
 /** The api's uniform error envelope, surfaced as a typed error. */
 export class ApiError extends Error {
@@ -48,6 +48,23 @@ export async function requestReport(
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ steamAccountId, matchId }),
+  });
+  return data.report;
+}
+
+export async function requestPeriodReport(
+  steamAccountId: number,
+  options: { refresh?: boolean } = {},
+): Promise<PeriodReport> {
+  const data = await request<{ report: PeriodReport }>("/api/period-reports", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      steamAccountId,
+      refresh: options.refresh ?? false,
+      // getTimezoneOffset is UTC−local; the api wants minutes to ADD to UTC.
+      timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
+    }),
   });
   return data.report;
 }

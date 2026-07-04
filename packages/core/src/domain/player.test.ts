@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bracketFromRankTier } from "./player";
+import { bracketFromRankTier, parseSteamAccountId } from "./player";
 
 describe("bracketFromRankTier", () => {
   it("maps each medal digit to its bracket", () => {
@@ -24,5 +24,37 @@ describe("bracketFromRankTier", () => {
     expect(bracketFromRankTier(5)).toBeUndefined();
     expect(bracketFromRankTier(90)).toBeUndefined();
     expect(bracketFromRankTier(-20)).toBeUndefined();
+  });
+});
+
+describe("parseSteamAccountId", () => {
+  it("passes a Steam32 id through", () => {
+    expect(parseSteamAccountId("86745912")).toBe(86745912);
+    expect(parseSteamAccountId("  106863163  ")).toBe(106863163);
+  });
+
+  it("converts a Steam64 id (needs BigInt — above 2^53)", () => {
+    expect(parseSteamAccountId("76561198047011640")).toBe(86745912);
+  });
+
+  it("extracts the id from profile URLs", () => {
+    expect(
+      parseSteamAccountId(
+        "https://steamcommunity.com/profiles/76561198047011640",
+      ),
+    ).toBe(86745912);
+    expect(
+      parseSteamAccountId("https://www.dotabuff.com/players/86745912"),
+    ).toBe(86745912);
+    expect(parseSteamAccountId("https://stratz.com/players/106863163")).toBe(
+      106863163,
+    );
+  });
+
+  it("returns undefined for garbage instead of guessing", () => {
+    expect(parseSteamAccountId("")).toBeUndefined();
+    expect(parseSteamAccountId("my profile")).toBeUndefined();
+    expect(parseSteamAccountId("123")).toBeUndefined(); // too short to be an id
+    expect(parseSteamAccountId("76561197960265728")).toBeUndefined(); // offset itself → 0
   });
 });
