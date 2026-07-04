@@ -17,6 +17,12 @@ importers:
 
   apps/api:
     dependencies:
+      '@dotacoach/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@dotacoach/dota-client':
+        specifier: workspace:*
+        version: link:../../packages/dota-client
       drizzle-orm:
         specifier: ^0.44.0
         version: 0.44.7(postgres@3.4.9)

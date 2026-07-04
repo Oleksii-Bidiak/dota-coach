@@ -1,0 +1,269 @@
+import type { MatchSummary } from "@dotacoach/core";
+import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
+import { describe, expect, it, vi } from "vitest";
+
+import { buildApp } from "../app";
+import { createMemoryVendorCache } from "../cache/vendorCache";
+
+const STEAM_ID = 111;
+const MATCH_ID = 7654321001;
+
+const summaries: MatchSummary[] = [
+  {
+    matchId: MATCH_ID,
+    heroId: 1,
+    won: false,
+    durationSeconds: 2700,
+    startDateTime: 1751500000,
+    kills: 8,
+    deaths: 9,
+    assists: 10,
+  },
+];
+
+/** Raw STRATZ shapes as the vendor returns them (and as cached in jsonb). */
+function rawStratzPlayer(overrides: Record<string, unknown> = {}) {
+  return {
+    steamAccountId: STEAM_ID,
+    heroId: 1,
+    isRadiant: true,
+    isVictory: false,
+    position: "POSITION_1",
+    kills: 8,
+    deaths: 9,
+    assists: 10,
+    goldPerMinute: 412,
+    experiencePerMinute: 480,
+    numLastHits: 180,
+    numDenies: 5,
+    imp: -18,
+    stats: {
+      lastHitsPerMinute: [2, 3, 3, 4, 3, 4, 4, 3, 3, 3, 5, 6],
+      deathEvents: [{ time: 250 }, { time: 380 }, { time: 545 }],
+    },
+    ...overrides,
+  };
+}
+
+function rawStratzMatch(overrides: Record<string, unknown> = {}) {
+  const teammates = [2, 3, 4, 5].map((slot) => ({
+    steamAccountId: 1000 + slot,
+    heroId: 10 + slot,
+    isRadiant: true,
+    isVictory: false,
+    position: `POSITION_${slot}`,
+    kills: 5,
+    deaths: 6,
+    assists: 8,
+    goldPerMinute: 400,
+    experiencePerMinute: 450,
+    numLastHits: 120,
+    numDenies: 3,
+  }));
+  return {
+    id: MATCH_ID,
+    didRadiantWin: false,
+    durationSeconds: 2700,
+    startDateTime: 1751500000,
+    lobbyType: "RANKED",
+    rank: 54,
+    players: [rawStratzPlayer(), ...teammates],
+    ...overrides,
+  };
+}
+
+const rawBenchmark = {
+  heroStats: {
+    stats: [
+      {
+        heroId: 1,
+        matchCount: 4000,
+        goldPerMinute: 520,
+        experiencePerMinute: 560,
+        cs: 220,
+        kills: 9,
+        deaths: 7,
+        assists: 12,
+      },
+    ],
+  },
+};
+
+function fakeClient(overrides: Partial<DotaClient> = {}): DotaClient {
+  return {
+    fetchRecentRankedMatches: vi.fn(async () => summaries),
+    fetchMatchRaw: vi.fn(async () => rawStratzMatch()),
+    fetchHeroBenchmarkRaw: vi.fn(async () => rawBenchmark),
+    ...overrides,
+  };
+}
+
+function makeApp(client: DotaClient = fakeClient()) {
+  const cache = createMemoryVendorCache();
+  return { app: buildApp({ deps: { dotaClient: client, cache } }), client };
+}
+
+describe("GET /api/players/:steamAccountId/matches", () => {
+  it("returns the recent ranked matches list", async () => {
+    const { app } = makeApp();
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches?limit=5`,
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ matches: summaries });
+  });
+
+  it("rejects a malformed steam id with the validation envelope", async () => {
+    const { app } = makeApp();
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/players/not-a-number/matches",
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe("VALIDATION");
+  });
+
+  it("maps vendor NOT_FOUND to a 404 envelope with actionable text", async () => {
+    const { app } = makeApp(
+      fakeClient({
+        fetchRecentRankedMatches: vi.fn(async () => {
+          throw new DotaClientError(
+            "NOT_FOUND",
+            "STRATZ has no data for this Steam account — check the id, and make sure the Dota profile is public (Expose Public Match Data)",
+          );
+        }),
+      }),
+    );
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches`,
+    });
+    expect(response.statusCode).toBe(404);
+    expect(response.json().error.message).toContain("public");
+  });
+
+  it("maps vendor rate limiting to 429", async () => {
+    const { app } = makeApp(
+      fakeClient({
+        fetchRecentRankedMatches: vi.fn(async () => {
+          throw new DotaClientError("RATE_LIMITED", "try again in a minute");
+        }),
+      }),
+    );
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches`,
+    });
+    expect(response.statusCode).toBe(429);
+    expect(response.json().error.code).toBe("RATE_LIMITED");
+  });
+});
+
+describe("POST /api/reports", () => {
+  async function post(
+    app: ReturnType<typeof buildApp>,
+    body: Record<string, unknown>,
+  ) {
+    return app.inject({ method: "POST", url: "/api/reports", payload: body });
+  }
+
+  it("generates a spec-0001 report for a ranked match", async () => {
+    const { app } = makeApp();
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+    });
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    expect(report.matchId).toBe(MATCH_ID);
+    expect(report.bracket).toBe("legend");
+    expect(report.role).toBe("pos1");
+    expect(report.insights.length).toBeGreaterThanOrEqual(4);
+    expect(report.insights.length).toBeLessThanOrEqual(7);
+    expect(
+      report.insights.some(
+        (i: { severity: string }) => i.severity === "strength",
+      ),
+    ).toBe(true);
+    expect(report.nextGameFocus.length).toBeGreaterThan(0);
+  });
+
+  it("fetches the match once and serves the immutable cache afterwards", async () => {
+    const { app, client } = makeApp();
+    await post(app, { steamAccountId: STEAM_ID, matchId: MATCH_ID });
+    await post(app, { steamAccountId: STEAM_ID, matchId: MATCH_ID });
+    expect(client.fetchMatchRaw).toHaveBeenCalledTimes(1);
+    expect(client.fetchHeroBenchmarkRaw).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects unranked matches (spec 0001: ranked only)", async () => {
+    const { app } = makeApp(
+      fakeClient({
+        fetchMatchRaw: vi.fn(async () =>
+          rawStratzMatch({ lobbyType: "UNRANKED" }),
+        ),
+      }),
+    );
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+    });
+    expect(response.statusCode).toBe(422);
+    expect(response.json().error.code).toBe("NOT_RANKED");
+  });
+
+  it("rejects a report for a player who is not in the match", async () => {
+    const { app } = makeApp();
+    const response = await post(app, {
+      steamAccountId: 999999,
+      matchId: MATCH_ID,
+    });
+    expect(response.statusCode).toBe(422);
+    expect(response.json().error.code).toBe("PLAYER_NOT_IN_MATCH");
+  });
+
+  it("still reports when benchmarks are unavailable — degraded, never fabricated", async () => {
+    const { app } = makeApp(
+      fakeClient({
+        fetchHeroBenchmarkRaw: vi.fn(async () => {
+          throw new DotaClientError("VENDOR_ERROR", "heroStats shape drifted");
+        }),
+      }),
+    );
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+    });
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    for (const insight of report.insights) {
+      expect(insight.metric).toBeUndefined();
+    }
+  });
+
+  it("validates the body at the boundary", async () => {
+    const { app } = makeApp();
+    const response = await post(app, { steamAccountId: "abc" });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe("VALIDATION");
+  });
+});
+
+describe("without vendor configuration", () => {
+  it("data routes answer 503 NOT_CONFIGURED instead of pretending", async () => {
+    const app = buildApp();
+    const list = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches`,
+    });
+    const report = await app.inject({
+      method: "POST",
+      url: "/api/reports",
+      payload: { steamAccountId: STEAM_ID, matchId: MATCH_ID },
+    });
+    expect(list.statusCode).toBe(503);
+    expect(report.statusCode).toBe(503);
+    expect(list.json().error.code).toBe("NOT_CONFIGURED");
+  });
+});
