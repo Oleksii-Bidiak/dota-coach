@@ -23,6 +23,7 @@ interface Report {
   role: Role;
   bracket: Bracket;
   narrative: string; // 3–5 sentences, leads with a strength
+  narrativeSource: "llm" | "template"; // who phrased it — findings identical either way
   insights: CoachInsight[]; // ordered: strengths first, then major → minor
   nextGameFocus: string; // exactly ONE measurable goal
 }

@@ -1,6 +1,6 @@
 # Spec: 0001 — First coach report (link → import → report)
 
-- **Status:** accepted — implementing v1a
+- **Status:** accepted — implementing v1b (v1a shipped 2026-07-04)
 - **Owner:** founder
 - **Related:** ROADMAP Phase 1 (slices 1 & 3); ADR-0002 (LLM port), ADR-0003
   (grinder-first), ADR-0004 (valid-advice grounding + eval), ADR-0006 (Postgres
@@ -8,12 +8,13 @@
 
 ## Slicing (agreed 2026-07): v1a first, v1b next
 
-- **v1a (this slice):** manual Steam ID entry, **no auth** (single local user);
+- **v1a (shipped):** manual Steam ID entry, **no auth** (single local user);
   deterministic findings only — insights and narrative are produced by pure
   template functions in `packages/core`. No LLM in the loop yet.
-- **v1b (immediate next):** bearer-token auth; the LLM port (ADR-0002) phrases
-  the _same_ stored findings into the narrative (local Ollama adapter first,
-  Anthropic via config). Groundedness checks per ADR-0004 land here.
+- **v1b (this slice):** bearer-token session; the LLM port (ADR-0002) phrases
+  the _same_ computed findings into the narrative (local LM Studio/Ollama
+  adapter first, Anthropic via config). Groundedness checks per ADR-0004 and
+  the eval harness land here.
 - Rationale: the tracer bullet must prove auth-less data flow end-to-end before
   we invest in session plumbing and prompt quality; findings are the product's
   substance (ADR-0004 — the LLM phrases, it never authors).
@@ -37,7 +38,27 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 
 - **Link (v1a):** user enters their Steam account ID (32-bit account ID) by
   hand; we resolve it to a player and confirm at least one parsed ranked match
-  exists. Auth + persistent account linking arrive in v1b.
+  exists.
+- **Session (v1b):** `POST /api/sessions { steamAccountId }` issues an opaque
+  bearer token bound to that account (stored server-side; Postgres when
+  `DATABASE_URL` is set, in-memory fallback for dev — same pattern as the
+  vendor cache). All data routes require `Authorization: Bearer <token>`
+  (401 `UNAUTHORIZED` without it) and reject requests for a **different**
+  `steamAccountId` than the session's (403 `FORBIDDEN`). This is session
+  _plumbing_ so native clients work later — it does **not** verify Steam
+  identity yet (Steam OpenID is a future slice; a solo local install has
+  nothing to protect).
+- **Narrative (v1b):** the deterministic analyzer stays the author — the LLM
+  port only rephrases its insights + focus into the 3–5 sentence narrative.
+  Every LLM narrative passes a **groundedness gate** (pure function in
+  `packages/core`): any number in the narrative must trace to the findings,
+  banal filler phrases are rejected, length is bounded. A narrative that
+  fails the gate — or any provider error/timeout — **falls back to the v1a
+  template narrative** and the report ships anyway; `Report.narrativeSource`
+  (`"llm" | "template"`) says which one the user got. _(Deliberate change
+  from the earlier "LLM failure → typed error" line: the findings are the
+  product's substance and are always available, so failing the whole report
+  over phrasing would be self-inflicted downtime.)_
 - **List:** user sees their N most recent ranked matches (hero, result, date,
   duration) to choose from.
 - **Report request:** user selects one match → we generate a `Report`.
@@ -48,7 +69,9 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 - **Errors / failure modes:**
   - Steam ID invalid / private profile → clear, actionable error.
   - Match not parsed yet by the data source → message + retry guidance.
-  - LLM/provider failure → typed error; no partial/garbled report shown (v1b).
+  - LLM/provider failure or a narrative that fails the groundedness gate →
+    report still ships with the deterministic template narrative
+    (`narrativeSource: "template"`); never a partial/garbled LLM narrative.
   - Vendor rate limit (429) → graceful backoff message.
   - Benchmark unavailable → report still generates; metric comparisons are
     omitted (never fabricated), evidence stays match-local.
@@ -78,11 +101,18 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 - [x] Numbers are never fabricated: if a metric is absent from the data, the
       report omits it or states it's unavailable (test with a stripped fixture).
       _(verified: stripped-fixture tests in core and api)_
-- [ ] **Groundedness (per ADR-0004):** every insight maps to a computed finding
-      from the deterministic analysis layer; an automated check rejects any claim
-      not backed by a finding. The LLM phrases findings — it does not author new
-      facts or advice. _(v1b — in v1a insights ARE the findings, grounded by
-      construction.)_
+- [ ] **Groundedness (per ADR-0004):** insights ARE the computed findings
+      (grounded by construction); the LLM narrative passes an automated gate —
+      every number it contains traces to a finding, no banned filler phrases —
+      or the report falls back to the template narrative. The LLM phrases
+      findings — it does not author new facts or advice.
+- [ ] **Auth (v1b):** data routes answer 401 without a bearer token, 403 for a
+      token bound to a different account, 200 with the session's own account.
+- [ ] **Eval harness (ADR-0004 T1/T2):** `pnpm eval` runs the SAME report
+      pipeline production uses (parity rule) over the frozen cases in
+      `eval/cases/`, applies deterministic hard checks (schema constraints,
+      groundedness, banned phrases) and an optional LLM judge, and fails on
+      regression vs the previous run. Every prompt change → eval run.
 - [x] Findings are produced by pure functions in `packages/core` (phase split,
       benchmark deltas, event tagging) and unit-tested independently of the LLM.
       _(verified: 35 unit tests, no I/O in the package)_
@@ -107,11 +137,17 @@ involved in this slice.
   in `packages/dota-client`; all field names were live-verified 2026-07-04
   (re-check anytime with `pnpm --filter @dotacoach/dota-client verify:live`).
 - **Core types:** `Match`, `PlayerPerformance`, `Report`, `CoachInsight`,
-  `Role`, `Bracket`; port `LlmCoach` (v1b).
+  `Role`, `Bracket`; port `LlmCoach` + `verifyNarrativeGrounded` (v1b).
+- **LLM providers (ADR-0002):** selected by env — `LLM_PROVIDER=none` (default;
+  template narrative only) `| local` (OpenAI-compatible `LLM_BASE_URL` +
+  `LLM_MODEL`, works with LM Studio and Ollama) `| anthropic`
+  (`ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL`). One shared prompt builder — the
+  provider changes the transport, never the prompt.
 - **Infra:** Postgres — raw finished-match `jsonb` cached immutably, hero
-  benchmarks cached with `fetched_at` staleness (ADR-0006; Redis deferred).
-  `apps/api` endpoints, `apps/web` views.
-- **Auth:** none in v1a (local single user); bearer-token session in v1b.
+  benchmarks cached with `fetched_at` staleness (ADR-0006; Redis deferred);
+  `sessions` table (v1b). `apps/api` endpoints, `apps/web` views.
+- **Auth:** bearer-token session (v1b) — see Behaviour; Steam identity
+  verification is out of scope.
 
 ## Non-goals / future
 

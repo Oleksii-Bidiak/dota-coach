@@ -95,6 +95,8 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     role,
     bracket,
     narrative: buildNarrative(insights, nextGameFocus),
+    // The api swaps in the LLM phrasing when the groundedness gate passes.
+    narrativeSource: "template",
     insights,
     nextGameFocus,
   };

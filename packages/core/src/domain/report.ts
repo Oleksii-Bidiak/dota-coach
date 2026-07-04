@@ -35,13 +35,17 @@ export interface CoachInsight {
   timestamps: number[];
 }
 
+/** Who phrased the narrative. The findings are identical either way (ADR-0004). */
+export type NarrativeSource = "llm" | "template";
+
 /** The post-match coach report. 4–7 insights, ≥1 strength, exactly one focus. */
 export interface Report {
   matchId: number;
   role: Role;
   bracket: Bracket;
-  /** 3–5 sentences, leads with a strength. Template-built in v1a; LLM-phrased in v1b. */
+  /** 3–5 sentences, leads with a strength. LLM-phrased when the groundedness gate passes, deterministic template otherwise. */
   narrative: string;
+  narrativeSource: NarrativeSource;
   /** Ordered: strengths first, then major → minor. */
   insights: CoachInsight[];
   /** Exactly ONE measurable goal for the next game. */
