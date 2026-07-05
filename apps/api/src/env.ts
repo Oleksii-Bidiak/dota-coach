@@ -29,10 +29,27 @@ const envSchema = z.object({
    * 8 000 leaves interactive headroom). Calls past the cap are refused.
    */
   STRATZ_DAILY_CALL_BUDGET: z.coerce.number().int().positive().default(8000),
+  /**
+   * LLM narrative provider (ADR-0002). "none" = deterministic template
+   * narrative only. "local" = OpenAI-compatible server (LM Studio/Ollama).
+   * The anthropic adapter is deferred until there is API budget (SPEC-0001).
+   */
+  LLM_PROVIDER: z.enum(["none", "local"]).default("none"),
+  /** LM Studio default; Ollama uses http://127.0.0.1:11434/v1. */
+  LLM_BASE_URL: z.string().default("http://127.0.0.1:1234/v1"),
+  /** Required when LLM_PROVIDER=local (Ollama needs an exact model name). */
+  LLM_MODEL: z.string().optional(),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(20000),
 });
 
 export type Env = z.infer<typeof envSchema>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  return envSchema.parse(source);
+  const env = envSchema.parse(source);
+  if (env.LLM_PROVIDER === "local" && env.LLM_MODEL === undefined) {
+    throw new Error(
+      "LLM_PROVIDER=local requires LLM_MODEL (the model name loaded in LM Studio/Ollama)",
+    );
+  }
+  return env;
 }

@@ -1,9 +1,10 @@
-import type { MatchSummary } from "@dotacoach/core";
+import type { LlmCoach, MatchSummary } from "@dotacoach/core";
 import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app";
 import { createMemoryVendorCache } from "../cache/vendorCache";
+import { LlmError } from "../llm/localLlm";
 
 const STEAM_ID = 111;
 const MATCH_ID = 7654321001;
@@ -99,9 +100,12 @@ function fakeClient(overrides: Partial<DotaClient> = {}): DotaClient {
   };
 }
 
-function makeApp(client: DotaClient = fakeClient()) {
+function makeApp(client: DotaClient = fakeClient(), llm?: LlmCoach) {
   const cache = createMemoryVendorCache();
-  return { app: buildApp({ deps: { dotaClient: client, cache } }), client };
+  return {
+    app: buildApp({ deps: { dotaClient: client, cache, llm } }),
+    client,
+  };
 }
 
 describe("GET /api/players/:steamAccountId/matches", () => {
@@ -248,6 +252,58 @@ describe("POST /api/reports", () => {
     const response = await post(app, { steamAccountId: "abc" });
     expect(response.statusCode).toBe(400);
     expect(response.json().error.code).toBe("VALIDATION");
+  });
+});
+
+describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
+  const post = (app: ReturnType<typeof buildApp>) =>
+    app.inject({
+      method: "POST",
+      url: "/api/reports",
+      payload: { steamAccountId: STEAM_ID, matchId: MATCH_ID },
+    });
+
+  it("ships the LLM narrative when the groundedness gate passes", async () => {
+    const grounded =
+      "You kept fighting all game and your contribution never stopped. " +
+      "The biggest lever is dying less — trim the throwaway deaths. " +
+      "Next game, keep that focus front and center.";
+    const llm: LlmCoach = { phraseNarrative: vi.fn(async () => grounded) };
+    const { app } = makeApp(fakeClient(), llm);
+    const response = await post(app);
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    expect(report.narrative).toBe(grounded);
+    expect(report.narrativeSource).toBe("llm");
+  });
+
+  it("falls back to the template when the LLM invents a number", async () => {
+    const llm: LlmCoach = {
+      phraseNarrative: vi.fn(
+        async () =>
+          "Your GPM of 999 was outstanding this game, a truly dominant economic performance overall.",
+      ),
+    };
+    const { app } = makeApp(fakeClient(), llm);
+    const response = await post(app);
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    expect(report.narrative).not.toContain("999");
+    expect(report.narrativeSource).toBe("template");
+  });
+
+  it("falls back to the template when the provider fails", async () => {
+    const llm: LlmCoach = {
+      phraseNarrative: vi.fn(async () => {
+        throw new LlmError("UNAVAILABLE", "connection refused");
+      }),
+    };
+    const { app } = makeApp(fakeClient(), llm);
+    const response = await post(app);
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    expect(report.narrativeSource).toBe("template");
+    expect(report.narrative.length).toBeGreaterThan(0);
   });
 });
 

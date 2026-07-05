@@ -1,7 +1,11 @@
 import {
   analyzeMatch,
+  verifyNarrativeGrounded,
   type Bracket,
   type HeroBenchmark,
+  type LlmCoach,
+  type Match,
+  type NarrativeRequest,
   type Report,
 } from "@dotacoach/core";
 import {
@@ -34,6 +38,8 @@ export class ReportRequestError extends Error {
 export interface ReportDeps {
   dotaClient: DotaClient;
   cache: VendorCache;
+  /** Absent = template narrative only (LLM_PROVIDER=none). */
+  llm?: LlmCoach;
   /** For degradation warnings; fastify's request.log fits. */
   warn?: (message: string) => void;
 }
@@ -54,6 +60,34 @@ export async function generateReport(
     await deps.cache.putMatch(matchId, raw);
   }
   const match = mapStratzMatch(raw);
+  const benchmark = await loadBenchmarkForPlayer(deps, match, steamAccountId);
+  return composeReport({
+    match,
+    steamAccountId,
+    benchmark,
+    llm: deps.llm,
+    warn: deps.warn,
+  });
+}
+
+export interface ComposeReportInput {
+  match: Match;
+  steamAccountId: number;
+  benchmark?: HeroBenchmark;
+  llm?: LlmCoach;
+  warn?: (message: string) => void;
+}
+
+/**
+ * Everything after data fetching: eligibility checks → deterministic analyzer
+ * → optional LLM phrasing behind the groundedness gate. The eval harness
+ * calls THIS function over frozen payloads (parity rule, ADR-0004) — keep the
+ * fetch/cache concerns out of it.
+ */
+export async function composeReport(
+  input: ComposeReportInput,
+): Promise<Report> {
+  const { match, steamAccountId, benchmark, llm, warn } = input;
 
   if (match.isRanked === false) {
     throw new ReportRequestError(
@@ -65,7 +99,7 @@ export async function generateReport(
   if (player === undefined) {
     throw new ReportRequestError(
       "PLAYER_NOT_IN_MATCH",
-      `Steam account ${steamAccountId} did not play in match ${matchId}`,
+      `Steam account ${steamAccountId} did not play in match ${match.matchId}`,
     );
   }
   if (match.bracket === undefined) {
@@ -81,14 +115,62 @@ export async function generateReport(
     );
   }
 
-  const benchmark = await loadBenchmark(deps, player.heroId, match.bracket);
-  return analyzeMatch({
+  const report = analyzeMatch({
     match,
     steamAccountId,
     bracket: match.bracket,
     role: player.role,
     benchmark,
   });
+  return applyLlmNarrative(report, llm, warn);
+}
+
+/**
+ * LLM phrasing behind the groundedness gate (ADR-0004): an ungrounded
+ * narrative or any provider failure degrades to the deterministic template —
+ * a report never fails, and never ships an unverified LLM claim.
+ */
+async function applyLlmNarrative(
+  report: Report,
+  llm: LlmCoach | undefined,
+  warn: ((message: string) => void) | undefined,
+): Promise<Report> {
+  if (llm === undefined) return report;
+  const request: NarrativeRequest = {
+    role: report.role,
+    bracket: report.bracket,
+    insights: report.insights,
+    nextGameFocus: report.nextGameFocus,
+  };
+  try {
+    const narrative = await llm.phraseNarrative(request);
+    const gate = verifyNarrativeGrounded(narrative, request);
+    if (!gate.grounded) {
+      warn?.(
+        `LLM narrative rejected by the groundedness gate (${gate.violations
+          .map((v) => v.detail)
+          .join("; ")}) — shipping the template narrative`,
+      );
+      return report;
+    }
+    return { ...report, narrative: narrative.trim(), narrativeSource: "llm" };
+  } catch (error) {
+    warn?.(
+      `LLM narrative unavailable (${(error as Error).message}) — shipping the template narrative`,
+    );
+    return report;
+  }
+}
+
+/** Benchmarks need the player's hero + lobby bracket; when either is missing composeReport raises the real error. */
+async function loadBenchmarkForPlayer(
+  deps: ReportDeps,
+  match: Match,
+  steamAccountId: number,
+): Promise<HeroBenchmark | undefined> {
+  const player = match.players.find((p) => p.steamAccountId === steamAccountId);
+  if (player === undefined || match.bracket === undefined) return undefined;
+  return loadBenchmark(deps, player.heroId, match.bracket);
 }
 
 async function loadBenchmark(

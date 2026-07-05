@@ -10,6 +10,7 @@ import { createMemoryVendorCache } from "./cache/vendorCache";
 import { createPostgresVendorCache } from "./cache/postgresVendorCache";
 import { createDb } from "./db";
 import { loadEnv, loadEnvFiles, type Env } from "./env";
+import { createLocalLlmCoach } from "./llm/localLlm";
 
 function buildDeps(env: Env): AppDeps | undefined {
   if (env.STRATZ_API_TOKEN === undefined) return undefined;
@@ -30,6 +31,15 @@ function buildDeps(env: Env): AppDeps | undefined {
       db !== undefined
         ? createPostgresVendorCache(db)
         : createMemoryVendorCache(),
+    llm:
+      env.LLM_PROVIDER === "local"
+        ? createLocalLlmCoach({
+            baseUrl: env.LLM_BASE_URL,
+            // loadEnv rejects LLM_PROVIDER=local without a model.
+            model: env.LLM_MODEL as string,
+            timeoutMs: env.LLM_TIMEOUT_MS,
+          })
+        : undefined,
   };
 }
 
@@ -43,6 +53,11 @@ if (deps === undefined) {
 } else if (env.DATABASE_URL === undefined) {
   app.log.warn(
     "DATABASE_URL not set — vendor cache is in-memory and empties on restart (ADR-0006 wants Postgres)",
+  );
+}
+if (deps !== undefined && deps.llm === undefined) {
+  app.log.info(
+    "LLM_PROVIDER=none — narratives use the deterministic template (set LLM_PROVIDER=local + LLM_MODEL for LLM phrasing)",
   );
 }
 

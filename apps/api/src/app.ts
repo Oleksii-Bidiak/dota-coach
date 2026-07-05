@@ -28,7 +28,7 @@ const DOTA_CLIENT_STATUS: Record<DotaClientError["code"], number> = {
   VENDOR_ERROR: 502,
 };
 
-export type AppDeps = Pick<ReportDeps, "dotaClient" | "cache">;
+export type AppDeps = Pick<ReportDeps, "dotaClient" | "cache" | "llm">;
 
 export interface BuildAppOptions {
   logger?: boolean;

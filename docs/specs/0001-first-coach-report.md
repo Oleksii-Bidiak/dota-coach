@@ -140,9 +140,11 @@ involved in this slice.
   `Role`, `Bracket`; port `LlmCoach` + `verifyNarrativeGrounded` (v1b).
 - **LLM providers (ADR-0002):** selected by env — `LLM_PROVIDER=none` (default;
   template narrative only) `| local` (OpenAI-compatible `LLM_BASE_URL` +
-  `LLM_MODEL`, works with LM Studio and Ollama) `| anthropic`
-  (`ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL`). One shared prompt builder — the
-  provider changes the transport, never the prompt.
+  `LLM_MODEL`, works with LM Studio and Ollama — model swaps are config-only).
+  The `anthropic` adapter is **deliberately deferred** (no API budget yet;
+  founder decision 2026-07-05) — the port makes it a small, isolated addition
+  later. One shared prompt builder — a provider changes the transport, never
+  the prompt.
 - **Infra:** Postgres — raw finished-match `jsonb` cached immutably, hero
   benchmarks cached with `fetched_at` staleness (ADR-0006; Redis deferred);
   `sessions` table (v1b). `apps/api` endpoints, `apps/web` views.
