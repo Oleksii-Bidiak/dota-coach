@@ -19,32 +19,35 @@ the contracts.
       `LLM_PROVIDER=local` + `LLM_MODEL=<name>` in `.env.local`, request a
       report end-to-end, then `pnpm eval -- --label <prompt-version>` with the
       same env. First real LLM-narrative baseline.
-- [ ] **Quality gate «урок або мовчання»** (founder decision 2026-07-05).
-      Spec change first (SPEC-0001 report shape): a finding is fact (numbers + timestamps) → why (mechanism) → lesson (what to learn/change); a
-      detector that can't fill why+lesson emits a fact-only observation or
-      stays silent — "die less next time" class of advice becomes a rubric
-      **fail**. Passing this gate on the golden set is also the criterion
-      for first showing the product to anyone beyond the founder (dogfood
-      until then — the show date is a metric, not a calendar date).
-- [ ] **Dev-corpus ingestion — fill the DB during development** (sources
-      approved 2026-07-05): (a) founder's full ranked history, (b) public
-      matches in batches across brackets (id source to verify: OpenDota
-      `/publicMatches`), (c) high-MMR matches as the "how stronger players
-      play it" etalon. Sequential, budgeted (ADR-0007), raw-first
-      (ADR-0006). Purpose: tune detector thresholds and grow eval material
-      before anyone external sees a report.
+- [ ] **Quality gate «урок або мовчання»** (founder decision 2026-07-05) —
+      **spec written: `docs/specs/0003-lesson-or-silence-gate.md` (draft,
+      awaiting founder approval)**. Report shape v2: coaching insights carry
+      a complete lesson (why + concrete action + source) or downgrade to
+      fact-only observations; structured machine-checkable focus; rubric
+      hard-fails; golden-set pass = criterion for first external showing.
+- [ ] **Dev-corpus ingestion — fill the DB during development** — **spec
+      written: `docs/specs/0004-dev-corpus-ingestion.md` (draft, awaiting
+      founder approval)**. `pnpm corpus:ingest` CLI, three approved cohorts
+      (founder history / public batches / high-MMR etalon), sequential,
+      budgeted (ADR-0007), raw-first (ADR-0006), resumable, provenance in
+      `corpus_labels`.
 - [ ] **Grow the golden set to 15–20 matches** across brackets/roles
       (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
       ≤2 STRATZ calls each; fill in each case's `knownIssues` + md).
-- [ ] **Persist reports** now that the LLM is in the loop (LLM output is not
-      deterministic → a report becomes user data; also needed for progress
-      tracking). Backup becomes mandatory (`pnpm db:backup` exists; consider
-      a scheduled dump).
+- [ ] **Persist reports + progress tracking** — **spec written:
+      `docs/specs/0006-progress-tracking.md` (draft, awaiting founder
+      approval)**. Immutable `reports` rows, focus follow-through
+      (`computeFocusProgress`, ≥5 games before any verdict) and founder's
+      stat deltas ("останні 10 vs попередні 10: медіана смертей 7 → 5") —
+      sample sizes always, no causal claims. Absorbs the former separate
+      "Persist reports" and P1 "Progress tracking" lines.
 
 ## P1 — high value, not blocking v1b
 
 Teaching sources — these three feed the «урок або мовчання» gate (each turns
-a bare fact into fact → why → lesson):
+a bare fact into fact → why → lesson). **Spec written for all three:
+`docs/specs/0005-teaching-sources.md` (draft, awaiting founder approval;
+includes the cross-match death-pattern extension):**
 
 - [ ] **Death attribution (teaching source #1).** Per-death events: killer
       hero, timestamp, likely-rotation flag — verify STRATZ death/kill event
@@ -76,9 +79,6 @@ a bare fact into fact → why → lesson):
 - [ ] **Honest farm benchmark**: derive cs/min from heroStats `cs`/`time`
       (same-aggregate division, not fabrication) to restore the farm
       comparison the missing gpm broke; extend `HeroBenchmark` metrics.
-- [ ] **Progress tracking (Phase 1 slice 4).** Track `developmentFocus`
-      across the next games ("did deaths stay ≤5?"); builds on SPEC-0002
-      output. Needs persisted reports first.
 - [ ] **CI on GitHub Actions**: lint + typecheck + test on push (remote
       exists; Phase 0 gate never closed).
 
