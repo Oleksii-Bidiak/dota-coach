@@ -76,7 +76,16 @@ export async function chatComplete(
     );
   }
 
-  const parsed = chatResponseSchema.safeParse(await response.json());
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new LlmError(
+      "BAD_RESPONSE",
+      "Local LLM answered 200 with a non-JSON body",
+    );
+  }
+  const parsed = chatResponseSchema.safeParse(payload);
   const content = parsed.success
     ? parsed.data.choices[0]?.message.content
     : undefined;

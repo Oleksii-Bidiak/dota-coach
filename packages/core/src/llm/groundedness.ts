@@ -125,15 +125,29 @@ function allowedNumberTokens(request: NarrativeRequest): Set<string> {
   return allowed;
 }
 
-/** Store the token itself plus each digit run ("12:34" → "12", "34"). */
+/**
+ * Store the token itself, plus decompositions that are phrasing rather than
+ * authorship: clock tokens also allow their parts ("10:00" → "10"), decimal
+ * tokens also allow their rounded form ("5.2" → "5"). Never the bare digit
+ * runs of a decimal — "5.2" must not whitelist a free-standing "2".
+ */
 function addToken(token: string, into: Set<string>): void {
   into.add(normalize(token));
-  for (const run of token.match(/\d+/g) ?? []) into.add(normalize(run));
+  if (token.includes(":")) {
+    for (const run of token.match(/\d+/g) ?? []) into.add(normalize(run));
+  } else if (/[.,]/.test(token)) {
+    const value = Number(token.replace(",", "."));
+    if (Number.isFinite(value)) into.add(String(Math.round(value)));
+  }
 }
 
-/** A narrative token is allowed whole, or when every digit run is allowed. */
+/**
+ * A narrative token is allowed whole; only clock-shaped tokens may fall back
+ * to their digit runs (so "10:00" is grounded by a finding's "600s"/"10").
+ */
 function isTokenAllowed(token: string, allowed: Set<string>): boolean {
   if (allowed.has(normalize(token))) return true;
+  if (!token.includes(":")) return false;
   const runs = token.match(/\d+/g) ?? [];
   return runs.length > 0 && runs.every((run) => allowed.has(normalize(run)));
 }

@@ -15,18 +15,17 @@ the contracts.
 
 ## P0 — next up
 
-- [ ] **v1b — auth + LLM narrative (SPEC-0001 v1b).** Bearer-token session;
-      LLM port (ADR-0002) phrases the SAME deterministic findings via local
-      Ollama first; groundedness checks per ADR-0004. Update SPEC-0001 status
-      first.
-- [ ] **v1b — eval harness.** Port `run.ts`/`rubric.ts`/`judge.ts` design
-      from `../dota-analytics/eval` (parity: eval calls prod functions);
-      wire `eval/cases/` (case 8879735392 already frozen); every prompt
-      change → eval run. Grow the golden set to 15–20 matches.
-- [ ] **Persist reports** once the LLM is in the loop (LLM output is not
+- [ ] **Persist reports** now that the LLM is in the loop (LLM output is not
       deterministic → a report becomes user data; also needed for progress
       tracking). Backup becomes mandatory (`pnpm db:backup` exists; consider
       a scheduled dump).
+- [ ] **v1b live smoke (founder):** load a model in LM Studio, set
+      `LLM_PROVIDER=local` + `LLM_MODEL=<name>` in `.env.local`, request a
+      report end-to-end, then `pnpm eval -- --label <prompt-version>` with the
+      same env. First real LLM-narrative baseline.
+- [ ] **Grow the golden set to 15–20 matches** across brackets/roles
+      (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
+      ≤2 STRATZ calls each; fill in each case's `knownIssues` + md).
 
 ## P1 — high value, not blocking v1b
 
@@ -72,6 +71,10 @@ the contracts.
 
 ## Done
 
+- [x] SPEC-0001 v1b — LLM narrative (local-only, groundedness-gated,
+      template fallback) + bearer sessions + eval harness with frozen WK
+      case — `6616057..d0dc30d` (2026-07-05; anthropic adapter deferred —
+      no API budget)
 - [x] SPEC-0001 v1a — tracer slice (Steam ID → matches → deterministic
       report) — `d06812f..ce477c6` (2026-07-04)
 - [x] STRATZ live verification + `verify:live` script — `293075d`

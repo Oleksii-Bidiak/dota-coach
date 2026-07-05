@@ -175,9 +175,8 @@ async function main(): Promise<void> {
   loadEnvFiles(join(HERE, ".."));
   const labelIndex = process.argv.indexOf("--label");
   const label =
-    labelIndex > -1
-      ? process.argv[labelIndex + 1]
-      : new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-");
+    (labelIndex > -1 ? process.argv[labelIndex + 1] : undefined) ??
+    new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-");
 
   const llm = buildLlm();
   const judge = buildJudgeConfig();

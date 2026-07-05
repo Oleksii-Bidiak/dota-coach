@@ -33,11 +33,12 @@ function buildDeps(env: Env, db: Db | undefined): AppDeps | undefined {
         ? createPostgresVendorCache(db)
         : createMemoryVendorCache(),
     llm:
-      env.LLM_PROVIDER === "local"
+      // loadEnv rejects LLM_PROVIDER=local without a model; the second
+      // check narrows the type instead of asserting it.
+      env.LLM_PROVIDER === "local" && env.LLM_MODEL !== undefined
         ? createLocalLlmCoach({
             baseUrl: env.LLM_BASE_URL,
-            // loadEnv rejects LLM_PROVIDER=local without a model.
-            model: env.LLM_MODEL as string,
+            model: env.LLM_MODEL,
             timeoutMs: env.LLM_TIMEOUT_MS,
           })
         : undefined,

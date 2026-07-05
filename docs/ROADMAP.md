@@ -27,13 +27,15 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 
 ## Phase 1 — MVP (the core loop)
 
-> **Status (2026-07-04):** slices 1 & 3 shipped as spec 0001 **v1a** — auth-less
+> **Status (2026-07-05):** slices 1 & 3 shipped as spec 0001 **v1a** — auth-less
 > Steam ID entry → ranked match list → deterministic coach report. The trends
 > half of slice 2 shipped as spec **0002** (period analysis: best/worst-stretch
 > comparison → habit findings + development focus; STRATZ queries are now
-> live-verified). **v1b** (bearer auth + LLM-phrased narrative over the same
-> findings) is next; slice 4 (progress tracking) builds on 0002's
-> `developmentFocus`.
+> live-verified). **v1b shipped 2026-07-05**: bearer sessions on all data
+> routes + local-LLM narrative behind the groundedness gate (template
+> fallback) + the eval harness over frozen cases (`pnpm eval`; anthropic
+> adapter deferred — no API budget). Next: persist reports, then slice 4
+> (progress tracking) builds on 0002's `developmentFocus`.
 
 Vertical slices, in order:
 

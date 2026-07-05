@@ -59,6 +59,20 @@ describe("verifyNarrativeGrounded", () => {
     expect(result.grounded).toBe(true);
   });
 
+  it("does not whitelist digit runs of a decimal (5.2 must not ground a bare 2)", () => {
+    const result = verifyNarrativeGrounded(
+      "You had 58 last hits at 10:00, but your gold lead at 2 minutes evaporated after 9 deaths versus 5.2.",
+      request(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations).toEqual([
+      expect.objectContaining({
+        kind: "ungrounded-number",
+        detail: expect.stringContaining('"2"'),
+      }),
+    ]);
+  });
+
   it("rejects a number that appears in no finding", () => {
     const result = verifyNarrativeGrounded(
       "You had 58 last hits at 10:00 and your GPM of 612 was solid, though 9 deaths versus 5.2 hurt.",

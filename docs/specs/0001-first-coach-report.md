@@ -101,21 +101,28 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 - [x] Numbers are never fabricated: if a metric is absent from the data, the
       report omits it or states it's unavailable (test with a stripped fixture).
       _(verified: stripped-fixture tests in core and api)_
-- [ ] **Groundedness (per ADR-0004):** insights ARE the computed findings
+- [x] **Groundedness (per ADR-0004):** insights ARE the computed findings
       (grounded by construction); the LLM narrative passes an automated gate —
       every number it contains traces to a finding, no banned filler phrases —
       or the report falls back to the template narrative. The LLM phrases
-      findings — it does not author new facts or advice.
-- [ ] **Auth (v1b):** data routes answer 401 without a bearer token, 403 for a
+      findings — it does not author new facts or advice. _(verified:
+      `packages/core/src/llm/groundedness.test.ts` + the v1b describe block in
+      `apps/api/src/routes/routes.test.ts` — pass, invented-number fallback,
+      provider-failure fallback)_
+- [x] **Auth (v1b):** data routes answer 401 without a bearer token, 403 for a
       token bound to a different account, 200 with the session's own account.
-- [ ] **Eval harness (ADR-0004 T1/T2):** `pnpm eval` runs the SAME report
+      _(verified: "bearer-token sessions" describe block in
+      `apps/api/src/routes/routes.test.ts`)_
+- [x] **Eval harness (ADR-0004 T1/T2):** `pnpm eval` runs the SAME report
       pipeline production uses (parity rule) over the frozen cases in
       `eval/cases/`, applies deterministic hard checks (schema constraints,
       groundedness, banned phrases) and an optional LLM judge, and fails on
       regression vs the previous run. Every prompt change → eval run.
+      _(verified: `eval/run.ts` calls `composeReport`; baseline PASS recorded
+      in `eval/results/report-v1b-baseline-template.md`)_
 - [x] Findings are produced by pure functions in `packages/core` (phase split,
       benchmark deltas, event tagging) and unit-tested independently of the LLM.
-      _(verified: 35 unit tests, no I/O in the package)_
+      _(verified: core vitest suite, no I/O in the package)_
 - [ ] Provider is swappable: the same report flow runs against the Local
       (Ollama) adapter in test and the Anthropic adapter via config (per
       ADR-0002). _(v1b)_
