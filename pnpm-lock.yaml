@@ -104,6 +104,28 @@ importers:
         specifier: ^7.0.0
         version: 7.3.6(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.22.5)
 
+  eval:
+    dependencies:
+      '@dotacoach/core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@dotacoach/dota-client':
+        specifier: workspace:*
+        version: link:../packages/dota-client
+      zod:
+        specifier: ^4.0.0
+        version: 4.4.3
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      tsx:
+        specifier: ^4.20.0
+        version: 4.22.5
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
   packages/config:
     dependencies:
       '@eslint/js':

@@ -15,7 +15,8 @@
     "typecheck": "turbo run typecheck",
     "db:migrate": "pnpm --filter @dotacoach/api db:migrate",
     "db:studio": "pnpm --filter @dotacoach/api db:studio",
-    "db:backup": "node scripts/db-backup.mjs"
+    "db:backup": "node scripts/db-backup.mjs",
+    "eval": "pnpm --filter @dotacoach/eval eval"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

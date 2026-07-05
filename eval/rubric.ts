@@ -1,0 +1,65 @@
+/**
+ * eval/rubric.ts — the definition of "a good report".
+ *
+ * This is the source of truth for scoring. Change criteria consciously and
+ * record why — every change breaks comparability with historical runs.
+ * Ported from the pre-code "Dota Analytics" repo design (memory:
+ * previous-attempt-dota-analytics), adapted to the Report schema.
+ */
+import { BANNED_GENERIC_PHRASES } from "@dotacoach/core";
+
+/**
+ * Hard (deterministic) constraints — mirror SPEC-0001 / the report schema.
+ * A violation fails the case outright, no LLM involved.
+ */
+export const constraints = {
+  minInsights: 4,
+  maxInsights: 7,
+  minStrengths: 1,
+  maxNarrativeChars: 900,
+} as const;
+
+/**
+ * Banal filler that nobody would pay for. One home for the list: the runtime
+ * groundedness gate in @dotacoach/core (analysis-quality rule).
+ */
+export const bannedGenericPhrases: readonly string[] = BANNED_GENERIC_PHRASES;
+
+/** LLM-judge dimensions, each scored 1–5. Weights sum to 1.0. */
+export const judgeDimensions = [
+  {
+    key: "specificity",
+    weight: 0.3,
+    description:
+      "Is every insight concrete and actionable (names a number, time window, or trigger from THIS match), never generic?",
+  },
+  {
+    key: "correctness",
+    weight: 0.3,
+    description:
+      "Does every claim match the match data provided? No invented facts, no counterfactuals the data cannot support (tier discipline).",
+  },
+  {
+    key: "usefulness",
+    weight: 0.2,
+    description:
+      "Would a plateaued ranked player actually improve by acting on this? Non-obvious insight beats trivially true observation.",
+  },
+  {
+    key: "tone",
+    weight: 0.1,
+    description:
+      "Constructive and direct; never toxic, never flattering. Honest about mistakes even in won games.",
+  },
+  {
+    key: "groundedness",
+    weight: 0.1,
+    description:
+      "Every statement traces to the findings/input data (plus recall of the case's known issues when provided).",
+  },
+] as const;
+
+export type JudgeDimensionKey = (typeof judgeDimensions)[number]["key"];
+
+/** Pass = weighted judge score ≥ threshold AND zero hard-check failures. */
+export const passThreshold = 3.8;
