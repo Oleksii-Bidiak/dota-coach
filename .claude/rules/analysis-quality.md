@@ -41,6 +41,13 @@ authors).
   play safer" without a concrete number, time window, or trigger, the
   detector is not done. (See `../dota-analytics/eval/rubric.ts`
   `bannedGenericPhrases` — becomes an automated check in v1b.)
+- **Урок або мовчання (founder gate, 2026-07-05).** A _prescription_ ("do X
+  next time") must carry its mechanism: **why** it happened (death
+  attribution, matchup knowledge, higher-bracket comparison) and **what
+  exactly to learn or change**. A detector that only knows THAT something
+  happened reports the fact with numbers — or stays silent. "Died 3 times
+  before 10:00 → die less" is the canonical defect. Facts/stats remain the
+  base layer: necessary, never sufficient.
 - **IMP is a headline signal only** — never the message, never evidence on
   its own (it is context-blind to in-game role swaps and team decisions).
 

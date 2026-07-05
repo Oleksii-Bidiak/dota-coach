@@ -15,19 +15,54 @@ the contracts.
 
 ## P0 — next up
 
-- [ ] **Persist reports** now that the LLM is in the loop (LLM output is not
-      deterministic → a report becomes user data; also needed for progress
-      tracking). Backup becomes mandatory (`pnpm db:backup` exists; consider
-      a scheduled dump).
 - [ ] **v1b live smoke (founder):** load a model in LM Studio, set
       `LLM_PROVIDER=local` + `LLM_MODEL=<name>` in `.env.local`, request a
       report end-to-end, then `pnpm eval -- --label <prompt-version>` with the
       same env. First real LLM-narrative baseline.
+- [ ] **Quality gate «урок або мовчання»** (founder decision 2026-07-05).
+      Spec change first (SPEC-0001 report shape): a finding is fact (numbers + timestamps) → why (mechanism) → lesson (what to learn/change); a
+      detector that can't fill why+lesson emits a fact-only observation or
+      stays silent — "die less next time" class of advice becomes a rubric
+      **fail**. Passing this gate on the golden set is also the criterion
+      for first showing the product to anyone beyond the founder (dogfood
+      until then — the show date is a metric, not a calendar date).
+- [ ] **Dev-corpus ingestion — fill the DB during development** (sources
+      approved 2026-07-05): (a) founder's full ranked history, (b) public
+      matches in batches across brackets (id source to verify: OpenDota
+      `/publicMatches`), (c) high-MMR matches as the "how stronger players
+      play it" etalon. Sequential, budgeted (ADR-0007), raw-first
+      (ADR-0006). Purpose: tune detector thresholds and grow eval material
+      before anyone external sees a report.
 - [ ] **Grow the golden set to 15–20 matches** across brackets/roles
       (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
       ≤2 STRATZ calls each; fill in each case's `knownIssues` + md).
+- [ ] **Persist reports** now that the LLM is in the loop (LLM output is not
+      deterministic → a report becomes user data; also needed for progress
+      tracking). Backup becomes mandatory (`pnpm db:backup` exists; consider
+      a scheduled dump).
 
 ## P1 — high value, not blocking v1b
+
+Teaching sources — these three feed the «урок або мовчання» gate (each turns
+a bare fact into fact → why → lesson):
+
+- [ ] **Death attribution (teaching source #1).** Per-death events: killer
+      hero, timestamp, likely-rotation flag — verify STRATZ death/kill event
+      fields via `stratz-schema-explorer` first, else OpenDota `kills_log`
+      (P2 flow). Unlocks "всі 3 смерті на лінії — від мідера, що приходив
+      після 4:00", and aggregated cross-match patterns (founder's ask:
+      "у 7 з 10 останніх ігор перша смерть — ротація міда; у цих іграх
+      обсів до 10:00 було X проти Y") — correlate-phrased per statistical
+      hygiene, never "бо не було віжена" as a cause.
+- [ ] **Matchup knowledge cards + scenario quizzes (teaching source #2).**
+      Static per-hero/matchup lessons attached to findings from the real
+      draft of the game ("проти Zeus не стій у хвилі на низькому HP — ульт
+      дістає по всій карті"); scenario quizzes as the honest low-certainty
+      format. Content seed: top-30 most-played heroes at target brackets.
+- [ ] **Higher-bracket comparison (teaching source #3).** Same benchmarks
+      table, one bracket pair up: "Legend на цьому герої вмирає ~1.8 до
+      10:00, у тебе 3" — cheap (cache already keyed by bracket), gives
+      direction without inventing causes.
 
 - [ ] **UI polish pass** (founder: "UI супер сирий"): hero **names/icons**
       instead of `Hero #42` (static id→name map, committed JSON — no quota
