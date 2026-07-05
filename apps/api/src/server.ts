@@ -1,6 +1,7 @@
 import { createStratzClient } from "@dotacoach/dota-client";
 
 import { buildApp, type AppDeps } from "./app";
+import { createPostgresSessionStore } from "./auth/postgresSessionStore";
 import {
   createBudgetedFetch,
   createMemoryCallBudget,
@@ -12,10 +13,10 @@ import { createDb } from "./db";
 import { loadEnv, loadEnvFiles, type Env } from "./env";
 import { createLocalLlmCoach } from "./llm/localLlm";
 
-function buildDeps(env: Env): AppDeps | undefined {
+type Db = ReturnType<typeof createDb>;
+
+function buildDeps(env: Env, db: Db | undefined): AppDeps | undefined {
   if (env.STRATZ_API_TOKEN === undefined) return undefined;
-  const db =
-    env.DATABASE_URL !== undefined ? createDb(env.DATABASE_URL) : undefined;
   // Every outgoing STRATZ call consumes from a hard daily budget — the
   // counter survives restarts when Postgres is around (SPEC-0002).
   const budget =
@@ -45,8 +46,14 @@ function buildDeps(env: Env): AppDeps | undefined {
 
 loadEnvFiles();
 const env = loadEnv();
-const deps = buildDeps(env);
-const app = buildApp({ logger: true, deps });
+const db =
+  env.DATABASE_URL !== undefined ? createDb(env.DATABASE_URL) : undefined;
+const deps = buildDeps(env, db);
+const app = buildApp({
+  logger: true,
+  deps,
+  sessions: db !== undefined ? createPostgresSessionStore(db) : undefined,
+});
 
 if (deps === undefined) {
   app.log.warn("STRATZ_API_TOKEN not set — data routes answer 503");

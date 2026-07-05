@@ -31,10 +31,68 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// --- Bearer session (SPEC-0001 v1b) ---------------------------------------
+// Data routes require a token bound to the Steam account. The token is
+// cached in localStorage and re-created transparently on an account switch
+// and after a 401 (the api's dev session store is in-memory and forgets
+// tokens on restart).
+
+interface Session {
+  token: string;
+  steamAccountId: number;
+}
+
+const SESSION_KEY = "dotacoach.session";
+
+function readStoredSession(): Session | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw === null ? null : (JSON.parse(raw) as Session);
+  } catch {
+    return null;
+  }
+}
+
+async function ensureSession(steamAccountId: number): Promise<string> {
+  const stored = readStoredSession();
+  if (stored !== null && stored.steamAccountId === steamAccountId) {
+    return stored.token;
+  }
+  const data = await request<{ session: Session }>("/api/sessions", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ steamAccountId }),
+  });
+  localStorage.setItem(SESSION_KEY, JSON.stringify(data.session));
+  return data.session.token;
+}
+
+async function authedRequest<T>(
+  steamAccountId: number,
+  url: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const send = (token: string): Promise<T> =>
+    request<T>(url, {
+      ...init,
+      headers: { ...init.headers, authorization: `Bearer ${token}` },
+    });
+  try {
+    return await send(await ensureSession(steamAccountId));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      localStorage.removeItem(SESSION_KEY);
+      return send(await ensureSession(steamAccountId));
+    }
+    throw error;
+  }
+}
+
 export async function fetchRecentMatches(
   steamAccountId: number,
 ): Promise<MatchSummary[]> {
-  const data = await request<{ matches: MatchSummary[] }>(
+  const data = await authedRequest<{ matches: MatchSummary[] }>(
+    steamAccountId,
     `/api/players/${steamAccountId}/matches`,
   );
   return data.matches;
@@ -44,11 +102,15 @@ export async function requestReport(
   steamAccountId: number,
   matchId: number,
 ): Promise<Report> {
-  const data = await request<{ report: Report }>("/api/reports", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ steamAccountId, matchId }),
-  });
+  const data = await authedRequest<{ report: Report }>(
+    steamAccountId,
+    "/api/reports",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ steamAccountId, matchId }),
+    },
+  );
   return data.report;
 }
 
@@ -56,15 +118,19 @@ export async function requestPeriodReport(
   steamAccountId: number,
   options: { refresh?: boolean } = {},
 ): Promise<PeriodReport> {
-  const data = await request<{ report: PeriodReport }>("/api/period-reports", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      steamAccountId,
-      refresh: options.refresh ?? false,
-      // getTimezoneOffset is UTC−local; the api wants minutes to ADD to UTC.
-      timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
-    }),
-  });
+  const data = await authedRequest<{ report: PeriodReport }>(
+    steamAccountId,
+    "/api/period-reports",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        steamAccountId,
+        refresh: options.refresh ?? false,
+        // getTimezoneOffset is UTC−local; the api wants minutes to ADD to UTC.
+        timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
+      }),
+    },
+  );
   return data.report;
 }

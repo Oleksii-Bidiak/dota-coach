@@ -15,6 +15,13 @@
       "when": 1783175490649,
       "tag": "0001_red_the_fury",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783229593435,
+      "tag": "0002_magenta_marauders",
+      "breakpoints": true
     }
   ]
 }

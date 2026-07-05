@@ -102,10 +102,30 @@ function buildDeps(
   return { deps, history, deep };
 }
 
-const post = (
+/** Data routes are bearer-gated (SPEC-0001 v1b) — link a session first. */
+const post = async (
   app: ReturnType<typeof buildApp>,
   body: Record<string, unknown>,
-) => app.inject({ method: "POST", url: "/api/period-reports", payload: body });
+) => {
+  const session = await app.inject({
+    method: "POST",
+    url: "/api/sessions",
+    payload: {
+      steamAccountId:
+        typeof body["steamAccountId"] === "number"
+          ? body["steamAccountId"]
+          : STEAM_ID,
+    },
+  });
+  return app.inject({
+    method: "POST",
+    url: "/api/period-reports",
+    payload: body,
+    headers: {
+      authorization: `Bearer ${(session.json() as { session: { token: string } }).session.token}`,
+    },
+  });
+};
 
 describe("POST /api/period-reports", () => {
   it("returns a period report with windows, findings and one focus", async () => {

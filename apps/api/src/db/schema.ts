@@ -57,6 +57,19 @@ export const vendorCallCounters = pgTable(
 );
 
 /**
+ * Bearer-token sessions (SPEC-0001 v1b): session plumbing so native clients
+ * work later. A token is bound to one steamAccountId; Steam identity
+ * verification is a future slice.
+ */
+export const sessions = pgTable("sessions", {
+  token: text("token").primaryKey(),
+  steamAccountId: bigint("steam_account_id", { mode: "number" }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
  * Bracket-scoped hero benchmarks (ADR-0005). Unlike matches these go stale —
  * `fetched_at` drives the refresh window (and, later, patch-aware keys).
  */

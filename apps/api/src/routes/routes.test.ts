@@ -108,12 +108,27 @@ function makeApp(client: DotaClient = fakeClient(), llm?: LlmCoach) {
   };
 }
 
+/** Data routes are bearer-gated (SPEC-0001 v1b) — link a session first. */
+async function authHeaders(
+  app: ReturnType<typeof buildApp>,
+  steamAccountId: number = STEAM_ID,
+) {
+  const response = await app.inject({
+    method: "POST",
+    url: "/api/sessions",
+    payload: { steamAccountId },
+  });
+  const { session } = response.json() as { session: { token: string } };
+  return { authorization: `Bearer ${session.token}` };
+}
+
 describe("GET /api/players/:steamAccountId/matches", () => {
   it("returns the recent ranked matches list", async () => {
     const { app } = makeApp();
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/matches?limit=5`,
+      headers: await authHeaders(app),
     });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ matches: summaries });
@@ -124,6 +139,7 @@ describe("GET /api/players/:steamAccountId/matches", () => {
     const response = await app.inject({
       method: "GET",
       url: "/api/players/not-a-number/matches",
+      headers: await authHeaders(app),
     });
     expect(response.statusCode).toBe(400);
     expect(response.json().error.code).toBe("VALIDATION");
@@ -143,6 +159,7 @@ describe("GET /api/players/:steamAccountId/matches", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/matches`,
+      headers: await authHeaders(app),
     });
     expect(response.statusCode).toBe(404);
     expect(response.json().error.message).toContain("public");
@@ -159,6 +176,7 @@ describe("GET /api/players/:steamAccountId/matches", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/matches`,
+      headers: await authHeaders(app),
     });
     expect(response.statusCode).toBe(429);
     expect(response.json().error.code).toBe("RATE_LIMITED");
@@ -170,7 +188,17 @@ describe("POST /api/reports", () => {
     app: ReturnType<typeof buildApp>,
     body: Record<string, unknown>,
   ) {
-    return app.inject({ method: "POST", url: "/api/reports", payload: body });
+    // The session matches the requested account; the FORBIDDEN case has its own test.
+    const sessionAccount =
+      typeof body["steamAccountId"] === "number"
+        ? body["steamAccountId"]
+        : STEAM_ID;
+    return app.inject({
+      method: "POST",
+      url: "/api/reports",
+      payload: body,
+      headers: await authHeaders(app, sessionAccount),
+    });
   }
 
   it("generates a spec-0001 report for a ranked match", async () => {
@@ -256,11 +284,12 @@ describe("POST /api/reports", () => {
 });
 
 describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
-  const post = (app: ReturnType<typeof buildApp>) =>
+  const post = async (app: ReturnType<typeof buildApp>) =>
     app.inject({
       method: "POST",
       url: "/api/reports",
       payload: { steamAccountId: STEAM_ID, matchId: MATCH_ID },
+      headers: await authHeaders(app),
     });
 
   it("ships the LLM narrative when the groundedness gate passes", async () => {
@@ -304,6 +333,64 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
     const { report } = response.json();
     expect(report.narrativeSource).toBe("template");
     expect(report.narrative.length).toBeGreaterThan(0);
+  });
+});
+
+describe("bearer-token sessions (SPEC-0001 v1b)", () => {
+  it("issues a token bound to the steam account", async () => {
+    const { app } = makeApp();
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/sessions",
+      payload: { steamAccountId: STEAM_ID },
+    });
+    expect(response.statusCode).toBe(201);
+    const { session } = response.json();
+    expect(session.steamAccountId).toBe(STEAM_ID);
+    expect(session.token.length).toBeGreaterThanOrEqual(32);
+  });
+
+  it("validates the session body at the boundary", async () => {
+    const { app } = makeApp();
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/sessions",
+      payload: { steamAccountId: -5 },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe("VALIDATION");
+  });
+
+  it("answers 401 UNAUTHORIZED without a token", async () => {
+    const { app } = makeApp();
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches`,
+    });
+    expect(response.statusCode).toBe(401);
+    expect(response.json().error.code).toBe("UNAUTHORIZED");
+  });
+
+  it("answers 401 UNAUTHORIZED for an unknown token", async () => {
+    const { app } = makeApp();
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/reports",
+      payload: { steamAccountId: STEAM_ID, matchId: MATCH_ID },
+      headers: { authorization: "Bearer not-a-real-token" },
+    });
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("answers 403 FORBIDDEN when querying another account", async () => {
+    const { app } = makeApp();
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches`,
+      headers: await authHeaders(app, STEAM_ID + 1),
+    });
+    expect(response.statusCode).toBe(403);
+    expect(response.json().error.code).toBe("FORBIDDEN");
   });
 });
 

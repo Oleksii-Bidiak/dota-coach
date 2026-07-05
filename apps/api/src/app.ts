@@ -2,10 +2,16 @@ import { AnalysisError, PeriodAnalysisError } from "@dotacoach/core";
 import { DotaClientError } from "@dotacoach/dota-client";
 import Fastify, { type FastifyInstance } from "fastify";
 
+import { createRequireSession } from "./auth/requireSession";
+import {
+  createMemorySessionStore,
+  type SessionStore,
+} from "./auth/sessionStore";
 import { BudgetExhaustedError } from "./budget/callBudget";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
 import { registerReportRoutes } from "./routes/reports";
+import { registerSessionRoutes } from "./routes/sessions";
 import { ReportRequestError, type ReportDeps } from "./services/reportService";
 
 /** Uniform error envelope — the only error shape clients ever see. */
@@ -34,6 +40,8 @@ export interface BuildAppOptions {
   logger?: boolean;
   /** Omit to boot without vendor access — data routes then answer 503. */
   deps?: AppDeps;
+  /** Omit for the in-memory store (dev/tests); Postgres in server.ts. */
+  sessions?: SessionStore;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -41,10 +49,14 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   app.get("/api/health", async () => ({ status: "ok" as const }));
 
+  const sessions = options.sessions ?? createMemorySessionStore();
+  registerSessionRoutes(app, sessions);
+  const requireSession = createRequireSession(sessions);
+
   if (options.deps !== undefined) {
-    registerPlayerRoutes(app, options.deps);
-    registerReportRoutes(app, options.deps);
-    registerPeriodReportRoutes(app, options.deps);
+    registerPlayerRoutes(app, options.deps, requireSession);
+    registerReportRoutes(app, options.deps, requireSession);
+    registerPeriodReportRoutes(app, options.deps, requireSession);
   } else {
     const notConfigured = envelope(
       "NOT_CONFIGURED",
