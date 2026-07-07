@@ -147,6 +147,7 @@ reading them inline. `/clear` between unrelated tasks.
 - Domain knowledge (roles, lanes, terms) → skill `dota-domain`
 - Building a coach report → skill `coach-report`
 - Writing a spec/ADR → skill `write-spec`
+- Implementing an approved spec → skill `implement-spec`
 - Querying STRATZ → skill `stratz-graphql` + subagent `stratz-schema-explorer`
 - Reviewing changes → subagents `code-reviewer`, `docs-sync-reviewer`,
   `fair-play-reviewer`

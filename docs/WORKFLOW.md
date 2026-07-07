@@ -32,6 +32,9 @@ ability to roll back or understand past decisions.
 
 - Non-trivial feature → write the spec (`write-spec` skill) and get it right
   before coding. Tiny fixes skip this — use judgment.
+- Approved spec → implement via the `implement-spec` skill: unknowns pass →
+  plan riskiest-first → deviations recorded inline in the spec
+  (`_[implemented as: …]_`) → gates → founder handoff with a quiz.
 
 ## Working across AI sessions (context survival)
 
