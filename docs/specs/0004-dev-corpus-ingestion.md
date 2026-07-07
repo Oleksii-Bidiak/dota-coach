@@ -1,6 +1,6 @@
 # Spec: 0004 — Dev-corpus ingestion (fill the DB during development)
 
-- **Status:** draft — awaiting founder approval
+- **Status:** approved (founder, 2026-07-07) — ready to implement
 - **Owner:** founder
 - **Related:** ADR-0006 (raw-first Postgres cache), ADR-0007 (daily call
   budget), SPEC-0002 (history paging machinery this reuses), SPEC-0005

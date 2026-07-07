@@ -1,6 +1,6 @@
 # Spec: 0005 — Teaching sources v1 (death attribution · matchup cards · higher-bracket comparison)
 
-- **Status:** draft — awaiting founder approval
+- **Status:** approved (founder, 2026-07-07) — ready to implement
 - **Owner:** founder
 - **Related:** SPEC-0003 (the `Lesson` shape these sources fill), SPEC-0004
   (corpus used for threshold tuning), ADR-0005 (+ addendum: bracket pairs),

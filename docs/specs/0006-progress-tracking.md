@@ -1,6 +1,6 @@
 # Spec: 0006 — Progress tracking (persisted reports + stat deltas)
 
-- **Status:** draft — awaiting founder approval
+- **Status:** approved (founder, 2026-07-07) — ready to implement
 - **Owner:** founder
 - **Related:** SPEC-0003 (structured `GameFocus` this consumes), SPEC-0002
   (history/window machinery + statistical hygiene), ADR-0006 (Postgres),

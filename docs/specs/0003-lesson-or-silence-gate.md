@@ -1,6 +1,6 @@
 # Spec: 0003 — Quality gate «урок або мовчання» (report shape v2)
 
-- **Status:** draft — awaiting founder approval
+- **Status:** approved (founder, 2026-07-07) — ready to implement
 - **Owner:** founder
 - **Related:** SPEC-0001 (report contract this spec amends), ADR-0004
   (findings computed, LLM phrases), `.claude/rules/analysis-quality.md`

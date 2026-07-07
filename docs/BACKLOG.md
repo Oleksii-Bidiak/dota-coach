@@ -20,23 +20,23 @@ the contracts.
       report end-to-end, then `pnpm eval -- --label <prompt-version>` with the
       same env. First real LLM-narrative baseline.
 - [ ] **Quality gate «урок або мовчання»** (founder decision 2026-07-05) —
-      **spec written: `docs/specs/0003-lesson-or-silence-gate.md` (draft,
-      awaiting founder approval)**. Report shape v2: coaching insights carry
+      **spec: `docs/specs/0003-lesson-or-silence-gate.md` (approved
+      2026-07-07)**. Report shape v2: coaching insights carry
       a complete lesson (why + concrete action + source) or downgrade to
       fact-only observations; structured machine-checkable focus; rubric
       hard-fails; golden-set pass = criterion for first external showing.
-- [ ] **Dev-corpus ingestion — fill the DB during development** — **spec
-      written: `docs/specs/0004-dev-corpus-ingestion.md` (draft, awaiting
-      founder approval)**. `pnpm corpus:ingest` CLI, three approved cohorts
+- [ ] **Dev-corpus ingestion — fill the DB during development** — **spec:
+      `docs/specs/0004-dev-corpus-ingestion.md` (approved 2026-07-07)**.
+      `pnpm corpus:ingest` CLI, three approved cohorts
       (founder history / public batches / high-MMR etalon), sequential,
       budgeted (ADR-0007), raw-first (ADR-0006), resumable, provenance in
       `corpus_labels`.
 - [ ] **Grow the golden set to 15–20 matches** across brackets/roles
       (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
       ≤2 STRATZ calls each; fill in each case's `knownIssues` + md).
-- [ ] **Persist reports + progress tracking** — **spec written:
-      `docs/specs/0006-progress-tracking.md` (draft, awaiting founder
-      approval)**. Immutable `reports` rows, focus follow-through
+- [ ] **Persist reports + progress tracking** — **spec:
+      `docs/specs/0006-progress-tracking.md` (approved 2026-07-07)**.
+      Immutable `reports` rows, focus follow-through
       (`computeFocusProgress`, ≥5 games before any verdict) and founder's
       stat deltas ("останні 10 vs попередні 10: медіана смертей 7 → 5") —
       sample sizes always, no causal claims. Absorbs the former separate
@@ -45,9 +45,9 @@ the contracts.
 ## P1 — high value, not blocking v1b
 
 Teaching sources — these three feed the «урок або мовчання» gate (each turns
-a bare fact into fact → why → lesson). **Spec written for all three:
-`docs/specs/0005-teaching-sources.md` (draft, awaiting founder approval;
-includes the cross-match death-pattern extension):**
+a bare fact into fact → why → lesson). **Spec for all three:
+`docs/specs/0005-teaching-sources.md` (approved 2026-07-07; includes the
+cross-match death-pattern extension):**
 
 - [ ] **Death attribution (teaching source #1).** Per-death events: killer
       hero, timestamp, likely-rotation flag — verify STRATZ death/kill event
