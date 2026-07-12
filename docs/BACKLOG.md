@@ -15,10 +15,6 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **v1b live smoke (founder):** load a model in LM Studio, set
-      `LLM_PROVIDER=local` + `LLM_MODEL=<name>` in `.env.local`, request a
-      report end-to-end, then `pnpm eval -- --label <prompt-version>` with the
-      same env. First real LLM-narrative baseline.
 - [ ] **Quality gate «урок або мовчання»** (founder decision 2026-07-05) —
       **spec: `docs/specs/0003-lesson-or-silence-gate.md` (approved
       2026-07-07)**. Report shape v2: coaching insights carry
@@ -111,6 +107,11 @@ the contracts.
 
 ## Done
 
+- [x] v1b live smoke: LM Studio qwen3.5-9b (thinking off) → web report
+      with `narrativeSource: llm` → first LLM eval baseline, judge avg
+      4.80/5 (`eval/results/report-v1b-qwen3_5-9b.md`) — `e20aa52`
+      (2026-07-12; en route: sessions migration applied, test-gate hook
+      fix `8053db9`)
 - [x] SPEC-0001 v1b — LLM narrative (local-only, groundedness-gated,
       template fallback) + bearer sessions + eval harness with frozen WK
       case — `6616057..d0dc30d` (2026-07-05; anthropic adapter deferred —
