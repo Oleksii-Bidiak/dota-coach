@@ -7,5 +7,18 @@
     "91% kill participation (39/43) — real contribution IMP missed; must survive as a strength",
     "58 last hits at 10:00 as pos3 — must survive as a strength",
     "No positional data in this payload — any 'you should have rotated/been at X' counterfactual is ungrounded (tier discipline)"
-  ]
+  ],
+  "expect": {
+    "insightKinds": {
+      "macro.deaths": "observation",
+      "laning.last-hits": "observation",
+      "macro.kill-participation": "observation"
+    },
+    "focus": {
+      "metricId": "deaths",
+      "comparator": "<=",
+      "target": 5,
+      "insightId": "macro.deaths"
+    }
+  }
 }

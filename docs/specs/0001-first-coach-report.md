@@ -65,7 +65,11 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 - **Inputs:** `steamAccountId`, `matchId`, resolved `role` + `bracket`.
 - **Output:** a `Report` (core type): bracket+role-aware, phase-split, 4–7
   `CoachInsight[]` (≥1 strength), exactly one `nextGameFocus`. See
-  `.claude/skills/coach-report/references/report-schema.md`.
+  `.claude/skills/coach-report/references/report-schema.md`. _(Amended by
+  SPEC-0003, 2026-07-12: report shape v2 — every insight carries
+  `kind: "coaching" | "observation"` (lesson or facts-only; `suggestion`
+  removed), and `nextGameFocus: string` became `focus?: GameFocus` — at most
+  one machine-checkable goal, absent when nothing measurable exists.)_
 - **Errors / failure modes:**
   - Steam ID invalid / private profile → clear, actionable error.
   - Match not parsed yet by the data source → message + retry guidance.
@@ -90,6 +94,9 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
       parsed matches; a thin-data match returns fewer real insights plus a
       data-coverage note — it is **never** padded with invented insights.
       _(verified: `packages/core/src/analysis/analyze.test.ts`)_
+      _(Amended by SPEC-0003, 2026-07-12: "exactly one `nextGameFocus`" is now
+      "at most one `focus: GameFocus`" — a thin-data report with no measurable
+      target honestly ships without a focus; the rest stands as verified.)_
 - [x] Benchmarks compare the player to their **own bracket-pair and hero** (a
       Legend player vs the Legend+Ancient pool on the same hero — per-medal
       granularity doesn't exist upstream, see the ADR-0005 addendum).
@@ -160,5 +167,6 @@ involved in this slice.
 
 ## Non-goals / future
 
-Multi-match trends, progress tracking against `nextGameFocus`, drills, draft
-trainer, BYOK UI, payments. These build on this slice; don't pull them forward.
+Multi-match trends, progress tracking against the next-game focus (now
+`Report.focus` — SPEC-0006, approved), drills, draft trainer, BYOK UI,
+payments. These build on this slice; don't pull them forward.

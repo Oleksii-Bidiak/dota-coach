@@ -1,6 +1,6 @@
 import type { Match, PlayerPerformance } from "../domain/match";
 import type { Bracket, Role } from "../domain/player";
-import type { CoachInsight, Report } from "../domain/report";
+import type { CoachInsight, GameFocus, Report } from "../domain/report";
 import type { HeroBenchmark } from "./benchmark";
 import { DETECTORS, type DetectorContext, type Finding } from "./detectors";
 import { formatMatchClock } from "./phases";
@@ -33,8 +33,8 @@ const MAX_STRENGTHS = 2;
 
 /**
  * The deterministic heart of the product (ADR-0004): pure data in, grounded
- * `Report` out. Every insight cites real numbers from this match; the v1b LLM
- * will only rephrase what this function found.
+ * `Report` out. Every insight cites real numbers from this match; the LLM
+ * layer only rephrases what this function found.
  */
 export function analyzeMatch(input: AnalyzeMatchInput): Report {
   const { match, steamAccountId, bracket, role, benchmark } = input;
@@ -88,17 +88,17 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     findings.push(coverageNote(player, benchmark));
     insights = selectInsights(findings);
   }
-  const nextGameFocus = pickFocus(findings);
+  const focus = pickFocus(findings, insights);
 
   return {
     matchId: match.matchId,
     role,
     bracket,
-    narrative: buildNarrative(insights, nextGameFocus),
+    narrative: buildNarrative(insights, focus),
     // The api swaps in the LLM phrasing when the groundedness gate passes.
     narrativeSource: "template",
     insights,
-    nextGameFocus,
+    focus,
   };
 }
 
@@ -134,15 +134,34 @@ function selectInsights(findings: Finding[]): CoachInsight[] {
   );
 }
 
-/** Exactly one measurable goal: worst problem first, maintenance goal as last resort. */
-function pickFocus(findings: Finding[]): string {
+/**
+ * At most one measurable goal — the honest-focus ladder (SPEC-0003 rule 6,
+ * founder decision 2026-07-12): worst problem first (major → minor), then a
+ * hold-the-standard goal from a strength's real numbers, else NO focus at
+ * all — silence beats an unmeasurable goal. Walks the SELECTED insights in
+ * their report order, so the focus comes from the same insight the report
+ * itself ranks as the biggest problem (not from detector declaration order),
+ * and focus.insightId always resolves.
+ */
+function pickFocus(
+  findings: Finding[],
+  selected: CoachInsight[],
+): GameFocus | undefined {
+  const focusById = new Map(
+    findings
+      .filter((f) => f.focus !== undefined)
+      .map((f) => [f.insight.id, f.focus]),
+  );
   for (const severity of ["major", "minor", "strength"] as const) {
-    const candidate = findings.find(
-      (f) => f.insight.severity === severity && f.focus !== undefined,
-    );
-    if (candidate?.focus !== undefined) return candidate.focus;
+    for (const insight of selected) {
+      if (insight.severity !== severity) continue;
+      const candidate = focusById.get(insight.id);
+      if (candidate !== undefined) {
+        return { ...candidate, insightId: insight.id };
+      }
+    }
   }
-  return "Play one more ranked game at this standard and re-run the report to compare.";
+  return undefined;
 }
 
 /**
@@ -155,20 +174,18 @@ function fallbackStrength(player: PlayerPerformance, match: Match): Finding {
         id: "macro.victory",
         phase: "macro",
         severity: "strength",
+        kind: "observation",
         title: "You closed it out",
         evidence: `Victory in ${formatMatchClock(match.durationSeconds)}.`,
-        suggestion:
-          "Wins where the numbers look ordinary are usually decision-making wins — worth rewatching for what you did right.",
         timestamps: [],
       }
     : {
         id: "macro.persistence",
         phase: "macro",
         severity: "strength",
+        kind: "observation",
         title: "You kept playing for the win",
         evidence: `${player.kills} kills and ${player.assists} assists over ${formatMatchClock(match.durationSeconds)}.`,
-        suggestion:
-          "Losses with sustained contribution are the fastest games to learn from — the gaps below are concrete.",
         timestamps: [],
       };
   return { insight };
@@ -189,6 +206,7 @@ function coverageNote(
       id: "macro.data-coverage",
       phase: "macro",
       severity: "minor",
+      kind: "observation",
       title:
         gaps.length > 0
           ? "Limited data for this match"
@@ -197,17 +215,23 @@ function coverageNote(
         gaps.length > 0
           ? `Unavailable from the data source for this match: ${gaps.join(", ")}.`
           : "All tracked metrics sat inside the normal range for your bracket.",
-      suggestion:
-        gaps.length > 0
-          ? "Pick a recent, fully parsed ranked match for a deeper report."
-          : "Consistency at bracket average is a base to climb from — push one metric above it next game.",
       timestamps: [],
     },
   };
 }
 
-/** v1a narrative: a deterministic 3–5 sentence template. v1b replaces this with the LLM port. */
-function buildNarrative(insights: CoachInsight[], focus: string): string {
+/**
+ * Deterministic 3–5 sentence template. Observations are stated, never turned
+ * into advice; a coaching insight's lesson is phrased as why → action
+ * (SPEC-0003 — lessons arrive with SPEC-0005). The LLM path replaces the
+ * wording, never the substance (ADR-0004). Exported so
+ * `sanitizeReportLessons` can rebuild the narrative from sanitized insights —
+ * stripped lesson text must never survive in the shipped prose.
+ */
+export function buildNarrative(
+  insights: CoachInsight[],
+  focus: GameFocus | undefined,
+): string {
   const strength = insights.find((i) => i.severity === "strength");
   const problem =
     insights.find((i) => i.severity === "major") ??
@@ -219,14 +243,18 @@ function buildNarrative(insights: CoachInsight[], focus: string): string {
   }
   if (problem !== undefined) {
     sentences.push(
-      `The biggest lever right now: ${problem.title.toLowerCase()}. ${problem.evidence}`,
+      `The biggest observation: ${problem.title.toLowerCase()}. ${problem.evidence}`,
     );
-    sentences.push(problem.suggestion);
+    if (problem.kind === "coaching" && problem.lesson !== undefined) {
+      sentences.push(`${problem.lesson.why} ${problem.lesson.action}`);
+    }
   } else {
     sentences.push(
       "No major gaps stood out from the data available for this match.",
     );
   }
-  sentences.push(`Next game: ${focus}`);
+  if (focus !== undefined) {
+    sentences.push(`Next game: ${focus.text}`);
+  }
   return sentences.join(" ");
 }

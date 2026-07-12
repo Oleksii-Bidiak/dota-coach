@@ -1,8 +1,12 @@
 /**
  * eval/hardChecks.ts — deterministic checks (ADR-0004 T1), no LLM, run on
  * every case. A failure here fails the case regardless of judge scores.
+ * SPEC-0003 rules 1-3/6 are enforced by calling the core
+ * validateReportLessonGate — one home for the rules, eval stays a thin
+ * consumer.
  */
 import {
+  validateReportLessonGate,
   verifyNarrativeGrounded,
   type NarrativeRequest,
   type Report,
@@ -33,22 +37,39 @@ export function runHardChecks(
   if (strengths < constraints.minStrengths) {
     failures.push(`only ${strengths} strengths (schema wants >= 1)`);
   }
-  if (report.nextGameFocus.trim().length === 0) {
-    failures.push("nextGameFocus is empty");
-  }
+
+  // SPEC-0003 rules 1-3 and 6: coaching ⇔ complete lesson, action carries a
+  // number/trigger, observations carry zero advice, focus resolves to a
+  // shipped insight. An ABSENT focus is valid (silence beats a fake goal).
+  const gateResult = validateReportLessonGate(report);
+  failures.push(
+    ...gateResult.violations.map(
+      (v) => `lesson gate rule ${v.rule}: ${v.detail}`,
+    ),
+  );
 
   for (const [index, insight] of report.insights.entries()) {
     const tag = `insight[${index}] (${insight.id})`;
     if (insight.evidence.trim().length === 0) {
       failures.push(`${tag}: empty evidence`);
     }
-    const text = `${insight.suggestion} ${insight.title}`.toLowerCase();
+    // Banal filler is filler even when a number is present — stricter than
+    // the pre-0003 digit escape, per «урок або мовчання». Swept over
+    // title/evidence of EVERY insight (the pre-0003 coverage) and lesson
+    // text; the lesson gate's rule 3 covers only its own 8-phrase blacklist.
+    const insightText = [
+      insight.title,
+      insight.evidence,
+      insight.lesson?.why ?? "",
+      insight.lesson?.action ?? "",
+    ]
+      .join(" ")
+      .toLowerCase();
     const banal = bannedGenericPhrases.find((p) =>
-      text.includes(p.toLowerCase()),
+      insightText.includes(p.toLowerCase()),
     );
-    // A banned phrase with no concrete number next to it = filler.
-    if (banal !== undefined && !/\d/.test(insight.suggestion)) {
-      failures.push(`${tag}: banal suggestion ("${banal}") without a number`);
+    if (banal !== undefined) {
+      failures.push(`${tag}: banal insight text ("${banal}")`);
     }
     for (const t of insight.timestamps) {
       if (t < 0 || t > durationSeconds) {
@@ -65,7 +86,7 @@ export function runHardChecks(
     role: report.role,
     bracket: report.bracket,
     insights: report.insights,
-    nextGameFocus: report.nextGameFocus,
+    focus: report.focus,
   };
   const gate = verifyNarrativeGrounded(report.narrative, request);
   if (!gate.grounded) {

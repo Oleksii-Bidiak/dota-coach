@@ -1,8 +1,10 @@
 import {
   analyzeMatch,
+  sanitizeReportLessons,
   verifyNarrativeGrounded,
   type Bracket,
   type HeroBenchmark,
+  type LessonGateViolation,
   type LlmCoach,
   type Match,
   type NarrativeRequest,
@@ -76,6 +78,13 @@ export interface ComposeReportInput {
   benchmark?: HeroBenchmark;
   llm?: LlmCoach;
   warn?: (message: string) => void;
+  /**
+   * Fires when the lesson gate degraded the report (SPEC-0003). Production
+   * only warns (a report never fails); the eval harness passes this to turn
+   * the same degradation into a hard failure — a violating detector must
+   * fail `pnpm eval`, not silently ship a quieter report.
+   */
+  onLessonGateViolations?: (violations: LessonGateViolation[]) => void;
 }
 
 /**
@@ -87,7 +96,14 @@ export interface ComposeReportInput {
 export async function composeReport(
   input: ComposeReportInput,
 ): Promise<Report> {
-  const { match, steamAccountId, benchmark, llm, warn } = input;
+  const {
+    match,
+    steamAccountId,
+    benchmark,
+    llm,
+    warn,
+    onLessonGateViolations,
+  } = input;
 
   if (match.isRanked === false) {
     throw new ReportRequestError(
@@ -115,13 +131,26 @@ export async function composeReport(
     );
   }
 
-  const report = analyzeMatch({
+  const analyzed = analyzeMatch({
     match,
     steamAccountId,
     bracket: match.bracket,
     role: player.role,
     benchmark,
   });
+  // «Урок або мовчання» in production (SPEC-0003, founder decision
+  // 2026-07-12): a gate violation is a code bug — degrade the insight to a
+  // fact-only observation and warn loudly rather than fail the report or
+  // ship an unbacked prescription.
+  const { report, violations } = sanitizeReportLessons(analyzed);
+  if (violations.length > 0) {
+    warn?.(
+      `Lesson gate violations degraded to observations (fix the emitting detector): ${violations
+        .map((v) => v.detail)
+        .join("; ")}`,
+    );
+    onLessonGateViolations?.(violations);
+  }
   return applyLlmNarrative(report, llm, warn);
 }
 
@@ -140,7 +169,7 @@ async function applyLlmNarrative(
     role: report.role,
     bracket: report.bracket,
     insights: report.insights,
-    nextGameFocus: report.nextGameFocus,
+    focus: report.focus,
   };
   try {
     const narrative = await llm.phraseNarrative(request);

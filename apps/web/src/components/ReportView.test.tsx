@@ -1,0 +1,78 @@
+import type { Report } from "@dotacoach/core";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { ReportView } from "./ReportView";
+
+// RTL auto-cleanup needs test globals; vitest runs without them here.
+afterEach(cleanup);
+
+const report: Report = {
+  matchId: 8879735392,
+  role: "pos3",
+  bracket: "crusader",
+  narrative: "Template narrative for the card-split component test.",
+  narrativeSource: "template",
+  insights: [
+    {
+      id: "laning.last-hits",
+      phase: "laning",
+      severity: "strength",
+      kind: "observation",
+      title: "Strong lane economy",
+      evidence: "58 last hits by 10:00 as pos3.",
+      timestamps: [],
+    },
+    {
+      id: "macro.deaths",
+      phase: "macro",
+      severity: "major",
+      kind: "coaching",
+      title: "Deaths fed the enemy's tempo",
+      evidence: "9 deaths vs ~5 average for crusader on this hero.",
+      metric: { value: 9, benchmark: 5, unit: "deaths" },
+      lesson: {
+        why: "All 3 laning deaths came from the enemy mid rotating after 4:00.",
+        action:
+          "Place an observer on the river flank before 2:00 against a roamer.",
+        source: "explicit-rule",
+      },
+      timestamps: [250, 380, 545],
+    },
+  ],
+  focus: {
+    text: "Finish with at most 5 deaths next game.",
+    metricId: "deaths",
+    comparator: "<=",
+    target: 5,
+    insightId: "macro.deaths",
+  },
+};
+
+describe("ReportView — observation vs coaching cards (SPEC-0003)", () => {
+  it("renders the lesson blocks only on the coaching card", () => {
+    render(<ReportView report={report} />);
+
+    // Coaching card: both lesson blocks with their Ukrainian headers.
+    expect(screen.getByText("Чому це сталось")).toBeDefined();
+    expect(screen.getByText("Що змінити")).toBeDefined();
+    expect(screen.getByText(report.insights[1]!.lesson!.why)).toBeDefined();
+    expect(screen.getByText(report.insights[1]!.lesson!.action)).toBeDefined();
+
+    // Exactly one card carries them (the observation card shows facts only).
+    expect(screen.getAllByText("Чому це сталось")).toHaveLength(1);
+    expect(screen.getAllByText("Що змінити")).toHaveLength(1);
+  });
+
+  it("renders the focus aside from focus.text", () => {
+    render(<ReportView report={report} />);
+    expect(
+      screen.getByText("Finish with at most 5 deaths next game."),
+    ).toBeDefined();
+  });
+
+  it("hides the focus aside when the report has no measurable focus", () => {
+    render(<ReportView report={{ ...report, focus: undefined }} />);
+    expect(screen.queryByText("Next game focus")).toBeNull();
+  });
+});

@@ -33,7 +33,22 @@ function InsightCard({ insight }: { insight: CoachInsight }) {
           {insight.metric.unit} (your bracket’s average)
         </p>
       )}
-      <p className="mt-2 text-sm text-slate-400">{insight.suggestion}</p>
+      {insight.kind === "coaching" && insight.lesson !== undefined && (
+        <div className="mt-2 flex flex-col gap-2 text-sm">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Чому це сталось
+            </p>
+            <p className="mt-0.5 text-slate-300">{insight.lesson.why}</p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Що змінити
+            </p>
+            <p className="mt-0.5 text-slate-300">{insight.lesson.action}</p>
+          </div>
+        </div>
+      )}
     </li>
   );
 }
@@ -53,12 +68,14 @@ export function ReportView({ report }: { report: Report }) {
           <InsightCard key={insight.id} insight={insight} />
         ))}
       </ul>
-      <aside className="rounded-lg border border-emerald-700 bg-emerald-950/40 p-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-emerald-300">
-          Next game focus
-        </h3>
-        <p className="mt-1 text-slate-100">{report.nextGameFocus}</p>
-      </aside>
+      {report.focus !== undefined && (
+        <aside className="rounded-lg border border-emerald-700 bg-emerald-950/40 p-4">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-emerald-300">
+            Next game focus
+          </h3>
+          <p className="mt-1 text-slate-100">{report.focus.text}</p>
+        </aside>
+      )}
     </section>
   );
 }

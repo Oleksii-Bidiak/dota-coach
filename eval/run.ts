@@ -49,8 +49,63 @@ const caseSchema = z.object({
   steamAccountId: z.number().int().positive(),
   note: z.string().optional(),
   knownIssues: z.array(z.string()).optional(),
+  /**
+   * Machine-checkable expectations (SPEC-0003): asserted as hard checks so
+   * a migration that flips an insight's kind or breaks the focus fails the
+   * run, not just the judge's mood.
+   */
+  expect: z
+    .object({
+      insightKinds: z
+        .record(z.string(), z.enum(["coaching", "observation"]))
+        .optional(),
+      focus: z
+        .object({
+          metricId: z.string(),
+          comparator: z.enum(["<=", ">="]),
+          target: z.number(),
+          insightId: z.string(),
+        })
+        .optional(),
+    })
+    .optional(),
 });
 type EvalCase = z.infer<typeof caseSchema>;
+
+/** Compares a report against the case's machine expectations (SPEC-0003). */
+function checkExpectations(c: EvalCase, report: Report): string[] {
+  const failures: string[] = [];
+  const expectations = c.expect;
+  if (expectations === undefined) return failures;
+  for (const [insightId, kind] of Object.entries(
+    expectations.insightKinds ?? {},
+  )) {
+    const insight = report.insights.find((i) => i.id === insightId);
+    if (insight === undefined) {
+      failures.push(`expected insight "${insightId}" missing from the report`);
+    } else if (insight.kind !== kind) {
+      failures.push(
+        `insight "${insightId}" is ${insight.kind}, expected ${kind}`,
+      );
+    }
+  }
+  if (expectations.focus !== undefined) {
+    const got = report.focus;
+    const want = expectations.focus;
+    if (
+      got === undefined ||
+      got.metricId !== want.metricId ||
+      got.comparator !== want.comparator ||
+      got.target !== want.target ||
+      got.insightId !== want.insightId
+    ) {
+      failures.push(
+        `focus ${JSON.stringify(got ?? null)} != expected ${JSON.stringify(want)}`,
+      );
+    }
+  }
+  return failures;
+}
 
 interface CaseResult {
   matchId: number;
@@ -137,16 +192,36 @@ async function runCase(
         )
       : undefined;
 
-  // PARITY: the exact production pipeline over the frozen payload.
+  // PARITY: the exact production pipeline over the frozen payload. Production
+  // degrades on a lesson-gate violation (sanitizeReportLessons), so the
+  // sanitized report always passes validateReportLessonGate — the callback is
+  // the only way eval can see the violation and fail the case (SPEC-0003
+  // release gate: fail, not warn).
+  const gateViolations: string[] = [];
   const report = await composeReport({
     match,
     steamAccountId: c.steamAccountId,
     benchmark,
     llm,
     warn: (message) => console.warn(`  [warn] ${message}`),
+    onLessonGateViolations: (violations) => {
+      gateViolations.push(
+        ...violations.map(
+          (v) => `lesson gate rule ${v.rule} (degraded in prod): ${v.detail}`,
+        ),
+      );
+    },
   });
 
   const hard = runHardChecks(report, match.durationSeconds);
+  const expectationFailures = [
+    ...gateViolations,
+    ...checkExpectations(c, report),
+  ];
+  if (expectationFailures.length > 0) {
+    hard.failures.push(...expectationFailures);
+    hard.passed = false;
+  }
   let judgeScores: Record<string, number> = {};
   let judgeNote =
     judge === undefined ? "judge skipped (JUDGE_MODEL unset)" : "";

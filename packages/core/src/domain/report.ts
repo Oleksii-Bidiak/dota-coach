@@ -14,31 +14,83 @@ export interface MetricComparison {
 }
 
 /**
- * One actionable observation about THIS match. Everything here is grounded in
- * match data: evidence cites real numbers/timestamps, `metric` cites the real
- * benchmark. Schema reference:
- * .claude/skills/coach-report/references/report-schema.md
+ * «Урок або мовчання» (SPEC-0003): an insight either carries a complete
+ * lesson (coaching) or states facts with zero advice (observation).
+ * Nothing in between can exist — validateReportLessonGate enforces it.
+ */
+export type InsightKind = "coaching" | "observation";
+
+/** Where a lesson's mechanism comes from. Sources land with SPEC-0005. */
+export type LessonSource =
+  | "death-attribution" // SPEC-0005 §1
+  | "matchup-knowledge" // SPEC-0005 §2
+  | "bracket-comparison" // SPEC-0005 §3
+  | "explicit-rule"; // a falsifiable rule stated in the detector itself
+
+/**
+ * Runtime mirror of `LessonSource` for validating deserialized payloads
+ * (persisted reports, eval fixtures) where the compiler can't help —
+ * `validateReportLessonGate` checks membership as part of rule 1.
+ */
+export const LESSON_SOURCES: readonly LessonSource[] = [
+  "death-attribution",
+  "matchup-knowledge",
+  "bracket-comparison",
+  "explicit-rule",
+];
+
+/** The substance behind a prescription: why it happened + what exactly to change. */
+export interface Lesson {
+  /** The mechanism: WHY this happened, citing its source's data. */
+  why: string;
+  /** What to learn/change. MUST contain a number, time window, or trigger (rule 2). */
+  action: string;
+  source: LessonSource;
+}
+
+/**
+ * One grounded statement about THIS match. Everything here cites real
+ * numbers/timestamps from the match; `metric` cites the real benchmark.
+ * Schema reference: .claude/skills/coach-report/references/report-schema.md
  */
 export interface CoachInsight {
-  /** Stable id, e.g. "laning.last-hits" — used for progress tracking later. */
+  /** Stable id, e.g. "laning.last-hits" — referenced by GameFocus and progress tracking. */
   id: string;
   phase: Phase;
   severity: InsightSeverity;
+  /** coaching ⇔ `lesson` present and complete (SPEC-0003 rule 1). */
+  kind: InsightKind;
   /** One line, plain language. */
   title: string;
   /** Concrete moment/number from this match. Never generic. */
   evidence: string;
   metric?: MetricComparison;
-  /** What to do differently; actionable. */
-  suggestion: string;
+  /** Present iff kind === "coaching". Replaces the pre-0003 `suggestion` field. */
+  lesson?: Lesson;
   /** Match-clock seconds the insight refers to (for a replay UI later). */
   timestamps: number[];
+}
+
+/**
+ * Machine-checkable next-game goal (consumed by SPEC-0006 progress tracking).
+ * The target always comes from real numbers — a benchmark, a role threshold,
+ * or the player's own achieved standard. Never invented.
+ */
+export interface GameFocus {
+  /** Human phrasing, e.g. "Finish with at most 5 deaths next game." */
+  text: string;
+  /** e.g. "deaths", "csAtTen", "killParticipation" — vocabulary in report-schema.md. */
+  metricId: string;
+  comparator: "<=" | ">=";
+  target: number;
+  /** The insight this focus came from — must exist in Report.insights (rule 6). */
+  insightId: string;
 }
 
 /** Who phrased the narrative. The findings are identical either way (ADR-0004). */
 export type NarrativeSource = "llm" | "template";
 
-/** The post-match coach report. 4–7 insights, ≥1 strength, exactly one focus. */
+/** The post-match coach report. 4–7 insights, ≥1 strength, at most one focus. */
 export interface Report {
   matchId: number;
   role: Role;
@@ -48,6 +100,10 @@ export interface Report {
   narrativeSource: NarrativeSource;
   /** Ordered: strengths first, then major → minor. */
   insights: CoachInsight[];
-  /** Exactly ONE measurable goal for the next game. */
-  nextGameFocus: string;
+  /**
+   * At most ONE measurable goal, derived major → minor → strength (the
+   * honest-focus ladder). Absent when no insight yields a measurable target
+   * — silence beats a fake goal (founder decision 2026-07-12, SPEC-0003).
+   */
+  focus?: GameFocus;
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   type DetectorContext,
+  type Finding,
   deathsTotal,
   farmSpeed,
   impHeadline,
@@ -12,6 +13,7 @@ import {
   xpDevelopment,
 } from "./detectors";
 import { makeBenchmark, makePlayer } from "./fixtures";
+import { OBSERVATION_ADVICE_BLACKLIST } from "./lessonGate";
 
 function makeCtx(overrides: Partial<DetectorContext> = {}): DetectorContext {
   return {
@@ -31,7 +33,12 @@ describe("laningDeaths", () => {
     expect(finding?.insight.phase).toBe("laning");
     expect(finding?.insight.timestamps).toEqual([250, 380, 545]);
     expect(finding?.insight.evidence).toContain("4:10");
-    expect(finding?.focus).toBeDefined();
+    expect(finding?.focus).toEqual({
+      text: "Die at most once before the 10:00 mark next game.",
+      metricId: "laningDeaths",
+      comparator: "<=",
+      target: 1,
+    });
   });
 
   it("rewards a deathless laning phase", () => {
@@ -118,6 +125,14 @@ describe("deathsTotal", () => {
       deathsTotal(makePlayer({ deaths: 4 }), makeCtx())?.insight.severity,
     ).toBe("strength");
   });
+
+  it("carries the real count, the bracket average, and death timestamps", () => {
+    const player = makePlayer({ deaths: 10 });
+    const finding = deathsTotal(player, makeCtx());
+    expect(finding?.insight.evidence).toContain("10 deaths");
+    expect(finding?.insight.evidence).toContain("7");
+    expect(finding?.insight.timestamps).toEqual(player.deathTimes);
+  });
 });
 
 describe("killParticipation", () => {
@@ -151,6 +166,53 @@ describe("impHeadline", () => {
     expect(
       impHeadline(makePlayer({ imp: undefined }), makeCtx()),
     ).toBeUndefined();
+  });
+});
+
+describe("SPEC-0003 migration — every v1a detector is an observation", () => {
+  /** One firing configuration per detector (mirrors the cases above). */
+  const firingFindings = (): Finding[] =>
+    [
+      laningDeaths(makePlayer(), makeCtx()),
+      laningDeaths(makePlayer({ deathTimes: [1200, 1800] }), makeCtx()),
+      laningLastHits(makePlayer({ lastHitsAtTen: 32 }), makeCtx()),
+      laningLastHits(makePlayer({ lastHitsAtTen: 60 }), makeCtx()),
+      farmSpeed(makePlayer(), makeCtx()),
+      xpDevelopment(makePlayer(), makeCtx()),
+      deathsTotal(makePlayer({ deaths: 10 }), makeCtx()),
+      killParticipation(makePlayer({ kills: 4, assists: 6 }), makeCtx()),
+      impHeadline(makePlayer({ imp: -18 }), makeCtx()),
+      supportVision(
+        makePlayer({ observerWardsPlaced: 2 }),
+        makeCtx({ role: "pos5" }),
+      ),
+    ].filter((f): f is Finding => f !== undefined);
+
+  it("emits kind observation with no lesson, from every detector", () => {
+    const findings = firingFindings();
+    expect(findings.length).toBe(10);
+    for (const { insight } of findings) {
+      expect(insight.kind).toBe("observation");
+      expect(insight.lesson).toBeUndefined();
+    }
+  });
+
+  it("carries zero advice in observation text (rule 3 blacklist sweep)", () => {
+    for (const { insight } of firingFindings()) {
+      const text = `${insight.title} ${insight.evidence}`.toLowerCase();
+      for (const phrase of OBSERVATION_ADVICE_BLACKLIST) {
+        expect(text).not.toContain(phrase);
+      }
+    }
+  });
+
+  it("every focus candidate is measurable and honestly sourced", () => {
+    for (const finding of firingFindings()) {
+      if (finding.focus === undefined) continue;
+      expect(finding.focus.text.length).toBeGreaterThan(0);
+      expect(Number.isFinite(finding.focus.target)).toBe(true);
+      expect(["<=", ">="]).toContain(finding.focus.comparator);
+    }
   });
 });
 

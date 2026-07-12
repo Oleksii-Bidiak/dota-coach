@@ -1,5 +1,5 @@
 import type { Bracket, Role } from "../domain/player";
-import type { CoachInsight } from "../domain/report";
+import type { CoachInsight, GameFocus } from "../domain/report";
 
 /**
  * Everything the LLM is allowed to know: the computed findings and the focus.
@@ -11,8 +11,11 @@ export interface NarrativeRequest {
   bracket: Bracket;
   /** Ordered as they appear in the report: strengths first, then major → minor. */
   insights: CoachInsight[];
-  /** Exactly one measurable goal — the narrative must end on it. */
-  nextGameFocus: string;
+  /**
+   * At most one measurable goal — when present, the narrative must end on
+   * focus.text. Absent when the report has no measurable target (SPEC-0003).
+   */
+  focus?: GameFocus;
 }
 
 /**

@@ -219,7 +219,20 @@ describe("POST /api/reports", () => {
         (i: { severity: string }) => i.severity === "strength",
       ),
     ).toBe(true);
-    expect(report.nextGameFocus.length).toBeGreaterThan(0);
+    // SPEC-0003: machine-checkable focus referencing a shipped insight,
+    // and every v1a insight is a fact-only observation.
+    expect(report.focus.text.length).toBeGreaterThan(0);
+    expect(["<=", ">="]).toContain(report.focus.comparator);
+    expect(Number.isFinite(report.focus.target)).toBe(true);
+    expect(report.insights.map((i: { id: string }) => i.id)).toContain(
+      report.focus.insightId,
+    );
+    expect(
+      report.insights.every(
+        (i: { kind: string; lesson?: unknown }) =>
+          i.kind === "observation" && i.lesson === undefined,
+      ),
+    ).toBe(true);
   });
 
   it("fetches the match once and serves the immutable cache afterwards", async () => {
@@ -293,10 +306,12 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
     });
 
   it("ships the LLM narrative when the groundedness gate passes", async () => {
+    // Observation-phrased on purpose: post-0003 every v1a insight is an
+    // observation, so the narrative may state facts but not add advice.
     const grounded =
       "You kept fighting all game and your contribution never stopped. " +
-      "The biggest lever is dying less — trim the throwaway deaths. " +
-      "Next game, keep that focus front and center.";
+      "The biggest observation is the deaths that fed the enemy tempo before the 10:00 mark. " +
+      "Next game: die at most once before the 10:00 mark.";
     const llm: LlmCoach = { phraseNarrative: vi.fn(async () => grounded) };
     const { app } = makeApp(fakeClient(), llm);
     const response = await post(app);
@@ -304,6 +319,21 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
     const { report } = response.json();
     expect(report.narrative).toBe(grounded);
     expect(report.narrativeSource).toBe("llm");
+  });
+
+  it("falls back to the template when the LLM adds advice no coaching insight backs (SPEC-0003)", async () => {
+    const llm: LlmCoach = {
+      phraseNarrative: vi.fn(
+        async () =>
+          "You kept fighting all game and your contribution never stopped. " +
+          "You need to die less in the early game to stabilize your map.",
+      ),
+    };
+    const { app } = makeApp(fakeClient(), llm);
+    const response = await post(app);
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    expect(report.narrativeSource).toBe("template");
   });
 
   it("falls back to the template when the LLM invents a number", async () => {

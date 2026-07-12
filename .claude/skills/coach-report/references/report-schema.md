@@ -1,19 +1,52 @@
 # Coach report schema (reference)
 
-Load this only when generating a report. Types mirror `packages/core`.
+Load this only when generating a report. Types mirror `packages/core`
+(`domain/report.ts`). Report shape v2 per SPEC-0003 — «урок або мовчання».
 
 ## CoachInsight
 
-| field        | type                                                  | meaning                                             |
-| ------------ | ----------------------------------------------------- | --------------------------------------------------- |
-| `id`         | string                                                | stable id (e.g. `laning.last-hits`)                 |
-| `phase`      | `"laning" \| "mid" \| "late" \| "draft" \| "macro"`   | which part of the game                              |
-| `severity`   | `"strength" \| "minor" \| "major"`                    | strength = did well; major = biggest fix            |
-| `title`      | string                                                | one line, plain language                            |
-| `evidence`   | string                                                | concrete moment/number from THIS match              |
-| `metric`     | `{ value: number; benchmark: number; unit: string }?` | optional, bracket+role benchmark                    |
-| `suggestion` | string                                                | what to do differently; actionable                  |
-| `timestamps` | number[]                                              | match seconds the insight refers to (for replay UI) |
+| field        | type                                                  | meaning                                                           |
+| ------------ | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| `id`         | string                                                | stable id (e.g. `laning.last-hits`); referenced by `focus`        |
+| `phase`      | `"laning" \| "mid" \| "late" \| "draft" \| "macro"`   | which part of the game                                            |
+| `severity`   | `"strength" \| "minor" \| "major"`                    | strength = did well; major = biggest fix                          |
+| `kind`       | `"coaching" \| "observation"`                         | coaching ⇔ complete `lesson`; observation = facts, zero advice    |
+| `title`      | string                                                | one line, plain language; observations carry NO imperatives       |
+| `evidence`   | string                                                | concrete moment/number from THIS match                            |
+| `metric`     | `{ value: number; benchmark: number; unit: string }?` | optional, bracket+role benchmark                                  |
+| `lesson`     | `Lesson?`                                             | present iff `kind === "coaching"` (replaces the old `suggestion`) |
+| `timestamps` | number[]                                              | match seconds the insight refers to (for replay UI)               |
+
+## Lesson
+
+```ts
+interface Lesson {
+  why: string; // the mechanism: WHY it happened, citing its source's data
+  action: string; // what to change; MUST contain a number, time window, or trigger
+  source:
+    // where the mechanism comes from (SPEC-0005 fills these)
+    | "death-attribution" // SPEC-0005 §1
+    | "matchup-knowledge" // SPEC-0005 §2
+    | "bracket-comparison" // SPEC-0005 §3
+    | "explicit-rule"; // a falsifiable rule stated in the detector itself
+}
+```
+
+## GameFocus
+
+```ts
+interface GameFocus {
+  text: string; // human phrasing, e.g. "Finish with at most 5 deaths next game."
+  metricId: string; // see vocabulary below
+  comparator: "<=" | ">=";
+  target: number; // always from real numbers — benchmark, threshold, or achieved standard
+  insightId: string; // must reference an insight IN the report (rule 6)
+}
+```
+
+`metricId` vocabulary (extend deliberately; SPEC-0006 tracks `deaths`,
+`csAtTen`, `killParticipation`): `deaths` · `csAtTen` · `killParticipation` ·
+`gpm` · `xpm` · `laningDeaths` (deaths before 10:00) · `wardsPer10`.
 
 ## Report
 
@@ -25,12 +58,23 @@ interface Report {
   narrative: string; // 3–5 sentences, leads with a strength
   narrativeSource: "llm" | "template"; // who phrased it — findings identical either way
   insights: CoachInsight[]; // ordered: strengths first, then major → minor
-  nextGameFocus: string; // exactly ONE measurable goal
+  focus?: GameFocus; // at most ONE measurable goal; absent when nothing measurable exists
 }
 ```
 
-## Rules
+## Rules (enforced by `validateReportLessonGate` in core)
 
 - 4–7 insights total. More than that and nothing gets actioned.
-- At least one `strength`. Exactly one item drives `nextGameFocus`.
+- At least one `strength`. Strengths default to observations (recognition
+  needs no prescription); they MAY carry a lesson when a source exists.
+- **«Урок або мовчання»:** `coaching` ⇔ complete lesson (why + action +
+  source); `lesson.action` needs a digit/timestamp/trigger; observations
+  carry ZERO advice (uk+en blacklist: `OBSERVATION_ADVICE_BLACKLIST` in
+  core). A detector that can't fill a lesson downgrades to observation or
+  stays silent — never a bare prescription.
+- There is **no minimum number of coaching insights** — a fully-observational
+  report is valid. Honesty beats volume.
+- Focus (when present) references an existing insight and is measurable.
+  The honest-focus ladder: worst problem → hold-the-standard from a strength
+  → NO focus at all. Never an unmeasurable goal.
 - `evidence` must reference real data; never fabricate timestamps or metrics.

@@ -22,6 +22,11 @@ export const constraints = {
 /**
  * Banal filler that nobody would pay for. One home for the list: the runtime
  * groundedness gate in @dotacoach/core (analysis-quality rule).
+ *
+ * Rubric change 2026-07-12 (SPEC-0003 report shape v2): hard checks gained
+ * lesson-gate rules 1-3/6 (enforced via core's validateReportLessonGate +
+ * the composeReport degradation callback) and the focus became structured —
+ * judged runs before this date are not comparable.
  */
 export const bannedGenericPhrases: readonly string[] = BANNED_GENERIC_PHRASES;
 

@@ -6,6 +6,7 @@ export * from "./analysis/phases";
 export * from "./analysis/benchmark";
 export * from "./analysis/detectors";
 export * from "./analysis/analyze";
+export * from "./analysis/lessonGate";
 export * from "./analysis/period";
 export * from "./llm/coach";
 export * from "./llm/groundedness";

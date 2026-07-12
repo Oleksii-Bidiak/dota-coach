@@ -1,3 +1,7 @@
+import {
+  findAdvicePhrase,
+  OBSERVATION_ADVICE_BLACKLIST,
+} from "../analysis/lessonGate";
 import { formatMatchClock } from "../analysis/phases";
 import type { NarrativeRequest } from "./coach";
 
@@ -23,8 +27,28 @@ export const BANNED_GENERIC_PHRASES: readonly string[] = [
 const MAX_NARRATIVE_CHARS = 900;
 const MIN_NARRATIVE_CHARS = 40;
 
+/**
+ * Sentence-level advice markers for the SPEC-0003 gate extension: a
+ * narrative sentence with advice semantics must trace to a coaching
+ * insight. Combined with the two shared blacklists at check time.
+ */
+const ADVICE_SENTENCE_MARKERS: readonly string[] = [
+  "you should",
+  "you need to",
+  "make sure to",
+  "remember to",
+  "next time",
+  "наступного разу",
+  "не забувай",
+];
+
 export interface GroundednessViolation {
-  kind: "empty" | "too-long" | "ungrounded-number" | "banned-phrase";
+  kind:
+    | "empty"
+    | "too-long"
+    | "ungrounded-number"
+    | "banned-phrase"
+    | "unbacked-advice";
   detail: string;
 }
 
@@ -87,7 +111,43 @@ export function verifyNarrativeGrounded(
     }
   }
 
+  // SPEC-0003 extension: advice semantics must trace to a coaching insight.
+  // With zero coaching insights in the findings, ANY advice-flavored sentence
+  // is authored by the model, not phrased from data → template fallback.
+  // BANNED_GENERIC_PHRASES are deliberately not re-scanned here — the
+  // unconditional check above already produced their violation.
+  // TODO(SPEC-0005): this check is report-wide — one coaching insight
+  // anywhere disables it for the whole narrative. Before real coaching
+  // insights ship, scope it per sentence: an advice sentence must trace to
+  // the SPECIFIC lesson that backs it, not merely coexist with one.
+  if (!request.insights.some((i) => i.kind === "coaching")) {
+    const adviceMarkers = [
+      ...OBSERVATION_ADVICE_BLACKLIST,
+      ...ADVICE_SENTENCE_MARKERS,
+    ];
+    for (const sentence of splitSentences(trimmed)) {
+      const hit = findAdvicePhrase(sentence, adviceMarkers);
+      if (hit !== undefined) {
+        violations.push({
+          kind: "unbacked-advice",
+          detail: `Advice sentence has no coaching insight to trace to (matched "${hit}"): "${sentence}"`,
+        });
+      }
+    }
+  }
+
   return { grounded: violations.length === 0, violations };
+}
+
+/**
+ * Number-aware sentence split: boundaries are ./!/? followed by whitespace,
+ * so decimals ("5.2") and clocks ("10:00") never split mid-token.
+ */
+function splitSentences(narrative: string): string[] {
+  return narrative
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
 }
 
 /**
@@ -108,11 +168,17 @@ function allowedNumberTokens(request: NarrativeRequest): Set<string> {
     addToken(String(Math.round(value)), allowed);
   };
 
-  addText(request.nextGameFocus);
+  if (request.focus !== undefined) {
+    addText(request.focus.text);
+    addNumber(request.focus.target);
+  }
   for (const insight of request.insights) {
     addText(insight.title);
     addText(insight.evidence);
-    addText(insight.suggestion);
+    if (insight.lesson !== undefined) {
+      addText(insight.lesson.why);
+      addText(insight.lesson.action);
+    }
     if (insight.metric !== undefined) {
       addNumber(insight.metric.value);
       addNumber(insight.metric.benchmark);

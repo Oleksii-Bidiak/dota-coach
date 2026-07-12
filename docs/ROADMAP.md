@@ -47,8 +47,10 @@ Vertical slices, in order:
 1. **Connect + import.** Sign in, link Steam ID, pull recent matches
    (STRATZ/OpenDota → mapped to `core` types) → list view.
 2. **Stats dashboard.** Per-role/hero stats + bracket benchmarks + trends.
-3. **Coach report.** Pick a match → phase-split analysis → `CoachInsight[]` +
-   one next-game focus (skill `coach-report`, subagent `replay-analyst`).
+3. **Coach report.** Pick a match → phase-split analysis → `CoachInsight[]`
+   (coaching or observation) + at most one machine-checkable focus — absent
+   when nothing measurable exists (SPEC-0003; skill `coach-report`, subagent
+   `replay-analyst`).
 4. **Progress tracking.** Track the next-game focus across matches; show whether
    the user is improving on their chosen goal.
 5. **Draft trainer.** Scenario pick/ban + composition audit with bracket-aware

@@ -37,17 +37,20 @@ authors).
   data-coverage note. Numbers are never fabricated.
 - **Evidence carries numbers and timestamps** from the actual match; a
   finding a player can't verify against their own game is a bug.
-- **No banal filler.** If the suggestion reduces to "farm better / ward more /
+- **No banal filler.** If the advice reduces to "farm better / ward more /
   play safer" without a concrete number, time window, or trigger, the
-  detector is not done. (See `../dota-analytics/eval/rubric.ts`
-  `bannedGenericPhrases` — becomes an automated check in v1b.)
+  detector is not done. (Automated: `BANNED_GENERIC_PHRASES` +
+  `OBSERVATION_ADVICE_BLACKLIST` in `packages/core`, enforced by the
+  groundedness gate and `eval/hardChecks.ts`.)
 - **Урок або мовчання (founder gate, 2026-07-05).** A _prescription_ ("do X
   next time") must carry its mechanism: **why** it happened (death
   attribution, matchup knowledge, higher-bracket comparison) and **what
   exactly to learn or change**. A detector that only knows THAT something
   happened reports the fact with numbers — or stays silent. "Died 3 times
   before 10:00 → die less" is the canonical defect. Facts/stats remain the
-  base layer: necessary, never sufficient.
+  base layer: necessary, never sufficient. (Typed since SPEC-0003:
+  `kind: "coaching" | "observation"` + `Lesson`, enforced by
+  `validateReportLessonGate` in `packages/core`.)
 - **IMP is a headline signal only** — never the message, never evidence on
   its own (it is context-blind to in-game role swaps and team decisions).
 

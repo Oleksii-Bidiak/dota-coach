@@ -12,8 +12,10 @@ rule). Run it with `pnpm eval`; freeze a new case with
   frozen at capture time. **Never delete or re-fetch** — comparability across
   runs depends on it.
 - Each case has a `{matchId}.case.json` (machine-read: ids + `knownIssues`
-  for the judge's recall check) and a `{matchId}.md` with context and
-  expectations. A player's own story about the match (including the
+  for the judge's recall check, plus an optional `expect` block — SPEC-0003:
+  `insightKinds` maps insight id → `"coaching" | "observation"` and `focus`
+  pins the machine part of `GameFocus`; mismatches are hard failures) and a
+  `{matchId}.md` with context and expectations. A player's own story about the match (including the
   founder's) is a **hypothesis to check, not ground truth** — the tool exists
   to analyze and debug the player's self-assessment, not to confirm it.
   Expert annotation (ADR-0004 golden set) upgrades a case to ground truth

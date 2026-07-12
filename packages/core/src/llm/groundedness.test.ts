@@ -8,9 +8,9 @@ const insight = (overrides: Partial<CoachInsight> = {}): CoachInsight => ({
   id: "laning.last-hits",
   phase: "laning",
   severity: "strength",
+  kind: "observation",
   title: "Strong lane economy",
   evidence: "58 last hits at 10:00 as pos3.",
-  suggestion: "Keep converting lane pressure into farm.",
   timestamps: [600],
   ...overrides,
 });
@@ -27,12 +27,17 @@ const request = (
       severity: "major",
       title: "Too many deaths",
       evidence: "9 deaths against a bracket average of 5.2.",
-      suggestion: "Trim the low-value deaths after the laning stage.",
       metric: { value: 9, benchmark: 5.2, unit: "deaths" },
       timestamps: [],
     }),
   ],
-  nextGameFocus: "Finish with at most 5 deaths next game.",
+  focus: {
+    text: "Finish with at most 5 deaths next game.",
+    metricId: "deaths",
+    comparator: "<=",
+    target: 5,
+    insightId: "macro.deaths",
+  },
   ...overrides,
 });
 
@@ -40,7 +45,7 @@ describe("verifyNarrativeGrounded", () => {
   it("passes a narrative whose numbers all trace to findings", () => {
     const result = verifyNarrativeGrounded(
       "Your lane economy was excellent — 58 last hits by 10:00 set the tone. " +
-        "The biggest lever is deaths: 9 against a bracket average of 5.2. " +
+        "The biggest gap is deaths: 9 against a bracket average of 5.2. " +
         "Next game, finish with at most 5 deaths.",
       request(),
     );
@@ -52,7 +57,7 @@ describe("verifyNarrativeGrounded", () => {
     const result = verifyNarrativeGrounded(
       "By minute 10 you had 58 last hits, a real strength for this bracket. " +
         "You died 9 times where similar players average about 5 — that is the gap to close. " +
-        "Focus on finishing with 5 deaths or fewer.",
+        "The focus is finishing with 5 deaths or fewer.",
       request(),
     );
     expect(result.violations).toEqual([]);
@@ -93,9 +98,9 @@ describe("verifyNarrativeGrounded", () => {
       request(),
     );
     expect(result.grounded).toBe(false);
-    expect(result.violations).toEqual([
+    expect(result.violations).toContainEqual(
       expect.objectContaining({ kind: "banned-phrase" }),
-    ]);
+    );
   });
 
   it("rejects empty or too-short narratives", () => {
@@ -107,7 +112,7 @@ describe("verifyNarrativeGrounded", () => {
   });
 
   it("rejects a narrative above the length cap", () => {
-    const narrative = `You had 58 last hits at 10:00. ${"Keep converting lane pressure into farm. ".repeat(30)}`;
+    const narrative = `You had 58 last hits at 10:00. ${"The lane economy kept the tone for the whole game. ".repeat(30)}`;
     const result = verifyNarrativeGrounded(narrative, request());
     expect(result.grounded).toBe(false);
     expect(result.violations).toEqual([
@@ -120,6 +125,102 @@ describe("verifyNarrativeGrounded", () => {
       "The pattern shows up around 10:00 — 58 last hits, 9 deaths versus 5.2. Aim for 5 deaths max.",
       request(),
     );
+    expect(result.grounded).toBe(true);
+  });
+
+  it("grounds numbers echoed from the focus text and target", () => {
+    const result = verifyNarrativeGrounded(
+      "58 last hits by 10:00 as pos3 set the tone. 9 deaths against a bracket average of 5.2 is the gap. Finish with at most 5 deaths next game.",
+      request(),
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+
+  it("tolerates an absent focus (report with no measurable target)", () => {
+    const result = verifyNarrativeGrounded(
+      "58 last hits by 10:00 as pos3 was the standout. 9 deaths against a bracket average of 5.2 is the number to watch.",
+      request({ focus: undefined }),
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+
+  // SPEC-0003 extension: advice semantics must trace to a coaching insight.
+  it("rejects an advice sentence when the findings are observation-only", () => {
+    const result = verifyNarrativeGrounded(
+      "You had 58 last hits at 10:00. With 9 deaths versus 5.2, die less in the laning stage.",
+      request(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({ kind: "unbacked-advice" }),
+    );
+  });
+
+  it('rejects English "next time" advice the same as the Ukrainian marker', () => {
+    const result = verifyNarrativeGrounded(
+      "You had 58 last hits at 10:00 — a real strength. Next time, aim to keep that same pace from the first wave.",
+      request(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({ kind: "unbacked-advice" }),
+    );
+  });
+
+  it("allows the same advice sentence when a coaching insight backs it", () => {
+    const coached = request();
+    coached.insights = [
+      coached.insights[0]!,
+      insight({
+        id: "macro.deaths",
+        severity: "major",
+        kind: "coaching",
+        title: "Too many deaths",
+        evidence: "9 deaths against a bracket average of 5.2.",
+        lesson: {
+          why: "9 deaths against a bracket average of 5.2 fed the enemy tempo.",
+          action: "Die less in the laning stage: at most 1 death before 10:00.",
+          source: "explicit-rule",
+        },
+        metric: { value: 9, benchmark: 5.2, unit: "deaths" },
+        timestamps: [],
+      }),
+    ];
+    const result = verifyNarrativeGrounded(
+      "You had 58 last hits at 10:00. With 9 deaths versus 5.2, die less in the laning stage: at most 1 death before 10:00.",
+      coached,
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+
+  it("whitelists numbers from a coaching lesson's why/action", () => {
+    const coached = request({
+      insights: [
+        insight({
+          id: "macro.vision",
+          severity: "major",
+          kind: "coaching",
+          title: "The team played blind",
+          evidence: "2 observer wards in 45:00.",
+          lesson: {
+            why: "2 observer wards in 45:00 left every rotation unseen.",
+            action:
+              "Place a fresh observer before each Roshan window, 4 per game minimum.",
+            source: "explicit-rule",
+          },
+          timestamps: [],
+        }),
+      ],
+      focus: undefined,
+    });
+    const result = verifyNarrativeGrounded(
+      "2 observer wards in 45:00 left rotations unseen — place a fresh observer before each Roshan window, 4 per game minimum.",
+      coached,
+    );
+    expect(result.violations).toEqual([]);
     expect(result.grounded).toBe(true);
   });
 });

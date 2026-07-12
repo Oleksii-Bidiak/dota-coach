@@ -1,25 +1,18 @@
 {
-  "label": "v1b-qwen3.5-9b",
-  "ranAt": "2026-07-12T12:22:01.409Z",
-  "avg": 4.8,
+  "label": "spec-0003-review-fixes",
+  "ranAt": "2026-07-12T20:54:06.496Z",
   "overallPass": true,
   "results": [
     {
       "matchId": 8879735392,
-      "narrativeSource": "llm",
+      "narrativeSource": "template",
       "hard": {
         "passed": true,
         "failures": []
       },
-      "judgeScores": {
-        "specificity": 5,
-        "correctness": 5,
-        "usefulness": 4,
-        "tone": 5,
-        "groundedness": 5
-      },
-      "weightedScore": 4.8,
-      "judgeNote": "The report perfectly balances honesty about the 9 deaths with specific data-driven strengths, avoiding any ungrounded counterfactuals while providing a clear, actionable metric for improvement."
+      "judgeScores": {},
+      "weightedScore": 0,
+      "judgeNote": "judge skipped (JUDGE_MODEL unset)"
     }
   ]
 }
