@@ -40,11 +40,21 @@ target: "3 смерті до 10:00" must become "усі три — від мід
      via the `stratz-schema-explorer` subagent (≤5 live calls; record
      findings in `query-patterns.md`). Candidate: `players.deathEvents` /
      `players.stats.deathEvents` — field names MUST NOT be assumed.
+     _[verified 2026-07-13 (3 live calls): STRATZ HAS killer identity —
+     `match.players.stats.deathEvents.attacker` is the killer's heroId
+     directly, with `assist: [Short]` and `positionX/positionY`; all 9/9
+     populated on the frozen WK case. `attacker` is nullable in schema
+     (neutral/tower deaths) — `AttributedDeath.killerHeroId?` stays
+     optional. No native rotation flag on the death side; the killer-side
+     `killEvents.isGank` exists but the approved lane-based rotation rule
+     below does not depend on it. Full field list in
+     `query-patterns.md` (2026-07-13 section).]_
   2. If STRATZ lacks killer identity → OpenDota parsed match: the victim's
      deaths are reconstructed from **opponents'** `kills_log`
      (probe-verified field family, 2026-06-18) — this couples §1 to the
      OpenDota flow (P2) and must be said out loud in the report's
-     data-coverage note until then.
+     data-coverage note until then. _[not needed per the 2026-07-13
+     probe — STRATZ path confirmed.]_
 - **Core type:**
 
 ```ts

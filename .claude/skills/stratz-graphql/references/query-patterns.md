@@ -20,6 +20,7 @@ before relying on them — STRATZ iterates fast and fields change.
 | draft / picks-bans  | `match.pickBans`                                                                              | `DraftState`                      | not used yet                                                                                            |
 | contribution score  | `match.players.imp`                                                                           | part of `PlayerPerformance` (IMP) | **yes** (2026-07-04)                                                                                    |
 | match history page  | `player.matches(request: { take ≤100, skip, lobbyTypeIds: [7] })` + `rank`, `players.partyId` | `MatchFacts` (SPEC-0002)          | **yes** (2026-07-04) — 100-row probe: roles 98%, gpm/rank/party 100%, imp 85%                           |
+| death attribution   | `match.players.stats.deathEvents { time, attacker, positionX, positionY, assist }`            | `AttributedDeath` (SPEC-0005 §1)  | **yes** (2026-07-13) — WK case: 9/9 events with non-null `attacker` + positions                         |
 
 > Re-verify anytime with `pnpm --filter @dotacoach/dota-client verify:live`
 > (≤5 calls; optional `STRATZ_VERIFY_ACCOUNT=<steam32>`). If a query 400s, fix
@@ -45,6 +46,24 @@ before relying on them — STRATZ iterates fast and fields change.
 - Probe account with public ranked history: `106863163`. Pro accounts
   (Arteezy/Miracle) surface mostly PRACTICE lobbies — don't use them to verify
   ranked filters.
+
+## Live findings (2026-07-13) — deathEvents probe (SPEC-0005 §1, 3 calls)
+
+- **Killer identity exists:** `MatchPlayerStatsDeathEventType.attacker: Short`
+  is the killer's **heroId directly** (cross-checked vs the playerSlot→heroId
+  map — no join needed). Nullable in schema (neutral/tower deaths), but 9/9
+  populated on the frozen WK case (8879735392, player 1088267496). `assist:
+[Short]` (assisting heroIds) and `positionX/positionY` (map grid ~0–255)
+  were also 9/9 populated. Other per-death fields: `goldFed`, `xpFed`,
+  `timeDead`, `goldLost`, `byAbility`, `byItem`, `isDieBack`, `isBurst`,
+  `isEngagedOnDeath`, `isWardWalkThrough`, `isAttemptTpOut`, `hasHealAvailable`,
+  `isTracked`.
+- **No native rotation/gank flag on the death side.** The killer's own
+  `stats.killEvents` (`MatchPlayerStatsKillEventType`) carries `isGank`,
+  `isSolo`, `isSmoke`, `isInvisible`, `isTpRecently` — derivable by joining
+  `(time, attacker)` → killer's `killEvents` in the same match payload.
+  SPEC-0005's approved rotation rule is lane-based and does NOT depend on
+  `isGank`; treat `isGank` as a future corroborating signal only.
 
 ## Notes
 
