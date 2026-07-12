@@ -15,11 +15,6 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **deathEvents verify-first probe** (≤5 calls via
-      `stratz-schema-explorer`, record in `query-patterns.md`) — pulled
-      forward from SPEC-0005 §1 because beta timing depends on it. If
-      STRATZ lacks killer identity, the fallback (OpenDota `kills_log`,
-      P2 flow) is a founder decision.
 - [ ] **Teaching sources §1 + §3** — **spec:
       `docs/specs/0005-teaching-sources.md` (approved 2026-07-07)**: death
       attribution + higher-bracket comparison — the two cheap, high-value
@@ -101,6 +96,10 @@ the contracts.
 
 ## Done
 
+- [x] deathEvents verify-first probe — STRATZ HAS killer identity:
+      `stats.deathEvents.attacker` = heroId (9/9 on WK case, + assist +
+      positions); OpenDota fallback not needed; no native rotation flag
+      (lane-based rule stands) — `51198c8` (2026-07-13, 3 live calls)
 - [x] Quality gate «урок або мовчання» — SPEC-0003 implemented: report
       shape v2 (kind + Lesson, optional machine-checkable focus), core
       lesson gate (validate + prod degradation with narrative rebuild),
