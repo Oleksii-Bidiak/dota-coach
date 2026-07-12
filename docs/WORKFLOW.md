@@ -9,6 +9,9 @@ ability to roll back or understand past decisions.
   branches — they'd be pure overhead for a team of one.
 - `main` is reserved: it gets the **first beta release** (a tagged, deployable
   commit). Until then, `main` stays untouched.
+- **Closed beta deploys from `develop`** (ADR-0008): the beta URL tracks
+  `develop` — it's a feedback channel, not a release. `main` and the first
+  tag stay reserved for the public beta.
 - Reassess at beta: when the first user or contributor arrives, introduce short
   feature branches + PR review (the `code-reviewer` subagent becomes the PR gate).
 

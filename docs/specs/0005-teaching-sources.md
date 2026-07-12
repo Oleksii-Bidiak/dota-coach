@@ -1,11 +1,15 @@
 # Spec: 0005 — Teaching sources v1 (death attribution · matchup cards · higher-bracket comparison)
 
 - **Status:** approved (founder, 2026-07-07) — ready to implement
+  _[phased 2026-07-12 per ADR-0008: §1 death attribution + §3 higher-bracket
+  comparison are pre-beta (on the closed-beta critical path, BACKLOG P0);
+  §2 matchup cards and §4 cross-match patterns land after closed beta
+  starts (P1)]_
 - **Owner:** founder
 - **Related:** SPEC-0003 (the `Lesson` shape these sources fill), SPEC-0004
   (corpus used for threshold tuning), ADR-0005 (+ addendum: bracket pairs),
   `.claude/rules/analysis-quality.md` (insight ladder, statistical hygiene),
-  `docs/SKILL-CATALOG.md`, BACKLOG P1 "teaching sources"
+  `docs/SKILL-CATALOG.md`, BACKLOG P0 «teaching sources §1+§3» / P1 «§2+§4»
 
 ## Problem / why
 

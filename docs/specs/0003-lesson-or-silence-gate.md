@@ -132,7 +132,11 @@ substance. That ordering is deliberate — approved by the founder.
 - **Show gate:** the product is shown to nobody outside the founder until
   `pnpm eval` passes on the full golden set (15–20 cases) with these checks
   on. The show date is a metric, not a calendar date (founder decision
-  2026-07-05).
+  2026-07-05). _[amended 2026-07-12 per ADR-0008: the gate is narrowed to
+  per-insight enforcement — «урок або мовчання» stays machine-checked on
+  every report, but external showing (closed beta, 5–10 testers) is
+  unblocked by 0003 + 0005(§1,§3) + 0006 shipped + eval green on the
+  current frozen set (≥10 cases target), not by the full 15–20.]_
 
 ## Acceptance criteria (testable)
 

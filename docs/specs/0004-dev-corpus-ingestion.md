@@ -17,6 +17,12 @@ sequentially, under the existing budget. Approved cohorts: (a) the founder's
 full ranked history, (b) public-match batches across brackets, (c) high-MMR
 matches as the "how stronger players play it" etalon.
 
+_[phased 2026-07-12 per ADR-0008: dogfood-until-gate now applies to coaching
+insights, not to showing the product. Cohort (a) stays P0 — it feeds 0005
+threshold tuning and golden-set growth; cohorts (b) and (c) are deferred to
+P1, post-beta-start. The CLI contract below is unchanged; the `--public` and
+`--high-mmr` modes just land later.]_
+
 ## Scope
 
 - **In:** an operator CLI (`pnpm corpus:ingest`, lives in `apps/api`

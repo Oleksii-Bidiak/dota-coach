@@ -34,8 +34,13 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 > live-verified). **v1b shipped 2026-07-05**: bearer sessions on all data
 > routes + local-LLM narrative behind the groundedness gate (template
 > fallback) + the eval harness over frozen cases (`pnpm eval`; anthropic
-> adapter deferred — no API budget). Next: persist reports, then slice 4
-> (progress tracking) builds on 0002's `developmentFocus`.
+> adapter deferred — no API budget).
+>
+> **Update (2026-07-12, ADR-0008 launch-first):** the order to first external
+> users is SPEC-0003 (lesson gate) → deathEvents verify → SPEC-0005 §1+§3 →
+> SPEC-0006 (progress) → deploy → closed beta (Phase 1.5 below). SPEC-0004
+> runs cohort (a) in the background; 0005 §2/§4 and 0004 cohorts (b)/(c)
+> land post-beta-start.
 
 Vertical slices, in order:
 
@@ -51,6 +56,21 @@ Vertical slices, in order:
 
 - **Gate:** a new user can link account → get a real report → set a focus → see
   progress next game. e2e covers this path.
+
+## Phase 1.5 — Closed beta (5–10 testers)
+
+The first external contact (ADR-0008). Everything here is deliberately
+small — the goal is feedback, not features.
+
+- **Deploy** from `develop` (Railway/Fly + managed Postgres with PITR); CI
+  (lint + typecheck + test on push) closes here — the Phase 0 leftover.
+- **Minimal instrumentation:** activation (Steam ID → first report), return
+  within 48h of a match, focus set/held; a feedback channel (Discord or a
+  simple form link in the UI).
+- **Gate:** ≥5 external testers each complete the loop report → focus →
+  progress at least once, and their feedback is collected. (Tester
+  recruiting is founder work outside the BACKLOG; this gate names the
+  criterion, not the tasks.)
 
 ## Phase 2 — Depth + extra features
 

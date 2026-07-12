@@ -120,7 +120,9 @@ Maps onto `docs/ROADMAP.md`:
 
 - **Closed beta (free).** Goal: validate that reports change behaviour and that
   retention cadence is real. Harvest testimonials + before/after MMR stories. No
-  payment yet. Instrument everything.
+  payment yet. Instrument everything. Starts when the coaching loop ships
+  (SPEC-0003 + 0005 §1/§3 + 0006) and `pnpm eval` is green on the current
+  frozen set — per ADR-0008, not when the full golden set is complete.
 - **Public beta (free + Pro waitlist).** Open the funnel, launch programmatic SEO,
   seed communities. Measure activation and week-2 retention.
 - **Monetize: launch Pro** (freemium live, PPP pricing, BYOK option). Optimize
