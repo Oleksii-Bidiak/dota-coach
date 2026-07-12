@@ -15,12 +15,6 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **Quality gate «урок або мовчання»** (founder decision 2026-07-05) —
-      **spec: `docs/specs/0003-lesson-or-silence-gate.md` (approved
-      2026-07-07)**. Report shape v2: coaching insights carry
-      a complete lesson (why + concrete action + source) or downgrade to
-      fact-only observations; structured machine-checkable focus; rubric
-      hard-fails. Gates coaching insights, not showing (ADR-0008).
 - [ ] **deathEvents verify-first probe** (≤5 calls via
       `stratz-schema-explorer`, record in `query-patterns.md`) — pulled
       forward from SPEC-0005 §1 because beta timing depends on it. If
@@ -107,6 +101,12 @@ the contracts.
 
 ## Done
 
+- [x] Quality gate «урок або мовчання» — SPEC-0003 implemented: report
+      shape v2 (kind + Lesson, optional machine-checkable focus), core
+      lesson gate (validate + prod degradation with narrative rebuild),
+      eval hard-fails on degraded violations, per-kind prompt/web cards,
+      first web test rig — `b971a2c` (2026-07-12; template-path eval PASS,
+      LLM+judge re-baseline pending)
 - [x] v1b live smoke: LM Studio qwen3.5-9b (thinking off) → web report
       with `narrativeSource: llm` → first LLM eval baseline, judge avg
       4.80/5 (`eval/results/report-v1b-qwen3_5-9b.md`) — `e20aa52`
