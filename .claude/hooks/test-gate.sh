@@ -16,7 +16,9 @@ if git diff --quiet && git diff --cached --quiet; then
   exit 0
 fi
 
-if ! pnpm test --silent >/tmp/dotacoach-test.log 2>&1; then
+# --silent must precede the script name: after it, pnpm forwards the flag to
+# turbo, which rejects it and dumps usage instead of running tests.
+if ! pnpm --silent test >/tmp/dotacoach-test.log 2>&1; then
   echo "Tests are failing. Fix them before finishing. See the tail below:" >&2
   tail -n 30 /tmp/dotacoach-test.log >&2
   exit 2
