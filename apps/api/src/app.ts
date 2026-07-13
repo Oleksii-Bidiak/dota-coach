@@ -8,11 +8,17 @@ import {
   type SessionStore,
 } from "./auth/sessionStore";
 import { BudgetExhaustedError } from "./budget/callBudget";
+import {
+  createMemoryReportStore,
+  type ReportStore,
+} from "./reports/reportStore";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
+import { registerProgressRoutes } from "./routes/progress";
 import { registerReportRoutes } from "./routes/reports";
 import { registerSessionRoutes } from "./routes/sessions";
-import { ReportRequestError, type ReportDeps } from "./services/reportService";
+import type { ReportDeps } from "./services/deps";
+import { ReportRequestError } from "./services/reportService";
 
 /** Uniform error envelope — the only error shape clients ever see. */
 interface ErrorEnvelope {
@@ -42,6 +48,8 @@ export interface BuildAppOptions {
   deps?: AppDeps;
   /** Omit for the in-memory store (dev/tests); Postgres in server.ts. */
   sessions?: SessionStore;
+  /** Persisted reports (SPEC-0006). Omit for the in-memory store (dev/tests). */
+  reports?: ReportStore;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -54,9 +62,14 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const requireSession = createRequireSession(sessions);
 
   if (options.deps !== undefined) {
-    registerPlayerRoutes(app, options.deps, requireSession);
-    registerReportRoutes(app, options.deps, requireSession);
-    registerPeriodReportRoutes(app, options.deps, requireSession);
+    const deps: ReportDeps = {
+      ...options.deps,
+      reports: options.reports ?? createMemoryReportStore(),
+    };
+    registerPlayerRoutes(app, deps, requireSession);
+    registerReportRoutes(app, deps, requireSession);
+    registerPeriodReportRoutes(app, deps, requireSession);
+    registerProgressRoutes(app, deps, requireSession);
   } else {
     const notConfigured = envelope(
       "NOT_CONFIGURED",
@@ -69,6 +82,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       reply.status(503).send(notConfigured),
     );
     app.post("/api/period-reports", async (_request, reply) =>
+      reply.status(503).send(notConfigured),
+    );
+    app.get("/api/players/:steamAccountId/progress", async (_request, reply) =>
       reply.status(503).send(notConfigured),
     );
   }

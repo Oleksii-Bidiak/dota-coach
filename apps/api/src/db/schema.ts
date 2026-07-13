@@ -1,11 +1,13 @@
 import {
   bigint,
+  index,
   integer,
   jsonb,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -68,6 +70,36 @@ export const sessions = pgTable("sessions", {
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * Served coach reports (SPEC-0006). An LLM narrative is non-deterministic, so
+ * a generated report is user data: rows are append-only and never updated —
+ * re-requesting a match returns the stored row (0 LLM calls), `regenerate`
+ * inserts a NEW row, and both remain readable as the history of what the user
+ * actually saw. Latest row wins for display.
+ */
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    steamAccountId: bigint("steam_account_id", { mode: "number" }).notNull(),
+    matchId: bigint("match_id", { mode: "number" }).notNull(),
+    /** The exact Report served, incl. narrativeSource and focusProgress. */
+    report: jsonb("report").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  // Both reads are "this player's reports, newest first" — the cache lookup by
+  // match and the progress lookup for the latest focus.
+  (table) => [
+    index("reports_account_match_idx").on(
+      table.steamAccountId,
+      table.matchId,
+      table.createdAt,
+    ),
+  ],
+);
 
 /**
  * Bracket-scoped hero benchmarks (ADR-0005). Unlike matches these go stale —

@@ -12,6 +12,7 @@ import { createPostgresVendorCache } from "./cache/postgresVendorCache";
 import { createDb } from "./db";
 import { loadEnv, loadEnvFiles, type Env } from "./env";
 import { createLocalLlmCoach } from "./llm/localLlm";
+import { createPostgresReportStore } from "./reports/postgresReportStore";
 
 type Db = ReturnType<typeof createDb>;
 
@@ -54,13 +55,14 @@ const app = buildApp({
   logger: true,
   deps,
   sessions: db !== undefined ? createPostgresSessionStore(db) : undefined,
+  reports: db !== undefined ? createPostgresReportStore(db) : undefined,
 });
 
 if (deps === undefined) {
   app.log.warn("STRATZ_API_TOKEN not set — data routes answer 503");
 } else if (env.DATABASE_URL === undefined) {
   app.log.warn(
-    "DATABASE_URL not set — vendor cache is in-memory and empties on restart (ADR-0006 wants Postgres)",
+    "DATABASE_URL not set — vendor cache and served reports are in-memory and empty on restart (ADR-0006 wants Postgres; SPEC-0006 treats reports as user data)",
   );
 }
 if (deps !== undefined && deps.llm === undefined) {

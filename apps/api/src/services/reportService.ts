@@ -18,7 +18,10 @@ import {
   type DotaClient,
 } from "@dotacoach/dota-client";
 
-import type { VendorCache } from "../cache/vendorCache";
+import type { ReportDeps } from "./deps";
+import { trackLatestFocus } from "./progressService";
+
+export type { ReportDeps };
 
 /** Benchmarks refresh window (ADR-0006). Patch-aware keys come later. */
 const BENCHMARK_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -38,25 +41,39 @@ export class ReportRequestError extends Error {
   }
 }
 
-export interface ReportDeps {
-  dotaClient: DotaClient;
-  cache: VendorCache;
-  /** Absent = template narrative only (LLM_PROVIDER=none). */
-  llm?: LlmCoach;
-  /** For degradation warnings; fastify's request.log fits. */
-  warn?: (message: string) => void;
+export interface GenerateReportOptions {
+  /**
+   * Re-run the pipeline and store a NEW row instead of serving the stored one.
+   * Both rows stay readable — the history of what the user actually saw.
+   */
+  regenerate?: boolean;
 }
 
 /**
- * The v1a report pipeline: cached raw match → domain types → deterministic
- * analyzer. Benchmarks are best-effort — a vendor failure degrades the report
- * (comparisons omitted) instead of failing it (spec 0001).
+ * The report pipeline: stored report (cache semantics, 0 LLM calls) or cached
+ * raw match → domain types → deterministic analyzer → focus follow-through →
+ * persisted row. Benchmarks and progress are best-effort — a failure in either
+ * degrades the report (comparisons/progress omitted) instead of failing it
+ * (spec 0001).
+ *
+ * A served report is user data (SPEC-0006): the LLM narrative is
+ * non-deterministic, so what the user saw is stored, never silently
+ * regenerated.
  */
 export async function generateReport(
   deps: ReportDeps,
   steamAccountId: number,
   matchId: number,
+  options: GenerateReportOptions = {},
 ): Promise<Report> {
+  if (options.regenerate !== true) {
+    const stored = await deps.reports.getLatestForMatch(
+      steamAccountId,
+      matchId,
+    );
+    if (stored !== undefined) return stored.report;
+  }
+
   let raw = await deps.cache.getMatch(matchId);
   if (raw === undefined) {
     raw = await deps.dotaClient.fetchMatchRaw(matchId);
@@ -69,7 +86,7 @@ export async function generateReport(
     match,
     steamAccountId,
   );
-  return composeReport({
+  const report = await composeReport({
     match,
     steamAccountId,
     benchmark,
@@ -77,6 +94,36 @@ export async function generateReport(
     llm: deps.llm,
     warn: deps.warn,
   });
+
+  const served: Report = {
+    ...report,
+    focusProgress: await loadFocusProgress(deps, steamAccountId, matchId),
+  };
+  const stored = await deps.reports.insert(steamAccountId, matchId, served);
+  return stored.report;
+}
+
+/**
+ * The "минулий фокус" block (SPEC-0006): follow-through on the focus set by the
+ * newest report about an EARLIER match, over the games played since it. Any
+ * failure here costs the block, never the report — the coaching the user came
+ * for does not depend on the progress plumbing.
+ */
+async function loadFocusProgress(
+  deps: ReportDeps,
+  steamAccountId: number,
+  matchId: number,
+): Promise<Report["focusProgress"]> {
+  try {
+    return await trackLatestFocus(deps, steamAccountId, {
+      beforeMatchId: matchId,
+    });
+  } catch (error) {
+    deps.warn?.(
+      `focus progress unavailable (${(error as Error).message}) — report ships without the progress block`,
+    );
+    return undefined;
+  }
 }
 
 export interface ComposeReportInput {

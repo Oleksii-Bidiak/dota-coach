@@ -33,6 +33,21 @@ const FOCUS_METRIC_VALUES: Record<
   gpm: (f) => f.goldPerMinute,
 };
 
+/** Focus metrics a match summary row already carries — no deep fetch needed. */
+const SUMMARY_FOCUS_METRICS: readonly string[] = ["deaths", "gpm"];
+
+/**
+ * Whether tracking this focus needs the full match payload (cs@10, kill
+ * participation, laning deaths live there, not in the summary row). Lets the
+ * caller spend vendor calls only on the games a focus is actually judged on.
+ */
+export function focusMetricNeedsDeepPayload(metricId: string): boolean {
+  return (
+    FOCUS_METRIC_VALUES[metricId] !== undefined &&
+    !SUMMARY_FOCUS_METRICS.includes(metricId)
+  );
+}
+
 const DELTA_METRIC_VALUES: Record<
   TrackedDeltaMetricId,
   (facts: MatchFacts) => number | undefined

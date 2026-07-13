@@ -8,6 +8,11 @@ import { parseOr400 } from "./validation";
 const bodySchema = z.object({
   steamAccountId: z.number().int().positive(),
   matchId: z.number().int().positive(),
+  /**
+   * Re-run the pipeline instead of serving the stored report. The stored one
+   * is kept — both rows stay readable (SPEC-0006).
+   */
+  regenerate: z.boolean().optional(),
 });
 
 export function registerReportRoutes(
@@ -27,6 +32,7 @@ export function registerReportRoutes(
         { ...deps, warn: (message) => request.log.warn(message) },
         body.steamAccountId,
         body.matchId,
+        { regenerate: body.regenerate },
       );
       return { report };
     },
