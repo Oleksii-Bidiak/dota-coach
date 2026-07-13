@@ -73,6 +73,16 @@ the contracts.
 
 ## P2 — when it hurts / Phase 2 seeds
 
+- [ ] **Whole-game analysis seed** (founder idea 2026-07-13): surface
+      ally/enemy rotation FACTS from the already-cached match payload —
+      `killEvents.isGank` + timestamps (probe-verified 2026-07-13), zero
+      extra API calls. Observation-only by the insight ladder (a teammate's
+      successful gank is game context, not the player's lesson; "you
+      didn't use the space" counterfactuals stay banned on tier-2 data).
+      Kinship: SPEC-0005 §4 cross-match patterns; corpus (SPEC-0004 cohort
+      a) first measures how common laning rotations actually are at
+      Crusader–Archon to calibrate §1 thresholds. Teaching version (lane
+      state before/after a gank) needs the Phase 2 replay parser.
 - [ ] **OpenDota time-series source** (probe-verified fields: `lh_t`,
       `purchase_log`, `obs_log`, `teamfights`, `lane_efficiency_pct`) →
       tier-2 detectors: item timings vs bracket, farm flatline windows,
