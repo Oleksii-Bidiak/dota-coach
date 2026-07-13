@@ -1,4 +1,5 @@
 import type { Bracket, Role } from "./player";
+import type { FocusProgress } from "./progress";
 
 /** Game phase an insight belongs to. Coaching is judged per phase, never blended. */
 export type Phase = "laning" | "mid" | "late" | "draft" | "macro";
@@ -106,4 +107,11 @@ export interface Report {
    * — silence beats a fake goal (founder decision 2026-07-12, SPEC-0003).
    */
   focus?: GameFocus;
+  /**
+   * Follow-through on the focus the player's PREVIOUS report set (SPEC-0006),
+   * so the loop is visible where the user already is. Cross-match status, not
+   * new advice — deliberately outside `insights`, which are statements about
+   * THIS match. Absent when no earlier report carried a focus.
+   */
+  focusProgress?: FocusProgress;
 }

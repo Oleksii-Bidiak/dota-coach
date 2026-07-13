@@ -9,6 +9,7 @@ import {
   type WindowFactorValue,
 } from "../domain/period";
 import { bracketFromRankTier, type Role } from "../domain/player";
+import { LANING_END_SECONDS } from "./phases";
 
 /**
  * Period analysis (SPEC-0002): find the player's best and worst stretch of
@@ -488,14 +489,15 @@ export const REGISTERED_PERIOD_FACTORS: readonly PeriodFactorId[] =
   PERIOD_FACTORS;
 
 /**
- * Deep-payload enrichment for window matches (SPEC-0002): cs@10 and kill
- * participation come from the full match, not the summary row. Returns only
- * what the payload actually carries — absent data stays absent.
+ * Deep-payload enrichment for window matches (SPEC-0002) and for the games a
+ * focus is tracked over (SPEC-0006): cs@10, kill participation and laning
+ * deaths come from the full match, not the summary row. Returns only what the
+ * payload actually carries — absent data stays absent.
  */
 export function matchFactsEnrichment(
   match: Match,
   steamAccountId: number,
-): Pick<MatchFacts, "lastHitsAtTen" | "killParticipation"> {
+): Pick<MatchFacts, "lastHitsAtTen" | "killParticipation" | "laningDeaths"> {
   const self = match.players.find((p) => p.steamAccountId === steamAccountId);
   if (self === undefined) return {};
   const teamKills = match.players
@@ -507,5 +509,11 @@ export function matchFactsEnrichment(
       teamKills > 0
         ? Math.min(1, (self.kills + self.assists) / teamKills)
         : undefined,
+    // The laning phase ends at 10:00 (dota-domain); an unparsed match carries
+    // no death times at all, and the metric then stays absent.
+    laningDeaths:
+      self.deathTimes === undefined
+        ? undefined
+        : self.deathTimes.filter((time) => time < LANING_END_SECONDS).length,
   };
 }

@@ -28,6 +28,8 @@ export interface MatchFacts {
   lastHitsAtTen?: number;
   /** (kills + assists) / team kills, 0..1 — enriched from the deep payload. */
   killParticipation?: number;
+  /** Deaths before the 10:00 mark — enriched from the deep payload (SPEC-0006). */
+  laningDeaths?: number;
 }
 
 /** One contiguous stretch of matches — the unit period analysis compares. */

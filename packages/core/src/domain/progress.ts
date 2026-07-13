@@ -1,0 +1,73 @@
+import type { GameFocus } from "./report";
+
+/**
+ * Progress tracking (SPEC-0006): did the focus we gave the player actually
+ * change the next games, and how do their tracked metrics move over time.
+ * Both are cross-match statistics — correlates, never causes (see
+ * .claude/rules/analysis-quality.md).
+ */
+
+/** Games needed after a focus report before any verdict is honest. */
+export const FOCUS_MIN_GAMES = 5;
+
+/** Share of games that must satisfy the focus for a "holding" verdict. */
+export const FOCUS_HOLD_RATE = 0.6;
+
+/** Stat deltas compare the last N ranked games against the N before them. */
+export const DELTA_WINDOW = 10;
+
+/**
+ * Metrics the delta block tracks (v1). Each one is derivable from stored
+ * match data — a metric with no derivation is omitted, never fabricated.
+ */
+export const TRACKED_DELTA_METRICS = [
+  "deaths",
+  "csAtTen",
+  "killParticipation",
+] as const;
+
+export type TrackedDeltaMetricId = (typeof TRACKED_DELTA_METRICS)[number];
+
+/** How the focus we set is being followed through in the games since. */
+export interface FocusProgress {
+  focus: GameFocus;
+  /** Games after the focus report that carried the focus metric. */
+  gamesConsidered: number;
+  /** Of those, the games where `comparator` vs `target` held. */
+  gamesHit: number;
+  /** Median of the focus metric in those games, e.g. 4.2 deaths. Absent when none carried it. */
+  medianValue?: number;
+  verdict: "holding" | "not-holding" | "insufficient-data";
+  /** Present when games were skipped or the metric isn't derivable at all. */
+  dataCoverage?: string;
+}
+
+/**
+ * One tracked metric's movement between the two windows. Direction only —
+ * `delta` is `recentMedian - priorMedian`, and nothing here claims a cause.
+ */
+export interface StatDelta {
+  metricId: TrackedDeltaMetricId;
+  recentMedian: number;
+  priorMedian: number;
+  delta: number;
+  /** Games in the recent window that carried the metric. */
+  sampleRecent: number;
+  /** Games in the prior window that carried the metric. */
+  samplePrior: number;
+}
+
+/** The progress view (SPEC-0006): focus follow-through + stat deltas. */
+export interface ProgressReport {
+  steamAccountId: number;
+  /** Stored ranked games the computation ran over. */
+  historyGames: number;
+  /** `no-focus` = no persisted report carries a structured focus yet. */
+  focusState: "no-focus" | "tracking";
+  /** Present iff `focusState` is "tracking". */
+  focusProgress?: FocusProgress;
+  /** Empty when the history is too short for both windows — never padded. */
+  statDeltas: StatDelta[];
+  /** Present when data was thin or a metric had to be dropped. */
+  dataCoverage?: string;
+}
