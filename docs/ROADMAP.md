@@ -42,10 +42,17 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 > runs cohort (a) in the background; 0005 §2/§4 and 0004 cohorts (b)/(c)
 > land post-beta-start.
 >
-> **Update (2026-07-13):** SPEC-0003 (`b971a2c`) and SPEC-0005 §1+§3
-> (`a4b0be7`) are shipped — first real teaching sources, post-0005 eval
-> baseline 4.30/5 PASS. Next on the critical path: SPEC-0006 progress
-> tracking.
+> **Update (2026-07-13):** SPEC-0003 (`b971a2c`), SPEC-0005 §1+§3
+> (`a4b0be7`) and SPEC-0006 progress tracking (`9023182`, `7e59554`,
+> `c36bd8d`) are shipped — teaching sources plus a closed loop: reports
+> persist, the next report shows follow-through on the last focus, and the
+> web has a progress block. Slice 4 below is delivered; the Phase 1 gate now
+> only lacks its e2e test. Next on the critical path (BACKLOG P0): dev-corpus
+> ingestion (SPEC-0004 cohort a), growing the golden set, deploy + CI.
+>
+> Caveat found while shipping 0006: the eval judge scored the SAME unchanged
+> code 3.00 then 4.20 on the single frozen case — the PASS/FAIL gate can't
+> separate a regression from noise until the golden set grows.
 
 Vertical slices, in order:
 
@@ -57,12 +64,14 @@ Vertical slices, in order:
    when nothing measurable exists (SPEC-0003; skill `coach-report`, subagent
    `replay-analyst`).
 4. **Progress tracking.** Track the next-game focus across matches; show whether
-   the user is improving on their chosen goal.
+   the user is improving on their chosen goal. _(Shipped 2026-07-13, SPEC-0006:
+   persisted reports, focus follow-through with a ≥5-game floor, stat deltas.)_
 5. **Draft trainer.** Scenario pick/ban + composition audit with bracket-aware
    scoring (skill `draft-trainer`).
 
 - **Gate:** a new user can link account → get a real report → set a focus → see
-  progress next game. e2e covers this path.
+  progress next game. The path works end-to-end since SPEC-0006 (covered by API
+  integration tests); the **e2e** test over the real UI is still owed.
 
 ## Phase 1.5 — Closed beta (5–10 testers)
 

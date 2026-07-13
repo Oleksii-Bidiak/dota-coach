@@ -110,7 +110,7 @@ the contracts.
       Founder calls 2026-07-13: the block is `Report.focusProgress`, not an
       insight; the games a focus is judged on get deep-fetched (cap 20,
       cache-first) so `laningDeaths` focuses are actually trackable —
-      `9023182`+`7e59554` (eval unchanged: 4.20 PASS; the same code also
+      `9023182`+`7e59554`+`c36bd8d` (eval unchanged: 4.20 PASS; the same code also
       scored 3.00 once — single-case judge variance, see the golden-set item)
 - [x] Teaching sources §1 + §3 — SPEC-0005 implemented: death attribution
       (STRATZ attacker, conservative rotation rule, ≥2-same-hero lesson,

@@ -1,7 +1,7 @@
 # Spec: 0006 — Progress tracking (persisted reports + stat deltas)
 
-- **Status:** implemented 2026-07-13 (`7e59554` api + core, web/docs to follow
-  in the same series) — deviations recorded inline as _[implemented as: …]_
+- **Status:** implemented 2026-07-13 (`9023182` core, `7e59554` api, `c36bd8d`
+  web + docs) — deviations recorded inline as _[implemented as: …]_
 - **Owner:** founder
 - **Related:** SPEC-0003 (structured `GameFocus` this consumes), SPEC-0002
   (history/window machinery + statistical hygiene), ADR-0006 (Postgres),

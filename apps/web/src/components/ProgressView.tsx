@@ -8,8 +8,9 @@ import { FocusProgressCard } from "./FocusProgressCard";
  * sample sizes and stops there.
  */
 export function ProgressView({ progress }: { progress: ProgressReport }) {
+  // The landmark + heading live in the App section that renders this.
   return (
-    <section aria-label="Progress" className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
       {progress.focusState === "no-focus" ? (
         <p className="rounded-lg border border-slate-800 bg-slate-900/50 p-4 text-slate-400">
           Ще немає фокуса, який можна відстежувати — згенеруй перший звіт по
@@ -43,6 +44,6 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
         {progress.historyGames} збережених ранкед-ігор. Це кореляції, не
         причини.
       </p>
-    </section>
+    </div>
   );
 }

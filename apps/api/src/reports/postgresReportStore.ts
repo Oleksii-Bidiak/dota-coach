@@ -51,7 +51,10 @@ export function createPostgresReportStore(
           and(
             eq(reports.steamAccountId, steamAccountId),
             // A report without a focus tracks nothing (SPEC-0003 allows none).
-            sql`${reports.report} -> 'focus' is not null`,
+            // Tested against the type, not `is not null`: an absent key gives
+            // SQL NULL, but a literal JSON `null` would NOT — and would sneak a
+            // focus-less report in as the one being tracked.
+            sql`jsonb_typeof(${reports.report} -> 'focus') = 'object'`,
             beforeMatchId === undefined
               ? undefined
               : lt(reports.matchId, beforeMatchId),

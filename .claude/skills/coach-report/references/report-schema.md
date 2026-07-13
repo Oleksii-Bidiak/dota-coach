@@ -44,9 +44,20 @@ interface GameFocus {
 }
 ```
 
-`metricId` vocabulary (extend deliberately; SPEC-0006 tracks `deaths`,
-`csAtTen`, `killParticipation`): `deaths` · `csAtTen` · `killParticipation` ·
-`gpm` · `xpm` · `laningDeaths` (deaths before 10:00) · `wardsPer10`.
+`metricId` vocabulary (extend deliberately): `deaths` · `csAtTen` ·
+`killParticipation` · `gpm` · `xpm` · `laningDeaths` (deaths before 10:00) ·
+`wardsPer10`.
+
+What SPEC-0006 does with each (two different mechanisms — don't conflate them):
+
+| Mechanism            | Metrics                                    | Source                                                                                                                                                           |
+| -------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stat deltas          | `deaths` · `csAtTen` · `killParticipation` | Whatever is already stored — a metric without data is omitted.                                                                                                   |
+| Focus follow-through | the above + `laningDeaths` · `gpm`         | `deaths`/`gpm` sit on the summary row; the other three need the deep match payload, which is fetched for the games the focus is judged on (cap 20, cache-first). |
+
+`xpm` and `wardsPer10` are **not derivable from stored history yet**: a focus on
+either reports `insufficient-data` indefinitely, with the reason in
+`dataCoverage`. Adding one means giving it a derivation first.
 
 ## Report
 
@@ -59,8 +70,29 @@ interface Report {
   narrativeSource: "llm" | "template"; // who phrased it — findings identical either way
   insights: CoachInsight[]; // ordered: strengths first, then major → minor
   focus?: GameFocus; // at most ONE measurable goal; absent when nothing measurable exists
+  focusProgress?: FocusProgress; // follow-through on the PREVIOUS report's focus (SPEC-0006)
 }
 ```
+
+## FocusProgress (SPEC-0006)
+
+Cross-match status, not a statement about this match — which is exactly why it
+is a `Report` field and **not** an entry in `insights` (those are grounded in
+THIS match and carry timestamps).
+
+```ts
+interface FocusProgress {
+  focus: GameFocus; // the focus the PREVIOUS report set
+  gamesConsidered: number; // games since that report THAT CARRY the metric
+  gamesHit: number; // of those, the ones where comparator vs target held
+  medianValue?: number; // absent when no game carried the metric — never 0-as-a-guess
+  verdict: "holding" | "not-holding" | "insufficient-data"; // <5 games ⇒ insufficient-data
+  dataCoverage?: string; // games left out, or "metric not derivable"
+}
+```
+
+A game with no data can neither hit nor miss: it is left out of
+`gamesConsidered` and named in `dataCoverage`, never counted as a failure.
 
 ## Rules (enforced by `validateReportLessonGate` in core)
 
