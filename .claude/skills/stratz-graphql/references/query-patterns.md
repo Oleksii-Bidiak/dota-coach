@@ -72,6 +72,20 @@ before relying on them — STRATZ iterates fast and fields change.
   killer-less payloads (ADR-0006: immutable, never re-fetched) — attribution
   degrades to silence on them.
 
+## Bulk corpus ingest (SPEC-0004, cohort "account")
+
+- **No new query.** The dev-corpus ingest reuses `PLAYER_MATCH_HISTORY_QUERY`
+  (100/page, one page = one call) for id discovery and `match(id)`
+  (`MATCH_FOR_REPORT_QUERY`) for the payload — both live-verified 2026-07-04,
+  so no probe was needed.
+- **Pacing matters here, not in interactive use.** STRATZ enforces
+  per-minute/hour limits on top of the daily quota and we have **not** verified
+  them; a bulk run therefore paces itself (~1 call/1.5s) and stops after 1 500
+  calls, leaving ≥500 for interactive traffic. If you ever verify the real
+  per-minute/hour numbers, record them here and the pacing can be tuned.
+- Cohorts `public` / `high-mmr` need OpenDota `/publicMatches` + `/proMatches`
+  probes (≤5 calls each) — **still unverified**, so the CLI refuses those flags.
+
 ## Notes
 
 - IMP (Individual Match Performance) is a STRATZ metric (−100..+100) describing a

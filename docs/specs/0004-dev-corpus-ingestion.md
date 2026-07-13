@@ -1,6 +1,7 @@
 # Spec: 0004 — Dev-corpus ingestion (fill the DB during development)
 
-- **Status:** approved (founder, 2026-07-07) — ready to implement
+- **Status:** cohort (a) implemented 2026-07-14; cohorts (b)/(c) deferred to P1
+  (ADR-0008) — approved (founder, 2026-07-07)
 - **Owner:** founder
 - **Related:** ADR-0006 (raw-first Postgres cache), ADR-0007 (daily call
   budget), SPEC-0002 (history paging machinery this reuses), SPEC-0005
@@ -46,6 +47,17 @@ pnpm corpus:ingest -- --high-mmr --count <N>       # cohort: etalon
 pnpm corpus:stats     # per-cohort counts, per-day call usage, last run status
 ```
 
+_[implemented as: `--public` / `--high-mmr` parse but exit with a "P1, id
+discovery not live-verified yet" message rather than silently doing nothing.
+The default `--max-calls` is `min(remaining daily budget − 500, 1500)` and the
+run paces itself at ~1 call/1.5s (founder call 2026-07-14): STRATZ enforces
+per-minute/hour limits on top of the daily quota, we have not verified them,
+and a 7 500-call unpaced run would walk straight into them. An explicit
+`--max-calls` still overrides the 1 500 ceiling — but not the 500-call
+interactive floor of rule 6: it is trimmed to what's left of the day's budget,
+out loud. Nothing is lost — runs are resumable, so a long history is collected
+across a few runs.]_
+
 ### Rules
 
 1. **Sequential, always.** One vendor request in flight; every call goes
@@ -77,9 +89,19 @@ export const corpusLabels = pgTable(
 );
 ```
 
+_[implemented as: rule 3's zod validation happens by mapping the payload with
+`mapStratzMatch` before it is cached — that is the dota-client edge in
+practice; a payload that fails is skipped and counted, never stored. Rule 2's
+"already in `matches` is never re-fetched" needs a bulk existence check, so
+`VendorCache` gained `hasMatches(ids)`: pulling thousands of jsonb payloads
+just to learn there is nothing to do would make a re-run free in calls but
+expensive in I/O. A cached match still gets its `corpus_labels` row (0 calls) —
+otherwise a match collected earlier by a report would sit in the corpus without
+provenance.]_
+
 5. **Id discovery per cohort** (⚠ verify-first — do NOT implement from
    memory, probe with ≤5 calls each and record in
-   `packages/dota-client/docs/query-patterns.md`):
+   `.claude/skills/stratz-graphql/references/query-patterns.md`):
    - `--account`: existing STRATZ history paging (SPEC-0002, 100/page) →
      match ids → full `match(id)` payloads.
    - `--public`: candidate source OpenDota `GET /publicMatches` (returns
@@ -99,27 +121,58 @@ export const corpusLabels = pgTable(
 - Vendor 429/5xx → existing typed retry/backoff in dota-client; repeated
   failure on one id → skip, count, continue.
 - Unparsed/too-short match payload → store anyway (raw cache is not
-  analysis; detectors decide later what's usable).
+  analysis; detectors decide later what's usable). _[implemented as: this holds
+  for a **thin** payload (a short match, no per-minute series) — it is stored,
+  and detectors stay silent on it later. It does NOT hold for a payload that
+  fails the zod schema: rule 3 wins, and it is skipped and counted. The two
+  bullets only look contradictory — "missing fields" and "wrong shape" are
+  different failures, and only the second means we don't understand the data.]_
 - DB down → fail fast before any vendor call is spent.
 
 ## Acceptance criteria (testable)
 
-- [ ] Re-running an ingest whose matches are all cached performs **0**
+- [x] Re-running an ingest whose matches are all cached performs **0**
       vendor calls (integration test with the in-memory budget + fake
       fetch, same pattern as `periodRoutes.test.ts`).
-- [ ] Ingesting N uncached matches performs ≤ N + ceil(N/100) + K calls
+      _[implemented as: 0 **match** calls. History paging still runs — the
+      player has probably played since, and an ingest that can't see new games
+      is useless. Asserted exactly: on the test fixture the only new call is
+      `history:0`. Steady-state cost, stated plainly: paging always restarts at
+      `skip=0` and walks the whole history, so a re-run against an N-game
+      history costs ceil(N/100) calls before it fetches anything new (16 calls
+      at the founder's 1 535 games). Cheap enough to leave alone; if it ever
+      isn't, stop paging at the first page that comes back fully cached.]_
+- [x] Ingesting N uncached matches performs ≤ N + ceil(N/100) + K calls
       (payload + id-paging + bounded discovery overhead K documented in the
-      script) — asserted with a call-counting fake.
-- [ ] `BudgetExhaustedError` mid-run → clean stop, resume summary printed,
+      script) — asserted with a call-counting fake. _[K = 0 for cohort (a):
+      the ids come from the history pages themselves, so there is no separate
+      discovery step. Test: 120 matches → exactly 122 calls.]_
+- [x] `BudgetExhaustedError` mid-run → clean stop, resume summary printed,
       already-stored matches persist; the next run continues without
-      re-fetching them.
-- [ ] `--dry-run` performs 0 vendor calls and prints an estimate.
-- [ ] Every stored match has ≥1 `corpus_labels` row; `corpus:stats` reports
+      re-fetching them. _[same clean stop for the run's own `--max-calls`
+      ceiling (`MaxCallsReachedError`); both asserted, including the resume
+      run. Any other error still throws — a stop must never hide a bug.]_
+- [x] `--dry-run` performs 0 vendor calls and prints an estimate.
+      _[implemented as: the plan is read from the CACHED history summaries,
+      because for cohort (a) id discovery IS a vendor call — a literal
+      "page the history, then don't fetch" dry run would cost calls and break
+      this very criterion. On a cold cache the estimate is therefore "0 known
+      games"; run it after any earlier ingest/period analysis to see a real
+      plan.]_
+- [x] Every stored match has ≥1 `corpus_labels` row; `corpus:stats` reports
       per-cohort counts matching the DB.
-- [ ] Calls are strictly sequential (fake fetch asserts no overlap).
-- [ ] Id-discovery endpoints/fields are live-verified and recorded in
+- [x] Calls are strictly sequential (fake fetch asserts no overlap).
+      _[the fake awaits a real timer between call entry and exit — otherwise
+      "no overlap" would hold by construction and prove nothing.]_
+- [x] Id-discovery endpoints/fields are live-verified and recorded in
       `query-patterns.md` before the implementation lands (≤5 probe calls
-      per source).
+      per source). _[cohort (a) needs no new probe: it reuses
+      `PLAYER_MATCH_HISTORY_QUERY` + `match(id)`, both live-verified
+      2026-07-04 and already recorded. The OpenDota sources this criterion was
+      written for belong to cohorts (b)/(c) — still unverified, still P1, and
+      the CLI refuses those flags until they are. (Rule 5's `query-patterns.md`
+      path was wrong — no `packages/dota-client/docs/` exists — and is
+      corrected in place above.)]_
 
 ## Fair-play check
 
@@ -135,7 +188,11 @@ bracket). No memory/automation/file-mod/GSI.
   REST client addition to `packages/dota-client`, server-side only, own
   budget key `opendota`, free tier 50k/mo · 60/min).
 - DB: `matches` (reused), `corpus_labels` (new), `vendor_call_counters`
-  (reused). Drizzle migration required.
+  (reused). Drizzle migration required. _[implemented as: no "runs" table.
+  `corpus:stats`'s "last run status" is derived — newest `added_at` per cohort
+  plus the per-day rows already in `vendor_call_counters`. Reading the daily
+  counter needs a read on the budget port (`used` / `usage`), which it did not
+  have; both are report-only and don't touch `consume`.]_
 - Docs same-commit: this spec's criteria ticked, `query-patterns.md`
   entries, CLAUDE.md command list (`corpus:ingest`, `corpus:stats`).
 

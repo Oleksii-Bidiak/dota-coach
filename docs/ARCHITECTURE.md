@@ -66,6 +66,13 @@ cached vendor payloads: an LLM narrative is non-deterministic, so what the user
 was shown is kept, and it is also what progress tracking (SPEC-0006) measures
 follow-through against.
 
+Off to the side of that flow sits the **dev corpus** (SPEC-0004): an operator CLI
+(`pnpm corpus:ingest`, never an endpoint) that fills the same `matches` cache in
+bulk and records provenance in `corpus_labels`. It exists so detector thresholds,
+benchmarks and eval cases are tuned on real matches — it serves no request, and a
+match it collected is indistinguishable from one a report fetched, which is the
+point: one cache, one mapping path.
+
 ## The fair-play boundary (in architecture terms)
 
 - All coaching is computed **after** a match from the user's own data.

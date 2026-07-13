@@ -47,8 +47,15 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 > `c36bd8d`) are shipped — teaching sources plus a closed loop: reports
 > persist, the next report shows follow-through on the last focus, and the
 > web has a progress block. Slice 4 below is delivered; the Phase 1 gate now
-> only lacks its e2e test. Next on the critical path (BACKLOG P0): dev-corpus
-> ingestion (SPEC-0004 cohort a), growing the golden set, deploy + CI.
+> only lacks its e2e test.
+>
+> **Update (2026-07-14):** SPEC-0004 cohort (a) is shipped — an operator CLI
+> (`pnpm corpus:ingest -- --account <steam32>`) fills the match cache in bulk,
+> paced and capped so it can't trip STRATZ's unverified per-minute/hour limits,
+> resumable because matches are immutable, with provenance in `corpus_labels`.
+> The founder's ranked history is 1 535 games; collecting it is now a matter of
+> running the tool, not of writing one. Next on the critical path (BACKLOG P0):
+> growing the golden set, deploy + CI. Cohorts (b)/(c) stay P1.
 >
 > Caveat found while shipping 0006: the eval judge scored the SAME unchanged
 > code 3.00 then 4.20 on the single frozen case — the PASS/FAIL gate can't

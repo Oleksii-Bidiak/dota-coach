@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 
 import type { createDb } from "../db";
 import { vendorCallCounters } from "../db/schema";
@@ -15,6 +15,20 @@ export interface VendorCallBudget {
    * day's budget is already spent — the call must NOT be made.
    */
   consume(vendor: string): Promise<void>;
+  /**
+   * Calls already spent today (UTC). A bulk job sizes its run from this so it
+   * can leave headroom for interactive traffic (SPEC-0004).
+   */
+  used(vendor: string): Promise<number>;
+  /** Recent per-day usage, newest day first — reporting only (`corpus:stats`). */
+  usage(days: number): Promise<DailyCallUsage[]>;
+}
+
+export interface DailyCallUsage {
+  vendor: string;
+  /** UTC calendar day, e.g. "2026-07-14". */
+  day: string;
+  calls: number;
 }
 
 export class BudgetExhaustedError extends Error {
@@ -45,6 +59,19 @@ export function createMemoryCallBudget(
       counters.set(key, used + 1);
       return Promise.resolve();
     },
+    used(vendor) {
+      return Promise.resolve(counters.get(`${vendor}:${utcDay(now())}`) ?? 0);
+    },
+    usage(days) {
+      const rows = [...counters.entries()]
+        .map(([key, calls]) => {
+          const [vendor, day] = key.split(":");
+          return { vendor: vendor!, day: day!, calls };
+        })
+        .sort((a, b) => b.day.localeCompare(a.day));
+      const recent = new Set([...rows.map((row) => row.day)].slice(0, days));
+      return Promise.resolve(rows.filter((row) => recent.has(row.day)));
+    },
   };
 }
 
@@ -67,6 +94,29 @@ export function createPostgresCallBudget(
       if ((rows[0]?.calls ?? 0) > dailyBudget) {
         throw new BudgetExhaustedError(vendor, dailyBudget);
       }
+    },
+
+    async used(vendor) {
+      const rows = await db
+        .select({ calls: vendorCallCounters.calls })
+        .from(vendorCallCounters)
+        .where(
+          and(
+            eq(vendorCallCounters.vendor, vendor),
+            eq(vendorCallCounters.day, utcDay(now())),
+          ),
+        );
+      return rows[0]?.calls ?? 0;
+    },
+
+    async usage(days) {
+      // One row per (vendor, day); with a single vendor configured this is
+      // exactly `days` days, which is what `corpus:stats` prints.
+      return db
+        .select()
+        .from(vendorCallCounters)
+        .orderBy(desc(vendorCallCounters.day))
+        .limit(days);
     },
   };
 }

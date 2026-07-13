@@ -1,4 +1,4 @@
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 
 import type { createDb } from "../db";
 import { benchmarks, matches, playerMatchSummaries } from "../db/schema";
@@ -46,6 +46,15 @@ export function createPostgresVendorCache(
     async putMatch(matchId, raw) {
       // Finished matches are immutable — first write wins, ever.
       await db.insert(matches).values({ matchId, raw }).onConflictDoNothing();
+    },
+
+    async hasMatches(matchIds) {
+      if (matchIds.length === 0) return new Set<number>();
+      const rows = await db
+        .select({ matchId: matches.matchId })
+        .from(matches)
+        .where(inArray(matches.matchId, matchIds));
+      return new Set(rows.map((row) => row.matchId));
     },
 
     async getBenchmark(heroId, bracket, maxAgeMs) {

@@ -83,6 +83,11 @@ pnpm typecheck            # tsc --noEmit across workspace
 pnpm db:migrate           # drizzle migrations
 pnpm db:studio            # drizzle studio
 pnpm db:backup            # gzip pg_dump of the dev DB into backups/
+
+pnpm corpus:ingest -- --account <steam32> [--max-calls N] [--dry-run]
+                          # dev-corpus ingest (SPEC-0004) — operator CLI, never an
+                          # endpoint: sequential, budgeted, resumable
+pnpm corpus:stats         # corpus size per cohort + recent vendor-call usage
 ```
 
 Always run `pnpm lint` and `pnpm test` before declaring a task done.

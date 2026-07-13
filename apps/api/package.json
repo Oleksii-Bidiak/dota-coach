@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "corpus:ingest": "tsx src/scripts/corpusIngest.ts",
+    "corpus:stats": "tsx src/scripts/corpusStats.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"

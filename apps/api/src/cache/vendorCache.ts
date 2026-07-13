@@ -6,6 +6,12 @@
 export interface VendorCache {
   getMatch(matchId: number): Promise<unknown>;
   putMatch(matchId: number, raw: unknown): Promise<void>;
+  /**
+   * Which of these matches are already cached (SPEC-0004 ingest). Existence
+   * only — a bulk ingest must not pull thousands of jsonb payloads just to
+   * learn it has nothing to fetch.
+   */
+  hasMatches(matchIds: number[]): Promise<Set<number>>;
   getBenchmark(
     heroId: number,
     bracket: string,
@@ -58,6 +64,8 @@ export function createMemoryVendorCache(
       matches.set(matchId, raw);
       return Promise.resolve();
     },
+    hasMatches: (matchIds) =>
+      Promise.resolve(new Set(matchIds.filter((id) => matches.has(id)))),
     getBenchmark: (heroId, bracket, maxAgeMs) => {
       const entry = benchmarks.get(benchmarkKey(heroId, bracket));
       if (entry === undefined || now() - entry.fetchedAt > maxAgeMs) {

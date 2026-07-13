@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+
+import { BudgetExhaustedError, createMemoryCallBudget } from "./callBudget";
+
+/**
+ * `used()` decides whether a bulk run may touch the network at all and how far
+ * it is trimmed (SPEC-0004) — it guards the interactive floor, so its
+ * day-bucketing is worth pinning down.
+ */
+const DAY_MS = 24 * 60 * 60 * 1000;
+const NOON = Date.UTC(2026, 6, 14, 12, 0, 0);
+
+describe("createMemoryCallBudget", () => {
+  it("reports 0 used before anything is spent — an empty counter is not a miss", async () => {
+    const budget = createMemoryCallBudget(100, () => NOON);
+    expect(await budget.used("stratz")).toBe(0);
+    expect(await budget.usage(7)).toEqual([]);
+  });
+
+  it("counts only the calls of the current UTC day", async () => {
+    let now = NOON;
+    const budget = createMemoryCallBudget(100, () => now);
+
+    await budget.consume("stratz");
+    await budget.consume("stratz");
+    expect(await budget.used("stratz")).toBe(2);
+
+    // Quotas reset at midnight UTC — yesterday's calls must not count against
+    // today's budget, or a run would refuse to start for no reason.
+    now = NOON + DAY_MS;
+    expect(await budget.used("stratz")).toBe(0);
+
+    await budget.consume("stratz");
+    expect(await budget.used("stratz")).toBe(1);
+
+    const usage = await budget.usage(7);
+    expect(usage).toEqual([
+      { vendor: "stratz", day: "2026-07-15", calls: 1 },
+      { vendor: "stratz", day: "2026-07-14", calls: 2 },
+    ]);
+  });
+
+  it("counts each vendor separately", async () => {
+    const budget = createMemoryCallBudget(100, () => NOON);
+    await budget.consume("stratz");
+    await budget.consume("opendota");
+
+    expect(await budget.used("stratz")).toBe(1);
+    expect(await budget.used("opendota")).toBe(1);
+  });
+
+  it("refuses the call past the cap, and `used` never exceeds it", async () => {
+    const budget = createMemoryCallBudget(2, () => NOON);
+    await budget.consume("stratz");
+    await budget.consume("stratz");
+
+    await expect(budget.consume("stratz")).rejects.toBeInstanceOf(
+      BudgetExhaustedError,
+    );
+    // The refused call was NOT made, so it must not be counted either.
+    expect(await budget.used("stratz")).toBe(2);
+  });
+});

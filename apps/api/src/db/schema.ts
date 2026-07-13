@@ -102,6 +102,24 @@ export const reports = pgTable(
 );
 
 /**
+ * Provenance for the dev corpus (SPEC-0004): which cohort a cached match was
+ * collected for. `matches` stays untouched — a match can belong to several
+ * cohorts, and the corpus can be re-scoped without re-fetching anything.
+ */
+export const corpusLabels = pgTable(
+  "corpus_labels",
+  {
+    matchId: bigint("match_id", { mode: "number" }).notNull(),
+    /** "account:<steam32>" | "public:<bracketBasicPair>" | "high-mmr". */
+    cohort: text("cohort").notNull(),
+    addedAt: timestamp("added_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.matchId, table.cohort] })],
+);
+
+/**
  * Bracket-scoped hero benchmarks (ADR-0005). Unlike matches these go stale —
  * `fetched_at` drives the refresh window (and, later, patch-aware keys).
  */
