@@ -62,6 +62,14 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 - **List:** user sees their N most recent ranked matches (hero, result, date,
   duration) to choose from.
 - **Report request:** user selects one match → we generate a `Report`.
+- **Persistence (SPEC-0006, 2026-07-13):** a served report is **user data**, not
+  a derived view — the LLM narrative is non-deterministic, so regenerating must
+  not silently change what the user saw. `POST /api/reports` stores every report
+  it serves (`reports` table, append-only) and returns the **stored** row on a
+  repeat request for the same match (cache semantics, 0 LLM calls). The optional
+  `regenerate: true` re-runs the pipeline and inserts a NEW row; both remain
+  readable, and the newest row wins for display. The response also carries
+  `focusProgress` — follow-through on the focus set by the previous report.
 - **Inputs:** `steamAccountId`, `matchId`, resolved `role` + `bracket`.
 - **Output:** a `Report` (core type): bracket+role-aware, phase-split, 4–7
   `CoachInsight[]` (≥1 strength), exactly one `nextGameFocus`. See

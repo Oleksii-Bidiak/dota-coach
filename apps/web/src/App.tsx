@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   ApiError,
+  fetchProgress,
   fetchRecentMatches,
   requestPeriodReport,
   requestReport,
 } from "./api";
 import { MatchList } from "./components/MatchList";
 import { PeriodReportView } from "./components/PeriodReportView";
+import { ProgressView } from "./components/ProgressView";
 import { ReportView } from "./components/ReportView";
 import { SteamIdForm } from "./components/SteamIdForm";
 
@@ -52,6 +54,20 @@ export function App() {
     retry: false,
   });
 
+  const progress = useQuery({
+    queryKey: ["progress", steamAccountId],
+    queryFn: () => fetchProgress(steamAccountId!),
+    enabled: steamAccountId !== null,
+    retry: false,
+  });
+
+  // A fresh report can set a new focus — the tracked one must follow.
+  const reportUpdatedAt = report.isSuccess ? report.dataUpdatedAt : null;
+  const refetchProgress = progress.refetch;
+  useEffect(() => {
+    if (reportUpdatedAt !== null) void refetchProgress();
+  }, [reportUpdatedAt, refetchProgress]);
+
   const period = useQuery({
     queryKey: ["period", steamAccountId, periodRun?.run],
     queryFn: () =>
@@ -89,6 +105,22 @@ export function App() {
             selectedMatchId={selectedMatchId}
             onSelect={setSelectedMatchId}
           />
+        </section>
+      )}
+
+      {steamAccountId !== null && (
+        <section
+          aria-label="Progress"
+          className="flex flex-col gap-3 border-t border-slate-800 pt-6"
+        >
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+            Прогрес
+          </h2>
+          {progress.isError && <ErrorNote error={progress.error} />}
+          {progress.isLoading && (
+            <p className="text-slate-400">Дивлюсь на твої останні ігри…</p>
+          )}
+          {progress.isSuccess && <ProgressView progress={progress.data} />}
         </section>
       )}
 

@@ -15,12 +15,6 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **Persist reports + progress tracking** — **spec:
-      `docs/specs/0006-progress-tracking.md` (approved 2026-07-07)**.
-      Immutable `reports` rows, focus follow-through
-      (`computeFocusProgress`, ≥5 games before any verdict) and founder's
-      stat deltas ("останні 10 vs попередні 10: медіана смертей 7 → 5") —
-      sample sizes always, no causal claims.
 - [ ] **Dev-corpus ingestion — cohort (a) only** — **spec:
       `docs/specs/0004-dev-corpus-ingestion.md` (approved 2026-07-07)**.
       `pnpm corpus:ingest --account` over founder history (feeds 0005
@@ -31,6 +25,10 @@ the contracts.
       (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
       ≤2 STRATZ calls each; fill in each case's `knownIssues` + md). 15–20
       stays the quality goal, no longer the show blocker (ADR-0008).
+      **Now urgent for a second reason** (2026-07-13): on the single WK case the
+      qwen3.5-9b judge scored the _same unchanged code_ 3.00 then 4.20 across
+      two runs — a one-case average can't tell a regression from judge noise, so
+      the PASS/FAIL gate is currently unreliable.
 - [ ] **Deploy pipeline + CI** (moved up from P2/P1 per ADR-0008):
       Railway/Fly + managed Postgres (PITR), env with STRATZ token, deploy
       from `develop`; GitHub Actions lint + typecheck + test on push
@@ -103,6 +101,17 @@ the contracts.
 
 ## Done
 
+- [x] Persist reports + progress tracking — SPEC-0006 implemented: append-only
+      `reports` table (a served report is user data — repeat request = stored
+      row, 0 LLM calls; `regenerate` adds a row, both readable), focus
+      follow-through (≥5 games before a verdict, ≥60% = holding, games without
+      the metric left out rather than counted as misses) and stat deltas (last
+      10 vs the 10 before, sample sizes always, no causal connectives).
+      Founder calls 2026-07-13: the block is `Report.focusProgress`, not an
+      insight; the games a focus is judged on get deep-fetched (cap 20,
+      cache-first) so `laningDeaths` focuses are actually trackable —
+      `9023182`+`7e59554` (eval unchanged: 4.20 PASS; the same code also
+      scored 3.00 once — single-case judge variance, see the golden-set item)
 - [x] Teaching sources §1 + §3 — SPEC-0005 implemented: death attribution
       (STRATZ attacker, conservative rotation rule, ≥2-same-hero lesson,
       hero names map) + higher-bracket comparison (full lesson, both n,

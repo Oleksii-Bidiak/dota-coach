@@ -1,4 +1,9 @@
-import type { MatchSummary, PeriodReport, Report } from "@dotacoach/core";
+import type {
+  MatchSummary,
+  PeriodReport,
+  ProgressReport,
+  Report,
+} from "@dotacoach/core";
 
 /** The api's uniform error envelope, surfaced as a typed error. */
 export class ApiError extends Error {
@@ -112,6 +117,17 @@ export async function requestReport(
     },
   );
   return data.report;
+}
+
+/** Focus follow-through + stat deltas (SPEC-0006). */
+export async function fetchProgress(
+  steamAccountId: number,
+): Promise<ProgressReport> {
+  const data = await authedRequest<{ progress: ProgressReport }>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/progress`,
+  );
+  return data.progress;
 }
 
 export async function requestPeriodReport(

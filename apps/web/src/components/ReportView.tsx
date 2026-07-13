@@ -1,5 +1,7 @@
 import type { CoachInsight, Report } from "@dotacoach/core";
 
+import { FocusProgressCard } from "./FocusProgressCard";
+
 const SEVERITY_STYLES: Record<CoachInsight["severity"], string> = {
   strength: "bg-emerald-900 text-emerald-300",
   major: "bg-rose-950 text-rose-300",
@@ -63,6 +65,9 @@ export function ReportView({ report }: { report: Report }) {
         </h2>
         <p className="mt-2 text-slate-300">{report.narrative}</p>
       </header>
+      {report.focusProgress !== undefined && (
+        <FocusProgressCard progress={report.focusProgress} />
+      )}
       <ul className="flex flex-col gap-3">
         {report.insights.map((insight) => (
           <InsightCard key={insight.id} insight={insight} />

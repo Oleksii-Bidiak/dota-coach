@@ -15,7 +15,6 @@ import {
   DotaClientError,
   mapStratzHeroBenchmark,
   mapStratzMatch,
-  type DotaClient,
 } from "@dotacoach/dota-client";
 
 import type { ReportDeps } from "./deps";

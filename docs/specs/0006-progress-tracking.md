@@ -1,6 +1,7 @@
 # Spec: 0006 — Progress tracking (persisted reports + stat deltas)
 
-- **Status:** approved (founder, 2026-07-07) — ready to implement
+- **Status:** implemented 2026-07-13 (`7e59554` api + core, web/docs to follow
+  in the same series) — deviations recorded inline as _[implemented as: …]_
 - **Owner:** founder
 - **Related:** SPEC-0003 (structured `GameFocus` this consumes), SPEC-0002
   (history/window machinery + statistical hygiene), ADR-0006 (Postgres),
@@ -60,6 +61,22 @@ export const reports = pgTable("reports", {
   stored ranked matches of that account **after** that report's match
   (`playerMatchSummaries`; ingest tops up via the existing SPEC-0002 path —
   budgeted, sequential, cache-first).
+  _[implemented as: "latest" = the report about the most recent MATCH that
+  carried a focus (ties → newest row), not the most recently generated one —
+  "games since" must mean games played after the match we judged, or a report
+  pulled up for an old match would count games the user played before ever
+  seeing the advice. On the report path only reports about EARLIER matches
+  count.]_
+  _[implemented as: the focus metrics the detectors actually emit —
+  `laningDeaths`, `csAtTen`, `killParticipation` — do NOT exist on a summary
+  row; only `deaths` and `gpm` do. Taken literally this spec would leave the
+  most common focus (laning deaths — the WK case's own) permanently
+  `insufficient-data`. Founder decision 2026-07-13: the games a focus is judged
+  on are deep-fetched (cache-first, sequential, budgeted, capped at 20 games
+  and skipped entirely when the metric is already on the summary row), so every
+  focus in the vocabulary is trackable. `MatchFacts` gains `laningDeaths`.
+  Stat deltas stay free: they run on whatever is already stored, and a metric
+  without data is omitted.]_
 - Output (core pure function `computeFocusProgress`):
 
 ```ts
@@ -73,6 +90,14 @@ export interface FocusProgress {
 }
 ```
 
+_[implemented as: `medianValue?: number` and an added `dataCoverage?: string`.
+A metric with no data has no median, and emitting `0` would be a fabricated
+value — the field is absent instead, with the reason in `dataCoverage` (the
+spec's own edge cases already demand that note). `gamesConsidered` counts the
+games after the focus report **that carry the focus metric**: a game with no
+data can neither hit nor miss, and counting it as a miss would invent a
+failure. The games left out are named in `dataCoverage`.]_
+
 - **Verdict rules (hygiene):** `insufficient-data` when
   `gamesConsidered < 5` — the UI says "зіграй ще X ігор", never an early
   verdict. `holding` when `gamesHit / gamesConsidered ≥ 0.6`. Thresholds
@@ -80,6 +105,13 @@ export interface FocusProgress {
 - The NEXT generated match report embeds the latest `FocusProgress` as a
   "минулий фокус" block (observation kind — recognition/status, not new
   advice), so the loop is visible exactly where the user already is.
+  _[implemented as: a top-level `Report.focusProgress?: FocusProgress` field,
+  NOT an entry in `Report.insights` (founder decision 2026-07-13). An insight
+  is contractually a grounded statement about THIS match with timestamps; a
+  cross-match status block is not one, and putting it in `insights` would also
+  eat a slot in the 4–7 range, enter the LLM prompt, and have to clear the
+  groundedness gate with numbers from other matches. The web renders it as its
+  own card, above the insights.]_
 
 ### Stat deltas (founder's ask)
 
@@ -101,6 +133,10 @@ export interface FocusProgress {
 
 - No persisted report / no structured focus yet → progress endpoint returns
   an explicit `NO_FOCUS` state (web shows "згенеруй перший звіт").
+  _[implemented as: `GET /api/players/:steamAccountId/progress` → 200 with
+  `ProgressReport.focusState: "no-focus" | "tracking"` (a 4xx would be wrong —
+  the request is fine, and the stat deltas still ship without a focus). Costs
+  zero vendor calls beyond the one-page history top-up when no focus exists.]_
 - Zero games after the focus report → `insufficient-data`, 0 vendor calls
   beyond the normal history top-up.
 - Player switched heroes/roles wholesale in the window → deltas still
@@ -111,24 +147,32 @@ export interface FocusProgress {
 
 ## Acceptance criteria (testable)
 
-- [ ] Requesting a report twice for the same match performs 0 LLM calls the
+- [x] Requesting a report twice for the same match performs 0 LLM calls the
       second time and returns byte-identical `report` jsonb; `regenerate`
       inserts a second row and both remain readable.
-- [ ] Session A cannot read session B's reports (403; extends the existing
+      (`progressRoutes.test.ts` — "serves the stored report on a repeat
+      request", "regenerate inserts a NEW row")
+- [x] Session A cannot read session B's reports (403; extends the existing
       auth describe block).
-- [ ] `computeFocusProgress`: fixtures for holding (4/6 games ≤5 deaths →
+- [x] `computeFocusProgress`: fixtures for holding (4/6 games ≤5 deaths →
       "holding", median correct), not-holding, and 4-game
-      `insufficient-data`; deterministic across runs.
-- [ ] `computeStatDeltas`: 20-game fixture → correct medians/deltas with
+      `insufficient-data`; deterministic across runs. (Plus: games missing
+      the metric are left out, not counted as misses; an underivable metric
+      returns `insufficient-data`, never a value.)
+- [x] `computeStatDeltas`: 20-game fixture → correct medians/deltas with
       sample sizes; 12-game fixture → prior window short ⇒ metric omitted.
-- [ ] Rubric/regex test: progress texts contain sample-size phrasing and no
-      causal connectives ("завдяки", "бо", "because").
-- [ ] The next report after a focused one contains the "минулий фокус"
+- [x] Rubric/regex test: progress texts contain sample-size phrasing and no
+      causal connectives ("завдяки", "бо", "because") — `findCausalConnective`
+      in core, matched on whole words so "бо" never fires inside "боротьба".
+- [x] The next report after a focused one contains the "минулий фокус"
       observation block referencing the stored focus (integration test
-      through the API with the in-memory DB fallback).
-- [ ] Drizzle migration adds `reports`; `pnpm db:backup` captures it (smoke:
-      backup file contains the table).
-- [ ] Docs same-commit: SPEC-0001 report contract note (persistence
+      through the API with the in-memory DB fallback) — end-to-end: a report
+      sets a `laningDeaths` focus, six games follow, the next report carries
+      `focusProgress` 6/6 "holding".
+- [x] Drizzle migration adds `reports`; `pnpm db:backup` captures it (smoke:
+      backup file contains the table) — `0003_gigantic_wendell_vaughn.sql`,
+      verified against the dev DB 2026-07-13.
+- [x] Docs same-commit: SPEC-0001 report contract note (persistence
       semantics), this spec's criteria ticked, BACKLOG lines moved to Done.
 
 ## Fair-play check

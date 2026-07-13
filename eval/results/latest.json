@@ -1,7 +1,7 @@
 {
-  "label": "2026-07-13-08-44-20",
-  "ranAt": "2026-07-13T08:45:01.791Z",
-  "avg": 4.300000000000001,
+  "label": "2026-07-13-10-11-53",
+  "ranAt": "2026-07-13T10:12:02.055Z",
+  "avg": 4.2,
   "overallPass": true,
   "results": [
     {
@@ -15,11 +15,11 @@
         "specificity": 4,
         "correctness": 5,
         "usefulness": 3,
-        "tone": 5,
+        "tone": 4,
         "groundedness": 5
       },
-      "weightedScore": 4.300000000000001,
-      "judgeNote": "The report excels in honesty and data fidelity by surfacing the honest mistake (9 deaths) while correctly avoiding invented lessons or counterfactuals, though it could be slightly more specific on how to reduce death count beyond just setting a target."
+      "weightedScore": 4.2,
+      "judgeNote": "The report excels in grounding every claim in specific match data while correctly avoiding invented narratives, though the 'no standout gaps' insight offers minimal actionable value for a plateaued player."
     }
   ]
 }

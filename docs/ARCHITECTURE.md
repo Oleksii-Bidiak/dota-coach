@@ -55,9 +55,16 @@ Player → web (React) → apps/api → packages/dota-client → STRATZ / OpenDo
                           │              │
                           │              └─ map vendor JSON → core domain types
                           ├─ cache (Postgres, ADR-0006): finished matches = hard cache
+                          ├─ reports (Postgres, SPEC-0006): served reports = user data,
+                          │    append-only — a repeat request replays the stored row
                           └─ packages/core: phase split, benchmark, build CoachInsight[]
 web ← Report (JSON) ← apps/api
 ```
+
+The `reports` table is the only store that holds **generated** output rather than
+cached vendor payloads: an LLM narrative is non-deterministic, so what the user
+was shown is kept, and it is also what progress tracking (SPEC-0006) measures
+follow-through against.
 
 ## The fair-play boundary (in architecture terms)
 
