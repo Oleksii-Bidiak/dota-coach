@@ -26,7 +26,12 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { formatMatchClock, type LlmCoach, type Report } from "@dotacoach/core";
+import {
+  bracketPairUp,
+  formatMatchClock,
+  type LlmCoach,
+  type Report,
+} from "@dotacoach/core";
 import { mapStratzHeroBenchmark, mapStratzMatch } from "@dotacoach/dota-client";
 import { z } from "zod";
 
@@ -192,6 +197,19 @@ async function runCase(
         )
       : undefined;
 
+  // One pair up (SPEC-0005 §3) — frozen next to the own-pair benchmark.
+  const higherBracket =
+    match.bracket === undefined ? undefined : bracketPairUp(match.bracket);
+  const higherFile = join(DATA_DIR, `${c.matchId}.benchmark-higher.json`);
+  const higherBenchmark =
+    existsSync(higherFile) && me !== undefined && higherBracket !== undefined
+      ? mapStratzHeroBenchmark(
+          JSON.parse(readFileSync(higherFile, "utf8")),
+          me.heroId,
+          higherBracket,
+        )
+      : undefined;
+
   // PARITY: the exact production pipeline over the frozen payload. Production
   // degrades on a lesson-gate violation (sanitizeReportLessons), so the
   // sanitized report always passes validateReportLessonGate — the callback is
@@ -202,6 +220,7 @@ async function runCase(
     match,
     steamAccountId: c.steamAccountId,
     benchmark,
+    higherBenchmark,
     llm,
     warn: (message) => console.warn(`  [warn] ${message}`),
     onLessonGateViolations: (violations) => {

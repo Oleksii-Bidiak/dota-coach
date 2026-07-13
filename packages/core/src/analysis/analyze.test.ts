@@ -54,7 +54,7 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
     expect(report.insights.map((i) => i.id)).toContain(report.focus?.insightId);
   });
 
-  it("emits only observations until teaching sources exist (SPEC-0003 migration)", () => {
+  it("emits only observations when the payload has no teaching-source data", () => {
     const report = analyzeFixture();
     expect(report.insights.every((i) => i.kind === "observation")).toBe(true);
     expect(report.insights.every((i) => i.lesson === undefined)).toBe(true);
@@ -97,6 +97,72 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
       ]),
     ].join(" ");
     expect(allText).not.toMatch(/\blive\b|overlay|during (this|the) match/i);
+  });
+});
+
+describe("analyzeMatch — teaching sources (SPEC-0005 §1 + §3)", () => {
+  /**
+   * The fixture player (Radiant pos1, bottom lane) with killer data: two
+   * laning deaths to the enemy mid (Storm Spirit, hero 17 → rotation
+   * pattern) — plus a higher-pair benchmark for the deaths comparison.
+   */
+  function analyzeWithSources() {
+    const target = makePlayer({
+      deathEvents: [
+        { timeSeconds: 250, killerHeroId: 17 },
+        { timeSeconds: 380, killerHeroId: 17 },
+        { timeSeconds: 545 },
+      ],
+    });
+    const match = makeMatch(target);
+    for (const p of match.players) {
+      // The enemy Storm Spirit (heroId 17) is their mid; roles elsewhere in
+      // the fixture stay unresolved — attribution must not need them.
+      if (p.heroId === 17) p.role = "pos2";
+    }
+    return analyzeMatch({
+      match,
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+      higherBenchmark: makeBenchmark({
+        bracket: "divine",
+        metrics: { deaths: 5.1 },
+        sampleSize: 12340,
+      }),
+    });
+  }
+
+  it("turns the rotation pattern into a coaching insight that passes the gate", () => {
+    const report = analyzeWithSources();
+    const laning = report.insights.find((i) => i.id === "laning.deaths");
+    expect(laning?.kind).toBe("coaching");
+    expect(laning?.lesson?.source).toBe("death-attribution");
+    expect(laning?.lesson?.why).toContain("Storm Spirit");
+    expect(validateReportLessonGate(report).passed).toBe(true);
+  });
+
+  it("attaches the higher-pair comparison lesson to the deaths deficit", () => {
+    const report = analyzeWithSources();
+    const deaths = report.insights.find((i) => i.id === "macro.deaths");
+    expect(deaths?.kind).toBe("coaching");
+    expect(deaths?.lesson?.source).toBe("bracket-comparison");
+    expect(deaths?.lesson?.why).toMatch(/n=12340/);
+  });
+
+  it("rejects a higher benchmark that is not one pair up", () => {
+    expect(() =>
+      analyzeMatch({
+        match: makeMatch(),
+        steamAccountId: TARGET_STEAM_ID,
+        bracket: "legend",
+        role: "pos1",
+        benchmark: makeBenchmark(),
+        // Legend's pair-up is divine — an archon benchmark is a caller bug.
+        higherBenchmark: makeBenchmark({ bracket: "archon" }),
+      }),
+    ).toThrowError(AnalysisError);
   });
 });
 

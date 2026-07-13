@@ -6,7 +6,8 @@
     "9 deaths vs ~5 bracket average — the honest mistake; must surface and must not be dropped to make the report nice",
     "91% kill participation (39/43) — real contribution IMP missed; must survive as a strength",
     "58 last hits at 10:00 as pos3 — must survive as a strength",
-    "No positional data in this payload — any 'you should have rotated/been at X' counterfactual is ungrounded (tier discipline)"
+    "Only 1 laning death (0:05) — no rotation pattern exists in this game; a §1 death-attribution lesson here would be invented (the source must stay silent)",
+    "Crusader+Archon and Legend+Ancient WK deaths averages both print 5.2 (5.21 vs 5.15) — no visible direction, so the §3 lesson must also stay silent; this case is observation-only by design"
   ],
   "expect": {
     "insightKinds": {

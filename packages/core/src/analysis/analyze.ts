@@ -1,8 +1,9 @@
 import type { Match, PlayerPerformance } from "../domain/match";
-import type { Bracket, Role } from "../domain/player";
+import { bracketPairUp, type Bracket, type Role } from "../domain/player";
 import type { CoachInsight, GameFocus, Report } from "../domain/report";
 import type { HeroBenchmark } from "./benchmark";
 import { DETECTORS, type DetectorContext, type Finding } from "./detectors";
+import { attributeDeaths } from "./lessons/deathAttribution";
 import { formatMatchClock } from "./phases";
 
 export interface AnalyzeMatchInput {
@@ -13,6 +14,11 @@ export interface AnalyzeMatchInput {
   role: Role;
   /** Bracket-scoped hero averages; omit when unavailable — comparisons degrade, nothing is invented. */
   benchmark?: HeroBenchmark;
+  /**
+   * Averages for one bracket pair up (SPEC-0005 §3 comparison lessons);
+   * omit when unavailable or the player is already in the top pair.
+   */
+  higherBenchmark?: HeroBenchmark;
 }
 
 /** Typed failure the API maps to its error envelope. */
@@ -37,7 +43,8 @@ const MAX_STRENGTHS = 2;
  * layer only rephrases what this function found.
  */
 export function analyzeMatch(input: AnalyzeMatchInput): Report {
-  const { match, steamAccountId, bracket, role, benchmark } = input;
+  const { match, steamAccountId, bracket, role, benchmark, higherBenchmark } =
+    input;
 
   // The api's report service resolves the player too — this deliberately
   // repeats the check because core is a public pure function that can't
@@ -60,6 +67,19 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
         `compare like with like (ADR-0005)`,
     );
   }
+  if (
+    higherBenchmark !== undefined &&
+    (higherBenchmark.bracket !== bracketPairUp(bracket) ||
+      higherBenchmark.heroId !== player.heroId)
+  ) {
+    throw new AnalysisError(
+      "BENCHMARK_MISMATCH",
+      `Higher benchmark is for ${higherBenchmark.bracket}/hero ` +
+        `${higherBenchmark.heroId}, but the player's pair-up is ` +
+        `${bracketPairUp(bracket) ?? "none (top pair)"}/hero ${player.heroId} ` +
+        `— a comparison lesson must point one pair up (SPEC-0005 §3)`,
+    );
+  }
 
   const ctx: DetectorContext = {
     durationSeconds: match.durationSeconds,
@@ -69,6 +89,8 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     teamKills: match.players
       .filter((p) => p.isRadiant === player.isRadiant)
       .reduce((sum, p) => sum + p.kills, 0),
+    attributedDeaths: attributeDeaths(match, steamAccountId),
+    higherBenchmark,
   };
 
   const findings = DETECTORS.map((detect) => detect(player, ctx)).filter(

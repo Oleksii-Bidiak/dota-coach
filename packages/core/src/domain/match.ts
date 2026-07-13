@@ -18,6 +18,17 @@ export interface MatchSummary {
 }
 
 /**
+ * One death with its killer, mapped from the vendor's per-death events
+ * (SPEC-0005 §1). `killerHeroId` is absent for neutral/tower deaths or when
+ * the payload predates the field — attribution then stays silent for that
+ * death, never guessed.
+ */
+export interface DeathEvent {
+  timeSeconds: number;
+  killerHeroId?: number;
+}
+
+/**
  * A single player's numbers for one finished match. Required fields are the
  * aggregates every parsed match has; optional fields depend on how deeply the
  * vendor parsed the match and MUST degrade gracefully downstream — an absent
@@ -46,6 +57,8 @@ export interface PlayerPerformance {
   lastHitsAtTen?: number;
   /** Match-clock seconds of each death, ascending. */
   deathTimes?: number[];
+  /** Per-death events with killer identity, ascending by time (SPEC-0005 §1). */
+  deathEvents?: DeathEvent[];
   observerWardsPlaced?: number;
 }
 

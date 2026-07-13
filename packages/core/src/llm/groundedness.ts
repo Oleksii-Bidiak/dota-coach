@@ -111,32 +111,49 @@ export function verifyNarrativeGrounded(
     }
   }
 
-  // SPEC-0003 extension: advice semantics must trace to a coaching insight.
-  // With zero coaching insights in the findings, ANY advice-flavored sentence
-  // is authored by the model, not phrased from data → template fallback.
-  // BANNED_GENERIC_PHRASES are deliberately not re-scanned here — the
-  // unconditional check above already produced their violation.
-  // TODO(SPEC-0005): this check is report-wide — one coaching insight
-  // anywhere disables it for the whole narrative. Before real coaching
-  // insights ship, scope it per sentence: an advice sentence must trace to
-  // the SPECIFIC lesson that backs it, not merely coexist with one.
-  if (!request.insights.some((i) => i.kind === "coaching")) {
-    const adviceMarkers = [
-      ...OBSERVATION_ADVICE_BLACKLIST,
-      ...ADVICE_SENTENCE_MARKERS,
-    ];
-    for (const sentence of splitSentences(trimmed)) {
-      const hit = findAdvicePhrase(sentence, adviceMarkers);
-      if (hit !== undefined) {
-        violations.push({
-          kind: "unbacked-advice",
-          detail: `Advice sentence has no coaching insight to trace to (matched "${hit}"): "${sentence}"`,
-        });
-      }
+  // SPEC-0003 extension, scoped per sentence since SPEC-0005 (real coaching
+  // insights exist now): a sentence with advice semantics must trace to a
+  // coaching lesson via a shared numeric token — numbers are the gate's
+  // tracing currency. With zero coaching insights the token set is empty, so
+  // EVERY advice-flavored sentence fails (the model authored it, not the
+  // data). BANNED_GENERIC_PHRASES are deliberately not re-scanned here — the
+  // unconditional check above already produced their violation. A numberless
+  // rephrase of a real lesson also falls back to the template — the
+  // conservative cost ADR-0004 accepts.
+  const adviceMarkers = [
+    ...OBSERVATION_ADVICE_BLACKLIST,
+    ...ADVICE_SENTENCE_MARKERS,
+  ];
+  const lessonTokens = coachingLessonTokens(request);
+  for (const sentence of splitSentences(trimmed)) {
+    const hit = findAdvicePhrase(sentence, adviceMarkers);
+    if (hit === undefined) continue;
+    const backed = (sentence.match(NUMBER_TOKEN) ?? []).some((token) =>
+      isTokenAllowed(token, lessonTokens),
+    );
+    if (!backed) {
+      violations.push({
+        kind: "unbacked-advice",
+        detail: `Advice sentence carries no number from a coaching lesson (matched "${hit}"): "${sentence}"`,
+      });
     }
   }
 
   return { grounded: violations.length === 0, violations };
+}
+
+/**
+ * Numeric tokens of COACHING lessons only — the whitelist an advice sentence
+ * must intersect to count as phrased-from-a-lesson rather than authored.
+ */
+function coachingLessonTokens(request: NarrativeRequest): Set<string> {
+  const tokens = new Set<string>();
+  for (const insight of request.insights) {
+    if (insight.kind !== "coaching" || insight.lesson === undefined) continue;
+    const text = `${insight.lesson.why} ${insight.lesson.action}`;
+    for (const token of text.match(NUMBER_TOKEN) ?? []) addToken(token, tokens);
+  }
+  return tokens;
 }
 
 /**

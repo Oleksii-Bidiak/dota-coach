@@ -1,10 +1,19 @@
 # Spec: 0005 — Teaching sources v1 (death attribution · matchup cards · higher-bracket comparison)
 
-- **Status:** approved (founder, 2026-07-07) — ready to implement
+- **Status:** §1 + §3 implemented (2026-07-13); §2 + §4 pending (P1)
   _[phased 2026-07-12 per ADR-0008: §1 death attribution + §3 higher-bracket
   comparison are pre-beta (on the closed-beta critical path, BACKLOG P0);
   §2 matchup cards and §4 cross-match patterns land after closed beta
   starts (P1)]_
+  _[implemented as: `packages/core/src/analysis/lessons/` (pure, fixture-
+  tested) + plumbing in `dota-client` (deathEvents.attacker), `reportService`
+  (pair-up benchmark fetch, cache-first, sequential), `eval/freeze.ts` +
+  `eval/run.ts` (frozen `benchmark-higher.json` per case). Matches cached
+  before 2026-07-13 lack `attacker` (ADR-0006: immutable, never re-fetched)
+  — attribution degrades to silence on them, honestly. Lesson text is
+  English, consistent with the rest of report copy. A static id→name map
+  (`domain/heroNames.ts`) ships alongside so lessons say "Ember Spirit",
+  not "hero 106".]_
 - **Owner:** founder
 - **Related:** SPEC-0003 (the `Lesson` shape these sources fill), SPEC-0004
   (corpus used for threshold tuning), ADR-0005 (+ addendum: bracket pairs),
@@ -72,11 +81,25 @@ export interface AttributedDeath {
   2/3/4 — pos 4 only when the data marks them roaming). Anything ambiguous
   ⇒ flag stays unset. Missing killer data ⇒ the source is silent (the
   deaths detector stays an observation).
+  _[implemented as: physical lanes are derived from position+side (pos2→mid;
+  pos1/pos5→radiant?bottom:top; pos3/pos4→radiant?top:bottom) — STRATZ has
+  no per-player lane field in our payload. pos4 is EXCLUDED entirely: the
+  data carries no roaming marker, and a pos4 sharing the offlane is the
+  ambiguous case the rule says to leave unset. Cutoff 15:00 = 900s
+  (`ROTATION_CUTOFF_SECONDS`).]_
 - **Lesson synthesis:** why = "N of M deaths came from <hero> arriving
   from <lane> at <t1, t2, …>"; action comes from the matchup card (§2) when
   one matches, else from an `explicit-rule` (e.g. the vision-vs-roamer
   rule), else the insight stays an observation with the attribution facts
   in evidence. Attribution alone never invents an action.
+  _[implemented as: the lesson fires only on ≥2 laning-stage rotation
+  deaths from the SAME hero (founder decision 2026-07-13 — one death is an
+  accident, a repeat from one hero is a pattern). §2 cards don't exist yet,
+  so the action is always the vision-vs-roamer `explicit-rule`
+  (`VISION_VS_ROAMER_ACTION`: first observer on the river flank before
+  2:00 / play under tower while the roamer is missing). Below the
+  threshold, killer facts still reach the report via
+  `laningKillersSummary` appended to the observation's evidence.]_
 
 ### §2 Matchup knowledge cards (`LessonSource: "matchup-knowledge"`)
 
@@ -118,6 +141,16 @@ export interface MatchupCard {
 - **Phrasing is direction, never cause:** "Legend+Ancient на цьому герої: у
   середньому 1.8 смерті до 10:00 (n=4 210); у тебе 3" — no "тому що", no
   invented reasons. Immortal players (already top pair) → source silent.
+  _[implemented as: full-lesson form (founder decision 2026-07-13) — why =
+  higher-pair average vs own-pair average with BOTH sample sizes, action =
+  "Finish with at most <round(higherAvg)> deaths next game". Compares
+  total deaths (the only per-death aggregate in the benchmark payload),
+  not deaths-before-10:00. Two extra guards beyond the spec: (a) silent
+  when the player already meets `round(higherAvg)`; (b) DIRECTION GUARD —
+  silent when the two averages coincide at the printed 0.1 precision
+  (adjacent pairs are often within noise; "5.2 vs 5.2" is banal filler per
+  analysis-quality). Sample sizes print без thousands separators (n=20660)
+  so the groundedness gate's number tracing survives LLM rephrasing.]_
 
 ### §4 Cross-match death patterns (founder's ask)
 
@@ -134,26 +167,31 @@ export interface MatchupCard {
 
 ## Acceptance criteria (testable)
 
-- [ ] Stripped fixture (no killer data) → deaths insight stays an
+- [x] Stripped fixture (no killer data) → deaths insight stays an
       `observation`; no attribution text, no lesson (silence over guessing).
-- [ ] Rotation fixture (mid killer, victim offlane, 4:12) → `fromRotation`
+- [x] Rotation fixture (mid killer, victim offlane, 4:12) → `fromRotation`
       true; same fixture with death at 17:00 or same-lane killer → unset.
+      _[also: pos4 killer → unset (roaming marker absent in data)]_
 - [ ] A matchup card never attaches when its hero is absent from the enemy
       draft, when `contextTag` doesn't match, or when the role filter
-      fails (three fixtures).
+      fails (three fixtures). _(§2 — P1)_
 - [ ] Card content passes SPEC-0003 validation (action has number/trigger);
-      a seed card violating it fails the content test suite.
-- [ ] Bracket comparison silent when either sample < 100 or player is top
+      a seed card violating it fails the content test suite. _(§2 — P1)_
+- [x] Bracket comparison silent when either sample < 100 or player is top
       pair; output contains both sample sizes (regex test).
-- [ ] Every lesson emitted by §1–§3 passes `validateReportLessonGate`; the
+      _[plus the direction guard: silent when averages tie at 0.1 precision]_
+- [x] Every lesson emitted by §1–§3 passes `validateReportLessonGate`; the
       WK case (8879735392) gains ≥1 coaching insight IF its payload carries
       killer data, else stays observation-only — the eval expectation file
-      records which.
+      records which. _[recorded: observation-only — the payload HAS killer
+      data (9/9) but no ≥2-same-hero rotation pattern exists (one laning
+      death), and §3's adjacent averages tie at 5.2; see the case md]_
 - [ ] Cross-match pattern (§4) output always contains "N з M" sample
       phrasing and no causal connectives ("бо", "тому що", "through",
-      "because") — rubric check.
-- [ ] All new STRATZ/OpenDota fields live-verified before use and recorded
-      in `query-patterns.md` (≤5 probe calls per source).
+      "because") — rubric check. _(§4 — P1)_
+- [x] All new STRATZ/OpenDota fields live-verified before use and recorded
+      in `query-patterns.md` (≤5 probe calls per source). _[3 probe calls
+      2026-07-13 + `pnpm verify:live` re-check of the production query]_
 
 ## Fair-play check
 

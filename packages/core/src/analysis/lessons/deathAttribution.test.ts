@@ -1,0 +1,203 @@
+import { describe, expect, it } from "vitest";
+
+import type { Match, PlayerPerformance } from "../../domain/match";
+import type { Role } from "../../domain/player";
+import { validateReportLessonGate } from "../lessonGate";
+import {
+  attributeDeaths,
+  deathAttributionLesson,
+  laningKillersSummary,
+  VISION_VS_ROAMER_ACTION,
+} from "./deathAttribution";
+
+const VICTIM_ID = 111;
+
+/**
+ * A hand-rolled 10-player match with resolved roles: the victim is the Dire
+ * offlaner (bottom lane), so the Radiant mid (Ember Spirit, hero 106) killing
+ * them is a cross-lane rotation, while the Radiant carry (bottom) is their
+ * lane opponent.
+ */
+function player(
+  overrides: Partial<PlayerPerformance> & {
+    heroId: number;
+    isRadiant: boolean;
+    role: Role;
+  },
+): PlayerPerformance {
+  return {
+    steamAccountId: overrides.heroId * 1000,
+    won: false,
+    kills: 2,
+    deaths: 3,
+    assists: 4,
+    goldPerMinute: 400,
+    experiencePerMinute: 450,
+    lastHits: 100,
+    denies: 5,
+    ...overrides,
+  };
+}
+
+function makeAttributionMatch(
+  victimDeathEvents: PlayerPerformance["deathEvents"],
+): Match {
+  return {
+    matchId: 1,
+    didRadiantWin: true,
+    durationSeconds: 2400,
+    startDateTime: 1752000000,
+    players: [
+      player({ heroId: 8, isRadiant: true, role: "pos1" }), // bottom
+      player({ heroId: 106, isRadiant: true, role: "pos2" }), // mid
+      player({ heroId: 96, isRadiant: true, role: "pos3" }), // top
+      player({ heroId: 26, isRadiant: true, role: "pos4" }), // top
+      player({ heroId: 5, isRadiant: true, role: "pos5" }), // bottom
+      player({
+        heroId: 42,
+        isRadiant: false,
+        role: "pos3", // Dire offlane = bottom
+        steamAccountId: VICTIM_ID,
+        deathEvents: victimDeathEvents,
+      }),
+      player({ heroId: 14, isRadiant: false, role: "pos4" }),
+      player({ heroId: 17, isRadiant: false, role: "pos2" }),
+      player({ heroId: 48, isRadiant: false, role: "pos1" }),
+      player({ heroId: 30, isRadiant: false, role: "pos5" }),
+    ],
+  };
+}
+
+describe("attributeDeaths — conservative rotation rule (SPEC-0005 §1)", () => {
+  it("flags a cross-lane mid kill at 4:12 as a rotation", () => {
+    const attributed = attributeDeaths(
+      makeAttributionMatch([{ timeSeconds: 252, killerHeroId: 106 }]),
+      VICTIM_ID,
+    );
+    expect(attributed).toEqual([
+      { timeSeconds: 252, killerHeroId: 106, fromRotation: true },
+    ]);
+  });
+
+  it("leaves the flag unset for the same kill at 17:00 (past the cutoff)", () => {
+    const attributed = attributeDeaths(
+      makeAttributionMatch([{ timeSeconds: 1020, killerHeroId: 106 }]),
+      VICTIM_ID,
+    );
+    expect(attributed?.[0]?.fromRotation).toBeUndefined();
+  });
+
+  it("leaves the flag unset for a same-lane killer (the lane opponent)", () => {
+    // Radiant pos1 lanes bottom — the Dire offlaner's own lane.
+    const attributed = attributeDeaths(
+      makeAttributionMatch([{ timeSeconds: 252, killerHeroId: 8 }]),
+      VICTIM_ID,
+    );
+    expect(attributed?.[0]?.killerHeroId).toBe(8);
+    expect(attributed?.[0]?.fromRotation).toBeUndefined();
+  });
+
+  it("never flags a pos4 killer — no roaming marker in the data", () => {
+    // Radiant pos4 lanes top (cross-lane), but pos4 qualifies only when the
+    // data marks them roaming, which match payloads don't carry.
+    const attributed = attributeDeaths(
+      makeAttributionMatch([{ timeSeconds: 252, killerHeroId: 26 }]),
+      VICTIM_ID,
+    );
+    expect(attributed?.[0]?.fromRotation).toBeUndefined();
+  });
+
+  it("contributes nothing for a death without a killer (tower/neutral)", () => {
+    const attributed = attributeDeaths(
+      makeAttributionMatch([{ timeSeconds: 252 }]),
+      VICTIM_ID,
+    );
+    expect(attributed).toEqual([{ timeSeconds: 252 }]);
+  });
+
+  it("returns undefined when the payload carries no death events at all", () => {
+    expect(
+      attributeDeaths(makeAttributionMatch(undefined), VICTIM_ID),
+    ).toBeUndefined();
+  });
+});
+
+describe("deathAttributionLesson — ≥2 rotations by the same hero (founder 2026-07-13)", () => {
+  const rotation = (timeSeconds: number, killerHeroId = 106) => ({
+    timeSeconds,
+    killerHeroId,
+    fromRotation: true as const,
+  });
+
+  it("synthesizes the lesson from the unambiguous pattern", () => {
+    const lesson = deathAttributionLesson([
+      rotation(252),
+      rotation(392),
+      { timeSeconds: 545, killerHeroId: 8 },
+    ]);
+    expect(lesson).toBeDefined();
+    expect(lesson?.source).toBe("death-attribution");
+    expect(lesson?.why).toContain("2 of 3 deaths before 10:00");
+    expect(lesson?.why).toContain("Ember Spirit");
+    expect(lesson?.why).toContain("4:12");
+    expect(lesson?.why).toContain("6:32");
+    expect(lesson?.action).toBe(VISION_VS_ROAMER_ACTION);
+  });
+
+  it("stays silent on rotations by two different heroes", () => {
+    expect(
+      deathAttributionLesson([rotation(252, 106), rotation(392, 96)]),
+    ).toBeUndefined();
+  });
+
+  it("stays silent on a single rotation — one death can be an accident", () => {
+    expect(deathAttributionLesson([rotation(252)])).toBeUndefined();
+  });
+
+  it("ignores rotations after the laning phase", () => {
+    expect(
+      deathAttributionLesson([rotation(252), rotation(700)]),
+    ).toBeUndefined();
+  });
+
+  it("produces a lesson that passes the SPEC-0003 gate", () => {
+    const lesson = deathAttributionLesson([rotation(252), rotation(392)]);
+    const result = validateReportLessonGate({
+      matchId: 1,
+      role: "pos3",
+      bracket: "crusader",
+      narrative: "Long enough narrative for the gate to not care here.",
+      narrativeSource: "template",
+      insights: [
+        {
+          id: "laning.deaths",
+          phase: "laning",
+          severity: "major",
+          kind: "coaching",
+          title: "The lane was lost at the respawn timer",
+          evidence: "Died 2× before 10:00 (at 4:12, 6:32).",
+          lesson,
+          timestamps: [252, 392],
+        },
+      ],
+    });
+    expect(result.violations).toEqual([]);
+  });
+});
+
+describe("laningKillersSummary — facts only", () => {
+  it("names killers with counts, most frequent first", () => {
+    expect(
+      laningKillersSummary([
+        { timeSeconds: 252, killerHeroId: 8 },
+        { timeSeconds: 392, killerHeroId: 106 },
+        { timeSeconds: 545, killerHeroId: 106 },
+        { timeSeconds: 1500, killerHeroId: 17 }, // past laning — excluded
+      ]),
+    ).toBe("Killed by Ember Spirit ×2, Juggernaut.");
+  });
+
+  it("returns undefined when no laning death has a known killer", () => {
+    expect(laningKillersSummary([{ timeSeconds: 252 }])).toBeUndefined();
+  });
+});

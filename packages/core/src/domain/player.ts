@@ -16,6 +16,37 @@ export const BRACKETS = [
 export type Bracket = (typeof BRACKETS)[number];
 
 /**
+ * Benchmark data aggregates by bracket PAIR (ADR-0005 addendum — per-medal
+ * aggregates don't exist upstream). The pairs, lowest to highest:
+ * Herald+Guardian · Crusader+Archon · Legend+Ancient · Divine+Immortal.
+ * A pair is represented by either of its medals; `bracketPairUp` returns the
+ * LOWER medal of the next pair up (a stable cache/query key), or undefined
+ * for the top pair — bracket-comparison lessons stay silent there
+ * (SPEC-0005 §3).
+ */
+const PAIR_UP: Partial<Record<Bracket, Bracket>> = {
+  herald: "crusader",
+  guardian: "crusader",
+  crusader: "legend",
+  archon: "legend",
+  legend: "divine",
+  ancient: "divine",
+};
+
+export function bracketPairUp(bracket: Bracket): Bracket | undefined {
+  return PAIR_UP[bracket];
+}
+
+/** Human label of a bracket's PAIR, e.g. "Legend+Ancient" — for lesson text. */
+export function bracketPairLabel(bracket: Bracket): string {
+  const capitalize = (b: Bracket): string => b[0]!.toUpperCase() + b.slice(1);
+  const index = BRACKETS.indexOf(bracket);
+  const low = BRACKETS[index - (index % 2)]!;
+  const high = BRACKETS[index - (index % 2) + 1]!;
+  return `${capitalize(low)}+${capitalize(high)}`;
+}
+
+/**
  * Roles as position numbers (the domain-standard vocabulary):
  * pos1 carry · pos2 mid · pos3 offlane · pos4 soft support · pos5 hard support.
  * Metrics are role-weighted — never judge a pos5 on net worth.

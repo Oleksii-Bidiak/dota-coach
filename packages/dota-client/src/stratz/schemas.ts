@@ -27,7 +27,10 @@ export const stratzMatchPlayerSchema = z.object({
   stats: z
     .object({
       lastHitsPerMinute: z.array(z.number()).nullish(),
-      deathEvents: z.array(z.object({ time: z.number() })).nullish(),
+      /** `attacker` = killer heroId; null/absent on neutral-tower deaths and pre-0005 cached payloads. */
+      deathEvents: z
+        .array(z.object({ time: z.number(), attacker: z.number().nullish() }))
+        .nullish(),
       /** VERIFY-LIVE: ward `type` assumed 0 = observer, 1 = sentry. */
       wards: z
         .array(z.object({ time: z.number(), type: z.number() }))

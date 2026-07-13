@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { bracketFromRankTier, parseSteamAccountId } from "./player";
+import {
+  bracketFromRankTier,
+  bracketPairLabel,
+  bracketPairUp,
+  parseSteamAccountId,
+} from "./player";
+import { heroName } from "./heroNames";
 
 describe("bracketFromRankTier", () => {
   it("maps each medal digit to its bracket", () => {
@@ -24,6 +30,35 @@ describe("bracketFromRankTier", () => {
     expect(bracketFromRankTier(5)).toBeUndefined();
     expect(bracketFromRankTier(90)).toBeUndefined();
     expect(bracketFromRankTier(-20)).toBeUndefined();
+  });
+});
+
+describe("bracket pairs (ADR-0005 addendum, SPEC-0005 §3)", () => {
+  it("climbs the pair ladder and stops at the top pair", () => {
+    expect(bracketPairUp("herald")).toBe("crusader");
+    expect(bracketPairUp("guardian")).toBe("crusader");
+    expect(bracketPairUp("crusader")).toBe("legend");
+    expect(bracketPairUp("archon")).toBe("legend");
+    expect(bracketPairUp("legend")).toBe("divine");
+    expect(bracketPairUp("ancient")).toBe("divine");
+    expect(bracketPairUp("divine")).toBeUndefined();
+    expect(bracketPairUp("immortal")).toBeUndefined();
+  });
+
+  it("labels a pair from either of its medals", () => {
+    expect(bracketPairLabel("legend")).toBe("Legend+Ancient");
+    expect(bracketPairLabel("ancient")).toBe("Legend+Ancient");
+    expect(bracketPairLabel("herald")).toBe("Herald+Guardian");
+    expect(bracketPairLabel("immortal")).toBe("Divine+Immortal");
+  });
+});
+
+describe("heroName", () => {
+  it("names known heroes and never returns blank for unknown ids", () => {
+    expect(heroName(42)).toBe("Wraith King");
+    expect(heroName(17)).toBe("Storm Spirit");
+    expect(heroName(106)).toBe("Ember Spirit");
+    expect(heroName(9999)).toBe("hero 9999");
   });
 });
 

@@ -165,14 +165,17 @@ SPEC-0001 floor — honesty beats padding.]_
   trace to a `coaching` insight; otherwise fallback to template.
   _[implemented as: new violation kind `unbacked-advice` in
   `verifyNarrativeGrounded` — a number-aware sentence splitter scans the
-  narrative; when the findings contain ZERO coaching insights, any sentence
-  matching the advice markers (the observation blacklist + a small
-  imperative list: "you should", "you need to", "make sure to", "remember
-  to", "next time", …) fails the gate. KNOWN GAP (tracked as
-  `TODO(SPEC-0005)` in groundedness.ts): the check is report-wide — one
-  coaching insight anywhere disables it for the whole narrative, so a
-  numberless advice sentence about a DIFFERENT insight would pass. Must be
-  scoped per sentence before SPEC-0005 ships real coaching insights.]_
+  narrative; any sentence matching the advice markers (the observation
+  blacklist + a small imperative list: "you should", "you need to", "make
+  sure to", "remember to", "next time", …) must carry ≥1 numeric token
+  traceable to a COACHING lesson's why/action, else the gate fails and the
+  report falls back to the template. With zero coaching insights the token
+  set is empty, so every advice sentence fails. The original report-wide
+  KNOWN GAP (one coaching insight anywhere disabled the check for the
+  whole narrative) was closed per-sentence on 2026-07-13, the moment
+  SPEC-0005 made it reachable — the eval judge caught the LLM inventing a
+  rotation claim the same day. Conservative cost accepted per ADR-0004: a
+  numberless rephrase of a real lesson also degrades to the template.]_
 
 ### Eval / release gate
 

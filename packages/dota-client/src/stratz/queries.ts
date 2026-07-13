@@ -61,8 +61,11 @@ export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
         imp
         stats {
           lastHitsPerMinute
+          # attacker = killer heroId, nullable (live-verified 2026-07-13,
+          # query-patterns.md) — feeds death attribution (SPEC-0005 §1).
           deathEvents {
             time
+            attacker
           }
           wards {
             time

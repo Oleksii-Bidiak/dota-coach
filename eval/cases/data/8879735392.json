@@ -79,37 +79,48 @@
         ],
         "deathEvents": [
           {
-            "time": 508
+            "time": 508,
+            "attacker": 9
           },
           {
-            "time": 855
+            "time": 855,
+            "attacker": 41
           },
           {
-            "time": 932
+            "time": 932,
+            "attacker": 25
           },
           {
-            "time": 1344
+            "time": 1344,
+            "attacker": 41
           },
           {
-            "time": 1533
+            "time": 1533,
+            "attacker": 25
           },
           {
-            "time": 2029
+            "time": 2029,
+            "attacker": 41
           },
           {
-            "time": 2383
+            "time": 2383,
+            "attacker": 25
           },
           {
-            "time": 2572
+            "time": 2572,
+            "attacker": 42
           },
           {
-            "time": 2725
+            "time": 2725,
+            "attacker": 41
           },
           {
-            "time": 2919
+            "time": 2919,
+            "attacker": 25
           },
           {
-            "time": 3058
+            "time": 3058,
+            "attacker": 41
           }
         ],
         "wards": [
@@ -297,28 +308,36 @@
         ],
         "deathEvents": [
           {
-            "time": 846
+            "time": 846,
+            "attacker": 9
           },
           {
-            "time": 1251
+            "time": 1251,
+            "attacker": 42
           },
           {
-            "time": 1526
+            "time": 1526,
+            "attacker": null
           },
           {
-            "time": 2036
+            "time": 2036,
+            "attacker": 41
           },
           {
-            "time": 2392
+            "time": 2392,
+            "attacker": 42
           },
           {
-            "time": 2575
+            "time": 2575,
+            "attacker": 41
           },
           {
-            "time": 2732
+            "time": 2732,
+            "attacker": 41
           },
           {
-            "time": 3029
+            "time": 3029,
+            "attacker": 41
           }
         ],
         "wards": []
@@ -397,37 +416,48 @@
         ],
         "deathEvents": [
           {
-            "time": 192
+            "time": 192,
+            "attacker": 71
           },
           {
-            "time": 464
+            "time": 464,
+            "attacker": 42
           },
           {
-            "time": 652
+            "time": 652,
+            "attacker": 42
           },
           {
-            "time": 1508
+            "time": 1508,
+            "attacker": 42
           },
           {
-            "time": 1694
+            "time": 1694,
+            "attacker": null
           },
           {
-            "time": 2006
+            "time": 2006,
+            "attacker": 42
           },
           {
-            "time": 2197
+            "time": 2197,
+            "attacker": 41
           },
           {
-            "time": 2374
+            "time": 2374,
+            "attacker": 42
           },
           {
-            "time": 2649
+            "time": 2649,
+            "attacker": 42
           },
           {
-            "time": 2919
+            "time": 2919,
+            "attacker": 41
           },
           {
-            "time": 2934
+            "time": 2934,
+            "attacker": 41
           }
         ],
         "wards": []
@@ -506,31 +536,40 @@
         ],
         "deathEvents": [
           {
-            "time": 287
+            "time": 287,
+            "attacker": 71
           },
           {
-            "time": 624
+            "time": 624,
+            "attacker": 25
           },
           {
-            "time": 962
+            "time": 962,
+            "attacker": 71
           },
           {
-            "time": 1210
+            "time": 1210,
+            "attacker": 25
           },
           {
-            "time": 1499
+            "time": 1499,
+            "attacker": 42
           },
           {
-            "time": 1980
+            "time": 1980,
+            "attacker": 25
           },
           {
-            "time": 2241
+            "time": 2241,
+            "attacker": 41
           },
           {
-            "time": 2642
+            "time": 2642,
+            "attacker": 25
           },
           {
-            "time": 2973
+            "time": 2973,
+            "attacker": 42
           }
         ],
         "wards": [
@@ -750,25 +789,32 @@
         ],
         "deathEvents": [
           {
-            "time": 850
+            "time": 850,
+            "attacker": null
           },
           {
-            "time": 1542
+            "time": 1542,
+            "attacker": 25
           },
           {
-            "time": 1707
+            "time": 1707,
+            "attacker": 42
           },
           {
-            "time": 2366
+            "time": 2366,
+            "attacker": 9
           },
           {
-            "time": 2578
+            "time": 2578,
+            "attacker": 42
           },
           {
-            "time": 2744
+            "time": 2744,
+            "attacker": 42
           },
           {
-            "time": 2973
+            "time": 2973,
+            "attacker": 41
           }
         ],
         "wards": [
@@ -852,34 +898,44 @@
         ],
         "deathEvents": [
           {
-            "time": 36
+            "time": 36,
+            "attacker": 106
           },
           {
-            "time": 463
+            "time": 463,
+            "attacker": 106
           },
           {
-            "time": 578
+            "time": 578,
+            "attacker": 121
           },
           {
-            "time": 688
+            "time": 688,
+            "attacker": 106
           },
           {
-            "time": 750
+            "time": 750,
+            "attacker": 27
           },
           {
-            "time": 836
+            "time": 836,
+            "attacker": 14
           },
           {
-            "time": 1345
+            "time": 1345,
+            "attacker": 70
           },
           {
-            "time": 2016
+            "time": 2016,
+            "attacker": 121
           },
           {
-            "time": 2228
+            "time": 2228,
+            "attacker": 27
           },
           {
-            "time": 2934
+            "time": 2934,
+            "attacker": 106
           }
         ],
         "wards": [
@@ -975,31 +1031,40 @@
         ],
         "deathEvents": [
           {
-            "time": 5
+            "time": 5,
+            "attacker": 106
           },
           {
-            "time": 775
+            "time": 775,
+            "attacker": 14
           },
           {
-            "time": 932
+            "time": 932,
+            "attacker": 121
           },
           {
-            "time": 989
+            "time": 989,
+            "attacker": 14
           },
           {
-            "time": 1255
+            "time": 1255,
+            "attacker": 14
           },
           {
-            "time": 1521
+            "time": 1521,
+            "attacker": 121
           },
           {
-            "time": 2019
+            "time": 2019,
+            "attacker": 14
           },
           {
-            "time": 2244
+            "time": 2244,
+            "attacker": 14
           },
           {
-            "time": 2935
+            "time": 2935,
+            "attacker": 27
           }
         ],
         "wards": []
@@ -1078,37 +1143,48 @@
         ],
         "deathEvents": [
           {
-            "time": 319
+            "time": 319,
+            "attacker": 70
           },
           {
-            "time": 683
+            "time": 683,
+            "attacker": 106
           },
           {
-            "time": 735
+            "time": 735,
+            "attacker": 121
           },
           {
-            "time": 846
+            "time": 846,
+            "attacker": 106
           },
           {
-            "time": 963
+            "time": 963,
+            "attacker": 106
           },
           {
-            "time": 1185
+            "time": 1185,
+            "attacker": 14
           },
           {
-            "time": 1359
+            "time": 1359,
+            "attacker": 14
           },
           {
-            "time": 2005
+            "time": 2005,
+            "attacker": 106
           },
           {
-            "time": 2194
+            "time": 2194,
+            "attacker": 121
           },
           {
-            "time": 2320
+            "time": 2320,
+            "attacker": 70
           },
           {
-            "time": 2938
+            "time": 2938,
+            "attacker": 70
           }
         ],
         "wards": [
@@ -1216,28 +1292,36 @@
         ],
         "deathEvents": [
           {
-            "time": 199
+            "time": 199,
+            "attacker": 121
           },
           {
-            "time": 469
+            "time": 469,
+            "attacker": 14
           },
           {
-            "time": 507
+            "time": 507,
+            "attacker": 106
           },
           {
-            "time": 1203
+            "time": 1203,
+            "attacker": 14
           },
           {
-            "time": 1349
+            "time": 1349,
+            "attacker": 27
           },
           {
-            "time": 1702
+            "time": 1702,
+            "attacker": 106
           },
           {
-            "time": 2254
+            "time": 2254,
+            "attacker": 14
           },
           {
-            "time": 2576
+            "time": 2576,
+            "attacker": 14
           }
         ],
         "wards": []
@@ -1316,55 +1400,72 @@
         ],
         "deathEvents": [
           {
-            "time": -14
+            "time": -14,
+            "attacker": 27
           },
           {
-            "time": 206
+            "time": 206,
+            "attacker": 14
           },
           {
-            "time": 274
+            "time": 274,
+            "attacker": 121
           },
           {
-            "time": 515
+            "time": 515,
+            "attacker": 106
           },
           {
-            "time": 627
+            "time": 627,
+            "attacker": 106
           },
           {
-            "time": 705
+            "time": 705,
+            "attacker": 14
           },
           {
-            "time": 749
+            "time": 749,
+            "attacker": 106
           },
           {
-            "time": 945
+            "time": 945,
+            "attacker": 14
           },
           {
-            "time": 1094
+            "time": 1094,
+            "attacker": 14
           },
           {
-            "time": 1144
+            "time": 1144,
+            "attacker": null
           },
           {
-            "time": 1295
+            "time": 1295,
+            "attacker": 106
           },
           {
-            "time": 1455
+            "time": 1455,
+            "attacker": 106
           },
           {
-            "time": 2003
+            "time": 2003,
+            "attacker": 14
           },
           {
-            "time": 2146
+            "time": 2146,
+            "attacker": 14
           },
           {
-            "time": 2260
+            "time": 2260,
+            "attacker": 106
           },
           {
-            "time": 2379
+            "time": 2379,
+            "attacker": 14
           },
           {
-            "time": 2915
+            "time": 2915,
+            "attacker": 14
           }
         ],
         "wards": [

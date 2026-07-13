@@ -1,5 +1,6 @@
 import {
   analyzeMatch,
+  bracketPairUp,
   sanitizeReportLessons,
   verifyNarrativeGrounded,
   type Bracket,
@@ -63,10 +64,16 @@ export async function generateReport(
   }
   const match = mapStratzMatch(raw);
   const benchmark = await loadBenchmarkForPlayer(deps, match, steamAccountId);
+  const higherBenchmark = await loadHigherBenchmarkForPlayer(
+    deps,
+    match,
+    steamAccountId,
+  );
   return composeReport({
     match,
     steamAccountId,
     benchmark,
+    higherBenchmark,
     llm: deps.llm,
     warn: deps.warn,
   });
@@ -76,6 +83,8 @@ export interface ComposeReportInput {
   match: Match;
   steamAccountId: number;
   benchmark?: HeroBenchmark;
+  /** One bracket pair up (SPEC-0005 §3); absent = top pair or unavailable. */
+  higherBenchmark?: HeroBenchmark;
   llm?: LlmCoach;
   warn?: (message: string) => void;
   /**
@@ -100,6 +109,7 @@ export async function composeReport(
     match,
     steamAccountId,
     benchmark,
+    higherBenchmark,
     llm,
     warn,
     onLessonGateViolations,
@@ -137,6 +147,7 @@ export async function composeReport(
     bracket: match.bracket,
     role: player.role,
     benchmark,
+    higherBenchmark,
   });
   // «Урок або мовчання» in production (SPEC-0003, founder decision
   // 2026-07-12): a gate violation is a code bug — degrade the insight to a
@@ -200,6 +211,25 @@ async function loadBenchmarkForPlayer(
   const player = match.players.find((p) => p.steamAccountId === steamAccountId);
   if (player === undefined || match.bracket === undefined) return undefined;
   return loadBenchmark(deps, player.heroId, match.bracket);
+}
+
+/**
+ * One bracket pair up for the §3 comparison lesson (SPEC-0005). Same
+ * cache-first path as the own-pair benchmark (keyed by the pair-up bracket),
+ * loaded sequentially AFTER it — never burst-parallel against the free API.
+ * Absent for top-pair players (bracketPairUp → undefined) and on any vendor
+ * failure: the lesson source then stays silent.
+ */
+async function loadHigherBenchmarkForPlayer(
+  deps: ReportDeps,
+  match: Match,
+  steamAccountId: number,
+): Promise<HeroBenchmark | undefined> {
+  const player = match.players.find((p) => p.steamAccountId === steamAccountId);
+  if (player === undefined || match.bracket === undefined) return undefined;
+  const higher = bracketPairUp(match.bracket);
+  if (higher === undefined) return undefined;
+  return loadBenchmark(deps, player.heroId, higher);
 }
 
 async function loadBenchmark(

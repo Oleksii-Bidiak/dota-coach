@@ -196,6 +196,35 @@ describe("verifyNarrativeGrounded", () => {
     expect(result.grounded).toBe(true);
   });
 
+  it("rejects numberless advice about another topic even when a coaching insight exists (SPEC-0005 scope fix)", () => {
+    const coached = request();
+    coached.insights = [
+      insight({
+        id: "macro.deaths",
+        severity: "major",
+        kind: "coaching",
+        title: "Too many deaths",
+        evidence: "9 deaths against a bracket average of 5.2.",
+        lesson: {
+          why: "9 deaths against a bracket average of 5.2 fed the enemy tempo.",
+          action: "Die at most 5 times next game.",
+          source: "bracket-comparison",
+        },
+        timestamps: [],
+      }),
+    ];
+    // One coaching insight about deaths must NOT license invented advice
+    // about rotations — the sentence carries no number from any lesson.
+    const result = verifyNarrativeGrounded(
+      "9 deaths against a bracket average of 5.2 fed the enemy tempo. You should also rotate out of lane after pushing the wave.",
+      coached,
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({ kind: "unbacked-advice" }),
+    );
+  });
+
   it("whitelists numbers from a coaching lesson's why/action", () => {
     const coached = request({
       insights: [

@@ -90,11 +90,32 @@ const rawBenchmark = {
   },
 };
 
+/** Pair-up (divine) benchmark: visibly fewer deaths so §3 has a direction. */
+const rawHigherBenchmark = {
+  heroStats: {
+    stats: [
+      {
+        heroId: 1,
+        matchCount: 2500,
+        goldPerMinute: 560,
+        experiencePerMinute: 600,
+        cs: 240,
+        kills: 10,
+        deaths: 5.1,
+        assists: 13,
+      },
+    ],
+  },
+};
+
 function fakeClient(overrides: Partial<DotaClient> = {}): DotaClient {
   return {
     fetchRecentRankedMatches: vi.fn(async () => summaries),
     fetchMatchRaw: vi.fn(async () => rawStratzMatch()),
-    fetchHeroBenchmarkRaw: vi.fn(async () => rawBenchmark),
+    // The report bracket is legend; SPEC-0005 §3 fetches the divine pair too.
+    fetchHeroBenchmarkRaw: vi.fn(async (_heroId: number, bracket: string) =>
+      bracket === "divine" ? rawHigherBenchmark : rawBenchmark,
+    ),
     fetchPlayerMatchHistoryRaw: vi.fn(async () => []),
     ...overrides,
   };
@@ -220,19 +241,31 @@ describe("POST /api/reports", () => {
       ),
     ).toBe(true);
     // SPEC-0003: machine-checkable focus referencing a shipped insight,
-    // and every v1a insight is a fact-only observation.
+    // and coaching ⇔ complete lesson (observations carry none).
     expect(report.focus.text.length).toBeGreaterThan(0);
     expect(["<=", ">="]).toContain(report.focus.comparator);
     expect(Number.isFinite(report.focus.target)).toBe(true);
     expect(report.insights.map((i: { id: string }) => i.id)).toContain(
       report.focus.insightId,
     );
-    expect(
-      report.insights.every(
-        (i: { kind: string; lesson?: unknown }) =>
-          i.kind === "observation" && i.lesson === undefined,
-      ),
-    ).toBe(true);
+    for (const insight of report.insights as {
+      kind: string;
+      lesson?: { why: string; action: string; source: string };
+    }[]) {
+      if (insight.kind === "coaching") {
+        expect(insight.lesson?.why.length).toBeGreaterThan(0);
+        expect(insight.lesson?.action).toMatch(/\d/);
+      } else {
+        expect(insight.lesson).toBeUndefined();
+      }
+    }
+    // SPEC-0005 §3 through the API: the deaths deficit carries a
+    // higher-pair comparison lesson (both mock samples are ≥100).
+    const deaths = report.insights.find(
+      (i: { id: string }) => i.id === "macro.deaths",
+    );
+    expect(deaths?.kind).toBe("coaching");
+    expect(deaths?.lesson?.source).toBe("bracket-comparison");
   });
 
   it("fetches the match once and serves the immutable cache afterwards", async () => {
@@ -240,7 +273,9 @@ describe("POST /api/reports", () => {
     await post(app, { steamAccountId: STEAM_ID, matchId: MATCH_ID });
     await post(app, { steamAccountId: STEAM_ID, matchId: MATCH_ID });
     expect(client.fetchMatchRaw).toHaveBeenCalledTimes(1);
-    expect(client.fetchHeroBenchmarkRaw).toHaveBeenCalledTimes(1);
+    // Two benchmark fetches per cold report since SPEC-0005 §3 (own pair +
+    // one pair up), both served from the cache on the second request.
+    expect(client.fetchHeroBenchmarkRaw).toHaveBeenCalledTimes(2);
   });
 
   it("rejects unranked matches (spec 0001: ranked only)", async () => {
@@ -329,7 +364,15 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
           "You need to die less in the early game to stabilize your map.",
       ),
     };
-    const { app } = makeApp(fakeClient(), llm);
+    // Keep the report observation-only: the pair-up benchmark (second
+    // fetch) is empty, so no §3 coaching insight licenses advice sentences.
+    const client = fakeClient({
+      fetchHeroBenchmarkRaw: vi
+        .fn(async () => rawBenchmark as unknown)
+        .mockResolvedValueOnce(rawBenchmark)
+        .mockResolvedValue({ heroStats: { stats: [] } }),
+    });
+    const { app } = makeApp(client, llm);
     const response = await post(app);
     expect(response.statusCode).toBe(200);
     const { report } = response.json();

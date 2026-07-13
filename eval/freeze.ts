@@ -16,6 +16,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bracketPairUp } from "@dotacoach/core";
 import { createStratzClient, mapStratzMatch } from "@dotacoach/dota-client";
 
 import { loadEnvFiles } from "../apps/api/src/env";
@@ -79,6 +80,26 @@ async function main(): Promise<void> {
     writeFileSync(benchmarkFile, JSON.stringify(benchmarkRaw, null, 2));
     console.log(
       `froze ${benchmarkFile} (hero ${player.heroId}, ${match.bracket})`,
+    );
+  }
+
+  // One pair up for the §3 comparison lesson (SPEC-0005) — same freeze
+  // discipline; absent file = source silent, top pair = nothing to fetch.
+  const higherBracket =
+    match.bracket === undefined ? undefined : bracketPairUp(match.bracket);
+  const higherFile = join(DATA_DIR, `${matchId}.benchmark-higher.json`);
+  if (higherBracket === undefined) {
+    console.log("top pair (or no bracket) — higher benchmark skipped");
+  } else if (existsSync(higherFile)) {
+    console.log(`higher benchmark: already frozen, not re-fetching`);
+  } else {
+    const higherRaw = await client.fetchHeroBenchmarkRaw(
+      player.heroId,
+      higherBracket,
+    );
+    writeFileSync(higherFile, JSON.stringify(higherRaw, null, 2));
+    console.log(
+      `froze ${higherFile} (hero ${player.heroId}, ${higherBracket})`,
     );
   }
 

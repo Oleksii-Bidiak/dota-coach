@@ -62,9 +62,12 @@ function mapPlayer(
   raw: z.infer<typeof stratzMatchPlayerSchema>,
   durationSeconds: number,
 ): PlayerPerformance {
-  const deathTimes = raw.stats?.deathEvents
-    ?.map((event) => event.time)
-    .sort((a, b) => a - b);
+  const deathEvents = raw.stats?.deathEvents
+    ?.map((event) => ({
+      timeSeconds: event.time,
+      killerHeroId: event.attacker ?? undefined,
+    }))
+    .sort((a, b) => a.timeSeconds - b.timeSeconds);
   const wards = raw.stats?.wards;
   return {
     steamAccountId: raw.steamAccountId,
@@ -88,7 +91,8 @@ function mapPlayer(
       raw.numLastHits,
       durationSeconds,
     ),
-    deathTimes,
+    deathTimes: deathEvents?.map((event) => event.timeSeconds),
+    deathEvents,
     observerWardsPlaced:
       wards == null
         ? undefined

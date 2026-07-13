@@ -64,6 +64,13 @@ before relying on them — STRATZ iterates fast and fields change.
   `(time, attacker)` → killer's `killEvents` in the same match payload.
   SPEC-0005's approved rotation rule is lane-based and does NOT depend on
   `isGank`; treat `isGank` as a future corroborating signal only.
+- **In production since 2026-07-13:** `MATCH_FOR_REPORT_QUERY` requests
+  `deathEvents { time attacker }` (only the two fields the rotation rule
+  needs — quota discipline); shape re-verified the same day via
+  `pnpm --filter @dotacoach/dota-client verify:live`
+  (`STRATZ_VERIFY_ACCOUNT=106863163`). Matches cached before this date have
+  killer-less payloads (ADR-0006: immutable, never re-fetched) — attribution
+  degrades to silence on them.
 
 ## Notes
 

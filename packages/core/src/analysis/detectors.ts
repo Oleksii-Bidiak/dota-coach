@@ -2,6 +2,12 @@ import type { PlayerPerformance } from "../domain/match";
 import type { Bracket, Role } from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
 import { compareToBenchmark, type HeroBenchmark } from "./benchmark";
+import { bracketComparisonLesson } from "./lessons/bracketComparison";
+import {
+  deathAttributionLesson,
+  laningKillersSummary,
+  type AttributedDeath,
+} from "./lessons/deathAttribution";
 import { formatMatchClock, phaseOf } from "./phases";
 
 /** Everything a detector may look at besides the player's own numbers. */
@@ -12,6 +18,10 @@ export interface DetectorContext {
   benchmark?: HeroBenchmark;
   /** Total kills by the player's team, for kill participation. */
   teamKills: number;
+  /** The player's deaths traced to killers (SPEC-0005 §1); absent = no killer data. */
+  attributedDeaths?: AttributedDeath[];
+  /** One bracket pair up, for §3 comparison lessons; absent = top pair or unavailable. */
+  higherBenchmark?: HeroBenchmark;
 }
 
 /**
@@ -47,7 +57,7 @@ const isCore = (role: Role): role is "pos1" | "pos2" | "pos3" =>
   role === "pos1" || role === "pos2" || role === "pos3";
 
 /** Deaths before 10:00, with timestamps — the classic "lane died to rotations". */
-export const laningDeaths: Detector = (player) => {
+export const laningDeaths: Detector = (player, ctx) => {
   const times = player.deathTimes;
   if (times === undefined) return undefined;
   const laning = times.filter((t) => phaseOf(t) === "laning");
@@ -73,17 +83,35 @@ export const laningDeaths: Detector = (player) => {
   }
   if (laning.length < 2) return undefined; // one early death is unremarkable
   const clocks = laning.map(formatMatchClock).join(", ");
+
+  // SPEC-0005 §1: the lesson fires only on the unambiguous rotation pattern
+  // (≥2 laning deaths from the same rotating hero); otherwise the killer
+  // facts land in evidence and the insight stays an observation.
+  const lesson =
+    ctx.attributedDeaths === undefined
+      ? undefined
+      : deathAttributionLesson(ctx.attributedDeaths);
+  const killers =
+    ctx.attributedDeaths === undefined
+      ? undefined
+      : laningKillersSummary(ctx.attributedDeaths);
+  const evidence = `Died ${laning.length}× before 10:00 (at ${clocks}).`;
+
   return {
     insight: {
       id: "laning.deaths",
       phase: "laning",
       severity: laning.length >= 3 ? "major" : "minor",
-      kind: "observation",
+      kind: lesson === undefined ? "observation" : "coaching",
       title:
         laning.length >= 3
           ? "The lane was lost at the respawn timer"
           : "Early deaths cost lane momentum",
-      evidence: `Died ${laning.length}× before 10:00 (at ${clocks}).`,
+      evidence:
+        lesson === undefined && killers !== undefined
+          ? `${evidence} ${killers}`
+          : evidence,
+      lesson,
       timestamps: laning,
     },
     focus: {
@@ -236,18 +264,30 @@ export const deathsTotal: Detector = (player, ctx) => {
   else if (delta.deltaPct <= -25 && player.deaths <= 6) severity = "strength";
   else return undefined;
   const bench = Math.round(delta.benchmark);
+  // SPEC-0005 §3: a deficit gains a higher-bracket comparison lesson when
+  // both samples are big enough; strengths need no prescription (rule 5).
+  const lesson =
+    severity === "strength"
+      ? undefined
+      : bracketComparisonLesson(
+          player.deaths,
+          ctx.bracket,
+          ctx.benchmark,
+          ctx.higherBenchmark,
+        );
   return {
     insight: {
       id: "macro.deaths",
       phase: "macro",
       severity,
-      kind: "observation",
+      kind: lesson === undefined ? "observation" : "coaching",
       title:
         severity === "strength"
           ? "You gave the enemy very little"
           : "Deaths fed the enemy's tempo",
       evidence: `${player.deaths} deaths vs ~${bench} average for ${ctx.bracket} on this hero.`,
       metric: { value: player.deaths, benchmark: bench, unit: "deaths" },
+      lesson,
       timestamps: player.deathTimes ?? [],
     },
     focus:

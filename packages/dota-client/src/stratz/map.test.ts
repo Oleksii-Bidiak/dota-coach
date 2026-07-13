@@ -67,6 +67,37 @@ describe("mapStratzMatch", () => {
     expect(player.lastHitsAtTen).toBe(55); // sum of first 10 per-minute values
   });
 
+  it("maps death events with killer identity (SPEC-0005 §1)", () => {
+    const match = mapStratzMatch(
+      rawMatch({
+        players: [
+          rawPlayer({
+            stats: {
+              deathEvents: [
+                { time: 380, attacker: 17 },
+                { time: 250, attacker: null }, // tower/neutral death
+              ],
+            },
+          }),
+        ],
+      }),
+    );
+    const player = match.players[0]!;
+    expect(player.deathEvents).toEqual([
+      { timeSeconds: 250, killerHeroId: undefined },
+      { timeSeconds: 380, killerHeroId: 17 },
+    ]);
+    expect(player.deathTimes).toEqual([250, 380]); // still derived, ascending
+  });
+
+  it("accepts pre-0005 cached payloads whose death events carry no attacker", () => {
+    const match = mapStratzMatch(rawMatch());
+    expect(match.players[0]!.deathEvents).toEqual([
+      { timeSeconds: 250, killerHeroId: undefined },
+      { timeSeconds: 380, killerHeroId: undefined },
+    ]);
+  });
+
   it("reads a cumulative last-hit series via the reconciliation guard", () => {
     const cumulative = [3, 7, 12, 18, 23, 29, 36, 42, 47, 55, 64, 70];
     const match = mapStratzMatch(

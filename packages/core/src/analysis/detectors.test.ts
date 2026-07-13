@@ -41,6 +41,38 @@ describe("laningDeaths", () => {
     });
   });
 
+  it("becomes coaching when ≥2 laning deaths trace to the same rotating hero (SPEC-0005 §1)", () => {
+    const finding = laningDeaths(
+      makePlayer(),
+      makeCtx({
+        attributedDeaths: [
+          { timeSeconds: 250, killerHeroId: 106, fromRotation: true },
+          { timeSeconds: 380, killerHeroId: 106, fromRotation: true },
+          { timeSeconds: 545, killerHeroId: 8 },
+        ],
+      }),
+    );
+    expect(finding?.insight.kind).toBe("coaching");
+    expect(finding?.insight.lesson?.source).toBe("death-attribution");
+    expect(finding?.insight.lesson?.why).toContain("Ember Spirit");
+  });
+
+  it("stays an observation with killer facts in evidence when the pattern is ambiguous", () => {
+    const finding = laningDeaths(
+      makePlayer(),
+      makeCtx({
+        attributedDeaths: [
+          { timeSeconds: 250, killerHeroId: 106, fromRotation: true },
+          { timeSeconds: 380, killerHeroId: 8 },
+          { timeSeconds: 545, killerHeroId: 8 },
+        ],
+      }),
+    );
+    expect(finding?.insight.kind).toBe("observation");
+    expect(finding?.insight.lesson).toBeUndefined();
+    expect(finding?.insight.evidence).toContain("Killed by Juggernaut ×2");
+  });
+
   it("rewards a deathless laning phase", () => {
     const player = makePlayer({ deathTimes: [1200, 1800] });
     expect(laningDeaths(player, makeCtx())?.insight.severity).toBe("strength");
@@ -132,6 +164,29 @@ describe("deathsTotal", () => {
     expect(finding?.insight.evidence).toContain("10 deaths");
     expect(finding?.insight.evidence).toContain("7");
     expect(finding?.insight.timestamps).toEqual(player.deathTimes);
+  });
+
+  it("becomes coaching with a higher-pair lesson when both samples allow (SPEC-0005 §3)", () => {
+    const finding = deathsTotal(
+      makePlayer({ deaths: 10 }),
+      makeCtx({
+        higherBenchmark: makeBenchmark({
+          bracket: "divine",
+          metrics: { deaths: 5.1 },
+          sampleSize: 12340,
+        }),
+      }),
+    );
+    expect(finding?.insight.kind).toBe("coaching");
+    expect(finding?.insight.lesson?.source).toBe("bracket-comparison");
+    expect(finding?.insight.lesson?.why).toMatch(/n=12340/);
+    expect(finding?.insight.lesson?.why).toMatch(/n=4000/);
+  });
+
+  it("stays an observation without the higher-pair benchmark", () => {
+    const finding = deathsTotal(makePlayer({ deaths: 10 }), makeCtx());
+    expect(finding?.insight.kind).toBe("observation");
+    expect(finding?.insight.lesson).toBeUndefined();
   });
 });
 
