@@ -15,12 +15,6 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **Dev-corpus ingestion — cohort (a) only** — **spec:
-      `docs/specs/0004-dev-corpus-ingestion.md` (approved 2026-07-07)**.
-      `pnpm corpus:ingest --account` over founder history (feeds 0005
-      threshold tuning + golden-set growth), sequential, budgeted
-      (ADR-0007), raw-first (ADR-0006), resumable, provenance in
-      `corpus_labels`. Cohorts (b)/(c) → P1 (ADR-0008 phasing).
 - [ ] **Grow the golden set to ≥10 matches pre-beta** across brackets/roles
       (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
       ≤2 STRATZ calls each; fill in each case's `knownIssues` + md). 15–20
@@ -101,6 +95,17 @@ the contracts.
 
 ## Done
 
+- [x] Dev-corpus ingestion, cohort (a) — SPEC-0004 implemented: operator CLI
+      `pnpm corpus:ingest -- --account <steam32>` (never an endpoint), paces
+      itself at ~1 call/1.5s and stops at 1500 calls per run (founder call
+      2026-07-14 — STRATZ has unverified per-minute/hour limits on top of the
+      daily quota), resumable because matches are immutable (a re-run costs 0
+      match calls), skips-and-counts a payload that fails validation, and
+      records provenance in the new `corpus_labels` table. `--public` /
+      `--high-mmr` refuse to run until their id discovery is live-verified
+      (P1, ADR-0008). `corpus:stats` shows corpus size + call usage —
+      `832cf34` (2026-07-14; live smoke: founder history = 1535 ranked games,
+      1490 still without a stored payload — one full run collects them)
 - [x] Persist reports + progress tracking — SPEC-0006 implemented: append-only
       `reports` table (a served report is user data — repeat request = stored
       row, 0 LLM calls; `regenerate` adds a row, both readable), focus
