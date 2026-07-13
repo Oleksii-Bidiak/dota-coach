@@ -15,10 +15,6 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **Teaching sources §1 + §3** — **spec:
-      `docs/specs/0005-teaching-sources.md` (approved 2026-07-07)**: death
-      attribution + higher-bracket comparison — the two cheap, high-value
-      lesson sources. §2/§4 → P1 (ADR-0008 phasing).
 - [ ] **Persist reports + progress tracking** — **spec:
       `docs/specs/0006-progress-tracking.md` (approved 2026-07-07)**.
       Immutable `reports` rows, focus follow-through
@@ -43,8 +39,9 @@ the contracts.
       report viewed, focus set, return-within-48h) + feedback link in the
       UI. Small enough for a mini-spec or a trivial `events` table — decide
       at implementation.
-- [ ] **Hero names/icons** (pulled from the UI-polish line): static id→name
-      map, committed JSON — no quota cost; first-impression critical for
+- [ ] **Hero icons** (names half done in `a4b0be7`: static id→name map in
+      `packages/core/src/domain/heroNames.ts`, used by §1 lessons): icons
+      remain — static assets, no quota cost; first-impression critical for
       beta testers.
 
 ## P1 — high value, not blocking closed beta
@@ -96,6 +93,13 @@ the contracts.
 
 ## Done
 
+- [x] Teaching sources §1 + §3 — SPEC-0005 implemented: death attribution
+      (STRATZ attacker, conservative rotation rule, ≥2-same-hero lesson,
+      hero names map) + higher-bracket comparison (full lesson, both n,
+      direction guard) + per-sentence unbacked-advice gate (closes the
+      SPEC-0003 known gap); WK case re-frozen, observation-only by design;
+      post-0005 eval baseline 4.30/5 PASS — `a4b0be7` (2026-07-13; §2/§4
+      stay P1)
 - [x] deathEvents verify-first probe — STRATZ HAS killer identity:
       `stats.deathEvents.attacker` = heroId (9/9 on WK case, + assist +
       positions); OpenDota fallback not needed; no native rotation flag

@@ -41,6 +41,11 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 > SPEC-0006 (progress) → deploy → closed beta (Phase 1.5 below). SPEC-0004
 > runs cohort (a) in the background; 0005 §2/§4 and 0004 cohorts (b)/(c)
 > land post-beta-start.
+>
+> **Update (2026-07-13):** SPEC-0003 (`b971a2c`) and SPEC-0005 §1+§3
+> (`a4b0be7`) are shipped — first real teaching sources, post-0005 eval
+> baseline 4.30/5 PASS. Next on the critical path: SPEC-0006 progress
+> tracking.
 
 Vertical slices, in order:
 
