@@ -18,7 +18,8 @@
     "db:migrate": "pnpm --filter @dotacoach/api db:migrate",
     "db:studio": "pnpm --filter @dotacoach/api db:studio",
     "db:backup": "node scripts/db-backup.mjs",
-    "eval": "pnpm --filter @dotacoach/eval eval"
+    "eval": "pnpm --filter @dotacoach/eval eval",
+    "report:candidates": "pnpm --filter @dotacoach/api report:candidates"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

@@ -13,7 +13,8 @@
     "corpus:stats": "tsx src/scripts/corpusStats.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "report:candidates": "tsx src/scripts/reportCandidates.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",
