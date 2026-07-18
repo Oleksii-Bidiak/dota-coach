@@ -65,8 +65,14 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 > speaks Ukrainian by default (first beta users), English via a web toggle;
 > typed formatter catalogs in core (no i18n framework), quality gates
 > bilingual always, eval re-baselined in uk. The corpus was topped up to
-> 1 549 games and the golden set is being grown from it (candidate finder:
-> `pnpm report:candidates`, 0 vendor calls).
+> 1 549 games; the golden set grew 1 → 12 cases from it (candidate finder:
+> `pnpm report:candidates`, 0 vendor calls) and immediately caught a real
+> pre-horn-timestamp bug. The judge's noise is now measured (±1.5/case on
+> identical code), so PASS/FAIL comes from the deterministic layer only and
+> the judge is a reported signal. Corpus stats: the §1 rotation lesson fires
+> in ~2% of games — expanding "why + what to change" coverage means new
+> teaching sources (SPEC-0005 §2/§4), not looser thresholds. Next P0:
+> deploy + CI.
 
 Vertical slices, in order:
 

@@ -32,6 +32,13 @@ export const constraints = {
  * (the product default) and the ban list is bilingual — judged runs before
  * the switch are not comparable either; the first uk run re-baselines
  * results/latest.json.
+ *
+ * Gate change 2026-07-18 (founder decision): the judge is a SIGNAL, not a
+ * gate. On the grown 12-case set the qwen3.5-9b judge's retest noise
+ * measured ±1.5 per case (3.30→4.80 on identical code) and ~0.2 on the
+ * average — passThreshold stays as the printed reference line, but PASS/FAIL
+ * comes from hard checks + expect blocks only. Revisit if a stronger judge
+ * (real Claude) proves a stable scale.
  */
 export const bannedGenericPhrases: readonly string[] = BANNED_GENERIC_PHRASES;
 

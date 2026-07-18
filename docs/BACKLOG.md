@@ -15,14 +15,11 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **Grow the golden set to ≥10 matches pre-beta** across brackets/roles
-      (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
-      ≤2 STRATZ calls each; fill in each case's `knownIssues` + md). 15–20
-      stays the quality goal, no longer the show blocker (ADR-0008).
-      **Now urgent for a second reason** (2026-07-13): on the single WK case the
-      qwen3.5-9b judge scored the _same unchanged code_ 3.00 then 4.20 across
-      two runs — a one-case average can't tell a regression from judge noise, so
-      the PASS/FAIL gate is currently unreliable.
+- [ ] **Deepen golden-set ground truth**: founder adds 2–3 sentences of his
+      own memory per case («ця гра була погана, бо X») on top of the
+      pipeline-derived knownIssues — the player story is the hypothesis the
+      detectors should confirm or refute; 15–20 cases stays the long-term
+      goal (new candidates via `pnpm report:candidates`).
 - [ ] **Deploy pipeline + CI** (moved up from P2/P1 per ADR-0008):
       Railway/Fly + managed Postgres (PITR), env with STRATZ token, deploy
       from `develop`; GitHub Actions lint + typecheck + test on push
@@ -95,6 +92,17 @@ the contracts.
 
 ## Done
 
+- [x] Golden set 1 → 12 cases + judge demoted to a signal — 11 new frozen
+      cases picked from the 1549-game corpus by `pnpm report:candidates`
+      (founder approved the shortlist), authored in Ukrainian: §1×6, §3×4
+      (one dual), observation-only anchors, a no-focus silence case; roles
+      pos1–5, lobby brackets crusader/archon/legend, wins and losses. The
+      set immediately caught a real bug (pre-horn deaths clamped to 0:00 —
+      now honest "-0:23" + eval pre-game floor). Judge noise MEASURED:
+      same-code runs 3.56/3.78/3.58 avg, ±1.5 per case → founder decision
+      2026-07-18: PASS/FAIL from hard checks + expect blocks only, judge
+      average/drops reported as a signal — `180af37` + follow-ups
+      (2026-07-18)
 - [x] Language switch en/uk — SPEC-0007 implemented: typed formatter catalogs
       in `packages/core` (no i18n framework), `Report.locale` (stored reports
       keep their language; `regenerate` switches), server default uk, web

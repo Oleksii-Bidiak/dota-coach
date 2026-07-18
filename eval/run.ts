@@ -46,7 +46,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CASES_DIR = join(HERE, "cases");
 const DATA_DIR = join(CASES_DIR, "data");
 const RESULTS_DIR = join(HERE, "results");
-/** A case regresses when its weighted judge score drops by more than this. */
+/**
+ * A case's judge-score drop beyond this is listed as a regression SIGNAL in
+ * the report (never an exit code — measured per-case retest noise is ±1.5,
+ * so single-case drops are for human eyes, not automation).
+ */
 const REGRESSION_DELTA = 0.3;
 
 const caseSchema = z.object({
@@ -315,8 +319,14 @@ async function main(): Promise<void> {
   const avg = judged
     ? results.reduce((s, r) => s + r.weightedScore, 0) / results.length
     : undefined;
-  const overallPass =
-    hardFails.length === 0 && (avg === undefined || avg >= passThreshold);
+  // The judge is a SIGNAL, not a gate (founder decision 2026-07-18): with the
+  // 12-case set the local 9B judge's retest noise measured ±1.5 per case and
+  // ~0.2 on the average for identical code — an absolute threshold decides by
+  // lottery. PASS/FAIL comes from the deterministic layer only (hard checks +
+  // per-case expect blocks); the judge's average, per-case scores and
+  // regressions are reported for humans to read. passThreshold remains as the
+  // reference line the signal is printed against.
+  const overallPass = hardFails.length === 0;
 
   // Regressions vs the previous run (judge scores only make sense when judged).
   const latestFile = join(RESULTS_DIR, "latest.json");
@@ -357,13 +367,13 @@ async function main(): Promise<void> {
   const lines = [
     `# Report eval — ${label}`,
     ``,
-    `**Verdict:** ${overallPass ? "PASS" : "FAIL"}${regressions.length > 0 ? " (with regressions)" : ""}`,
+    `**Verdict (deterministic gate):** ${overallPass ? "PASS" : "FAIL"}`,
     avg !== undefined
-      ? `**Average judge score:** ${avg.toFixed(2)} / 5 (threshold ${passThreshold})`
+      ? `**Judge signal (not a gate):** avg ${avg.toFixed(2)} / 5 (reference ${passThreshold}; measured retest noise ±1.5/case, ~0.2 on the average)`
       : `**Judge:** skipped (hard checks only)`,
     `**Hard fails:** ${hardFails.length} / ${results.length}`,
     ``,
-    `## Regressions vs previous run`,
+    `## Judge-score drops vs previous run (signal)`,
     regressions.length > 0
       ? regressions
           .map(
@@ -390,11 +400,13 @@ async function main(): Promise<void> {
   writeFileSync(reportFile, lines.join("\n"));
 
   console.log(
-    `\n${overallPass ? "PASS" : "FAIL"}` +
-      (avg !== undefined ? ` — avg ${avg.toFixed(2)}` : " — hard checks only") +
+    `\n${overallPass ? "PASS" : "FAIL"} (deterministic gate)` +
+      (avg !== undefined
+        ? ` — judge signal avg ${avg.toFixed(2)}${regressions.length > 0 ? `, ${regressions.length} case drop(s) > ${REGRESSION_DELTA}` : ""}`
+        : " — hard checks only") +
       `\nreport: ${reportFile}`,
   );
-  if (!overallPass || regressions.length > 0) process.exit(1);
+  if (!overallPass) process.exit(1);
 }
 
 main().catch((error: unknown) => {

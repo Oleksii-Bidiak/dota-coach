@@ -35,8 +35,11 @@ rule). Run it with `pnpm eval`; freeze a new case with
   in both. Judged scores from before the 2026-07-18 language switch are not
   comparable.
 - **Every prompt change → `pnpm eval`** and compare against
-  `eval/results/latest.json` (the runner fails on regressions > 0.3).
+  `eval/results/latest.json`. PASS/FAIL comes from the deterministic layer
+  only (hard checks + expect blocks); score drops > 0.3 are listed in the
+  report as a signal, never an exit code.
 - Judge (`JUDGE_MODEL` env) runs on the local OpenAI-compatible server — a
-  weak grader; regression signal, not absolute truth (ADR-0002: validate
-  final quality on real Claude interactively).
+  SIGNAL, not a gate (founder decision 2026-07-18; measured retest noise
+  ±1.5/case on the 12-case set). Read its notes, don't obey its number
+  (ADR-0002: validate final quality on real Claude interactively).
 - Raw payloads stay out of AI-session context — reference them by path.
