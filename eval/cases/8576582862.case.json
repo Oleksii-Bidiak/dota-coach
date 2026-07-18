@@ -1,0 +1,25 @@
+{
+  "matchId": 8576582862,
+  "steamAccountId": 1088267496,
+  "note": "Necrophos pos3, ВИГРАНА 8/4/16 (crusader lobby) — чиста гра, у якій урок все одно існує. Контекст: 8576582862.md",
+  "knownIssues": [
+    "§1: 2 з 2 смертей до 10:00 — від Windranger, що ротувалася (7:07, 9:32) — урок існує навіть у виграній чистій грі",
+    "4 смерті проти ~6 середніх — сильна сторона (менше за брекет), і саме вона відкриває звіт",
+    "Участь у 24 з 33 вбивств (73%) — друга сильна сторона",
+    "Фокус приходить із minor coaching-інсайту (щонайбільше 1 смерть до 10:00) — major-проблем у грі немає, і звіт їх не вигадує",
+    "data-coverage каже «без помітних прогалин» — не перетворюючись на пусті компліменти"
+  ],
+  "expect": {
+    "insightKinds": {
+      "laning.deaths": "coaching",
+      "macro.deaths": "observation",
+      "macro.kill-participation": "observation"
+    },
+    "focus": {
+      "metricId": "laningDeaths",
+      "comparator": "<=",
+      "target": 1,
+      "insightId": "laning.deaths"
+    }
+  }
+}

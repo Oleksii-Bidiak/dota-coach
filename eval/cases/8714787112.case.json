@@ -1,0 +1,26 @@
+{
+  "matchId": 8714787112,
+  "steamAccountId": 1088267496,
+  "note": "Weaver pos1, ВИГРАНА 15/13/22 (archon lobby) — файтовий керрі з проваленим лайнінгом. Контекст: 8714787112.md",
+  "knownIssues": [
+    "Участь у 37 з 51 вбивств (73%) — справжня сильна сторона, звіт відкривається нею",
+    "18 ластхітів до 10:00 на pos1 — головний провал лайнінгу (major), різкий контраст із файтовим внеском",
+    "§1: 2 з 2 смертей до 10:00 — від Tiny, що ротувався (6:46, 8:33) — coaching-урок навіть у виграші",
+    "13 смертей проти ~6 середніх для archon — major, попри перемогу",
+    "IMP -30 у виграній грі з KP 73% — гарний приклад сліпоти IMP; лише заголовок"
+  ],
+  "expect": {
+    "insightKinds": {
+      "laning.deaths": "coaching",
+      "macro.deaths": "observation",
+      "laning.last-hits": "observation",
+      "macro.kill-participation": "observation"
+    },
+    "focus": {
+      "metricId": "deaths",
+      "comparator": "<=",
+      "target": 6,
+      "insightId": "macro.deaths"
+    }
+  }
+}

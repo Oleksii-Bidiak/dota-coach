@@ -1,0 +1,1445 @@
+{
+  "id": 8898385147,
+  "didRadiantWin": false,
+  "durationSeconds": 2601,
+  "startDateTime": 1784147173,
+  "lobbyType": "RANKED",
+  "rank": 44,
+  "players": [
+    {
+      "steamAccountId": 1088267496,
+      "heroId": 36,
+      "isRadiant": true,
+      "isVictory": false,
+      "position": "POSITION_3",
+      "kills": 7,
+      "deaths": 14,
+      "assists": 8,
+      "goldPerMinute": 435,
+      "experiencePerMinute": 594,
+      "numLastHits": 230,
+      "numDenies": 11,
+      "networth": 16599,
+      "heroDamage": 31862,
+      "towerDamage": 336,
+      "imp": -42,
+      "stats": {
+        "lastHitsPerMinute": [
+          4,
+          4,
+          8,
+          4,
+          8,
+          4,
+          6,
+          4,
+          2,
+          4,
+          4,
+          5,
+          6,
+          2,
+          4,
+          0,
+          3,
+          1,
+          5,
+          9,
+          21,
+          21,
+          18,
+          2,
+          2,
+          0,
+          0,
+          1,
+          4,
+          0,
+          3,
+          9,
+          2,
+          7,
+          1,
+          1,
+          0,
+          12,
+          6,
+          10,
+          10,
+          0,
+          3
+        ],
+        "deathEvents": [
+          {
+            "time": 490,
+            "attacker": null
+          },
+          {
+            "time": 628,
+            "attacker": 6
+          },
+          {
+            "time": 707,
+            "attacker": 119
+          },
+          {
+            "time": 805,
+            "attacker": null
+          },
+          {
+            "time": 886,
+            "attacker": 119
+          },
+          {
+            "time": 1040,
+            "attacker": 49
+          },
+          {
+            "time": 1410,
+            "attacker": 135
+          },
+          {
+            "time": 1477,
+            "attacker": 49
+          },
+          {
+            "time": 1547,
+            "attacker": 49
+          },
+          {
+            "time": 1696,
+            "attacker": 86
+          },
+          {
+            "time": 2049,
+            "attacker": 49
+          },
+          {
+            "time": 2137,
+            "attacker": 49
+          },
+          {
+            "time": 2499,
+            "attacker": 6
+          },
+          {
+            "time": 2598,
+            "attacker": 49
+          }
+        ],
+        "wards": [
+          {
+            "time": 1538,
+            "type": 1
+          },
+          {
+            "time": 1633,
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "steamAccountId": 186697986,
+      "heroId": 57,
+      "isRadiant": true,
+      "isVictory": false,
+      "position": "POSITION_4",
+      "kills": 3,
+      "deaths": 13,
+      "assists": 15,
+      "goldPerMinute": 257,
+      "experiencePerMinute": 465,
+      "numLastHits": 57,
+      "numDenies": 1,
+      "networth": 9867,
+      "heroDamage": 12308,
+      "towerDamage": 0,
+      "imp": -26,
+      "stats": {
+        "lastHitsPerMinute": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          5,
+          3,
+          4,
+          8,
+          0,
+          6,
+          2,
+          0,
+          0,
+          0,
+          1,
+          2,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          4,
+          1,
+          3,
+          7,
+          0,
+          0
+        ],
+        "deathEvents": [
+          {
+            "time": 276,
+            "attacker": 6
+          },
+          {
+            "time": 620,
+            "attacker": 49
+          },
+          {
+            "time": 802,
+            "attacker": 119
+          },
+          {
+            "time": 909,
+            "attacker": 49
+          },
+          {
+            "time": 982,
+            "attacker": 6
+          },
+          {
+            "time": 1144,
+            "attacker": 49
+          },
+          {
+            "time": 1275,
+            "attacker": 49
+          },
+          {
+            "time": 1425,
+            "attacker": 86
+          },
+          {
+            "time": 1935,
+            "attacker": 6
+          },
+          {
+            "time": 2047,
+            "attacker": 135
+          },
+          {
+            "time": 2137,
+            "attacker": 6
+          },
+          {
+            "time": 2493,
+            "attacker": 6
+          },
+          {
+            "time": 2592,
+            "attacker": 49
+          }
+        ],
+        "wards": [
+          {
+            "time": -29,
+            "type": 0
+          },
+          {
+            "time": -21,
+            "type": 1
+          },
+          {
+            "time": 859,
+            "type": 0
+          },
+          {
+            "time": 864,
+            "type": 1
+          },
+          {
+            "time": 871,
+            "type": 1
+          },
+          {
+            "time": 1116,
+            "type": 1
+          },
+          {
+            "time": 1130,
+            "type": 0
+          },
+          {
+            "time": 1133,
+            "type": 1
+          },
+          {
+            "time": 1736,
+            "type": 1
+          },
+          {
+            "time": 1747,
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "steamAccountId": 1047190292,
+      "heroId": 11,
+      "isRadiant": true,
+      "isVictory": false,
+      "position": "POSITION_2",
+      "kills": 8,
+      "deaths": 11,
+      "assists": 2,
+      "goldPerMinute": 582,
+      "experiencePerMinute": 867,
+      "numLastHits": 349,
+      "numDenies": 9,
+      "networth": 22259,
+      "heroDamage": 31834,
+      "towerDamage": 6923,
+      "imp": -46,
+      "stats": {
+        "lastHitsPerMinute": [
+          3,
+          2,
+          4,
+          6,
+          2,
+          3,
+          4,
+          9,
+          3,
+          9,
+          9,
+          4,
+          10,
+          5,
+          4,
+          11,
+          9,
+          3,
+          16,
+          1,
+          14,
+          0,
+          9,
+          20,
+          0,
+          18,
+          5,
+          9,
+          9,
+          10,
+          5,
+          4,
+          12,
+          9,
+          2,
+          18,
+          1,
+          15,
+          23,
+          14,
+          16,
+          9,
+          0
+        ],
+        "deathEvents": [
+          {
+            "time": 391,
+            "attacker": 49
+          },
+          {
+            "time": 686,
+            "attacker": 49
+          },
+          {
+            "time": 785,
+            "attacker": 49
+          },
+          {
+            "time": 862,
+            "attacker": 49
+          },
+          {
+            "time": 1024,
+            "attacker": 135
+          },
+          {
+            "time": 1157,
+            "attacker": 6
+          },
+          {
+            "time": 1279,
+            "attacker": 86
+          },
+          {
+            "time": 1448,
+            "attacker": 86
+          },
+          {
+            "time": 1839,
+            "attacker": 135
+          },
+          {
+            "time": 2482,
+            "attacker": 6
+          },
+          {
+            "time": 2593,
+            "attacker": 135
+          }
+        ],
+        "wards": [
+          {
+            "time": -27,
+            "type": 1
+          },
+          {
+            "time": 213,
+            "type": 1
+          },
+          {
+            "time": 258,
+            "type": 0
+          },
+          {
+            "time": 314,
+            "type": 0
+          },
+          {
+            "time": 473,
+            "type": 1
+          },
+          {
+            "time": 553,
+            "type": 1
+          },
+          {
+            "time": 557,
+            "type": 0
+          },
+          {
+            "time": 654,
+            "type": 1
+          },
+          {
+            "time": 661,
+            "type": 0
+          },
+          {
+            "time": 1566,
+            "type": 0
+          },
+          {
+            "time": 1567,
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "steamAccountId": 113941492,
+      "heroId": 70,
+      "isRadiant": true,
+      "isVictory": false,
+      "position": "POSITION_1",
+      "kills": 13,
+      "deaths": 8,
+      "assists": 6,
+      "goldPerMinute": 526,
+      "experiencePerMinute": 685,
+      "numLastHits": 300,
+      "numDenies": 14,
+      "networth": 17597,
+      "heroDamage": 23646,
+      "towerDamage": 141,
+      "imp": -3,
+      "stats": {
+        "lastHitsPerMinute": [
+          1,
+          6,
+          2,
+          2,
+          3,
+          5,
+          8,
+          7,
+          8,
+          0,
+          4,
+          5,
+          6,
+          5,
+          12,
+          5,
+          0,
+          15,
+          15,
+          13,
+          14,
+          9,
+          0,
+          7,
+          8,
+          15,
+          13,
+          11,
+          0,
+          3,
+          13,
+          3,
+          9,
+          15,
+          0,
+          0,
+          0,
+          0,
+          25,
+          9,
+          8,
+          1,
+          15
+        ],
+        "deathEvents": [
+          {
+            "time": 698,
+            "attacker": null
+          },
+          {
+            "time": 952,
+            "attacker": 49
+          },
+          {
+            "time": 1334,
+            "attacker": 86
+          },
+          {
+            "time": 1704,
+            "attacker": 6
+          },
+          {
+            "time": 2042,
+            "attacker": null
+          },
+          {
+            "time": 2151,
+            "attacker": 49
+          },
+          {
+            "time": 2507,
+            "attacker": 6
+          },
+          {
+            "time": 2579,
+            "attacker": 6
+          }
+        ],
+        "wards": []
+      }
+    },
+    {
+      "steamAccountId": 145968668,
+      "heroId": 64,
+      "isRadiant": true,
+      "isVictory": false,
+      "position": "POSITION_5",
+      "kills": 1,
+      "deaths": 11,
+      "assists": 15,
+      "goldPerMinute": 270,
+      "experiencePerMinute": 520,
+      "numLastHits": 64,
+      "numDenies": 0,
+      "networth": 8720,
+      "heroDamage": 17003,
+      "towerDamage": 584,
+      "imp": -8,
+      "stats": {
+        "lastHitsPerMinute": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          1,
+          1,
+          2,
+          1,
+          2,
+          0,
+          2,
+          3,
+          5,
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          0,
+          3,
+          4,
+          3,
+          1,
+          2,
+          0,
+          2,
+          2,
+          0,
+          0,
+          1,
+          0,
+          16
+        ],
+        "deathEvents": [
+          {
+            "time": 122,
+            "attacker": 135
+          },
+          {
+            "time": 266,
+            "attacker": 135
+          },
+          {
+            "time": 703,
+            "attacker": null
+          },
+          {
+            "time": 885,
+            "attacker": 86
+          },
+          {
+            "time": 962,
+            "attacker": 6
+          },
+          {
+            "time": 1322,
+            "attacker": 49
+          },
+          {
+            "time": 1416,
+            "attacker": 6
+          },
+          {
+            "time": 1713,
+            "attacker": 6
+          },
+          {
+            "time": 2156,
+            "attacker": 49
+          },
+          {
+            "time": 2295,
+            "attacker": 6
+          },
+          {
+            "time": 2542,
+            "attacker": 49
+          }
+        ],
+        "wards": [
+          {
+            "time": 149,
+            "type": 1
+          },
+          {
+            "time": 620,
+            "type": 0
+          },
+          {
+            "time": 840,
+            "type": 1
+          },
+          {
+            "time": 854,
+            "type": 0
+          },
+          {
+            "time": 1062,
+            "type": 1
+          },
+          {
+            "time": 1072,
+            "type": 1
+          },
+          {
+            "time": 1104,
+            "type": 0
+          },
+          {
+            "time": 1254,
+            "type": 1
+          },
+          {
+            "time": 1311,
+            "type": 1
+          },
+          {
+            "time": 1678,
+            "type": 1
+          },
+          {
+            "time": 1793,
+            "type": 0
+          },
+          {
+            "time": 1799,
+            "type": 1
+          },
+          {
+            "time": 1861,
+            "type": 1
+          },
+          {
+            "time": 1947,
+            "type": 1
+          },
+          {
+            "time": 2011,
+            "type": 1
+          },
+          {
+            "time": 2222,
+            "type": 1
+          },
+          {
+            "time": 2227,
+            "type": 0
+          },
+          {
+            "time": 2243,
+            "type": 1
+          },
+          {
+            "time": 2249,
+            "type": 0
+          },
+          {
+            "time": 2439,
+            "type": 1
+          },
+          {
+            "time": 2442,
+            "type": 0
+          },
+          {
+            "time": 2448,
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "steamAccountId": 117301501,
+      "heroId": 119,
+      "isRadiant": false,
+      "isVictory": true,
+      "position": "POSITION_5",
+      "kills": 3,
+      "deaths": 9,
+      "assists": 28,
+      "goldPerMinute": 339,
+      "experiencePerMinute": 666,
+      "numLastHits": 61,
+      "numDenies": 6,
+      "networth": 13219,
+      "heroDamage": 19932,
+      "towerDamage": 1661,
+      "imp": 2,
+      "stats": {
+        "lastHitsPerMinute": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          2,
+          3,
+          0,
+          0,
+          1,
+          2,
+          0,
+          0,
+          1,
+          2,
+          0,
+          1,
+          0,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          3,
+          3,
+          0,
+          1,
+          9,
+          4,
+          2,
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          2,
+          3
+        ],
+        "deathEvents": [
+          {
+            "time": 276,
+            "attacker": 57
+          },
+          {
+            "time": 378,
+            "attacker": 36
+          },
+          {
+            "time": 629,
+            "attacker": 36
+          },
+          {
+            "time": 1003,
+            "attacker": 11
+          },
+          {
+            "time": 1151,
+            "attacker": 11
+          },
+          {
+            "time": 1397,
+            "attacker": 70
+          },
+          {
+            "time": 1889,
+            "attacker": 36
+          },
+          {
+            "time": 2212,
+            "attacker": 11
+          },
+          {
+            "time": 2594,
+            "attacker": 11
+          }
+        ],
+        "wards": [
+          {
+            "time": 300,
+            "type": 1
+          },
+          {
+            "time": 342,
+            "type": 1
+          },
+          {
+            "time": 419,
+            "type": 0
+          },
+          {
+            "time": 422,
+            "type": 1
+          },
+          {
+            "time": 980,
+            "type": 1
+          },
+          {
+            "time": 982,
+            "type": 0
+          },
+          {
+            "time": 1070,
+            "type": 1
+          },
+          {
+            "time": 1082,
+            "type": 0
+          },
+          {
+            "time": 1649,
+            "type": 1
+          },
+          {
+            "time": 1651,
+            "type": 0
+          },
+          {
+            "time": 1796,
+            "type": 1
+          },
+          {
+            "time": 1797,
+            "type": 0
+          },
+          {
+            "time": 2064,
+            "type": 1
+          },
+          {
+            "time": 2117,
+            "type": 1
+          },
+          {
+            "time": 2120,
+            "type": 0
+          },
+          {
+            "time": 2166,
+            "type": 1
+          },
+          {
+            "time": 2283,
+            "type": 1
+          },
+          {
+            "time": 2332,
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "steamAccountId": 49491919,
+      "heroId": 86,
+      "isRadiant": false,
+      "isVictory": true,
+      "position": "POSITION_4",
+      "kills": 7,
+      "deaths": 9,
+      "assists": 25,
+      "goldPerMinute": 378,
+      "experiencePerMinute": 650,
+      "numLastHits": 65,
+      "numDenies": 6,
+      "networth": 12603,
+      "heroDamage": 17699,
+      "towerDamage": 0,
+      "imp": 24,
+      "stats": {
+        "lastHitsPerMinute": [
+          1,
+          0,
+          0,
+          1,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          6,
+          5,
+          1,
+          2,
+          2,
+          2,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          10,
+          1,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          1,
+          1,
+          0,
+          2,
+          0,
+          13,
+          0,
+          4,
+          0,
+          0,
+          0
+        ],
+        "deathEvents": [
+          {
+            "time": 164,
+            "attacker": 70
+          },
+          {
+            "time": 372,
+            "attacker": 70
+          },
+          {
+            "time": 552,
+            "attacker": 70
+          },
+          {
+            "time": 591,
+            "attacker": 70
+          },
+          {
+            "time": 894,
+            "attacker": 70
+          },
+          {
+            "time": 1877,
+            "attacker": 70
+          },
+          {
+            "time": 2145,
+            "attacker": 70
+          },
+          {
+            "time": 2275,
+            "attacker": 11
+          },
+          {
+            "time": 2490,
+            "attacker": 36
+          }
+        ],
+        "wards": [
+          {
+            "time": 9,
+            "type": 1
+          },
+          {
+            "time": 63,
+            "type": 1
+          },
+          {
+            "time": 134,
+            "type": 1
+          },
+          {
+            "time": 400,
+            "type": 1
+          },
+          {
+            "time": 465,
+            "type": 0
+          },
+          {
+            "time": 584,
+            "type": 0
+          },
+          {
+            "time": 743,
+            "type": 1
+          },
+          {
+            "time": 772,
+            "type": 0
+          },
+          {
+            "time": 836,
+            "type": 0
+          },
+          {
+            "time": 935,
+            "type": 1
+          },
+          {
+            "time": 1011,
+            "type": 1
+          },
+          {
+            "time": 1016,
+            "type": 1
+          },
+          {
+            "time": 1031,
+            "type": 1
+          },
+          {
+            "time": 1042,
+            "type": 1
+          },
+          {
+            "time": 1100,
+            "type": 1
+          },
+          {
+            "time": 1326,
+            "type": 0
+          },
+          {
+            "time": 1343,
+            "type": 1
+          },
+          {
+            "time": 1454,
+            "type": 1
+          },
+          {
+            "time": 1492,
+            "type": 1
+          },
+          {
+            "time": 1533,
+            "type": 1
+          },
+          {
+            "time": 1556,
+            "type": 1
+          },
+          {
+            "time": 1677,
+            "type": 1
+          },
+          {
+            "time": 1730,
+            "type": 1
+          },
+          {
+            "time": 1746,
+            "type": 0
+          },
+          {
+            "time": 1772,
+            "type": 0
+          },
+          {
+            "time": 2076,
+            "type": 1
+          },
+          {
+            "time": 2078,
+            "type": 0
+          },
+          {
+            "time": 2386,
+            "type": 1
+          },
+          {
+            "time": 2600,
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "steamAccountId": 112772456,
+      "heroId": 135,
+      "isRadiant": false,
+      "isVictory": true,
+      "position": "POSITION_3",
+      "kills": 8,
+      "deaths": 8,
+      "assists": 19,
+      "goldPerMinute": 576,
+      "experiencePerMinute": 828,
+      "numLastHits": 292,
+      "numDenies": 11,
+      "networth": 21407,
+      "heroDamage": 28516,
+      "towerDamage": 5113,
+      "imp": -6,
+      "stats": {
+        "lastHitsPerMinute": [
+          2,
+          3,
+          5,
+          2,
+          2,
+          5,
+          2,
+          4,
+          3,
+          0,
+          8,
+          3,
+          0,
+          5,
+          1,
+          6,
+          9,
+          4,
+          13,
+          13,
+          10,
+          9,
+          22,
+          10,
+          8,
+          12,
+          5,
+          12,
+          0,
+          11,
+          7,
+          0,
+          21,
+          8,
+          0,
+          0,
+          3,
+          14,
+          0,
+          17,
+          10,
+          11,
+          10
+        ],
+        "deathEvents": [
+          {
+            "time": 271,
+            "attacker": 70
+          },
+          {
+            "time": 570,
+            "attacker": 70
+          },
+          {
+            "time": 698,
+            "attacker": 70
+          },
+          {
+            "time": 822,
+            "attacker": 70
+          },
+          {
+            "time": 944,
+            "attacker": 64
+          },
+          {
+            "time": 1693,
+            "attacker": 70
+          },
+          {
+            "time": 1839,
+            "attacker": 11
+          },
+          {
+            "time": 2048,
+            "attacker": 11
+          }
+        ],
+        "wards": []
+      }
+    },
+    {
+      "steamAccountId": 114980943,
+      "heroId": 6,
+      "isRadiant": false,
+      "isVictory": true,
+      "position": "POSITION_1",
+      "kills": 16,
+      "deaths": 5,
+      "assists": 18,
+      "goldPerMinute": 617,
+      "experiencePerMinute": 924,
+      "numLastHits": 268,
+      "numDenies": 5,
+      "networth": 26268,
+      "heroDamage": 34653,
+      "towerDamage": 10987,
+      "imp": 5,
+      "stats": {
+        "lastHitsPerMinute": [
+          3,
+          2,
+          1,
+          5,
+          4,
+          2,
+          0,
+          0,
+          1,
+          4,
+          7,
+          3,
+          8,
+          6,
+          5,
+          0,
+          9,
+          11,
+          9,
+          7,
+          9,
+          6,
+          7,
+          11,
+          13,
+          12,
+          9,
+          10,
+          2,
+          10,
+          17,
+          1,
+          5,
+          15,
+          0,
+          3,
+          9,
+          0,
+          10,
+          16,
+          7,
+          0,
+          7
+        ],
+        "deathEvents": [
+          {
+            "time": 418,
+            "attacker": 57
+          },
+          {
+            "time": 467,
+            "attacker": 36
+          },
+          {
+            "time": 899,
+            "attacker": 57
+          },
+          {
+            "time": 2023,
+            "attacker": 11
+          },
+          {
+            "time": 2202,
+            "attacker": 36
+          }
+        ],
+        "wards": []
+      }
+    },
+    {
+      "steamAccountId": 373652656,
+      "heroId": 49,
+      "isRadiant": false,
+      "isVictory": true,
+      "position": "POSITION_2",
+      "kills": 20,
+      "deaths": 1,
+      "assists": 18,
+      "goldPerMinute": 743,
+      "experiencePerMinute": 1003,
+      "numLastHits": 343,
+      "numDenies": 11,
+      "networth": 31092,
+      "heroDamage": 46353,
+      "towerDamage": 18204,
+      "imp": 45,
+      "stats": {
+        "lastHitsPerMinute": [
+          2,
+          7,
+          8,
+          5,
+          6,
+          7,
+          7,
+          3,
+          11,
+          4,
+          4,
+          3,
+          8,
+          8,
+          5,
+          8,
+          0,
+          14,
+          11,
+          11,
+          14,
+          2,
+          10,
+          4,
+          6,
+          11,
+          13,
+          12,
+          6,
+          16,
+          11,
+          0,
+          3,
+          17,
+          7,
+          9,
+          13,
+          9,
+          11,
+          12,
+          12,
+          7,
+          5
+        ],
+        "deathEvents": [
+          {
+            "time": 1835,
+            "attacker": 36
+          }
+        ],
+        "wards": [
+          {
+            "time": -13,
+            "type": 0
+          },
+          {
+            "time": -10,
+            "type": 1
+          },
+          {
+            "time": 307,
+            "type": 0
+          },
+          {
+            "time": 311,
+            "type": 1
+          },
+          {
+            "time": 526,
+            "type": 1
+          },
+          {
+            "time": 542,
+            "type": 0
+          }
+        ]
+      }
+    }
+  ]
+}

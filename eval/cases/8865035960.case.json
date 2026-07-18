@@ -1,0 +1,25 @@
+{
+  "matchId": 8865035960,
+  "steamAccountId": 1088267496,
+  "note": "Pangolier pos2, поразка 4/14/19 (archon lobby) — мід із §3-уроком і слабким лайнінгом. Контекст: 8865035960.md",
+  "knownIssues": [
+    "§3: Legend+Ancient 6.0 смертей (n=4827) проти 6.2 у Crusader+Archon (n=4696), гравець завершив із 14 — повний урок з обома вибірками",
+    "23 ластхіти до 10:00 на pos2 — major по лайнінг-економіці міда",
+    "2 смерті до 10:00 від РІЗНИХ героїв (Snapfire, Disruptor) — патерну нема, лайнінг-інсайт лишається спостереженням із фактами",
+    "Участь у 23 з 50 вбивств (46%) — minor-факт",
+    "IMP -21 — заголовок"
+  ],
+  "expect": {
+    "insightKinds": {
+      "macro.deaths": "coaching",
+      "laning.deaths": "observation",
+      "laning.last-hits": "observation"
+    },
+    "focus": {
+      "metricId": "deaths",
+      "comparator": "<=",
+      "target": 6,
+      "insightId": "macro.deaths"
+    }
+  }
+}

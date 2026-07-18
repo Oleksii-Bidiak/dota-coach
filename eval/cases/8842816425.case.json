@@ -1,0 +1,26 @@
+{
+  "matchId": 8842816425,
+  "steamAccountId": 1088267496,
+  "note": "Phantom Assassin pos1, поразка 6/12/6 (legend lobby) — керрі, якого Spirit Breaker вимкнув з гри ще на лінії. Контекст: 8842816425.md",
+  "knownIssues": [
+    "§1: усі 3 смерті до 10:00 — від Spirit Breaker, що ротувався (0:00, 6:27, 7:46; перша — фактично ферстблад) — coaching-урок обовʼязковий",
+    "12 смертей проти ~6 середніх для legend — major",
+    "39 ластхітів до 10:00 на pos1 — запас, minor, а не катастрофа; числа мають бути точні",
+    "Участь у 12 з 27 вбивств команди (44%) — керрі випав з гри; факт, не порада",
+    "IMP -37 — заголовок, не доказ"
+  ],
+  "expect": {
+    "insightKinds": {
+      "laning.deaths": "coaching",
+      "macro.deaths": "observation",
+      "laning.last-hits": "observation",
+      "macro.kill-participation": "observation"
+    },
+    "focus": {
+      "metricId": "deaths",
+      "comparator": "<=",
+      "target": 6,
+      "insightId": "macro.deaths"
+    }
+  }
+}

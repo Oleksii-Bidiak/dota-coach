@@ -22,6 +22,13 @@ rule). Run it with `pnpm eval`; freeze a new case with
   later.
 - Target set size: 15–20 matches across brackets/roles before the judge is
   trusted (old-repo guidance). Freeze costs ≤2 STRATZ calls per case.
+  **Current: 12 cases (2026-07-18)** — one account (founder), lobby brackets
+  crusader/archon/legend, roles pos1–pos5, wins and losses, §1×6 / §3×4 /
+  observation-only / a no-focus silence case. True cross-bracket diversity
+  waits for SPEC-0004 cohorts (b)/(c). Candidates come from
+  `pnpm report:candidates` (offline, 0 vendor calls); authoring helper:
+  `npx tsx eval/dumpCase.ts <matchId...>` prints the frozen case's real
+  template-path report.
 - **Cases run with `locale: "uk"`** (the product default, SPEC-0007) — author
   `knownIssues` and the case `.md` in Ukrainian so the judge's recall check
   reads the same language as the report. Hero and bracket names stay English

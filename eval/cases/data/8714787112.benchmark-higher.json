@@ -1,0 +1,14 @@
+{
+  "heroStats": {
+    "stats": [
+      {
+        "heroId": 63,
+        "matchCount": 6796,
+        "cs": 175.71,
+        "kills": 7.9,
+        "deaths": 6.37,
+        "assists": 10.75
+      }
+    ]
+  }
+}

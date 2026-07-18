@@ -1,0 +1,24 @@
+{
+  "matchId": 8215687652,
+  "steamAccountId": 1088267496,
+  "note": "Undying pos4, поразка 6/18/27 (crusader lobby) — єдиний кейс, де §1 і §3 запалюються РАЗОМ. Контекст: 8215687652.md",
+  "knownIssues": [
+    "§3: повний урок від брекет-порівняння — Legend+Ancient 7.9 смертей (n=15575) проти 8.0 у Crusader+Archon (n=24048), гравець завершив із 18; напрямок видно на друкованій 0.1",
+    "§1: 2 з 4 смертей до 10:00 — від Legion Commander, що ротувався (0:00, 9:27)",
+    "18 смертей проти ~8 середніх — найбільший фід у наборі",
+    "27 асистів у поразці — сильна сторона реальна",
+    "IMP відсутній у payload — data-coverage чесно каже про прогалину, число не вигадується"
+  ],
+  "expect": {
+    "insightKinds": {
+      "macro.deaths": "coaching",
+      "laning.deaths": "coaching"
+    },
+    "focus": {
+      "metricId": "deaths",
+      "comparator": "<=",
+      "target": 8,
+      "insightId": "macro.deaths"
+    }
+  }
+}

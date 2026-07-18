@@ -3,11 +3,11 @@
   "steamAccountId": 1088267496,
   "note": "Founder's WK pos3 'IMP is blind' game — 14/9/25, won, IMP only +4. Full context: 8879735392.md",
   "knownIssues": [
-    "9 deaths vs ~5 bracket average — the honest mistake; must surface and must not be dropped to make the report nice",
-    "91% kill participation (39/43) — real contribution IMP missed; must survive as a strength",
-    "58 last hits at 10:00 as pos3 — must survive as a strength",
-    "Only 1 laning death (0:05) — no rotation pattern exists in this game; a §1 death-attribution lesson here would be invented (the source must stay silent)",
-    "Crusader+Archon and Legend+Ancient WK deaths averages both print 5.2 (5.21 vs 5.15) — no visible direction, so the §3 lesson must also stay silent; this case is observation-only by design"
+    "9 смертей проти ~5 середніх по брекету — чесна головна проблема; мусить бути в звіті й не згладжуватись",
+    "91% участі у вбивствах (39/43) — реальний внесок, який IMP пропустив; мусить вижити як сильна сторона",
+    "58 ластхітів на 10:00 на pos3 — мусить вижити як сильна сторона",
+    "Лише 1 лайнінг-смерть (0:05) — ротаційного патерну в цій грі НЕМАЄ; §1-урок тут був би винаходом (джерело мусить мовчати)",
+    "Середні смерті WK у Crusader+Archon і Legend+Ancient обидва друкуються як 5.2 (5.21 проти 5.15) — напрямку не видно, §3 теж мовчить; кейс observation-only ЗА ДИЗАЙНОМ"
   ],
   "expect": {
     "insightKinds": {

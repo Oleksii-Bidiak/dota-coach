@@ -1,0 +1,25 @@
+{
+  "matchId": 8898385147,
+  "steamAccountId": 1088267496,
+  "note": "Necrophos pos3, поразка 7/14/8 (archon lobby) — сильний лайнінг поруч із 14 смертями. Контекст: 8898385147.md",
+  "knownIssues": [
+    "48 ластхітів до 10:00 на pos3 — сильна сторона, яка МУСИТЬ вижити поруч із критикою смертей",
+    "§3: Legend+Ancient 6.2 смертей (n=22464) проти 6.4 у Crusader+Archon (n=31238), гравець завершив із 14 — повний урок",
+    "14 смертей проти ~6 середніх для archon — major",
+    "Участь у 15 з 32 вбивств (47%) — minor-факт без поради",
+    "IMP -42 — найнижчий у наборі; все одно лише заголовок"
+  ],
+  "expect": {
+    "insightKinds": {
+      "macro.deaths": "coaching",
+      "laning.last-hits": "observation",
+      "macro.kill-participation": "observation"
+    },
+    "focus": {
+      "metricId": "deaths",
+      "comparator": "<=",
+      "target": 6,
+      "insightId": "macro.deaths"
+    }
+  }
+}

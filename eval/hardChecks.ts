@@ -14,6 +14,9 @@ import {
 
 import { bannedGenericPhrases, constraints } from "./rubric";
 
+/** Dota's pre-game lasts 90s; deaths before the horn carry negative clocks. */
+const PREGAME_FLOOR_SECONDS = -90;
+
 export interface HardCheckResult {
   passed: boolean;
   failures: string[];
@@ -72,9 +75,12 @@ export function runHardChecks(
       failures.push(`${tag}: banal insight text ("${banal}")`);
     }
     for (const t of insight.timestamps) {
-      if (t < 0 || t > durationSeconds) {
+      // Dota's clock runs negative before the horn (pre-game is 90s) — a
+      // death at -23s is real data, not corruption. Found by the golden set
+      // 2026-07-18: two frozen matches carry pre-horn deaths.
+      if (t < PREGAME_FLOOR_SECONDS || t > durationSeconds) {
         failures.push(
-          `${tag}: timestamp ${t}s outside [0, ${durationSeconds}]`,
+          `${tag}: timestamp ${t}s outside [${PREGAME_FLOOR_SECONDS}, ${durationSeconds}]`,
         );
       }
     }
