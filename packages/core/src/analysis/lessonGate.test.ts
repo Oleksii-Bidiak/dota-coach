@@ -345,3 +345,52 @@ describe("SPEC-0007 — locale of the sanitize rebuild", () => {
     expect(sanitized.locale).toBeUndefined();
   });
 });
+
+describe("SPEC-0007 — Ukrainian blacklist entries (rule 3)", () => {
+  const observation = (title: string, evidence: string): Report => ({
+    matchId: 1,
+    role: "pos1",
+    bracket: "legend",
+    locale: "uk",
+    narrative: "Довгий наратив, щоб довжина тут нікого не хвилювала.",
+    narrativeSource: "template",
+    insights: [
+      {
+        id: "macro.deaths",
+        phase: "macro",
+        severity: "major",
+        kind: "observation",
+        title,
+        evidence,
+        timestamps: [],
+      },
+    ],
+  });
+
+  it("flags a Ukrainian observation whose text is advice", () => {
+    for (const bad of [
+      "Грай обережніше на лінії",
+      "Спробуй інший білд",
+      "Став варди на річці",
+      "Вмирай менше до 10:00",
+    ]) {
+      const result = validateReportLessonGate(
+        observation(bad, "10 смертей проти ~7 у середньому."),
+      );
+      expect(result.passed).toBe(false);
+      expect(result.violations[0]?.rule).toBe(3);
+    }
+  });
+
+  it("does not fire inside longer Ukrainian words (boundary check)", () => {
+    const result = validateReportLessonGate(
+      observation(
+        "Смерті годували темп ворога",
+        "Настав вирішальний момент на 10 хвилині — 3 смерті поспіль.",
+      ),
+    );
+    // "став варди" must not match inside "Настав вирішальний..." — the
+    // two-word phrase needs the literal word pair.
+    expect(result.passed).toBe(true);
+  });
+});

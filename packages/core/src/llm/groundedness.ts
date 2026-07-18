@@ -21,6 +21,21 @@ export const BANNED_GENERIC_PHRASES: readonly string[] = [
   "make better decisions",
   "focus more",
   "communicate with your team",
+  // Ukrainian mirrors (SPEC-0007): the gate is bilingual ALWAYS — the LLM
+  // may ignore the language instruction, and both locales ship to users.
+  "фарми краще",
+  "грай краще",
+  "грай обережніше",
+  "більше вардів",
+  "будь агресивніш", // prefix covers -е/-им/-ою endings
+  "покращуй позиціонування",
+  "покращи позиціонування",
+  "приймай кращі рішення",
+  "більше фокусуйся",
+  "спілкуйся з командою",
+  "більше комунікуй",
+  "дивись на карту",
+  "покращуй ластхіти",
 ];
 
 /** 3–5 sentences of coaching prose; beyond this the LLM is rambling, not phrasing. */
@@ -40,6 +55,11 @@ const ADVICE_SENTENCE_MARKERS: readonly string[] = [
   "next time",
   "наступного разу",
   "не забувай",
+  "не забудь", // perfective — not covered by "не забувай"
+  "ти повинен",
+  "тобі варто",
+  "тобі потрібно",
+  "переконайся",
 ];
 
 export interface GroundednessViolation {

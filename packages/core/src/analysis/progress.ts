@@ -72,6 +72,8 @@ export const CAUSAL_CONNECTIVES: readonly string[] = [
   "бо",
   "тому що",
   "через те",
+  "оскільки",
+  "внаслідок",
   "because",
   "thanks to",
   "caused by",

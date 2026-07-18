@@ -10,8 +10,13 @@ import { buildNarrative } from "./analyze";
 export const OBSERVATION_ADVICE_BLACKLIST: readonly string[] = [
   "помирай",
   "менше вмирай",
+  "вмирай менше", // the other word order
   "фарми краще",
+  "фарми більше",
   "варди більше",
+  "став варди",
+  "грай обережніше",
+  "спробуй", // an observation has no business saying "try X" in any form
   "play safer",
   "farm more",
   "die less",

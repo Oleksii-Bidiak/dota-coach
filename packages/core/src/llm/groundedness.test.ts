@@ -253,3 +253,36 @@ describe("verifyNarrativeGrounded", () => {
     expect(result.grounded).toBe(true);
   });
 });
+
+describe("SPEC-0007 — the gate is bilingual", () => {
+  it("rejects Ukrainian generic filler", () => {
+    const result = verifyNarrativeGrounded(
+      "58 ластхітів на 10:00 — сильна лінія. Але далі просто фарми краще і буде перемога.",
+      request(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations.some((v) => v.kind === "banned-phrase")).toBe(
+      true,
+    );
+  });
+
+  it("rejects a Ukrainian advice sentence with no coaching number behind it", () => {
+    const result = verifyNarrativeGrounded(
+      "58 ластхітів на 10:00 — сильна лінія. Тобі потрібно ставити перший вард раніше.",
+      request(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations.some((v) => v.kind === "unbacked-advice")).toBe(
+      true,
+    );
+  });
+
+  it("passes a fully grounded Ukrainian narrative", () => {
+    const result = verifyNarrativeGrounded(
+      "Сильна лінія — 58 ластхітів на 10:00. Головне спостереження: 9 смертей проти середніх 5.2 у брекеті. Наступна гра: щонайбільше 5 смертей.",
+      request(),
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+});
