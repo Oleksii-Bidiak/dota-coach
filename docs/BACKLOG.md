@@ -15,6 +15,14 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
+- [ ] **Language switch en/uk** — **spec: `docs/specs/0007-language-switch.md`
+      (approved 2026-07-18)**: first beta users don't read English. Typed
+      formatter catalogs in core (no i18n framework), `Report.locale`
+      (stored reports keep their language; regenerate switches), server
+      default uk, web toggle, bilingual gates ALWAYS (LLM may disobey),
+      eval re-baselined in uk. Hero/medal names + GPM/cs@10 stay English in
+      both locales. Lands BEFORE golden-set growth so new eval cases are
+      authored in Ukrainian.
 - [ ] **Grow the golden set to ≥10 matches pre-beta** across brackets/roles
       (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
       ≤2 STRATZ calls each; fill in each case's `knownIssues` + md). 15–20
