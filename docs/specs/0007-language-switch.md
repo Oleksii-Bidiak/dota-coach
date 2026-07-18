@@ -115,6 +115,13 @@ instruction, and legacy en reports flow through the same validators.
 - LLM answers in the wrong language → groundedness/advice gates still apply
   (bilingual lists); worst case the template narrative in the requested locale
   ships (existing degrade path).
+- Focus set by a report in one language, progress requested in the other →
+  the follow-through sentence (and its data-coverage note) renders in the
+  language of the report that SET the focus (`FocusProgress.locale`), because
+  the quoted `focus.text` is verbatim user data — prose and quote never mix
+  languages. Only the chrome around the card follows the UI locale.
+  _[added 2026-07-18 after code review: the first cut rendered the wrapper in
+  the request locale, which mixed languages around the quote.]_
 
 ## Acceptance criteria (testable)
 

@@ -138,6 +138,7 @@ export function computeFocusProgress(
   if (readMetric === undefined) {
     return {
       focus,
+      locale,
       gamesConsidered: 0,
       gamesHit: 0,
       verdict: "insufficient-data",
@@ -162,6 +163,7 @@ export function computeFocusProgress(
   if (values.length < FOCUS_MIN_GAMES) {
     return {
       focus,
+      locale,
       gamesConsidered: values.length,
       gamesHit,
       medianValue: median(values),
@@ -171,6 +173,7 @@ export function computeFocusProgress(
   }
   return {
     focus,
+    locale,
     gamesConsidered: values.length,
     gamesHit,
     medianValue: median(values),
@@ -232,11 +235,16 @@ export function computeStatDeltas(
  */
 export function describeFocusProgress(
   progress: FocusProgress,
-  locale: Locale = "en",
+  locale?: Locale,
 ): string {
-  const m = progressMessages[locale];
+  // The quoted focus.text is verbatim user data in the language of the
+  // report that set it — the sentence follows THAT language (SPEC-0007), so
+  // prose and quote never mix. The explicit param stays as an override for
+  // callers that know better.
+  const resolved = locale ?? progress.locale ?? "en";
+  const m = progressMessages[resolved];
   const { focus, gamesConsidered, gamesHit, medianValue } = progress;
-  const label = metricLabel(focus.metricId, locale);
+  const label = metricLabel(focus.metricId, resolved);
   const median =
     medianValue === undefined
       ? undefined

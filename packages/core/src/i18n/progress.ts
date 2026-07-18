@@ -115,7 +115,7 @@ const uk: ProgressMessages = {
   ) =>
     `${metricLabel}: медіана ${from} → ${to} (${delta === 0 ? "без змін" : delta > 0 ? "вгору" : "вниз"}) — ` +
     `останні ${window} ранкед-ігор проти ${window} попередніх ` +
-    `(дані були у ${sampleRecent} і ${samplePrior} ${gamesUk(samplePrior)}).`,
+    `(дані: ${sampleRecent} і ${samplePrior} ${gamesUk(samplePrior)}).`,
 };
 
 export const progressMessages: Record<Locale, ProgressMessages> = { en, uk };

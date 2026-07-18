@@ -42,6 +42,14 @@ framework-agnostic core, and every client talks to one backend.
 3. **Token auth, not cookie-only.** Native clients can't rely on browser cookies.
 4. **UI split.** Platform-neutral components in `packages/ui`; web-only glue in
    `apps/web`. React Native can later reuse `ui` + `core`.
+5. **Language seam (SPEC-0007).** All user-facing text renders through typed
+   `Record<Locale, …>` formatter catalogs in `packages/core/src/i18n/` — no
+   i18n framework. Locale is a per-request value threaded through
+   `composeReport`/period/progress and stored on `Report.locale` (a stored
+   report keeps its language; `regenerate` switches). Core defaults to `en`;
+   the PRODUCT default (`uk`) is an api-layer constant
+   (`apps/api/src/locale.ts`). Text-scanning quality gates are bilingual
+   always — never locale-switched.
 
 Adding desktop later = a **Tauri** shell that loads the same web UI and adds a
 local read-only GSI listener (Rust side) for post-match capture. Adding mobile

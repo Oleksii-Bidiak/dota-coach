@@ -60,6 +60,13 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 > Caveat found while shipping 0006: the eval judge scored the SAME unchanged
 > code 3.00 then 4.20 on the single frozen case — the PASS/FAIL gate can't
 > separate a regression from noise until the golden set grows.
+>
+> **Update (2026-07-18):** SPEC-0007 language switch shipped — the product
+> speaks Ukrainian by default (first beta users), English via a web toggle;
+> typed formatter catalogs in core (no i18n framework), quality gates
+> bilingual always, eval re-baselined in uk. The corpus was topped up to
+> 1 549 games and the golden set is being grown from it (candidate finder:
+> `pnpm report:candidates`, 0 vendor calls).
 
 Vertical slices, in order:
 

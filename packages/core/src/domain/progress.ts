@@ -1,3 +1,4 @@
+import type { Locale } from "../i18n/locale";
 import type { GameFocus } from "./report";
 
 /**
@@ -31,6 +32,13 @@ export type TrackedDeltaMetricId = (typeof TRACKED_DELTA_METRICS)[number];
 /** How the focus we set is being followed through in the games since. */
 export interface FocusProgress {
   focus: GameFocus;
+  /**
+   * Language of the follow-through texts — matches the locale of the REPORT
+   * that set the quoted focus (SPEC-0007), so the sentence never wraps a
+   * Ukrainian quote in English prose or vice versa. Absent = "en"
+   * (pre-SPEC-0007 rows).
+   */
+  locale?: Locale;
   /** Games after the focus report that carried the focus metric. */
   gamesConsidered: number;
   /** Of those, the games where `comparator` vs `target` held. */

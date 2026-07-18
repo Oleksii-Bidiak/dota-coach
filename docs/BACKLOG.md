@@ -15,14 +15,6 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **Language switch en/uk** — **spec: `docs/specs/0007-language-switch.md`
-      (approved 2026-07-18)**: first beta users don't read English. Typed
-      formatter catalogs in core (no i18n framework), `Report.locale`
-      (stored reports keep their language; regenerate switches), server
-      default uk, web toggle, bilingual gates ALWAYS (LLM may disobey),
-      eval re-baselined in uk. Hero/medal names + GPM/cs@10 stay English in
-      both locales. Lands BEFORE golden-set growth so new eval cases are
-      authored in Ukrainian.
 - [ ] **Grow the golden set to ≥10 matches pre-beta** across brackets/roles
       (`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <id>`,
       ≤2 STRATZ calls each; fill in each case's `knownIssues` + md). 15–20
@@ -103,6 +95,14 @@ the contracts.
 
 ## Done
 
+- [x] Language switch en/uk — SPEC-0007 implemented: typed formatter catalogs
+      in `packages/core` (no i18n framework), `Report.locale` (stored reports
+      keep their language; `regenerate` switches), server default uk, web
+      toggle (`localStorage`, УКР/ENG in the header), quality gates bilingual
+      ALWAYS, LLM prompt locale-aware, eval re-baselined in uk (WK 4.80 PASS).
+      Hero/medal names + GPM/cs@10 stay English in both locales. Landed before
+      golden-set growth so new eval cases are authored in Ukrainian —
+      `d91a746..9aab179` + review fixes (2026-07-18)
 - [x] Dev-corpus ingestion, cohort (a) — SPEC-0004 implemented: operator CLI
       `pnpm corpus:ingest -- --account <steam32>` (never an endpoint), paces
       itself at ~1 call/1.5s and stops at 1500 calls per run (founder call

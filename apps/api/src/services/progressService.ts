@@ -96,7 +96,11 @@ export interface TrackFocusOptions {
   beforeMatchId?: number;
   /** Reuse an already-loaded history instead of paging it again. */
   history?: MatchFacts[];
-  /** Language of the follow-through texts (SPEC-0007); absent = "en". */
+  /**
+   * Request language (SPEC-0007). NOTE: the follow-through texts themselves
+   * follow the locale of the report that set the focus, not this — see the
+   * comment in trackLatestFocus.
+   */
   locale?: Locale;
 }
 
@@ -138,11 +142,15 @@ export async function trackLatestFocus(
       )
     : history;
 
+  // The follow-through texts render in the language of the report that SET
+  // the focus (SPEC-0007) — its quoted focus.text is verbatim user data, and
+  // wrapping a Ukrainian quote in English prose (or vice versa) reads broken.
+  // The request locale (options.locale) deliberately does not apply here.
   return computeFocusProgress(
     focus,
     previous.matchId,
     facts,
-    options.locale ?? "en",
+    previous.report.locale ?? "en",
   );
 }
 

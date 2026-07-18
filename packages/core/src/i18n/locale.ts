@@ -8,6 +8,3 @@
  * the request boundary, never core's.
  */
 export type Locale = "en" | "uk";
-
-/** Runtime mirror for validating deserialized payloads (zod enums, guards). */
-export const LOCALES: readonly Locale[] = ["en", "uk"];

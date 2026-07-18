@@ -63,12 +63,7 @@ export function ReportView({ report }: { report: Report }) {
         <p className="mt-2 text-slate-300">{report.narrative}</p>
       </header>
       {report.focusProgress !== undefined && (
-        <FocusProgressCard
-          progress={report.focusProgress}
-          // The follow-through sentence belongs to the report and keeps ITS
-          // language, like the rest of the stored report body.
-          locale={report.locale ?? "en"}
-        />
+        <FocusProgressCard progress={report.focusProgress} />
       )}
       <ul className="flex flex-col gap-3">
         {report.insights.map((insight) => (

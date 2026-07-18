@@ -1,10 +1,7 @@
+// Only the locale type and the plural helper are public i18n API — the
+// message catalogs stay internal to the analysis functions that render them.
 export * from "./i18n/locale";
 export * from "./i18n/plural";
-export * from "./i18n/detectors";
-export * from "./i18n/analyze";
-export * from "./i18n/lessons";
-export * from "./i18n/period";
-export * from "./i18n/progress";
 export * from "./domain/player";
 export * from "./domain/match";
 export * from "./domain/period";

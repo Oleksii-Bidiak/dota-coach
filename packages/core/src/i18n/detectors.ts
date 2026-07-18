@@ -11,8 +11,8 @@ import { ukPlural } from "./plural";
  *
  * Translation guardrail: uk strings use NOUN phrasing («щонайбільше 5
  * смертей»), never imperative stems from OBSERVATION_ADVICE_BLACKLIST /
- * BANNED_GENERIC_PHRASES — the banned-phrase sweep in detectors.test.ts runs
- * over both locales.
+ * BANNED_GENERIC_PHRASES — detectors.test.ts sweeps every firing detector's
+ * output against OBSERVATION_ADVICE_BLACKLIST in both locales.
  */
 export interface DetectorMessages {
   deathlessLaningTitle: string;

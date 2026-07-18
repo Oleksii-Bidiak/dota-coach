@@ -11,7 +11,8 @@
   `eval/run.ts` (frozen `benchmark-higher.json` per case). Matches cached
   before 2026-07-13 lack `attacker` (ADR-0006: immutable, never re-fetched)
   — attribution degrades to silence on them, honestly. Lesson text is
-  English, consistent with the rest of report copy. A static id→name map
+  bilingual since SPEC-0007 (en/uk formatter catalogs; report locale decides,
+  hero/bracket names stay English). A static id→name map
   (`domain/heroNames.ts`) ships alongside so lessons say "Ember Spirit",
   not "hero 106".]_
 - **Owner:** founder

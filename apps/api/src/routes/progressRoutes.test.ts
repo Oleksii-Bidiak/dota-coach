@@ -337,3 +337,19 @@ describe("GET /api/players/:steamAccountId/progress", () => {
     });
   });
 });
+
+describe("SPEC-0007 — cross-locale focus follow-through", () => {
+  it("renders the follow-through in the language of the report that set the focus", async () => {
+    const { app } = makeApp(scenario(6, [4, 5, 6, 4, 5, 6]));
+    // The focus-setting report is explicitly English...
+    await postReport(app, FOCUS_MATCH_ID, { locale: "en" });
+
+    // ...while the progress view is requested with the uk default.
+    const { progress } = (await getProgress(app)).json();
+    expect(progress.focusState).toBe("tracking");
+    // The quoted focus.text is English, so the whole block stays English —
+    // prose must never wrap an English quote in Ukrainian (or vice versa).
+    expect(progress.focusProgress.locale).toBe("en");
+    expect(progress.focusProgress.focus.text).toMatch(/[a-z]/);
+  });
+});
