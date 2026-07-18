@@ -73,6 +73,27 @@ describe("ReportView — observation vs coaching cards (SPEC-0003)", () => {
 
   it("hides the focus aside when the report has no measurable focus", () => {
     render(<ReportView report={{ ...report, focus: undefined }} />);
-    expect(screen.queryByText("Next game focus")).toBeNull();
+    expect(screen.queryByText("Фокус на наступну гру")).toBeNull();
+  });
+
+  it("shows the focus heading from the dictionary (uk default)", () => {
+    render(<ReportView report={report} />);
+    expect(screen.getByText("Фокус на наступну гру")).toBeDefined();
+  });
+
+  it("renders English chrome inside an en LocaleProvider after a toggle", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      const { LocaleProvider } = await import("../i18n");
+      render(
+        <LocaleProvider>
+          <ReportView report={report} />
+        </LocaleProvider>,
+      );
+      expect(screen.getByText("Next game focus")).toBeDefined();
+      expect(screen.getByText("Why it happened")).toBeDefined();
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
   });
 });

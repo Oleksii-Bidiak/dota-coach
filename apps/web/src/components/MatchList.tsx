@@ -1,5 +1,7 @@
 import type { MatchSummary } from "@dotacoach/core";
 
+import { dateLocale, useLocale, useUiStrings } from "../i18n";
+
 interface MatchListProps {
   matches: MatchSummary[];
   selectedMatchId: number | null;
@@ -11,25 +13,22 @@ function formatDuration(seconds: number): string {
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function formatDate(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-  });
-}
-
 /** Recent ranked matches — pick one to generate its report (spec 0001 "list"). */
 export function MatchList({
   matches,
   selectedMatchId,
   onSelect,
 }: MatchListProps) {
+  const t = useUiStrings();
+  const { locale } = useLocale();
+  const formatDate = (unixSeconds: number): string =>
+    new Date(unixSeconds * 1000).toLocaleDateString(dateLocale(locale), {
+      day: "numeric",
+      month: "short",
+    });
+
   if (matches.length === 0) {
-    return (
-      <p className="text-slate-400">
-        No parsed ranked matches found for this account yet.
-      </p>
-    );
+    return <p className="text-slate-400">{t.emptyMatches}</p>;
   }
   return (
     <ul className="flex flex-col gap-2" aria-label="Recent ranked matches">
@@ -53,9 +52,11 @@ export function MatchList({
                     : "bg-rose-950 text-rose-300"
                 }`}
               >
-                {match.won ? "WIN" : "LOSS"}
+                {match.won ? t.winBadge : t.lossBadge}
               </span>
-              <span className="text-slate-200">Hero #{match.heroId}</span>
+              <span className="text-slate-200">
+                {t.heroLabel(match.heroId)}
+              </span>
             </span>
             <span className="flex items-center gap-4 text-sm text-slate-400">
               <span>

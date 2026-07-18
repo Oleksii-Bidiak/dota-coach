@@ -1,0 +1,221 @@
+import { ukPlural, type FocusProgress, type Locale } from "@dotacoach/core";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+/**
+ * Web chrome dictionary (SPEC-0007). Typed formatters like core's catalogs —
+ * a missing key or wrong params is a compile error. Report/insight/progress
+ * SENTENCES come from core or the api in their own language; this file only
+ * covers the UI around them.
+ */
+export interface UiStrings {
+  tagline: string;
+  errorFallback: string;
+  loadingMatches: string;
+  pickMatch: string;
+  analyzingMatch: string;
+  progressHeading: string;
+  progressLoading: string;
+  analyzeStretch: string;
+  refreshHistory: string;
+  periodLoading: string;
+  emptyMatches: string;
+  winBadge: string;
+  lossBadge: string;
+  heroLabel: (heroId: number) => string;
+  steamIdLabel: string;
+  steamIdPlaceholder: string;
+  loadMatches: string;
+  exposeHint: string;
+  severityLabels: { strength: string; major: string; minor: string };
+  whyHappened: string;
+  whatToChange: string;
+  nextGameFocus: string;
+  bracketAverage: string;
+  matchHeader: (matchId: number, role: string, bracket: string) => string;
+  bestStretch: string;
+  worstStretch: string;
+  periodHeading: (historyGames: number) => string;
+  gamesShort: (n: number) => string;
+  lobbyAvg: string;
+  bestLabel: (sample: number) => string;
+  worstLabel: (sample: number) => string;
+  developmentFocus: string;
+  dataCoverage: string;
+  noFocusYet: string;
+  dynamics: string;
+  storedGamesNote: (n: number) => string;
+  lastFocus: string;
+  verdictLabels: Record<FocusProgress["verdict"], string>;
+}
+
+const en: UiStrings = {
+  tagline: "Honest, post-match coaching for Dota 2.",
+  errorFallback: "Something went wrong — is the API running?",
+  loadingMatches: "Loading matches…",
+  pickMatch: "Pick a ranked match",
+  analyzingMatch: "Analyzing the match…",
+  progressHeading: "Progress",
+  progressLoading: "Looking at your recent games…",
+  analyzeStretch: "Analyze best vs worst stretch",
+  refreshHistory: "Refresh history & re-analyze",
+  periodLoading:
+    "Analyzing your ranked history… (first run ingests it and can take a moment)",
+  emptyMatches: "No parsed ranked matches found for this account yet.",
+  winBadge: "WIN",
+  lossBadge: "LOSS",
+  heroLabel: (heroId) => `Hero #${heroId}`,
+  steamIdLabel:
+    "Steam account ID, Steam64 ID, or profile URL (Steam/Dotabuff/STRATZ)",
+  steamIdPlaceholder: "e.g. 86745912 or steamcommunity.com/profiles/7656…",
+  loadMatches: "Load matches",
+  exposeHint:
+    "Your profile must have “Expose Public Match Data” enabled in Dota 2.",
+  severityLabels: {
+    strength: "went well",
+    major: "biggest fix",
+    minor: "worth a look",
+  },
+  whyHappened: "Why it happened",
+  whatToChange: "What to change",
+  nextGameFocus: "Next game focus",
+  bracketAverage: "(your bracket’s average)",
+  matchHeader: (matchId, role, bracket) =>
+    `Match ${matchId} · ${role} · ${bracket}`,
+  bestStretch: "Best stretch",
+  worstStretch: "Worst stretch",
+  periodHeading: (historyGames) =>
+    `Best vs worst stretch · last ${historyGames} ranked games`,
+  gamesShort: (n) => `${n} game${n === 1 ? "" : "s"}`,
+  lobbyAvg: "(lobby avg)",
+  bestLabel: (sample) => `best (${sample} games):`,
+  worstLabel: (sample) => `worst (${sample} games):`,
+  developmentFocus: "Development focus",
+  dataCoverage: "Data coverage",
+  noFocusYet: "No trackable focus yet — generate your first match report.",
+  dynamics: "Trend",
+  storedGamesNote: (n) => `${n} stored ranked games. Correlations, not causes.`,
+  lastFocus: "Last focus",
+  verdictLabels: {
+    holding: "holding",
+    "not-holding": "not yet",
+    "insufficient-data": "too few games",
+  },
+};
+
+const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
+
+const uk: UiStrings = {
+  tagline: "Чесний пост-матч коучинг для Dota 2.",
+  errorFallback: "Щось пішло не так — чи запущений API?",
+  loadingMatches: "Завантажую матчі…",
+  pickMatch: "Вибери ранкед-матч",
+  analyzingMatch: "Аналізую матч…",
+  progressHeading: "Прогрес",
+  progressLoading: "Дивлюсь на твої останні ігри…",
+  analyzeStretch: "Порівняти найкращий і найгірший відрізки",
+  refreshHistory: "Оновити історію і перерахувати",
+  periodLoading:
+    "Аналізую твою ранкед-історію… (перший запуск завантажує її і може тривати довше)",
+  emptyMatches: "Для цього акаунта поки не знайдено розпарсених ранкед-матчів.",
+  winBadge: "Перемога",
+  lossBadge: "Поразка",
+  heroLabel: (heroId) => `Герой #${heroId}`,
+  steamIdLabel:
+    "Steam ID, Steam64 ID або посилання на профіль (Steam/Dotabuff/STRATZ)",
+  steamIdPlaceholder: "напр. 86745912 або steamcommunity.com/profiles/7656…",
+  loadMatches: "Завантажити матчі",
+  exposeHint: "У профілі Dota 2 має бути ввімкнено «Expose Public Match Data».",
+  severityLabels: {
+    strength: "вдалося",
+    major: "головний фікс",
+    minor: "варто глянути",
+  },
+  whyHappened: "Чому це сталось",
+  whatToChange: "Що змінити",
+  nextGameFocus: "Фокус на наступну гру",
+  bracketAverage: "(середнє твого брекету)",
+  matchHeader: (matchId, role, bracket) =>
+    `Матч ${matchId} · ${role} · ${bracket}`,
+  bestStretch: "Найкращий відрізок",
+  worstStretch: "Найгірший відрізок",
+  periodHeading: (historyGames) =>
+    `Найкращий проти найгіршого відрізка · останні ${historyGames} ранкед-ігор`,
+  gamesShort: (n) => `${n} ${ukGames(n)}`,
+  lobbyAvg: "(середнє лобі)",
+  bestLabel: (sample) => `найкращий (${sample} ${ukGames(sample)}):`,
+  worstLabel: (sample) => `найгірший (${sample} ${ukGames(sample)}):`,
+  developmentFocus: "Фокус розвитку",
+  dataCoverage: "Покриття даних",
+  noFocusYet:
+    "Ще немає фокуса, який можна відстежувати — згенеруй перший звіт по матчу.",
+  dynamics: "Динаміка",
+  storedGamesNote: (n) =>
+    `${n} збережених ранкед-ігор. Це кореляції, не причини.`,
+  lastFocus: "Минулий фокус",
+  verdictLabels: {
+    holding: "тримаєш",
+    "not-holding": "поки ні",
+    "insufficient-data": "замало ігор",
+  },
+};
+
+export const ui: Record<Locale, UiStrings> = { en, uk };
+
+/** Date-formatting locale for toLocaleDateString and friends. */
+export const dateLocale = (locale: Locale): string =>
+  locale === "uk" ? "uk-UA" : "en-GB";
+
+const STORAGE_KEY = "dotacoach.locale";
+/** The product default (SPEC-0007): first users read Ukrainian. */
+const DEFAULT_LOCALE: Locale = "uk";
+
+function readStoredLocale(): Locale {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw === "en" || raw === "uk" ? raw : DEFAULT_LOCALE;
+  } catch {
+    return DEFAULT_LOCALE;
+  }
+}
+
+interface LocaleContextValue {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+}
+
+const LocaleContext = createContext<LocaleContextValue>({
+  locale: DEFAULT_LOCALE,
+  setLocale: () => undefined,
+});
+
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>(readStoredLocale);
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Private-mode storage failures just cost persistence, not the toggle.
+    }
+  }, []);
+  const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
+  return (
+    <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
+  );
+}
+
+export function useLocale(): LocaleContextValue {
+  return useContext(LocaleContext);
+}
+
+/** The dictionary for the active locale. */
+export function useUiStrings(): UiStrings {
+  return ui[useContext(LocaleContext).locale];
+}

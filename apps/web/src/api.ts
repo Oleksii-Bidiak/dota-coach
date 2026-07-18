@@ -1,4 +1,5 @@
 import type {
+  Locale,
   MatchSummary,
   PeriodReport,
   ProgressReport,
@@ -106,6 +107,7 @@ export async function fetchRecentMatches(
 export async function requestReport(
   steamAccountId: number,
   matchId: number,
+  locale: Locale,
 ): Promise<Report> {
   const data = await authedRequest<{ report: Report }>(
     steamAccountId,
@@ -113,7 +115,7 @@ export async function requestReport(
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ steamAccountId, matchId }),
+      body: JSON.stringify({ steamAccountId, matchId, locale }),
     },
   );
   return data.report;
@@ -122,17 +124,18 @@ export async function requestReport(
 /** Focus follow-through + stat deltas (SPEC-0006). */
 export async function fetchProgress(
   steamAccountId: number,
+  locale: Locale,
 ): Promise<ProgressReport> {
   const data = await authedRequest<{ progress: ProgressReport }>(
     steamAccountId,
-    `/api/players/${steamAccountId}/progress`,
+    `/api/players/${steamAccountId}/progress?locale=${locale}`,
   );
   return data.progress;
 }
 
 export async function requestPeriodReport(
   steamAccountId: number,
-  options: { refresh?: boolean } = {},
+  options: { refresh?: boolean; locale?: Locale } = {},
 ): Promise<PeriodReport> {
   const data = await authedRequest<{ report: PeriodReport }>(
     steamAccountId,
@@ -143,6 +146,7 @@ export async function requestPeriodReport(
       body: JSON.stringify({
         steamAccountId,
         refresh: options.refresh ?? false,
+        locale: options.locale,
         // getTimezoneOffset is UTC−local; the api wants minutes to ADD to UTC.
         timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
       }),

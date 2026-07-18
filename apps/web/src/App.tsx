@@ -13,12 +13,11 @@ import { PeriodReportView } from "./components/PeriodReportView";
 import { ProgressView } from "./components/ProgressView";
 import { ReportView } from "./components/ReportView";
 import { SteamIdForm } from "./components/SteamIdForm";
+import { LocaleProvider, useLocale, useUiStrings } from "./i18n";
 
 function ErrorNote({ error }: { error: unknown }) {
-  const message =
-    error instanceof ApiError
-      ? error.message
-      : "Something went wrong — is the API running?";
+  const t = useUiStrings();
+  const message = error instanceof ApiError ? error.message : t.errorFallback;
   return (
     <p
       role="alert"
@@ -29,7 +28,37 @@ function ErrorNote({ error }: { error: unknown }) {
   );
 }
 
-export function App() {
+/** УКР/ENG switch — chrome flips instantly, report text keeps its language. */
+function LocaleToggle() {
+  const { locale, setLocale } = useLocale();
+  return (
+    <div
+      role="group"
+      aria-label="Мова / Language"
+      className="flex gap-1 rounded-lg border border-slate-700 p-0.5 text-xs font-semibold"
+    >
+      {(["uk", "en"] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={locale === option}
+          onClick={() => setLocale(option)}
+          className={`rounded px-2 py-1 uppercase transition ${
+            locale === option
+              ? "bg-slate-700 text-white"
+              : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          {option === "uk" ? "укр" : "eng"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AppContent() {
+  const t = useUiStrings();
+  const { locale } = useLocale();
   const [steamAccountId, setSteamAccountId] = useState<number | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
   // null = not requested; refresh increments run and forces a re-ingest.
@@ -47,16 +76,18 @@ export function App() {
   // A report is deterministic for a given match, so useQuery (cached per
   // match, no refetch churn) fits better than a mutation. 4xx answers are
   // final — retrying them would only spend vendor quota.
+  // Locale is part of the key: a stored report is served as-is, but a FRESH
+  // match generates in the active language.
   const report = useQuery({
-    queryKey: ["report", steamAccountId, selectedMatchId],
-    queryFn: () => requestReport(steamAccountId!, selectedMatchId!),
+    queryKey: ["report", steamAccountId, selectedMatchId, locale],
+    queryFn: () => requestReport(steamAccountId!, selectedMatchId!, locale),
     enabled: steamAccountId !== null && selectedMatchId !== null,
     retry: false,
   });
 
   const progress = useQuery({
-    queryKey: ["progress", steamAccountId],
-    queryFn: () => fetchProgress(steamAccountId!),
+    queryKey: ["progress", steamAccountId, locale],
+    queryFn: () => fetchProgress(steamAccountId!, locale),
     enabled: steamAccountId !== null,
     retry: false,
   });
@@ -69,20 +100,24 @@ export function App() {
   }, [reportUpdatedAt, refetchProgress]);
 
   const period = useQuery({
-    queryKey: ["period", steamAccountId, periodRun?.run],
+    queryKey: ["period", steamAccountId, periodRun?.run, locale],
     queryFn: () =>
-      requestPeriodReport(steamAccountId!, { refresh: periodRun!.refresh }),
+      requestPeriodReport(steamAccountId!, {
+        refresh: periodRun!.refresh,
+        locale,
+      }),
     enabled: steamAccountId !== null && periodRun !== null,
     retry: false,
   });
 
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-slate-100">
-      <header>
-        <h1 className="text-2xl font-semibold">DotaCoach</h1>
-        <p className="mt-1 text-slate-400">
-          Honest, post-match coaching for Dota 2.
-        </p>
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">DotaCoach</h1>
+          <p className="mt-1 text-slate-400">{t.tagline}</p>
+        </div>
+        <LocaleToggle />
       </header>
 
       <SteamIdForm
@@ -94,11 +129,13 @@ export function App() {
       />
 
       {matches.isError && <ErrorNote error={matches.error} />}
-      {matches.isLoading && <p className="text-slate-400">Loading matches…</p>}
+      {matches.isLoading && (
+        <p className="text-slate-400">{t.loadingMatches}</p>
+      )}
       {matches.isSuccess && (
         <section aria-label="Match picker" className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            Pick a ranked match
+            {t.pickMatch}
           </h2>
           <MatchList
             matches={matches.data}
@@ -114,11 +151,11 @@ export function App() {
           className="flex flex-col gap-3 border-t border-slate-800 pt-6"
         >
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            Прогрес
+            {t.progressHeading}
           </h2>
           {progress.isError && <ErrorNote error={progress.error} />}
           {progress.isLoading && (
-            <p className="text-slate-400">Дивлюсь на твої останні ігри…</p>
+            <p className="text-slate-400">{t.progressLoading}</p>
           )}
           {progress.isSuccess && <ProgressView progress={progress.data} />}
         </section>
@@ -126,7 +163,7 @@ export function App() {
 
       {report.isError && <ErrorNote error={report.error} />}
       {report.isLoading && selectedMatchId !== null && (
-        <p className="text-slate-400">Analyzing the match…</p>
+        <p className="text-slate-400">{t.analyzingMatch}</p>
       )}
       {report.isSuccess && <ReportView report={report.data} />}
 
@@ -147,7 +184,7 @@ export function App() {
               disabled={period.isLoading}
               className="rounded-lg bg-slate-700 px-4 py-2 font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Analyze best vs worst stretch
+              {t.analyzeStretch}
             </button>
             {period.isSuccess && (
               <button
@@ -160,20 +197,25 @@ export function App() {
                 }
                 className="text-sm text-slate-400 underline-offset-2 hover:underline"
               >
-                Refresh history & re-analyze
+                {t.refreshHistory}
               </button>
             )}
           </div>
           {period.isError && <ErrorNote error={period.error} />}
           {period.isLoading && (
-            <p className="text-slate-400">
-              Analyzing your ranked history… (first run ingests it and can take
-              a moment)
-            </p>
+            <p className="text-slate-400">{t.periodLoading}</p>
           )}
           {period.isSuccess && <PeriodReportView report={period.data} />}
         </section>
       )}
     </main>
+  );
+}
+
+export function App() {
+  return (
+    <LocaleProvider>
+      <AppContent />
+    </LocaleProvider>
   );
 }

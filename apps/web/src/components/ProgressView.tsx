@@ -1,5 +1,6 @@
 import { describeStatDelta, type ProgressReport } from "@dotacoach/core";
 
+import { useLocale, useUiStrings } from "../i18n";
 import { FocusProgressCard } from "./FocusProgressCard";
 
 /**
@@ -8,13 +9,14 @@ import { FocusProgressCard } from "./FocusProgressCard";
  * sample sizes and stops there.
  */
 export function ProgressView({ progress }: { progress: ProgressReport }) {
+  const t = useUiStrings();
+  const { locale } = useLocale();
   // The landmark + heading live in the App section that renders this.
   return (
     <div className="flex flex-col gap-3">
       {progress.focusState === "no-focus" ? (
         <p className="rounded-lg border border-slate-800 bg-slate-900/50 p-4 text-slate-400">
-          Ще немає фокуса, який можна відстежувати — згенеруй перший звіт по
-          матчу.
+          {t.noFocusYet}
         </p>
       ) : (
         progress.focusProgress !== undefined && (
@@ -25,12 +27,12 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
       {progress.statDeltas.length > 0 && (
         <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-            Динаміка
+            {t.dynamics}
           </h3>
           <ul className="mt-2 flex flex-col gap-1">
             {progress.statDeltas.map((delta) => (
               <li key={delta.metricId} className="text-sm text-slate-300">
-                {describeStatDelta(delta)}
+                {describeStatDelta(delta, locale)}
               </li>
             ))}
           </ul>
@@ -41,8 +43,7 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
         <p className="text-sm text-slate-500">{progress.dataCoverage}</p>
       )}
       <p className="text-xs text-slate-600">
-        {progress.historyGames} збережених ранкед-ігор. Це кореляції, не
-        причини.
+        {t.storedGamesNote(progress.historyGames)}
       </p>
     </div>
   );
