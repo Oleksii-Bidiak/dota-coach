@@ -271,6 +271,94 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
   });
 });
 
+describe("SPEC-0007 — Ukrainian catalog twins", () => {
+  const ukCtx = (overrides: Partial<DetectorContext> = {}): DetectorContext =>
+    makeCtx({ locale: "uk", ...overrides });
+
+  it("renders laning deaths in Ukrainian with the same numbers and clocks", () => {
+    const finding = laningDeaths(makePlayer(), ukCtx());
+    expect(finding?.insight.title).toBe(
+      "Лінія програлася на таймері відродження",
+    );
+    expect(finding?.insight.evidence).toBe(
+      "3 смерті до 10:00 (о 4:10, 6:20, 9:05).",
+    );
+    expect(finding?.focus?.text).toBe(
+      "Щонайбільше 1 смерть до позначки 10:00 наступної гри.",
+    );
+    // Structure is locale-invariant: same metric id, comparator, target.
+    expect(finding?.focus?.metricId).toBe("laningDeaths");
+    expect(finding?.focus?.target).toBe(1);
+  });
+
+  it("keeps English hero names inside Ukrainian evidence and lessons", () => {
+    const attributedDeaths = [
+      { timeSeconds: 250, killerHeroId: 106, fromRotation: true },
+      { timeSeconds: 380, killerHeroId: 106, fromRotation: true },
+      { timeSeconds: 545, killerHeroId: 8 },
+    ];
+    const coaching = laningDeaths(makePlayer(), ukCtx({ attributedDeaths }));
+    expect(coaching?.insight.lesson?.why).toContain("Ember Spirit");
+    expect(coaching?.insight.lesson?.why).toContain("смертей до 10:00");
+
+    const observed = laningDeaths(
+      makePlayer(),
+      ukCtx({
+        attributedDeaths: [
+          { timeSeconds: 250, killerHeroId: 106, fromRotation: true },
+          { timeSeconds: 380, killerHeroId: 8 },
+          { timeSeconds: 545, killerHeroId: 8 },
+        ],
+      }),
+    );
+    expect(observed?.insight.evidence).toContain("Вбивали: Juggernaut ×2");
+  });
+
+  it("keeps English bracket names and metric shorthands in Ukrainian evidence", () => {
+    const farm = farmSpeed(makePlayer(), ukCtx());
+    expect(farm?.insight.evidence).toContain("legend");
+    expect(farm?.insight.evidence).toContain("GPM");
+    expect(farm?.insight.evidence).toContain("412");
+    const deaths = deathsTotal(makePlayer({ deaths: 10 }), ukCtx());
+    expect(deaths?.insight.evidence).toBe(
+      "10 смертей проти ~7 у середньому для legend на цьому герої.",
+    );
+  });
+
+  it("uses Ukrainian 3-form plurals in evidence", () => {
+    // 2 deaths → "смерті" (few); the en fixture's 3 deaths → "смерті" too,
+    // so pin the 1-death path via deathsTotal's benchmark (7 → "смертей").
+    const finding = deathsTotal(makePlayer({ deaths: 10 }), ukCtx());
+    expect(finding?.focus?.text).toBe("Щонайбільше 7 смертей наступної гри.");
+  });
+
+  it("carries zero advice in Ukrainian observation text (rule 3 sweep)", () => {
+    const findings = [
+      laningDeaths(makePlayer(), ukCtx()),
+      laningDeaths(makePlayer({ deathTimes: [1200, 1800] }), ukCtx()),
+      laningLastHits(makePlayer({ lastHitsAtTen: 32 }), ukCtx()),
+      laningLastHits(makePlayer({ lastHitsAtTen: 60 }), ukCtx()),
+      farmSpeed(makePlayer(), ukCtx()),
+      xpDevelopment(makePlayer(), ukCtx()),
+      deathsTotal(makePlayer({ deaths: 10 }), ukCtx()),
+      killParticipation(makePlayer({ kills: 4, assists: 6 }), ukCtx()),
+      impHeadline(makePlayer({ imp: -18 }), ukCtx()),
+      supportVision(
+        makePlayer({ observerWardsPlaced: 2 }),
+        ukCtx({ role: "pos5" }),
+      ),
+    ].filter((f): f is Finding => f !== undefined);
+    expect(findings.length).toBe(10);
+    for (const { insight, focus } of findings) {
+      const text =
+        `${insight.title} ${insight.evidence} ${focus?.text ?? ""}`.toLowerCase();
+      for (const phrase of OBSERVATION_ADVICE_BLACKLIST) {
+        expect(text).not.toContain(phrase);
+      }
+    }
+  });
+});
+
 describe("supportVision", () => {
   const asSupport = makeCtx({ role: "pos5" });
 

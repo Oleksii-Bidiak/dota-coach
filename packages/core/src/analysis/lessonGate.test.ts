@@ -292,3 +292,56 @@ describe("sanitizeReportLessons (production degradation, founder decision 2026-0
     );
   });
 });
+
+describe("SPEC-0007 — locale of the sanitize rebuild", () => {
+  it("rebuilds the narrative in the report's own locale", () => {
+    const report: Report = {
+      matchId: 1,
+      role: "pos1",
+      bracket: "legend",
+      locale: "uk",
+      narrative: "Наратив зі зламаним інсайтом, який має бути перебудований.",
+      narrativeSource: "llm",
+      insights: [
+        {
+          id: "macro.deaths",
+          phase: "macro",
+          severity: "major",
+          kind: "coaching",
+          title: "Смерті годували темп ворога",
+          evidence: "10 смертей проти ~7 у середньому для legend на цьому герої.",
+          // no lesson → rule 1 violation → downgraded to observation
+          timestamps: [],
+        },
+      ],
+    };
+    const { report: sanitized, violations } = sanitizeReportLessons(report);
+    expect(violations.length).toBeGreaterThan(0);
+    expect(sanitized.narrative).toContain("Головне спостереження:");
+    expect(sanitized.locale).toBe("uk");
+  });
+
+  it("treats a report without a locale as English (pre-SPEC-0007 rows)", () => {
+    const report: Report = {
+      matchId: 1,
+      role: "pos1",
+      bracket: "legend",
+      narrative: "Old stored narrative that will be rebuilt by the gate.",
+      narrativeSource: "llm",
+      insights: [
+        {
+          id: "macro.deaths",
+          phase: "macro",
+          severity: "major",
+          kind: "coaching",
+          title: "Deaths fed the enemy's tempo",
+          evidence: "10 deaths vs ~7 average for legend on this hero.",
+          timestamps: [],
+        },
+      ],
+    };
+    const { report: sanitized } = sanitizeReportLessons(report);
+    expect(sanitized.narrative).toContain("The biggest observation:");
+    expect(sanitized.locale).toBeUndefined();
+  });
+});

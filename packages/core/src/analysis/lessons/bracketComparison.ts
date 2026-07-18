@@ -1,6 +1,8 @@
 import type { Bracket } from "../../domain/player";
 import { bracketPairLabel, bracketPairUp } from "../../domain/player";
 import type { Lesson } from "../../domain/report";
+import { lessonMessages } from "../../i18n/lessons";
+import type { Locale } from "../../i18n/locale";
 import type { HeroBenchmark } from "../benchmark";
 
 /** Both aggregates need this many matches behind them (SPEC-0005 §3). */
@@ -23,6 +25,7 @@ export function bracketComparisonLesson(
   bracket: Bracket,
   ownBenchmark: HeroBenchmark | undefined,
   higherBenchmark: HeroBenchmark | undefined,
+  locale: Locale = "en",
 ): Lesson | undefined {
   const higherPair = bracketPairUp(bracket);
   if (higherPair === undefined) return undefined; // top pair — silence
@@ -57,12 +60,18 @@ export function bracketComparisonLesson(
   // No thousands separators: "n=4210" — a comma would break the narrative
   // gate's number tracing when the LLM rephrases the token.
   const higherLabel = bracketPairLabel(higherPair);
+  const m = lessonMessages[locale];
   return {
-    why:
-      `${higherLabel} players average ${higherAvg.toFixed(1)} deaths on this hero ` +
-      `(n=${higherSample}) vs ${ownAvg.toFixed(1)} in your ${bracketPairLabel(bracket)} pair ` +
-      `(n=${ownSample}) — you finished with ${playerDeaths}.`,
-    action: `Finish with at most ${target} deaths next game — the ${higherLabel} average on this hero.`,
+    why: m.bracketComparisonWhy(
+      higherLabel,
+      higherAvg.toFixed(1),
+      higherSample,
+      bracketPairLabel(bracket),
+      ownAvg.toFixed(1),
+      ownSample,
+      playerDeaths,
+    ),
+    action: m.bracketComparisonAction(target, higherLabel),
     source: "bracket-comparison",
   };
 }

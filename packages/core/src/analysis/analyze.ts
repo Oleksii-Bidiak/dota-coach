@@ -1,6 +1,8 @@
 import type { Match, PlayerPerformance } from "../domain/match";
 import { bracketPairUp, type Bracket, type Role } from "../domain/player";
 import type { CoachInsight, GameFocus, Report } from "../domain/report";
+import { analyzeMessages } from "../i18n/analyze";
+import type { Locale } from "../i18n/locale";
 import type { HeroBenchmark } from "./benchmark";
 import { DETECTORS, type DetectorContext, type Finding } from "./detectors";
 import { attributeDeaths } from "./lessons/deathAttribution";
@@ -19,6 +21,12 @@ export interface AnalyzeMatchInput {
    * omit when unavailable or the player is already in the top pair.
    */
   higherBenchmark?: HeroBenchmark;
+  /**
+   * Language of every rendered string (SPEC-0007). Defaults to "en" so the
+   * catalog extraction stayed a zero-behavior change; the API supplies the
+   * product default ("uk") explicitly.
+   */
+  locale?: Locale;
 }
 
 /** Typed failure the API maps to its error envelope. */
@@ -45,6 +53,7 @@ const MAX_STRENGTHS = 2;
 export function analyzeMatch(input: AnalyzeMatchInput): Report {
   const { match, steamAccountId, bracket, role, benchmark, higherBenchmark } =
     input;
+  const locale = input.locale ?? "en";
 
   // The api's report service resolves the player too — this deliberately
   // repeats the check because core is a public pure function that can't
@@ -85,6 +94,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     durationSeconds: match.durationSeconds,
     bracket,
     role,
+    locale,
     benchmark,
     teamKills: match.players
       .filter((p) => p.isRadiant === player.isRadiant)
@@ -98,7 +108,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
   );
 
   if (!findings.some((f) => f.insight.severity === "strength")) {
-    findings.push(fallbackStrength(player, match));
+    findings.push(fallbackStrength(player, match, locale));
   }
 
   // The 4–7 floor is judged on the FINAL selection (the strength cap trims
@@ -107,7 +117,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
   // function must never do (spec 0001).
   let insights = selectInsights(findings);
   if (insights.length < MIN_INSIGHTS) {
-    findings.push(coverageNote(player, benchmark));
+    findings.push(coverageNote(player, benchmark, locale));
     insights = selectInsights(findings);
   }
   const focus = pickFocus(findings, insights);
@@ -116,7 +126,8 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     matchId: match.matchId,
     role,
     bracket,
-    narrative: buildNarrative(insights, focus),
+    locale,
+    narrative: buildNarrative(insights, focus, locale),
     // The api swaps in the LLM phrasing when the groundedness gate passes.
     narrativeSource: "template",
     insights,
@@ -190,15 +201,21 @@ function pickFocus(
  * Every report leads with something real that went well. When no detector
  * found a strength, fall back to a factual one — never an invented number.
  */
-function fallbackStrength(player: PlayerPerformance, match: Match): Finding {
+function fallbackStrength(
+  player: PlayerPerformance,
+  match: Match,
+  locale: Locale,
+): Finding {
+  const m = analyzeMessages[locale];
+  const clock = formatMatchClock(match.durationSeconds);
   const insight: CoachInsight = player.won
     ? {
         id: "macro.victory",
         phase: "macro",
         severity: "strength",
         kind: "observation",
-        title: "You closed it out",
-        evidence: `Victory in ${formatMatchClock(match.durationSeconds)}.`,
+        title: m.victoryTitle,
+        evidence: m.victoryEvidence(clock),
         timestamps: [],
       }
     : {
@@ -206,8 +223,8 @@ function fallbackStrength(player: PlayerPerformance, match: Match): Finding {
         phase: "macro",
         severity: "strength",
         kind: "observation",
-        title: "You kept playing for the win",
-        evidence: `${player.kills} kills and ${player.assists} assists over ${formatMatchClock(match.durationSeconds)}.`,
+        title: m.persistenceTitle,
+        evidence: m.persistenceEvidence(player.kills, player.assists, clock),
         timestamps: [],
       };
   return { insight };
@@ -217,26 +234,25 @@ function fallbackStrength(player: PlayerPerformance, match: Match): Finding {
 function coverageNote(
   player: PlayerPerformance,
   benchmark: HeroBenchmark | undefined,
+  locale: Locale,
 ): Finding {
+  const m = analyzeMessages[locale];
   const gaps: string[] = [];
-  if (player.deathTimes === undefined) gaps.push("death timings");
-  if (player.lastHitsAtTen === undefined) gaps.push("last hits at 10:00");
-  if (player.imp === undefined) gaps.push("IMP");
-  if (benchmark === undefined) gaps.push("bracket benchmarks");
+  if (player.deathTimes === undefined) gaps.push(m.gapDeathTimings);
+  if (player.lastHitsAtTen === undefined) gaps.push(m.gapLastHitsAtTen);
+  if (player.imp === undefined) gaps.push(m.gapImp);
+  if (benchmark === undefined) gaps.push(m.gapBracketBenchmarks);
   return {
     insight: {
       id: "macro.data-coverage",
       phase: "macro",
       severity: "minor",
       kind: "observation",
-      title:
-        gaps.length > 0
-          ? "Limited data for this match"
-          : "No standout gaps in this match",
+      title: gaps.length > 0 ? m.limitedDataTitle : m.noGapsTitle,
       evidence:
         gaps.length > 0
-          ? `Unavailable from the data source for this match: ${gaps.join(", ")}.`
-          : "All tracked metrics sat inside the normal range for your bracket.",
+          ? m.limitedDataEvidence(gaps.join(", "))
+          : m.noGapsEvidence,
       timestamps: [],
     },
   };
@@ -253,7 +269,9 @@ function coverageNote(
 export function buildNarrative(
   insights: CoachInsight[],
   focus: GameFocus | undefined,
+  locale: Locale = "en",
 ): string {
+  const m = analyzeMessages[locale];
   const strength = insights.find((i) => i.severity === "strength");
   const problem =
     insights.find((i) => i.severity === "major") ??
@@ -265,18 +283,16 @@ export function buildNarrative(
   }
   if (problem !== undefined) {
     sentences.push(
-      `The biggest observation: ${problem.title.toLowerCase()}. ${problem.evidence}`,
+      m.biggestObservation(problem.title.toLowerCase(), problem.evidence),
     );
     if (problem.kind === "coaching" && problem.lesson !== undefined) {
       sentences.push(`${problem.lesson.why} ${problem.lesson.action}`);
     }
   } else {
-    sentences.push(
-      "No major gaps stood out from the data available for this match.",
-    );
+    sentences.push(m.noMajorGaps);
   }
   if (focus !== undefined) {
-    sentences.push(`Next game: ${focus.text}`);
+    sentences.push(m.nextGame(focus.text));
   }
   return sentences.join(" ");
 }

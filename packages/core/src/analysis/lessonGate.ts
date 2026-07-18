@@ -201,7 +201,9 @@ export function sanitizeReportLessons(report: Report): {
     ...report,
     insights,
     focus,
-    narrative: buildNarrative(insights, focus),
+    // The report's own locale drives the rebuild — pre-SPEC-0007 rows have
+    // none and are English by definition.
+    narrative: buildNarrative(insights, focus, report.locale ?? "en"),
     narrativeSource: "template",
   };
   return { report: sanitized, violations: first.violations };

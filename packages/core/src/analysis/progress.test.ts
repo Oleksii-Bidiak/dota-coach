@@ -212,7 +212,8 @@ describe("progress phrasing (statistical hygiene)", () => {
     return [
       describeFocusProgress(holding),
       describeFocusProgress(thin),
-      ...deltas.map(describeStatDelta),
+      // Explicit lambda: point-free map would pass the index as the locale.
+      ...deltas.map((delta) => describeStatDelta(delta)),
     ];
   };
 
@@ -237,5 +238,70 @@ describe("progress phrasing (statistical hygiene)", () => {
     );
     // ...but not inside an ordinary word that merely contains one.
     expect(findCausalConnective("Боротьба за руну")).toBeUndefined();
+  });
+});
+
+describe("SPEC-0007 — Ukrainian progress phrasing", () => {
+  it("renders the verdict line in Ukrainian with counts and median", () => {
+    const progress = computeFocusProgress(
+      deathsFocus,
+      FOCUS_MATCH_ID,
+      history([3, 5, 8, 4, 9, 5]),
+      "uk",
+    );
+    const line = describeFocusProgress(progress, "uk");
+    expect(line).toContain("Твій минулий фокус:");
+    expect(line).toContain("тримаєш");
+    expect(line).toContain("4 з 6 ігор");
+    expect(line).toContain("медіана 5 — смерті");
+  });
+
+  it("uses 3-form plurals for the games-needed count", () => {
+    // 5 games short → "ігор"; 4 short → "гри"; 1 short → "гра".
+    const short = (played: number[]): string =>
+      describeFocusProgress(
+        computeFocusProgress(deathsFocus, FOCUS_MATCH_ID, history(played), "uk"),
+        "uk",
+      );
+    expect(short([])).toContain("Ще 5 ігор");
+    expect(short([3])).toContain("Ще 4 гри");
+    expect(short([3, 4, 5, 3])).toContain("Ще 1 гра");
+  });
+
+  it("renders coverage notes in Ukrainian and counts only games with data", () => {
+    const progress = computeFocusProgress(
+      deathsFocus,
+      FOCUS_MATCH_ID,
+      [
+        ...history([3, 4, 5, 3, 4, 5]),
+        makeFacts(7, { deaths: undefined }),
+      ],
+      "uk",
+    );
+    expect(progress.dataCoverage).toBe(
+      "1 з 7 ігор після фокуса не мають даних «смерті» і не рахуються",
+    );
+    const missing = computeFocusProgress(
+      { ...deathsFocus, metricId: "wardsPer10" },
+      FOCUS_MATCH_ID,
+      history([3]),
+      "uk",
+    );
+    expect(missing.dataCoverage).toContain("поки не виводиться");
+  });
+
+  it("renders stat deltas in Ukrainian without causal connectives", () => {
+    const deltas = computeStatDeltas(
+      [7, 8, 6, 7, 9, 7, 6, 7, 8, 7, 5, 4, 6, 5, 5, 3, 5, 6, 4, 5].map(
+        (deaths, i) => makeFacts(i + 1, { deaths }),
+      ),
+    );
+    expect(deltas.length).toBeGreaterThan(0);
+    for (const delta of deltas) {
+      const line = describeStatDelta(delta, "uk");
+      expect(line).toContain("медіана");
+      expect(line).toMatch(/\d+ і \d+/);
+      expect(findCausalConnective(line)).toBeUndefined();
+    }
   });
 });

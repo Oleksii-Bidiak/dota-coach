@@ -275,3 +275,57 @@ describe("analyzeMatch — typed failures", () => {
     ).toThrowError(AnalysisError);
   });
 });
+
+describe("analyzeMatch — Ukrainian locale (SPEC-0007)", () => {
+  function analyzeUk() {
+    return analyzeMatch({
+      match: makeMatch(),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+      locale: "uk",
+    });
+  }
+
+  it("stamps the report locale and renders the narrative in Ukrainian", () => {
+    const report = analyzeUk();
+    expect(report.locale).toBe("uk");
+    expect(report.narrative).toContain("Головне спостереження:");
+    expect(report.narrative).toContain("Наступна гра:");
+    // Cyrillic prose, but bracket names and metric shorthands stay English.
+    expect(report.narrative).toMatch(/[а-яіїєґ]/i);
+  });
+
+  it("defaults to English with the locale stamped, when no locale is given", () => {
+    const report = analyzeMatch({
+      match: makeMatch(),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+    expect(report.locale).toBe("en");
+    expect(report.narrative).toContain("The biggest observation:");
+  });
+
+  it("renders the coverage-note gaps in Ukrainian on a thin payload", () => {
+    const target = makePlayer({
+      deathTimes: undefined,
+      lastHitsAtTen: undefined,
+      imp: undefined,
+      kills: 2,
+      assists: 3,
+    });
+    const report = analyzeMatch({
+      match: makeMatch(target),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      locale: "uk",
+    });
+    const note = report.insights.find((i) => i.id === "macro.data-coverage");
+    expect(note?.evidence).toContain("таймінги смертей");
+    expect(note?.evidence).toContain("бенчмарки брекету");
+  });
+});

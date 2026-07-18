@@ -201,3 +201,36 @@ describe("laningKillersSummary — facts only", () => {
     expect(laningKillersSummary([{ timeSeconds: 252 }])).toBeUndefined();
   });
 });
+
+describe("SPEC-0007 — Ukrainian locale for §1 texts", () => {
+  const rotation = (timeSeconds: number, killerHeroId = 106) => ({
+    timeSeconds,
+    killerHeroId,
+    fromRotation: true as const,
+  });
+
+  it("renders the lesson why/action in Ukrainian with English hero names", () => {
+    const lesson = deathAttributionLesson(
+      [rotation(252), rotation(392), { timeSeconds: 545, killerHeroId: 8 }],
+      "uk",
+    );
+    expect(lesson?.why).toContain("2 з 3 смертей до 10:00");
+    expect(lesson?.why).toContain("Ember Spirit");
+    expect(lesson?.why).toContain("4:12");
+    expect(lesson?.action).toContain("обсервер");
+    expect(lesson?.action).toContain("2:00");
+  });
+
+  it("renders the killer summary in Ukrainian", () => {
+    expect(
+      laningKillersSummary(
+        [
+          { timeSeconds: 252, killerHeroId: 8 },
+          { timeSeconds: 392, killerHeroId: 106 },
+          { timeSeconds: 545, killerHeroId: 106 },
+        ],
+        "uk",
+      ),
+    ).toBe("Вбивали: Ember Spirit ×2, Juggernaut.");
+  });
+});

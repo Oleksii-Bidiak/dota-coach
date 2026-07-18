@@ -1,3 +1,4 @@
+import type { Locale } from "../i18n/locale";
 import type { Bracket, Role } from "./player";
 import type { FocusProgress } from "./progress";
 
@@ -96,6 +97,14 @@ export interface Report {
   matchId: number;
   role: Role;
   bracket: Bracket;
+  /**
+   * Language every rendered string in this report was generated in
+   * (SPEC-0007). OPTIONAL — reports persisted before the language switch
+   * lack it and are treated as "en" everywhere (`?? "en"`); the append-only
+   * reports table is never backfilled. A stored report keeps its language;
+   * `regenerate` produces a new row in the requested locale.
+   */
+  locale?: Locale;
   /** 3–5 sentences, leads with a strength. LLM-phrased when the groundedness gate passes, deterministic template otherwise. */
   narrative: string;
   narrativeSource: NarrativeSource;

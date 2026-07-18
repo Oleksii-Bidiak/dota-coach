@@ -1,6 +1,8 @@
 import type { PlayerPerformance } from "../domain/match";
 import type { Bracket, Role } from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
+import { detectorMessages } from "../i18n/detectors";
+import type { Locale } from "../i18n/locale";
 import { compareToBenchmark, type HeroBenchmark } from "./benchmark";
 import { bracketComparisonLesson } from "./lessons/bracketComparison";
 import {
@@ -15,6 +17,8 @@ export interface DetectorContext {
   durationSeconds: number;
   bracket: Bracket;
   role: Role;
+  /** Language every emitted string renders in (SPEC-0007); absent = "en". */
+  locale?: Locale;
   benchmark?: HeroBenchmark;
   /** Total kills by the player's team, for kill participation. */
   teamKills: number;
@@ -58,6 +62,7 @@ const isCore = (role: Role): role is "pos1" | "pos2" | "pos3" =>
 
 /** Deaths before 10:00, with timestamps — the classic "lane died to rotations". */
 export const laningDeaths: Detector = (player, ctx) => {
+  const m = detectorMessages[ctx.locale ?? "en"];
   const times = player.deathTimes;
   if (times === undefined) return undefined;
   const laning = times.filter((t) => phaseOf(t) === "laning");
@@ -68,13 +73,13 @@ export const laningDeaths: Detector = (player, ctx) => {
         phase: "laning",
         severity: "strength",
         kind: "observation",
-        title: "Deathless laning phase",
-        evidence: "No deaths before 10:00.",
+        title: m.deathlessLaningTitle,
+        evidence: m.deathlessLaningEvidence,
         timestamps: [],
       },
       // Hold-the-standard focus: the target is the player's own achieved 0.
       focus: {
-        text: "Keep the laning phase deathless again next game.",
+        text: m.deathlessLaningFocus,
         metricId: "laningDeaths",
         comparator: "<=",
         target: 0,
@@ -90,12 +95,12 @@ export const laningDeaths: Detector = (player, ctx) => {
   const lesson =
     ctx.attributedDeaths === undefined
       ? undefined
-      : deathAttributionLesson(ctx.attributedDeaths);
+      : deathAttributionLesson(ctx.attributedDeaths, ctx.locale);
   const killers =
     ctx.attributedDeaths === undefined
       ? undefined
-      : laningKillersSummary(ctx.attributedDeaths);
-  const evidence = `Died ${laning.length}× before 10:00 (at ${clocks}).`;
+      : laningKillersSummary(ctx.attributedDeaths, ctx.locale);
+  const evidence = m.laningDeathsEvidence(laning.length, clocks);
 
   return {
     insight: {
@@ -105,8 +110,8 @@ export const laningDeaths: Detector = (player, ctx) => {
       kind: lesson === undefined ? "observation" : "coaching",
       title:
         laning.length >= 3
-          ? "The lane was lost at the respawn timer"
-          : "Early deaths cost lane momentum",
+          ? m.laningDeathsTitleMajor
+          : m.laningDeathsTitleMinor,
       evidence:
         lesson === undefined && killers !== undefined
           ? `${evidence} ${killers}`
@@ -115,7 +120,7 @@ export const laningDeaths: Detector = (player, ctx) => {
       timestamps: laning,
     },
     focus: {
-      text: "Die at most once before the 10:00 mark next game.",
+      text: m.laningDeathsFocus,
       metricId: "laningDeaths",
       comparator: "<=",
       target: 1,
@@ -135,6 +140,7 @@ const CS_AT_TEN = {
 } as const;
 
 export const laningLastHits: Detector = (player, ctx) => {
+  const m = detectorMessages[ctx.locale ?? "en"];
   if (!isCore(ctx.role)) return undefined;
   const cs = player.lastHitsAtTen;
   if (cs === undefined) return undefined;
@@ -143,13 +149,13 @@ export const laningLastHits: Detector = (player, ctx) => {
   let title: string;
   if (cs < t.major) {
     severity = "major";
-    title = "Laning economy fell behind";
+    title = m.lastHitsTitleMajor;
   } else if (cs < t.minor) {
     severity = "minor";
-    title = "Last hits at 10:00 have room";
+    title = m.lastHitsTitleMinor;
   } else if (cs >= t.strength) {
     severity = "strength";
-    title = "Strong lane economy";
+    title = m.lastHitsTitleStrength;
   } else {
     return undefined;
   }
@@ -160,14 +166,14 @@ export const laningLastHits: Detector = (player, ctx) => {
       severity,
       kind: "observation",
       title,
-      evidence: `${cs} last hits by 10:00 as ${ctx.role}.`,
+      evidence: m.lastHitsEvidence(cs, ctx.role),
       timestamps: [],
     },
     focus:
       severity === "strength"
         ? undefined
         : {
-            text: `Hit ${t.strength} last hits by 10:00 next game.`,
+            text: m.lastHitsFocus(t.strength),
             metricId: "csAtTen",
             comparator: ">=",
             target: t.strength,
@@ -183,6 +189,7 @@ export const farmSpeed: Detector = (player, ctx) => {
     ctx.benchmark?.metrics.gpm,
   );
   if (delta === undefined) return undefined;
+  const m = detectorMessages[ctx.locale ?? "en"];
   let severity: CoachInsight["severity"];
   if (delta.deltaPct <= -20) severity = "major";
   else if (delta.deltaPct <= -10) severity = "minor";
@@ -195,11 +202,13 @@ export const farmSpeed: Detector = (player, ctx) => {
       phase: "mid",
       severity,
       kind: "observation",
-      title:
-        severity === "strength"
-          ? "Farm speed above your bracket"
-          : "Farm speed below your bracket",
-      evidence: `${player.goldPerMinute} GPM vs ~${bench} average for ${ctx.bracket} on this hero (${delta.deltaPct > 0 ? "+" : ""}${delta.deltaPct}%).`,
+      title: severity === "strength" ? m.farmTitleStrength : m.farmTitleDeficit,
+      evidence: m.farmEvidence(
+        player.goldPerMinute,
+        bench,
+        ctx.bracket,
+        delta.deltaPct,
+      ),
       metric: { value: player.goldPerMinute, benchmark: bench, unit: "GPM" },
       timestamps: [],
     },
@@ -207,7 +216,7 @@ export const farmSpeed: Detector = (player, ctx) => {
       severity === "strength"
         ? undefined
         : {
-            text: `Finish at or above ${bench} GPM next game.`,
+            text: m.farmFocus(bench),
             metricId: "gpm",
             comparator: ">=",
             target: bench,
@@ -226,6 +235,7 @@ export const xpDevelopment: Detector = (player, ctx) => {
     ctx.benchmark?.metrics.xpm,
   );
   if (delta === undefined || delta.deltaPct > -10) return undefined;
+  const m = detectorMessages[ctx.locale ?? "en"];
   const bench = Math.round(delta.benchmark);
   return {
     insight: {
@@ -233,8 +243,13 @@ export const xpDevelopment: Detector = (player, ctx) => {
       phase: "mid",
       severity: delta.deltaPct <= -20 ? "major" : "minor",
       kind: "observation",
-      title: "Level curve fell behind",
-      evidence: `${player.experiencePerMinute} XPM vs ~${bench} average for ${ctx.bracket} on this hero (${delta.deltaPct}%).`,
+      title: m.xpTitle,
+      evidence: m.xpEvidence(
+        player.experiencePerMinute,
+        bench,
+        ctx.bracket,
+        delta.deltaPct,
+      ),
       metric: {
         value: player.experiencePerMinute,
         benchmark: bench,
@@ -243,7 +258,7 @@ export const xpDevelopment: Detector = (player, ctx) => {
       timestamps: [],
     },
     focus: {
-      text: `Finish at or above ${bench} XPM next game.`,
+      text: m.xpFocus(bench),
       metricId: "xpm",
       comparator: ">=",
       target: bench,
@@ -258,6 +273,7 @@ export const deathsTotal: Detector = (player, ctx) => {
     ctx.benchmark?.metrics.deaths,
   );
   if (delta === undefined) return undefined;
+  const m = detectorMessages[ctx.locale ?? "en"];
   let severity: CoachInsight["severity"];
   if (delta.deltaPct >= 40) severity = "major";
   else if (delta.deltaPct >= 20) severity = "minor";
@@ -274,6 +290,7 @@ export const deathsTotal: Detector = (player, ctx) => {
           ctx.bracket,
           ctx.benchmark,
           ctx.higherBenchmark,
+          ctx.locale,
         );
   return {
     insight: {
@@ -282,10 +299,8 @@ export const deathsTotal: Detector = (player, ctx) => {
       severity,
       kind: lesson === undefined ? "observation" : "coaching",
       title:
-        severity === "strength"
-          ? "You gave the enemy very little"
-          : "Deaths fed the enemy's tempo",
-      evidence: `${player.deaths} deaths vs ~${bench} average for ${ctx.bracket} on this hero.`,
+        severity === "strength" ? m.deathsTitleStrength : m.deathsTitleDeficit,
+      evidence: m.deathsEvidence(player.deaths, bench, ctx.bracket),
       metric: { value: player.deaths, benchmark: bench, unit: "deaths" },
       lesson,
       timestamps: player.deathTimes ?? [],
@@ -294,7 +309,7 @@ export const deathsTotal: Detector = (player, ctx) => {
       severity === "strength"
         ? undefined
         : {
-            text: `Finish with at most ${bench} deaths next game.`,
+            text: m.deathsFocus(bench),
             metricId: "deaths",
             comparator: "<=",
             target: bench,
@@ -304,6 +319,7 @@ export const deathsTotal: Detector = (player, ctx) => {
 
 /** Share of the team's kills the player was part of. */
 export const killParticipation: Detector = (player, ctx) => {
+  const m = detectorMessages[ctx.locale ?? "en"];
   if (ctx.teamKills < 10) return undefined; // low-kill games make the ratio noise
   const involved = player.kills + player.assists;
   const share = involved / ctx.teamKills;
@@ -320,16 +336,20 @@ export const killParticipation: Detector = (player, ctx) => {
       kind: "observation",
       title:
         severity === "strength"
-          ? "You were in the fights that mattered"
-          : "The map moved without you",
-      evidence: `Part of ${involved} of the team's ${ctx.teamKills} kills (${Math.round(share * 100)}%).`,
+          ? m.killParticipationTitleStrength
+          : m.killParticipationTitleDeficit,
+      evidence: m.killParticipationEvidence(
+        involved,
+        ctx.teamKills,
+        Math.round(share * 100),
+      ),
       timestamps: [],
     },
     focus:
       severity === "strength"
         ? undefined
         : {
-            text: "Be part of at least half of your team's kills next game.",
+            text: m.killParticipationFocus,
             metricId: "killParticipation",
             comparator: ">=",
             target: 0.5,
@@ -338,7 +358,8 @@ export const killParticipation: Detector = (player, ctx) => {
 };
 
 /** STRATZ IMP headline — impact vs the model's expectation. Pair with evidence, never alone. */
-export const impHeadline: Detector = (player) => {
+export const impHeadline: Detector = (player, ctx) => {
+  const m = detectorMessages[ctx.locale ?? "en"];
   const imp = player.imp;
   if (imp === undefined) return undefined;
   if (imp >= 10) {
@@ -348,8 +369,8 @@ export const impHeadline: Detector = (player) => {
         phase: "macro",
         severity: "strength",
         kind: "observation",
-        title: "Above-expectation impact",
-        evidence: `IMP +${imp} for this match (STRATZ contribution score, −100..100).`,
+        title: m.impTitlePositive,
+        evidence: m.impEvidence(imp),
         timestamps: [],
       },
     };
@@ -361,8 +382,8 @@ export const impHeadline: Detector = (player) => {
         phase: "macro",
         severity: "minor",
         kind: "observation",
-        title: "Impact landed below expectation",
-        evidence: `IMP ${imp} for this match (STRATZ contribution score, −100..100).`,
+        title: m.impTitleNegative,
+        evidence: m.impEvidence(imp),
         timestamps: [],
       },
     };
@@ -372,6 +393,7 @@ export const impHeadline: Detector = (player) => {
 
 /** Observer wards per 10 minutes for supports. */
 export const supportVision: Detector = (player, ctx) => {
+  const m = detectorMessages[ctx.locale ?? "en"];
   if (isCore(ctx.role)) return undefined;
   const wards = player.observerWardsPlaced;
   if (wards === undefined || ctx.durationSeconds <= 0) return undefined;
@@ -388,17 +410,20 @@ export const supportVision: Detector = (player, ctx) => {
       severity,
       kind: "observation",
       title:
-        severity === "strength"
-          ? "The map stayed lit"
-          : "The team played blind",
-      evidence: `${wards} observer wards in ${formatMatchClock(ctx.durationSeconds)} (~${per10.toFixed(1)} per 10 min) as ${ctx.role}.`,
+        severity === "strength" ? m.visionTitleStrength : m.visionTitleDeficit,
+      evidence: m.visionEvidence(
+        wards,
+        formatMatchClock(ctx.durationSeconds),
+        per10.toFixed(1),
+        ctx.role,
+      ),
       timestamps: [],
     },
     focus:
       severity === "strength"
         ? undefined
         : {
-            text: "Place at least 2 observer wards every 10 minutes next game.",
+            text: m.visionFocus,
             metricId: "wardsPer10",
             comparator: ">=",
             target: 2,

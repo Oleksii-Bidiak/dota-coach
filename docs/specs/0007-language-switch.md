@@ -123,6 +123,11 @@ instruction, and legacy en reports flow through the same validators.
       text; with `locale: "en"` — English throughout. (route tests)
 - [ ] Extracting the en catalog changes no behavior: the pre-existing core
       test suite passes without edits in the extraction commit.
+      _[implemented as: one mechanical exception — `progress.test.ts` called
+      `.map(describeStatDelta)` point-free, and the new trailing `locale`
+      param would receive the array index; the call became an explicit
+      lambda. No assertion changed. Production code had no point-free call
+      sites (grepped).]_
 - [ ] `ukPlural` unit tests cover 1/2/4/5/11/14/21/111/112 → гра/гри/ігор.
 - [ ] uk twins exist for detector/narrative/period/progress/lesson formatters,
       asserting Ukrainian text with English hero and bracket-pair names inside.

@@ -9,6 +9,8 @@ import {
   type WindowFactorValue,
 } from "../domain/period";
 import { bracketFromRankTier, type Role } from "../domain/player";
+import type { Locale } from "../i18n/locale";
+import { periodMessages, type PeriodMessages } from "../i18n/period";
 import { LANING_END_SECONDS } from "./phases";
 
 /**
@@ -47,6 +49,8 @@ export interface PeriodAnalysisOptions {
    * the browser's offset). Without it the night-games split falls back to UTC.
    */
   timezoneOffsetMinutes?: number;
+  /** Language of every rendered string (SPEC-0007). Defaults to "en". */
+  locale?: Locale;
 }
 
 interface FactorResult {
@@ -110,7 +114,11 @@ function toWindow(
 // Factors (the pre-registered list — see PERIOD_FACTORS and SPEC-0002)
 // ---------------------------------------------------------------------------
 
-function heroPool(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
+function heroPool(
+  best: MatchFacts[],
+  worst: MatchFacts[],
+  m: PeriodMessages,
+): FactorOutcome {
   const describe = (
     facts: MatchFacts[],
   ): WindowFactorValue & {
@@ -124,7 +132,7 @@ function heroPool(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
     return {
       distinct: counts.size,
       topShare,
-      label: `${counts.size} heroes (top hero ${pct(topShare)} of games)`,
+      label: m.heroPoolLabel(counts.size, pct(topShare)),
       sample: facts.length,
     };
   };
@@ -132,29 +140,33 @@ function heroPool(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
   const w = describe(worst);
   const direction =
     b.distinct === w.distinct
-      ? `top-hero focus was ${pct(b.topShare)} vs ${pct(w.topShare)}`
+      ? m.heroPoolDirectionEqual(pct(b.topShare), pct(w.topShare))
       : b.distinct < w.distinct
-        ? "the winning stretch ran on a narrower hero pool"
-        : "the winning stretch actually used more heroes";
+        ? m.heroPoolDirectionNarrower
+        : m.heroPoolDirectionWider;
   return {
     result: {
       finding: {
         factor: "hero-pool",
-        title: "Hero pool",
+        title: m.heroPoolTitle,
         best: { label: b.label, sample: b.sample },
         worst: { label: w.label, sample: w.sample },
-        insight: `${direction} — a correlation to test, not a proven cause.`,
+        insight: m.correlationInsight(direction),
       },
       strength: Math.max(
         Math.abs(b.topShare - w.topShare),
         Math.abs(b.distinct - w.distinct) / best.length,
       ),
-      focus: `Next 10 ranked games: stick to at most ${b.distinct} heroes — the pool your best stretch ran on.`,
+      focus: m.heroPoolFocus(b.distinct),
     },
   };
 }
 
-function roleStability(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
+function roleStability(
+  best: MatchFacts[],
+  worst: MatchFacts[],
+  m: PeriodMessages,
+): FactorOutcome {
   const describe = (facts: MatchFacts[]) => {
     const withRole = facts.filter(
       (f): f is MatchFacts & { role: Role } => f.role !== undefined,
@@ -172,22 +184,28 @@ function roleStability(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
   const b = describe(best);
   const w = describe(worst);
   if (b === undefined || w === undefined) {
-    return { dropped: "player roles unresolved in too many games" };
+    return { dropped: m.droppedRoles };
   }
   return {
     result: {
       finding: {
         factor: "role-stability",
-        title: "Role stability",
-        best: { label: `${pct(b.share)} on ${b.primary}`, sample: b.sample },
-        worst: { label: `${pct(w.share)} on ${w.primary}`, sample: w.sample },
+        title: m.roleStabilityTitle,
+        best: {
+          label: m.roleStabilityLabel(pct(b.share), b.primary),
+          sample: b.sample,
+        },
+        worst: {
+          label: m.roleStabilityLabel(pct(w.share), w.primary),
+          sample: w.sample,
+        },
         insight:
           b.share >= w.share
-            ? "the better stretch stayed closer to one role — a correlation to test, not a proven cause."
-            : "role focus was actually higher in the slump — role alone doesn't explain this history.",
+            ? m.roleStabilityInsightBetter
+            : m.roleStabilityInsightWorse,
       },
       strength: Math.abs(b.share - w.share),
-      focus: `Next 10 games: queue only ${b.primary} — your best stretch was ${pct(b.share)} on it.`,
+      focus: m.roleStabilityFocus(b.primary, pct(b.share)),
     },
   };
 }
@@ -196,6 +214,7 @@ function sessionCadence(
   best: MatchFacts[],
   worst: MatchFacts[],
   offsetMinutes: number,
+  m: PeriodMessages,
 ): FactorOutcome {
   const describe = (facts: MatchFacts[]) => {
     let lossesFollowed = 0;
@@ -214,10 +233,8 @@ function sessionCadence(
     const requeue =
       lossesFollowed > 0 ? instantRequeues / lossesFollowed : undefined;
     const parts = [
-      requeue !== undefined
-        ? `requeue <10min after a loss: ${pct(requeue)}`
-        : undefined,
-      `night games (00–06): ${pct(night)}`,
+      requeue !== undefined ? m.cadenceLabelRequeue(pct(requeue)) : undefined,
+      m.cadenceLabelNight(pct(night)),
     ].filter((p): p is string => p !== undefined);
     return { requeue, night, label: parts.join(", "), sample: facts.length };
   };
@@ -231,22 +248,25 @@ function sessionCadence(
     result: {
       finding: {
         factor: "session-cadence",
-        title: "Session cadence",
+        title: m.cadenceTitle,
         best: { label: b.label, sample: b.sample },
         worst: { label: w.label, sample: w.sample },
-        insight:
-          "queue habits differed between the stretches — a correlation to test, not a proven cause.",
+        insight: m.cadenceInsight,
       },
       strength: Math.max(requeueDelta, Math.abs(b.night - w.night)),
       focus:
         requeueDelta >= Math.abs(b.night - w.night)
-          ? "For the next 2 weeks: after a loss, wait at least 10 minutes before queuing again."
-          : "For the next 2 weeks: no ranked games between midnight and 6:00 — then compare winrates.",
+          ? m.cadenceFocusRequeue
+          : m.cadenceFocusNight,
     },
   };
 }
 
-function partyShare(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
+function partyShare(
+  best: MatchFacts[],
+  worst: MatchFacts[],
+  m: PeriodMessages,
+): FactorOutcome {
   const describe = (facts: MatchFacts[]) => {
     const known = facts.filter((f) => f.inParty !== undefined);
     // Same bar as the other factors: at least half the window must carry data.
@@ -259,42 +279,40 @@ function partyShare(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
   const b = describe(best);
   const w = describe(worst);
   if (b === undefined || w === undefined) {
-    return { dropped: "party/solo flag unavailable from the data source" };
+    return { dropped: m.droppedParty };
   }
-  const bestMode = b.share >= 0.5 ? "with a party" : "solo";
   return {
     result: {
       finding: {
         factor: "party-share",
-        title: "Party vs solo",
-        best: { label: `${pct(b.share)} in party`, sample: b.sample },
-        worst: { label: `${pct(w.share)} in party`, sample: w.sample },
-        insight:
-          "queue mode differed between the stretches — a correlation to test, not a proven cause.",
+        title: m.partyTitle,
+        best: { label: m.partyLabel(pct(b.share)), sample: b.sample },
+        worst: { label: m.partyLabel(pct(w.share)), sample: w.sample },
+        insight: m.partyInsight,
       },
       strength: Math.abs(b.share - w.share),
-      focus: `Next 10 games: queue ${bestMode}, like in your best stretch.`,
+      focus: m.partyFocus(b.share >= 0.5),
     },
   };
 }
 
 interface MetricSpec {
   key: "goldPerMinute" | "deaths" | "lastHitsAtTen" | "killParticipation";
-  short: string;
   format: (v: number) => string;
 }
 
 const PERFORMANCE_METRICS: MetricSpec[] = [
-  { key: "goldPerMinute", short: "GPM", format: (v) => `${Math.round(v)}` },
-  { key: "deaths", short: "deaths", format: (v) => v.toFixed(1) },
-  { key: "lastHitsAtTen", short: "cs@10", format: (v) => v.toFixed(0) },
-  { key: "killParticipation", short: "KP", format: (v) => pct(v) },
+  { key: "goldPerMinute", format: (v) => `${Math.round(v)}` },
+  { key: "deaths", format: (v) => v.toFixed(1) },
+  { key: "lastHitsAtTen", format: (v) => v.toFixed(0) },
+  { key: "killParticipation", format: (v) => pct(v) },
 ];
 
 function performanceMedian(
   best: MatchFacts[],
   worst: MatchFacts[],
   all: MatchFacts[],
+  m: PeriodMessages,
 ): FactorOutcome {
   const values = (facts: MatchFacts[], key: MetricSpec["key"]): number[] =>
     facts.map((f) => f[key]).filter((v): v is number => v !== undefined);
@@ -315,11 +333,15 @@ function performanceMedian(
     parts.push({ spec, b, w, history });
   }
   if (parts.length === 0) {
-    return { dropped: "no performance metric present on enough games" };
+    return { dropped: m.droppedPerformance };
   }
 
   const label = (pick: (p: (typeof parts)[number]) => number) =>
-    parts.map((p) => `${p.spec.short} ${p.spec.format(pick(p))}`).join(" · ");
+    parts
+      .map(
+        (p) => `${m.performanceShorts[p.spec.key]} ${p.spec.format(pick(p))}`,
+      )
+      .join(" · ");
   // The strongest relative deviation between windows decides the signal.
   let top = parts[0]!;
   let strength = 0;
@@ -336,29 +358,40 @@ function performanceMedian(
     result: {
       finding: {
         factor: "performance-median",
-        title: "Performance vs your own median",
+        title: m.performanceTitle,
         best: { label: label((p) => p.b), sample: best.length },
         worst: { label: label((p) => p.w), sample: worst.length },
-        insight: `${top.spec.short} moved the most between the stretches (your history median is ${top.spec.format(top.history)}) — a correlation to test, not a proven cause.`,
+        insight: m.performanceInsight(
+          m.performanceShorts[top.spec.key],
+          top.spec.format(top.history),
+        ),
       },
       strength: Math.min(strength, 1),
       focus:
         deathsPart !== undefined
-          ? `Next 10 games: keep deaths at or below ${deathsPart.spec.format(deathsPart.b)} — your best-stretch median.`
-          : `Next 10 games: hold ${top.spec.short} at your best-stretch level (${top.spec.format(top.b)}).`,
+          ? m.performanceFocusDeaths(deathsPart.spec.format(deathsPart.b))
+          : m.performanceFocusHold(
+              m.performanceShorts[top.spec.key],
+              top.spec.format(top.b),
+            ),
     },
   };
 }
 
-function gameDuration(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
+function gameDuration(
+  best: MatchFacts[],
+  worst: MatchFacts[],
+  m: PeriodMessages,
+): FactorOutcome {
   const describe = (facts: MatchFacts[]) => {
     const minutes = facts.map((f) => f.durationSeconds / 60);
     const med = median(minutes)!;
-    const longShare = minutes.filter((m) => m > 45).length / minutes.length;
+    const longShare =
+      minutes.filter((mins) => mins > 45).length / minutes.length;
     return {
       med,
       longShare,
-      label: `${med.toFixed(0)} min median (${pct(longShare)} over 45 min)`,
+      label: m.durationLabel(med.toFixed(0), pct(longShare)),
       sample: facts.length,
     };
   };
@@ -368,18 +401,16 @@ function gameDuration(best: MatchFacts[], worst: MatchFacts[]): FactorOutcome {
     result: {
       finding: {
         factor: "game-duration",
-        title: "Game length",
+        title: m.durationTitle,
         best: { label: b.label, sample: b.sample },
         worst: { label: w.label, sample: w.sample },
-        insight:
-          "game length distribution differed between the stretches — a correlation to test, not a proven cause.",
+        insight: m.durationInsight,
       },
       strength: Math.max(
         Math.abs(b.med - w.med) / 45,
         Math.abs(b.longShare - w.longShare),
       ),
-      focus:
-        "Next 10 games: when you are ahead, look for a closing push before the 45-minute mark instead of letting the game drift.",
+      focus: m.durationFocus,
     },
   };
 }
@@ -399,11 +430,12 @@ export function analyzePeriod(
   history: MatchFacts[],
   options: PeriodAnalysisOptions = {},
 ): PeriodReport {
+  const m = periodMessages[options.locale ?? "en"];
   const facts = [...history].sort((a, b) => a.startDateTime - b.startDateTime);
   if (facts.length < MIN_HISTORY_GAMES) {
     throw new PeriodAnalysisError(
       "NO_HISTORY",
-      `Period analysis needs at least ${MIN_HISTORY_GAMES} ranked matches; this account has ${facts.length}. Play more ranked games and try again.`,
+      m.errorNoHistory(MIN_HISTORY_GAMES, facts.length),
     );
   }
 
@@ -433,7 +465,7 @@ export function analyzePeriod(
   if ((bestWins - worstWins) / window < MIN_WINRATE_GAP) {
     throw new PeriodAnalysisError(
       "WINDOWS_INDISTINGUISHABLE",
-      "Winrate is steady across this history — no best/worst stretch stands out yet, so there is nothing honest to compare. Check back after more ranked games.",
+      m.errorWindowsIndistinguishable,
     );
   }
 
@@ -444,22 +476,20 @@ export function analyzePeriod(
 
   const coverage: string[] = [];
   if (facts.length < SHORT_HISTORY_GAMES) {
-    coverage.push(
-      `short history (${facts.length} games) — windows are noisier than usual`,
-    );
+    coverage.push(m.coverageShortHistory(facts.length));
   }
   if (Math.abs(bestStart - worstStart) < window) {
-    coverage.push("best and worst windows overlap");
+    coverage.push(m.coverageWindowsOverlap);
   }
 
   const offset = options.timezoneOffsetMinutes ?? 0;
   const outcomes: FactorOutcome[] = [
-    heroPool(bestFacts, worstFacts),
-    roleStability(bestFacts, worstFacts),
-    sessionCadence(bestFacts, worstFacts, offset),
-    partyShare(bestFacts, worstFacts),
-    performanceMedian(bestFacts, worstFacts, facts),
-    gameDuration(bestFacts, worstFacts),
+    heroPool(bestFacts, worstFacts, m),
+    roleStability(bestFacts, worstFacts, m),
+    sessionCadence(bestFacts, worstFacts, offset, m),
+    partyShare(bestFacts, worstFacts, m),
+    performanceMedian(bestFacts, worstFacts, facts, m),
+    gameDuration(bestFacts, worstFacts, m),
   ];
   for (const outcome of outcomes) {
     if (outcome.dropped !== undefined) coverage.push(outcome.dropped);

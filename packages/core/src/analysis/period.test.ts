@@ -280,3 +280,30 @@ describe("matchFactsEnrichment", () => {
     expect(enrichment.lastHitsAtTen).toBe(38);
   });
 });
+
+describe("SPEC-0007 — Ukrainian period analysis", () => {
+  it("renders findings, focus and coverage in Ukrainian without causal claims", () => {
+    const report = analyzePeriod(1, contrastedHistory(), { locale: "uk" });
+    expect(report.findings.length).toBeGreaterThanOrEqual(2);
+    const texts = report.findings.flatMap((f) => [
+      f.title,
+      f.best.label,
+      f.worst.label,
+      f.insight,
+    ]);
+    // Ukrainian prose is present...
+    expect(texts.join(" ")).toMatch(/[а-яіїєґ]/i);
+    // ...and no text claims a cause (the same hygiene the en suite pins).
+    for (const text of [...texts, report.developmentFocus]) {
+      expect(text.toLowerCase()).not.toMatch(
+        /(?<!\p{L})(because|бо|тому що|через те|завдяки)(?!\p{L})/u,
+      );
+    }
+  });
+
+  it("throws the NO_HISTORY error message in Ukrainian", () => {
+    expect(() =>
+      analyzePeriod(1, [makeFacts(1)], { locale: "uk" }),
+    ).toThrowError(/ранкед-матчів/);
+  });
+});

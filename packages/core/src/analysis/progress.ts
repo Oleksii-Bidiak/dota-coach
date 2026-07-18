@@ -9,6 +9,8 @@ import {
   type TrackedDeltaMetricId,
 } from "../domain/progress";
 import type { GameFocus } from "../domain/report";
+import type { Locale } from "../i18n/locale";
+import { progressMessages } from "../i18n/progress";
 
 /**
  * Progress tracking (SPEC-0006): focus follow-through and stat deltas over a
@@ -57,14 +59,7 @@ const DELTA_METRIC_VALUES: Record<
   killParticipation: (f) => f.killParticipation,
 };
 
-/** Reader-facing metric names, used by the phrasing helpers below. */
-const METRIC_LABELS: Record<string, string> = {
-  deaths: "deaths",
-  laningDeaths: "deaths before 10:00",
-  csAtTen: "cs@10",
-  killParticipation: "kill participation",
-  gpm: "GPM",
-};
+// Reader-facing metric names live in the i18n catalog (progressMessages).
 
 /**
  * Causal connectives banned from progress texts (statistical hygiene): a
@@ -105,8 +100,8 @@ const formatValue = (value: number, metricId: string): string => {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 };
 
-const metricLabel = (metricId: string): string =>
-  METRIC_LABELS[metricId] ?? metricId;
+const metricLabel = (metricId: string, locale: Locale): string =>
+  progressMessages[locale].metricLabels[metricId] ?? metricId;
 
 /** Focus texts are full sentences; embedding them in prose drops the full stop. */
 const quoteFocus = (focus: GameFocus): string =>
@@ -131,7 +126,9 @@ export function computeFocusProgress(
   focus: GameFocus,
   focusMatchId: number,
   history: MatchFacts[],
+  locale: Locale = "en",
 ): FocusProgress {
+  const m = progressMessages[locale];
   // Match ids grow over time — the same ordering the caches rely on.
   const since = history.filter((f) => f.matchId > focusMatchId);
   const readMetric = FOCUS_METRIC_VALUES[focus.metricId];
@@ -142,7 +139,7 @@ export function computeFocusProgress(
       gamesConsidered: 0,
       gamesHit: 0,
       verdict: "insufficient-data",
-      dataCoverage: `"${metricLabel(focus.metricId)}" is not derivable from stored match history yet — no verdict on this focus`,
+      dataCoverage: m.notDerivable(metricLabel(focus.metricId, locale)),
     };
   }
 
@@ -153,7 +150,11 @@ export function computeFocusProgress(
   const gamesHit = values.filter((value) => satisfies(value, focus)).length;
   const coverage =
     missing > 0
-      ? `${missing} of ${since.length} games since carry no ${metricLabel(focus.metricId)} data and are left out`
+      ? m.missingGamesCoverage(
+          missing,
+          since.length,
+          metricLabel(focus.metricId, locale),
+        )
       : undefined;
 
   if (values.length < FOCUS_MIN_GAMES) {
@@ -227,43 +228,47 @@ export function computeStatDeltas(
  * size; it never credits the focus for the movement (that's the user's
  * inference to make, not ours — see the phrasing rules in SPEC-0006).
  */
-export function describeFocusProgress(progress: FocusProgress): string {
+export function describeFocusProgress(
+  progress: FocusProgress,
+  locale: Locale = "en",
+): string {
+  const m = progressMessages[locale];
   const { focus, gamesConsidered, gamesHit, medianValue } = progress;
-  const label = metricLabel(focus.metricId);
+  const label = metricLabel(focus.metricId, locale);
   const median =
     medianValue === undefined
       ? undefined
-      : `median ${formatValue(medianValue, focus.metricId)} ${label}`;
+      : m.medianText(formatValue(medianValue, focus.metricId), label);
 
   if (progress.verdict === "insufficient-data") {
     const needed = FOCUS_MIN_GAMES - gamesConsidered;
     const tail =
       median === undefined
         ? ""
-        : ` So far: ${gamesHit} of ${gamesConsidered} games met it (${median}).`;
-    return (
-      `Your last focus was ${quoteFocus(focus)}. ` +
-      `${needed} more game${needed === 1 ? "" : "s"} needed before there is anything honest to say.${tail}`
-    );
+        : m.soFarTail(gamesHit, gamesConsidered, median);
+    return m.insufficientLine(quoteFocus(focus), needed, tail);
   }
-  const verdict =
-    progress.verdict === "holding" ? "holding it" : "not there yet";
-  return (
-    `Your last focus was ${quoteFocus(focus)} — ${verdict}: ` +
-    `${gamesHit} of ${gamesConsidered} games since met it (${median}).`
+  return m.verdictLine(
+    quoteFocus(focus),
+    progress.verdict === "holding",
+    gamesHit,
+    gamesConsidered,
+    median,
   );
 }
 
 /** Reader-facing line for one delta. Direction and sample sizes only — no cause. */
-export function describeStatDelta(delta: StatDelta): string {
-  const label = metricLabel(delta.metricId);
-  const from = formatValue(delta.priorMedian, delta.metricId);
-  const to = formatValue(delta.recentMedian, delta.metricId);
-  const direction =
-    delta.delta === 0 ? "unchanged" : delta.delta > 0 ? "up" : "down";
-  return (
-    `${label}: median ${from} → ${to} (${direction}) — ` +
-    `last ${DELTA_WINDOW} ranked games vs the ${DELTA_WINDOW} before ` +
-    `(${delta.sampleRecent} and ${delta.samplePrior} games carried the data).`
+export function describeStatDelta(
+  delta: StatDelta,
+  locale: Locale = "en",
+): string {
+  return progressMessages[locale].deltaLine(
+    metricLabel(delta.metricId, locale),
+    formatValue(delta.priorMedian, delta.metricId),
+    formatValue(delta.recentMedian, delta.metricId),
+    delta.delta,
+    DELTA_WINDOW,
+    delta.sampleRecent,
+    delta.samplePrior,
   );
 }

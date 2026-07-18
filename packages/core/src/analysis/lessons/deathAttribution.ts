@@ -2,6 +2,8 @@ import type { Match, PlayerPerformance } from "../../domain/match";
 import { heroName } from "../../domain/heroNames";
 import type { Role } from "../../domain/player";
 import type { Lesson } from "../../domain/report";
+import { lessonMessages } from "../../i18n/lessons";
+import type { Locale } from "../../i18n/locale";
 import { formatMatchClock, phaseOf } from "../phases";
 
 /**
@@ -98,9 +100,10 @@ export function attributeDeaths(
  * The explicit vision-vs-roamer rule (founder's canonical example, SPEC-0005
  * §1): the one action we can prescribe against repeated rotation deaths
  * without a matchup card. Carries a concrete time (SPEC-0003 rule 2).
+ * English form kept as a named export for back-compat; per-locale forms live
+ * in the i18n catalog.
  */
-export const VISION_VS_ROAMER_ACTION =
-  "Place the first observer on the river flank before 2:00 against a rotating enemy — or play under your tower while they are missing from the minimap.";
+export const VISION_VS_ROAMER_ACTION = lessonMessages.en.visionVsRoamerAction;
 
 /**
  * Synthesizes the death-attribution lesson for the laning-deaths finding.
@@ -111,6 +114,7 @@ export const VISION_VS_ROAMER_ACTION =
  */
 export function deathAttributionLesson(
   attributed: AttributedDeath[],
+  locale: Locale = "en",
 ): Lesson | undefined {
   // Deliberately narrower than the 15:00 fromRotation window: the lesson is
   // about the laning stage (<10:00); the wider flag stays for future §2/§4
@@ -133,11 +137,15 @@ export function deathAttributionLesson(
 
   const [killerHeroId, deaths] = repeat;
   const clocks = deaths.map((d) => formatMatchClock(d.timeSeconds)).join(", ");
+  const m = lessonMessages[locale];
   return {
-    why:
-      `${deaths.length} of ${laningDeaths.length} deaths before 10:00 came from ` +
-      `${heroName(killerHeroId)} rotating out of another lane (at ${clocks}).`,
-    action: VISION_VS_ROAMER_ACTION,
+    why: m.deathAttributionWhy(
+      deaths.length,
+      laningDeaths.length,
+      heroName(killerHeroId),
+      clocks,
+    ),
+    action: m.visionVsRoamerAction,
     source: "death-attribution",
   };
 }
@@ -150,6 +158,7 @@ export function deathAttributionLesson(
  */
 export function laningKillersSummary(
   attributed: AttributedDeath[],
+  locale: Locale = "en",
 ): string | undefined {
   const counts = new Map<number, number>();
   for (const death of attributed) {
@@ -163,5 +172,5 @@ export function laningKillersSummary(
     .map(([hero, count]) =>
       count > 1 ? `${heroName(hero)} ×${count}` : heroName(hero),
     );
-  return `Killed by ${parts.join(", ")}.`;
+  return lessonMessages[locale].killedBy(parts.join(", "));
 }
