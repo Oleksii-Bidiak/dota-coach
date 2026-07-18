@@ -221,6 +221,9 @@ async function runCase(
     steamAccountId: c.steamAccountId,
     benchmark,
     higherBenchmark,
+    // The product default (SPEC-0007): eval measures what the first users
+    // see. Judged runs before the uk switch are not comparable.
+    locale: "uk",
     llm,
     warn: (message) => console.warn(`  [warn] ${message}`),
     onLessonGateViolations: (violations) => {

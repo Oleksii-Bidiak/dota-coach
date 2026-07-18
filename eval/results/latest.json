@@ -1,7 +1,7 @@
 {
-  "label": "2026-07-13-10-11-53",
-  "ranAt": "2026-07-13T10:12:02.055Z",
-  "avg": 4.2,
+  "label": "spec-0007-uk-hardchecks",
+  "ranAt": "2026-07-18T16:20:32.411Z",
+  "avg": 4.8,
   "overallPass": true,
   "results": [
     {
@@ -12,14 +12,14 @@
         "failures": []
       },
       "judgeScores": {
-        "specificity": 4,
+        "specificity": 5,
         "correctness": 5,
-        "usefulness": 3,
-        "tone": 4,
+        "usefulness": 4,
+        "tone": 5,
         "groundedness": 5
       },
-      "weightedScore": 4.2,
-      "judgeNote": "The report excels in grounding every claim in specific match data while correctly avoiding invented narratives, though the 'no standout gaps' insight offers minimal actionable value for a plateaued player."
+      "weightedScore": 4.8,
+      "judgeNote": "The report perfectly adheres to the strict rubric by surfacing the honest death count and high kill participation while correctly omitting invented rotation patterns and bracket-average comparisons that lack directional significance."
     }
   ]
 }

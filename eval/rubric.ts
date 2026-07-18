@@ -27,6 +27,11 @@ export const constraints = {
  * lesson-gate rules 1-3/6 (enforced via core's validateReportLessonGate +
  * the composeReport degradation callback) and the focus became structured —
  * judged runs before this date are not comparable.
+ *
+ * Language change 2026-07-18 (SPEC-0007): eval cases run with locale "uk"
+ * (the product default) and the ban list is bilingual — judged runs before
+ * the switch are not comparable either; the first uk run re-baselines
+ * results/latest.json.
  */
 export const bannedGenericPhrases: readonly string[] = BANNED_GENERIC_PHRASES;
 

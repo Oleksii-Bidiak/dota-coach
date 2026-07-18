@@ -22,6 +22,11 @@ rule). Run it with `pnpm eval`; freeze a new case with
   later.
 - Target set size: 15–20 matches across brackets/roles before the judge is
   trusted (old-repo guidance). Freeze costs ≤2 STRATZ calls per case.
+- **Cases run with `locale: "uk"`** (the product default, SPEC-0007) — author
+  `knownIssues` and the case `.md` in Ukrainian so the judge's recall check
+  reads the same language as the report. Hero and bracket names stay English
+  in both. Judged scores from before the 2026-07-18 language switch are not
+  comparable.
 - **Every prompt change → `pnpm eval`** and compare against
   `eval/results/latest.json` (the runner fails on regressions > 0.3).
 - Judge (`JUDGE_MODEL` env) runs on the local OpenAI-compatible server — a

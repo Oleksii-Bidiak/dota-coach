@@ -52,6 +52,7 @@ function buildJudgePrompt(report: Report, ctx: MatchContext): string {
           .join("\n")}\n`
       : "";
   return `You are grading a post-match Dota 2 coaching report.
+The report's user-facing text is written in Ukrainian (hero names and rank/bracket names stay in English). Grade the content against the rubric; do not penalize the language choice.
 
 Match context:
 ${ctx.matchSummary}
