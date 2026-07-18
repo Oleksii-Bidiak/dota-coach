@@ -41,7 +41,8 @@ const verdictSchema = z.object({
   overallNote: z.string(),
 });
 
-function buildJudgePrompt(report: Report, ctx: MatchContext): string {
+/** Exported so judge-comparison experiments can feed IDENTICAL prompts to other graders. */
+export function buildJudgePrompt(report: Report, ctx: MatchContext): string {
   const dims = judgeDimensions
     .map((d) => `- ${d.key} (weight ${d.weight}): ${d.description}`)
     .join("\n");
@@ -51,8 +52,9 @@ function buildJudgePrompt(report: Report, ctx: MatchContext): string {
           .map((issue) => `- ${issue}`)
           .join("\n")}\n`
       : "";
+  const language = (report.locale ?? "en") === "uk" ? "Ukrainian" : "English";
   return `You are grading a post-match Dota 2 coaching report.
-The report's user-facing text is written in Ukrainian (hero names and rank/bracket names stay in English). Grade the content against the rubric; do not penalize the language choice.
+The report's user-facing text is written in ${language} (hero names and rank/bracket names stay in English). Grade the content against the rubric; do not penalize the language choice.
 
 Match context:
 ${ctx.matchSummary}

@@ -35,6 +35,16 @@ the contracts.
 
 ## P1 — high value, not blocking closed beta
 
+- [ ] **Narrative causality gate** (judge-experiment find 2026-07-18): LLM
+      narratives weave IMP and other aggregates into causal claims («led to
+      IMP -30») — violates «IMP is a headline, never evidence» and the
+      correlate-not-cause hygiene, and the number-tracing gate can't see it.
+      Extend the narrative gate: causal-connective scan (reuse
+      CAUSAL_CONNECTIVES) on sentences that mention IMP/aggregates, or ban
+      IMP from causal sentence positions in the prompt + gate. Also noted:
+      semantic slips (kills/deaths swap) pass number-tracing — the known
+      cost of a 9B narrator (eval/results/judge-comparison-2026-07-18.md).
+
 - [ ] **Teaching sources §2 + §4** — **spec:
       `docs/specs/0005-teaching-sources.md` (ADR-0008 phasing:
       post-beta-start)**: matchup knowledge cards (human-curated, seed

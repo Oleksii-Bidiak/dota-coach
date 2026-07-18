@@ -227,7 +227,9 @@ async function runCase(
     higherBenchmark,
     // The product default (SPEC-0007): eval measures what the first users
     // see. Judged runs before the uk switch are not comparable.
-    locale: "uk",
+    // EVAL_LOCALE=en runs a DIAGNOSTIC pass (judge language-sensitivity
+    // measurements) — never the baseline.
+    locale: process.env["EVAL_LOCALE"] === "en" ? "en" : "uk",
     llm,
     warn: (message) => console.warn(`  [warn] ${message}`),
     onLessonGateViolations: (violations) => {

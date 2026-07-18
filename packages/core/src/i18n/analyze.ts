@@ -47,9 +47,12 @@ const en: AnalyzeMessages = {
   limitedDataTitle: "Limited data for this match",
   limitedDataEvidence: (gaps) =>
     `Unavailable from the data source for this match: ${gaps}.`,
-  noGapsTitle: "No standout gaps in this match",
+  // Data-availability statement ONLY — an earlier wording ("all tracked
+  // metrics sat inside the normal range") could sit next to a major deaths
+  // finding and contradict it (judge-experiment find, 2026-07-18).
+  noGapsTitle: "Full data for this match",
   noGapsEvidence:
-    "All tracked metrics sat inside the normal range for your bracket.",
+    "Every tracked metric was available from the data source for this match.",
 };
 
 const uk: AnalyzeMessages = {
@@ -70,8 +73,8 @@ const uk: AnalyzeMessages = {
   limitedDataTitle: "Обмежені дані по цьому матчу",
   limitedDataEvidence: (gaps) =>
     `Джерело даних не віддало для цього матчу: ${gaps}.`,
-  noGapsTitle: "Без помітних прогалин у цьому матчі",
-  noGapsEvidence: "Усі відстежувані метрики в межах норми для твого брекету.",
+  noGapsTitle: "Повні дані по цьому матчу",
+  noGapsEvidence: "Джерело даних віддало всі відстежувані метрики цього матчу.",
 };
 
 export const analyzeMessages: Record<Locale, AnalyzeMessages> = { en, uk };
