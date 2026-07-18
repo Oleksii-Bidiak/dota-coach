@@ -1,5 +1,6 @@
 import type { Bracket, Role } from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
+import type { Locale } from "../i18n/locale";
 
 /**
  * Everything the LLM is allowed to know: the computed findings and the focus.
@@ -9,6 +10,12 @@ import type { CoachInsight, GameFocus } from "../domain/report";
 export interface NarrativeRequest {
   role: Role;
   bracket: Bracket;
+  /**
+   * Language the narrative must be written in (SPEC-0007); absent = "en".
+   * The findings are already rendered in this language — the instruction
+   * pins the prose around them.
+   */
+  locale?: Locale;
   /** Ordered as they appear in the report: strengths first, then major → minor. */
   insights: CoachInsight[];
   /**

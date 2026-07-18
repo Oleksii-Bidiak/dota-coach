@@ -4,12 +4,35 @@ import {
   DELTA_WINDOW,
   focusMetricNeedsDeepPayload,
   type FocusProgress,
+  type Locale,
   type MatchFacts,
   type ProgressReport,
 } from "@dotacoach/core";
 
 import type { ReportDeps } from "./deps";
 import { enrichFacts, ingestHistory, readHistoryFacts } from "./history";
+
+/** Api-owned coverage strings, both locales (SPEC-0007). */
+const COVERAGE_MESSAGES: Record<
+  Locale,
+  {
+    shortHistory: (games: number, needed: number, window: number) => string;
+    heroPoolShift: string;
+  }
+> = {
+  en: {
+    shortHistory: (games, needed, window) =>
+      `${games} stored ranked games — the trend needs ${needed} (last ${window} vs the ${window} before)`,
+    heroPoolShift:
+      "a mostly different hero pool in the recent window — the comparison is noisier",
+  },
+  uk: {
+    shortHistory: (games, needed, window) =>
+      `${games} збережених ранкед-ігор — тренд потребує ${needed} (останні ${window} проти ${window} попередніх)`,
+    heroPoolShift:
+      "останнє вікно зіграно здебільшого іншим пулом героїв — порівняння шумніше",
+  },
+};
 
 /**
  * Ranked games the progress view reads. Covers both delta windows (2 × 10)
@@ -35,23 +58,24 @@ export const MAX_TRACKED_GAMES = 20;
 export async function generateProgressReport(
   deps: ReportDeps,
   steamAccountId: number,
+  locale: Locale = "en",
 ): Promise<ProgressReport> {
+  const messages = COVERAGE_MESSAGES[locale];
   const facts = await loadProgressHistory(deps, steamAccountId);
   const focusProgress = await trackLatestFocus(deps, steamAccountId, {
     history: facts,
+    locale,
   });
 
   const statDeltas = computeStatDeltas(facts);
   const coverage: string[] = [];
   if (facts.length < DELTA_WINDOW * 2) {
     coverage.push(
-      `${facts.length} stored ranked games — the trend needs ${DELTA_WINDOW * 2} (last ${DELTA_WINDOW} vs the ${DELTA_WINDOW} before)`,
+      messages.shortHistory(facts.length, DELTA_WINDOW * 2, DELTA_WINDOW),
     );
   }
   if (differentHeroPool(facts)) {
-    coverage.push(
-      "a mostly different hero pool in the recent window — the comparison is noisier",
-    );
+    coverage.push(messages.heroPoolShift);
   }
 
   return {
@@ -72,6 +96,8 @@ export interface TrackFocusOptions {
   beforeMatchId?: number;
   /** Reuse an already-loaded history instead of paging it again. */
   history?: MatchFacts[];
+  /** Language of the follow-through texts (SPEC-0007); absent = "en". */
+  locale?: Locale;
 }
 
 /**
@@ -112,7 +138,12 @@ export async function trackLatestFocus(
       )
     : history;
 
-  return computeFocusProgress(focus, previous.matchId, facts);
+  return computeFocusProgress(
+    focus,
+    previous.matchId,
+    facts,
+    options.locale ?? "en",
+  );
 }
 
 /**

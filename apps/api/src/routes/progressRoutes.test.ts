@@ -300,7 +300,20 @@ describe("GET /api/players/:steamAccountId/progress", () => {
     const { app } = makeApp(scenario(3, [4, 5, 6]));
     const { progress } = (await getProgress(app)).json();
     expect(progress.statDeltas).toEqual([]);
-    expect(progress.dataCoverage).toContain("stored ranked games");
+    // The server default is Ukrainian (SPEC-0007) — pin the product behavior.
+    expect(progress.dataCoverage).toContain("збережених ранкед-ігор");
+  });
+
+  it("serves the progress texts in English when the query asks for it (SPEC-0007)", async () => {
+    const { app } = makeApp(scenario(3, [4, 5, 6]));
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/progress?locale=en`,
+      headers: await authHeaders(app),
+    });
+    expect(response.json().progress.dataCoverage).toContain(
+      "stored ranked games",
+    );
   });
 
   it("computes stat deltas once both windows are full", async () => {

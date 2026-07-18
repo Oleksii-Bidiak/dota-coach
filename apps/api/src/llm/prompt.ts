@@ -16,6 +16,15 @@ Hard rules:
 - Address the player as "you". Constructive and direct, never toxic, never flattering.
 - Everything you write is about the finished match. Never phrase anything as live or in-game guidance.`;
 
+/**
+ * Appended for uk requests (SPEC-0007). The findings arrive already written
+ * in Ukrainian — this pins the prose around them. Locale is data, not a
+ * provider fork: the prompt stays shared across providers.
+ */
+const UKRAINIAN_BLOCK = `
+- Write the narrative in Ukrainian. Address the player informally as «ти».
+- Keep hero names, rank/bracket names (e.g. Legend, Crusader) and metric shorthands (GPM, XPM, cs@10, IMP) in English, exactly as they appear in the findings.`;
+
 /** An observation renders facts only; a coaching insight adds its lesson lines (SPEC-0003). */
 function renderInsight(insight: CoachInsight, index: number): string {
   const lines = [
@@ -48,7 +57,13 @@ export function buildNarrativeMessages(
       : `Next-game focus (must be the closing sentence, keep its numbers exact):\n${request.focus.text}`;
 
   return [
-    { role: "system", content: SYSTEM_PROMPT },
+    {
+      role: "system",
+      content:
+        request.locale === "uk"
+          ? `${SYSTEM_PROMPT}${UKRAINIAN_BLOCK}`
+          : SYSTEM_PROMPT,
+    },
     {
       role: "user",
       content:

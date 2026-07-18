@@ -2,12 +2,18 @@ import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 
 import { assertOwnAccount } from "../auth/requireSession";
+import { DEFAULT_LOCALE, localeSchema } from "../locale";
 import type { ReportDeps } from "../services/deps";
 import { generateProgressReport } from "../services/progressService";
 import { parseOr400 } from "./validation";
 
 const paramsSchema = z.object({
   steamAccountId: z.coerce.number().int().positive(),
+});
+
+const querySchema = z.object({
+  /** Language of the rendered progress texts (SPEC-0007); default Ukrainian. */
+  locale: localeSchema.optional(),
 });
 
 /**
@@ -27,10 +33,13 @@ export function registerProgressRoutes(
       if (params === undefined) return reply;
       if (!assertOwnAccount(request, reply, params.steamAccountId))
         return reply;
+      const query = parseOr400(querySchema, request.query, reply);
+      if (query === undefined) return reply;
 
       const progress = await generateProgressReport(
         { ...deps, warn: (message) => request.log.warn(message) },
         params.steamAccountId,
+        query.locale ?? DEFAULT_LOCALE,
       );
       return { progress };
     },

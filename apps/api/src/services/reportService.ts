@@ -7,6 +7,7 @@ import {
   type HeroBenchmark,
   type LessonGateViolation,
   type LlmCoach,
+  type Locale,
   type Match,
   type NarrativeRequest,
   type Report,
@@ -40,12 +41,55 @@ export class ReportRequestError extends Error {
   }
 }
 
+/**
+ * User-visible request-error messages, both locales (SPEC-0007). API-owned
+ * text stays in the api — core's catalogs cover analysis output only.
+ */
+const REPORT_ERROR_MESSAGES: Record<
+  Locale,
+  {
+    notRanked: string;
+    playerNotInMatch: (steamAccountId: number, matchId: number) => string;
+    bracketUnresolved: string;
+    roleUnresolved: string;
+  }
+> = {
+  en: {
+    notRanked:
+      "Reports are ranked-only for now — pick a ranked match from the list",
+    playerNotInMatch: (steamAccountId, matchId) =>
+      `Steam account ${steamAccountId} did not play in match ${matchId}`,
+    bracketUnresolved:
+      "This lobby has no average rank to benchmark against — pick another ranked match",
+    roleUnresolved:
+      "The data source hasn't resolved positions for this match yet — try again in a few minutes or pick another match",
+  },
+  uk: {
+    notRanked:
+      "Звіти поки що лише для ранкед-ігор — вибери ранкед-матч зі списку",
+    playerNotInMatch: (steamAccountId, matchId) =>
+      `Steam-акаунт ${steamAccountId} не грав у матчі ${matchId}`,
+    bracketUnresolved:
+      "У цього лобі немає середнього рангу для порівняння — вибери інший ранкед-матч",
+    roleUnresolved:
+      "Джерело даних ще не визначило позиції для цього матчу — спробуй за кілька хвилин або вибери інший матч",
+  },
+};
+
 export interface GenerateReportOptions {
   /**
    * Re-run the pipeline and store a NEW row instead of serving the stored one.
    * Both rows stay readable — the history of what the user actually saw.
    */
   regenerate?: boolean;
+  /**
+   * Language for a NEWLY generated report (SPEC-0007). The stored-report
+   * lookup deliberately ignores it: a stored report is what the user saw and
+   * is served as-is (`report.locale` says what it is); `regenerate` is the
+   * way to get the other language. Never spends an LLM call over a language
+   * mismatch. Defaults to "en" like core; routes pass the product default.
+   */
+  locale?: Locale;
 }
 
 /**
@@ -92,11 +136,17 @@ export async function generateReport(
     higherBenchmark,
     llm: deps.llm,
     warn: deps.warn,
+    locale: options.locale,
   });
 
   const served: Report = {
     ...report,
-    focusProgress: await loadFocusProgress(deps, steamAccountId, matchId),
+    focusProgress: await loadFocusProgress(
+      deps,
+      steamAccountId,
+      matchId,
+      options.locale ?? "en",
+    ),
   };
   const stored = await deps.reports.insert(steamAccountId, matchId, served);
   return stored.report;
@@ -112,10 +162,12 @@ async function loadFocusProgress(
   deps: ReportDeps,
   steamAccountId: number,
   matchId: number,
+  locale: Locale,
 ): Promise<Report["focusProgress"]> {
   try {
     return await trackLatestFocus(deps, steamAccountId, {
       beforeMatchId: matchId,
+      locale,
     });
   } catch (error) {
     deps.warn?.(
@@ -133,6 +185,8 @@ export interface ComposeReportInput {
   higherBenchmark?: HeroBenchmark;
   llm?: LlmCoach;
   warn?: (message: string) => void;
+  /** Language of every rendered string (SPEC-0007); absent = "en". */
+  locale?: Locale;
   /**
    * Fires when the lesson gate degraded the report (SPEC-0003). Production
    * only warns (a report never fails); the eval harness passes this to turn
@@ -160,31 +214,27 @@ export async function composeReport(
     warn,
     onLessonGateViolations,
   } = input;
+  const locale = input.locale ?? "en";
+  const errors = REPORT_ERROR_MESSAGES[locale];
 
   if (match.isRanked === false) {
-    throw new ReportRequestError(
-      "NOT_RANKED",
-      "Reports are ranked-only for now — pick a ranked match from the list",
-    );
+    throw new ReportRequestError("NOT_RANKED", errors.notRanked);
   }
   const player = match.players.find((p) => p.steamAccountId === steamAccountId);
   if (player === undefined) {
     throw new ReportRequestError(
       "PLAYER_NOT_IN_MATCH",
-      `Steam account ${steamAccountId} did not play in match ${match.matchId}`,
+      errors.playerNotInMatch(steamAccountId, match.matchId),
     );
   }
   if (match.bracket === undefined) {
     throw new ReportRequestError(
       "BRACKET_UNRESOLVED",
-      "This lobby has no average rank to benchmark against — pick another ranked match",
+      errors.bracketUnresolved,
     );
   }
   if (player.role === undefined) {
-    throw new ReportRequestError(
-      "ROLE_UNRESOLVED",
-      "The data source hasn't resolved positions for this match yet — try again in a few minutes or pick another match",
-    );
+    throw new ReportRequestError("ROLE_UNRESOLVED", errors.roleUnresolved);
   }
 
   const analyzed = analyzeMatch({
@@ -194,6 +244,7 @@ export async function composeReport(
     role: player.role,
     benchmark,
     higherBenchmark,
+    locale,
   });
   // «Урок або мовчання» in production (SPEC-0003, founder decision
   // 2026-07-12): a gate violation is a code bug — degrade the insight to a
@@ -225,6 +276,7 @@ async function applyLlmNarrative(
   const request: NarrativeRequest = {
     role: report.role,
     bracket: report.bracket,
+    locale: report.locale,
     insights: report.insights,
     focus: report.focus,
   };

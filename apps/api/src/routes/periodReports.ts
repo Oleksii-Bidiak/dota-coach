@@ -2,6 +2,7 @@ import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 
 import { assertOwnAccount } from "../auth/requireSession";
+import { DEFAULT_LOCALE, localeSchema } from "../locale";
 import { generatePeriodReport } from "../services/periodService";
 import type { ReportDeps } from "../services/reportService";
 import { parseOr400 } from "./validation";
@@ -12,6 +13,8 @@ const bodySchema = z.object({
   refresh: z.boolean().default(false),
   /** Player wall-clock offset in minutes vs UTC (SPEC-0002 night split). */
   timezoneOffsetMinutes: z.number().int().min(-840).max(840).default(0),
+  /** Language of every rendered string (SPEC-0007); default Ukrainian. */
+  locale: localeSchema.optional(),
 });
 
 export function registerPeriodReportRoutes(
@@ -29,7 +32,7 @@ export function registerPeriodReportRoutes(
 
       const report = await generatePeriodReport(
         { ...deps, warn: (message) => request.log.warn(message) },
-        body,
+        { ...body, locale: body.locale ?? DEFAULT_LOCALE },
       );
       return { report };
     },

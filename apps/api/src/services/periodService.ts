@@ -1,6 +1,7 @@
 import {
   analyzePeriod,
   MIN_HISTORY_GAMES,
+  type Locale,
   type MatchFacts,
   type PeriodReport,
 } from "@dotacoach/core";
@@ -16,6 +17,8 @@ export interface PeriodRequest {
   refresh?: boolean;
   /** Player wall-clock offset for the night-games split (minutes vs UTC). */
   timezoneOffsetMinutes?: number;
+  /** Language of every rendered string (SPEC-0007); absent = "en". */
+  locale?: Locale;
 }
 
 /**
@@ -38,7 +41,10 @@ export async function generatePeriodReport(
     facts = await readHistoryFacts(deps, steamAccountId, historySize);
   }
 
-  const options = { timezoneOffsetMinutes: request.timezoneOffsetMinutes };
+  const options = {
+    timezoneOffsetMinutes: request.timezoneOffsetMinutes,
+    locale: request.locale,
+  };
 
   // Pass 1 chooses the windows; window choice depends only on win/loss order,
   // so enriching the window matches cannot move the windows in pass 2.

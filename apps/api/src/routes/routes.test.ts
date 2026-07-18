@@ -268,6 +268,36 @@ describe("POST /api/reports", () => {
     expect(deaths?.lesson?.source).toBe("bracket-comparison");
   });
 
+  it("defaults new reports to Ukrainian and honors an explicit locale (SPEC-0007)", async () => {
+    const { app } = makeApp();
+    const ukResponse = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+    });
+    const uk = ukResponse.json().report;
+    expect(uk.locale).toBe("uk");
+    expect(uk.narrative).toContain("Головне спостереження:");
+
+    // A stored report is served as-is — requesting en does NOT translate it.
+    const storedResponse = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      locale: "en",
+    });
+    expect(storedResponse.json().report.locale).toBe("uk");
+
+    // regenerate is the way to get the other language (a NEW stored row).
+    const enResponse = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      locale: "en",
+      regenerate: true,
+    });
+    const en = enResponse.json().report;
+    expect(en.locale).toBe("en");
+    expect(en.narrative).toContain("The biggest observation:");
+  });
+
   it("fetches the match once and serves the immutable cache afterwards", async () => {
     const { app, client } = makeApp();
     await post(app, { steamAccountId: STEAM_ID, matchId: MATCH_ID });
