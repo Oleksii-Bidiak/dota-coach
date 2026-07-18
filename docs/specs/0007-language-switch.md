@@ -1,6 +1,6 @@
 # Spec: 0007 — Language switch (en/uk i18n seam)
 
-- **Status:** approved (founder, 2026-07-18 — plan review; i18n-with-toggle
+- **Status:** implemented 2026-07-18 (d91a746..1521971); approved (founder, 2026-07-18 — plan review; i18n-with-toggle
   chosen over hard-replace, hero/medal names stay English)
 - **Owner:** founder
 - **Related:** SPEC-0006 (persisted reports — language is fixed at generation
@@ -72,7 +72,7 @@ output.
 
 ### Web
 
-- Hand-rolled typed dictionary (`apps/web/src/i18n.ts`) + locale context;
+- Hand-rolled typed dictionary (`apps/web/src/i18n.tsx`) + locale context;
   toggle in the header; persisted in `localStorage["dotacoach.locale"]`;
   default `"uk"`. The chrome switches instantly; report text stays in its
   generated language (regenerate switches it).
@@ -118,35 +118,35 @@ instruction, and legacy en reports flow through the same validators.
 
 ## Acceptance criteria (testable)
 
-- [ ] With no `locale` in the request, a new report is generated with
+- [x] With no `locale` in the request, a new report is generated with
       `report.locale === "uk"` and Ukrainian narrative/insight/lesson/focus
       text; with `locale: "en"` — English throughout. (route tests)
-- [ ] Extracting the en catalog changes no behavior: the pre-existing core
+- [x] Extracting the en catalog changes no behavior: the pre-existing core
       test suite passes without edits in the extraction commit.
       _[implemented as: one mechanical exception — `progress.test.ts` called
       `.map(describeStatDelta)` point-free, and the new trailing `locale`
       param would receive the array index; the call became an explicit
       lambda. No assertion changed. Production code had no point-free call
       sites (grepped).]_
-- [ ] `ukPlural` unit tests cover 1/2/4/5/11/14/21/111/112 → гра/гри/ігор.
-- [ ] uk twins exist for detector/narrative/period/progress/lesson formatters,
+- [x] `ukPlural` unit tests cover 1/2/4/5/11/14/21/111/112 → гра/гри/ігор.
+- [x] uk twins exist for detector/narrative/period/progress/lesson formatters,
       asserting Ukrainian text with English hero and bracket-pair names inside.
-- [ ] A Ukrainian generic-filler sentence («фарми краще») fails the
+- [x] A Ukrainian generic-filler sentence («фарми краще») fails the
       groundedness gate; a Ukrainian unbacked-advice sentence («тобі потрібно
       …» without a traced number) fails; a fully grounded Ukrainian narrative
       passes. (unit tests)
-- [ ] The banned-phrase sweep over all detector outputs stays green with the
+- [x] The banned-phrase sweep over all detector outputs stays green with the
       uk entries added (no uk template trips a uk blacklist entry).
-- [ ] A report stored before this spec (no `locale`) round-trips through
+- [x] A report stored before this spec (no `locale`) round-trips through
       `sanitizeReportLessons` and the report endpoint unchanged (treated as
       en). (unit test)
-- [ ] Requesting a stored uk report with `locale: "en"` (no regenerate)
+- [x] Requesting a stored uk report with `locale: "en"` (no regenerate)
       returns the stored uk row and spends 0 LLM calls; with
       `regenerate: true` a new en row is added. (route test)
-- [ ] Web: toggle flips all chrome instantly and persists across reload;
+- [x] Web: toggle flips all chrome instantly and persists across reload;
       report body language changes only via regenerate. (web test for chrome;
       the report-body rule is the API contract above)
-- [ ] `pnpm eval` runs cases in uk with 0 hard failures; the judge prompt
+- [x] `pnpm eval` runs cases in uk with 0 hard failures; the judge prompt
       contains the language line.
 
 ## Fair-play check
