@@ -95,6 +95,19 @@ the contracts.
       prioritized.
 - [ ] **Patch-aware benchmarks & content** — patch dimension on benchmarks
       and matchup tables + per-pool patch digest (SKILL-CATALOG proposal 6).
+- [ ] **Focus catalog / user-selectable focuses** (founder idea 2026-07-20,
+      quiz walkthrough): offer a set of focuses per position/playstyle the
+      user picks 1+ from (possibly subscription-tiered) instead of only the
+      single detector-derived focus; needs its own spec — must not weaken
+      «мовчання краще за вигадану ціль» (offered focuses are user-chosen
+      goals, not detector claims).
+- [ ] **Structured-findings storage → render-at-display** (founder UX
+      question 2026-07-20): store computed findings instead of rendered
+      text so the template part of a stored report can re-render in the
+      viewer's locale for free (LLM narrative stays in its generation
+      language). Removes the "generated in the wrong language → pay to
+      regenerate" edge. Big refactor of report persistence — needs an ADR
+      when prioritized.
 - [ ] **Decision quizzes** (Phase 2): freeze-frames from the user's own
       matches; the honest format when detector certainty is low.
 - [ ] Per-minute rate limiter with interactive-priority queueing (ADR-0007

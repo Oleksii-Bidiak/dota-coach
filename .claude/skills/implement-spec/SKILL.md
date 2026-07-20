@@ -74,10 +74,15 @@ him _verify understanding_, not just read prose. In Ukrainian, provide:
    the founder answers correctly; wrong answers mean the explanation (or
    the design) needs another pass.
 
-The quiz is asynchronous (founder decision 2026-07-13): besides showing it
-in the handoff message, **append it to `docs/QUIZZES.md`** (newest on top,
-`status: awaiting answers`, a `> Відповідь:` slot per question). The
-founder answers there when he has time; every session start, check that
-file for filled-in answers, grade them, apply corrections, and flip the
-quiz status. An unanswered quiz does NOT block the next BACKLOG item —
-acceptance is deferred, not skipped.
+The quiz runs as a **live walkthrough** (founder decision 2026-07-20 —
+the written-exam form failed: the founder couldn't answer cold, while the
+same decisions were understood fine in dialogue). Append the questions to
+`docs/QUIZZES.md` (newest on top, `status: awaiting walkthrough`, a
+`> Відповідь:` slot per question) so they survive between sessions, then
+run them in conversation — this session or the next: simplified phrasing,
+2–3 questions at a time, "не знаю" is a valid answer and triggers an
+immediate explanation with an example from the founder's own matches.
+Record a one-line protocol per question (what he answered, what needed
+re-explaining) and flip the status to `accepted via walkthrough (<date>)`.
+An unwalked quiz does NOT block the next BACKLOG item — acceptance is
+deferred, not skipped.
