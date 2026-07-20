@@ -103,6 +103,12 @@ small — the goal is feedback, not features.
 - **Minimal instrumentation:** activation (Steam ID → first report), return
   within 48h of a match, focus set/held; a feedback channel (Discord or a
   simple form link in the UI).
+
+> **Update (2026-07-20):** minimal instrumentation shipped as SPEC-0008
+> (`a334e5c`) — server-side event log + in-app feedback form (founder chose
+> the in-app form over external channels) + `pnpm beta:stats` funnel. Only
+> Deploy + CI remains before this phase's gate can be attempted.
+
 - **Gate:** ≥5 external testers each complete the loop report → focus →
   progress at least once, and their feedback is collected. (Tester
   recruiting is founder work outside the BACKLOG; this gate names the

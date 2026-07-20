@@ -117,7 +117,8 @@ the contracts.
       no IP/UA; insert failure never breaks a request), in-app feedback form
       (founder call 2026-07-20; failed submit keeps the text, so its insert
       failure surfaces as 500), and `pnpm beta:stats` funnel (activation =
-      ≥1 report; return = an event 6–48h after the first) (2026-07-20)
+      ≥1 report; return = an event 6–48h after the first) — `a334e5c`
+      (2026-07-20)
 - [x] Golden set 1 → 12 cases + judge demoted to a signal — 11 new frozen
       cases picked from the 1549-game corpus by `pnpm report:candidates`
       (founder approved the shortlist), authored in Ukrainian: §1×6, §3×4

@@ -74,6 +74,13 @@ cached vendor payloads: an LLM narrative is non-deterministic, so what the user
 was shown is kept, and it is also what progress tracking (SPEC-0006) measures
 follow-through against.
 
+Also off to the side: **instrumentation** (`events`, Postgres, SPEC-0008) — an
+append-only event log the API writes on every successful request (session,
+report, period, progress, feedback). It stores only steam32 + timestamp + a
+small typed payload (no IP, no user agent), never blocks a user request on an
+insert failure, and feeds the `pnpm beta:stats` funnel. Feedback from the
+in-app form lands in the same table as `feedback_submitted`.
+
 Off to the side of that flow sits the **dev corpus** (SPEC-0004): an operator CLI
 (`pnpm corpus:ingest`, never an endpoint) that fills the same `matches` cache in
 bulk and records provenance in `corpus_labels`. It exists so detector thresholds,
