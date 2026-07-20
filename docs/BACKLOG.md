@@ -24,10 +24,6 @@ the contracts.
       Railway/Fly + managed Postgres (PITR), env with STRATZ token, deploy
       from `develop`; GitHub Actions lint + typecheck + test on push
       (closes the Phase 0 gate).
-- [ ] **Hero icons** (names half done in `a4b0be7`: static id→name map in
-      `packages/core/src/domain/heroNames.ts`, used by §1 lessons): icons
-      remain — static assets, no quota cost; first-impression critical for
-      beta testers.
 
 ## P1 — high value, not blocking closed beta
 
@@ -111,6 +107,13 @@ the contracts.
 
 ## Done
 
+- [x] Hero icons + real hero names in the web match list — static id→CDN-name
+      map in `packages/core/src/domain/heroIcons.ts` (parity-tested against
+      HERO_NAMES; all 126 portrait URLs live-verified 2026-07-20), portraits
+      load from Valve's public static CDN (no key, no quota, decorative
+      `alt=""`, image drops silently on CDN failure — the name text always
+      remains); `heroLabel` now renders real English names in both locales
+      (2026-07-20)
 - [x] Closed-beta instrumentation (minimal) — SPEC-0008 implemented:
       append-only `events` table written server-side on successful requests
       (session/report/period/progress + feedback; only steam32 + timestamp,

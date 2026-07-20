@@ -1,4 +1,9 @@
-import { ukPlural, type FocusProgress, type Locale } from "@dotacoach/core";
+import {
+  heroName,
+  ukPlural,
+  type FocusProgress,
+  type Locale,
+} from "@dotacoach/core";
 import {
   createContext,
   useCallback,
@@ -76,7 +81,8 @@ const en: UiStrings = {
   emptyMatches: "No parsed ranked matches found for this account yet.",
   winBadge: "WIN",
   lossBadge: "LOSS",
-  heroLabel: (heroId) => `Hero #${heroId}`,
+  // Hero names stay English in both locales (SPEC-0007 founder decision).
+  heroLabel: heroName,
   steamIdLabel:
     "Steam account ID, Steam64 ID, or profile URL (Steam/Dotabuff/STRATZ)",
   steamIdPlaceholder: "e.g. 86745912 or steamcommunity.com/profiles/7656…",
@@ -139,7 +145,7 @@ const uk: UiStrings = {
   emptyMatches: "Для цього акаунта поки не знайдено розпарсених ранкед-матчів.",
   winBadge: "Перемога",
   lossBadge: "Поразка",
-  heroLabel: (heroId) => `Герой #${heroId}`,
+  heroLabel: heroName,
   steamIdLabel:
     "Steam ID, Steam64 ID або посилання на профіль (Steam/Dotabuff/STRATZ)",
   steamIdPlaceholder: "напр. 86745912 або steamcommunity.com/profiles/7656…",

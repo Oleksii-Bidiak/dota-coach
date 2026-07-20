@@ -1,6 +1,7 @@
 import type { MatchSummary } from "@dotacoach/core";
 
 import { dateLocale, useLocale, useUiStrings } from "../i18n";
+import { HeroPortrait } from "./HeroPortrait";
 
 interface MatchListProps {
   matches: MatchSummary[];
@@ -54,6 +55,7 @@ export function MatchList({
               >
                 {match.won ? t.winBadge : t.lossBadge}
               </span>
+              <HeroPortrait heroId={match.heroId} />
               <span className="text-slate-200">
                 {t.heroLabel(match.heroId)}
               </span>
