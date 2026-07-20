@@ -8,10 +8,12 @@ import {
   type SessionStore,
 } from "./auth/sessionStore";
 import { BudgetExhaustedError } from "./budget/callBudget";
+import { createNoopEventStore, type EventStore } from "./events/eventStore";
 import {
   createMemoryReportStore,
   type ReportStore,
 } from "./reports/reportStore";
+import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
 import { registerProgressRoutes } from "./routes/progress";
@@ -50,6 +52,8 @@ export interface BuildAppOptions {
   sessions?: SessionStore;
   /** Persisted reports (SPEC-0006). Omit for the in-memory store (dev/tests). */
   reports?: ReportStore;
+  /** Closed-beta event log (SPEC-0008). Omit to skip event writes (no DB). */
+  events?: EventStore;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -58,8 +62,12 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.get("/api/health", async () => ({ status: "ok" as const }));
 
   const sessions = options.sessions ?? createMemorySessionStore();
-  registerSessionRoutes(app, sessions);
+  const events = options.events ?? createNoopEventStore();
+  registerSessionRoutes(app, sessions, events);
   const requireSession = createRequireSession(sessions);
+  // Feedback needs only a session and the event log — it works even when
+  // vendor deps are absent (SPEC-0008).
+  registerFeedbackRoutes(app, requireSession, events);
 
   if (options.deps !== undefined) {
     const deps: ReportDeps = {
@@ -67,9 +75,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       reports: options.reports ?? createMemoryReportStore(),
     };
     registerPlayerRoutes(app, deps, requireSession);
-    registerReportRoutes(app, deps, requireSession);
-    registerPeriodReportRoutes(app, deps, requireSession);
-    registerProgressRoutes(app, deps, requireSession);
+    registerReportRoutes(app, deps, requireSession, events);
+    registerPeriodReportRoutes(app, deps, requireSession, events);
+    registerProgressRoutes(app, deps, requireSession, events);
   } else {
     const notConfigured = envelope(
       "NOT_CONFIGURED",

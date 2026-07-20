@@ -24,10 +24,6 @@ the contracts.
       Railway/Fly + managed Postgres (PITR), env with STRATZ token, deploy
       from `develop`; GitHub Actions lint + typecheck + test on push
       (closes the Phase 0 gate).
-- [ ] **Closed-beta instrumentation (minimal):** event log (activation,
-      report viewed, focus set, return-within-48h) + feedback link in the
-      UI. Small enough for a mini-spec or a trivial `events` table — decide
-      at implementation.
 - [ ] **Hero icons** (names half done in `a4b0be7`: static id→name map in
       `packages/core/src/domain/heroNames.ts`, used by §1 lessons): icons
       remain — static assets, no quota cost; first-impression critical for
@@ -115,6 +111,13 @@ the contracts.
 
 ## Done
 
+- [x] Closed-beta instrumentation (minimal) — SPEC-0008 implemented:
+      append-only `events` table written server-side on successful requests
+      (session/report/period/progress + feedback; only steam32 + timestamp,
+      no IP/UA; insert failure never breaks a request), in-app feedback form
+      (founder call 2026-07-20; failed submit keeps the text, so its insert
+      failure surfaces as 500), and `pnpm beta:stats` funnel (activation =
+      ≥1 report; return = an event 6–48h after the first) (2026-07-20)
 - [x] Golden set 1 → 12 cases + judge demoted to a signal — 11 new frozen
       cases picked from the 1549-game corpus by `pnpm report:candidates`
       (founder approved the shortlist), authored in Ukrainian: §1×6, §3×4

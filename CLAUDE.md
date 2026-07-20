@@ -88,6 +88,8 @@ pnpm corpus:ingest -- --account <steam32> [--max-calls N] [--dry-run]
                           # dev-corpus ingest (SPEC-0004) — operator CLI, never an
                           # endpoint: sequential, budgeted, resumable
 pnpm corpus:stats         # corpus size per cohort + recent vendor-call usage
+pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
+                          # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table — runs composeReport
                           # offline over the corpus, 0 vendor calls
 ```

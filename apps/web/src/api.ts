@@ -133,6 +133,19 @@ export async function fetchProgress(
   return data.progress;
 }
 
+/** Closed-beta feedback (SPEC-0008): stored server-side next to the events. */
+export async function sendFeedback(
+  steamAccountId: number,
+  text: string,
+  locale: Locale,
+): Promise<void> {
+  await authedRequest<{ ok: boolean }>(steamAccountId, "/api/feedback", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text, locale }),
+  });
+}
+
 export async function requestPeriodReport(
   steamAccountId: number,
   options: { refresh?: boolean; locale?: Locale } = {},

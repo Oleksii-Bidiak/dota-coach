@@ -2,6 +2,7 @@ import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 
 import { assertOwnAccount } from "../auth/requireSession";
+import { recordEvent, type EventStore } from "../events/eventStore";
 import { DEFAULT_LOCALE, localeSchema } from "../locale";
 import type { ReportDeps } from "../services/deps";
 import { generateProgressReport } from "../services/progressService";
@@ -24,6 +25,7 @@ export function registerProgressRoutes(
   app: FastifyInstance,
   deps: ReportDeps,
   requireSession: preHandlerHookHandler,
+  events: EventStore,
 ): void {
   app.get(
     "/api/players/:steamAccountId/progress",
@@ -40,6 +42,15 @@ export function registerProgressRoutes(
         { ...deps, warn: (message) => request.log.warn(message) },
         params.steamAccountId,
         query.locale ?? DEFAULT_LOCALE,
+      );
+      await recordEvent(
+        events,
+        {
+          steamAccountId: params.steamAccountId,
+          type: "progress_viewed",
+          payload: {},
+        },
+        (message) => request.log.warn(message),
       );
       return { progress };
     },

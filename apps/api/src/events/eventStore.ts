@@ -1,0 +1,63 @@
+/**
+ * Closed-beta event log port (SPEC-0008). Events are written by the API on
+ * successful requests — the SPA's user actions map 1:1 onto API calls, so no
+ * client-side analytics code exists. The vocabulary is closed on purpose:
+ * every question the closed beta must answer is covered by these five.
+ */
+export type AppEventType =
+  | "session_created"
+  | "report_generated"
+  | "period_report_generated"
+  | "progress_viewed"
+  | "feedback_submitted";
+
+export interface AppEvent {
+  steamAccountId: number;
+  type: AppEventType;
+  payload: Record<string, unknown>;
+}
+
+export interface EventStore {
+  record(event: AppEvent): Promise<void>;
+}
+
+/**
+ * The one way routes write events: an insert failure must never break the
+ * user's request (SPEC-0008) — it costs a warning, nothing else.
+ */
+export async function recordEvent(
+  events: EventStore,
+  event: AppEvent,
+  warn?: (message: string) => void,
+): Promise<void> {
+  try {
+    await events.record(event);
+  } catch (error) {
+    warn?.(
+      `event "${event.type}" not recorded (${(error as Error).message}) — request unaffected`,
+    );
+  }
+}
+
+/** Without DATABASE_URL there is nowhere to write — events are skipped. */
+export function createNoopEventStore(): EventStore {
+  return { record: () => Promise.resolve() };
+}
+
+export interface RecordedEvent extends AppEvent {
+  createdAt: Date;
+}
+
+/** In-memory adapter for tests: exposes what was recorded. */
+export function createMemoryEventStore(
+  now: () => Date = () => new Date(),
+): EventStore & { rows: RecordedEvent[] } {
+  const rows: RecordedEvent[] = [];
+  return {
+    rows,
+    record: (event) => {
+      rows.push({ ...event, createdAt: now() });
+      return Promise.resolve();
+    },
+  };
+}

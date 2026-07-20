@@ -120,6 +120,32 @@ export const corpusLabels = pgTable(
 );
 
 /**
+ * Closed-beta event log (SPEC-0008). Append-only, written server-side on
+ * successful requests; carries only the session's steam account id and a
+ * timestamp — no IP, no user agent. Feedback lives here too
+ * (`type = 'feedback_submitted'`) so one table tells the whole tester story.
+ * GDPR-lite deletion (P1) must clear these rows along with everything else.
+ */
+export const events = pgTable(
+  "events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    steamAccountId: bigint("steam_account_id", { mode: "number" }).notNull(),
+    type: text("type").notNull(),
+    payload: jsonb("payload").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("events_account_created_idx").on(
+      table.steamAccountId,
+      table.createdAt,
+    ),
+  ],
+);
+
+/**
  * Bracket-scoped hero benchmarks (ADR-0005). Unlike matches these go stale —
  * `fetched_at` drives the refresh window (and, later, patch-aware keys).
  */

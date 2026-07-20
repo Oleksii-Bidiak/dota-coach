@@ -92,6 +92,12 @@ export interface GenerateReportOptions {
   locale?: Locale;
 }
 
+export interface ServedReport {
+  report: Report;
+  /** True when an already-stored row was served (a re-view, 0 LLM calls). */
+  stored: boolean;
+}
+
 /**
  * The report pipeline: stored report (cache semantics, 0 LLM calls) or cached
  * raw match → domain types → deterministic analyzer → focus follow-through →
@@ -101,20 +107,21 @@ export interface GenerateReportOptions {
  *
  * A served report is user data (SPEC-0006): the LLM narrative is
  * non-deterministic, so what the user saw is stored, never silently
- * regenerated.
+ * regenerated. The stored/generated distinction is returned so the route can
+ * log an honest `report_generated` event (SPEC-0008).
  */
 export async function generateReport(
   deps: ReportDeps,
   steamAccountId: number,
   matchId: number,
   options: GenerateReportOptions = {},
-): Promise<Report> {
+): Promise<ServedReport> {
   if (options.regenerate !== true) {
     const stored = await deps.reports.getLatestForMatch(
       steamAccountId,
       matchId,
     );
-    if (stored !== undefined) return stored.report;
+    if (stored !== undefined) return { report: stored.report, stored: true };
   }
 
   let raw = await deps.cache.getMatch(matchId);
@@ -149,7 +156,7 @@ export async function generateReport(
     ),
   };
   const stored = await deps.reports.insert(steamAccountId, matchId, served);
-  return stored.report;
+  return { report: stored.report, stored: false };
 }
 
 /**

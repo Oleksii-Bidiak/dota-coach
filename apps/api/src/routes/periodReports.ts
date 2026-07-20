@@ -2,6 +2,7 @@ import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 
 import { assertOwnAccount } from "../auth/requireSession";
+import { recordEvent, type EventStore } from "../events/eventStore";
 import { DEFAULT_LOCALE, localeSchema } from "../locale";
 import { generatePeriodReport } from "../services/periodService";
 import type { ReportDeps } from "../services/reportService";
@@ -21,6 +22,7 @@ export function registerPeriodReportRoutes(
   app: FastifyInstance,
   deps: ReportDeps,
   requireSession: preHandlerHookHandler,
+  events: EventStore,
 ): void {
   app.post(
     "/api/period-reports",
@@ -33,6 +35,15 @@ export function registerPeriodReportRoutes(
       const report = await generatePeriodReport(
         { ...deps, warn: (message) => request.log.warn(message) },
         { ...body, locale: body.locale ?? DEFAULT_LOCALE },
+      );
+      await recordEvent(
+        events,
+        {
+          steamAccountId: body.steamAccountId,
+          type: "period_report_generated",
+          payload: {},
+        },
+        (message) => request.log.warn(message),
       );
       return { report };
     },

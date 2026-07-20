@@ -11,6 +11,7 @@ import { createMemoryVendorCache } from "./cache/vendorCache";
 import { createPostgresVendorCache } from "./cache/postgresVendorCache";
 import { createDb } from "./db";
 import { loadEnv, loadEnvFiles, type Env } from "./env";
+import { createPostgresEventStore } from "./events/postgresEventStore";
 import { createLocalLlmCoach } from "./llm/localLlm";
 import { createPostgresReportStore } from "./reports/postgresReportStore";
 
@@ -56,6 +57,7 @@ const app = buildApp({
   deps,
   sessions: db !== undefined ? createPostgresSessionStore(db) : undefined,
   reports: db !== undefined ? createPostgresReportStore(db) : undefined,
+  events: db !== undefined ? createPostgresEventStore(db) : undefined,
 });
 
 if (deps === undefined) {

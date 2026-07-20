@@ -2,6 +2,7 @@ import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 
 import { assertOwnAccount } from "../auth/requireSession";
+import { recordEvent, type EventStore } from "../events/eventStore";
 import { DEFAULT_LOCALE, localeSchema } from "../locale";
 import { generateReport, type ReportDeps } from "../services/reportService";
 import { parseOr400 } from "./validation";
@@ -26,6 +27,7 @@ export function registerReportRoutes(
   app: FastifyInstance,
   deps: ReportDeps,
   requireSession: preHandlerHookHandler,
+  events: EventStore,
 ): void {
   app.post(
     "/api/reports",
@@ -35,11 +37,26 @@ export function registerReportRoutes(
       if (body === undefined) return reply;
       if (!assertOwnAccount(request, reply, body.steamAccountId)) return reply;
 
-      const report = await generateReport(
+      const { report, stored } = await generateReport(
         { ...deps, warn: (message) => request.log.warn(message) },
         body.steamAccountId,
         body.matchId,
         { regenerate: body.regenerate, locale: body.locale ?? DEFAULT_LOCALE },
+      );
+      await recordEvent(
+        events,
+        {
+          steamAccountId: body.steamAccountId,
+          type: "report_generated",
+          payload: {
+            matchId: body.matchId,
+            stored,
+            locale: report.locale ?? "en",
+            hasFocus: report.focus !== undefined,
+            narrativeSource: report.narrativeSource,
+          },
+        },
+        (message) => request.log.warn(message),
       );
       return { report };
     },

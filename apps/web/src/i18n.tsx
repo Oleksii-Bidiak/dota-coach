@@ -53,6 +53,12 @@ export interface UiStrings {
   storedGamesNote: (n: number) => string;
   lastFocus: string;
   verdictLabels: Record<FocusProgress["verdict"], string>;
+  feedbackHeading: string;
+  feedbackPlaceholder: string;
+  feedbackSend: string;
+  feedbackSending: string;
+  feedbackThanks: string;
+  feedbackError: string;
 }
 
 const en: UiStrings = {
@@ -107,6 +113,13 @@ const en: UiStrings = {
     "not-holding": "not yet",
     "insufficient-data": "too few games",
   },
+  feedbackHeading: "Feedback",
+  feedbackPlaceholder:
+    "What worked, what confused you, what's missing — a couple of sentences is plenty.",
+  feedbackSend: "Send",
+  feedbackSending: "Sending…",
+  feedbackThanks: "Thank you! Every note shapes what gets built next.",
+  feedbackError: "Couldn't send — your text is kept, try again.",
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -164,6 +177,13 @@ const uk: UiStrings = {
     "not-holding": "поки ні",
     "insufficient-data": "замало ігор",
   },
+  feedbackHeading: "Зворотній зв'язок",
+  feedbackPlaceholder:
+    "Що спрацювало, що заплутало, чого бракує — кількох речень цілком досить.",
+  feedbackSend: "Надіслати",
+  feedbackSending: "Надсилаю…",
+  feedbackThanks: "Дякую! Кожен відгук впливає на те, що буде далі.",
+  feedbackError: "Не вдалося надіслати — текст збережено, спробуй ще раз.",
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };

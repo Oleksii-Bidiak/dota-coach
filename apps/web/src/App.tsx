@@ -8,6 +8,7 @@ import {
   requestPeriodReport,
   requestReport,
 } from "./api";
+import { FeedbackBox } from "./components/FeedbackBox";
 import { MatchList } from "./components/MatchList";
 import { PeriodReportView } from "./components/PeriodReportView";
 import { ProgressView } from "./components/ProgressView";
@@ -207,6 +208,12 @@ function AppContent() {
           )}
           {period.isSuccess && <PeriodReportView report={period.data} />}
         </section>
+      )}
+
+      {/* Feedback needs a session, and a session appears with the account
+          (SPEC-0008 — shown once a Steam account is set). */}
+      {steamAccountId !== null && (
+        <FeedbackBox steamAccountId={steamAccountId} />
       )}
     </main>
   );
