@@ -112,8 +112,8 @@ the contracts.
       HERO_NAMES; all 126 portrait URLs live-verified 2026-07-20), portraits
       load from Valve's public static CDN (no key, no quota, decorative
       `alt=""`, image drops silently on CDN failure — the name text always
-      remains); `heroLabel` now renders real English names in both locales
-      (2026-07-20)
+      remains); `heroLabel` now renders real English names in both locales —
+      `485f5ad` (2026-07-20)
 - [x] Closed-beta instrumentation (minimal) — SPEC-0008 implemented:
       append-only `events` table written server-side on successful requests
       (session/report/period/progress + feedback; only steam32 + timestamp,
