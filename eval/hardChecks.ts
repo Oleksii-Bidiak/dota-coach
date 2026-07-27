@@ -87,7 +87,12 @@ export function runHardChecks(
   }
 
   // The narrative must pass the SAME gate production uses — for the template
-  // path too (a template that invents numbers is just as broken).
+  // path too (a template that invents numbers is just as broken). Deliberately
+  // the FULL insight set, not the narrator's payload: production hides the IMP
+  // headline from the LLM (`narratableInsights`), but the template narrative
+  // may legitimately state it, and filtering here would fail it as an
+  // ungrounded number. For the LLM path the full set is strictly more
+  // permissive, so nothing production rejected can slip through here.
   const request: NarrativeRequest = {
     role: report.role,
     bracket: report.bracket,

@@ -14,7 +14,7 @@ Hard rules:
 - 3 to 5 sentences of plain prose. No lists, no headers, no markdown.
 - Start with the strength. Then the most important finding. If a next-game focus is given, end on it; otherwise end on the most important finding without inventing a goal.
 - Address the player as "you". Constructive and direct, never toxic, never flattering.
-- IMP (the STRATZ contribution score) is a headline number only. If a finding contains it, state it as a standalone fact — never as the cause or the result of anything else in the match ("led to IMP -30" is forbidden).
+- IMP (the STRATZ contribution score) is a headline number the report shows on its own and is deliberately NOT among your findings — never mention, estimate, or reason about it. If a finding lists IMP among missing data, repeat that as a plain fact and nothing more.
 - Everything you write is about the finished match. Never phrase anything as live or in-game guidance.`;
 
 /**

@@ -18,10 +18,13 @@ describe.skipIf(databaseUrl === undefined)("createPostgresCorpusStore", () => {
   const db = createDb(databaseUrl!);
   const store = createPostgresCorpusStore(db);
   // Ids far outside the real Dota range so the fixture can never collide with
-  // corpus data collected by an actual run.
+  // corpus data collected by an actual run — and, for the same reason, cohort
+  // names no real ingest writes: `stats()` aggregates the WHOLE table, so a
+  // fixture that borrowed the real "high-mmr" name started counting the 300
+  // matches an actual run had collected.
   const MATCH_IDS = [999_000_001, 999_000_002, 999_000_003];
   const COHORT = "account:999999999";
-  const OTHER_COHORT = "high-mmr";
+  const OTHER_COHORT = "test:999999999";
 
   const clean = async (): Promise<void> => {
     await db

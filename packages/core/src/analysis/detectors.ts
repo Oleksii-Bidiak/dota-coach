@@ -366,6 +366,14 @@ export const killParticipation: Detector = (player, ctx) => {
   };
 };
 
+/**
+ * Insight id of the STRATZ IMP headline. Exported because «IMP is a headline
+ * signal only» (analysis-quality rule) is enforced in two other places that
+ * must not drift from this detector: the narrative payload drops it, and the
+ * report's strength requirement does not count it.
+ */
+export const IMP_INSIGHT_ID = "macro.imp";
+
 /** STRATZ IMP headline — impact vs the model's expectation. Pair with evidence, never alone. */
 export const impHeadline: Detector = (player, ctx) => {
   const m = detectorMessages[ctx.locale ?? "en"];
@@ -374,7 +382,7 @@ export const impHeadline: Detector = (player, ctx) => {
   if (imp >= 10) {
     return {
       insight: {
-        id: "macro.imp",
+        id: IMP_INSIGHT_ID,
         phase: "macro",
         severity: "strength",
         kind: "observation",
@@ -387,7 +395,7 @@ export const impHeadline: Detector = (player, ctx) => {
   if (imp <= -15) {
     return {
       insight: {
-        id: "macro.imp",
+        id: IMP_INSIGHT_ID,
         phase: "macro",
         severity: "minor",
         kind: "observation",

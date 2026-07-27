@@ -1,4 +1,9 @@
-import type { LlmCoach, MatchSummary } from "@dotacoach/core";
+import type {
+  CoachInsight,
+  LlmCoach,
+  MatchSummary,
+  NarrativeRequest,
+} from "@dotacoach/core";
 import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
@@ -384,6 +389,31 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
     const { report } = response.json();
     expect(report.narrative).toBe(grounded);
     expect(report.narrativeSource).toBe("llm");
+  });
+
+  it("never puts the IMP headline in the narrator's payload", async () => {
+    // The fixture player has imp -18, so the report carries the headline —
+    // the narrator must not (analysis-quality rule: IMP is never the message).
+    // A number the model never receives cannot be woven into a causal claim.
+    const grounded =
+      "You kept fighting all game and your contribution never stopped. " +
+      "The biggest observation is the deaths that fed the enemy tempo before the 10:00 mark. " +
+      "Next game: die at most once before the 10:00 mark.";
+    let sent: NarrativeRequest | undefined;
+    const llm: LlmCoach = {
+      phraseNarrative: vi.fn(async (request) => {
+        sent = request;
+        return grounded;
+      }),
+    };
+    const { app } = makeApp(fakeClient(), llm);
+    const response = await post(app);
+    expect(response.statusCode).toBe(200);
+
+    expect(sent?.insights.map((i) => i.id)).not.toContain("macro.imp");
+    expect(
+      response.json().report.insights.map((i: CoachInsight) => i.id),
+    ).toContain("macro.imp");
   });
 
   it("falls back to the template when the LLM adds advice no coaching insight backs (SPEC-0003)", async () => {

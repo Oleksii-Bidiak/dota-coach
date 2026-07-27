@@ -22,16 +22,6 @@ the contracts.
 
 ## P1 — high value, not blocking closed beta
 
-- [ ] **Narrator ignores the IMP rule half the time** (measured 2026-07-27):
-      in the judged run 6 of 12 LLM narratives were rejected by the
-      `causal-imp` gate, every one weaving IMP into a causal claim despite an
-      explicit prompt rule forbidding it. The gate holds (users see the
-      template instead), but half the reports losing their LLM phrasing is a
-      quality loss worth fixing. Options, cheapest first: drop the IMP
-      insight from the narrative request payload entirely (the model cannot
-      misuse a number it never sees — check it is still shown as a headline
-      in the UI); or restate the rule as a positive template rather than a
-      prohibition. Re-measure with `pnpm eval` after either.
 - [ ] **Operator admin UI** (founder idea 2026-07-27, **after deploy**):
       today every operational action is a terminal command documented in
       `docs/RUNBOOK.md` — corpus ingest per cohort, corpus/beta stats, eval
@@ -125,6 +115,23 @@ the contracts.
 
 ## Done
 
+- [x] Narrator ignores the IMP rule half the time — fixed by removing the
+      input rather than restating the prohibition: the narrative payload is
+      now `narratableInsights(report.insights)` (core), which drops the
+      `macro.imp` headline. `Report.insights` is untouched, so the UI still
+      shows it. A positive IMP no longer satisfies the "≥1 strength"
+      requirement either, so the narrator always keeps a real strength to open
+      on — measured over the 1349-match dev corpus: 142 reports (10.5%) gain
+      one from `fallbackStrength`, none at the 7-insight cap, nothing
+      displaced. The `causal-imp` gate stays as the backstop (the
+      data-coverage note can still name IMP as missing data), and
+      `eval/hardChecks.ts` keeps checking against the FULL insight set on
+      purpose — the template narrative may legitimately state IMP.
+      Re-measured with `pnpm eval`: **12/12 narratives now ship LLM phrasing
+      (was 7/12)**, 0 hard fails, judge signal 3.68 → 3.84. Note the judge
+      pulls the other way — three of its notes ask the report to _explain_
+      IMP causally, which is exactly what the rule forbids; another reason it
+      stays a signal, not a gate — `3befa04` (2026-07-28)
 - [x] Dev-corpus cohorts (b) + (c) (SPEC-0004 complete) — `--public --count N`
       spreads across four rank bands, `--high-mmr --count N` reads the STRATZ
       Immortal ladder and verifies each lobby's own rank. Probes changed the

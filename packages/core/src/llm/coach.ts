@@ -1,3 +1,4 @@
+import { IMP_INSIGHT_ID } from "../analysis/detectors";
 import type { Bracket, Role } from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
 import type { Locale } from "../i18n/locale";
@@ -23,6 +24,27 @@ export interface NarrativeRequest {
    * focus.text. Absent when the report has no measurable target (SPEC-0003).
    */
   focus?: GameFocus;
+}
+
+/**
+ * The findings a narrative may be written about — everything in the report
+ * except the IMP headline.
+ *
+ * «IMP is a headline signal only, never the message» (analysis-quality rule).
+ * The `causal-imp` gate enforces that on the way out, but enforcement alone
+ * proved too weak: in the judged run of 2026-07-27 six of twelve narratives
+ * were rejected for weaving IMP into a causal claim despite an explicit
+ * prompt rule, costing half the reports their LLM phrasing. A number the
+ * model never receives cannot be misused — the gate stays as the backstop
+ * (the data-coverage note can still name IMP as missing data).
+ *
+ * The insight itself is untouched in `Report.insights`: the UI keeps showing
+ * the headline, only the narrator stops seeing it.
+ */
+export function narratableInsights(
+  insights: readonly CoachInsight[],
+): CoachInsight[] {
+  return insights.filter((insight) => insight.id !== IMP_INSIGHT_ID);
 }
 
 /**

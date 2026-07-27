@@ -1,6 +1,7 @@
 import {
   analyzeMatch,
   bracketPairUp,
+  narratableInsights,
   sanitizeReportLessons,
   verifyNarrativeGrounded,
   type Bracket,
@@ -284,7 +285,7 @@ async function applyLlmNarrative(
     role: report.role,
     bracket: report.bracket,
     locale: report.locale,
-    insights: report.insights,
+    insights: narratableInsights(report.insights),
     focus: report.focus,
   };
   try {

@@ -54,7 +54,11 @@ authors).
 - **IMP is a headline signal only** — never the message, never evidence on
   its own (it is context-blind to in-game role swaps and team decisions).
   Machine-enforced in narratives since 2026-07-27: a sentence mentioning IMP
-  plus a causal connective fails the groundedness gate (`causal-imp`).
+  plus a causal connective fails the groundedness gate (`causal-imp`). Since
+  2026-07-28 the narrator is not sent the headline at all
+  (`narratableInsights`), and a positive IMP no longer satisfies a report's
+  "at least one strength" requirement — prohibiting a misuse is weaker than
+  removing its input (measured: half the narratives ignored the prompt rule).
 
 ## Cross-match / period analysis (statistical hygiene)
 

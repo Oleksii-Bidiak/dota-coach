@@ -1,7 +1,7 @@
 {
-  "label": "2026-07-27-14-32-18",
-  "ranAt": "2026-07-27T14:34:58.381Z",
-  "avg": 3.683333333333334,
+  "label": "2026-07-27-22-09-12",
+  "ranAt": "2026-07-27T22:12:23.281Z",
+  "avg": 3.841666666666667,
   "overallPass": true,
   "results": [
     {
@@ -13,13 +13,13 @@
       },
       "judgeScores": {
         "specificity": 4,
-        "correctness": 5,
-        "usefulness": 3,
+        "correctness": 3,
+        "usefulness": 4,
         "tone": 4,
-        "groundedness": 5
+        "groundedness": 3
       },
-      "weightedScore": 4.2,
-      "judgeNote": "The report excels in data integrity and specific actionable advice but fails to address the player's actual strategic choice (trading) as a valid macro decision, instead framing it solely as an error."
+      "weightedScore": 3.5999999999999996,
+      "judgeNote": "The report correctly identifies specific death triggers and statistical benchmarks but fails to address the critical data coverage gap (missing IMP) in its actionable advice, leaving the player with an incomplete strategic picture."
     },
     {
       "matchId": 8576582862,
@@ -31,16 +31,16 @@
       "judgeScores": {
         "specificity": 5,
         "correctness": 4,
-        "usefulness": 3,
-        "tone": 4,
+        "usefulness": 5,
+        "tone": 5,
         "groundedness": 5
       },
-      "weightedScore": 4.2,
-      "judgeNote": "The report excels in specificity and groundedness by anchoring every claim to exact timestamps, hero mechanics (Windranger positioning), and raw data metrics, while correctly avoiding the trap of inventing major failures where none exist."
+      "weightedScore": 4.7,
+      "judgeNote": "The report excels by identifying a specific, actionable mechanical flaw (positioning vs. Shackleshot) in an otherwise dominant performance, directly addressing the 'lesson exists even in a win' case note."
     },
     {
       "matchId": 8714787112,
-      "narrativeSource": "template",
+      "narrativeSource": "llm",
       "hard": {
         "passed": true,
         "failures": []
@@ -53,44 +53,10 @@
         "groundedness": 5
       },
       "weightedScore": 4.300000000000001,
-      "judgeNote": "The report excels in grounding every insight in specific match data and known issues, though the 'IMP' insight lacks a concrete timestamp to anchor its claim."
+      "judgeNote": "The report excels in specificity and groundedness by citing exact timestamps, death counts, and specific enemy rotations, though it slightly underutilizes the provided IMP context which was flagged as a known issue."
     },
     {
       "matchId": 8842816425,
-      "narrativeSource": "template",
-      "hard": {
-        "passed": true,
-        "failures": []
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 2,
-        "usefulness": 3,
-        "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 3,
-      "judgeNote": "The report fails correctness and groundedness by inventing specific timestamps for deaths that did not occur (e.g., -6s, 866s) and misclassifying the 'IMP' stat as a minor observation when it is explicitly flagged in the case notes as a header-only fact without supporting data."
-    },
-    {
-      "matchId": 8865035960,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": true,
-        "failures": []
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 2,
-        "usefulness": 3,
-        "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 3,
-      "judgeNote": "The report is grounded in specific data points but fails correctness by ignoring the critical 'known issue' that this match represents a regression case where no §2 lesson card should be attached, leading to a logically flawed coaching directive."
-    },
-    {
-      "matchId": 8879735392,
       "narrativeSource": "llm",
       "hard": {
         "passed": true,
@@ -104,11 +70,11 @@
         "groundedness": 2
       },
       "weightedScore": 3.4999999999999996,
-      "judgeNote": "The report correctly identifies key metrics but fails to surface critical known issues (death rate comparison across brackets, lack of rotation pattern) and hallucinates a 'full data coverage' insight that contradicts the case note's design constraint."
+      "judgeNote": "The report fails groundedness by including a generic 'IMP -37' insight without explaining the specific cause of the negative impact, while also misrepresenting the laning phase deaths as purely mechanical when they were explicitly caused by an enemy rotation."
     },
     {
-      "matchId": 8890274107,
-      "narrativeSource": "template",
+      "matchId": 8865035960,
+      "narrativeSource": "llm",
       "hard": {
         "passed": true,
         "failures": []
@@ -116,15 +82,66 @@
       "judgeScores": {
         "specificity": 4,
         "correctness": 3,
-        "usefulness": 4,
+        "usefulness": 2,
+        "tone": 4,
+        "groundedness": 2
+      },
+      "weightedScore": 3.0999999999999996,
+      "judgeNote": "The report correctly identifies specific data points but fails to surface the critical 'fact without lesson' issue regarding early deaths from different heroes, and incorrectly attributes a generic 'tying to win' narrative as a strength rather than a trivial observation."
+    },
+    {
+      "matchId": 8879735392,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 2,
         "tone": 5,
         "groundedness": 2
       },
-      "weightedScore": 3.5999999999999996,
-      "judgeNote": "The report fails groundedness by including a 'minor' insight about IMP -36 as an observation, which is explicitly forbidden in the rubric as it is a header/title rather than actionable evidence."
+      "weightedScore": 3.1999999999999997,
+      "judgeNote": "The report fails to surface critical known issues (death rate context, lack of rotation pattern) and invents a false 'laning death' timestamp that contradicts the match data."
+    },
+    {
+      "matchId": 8890274107,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 5,
+        "correctness": 4,
+        "usefulness": 5,
+        "tone": 5,
+        "groundedness": 5
+      },
+      "weightedScore": 4.7,
+      "judgeNote": "The report excels by grounding every coaching point in specific match timestamps and mechanics (Ember's rotation pattern) rather than generic advice, directly refuting the player's hypothesis with data."
     },
     {
       "matchId": 8898385147,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 5,
+        "correctness": 4,
+        "usefulness": 5,
+        "tone": 4,
+        "groundedness": 5
+      },
+      "weightedScore": 4.6000000000000005,
+      "judgeNote": "The report excels by directly confronting the player's hypothesis with hard data, specifically citing the exact death count and bracket-level benchmarks to refute their claim of dominance."
+    },
+    {
+      "matchId": 8900814909,
       "narrativeSource": "llm",
       "hard": {
         "passed": true,
@@ -138,10 +155,10 @@
         "groundedness": 4
       },
       "weightedScore": 3.3,
-      "judgeNote": "The report correctly identifies major statistical issues but fails to address the player's specific hypothesis about the enemy Dragon Knight, missing a crucial opportunity to contextualize the loss against the stated ground truth."
+      "judgeNote": "The report is factually grounded but fails to address the player's specific memory of dying on high ground and lacking buyback, missing a critical opportunity for targeted coaching."
     },
     {
-      "matchId": 8900814909,
+      "matchId": 8900951296,
       "narrativeSource": "llm",
       "hard": {
         "passed": true,
@@ -152,27 +169,10 @@
         "correctness": 3,
         "usefulness": 2,
         "tone": 4,
-        "groundedness": 5
+        "groundedness": 2
       },
-      "weightedScore": 3.3999999999999995,
-      "judgeNote": "The report excels at grounding insights in precise match data but fails to address the player's specific memory of dying on high ground or lacking buyback, missing a critical opportunity for actionable coaching."
-    },
-    {
-      "matchId": 8900951296,
-      "narrativeSource": "template",
-      "hard": {
-        "passed": true,
-        "failures": []
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 5,
-        "usefulness": 3,
-        "tone": 4,
-        "groundedness": 5
-      },
-      "weightedScore": 4.2,
-      "judgeNote": "The report excels in grounding every claim in specific match data and correctly distinguishes between coaching insights (laning deaths with a mechanism) and macro observations, though the 'strength' insight is somewhat generic."
+      "weightedScore": 3.0999999999999996,
+      "judgeNote": "The report incorrectly treats 'macro.deaths' as a coaching insight with an actionable goal, failing to distinguish between specific laning deaths (which have a mechanism) and general macro deaths (which lack one), thereby violating the core principle that observations without mechanisms should not be coached."
     },
     {
       "matchId": 8901170402,
@@ -182,31 +182,31 @@
         "failures": []
       },
       "judgeScores": {
-        "specificity": 4,
-        "correctness": 5,
-        "usefulness": 3,
-        "tone": 2,
-        "groundedness": 5
+        "specificity": 3,
+        "correctness": 4,
+        "usefulness": 2,
+        "tone": 3,
+        "groundedness": 4
       },
-      "weightedScore": 4,
-      "judgeNote": "The report is factually perfect and specific but fails to address the critical 'no focus' issue, resulting in a tone that is overly complimentary rather than constructively honest."
+      "weightedScore": 3.1999999999999997,
+      "judgeNote": "The report fails to surface the critical 'no focus' issue known from case notes, reducing its usefulness by ignoring a major opportunity for improvement despite accurate data reporting."
     },
     {
       "matchId": 8901261840,
-      "narrativeSource": "template",
+      "narrativeSource": "llm",
       "hard": {
         "passed": true,
         "failures": []
       },
       "judgeScores": {
-        "specificity": 4,
-        "correctness": 3,
+        "specificity": 5,
+        "correctness": 5,
         "usefulness": 4,
-        "tone": 4,
-        "groundedness": 2
+        "tone": 5,
+        "groundedness": 5
       },
-      "weightedScore": 3.4999999999999996,
-      "judgeNote": "The report fails groundedness by ignoring the explicit case note that a win does not hide the problem of 16 deaths, instead framing it as a generic 'feed tempo' observation without addressing the core issue directly."
+      "weightedScore": 4.8,
+      "judgeNote": "The report excels by grounding every insight in specific match timestamps and known data points, refusing to invent lessons or ignore the major death count despite the win."
     }
   ]
 }

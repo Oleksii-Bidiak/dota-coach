@@ -4,7 +4,12 @@ import type { CoachInsight, GameFocus, Report } from "../domain/report";
 import { analyzeMessages } from "../i18n/analyze";
 import type { Locale } from "../i18n/locale";
 import type { HeroBenchmark } from "./benchmark";
-import { DETECTORS, type DetectorContext, type Finding } from "./detectors";
+import {
+  DETECTORS,
+  IMP_INSIGHT_ID,
+  type DetectorContext,
+  type Finding,
+} from "./detectors";
 import { attributeDeaths } from "./lessons/deathAttribution";
 import { formatMatchClock } from "./phases";
 
@@ -110,7 +115,18 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     (f): f is Finding => f !== undefined,
   );
 
-  if (!findings.some((f) => f.insight.severity === "strength")) {
+  // A positive IMP does not settle the "every report leads with something
+  // real that went well" requirement: IMP is a headline signal, blind to role
+  // swaps and team decisions (analysis-quality rule), so a report whose only
+  // good news is that score still owes the player a fact about their own game.
+  // Measured over the 1349-match dev corpus: 142 reports (10.5%) gain a
+  // strength here, none of them at the 7-insight cap — nothing is displaced.
+  if (
+    !findings.some(
+      (f) =>
+        f.insight.severity === "strength" && f.insight.id !== IMP_INSIGHT_ID,
+    )
+  ) {
     findings.push(fallbackStrength(player, match, locale));
   }
 

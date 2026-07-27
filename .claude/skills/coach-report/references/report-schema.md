@@ -97,8 +97,11 @@ A game with no data can neither hit nor miss: it is left out of
 ## Rules (enforced by `validateReportLessonGate` in core)
 
 - 4–7 insights total. More than that and nothing gets actioned.
-- At least one `strength`. Strengths default to observations (recognition
-  needs no prescription); they MAY carry a lesson when a source exists.
+- At least one `strength`, and `macro.imp` does not count as one: a positive
+  IMP is a headline signal blind to role swaps and team decisions, so a report
+  whose only good news is that score still gets a real strength from
+  `fallbackStrength`. Strengths default to observations (recognition needs no
+  prescription); they MAY carry a lesson when a source exists.
 - **«Урок або мовчання»:** `coaching` ⇔ complete lesson (why + action +
   source); `lesson.action` needs a digit/timestamp/trigger; observations
   carry ZERO advice (uk+en blacklist: `OBSERVATION_ADVICE_BLACKLIST` in

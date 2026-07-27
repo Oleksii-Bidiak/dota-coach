@@ -198,6 +198,25 @@ describe("analyzeMatch — insight floor (review regression)", () => {
   });
 });
 
+describe("analyzeMatch — IMP is a headline, not a strength story", () => {
+  it("still adds a real strength when the only good news is the IMP score", () => {
+    // The rough-game fixture with a positive contribution score: IMP is blind
+    // to role swaps and team decisions (analysis-quality rule), so it cannot
+    // be the one thing the report says went well.
+    const report = analyzeMatch({
+      match: makeMatch(makePlayer({ imp: 24 })),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+    const strengths = report.insights.filter((i) => i.severity === "strength");
+    expect(strengths.map((i) => i.id)).toContain("macro.persistence");
+    // The headline itself is untouched — it stays in the report for the UI.
+    expect(report.insights.map((i) => i.id)).toContain("macro.imp");
+  });
+});
+
 describe("analyzeMatch — degraded data (spec 0001 edge cases)", () => {
   const strippedPlayer = makePlayer({
     deathTimes: undefined,
