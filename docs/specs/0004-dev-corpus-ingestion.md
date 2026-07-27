@@ -1,7 +1,6 @@
 # Spec: 0004 — Dev-corpus ingestion (fill the DB during development)
 
-- **Status:** cohort (a) implemented 2026-07-14; cohorts (b)/(c) deferred to P1
-  (ADR-0008) — approved (founder, 2026-07-07)
+- **Status:** implemented — cohort (a) 2026-07-14, cohorts (b)/(c) 2026-07-27
 - **Owner:** founder
 - **Related:** ADR-0006 (raw-first Postgres cache), ADR-0007 (daily call
   budget), SPEC-0002 (history paging machinery this reuses), SPEC-0005
@@ -47,8 +46,16 @@ pnpm corpus:ingest -- --high-mmr --count <N>       # cohort: etalon
 pnpm corpus:stats     # per-cohort counts, per-day call usage, last run status
 ```
 
-_[implemented as: `--public` / `--high-mmr` parse but exit with a "P1, id
-discovery not live-verified yet" message rather than silently doing nothing.
+_[2026-07-27 — `--public` and `--high-mmr` now run. `--public` splits `--count`
+evenly across four rank bands (Herald+Guardian, Crusader+Archon,
+Legend+Ancient, Divine) so the corpus is never one-bracket; `--high-mmr`
+reads the Immortal ladder. Both accept `--dry-run` and stop cleanly on the
+run ceiling, the daily budget, or OpenDota's shared per-minute limit (a new
+`stoppedEarly: "rate-limit"`), because a free tier refusing a call is an
+expected condition, not a crash.]_
+
+_[originally implemented as: `--public` / `--high-mmr` parse but exit with a
+"P1, id discovery not live-verified yet" message rather than silently doing nothing.
 The default `--max-calls` is `min(remaining daily budget − 500, 1500)` and the
 run paces itself at ~1 call/1.5s (founder call 2026-07-14): STRATZ enforces
 per-minute/hour limits on top of the daily quota, we have not verified them,
@@ -109,9 +116,34 @@ provenance.]_
      then bucket ids by bracket so batches are spread, not one-bracket.
      Match payloads still come from STRATZ `match(id)` (one client, one
      mapping path).
+     _[verified 2026-07-27 (6 calls). `min_rank`/`max_rank` filter exactly.
+     Two findings changed the design: (1) called bare the feed returns
+     matches minutes old — only ~3% ranked, 11% still running — so paging
+     backwards is mandatory; (2) paging back 100 rows at a time covers
+     minutes of wall-clock, not hours, so the run JUMPS the cursor
+     (`INITIAL_ID_BACKOFF`, doubling until it lands on matches older than
+     3h) instead of walking there. Rows are then kept only when ranked
+     (`lobby_type === 7`), not Turbo (`game_mode !== 23`), finished, and
+     old enough for STRATZ to have parsed them — the first live run spent
+     3 of 20 STRATZ calls on NOT_FOUND before that last filter existed.]_
    - `--high-mmr`: candidate sources OpenDota `GET /proMatches` or STRATZ
      leaderboard players' histories — verify both, pick the cheaper per
      100 matches; label cohort `high-mmr`.
+     _[verified 2026-07-27: BOTH OpenDota candidates are wrong for this
+     cohort. `/publicMatches` cannot deliver Immortal at all —
+     `min_rank=80` and `85` both return `avg_rank_tier: 75` (Divine 5), the
+     value is clamped, not filtered — and `/proMatches` returns tournament
+     games, a different game from a solo pub. STRATZ has no
+     bracket-filtered match feed either (`matches(ids:)` is a bulk lookup).
+     So cohort (c) uses the STRATZ Immortal ladder:
+     `leaderboard.season(request: { leaderBoardDivision })` → ~10 player
+     ids per call (no paging on that request) → each player's ranked
+     history at 100/page. ~2 calls for the first 100 ids, 1 per 100 after.
+     Ladder membership is NOT trusted: every candidate match is kept only
+     when its own lobby average is Immortal (`rank >= 80` via
+     `bracketFromRankTier`), because a top-ladder player also queues with
+     lower-calibrated teammates. The top OpenDota band ships honestly
+     labelled `public:DIVINE` rather than borrowing the "high-mmr" name.]_
 6. **Budget etiquette:** default `--max-calls` leaves ≥500 calls of daily
    headroom for interactive use; the run refuses to start (clear message,
    no calls) if the estimate exceeds what's left.
@@ -168,11 +200,16 @@ provenance.]_
       `query-patterns.md` before the implementation lands (≤5 probe calls
       per source). _[cohort (a) needs no new probe: it reuses
       `PLAYER_MATCH_HISTORY_QUERY` + `match(id)`, both live-verified
-      2026-07-04 and already recorded. The OpenDota sources this criterion was
-      written for belong to cohorts (b)/(c) — still unverified, still P1, and
-      the CLI refuses those flags until they are. (Rule 5's `query-patterns.md`
-      path was wrong — no `packages/dota-client/docs/` exists — and is
-      corrected in place above.)]_
+      2026-07-04 and already recorded. Cohorts (b)/(c) probed 2026-07-27 —
+      6 OpenDota calls (free tier, no key) and 5 STRATZ introspection calls
+      plus 1 live leaderboard call; all findings, including the two that
+      changed the design, recorded in `query-patterns.md`. (Rule 5's
+      `query-patterns.md` path was wrong — no `packages/dota-client/docs/`
+      exists — and is corrected in place above.)]_
+- [x] Cohorts (b)/(c) verified end-to-end against the live vendors
+      (2026-07-27): `--public --count 8` collected 8/8 across all four
+      bands and `--high-mmr --count 8` collected 8/8, both with zero
+      skipped payloads; `corpus:stats` shows the five new cohort labels.
 
 ## Fair-play check
 

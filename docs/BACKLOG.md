@@ -22,9 +22,6 @@ the contracts.
 
 ## P1 — high value, not blocking closed beta
 
-- [ ] **Dev-corpus cohorts (b) + (c)** — **spec:
-      `docs/specs/0004-dev-corpus-ingestion.md`**: `--public` batches
-      across brackets + `--high-mmr` etalon (ADR-0008 phasing).
 - [ ] **GDPR-lite data deletion** (from SPEC-0006 non-goals): delete-my-data
       endpoint + privacy note — required before **public** beta.
 - [ ] **UI polish pass, rest of it** (founder: "UI супер сирий"): readable
@@ -105,6 +102,15 @@ the contracts.
 
 ## Done
 
+- [x] Dev-corpus cohorts (b) + (c) (SPEC-0004 complete) — `--public --count N`
+      spreads across four rank bands, `--high-mmr --count N` reads the STRATZ
+      Immortal ladder and verifies each lobby's own rank. Probes changed the
+      design twice: OpenDota's feed needs a JUMPED cursor (paging 100 rows at
+      a time covers minutes, not hours) plus a 3h freshness filter (the first
+      live run burned 3 of 20 STRATZ calls on matches STRATZ had not parsed),
+      and it cannot deliver Immortal at all (clamps at Divine 5) — hence the
+      ladder for (c) and an honest `public:DIVINE` label for the top public
+      band. Live-verified 8/8 per cohort, zero skips — HASH (2026-07-27)
 - [x] Teaching sources §2 + §4 (SPEC-0005 complete) — matchup cards attach a
       human-curated mechanism + action to a repeated-killer pattern (17 seed
       cards, chosen by real trigger frequency, adversarially fact-checked),

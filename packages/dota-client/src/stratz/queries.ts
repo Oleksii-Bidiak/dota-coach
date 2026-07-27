@@ -132,3 +132,24 @@ export const HERO_BENCHMARK_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+/**
+ * Immortal ladder players for the dev-corpus etalon cohort (SPEC-0004 §c).
+ * Live-verified 2026-07-27: returns `playerCount` for the whole division but
+ * only ~10 player rows per call (the request type has no take/skip) — enough,
+ * since each player's history then pages at 100 matches per call. This is the
+ * only Immortal source available: OpenDota's public feed clamps at Divine 5,
+ * and STRATZ has no bracket-filtered match feed.
+ */
+export const LEADERBOARD_SEASON_QUERY = /* GraphQL */ `
+  query ImmortalLeaderboard($division: LeaderboardDivision!) {
+    leaderboard {
+      season(request: { leaderBoardDivision: $division }) {
+        playerCount
+        players {
+          steamAccountId
+        }
+      }
+    }
+  }
+`;

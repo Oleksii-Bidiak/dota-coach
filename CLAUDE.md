@@ -85,6 +85,8 @@ pnpm db:studio            # drizzle studio
 pnpm db:backup            # gzip pg_dump of the dev DB into backups/
 
 pnpm corpus:ingest -- --account <steam32> [--max-calls N] [--dry-run]
+pnpm corpus:ingest -- --public --count N      # spread across 4 rank bands
+pnpm corpus:ingest -- --high-mmr --count N    # Immortal etalon (STRATZ ladder)
                           # dev-corpus ingest (SPEC-0004) — operator CLI, never an
                           # endpoint: sequential, budgeted, resumable
 pnpm corpus:stats         # corpus size per cohort + recent vendor-call usage

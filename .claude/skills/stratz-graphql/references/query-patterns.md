@@ -83,8 +83,77 @@ before relying on them — STRATZ iterates fast and fields change.
   them; a bulk run therefore paces itself (~1 call/1.5s) and stops after 1 500
   calls, leaving ≥500 for interactive traffic. If you ever verify the real
   per-minute/hour numbers, record them here and the pacing can be tuned.
-- Cohorts `public` / `high-mmr` need OpenDota `/publicMatches` + `/proMatches`
-  probes (≤5 calls each) — **still unverified**, so the CLI refuses those flags.
+
+## OpenDota id discovery (SPEC-0004, cohorts "public" / "high-mmr")
+
+Probed live 2026-07-27 (6 calls, free tier, no key). `GET
+https://api.opendota.com/api/publicMatches` returns 100 rows of
+`{match_id, match_seq_num, radiant_win, start_time, duration, lobby_type,
+game_mode, avg_rank_tier, num_rank_tier, cluster, radiant_team, dire_team}`.
+Payloads still come from STRATZ `match(id)` — OpenDota supplies ids only, so
+there stays one client and one mapping path.
+
+- **Always page backwards.** Called bare, the feed returns matches 5–9
+  minutes old: 11/100 had `duration: 0` (still running), 8/100 had empty
+  team arrays, and only **3/100** were ranked. With
+  `?less_than_match_id=<cursor>` the same call returned 0 unfinished and
+  51/100 ranked. The cursor is a match id; page by passing the smallest id
+  of the previous batch.
+- **`min_rank`/`max_rank` work and are exact.** `min_rank=40&max_rank=59`
+  returned exactly 50 Archon + 50 Legend rows. Encoding is the usual
+  `avg_rank_tier` = medal×10 + stars (10-19 Herald … 70-79 Divine).
+- **The feed does NOT expose Immortal.** `min_rank=80` AND `min_rank=85`
+  both return 100 rows of `avg_rank_tier: 75` (Divine 5) — the value is
+  clamped, not filtered. Divine 5 is the ceiling available here, so an
+  Immortal etalon needs a different source (see the leaderboard note below).
+- **Usable ids per call** after filtering `lobby_type === 7` (ranked) AND
+  `game_mode !== 23` (Turbo) AND `duration > 0`: Crusader band 54, Archon +
+  Legend band ~48, Divine band 81, top band 91. Higher brackets waste fewer
+  rows — budget the discovery step accordingly.
+- `GET /api/proMatches` also works (100 rows: `match_id`, `leagueid`,
+  `radiant_name`, …) but returns **tournament** games, not high-MMR pubs —
+  a different game (drafts, coordination) and the wrong etalon for a solo
+  pub player.
+
+## STRATZ leaderboard → Immortal ids (SPEC-0004, cohort "high-mmr")
+
+Introspected + one live call 2026-07-27. This is the ONLY source of real
+Immortal matches: OpenDota clamps at Divine 5, and STRATZ has no
+bracket-filtered match feed at the root (`matches(ids:)` is a bulk lookup by
+explicit id, nothing searchable).
+
+```graphql
+query ImmortalLeaderboard($division: LeaderboardDivision!) {
+  leaderboard {
+    season(request: { leaderBoardDivision: $division }) {
+      playerCount
+      players {
+        steamAccountId
+        rank
+        matchCount
+      }
+    }
+  }
+}
+```
+
+- `LeaderboardDivision`: `AMERICAS | SE_ASIA | EUROPE | CHINA` (Valve's four
+  regional Immortal ladders).
+- **Live result (EUROPE):** HTTP 200, `playerCount: 7895`, but only **10
+  player rows returned**. The request type has no `take`/`skip`, so 10 per
+  call is what it gives — enough, since each player's history then pages at
+  100 matches/call.
+- `players[].rank` is the LADDER POSITION (1, 2, 2, …), not a medal tier.
+  `matchCount` is frequently null. The row carries **no match ids**.
+- Cost: ~2 calls for the first 100 Immortal ids (1 leaderboard + 1 history
+  page), then 1 call per additional 100.
+- **Verify per match, don't trust the source:** history rows and match
+  payloads carry `rank` = the lobby's average tier (medal×10 + stars), so
+  `bracketFromRankTier(rank) === "immortal"` (i.e. `rank >= 80`) filters out
+  the games where a top-ladder player was queued with lower-calibrated
+  teammates. Nullable on uncalibrated lobbies — treat null as not-Immortal.
+- Bonus, unused so far: `PlayerMatchesRequestType` also exposes `rankIds`
+  and `bracketIds`, so the filter could move server-side later.
 
 ## Notes
 

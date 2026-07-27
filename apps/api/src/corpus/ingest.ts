@@ -38,7 +38,7 @@ export interface CorpusRunSummary {
   fetched: number;
   /** Payloads the vendor refused or that failed validation — never stored. */
   skipped: number;
-  stoppedEarly?: "max-calls" | "budget";
+  stoppedEarly?: "max-calls" | "budget" | "rate-limit";
 }
 
 /** The cohort label a player's history is stored under. */

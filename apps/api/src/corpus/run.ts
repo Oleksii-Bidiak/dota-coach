@@ -1,4 +1,7 @@
-import { createStratzClient } from "@dotacoach/dota-client";
+import {
+  createOpenDotaClient,
+  createStratzClient,
+} from "@dotacoach/dota-client";
 
 import {
   createBudgetedFetch,
@@ -8,9 +11,10 @@ import {
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { createDb } from "../db";
 import { loadEnv, loadEnvFiles } from "../env";
-import type { CorpusIngestDeps } from "./ingest";
+import type { HighMmrIngestDeps } from "./highMmrIngest";
 import { createMeteredFetch, type MeteredFetch } from "./meteredFetch";
 import { createPostgresCorpusStore } from "./postgresCorpusStore";
+import type { PublicIngestDeps } from "./publicIngest";
 
 /**
  * Wiring shared by the corpus operator scripts (SPEC-0004). Deliberately
@@ -35,8 +39,21 @@ export const DEFAULT_RUN_CALL_CAP = 1500;
 /** Pause between vendor calls in a bulk run (~40 calls/minute). */
 export const THROTTLE_MS = 1500;
 
+/**
+ * OpenDota's free tier documents 60 calls/minute, but that budget is shared
+ * with every other anonymous user and a bulk discovery run reads several
+ * pages back-to-back — pacing at ~30/minute left headroom where 1100 ms did
+ * not (a live run tripped the limit on 2026-07-27). Discovery is a handful of
+ * calls per run, so the slower pace costs seconds, not minutes.
+ */
+export const OPENDOTA_THROTTLE_MS = 2000;
+
+/** Discovery pages one run may read, across all bands. Generous by design. */
+const OPENDOTA_RUN_CALL_CAP = 200;
+
 export interface CorpusContext {
-  deps: CorpusIngestDeps;
+  /** Wide enough for every cohort: account, public (OpenDota) and high-mmr (ladder). */
+  deps: PublicIngestDeps & HighMmrIngestDeps;
   budget: VendorCallBudget;
   metered: MeteredFetch;
   maxCalls: number;
@@ -90,6 +107,13 @@ export async function createCorpusContext(options: {
     createBudgetedFetch(fetch, budget, "stratz"),
     { maxCalls, throttleMs: THROTTLE_MS },
   );
+  // Discovery is metered separately: OpenDota is a different free tier with
+  // its own limits, and spending a STRATZ payload call on an id lookup would
+  // make the run's ceiling mean two different things.
+  const openDotaMetered = createMeteredFetch(
+    createBudgetedFetch(fetch, budget, "opendota"),
+    { maxCalls: OPENDOTA_RUN_CALL_CAP, throttleMs: OPENDOTA_THROTTLE_MS },
+  );
 
   return {
     deps: {
@@ -97,6 +121,7 @@ export async function createCorpusContext(options: {
         { stratzApiToken: env.STRATZ_API_TOKEN },
         { fetchImpl: metered.fetch },
       ),
+      openDota: createOpenDotaClient({ fetchImpl: openDotaMetered.fetch }),
       cache: createPostgresVendorCache(db),
       corpus: createPostgresCorpusStore(db),
       log: options.log,

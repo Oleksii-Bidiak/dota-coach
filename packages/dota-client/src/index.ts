@@ -9,6 +9,8 @@ export {
   createStratzClient,
   type DotaClient,
   type DotaClientConfig,
+  type LeaderboardDivision,
+  type LeaderboardSource,
   type StratzTransport,
 } from "./stratz/client";
 export {
@@ -17,3 +19,11 @@ export {
   mapStratzMatchFacts,
   mapStratzRecentMatches,
 } from "./stratz/map";
+export {
+  createOpenDotaClient,
+  isUsableRankedMatch,
+  type OpenDotaClient,
+  type OpenDotaTransport,
+  type PublicMatchQuery,
+  type PublicMatchRow,
+} from "./opendota/client";

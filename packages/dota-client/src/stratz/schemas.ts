@@ -137,3 +137,23 @@ export const heroBenchmarkResponseSchema = z.object({
     })
     .nullish(),
 });
+
+/**
+ * Immortal ladder response (SPEC-0004 cohort "high-mmr"). Only the account
+ * ids are consumed — the ladder position and aggregates on each row are not
+ * needed to page a player's history.
+ */
+export const leaderboardResponseSchema = z.object({
+  leaderboard: z
+    .object({
+      season: z
+        .object({
+          playerCount: z.number().nullish(),
+          players: z
+            .array(z.object({ steamAccountId: z.number().nullish() }))
+            .nullish(),
+        })
+        .nullish(),
+    })
+    .nullish(),
+});

@@ -4,12 +4,14 @@ import { DotaClientError } from "../errors";
 import { mapStratzRecentMatches } from "./map";
 import {
   HERO_BENCHMARK_QUERY,
+  LEADERBOARD_SEASON_QUERY,
   MATCH_FOR_REPORT_QUERY,
   PLAYER_MATCH_HISTORY_QUERY,
   RECENT_RANKED_MATCHES_QUERY,
 } from "./queries";
 import {
   heroBenchmarkResponseSchema,
+  leaderboardResponseSchema,
   playerMatchHistorySchema,
 } from "./schemas";
 
@@ -67,6 +69,24 @@ export interface DotaClient {
   fetchHeroBenchmarkRaw(heroId: number, bracket: Bracket): Promise<unknown>;
 }
 
+/** Valve's four regional Immortal ladders, as STRATZ names them. */
+export type LeaderboardDivision = "AMERICAS" | "SE_ASIA" | "EUROPE" | "CHINA";
+
+/**
+ * Immortal-ladder access — a SEPARATE port from `DotaClient` on purpose: only
+ * the dev-corpus operator tool needs it (SPEC-0004 cohort "high-mmr"), and
+ * widening the request-serving client would force every consumer and every
+ * test double to carry a method they never call.
+ */
+export interface LeaderboardSource {
+  /**
+   * Steam account ids from one regional ladder. Returns ~10 ids per call —
+   * the request carries no paging — which is enough, because each id then
+   * pages 100 matches at a time.
+   */
+  fetchLeaderboardPlayerIds(division: LeaderboardDivision): Promise<number[]>;
+}
+
 interface GraphQLEnvelope {
   data?: unknown;
   errors?: { message?: string }[];
@@ -75,7 +95,7 @@ interface GraphQLEnvelope {
 export function createStratzClient(
   config: DotaClientConfig,
   transport: StratzTransport = {},
-): DotaClient {
+): DotaClient & LeaderboardSource {
   const fetchImpl = transport.fetchImpl ?? fetch;
   const sleep =
     transport.sleep ??
@@ -187,6 +207,21 @@ export function createStratzClient(
         );
       }
       return parsed.data.player.matches;
+    },
+
+    async fetchLeaderboardPlayerIds(division) {
+      const data = await execute(LEADERBOARD_SEASON_QUERY, { division });
+      const parsed = leaderboardResponseSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new DotaClientError(
+          "VENDOR_ERROR",
+          "STRATZ leaderboard response has an unexpected shape",
+        );
+      }
+      const players = parsed.data.leaderboard?.season?.players ?? [];
+      return players
+        .map((player) => player.steamAccountId)
+        .filter((id): id is number => typeof id === "number");
     },
 
     async fetchHeroBenchmarkRaw(heroId, bracket) {
