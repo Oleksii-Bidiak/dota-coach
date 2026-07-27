@@ -64,8 +64,11 @@ const DELTA_METRIC_VALUES: Record<
 /**
  * Causal connectives banned from progress texts (statistical hygiene): a
  * cross-match difference is a correlate — selection bias, regression to the
- * mean and matchmaking pull all fake causal stories. uk + en, matched on whole
- * words so "бо" never fires inside "боротьба".
+ * mean and matchmaking pull all fake causal stories. Also the connective
+ * vocabulary of the narrative causality gate (`verifyNarrativeGrounded`:
+ * «IMP is a headline, never evidence»). uk + en, matched on whole words so
+ * "бо" never fires inside "боротьба"; verb forms are listed per inflection
+ * because the whole-word matcher cannot see stems.
  */
 export const CAUSAL_CONNECTIVES: readonly string[] = [
   "завдяки",
@@ -74,9 +77,24 @@ export const CAUSAL_CONNECTIVES: readonly string[] = [
   "через те",
   "оскільки",
   "внаслідок",
+  "призвело",
+  "призвела",
+  "призвів",
+  "призвели",
+  "спричинило",
+  "спричинила",
+  "спричинив",
+  "спричинили",
   "because",
   "thanks to",
-  "caused by",
+  "due to",
+  "caused",
+  "led to",
+  "leads to",
+  "lead to",
+  "resulted in",
+  "results in",
+  "resulting in",
 ];
 
 /** The whole-word match the phrasing rule is tested against. */

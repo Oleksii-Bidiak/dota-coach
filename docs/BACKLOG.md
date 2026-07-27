@@ -22,16 +22,6 @@ the contracts.
 
 ## P1 — high value, not blocking closed beta
 
-- [ ] **Narrative causality gate** (judge-experiment find 2026-07-18): LLM
-      narratives weave IMP and other aggregates into causal claims («led to
-      IMP -30») — violates «IMP is a headline, never evidence» and the
-      correlate-not-cause hygiene, and the number-tracing gate can't see it.
-      Extend the narrative gate: causal-connective scan (reuse
-      CAUSAL_CONNECTIVES) on sentences that mention IMP/aggregates, or ban
-      IMP from causal sentence positions in the prompt + gate. Also noted:
-      semantic slips (kills/deaths swap) pass number-tracing — the known
-      cost of a 9B narrator (eval/results/judge-comparison-2026-07-18.md).
-
 - [ ] **Teaching sources §2 + §4** — **spec:
       `docs/specs/0005-teaching-sources.md` (ADR-0008 phasing:
       post-beta-start)**: matchup knowledge cards (human-curated, seed
@@ -102,6 +92,15 @@ the contracts.
 
 ## Done
 
+- [x] Narrative causality gate — «IMP is a headline, never evidence» is now
+      machine-enforced: a narrative sentence that mentions IMP plus a causal
+      connective fails the groundedness gate (new `causal-imp` violation →
+      template fallback); `CAUSAL_CONNECTIVES` extended with the observed
+      misses («led to», «призвело», …) and the narrator prompt bans causal
+      IMP framing. Scoped to IMP sentences so lesson mechanisms keep their
+      "why"; 12/12 frozen cases pass the gate offline. Semantic slips
+      (kills/deaths swap) remain the known 9B-narrator cost — out of scope
+      (eval/results/judge-comparison-2026-07-18.md) — (2026-07-27)
 - [x] Deepen golden-set ground truth — founder's own memory of each of the
       12 cases recorded as `playerStory` in `{matchId}.case.json` (Ukrainian,
       player's words; collected 2026-07-27 via a single 12-question review);

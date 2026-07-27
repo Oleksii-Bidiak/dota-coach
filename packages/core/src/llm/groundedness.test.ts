@@ -254,6 +254,88 @@ describe("verifyNarrativeGrounded", () => {
   });
 });
 
+describe("narrative causality gate — IMP is a headline, never evidence", () => {
+  /** Adds an IMP observation so "-30" itself is a grounded number. */
+  const withImp = (overrides: Partial<NarrativeRequest> = {}) => {
+    const base = request(overrides);
+    base.insights = [
+      ...base.insights,
+      insight({
+        id: "macro.imp",
+        severity: "minor",
+        title: "Impact landed below expectation",
+        evidence:
+          "IMP -30 for this match (STRATZ contribution score, −100..100).",
+        timestamps: [],
+      }),
+    ];
+    return base;
+  };
+
+  it("rejects a causal claim about IMP even when every number is grounded", () => {
+    const result = verifyNarrativeGrounded(
+      "You had 58 last hits at 10:00. Your 9 deaths versus 5.2 led to IMP -30. Finish with at most 5 deaths next game.",
+      withImp(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({
+        kind: "causal-imp",
+        detail: expect.stringContaining('"led to"'),
+      }),
+    );
+  });
+
+  it("rejects the Ukrainian causal framing of IMP", () => {
+    const result = verifyNarrativeGrounded(
+      "Сильна лінія — 58 ластхітів на 10:00. IMP -30, бо ти забагато вмирав: 9 смертей проти 5.2.",
+      withImp(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({ kind: "causal-imp" }),
+    );
+  });
+
+  it("passes IMP stated as a standalone headline fact", () => {
+    const result = verifyNarrativeGrounded(
+      "You had 58 last hits at 10:00 and finished with IMP -30. The 9 deaths versus 5.2 are the number to watch. Finish with at most 5 deaths next game.",
+      withImp(),
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+
+  it("leaves causal connectives in non-IMP sentences to the other checks", () => {
+    const result = verifyNarrativeGrounded(
+      "You had 58 last hits at 10:00 because your lane discipline held. IMP -30 is the headline. 9 deaths versus 5.2 is the gap.",
+      withImp(),
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+
+  it('catches the plural "IMPs" the same as "IMP"', () => {
+    const result = verifyNarrativeGrounded(
+      "You had 58 last hits at 10:00. Low IMPs like -30 resulted in a harsher read than the game deserved.",
+      withImp(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({ kind: "causal-imp" }),
+    );
+  });
+
+  it('never mistakes "important"/"improve" for an IMP mention', () => {
+    const result = verifyNarrativeGrounded(
+      "Your lane improvement was important because 58 last hits at 10:00 set the tone. 9 deaths versus 5.2 is the gap to close.",
+      request(),
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+});
+
 describe("SPEC-0007 — the gate is bilingual", () => {
   it("rejects Ukrainian generic filler", () => {
     const result = verifyNarrativeGrounded(

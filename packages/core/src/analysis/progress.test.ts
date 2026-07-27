@@ -236,6 +236,10 @@ describe("progress phrasing (statistical hygiene)", () => {
     expect(findCausalConnective("Менше смертей завдяки фокусу")).toBe(
       "завдяки",
     );
+    // Verb forms from the judge-experiment misses (2026-07-18): the LLM
+    // wrote "led to IMP -30"-style claims the old list never matched.
+    expect(findCausalConnective("Low farm led to IMP -30")).toBe("led to");
+    expect(findCausalConnective("Смерті призвели до поразки")).toBe("призвели");
     // ...but not inside an ordinary word that merely contains one.
     expect(findCausalConnective("Боротьба за руну")).toBeUndefined();
   });
@@ -260,7 +264,12 @@ describe("SPEC-0007 — Ukrainian progress phrasing", () => {
     // 5 games short → "ігор"; 4 short → "гри"; 1 short → "гра".
     const short = (played: number[]): string =>
       describeFocusProgress(
-        computeFocusProgress(deathsFocus, FOCUS_MATCH_ID, history(played), "uk"),
+        computeFocusProgress(
+          deathsFocus,
+          FOCUS_MATCH_ID,
+          history(played),
+          "uk",
+        ),
         "uk",
       );
     expect(short([])).toContain("Ще 5 ігор");
@@ -272,10 +281,7 @@ describe("SPEC-0007 — Ukrainian progress phrasing", () => {
     const progress = computeFocusProgress(
       deathsFocus,
       FOCUS_MATCH_ID,
-      [
-        ...history([3, 4, 5, 3, 4, 5]),
-        makeFacts(7, { deaths: undefined }),
-      ],
+      [...history([3, 4, 5, 3, 4, 5]), makeFacts(7, { deaths: undefined })],
       "uk",
     );
     expect(progress.dataCoverage).toBe(

@@ -31,7 +31,11 @@ uk artifact either.
 
 1. **IMP misused causally in LLM narratives** («led to IMP -30», «IMP fed
    the tempo») in ~4 cases — violates the "IMP is a headline, never
-   evidence" rule. The number-tracing gate can't see causality. → BACKLOG.
+   evidence" rule. The number-tracing gate can't see causality. → FIXED
+   2026-07-27: `causal-imp` scan in the groundedness gate (IMP sentence +
+   causal connective ⇒ template fallback) + a prompt hard rule. «IMP fed
+   the tempo»-style causal verbs without a listed connective still pass —
+   known lexical limit, revisit if the judge resurfaces it.
 2. **coverageNote contradiction**: "all tracked metrics within normal
    range" printed next to a major deaths finding. → FIXED same day (the
    note now states data availability only).

@@ -53,6 +53,8 @@ authors).
   `validateReportLessonGate` in `packages/core`.)
 - **IMP is a headline signal only** — never the message, never evidence on
   its own (it is context-blind to in-game role swaps and team decisions).
+  Machine-enforced in narratives since 2026-07-27: a sentence mentioning IMP
+  plus a causal connective fails the groundedness gate (`causal-imp`).
 
 ## Cross-match / period analysis (statistical hygiene)
 

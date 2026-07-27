@@ -52,7 +52,11 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
   port only rephrases its insights + focus into the 3–5 sentence narrative.
   Every LLM narrative passes a **groundedness gate** (pure function in
   `packages/core`): any number in the narrative must trace to the findings,
-  banal filler phrases are rejected, length is bounded. A narrative that
+  banal filler phrases are rejected, length is bounded. _(Extended
+  2026-07-27, judge-experiment find: a sentence that mentions IMP AND a
+  causal connective is rejected — «IMP is a headline, never evidence»;
+  number-tracing alone cannot see causality. Scoped to IMP sentences so
+  legitimate lesson mechanisms keep their "why".)_ A narrative that
   fails the gate — or any provider error/timeout — **falls back to the v1a
   template narrative** and the report ships anyway; `Report.narrativeSource`
   (`"llm" | "template"`) says which one the user got. _(Deliberate change

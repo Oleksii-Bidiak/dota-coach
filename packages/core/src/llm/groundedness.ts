@@ -3,6 +3,7 @@ import {
   OBSERVATION_ADVICE_BLACKLIST,
 } from "../analysis/lessonGate";
 import { formatMatchClock } from "../analysis/phases";
+import { findCausalConnective } from "../analysis/progress";
 import type { NarrativeRequest } from "./coach";
 
 /**
@@ -68,7 +69,8 @@ export interface GroundednessViolation {
     | "too-long"
     | "ungrounded-number"
     | "banned-phrase"
-    | "unbacked-advice";
+    | "unbacked-advice"
+    | "causal-imp";
   detail: string;
 }
 
@@ -79,6 +81,9 @@ export interface GroundednessResult {
 
 /** Numeric tokens incl. clocks/decimals: "58", "91%", "12:34", "5.2". */
 const NUMBER_TOKEN = /\d+(?:[.,:]\d+)*/g;
+
+/** Whole-word "IMP"/"IMPs" (any case), so "improve"/"important" never match. */
+const IMP_MENTION = /(?<!\p{L})imps?(?!\p{L})/iu;
 
 /**
  * The automated groundedness gate (ADR-0004 T1): every number in an LLM
@@ -145,7 +150,8 @@ export function verifyNarrativeGrounded(
     ...ADVICE_SENTENCE_MARKERS,
   ];
   const lessonTokens = coachingLessonTokens(request);
-  for (const sentence of splitSentences(trimmed)) {
+  const sentences = splitSentences(trimmed);
+  for (const sentence of sentences) {
     const hit = findAdvicePhrase(sentence, adviceMarkers);
     if (hit === undefined) continue;
     const backed = (sentence.match(NUMBER_TOKEN) ?? []).some((token) =>
@@ -155,6 +161,23 @@ export function verifyNarrativeGrounded(
       violations.push({
         kind: "unbacked-advice",
         detail: `Advice sentence carries no number from a coaching lesson (matched "${hit}"): "${sentence}"`,
+      });
+    }
+  }
+
+  // «IMP is a headline signal, never evidence» (analysis-quality rule): the
+  // judge experiment (eval/results/judge-comparison-2026-07-18.md) caught
+  // narratives weaving IMP into causal claims («led to IMP -30») whose
+  // numbers all trace — number-tracing cannot see causality. Scoped to
+  // IMP-mentioning sentences only: coaching lessons carry legitimate
+  // mechanisms, so a blanket connective ban would flag real §1/§3 phrasing.
+  for (const sentence of sentences) {
+    if (!IMP_MENTION.test(sentence)) continue;
+    const connective = findCausalConnective(sentence);
+    if (connective !== undefined) {
+      violations.push({
+        kind: "causal-imp",
+        detail: `IMP woven into a causal claim (connective "${connective}"): "${sentence}"`,
       });
     }
   }
