@@ -32,6 +32,19 @@ the contracts.
       misuse a number it never sees — check it is still shown as a headline
       in the UI); or restate the rule as a positive template rather than a
       prohibition. Re-measure with `pnpm eval` after either.
+- [ ] **Operator admin UI** (founder idea 2026-07-27, **after deploy**):
+      today every operational action is a terminal command documented in
+      `docs/RUNBOOK.md` — corpus ingest per cohort, corpus/beta stats, eval
+      runs, vendor-budget usage. Once the app is deployed the founder will
+      not always have a checkout at hand, so put these behind a small
+      admin page: trigger an ingest with a cohort + count, watch its
+      progress, read `corpus:stats` / `beta:stats`, see today's vendor
+      spend. Constraints that must survive the move: ingest stays
+      **sequential and budgeted** (it is an operator tool that happens to
+      have a UI, not a public endpoint), the page is auth-gated to the
+      operator account, and a long run reports progress instead of blocking
+      a request. Needs its own spec — the endpoint contract is the risky
+      part, not the page.
 - [ ] **GDPR-lite data deletion** (from SPEC-0006 non-goals): delete-my-data
       endpoint + privacy note — required before **public** beta.
 - [ ] **UI polish pass, rest of it** (founder: "UI супер сирий"): readable
