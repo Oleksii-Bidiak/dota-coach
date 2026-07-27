@@ -110,7 +110,7 @@ the contracts.
       live run burned 3 of 20 STRATZ calls on matches STRATZ had not parsed),
       and it cannot deliver Immortal at all (clamps at Divine 5) — hence the
       ladder for (c) and an honest `public:DIVINE` label for the top public
-      band. Live-verified 8/8 per cohort, zero skips — HASH (2026-07-27)
+      band. Live-verified 8/8 per cohort, zero skips — `c67d9a6` (2026-07-27)
 - [x] Teaching sources §2 + §4 (SPEC-0005 complete) — matchup cards attach a
       human-curated mechanism + action to a repeated-killer pattern (17 seed
       cards, chosen by real trigger frequency, adversarially fact-checked),
