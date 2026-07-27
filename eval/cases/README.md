@@ -22,7 +22,10 @@ rule). Run it with `pnpm eval`; freeze a new case with
   (Ukrainian, the player's own words; all 12 cases filled by the founder from
   memory). It is passed to the judge next to `knownIssues` with an explicit
   "hypothesis, don't reward agreement" instruction — the interesting cases
-  are where the pipeline sees X but the player remembers Y.
+  are where the pipeline sees X but the player remembers Y. This changed
+  what the judge measures (first judged run 2026-07-27: it penalizes
+  reports that ignore the story) — judged scores from before 2026-07-27
+  are not comparable, same rule as the language switch below.
   Expert annotation (ADR-0004 golden set) upgrades a case to ground truth
   later.
 - Target set size: 15–20 matches across brackets/roles before the judge is

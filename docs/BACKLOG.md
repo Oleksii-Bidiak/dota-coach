@@ -49,6 +49,16 @@ the contracts.
 
 ## P2 — when it hurts / Phase 2 seeds
 
+- [ ] **Report engages the player's story** (judge signal 2026-07-27): with
+      `playerStory` in the judge context, the judge systematically penalizes
+      reports that ignore the player's own hypothesis («не відповів на
+      гіпотезу про інтернет/суперників») — 3 of 4 score drops in the first
+      judged run. Today the report pipeline never sees a story; product
+      shape would be an optional "як тобі ця гра?" self-assessment input
+      whose claims detectors confirm/refute with numbers (the founder's
+      original ai-coach motivation: «не розумію, чому гра йде/не йде»).
+      Until then, read those judge notes as a product gap, not noise.
+
 - [ ] **Whole-game analysis seed** (founder idea 2026-07-13): surface
       ally/enemy rotation FACTS from the already-cached match payload —
       `killEvents.isGank` + timestamps (probe-verified 2026-07-13), zero
