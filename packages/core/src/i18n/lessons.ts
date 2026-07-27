@@ -16,6 +16,16 @@ export interface LessonMessages {
     killerHero: string,
     clocks: string,
   ) => string;
+  /**
+   * Same facts as `deathAttributionWhy` minus the rotation claim (§2): the
+   * hero killed the player repeatedly in lane, how it got there is unknown.
+   */
+  repeatedKillerWhy: (
+    count: number,
+    total: number,
+    killerHero: string,
+    clocks: string,
+  ) => string;
   /** "Killed by Ember Spirit ×2, Juggernaut." — parts pre-joined by caller. */
   killedBy: (parts: string) => string;
   bracketComparisonWhy: (
@@ -35,6 +45,8 @@ const en: LessonMessages = {
     "Place the first observer on the river flank before 2:00 against a rotating enemy — or play under your tower while they are missing from the minimap.",
   deathAttributionWhy: (count, total, killerHero, clocks) =>
     `${count} of ${total} deaths before 10:00 came from ${killerHero} rotating out of another lane (at ${clocks}).`,
+  repeatedKillerWhy: (count, total, killerHero, clocks) =>
+    `${count} of ${total} deaths before 10:00 came from the same hero, ${killerHero} (at ${clocks}).`,
   killedBy: (parts) => `Killed by ${parts}.`,
   bracketComparisonWhy: (
     higherLabel,
@@ -57,6 +69,8 @@ const uk: LessonMessages = {
     "Перший обсервер — на річковому фланзі до 2:00 проти ротуючого ворога; поки його нема на мінікарті, безпечна зона — під власною вежею.",
   deathAttributionWhy: (count, total, killerHero, clocks) =>
     `${count} з ${total} смертей до 10:00 — від ${killerHero}, що ротувався з іншої лінії (о ${clocks}).`,
+  repeatedKillerWhy: (count, total, killerHero, clocks) =>
+    `${count} з ${total} смертей до 10:00 — від одного героя, ${killerHero} (о ${clocks}).`,
   killedBy: (parts) => `Вбивали: ${parts}.`,
   bracketComparisonWhy: (
     higherLabel,

@@ -16,7 +16,13 @@ const FOCUS_MATCH_ID = 8_000_000_100;
  * Deep payload for one match. `deaths` drives the report's focus target and,
  * once the match is enriched, the follow-through verdict.
  */
-function rawDeepMatch(matchId: number, deaths: number, deathTimes: number[]) {
+function rawDeepMatch(
+  matchId: number,
+  deaths: number,
+  deathTimes: number[],
+  /** When set, every death is attributed to this enemy hero (SPEC-0005 §1/§4). */
+  killerHeroId?: number,
+) {
   const self = {
     steamAccountId: STEAM_ID,
     heroId: 1,
@@ -33,7 +39,10 @@ function rawDeepMatch(matchId: number, deaths: number, deathTimes: number[]) {
     imp: -18,
     stats: {
       lastHitsPerMinute: [2, 3, 3, 4, 3, 4, 4, 3, 3, 3],
-      deathEvents: deathTimes.map((time) => ({ time })),
+      deathEvents: deathTimes.map((time) => ({
+        time,
+        ...(killerHeroId === undefined ? {} : { attacker: killerHeroId }),
+      })),
     },
   };
   const teammates = [2, 3, 4, 5].map((slot) => ({
@@ -50,6 +59,26 @@ function rawDeepMatch(matchId: number, deaths: number, deathTimes: number[]) {
     numLastHits: 120,
     numDenies: 3,
   }));
+  // The enemy draft only matters when deaths are attributed: killer role and
+  // lane are read off it (§1 rotation rule, §4 modal killer role).
+  const enemies =
+    killerHeroId === undefined
+      ? []
+      : [1, 2, 3, 4, 5].map((slot) => ({
+          steamAccountId: 2000 + slot,
+          // Slot 2 (mid) is the killer — a cross-lane rotation onto a pos1.
+          heroId: slot === 2 ? killerHeroId : 20 + slot,
+          isRadiant: false,
+          isVictory: true,
+          position: `POSITION_${slot}`,
+          kills: 7,
+          deaths: 4,
+          assists: 9,
+          goldPerMinute: 450,
+          experiencePerMinute: 500,
+          numLastHits: 140,
+          numDenies: 4,
+        }));
   return {
     id: matchId,
     didRadiantWin: false,
@@ -57,7 +86,7 @@ function rawDeepMatch(matchId: number, deaths: number, deathTimes: number[]) {
     startDateTime: T0,
     lobbyType: "RANKED",
     rank: 54,
-    players: [self, ...teammates],
+    players: [self, ...teammates, ...enemies],
   };
 }
 
@@ -105,13 +134,19 @@ interface Scenario {
   history: Record<string, unknown>[];
   /** deaths + death times per match id, for the deep payload. */
   deep: Map<number, { deaths: number; deathTimes: number[] }>;
+  /** When set, deep payloads attribute every death to this enemy hero. */
+  killerHeroId?: number;
 }
 
 /**
  * The focus match (9 deaths, 3 of them before 10:00) plus `after` games played
  * since, each with `deathsAfter` deaths and one early death.
  */
-function scenario(after: number, deathsAfter: number[]): Scenario {
+function scenario(
+  after: number,
+  deathsAfter: number[],
+  killerHeroId?: number,
+): Scenario {
   const deep = new Map([
     [FOCUS_MATCH_ID, { deaths: 9, deathTimes: [250, 380, 545, 900, 1200] }],
   ]);
@@ -128,7 +163,7 @@ function scenario(after: number, deathsAfter: number[]): Scenario {
       deathTimes: [420, ...Array.from({ length: deaths - 1 }, () => 1500)],
     });
   }
-  return { history: history.reverse(), deep };
+  return { history: history.reverse(), deep, killerHeroId };
 }
 
 function makeApp(data: Scenario, llm?: LlmCoach) {
@@ -136,7 +171,12 @@ function makeApp(data: Scenario, llm?: LlmCoach) {
     fetchRecentRankedMatches: vi.fn(async () => []),
     fetchMatchRaw: vi.fn(async (matchId: number) => {
       const entry = data.deep.get(matchId);
-      return rawDeepMatch(matchId, entry?.deaths ?? 5, entry?.deathTimes ?? []);
+      return rawDeepMatch(
+        matchId,
+        entry?.deaths ?? 5,
+        entry?.deathTimes ?? [],
+        data.killerHeroId,
+      );
     }),
     fetchHeroBenchmarkRaw: vi.fn(async () => rawBenchmark),
     fetchPlayerMatchHistoryRaw: vi.fn(
@@ -335,6 +375,64 @@ describe("GET /api/players/:steamAccountId/progress", () => {
       sampleRecent: 10,
       samplePrior: 10,
     });
+  });
+});
+
+describe("cross-match death patterns (SPEC-0005 §4)", () => {
+  /** Ember Spirit as the enemy mid — every death attributed to it. */
+  const EMBER = 106;
+
+  it("stays silent while the payloads are not cached — never fetches for patterns", async () => {
+    // No focus exists, so nothing triggers a deep fetch; the cache holds no
+    // match payloads and the patterns must simply not appear.
+    const { app, client } = makeApp(
+      scenario(
+        12,
+        Array.from({ length: 12 }, () => 5),
+        EMBER,
+      ),
+    );
+
+    const { progress } = (await getProgress(app)).json();
+    expect(progress.deathPatterns).toBeUndefined();
+    expect(client.fetchMatchRaw).not.toHaveBeenCalled();
+  });
+
+  it("computes shares over the cached window once payloads carry killers", async () => {
+    // A laning-deaths focus deep-fetches the games since, which caches their
+    // payloads — the patterns then ride along at zero extra vendor cost.
+    const { app } = makeApp(
+      scenario(
+        20,
+        Array.from({ length: 20 }, () => 5),
+        EMBER,
+      ),
+    );
+    await postReport(app, FOCUS_MATCH_ID);
+
+    const { progress } = (await getProgress(app)).json();
+    const patterns = progress.deathPatterns;
+    expect(patterns).toBeDefined();
+    expect(patterns.gamesWithKillerData).toBeGreaterThanOrEqual(10);
+    // Every death in the fixture is the enemy mid killing a pos1 cross-lane.
+    expect(patterns.modalKillerRole.role).toBe("pos2");
+    expect(patterns.rotationShare.count).toBeGreaterThan(0);
+    expect(patterns.firstDeathRotationShare.text).toContain("з");
+  });
+
+  it("keeps the patterns out when killer identity is missing from payloads", async () => {
+    // Same flow, but the cached payloads carry no attacker (pre-2026-07-13
+    // cache rows behave exactly like this and are never re-fetched).
+    const { app } = makeApp(
+      scenario(
+        20,
+        Array.from({ length: 20 }, () => 5),
+      ),
+    );
+    await postReport(app, FOCUS_MATCH_ID);
+
+    const { progress } = (await getProgress(app)).json();
+    expect(progress.deathPatterns).toBeUndefined();
   });
 });
 

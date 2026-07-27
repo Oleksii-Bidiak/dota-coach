@@ -75,7 +75,13 @@ describe("attributeDeaths — conservative rotation rule (SPEC-0005 §1)", () =>
       VICTIM_ID,
     );
     expect(attributed).toEqual([
-      { timeSeconds: 252, killerHeroId: 106, fromRotation: true },
+      {
+        timeSeconds: 252,
+        killerHeroId: 106,
+        fromRotation: true,
+        // Resolved for §4 modal-killer-role patterns; hero 106 is the Radiant mid.
+        killerRole: "pos2",
+      },
     ]);
   });
 

@@ -5,6 +5,12 @@ import type { Lesson } from "../../domain/report";
 import { lessonMessages } from "../../i18n/lessons";
 import type { Locale } from "../../i18n/locale";
 import { formatMatchClock, phaseOf } from "../phases";
+import {
+  findMatchupCard,
+  type ContextTag,
+  type MatchupCard,
+  type MatchupContext,
+} from "./matchupCards";
 
 /**
  * One death traced to its killer (SPEC-0005 §1). `killerHeroId` absent ⇒
@@ -16,10 +22,19 @@ export interface AttributedDeath {
   killerHeroId?: number;
   /** true only under the conservative rotation rule (see attributeDeaths). */
   fromRotation?: boolean;
+  /**
+   * The killer's position, when the match data resolved it (SPEC-0005 §4
+   * modal-killer-role patterns). Absent on shallow payloads — never guessed.
+   */
+  killerRole?: Role;
 }
 
-/** Rotation rule cutoff: rotations are an early-game pattern (SPEC-0005 §1). */
-const ROTATION_CUTOFF_SECONDS = 900;
+/**
+ * Rotation rule cutoff: rotations are an early-game pattern (SPEC-0005 §1).
+ * Exported because §4 must use the SAME window as its denominator — a share
+ * of rotations measured against late-game deaths would be misleading.
+ */
+export const ROTATION_CUTOFF_SECONDS = 900;
 
 /**
  * Physical lane a role lays claim to at the start of a game. Radiant safe
@@ -78,6 +93,7 @@ export function attributeDeaths(
     attributed.killerHeroId = event.killerHeroId;
 
     const killer = heroById.get(event.killerHeroId);
+    if (killer?.role !== undefined) attributed.killerRole = killer.role;
     const killerLane =
       killer === undefined
         ? undefined
@@ -105,46 +121,104 @@ export function attributeDeaths(
  */
 export const VISION_VS_ROAMER_ACTION = lessonMessages.en.visionVsRoamerAction;
 
+/** A hero that killed the player at least twice during the laning stage. */
+interface RepeatKiller {
+  killerHeroId: number;
+  deaths: AttributedDeath[];
+}
+
 /**
- * Synthesizes the death-attribution lesson for the laning-deaths finding.
- * Fires only on the unambiguous pattern (founder decision 2026-07-13): at
- * least 2 laning-phase deaths attributed to a ROTATION by the SAME hero.
- * Anything weaker returns undefined — the insight stays an observation
- * (attribution alone never invents an action).
+ * The hero with the most laning deaths against the player, requiring at least
+ * two — one death is an accident, a repeat from one hero is a pattern
+ * (founder decision 2026-07-13). `rotationsOnly` narrows the search to deaths
+ * the conservative §1 rule flagged as rotations.
  */
-export function deathAttributionLesson(
-  attributed: AttributedDeath[],
-  locale: Locale = "en",
-): Lesson | undefined {
-  // Deliberately narrower than the 15:00 fromRotation window: the lesson is
-  // about the laning stage (<10:00); the wider flag stays for future §2/§4
-  // consumers.
-  const laningDeaths = attributed.filter(
-    (d) => phaseOf(d.timeSeconds) === "laning",
-  );
-  const rotations = laningDeaths.filter(
-    (d) => d.fromRotation === true && d.killerHeroId !== undefined,
-  );
+function repeatLaningKiller(
+  laningDeaths: AttributedDeath[],
+  rotationsOnly: boolean,
+): RepeatKiller | undefined {
   const byKiller = new Map<number, AttributedDeath[]>();
-  for (const death of rotations) {
-    const killer = death.killerHeroId!;
-    byKiller.set(killer, [...(byKiller.get(killer) ?? []), death]);
+  for (const death of laningDeaths) {
+    if (death.killerHeroId === undefined) continue;
+    if (rotationsOnly && death.fromRotation !== true) continue;
+    byKiller.set(death.killerHeroId, [
+      ...(byKiller.get(death.killerHeroId) ?? []),
+      death,
+    ]);
   }
   const repeat = [...byKiller.entries()]
     .sort((a, b) => b[1].length - a[1].length)
     .find(([, deaths]) => deaths.length >= 2);
+  return repeat === undefined
+    ? undefined
+    : { killerHeroId: repeat[0], deaths: repeat[1] };
+}
+
+/**
+ * Synthesizes the lesson behind the laning-deaths finding from whichever
+ * teaching source can explain it (SPEC-0005 §1 + §2).
+ *
+ * Two patterns are recognized, both requiring ≥2 laning deaths from the SAME
+ * hero (founder decision 2026-07-13):
+ * - a ROTATION pattern (the §1 conservative rule) — teachable on its own via
+ *   the explicit vision-vs-roamer rule;
+ * - a plain repeated-killer pattern — facts only, so it teaches ONLY when a
+ *   §2 matchup card supplies the mechanism, else the insight stays an
+ *   observation.
+ *
+ * A matching card always wins: it carries hero-specific knowledge the match
+ * data cannot, so it replaces the generic action and its `why` is appended to
+ * the attribution facts (source becomes `matchup-knowledge`).
+ */
+export function deathAttributionLesson(
+  attributed: AttributedDeath[],
+  locale: Locale = "en",
+  matchup?: MatchupContext,
+  cards?: readonly MatchupCard[],
+): Lesson | undefined {
+  // Deliberately narrower than the 15:00 fromRotation window: the lesson is
+  // about the laning stage (<10:00); the wider flag stays for §4 consumers.
+  const laningDeaths = attributed.filter(
+    (d) => phaseOf(d.timeSeconds) === "laning",
+  );
+  const rotationRepeat = repeatLaningKiller(laningDeaths, true);
+  const repeat = rotationRepeat ?? repeatLaningKiller(laningDeaths, false);
   if (repeat === undefined) return undefined;
 
-  const [killerHeroId, deaths] = repeat;
-  const clocks = deaths.map((d) => formatMatchClock(d.timeSeconds)).join(", ");
+  const fromRotation = rotationRepeat !== undefined;
   const m = lessonMessages[locale];
+  const clocks = repeat.deaths
+    .map((d) => formatMatchClock(d.timeSeconds))
+    .join(", ");
+  const attributionWhy = (
+    fromRotation ? m.deathAttributionWhy : m.repeatedKillerWhy
+  )(
+    repeat.deaths.length,
+    laningDeaths.length,
+    heroName(repeat.killerHeroId),
+    clocks,
+  );
+
+  const contextTags: ContextTag[] = fromRotation
+    ? ["deaths-from-rotation", "deaths-in-lane"]
+    : ["deaths-in-lane"];
+  const card =
+    matchup === undefined
+      ? undefined
+      : findMatchupCard(repeat.killerHeroId, contextTags, matchup, cards);
+  if (card !== undefined) {
+    return {
+      why: `${attributionWhy} ${card.why[locale]}`,
+      action: card.action[locale],
+      source: "matchup-knowledge",
+    };
+  }
+
+  // No card: only the rotation pattern carries its own explicit rule. A plain
+  // repeated killer is a fact without a mechanism — silence over guessing.
+  if (!fromRotation) return undefined;
   return {
-    why: m.deathAttributionWhy(
-      deaths.length,
-      laningDeaths.length,
-      heroName(killerHeroId),
-      clocks,
-    ),
+    why: attributionWhy,
     action: m.visionVsRoamerAction,
     source: "death-attribution",
   };

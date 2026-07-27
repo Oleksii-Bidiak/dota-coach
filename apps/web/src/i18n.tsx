@@ -55,6 +55,8 @@ export interface UiStrings {
   dataCoverage: string;
   noFocusYet: string;
   dynamics: string;
+  /** SPEC-0005 §4 heading for cross-match death patterns. */
+  deathPatterns: string;
   storedGamesNote: (n: number) => string;
   lastFocus: string;
   verdictLabels: Record<FocusProgress["verdict"], string>;
@@ -112,6 +114,7 @@ const en: UiStrings = {
   dataCoverage: "Data coverage",
   noFocusYet: "No trackable focus yet — generate your first match report.",
   dynamics: "Trend",
+  deathPatterns: "Death patterns",
   storedGamesNote: (n) => `${n} stored ranked games. Correlations, not causes.`,
   lastFocus: "Last focus",
   verdictLabels: {
@@ -175,6 +178,7 @@ const uk: UiStrings = {
   noFocusYet:
     "Ще немає фокуса, який можна відстежувати — згенеруй перший звіт по матчу.",
   dynamics: "Динаміка",
+  deathPatterns: "Патерни смертей",
   storedGamesNote: (n) =>
     `${n} збережених ранкед-ігор. Це кореляції, не причини.`,
   lastFocus: "Минулий фокус",

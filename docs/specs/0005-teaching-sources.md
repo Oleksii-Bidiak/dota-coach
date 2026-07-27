@@ -121,15 +121,52 @@ export interface MatchupCard {
 }
 ```
 
+_[implemented as: `why`/`action` are `Record<Locale, string>`, not plain
+strings — the spec predates SPEC-0007 and cards are user-facing text, so
+every card ships en+uk (hero/item/ability names stay English in both).
+`sourceNote` stays a single English string: it is reviewer-facing provenance
+and never reaches a user. `ContextTag` shipped with exactly the two tags the
+detectors can actually produce — `"deaths-from-rotation"` and
+`"deaths-in-lane"`; `"low-hp-in-wave"` has no finding to attach to yet and
+inventing it would be dead code.]_
+
 - **Attachment rule:** a card attaches to a finding only when (a) the enemy
   hero is actually in THIS match's opposing draft, (b) the finding's
   context matches `contextTag` (e.g. ≥2 of the player's deaths attribute to
   that hero for `deaths-in-lane`), (c) role filter passes. One card max per
   insight — the most specific wins (hero+context beats generic).
+  _[implemented as: `findMatchupCard(enemyHeroId, contextTags, ctx, cards)`
+  in `lessons/matchupCards.ts`. "Most specific" resolves on two axes: the
+  caller passes context tags narrowest-first (`deaths-from-rotation` before
+  `deaths-in-lane`, since a rotation IS a lane death), and within one tag a
+  role-scoped card beats an any-role one. An unresolved player role rejects
+  every role-scoped card — the same conservatism as the §1 rotation rule.]_
+- **How a card changes the lesson:** the §1 attribution facts stay the
+  `why`'s first sentence, the card appends its mechanism, and the card's
+  `action` replaces the generic explicit-rule one; `source` becomes
+  `matchup-knowledge`.
+  _[added 2026-07-27 — the spec said "action comes from the matchup card
+  when one matches" without saying what happens to `why`/`source`. Also:
+  §1 now recognizes a SECOND pattern — ≥2 laning deaths from the same hero
+  with NO rotation flag. That pattern has facts but no mechanism, so it
+  teaches ONLY through a card and otherwise stays an observation. Evidence
+  for adding it: across the founder's 1045-match corpus the rotation
+  pattern fires in 2.6% of games while the plain repeated-killer pattern
+  fires in 30.1% — without it, §2 cards would almost never attach.]_
 - **Seed content:** top-30 most-picked heroes at Crusader–Legend (pick
   rates from cached benchmarks/corpus, not vendor calls), 1–3 cards each,
   written by founder+agent, each with `sourceNote`. Cards are patch-checked
   content — the patch-awareness backlog item will later add invalidation.
+  _[implemented as: heroes ranked by TRIGGER frequency (how often the hero
+  actually killed the player ≥2× in lane), not by pick rate. Measured over
+  the founder's corpus: a top-30 by trigger frequency covers 59.8% of real
+  attachment events, top-30 by pick rate only 49.2% — pick rate
+  over-selects heroes that are common but rarely kill in lane (Crystal
+  Maiden/Venomancer/Ogre Magi: 88 enemy games, 1 trigger). Seed batch is
+  the top of that ranking plus three golden-set heroes so the eval cases
+  exercise the §2 path; full hero coverage is a content track, not a code
+  task — see BACKLOG. Cards describe STABLE mechanics only (how an ability
+  creates lane kills), never patch-volatile numbers, so they age well.]_
 
 ### §3 Higher-bracket comparison (`LessonSource: "bracket-comparison"`)
 
@@ -159,12 +196,32 @@ export interface MatchupCard {
   cached payloads; 0 vendor calls beyond what report flows already cached):
   share of attributed deaths that were rotations, modal killer role, first-
   death attribution.
+  _[implemented as: `analyzeDeathPatterns` (pure, `lessons/deathPatterns.ts`)
+  over a 20-game window, silent below `DEATH_PATTERN_MIN_GAMES = 10`. The
+  API reads payloads from the cache ONLY and skips misses — a pattern view
+  never spends quota (`loadDeathPatterns` in `progressService`). Each share
+  carries its own honest denominator: rotations are measured against deaths
+  before 15:00 (the only window the §1 rule can fire in — using all deaths
+  would understate it), the modal role against deaths whose killer role
+  resolved, and first-death attribution per GAME. `AttributedDeath` gained
+  `killerRole?` so the modal role needs no second pass over the draft.
+  On the ≥10 threshold vs the ≥15 window in `.claude/rules/
+analysis-quality.md`: that rule governs period COMPARISONS (two windows
+  against each other, where selection bias fakes causal stories); §4
+  compares nothing — it counts one pattern over one window and prints the
+  denominator beside every claim.]_
 - **Statistical hygiene (rule file applies):** sample sizes always in the
   text; phrased as correlate/pattern — "у 7 з 10 останніх ігор перша смерть
   — від ротації міда" — NEVER as cause ("бо не було віжена" is banned; the
   honest form is "у виграних іграх обсів до 10:00 було X, у програних Y").
 - Ships as an addition to the period/report surface only after §1 works on
   single matches.
+  _[implemented as: the PROGRESS surface (founder decision 2026-07-27) —
+  `ProgressReport.deathPatterns`, rendered on the progress page next to the
+  focus follow-through and the stat deltas, where the rest of the
+  cross-match picture already lives. The period report was the alternative
+  and was rejected: it runs on short summary rows that carry no death data,
+  so §4 there would mean a second payload load for no product gain.]_
 
 ## Acceptance criteria (testable)
 
@@ -187,9 +244,10 @@ export interface MatchupCard {
       records which. _[recorded: observation-only — the payload HAS killer
       data (9/9) but no ≥2-same-hero rotation pattern exists (one laning
       death), and §3's adjacent averages tie at 5.2; see the case md]_
-- [ ] Cross-match pattern (§4) output always contains "N з M" sample
+- [x] Cross-match pattern (§4) output always contains "N з M" sample
       phrasing and no causal connectives ("бо", "тому що", "through",
-      "because") — rubric check. _(§4 — P1)_
+      "because") — rubric check. _[both asserted per locale in
+      `deathPatterns.test.ts` against the shared `findCausalConnective`]_
 - [x] All new STRATZ/OpenDota fields live-verified before use and recorded
       in `query-patterns.md` (≤5 probe calls per source). _[3 probe calls
       2026-07-13 + `pnpm verify:live` re-check of the production query]_

@@ -1,13 +1,19 @@
 import {
+  analyzeDeathPatterns,
+  attributeDeaths,
   computeFocusProgress,
   computeStatDeltas,
+  DEATH_PATTERN_MIN_GAMES,
   DELTA_WINDOW,
   focusMetricNeedsDeepPayload,
+  type DeathPatterns,
   type FocusProgress,
   type Locale,
+  type MatchDeaths,
   type MatchFacts,
   type ProgressReport,
 } from "@dotacoach/core";
+import { mapStratzMatch } from "@dotacoach/dota-client";
 
 import type { ReportDeps } from "./deps";
 import { enrichFacts, ingestHistory, readHistoryFacts } from "./history";
@@ -48,6 +54,13 @@ export const PROGRESS_HISTORY_GAMES = 40;
 export const MAX_TRACKED_GAMES = 20;
 
 /**
+ * Games the §4 death-pattern window reads (SPEC-0005 §4). Bounded because
+ * every game costs one cached-payload read; 20 is the same window the focus
+ * is judged over, so the two cross-match views describe the same stretch.
+ */
+export const DEATH_PATTERN_WINDOW = 20;
+
+/**
  * SPEC-0006 progress: how the last focus is being followed through, plus the
  * stat deltas. Both are computed by pure core functions over stored data —
  * this service only decides which games to load and how deeply.
@@ -78,14 +91,54 @@ export async function generateProgressReport(
     coverage.push(messages.heroPoolShift);
   }
 
+  const deathPatterns = await loadDeathPatterns(
+    deps,
+    steamAccountId,
+    facts,
+    locale,
+  );
+
   return {
     steamAccountId,
     historyGames: facts.length,
     focusState: focusProgress === undefined ? "no-focus" : "tracking",
     focusProgress,
     statDeltas,
+    deathPatterns,
     dataCoverage: coverage.length > 0 ? coverage.join("; ") : undefined,
   };
+}
+
+/**
+ * Cross-match death patterns (SPEC-0005 §4) over the recent window.
+ *
+ * ZERO vendor calls by construction: payloads are read from the cache only
+ * and a miss is skipped, never fetched — the patterns are a bonus view over
+ * data the report flow already stored, not a reason to spend quota. Matches
+ * cached before 2026-07-13 carry no killer identity (ADR-0006: never
+ * re-fetched), so they contribute nothing and the honest denominator
+ * (`gamesWithKillerData`) shrinks accordingly.
+ */
+async function loadDeathPatterns(
+  deps: ReportDeps,
+  steamAccountId: number,
+  facts: MatchFacts[],
+  locale: Locale,
+): Promise<DeathPatterns | undefined> {
+  const recent = [...facts]
+    .sort((a, b) => b.matchId - a.matchId)
+    .slice(0, DEATH_PATTERN_WINDOW);
+  if (recent.length < DEATH_PATTERN_MIN_GAMES) return undefined;
+
+  const matches: MatchDeaths[] = [];
+  for (const fact of recent) {
+    const raw = await deps.cache.getMatch(fact.matchId);
+    if (raw === undefined) continue;
+    const deaths = attributeDeaths(mapStratzMatch(raw), steamAccountId);
+    if (deaths === undefined) continue;
+    matches.push({ matchId: fact.matchId, deaths });
+  }
+  return analyzeDeathPatterns(matches, locale);
 }
 
 export interface TrackFocusOptions {

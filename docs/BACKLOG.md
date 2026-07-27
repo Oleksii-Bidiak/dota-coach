@@ -49,6 +49,17 @@ the contracts.
 
 ## P2 — when it hurts / Phase 2 seeds
 
+- [ ] **Matchup card coverage — the rest of the hero pool** (follow-up to
+      SPEC-0005 §2, founder question 2026-07-27 "хіба не потрібно описувати
+      усіх героїв?"): the seed batch covers the heroes that actually trigger
+      the §2 attachment most often; full coverage of ~126 heroes is a
+      CONTENT track, not a code task — the mechanism ships done and a new
+      card is one object plus a green content test. Ship in evidence-ranked
+      batches (next batch = next tier of the corpus trigger table), each
+      card carrying a stable mechanism + a number-bearing action + founder
+      review. Cards for heroes that never kill in lane would be dead code:
+      Crystal Maiden/Venomancer/Ogre Magi appear in 88 of the founder's
+      games and trigger once between them.
 - [ ] **Report engages the player's story** (judge signal 2026-07-27): with
       `playerStory` in the judge context, the judge systematically penalizes
       reports that ignore the player's own hypothesis («не відповів на

@@ -1,4 +1,5 @@
 import type { Locale } from "../i18n/locale";
+import type { Role } from "./player";
 import type { GameFocus } from "./report";
 
 /**
@@ -28,6 +29,46 @@ export const TRACKED_DELTA_METRICS = [
 ] as const;
 
 export type TrackedDeltaMetricId = (typeof TRACKED_DELTA_METRICS)[number];
+
+/**
+ * Games needed before cross-match death patterns say anything (SPEC-0005 §4).
+ * Lower than the ≥15 window `.claude/rules/analysis-quality.md` mandates for
+ * period COMPARISONS, and deliberately so: §4 compares nothing between
+ * windows — it counts one pattern over one window and prints the denominator
+ * next to every claim, so a thin sample is visible rather than hidden.
+ */
+export const DEATH_PATTERN_MIN_GAMES = 10;
+
+/**
+ * One cross-match share, always carried with the denominator it was measured
+ * against — different patterns honestly have different denominators.
+ */
+export interface DeathPatternShare {
+  count: number;
+  total: number;
+  /** Games the share was measured over. */
+  games: number;
+  /** Rendered line: correlate phrasing with sample sizes, never a cause. */
+  text: string;
+}
+
+/**
+ * Cross-match death patterns (SPEC-0005 §4): what repeats across recent
+ * games. Every field is a correlate — a pattern the player can check against
+ * their own memory, never a claimed cause of anything.
+ */
+export interface DeathPatterns {
+  /** Stored games the window covered. */
+  gamesConsidered: number;
+  /** Of those, games whose payload actually identified killers. */
+  gamesWithKillerData: number;
+  /** Share of pre-15:00 deaths the §1 rule flagged as rotations. */
+  rotationShare?: DeathPatternShare;
+  /** The position that killed the player most often, with its share. */
+  modalKillerRole?: DeathPatternShare & { role: Role };
+  /** Games whose FIRST identified death was a rotation. */
+  firstDeathRotationShare?: DeathPatternShare;
+}
 
 /** How the focus we set is being followed through in the games since. */
 export interface FocusProgress {
@@ -76,6 +117,12 @@ export interface ProgressReport {
   focusProgress?: FocusProgress;
   /** Empty when the history is too short for both windows — never padded. */
   statDeltas: StatDelta[];
+  /**
+   * Cross-match death patterns (SPEC-0005 §4). Absent below
+   * `DEATH_PATTERN_MIN_GAMES` stored games or when no cached payload carried
+   * killer identity — silence over a pattern nobody can verify.
+   */
+  deathPatterns?: DeathPatterns;
   /** Present when data was thin or a metric had to be dropped. */
   dataCoverage?: string;
 }

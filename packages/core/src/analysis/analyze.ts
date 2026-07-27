@@ -100,6 +100,9 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
       .filter((p) => p.isRadiant === player.isRadiant)
       .reduce((sum, p) => sum + p.kills, 0),
     attributedDeaths: attributeDeaths(match, steamAccountId),
+    enemyHeroIds: match.players
+      .filter((p) => p.isRadiant !== player.isRadiant)
+      .map((p) => p.heroId),
     higherBenchmark,
   };
 

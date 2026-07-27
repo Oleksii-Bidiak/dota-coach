@@ -40,6 +40,19 @@ export interface ProgressMessages {
     sampleRecent: number,
     samplePrior: number,
   ) => string;
+  /** SPEC-0005 §4 — cross-match patterns. Counts only; nothing here explains. */
+  rotationShareLine: (
+    rotations: number,
+    earlyDeaths: number,
+    games: number,
+  ) => string;
+  modalKillerRoleLine: (
+    role: string,
+    count: number,
+    total: number,
+    games: number,
+  ) => string;
+  firstDeathRotationLine: (rotationFirsts: number, games: number) => string;
 }
 
 const en: ProgressMessages = {
@@ -76,6 +89,12 @@ const en: ProgressMessages = {
     `${metricLabel}: median ${from} → ${to} (${delta === 0 ? "unchanged" : delta > 0 ? "up" : "down"}) — ` +
     `last ${window} ranked games vs the ${window} before ` +
     `(${sampleRecent} and ${samplePrior} games carried the data).`,
+  rotationShareLine: (rotations, earlyDeaths, games) =>
+    `${rotations} of ${earlyDeaths} deaths before 15:00 came from a hero rotating out of another lane (${games} games with killer data).`,
+  modalKillerRoleLine: (role, count, total, games) =>
+    `Most frequent killer position: ${role} — ${count} of ${total} identified kills on you (${games} games).`,
+  firstDeathRotationLine: (rotationFirsts, games) =>
+    `Your first death was a rotation in ${rotationFirsts} of ${games} games.`,
 };
 
 const gamesUk = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -116,6 +135,12 @@ const uk: ProgressMessages = {
     `${metricLabel}: медіана ${from} → ${to} (${delta === 0 ? "без змін" : delta > 0 ? "вгору" : "вниз"}) — ` +
     `останні ${window} ранкед-ігор проти ${window} попередніх ` +
     `(дані: ${sampleRecent} і ${samplePrior} ${gamesUk(samplePrior)}).`,
+  rotationShareLine: (rotations, earlyDeaths, games) =>
+    `${rotations} з ${earlyDeaths} смертей до 15:00 — від героя, що ротувався з іншої лінії (${games} ${gamesUk(games)} з даними про вбивць).`,
+  modalKillerRoleLine: (role, count, total, games) =>
+    `Найчастіше вбивала позиція ${role} — ${count} з ${total} упізнаних вбивств (${games} ${gamesUk(games)}).`,
+  firstDeathRotationLine: (rotationFirsts, games) =>
+    `Перша смерть була від ротації у ${rotationFirsts} з ${games} ${gamesUk(games)}.`,
 };
 
 export const progressMessages: Record<Locale, ProgressMessages> = { en, uk };

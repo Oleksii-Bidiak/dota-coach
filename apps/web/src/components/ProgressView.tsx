@@ -39,6 +39,27 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
         </div>
       )}
 
+      {progress.deathPatterns !== undefined && (
+        <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+            {t.deathPatterns}
+          </h3>
+          <ul className="mt-2 flex flex-col gap-1">
+            {[
+              progress.deathPatterns.rotationShare,
+              progress.deathPatterns.modalKillerRole,
+              progress.deathPatterns.firstDeathRotationShare,
+            ]
+              .filter((share) => share !== undefined)
+              .map((share) => (
+                <li key={share.text} className="text-sm text-slate-300">
+                  {share.text}
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
+
       {progress.dataCoverage !== undefined && (
         <p className="text-sm text-slate-500">{progress.dataCoverage}</p>
       )}

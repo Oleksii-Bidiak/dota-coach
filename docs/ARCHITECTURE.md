@@ -74,6 +74,11 @@ cached vendor payloads: an LLM narrative is non-deterministic, so what the user
 was shown is kept, and it is also what progress tracking (SPEC-0006) measures
 follow-through against.
 
+The same cache pays a second dividend: the **progress** view re-reads already
+stored match payloads (never fetching on a miss) to compute cross-match death
+patterns (SPEC-0005 §4) alongside focus follow-through — a read-only bonus view
+over data the report flow already paid for, at zero vendor cost.
+
 Also off to the side: **instrumentation** (`events`, Postgres, SPEC-0008) — an
 append-only event log the API writes on every successful request (session,
 report, period, progress, feedback). It stores only steam32 + timestamp + a

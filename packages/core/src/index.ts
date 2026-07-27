@@ -16,6 +16,8 @@ export * from "./analysis/analyze";
 export * from "./analysis/lessonGate";
 export * from "./analysis/lessons/deathAttribution";
 export * from "./analysis/lessons/bracketComparison";
+export * from "./analysis/lessons/matchupCards";
+export * from "./analysis/lessons/deathPatterns";
 export * from "./analysis/period";
 export * from "./analysis/progress";
 export * from "./llm/coach";

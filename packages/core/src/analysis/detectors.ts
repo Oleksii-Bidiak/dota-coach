@@ -24,6 +24,11 @@ export interface DetectorContext {
   teamKills: number;
   /** The player's deaths traced to killers (SPEC-0005 §1); absent = no killer data. */
   attributedDeaths?: AttributedDeath[];
+  /**
+   * Hero ids of the opposing draft — a §2 matchup card only attaches when its
+   * hero actually played in this match (attachment rule (a)).
+   */
+  enemyHeroIds?: readonly number[];
   /** One bracket pair up, for §3 comparison lessons; absent = top pair or unavailable. */
   higherBenchmark?: HeroBenchmark;
 }
@@ -89,13 +94,17 @@ export const laningDeaths: Detector = (player, ctx) => {
   if (laning.length < 2) return undefined; // one early death is unremarkable
   const clocks = laning.map(formatMatchClock).join(", ");
 
-  // SPEC-0005 §1: the lesson fires only on the unambiguous rotation pattern
-  // (≥2 laning deaths from the same rotating hero); otherwise the killer
-  // facts land in evidence and the insight stays an observation.
+  // SPEC-0005 §1/§2: the lesson fires only on an unambiguous repeated-killer
+  // pattern, and only when a source can explain it (the rotation rule, or a
+  // matchup card for this enemy); otherwise the killer facts land in evidence
+  // and the insight stays an observation.
   const lesson =
     ctx.attributedDeaths === undefined
       ? undefined
-      : deathAttributionLesson(ctx.attributedDeaths, ctx.locale);
+      : deathAttributionLesson(ctx.attributedDeaths, ctx.locale, {
+          enemyHeroIds: ctx.enemyHeroIds ?? [],
+          role: ctx.role,
+        });
   const killers =
     ctx.attributedDeaths === undefined
       ? undefined
