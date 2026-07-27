@@ -22,14 +22,6 @@ the contracts.
 
 ## P1 — high value, not blocking closed beta
 
-- [ ] **Teaching sources §2 + §4** — **spec:
-      `docs/specs/0005-teaching-sources.md` (ADR-0008 phasing:
-      post-beta-start)**: matchup knowledge cards (human-curated, seed
-      top-30 most-played heroes at target brackets, 1–3 cards each;
-      scenario quizzes as the honest low-certainty format) + cross-match
-      death patterns ("у 7 з 10 останніх ігор перша смерть — ротація міда"
-      — correlate-phrased per statistical hygiene, never "бо не було
-      віжена" as a cause).
 - [ ] **Dev-corpus cohorts (b) + (c)** — **spec:
       `docs/specs/0004-dev-corpus-ingestion.md`**: `--public` batches
       across brackets + `--high-mmr` etalon (ADR-0008 phasing).
@@ -113,6 +105,14 @@ the contracts.
 
 ## Done
 
+- [x] Teaching sources §2 + §4 (SPEC-0005 complete) — matchup cards attach a
+      human-curated mechanism + action to a repeated-killer pattern (17 seed
+      cards, chosen by real trigger frequency, adversarially fact-checked),
+      and §1 gained a second pattern so cards can teach where the rotation
+      rule stays silent; cross-match death patterns ship on the progress
+      page (rotation share, modal killer position, first-death attribution)
+      reading cached payloads only, at zero vendor cost — `35ab5cb`,
+      `b28711b` (2026-07-27)
 - [x] Narrative causality gate — «IMP is a headline, never evidence» is now
       machine-enforced: a narrative sentence that mentions IMP plus a causal
       connective fails the groundedness gate (new `causal-imp` violation →
