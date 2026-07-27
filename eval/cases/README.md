@@ -18,6 +18,11 @@ rule). Run it with `pnpm eval`; freeze a new case with
   `{matchId}.md` with context and expectations. A player's own story about the match (including the
   founder's) is a **hypothesis to check, not ground truth** — the tool exists
   to analyze and debug the player's self-assessment, not to confirm it.
+  Since 2026-07-27 that story lives in the optional `playerStory` field
+  (Ukrainian, the player's own words; all 12 cases filled by the founder from
+  memory). It is passed to the judge next to `knownIssues` with an explicit
+  "hypothesis, don't reward agreement" instruction — the interesting cases
+  are where the pipeline sees X but the player remembers Y.
   Expert annotation (ADR-0004 golden set) upgrades a case to ground truth
   later.
 - Target set size: 15–20 matches across brackets/roles before the judge is

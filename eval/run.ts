@@ -59,6 +59,12 @@ const caseSchema = z.object({
   note: z.string().optional(),
   knownIssues: z.array(z.string()).optional(),
   /**
+   * The player's own memory of the game (Ukrainian, a few sentences) — a
+   * hypothesis for the report to confirm or refute, never ground truth
+   * (see cases/README.md). Fed to the judge alongside knownIssues.
+   */
+  playerStory: z.string().optional(),
+  /**
    * Machine-checkable expectations (SPEC-0003): asserted as hard checks so
    * a migration that flips an insight's kind or breaks the focus fails the
    * run, not just the judge's mood.
@@ -177,6 +183,7 @@ function buildMatchContext(
       `${me?.won === true ? "won" : "lost"}.` +
       (c.note !== undefined ? ` Case note: ${c.note}` : ""),
     knownIssues: c.knownIssues,
+    playerStory: c.playerStory,
   };
 }
 

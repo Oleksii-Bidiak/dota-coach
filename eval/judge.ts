@@ -23,6 +23,8 @@ export interface MatchContext {
   matchSummary: string;
   /** Known real issues in this match (case md) — recall check. */
   knownIssues?: string[];
+  /** Player's own memory of the game — a hypothesis, never ground truth. */
+  playerStory?: string;
 }
 
 export interface JudgeVerdict {
@@ -52,13 +54,17 @@ export function buildJudgePrompt(report: Report, ctx: MatchContext): string {
           .map((issue) => `- ${issue}`)
           .join("\n")}\n`
       : "";
+  const story =
+    ctx.playerStory !== undefined && ctx.playerStory.length > 0
+      ? `\nPlayer's own memory of this match (a HYPOTHESIS, not ground truth — reward a report whose numbers confirm, refute, or sharpen it; do not reward mere agreement with the player):\n${ctx.playerStory}\n`
+      : "";
   const language = (report.locale ?? "en") === "uk" ? "Ukrainian" : "English";
   return `You are grading a post-match Dota 2 coaching report.
 The report's user-facing text is written in ${language} (hero names and rank/bracket names stay in English). Grade the content against the rubric; do not penalize the language choice.
 
 Match context:
 ${ctx.matchSummary}
-${known}
+${known}${story}
 Report under review (JSON):
 ${JSON.stringify(report, null, 2)}
 

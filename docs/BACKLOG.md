@@ -15,11 +15,6 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **Deepen golden-set ground truth**: founder adds 2–3 sentences of his
-      own memory per case («ця гра була погана, бо X») on top of the
-      pipeline-derived knownIssues — the player story is the hypothesis the
-      detectors should confirm or refute; 15–20 cases stays the long-term
-      goal (new candidates via `pnpm report:candidates`).
 - [ ] **Deploy pipeline + CI** (moved up from P2/P1 per ADR-0008):
       Railway/Fly + managed Postgres (PITR), env with STRATZ token, deploy
       from `develop`; GitHub Actions lint + typecheck + test on push
@@ -107,6 +102,13 @@ the contracts.
 
 ## Done
 
+- [x] Deepen golden-set ground truth — founder's own memory of each of the
+      12 cases recorded as `playerStory` in `{matchId}.case.json` (Ukrainian,
+      player's words; collected 2026-07-27 via a single 12-question review);
+      field added to the eval case schema and fed to the judge next to
+      knownIssues as a hypothesis-to-check ("don't reward agreement");
+      15–20 cases stays the long-term goal (`pnpm report:candidates`) —
+      (2026-07-27)
 - [x] Hero icons + real hero names in the web match list — static id→CDN-name
       map in `packages/core/src/domain/heroIcons.ts` (parity-tested against
       HERO_NAMES; all 126 portrait URLs live-verified 2026-07-20), portraits
