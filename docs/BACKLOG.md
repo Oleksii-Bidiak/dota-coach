@@ -100,7 +100,7 @@ the contracts.
       IMP framing. Scoped to IMP sentences so lesson mechanisms keep their
       "why"; 12/12 frozen cases pass the gate offline. Semantic slips
       (kills/deaths swap) remain the known 9B-narrator cost — out of scope
-      (eval/results/judge-comparison-2026-07-18.md) — (2026-07-27)
+      (eval/results/judge-comparison-2026-07-18.md) — `20b9554` (2026-07-27)
 - [x] Deepen golden-set ground truth — founder's own memory of each of the
       12 cases recorded as `playerStory` in `{matchId}.case.json` (Ukrainian,
       player's words; collected 2026-07-27 via a single 12-question review);
