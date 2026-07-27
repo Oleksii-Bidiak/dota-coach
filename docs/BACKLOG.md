@@ -22,6 +22,16 @@ the contracts.
 
 ## P1 — high value, not blocking closed beta
 
+- [ ] **Narrator ignores the IMP rule half the time** (measured 2026-07-27):
+      in the judged run 6 of 12 LLM narratives were rejected by the
+      `causal-imp` gate, every one weaving IMP into a causal claim despite an
+      explicit prompt rule forbidding it. The gate holds (users see the
+      template instead), but half the reports losing their LLM phrasing is a
+      quality loss worth fixing. Options, cheapest first: drop the IMP
+      insight from the narrative request payload entirely (the model cannot
+      misuse a number it never sees — check it is still shown as a headline
+      in the UI); or restate the rule as a positive template rather than a
+      prohibition. Re-measure with `pnpm eval` after either.
 - [ ] **GDPR-lite data deletion** (from SPEC-0006 non-goals): delete-my-data
       endpoint + privacy note — required before **public** beta.
 - [ ] **UI polish pass, rest of it** (founder: "UI супер сирий"): readable
