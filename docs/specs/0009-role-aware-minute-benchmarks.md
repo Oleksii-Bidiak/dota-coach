@@ -95,6 +95,14 @@ series is used and `role` is left `undefined`. A **missing** role row is treated
 identically to an under-threshold one. `role` is therefore a machine-readable
 provenance flag, exactly as its existing TSDoc promises.
 
+_[implemented as: the type also carries deprecated `metrics`/`sampleSize` while
+the migration runs. They mirror the LAST bucket, which is exactly what the
+pre-0009 ungrouped query returned, so a consumer that has not migrated yet keeps
+its current values bug-for-bug instead of going silent mid-series. They are
+deleted in the final commit of this spec. The response schema requires both
+selections, so a pre-0009 cached payload fails loudly rather than being read as
+a minute series — `loadBenchmark` degrades that to "no benchmark" + a warning.]_
+
 `ROLE_MIN_SAMPLE` is 100 — the same floor §3 uses, deliberately not stricter.
 100 games of the right role beat 9 000 games of the wrong one when the role
 effect is 2× and the sampling error at n=100 is a few percent.
