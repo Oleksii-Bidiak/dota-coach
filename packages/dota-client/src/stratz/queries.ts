@@ -109,11 +109,24 @@ export const PLAYER_MATCH_HISTORY_QUERY = /* GraphQL */ `
 `;
 
 /**
- * Bracket-filtered per-hero averages (ADR-0005). Live-verified 2026-07-04:
- * STRATZ aggregates benchmarks by bracket PAIR (RankBracketBasicEnum, e.g.
- * LEGEND_ANCIENT) — the closest available granularity to "own bracket".
- * The client maps our per-medal Bracket to its pair. `positionIds` also
- * exists for role-filtered benchmarks — candidate follow-up for ADR-0005.
+ * Bracket-filtered per-hero averages (ADR-0005, SPEC-0009). Live-verified
+ * 2026-07-04 / re-probed 2026-07-28 — see `query-patterns.md`:
+ *
+ * - STRATZ aggregates by bracket PAIR (`RankBracketBasicEnum`), the closest
+ *   available granularity to "own bracket"; the client maps our per-medal
+ *   `Bracket` to its pair.
+ * - A row is a MINUTE BUCKET: every metric is cumulative at `time` (0–35), and
+ *   an ungrouped call silently returns only the last bucket. Hence
+ *   `groupByTime` — the series is what makes a same-minute comparison possible.
+ * - `groupByPosition` is REQUIRED for role rows; `positionIds` alone returns
+ *   the blended row.
+ * - The pooled series is its own selection and is never summed from the
+ *   position rows: a position row can be missing from a response with
+ *   identical arguments (observed twice, both low-count rows).
+ * - Two aliases cost ONE call — aliases do not multiply the rate limit.
+ *
+ * Only the fields the detectors consume are requested (quota discipline):
+ * `kills`/`assists` were mapped before this spec and read by nothing.
  */
 export const HERO_BENCHMARK_QUERY = /* GraphQL */ `
   query HeroBenchmark(
@@ -121,13 +134,36 @@ export const HERO_BENCHMARK_QUERY = /* GraphQL */ `
     $bracketBasicIds: [RankBracketBasicEnum!]
   ) {
     heroStats {
-      stats(heroIds: $heroIds, bracketBasicIds: $bracketBasicIds) {
+      byRole: stats(
+        heroIds: $heroIds
+        bracketBasicIds: $bracketBasicIds
+        positionIds: [
+          POSITION_1
+          POSITION_2
+          POSITION_3
+          POSITION_4
+          POSITION_5
+        ]
+        groupByPosition: true
+        groupByTime: true
+      ) {
         heroId
+        position
+        time
         matchCount
         cs
-        kills
         deaths
-        assists
+      }
+      pooled: stats(
+        heroIds: $heroIds
+        bracketBasicIds: $bracketBasicIds
+        groupByTime: true
+      ) {
+        heroId
+        time
+        matchCount
+        cs
+        deaths
       }
     }
   }

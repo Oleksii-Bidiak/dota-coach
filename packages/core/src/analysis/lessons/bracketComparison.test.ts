@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { HeroBenchmark } from "../benchmark";
+import { makeBenchmarkMinutes } from "../fixtures";
 import { bracketComparisonLesson } from "./bracketComparison";
 
 const bench = (overrides: Partial<HeroBenchmark> = {}): HeroBenchmark => ({
   heroId: 42,
   bracket: "crusader",
+  minutes: makeBenchmarkMinutes({ deathsAt35: 6.2, matchCount: 8220 }),
+  poolSize: 8220,
   metrics: { deaths: 6.2 },
   sampleSize: 8220,
   ...overrides,
@@ -14,6 +17,8 @@ const bench = (overrides: Partial<HeroBenchmark> = {}): HeroBenchmark => ({
 const higher = (overrides: Partial<HeroBenchmark> = {}): HeroBenchmark =>
   bench({
     bracket: "legend",
+    minutes: makeBenchmarkMinutes({ deathsAt35: 5.1, matchCount: 12340 }),
+    poolSize: 12340,
     metrics: { deaths: 5.1 },
     sampleSize: 12340,
     ...overrides,
@@ -127,7 +132,13 @@ describe("bracketComparisonLesson (SPEC-0005 §3)", () => {
 
 describe("bracketComparisonLesson — Ukrainian locale (SPEC-0007)", () => {
   it("renders Ukrainian prose around English pair labels and exact tokens", () => {
-    const lesson = bracketComparisonLesson(9, "crusader", bench(), higher(), "uk");
+    const lesson = bracketComparisonLesson(
+      9,
+      "crusader",
+      bench(),
+      higher(),
+      "uk",
+    );
     expect(lesson?.why).toContain("Legend+Ancient");
     expect(lesson?.why).toContain("Crusader+Archon");
     expect(lesson?.why).toContain("ти завершив із 9");
@@ -141,7 +152,13 @@ describe("bracketComparisonLesson — Ukrainian locale (SPEC-0007)", () => {
   });
 
   it("phrases direction, never cause, in Ukrainian too", () => {
-    const lesson = bracketComparisonLesson(9, "crusader", bench(), higher(), "uk");
+    const lesson = bracketComparisonLesson(
+      9,
+      "crusader",
+      bench(),
+      higher(),
+      "uk",
+    );
     const text = `${lesson?.why} ${lesson?.action}`.toLowerCase();
     for (const causal of ["because", "тому що", "бо ", "завдяки", "через"]) {
       expect(text).not.toContain(causal);

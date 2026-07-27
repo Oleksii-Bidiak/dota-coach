@@ -116,26 +116,36 @@ export const playerMatchHistorySchema = z.object({
 });
 
 /**
- * One aggregate row (HeroPositionTimeDetailType); STRATZ may return several.
- * Live-verified 2026-07-04: there is NO per-minute XP field upstream (`xp` is
- * an average total, not XPM) — so the benchmark carries no xpm metric and the
- * XP detector degrades rather than compare against a fabricated number.
+ * One aggregate row (`HeroPositionTimeDetailType`). `time` is a MINUTE BUCKET
+ * index and the metrics on the row are cumulative at that minute, not per-game
+ * averages (live-verified 2026-07-28, SPEC-0009). `position` is only populated
+ * when the query groups by position.
+ *
+ * There is still NO per-minute gold/XP upstream (`goldPerMinute` is null, no
+ * XPM field exists) — the farm and XP detectors degrade rather than compare
+ * against a fabricated number.
  */
 export const heroStatsRowSchema = z.object({
   heroId: z.number(),
+  position: z.string().nullish(),
+  time: z.number().nullish(),
   matchCount: z.number().nullish(),
   cs: z.number().nullish(),
-  kills: z.number().nullish(),
   deaths: z.number().nullish(),
-  assists: z.number().nullish(),
 });
 
+/**
+ * Both selections are REQUIRED, deliberately: we always ask for both, so a
+ * response missing one is unusable, and a pre-SPEC-0009 cached payload (which
+ * carried a single `stats` list of per-game averages) must fail loudly here
+ * rather than be read as a minute series. Rolling this out therefore includes
+ * `DELETE FROM benchmarks;` — see the spec.
+ */
 export const heroBenchmarkResponseSchema = z.object({
-  heroStats: z
-    .object({
-      stats: z.array(heroStatsRowSchema).nullish(),
-    })
-    .nullish(),
+  heroStats: z.object({
+    byRole: z.array(heroStatsRowSchema),
+    pooled: z.array(heroStatsRowSchema),
+  }),
 });
 
 /**

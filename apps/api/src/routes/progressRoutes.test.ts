@@ -3,6 +3,7 @@ import type { DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app";
+import { benchmarkPayload } from "../testing/benchmarkFixtures";
 import { createMemoryVendorCache } from "../cache/vendorCache";
 
 const STEAM_ID = 111;
@@ -112,22 +113,11 @@ function rawHistoryRow(matchId: number, index: number, deaths: number) {
   };
 }
 
-const rawBenchmark = {
-  heroStats: {
-    stats: [
-      {
-        heroId: 1,
-        matchCount: 4000,
-        goldPerMinute: 520,
-        experiencePerMinute: 560,
-        cs: 220,
-        kills: 9,
-        deaths: 7,
-        assists: 12,
-      },
-    ],
-  },
-};
+const rawBenchmark = benchmarkPayload({
+  csAt35: 220,
+  deathsAt35: 7,
+  matchCount: 4000,
+});
 
 interface Scenario {
   /** Ranked history the vendor serves, newest first. */

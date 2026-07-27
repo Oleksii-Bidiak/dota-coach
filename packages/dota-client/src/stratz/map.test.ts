@@ -273,40 +273,141 @@ describe("mapStratzMatchFacts", () => {
 });
 
 describe("mapStratzHeroBenchmark", () => {
-  it("weights rows by matchCount and reports the sample size", () => {
-    const benchmark = mapStratzHeroBenchmark(
-      {
-        heroStats: {
-          stats: [
-            { heroId: 1, matchCount: 100, cs: 150, deaths: 8 },
-            { heroId: 1, matchCount: 300, cs: 190, deaths: 6 },
-            { heroId: 2, matchCount: 900, cs: 999 }, // other hero — ignored
-          ],
-        },
-      },
-      1,
-      "legend",
-    );
+  /** Cumulative buckets, shaped like the live payload (SPEC-0009). */
+  const buckets = (
+    heroId: number,
+    options: {
+      position?: string;
+      matchCount: number;
+      csAt35: number;
+      deathsAt35: number;
+    },
+  ) =>
+    Array.from({ length: 36 }, (_, time) => ({
+      heroId,
+      ...(options.position === undefined ? {} : { position: options.position }),
+      time,
+      matchCount: options.matchCount,
+      cs: (options.csAt35 * time) / 35,
+      deaths: (options.deathsAt35 * time) / 35,
+    }));
+
+  const payload = {
+    heroStats: {
+      byRole: [
+        ...buckets(1, {
+          position: "POSITION_3",
+          matchCount: 5000,
+          csAt35: 233,
+          deathsAt35: 5.6,
+        }),
+        ...buckets(1, {
+          position: "POSITION_5",
+          matchCount: 47, // under the floor
+          csAt35: 146,
+          deathsAt35: 7.4,
+        }),
+        ...buckets(2, {
+          position: "POSITION_3",
+          matchCount: 9000,
+          csAt35: 999,
+          deathsAt35: 1,
+        }), // other hero — ignored
+      ],
+      pooled: buckets(1, { matchCount: 9353, csAt35: 250, deathsAt35: 5.2 }),
+    },
+  };
+
+  it("returns the pooled series when no role is asked for", () => {
+    const benchmark = mapStratzHeroBenchmark(payload, 1, "legend");
+
     expect(benchmark?.bracket).toBe("legend");
-    expect(benchmark?.metrics.lastHits).toBe(180);
-    expect(benchmark?.metrics.deaths).toBe(6.5);
-    // Live-verified 2026-07-04: STRATZ heroStats carries no per-minute
-    // gold/XP — the mapper must not invent them.
+    expect(benchmark?.role).toBeUndefined();
+    expect(benchmark?.minutes).toHaveLength(36);
+    expect(benchmark?.poolSize).toBe(9353);
+    expect(benchmark?.minutes[10]).toMatchObject({ minute: 10 });
+    expect(benchmark?.minutes.at(-1)?.lastHits).toBeCloseTo(250);
+  });
+
+  it("uses the role series when that pool clears the floor, and labels it", () => {
+    const benchmark = mapStratzHeroBenchmark(payload, 1, "legend", "pos3");
+
+    expect(benchmark?.role).toBe("pos3");
+    expect(benchmark?.poolSize).toBe(5000);
+    expect(benchmark?.minutes.at(-1)?.lastHits).toBeCloseTo(233);
+  });
+
+  it("falls back to the pooled series when the role pool is too small", () => {
+    const benchmark = mapStratzHeroBenchmark(payload, 1, "legend", "pos5");
+
+    // 47 games is below ROLE_MIN_SAMPLE: pooled numbers, and no role label —
+    // a labelled role is a promise about the population behind the numbers.
+    expect(benchmark?.role).toBeUndefined();
+    expect(benchmark?.poolSize).toBe(9353);
+    expect(benchmark?.minutes.at(-1)?.lastHits).toBeCloseTo(250);
+  });
+
+  it("falls back when the role row is missing entirely (the vendor drops rows)", () => {
+    const benchmark = mapStratzHeroBenchmark(payload, 1, "legend", "pos1");
+
+    expect(benchmark?.role).toBeUndefined();
+    expect(benchmark?.poolSize).toBe(9353);
+  });
+
+  it("never derives the pooled series by summing the position rows", () => {
+    // A response whose parts cannot add up to the whole: if the mapper summed
+    // the role rows it could not return the pooled numbers.
+    const benchmark = mapStratzHeroBenchmark(payload, 1, "legend");
+
+    expect(benchmark?.minutes.at(-1)?.deaths).toBeCloseTo(5.2);
+    expect(benchmark?.poolSize).toBe(9353);
+  });
+
+  it("keeps the deprecated metrics reading the last bucket (migration shim)", () => {
+    const benchmark = mapStratzHeroBenchmark(payload, 1, "legend");
+
+    // Pre-SPEC-0009 consumers must see exactly what the ungrouped query used to
+    // return — which was the minute-35 bucket all along.
+    expect(benchmark?.metrics.lastHits).toBeCloseTo(250);
+    expect(benchmark?.metrics.deaths).toBeCloseTo(5.2);
+    expect(benchmark?.sampleSize).toBe(9353);
+    // STRATZ still carries no per-minute gold/XP — never invent them.
     expect(benchmark?.metrics.gpm).toBeUndefined();
     expect(benchmark?.metrics.xpm).toBeUndefined();
-    expect(benchmark?.sampleSize).toBe(400);
   });
 
   it("returns undefined when there is nothing usable — never a fake benchmark", () => {
     expect(
-      mapStratzHeroBenchmark({ heroStats: { stats: [] } }, 1, "legend"),
-    ).toBeUndefined();
-    expect(
       mapStratzHeroBenchmark(
-        { heroStats: { stats: [{ heroId: 1 }] } },
+        { heroStats: { byRole: [], pooled: [] } },
         1,
         "legend",
       ),
     ).toBeUndefined();
+    // Buckets exist but carry no metric at all.
+    expect(
+      mapStratzHeroBenchmark(
+        {
+          heroStats: {
+            byRole: [],
+            pooled: [{ heroId: 1, time: 0, matchCount: 10 }],
+          },
+        },
+        1,
+        "legend",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("rejects a pre-SPEC-0009 cached payload instead of misreading it", () => {
+    // The old shape carried a single `stats` list of per-game averages. Reading
+    // it as a minute series would produce confident, wrong numbers.
+    expect(() =>
+      mapStratzHeroBenchmark(
+        { heroStats: { stats: [{ heroId: 1, matchCount: 400, cs: 180 }] } },
+        1,
+        "legend",
+      ),
+    ).toThrow(DotaClientError);
   });
 });

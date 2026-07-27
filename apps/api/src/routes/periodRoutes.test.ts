@@ -9,6 +9,7 @@ import {
   createMemoryCallBudget,
 } from "../budget/callBudget";
 import { createMemoryVendorCache } from "../cache/vendorCache";
+import { emptyBenchmarkPayload } from "../testing/benchmarkFixtures";
 
 const STEAM_ID = 111;
 const HOUR = 3600;
@@ -91,7 +92,7 @@ function buildDeps(
   const client: DotaClient = {
     fetchRecentRankedMatches: vi.fn(async () => []),
     fetchMatchRaw: deep,
-    fetchHeroBenchmarkRaw: vi.fn(async () => ({ heroStats: { stats: [] } })),
+    fetchHeroBenchmarkRaw: vi.fn(async () => emptyBenchmarkPayload),
     fetchPlayerMatchHistoryRaw: history,
     ...overrides,
   };

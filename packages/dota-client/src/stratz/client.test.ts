@@ -186,7 +186,7 @@ describe("createStratzClient — entities", () => {
 
   it("maps the bracket to its STRATZ bracket pair (live-verified)", async () => {
     const fetchImpl = vi.fn(async () =>
-      jsonResponse({ data: { heroStats: { stats: [] } } }),
+      jsonResponse({ data: { heroStats: { byRole: [], pooled: [] } } }),
     );
     const { client } = makeClient(fetchImpl as unknown as typeof fetch);
 
@@ -196,11 +196,22 @@ describe("createStratzClient — entities", () => {
       string,
       RequestInit,
     ];
-    // STRATZ aggregates benchmarks per bracket pair, not per medal.
-    expect(JSON.parse(init.body as string).variables).toEqual({
+    const body = JSON.parse(init.body as string) as {
+      query: string;
+      variables: unknown;
+    };
+    // STRATZ aggregates benchmarks per bracket pair, not per medal. The role
+    // dimension rides inside the document, so the variables — and therefore the
+    // cache key — are untouched by SPEC-0009.
+    expect(body.variables).toEqual({
       heroIds: [1],
       bracketBasicIds: ["LEGEND_ANCIENT"],
     });
+    // groupByPosition is required: positionIds alone returns the blended row.
+    expect(body.query).toContain("groupByPosition: true");
+    expect(body.query).toContain("groupByTime: true");
+    // The pooled series is its own selection, never summed from the parts.
+    expect(body.query).toContain("pooled: stats(");
   });
 });
 

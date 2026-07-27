@@ -2,6 +2,7 @@ import type { DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app";
+import { benchmarkPayload } from "../testing/benchmarkFixtures";
 import { createMemoryVendorCache } from "../cache/vendorCache";
 import { createMemoryEventStore } from "../events/eventStore";
 
@@ -60,22 +61,11 @@ function rawStratzMatch() {
   };
 }
 
-const rawBenchmark = {
-  heroStats: {
-    stats: [
-      {
-        heroId: 1,
-        matchCount: 4000,
-        goldPerMinute: 520,
-        experiencePerMinute: 560,
-        cs: 220,
-        kills: 9,
-        deaths: 7,
-        assists: 12,
-      },
-    ],
-  },
-};
+const rawBenchmark = benchmarkPayload({
+  csAt35: 220,
+  deathsAt35: 7,
+  matchCount: 4000,
+});
 
 /** 60-game contrasted history so the period analysis has real windows. */
 function contrastedHistory(): Record<string, unknown>[] {

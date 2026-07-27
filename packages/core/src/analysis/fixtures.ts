@@ -1,5 +1,9 @@
 import type { Match, PlayerPerformance } from "../domain/match";
-import type { HeroBenchmark } from "./benchmark";
+import {
+  type BenchmarkMinute,
+  type HeroBenchmark,
+  MAX_BENCHMARK_MINUTE,
+} from "./benchmark";
 
 /**
  * Test fixtures shared by the analysis unit tests. A "rough game": pos1 with a
@@ -62,12 +66,42 @@ export function makeMatch(target: PlayerPerformance = makePlayer()): Match {
   };
 }
 
+/**
+ * A cumulative minute series (SPEC-0009). Growth is LINEAR and the sample is
+ * CONSTANT — both unrealistic on purpose, so a test can compute the expected
+ * value at any minute by hand: `valueAt35 * minute / 35`.
+ */
+export function makeBenchmarkMinutes(
+  options: {
+    lastHitsAt35?: number;
+    deathsAt35?: number;
+    matchCount?: number;
+  } = {},
+): BenchmarkMinute[] {
+  const lastHitsAt35 = options.lastHitsAt35 ?? 220;
+  const deathsAt35 = options.deathsAt35 ?? 7;
+  const matchCount = options.matchCount ?? 4000;
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return Array.from({ length: MAX_BENCHMARK_MINUTE + 1 }, (_, minute) => ({
+    minute,
+    matchCount,
+    lastHits: round((lastHitsAt35 * minute) / MAX_BENCHMARK_MINUTE),
+    deaths: round((deathsAt35 * minute) / MAX_BENCHMARK_MINUTE),
+  }));
+}
+
 export function makeBenchmark(
   overrides: Partial<HeroBenchmark> = {},
 ): HeroBenchmark {
+  const minutes = overrides.minutes ?? makeBenchmarkMinutes();
   return {
     heroId: 1,
     bracket: "legend",
+    minutes,
+    poolSize: minutes[0]?.matchCount,
+    // The `metrics` block is the SPEC-0009 migration shim: it mirrors the last
+    // bucket, except for gpm/xpm, which production can never produce and which
+    // only the not-yet-migrated farm/XP detectors still read.
     metrics: {
       gpm: 520,
       xpm: 560,

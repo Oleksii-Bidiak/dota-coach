@@ -1,4 +1,5 @@
 import {
+  type BenchmarkMinute,
   bracketFromRankTier,
   type Bracket,
   type HeroBenchmark,
@@ -13,6 +14,7 @@ import {
 import { DotaClientError } from "../errors";
 import {
   heroBenchmarkResponseSchema,
+  type heroStatsRowSchema,
   historyMatchSchema,
   recentMatchesSchema,
   stratzMatchSchema,
@@ -193,16 +195,59 @@ export function mapStratzMatchFacts(raw: unknown): MatchFacts {
   };
 }
 
+/** "pos1" → "POSITION_1". Inverse of `roleFromPosition`. */
+function positionFromRole(role: Role): string {
+  return `POSITION_${role.slice("pos".length)}`;
+}
+
 /**
- * Collapses the bracket-filtered heroStats rows into one HeroBenchmark.
- * Rows are weighted by matchCount when present. Returns undefined when the
- * response carries no usable rows — the analyzer then skips benchmark
- * comparisons instead of inventing them.
+ * Games a role pool needs before it is preferred over the pooled series
+ * (SPEC-0009). Deliberately the same floor §3 uses for a lesson, not stricter:
+ * the role effect is ~2× (the same hero averages 280 last hits on pos1 and 146
+ * on pos5 at minute 35) and dwarfs the sampling error at n=100, so the right
+ * role beats a bigger pool of the wrong one.
+ */
+const ROLE_MIN_SAMPLE = 100;
+
+/** Bucket rows → an ascending minute series. Rows without a minute are dropped. */
+function toMinuteSeries(
+  rows: readonly z.infer<typeof heroStatsRowSchema>[],
+): BenchmarkMinute[] {
+  const series: BenchmarkMinute[] = [];
+  for (const row of rows) {
+    const minute = row.time;
+    if (minute == null) continue;
+    series.push({
+      minute,
+      matchCount: row.matchCount ?? 0,
+      lastHits: row.cs ?? undefined,
+      deaths: row.deaths ?? undefined,
+    });
+  }
+  return series.sort((a, b) => a.minute - b.minute);
+}
+
+/**
+ * Collapses the heroStats buckets into one HeroBenchmark (SPEC-0009).
+ *
+ * A row is a minute bucket, so the result is a series rather than a single
+ * average. When `role` is given and that position's pool clears
+ * `ROLE_MIN_SAMPLE`, the series is role-filtered and `role` is set on the
+ * result; otherwise the pooled series is used and `role` stays undefined — a
+ * MISSING position row degrades exactly like an undersized one, because the
+ * vendor drops low-count rows unpredictably.
+ *
+ * The pooled series comes from its own selection and is never summed from the
+ * position rows, for the same reason.
+ *
+ * Returns undefined when no bucket carries a usable metric — the analyzer then
+ * skips benchmark comparisons instead of inventing them.
  */
 export function mapStratzHeroBenchmark(
   raw: unknown,
   heroId: number,
   bracket: Bracket,
+  role?: Role,
 ): HeroBenchmark | undefined {
   const parsed = heroBenchmarkResponseSchema.safeParse(raw);
   if (!parsed.success) {
@@ -211,44 +256,45 @@ export function mapStratzHeroBenchmark(
       "STRATZ heroStats payload has an unexpected shape",
     );
   }
-  const rows = (parsed.data.heroStats?.stats ?? []).filter(
-    (row) => row.heroId === heroId,
-  );
-  if (rows.length === 0) return undefined;
+  const forHero = (rows: readonly z.infer<typeof heroStatsRowSchema>[]) =>
+    rows.filter((row) => row.heroId === heroId);
 
-  // No gpm/xpm here: STRATZ heroStats returns goldPerMinute as null and has
-  // no per-minute XP at all (live-verified 2026-07-04) — farm/XP detectors
-  // degrade to no-comparison instead of using a fabricated number.
-  const fields = {
-    lastHits: "cs",
-    kills: "kills",
-    deaths: "deaths",
-    assists: "assists",
-  } as const;
+  let minutes = toMinuteSeries(forHero(parsed.data.heroStats.pooled));
+  let resolvedRole: Role | undefined;
 
-  const metrics: HeroBenchmark["metrics"] = {};
-  for (const [metric, field] of Object.entries(fields) as [
-    keyof typeof fields,
-    (typeof fields)[keyof typeof fields],
-  ][]) {
-    let weighted = 0;
-    let weight = 0;
-    for (const row of rows) {
-      const value = row[field];
-      if (value == null) continue;
-      const rowWeight = row.matchCount ?? 1;
-      weighted += value * rowWeight;
-      weight += rowWeight;
+  if (role !== undefined) {
+    const position = positionFromRole(role);
+    const roleMinutes = toMinuteSeries(
+      forHero(parsed.data.heroStats.byRole).filter(
+        (row) => row.position === position,
+      ),
+    );
+    // minutes[0] is minute 0 — the full pool, since matchCount only falls.
+    if ((roleMinutes[0]?.matchCount ?? 0) >= ROLE_MIN_SAMPLE) {
+      minutes = roleMinutes;
+      resolvedRole = role;
     }
-    if (weight > 0) metrics[metric] = weighted / weight;
   }
-  if (Object.keys(metrics).length === 0) return undefined;
 
-  const sampleSize = rows.reduce((sum, row) => sum + (row.matchCount ?? 0), 0);
+  const usable = minutes.some(
+    (bucket) => bucket.lastHits !== undefined || bucket.deaths !== undefined,
+  );
+  if (!usable) return undefined;
+
+  // Migration shim (SPEC-0009): the last bucket is what the pre-0009 ungrouped
+  // query returned, so un-migrated consumers keep their exact current values.
+  const last = minutes[minutes.length - 1];
+  const metrics: HeroBenchmark["metrics"] = {};
+  if (last?.lastHits !== undefined) metrics.lastHits = last.lastHits;
+  if (last?.deaths !== undefined) metrics.deaths = last.deaths;
+
   return {
     heroId,
     bracket,
+    role: resolvedRole,
+    minutes,
+    poolSize: minutes[0]?.matchCount,
     metrics,
-    sampleSize: sampleSize > 0 ? sampleSize : undefined,
+    sampleSize: last?.matchCount,
   };
 }

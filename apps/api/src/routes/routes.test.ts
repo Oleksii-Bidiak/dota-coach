@@ -8,6 +8,10 @@ import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app";
+import {
+  benchmarkPayload,
+  emptyBenchmarkPayload,
+} from "../testing/benchmarkFixtures";
 import { createMemoryVendorCache } from "../cache/vendorCache";
 import { LlmError } from "../llm/localLlm";
 
@@ -78,40 +82,18 @@ function rawStratzMatch(overrides: Record<string, unknown> = {}) {
   };
 }
 
-const rawBenchmark = {
-  heroStats: {
-    stats: [
-      {
-        heroId: 1,
-        matchCount: 4000,
-        goldPerMinute: 520,
-        experiencePerMinute: 560,
-        cs: 220,
-        kills: 9,
-        deaths: 7,
-        assists: 12,
-      },
-    ],
-  },
-};
+const rawBenchmark = benchmarkPayload({
+  csAt35: 220,
+  deathsAt35: 7,
+  matchCount: 4000,
+});
 
 /** Pair-up (divine) benchmark: visibly fewer deaths so §3 has a direction. */
-const rawHigherBenchmark = {
-  heroStats: {
-    stats: [
-      {
-        heroId: 1,
-        matchCount: 2500,
-        goldPerMinute: 560,
-        experiencePerMinute: 600,
-        cs: 240,
-        kills: 10,
-        deaths: 5.1,
-        assists: 13,
-      },
-    ],
-  },
-};
+const rawHigherBenchmark = benchmarkPayload({
+  csAt35: 240,
+  deathsAt35: 5.1,
+  matchCount: 2500,
+});
 
 function fakeClient(overrides: Partial<DotaClient> = {}): DotaClient {
   return {
@@ -430,7 +412,7 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
       fetchHeroBenchmarkRaw: vi
         .fn(async () => rawBenchmark as unknown)
         .mockResolvedValueOnce(rawBenchmark)
-        .mockResolvedValue({ heroStats: { stats: [] } }),
+        .mockResolvedValue(emptyBenchmarkPayload),
     });
     const { app } = makeApp(client, llm);
     const response = await post(app);

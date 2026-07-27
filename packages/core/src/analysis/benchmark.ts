@@ -9,15 +9,69 @@ import type { Bracket, Role } from "../domain/player";
 export type BenchmarkMetric =
   "gpm" | "xpm" | "lastHits" | "kills" | "deaths" | "assists";
 
+/**
+ * The bracket's average game at one match minute, cumulative from 0:00
+ * (SPEC-0009). `matchCount` is the games still running at this minute — the
+ * sample behind these averages, and the reason a late minute is a smaller
+ * sample than an early one.
+ */
+export interface BenchmarkMinute {
+  /** Match-clock minute, 0–35. */
+  minute: number;
+  matchCount: number;
+  /** Average cumulative last hits at this minute. */
+  lastHits?: number;
+  /** Average cumulative deaths at this minute. */
+  deaths?: number;
+}
+
+/**
+ * Upstream buckets stop at minute 35 (36 buckets, live-verified 2026-07-28), so
+ * a longer game is compared over its first 35 minutes.
+ */
+export const MAX_BENCHMARK_MINUTE = 35;
+
 /** Bracket-scoped per-hero averages the analyzer compares a player against. */
 export interface HeroBenchmark {
   heroId: number;
   bracket: Bracket;
-  /** Present when the source aggregates per position; absent = all roles pooled. */
+  /**
+   * Present when this pool is role-filtered AND passed the sample floor;
+   * absent = all roles pooled (SPEC-0009). Never compare a benchmark carrying a
+   * role against one that doesn't — they are different populations.
+   */
   role?: Role;
+  /** Ascending by minute. Gaps are possible; never assume index === minute. */
+  minutes: BenchmarkMinute[];
+  /** Games in the pool at minute 0 — the honest pool size. */
+  poolSize?: number;
+  /**
+   * @deprecated Migration shim (SPEC-0009): these are the LAST bucket, i.e.
+   * "average by minute 35 among games that lasted that long" — which is exactly
+   * what the pre-SPEC-0009 ungrouped query returned, so consumers reading it
+   * keep their current behaviour bug-for-bug. Read `minutes` instead; this
+   * field goes away once every consumer has migrated.
+   */
   metrics: Partial<Record<BenchmarkMetric, number>>;
-  /** Matches behind the averages — small samples deserve scepticism. */
+  /** @deprecated Migration shim — the survivor count at the last bucket. */
   sampleSize?: number;
+}
+
+/**
+ * The match minute a player is compared at: their own clock, capped at the last
+ * bucket the vendor publishes. Both sides of every benchmark comparison must
+ * use this so they measure the same window (SPEC-0009 §B).
+ */
+export function comparisonMinute(durationSeconds: number): number {
+  return Math.min(MAX_BENCHMARK_MINUTE, Math.floor(durationSeconds / 60));
+}
+
+/** The bucket at an exact minute, or undefined — never the nearest one. */
+export function benchmarkAtMinute(
+  benchmark: HeroBenchmark | undefined,
+  minute: number,
+): BenchmarkMinute | undefined {
+  return benchmark?.minutes.find((bucket) => bucket.minute === minute);
 }
 
 /** A player value next to its benchmark, with the relative gap. */
