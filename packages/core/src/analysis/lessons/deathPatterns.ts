@@ -1,5 +1,5 @@
 import type { Role } from "../../domain/player";
-import type { DeathPatterns, DeathPatternShare } from "../../domain/progress";
+import type { DeathPatterns } from "../../domain/progress";
 import { DEATH_PATTERN_MIN_GAMES } from "../../domain/progress";
 import { progressMessages } from "../../i18n/progress";
 import type { Locale } from "../../i18n/locale";
@@ -77,6 +77,8 @@ export function analyzeDeathPatterns(
 
   // First death: one data point per game, so the denominator is games, not
   // deaths — the founder's canonical phrasing ("у 7 з 10 ігор перша смерть…").
+  // Its denominator is its own: games whose FIRST death was attributable are
+  // fewer than games with killer data anywhere.
   const firstDeaths = withKillerData
     .map((match) => firstAttributedDeath(match.deaths))
     .filter((d): d is AttributedDeath => d !== undefined);
@@ -87,7 +89,7 @@ export function analyzeDeathPatterns(
     patterns.firstDeathRotationShare = {
       count: fromRotation,
       total: firstDeaths.length,
-      games,
+      games: firstDeaths.length,
       text: m.firstDeathRotationLine(fromRotation, firstDeaths.length),
     };
   }
@@ -95,13 +97,19 @@ export function analyzeDeathPatterns(
   return patterns;
 }
 
-/** The earliest death whose killer the payload identified. */
+/**
+ * The game's FIRST death — and only when its killer is identified.
+ *
+ * A game whose earliest death was to a tower, neutral or Roshan contributes
+ * nothing: promoting the next attributed death to "first" would state
+ * something the player can verify as false in their own replay
+ * (analysis-quality: a finding they can't verify is a bug).
+ */
 function firstAttributedDeath(
   deaths: readonly AttributedDeath[],
 ): AttributedDeath | undefined {
-  return [...deaths]
-    .filter((d) => d.killerHeroId !== undefined)
-    .sort((a, b) => a.timeSeconds - b.timeSeconds)[0];
+  const earliest = [...deaths].sort((a, b) => a.timeSeconds - b.timeSeconds)[0];
+  return earliest?.killerHeroId === undefined ? undefined : earliest;
 }
 
 /**
@@ -130,6 +138,3 @@ function modalKillerRole(
     ? undefined
     : { role: best[0], count: best[1], total };
 }
-
-/** Re-exported for consumers that render the shares. */
-export type { DeathPatterns, DeathPatternShare };

@@ -75,7 +75,33 @@ describe("analyzeDeathPatterns — SPEC-0005 §4", () => {
     expect(result?.firstDeathRotationShare?.total).toBe(12);
   });
 
-  it("takes the earliest identified death as the first one", () => {
+  it("drops a game whose true first death has no identified killer", () => {
+    // The real first death is a tower/neutral at 90s; promoting the 300s
+    // rotation to "first" would state something the replay disproves.
+    const unattributedFirst = games(10, [
+      { timeSeconds: 90 },
+      death(300, { fromRotation: true }),
+    ]);
+    const result = analyzeDeathPatterns(unattributedFirst);
+    expect(result?.firstDeathRotationShare).toBeUndefined();
+    // The other shares still use those deaths — only the first-death claim
+    // is unavailable.
+    expect(result?.rotationShare?.count).toBe(10);
+  });
+
+  it("counts first deaths against their own denominator, not games-with-data", () => {
+    const clean = games(6, [death(200, { fromRotation: true })]);
+    const towerFirst = Array.from({ length: 6 }, (_, i) => ({
+      matchId: 7_000_000_000 + i,
+      deaths: [{ timeSeconds: 80 }, death(400)],
+    }));
+    const result = analyzeDeathPatterns([...clean, ...towerFirst]);
+    expect(result?.gamesWithKillerData).toBe(12);
+    expect(result?.firstDeathRotationShare?.total).toBe(6);
+    expect(result?.firstDeathRotationShare?.games).toBe(6);
+  });
+
+  it("takes the earliest death as the first one, whatever the array order", () => {
     const result = analyzeDeathPatterns(
       games(10, [
         death(900, { fromRotation: false }),

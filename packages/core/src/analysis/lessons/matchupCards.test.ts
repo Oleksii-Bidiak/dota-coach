@@ -184,6 +184,26 @@ describe("deathAttributionLesson with a matchup card (SPEC-0005 §1+§2)", () =>
     expect(lesson?.action).toBe(rotationCard.action.en);
   });
 
+  it("still reaches the rotation card when only one of the two deaths rotated", () => {
+    // Mixed repeat: the hero demonstrably rotates, so the rotation card is
+    // the more specific mechanism — but the facts stay neutral, since the
+    // rotation claim only covers part of the pattern.
+    const mixed: AttributedDeath[] = [
+      { timeSeconds: 380, killerHeroId: EMBER, fromRotation: true },
+      { timeSeconds: 545, killerHeroId: EMBER },
+    ];
+    const lesson = deathAttributionLesson(
+      mixed,
+      "en",
+      { enemyHeroIds: [EMBER], role: "pos3" },
+      [rotationCard],
+    );
+    expect(lesson?.source).toBe("matchup-knowledge");
+    expect(lesson?.action).toBe(rotationCard.action.en);
+    expect(lesson?.why).toContain("came from the same hero");
+    expect(lesson?.why).not.toContain("rotating out of another lane");
+  });
+
   it("renders the Ukrainian side of the card", () => {
     const lesson = deathAttributionLesson(
       laneDeaths,

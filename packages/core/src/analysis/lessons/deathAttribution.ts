@@ -199,7 +199,14 @@ export function deathAttributionLesson(
     clocks,
   );
 
-  const contextTags: ContextTag[] = fromRotation
+  // A mixed repeat — the same hero killed you once from a rotation and once
+  // standing in your lane — still deserves the rotation card if one exists:
+  // the hero demonstrably rotates, and that card's trigger ("he left the
+  // minimap") is the more specific thing to teach. The `why` stays the
+  // neutral repeated-killer wording, since the rotation claim only holds for
+  // part of the pattern.
+  const anyRotation = repeat.deaths.some((d) => d.fromRotation === true);
+  const contextTags: ContextTag[] = anyRotation
     ? ["deaths-from-rotation", "deaths-in-lane"]
     : ["deaths-in-lane"];
   const card =

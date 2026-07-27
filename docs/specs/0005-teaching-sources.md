@@ -73,6 +73,8 @@ export interface AttributedDeath {
   killerHeroId?: number; // absent ⇒ this death contributes nothing
   /** true only under the conservative rotation rule below */
   fromRotation?: boolean;
+  /** the killer's position when the draft resolved it — added for §4 */
+  killerRole?: Role;
 }
 ```
 

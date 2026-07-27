@@ -5,6 +5,8 @@
 - **Owner:** founder
 - **Related:** SPEC-0003 (structured `GameFocus` this consumes), SPEC-0002
   (history/window machinery + statistical hygiene), ADR-0006 (Postgres),
+  SPEC-0005 §4 (cross-match death patterns — a second cross-match block
+  served by this spec's progress endpoint, see below),
   BACKLOG P0 "Persist reports" + P1 "Progress tracking (Phase 1 slice 4)"
 
 ## Problem / why
