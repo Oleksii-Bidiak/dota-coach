@@ -40,7 +40,8 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 > users is SPEC-0003 (lesson gate) → deathEvents verify → SPEC-0005 §1+§3 →
 > SPEC-0006 (progress) → deploy → closed beta (Phase 1.5 below). SPEC-0004
 > runs cohort (a) in the background; 0005 §2/§4 and 0004 cohorts (b)/(c)
-> land post-beta-start.
+> land post-beta-start. _(0005 §2/§4 in fact landed 2026-07-27, before the
+> beta start — see the update below; 0004 cohorts (b)/(c) remain P1.)_
 >
 > **Update (2026-07-13):** SPEC-0003 (`b971a2c`), SPEC-0005 §1+§3
 > (`a4b0be7`) and SPEC-0006 progress tracking (`9023182`, `7e59554`,
@@ -72,6 +73,17 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 > the judge is a reported signal. Corpus stats: the §1 rotation lesson fires
 > in ~2% of games — expanding "why + what to change" coverage means new
 > teaching sources (SPEC-0005 §2/§4), not looser thresholds. Next P0:
+> deploy + CI.
+>
+> **Update (2026-07-27):** SPEC-0005 is now COMPLETE — §2 matchup cards and
+> §4 cross-match death patterns shipped (`35ab5cb`, `b28711b`, `33086c5`),
+> so the coverage bet above is settled with numbers: measured over the
+> founder's 1 089 parsed matches, a laning lesson now fires in 112 games
+> (10.3%) versus 13 (1.2%) before, and 99 of those carry hero-specific
+> knowledge instead of one generic rule. §4 adds a cross-match block to the
+> progress page (rotation share, modal killer position, first-death
+> attribution) reading cached payloads only. Widening it further is a
+> CONTENT track (more cards, P2), not new code. Next P0 is unchanged:
 > deploy + CI.
 
 Vertical slices, in order:
