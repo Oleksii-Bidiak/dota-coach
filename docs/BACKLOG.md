@@ -43,29 +43,22 @@ the contracts.
       `packages/ui` (rule of three).
 - [ ] **Web component tests** (carry-over from the v1a review): SteamIdForm
       parsing, ReportView/PeriodReportView rendering, error states.
-- [ ] **Role-filtered + minute-bucket benchmarks** (was two items: "role-filtered
-      via `positionIds`" + "honest farm benchmark from `cs`/`time`"; merged after
-      the 2026-07-28 probe — same query, same mapper, one eval re-freeze). Probe
-      outcome (`query-patterns.md`, 8 calls): role filtering **works** via
-      `positionIds` + `groupByPosition: true`, and on-role pools are thousands of
-      matches while only off-role pairs (WK pos5 = 47) fall under a 100-match
-      floor — so a role→pooled fallback degrades exactly where a hero isn't played
-      in that role. **The cs/time idea is dead**: `time` is a minute-bucket index,
-      not average duration, so the division would have been meaningless. Instead
-      the bucket series (`groupByTime`) gives average CS/deaths/networth **at each
-      minute 0–35**, and the player side already carries `stats.lastHitsPerMinute` + `deathEvents.time` — a same-minute comparison at **zero** extra vendor
-      calls, which also gives `laningLastHits` the real cs@10 benchmark its
-      hardcoded thresholds are waiting for. Needs a spec (SPEC-0009).
-- [ ] **§3 deaths benchmark is biased low** (found by the same probe): the
-      ungrouped `heroStats.stats` row is the `time=35` bucket, so
-      `HeroBenchmark.metrics.deaths` counts deaths only **up to minute 35** while
-      `bracketComparison` compares the player's **whole-game** total against it.
-      Every game longer than 35 minutes is measured against a short benchmark, so
-      the shipped §3 lesson systematically over-reports "you die more than your
-      bracket". `sampleSize` is likewise the minute-35 survivor count. Fix rides
-      with SPEC-0009 (compare at the same minute, or cap the player's count at
-      35:00) — it is a correctness bug in user-facing coaching output, not a
-      polish item.
+- [ ] **Role-aware minute-bucket benchmarks → `docs/specs/0009-role-aware-minute-benchmarks.md`**
+      (merges the former "role-filtered via `positionIds`" and "honest farm
+      benchmark from `cs`/`time`" items — one query, one mapper, one eval
+      re-freeze). Scope grew after the 2026-07-28 probe: `time` turned out to be
+      a **minute-bucket index**, not average duration, so `cs/time` is dead and
+      the bucket series is the better instrument — a same-minute comparison at
+      zero extra vendor calls. Carries three fixes: the never-firing farm
+      detector, a real bracket benchmark for laning cs@10, and the §3 bias
+      below. Probe findings in `query-patterns.md` (10 calls); ADR-0005
+      addendum #2. - **Included: §3 deaths benchmark is biased.** The ungrouped
+      `heroStats.stats` row is the `time=35` bucket, so the benchmark counts
+      deaths only up to minute 35 while `bracketComparison` compares the
+      player's whole-game total against it — games over 35 minutes
+      over-report "you die more than your bracket", shorter games
+      under-report. A correctness bug in user-facing coaching output, fixed
+      by construction in SPEC-0009 §E.
 
 ## P2 — when it hurts / Phase 2 seeds
 

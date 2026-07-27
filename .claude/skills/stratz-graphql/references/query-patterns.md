@@ -74,7 +74,7 @@ before relying on them — STRATZ iterates fast and fields change.
   killer-less payloads (ADR-0006: immutable, never re-fetched) — attribution
   degrades to silence on them.
 
-## Live findings (2026-07-28) — positionIds + `time` probe (8 calls: 5 introspection, 3 live)
+## Live findings (2026-07-28) — positionIds + `time` probe (10 calls: 5 introspection, 5 live)
 
 Ran for BACKLOG P1 items 5/6 (role-filtered + honest farm benchmarks). Two of the
 three answers changed the design; one corrects a claim above.
@@ -138,6 +138,23 @@ On-role pools are thousands; the pools that fall under a 100-match floor (bold)
 are exactly the hero/role pairs nobody plays. A role→pooled fallback therefore
 degrades only where the hero is off-role. Σ of the five rows equals the ungrouped
 row exactly, so the positions partition the same pool.
+
+**`groupByPosition` and `groupByTime` compose** — asking for both returned the
+full 180 rows (5 positions × 36 minutes) in one call. There is no row cap.
+
+⚠️ **But a position row can be silently ABSENT.** With byte-identical arguments,
+one response carried only four positions (WK `POSITION_4`, n=96, missing) while
+three others carried all five; a two-hero selection in the same request dropped
+Techies `POSITION_1` (n=22) too. Both omissions were low-count rows, though WK
+`POSITION_5` (n=47) survived them, so the exact rule is unknown. Two consequences
+for any consumer, and the second one is the trap:
+
+1. A missing role row must be handled exactly like an under-threshold one —
+   fall back to the pooled aggregate, never to "no benchmark".
+2. **Never derive the pooled aggregate by summing the position rows.** It looks
+   safe (Σ matched the ungrouped row exactly in the first probe) and silently
+   loses whatever the response dropped. Request the pooled series as its own
+   aliased selection instead — aliases are free (below).
 
 **Aliases are free; the real limits are higher than we assumed.** A single HTTP
 call carrying six aliased `stats(...)` selections decremented every counter by
