@@ -108,7 +108,7 @@ the contracts.
       field added to the eval case schema and fed to the judge next to
       knownIssues as a hypothesis-to-check ("don't reward agreement");
       15–20 cases stays the long-term goal (`pnpm report:candidates`) —
-      (2026-07-27)
+      `9da5893` (2026-07-27)
 - [x] Hero icons + real hero names in the web match list — static id→CDN-name
       map in `packages/core/src/domain/heroIcons.ts` (parity-tested against
       HERO_NAMES; all 126 portrait URLs live-verified 2026-07-20), portraits
