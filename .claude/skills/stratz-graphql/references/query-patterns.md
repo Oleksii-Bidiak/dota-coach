@@ -16,7 +16,7 @@ before relying on them — STRATZ iterates fast and fields change.
 | match overview      | `match(id)`                                                                                   | `Match`                           | **yes** (2026-07-04)                                                                                    |
 | player performance  | `match.players` (+ optional `stats { lastHitsPerMinute, deathEvents { time } }`)              | `PlayerPerformance`               | **yes** (2026-07-04) — all stats fields 10/10 on a parsed match                                         |
 | player recent games | `player(steamAccountId).matches(request: { take, isParsed: true, lobbyTypeIds: [7] })`        | `MatchSummary[]`                  | **yes** (2026-07-04) — `lobbyTypeIds` is `[Byte]`, **7 = RANKED**; `take ≤100` + `skip` paging verified |
-| hero benchmarks     | `heroStats.stats(heroIds, bracketBasicIds)`                                                   | `HeroBenchmark`                   | **yes** (2026-07-04) — see caveats below                                                                |
+| hero benchmarks     | `heroStats.stats(heroIds, bracketBasicIds[, positionIds, groupByPosition, groupByTime])`      | `HeroBenchmark`                   | **yes** (2026-07-04; semantics corrected 2026-07-28 — the row is a **minute bucket**, see below)        |
 | draft / picks-bans  | `match.pickBans`                                                                              | `DraftState`                      | not used yet                                                                                            |
 | contribution score  | `match.players.imp`                                                                           | part of `PlayerPerformance` (IMP) | **yes** (2026-07-04)                                                                                    |
 | match history page  | `player.matches(request: { take ≤100, skip, lobbyTypeIds: [7] })` + `rank`, `players.partyId` | `MatchFacts` (SPEC-0002)          | **yes** (2026-07-04) — 100-row probe: roles 98%, gpm/rank/party 100%, imp 85%                           |
@@ -33,9 +33,11 @@ before relying on them — STRATZ iterates fast and fields change.
   HERALD_GUARDIAN, CRUSADER_ARCHON, LEGEND_ANCIENT, DIVINE_IMMORTAL) — per-medal
   aggregates don't exist upstream. The client maps our `Bracket` to its pair.
 - **No per-minute gold/XP in heroStats**: `goldPerMinute` returns null,
-  `experiencePerMinute` doesn't exist (`xp`/`networth` are per-game averages,
-  `time` = avg duration in minutes). Farm/XP benchmark comparisons degrade;
-  candidate follow-up: derive `cs/time` per-minute benchmarks honestly.
+  `experiencePerMinute` doesn't exist. Farm/XP benchmark comparisons degrade.
+  ⚠️ **The rest of this bullet was wrong** — it read "`xp`/`networth` are
+  per-game averages, `time` = avg duration in minutes" and proposed deriving
+  `cs/time`. `time` is a **minute bucket index**, not a duration; see the
+  2026-07-28 section below for the measured semantics.
 - `heroStats.stats` also offers `positionIds` (role-filtered benchmarks —
   ADR-0005 follow-up), `killContributionAverage`, `campsStacked`, `teamKills`
   (future detectors).
@@ -71,6 +73,86 @@ before relying on them — STRATZ iterates fast and fields change.
   (`STRATZ_VERIFY_ACCOUNT=106863163`). Matches cached before this date have
   killer-less payloads (ADR-0006: immutable, never re-fetched) — attribution
   degrades to silence on them.
+
+## Live findings (2026-07-28) — positionIds + `time` probe (8 calls: 5 introspection, 3 live)
+
+Ran for BACKLOG P1 items 5/6 (role-filtered + honest farm benchmarks). Two of the
+three answers changed the design; one corrects a claim above.
+
+**Schema (introspected).** `heroStats.stats` accepts
+`heroIds: [Short], week: Long, bracketBasicIds: [RankBracketBasicEnum],
+positionIds: [MatchPlayerPositionType], groupByTime: Boolean,
+groupByPosition: Boolean, groupByBracket: Boolean, minTime: Int, maxTime: Int`.
+Row type is `HeroPositionTimeDetailType` (69 fields) and **carries `position`**,
+so one call can return all five role rows. `MatchPlayerPositionType` =
+`POSITION_1..POSITION_5, UNKNOWN, FILTERED, ALL` — the same spelling
+`map.ts:roleFromPosition` already parses. Root query type is `DotaQuery`, and
+`heroStats` returns `HeroStatsQuery` (no `Type` suffix) — both unguessable, so
+introspect rather than guess. `goldPerMinute` **exists** as a field (returns
+null at runtime); there is no XPM-like field at all, only aggregate `xp`.
+
+**`time` is a MINUTE BUCKET, not a duration — and the ungrouped row is just the
+last bucket.** `groupByTime: true` on WK/LEGEND_ANCIENT returns 36 rows,
+`time = 0..35`, with every metric **cumulative at that minute** and `matchCount`
+falling as games end:
+
+| time | matchCount | cs     | deaths | kills | networth | level |
+| ---- | ---------- | ------ | ------ | ----- | -------- | ----- |
+| 0    | 12902      | 0      | 0      | 0     | 136.74   | 0     |
+| 10   | 12902      | 38.10  | 1.43   | 1.34  | 3339.87  | 5.77  |
+| 20   | 12892      | 116.89 | 2.76   | 2.98  | 8183.01  | 11.61 |
+| 30   | 11667      | 207.53 | 4.35   | 5.75  | 14387.39 | 17.58 |
+| 35   | 9353       | 249.72 | 5.19   | 7.33  | 17719.78 | 20.43 |
+
+The **ungrouped call — today's production shape — returned exactly the `time=35`
+row** (n=9353, cs=249.72, deaths=5.19, kills=7.33, identical). So every metric we
+cache today means _"average by minute 35, over the games that lasted ≥35 min"_,
+not _"average per game"_. 35 is a hard cap (36 buckets). `minTime`/`maxTime`
+select a bucket rather than averaging a window (`minTime:10, maxTime:20` returned
+the single `time=20` row).
+
+Two consequences, both real:
+
+- `cs/time` (the follow-up proposed above in 2026-07-04) would have divided a
+  minute-35 cumulative CS by the constant 35 — **not** an honest per-minute rate.
+  Dead idea; the bucket series itself is the better instrument, and the player
+  side already carries `stats.lastHitsPerMinute` + `deathEvents.time`, so a
+  same-minute comparison costs **zero** extra vendor calls.
+- **`HeroBenchmark.metrics.deaths` is biased low** for the shipped §3 lesson: it
+  stops counting at minute 35 while the player's own total deaths are counted over
+  the whole game. A 50-minute game is compared against a 35-minute benchmark.
+  `sampleSize` is likewise the minute-35 survivor count (9353), not the pool (12902).
+
+**Role filtering works** — `positionIds: [...]` **plus `groupByPosition: true`**
+(the flag is required; `positionIds` alone returned the blended row). Measured
+`matchCount` per position, one call, four aliases:
+
+| hero             | bracket pair    | pos1   | pos2 | pos3 | pos4   | pos5   | Σ    |
+| ---------------- | --------------- | ------ | ---- | ---- | ------ | ------ | ---- |
+| Wraith King (42) | LEGEND_ANCIENT  | 3495   | 224  | 5491 | **96** | **47** | 9353 |
+| Wraith King (42) | HERALD_GUARDIAN | 1655   | 203  | 4093 | 280    | 140    | 6371 |
+| Techies (105)    | LEGEND_ANCIENT  | **22** | 563  | 134  | 4127   | 2800   | 7646 |
+| Techies (105)    | HERALD_GUARDIAN | 104    | 509  | 186  | 2704   | 2364   | 5867 |
+
+On-role pools are thousands; the pools that fall under a 100-match floor (bold)
+are exactly the hero/role pairs nobody plays. A role→pooled fallback therefore
+degrades only where the hero is off-role. Σ of the five rows equals the ungrouped
+row exactly, so the positions partition the same pool.
+
+**Aliases are free; the real limits are higher than we assumed.** A single HTTP
+call carrying six aliased `stats(...)` selections decremented every counter by
+exactly **1** (`x-ratelimit-remaining-day` 14994 → 14993). Live headers:
+
+```
+x-ratelimit-limit-day=15000  -hour=1500  -minute=150  -second=8
+```
+
+So the real daily allowance is **15 000**, not the 10 000 assumed in
+`packages/dota-client/scripts/verify-live.ts:13`, and the per-minute/hour limits
+SPEC-0004's pacing was guessing at are now measured (its ~40 calls/min pacing
+sits well under the real 150/min). Our own `STRATZ_DAILY_CALL_BUDGET` default of
+8 000 (`env.ts:31`) stays deliberately conservative — this measurement is a
+reason to trust the cap, not to raise it.
 
 ## Bulk corpus ingest (SPEC-0004, cohort "account")
 

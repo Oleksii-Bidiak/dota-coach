@@ -43,11 +43,29 @@ the contracts.
       `packages/ui` (rule of three).
 - [ ] **Web component tests** (carry-over from the v1a review): SteamIdForm
       parsing, ReportView/PeriodReportView rendering, error states.
-- [ ] **Role-filtered benchmarks** via STRATZ `positionIds` (ADR-0005
-      follow-up; cache key gains a role dimension).
-- [ ] **Honest farm benchmark**: derive cs/min from heroStats `cs`/`time`
-      (same-aggregate division, not fabrication) to restore the farm
-      comparison the missing gpm broke; extend `HeroBenchmark` metrics.
+- [ ] **Role-filtered + minute-bucket benchmarks** (was two items: "role-filtered
+      via `positionIds`" + "honest farm benchmark from `cs`/`time`"; merged after
+      the 2026-07-28 probe — same query, same mapper, one eval re-freeze). Probe
+      outcome (`query-patterns.md`, 8 calls): role filtering **works** via
+      `positionIds` + `groupByPosition: true`, and on-role pools are thousands of
+      matches while only off-role pairs (WK pos5 = 47) fall under a 100-match
+      floor — so a role→pooled fallback degrades exactly where a hero isn't played
+      in that role. **The cs/time idea is dead**: `time` is a minute-bucket index,
+      not average duration, so the division would have been meaningless. Instead
+      the bucket series (`groupByTime`) gives average CS/deaths/networth **at each
+      minute 0–35**, and the player side already carries `stats.lastHitsPerMinute` + `deathEvents.time` — a same-minute comparison at **zero** extra vendor
+      calls, which also gives `laningLastHits` the real cs@10 benchmark its
+      hardcoded thresholds are waiting for. Needs a spec (SPEC-0009).
+- [ ] **§3 deaths benchmark is biased low** (found by the same probe): the
+      ungrouped `heroStats.stats` row is the `time=35` bucket, so
+      `HeroBenchmark.metrics.deaths` counts deaths only **up to minute 35** while
+      `bracketComparison` compares the player's **whole-game** total against it.
+      Every game longer than 35 minutes is measured against a short benchmark, so
+      the shipped §3 lesson systematically over-reports "you die more than your
+      bracket". `sampleSize` is likewise the minute-35 survivor count. Fix rides
+      with SPEC-0009 (compare at the same minute, or cap the player's count at
+      35:00) — it is a correctness bug in user-facing coaching output, not a
+      polish item.
 
 ## P2 — when it hurts / Phase 2 seeds
 
