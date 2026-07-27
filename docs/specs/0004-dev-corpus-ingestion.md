@@ -207,9 +207,14 @@ provenance.]_
       `query-patterns.md` path was wrong — no `packages/dota-client/docs/`
       exists — and is corrected in place above.)]_
 - [x] Cohorts (b)/(c) verified end-to-end against the live vendors
-      (2026-07-27): `--public --count 8` collected 8/8 across all four
-      bands and `--high-mmr --count 8` collected 8/8, both with zero
-      skipped payloads; `corpus:stats` shows the five new cohort labels.
+      (2026-07-27), then collected at scale: 500 public (496 stored, 4
+      unavailable upstream = 0.8%) and 300 high-mmr (300 stored, 0 skipped).
+      Bracket verification over the stored payloads: `high-mmr` is
+      `rank 80-80` on all 300 rows — the per-match Immortal check works —
+      while the public bands sit where their names claim (Herald+Guardian
+      avg 21, Crusader+Archon 38, Legend+Ancient 55, Divine 75). All 821
+      new payloads carry `deathEvents`, so the corpus is usable by the §1/§4
+      attribution logic, not just by aggregate counts.
 
 ## Fair-play check
 
