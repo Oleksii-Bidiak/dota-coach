@@ -137,19 +137,25 @@ describe("deathAttributionLesson with a matchup card (SPEC-0005 §1+§2)", () =>
     { timeSeconds: 545, killerHeroId: SPIRIT_BREAKER },
   ];
 
+  // These two pin the no-card behaviour, so they pass an EMPTY card set —
+  // reading the shipped catalog would make them depend on content edits.
   it("keeps the §1 explicit rule when no card matches", () => {
-    const lesson = deathAttributionLesson(rotationDeaths, "en", {
-      enemyHeroIds: [EMBER],
-      role: "pos3",
-    });
+    const lesson = deathAttributionLesson(
+      rotationDeaths,
+      "en",
+      { enemyHeroIds: [EMBER], role: "pos3" },
+      [],
+    );
     expect(lesson?.source).toBe("death-attribution");
   });
 
   it("stays silent on a repeated killer with no rotation and no card", () => {
-    const lesson = deathAttributionLesson(laneDeaths, "en", {
-      enemyHeroIds: [SPIRIT_BREAKER],
-      role: "pos3",
-    });
+    const lesson = deathAttributionLesson(
+      laneDeaths,
+      "en",
+      { enemyHeroIds: [SPIRIT_BREAKER], role: "pos3" },
+      [],
+    );
     expect(lesson).toBeUndefined();
   });
 

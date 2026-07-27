@@ -1,6 +1,6 @@
 # Spec: 0005 — Teaching sources v1 (death attribution · matchup cards · higher-bracket comparison)
 
-- **Status:** §1 + §3 implemented (2026-07-13); §2 + §4 pending (P1)
+- **Status:** implemented — §1 + §3 (2026-07-13), §2 + §4 (2026-07-27)
   _[phased 2026-07-12 per ADR-0008: §1 death attribution + §3 higher-bracket
   comparison are pre-beta (on the closed-beta critical path, BACKLOG P0);
   §2 matchup cards and §4 cross-match patterns land after closed beta
@@ -230,11 +230,16 @@ analysis-quality.md`: that rule governs period COMPARISONS (two windows
 - [x] Rotation fixture (mid killer, victim offlane, 4:12) → `fromRotation`
       true; same fixture with death at 17:00 or same-lane killer → unset.
       _[also: pos4 killer → unset (roaming marker absent in data)]_
-- [ ] A matchup card never attaches when its hero is absent from the enemy
+- [x] A matchup card never attaches when its hero is absent from the enemy
       draft, when `contextTag` doesn't match, or when the role filter
-      fails (three fixtures). _(§2 — P1)_
-- [ ] Card content passes SPEC-0003 validation (action has number/trigger);
-      a seed card violating it fails the content test suite. _(§2 — P1)_
+      fails (three fixtures). _[all three in `matchupCards.test.ts`, plus an
+      unresolved-role fixture and the two most-specific-wins cases]_
+- [x] Card content passes SPEC-0003 validation (action has number/trigger);
+      a seed card violating it fails the content test suite. _[
+      `matchup-cards/cards.test.ts` runs per card × per locale: a digit in
+      every action, no banned filler, bounded length, real hero id, no
+      duplicate hero+context+role, and the whole card through
+      `validateReportLessonGate`. 17 seed cards ship.]_
 - [x] Bracket comparison silent when either sample < 100 or player is top
       pair; output contains both sample sizes (regex test).
       _[plus the direction guard: silent when averages tie at 0.1 precision]_
