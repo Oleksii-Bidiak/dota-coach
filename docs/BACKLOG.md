@@ -43,23 +43,6 @@ the contracts.
       `packages/ui` (rule of three).
 - [ ] **Web component tests** (carry-over from the v1a review): SteamIdForm
       parsing, ReportView/PeriodReportView rendering, error states.
-- [ ] **Role-aware minute-bucket benchmarks → `docs/specs/0009-role-aware-minute-benchmarks.md`**
-      (merges the former "role-filtered via `positionIds`" and "honest farm
-      benchmark from `cs`/`time`" items — one query, one mapper, one eval
-      re-freeze). Scope grew after the 2026-07-28 probe: `time` turned out to be
-      a **minute-bucket index**, not average duration, so `cs/time` is dead and
-      the bucket series is the better instrument — a same-minute comparison at
-      zero extra vendor calls. Carries three fixes: the never-firing farm
-      detector, a real bracket benchmark for laning cs@10, and the §3 bias
-      below. Probe findings in `query-patterns.md` (10 calls); ADR-0005
-      addendum #2. - **Included: §3 deaths benchmark is biased.** The ungrouped
-      `heroStats.stats` row is the `time=35` bucket, so the benchmark counts
-      deaths only up to minute 35 while `bracketComparison` compares the
-      player's whole-game total against it — games over 35 minutes
-      over-report "you die more than your bracket", shorter games
-      under-report. A correctness bug in user-facing coaching output, fixed
-      by construction in SPEC-0009 §E.
-
 ## P2 — when it hurts / Phase 2 seeds
 
 - [ ] **Matchup card coverage — the rest of the hero pool** (follow-up to
@@ -125,6 +108,25 @@ the contracts.
       deferred trigger: background ingest contends with live traffic).
 
 ## Done
+
+- [x] **Role-aware minute-bucket benchmarks** (SPEC-0009, `dd6303a`..`04a1470`)
+      — merged the former "role-filtered via `positionIds`" and "honest farm
+      benchmark" items. The 2026-07-28 probe killed the planned design (`time`
+      is a minute-bucket index, not average duration) and replaced it with a
+      same-minute comparison at zero extra vendor calls. Shipped: the farm
+      detector alive after months of silence (**0% → 29.6%** of corpus
+      reports), cs@10 on a real bracket benchmark, the §3 deaths bias fixed,
+      `xpDevelopment` deleted (STRATZ publishes no XPM at all).
+      Two bugs found on the way, neither in scope when it started: the eval
+      harness judged benchmarks role-blind while production read them by role
+      (`87d4526`), and windowing the death count let a 49-minute loss ship as a
+      strength because four of its six deaths landed after 35:00 (`e84803f`).
+      Corpus A/B, role-aware vs pooled on the same cache: §3 210 vs 215, farm
+      459 vs 515, cs@10 538 vs 602 — fewer, better-grounded insights. Rollout
+      needs `DELETE FROM benchmarks;` then `pnpm benchmarks:warm` (RUNBOOK §4a).
+      Left open: every §3 deaths gap between adjacent bracket pairs measures
+      0.15–0.30 deaths, which the 0.1-precision direction guard lets through —
+      see SPEC-0009's closing note.
 
 - [x] Narrator ignores the IMP rule half the time — fixed by removing the
       input rather than restating the prohibition: the narrative payload is

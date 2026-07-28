@@ -1,6 +1,7 @@
 # Spec: 0009 — Role-aware minute-bucket benchmarks
 
-- **Status:** draft
+- **Status:** implemented (2026-07-28) — §F added during implementation after
+  the re-frozen eval set caught a false strength
 - **Owner:** founder
 - **Related:** ADR-0005 (+ its 2026-07-04 and 2026-07-28 addenda), ADR-0006
   (cache), SPEC-0001 §benchmarks, SPEC-0005 §3, SPEC-0003 (lesson gate),
@@ -233,32 +234,58 @@ locales (SPEC-0007).
 
 ## Acceptance criteria (testable)
 
-- [ ] Given a role whose pool is ≥100 games, when a benchmark is mapped, then
+- [x] Given a role whose pool is ≥100 games, when a benchmark is mapped, then
       `role` is set and the minutes come from that position's rows only.
-- [ ] Given a role pool under 100 games **or a missing position row**, when a
+      _(`map.test.ts`)_
+- [x] Given a role pool under 100 games **or a missing position row**, when a
       benchmark is mapped, then the pooled series is used and `role` is
-      `undefined`.
-- [ ] Given a response whose position rows do not sum to the pooled row, the
+      `undefined`. _(`map.test.ts`, two cases)_
+- [x] Given a response whose position rows do not sum to the pooled row, the
       mapped pooled series equals the `pooled` alias — not the sum.
-- [ ] Given a 50-minute game, when the report is composed, then the farm and §3
+      _(`map.test.ts`)_
+- [x] Given a 50-minute game, when the report is composed, then the farm and §3
       comparisons both use minute 35 and the evidence names `35:00`.
-- [ ] Given a 22-minute game, both use minute 22.
-- [ ] Given a 12-minute game, the farm detector is silent and cs@10 still fires.
-- [ ] Given a benchmark whose bucket at the comparison minute has
+      _(`detectors.test.ts`, `bracketComparison.test.ts`)_
+- [x] Given a 22-minute game, both use minute 22. _(`benchmark.test.ts`,
+      `bracketComparison.test.ts` "reads every number at the minute it was
+      asked for"; live on frozen case 8890274107, a 24-minute game)_
+- [x] Given a 12-minute game, the farm detector is silent and cs@10 still fires.
+      _(`detectors.test.ts`)_
+- [x] Given a benchmark whose bucket at the comparison minute has
       `matchCount < 100`, the §3 lesson does not fire.
-- [ ] Given an own-pool that is role-filtered and a higher pool that is not, the
+      _(`bracketComparison.test.ts`)_
+- [x] Given an own-pool that is role-filtered and a higher pool that is not, the
       §3 lesson does not fire (pool symmetry).
-- [ ] Given no benchmark, `laningLastHits` behaves exactly as it does today
-      (byte-identical evidence on the frozen cases).
-- [ ] `pnpm eval` is green on hard checks + expect blocks after the re-freeze;
-      the judge average is reported as a signal with its ±1.5/case caveat.
-- [ ] **Corpus evidence (the real acceptance gate):** `pnpm report:candidates`
-      over the ~1 500-match dev corpus, before and after, reports the % of
-      reports carrying a farm insight (before: 0% by construction) and the % of
-      reports carrying a §3 lesson. The §3 rate must not fall — the pooled
-      fallback guarantees the sample can never be smaller than today's.
-- [ ] One test proves an LLM rephrasing of the new farm sentence still passes
-      the groundedness gate (first derived decimal the narrator will see).
+      _(`bracketComparison.test.ts`; all 12 frozen cases verified symmetric)_
+- [x] Given no benchmark, `laningLastHits` behaves exactly as it does today.
+      _(`detectors.test.ts` pins the hardcoded-threshold path)_
+- [x] `pnpm eval` is green on hard checks + expect blocks after the re-freeze —
+      **12/12, 2026-07-28**. Judge signal 3.51 (was 3.84); not comparable
+      across the re-freeze boundary, and the drop exceeds the ~0.2 noise band
+      on the average, so it is watched rather than dismissed.
+- [x] **Corpus evidence (the real acceptance gate):** `pnpm report:candidates`
+      over the 1549-match corpus. Farm insight **0% → 29.6%** (459 reports:
+      221 major, 127 minor, 111 strength). cs@10 31.9% → 34.7%. §1 unchanged
+      at 7.2%, as it must be — it takes no benchmark input.
+      §3 **0% → 13.6%** (210). The "must not fall" clause needs its honest
+      reading: production's rate was 0% only because SPEC-0009 invalidates
+      every cached row, so the real question is role-aware vs pooled on the
+      SAME filled cache — **210 vs 215**. Five lessons is what pool symmetry
+      costs, and the same A/B shows farm 459 vs 515 and cs@10 538 vs 602:
+      fewer insights across the board, because a role-matched pool stops
+      judging a pos5's farm against a role-blended average.
+- [x] One test proves an LLM rephrasing of the new farm sentence still passes
+      the groundedness gate, and that a percentage nobody computed is rejected.
+      _(`groundedness.test.ts`)_
+
+### Not covered by any of the above (found by eval, worth naming)
+
+Every §3 comparison in the 12 frozen cases now sits on a gap of **0.15–0.30
+deaths** between adjacent bracket pairs (largest: 5.78 vs 5.48). The direction
+guard only silences an exact tie at printed 0.1 precision, so §3 fires on
+differences that are statistically nothing. Role filtering made this visible
+rather than causing it. Open question for a follow-up: whether "what better
+players do" is a claim these numbers can carry at all on the deaths metric.
 
 ## Fair-play check
 

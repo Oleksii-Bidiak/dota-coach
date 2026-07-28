@@ -367,4 +367,44 @@ describe("SPEC-0007 — the gate is bilingual", () => {
     expect(result.violations).toEqual([]);
     expect(result.grounded).toBe(true);
   });
+
+  // SPEC-0009: the farm sentence is the first evidence the narrator sees that
+  // carries a DERIVED number (the percentage) and a bare sample size. Both are
+  // number tokens the gate traces, so a rephrasing has to survive them.
+  const farmRequest = (): NarrativeRequest =>
+    request({
+      insights: [
+        insight({
+          id: "mid.farm",
+          phase: "mid",
+          severity: "major",
+          title: "Farm speed behind your bracket",
+          evidence:
+            "202 last hits at 35:00 vs ~290 for the Legend+Ancient pos1 pool on this hero (n=9280, -30%).",
+          metric: { value: 202, benchmark: 290, unit: "cs" },
+          timestamps: [],
+        }),
+      ],
+      focus: undefined,
+    });
+
+  it("passes an LLM rephrasing of the farm sentence, percentage and all", () => {
+    const result = verifyNarrativeGrounded(
+      "By 35:00 you had 202 last hits against ~290 for the Legend+Ancient pos1 pool on this hero (n=9280) — 30% behind.",
+      farmRequest(),
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+
+  it("rejects a farm narrative that rounds the gap into a number nobody computed", () => {
+    const result = verifyNarrativeGrounded(
+      "By 35:00 you had 202 last hits — roughly 45% behind the pool.",
+      farmRequest(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(result.violations.some((v) => v.kind === "ungrounded-number")).toBe(
+      true,
+    );
+  });
 });
