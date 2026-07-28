@@ -150,11 +150,13 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       payloads, so either the 12 cases are re-frozen with an explicit
       amendment to that rule, or the spec states plainly that the new
       detectors are not covered by the golden set.
-- [ ] **Ward timing + sentries** (SPEC-0025) — `stats.wards` carries a
-      timestamp per ward and `map.ts` reduces the array to one count, discarding
-      every time and all sentries (64% of ward events). Blocked on one thing:
-      the `type` encoding (`0 = observer`) is still an ASSUMPTION marked
-      VERIFY-LIVE, and the shipped `supportVision` detector already rests on it.
+- [ ] **A golden-set case where `macro.vision-gap` fires** (SPEC-0025 follow-up)
+      — the detector ships on unit tests plus a measured corpus fire rate, and
+      **no frozen case exercises it**: all five support cases in the set happen
+      to have no qualifying blackout. Candidates from `pnpm report:candidates`:
+      `8678912769` (Venomancer pos5, §1 lesson + a 3:14 window at 12:47) and
+      `8289468120` (Crystal Maiden pos5, an 11:20 window). Freezing either also
+      needs `capture:playback` in the same sitting (ADR-0013 perishability).
 - [ ] **Tier-1 detector leftovers** — `campsStacked` (camp stacking),
       `buybackCount` (buyback discipline), `stunDuration` (ability usage).
       **Premise corrected 2026-07-28:** the earlier version of this line called
@@ -224,8 +226,27 @@ probe:stratz-stats`, which says whether they exist at all.
 
 ## Done
 
-- [x] **Farm flatline + lane-opponent CS difference** (SPEC-0024, `5d409f2`
-      + `1737c90`) — the CS series was a per-minute time series all along and
+- [x] **Ward timing + sentries** (SPEC-0025, `f3ce4a3`) — the mapper reduced `stats.wards`
+      to one observer count, throwing away every timestamp and every sentry.
+      Sentries are **70.8% of the founder's ward events**, so the one vision
+      sentence a support report has was describing under a third of their game.
+      Now: `wardEvents` carries times and kinds, `macro.vision` names both, and
+      a new `macro.vision-gap` reports the longest stretch with no team observer
+      alive — 20 reports (7.4% of support games with ward data, 3 major), zero
+      of them at the 7-insight cap.
+      **The blocker is closed and the shipped code was right.** The ward `type`
+      encoding had been an unverified assumption under a live detector since
+      v1a; `pnpm --filter @dotacoach/dota-client verify:wards` now proves it from
+      frozen payloads at 0 vendor calls, two independent ways — no player ever
+      placed a kind they had not bought (13 stragglers vs 285 for the opposite
+      hypothesis, all explainable as picked-up wards), and only item 42 tracks
+      the team-shared observer stock ceiling (18/18 team-matches).
+      Two design calls worth remembering: the window bounded by the **match
+      ending** is never reported (11 of the 20 windows over 240 s were that, and
+      a game ending is not a vision failure), and the darkness figure is a
+      **lower bound** — dewarding only shortens a ward's life, so the number can
+      never overstate.
+- [x] **Farm flatline + lane-opponent CS difference** (SPEC-0024, `5d409f2` + `1737c90`) — the CS series was a per-minute time series all along and
       the pipeline read two points out of ~51, so a report could say "22% below
       bracket" and never say WHEN. Now it does, at zero vendor calls.
       Measured over 1549 corpus reports: flatline **26.3%**, lane cs **21.2%**,
