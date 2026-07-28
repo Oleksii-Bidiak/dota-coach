@@ -32,8 +32,22 @@ place both while cores place almost none, and one pos4 shows 6 of type 0 versus
 21 of type 1. That is consistent with the assumption and proves nothing about
 which value is which.
 
-`pnpm --filter @dotacoach/dota-client probe:stratz-stats` introspects the ward
-event type; if `type` is an enum, that settles it without a match call.
+**Introspection did not settle it (2026-07-28).**
+`MatchPlayerStatsWardEventType` is `{ time, type: Int!, positionX, positionY }`
+— `type` is a plain `Int`, not an enum, so the schema has no opinion to read.
+
+The empirical close is cheap and uses data SPEC-0022 fetches anyway:
+**correlate against `itemPurchases`.** Observer and sentry wards are distinct
+item ids, so for a given player the count of `wards` with `type == 0` must not
+exceed the number of observer wards they bought, and likewise for sentries. Run
+it over the corpus and the assignment is decided by arithmetic rather than by
+plausibility. If the counts contradict the current constant, `supportVision`
+has been mislabelling sentries as observers in shipped reports and that is a
+bug fix, not a new feature.
+
+Bonus from the same introspection: **ward positions exist**
+(`positionX`/`positionY`), so heatmaps are not blocked by the vendor after all —
+only by the query, and by whether a heatmap is worth its screen space.
 
 ## Constraint
 

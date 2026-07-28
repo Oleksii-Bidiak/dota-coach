@@ -125,15 +125,55 @@ Reports: `heroDamageReport` · `towerDamageReport` · `farmDistributionReport` �
    These were attributed to OpenDota's `purchase_log`/`obs_log` and marked
    blocked when that vendor's parsed layer turned out to be absent (ADR-0012).
 
-**Not yet answered:** the encoding of `wards[].type` — the probe guessed the
-type name wrong (it is `MatchPlayerStatsWardEventType`), and the shipped
-`supportVision` detector depends on `0 = observer` being right. Round 2 opens
-that plus `MatchPlayerItemPurchaseEventType`,
-`MatchPlayerStatsLocationReportType` and `MatchPlayerPlaybackDataType` — the
-last two because positional data would sit at tier-3, the rung reserved for a
-replay parser.
-
 **Quota note:** 5 aliased `__type` selections cost 1 HTTP call.
+
+### Rounds 2–3 (same day, 2 calls) — and the finding that reframes the roadmap
+
+```
+MatchPlayerStatsWardEventType   { time, type: Int!, positionX, positionY }
+MatchPlayerWardDestuctionObjectType { time, gold, experience, isWard }
+MatchPlayerItemPurchaseEventType    { time, itemId }
+MatchPlayerStatsLocationReportType  { positionX, positionY }   // no time
+PlayerUpdatePositionDetailType      { time, x, y }
+LastHitDetailType  { time, attacker, npcId, gold, xp, positionX, positionY,
+                     isCreep, isNeutral, isAncient, mapLocation, … } (14)
+BuyBackDetailType  { time, heroId, deathTimeRemaining, cost }
+PlayerRuneDetailType { time, rune, action, gold, positionX, positionY }
+```
+
+- **Ward positions exist** — heatmaps are not blocked. But `type` is `Int!`,
+  **not an enum**, so introspection did NOT settle the `0 = observer`
+  assumption that `supportVision` already ships on. See SPEC-0025 for the
+  empirical way to close it (correlate `wards` counts against `itemPurchases`
+  of item ids 42 / 43).
+- **`buyBackEvents` exists** (inside `playbackData`), so buyback discipline has
+  a source after all — a row recorded as sourceless one commit earlier.
+
+**`MatchPlayerType.playbackData` is real, and populated for ordinary ranked
+pubs.** Measured on the frozen WK case (8879735392, a 51-minute July match), one
+call requesting 5 streams for all 10 players:
+
+```
+HTTP 200, 590 223 bytes, 3 129 ms
+positions 1616–2083 per player  → one sample per ~1.5 s
+cs 132–440 · buyback 0–2 · runes 2–20 · purchases 17–63 per player
+```
+
+**Positions over time put this at TIER-3 on the insight ladder**
+(`.claude/rules/analysis-quality.md`) — the rung `docs/ARCHITECTURE.md` reserves
+for a Go/manta replay parser. It is reachable from a vendor query today, on a
+match months old, so the replay-retention clock that would have forced a
+standing capture job does not apply: STRATZ parsed it and kept it.
+
+**Cost, measured, before anyone plans a refetch:** 576 KB for ONE match against
+28 KB for the payload we cache today (the whole `matches` table is 6.6 MB for
+2398 rows, jsonb compressing well). Roughly 20× per match, and 3.1 s per call —
+a full-corpus refetch is hours of sequential work, not minutes. Fetch streams
+selectively; do not take all 25 because they exist.
+
+**Still unverified:** whether `playbackData` is populated for EVERY match or
+only sufficiently-parsed ones. One match is one match. Sample before designing
+around it.
 
 ## Live findings (2026-07-28) — positionIds + `time` probe (10 calls: 5 introspection, 5 live)
 

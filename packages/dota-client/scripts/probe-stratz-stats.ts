@@ -54,11 +54,17 @@ const TYPES = [
   // fields where we select 3, so these are the ones worth opening next. It also
   // guessed the ward type's name wrong — it is MatchPlayerStats*WardEventType,
   // and the encoding of `type` is still the thing a shipped detector rests on.
-  { alias: "ward", name: "MatchPlayerStatsWardEventType" },
-  { alias: "wardKill", name: "MatchPlayerWardDestuctionObjectType" },
-  { alias: "purchase", name: "MatchPlayerItemPurchaseEventType" },
-  { alias: "location", name: "MatchPlayerStatsLocationReportType" },
-  { alias: "playback", name: "MatchPlayerPlaybackDataType" },
+  // Round 3: the playback event types. Round 2 found playbackData carries 25
+  // streams including playerUpdatePositionEvents — positions over time, which
+  // is tier-3 on the insight ladder and the rung we reserved for a replay
+  // parser. Before spending a call fetching one, ask what its fields are
+  // called: guessing field names is exactly what .claude/rules/dota-data.md
+  // forbids.
+  { alias: "position", name: "PlayerUpdatePositionDetailType" },
+  { alias: "cs", name: "LastHitDetailType" },
+  { alias: "buyback", name: "BuyBackDetailType" },
+  { alias: "rune", name: "PlayerRuneDetailType" },
+  { alias: "purchase", name: "ItemPurchaseType" },
 ] as const;
 
 const FIELD_SHAPE = `

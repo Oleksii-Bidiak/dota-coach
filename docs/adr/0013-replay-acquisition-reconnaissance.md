@@ -1,62 +1,72 @@
-# 0013. Replay acquisition — reconnaissance before any parser
+# 0013. Tier-3 data without a replay parser
 
-- **Status:** allocated — reconnaissance not yet done
-- **Date:** reserved 2026-07-28
+- **Status:** allocated — reconnaissance DONE, decision not yet written
+- **Date:** reserved 2026-07-28; premise inverted the same day
 - **Deciders:** Oleksii
 
-> **Number reserved 2026-07-28.** Founder asked for reconnaissance, explicitly
-> not for building. Write this from `docs/adr/TEMPLATE.md` in wave 2.
+> This number was reserved for "replay acquisition reconnaissance": how to get
+> `.dem` files so a Go/manta parser could produce tier-3 data. The
+> reconnaissance answered a different question than it asked, so the stub below
+> records the answer rather than the plan it replaces.
 
-## Why reconnaissance, and why now
+## What the reconnaissance was going to ask
 
-`docs/ARCHITECTURE.md` and `docs/ROADMAP.md` both gate the Go/manta parser on
-"only if we need data beyond STRATZ", and ADR-0012 just established that we are
-not yet reading what STRATZ already gives us. So the parser is not the answer to
-the OpenDota finding — it addresses a different rung: OpenDota blocked 18 tier-2
-rows, the parser addresses the 12 tier-3 rows, and per
-`.claude/rules/analysis-quality.md` tier-3 is what finally licenses a
-prescription rather than an observation. That is the product's stated
-differentiation (SKILL-CATALOG proposal 4, the founder's WK case).
+The repo records **nothing** about `.dem` acquisition — no salts, no URL
+construction, no retention window, no storage sizing. Only the destination
+exists (`.gitignore` ignores `data/replays/`, settings deny reading `*.dem`,
+SPEC-0004 lists collection as a non-goal). The hard external constraint was
+expected to be replay retention: Valve retires replays after roughly two weeks,
+which would make a parser a **standing capture job** rather than an on-demand
+feature, leave the 2398-match corpus permanently unparseable, and put tier-3
+detectors beyond the reach of the twelve frozen eval cases that ADR-0004 uses to
+measure quality.
 
-The reason to scout now rather than at Phase 2 is that **acquisition, not
-parsing, is the unknown**, and it carries a hard external clock.
+## What was actually found
 
-## What the reconnaissance must establish
+**STRATZ already exposes tier-3 data, and it survives replay expiry.**
 
-The repo records **nothing** about where a `.dem` comes from. Searched and
-absent: replay salts, the Steam WebAPI call that yields them, replay URL
-construction, retention window, decompression, storage cost, who downloads.
-What exists is only the destination: `.gitignore` ignores `data/replays/` and
-`*.dem`, `.claude/settings.json` denies reading them, and SPEC-0004 lists
-`.dem` collection as a non-goal.
+`MatchPlayerType.playbackData` carries 25 event streams. Measured on the frozen
+WK case — an ordinary ranked pub from July, months past any replay retention
+window — one call returned, for all ten players:
 
-Questions, in the order that can kill the idea fastest:
+```
+positions 1616–2083 per player → one sample per ~1.5 s
+cs events (with positionX/Y, isNeutral, isAncient, mapLocation)
+buyBackEvents · runeEvents · purchaseEvents
+```
 
-1. **How long does a replay live?** The OpenDota probe is suggestive:
-   `has_gcdata` was true on a fresh pro match and false on our July one. If
-   Valve retires replays after roughly two weeks, a parser is not an on-demand
-   feature — it is a **standing capture job**, and the 2398-match corpus can
-   never be parsed retroactively. That also means no tier-3 detector could be
-   validated against the twelve frozen eval cases, which conflicts with ADR-0004
-   measuring quality through exactly that golden set.
-2. **How is a salt obtained, and at what quota cost**, per match.
-3. **Storage.** A `.dem` is tens of megabytes; the corpus is thousands of
-   matches.
-4. **Whose machine parses** — server-side (we store replays, and replays contain
-   ten players' data, so `docs/PRIVACY.md` and the export/erasure manifests are
-   implicated) or the user's own client.
+Per `.claude/rules/analysis-quality.md`, positions over time **are** tier-3:
+"replay-derived game state (positions, lane states — Phase 2 parser) → may
+identify decision triggers". The parenthetical names the parser as the way to
+get there. It is not the only way.
 
-## What is already settled and must not be re-litigated
+This matters most for the row the catalog calls the product's differentiation
+proof: **space creation**, the founder's own WK case, "the metric IMP can't
+see". It was 🔴 pending a parser. It is not pending a parser.
 
-- **Fair play: reading a `.dem` post-match is Green**, first bullet of the Green
-  list in `.claude/rules/fair-play.md`. Red covers _modifying_ game files, not
-  reading a replay. The one gate a parser trips is Amber — "new native modules"
-  → route to the `fair-play-reviewer` subagent before merging. Procedural, not
-  substantive.
-- **Building it implies a build-system migration**: `docs/ARCHITECTURE.md`
-  names the parser as the trigger to move Turborepo → Nx.
-- **Freeze-frames are the honest interim** for 🔴 rows and do not wait for the
-  parser (SPEC-0021).
+## What this does NOT settle
 
-The output of this ADR is a decision about whether and when to build, with the
-acquisition constraints priced. It is not a licence to start.
+- **Availability.** One match is one match. Whether `playbackData` is populated
+  for every ranked match, or only sufficiently-parsed ones, is unmeasured — and
+  a tier-3 detector that silently dies on half the corpus is worse than none.
+- **Cost.** 576 KB per match against the 28 KB we cache today, and 3.1 s per
+  call. A corpus refetch is hours, and the storage question ADR-0006 answered
+  for 28 KB rows deserves re-asking at twenty times the size. Streams must be
+  selected, not taken wholesale because they exist.
+- **Whether tier-3 data alone is enough to say anything.** The ladder is strict:
+  tier-4 counterfactuals need tier-3 **plus** an explicit rule or a
+  higher-bracket comparison. Having positions does not license "you should have
+  rotated"; it licenses building the rule that would.
+- **The parser's remaining case.** If STRATZ's streams prove thin or patchy, or
+  if a future need exceeds them, `docs/ARCHITECTURE.md`'s trigger — "only if we
+  need data beyond STRATZ" — is still the right test, and it is still not met.
+  Fair play is unchanged either way: reading a `.dem` post-match is Green, and
+  the only gate is the Amber "new native module" review.
+
+## Decision (to be written)
+
+The shape is clear enough to state, and deliberately not yet ratified: **do not
+build the replay parser; spend the effort on the STRATZ streams instead**, after
+sampling availability across the corpus. What needs deciding is which streams,
+at what storage cost, and whether the golden set gets re-frozen to cover them
+(the same tension SPEC-0022 must resolve).
