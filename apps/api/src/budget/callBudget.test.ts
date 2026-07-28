@@ -40,6 +40,36 @@ describe("createMemoryCallBudget", () => {
     ]);
   });
 
+  it("a usage window means days, not rows (regression)", async () => {
+    // Two vendors record one row each per day. `usage(7)` used to LIMIT by
+    // ROWS, so it returned about three and a half days — silently, and
+    // under-reporting spend, which is the dangerous direction for a quota.
+    let now = NOON;
+    const budget = createMemoryCallBudget(1000, () => now);
+    for (let day = 0; day < 7; day += 1) {
+      await budget.consume("stratz");
+      await budget.consume("opendota");
+      now += DAY_MS;
+    }
+
+    const usage = await budget.usage(7);
+
+    expect(new Set(usage.map((row) => row.day)).size).toBe(7);
+    expect(usage).toHaveLength(14);
+  });
+
+  it("drops days that fall outside the window", async () => {
+    let now = NOON;
+    const budget = createMemoryCallBudget(1000, () => now);
+    await budget.consume("stratz");
+    now += 10 * DAY_MS;
+    await budget.consume("stratz");
+
+    const usage = await budget.usage(7);
+
+    expect(usage).toEqual([{ vendor: "stratz", day: "2026-07-24", calls: 1 }]);
+  });
+
   it("counts each vendor separately", async () => {
     const budget = createMemoryCallBudget(100, () => NOON);
     await budget.consume("stratz");

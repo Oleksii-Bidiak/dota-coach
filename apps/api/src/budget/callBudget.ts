@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 
 import type { createDb } from "../db";
 import { vendorCallCounters } from "../db/schema";
@@ -20,7 +20,11 @@ export interface VendorCallBudget {
    * can leave headroom for interactive traffic (SPEC-0004).
    */
   used(vendor: string): Promise<number>;
-  /** Recent per-day usage, newest day first — reporting only (`corpus:stats`). */
+  /**
+   * Usage for the last `days` UTC calendar days, newest first — reporting only
+   * (`corpus:stats`, the operator console). One row per (vendor, day), so a
+   * seven-day window with two vendors returns up to fourteen rows.
+   */
   usage(days: number): Promise<DailyCallUsage[]>;
 }
 
@@ -42,6 +46,9 @@ export class BudgetExhaustedError extends Error {
 
 const utcDay = (now: number): string =>
   new Date(now).toISOString().slice(0, 10);
+
+/** A UTC day in milliseconds — the usage window is measured in days, not rows. */
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** In-memory adapter — dev without Postgres and tests. */
 export function createMemoryCallBudget(
@@ -69,8 +76,11 @@ export function createMemoryCallBudget(
           return { vendor: vendor!, day: day!, calls };
         })
         .sort((a, b) => b.day.localeCompare(a.day));
-      const recent = new Set([...rows.map((row) => row.day)].slice(0, days));
-      return Promise.resolve(rows.filter((row) => recent.has(row.day)));
+      // DISTINCT days, then take the window. Slicing the row list directly —
+      // the original — counted a day once per vendor, so two vendors halved
+      // the window without saying so.
+      const cutoff = utcDay(now() - days * DAY_MS);
+      return Promise.resolve(rows.filter((row) => row.day >= cutoff));
     },
   };
 }
@@ -110,13 +120,15 @@ export function createPostgresCallBudget(
     },
 
     async usage(days) {
-      // One row per (vendor, day); with a single vendor configured this is
-      // exactly `days` days, which is what `corpus:stats` prints.
+      // Filtered by DAY, not by row count. `LIMIT days` was the original and
+      // it was wrong: rows are per (vendor, day), so two vendors turned a
+      // 7-day window into three and a half days — quietly, and in the
+      // direction that under-reports spend.
       return db
         .select()
         .from(vendorCallCounters)
-        .orderBy(desc(vendorCallCounters.day))
-        .limit(days);
+        .where(gte(vendorCallCounters.day, utcDay(now() - days * DAY_MS)))
+        .orderBy(desc(vendorCallCounters.day));
     },
   };
 }
