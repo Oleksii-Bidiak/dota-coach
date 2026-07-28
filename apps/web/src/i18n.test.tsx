@@ -1,10 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { LocaleProvider, useLocale, useUiStrings } from "./i18n";
 
 afterEach(() => {
-  cleanup();
   localStorage.removeItem("dotacoach.locale");
 });
 

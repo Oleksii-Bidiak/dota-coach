@@ -1,11 +1,9 @@
 import type { Report } from "@dotacoach/core";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import { ReportView } from "./ReportView";
 
-// RTL auto-cleanup needs test globals; vitest runs without them here.
-afterEach(cleanup);
 
 const report: Report = {
   matchId: 8879735392,

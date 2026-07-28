@@ -1,5 +1,4 @@
 import {
-  cleanup,
   fireEvent,
   render,
   screen,
@@ -9,8 +8,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FeedbackBox } from "./FeedbackBox";
 
-// RTL auto-cleanup needs test globals; vitest runs without them here.
-afterEach(cleanup);
 afterEach(() => {
   vi.restoreAllMocks();
 });

@@ -1,11 +1,9 @@
 import type { MatchSummary } from "@dotacoach/core";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import { MatchList } from "./MatchList";
 
-// RTL auto-cleanup needs test globals; vitest runs without them here.
-afterEach(cleanup);
 
 const matches: MatchSummary[] = [
   {

@@ -1,11 +1,9 @@
 import type { ProgressReport } from "@dotacoach/core";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import { ProgressView } from "./ProgressView";
 
-// RTL auto-cleanup needs test globals; vitest runs without them here.
-afterEach(cleanup);
 
 const baseProgress: ProgressReport = {
   steamAccountId: 1088267496,

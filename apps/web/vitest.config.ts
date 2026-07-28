@@ -6,5 +6,12 @@ import { defineConfig } from "vitest/config";
 // test pipeline. The react() plugin must be re-declared here.
 export default defineConfig({
   plugins: [react()],
-  test: { environment: "jsdom" },
+  test: {
+    environment: "jsdom",
+    // `globals` is what turns on Testing Library's own afterEach(cleanup);
+    // without it every component test had to declare one, and four of them
+    // did, comment and all.
+    globals: true,
+    setupFiles: ["./src/test/setup.ts"],
+  },
 });
