@@ -93,6 +93,15 @@ is suppressed: flatline carries the same deficit plus a timestamp. If flatline
 does not fire, `farmSpeed` is unchanged. (Same principle as §2 matchup cards
 beating the generic §1 action.)
 
+_[implemented as: suppression skips a `strength`. The spec text says "the same
+thing twice", which only holds when `mid.farm` is a deficit. The two measure
+different things — a window anywhere before the comparison minute, versus a
+snapshot at it — so a player can stall for four minutes and still finish above
+the bracket. Suppressing that left the report with no real strength and
+`fallbackStrength` substituted generic filler for a verifiable number. Caught in
+review; **6 corpus reports were affected** (farm strengths 92 → 98). Pinned by a
+mutation-verified regression test.]_
+
 ### B. Lane-opponent CS difference (`laning.lane-cs-diff`)
 
 **Inputs:** `player.lastHitsAtTen`, `match.players[]` with `role` and
@@ -171,7 +180,7 @@ fill a hole** (SPEC-0009 §B).
 | --------------------- | ----------- |
 | `mid.farm-flatline`   | 407 (26.3%) |
 | `laning.lane-cs-diff` | 329 (21.2%) |
-| `mid.farm` (generic)  | 157 (10.1%) |
+| `mid.farm` (generic)  | 163 (10.5%) |
 
 **The generic farm finding fell 29.6% → 10.1%.** That is the suppression doing
 its job, not a regression: ~300 reports that used to say "farm below bracket"

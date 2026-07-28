@@ -396,6 +396,24 @@ describe("analyzeMatch — SPEC-0024 CS-series detectors", () => {
     expect(ids).not.toContain("mid.farm");
   });
 
+  it("keeps a genuine farm STRENGTH even when the flatline supersedes the deficit", () => {
+    // Stalls 12:00–16:00, then farms hard enough to finish above the bracket.
+    // The two detectors measure different things — a window vs a snapshot at
+    // 35:00 — so both are true here. Dropping the strength would leave the
+    // report with none, and fallbackStrength would swap a verifiable number for
+    // generic filler, which is the defect this guard exists to prevent.
+    const target = makePlayer({
+      lastHitsByMinute: Array.from({ length: 46 }, (_, minute) =>
+        minute <= 12 ? minute * 6 : minute <= 16 ? 72 : 72 + (minute - 16) * 12,
+      ),
+    });
+    const report = analyze(makeMatch(target));
+    const ids = report.insights.map((i) => i.id);
+    expect(ids).toContain("mid.farm-flatline");
+    const farm = report.insights.find((i) => i.id === "mid.farm");
+    expect(farm?.severity).toBe("strength");
+  });
+
   it("pairs a pos1 with the enemy offlaner and reports the cs gap", () => {
     // Target is radiant pos1 → bottom lane; the enemy pos3 is bottom for dire.
     const report = analyze(matchWithStall(["pos3"]));

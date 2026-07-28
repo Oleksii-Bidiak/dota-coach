@@ -277,7 +277,7 @@ export const farmSpeed: Detector = (player, ctx) => {
   const bench = Math.round(delta.benchmark);
   return {
     insight: {
-      id: "mid.farm",
+      id: FARM_INSIGHT_ID,
       phase: "mid",
       severity,
       kind: "observation",
@@ -296,6 +296,10 @@ export const farmSpeed: Detector = (player, ctx) => {
     },
   };
 };
+
+/** Insight ids the suppression rule below matches on — literals drift, this does not. */
+export const FARM_INSIGHT_ID = "mid.farm";
+export const FARM_FLATLINE_INSIGHT_ID = "mid.farm-flatline";
 
 /** A stall shorter than this is one lost fight, not a farming problem. */
 const MIN_FLATLINE_MINUTES = 4;
@@ -360,6 +364,8 @@ function worstFlatline(
       const playerGain = playerTo - playerFrom;
       if (playerGain > bracketGain * FLATLINE_SHARE) continue;
 
+      // Strict `<`, so on an exact tie in both depth AND length the earlier
+      // window wins — the stall the player hit first.
       const share = playerGain / bracketGain;
       const bestShare =
         best === undefined ? Infinity : best.playerGain / best.bracketGain;
@@ -409,7 +415,7 @@ export const farmFlatline: Detector = (player, ctx) => {
 
   return {
     insight: {
-      id: "mid.farm-flatline",
+      id: FARM_FLATLINE_INSIGHT_ID,
       phase: "mid",
       severity: share <= FLATLINE_MAJOR_SHARE ? "major" : "minor",
       kind: "observation",
@@ -700,13 +706,25 @@ export const DETECTORS: readonly Detector[] = [
 ];
 
 /**
- * `farmSpeed` and `farmFlatline` measure the same deficit; the flatline just
- * knows WHEN. Shipping both would say it twice, so the more specific one wins —
- * the rule §2 matchup cards already use over the generic §1 action.
+ * `farmSpeed` and `farmFlatline` describe the same DEFICIT; the flatline just
+ * knows when. Shipping both says it twice, so the more specific one wins — the
+ * rule §2 matchup cards already use over the generic §1 action.
+ *
+ * A `strength` is never dropped, and that exception is the whole subtlety. The
+ * two detectors measure different things: `farmSpeed` is a snapshot at the
+ * comparison minute, `farmFlatline` is the deepest window anywhere before it. A
+ * player can stall for four minutes and still finish ahead of the bracket, and
+ * suppressing that leaves the report with no real strength — so
+ * `fallbackStrength` swaps a specific, verifiable fact ("19% above your bracket
+ * at 35:00") for generic filler, which is precisely what this codebase treats
+ * as a defect.
  */
 export function dropRedundantFarmFinding(findings: Finding[]): Finding[] {
-  if (!findings.some((f) => f.insight.id === "mid.farm-flatline")) {
+  if (!findings.some((f) => f.insight.id === FARM_FLATLINE_INSIGHT_ID)) {
     return findings;
   }
-  return findings.filter((f) => f.insight.id !== "mid.farm");
+  return findings.filter(
+    (f) =>
+      f.insight.id !== FARM_INSIGHT_ID || f.insight.severity === "strength",
+  );
 }

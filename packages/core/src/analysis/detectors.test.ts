@@ -539,7 +539,7 @@ describe("farmFlatline", () => {
     );
   });
 
-  it("takes the longer window when two stalls are equally deep", () => {
+  it("extends a plateau to its full width instead of stopping at the minimum", () => {
     const player = makePlayer({ lastHitsByMinute: seriesWithStall(12, 20) });
     const evidence = farmFlatline(player, makeCtx())?.insight.evidence;
     expect(evidence).toContain("12:00");
@@ -708,5 +708,21 @@ describe("laneCsDiff", () => {
         makeCtx({ role: "pos5", laneOpponent: opponent(52) }),
       ),
     ).toBeUndefined();
+  });
+
+  it("emits no advice in either locale", () => {
+    for (const locale of ["en", "uk"] as const) {
+      for (const mine of [20, 60]) {
+        const insight = laneCsDiff(
+          makePlayer({ lastHitsAtTen: mine }),
+          makeCtx({ locale, laneOpponent: opponent(45) }),
+        )?.insight;
+        const text =
+          `${insight?.title ?? ""} ${insight?.evidence ?? ""}`.toLowerCase();
+        for (const phrase of OBSERVATION_ADVICE_BLACKLIST) {
+          expect(text).not.toContain(phrase);
+        }
+      }
+    }
   });
 });
