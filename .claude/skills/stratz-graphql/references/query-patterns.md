@@ -74,6 +74,67 @@ before relying on them — STRATZ iterates fast and fields change.
   killer-less payloads (ADR-0006: immutable, never re-fetched) — attribution
   degrades to silence on them.
 
+## Live findings (2026-07-28) — `MatchPlayerStatsType` introspection (1 call)
+
+`pnpm --filter @dotacoach/dota-client probe:stratz-stats`. **This is the type
+nobody had ever enumerated**, and every prior "STRATZ doesn't have X" conclusion
+was drawn from `heroStats` — the aggregate side. The two are unrelated.
+
+**`MatchPlayerStatsType` has 37 fields. `MATCH_FOR_REPORT_QUERY` selects 3.**
+
+Per-minute SERIES, all `[Int]`, indexed by match minute like the one we already
+use: `lastHitsPerMinute` ✱ · **`goldPerMinute`** · **`experiencePerMinute`** ·
+**`networthPerMinute`** · `deniesPerMinute` · `heroDamagePerMinute` ·
+`towerDamagePerMinute` · `heroDamageReceivedPerMinute` · `healPerMinute` ·
+`actionsPerMinute` · `impPerMinute` · `tripsFountainPerMinute` · `campStack` ·
+`level`.
+
+Event lists: `deathEvents` ✱ · `killEvents` · `assistEvents` · `wards` ✱ ·
+**`itemPurchases`** · `itemUsed` · `runes` · `courierKills` ·
+`matchPlayerBuffEvent` · **`wardDestruction`** · `allTalks` · `chatWheels`.
+
+Reports: `heroDamageReport` · `towerDamageReport` · `farmDistributionReport` ·
+`abilityCastReport` · `actionReport` · **`locationReport`** · `inventoryReport` ·
+`spiritBearInventoryReport`.
+
+(✱ = the three we fetch.)
+
+**`MatchPlayerType` (55 fields)** additionally carries, unfetched: `lane`,
+`role`/`roleBasic` (distinct from `position`), `award`, `intentionalFeeding`,
+`invisibleSeconds`, `goldSpent`, `heroHealing`, item/backpack/neutral slots,
+`abilities`, `heroAverage`, and **`playbackData`**.
+
+**`MatchPlayerStatsDeathEventType` has 19 fields; we fetch 2** (`time`,
+`attacker`). **`MatchPlayerStatsKillEventType` (14)** is confirmed to carry
+`isGank`, `isSolo`, `isSmoke`, `isInvisible`, `isTpRecently` plus
+`positionX/Y` — so `isGank` is real, and only ever needed a query change.
+
+### Two consequences worth stating plainly
+
+1. **ADR-0005's addendum is wrong on the player side.** It says "STRATZ
+   publishes no XPM field at all … a match payload carries no XP series", and
+   `xpDevelopment` was deleted on that basis. `experiencePerMinute: [Int]`
+   exists on match player stats. What remains true is the BENCHMARK side:
+   `heroStats` has no XP, so an XP-vs-bracket comparison is still not
+   expressible — the conclusion survives, the stated reason does not. A
+   self-relative or opponent-relative XP finding IS now expressible.
+2. **Fields we recorded as sourceless have a source.** Item timings, starting
+   buy and TP/smoke discipline (`itemPurchases`), dewarding's kill half
+   (`wardDestruction`), camp stacking per player (`campStack`), denies
+   (`deniesPerMinute`), APM/casts (`actionsPerMinute`, `abilityCastReport`).
+   These were attributed to OpenDota's `purchase_log`/`obs_log` and marked
+   blocked when that vendor's parsed layer turned out to be absent (ADR-0012).
+
+**Not yet answered:** the encoding of `wards[].type` — the probe guessed the
+type name wrong (it is `MatchPlayerStatsWardEventType`), and the shipped
+`supportVision` detector depends on `0 = observer` being right. Round 2 opens
+that plus `MatchPlayerItemPurchaseEventType`,
+`MatchPlayerStatsLocationReportType` and `MatchPlayerPlaybackDataType` — the
+last two because positional data would sit at tier-3, the rung reserved for a
+replay parser.
+
+**Quota note:** 5 aliased `__type` selections cost 1 HTTP call.
+
 ## Live findings (2026-07-28) — positionIds + `time` probe (10 calls: 5 introspection, 5 live)
 
 Ran for BACKLOG P1 items 5/6 (role-filtered + honest farm benchmarks). Two of the

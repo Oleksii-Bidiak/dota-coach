@@ -120,3 +120,45 @@ starts returning true for ranked matches at scale. Revisit the parser per
 ADR-0013. Revisit the per-vendor budget if a third vendor appears, or if
 worktree-local databases stop being the reason the counters can disagree with
 the vendor's own count.
+
+---
+
+## Addendum, 2026-07-28 (same day): the STRATZ introspection landed
+
+The decision above stands and gets stronger. One line in its Consequences does
+not, and it is corrected here rather than edited away.
+
+`pnpm --filter @dotacoach/dota-client probe:stratz-stats` enumerated
+`MatchPlayerStatsType` for the first time. **It has 37 fields; we select 3.**
+Full inventory in `.claude/skills/stratz-graphql/references/query-patterns.md`.
+
+**What this overturns above.** The Consequences said the OpenDota-shaped rows —
+item timings, starting buy, TP/smoke discipline, teamfight cohesion — "need
+either a STRATZ equivalent (unknown until the introspection probe reports) or
+the parser". The probe reported. STRATZ carries `itemPurchases`,
+`wardDestruction`, `campStack`, `deniesPerMinute`, `actionsPerMinute` and
+`abilityCastReport`, none of them fetched. Those rows are not blocked on a
+missing source; they are blocked on a query we never widened.
+
+**And it refines the ADR-0005 correction recorded above**, which was directionally
+right and imprecise. `experiencePerMinute: [Int]` and `goldPerMinute: [Int]`
+exist as per-minute series on match player stats, so "a match payload carries no
+XP series" is false. But the addendum's _conclusion_ survives on the other side
+of the comparison: `heroStats` publishes no XP, so an XP-**vs-bracket** finding
+is still not expressible, and deleting `xpDevelopment` — which compared against a
+bracket — was still correct. What is newly possible is a self-relative or
+lane-opponent-relative XP finding, which is a different detector, not a
+restoration.
+
+**What does not change.** OpenDota is still not our tier-2 source; that rests on
+`has_parsed:false`, which the introspection has no bearing on. The three
+withdrawals stand. What changes is the size of the opportunity on the STRATZ
+side, which turns SPEC-0022 from a four-field batch into the spec that carries
+most of tier-2 — and makes the corpus refetch it schedules considerably more
+valuable, since one refetch would land all of it at once.
+
+**Open, and load-bearing beyond this ADR:** `locationReport` and `playbackData`
+are positional. If they carry usable per-player positions, tier-3 on the insight
+ladder — the rung reserved for a replay parser — may be reachable from a vendor
+query. That would change ADR-0013's premise before it is written, so round 2 of
+the probe is a prerequisite to it.

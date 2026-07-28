@@ -12,13 +12,17 @@ Status: ✅ shipped · 🟢 buildable now (data verified / static content) · �
 **blocked on a data source we do not have** · 🔴 needs the replay parser
 (Phase 2+).
 
-> **🟡 was redefined on 2026-07-28 (ADR-0012).** It used to mean "needs the
-> OpenDota parsed-match flow", which read as a scheduling note — one integration
-> away. It is not: OpenDota reports `has_parsed:false` for every match probed,
-> including pro games, so that flow does not exist for us. A 🟡 row now means
-> nobody has a source for it, and the honest next step is to name one, not to
-> wait. Four rows left 🟡 in the same commit because their data was in our cache
-> all along.
+> **🟡 was redefined twice on 2026-07-28**, and the second time is the one that
+> matters. It used to mean "needs the OpenDota parsed-match flow" — a scheduling
+> note, one integration away. That flow does not exist for us: OpenDota reports
+> `has_parsed:false` on every match probed, pro games included (ADR-0012). Four
+> rows then left 🟡 because their data was in our cache all along.
+>
+> Hours later the first-ever introspection of `MatchPlayerStatsType` found **37
+> fields where our query selects 3**. So most remaining 🟡 rows are **not**
+> sourceless — they are blocked on a query we never widened. Those carry
+> **SPEC-0022**. A bare 🟡 now means what it says: nobody has a source, and the
+> next step is to name one rather than wait.
 
 Two extra conventions:
 
@@ -49,8 +53,8 @@ to deserve its own table rather than a couple of rows under "mechanics".
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---- | ---------------------- |
 | Last-hitting under pressure                                   | cs@10 vs role thresholds + bracket cs benchmark                                                     | 1    | ✅ (v1a)               |
 | Laning survival                                               | pre-10:00 deaths with timestamps                                                                    | 2    | ✅ (v1a)               |
-| Denies / lane control                                         | `dn_t` (verify) deny rate vs bracket                                                                | 2    | 🟡                     |
-| Початковий закуп (starting items)                             | `purchase_log` items at t ≤ 0 vs role/hero-standard builds + matchup tweaks                         | 2    | 🟡                     |
+| Denies / lane control                                         | STRATZ `deniesPerMinute` series                                                                     | 2    | 🟡 SPEC-0022           |
+| Початковий закуп (starting items)                             | STRATZ `itemPurchases` at t ≤ 0 vs role/hero-standard builds + matchup tweaks                       | 2    | 🟡 SPEC-0022           |
 | Пресінг (lane pressure)                                       | `lane_efficiency_pct`, pre-10 tower damage, lane kills                                              | 2    | 🟡                     |
 | Creep aggro / wave dragging (відвід вейву під свій тавер)     | detection needs creep+hero positions; the aggro trick itself is a card + demo-mode drill            | 3    | 🟢 content / 🔴 detect |
 | Lane equilibrium (ламання лінії: пули, агро, деная рівноваги) | wave-meeting position over time from replay                                                         | 3    | 🟢 content / 🔴 detect |
@@ -61,15 +65,15 @@ to deserve its own table rather than a couple of rows under "mechanics".
 
 ## 2. Механіка поза лінією (micro)
 
-| Skill                                      | How we measure                                                                                        | Tier | Status       |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ---- | ------------ |
-| Farm-pattern efficiency                    | CS flatline windows from STRATZ `lastHitsPerMinute` — cached, per-minute                              | 2    | 🟢 SPEC-0024 |
-| Item-timing discipline                     | `purchase_log` key-item timestamps vs bracket percentile                                              | 2    | 🟡           |
-| Camp stacking                              | `campsStacked` — verified on the heroStats AGGREGATE row only; the per-player match field is unprobed | 1    | 🟡           |
-| Ability usage efficiency                   | `casts`/`apm`/`stunDuration` — no vendor field verified anywhere                                      | 1–2  | 🟡           |
-| Skill-build adaptation                     | ability-upgrade order (verify `ability_upgrades_arr`) vs matchup norm                                 | 2    | 🟡           |
-| Gold management (смерть з повним карманом) | unspent gold at death moments (verify granularity)                                                    | 2    | 🟡           |
-| TP/smoke discipline                        | `purchase_log`: TPs/smokes bought and when (e.g. 2 TPs in a 40-min game)                              | 2    | 🟡           |
+| Skill                                      | How we measure                                                                           | Tier | Status       |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------- | ---- | ------------ |
+| Farm-pattern efficiency                    | CS flatline windows from STRATZ `lastHitsPerMinute` — cached, per-minute                 | 2    | 🟢 SPEC-0024 |
+| Item-timing discipline                     | STRATZ `itemPurchases` key-item timestamps (no bracket percentile exists upstream)       | 2    | 🟡 SPEC-0022 |
+| Camp stacking                              | STRATZ `campStack` — a per-minute SERIES on the player, not the `campsStacked` aggregate | 1    | 🟡 SPEC-0022 |
+| Ability usage efficiency                   | STRATZ `actionsPerMinute` + `abilityCastReport`; no `stunDuration` field exists          | 1–2  | 🟡 SPEC-0022 |
+| Skill-build adaptation                     | ability-upgrade order (verify `ability_upgrades_arr`) vs matchup norm                    | 2    | 🟡           |
+| Gold management (смерть з повним карманом) | unspent gold at death moments (verify granularity)                                       | 2    | 🟡           |
+| TP/smoke discipline                        | STRATZ `itemPurchases`: TPs/smokes bought and when (e.g. 2 TPs in a 40-min game)         | 2    | 🟡 SPEC-0022 |
 
 ## 3. Рішення (macro / особистий скіл)
 
@@ -100,18 +104,18 @@ to deserve its own table rather than a couple of rows under "mechanics".
 
 ## 5. Командний скіл (team)
 
-| Skill                          | How we measure                                                                                                            | Tier | Status                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------- |
-| Kill participation / presence  | KP vs team kills                                                                                                          | 1    | ✅ (v1a)                  |
-| Space creation                 | share of enemy attention (deaths/TPs drawn) while allies farm — the "WK +4 IMP" gap                                       | 3    | 🔴                        |
-| Vision contribution            | obs wards per 10 min (supports)                                                                                           | 1    | ✅ (v1a)                  |
-| Ward quality/uptime            | placement cadence + vision gaps from STRATZ `wards[].time` (cached); heatmaps still need positions                        | 2–3  | 🟢 SPEC-0025 / 🔴 heatmap |
-| Dewarding                      | sentries placed and when (`wards[].type == 1`, cached); "enemy obs killed" needs a field we do not fetch                  | 2    | 🟢 half SPEC-0025         |
-| Smoke ganks                    | smokes bought (`purchase_log`) → kills inside the window after                                                            | 2    | 🟡                        |
-| Teamfight cohesion             | joined fights vs solo deaths during allied fights (`teamfights` participation)                                            | 2    | 🟡                        |
-| Initiation & follow-up         | who opens fights / joined-together share from `teamfights`; initiation _quality_ needs positions                          | 2–3  | 🟡 / 🔴 quiz              |
-| Buyback discipline             | `buybackCount` — no vendor field verified anywhere                                                                        | 1–2  | 🟡                        |
-| Драфтинг (draft understanding) | pick/ban education + composition audit — skill `draft-trainer` (Phase 1 slice 5); post-match "what the draft was missing" | —    | planned                   |
+| Skill                          | How we measure                                                                                                            | Tier | Status                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------- |
+| Kill participation / presence  | KP vs team kills                                                                                                          | 1    | ✅ (v1a)                              |
+| Space creation                 | share of enemy attention (deaths/TPs drawn) while allies farm — the "WK +4 IMP" gap                                       | 3    | 🔴                                    |
+| Vision contribution            | obs wards per 10 min (supports)                                                                                           | 1    | ✅ (v1a)                              |
+| Ward quality/uptime            | placement cadence + vision gaps from STRATZ `wards[].time` (cached); heatmaps still need positions                        | 2–3  | 🟢 SPEC-0025 / 🔴 heatmap             |
+| Dewarding                      | sentries placed and when (`wards[].type == 1`, cached) + `wardDestruction` for the kill half                              | 2    | 🟢 half SPEC-0025 / 🟡 half SPEC-0022 |
+| Smoke ganks                    | smokes bought (`purchase_log`) → kills inside the window after                                                            | 2    | 🟡                                    |
+| Teamfight cohesion             | joined fights vs solo deaths during allied fights (`teamfights` participation)                                            | 2    | 🟡                                    |
+| Initiation & follow-up         | who opens fights / joined-together share from `teamfights`; initiation _quality_ needs positions                          | 2–3  | 🟡 / 🔴 quiz                          |
+| Buyback discipline             | `buybackCount` — no vendor field verified anywhere                                                                        | 1–2  | 🟡                                    |
+| Драфтинг (draft understanding) | pick/ban education + composition audit — skill `draft-trainer` (Phase 1 slice 5); post-match "what the draft was missing" | —    | planned                               |
 
 **Що ми свідомо НЕ міряємо:** communication/voice, "attitude", flame — no data
 source exists and pretending otherwise would be exactly the confidently-wrong
@@ -145,10 +149,15 @@ it's the natural onboarding funnel before match analysis has anything to say.
 1. **Кожен ✅/🟢 → детектор + картка навички.** A skill card = detector
    output + one drill + one focus template; progress tracking closes the
    loop ("2 тижні тому фокус був ≤5 смертей — тримаєш 4.2").
-2. **🟡 unlocks in one batch** with the OpenDota parsed-match flow (single
-   P2 backlog item). Highest-value cluster there: item timings, farm
-   windows, teamfight cohesion — with starting buy, TP/smoke discipline and
-   dewarding riding along for free (same `purchase_log`/`obs_log` payload).
+2. **🟡 unlocks in one batch** — still true, but the batch changed on
+   2026-07-28. It was "the OpenDota parsed-match flow"; that flow does not
+   exist for us (ADR-0012). It is now **SPEC-0022**: one widening of
+   `MATCH_FOR_REPORT_QUERY` plus one corpus refetch. Same shape of win —
+   item timings, denies, camp stacking, APM and dewarding's kill half all
+   ride the same payload — but from STRATZ, whose `MatchPlayerStatsType`
+   carries 37 fields against the 3 we select.
+   The farm-window half of that old cluster turned out to need nothing at
+   all: `lastHitsPerMinute` was already cached (SPEC-0024).
 3. **🔴 stays honest**: until the replay parser exists, these appear only as
    decision **quizzes** (freeze-frame "що ти бачив тут?"), never as
    assertions.

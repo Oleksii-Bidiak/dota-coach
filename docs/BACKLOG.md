@@ -172,7 +172,7 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       **`heroStats` aggregate row**, a different type; the per-player match
       field is unprobed, and the other two have no probe behind them anywhere.
       All three now wait on `pnpm --filter @dotacoach/dota-client
-  probe:stratz-stats`, which says whether they exist at all.
+probe:stratz-stats`, which says whether they exist at all.
 - [ ] ~~OpenDota parsed-match source (4a)~~ and ~~tier-2 detectors on OpenDota
       (4b)~~ — **withdrawn 2026-07-28, ADR-0012.** The verify-first probe killed
       the premise: `od_data.has_parsed` is false on every match probed,
@@ -181,9 +181,14 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       line above them claimed those fields were "probe-verified"; they never
       were. OpenDota stays for match-id discovery only. Re-runnable check:
       `pnpm --filter @dotacoach/dota-client probe:opendota`.
-      Still genuinely blocked, now with no source rather than one integration
-      away: item timings, starting buy, TP/smoke discipline, teamfight
-      cohesion, `lane_efficiency_pct`.
+      **Amended hours later, same day:** the first introspection of
+      `MatchPlayerStatsType` found 37 fields where our query selects 3. Item
+      timings, starting buy, TP/smoke discipline, denies, camp stacking, APM
+      and dewarding's kill half all have a STRATZ source after all
+      (`itemPurchases`, `deniesPerMinute`, `campStack`, `actionsPerMinute`,
+      `wardDestruction`) — they moved to SPEC-0022, which grew from a
+      four-field top-up into the batch that carries most of tier-2. Genuinely
+      sourceless now: `lane_efficiency_pct`, teamfight objects, buyback count.
 - [ ] **Warm-up effect as a SPEC-0002 period factor** — game 1 of a session
       vs the rest (catalog row 81, 🟢 tier-1). Lives entirely in
       `packages/core/src/analysis/period.ts` + `i18n/period.ts`, which the
