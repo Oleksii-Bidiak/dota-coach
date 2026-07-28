@@ -2,6 +2,7 @@ import type { DotaClient } from "@dotacoach/dota-client";
 import { DotaClientError } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
+import { createMemorySessionStore } from "../auth/sessionStore";
 import { buildApp, type AppDeps } from "../app";
 import {
   BudgetExhaustedError,
@@ -103,27 +104,27 @@ function buildDeps(
   return { deps, history, deep };
 }
 
-/** Data routes are bearer-gated (SPEC-0001 v1b) — link a session first. */
+/**
+ * Data routes are bearer-gated (SPEC-0001 v1b). Sessions come from the store:
+ * the public mint endpoint is gone (SPEC-0014).
+ */
+const sessions = createMemorySessionStore();
+
 const post = async (
   app: ReturnType<typeof buildApp>,
   body: Record<string, unknown>,
 ) => {
-  const session = await app.inject({
-    method: "POST",
-    url: "/api/sessions",
-    payload: {
-      steamAccountId:
-        typeof body["steamAccountId"] === "number"
-          ? body["steamAccountId"]
-          : STEAM_ID,
-    },
-  });
+  const session = await sessions.create(
+    typeof body["steamAccountId"] === "number"
+      ? body["steamAccountId"]
+      : STEAM_ID,
+  );
   return app.inject({
     method: "POST",
     url: "/api/period-reports",
     payload: body,
     headers: {
-      authorization: `Bearer ${(session.json() as { session: { token: string } }).session.token}`,
+      authorization: `Bearer ${session.token}`,
     },
   });
 };
@@ -131,7 +132,7 @@ const post = async (
 describe("POST /api/period-reports", () => {
   it("returns a period report with windows, findings and one focus", async () => {
     const { deps } = buildDeps(contrastedRows());
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     const response = await post(app, {
       steamAccountId: STEAM_ID,
@@ -156,7 +157,7 @@ describe("POST /api/period-reports", () => {
 
   it("costs zero vendor calls on a repeat analysis (SPEC-0002)", async () => {
     const { deps, history, deep } = buildDeps(contrastedRows());
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     expect((await post(app, { steamAccountId: STEAM_ID })).statusCode).toBe(
       200,
@@ -180,7 +181,7 @@ describe("POST /api/period-reports", () => {
       }),
     ).reverse();
     const { deps, history } = buildDeps(long);
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     const response = await post(app, {
       steamAccountId: STEAM_ID,
@@ -192,7 +193,7 @@ describe("POST /api/period-reports", () => {
 
   it("re-pages the history when refresh is requested", async () => {
     const { deps, history } = buildDeps(contrastedRows());
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     await post(app, { steamAccountId: STEAM_ID });
     const historyCalls = history.mock.calls.length;
@@ -202,7 +203,7 @@ describe("POST /api/period-reports", () => {
 
   it("answers 422 NO_HISTORY for a thin ranked history", async () => {
     const { deps } = buildDeps(contrastedRows().slice(0, 10));
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     const response = await post(app, { steamAccountId: STEAM_ID });
     expect(response.statusCode).toBe(422);
@@ -214,7 +215,7 @@ describe("POST /api/period-reports", () => {
       rawHistoryRow(i, { player: { isVictory: i % 2 === 0 } }),
     ).reverse();
     const { deps } = buildDeps(uniform);
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     const response = await post(app, { steamAccountId: STEAM_ID });
     expect(response.statusCode).toBe(422);
@@ -227,7 +228,7 @@ describe("POST /api/period-reports", () => {
         throw new DotaClientError("NOT_FOUND", "not parsed");
       }),
     });
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     const response = await post(app, { steamAccountId: STEAM_ID });
     expect(response.statusCode).toBe(200);
@@ -235,7 +236,7 @@ describe("POST /api/period-reports", () => {
 
   it("rejects an out-of-range history size with the validation envelope", async () => {
     const { deps } = buildDeps(contrastedRows());
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     const response = await post(app, {
       steamAccountId: STEAM_ID,
@@ -251,7 +252,7 @@ describe("POST /api/period-reports", () => {
         throw new BudgetExhaustedError("stratz", 8000);
       }),
     });
-    const app = buildApp({ deps });
+    const app = buildApp({ sessions, deps });
 
     const response = await post(app, { steamAccountId: STEAM_ID });
     expect(response.statusCode).toBe(429);
@@ -259,7 +260,7 @@ describe("POST /api/period-reports", () => {
   });
 
   it("answers 503 without vendor configuration", async () => {
-    const app = buildApp({});
+    const app = buildApp({ sessions,});
     const response = await post(app, { steamAccountId: STEAM_ID });
     expect(response.statusCode).toBe(503);
     expect(response.json().error.code).toBe("NOT_CONFIGURED");

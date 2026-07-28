@@ -7,6 +7,7 @@ import {
   RunInProgressError,
   type IngestRunStore,
 } from "../corpus/ingestRunStore";
+import type { SessionStore } from "../auth/sessionStore";
 import type { EventStore } from "../events/eventStore";
 import { computeFunnel } from "../events/funnel";
 import {
@@ -40,6 +41,10 @@ const startSchema = z.discriminatedUnion("cohort", [
   }),
 ]);
 
+const operatorSessionSchema = z.object({
+  steamAccountId: z.number().int().positive(),
+});
+
 /** Recent runs shown on the page — enough to see the last few days. */
 const RECENT_RUNS = 20;
 /** Vendor-usage window on the stats endpoint, in days. */
@@ -47,6 +52,7 @@ const USAGE_DAYS = 7;
 
 export interface AdminDeps {
   runs: IngestRunStore;
+  sessions: SessionStore;
   corpus: CorpusStore;
   budget: VendorCallBudget;
   events: EventStore;
@@ -110,6 +116,24 @@ export function registerAdminRoutes(
         });
       }
       return reply.send({ run });
+    },
+  );
+
+  app.post(
+    "/api/admin/sessions",
+    { preHandler: requireOperator },
+    async (request, reply) => {
+      const body = parseOr400(operatorSessionSchema, request.body, reply);
+      if (body === undefined) return reply;
+      // Deliberately UNVERIFIED: this is the operator looking at someone
+      // else's account, and no amount of operator privilege makes that a
+      // claim Steam vouched for. So it reads, and it cannot erase — erasure
+      // still goes through the CLI with its two-id confirmation.
+      const session = await deps.sessions.create(body.steamAccountId);
+      request.log.warn(
+        `operator opened a session for account ${body.steamAccountId}`,
+      );
+      return reply.status(201).send({ session });
     },
   );
 

@@ -20,7 +20,6 @@ import { PeriodReportView } from "./components/PeriodReportView";
 import { PrivacyNote } from "./components/PrivacyNote";
 import { ProgressView } from "./components/ProgressView";
 import { ReportView } from "./components/ReportView";
-import { SteamIdForm } from "./components/SteamIdForm";
 import { LocaleProvider, useLocale, useUiStrings } from "./i18n";
 
 function ErrorNote({ error }: { error: unknown }) {
@@ -181,14 +180,6 @@ function AppContent() {
         </div>
         <LocaleToggle />
       </header>
-
-      <SteamIdForm
-        onSubmit={(id) => {
-          setSteamAccountId(id);
-          setSelectedMatchId(null);
-          setPeriodRun(null);
-        }}
-      />
 
       {matches.isError && <ErrorNote error={matches.error} />}
       {matches.isLoading && <Loading>{t.loadingMatches}</Loading>}

@@ -13,6 +13,7 @@ import {
   verifyWithSteam,
 } from "../auth/steamOpenId";
 import type { HandoffStore } from "../auth/handoffStore";
+import { recordEvent, type EventStore } from "../events/eventStore";
 import { parseOr400 } from "./validation";
 
 /**
@@ -89,6 +90,12 @@ function sameSecret(a: string, b: string): boolean {
 export interface SteamAuthDeps {
   sessions: SessionStore;
   handoff: HandoffStore;
+  /**
+   * The beta funnel counts a tester from their first session (SPEC-0008).
+   * That step used to be the public mint; since SPEC-0014 removed it, this is
+   * where a real user first appears.
+   */
+  events: EventStore;
   /** Where Steam sends the browser back. Never derived from request headers. */
   realm: string;
   fetchImpl?: typeof fetch;
@@ -166,6 +173,17 @@ export function registerSteamAuthRoutes(
     const session = await deps.sessions.create(local.steamAccountId, {
       verifiedAt,
     });
+    await recordEvent(
+      deps.events,
+      {
+        steamAccountId: session.steamAccountId,
+        type: "session_created",
+        payload: { verified: true },
+      },
+      (message) => {
+        request.log.warn(message);
+      },
+    );
     const code = randomBytes(32).toString("base64url");
     const binding = randomBytes(32).toString("base64url");
     await deps.handoff.put({

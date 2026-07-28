@@ -1,42 +1,22 @@
 import type { FastifyInstance, preHandlerHookHandler } from "fastify";
-import { z } from "zod";
 
 import type { SessionStore } from "../auth/sessionStore";
-import { recordEvent, type EventStore } from "../events/eventStore";
-import { parseOr400 } from "./validation";
-
-const bodySchema = z.object({
-  steamAccountId: z.number().int().positive(),
-});
 
 /**
- * Issues the bearer token the data routes require (SPEC-0001 v1b). Session
- * plumbing only — Steam identity verification is a future slice, so this
- * endpoint stays public.
+ * What is left of the session routes after SPEC-0014.
+ *
+ * `POST /api/sessions` used to mint a bearer token for any steam32 anyone
+ * typed. That was the deliberate closed-beta trade recorded in ADR-0009, and
+ * ADR-0009 named its own exit: once Steam sign-in exists, the public mint is
+ * the thing to remove rather than to guard with a second half-measure. It is
+ * removed. Sessions are created by the Steam callback, or by an operator
+ * through `POST /api/admin/sessions`.
  */
 export function registerSessionRoutes(
   app: FastifyInstance,
   sessions: SessionStore,
-  events: EventStore,
   requireSession: preHandlerHookHandler,
 ): void {
-  app.post("/api/sessions", async (request, reply) => {
-    const body = parseOr400(bodySchema, request.body, reply);
-    if (body === undefined) return reply;
-
-    const session = await sessions.create(body.steamAccountId);
-    await recordEvent(
-      events,
-      {
-        steamAccountId: body.steamAccountId,
-        type: "session_created",
-        payload: {},
-      },
-      (message) => request.log.warn(message),
-    );
-    return reply.status(201).send({ session });
-  });
-
   app.delete(
     "/api/sessions/current",
     { preHandler: requireSession },

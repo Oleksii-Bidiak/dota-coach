@@ -74,7 +74,7 @@ export interface BuildAppOptions {
    * routes: without the secret there is nothing to check, and a deployment
    * that forgot it gets no admin surface rather than an open one.
    */
-  admin?: Omit<AdminDeps, "events">;
+  admin?: Omit<AdminDeps, "events" | "sessions">;
   operatorToken?: string;
   /**
    * Steam sign-in (SPEC-0012). Without a realm the routes are not registered
@@ -103,10 +103,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const sessions = options.sessions ?? createMemorySessionStore();
   const events = options.events ?? createNoopEventStore();
   const requireSession = createRequireSession(sessions);
-  registerSessionRoutes(app, sessions, events, requireSession);
+  registerSessionRoutes(app, sessions, requireSession);
   if (options.steamRealm !== undefined && options.steamRealm !== "") {
     registerSteamAuthRoutes(app, {
       sessions,
+      events,
       handoff: options.handoff ?? createMemoryHandoffStore(),
       realm: options.steamRealm,
       fetchImpl: options.steamFetch,
@@ -127,7 +128,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   ) {
     registerAdminRoutes(
       app,
-      { ...options.admin, events },
+      { ...options.admin, events, sessions },
       createRequireOperator(options.operatorToken),
     );
   }

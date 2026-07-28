@@ -6,9 +6,12 @@ import type { preHandlerHookHandler } from "fastify";
  * The operator gate (SPEC-0011, ADR-0009). A server-held secret, compared
  * server-side — deliberately NOT a session check.
  *
- * `POST /api/sessions` mints a bearer token for any steam32 anyone types, so a
- * gate of the form `sessionAccountId === FOUNDER_STEAM32` is defeated by one
- * curl. And the harm here is not data theft: it is a stranger starting a
+ * A session is not proof of privilege: before SPEC-0014 anyone could mint one
+ * for any steam32, and even now a session proves at most that Steam vouched
+ * for THAT account — never that its owner may operate the service. So the gate
+ * is a secret the server holds.
+ *
+ * The harm it prevents is not data theft: it is a stranger starting a
  * 5000-game ingest and burning the day's STRATZ quota, which denies service to
  * every real user at no cost to themselves.
  */

@@ -37,11 +37,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-// --- Bearer session (SPEC-0001 v1b) ---------------------------------------
-// Data routes require a token bound to the Steam account. The token is
-// cached in localStorage and re-created transparently on an account switch
-// and after a 401 (the api's dev session store is in-memory and forgets
-// tokens on restart).
+// --- Bearer session (SPEC-0001 v1b, SPEC-0014) -----------------------------
+// Data routes require a token bound to the Steam account. There is no longer
+// any way for this client to MINT one: the public endpoint that did it is
+// gone, because typing an account id proved nothing. A session arrives from a
+// Steam sign-in, or from an operator opening one deliberately.
 
 export interface Session {
   token: string;
@@ -110,28 +110,20 @@ export async function signOut(): Promise<void> {
   forgetSession();
 }
 
-async function ensureSession(steamAccountId: number): Promise<string> {
+class NotSignedInError extends ApiError {
+  constructor() {
+    super("NOT_SIGNED_IN", "Sign in through Steam to load your matches", 401);
+  }
+}
+
+function tokenFor(steamAccountId: number): string {
   const stored = readStoredSession();
-  if (stored !== null && stored.steamAccountId === steamAccountId) {
-    return stored.token;
+  if (stored === null || stored.steamAccountId !== steamAccountId) {
+    // No minting. Asking for another account's data is not something this
+    // client can arrange for itself any more, and that is the point.
+    throw new NotSignedInError();
   }
-  // Never silently replace a Steam-verified session with a typed-in one: it
-  // would trade proof of ownership for a claim, and the user would not see it
-  // happen.
-  if (isVerified(stored)) {
-    throw new ApiError(
-      "VERIFIED_SESSION_ACTIVE",
-      "Signed in through Steam as a different account — sign out first",
-      409,
-    );
-  }
-  const data = await request<{ session: Session }>("/api/sessions", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ steamAccountId }),
-  });
-  localStorage.setItem(SESSION_KEY, JSON.stringify(data.session));
-  return data.session.token;
+  return stored.token;
 }
 
 async function authedRequest<T>(
@@ -139,24 +131,16 @@ async function authedRequest<T>(
   url: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const send = (token: string): Promise<T> =>
-    request<T>(url, {
+  const token = tokenFor(steamAccountId);
+  try {
+    return await request<T>(url, {
       ...init,
       headers: { ...init.headers, authorization: `Bearer ${token}` },
     });
-  try {
-    return await send(await ensureSession(steamAccountId));
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) {
-      // A dead token is re-minted — but a verified one is not silently
-      // downgraded to an unverified re-mint; the user signs in again.
-      if (isVerified(readStoredSession())) {
-        forgetSession();
-        throw error;
-      }
-      forgetSession();
-      return send(await ensureSession(steamAccountId));
-    }
+    // A dead token is not silently replaced — there is nothing to replace it
+    // with except another sign-in, and pretending otherwise would hide that.
+    if (error instanceof ApiError && error.status === 401) forgetSession();
     throw error;
   }
 }
@@ -347,4 +331,26 @@ export async function deleteMyAccount(
   );
   forgetSession();
   return data.deleted;
+}
+
+/**
+ * Opens a session for an arbitrary account, as the operator (SPEC-0014).
+ * Deliberately UNVERIFIED: this is looking at someone else's data, and no
+ * amount of operator privilege makes that a claim Steam vouched for — so the
+ * resulting session can read but can never erase.
+ */
+export async function openAccountAsOperator(
+  operatorToken: string,
+  steamAccountId: number,
+): Promise<Session> {
+  const data = await request<{ session: Session }>("/api/admin/sessions", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${operatorToken}`,
+    },
+    body: JSON.stringify({ steamAccountId }),
+  });
+  localStorage.setItem(SESSION_KEY, JSON.stringify(data.session));
+  return data.session;
 }

@@ -8,9 +8,11 @@ import {
 } from "@dotacoach/ui";
 import { useState } from "react";
 
+import { SteamIdForm } from "./SteamIdForm";
 import {
   fetchAdminStats,
   fetchIngestRuns,
+  openAccountAsOperator,
   startIngest,
   type IngestRun,
   type IngestStart,
@@ -72,6 +74,7 @@ function Console({ token }: { token: string }) {
   const [count, setCount] = useState("100");
   const [steamAccountId, setSteamAccountId] = useState("");
   const [startError, setStartError] = useState<string | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
 
   const runs = useQuery({
     queryKey: ["admin", "runs"],
@@ -87,6 +90,18 @@ function Console({ token }: { token: string }) {
   });
 
   const active = (runs.data ?? []).some((run) => run.status === "running");
+
+  const openAccount = async (steamAccountId: number) => {
+    setLookupError(null);
+    try {
+      await openAccountAsOperator(token, steamAccountId);
+      // A full navigation, not a route change: the app reads the session at
+      // mount, and there is no router to tell it otherwise.
+      window.location.assign("/");
+    } catch (error) {
+      setLookupError(error instanceof Error ? error.message : String(error));
+    }
+  };
 
   const submit = async () => {
     setStartError(null);
@@ -183,6 +198,23 @@ function Console({ token }: { token: string }) {
               ))}
             </ul>
           ))}
+      </section>
+
+      <section aria-label="Відкрити акаунт" className="flex flex-col gap-3">
+        <SectionHeading>Подивитись акаунт</SectionHeading>
+        <p className="text-xs text-slate-500">
+          Відкриває звичайний застосунок від імені цього акаунта. Сесія
+          НЕпідтверджена — читати можна, видалити не можна (це лише через
+          `pnpm gdpr:delete` з подвійним підтвердженням).
+        </p>
+        {/* Reused rather than reinvented: it already parses a Steam32, a
+            Steam64 or a pasted profile URL, and it is tested. */}
+        <SteamIdForm onSubmit={(id) => void openAccount(id)} />
+        {lookupError !== null && (
+          <p role="alert" className="text-sm text-rose-300">
+            {lookupError}
+          </p>
+        )}
       </section>
 
       <section aria-label="Стан корпусу" className="flex flex-col gap-3">

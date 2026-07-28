@@ -1,3 +1,4 @@
+import { createMemorySessionStore } from "../auth/sessionStore";
 import type { LlmCoach, Report } from "@dotacoach/core";
 import type { DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
@@ -174,22 +175,20 @@ function makeApp(data: Scenario, llm?: LlmCoach) {
         data.history.slice(page.skip, page.skip + page.take),
     ),
   };
-  const app = buildApp({
+  const app = buildApp({ sessions,
     deps: { dotaClient: client, cache: createMemoryVendorCache(), llm },
   });
   return { app, client };
 }
 
-async function authHeaders(
-  app: ReturnType<typeof buildApp>,
-  steamAccountId: number = STEAM_ID,
-) {
-  const response = await app.inject({
-    method: "POST",
-    url: "/api/sessions",
-    payload: { steamAccountId },
-  });
-  const { session } = response.json() as { session: { token: string } };
+/**
+ * Sessions are made through the store now: the public mint endpoint is gone
+ * (SPEC-0014), so they come from the Steam callback or from an operator.
+ */
+const sessions = createMemorySessionStore();
+
+async function authHeaders(steamAccountId: number = STEAM_ID) {
+  const session = await sessions.create(steamAccountId);
   return { authorization: `Bearer ${session.token}` };
 }
 
@@ -202,7 +201,7 @@ const postReport = async (
     method: "POST",
     url: "/api/reports",
     payload: { steamAccountId: STEAM_ID, matchId, ...body },
-    headers: await authHeaders(app),
+    headers: await authHeaders(),
   });
 
 const getProgress = async (
@@ -212,7 +211,7 @@ const getProgress = async (
   app.inject({
     method: "GET",
     url: `/api/players/${steamAccountId}/progress`,
-    headers: await authHeaders(app, steamAccountId),
+    headers: await authHeaders(steamAccountId),
   });
 
 describe("persisted reports (SPEC-0006)", () => {
@@ -260,7 +259,7 @@ describe("persisted reports (SPEC-0006)", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/progress`,
-      headers: await authHeaders(app, STEAM_ID + 1),
+      headers: await authHeaders(STEAM_ID + 1),
     });
     expect(response.statusCode).toBe(403);
     expect(response.json().error.code).toBe("FORBIDDEN");
@@ -339,7 +338,7 @@ describe("GET /api/players/:steamAccountId/progress", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/progress?locale=en`,
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.json().progress.dataCoverage).toContain(
       "stored ranked games",

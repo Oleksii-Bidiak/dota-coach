@@ -39,7 +39,7 @@ export function createRequireSession(
         error: {
           code: "UNAUTHORIZED",
           message:
-            "Missing or invalid bearer token — create a session via POST /api/sessions first",
+            "Missing or invalid bearer token — sign in through Steam first",
         },
       });
     }

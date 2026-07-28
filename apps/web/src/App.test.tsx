@@ -94,9 +94,20 @@ function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
   return { promise, resolve };
 }
 
-async function enterAccount(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText(/Steam ID/i), "1088267496");
-  await user.click(screen.getByRole("button", { name: "Завантажити матчі" }));
+/**
+ * The way in since SPEC-0014: a session, not a typed account id. Seeded
+ * before render because that is exactly how it reaches a real browser — the
+ * Steam callback writes it and the app reads it at mount.
+ */
+function signedIn(steamAccountId = 1088267496): void {
+  localStorage.setItem(
+    "dotacoach.session",
+    JSON.stringify({
+      token: "tok",
+      steamAccountId,
+      verifiedAt: new Date().toISOString(),
+    }),
+  );
 }
 
 beforeEach(() => {
@@ -108,7 +119,7 @@ beforeEach(() => {
 });
 
 describe("App — before an account is entered", () => {
-  it("asks for nothing and shows nothing that needs one", () => {
+  it("asks for nothing, and offers the only way in", () => {
     renderWithProviders(<App />);
 
     expect(api.fetchRecentMatches).not.toHaveBeenCalled();
@@ -118,8 +129,11 @@ describe("App — before an account is entered", () => {
     expect(
       screen.queryByRole("region", { name: "Керування аналізом періоду" }),
     ).toBeNull();
-    // The account form itself is always there.
-    expect(screen.getByLabelText(/Steam ID/i)).toBeInTheDocument();
+    // No account field any more — SPEC-0014 removed the mint it fed.
+    expect(screen.queryByLabelText(/Steam ID/i)).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Увійти через Steam" }),
+    ).toBeInTheDocument();
   });
 });
 
@@ -127,10 +141,9 @@ describe("App — the matches query", () => {
   it("goes loading, then renders the picker", async () => {
     const gate = deferred<MatchSummary[]>();
     vi.mocked(api.fetchRecentMatches).mockReturnValue(gate.promise);
-    const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
     expect(screen.getByText("Завантажую матчі…")).toBeInTheDocument();
 
     gate.resolve([match]);
@@ -144,10 +157,9 @@ describe("App — the matches query", () => {
     vi.mocked(api.fetchRecentMatches).mockRejectedValue(
       new api.ApiError("PLAYER_NOT_FOUND", "Профіль закритий", 404),
     );
-    const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
 
     const alerts = await screen.findAllByRole("alert");
     expect(alerts.some((a) => a.textContent === "Профіль закритий")).toBe(true);
@@ -159,10 +171,9 @@ describe("App — the matches query", () => {
     vi.mocked(api.fetchRecentMatches).mockRejectedValue(
       new TypeError("Failed to fetch"),
     );
-    const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
 
     const alerts = await screen.findAllByRole("alert");
     const texts = alerts.map((a) => a.textContent);
@@ -176,9 +187,9 @@ describe("App — the report query", () => {
     const gate = deferred<Report>();
     vi.mocked(api.requestReport).mockReturnValue(gate.promise);
     const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
     await screen.findByRole("region", { name: "Вибір матчу" });
     expect(api.requestReport).not.toHaveBeenCalled();
 
@@ -197,9 +208,9 @@ describe("App — the report query", () => {
       new api.ApiError("QUOTA_BUDGET", "Денний бюджет вичерпано", 429),
     );
     const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
     const picker = await screen.findByRole("region", { name: "Вибір матчу" });
     await user.click(within(picker).getAllByRole("button")[0]!);
 
@@ -218,17 +229,18 @@ describe("App — the progress query", () => {
     vi.mocked(api.fetchProgress).mockRejectedValue(
       new api.ApiError("INTERNAL", "Прогрес недоступний", 500),
     );
-    const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
 
     const section = await screen.findByRole("region", { name: "Прогрес" });
-    expect(
-      within(section)
-        .getAllByRole("alert")
-        .some((a) => a.textContent === "Прогрес недоступний"),
-    ).toBe(true);
+    await waitFor(() => {
+      expect(
+        within(section)
+          .getAllByRole("alert")
+          .some((a) => a.textContent === "Прогрес недоступний"),
+      ).toBe(true);
+    });
     // A failed progress panel must not take the report path down with it.
     expect(
       await screen.findByRole("region", { name: "Вибір матчу" }),
@@ -239,9 +251,9 @@ describe("App — the progress query", () => {
 describe("App — the period query", () => {
   it("runs only when asked, and only then offers a refresh", async () => {
     const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
     const controls = await screen.findByRole("region", {
       name: "Керування аналізом періоду",
     });
@@ -274,9 +286,9 @@ describe("App — the period query", () => {
 
   it("asks for a re-ingest only when refresh is clicked", async () => {
     const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
     const controls = await screen.findByRole("region", {
       name: "Керування аналізом періоду",
     });
@@ -306,23 +318,26 @@ describe("App — accessibility", () => {
   it("announces every wait instead of only drawing it", async () => {
     const gate = deferred<MatchSummary[]>();
     vi.mocked(api.fetchRecentMatches).mockReturnValue(gate.promise);
-    const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
 
-    // A silent spinner is a blank screen to a screen-reader user.
-    const status = screen.getByRole("status");
-    expect(status).toHaveTextContent("Завантажую матчі…");
+    // A silent spinner is a blank screen to a screen-reader user. Several
+    // queries start together now that a session is present at mount, so pick
+    // the one being asserted rather than assuming it is alone.
+    const status = screen
+      .getAllByRole("status")
+      .find((el) => el.textContent === "Завантажую матчі…");
+    expect(status).toBeDefined();
     expect(status).toHaveAttribute("aria-live", "polite");
     gate.resolve([match]);
   });
 
   it("names its landmarks in the reader’s language, not in English", async () => {
     const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
     expect(
       await screen.findByRole("region", { name: "Вибір матчу" }),
     ).toBeInTheDocument();
@@ -337,6 +352,7 @@ describe("App — accessibility", () => {
 
   it("keeps <html lang> on the language actually being read", async () => {
     const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
     // index.html ships lang="en" and the product default is Ukrainian.
@@ -349,16 +365,18 @@ describe("App — accessibility", () => {
 describe("App — the locale toggle", () => {
   it("flips the chrome and re-requests the report in the new language", async () => {
     const user = userEvent.setup();
+    signedIn();
     renderWithProviders(<App />);
 
-    await enterAccount(user);
     const picker = await screen.findByRole("region", { name: "Вибір матчу" });
     await user.click(within(picker).getAllByRole("button")[0]!);
     await screen.findByText("Сильна економіка на лінії");
 
     await user.click(screen.getByRole("button", { name: "eng" }));
 
-    expect(screen.getByLabelText(/Steam account ID/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Match picker" }),
+    ).toBeInTheDocument();
     // Locale is part of the report query key (SPEC-0007): a fresh match must
     // generate in the active language.
     await waitFor(() => {

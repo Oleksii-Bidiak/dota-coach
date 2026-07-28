@@ -67,9 +67,9 @@ export const vendorCallCounters = pgTable(
  * of the account (ADR-0010), so a token is never upgraded in place: the Steam
  * return handler always inserts a fresh row.
  *
- * Null on every row minted by `POST /api/sessions`, which stays public and
- * unverified. That is the correct value for rows that predate this column too
- * — they were minted by exactly that endpoint.
+ * Null on every row an operator opens through `POST /api/admin/sessions`,
+ * and on every row that predates this column — they were minted by the public
+ * endpoint that SPEC-0014 removed, and unverified is the truth about them.
  */
 export const sessions = pgTable("sessions", {
   token: text("token").primaryKey(),

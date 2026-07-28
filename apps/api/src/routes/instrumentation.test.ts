@@ -1,3 +1,4 @@
+import { createMemorySessionStore } from "../auth/sessionStore";
 import type { DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
@@ -12,6 +13,8 @@ import { createMemoryEventStore } from "../events/eventStore";
  */
 
 const STEAM_ID = 111;
+/** Steam sign-in only registers with a realm, and the funnel test needs it. */
+const STEAM_REALM = "http://localhost:5173";
 const MATCH_ID = 7654321001;
 const T0 = 1_750_000_000;
 const HOUR = 3600;
@@ -109,38 +112,74 @@ function fakeClient(history: Record<string, unknown>[] = []): DotaClient {
 function makeApp(history: Record<string, unknown>[] = []) {
   const events = createMemoryEventStore();
   const app = buildApp({
+    sessions,
     deps: { dotaClient: fakeClient(history), cache: createMemoryVendorCache() },
     events,
+    steamRealm: STEAM_REALM,
+    steamFetch: (() =>
+      Promise.resolve(new Response("is_valid:true"))) as typeof fetch,
   });
   return { app, events };
 }
 
-async function authHeaders(app: ReturnType<typeof buildApp>) {
-  const response = await app.inject({
-    method: "POST",
-    url: "/api/sessions",
-    payload: { steamAccountId: STEAM_ID },
-  });
-  const { session } = response.json() as { session: { token: string } };
+/**
+ * Sessions are made through the store now: the public mint endpoint is gone
+ * (SPEC-0014), so they come from the Steam callback or from an operator.
+ */
+const sessions = createMemorySessionStore();
+
+async function authHeaders() {
+  const session = await sessions.create(STEAM_ID);
   return { authorization: `Bearer ${session.token}` };
 }
 
 describe("event logging (SPEC-0008)", () => {
-  it("records session_created on POST /api/sessions", async () => {
+  it("records session_created when a Steam sign-in completes", async () => {
+    // The funnel counts a tester from their first session. That step used to
+    // be the public mint; SPEC-0014 removed it, so the event moved to where a
+    // real user now first appears — a completed Steam sign-in.
     const { app, events } = makeApp();
-    await authHeaders(app);
+    const login = await app.inject({
+      method: "GET",
+      url: "/api/auth/steam/login",
+    });
+    const state = /dc_openid_state=([^;]+)/.exec(
+      String(login.headers["set-cookie"]),
+    )![1]!;
+    const nonce = `${new Date().toISOString().slice(0, 19)}Z${Math.random().toString(36).slice(2)}`;
+    const params = new URLSearchParams({
+      state,
+      "openid.ns": "http://specs.openid.net/auth/2.0",
+      "openid.mode": "id_res",
+      "openid.op_endpoint": "https://steamcommunity.com/openid/login",
+      "openid.claimed_id": `https://steamcommunity.com/openid/id/${76561197960265728n + BigInt(STEAM_ID)}`,
+      "openid.identity": `https://steamcommunity.com/openid/id/${76561197960265728n + BigInt(STEAM_ID)}`,
+      "openid.return_to": `${STEAM_REALM}/api/auth/steam/return?state=${encodeURIComponent(state)}`,
+      "openid.response_nonce": nonce,
+      "openid.assoc_handle": "handle",
+      "openid.signed":
+        "signed,op_endpoint,claimed_id,identity,return_to,response_nonce,assoc_handle",
+      "openid.sig": "c2ln",
+    });
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/auth/steam/return?${params.toString()}`,
+      headers: { cookie: `dc_openid_state=${state}` },
+    });
+
+    expect(response.statusCode).toBe(303);
     expect(events.rows).toEqual([
       expect.objectContaining({
         steamAccountId: STEAM_ID,
         type: "session_created",
-        payload: {},
       }),
     ]);
   });
 
   it("records report_generated with stored=false, then stored=true on the re-view", async () => {
     const { app, events } = makeApp();
-    const headers = await authHeaders(app);
+    const headers = await authHeaders();
     const post = () =>
       app.inject({
         method: "POST",
@@ -173,7 +212,7 @@ describe("event logging (SPEC-0008)", () => {
   });
 
   it("still answers 200 when the event insert fails (fire-and-forget)", async () => {
-    const app = buildApp({
+    const app = buildApp({ sessions,
       deps: { dotaClient: fakeClient(), cache: createMemoryVendorCache() },
       events: {
         record: () => Promise.reject(new Error("events table missing")),
@@ -184,7 +223,7 @@ describe("event logging (SPEC-0008)", () => {
       method: "POST",
       url: "/api/reports",
       payload: { steamAccountId: STEAM_ID, matchId: MATCH_ID },
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toHaveProperty("report");
@@ -195,7 +234,7 @@ describe("event logging (SPEC-0008)", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/progress`,
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(200);
     expect(
@@ -209,7 +248,7 @@ describe("event logging (SPEC-0008)", () => {
       method: "POST",
       url: "/api/period-reports",
       payload: { steamAccountId: STEAM_ID },
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(200);
     expect(
@@ -222,12 +261,12 @@ describe("POST /api/feedback (SPEC-0008)", () => {
   it("stores trimmed feedback with the default locale and answers 201", async () => {
     // No vendor deps on purpose: feedback must work even without a token.
     const events = createMemoryEventStore();
-    const app = buildApp({ events });
+    const app = buildApp({ sessions, events });
     const response = await app.inject({
       method: "POST",
       url: "/api/feedback",
       payload: { text: "  дуже добре  " },
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(201);
     expect(response.json()).toEqual({ ok: true });
@@ -243,7 +282,7 @@ describe("POST /api/feedback (SPEC-0008)", () => {
 
   it("rejects whitespace-only and oversized text with the validation envelope", async () => {
     const { app } = makeApp();
-    const headers = await authHeaders(app);
+    const headers = await authHeaders();
     const post = (text: string) =>
       app.inject({
         method: "POST",
@@ -268,7 +307,7 @@ describe("POST /api/feedback (SPEC-0008)", () => {
   });
 
   it("surfaces a failed insert as 500 — the client must keep the text", async () => {
-    const app = buildApp({
+    const app = buildApp({ sessions,
       events: {
         record: () => Promise.reject(new Error("insert failed")),
         all: () => Promise.resolve([]),
@@ -278,7 +317,7 @@ describe("POST /api/feedback (SPEC-0008)", () => {
       method: "POST",
       url: "/api/feedback",
       payload: { text: "загубиш — дізнаюсь" },
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(500);
     expect(response.json().error.code).toBe("INTERNAL");

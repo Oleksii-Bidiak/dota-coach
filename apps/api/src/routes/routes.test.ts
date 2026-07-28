@@ -7,6 +7,7 @@ import type {
 import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
+import { createMemorySessionStore } from "../auth/sessionStore";
 import { buildApp } from "../app";
 import {
   benchmarkPayload,
@@ -124,22 +125,20 @@ function fakeClient(overrides: Partial<DotaClient> = {}): DotaClient {
 function makeApp(client: DotaClient = fakeClient(), llm?: LlmCoach) {
   const cache = createMemoryVendorCache();
   return {
-    app: buildApp({ deps: { dotaClient: client, cache, llm } }),
+    app: buildApp({ sessions, deps: { dotaClient: client, cache, llm } }),
     client,
   };
 }
 
-/** Data routes are bearer-gated (SPEC-0001 v1b) — link a session first. */
-async function authHeaders(
-  app: ReturnType<typeof buildApp>,
-  steamAccountId: number = STEAM_ID,
-) {
-  const response = await app.inject({
-    method: "POST",
-    url: "/api/sessions",
-    payload: { steamAccountId },
-  });
-  const { session } = response.json() as { session: { token: string } };
+/**
+ * Data routes are bearer-gated (SPEC-0001 v1b). Sessions are made through the
+ * store now: the public mint endpoint is gone (SPEC-0014), so they come from
+ * the Steam callback or from an operator.
+ */
+const sessions = createMemorySessionStore();
+
+async function authHeaders(steamAccountId: number = STEAM_ID) {
+  const session = await sessions.create(steamAccountId);
   return { authorization: `Bearer ${session.token}` };
 }
 
@@ -149,7 +148,7 @@ describe("GET /api/players/:steamAccountId/matches", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/matches?limit=5`,
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ matches: summaries });
@@ -160,7 +159,7 @@ describe("GET /api/players/:steamAccountId/matches", () => {
     const response = await app.inject({
       method: "GET",
       url: "/api/players/not-a-number/matches",
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(400);
     expect(response.json().error.code).toBe("VALIDATION");
@@ -180,7 +179,7 @@ describe("GET /api/players/:steamAccountId/matches", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/matches`,
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(404);
     expect(response.json().error.message).toContain("public");
@@ -197,7 +196,7 @@ describe("GET /api/players/:steamAccountId/matches", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/matches`,
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(429);
     expect(response.json().error.code).toBe("RATE_LIMITED");
@@ -218,7 +217,7 @@ describe("POST /api/reports", () => {
       method: "POST",
       url: "/api/reports",
       payload: body,
-      headers: await authHeaders(app, sessionAccount),
+      headers: await authHeaders(sessionAccount),
     });
   }
 
@@ -406,7 +405,7 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
       method: "POST",
       url: "/api/reports",
       payload: { steamAccountId: STEAM_ID, matchId: MATCH_ID },
-      headers: await authHeaders(app),
+      headers: await authHeaders(),
     });
 
   it("ships the LLM narrative when the groundedness gate passes", async () => {
@@ -503,29 +502,17 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
   });
 });
 
-describe("bearer-token sessions (SPEC-0001 v1b)", () => {
-  it("issues a token bound to the steam account", async () => {
+describe("bearer-token sessions (SPEC-0001 v1b, SPEC-0014)", () => {
+  it("has no public way to mint a session any more", async () => {
+    // The whole point of SPEC-0014: typing an account id is not a way in.
+    // Not 401 — the route does not exist at all.
     const { app } = makeApp();
     const response = await app.inject({
       method: "POST",
       url: "/api/sessions",
       payload: { steamAccountId: STEAM_ID },
     });
-    expect(response.statusCode).toBe(201);
-    const { session } = response.json();
-    expect(session.steamAccountId).toBe(STEAM_ID);
-    expect(session.token.length).toBeGreaterThanOrEqual(32);
-  });
-
-  it("validates the session body at the boundary", async () => {
-    const { app } = makeApp();
-    const response = await app.inject({
-      method: "POST",
-      url: "/api/sessions",
-      payload: { steamAccountId: -5 },
-    });
-    expect(response.statusCode).toBe(400);
-    expect(response.json().error.code).toBe("VALIDATION");
+    expect(response.statusCode).toBe(404);
   });
 
   it("answers 401 UNAUTHORIZED without a token", async () => {
@@ -554,7 +541,7 @@ describe("bearer-token sessions (SPEC-0001 v1b)", () => {
     const response = await app.inject({
       method: "GET",
       url: `/api/players/${STEAM_ID}/matches`,
-      headers: await authHeaders(app, STEAM_ID + 1),
+      headers: await authHeaders(STEAM_ID + 1),
     });
     expect(response.statusCode).toBe(403);
     expect(response.json().error.code).toBe("FORBIDDEN");
