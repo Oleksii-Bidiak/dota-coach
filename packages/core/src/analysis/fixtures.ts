@@ -30,9 +30,35 @@ export function makePlayer(
     denies: 5,
     imp: -18,
     lastHitsAtTen: 32,
-    deathTimes: [250, 380, 545, 1200, 1710, 2050, 2300, 2500, 2650],
+    // All nine inside the 35:00 benchmark window, so "9 deaths" means the same
+    // thing on both sides of the comparison (SPEC-0009 §B). Before that spec
+    // three of these sat after 35:00 and were still weighed against a
+    // 35-minute benchmark — the bias the spec removes.
+    deathTimes: [250, 380, 545, 1200, 1500, 1710, 1900, 2050, 2090],
     ...overrides,
   };
+}
+
+/**
+ * A player who died `count` times, all inside the 35:00 benchmark window and
+ * keeping the fixture's three laning deaths. Detectors count TIMESTAMPS since
+ * SPEC-0009, so a test that overrode only `deaths` would be describing a
+ * player who cannot exist — and would silently measure the wrong number.
+ */
+export function makePlayerWithDeaths(
+  count: number,
+  overrides: Partial<PlayerPerformance> = {},
+): PlayerPerformance {
+  const laning = [250, 380, 545].slice(0, count);
+  const later = Array.from(
+    { length: Math.max(0, count - laning.length) },
+    (_, index) => 700 + index * 140,
+  );
+  return makePlayer({
+    deaths: count,
+    deathTimes: [...laning, ...later],
+    ...overrides,
+  });
 }
 
 function teammate(slot: number, isRadiant: boolean): PlayerPerformance {

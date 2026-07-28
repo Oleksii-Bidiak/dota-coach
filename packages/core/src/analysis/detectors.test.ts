@@ -12,7 +12,12 @@ import {
   supportVision,
   xpDevelopment,
 } from "./detectors";
-import { makeBenchmark, makePlayer } from "./fixtures";
+import {
+  makeBenchmark,
+  makeBenchmarkMinutes,
+  makePlayer,
+  makePlayerWithDeaths,
+} from "./fixtures";
 import { OBSERVATION_ADVICE_BLACKLIST } from "./lessonGate";
 
 function makeCtx(overrides: Partial<DetectorContext> = {}): DetectorContext {
@@ -151,15 +156,15 @@ describe("farmSpeed / xpDevelopment", () => {
 describe("deathsTotal", () => {
   it("inverts direction — more deaths than average is the problem", () => {
     expect(
-      deathsTotal(makePlayer({ deaths: 10 }), makeCtx())?.insight.severity,
+      deathsTotal(makePlayerWithDeaths(10), makeCtx())?.insight.severity,
     ).toBe("major"); // 10 vs 7 = +43%
     expect(
-      deathsTotal(makePlayer({ deaths: 4 }), makeCtx())?.insight.severity,
+      deathsTotal(makePlayerWithDeaths(4), makeCtx())?.insight.severity,
     ).toBe("strength");
   });
 
   it("carries the real count, the bracket average, and death timestamps", () => {
-    const player = makePlayer({ deaths: 10 });
+    const player = makePlayerWithDeaths(10);
     const finding = deathsTotal(player, makeCtx());
     expect(finding?.insight.evidence).toContain("10 deaths");
     expect(finding?.insight.evidence).toContain("7");
@@ -168,10 +173,11 @@ describe("deathsTotal", () => {
 
   it("becomes coaching with a higher-pair lesson when both samples allow (SPEC-0005 §3)", () => {
     const finding = deathsTotal(
-      makePlayer({ deaths: 10 }),
+      makePlayerWithDeaths(10),
       makeCtx({
         higherBenchmark: makeBenchmark({
           bracket: "divine",
+          minutes: makeBenchmarkMinutes({ deathsAt35: 5.1, matchCount: 12340 }),
           metrics: { deaths: 5.1 },
           sampleSize: 12340,
         }),
@@ -183,8 +189,39 @@ describe("deathsTotal", () => {
     expect(finding?.insight.lesson?.why).toMatch(/n=4000/);
   });
 
+  it("counts only the deaths inside the benchmark window (SPEC-0009)", () => {
+    // A 45-minute game is compared at 35:00. Two of these eleven deaths came
+    // after that mark, so the honest count is nine — before SPEC-0009 all
+    // eleven were weighed against a benchmark that stops at 35:00.
+    const player = makePlayer({
+      deaths: 11,
+      deathTimes: [250, 380, 545, 700, 900, 1100, 1300, 1500, 2090, 2400, 2600],
+    });
+    const finding = deathsTotal(player, makeCtx());
+    expect(finding?.insight.metric?.value).toBe(9);
+    expect(finding?.insight.timestamps).not.toContain(2400);
+  });
+
+  it("stays silent on a long game whose death times are unknown", () => {
+    // Without timestamps the whole-game total cannot be capped, and comparing
+    // it to a 35:00 benchmark is exactly the bias this spec removed.
+    expect(
+      deathsTotal(
+        makePlayer({ deaths: 11, deathTimes: undefined }),
+        makeCtx({ durationSeconds: 3000 }),
+      ),
+    ).toBeUndefined();
+    // A game that ended inside the window needs no capping.
+    expect(
+      deathsTotal(
+        makePlayer({ deaths: 11, deathTimes: undefined }),
+        makeCtx({ durationSeconds: 1500 }),
+      ),
+    ).toBeDefined();
+  });
+
   it("stays an observation without the higher-pair benchmark", () => {
-    const finding = deathsTotal(makePlayer({ deaths: 10 }), makeCtx());
+    const finding = deathsTotal(makePlayerWithDeaths(10), makeCtx());
     expect(finding?.insight.kind).toBe("observation");
     expect(finding?.insight.lesson).toBeUndefined();
   });
@@ -234,7 +271,7 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
       laningLastHits(makePlayer({ lastHitsAtTen: 60 }), makeCtx()),
       farmSpeed(makePlayer(), makeCtx()),
       xpDevelopment(makePlayer(), makeCtx()),
-      deathsTotal(makePlayer({ deaths: 10 }), makeCtx()),
+      deathsTotal(makePlayerWithDeaths(10), makeCtx()),
       killParticipation(makePlayer({ kills: 4, assists: 6 }), makeCtx()),
       impHeadline(makePlayer({ imp: -18 }), makeCtx()),
       supportVision(
@@ -319,17 +356,19 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
     expect(farm?.insight.evidence).toContain("legend");
     expect(farm?.insight.evidence).toContain("GPM");
     expect(farm?.insight.evidence).toContain("412");
-    const deaths = deathsTotal(makePlayer({ deaths: 10 }), ukCtx());
+    const deaths = deathsTotal(makePlayerWithDeaths(10), ukCtx());
     expect(deaths?.insight.evidence).toBe(
-      "10 смертей проти ~7 у середньому для legend на цьому герої.",
+      "10 смертей до 35:00 проти ~7 у середньому для legend на цьому герої.",
     );
   });
 
   it("uses Ukrainian 3-form plurals in evidence", () => {
     // 2 deaths → "смерті" (few); the en fixture's 3 deaths → "смерті" too,
     // so pin the 1-death path via deathsTotal's benchmark (7 → "смертей").
-    const finding = deathsTotal(makePlayer({ deaths: 10 }), ukCtx());
-    expect(finding?.focus?.text).toBe("Щонайбільше 7 смертей наступної гри.");
+    const finding = deathsTotal(makePlayerWithDeaths(10), ukCtx());
+    expect(finding?.focus?.text).toBe(
+      "Щонайбільше 7 смертей до 35:00 наступної гри.",
+    );
   });
 
   it("carries zero advice in Ukrainian observation text (rule 3 sweep)", () => {
@@ -340,7 +379,7 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
       laningLastHits(makePlayer({ lastHitsAtTen: 60 }), ukCtx()),
       farmSpeed(makePlayer(), ukCtx()),
       xpDevelopment(makePlayer(), ukCtx()),
-      deathsTotal(makePlayer({ deaths: 10 }), ukCtx()),
+      deathsTotal(makePlayerWithDeaths(10), ukCtx()),
       killParticipation(makePlayer({ kills: 4, assists: 6 }), ukCtx()),
       impHeadline(makePlayer({ imp: -18 }), ukCtx()),
       supportVision(

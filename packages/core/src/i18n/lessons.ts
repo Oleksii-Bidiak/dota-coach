@@ -28,6 +28,7 @@ export interface LessonMessages {
   ) => string;
   /** "Killed by Ember Spirit ×2, Juggernaut." — parts pre-joined by caller. */
   killedBy: (parts: string) => string;
+  /** Every number is read at `clock` — the window must be visible (SPEC-0009). */
   bracketComparisonWhy: (
     higherLabel: string,
     higherAvg: string,
@@ -36,8 +37,13 @@ export interface LessonMessages {
     ownAvg: string,
     ownSample: number,
     playerDeaths: number,
+    clock: string,
   ) => string;
-  bracketComparisonAction: (target: number, higherLabel: string) => string;
+  bracketComparisonAction: (
+    target: number,
+    higherLabel: string,
+    clock: string,
+  ) => string;
 }
 
 const en: LessonMessages = {
@@ -56,12 +62,13 @@ const en: LessonMessages = {
     ownAvg,
     ownSample,
     playerDeaths,
+    clock,
   ) =>
-    `${higherLabel} players average ${higherAvg} deaths on this hero ` +
+    `By ${clock}, ${higherLabel} players average ${higherAvg} deaths on this hero ` +
     `(n=${higherSample}) vs ${ownAvg} in your ${ownLabel} pair ` +
-    `(n=${ownSample}) — you finished with ${playerDeaths}.`,
-  bracketComparisonAction: (target, higherLabel) =>
-    `Finish with at most ${target} deaths next game — the ${higherLabel} average on this hero.`,
+    `(n=${ownSample}) — you had ${playerDeaths}.`,
+  bracketComparisonAction: (target, higherLabel, clock) =>
+    `Keep it to at most ${target} deaths by ${clock} next game — the ${higherLabel} average on this hero.`,
 };
 
 const uk: LessonMessages = {
@@ -80,12 +87,13 @@ const uk: LessonMessages = {
     ownAvg,
     ownSample,
     playerDeaths,
+    clock,
   ) =>
-    `Гравці ${higherLabel} у середньому мають ${higherAvg} смертей на цьому герої ` +
+    `До ${clock} гравці ${higherLabel} у середньому мають ${higherAvg} смертей на цьому герої ` +
     `(n=${higherSample}) проти ${ownAvg} у твоїй парі ${ownLabel} ` +
-    `(n=${ownSample}) — ти завершив із ${playerDeaths}.`,
-  bracketComparisonAction: (target, higherLabel) =>
-    `Щонайбільше ${target} ${ukPlural(target, "смерть", "смерті", "смертей")} наступної гри — середнє ${higherLabel} на цьому герої.`,
+    `(n=${ownSample}) — у тебе ${playerDeaths}.`,
+  bracketComparisonAction: (target, higherLabel, clock) =>
+    `Щонайбільше ${target} ${ukPlural(target, "смерть", "смерті", "смертей")} до ${clock} наступної гри — середнє ${higherLabel} на цьому герої.`,
 };
 
 export const lessonMessages: Record<Locale, LessonMessages> = { en, uk };

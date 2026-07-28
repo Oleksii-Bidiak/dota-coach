@@ -3,7 +3,12 @@ import type { Bracket, Role } from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
 import { detectorMessages } from "../i18n/detectors";
 import type { Locale } from "../i18n/locale";
-import { compareToBenchmark, type HeroBenchmark } from "./benchmark";
+import {
+  benchmarkAtMinute,
+  compareToBenchmark,
+  comparisonMinute,
+  type HeroBenchmark,
+} from "./benchmark";
 import { bracketComparisonLesson } from "./lessons/bracketComparison";
 import {
   deathAttributionLesson,
@@ -275,27 +280,49 @@ export const xpDevelopment: Detector = (player, ctx) => {
   };
 };
 
-/** Total deaths vs the bracket average (direction inverted: fewer is better). */
+/**
+ * Deaths up to `minute`, or undefined when we cannot know them honestly.
+ * Exact from `deathTimes`; without it the whole-game total is only usable when
+ * the game ENDED inside the window — otherwise a 50-minute game's deaths would
+ * be measured against a 35-minute benchmark (SPEC-0009 §B).
+ */
+function deathsUpToMinute(
+  player: PlayerPerformance,
+  minute: number,
+  durationSeconds: number,
+): number | undefined {
+  if (player.deathTimes !== undefined) {
+    return player.deathTimes.filter((time) => time <= minute * 60).length;
+  }
+  return durationSeconds <= (minute + 1) * 60 ? player.deaths : undefined;
+}
+
+/** Deaths vs the bracket average at the same match minute (fewer is better). */
 export const deathsTotal: Detector = (player, ctx) => {
+  const minute = comparisonMinute(ctx.durationSeconds);
+  const deaths = deathsUpToMinute(player, minute, ctx.durationSeconds);
+  if (deaths === undefined) return undefined;
   const delta = compareToBenchmark(
-    player.deaths,
-    ctx.benchmark?.metrics.deaths,
+    deaths,
+    benchmarkAtMinute(ctx.benchmark, minute)?.deaths,
   );
   if (delta === undefined) return undefined;
   const m = detectorMessages[ctx.locale ?? "en"];
   let severity: CoachInsight["severity"];
   if (delta.deltaPct >= 40) severity = "major";
   else if (delta.deltaPct >= 20) severity = "minor";
-  else if (delta.deltaPct <= -25 && player.deaths <= 6) severity = "strength";
+  else if (delta.deltaPct <= -25 && deaths <= 6) severity = "strength";
   else return undefined;
   const bench = Math.round(delta.benchmark);
+  const clock = formatMatchClock(minute * 60);
   // SPEC-0005 §3: a deficit gains a higher-bracket comparison lesson when
   // both samples are big enough; strengths need no prescription (rule 5).
   const lesson =
     severity === "strength"
       ? undefined
       : bracketComparisonLesson(
-          player.deaths,
+          deaths,
+          minute,
           ctx.bracket,
           ctx.benchmark,
           ctx.higherBenchmark,
@@ -309,16 +336,19 @@ export const deathsTotal: Detector = (player, ctx) => {
       kind: lesson === undefined ? "observation" : "coaching",
       title:
         severity === "strength" ? m.deathsTitleStrength : m.deathsTitleDeficit,
-      evidence: m.deathsEvidence(player.deaths, bench, ctx.bracket),
-      metric: { value: player.deaths, benchmark: bench, unit: "deaths" },
+      evidence: m.deathsEvidence(deaths, bench, ctx.bracket, clock),
+      metric: { value: deaths, benchmark: bench, unit: "deaths" },
       lesson,
-      timestamps: player.deathTimes ?? [],
+      // Only the deaths the evidence actually counted.
+      timestamps: (player.deathTimes ?? []).filter(
+        (time) => time <= minute * 60,
+      ),
     },
     focus:
       severity === "strength"
         ? undefined
         : {
-            text: m.deathsFocus(bench),
+            text: m.deathsFocus(bench, clock),
             metricId: "deaths",
             comparator: "<=",
             target: bench,

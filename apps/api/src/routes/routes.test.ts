@@ -49,7 +49,20 @@ function rawStratzPlayer(overrides: Record<string, unknown> = {}) {
     imp: -18,
     stats: {
       lastHitsPerMinute: [2, 3, 3, 4, 3, 4, 4, 3, 3, 3, 5, 6],
-      deathEvents: [{ time: 250 }, { time: 380 }, { time: 545 }],
+      // Nine events for nine deaths: the detectors count TIMESTAMPS since
+      // SPEC-0009, so a payload with `deaths: 9` and three events describes a
+      // player who cannot exist — and would be measured as a 3-death game.
+      deathEvents: [
+        { time: 250 },
+        { time: 380 },
+        { time: 545 },
+        { time: 1200 },
+        { time: 1500 },
+        { time: 1710 },
+        { time: 1900 },
+        { time: 2050 },
+        { time: 2090 },
+      ],
     },
     ...overrides,
   };

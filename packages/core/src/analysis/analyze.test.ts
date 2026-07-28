@@ -4,6 +4,7 @@ import { AnalysisError, analyzeMatch } from "./analyze";
 import { validateReportLessonGate } from "./lessonGate";
 import {
   makeBenchmark,
+  makeBenchmarkMinutes,
   makeMatch,
   makePlayer,
   TARGET_STEAM_ID,
@@ -128,6 +129,7 @@ describe("analyzeMatch — teaching sources (SPEC-0005 §1 + §3)", () => {
       benchmark: makeBenchmark(),
       higherBenchmark: makeBenchmark({
         bracket: "divine",
+        minutes: makeBenchmarkMinutes({ deathsAt35: 5.1, matchCount: 12340 }),
         metrics: { deaths: 5.1 },
         sampleSize: 12340,
       }),

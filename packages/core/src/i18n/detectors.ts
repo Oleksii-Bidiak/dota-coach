@@ -46,8 +46,14 @@ export interface DetectorMessages {
   xpFocus: (bench: number) => string;
   deathsTitleStrength: string;
   deathsTitleDeficit: string;
-  deathsEvidence: (deaths: number, bench: number, bracket: string) => string;
-  deathsFocus: (bench: number) => string;
+  /** `clock` names the window both numbers were read at (SPEC-0009). */
+  deathsEvidence: (
+    deaths: number,
+    bench: number,
+    bracket: string,
+    clock: string,
+  ) => string;
+  deathsFocus: (bench: number, clock: string) => string;
   killParticipationTitleStrength: string;
   killParticipationTitleDeficit: string;
   killParticipationEvidence: (
@@ -98,9 +104,10 @@ const en: DetectorMessages = {
   xpFocus: (bench) => `Finish at or above ${bench} XPM next game.`,
   deathsTitleStrength: "You gave the enemy very little",
   deathsTitleDeficit: "Deaths fed the enemy's tempo",
-  deathsEvidence: (deaths, bench, bracket) =>
-    `${deaths} deaths vs ~${bench} average for ${bracket} on this hero.`,
-  deathsFocus: (bench) => `Finish with at most ${bench} deaths next game.`,
+  deathsEvidence: (deaths, bench, bracket, clock) =>
+    `${deaths} deaths by ${clock} vs ~${bench} average for ${bracket} on this hero.`,
+  deathsFocus: (bench, clock) =>
+    `Keep it to at most ${bench} deaths by ${clock} next game.`,
   killParticipationTitleStrength: "You were in the fights that mattered",
   killParticipationTitleDeficit: "The map moved without you",
   killParticipationEvidence: (involved, teamKills, sharePct) =>
@@ -151,10 +158,10 @@ const uk: DetectorMessages = {
   xpFocus: (bench) => `Фініш наступної гри з XPM не нижче ${bench}.`,
   deathsTitleStrength: "Ти віддав ворогу дуже мало",
   deathsTitleDeficit: "Смерті годували темп ворога",
-  deathsEvidence: (deaths, bench, bracket) =>
-    `${deaths} ${deathsUk(deaths)} проти ~${bench} у середньому для ${bracket} на цьому герої.`,
-  deathsFocus: (bench) =>
-    `Щонайбільше ${bench} ${deathsUk(bench)} наступної гри.`,
+  deathsEvidence: (deaths, bench, bracket, clock) =>
+    `${deaths} ${deathsUk(deaths)} до ${clock} проти ~${bench} у середньому для ${bracket} на цьому герої.`,
+  deathsFocus: (bench, clock) =>
+    `Щонайбільше ${bench} ${deathsUk(bench)} до ${clock} наступної гри.`,
   killParticipationTitleStrength: "Ти був у файтах, які вирішували",
   killParticipationTitleDeficit: "Карта рухалася без тебе",
   killParticipationEvidence: (involved, teamKills, sharePct) =>

@@ -3,25 +3,33 @@ import { bracketPairLabel, bracketPairUp } from "../../domain/player";
 import type { Lesson } from "../../domain/report";
 import { lessonMessages } from "../../i18n/lessons";
 import type { Locale } from "../../i18n/locale";
-import type { HeroBenchmark } from "../benchmark";
+import { benchmarkAtMinute, type HeroBenchmark } from "../benchmark";
+import { formatMatchClock } from "../phases";
 
 /** Both aggregates need this many matches behind them (SPEC-0005 §3). */
 const MIN_SAMPLE = 100;
 
 /**
- * Synthesizes the higher-bracket comparison lesson for the total-deaths
- * finding (SPEC-0005 §3, full-lesson form per founder decision 2026-07-13):
+ * Synthesizes the higher-bracket comparison lesson for the deaths finding
+ * (SPEC-0005 §3, full-lesson form per founder decision 2026-07-13):
  * why = direction with BOTH sample sizes, action = a concrete target taken
  * from the higher pair's average. Phrasing is direction, never cause — no
  * "because", no invented reasons.
  *
+ * Every number here is read AT `minute` (SPEC-0009 §E): the vendor aggregate is
+ * cumulative-at-a-minute, so comparing a whole-game death total against it
+ * measured a 50-minute game against a 35-minute benchmark and systematically
+ * told players they die more than their bracket.
+ *
  * Silent (undefined) when: the player is already in the top pair, either
- * benchmark is missing its deaths average, either sample is under 100, or
- * the player is not actually behind the higher pair's average — a lesson
- * must point somewhere real.
+ * benchmark is missing that minute or its deaths average, either sample AT THAT
+ * MINUTE is under 100, the two pools are not the same kind of population, or
+ * the player is not actually behind the higher pair's average — a lesson must
+ * point somewhere real.
  */
 export function bracketComparisonLesson(
   playerDeaths: number,
+  minute: number,
   bracket: Bracket,
   ownBenchmark: HeroBenchmark | undefined,
   higherBenchmark: HeroBenchmark | undefined,
@@ -32,11 +40,17 @@ export function bracketComparisonLesson(
   if (ownBenchmark === undefined || higherBenchmark === undefined)
     return undefined;
 
-  const ownAvg = ownBenchmark.metrics.deaths;
-  const higherAvg = higherBenchmark.metrics.deaths;
+  // Pool symmetry: comparing a role-filtered pool against an all-roles pool
+  // would put two different populations in one sentence.
+  if (ownBenchmark.role !== higherBenchmark.role) return undefined;
+
+  const own = benchmarkAtMinute(ownBenchmark, minute);
+  const higher = benchmarkAtMinute(higherBenchmark, minute);
+  const ownAvg = own?.deaths;
+  const higherAvg = higher?.deaths;
   if (ownAvg === undefined || higherAvg === undefined) return undefined;
-  const ownSample = ownBenchmark.sampleSize;
-  const higherSample = higherBenchmark.sampleSize;
+  const ownSample = own?.matchCount;
+  const higherSample = higher?.matchCount;
   if (
     ownSample === undefined ||
     higherSample === undefined ||
@@ -60,6 +74,7 @@ export function bracketComparisonLesson(
   // No thousands separators: "n=4210" — a comma would break the narrative
   // gate's number tracing when the LLM rephrases the token.
   const higherLabel = bracketPairLabel(higherPair);
+  const clock = formatMatchClock(minute * 60);
   const m = lessonMessages[locale];
   return {
     why: m.bracketComparisonWhy(
@@ -70,8 +85,9 @@ export function bracketComparisonLesson(
       ownAvg.toFixed(1),
       ownSample,
       playerDeaths,
+      clock,
     ),
-    action: m.bracketComparisonAction(target, higherLabel),
+    action: m.bracketComparisonAction(target, higherLabel, clock),
     source: "bracket-comparison",
   };
 }
