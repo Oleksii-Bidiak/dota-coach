@@ -1,0 +1,135 @@
+import { count, eq } from "drizzle-orm";
+
+import { accountCohort } from "../corpus/ingest";
+import type { createDb } from "../db";
+import {
+  corpusLabels,
+  events,
+  playerMatchSummaries,
+  reports,
+  sessions,
+} from "../db/schema";
+
+/**
+ * Account erasure (SPEC-0010). The schema has no foreign keys, so nothing
+ * cascades and every table has to be named here: a table missing from this
+ * module is personal data retained silently and forever.
+ *
+ * Who may call this is ADR-0009's question, not this module's — it is
+ * operator-only until Steam OpenID verifies identity, because the erasure is
+ * irreversible and a session today proves only that someone typed an account
+ * id.
+ */
+
+/** Row counts per table, always including zeros — a zero is a fact, a missing key is a bug. */
+export interface DeletionCounts {
+  reports: number;
+  playerMatchSummaries: number;
+  events: number;
+  corpusLabels: number;
+  sessions: number;
+}
+
+export interface DeletionReport {
+  steamAccountId: number;
+  /** True when nothing was written — the counts are what WOULD have gone. */
+  dryRun: boolean;
+  deleted: DeletionCounts;
+}
+
+/**
+ * The tables an erasure clears, in deletion order. Exported so a test can hold
+ * it against the live schema: adding a table with a `steam_account_id` and
+ * forgetting the deletion then fails a test instead of leaking quietly.
+ *
+ * `matches` is deliberately absent. A match row is one public game containing
+ * nine other players who did not ask to be deleted, and it is a shared vendor
+ * cache — erasing it would destroy other people's data to satisfy one person's
+ * request. `docs/PRIVACY.md` says so out loud rather than implying otherwise.
+ */
+export const DELETED_TABLES = [
+  "reports",
+  "player_match_summaries",
+  "events",
+  "corpus_labels",
+  "sessions",
+] as const;
+
+/** Tables that legitimately keep account data because it is not only ours to delete. */
+export const RETAINED_TABLES = [
+  "matches",
+  "benchmarks",
+  "vendor_call_counters",
+] as const;
+
+/**
+ * Erases one account. Everything happens in a single transaction: a partial
+ * deletion is the one outcome that must be impossible, because it leaves a
+ * person half-erased with no record of which half.
+ *
+ * Counting and deleting both run inside that transaction, so a dry run's
+ * numbers are exactly the numbers a real run would have deleted.
+ */
+export async function deleteAccount(
+  db: ReturnType<typeof createDb>,
+  steamAccountId: number,
+  options: { dryRun?: boolean } = {},
+): Promise<DeletionReport> {
+  // Deleting by default would make a forgotten flag catastrophic rather than
+  // merely annoying.
+  const dryRun = options.dryRun ?? true;
+
+  // The steam32 lives inside the cohort VALUE, not in a column, and the match
+  // is exact: a LIKE 'account:22%' would take account 222 with it.
+  const cohort = accountCohort(steamAccountId);
+
+  const deleted = await db.transaction(async (tx) => {
+    const reportRows = await tx
+      .select({ value: count() })
+      .from(reports)
+      .where(eq(reports.steamAccountId, steamAccountId));
+    const summaryRows = await tx
+      .select({ value: count() })
+      .from(playerMatchSummaries)
+      .where(eq(playerMatchSummaries.steamAccountId, steamAccountId));
+    const eventRows = await tx
+      .select({ value: count() })
+      .from(events)
+      .where(eq(events.steamAccountId, steamAccountId));
+    const labelRows = await tx
+      .select({ value: count() })
+      .from(corpusLabels)
+      .where(eq(corpusLabels.cohort, cohort));
+    const sessionRows = await tx
+      .select({ value: count() })
+      .from(sessions)
+      .where(eq(sessions.steamAccountId, steamAccountId));
+
+    if (!dryRun) {
+      await tx
+        .delete(reports)
+        .where(eq(reports.steamAccountId, steamAccountId));
+      await tx
+        .delete(playerMatchSummaries)
+        .where(eq(playerMatchSummaries.steamAccountId, steamAccountId));
+      await tx.delete(events).where(eq(events.steamAccountId, steamAccountId));
+      await tx.delete(corpusLabels).where(eq(corpusLabels.cohort, cohort));
+      // Last: this is also the token revocation the app has never had, and
+      // cutting the caller's own session before the rest commits would 401 a
+      // run that is still in progress.
+      await tx
+        .delete(sessions)
+        .where(eq(sessions.steamAccountId, steamAccountId));
+    }
+
+    return {
+      reports: reportRows[0]?.value ?? 0,
+      playerMatchSummaries: summaryRows[0]?.value ?? 0,
+      events: eventRows[0]?.value ?? 0,
+      corpusLabels: labelRows[0]?.value ?? 0,
+      sessions: sessionRows[0]?.value ?? 0,
+    } satisfies DeletionCounts;
+  });
+
+  return { steamAccountId, dryRun, deleted };
+}

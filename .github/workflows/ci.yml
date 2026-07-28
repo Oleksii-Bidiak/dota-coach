@@ -8,6 +8,30 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+
+    # Without a database the `describe.skipIf(DATABASE_URL === undefined)`
+    # suites SKIP — silently, and green. Every one of them covers SQL a
+    # typechecker cannot see, and SPEC-0010's account erasure is the sharpest
+    # example: a WHERE that matches too much deletes the wrong person's data.
+    # Port 5433 matches docker-compose.yml so one DATABASE_URL works in both.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dotacoach
+          POSTGRES_PASSWORD: dotacoach
+          POSTGRES_DB: dotacoach
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U dotacoach"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://dotacoach:dotacoach@127.0.0.1:5433/dotacoach
+
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -16,6 +40,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build

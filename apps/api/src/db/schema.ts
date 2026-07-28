@@ -124,7 +124,10 @@ export const corpusLabels = pgTable(
  * successful requests; carries only the session's steam account id and a
  * timestamp — no IP, no user agent. Feedback lives here too
  * (`type = 'feedback_submitted'`) so one table tells the whole tester story.
- * GDPR-lite deletion (P1) must clear these rows along with everything else.
+ * Erased with the account (SPEC-0010) — the free-text feedback in `payload`
+ * is personal data, and `services/accountDeletion.ts` is the one place that
+ * knows which tables hold any. A new table with a `steam_account_id` must be
+ * added there too; a test holds the manifest against this schema.
  */
 export const events = pgTable(
   "events",

@@ -15,6 +15,7 @@
     "typecheck": "turbo run typecheck",
     "benchmarks:warm": "pnpm --filter @dotacoach/api benchmarks:warm",
     "beta:stats": "pnpm --filter @dotacoach/api beta:stats",
+    "gdpr:delete": "pnpm --filter @dotacoach/api gdpr:delete",
     "corpus:ingest": "pnpm --filter @dotacoach/api corpus:ingest",
     "corpus:stats": "pnpm --filter @dotacoach/api corpus:stats",
     "db:migrate": "pnpm --filter @dotacoach/api db:migrate",
