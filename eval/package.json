@@ -6,6 +6,7 @@
   "scripts": {
     "eval": "tsx run.ts",
     "freeze": "tsx freeze.ts",
+    "capture:playback": "tsx capturePlayback.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

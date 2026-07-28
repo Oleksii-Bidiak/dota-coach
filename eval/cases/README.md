@@ -11,6 +11,22 @@ rule). Run it with `pnpm eval`; freeze a new case with
 - `data/{matchId}.json` is the raw STRATZ match payload, frozen at capture
   time. **Never delete or re-fetch** — a finished match is immutable and
   comparability across runs depends on it.
+- `data/{matchId}.playback.json` (new 2026-07-28) is `playbackData`: positions
+  over time plus cs / buyback / rune / purchase events, for all ten players.
+  **Adding this file is not re-fetching**, and the rule above is untouched —
+  nothing frozen was replaced, so no existing report changed. Written compact
+  rather than indented: ~2 MB of position samples nobody reads by eye.
+  **Why it was captured in a hurry:** `playbackData` is PERISHABLE. Measured
+  2026-07-28, STRATZ serves it for roughly two months and then stops —
+  coverage was 9/12 across this set and 4/20 across the wider corpus, zero for
+  anything older. **Three cases were already past the window and are
+  permanently without it: 8215687652 (2025-03), 8576582862 (2025-11),
+  8714787112 (2026-03).** That loss is not recoverable by any vendor call.
+  Consequence for anyone adding a case: **capture playback at freeze time**
+  (`pnpm --filter @dotacoach/eval capture:playback`), because a case frozen
+  today and captured next quarter is a case captured never. It is also the
+  reason a tier-3 detector can be validated against nine cases and not twelve —
+  say which, rather than reporting an average over a set that silently differs.
 - `data/{matchId}.benchmark.json` and `.benchmark-higher.json` are bracket
   AGGREGATES, not that game. They follow the same freeze discipline day to
   day, but a change to the benchmark query's SHAPE makes them unreadable —
