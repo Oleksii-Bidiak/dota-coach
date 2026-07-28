@@ -3,7 +3,7 @@ import type {
   PeriodReport,
   PeriodWindow,
 } from "@dotacoach/core";
-import { Card } from "@dotacoach/ui";
+import { Card, SectionHeading } from "@dotacoach/ui";
 
 import { dateLocale, useLocale, useUiStrings } from "../i18n";
 
@@ -74,9 +74,7 @@ export function PeriodReportView({ report }: { report: PeriodReport }) {
   return (
     <section aria-label="Period analysis" className="flex flex-col gap-4">
       <header>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          {t.periodHeading(report.historyGames)}
-        </h2>
+        <SectionHeading>{t.periodHeading(report.historyGames)}</SectionHeading>
       </header>
 
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -90,7 +88,7 @@ export function PeriodReportView({ report }: { report: PeriodReport }) {
         ))}
       </ul>
 
-      <Card tone="attention" className="p-4">
+      <Card tone="attention" padding="md">
         <p className="text-xs uppercase tracking-wide text-amber-500">
           {t.developmentFocus}
         </p>

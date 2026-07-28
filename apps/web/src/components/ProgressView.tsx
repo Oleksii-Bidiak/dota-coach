@@ -1,4 +1,5 @@
 import { describeStatDelta, type ProgressReport } from "@dotacoach/core";
+import { Card, SectionHeading } from "@dotacoach/ui";
 
 import { useLocale, useUiStrings } from "../i18n";
 import { FocusProgressCard } from "./FocusProgressCard";
@@ -15,9 +16,9 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
   return (
     <div className="flex flex-col gap-3">
       {progress.focusState === "no-focus" ? (
-        <p className="rounded-lg border border-slate-800 bg-slate-900/50 p-4 text-slate-400">
-          {t.noFocusYet}
-        </p>
+        <Card padding="md">
+          <p className="text-slate-400">{t.noFocusYet}</p>
+        </Card>
       ) : (
         progress.focusProgress !== undefined && (
           <FocusProgressCard progress={progress.focusProgress} />
@@ -25,10 +26,8 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
       )}
 
       {progress.statDeltas.length > 0 && (
-        <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-            {t.dynamics}
-          </h3>
+        <Card padding="md">
+          <SectionHeading level="sub">{t.dynamics}</SectionHeading>
           <ul className="mt-2 flex flex-col gap-1">
             {progress.statDeltas.map((delta) => (
               <li key={delta.metricId} className="text-sm text-slate-300">
@@ -36,14 +35,12 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       )}
 
       {progress.deathPatterns !== undefined && (
-        <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-            {t.deathPatterns}
-          </h3>
+        <Card padding="md">
+          <SectionHeading level="sub">{t.deathPatterns}</SectionHeading>
           <ul className="mt-2 flex flex-col gap-1">
             {[
               progress.deathPatterns.rotationShare,
@@ -57,7 +54,7 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
                 </li>
               ))}
           </ul>
-        </div>
+        </Card>
       )}
 
       {progress.dataCoverage !== undefined && (

@@ -1,52 +1,53 @@
 import type { CoachInsight, Report } from "@dotacoach/core";
+import { Card, Chip, type ChipTone } from "@dotacoach/ui";
 
 import { useUiStrings } from "../i18n";
 import { FocusProgressCard } from "./FocusProgressCard";
 
-const SEVERITY_STYLES: Record<CoachInsight["severity"], string> = {
-  strength: "bg-emerald-900 text-emerald-300",
-  major: "bg-rose-950 text-rose-300",
-  minor: "bg-amber-950 text-amber-300",
+const SEVERITY_TONES: Record<CoachInsight["severity"], ChipTone> = {
+  strength: "positive",
+  major: "negative",
+  minor: "attention",
 };
 
 function InsightCard({ insight }: { insight: CoachInsight }) {
   const t = useUiStrings();
   return (
-    <li className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
-      <div className="flex items-center gap-2">
-        <span
-          className={`rounded px-2 py-0.5 text-xs font-semibold ${SEVERITY_STYLES[insight.severity]}`}
-        >
-          {t.severityLabels[insight.severity]}
-        </span>
-        <span className="text-xs uppercase tracking-wide text-slate-500">
-          {insight.phase}
-        </span>
-      </div>
-      <h3 className="mt-2 font-semibold text-slate-100">{insight.title}</h3>
-      <p className="mt-1 text-sm text-slate-300">{insight.evidence}</p>
-      {insight.metric !== undefined && (
-        <p className="mt-1 text-sm text-slate-400">
-          {insight.metric.value} vs {insight.metric.benchmark}{" "}
-          {insight.metric.unit} {t.bracketAverage}
-        </p>
-      )}
-      {insight.kind === "coaching" && insight.lesson !== undefined && (
-        <div className="mt-2 flex flex-col gap-2 text-sm">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {t.whyHappened}
-            </p>
-            <p className="mt-0.5 text-slate-300">{insight.lesson.why}</p>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {t.whatToChange}
-            </p>
-            <p className="mt-0.5 text-slate-300">{insight.lesson.action}</p>
-          </div>
+    <li>
+      <Card padding="md">
+        <div className="flex items-center gap-2">
+          <Chip tone={SEVERITY_TONES[insight.severity]}>
+            {t.severityLabels[insight.severity]}
+          </Chip>
+          <span className="text-xs uppercase tracking-wide text-slate-500">
+            {insight.phase}
+          </span>
         </div>
-      )}
+        <h3 className="mt-2 font-semibold text-slate-100">{insight.title}</h3>
+        <p className="mt-1 text-sm text-slate-300">{insight.evidence}</p>
+        {insight.metric !== undefined && (
+          <p className="mt-1 text-sm text-slate-400">
+            {insight.metric.value} vs {insight.metric.benchmark}{" "}
+            {insight.metric.unit} {t.bracketAverage}
+          </p>
+        )}
+        {insight.kind === "coaching" && insight.lesson !== undefined && (
+          <div className="mt-2 flex flex-col gap-2 text-sm">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {t.whyHappened}
+              </p>
+              <p className="mt-0.5 text-slate-300">{insight.lesson.why}</p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {t.whatToChange}
+              </p>
+              <p className="mt-0.5 text-slate-300">{insight.lesson.action}</p>
+            </div>
+          </div>
+        )}
+      </Card>
     </li>
   );
 }

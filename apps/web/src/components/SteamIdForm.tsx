@@ -1,4 +1,5 @@
 import { parseSteamAccountId } from "@dotacoach/core";
+import { Button } from "@dotacoach/ui";
 import { useState, type FormEvent } from "react";
 
 import { useUiStrings } from "../i18n";
@@ -36,13 +37,9 @@ export function SteamIdForm({ onSubmit }: SteamIdFormProps) {
           placeholder={t.steamIdPlaceholder}
           className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 placeholder:text-slate-600 focus:border-slate-400 focus:outline-none"
         />
-        <button
-          type="submit"
-          disabled={!isValid}
-          className="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
-        >
+        <Button type="submit" variant="primary" disabled={!isValid}>
           {t.loadMatches}
-        </button>
+        </Button>
       </div>
       <p className="text-xs text-slate-500">{t.exposeHint}</p>
     </form>

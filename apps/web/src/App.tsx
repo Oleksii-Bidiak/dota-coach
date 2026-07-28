@@ -1,3 +1,4 @@
+import { Button, SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -135,9 +136,7 @@ function AppContent() {
       )}
       {matches.isSuccess && (
         <section aria-label="Match picker" className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            {t.pickMatch}
-          </h2>
+          <SectionHeading>{t.pickMatch}</SectionHeading>
           <MatchList
             matches={matches.data}
             selectedMatchId={selectedMatchId}
@@ -151,9 +150,7 @@ function AppContent() {
           aria-label="Progress"
           className="flex flex-col gap-3 border-t border-slate-800 pt-6"
         >
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            {t.progressHeading}
-          </h2>
+          <SectionHeading>{t.progressHeading}</SectionHeading>
           {progress.isError && <ErrorNote error={progress.error} />}
           {progress.isLoading && (
             <p className="text-slate-400">{t.progressLoading}</p>
@@ -174,8 +171,7 @@ function AppContent() {
           className="flex flex-col gap-3 border-t border-slate-800 pt-6"
         >
           <div className="flex items-center gap-3">
-            <button
-              type="button"
+            <Button
               onClick={() =>
                 setPeriodRun((prev) => ({
                   run: (prev?.run ?? 0) + 1,
@@ -183,23 +179,21 @@ function AppContent() {
                 }))
               }
               disabled={period.isLoading}
-              className="rounded-lg bg-slate-700 px-4 py-2 font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t.analyzeStretch}
-            </button>
+            </Button>
             {period.isSuccess && (
-              <button
-                type="button"
+              <Button
+                variant="quiet"
                 onClick={() =>
                   setPeriodRun((prev) => ({
                     run: (prev?.run ?? 0) + 1,
                     refresh: true,
                   }))
                 }
-                className="text-sm text-slate-400 underline-offset-2 hover:underline"
               >
                 {t.refreshHistory}
-              </button>
+              </Button>
             )}
           </div>
           {period.isError && <ErrorNote error={period.error} />}

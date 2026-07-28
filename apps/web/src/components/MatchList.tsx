@@ -1,4 +1,5 @@
 import type { MatchSummary } from "@dotacoach/core";
+import { Chip } from "@dotacoach/ui";
 
 import { dateLocale, useLocale, useUiStrings } from "../i18n";
 import { HeroPortrait } from "./HeroPortrait";
@@ -46,15 +47,9 @@ export function MatchList({
             }`}
           >
             <span className="flex items-center gap-3">
-              <span
-                className={`rounded px-2 py-0.5 text-xs font-semibold ${
-                  match.won
-                    ? "bg-emerald-900 text-emerald-300"
-                    : "bg-rose-950 text-rose-300"
-                }`}
-              >
+              <Chip tone={match.won ? "positive" : "negative"}>
                 {match.won ? t.winBadge : t.lossBadge}
-              </span>
+              </Chip>
               <HeroPortrait heroId={match.heroId} />
               <span className="text-slate-200">
                 {t.heroLabel(match.heroId)}
