@@ -14,6 +14,14 @@ ability to roll back or understand past decisions.
   tag stay reserved for the public beta.
 - Reassess at beta: when the first user or contributor arrives, introduce short
   feature branches + PR review (the `code-reviewer` subagent becomes the PR gate).
+- **One deliberate exception, from 2026-07-28: P2 runs in short-lived
+  worktrees** (`wt/<name>`, at most two at a time). Two AI sessions editing one
+  checkout is not a thing; the branches exist to give each a tree, not to gate
+  anything. They stay short, rebase onto `develop`, and land **`--ff-only`**, so
+  `develop` remains the straight line that `git log --oneline -15` relies on.
+  Still no PRs, still no review gate — the rule that changed is "one checkout",
+  not "one line of history". Setup and the merge protocol:
+  `docs/RUNBOOK.md` §7 and the P2 execution order in `docs/BACKLOG.md`.
 
 ## Commits
 
