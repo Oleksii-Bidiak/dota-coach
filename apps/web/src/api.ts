@@ -167,3 +167,67 @@ export async function requestPeriodReport(
   );
   return data.report;
 }
+
+// --- Operator console (SPEC-0011) -----------------------------------------
+// A separate credential from the user session: the operator secret is held by
+// the server and compared there (ADR-0009). It is passed per call and kept in
+// React state only — never localStorage, so closing the tab forgets it.
+
+export interface IngestRun {
+  id: string;
+  cohort: string;
+  requested: number | null;
+  status: "running" | "done" | "failed" | "stopped";
+  discovered: number;
+  alreadyCached: number;
+  fetched: number;
+  skipped: number;
+  callsSpent: number;
+  stoppedEarly: string | null;
+  error: string | null;
+  startedAt: string;
+  heartbeatAt: string;
+  finishedAt: string | null;
+}
+
+export interface AdminStats {
+  corpus: { cohort: string; matches: number; lastAddedAt: number }[];
+  usage: { vendor: string; day: string; calls: number }[];
+  beta: { totals: Record<string, number> };
+}
+
+export type IngestStart =
+  | { cohort: "account"; steamAccountId: number }
+  | { cohort: "public"; count: number }
+  | { cohort: "high-mmr"; count: number };
+
+const operator = <T,>(
+  token: string,
+  url: string,
+  init: RequestInit = {},
+): Promise<T> =>
+  request<T>(url, {
+    ...init,
+    headers: { ...init.headers, authorization: `Bearer ${token}` },
+  });
+
+export async function fetchAdminStats(token: string): Promise<AdminStats> {
+  return operator<AdminStats>(token, "/api/admin/stats");
+}
+
+export async function fetchIngestRuns(token: string): Promise<IngestRun[]> {
+  const data = await operator<{ runs: IngestRun[] }>(token, "/api/admin/ingest");
+  return data.runs;
+}
+
+export async function startIngest(
+  token: string,
+  body: IngestStart,
+): Promise<IngestRun> {
+  const data = await operator<{ run: IngestRun }>(token, "/api/admin/ingest", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return data.run;
+}

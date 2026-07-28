@@ -9,6 +9,7 @@ import {
   requestPeriodReport,
   requestReport,
 } from "./api";
+import { AdminConsole } from "./components/AdminConsole";
 import { FeedbackBox } from "./components/FeedbackBox";
 import { MatchList } from "./components/MatchList";
 import { PeriodReportView } from "./components/PeriodReportView";
@@ -230,9 +231,21 @@ function AppContent() {
 }
 
 export function App() {
+  // No router in this app, and adding one to reach a single operator-only
+  // screen would be a dependency for an audience of one. The hash is enough
+  // and it is not a security boundary — the server secret is (SPEC-0011).
+  const isAdmin =
+    typeof window !== "undefined" && window.location.hash === "#admin";
   return (
     <LocaleProvider>
-      <AppContent />
+      {isAdmin ? (
+        <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-slate-100">
+          <h1 className="text-2xl font-semibold">DotaCoach · оператор</h1>
+          <AdminConsole />
+        </main>
+      ) : (
+        <AppContent />
+      )}
     </LocaleProvider>
   );
 }
