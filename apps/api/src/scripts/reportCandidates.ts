@@ -59,6 +59,9 @@ interface CandidateRow {
   /** Praise inflation is a trust risk — the split has to stay visible. */
   farmSeverity: string;
   cs10: boolean;
+  /** SPEC-0024: the two detectors added on already-cached data. */
+  flatline: boolean;
+  laneDiff: boolean;
   focus: string;
   kinds: string;
   severities: string;
@@ -84,6 +87,8 @@ function describeReport(
     farm: has("mid.farm"),
     farmSeverity: farmInsight?.severity ?? "—",
     cs10: has("laning.last-hits"),
+    flatline: has("mid.farm-flatline"),
+    laneDiff: has("laning.lane-cs-diff"),
     focus: report.focus?.metricId ?? "—",
     kinds: `${coaching}C/${report.insights.length - coaching}O`,
     severities: `${bySeverity("strength")}S/${bySeverity("major")}M/${bySeverity("minor")}m`,
@@ -227,6 +232,8 @@ try {
           farm: false,
           farmSeverity: "—",
           cs10: false,
+          flatline: false,
+          laneDiff: false,
           focus: "—",
           kinds: "—",
           severities: "—",
@@ -258,6 +265,8 @@ try {
   const s3Count = candidates.filter((c) => c.s3).length;
   const farmCount = candidates.filter((c) => c.farm).length;
   const cs10Count = candidates.filter((c) => c.cs10).length;
+  const flatlineCount = candidates.filter((c) => c.flatline).length;
+  const laneDiffCount = candidates.filter((c) => c.laneDiff).length;
   const withBenchmark = candidates.filter((c) => c.bench !== "none").length;
   const withBothBenchmarks = candidates.filter(
     (c) => c.bench === "both",
@@ -283,6 +292,8 @@ try {
       `farm:        ${farmCount} (${pct(farmCount, candidates.length)}) — ${pct(farmCount, withBenchmark)} of the reports that had a benchmark` +
         ` [${["major", "minor", "strength"].map((s) => `${s} ${candidates.filter((c) => c.farmSeverity === s).length}`).join(", ")}]`,
       `cs@10:       ${cs10Count} (${pct(cs10Count, candidates.length)})`,
+      `flatline:    ${flatlineCount} (${pct(flatlineCount, candidates.length)}) — ${pct(flatlineCount, withBenchmark)} of the reports that had a benchmark`,
+      `lane cs:     ${laneDiffCount} (${pct(laneDiffCount, candidates.length)})`,
       `observation-only: ${observationOnly}`,
     ].join("\n"),
   );

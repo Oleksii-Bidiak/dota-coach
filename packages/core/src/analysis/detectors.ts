@@ -1,3 +1,4 @@
+import { heroName } from "../domain/heroNames";
 import type { PlayerPerformance } from "../domain/match";
 import { bracketPairLabel, type Bracket, type Role } from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
@@ -36,6 +37,15 @@ export interface DetectorContext {
   enemyHeroIds?: readonly number[];
   /** One bracket pair up, for §3 comparison lessons; absent = top pair or unavailable. */
   higherBenchmark?: HeroBenchmark;
+  /**
+   * The enemy CORE sharing this player's lane (SPEC-0024 §B). Resolved by the
+   * analyzer, which is the only place that sees the whole match — the same
+   * pattern `attributedDeaths` and `enemyHeroIds` follow.
+   *
+   * Absent when the pairing is ambiguous: an unresolved role on either side, or
+   * two enemy cores in one lane after a swap. Silence beats a guessed opponent.
+   */
+  laneOpponent?: PlayerPerformance;
 }
 
 /**
@@ -287,6 +297,185 @@ export const farmSpeed: Detector = (player, ctx) => {
   };
 };
 
+/** A stall shorter than this is one lost fight, not a farming problem. */
+const MIN_FLATLINE_MINUTES = 4;
+/** Below this the bracket isn't farming either, so "behind" measures nothing. */
+const MIN_BRACKET_RATE = 3;
+/** Player gain as a share of the bracket's over the same window. */
+const FLATLINE_SHARE = 0.35;
+const FLATLINE_MAJOR_SHARE = 0.15;
+/** Deaths are named only when they plausibly account for the window. */
+const FLATLINE_DEATH_SHARE = 0.25;
+
+interface FlatlineWindow {
+  fromMinute: number;
+  toMinute: number;
+  playerGain: number;
+  bracketGain: number;
+}
+
+/**
+ * The longest window where the player's CS accrual fell far behind the
+ * bracket's over the SAME minutes (SPEC-0024 §A).
+ *
+ * Relative, not absolute, and that is the whole design: "CS stopped for four
+ * minutes" fires during every teamfight and permanently for supports. Measuring
+ * both sides across one window makes the trigger falsifiable, and the
+ * bracket-rate floor drops windows where nobody was farming.
+ *
+ * Picks the DEEPEST window (lowest share of the bracket's gain), with length as
+ * the tie-break. SPEC-0024 said longest-first; that is wrong and the spec
+ * records the correction. A player who stalls 12:00–16:00 and then farms at
+ * exactly the bracket rate still passes the threshold at 12:00–18:00, so
+ * longest-first reports a stall lasting two minutes longer than it did. Depth
+ * first reports 12:00–16:00, and a genuine eight-minute stall still wins on the
+ * tie-break because every sub-window shares its depth.
+ *
+ * Both edges must exist on both series — `benchmarkAtMinute` gives the exact
+ * minute or nothing, never the nearest.
+ */
+function worstFlatline(
+  series: readonly number[],
+  benchmark: HeroBenchmark | undefined,
+  lastMinute: number,
+): FlatlineWindow | undefined {
+  const csAt = (minute: number): number | undefined => series[minute];
+  const benchAt = (minute: number): number | undefined =>
+    benchmarkAtMinute(benchmark, minute)?.lastHits;
+
+  let best: FlatlineWindow | undefined;
+  for (let from = 0; from + MIN_FLATLINE_MINUTES <= lastMinute; from += 1) {
+    const playerFrom = csAt(from);
+    const benchFrom = benchAt(from);
+    if (playerFrom === undefined || benchFrom === undefined) continue;
+
+    for (let to = from + MIN_FLATLINE_MINUTES; to <= lastMinute; to += 1) {
+      const playerTo = csAt(to);
+      const benchTo = benchAt(to);
+      if (playerTo === undefined || benchTo === undefined) continue;
+
+      const span = to - from;
+      const bracketGain = benchTo - benchFrom;
+      if (bracketGain / span < MIN_BRACKET_RATE) continue;
+      const playerGain = playerTo - playerFrom;
+      if (playerGain > bracketGain * FLATLINE_SHARE) continue;
+
+      const share = playerGain / bracketGain;
+      const bestShare =
+        best === undefined ? Infinity : best.playerGain / best.bracketGain;
+      const bestSpan = best === undefined ? 0 : best.toMinute - best.fromMinute;
+      if (share < bestShare || (share === bestShare && span > bestSpan)) {
+        best = { fromMinute: from, toMinute: to, playerGain, bracketGain };
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Localizes a farm deficit in time — the thing tier-2 data exists for and the
+ * pipeline was not doing (SPEC-0024 §A).
+ *
+ * Observation, never coaching: knowing WHEN farm stalled does not explain why,
+ * and "farm better" is the banned generic. Deaths inside the window are named
+ * when they are frequent enough to plausibly account for it, because that is a
+ * fact from the same payload the player can check — but naming them is still
+ * not a prescription.
+ */
+export const farmFlatline: Detector = (player, ctx) => {
+  if (!isCore(ctx.role)) return undefined;
+  const series = player.lastHitsByMinute;
+  if (series === undefined) return undefined;
+
+  const lastMinute = Math.min(
+    comparisonMinute(ctx.durationSeconds),
+    series.length - 1,
+  );
+  const window = worstFlatline(series, ctx.benchmark, lastMinute);
+  if (window === undefined) return undefined;
+
+  const share = window.playerGain / window.bracketGain;
+  const m = detectorMessages[ctx.locale ?? "en"];
+  const fromSeconds = window.fromMinute * 60;
+  const toSeconds = window.toMinute * 60;
+
+  // Deaths, not dead TIME: `timeDead` exists in the STRATZ schema but we have
+  // never fetched it, and estimating a respawn timer would be fabrication.
+  const deathsInWindow = (player.deathTimes ?? []).filter(
+    (t) => t >= fromSeconds && t <= toSeconds,
+  );
+  const span = window.toMinute - window.fromMinute;
+  const namesDeaths = deathsInWindow.length / span >= FLATLINE_DEATH_SHARE;
+
+  return {
+    insight: {
+      id: "mid.farm-flatline",
+      phase: "mid",
+      severity: share <= FLATLINE_MAJOR_SHARE ? "major" : "minor",
+      kind: "observation",
+      title: m.farmFlatlineTitle,
+      evidence: m.farmFlatlineEvidence(
+        formatMatchClock(fromSeconds),
+        formatMatchClock(toSeconds),
+        window.playerGain,
+        Math.round(window.bracketGain),
+        namesDeaths
+          ? deathsInWindow.map((t) => formatMatchClock(t))
+          : undefined,
+      ),
+      metric: {
+        value: window.playerGain,
+        benchmark: Math.round(window.bracketGain),
+        unit: "cs",
+      },
+      timestamps: namesDeaths ? deathsInWindow : [],
+    },
+  };
+};
+
+/** Below this a lane difference is noise; both directions use the same bar. */
+const MIN_LANE_CS_GAP = 15;
+const MAJOR_LANE_CS_GAP = 30;
+
+/**
+ * Last hits at 10:00 against the player's actual lane opponent (SPEC-0024 §B).
+ *
+ * A stronger reference than a bracket average — same game, same patch, same
+ * draft — and free, since every player's series is already mapped and only the
+ * report player's was read. The pairing is resolved by the analyzer and absent
+ * when ambiguous; this detector never guesses who was in the lane.
+ */
+export const laneCsDiff: Detector = (player, ctx) => {
+  if (!isCore(ctx.role)) return undefined;
+  const opponent = ctx.laneOpponent;
+  const mine = player.lastHitsAtTen;
+  const theirs = opponent?.lastHitsAtTen;
+  if (opponent === undefined || mine === undefined || theirs === undefined) {
+    return undefined;
+  }
+
+  const gap = mine - theirs;
+  if (Math.abs(gap) < MIN_LANE_CS_GAP) return undefined;
+
+  const m = detectorMessages[ctx.locale ?? "en"];
+  let severity: CoachInsight["severity"];
+  if (gap > 0) severity = "strength";
+  else severity = gap <= -MAJOR_LANE_CS_GAP ? "major" : "minor";
+
+  return {
+    insight: {
+      id: "laning.lane-cs-diff",
+      phase: "laning",
+      severity,
+      kind: "observation",
+      title: gap > 0 ? m.laneCsDiffTitleAhead : m.laneCsDiffTitleBehind,
+      evidence: m.laneCsDiffEvidence(mine, theirs, heroName(opponent.heroId)),
+      metric: { value: mine, benchmark: theirs, unit: "cs" },
+      timestamps: [],
+    },
+  };
+};
+
 /**
  * Deaths up to `minute`, or undefined when we cannot know them honestly.
  * Exact from `deathTimes`; without it the whole-game total is only usable when
@@ -501,9 +690,23 @@ export const supportVision: Detector = (player, ctx) => {
 export const DETECTORS: readonly Detector[] = [
   laningDeaths,
   laningLastHits,
+  laneCsDiff,
   farmSpeed,
+  farmFlatline,
   deathsTotal,
   killParticipation,
   supportVision,
   impHeadline,
 ];
+
+/**
+ * `farmSpeed` and `farmFlatline` measure the same deficit; the flatline just
+ * knows WHEN. Shipping both would say it twice, so the more specific one wins —
+ * the rule §2 matchup cards already use over the generic §1 action.
+ */
+export function dropRedundantFarmFinding(findings: Finding[]): Finding[] {
+  if (!findings.some((f) => f.insight.id === "mid.farm-flatline")) {
+    return findings;
+  }
+  return findings.filter((f) => f.insight.id !== "mid.farm");
+}

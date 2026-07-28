@@ -6,11 +6,12 @@ import type { Locale } from "../i18n/locale";
 import type { HeroBenchmark } from "./benchmark";
 import {
   DETECTORS,
+  dropRedundantFarmFinding,
   IMP_INSIGHT_ID,
   type DetectorContext,
   type Finding,
 } from "./detectors";
-import { attributeDeaths } from "./lessons/deathAttribution";
+import { assignedLane, attributeDeaths } from "./lessons/deathAttribution";
 import { formatMatchClock } from "./phases";
 
 export interface AnalyzeMatchInput {
@@ -109,10 +110,13 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
       .filter((p) => p.isRadiant !== player.isRadiant)
       .map((p) => p.heroId),
     higherBenchmark,
+    laneOpponent: laneOpponentOf(player, match, role),
   };
 
-  const findings = DETECTORS.map((detect) => detect(player, ctx)).filter(
-    (f): f is Finding => f !== undefined,
+  const findings = dropRedundantFarmFinding(
+    DETECTORS.map((detect) => detect(player, ctx)).filter(
+      (f): f is Finding => f !== undefined,
+    ),
   );
 
   // A positive IMP does not settle the "every report leads with something
@@ -152,6 +156,35 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     insights,
     focus,
   };
+}
+
+/** Roles whose creep score is the measure of a lane — supports are not. */
+const CORE_ROLES: readonly Role[] = ["pos1", "pos2", "pos3"];
+
+/**
+ * The enemy core sharing this player's lane (SPEC-0024 §B).
+ *
+ * Pairs by the SAME lane assignment the §1 rotation rule uses, so the two can
+ * never disagree about who stood where. Exactly one match qualifies or the
+ * answer is nothing: zero means an unresolved role somewhere, two means a swap,
+ * and both are the ambiguity SPEC-0005 chose silence over.
+ */
+function laneOpponentOf(
+  player: PlayerPerformance,
+  match: Match,
+  role: Role,
+): PlayerPerformance | undefined {
+  const lane = assignedLane(role, player.isRadiant);
+  if (lane === undefined) return undefined;
+
+  const candidates = match.players.filter(
+    (other) =>
+      other.isRadiant !== player.isRadiant &&
+      other.role !== undefined &&
+      CORE_ROLES.includes(other.role) &&
+      assignedLane(other.role, other.isRadiant) === lane,
+  );
+  return candidates.length === 1 ? candidates[0] : undefined;
 }
 
 /**

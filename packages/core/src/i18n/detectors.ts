@@ -52,6 +52,25 @@ export interface DetectorMessages {
     sample: number,
     deltaPct: number,
   ) => string;
+  farmFlatlineTitle: string;
+  /**
+   * Localizes the deficit in time — the whole point of SPEC-0024. `deathClocks`
+   * is present only when deaths were frequent enough in the window to
+   * plausibly account for it; it names WHEN they happened, never how long the
+   * player stayed dead (`timeDead` is not a field we fetch, and estimating a
+   * respawn timer would be fabrication).
+   */
+  farmFlatlineEvidence: (
+    from: string,
+    to: string,
+    playerGain: number,
+    bracketGain: number,
+    deathClocks: string[] | undefined,
+  ) => string;
+  laneCsDiffTitleAhead: string;
+  laneCsDiffTitleBehind: string;
+  /** Both numbers plus the opponent's hero — the reference is a real player. */
+  laneCsDiffEvidence: (mine: number, theirs: number, hero: string) => string;
   deathsTitleStrength: string;
   deathsTitleDeficit: string;
   /**
@@ -118,6 +137,15 @@ const en: DetectorMessages = {
     `${lastHits} last hits at ${clock} vs ~${bench} for the ${pairLabel}` +
     `${role === undefined ? "" : ` ${role}`} pool on this hero ` +
     `(${role === undefined ? "all roles, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
+  farmFlatlineTitle: "Your farm stalled for a stretch",
+  farmFlatlineEvidence: (from, to, playerGain, bracketGain, deathClocks) =>
+    `${from}–${to}: ${playerGain} last hits, vs ~${bracketGain} for your bracket ` +
+    `over the same minutes` +
+    `${deathClocks === undefined ? "" : ` — you died at ${deathClocks.join(", ")}`}.`,
+  laneCsDiffTitleAhead: "You won the lane on creeps",
+  laneCsDiffTitleBehind: "You lost the lane on creeps",
+  laneCsDiffEvidence: (mine, theirs, hero) =>
+    `${mine} cs@10 against ${theirs} for ${hero}, your lane opponent.`,
   deathsTitleStrength: "You gave the enemy very little",
   deathsTitleDeficit: "Deaths fed the enemy's tempo",
   deathsEvidence: (deaths, bench, bracket, clock, total) =>
@@ -174,6 +202,15 @@ const uk: DetectorMessages = {
     `${lastHits} ластхітів на ${clock} проти ~${bench} у пулі ${pairLabel}` +
     `${role === undefined ? "" : ` ${role}`} на цьому герої ` +
     `(${role === undefined ? "усі ролі, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
+  farmFlatlineTitle: "Фарм провалився на відрізку",
+  farmFlatlineEvidence: (from, to, playerGain, bracketGain, deathClocks) =>
+    `${from}–${to}: ${playerGain} ${lastHitsUk(playerGain)} проти ~${bracketGain} ` +
+    `у твоєму брекеті за ті самі хвилини` +
+    `${deathClocks === undefined ? "" : ` — смерті на ${deathClocks.join(", ")}`}.`,
+  laneCsDiffTitleAhead: "Ти виграв лінію по крипах",
+  laneCsDiffTitleBehind: "Ти програв лінію по крипах",
+  laneCsDiffEvidence: (mine, theirs, hero) =>
+    `${mine} cs@10 проти ${theirs} у ${hero} — твого опонента по лінії.`,
   deathsTitleStrength: "Ти віддав ворогу дуже мало",
   deathsTitleDeficit: "Смерті годували темп ворога",
   deathsEvidence: (deaths, bench, bracket, clock, total) =>

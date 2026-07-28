@@ -355,3 +355,87 @@ describe("analyzeMatch — Ukrainian locale (SPEC-0007)", () => {
     expect(note?.evidence).toContain("бенчмарки брекету");
   });
 });
+
+describe("analyzeMatch — SPEC-0024 CS-series detectors", () => {
+  /** A target whose farm flatlines 12:00–16:00, with a lane opponent to compare. */
+  function matchWithStall(enemyRoles: (string | undefined)[]) {
+    const target = makePlayer({
+      lastHitsAtTen: 30,
+      lastHitsByMinute: Array.from({ length: 46 }, (_, minute) =>
+        minute <= 12 ? minute * 6 : minute <= 16 ? 72 : 72 + (minute - 16) * 6,
+      ),
+    });
+    const match = makeMatch(target);
+    // makeMatch's enemies carry no role, so the pairing is opt-in per test.
+    const enemies = match.players.filter(
+      (p) => p.isRadiant !== target.isRadiant,
+    );
+    enemies.forEach((enemy, index) => {
+      const role = enemyRoles[index];
+      if (role !== undefined) {
+        Object.assign(enemy, { role, lastHitsAtTen: 55 });
+      }
+    });
+    return match;
+  }
+
+  function analyze(match: ReturnType<typeof makeMatch>) {
+    return analyzeMatch({
+      match,
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+  }
+
+  it("keeps only the flatline when the generic farm finding says the same thing", () => {
+    const report = analyze(matchWithStall([]));
+    const ids = report.insights.map((i) => i.id);
+    expect(ids).toContain("mid.farm-flatline");
+    expect(ids).not.toContain("mid.farm");
+  });
+
+  it("pairs a pos1 with the enemy offlaner and reports the cs gap", () => {
+    // Target is radiant pos1 → bottom lane; the enemy pos3 is bottom for dire.
+    const report = analyze(matchWithStall(["pos3"]));
+    const laneDiff = report.insights.find(
+      (i) => i.id === "laning.lane-cs-diff",
+    );
+    expect(laneDiff?.evidence).toContain("30");
+    expect(laneDiff?.evidence).toContain("55");
+  });
+
+  it("stays silent when two enemy cores share the lane after a swap", () => {
+    // pos1 and pos3 for dire both sit in the radiant-pos1 lane assignment only
+    // if they share it; here pos3 and a second pos3-equivalent do.
+    const match = matchWithStall([
+      "pos3",
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    const enemies = match.players.filter((p) => !p.isRadiant);
+    Object.assign(enemies[1]!, { role: "pos3", lastHitsAtTen: 60 });
+    const report = analyze(match);
+    expect(report.insights.map((i) => i.id)).not.toContain(
+      "laning.lane-cs-diff",
+    );
+  });
+
+  it("passes the lesson gate in both locales with the new insights present", () => {
+    for (const locale of ["en", "uk"] as const) {
+      const report = analyzeMatch({
+        match: matchWithStall(["pos3"]),
+        steamAccountId: TARGET_STEAM_ID,
+        bracket: "legend",
+        role: "pos1",
+        benchmark: makeBenchmark(),
+        locale,
+      });
+      expect(report.insights.map((i) => i.id)).toContain("mid.farm-flatline");
+      expect(validateReportLessonGate(report).violations).toEqual([]);
+    }
+  });
+});

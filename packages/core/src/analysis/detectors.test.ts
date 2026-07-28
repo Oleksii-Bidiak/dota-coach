@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 
+import type { PlayerPerformance } from "../domain/match";
+
 import {
   type DetectorContext,
   type Finding,
   deathsTotal,
+  farmFlatline,
   farmSpeed,
   impHeadline,
   killParticipation,
+  laneCsDiff,
   laningDeaths,
   laningLastHits,
   supportVision,
@@ -491,5 +495,218 @@ describe("supportVision", () => {
       supportVision(makePlayer({ observerWardsPlaced: 2 }), makeCtx()),
     ).toBeUndefined();
     expect(supportVision(makePlayer(), asSupport)).toBeUndefined();
+  });
+});
+
+/**
+ * A cumulative CS series that stalls between two minutes and otherwise tracks
+ * `rate` per minute. Built here rather than in fixtures.ts because the stall is
+ * the variable under test — a shared fixture would hide it.
+ */
+function seriesWithStall(
+  stallFrom: number,
+  stallTo: number,
+  rate = 6,
+  length = 46,
+): number[] {
+  return Array.from({ length }, (_, minute) => {
+    if (minute <= stallFrom) return minute * rate;
+    if (minute <= stallTo) return stallFrom * rate;
+    return stallFrom * rate + (minute - stallTo) * rate;
+  });
+}
+
+describe("farmFlatline", () => {
+  // Bracket default is linear to 220 by 35:00 ≈ 6.29 cs/min, comfortably above
+  // the "was anyone farming" floor.
+  it("localizes a stall in time and names it as a clock range", () => {
+    const player = makePlayer({ lastHitsByMinute: seriesWithStall(12, 16) });
+    const insight = farmFlatline(player, makeCtx())?.insight;
+    expect(insight?.id).toBe("mid.farm-flatline");
+    expect(insight?.severity).toBe("major");
+    expect(insight?.kind).toBe("observation");
+    expect(insight?.evidence).toContain("12:00");
+    expect(insight?.evidence).toContain("16:00");
+  });
+
+  it("reports the stall's real end, not a longer window that still passes", () => {
+    // After 16:00 this player farms at exactly the bracket rate, so 12:00–18:00
+    // also clears the threshold. Reporting it would claim a stall two minutes
+    // longer than the one that happened.
+    const player = makePlayer({ lastHitsByMinute: seriesWithStall(12, 16) });
+    expect(farmFlatline(player, makeCtx())?.insight.evidence).not.toContain(
+      "18:00",
+    );
+  });
+
+  it("takes the longer window when two stalls are equally deep", () => {
+    const player = makePlayer({ lastHitsByMinute: seriesWithStall(12, 20) });
+    const evidence = farmFlatline(player, makeCtx())?.insight.evidence;
+    expect(evidence).toContain("12:00");
+    expect(evidence).toContain("20:00");
+  });
+
+  it("stays silent on a brief dip the player farms straight back out of", () => {
+    // Flat 12:00–14:00, then recovering faster than the bracket. Every
+    // four-minute window containing the dip also contains enough recovery to
+    // clear the threshold, so nothing is reported — which is what the minimum
+    // window is for: two lost minutes are a fight, not a farming problem.
+    const player = makePlayer({
+      lastHitsByMinute: Array.from({ length: 46 }, (_, minute) =>
+        minute <= 12 ? minute * 6 : minute <= 14 ? 72 : 72 + (minute - 14) * 12,
+      ),
+    });
+    expect(farmFlatline(player, makeCtx())).toBeUndefined();
+  });
+
+  it("never reports a window shorter than the minimum, whatever the shape", () => {
+    // A three-minute stall still fires — gaining 6 where the bracket gains 25
+    // is a real deficit — but the window it names is four minutes wide, so the
+    // number in the report always describes at least that much game.
+    const player = makePlayer({
+      lastHitsByMinute: Array.from({ length: 46 }, (_, minute) =>
+        minute <= 12 ? minute * 6 : minute <= 15 ? 72 : 72 + (minute - 15) * 6,
+      ),
+    });
+    const evidence = farmFlatline(player, makeCtx())?.insight.evidence ?? "";
+    const [from, to] = evidence
+      .slice(0, evidence.indexOf(":", evidence.indexOf("–")) + 3)
+      .split("–")
+      .map((clock) => Number(clock.split(":")[0]));
+    expect(to! - from!).toBeGreaterThanOrEqual(4);
+  });
+
+  it("stays silent when the bracket was not farming either", () => {
+    const player = makePlayer({ lastHitsByMinute: seriesWithStall(12, 16) });
+    // 35 cs by 35:00 = 1 cs/min, under the floor: "behind" measures nothing.
+    const ctx = makeCtx({
+      benchmark: makeBenchmark({
+        minutes: makeBenchmarkMinutes({ lastHitsAt35: 35 }),
+      }),
+    });
+    expect(farmFlatline(player, ctx)).toBeUndefined();
+  });
+
+  it("never judges a support on creeps, and never invents a series", () => {
+    const player = makePlayer({ lastHitsByMinute: seriesWithStall(12, 16) });
+    expect(farmFlatline(player, makeCtx({ role: "pos5" }))).toBeUndefined();
+    expect(
+      farmFlatline(makePlayer({ lastHitsByMinute: undefined }), makeCtx()),
+    ).toBeUndefined();
+  });
+
+  it("stays silent without a benchmark to compare the window against", () => {
+    const player = makePlayer({ lastHitsByMinute: seriesWithStall(12, 16) });
+    expect(
+      farmFlatline(player, makeCtx({ benchmark: undefined })),
+    ).toBeUndefined();
+  });
+
+  it("names deaths inside the window when they are frequent enough", () => {
+    const player = makePlayer({
+      lastHitsByMinute: seriesWithStall(12, 16),
+      deathTimes: [800, 900], // 13:20 and 15:00 — 2 deaths over a 4-minute window
+    });
+    const insight = farmFlatline(player, makeCtx())?.insight;
+    expect(insight?.evidence).toContain("13:20");
+    expect(insight?.timestamps).toEqual([800, 900]);
+  });
+
+  it("does not mention deaths that fall outside the window", () => {
+    const player = makePlayer({
+      lastHitsByMinute: seriesWithStall(12, 16),
+      deathTimes: [250, 2000],
+    });
+    const insight = farmFlatline(player, makeCtx())?.insight;
+    expect(insight?.timestamps).toEqual([]);
+    expect(insight?.evidence).not.toContain("4:10");
+  });
+
+  it("emits no advice in either locale", () => {
+    const player = makePlayer({ lastHitsByMinute: seriesWithStall(12, 16) });
+    for (const locale of ["en", "uk"] as const) {
+      const insight = farmFlatline(player, makeCtx({ locale }))?.insight;
+      const text =
+        `${insight?.title ?? ""} ${insight?.evidence ?? ""}`.toLowerCase();
+      for (const phrase of OBSERVATION_ADVICE_BLACKLIST) {
+        expect(text).not.toContain(phrase);
+      }
+    }
+  });
+});
+
+describe("laneCsDiff", () => {
+  const opponent = (lastHitsAtTen: number | undefined): PlayerPerformance =>
+    makePlayer({
+      steamAccountId: 999,
+      heroId: 14,
+      isRadiant: false,
+      lastHitsAtTen,
+    });
+
+  it("compares cs@10 against the real lane opponent, not a bracket average", () => {
+    const insight = laneCsDiff(
+      makePlayer({ lastHitsAtTen: 30 }),
+      makeCtx({ laneOpponent: opponent(52) }),
+    )?.insight;
+    expect(insight?.id).toBe("laning.lane-cs-diff");
+    expect(insight?.severity).toBe("minor"); // 22 behind — under the major bar
+    expect(insight?.evidence).toContain("30");
+    expect(insight?.evidence).toContain("52");
+    expect(insight?.evidence).toContain("Pudge"); // heroId 14
+  });
+
+  it("escalates to major only when the lane was truly lost", () => {
+    expect(
+      laneCsDiff(
+        makePlayer({ lastHitsAtTen: 20 }),
+        makeCtx({ laneOpponent: opponent(55) }),
+      )?.insight.severity,
+    ).toBe("major"); // 35 behind
+  });
+
+  it("calls a clear win a strength", () => {
+    expect(
+      laneCsDiff(
+        makePlayer({ lastHitsAtTen: 60 }),
+        makeCtx({ laneOpponent: opponent(30) }),
+      )?.insight.severity,
+    ).toBe("strength");
+  });
+
+  it("stays silent on a gap too small to mean anything", () => {
+    expect(
+      laneCsDiff(
+        makePlayer({ lastHitsAtTen: 45 }),
+        makeCtx({ laneOpponent: opponent(38) }),
+      ),
+    ).toBeUndefined();
+  });
+
+  it("stays silent when the pairing or either number is missing", () => {
+    expect(
+      laneCsDiff(makePlayer({ lastHitsAtTen: 30 }), makeCtx()),
+    ).toBeUndefined();
+    expect(
+      laneCsDiff(
+        makePlayer({ lastHitsAtTen: undefined }),
+        makeCtx({ laneOpponent: opponent(52) }),
+      ),
+    ).toBeUndefined();
+    expect(
+      laneCsDiff(
+        makePlayer({ lastHitsAtTen: 30 }),
+        makeCtx({ laneOpponent: opponent(undefined) }),
+      ),
+    ).toBeUndefined();
+  });
+
+  it("never judges a support on creeps", () => {
+    expect(
+      laneCsDiff(
+        makePlayer({ lastHitsAtTen: 30 }),
+        makeCtx({ role: "pos5", laneOpponent: opponent(52) }),
+      ),
+    ).toBeUndefined();
   });
 });

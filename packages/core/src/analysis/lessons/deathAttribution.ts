@@ -41,8 +41,12 @@ export const ROTATION_CUTOFF_SECONDS = 900;
  * lane is bottom, Dire safe lane is top; supports lane with their cores.
  * Derived from position + side — no vendor lane field needed. Undefined when
  * the role is unresolved (never guess).
+ *
+ * Exported for SPEC-0024's lane-opponent comparison, which must pair players by
+ * the SAME rule the rotation flag uses. A second copy of this table is how the
+ * two silently disagree about who was in which lane.
  */
-function assignedLane(
+export function assignedLane(
   role: Role | undefined,
   isRadiant: boolean,
 ): "top" | "mid" | "bottom" | undefined {

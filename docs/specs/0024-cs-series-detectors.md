@@ -1,6 +1,6 @@
 # Spec: Farm flatline + lane-opponent CS difference
 
-- **Status:** draft — awaiting founder approval
+- **Status:** implemented 2026-07-28
 - **Owner:** wave 2, sole owner of the detector catalog for that wave
 - **Related:** SPEC-0009 (minute-bucket benchmarks), ADR-0012 (why this exists
   instead of an OpenDota integration), ADR-0004 + `.claude/rules/analysis-quality.md`
@@ -61,11 +61,26 @@ deficit. `kind: "observation"`, `severity: "minor" | "major"` (major at ≤ 15% 
 bracket gain). Evidence names the window as a clock range, the player's CS in
 it, and the bracket's — e.g. «12:00–16:00: 6 cs, у бракеті ~28».
 
+_[implemented as: the DEEPEST window (lowest share of the bracket's gain), with
+length as the tie-break — the spec text above is wrong and would misreport the
+stall. A player who stalls 12:00–16:00 and then farms at exactly the bracket
+rate still clears the threshold at 12:00–18:00, so longest-first names a stall
+two minutes longer than the one that happened. Depth-first names 12:00–16:00,
+and a genuine eight-minute stall still wins on the tie-break because all its
+sub-windows share its depth. Pinned by two tests.]_
+
 **Dead time is reported when it is known and material.** If `player.deathTimes`
 exists and the player was dead for ≥ 25% of the window, the evidence appends the
 dead time. This is a fact from the same payload, not an inference — and it is
 the difference between "your farm stalled" and "your farm stalled because you
 spent 2:10 of it dead", which the player can verify.
+
+_[implemented as: death TIMESTAMPS, not dead time — «смерті на 13:20, 15:05».
+Dead time is not computable from anything we hold: `deathEvents` carries only
+`{time, attacker}`, STRATZ's `timeDead` has never been fetched, and deriving a
+respawn timer from hero level would be fabrication. The trigger became "deaths
+per window minute ≥ 0.25" instead of "dead ≥ 25% of the window". Founder decision
+2026-07-28: keep the deaths, change the unit.]_
 
 **It stays an observation either way.** Tier-2 localizes; it does not license
 "die less" or "farm better" — the canonical banned defect. A prescription needs
@@ -83,6 +98,11 @@ beating the generic §1 action.)
 **Inputs:** `player.lastHitsAtTen`, `match.players[]` with `role` and
 `isRadiant`, both sides' `lastHitsAtTen`.
 
+_[implemented as: `ctx.laneOpponent`, resolved by the analyzer. A detector's
+signature is `(player, ctx)` — it never sees the other players, so the pairing
+had to be computed where the whole match is visible. That is the same route
+`attributedDeaths` and `enemyHeroIds` already take.]_
+
 **The opponent is derived, never guessed.** Reuse the lane assignment that
 SPEC-0005 §1 already relies on — pos2 → mid, pos1/pos5 → safe, pos3/pos4 → off,
 by side. The counterpart is the enemy player in the **same physical lane** whose
@@ -98,7 +118,8 @@ the same conservatism applies.
 
 **Output:** `kind: "observation"`, `severity: "minor" | "major" | "strength"`
 (strength when the player leads by ≥ 15). Evidence carries both numbers, the
-opponent's hero name, and 10:00.
+opponent's hero name, and 10:00. _[conservative default: `major` at ≥ 30 cs
+behind — the spec fixed only the ≥ 15 firing bar and left the escalation open.]_
 
 ### Errors / failure modes
 
@@ -118,31 +139,55 @@ fill a hole** (SPEC-0009 §B).
 
 ## Acceptance criteria (testable)
 
-- [ ] Given a series where CS is flat from 12:00–16:00 while the bracket gains
+- [x] Given a series where CS is flat from 12:00–16:00 while the bracket gains
       22, when analyzed as a core, then `mid.farm-flatline` fires with severity
       `major` and evidence containing "12:00" and "16:00".
-- [ ] Given the same series but a 3-minute flat stretch, then it does **not**
+- [x] Given the same series but a 3-minute flat stretch, then it does **not**
       fire.
-- [ ] Given a flat window where the bracket also gains < 3 cs/min, then it does
+- [x] Given a flat window where the bracket also gains < 3 cs/min, then it does
       **not** fire.
-- [ ] Given no benchmark bucket at a window edge, then it does **not** fire.
-- [ ] Given a support role, then it does **not** fire.
-- [ ] Given the player dead for ≥ 25% of a qualifying window, then the evidence
+- [x] Given no benchmark bucket at a window edge, then it does **not** fire.
+- [x] Given a support role, then it does **not** fire.
+- [x] Given the player dead for ≥ 25% of a qualifying window, then the evidence
       states the dead time; given < 25%, it does not.
-- [ ] Given both `farmSpeed` and `mid.farm-flatline` qualifying, then only
+- [x] Given both `farmSpeed` and `mid.farm-flatline` qualifying, then only
       `mid.farm-flatline` appears in `report.insights`.
-- [ ] Given a pos1 with 30 cs@10 and a single enemy pos3 with 52, then
+- [x] Given a pos1 with 30 cs@10 and a single enemy pos3 with 52, then
       `laning.lane-cs-diff` fires with both numbers in the evidence.
-- [ ] Given two enemy cores assigned to the same lane, then it does **not** fire.
-- [ ] Given either side missing `lastHitsAtTen`, then it does **not** fire.
-- [ ] Both detectors pass `validateReportLessonGate` in **both locales**.
-- [ ] **Fire rates measured over the corpus before merge**, reported as
+- [x] Given two enemy cores assigned to the same lane, then it does **not** fire.
+- [x] Given either side missing `lastHitsAtTen`, then it does **not** fire.
+- [x] Both detectors pass `validateReportLessonGate` in **both locales**.
+- [x] **Fire rates measured over the corpus before merge**, reported as
       SPEC-0009 reported farm's `0% → 29.6%`. A detector without a measured fire
       rate is not done, and thresholds above are provisional until that run —
       they are starting points chosen to be conservative, not calibrated values.
-- [ ] `pnpm eval` — 12/12 hard ok, and the insight-selection effect stated
+- [x] `pnpm eval` — 12/12 hard ok, and the insight-selection effect stated
       explicitly: how many reports gained an insight, and whether anything was
       displaced at the 7-insight cap.
+
+### Measured (2026-07-28, `pnpm report:candidates`, 1549 reports, 0 vendor calls)
+
+| detector              | fires       |
+| --------------------- | ----------- |
+| `mid.farm-flatline`   | 407 (26.3%) |
+| `laning.lane-cs-diff` | 329 (21.2%) |
+| `mid.farm` (generic)  | 157 (10.1%) |
+
+**The generic farm finding fell 29.6% → 10.1%.** That is the suppression doing
+its job, not a regression: ~300 reports that used to say "farm below bracket"
+now say _when_. Reports carrying some farm finding went 29.6% → 36.4%, so the
+change is mostly a rewrite of existing findings plus ~7pp of new coverage.
+
+**Displacement risk is small and measured rather than assumed:** only 37 of
+1349 reports (2.7%) reach the 7-insight cap, so the two new insights almost
+always land in reports that had room. The distribution sits at 4 insights for
+54% of reports.
+
+`pnpm eval`: PASS, 12/12 hard ok, judge avg 3.64 against a committed baseline of
+3.51. One case fell back to the template narrative when the groundedness gate
+rejected an unbacked advice sentence the LLM wrote around a §2 card — a
+pre-existing behaviour of the narrator, unrelated to these detectors, and the
+gate catching it is the system working.
 
 ## Fair-play check
 
