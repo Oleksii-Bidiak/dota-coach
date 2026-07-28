@@ -27,6 +27,10 @@ services).
   tracking, dashboards/admin UI (psql + the script suffice for 10
   testers), error-event capture (server logs already have it), event
   schema versioning.
+  _[addendum 2026-07-28, SPEC-0011: an admin page now reads these totals.
+  The reasoning above holds while the operator has a checkout open; it stops
+  holding once the app is deployed and psql is not to hand. The script is
+  unchanged and stays the source of truth for the numbers.]_
 
 ## Behaviour (the contract)
 

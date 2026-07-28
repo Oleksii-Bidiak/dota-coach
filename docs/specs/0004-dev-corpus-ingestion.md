@@ -28,6 +28,11 @@ P1, post-beta-start. The CLI contract below is unchanged; the `--public` and
 - **In:** an operator CLI (`pnpm corpus:ingest`, lives in `apps/api`
   scripts — NOT a public endpoint), three cohort modes, provenance labels,
   resumability, budget integration, a `corpus:stats` summary command.
+  _[addendum 2026-07-28, SPEC-0011: the ingest also gained a non-public
+  endpoint behind the `OPERATOR_TOKEN` secret, single-flight, and unable to
+  raise the per-run call ceiling. The rule above said NOT PUBLIC and that is
+  still true — it is not being bent. The CLI stays and remains the fallback
+  for when the deploy is down.]_
 - **Out:** any user-facing feature; scheduled/automatic runs; derived
   feature tables (analysis reads raw jsonb, per ADR-0006); OpenDota parsed
   time-series requests (P2 item); per-minute rate limiter (ADR-0007
