@@ -92,8 +92,13 @@ pnpm corpus:ingest -- --high-mmr --count N    # Immortal etalon (STRATZ ladder)
 pnpm corpus:stats         # corpus size per cohort + recent vendor-call usage
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
-pnpm report:candidates    # golden-set candidate table — runs composeReport
-                          # offline over the corpus, 0 vendor calls
+pnpm report:candidates    # golden-set candidate table + detector fire rates —
+                          # runs composeReport offline over the corpus, 0 vendor
+                          # calls; --pooled reads benchmarks role-blind (A/B)
+pnpm benchmarks:warm -- --account <steam32>
+                          # fill the benchmarks cache for a corpus (budgeted,
+                          # sequential) — required after a benchmark-query
+                          # change, see docs/RUNBOOK.md §4a
 ```
 
 Always run `pnpm lint` and `pnpm test` before declaring a task done.

@@ -156,6 +156,11 @@ lesson text never survives in the prose; a violation in prod is a code bug,
 but the user never sees a broken report or an unbacked prescription.
 Accepted trade-off: dropping insights can leave the report below the
 SPEC-0001 floor — honesty beats padding.]_
+_[two of those ten emitters are gone since 2026-07-28 (SPEC-0009): `mid.gpm`
+is now `mid.farm` and compares last hits at a match minute, and `mid.xpm`
+(xpDevelopment) was deleted — neither GPM nor XPM exists in the benchmark
+payload, so both had been silent since the day they were written. Ten
+emitters, eight today.]_
 
 ### Prompts / narrative
 

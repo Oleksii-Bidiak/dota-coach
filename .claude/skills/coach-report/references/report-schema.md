@@ -45,8 +45,13 @@ interface GameFocus {
 ```
 
 `metricId` vocabulary (extend deliberately): `deaths` · `csAtTen` ·
-`killParticipation` · `gpm` · `xpm` · `laningDeaths` (deaths before 10:00) ·
+`killParticipation` · `gpm` · `laningDeaths` (deaths before 10:00) ·
 `wardsPer10`.
+
+`xpm` left the vocabulary on 2026-07-28 (SPEC-0009): STRATZ publishes no XPM
+field and no player-side XP series exists, so nothing could ever emit or track
+it. `gpm` stays although no detector emits it any more — reports saved before
+that date carry it and must keep tracking.
 
 What SPEC-0006 does with each (two different mechanisms — don't conflate them):
 
@@ -55,9 +60,9 @@ What SPEC-0006 does with each (two different mechanisms — don't conflate them)
 | Stat deltas          | `deaths` · `csAtTen` · `killParticipation` | Whatever is already stored — a metric without data is omitted.                                                                                                   |
 | Focus follow-through | the above + `laningDeaths` · `gpm`         | `deaths`/`gpm` sit on the summary row; the other three need the deep match payload, which is fetched for the games the focus is judged on (cap 20, cache-first). |
 
-`xpm` and `wardsPer10` are **not derivable from stored history yet**: a focus on
-either reports `insufficient-data` indefinitely, with the reason in
-`dataCoverage`. Adding one means giving it a derivation first.
+`wardsPer10` is **not derivable from stored history yet**: a focus on it reports
+`insufficient-data` indefinitely, with the reason in `dataCoverage`. Adding it
+means giving it a derivation first.
 
 ## Report
 

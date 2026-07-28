@@ -191,6 +191,16 @@ inventing it would be dead code.]_
   (adjacent pairs are often within noise; "5.2 vs 5.2" is banal filler per
   analysis-quality). Sample sizes print без thousands separators (n=20660)
   so the groundedness gate's number tracing survives LLM rephrasing.]_
+  _[amended 2026-07-28 by SPEC-0009 §E: the aggregate turned out to be a
+  minute series, so "total deaths" above was comparing a whole game against
+  the pool's average **at minute 35** — a 47-minute game lost by definition.
+  Both sides are now read at the same match minute, and the sample size is
+  that minute's bucket rather than a whole-pool figure. A third guard joins
+  the two above: (c) POOL SYMMETRY — silent unless both pools are the same
+  kind of population (both role-filtered on the same role, or both pooled),
+  because a role-filtered own pool against an all-roles higher pool would put
+  two different populations in one sentence. Measured cost of (c) on the
+  1549-game corpus: 210 lessons instead of 215.]_
 
 ### §4 Cross-match death patterns (founder's ask)
 

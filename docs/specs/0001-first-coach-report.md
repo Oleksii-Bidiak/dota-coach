@@ -118,12 +118,13 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
       _(Amended by SPEC-0003, 2026-07-12: "exactly one `nextGameFocus`" is now
       "at most one `focus: GameFocus`" — a thin-data report with no measurable
       target honestly ships without a focus; the rest stands as verified.)_
-- [x] Benchmarks compare the player to their **own bracket-pair and hero** (a
-      Legend player vs the Legend+Ancient pool on the same hero — per-medal
-      granularity doesn't exist upstream, see the ADR-0005 addendum).
-      Role-filtering is not yet implemented (STRATZ `positionIds` is available;
-      ADR-0005 follow-up). _(verified: `analyzeMatch` rejects
-      cross-bracket/cross-hero benchmarks)_
+- [x] Benchmarks compare the player to their **own bracket-pair, hero, role and
+      match minute** (a Legend pos3 at 35:00 vs the Legend+Ancient pos3 pool on
+      the same hero at minute 35 — per-medal granularity doesn't exist upstream,
+      see the ADR-0005 addenda). A role pool under 100 games falls back to the
+      all-roles series and drops the role label. _(verified: `analyzeMatch`
+      rejects cross-bracket/cross-hero benchmarks; SPEC-0009 for the role and
+      minute dimensions)_
 - [ ] No output is framed as live/in-match guidance (fair-play assertion test on
       report text + a `fair-play-reviewer` pass).
 - [x] Numbers are never fabricated: if a metric is absent from the data, the
