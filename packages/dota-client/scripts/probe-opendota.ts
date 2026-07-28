@@ -101,6 +101,22 @@ async function probeMatch(id: string, label: string): Promise<void> {
   // field was renamed rather than emptied.
   console.log(`  match keys  : ${Object.keys(match).sort().join(" ")}`);
   console.log(`  player keys : ${Object.keys(player).sort().join(" ")}`);
+  // The parsed layer is missing even on a pro match, so the question is no
+  // longer "is this match parsed" but "does this API still serve parsed data
+  // to us at all". `od_data` is OpenDota's own availability record and is the
+  // one field that can answer it without guessing from absences.
+  console.log(`  od_data     : ${brief(match["od_data"])}`);
+  console.log(`  metadata    : ${brief(match["metadata"])}`);
+}
+
+/** Small objects printed whole; anything large is truncated, never dumped. */
+function brief(value: unknown): string {
+  if (value === undefined) return "ABSENT";
+  const text = JSON.stringify(value);
+  if (text === undefined) return typeof value;
+  return text.length > 300
+    ? `${text.slice(0, 300)}… (${text.length} chars)`
+    : text;
 }
 
 /**
