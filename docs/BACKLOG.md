@@ -15,13 +15,30 @@ the contracts.
 
 ## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
 
-- [ ] **Deploy pipeline + CI** (moved up from P2/P1 per ADR-0008):
+- [ ] **Deploy pipeline** (moved up from P2/P1 per ADR-0008):
       Railway/Fly + managed Postgres (PITR), env with STRATZ token, deploy
-      from `develop`; GitHub Actions lint + typecheck + test on push
-      (closes the Phase 0 gate).
+      from `develop` (closes the Phase 0 gate).
+      _CI is done: lint + typecheck + test + build run on push, and since
+      2026-07-28 (SPEC-0010) with a Postgres service and `db:migrate`, so the
+      `skipIf(DATABASE_URL)` suites actually execute instead of skipping
+      green._
 
 ## P1 — high value, not blocking closed beta
 
+- [ ] **Steam OpenID sign-in** (created by ADR-0009, pairs with the P0
+      deploy because it needs a stable return URL): `GET /api/auth/steam/login` + `/return` with `openid.mode=check_authentication`, steam64 → steam32,
+      the existing `sessionStore` unchanged. This is what a session currently
+      is NOT — proof that the caller owns the account. It unblocks the
+      self-service delete endpoint (a thin wrapper over `deleteAccount`, which
+      is already built and tested) and lets read paths be tightened at the same
+      time. ~2–3 sessions.
+- [ ] **English privacy note** before public beta: `docs/PRIVACY.md` and the
+      web footer are Ukrainian only — right for ten Ukrainian testers, wrong
+      for a public beta, and half-translating a document people rely on is
+      worse than picking one language.
+- [ ] **Data export (portability)**, the other half of SPEC-0006's deferred
+      GDPR line: produce a file rather than destroy rows. Needed before public
+      beta alongside deletion.
 - [ ] **Operator admin UI** (founder idea 2026-07-27, **after deploy**):
       today every operational action is a terminal command documented in
       `docs/RUNBOOK.md` — corpus ingest per cohort, corpus/beta stats, eval
@@ -35,8 +52,6 @@ the contracts.
       operator account, and a long run reports progress instead of blocking
       a request. Needs its own spec — the endpoint contract is the risky
       part, not the page.
-- [ ] **GDPR-lite data deletion** (from SPEC-0006 non-goals): delete-my-data
-      endpoint + privacy note — required before **public** beta.
 
 ## P2 — when it hurts / Phase 2 seeds
 
@@ -103,6 +118,27 @@ the contracts.
       deferred trigger: background ingest contends with live traffic).
 
 ## Done
+
+- [x] **GDPR-lite data deletion** (SPEC-0010 + ADR-0009, `d4d4485`..`cf2ed53`)
+      — transactional erasure of the five personal tables, an operator CLI that
+      dry-runs by default and needs the account id typed twice, `docs/PRIVACY.md`
+      and an always-visible footer in the app.
+      ADR-0009 is the load-bearing part: a session proves a CLAIM, not an
+      identity, so anything irreversible stays operator-only until Steam
+      OpenID. A delete button behind today's auth would let anyone erase anyone
+      from a public Steam ID.
+      The manifest test enumerates the LIVE schema through drizzle and fails if
+      a table with a `steam_account_id` is missing from the deletion — the
+      failure it guards is not today's SQL but next quarter's table. An earlier
+      version of it passed vacuously; caught by mutation.
+      `matches` is kept and the privacy note says so: each row is a public game
+      holding nine other players who did not ask to be deleted.
+      **CI gained a Postgres service and a migrate step** in the same work —
+      three suites had been skipping there since they were written, silently
+      and green, covering exactly the SQL a typechecker cannot see.
+      Left open on purpose: rollback-on-failure is structural (one
+      transaction) rather than tested, because forcing a mid-transaction fault
+      would assert the mock, not the rollback.
 
 - [x] **UI polish pass + `packages/ui`** (`d52e6fa`..`6dd241e`) — the package
       was born with `Card` and grew `Chip`, `SectionHeading` and `Button`, each

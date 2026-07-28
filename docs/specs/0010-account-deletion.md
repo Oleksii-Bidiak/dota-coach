@@ -1,6 +1,6 @@
 # Spec: 0010 — GDPR-lite account deletion
 
-- **Status:** draft
+- **Status:** implemented (2026-07-28)
 - **Owner:** founder
 - **Related:** ADR-0009 (identity and privilege model — decides who may run
   this), ADR-0006 (Postgres cache), SPEC-0004 (operator CLI conventions),
@@ -28,8 +28,10 @@ silently and indefinitely.
 
 - **In scope:** a transactional `deleteAccount` service in `apps/api`; an
   operator CLI that defaults to a dry run and reports per-table row counts;
-  `docs/PRIVACY.md`; a visible privacy link in the web app; the RUNBOOK
-  procedure.
+  `docs/PRIVACY.md`; a privacy note in the web app; the RUNBOOK procedure.
+  _[shipped as an always-visible footer rather than a link: there is no router
+  and no deployed docs site, so a link would point at nothing, and a note a
+  tester has to hunt for is not a note.]_
 - **Out of scope:** a self-service delete endpoint — ADR-0009 requires a
   verified identity for irreversible actions and we do not have one yet. Data
   **export** (portability) is a separate right and a separate feature. Retention
@@ -92,24 +94,32 @@ rather than hiding it behind "we delete your data".
 
 ## Acceptance criteria (testable)
 
-- [ ] Given an account with rows in all five personal tables, when deletion
+- [x] Given an account with rows in all five personal tables, when deletion
       runs, then all five are empty for that account and the report names a
-      non-zero count for each.
-- [ ] Given a second account with its own rows, when the first is deleted, then
-      the second account's rows in every table are untouched.
-- [ ] Given a corpus label `account:222` and a deletion of account `22`, then
+      non-zero count for each. _(`accountDeletionDb.test.ts`)_
+- [x] Given a second account with its own rows, when the first is deleted, then
+      the second account's rows in every table are untouched. _(same file)_
+- [x] Given a corpus label `account:222` and a deletion of account `22`, then
       the `account:222` label survives — the match is exact, not a prefix.
-- [ ] Given `matches`, `benchmarks` and `vendor_call_counters` rows, when
+      _(seeded with a real prefix-sharing pair, not asserted in the abstract)_
+- [x] Given `matches`, `benchmarks` and `vendor_call_counters` rows, when
       deletion runs, then their row counts are unchanged.
-- [ ] Given a dry run, then no row is deleted anywhere and the report carries
+- [x] Given a dry run, then no row is deleted anywhere and the report carries
       the counts that WOULD have been deleted.
-- [ ] Given an account with no data, then the run succeeds with every count 0.
-- [ ] Given a failure partway through, then no table is left partially
-      deleted (single transaction).
-- [ ] The report includes an entry for every personal table in the manifest —
-      a test enumerates them so adding a table without adding it to the
-      deletion is a failing test, not a silent leak.
-- [ ] The CLI refuses a real run when `--confirm` does not match `--account`.
+- [x] Given an account with no data, then the run succeeds with every count 0,
+      and a second real deletion is a no-op rather than an error.
+- [~] Given a failure partway through, then no table is left partially
+  deleted. **Structural, not tested:** the erasure is one `db.transaction`.
+  Forcing a mid-transaction failure would mean injecting a fault into
+  drizzle, and the test would then be asserting the mock rather than the
+  rollback. Named here rather than ticked.
+- [x] The report includes an entry for every personal table in the manifest —
+      `accountDeletion.test.ts` enumerates the LIVE schema through drizzle, so
+      adding a table with a `steam_account_id` and forgetting the deletion is
+      a failing test rather than a silent leak. Verified by removing `reports`
+      from the manifest: two tests fail.
+- [x] The CLI refuses a real run when `--confirm` does not match `--account`
+      (smoke-checked: exit 1, nothing written), and defaults to a dry run.
 
 ## Fair-play check
 
@@ -125,7 +135,11 @@ match involvement of any kind. Deleting data cannot confer an in-match edge.
 - **Vendors:** none. Zero calls.
 - **Core:** untouched. This is app plumbing over the database, not domain
   logic, and `packages/core` may not touch I/O.
-- **Known test gap:** `.github/workflows/ci.yml` has no Postgres service, so
+- **Known test gap — CLOSED 2026-07-28 as part of this work.** CI now runs a
+  Postgres service and `pnpm db:migrate` before the suite, so the erasure
+  tests execute there instead of skipping. What follows is the situation that
+  made it urgent, kept because it explains the mitigations that stayed:
+  `.github/workflows/ci.yml` had no Postgres service, so
   the three existing `describe.skipIf(DATABASE_URL === undefined)` suites are
   **silently skipped in CI** — and this feature's entire risk lives in exactly
   that kind of test. Mitigated three ways: the dry-run row report is the
