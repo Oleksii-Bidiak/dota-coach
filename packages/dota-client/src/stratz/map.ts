@@ -60,11 +60,18 @@ function lastHitsAtTen(
 /**
  * Cumulative last hits by match minute — `[t]` is the count at `t:00`.
  *
- * The vendor sends per-minute INCREMENTS: settled offline against the frozen
- * corpus on 2026-07-28 (118 of 120 players have `sum(series) === numLastHits`),
- * which resolves the VERIFY-LIVE question the cs@10 helper above was written
- * around. The reconciliation guard stays for the remainder: a series that
- * cannot be squared with the match total is omitted, never estimated.
+ * The vendor sends per-minute INCREMENTS, not a cumulative series. Re-measured
+ * against the 12 frozen cases on 2026-07-28: 119 of 120 players have
+ * `sum(series) <= numLastHits` and exactly one exceeds it. That inequality is
+ * what carries the conclusion — a cumulative series would overshoot the total
+ * by orders of magnitude, not fall just short of it.
+ *
+ * Only 75 of 120 reconcile EXACTLY. (An earlier version of this comment claimed
+ * 118 of 120; that number does not reproduce against `eval/cases/data` and is
+ * corrected here.) The shortfall trends with the incomplete trailing minute but
+ * is not fully explained by it, so the reconciliation guard below stays and the
+ * cause stays an open question rather than a story: a series that cannot be
+ * squared with the match total is omitted, never estimated.
  */
 function lastHitsByMinute(
   series: number[] | null | undefined,

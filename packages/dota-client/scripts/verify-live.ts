@@ -10,7 +10,8 @@
  * a terminal or an AI context). After a green run, flip the "live-verified"
  * rows in `.claude/skills/stratz-graphql/references/query-patterns.md`.
  *
- * Quota cost: ≤5 calls per run (default token: 10 000/day).
+ * Quota cost: ≤5 calls per run. Measured limits (2026-07-28, from live response
+ * headers): 15 000/day, 1 500/hour, 150/minute, 8/second.
  */
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -138,7 +139,11 @@ await step("hero benchmark", async () => {
   if (mapped === undefined) {
     return `response shape OK for hero ${heroId} @ ${target}, but no usable rows (report degrades — spec-allowed)`;
   }
-  return `hero ${heroId} @ ${target}: metrics [${Object.keys(mapped.metrics).join(", ")}], sample ${mapped.sampleSize ?? "?"}`;
+  // Reports the SPEC-0009 shape (minute buckets + pool), not the pre-0009 one.
+  // The old line read `mapped.metrics` / `mapped.sampleSize`, which that spec
+  // deleted — and this file sat outside tsconfig's include, so the compiler
+  // never said so and the repo's own re-verification path threw at runtime.
+  return `hero ${heroId} @ ${target}: ${mapped.minutes.length} minute buckets, pool ${mapped.poolSize ?? "?"}, ${mapped.role ?? "pooled"}`;
 });
 
 process.exit(failed ? 1 : 0);
