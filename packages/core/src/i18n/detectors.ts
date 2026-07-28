@@ -52,14 +52,6 @@ export interface DetectorMessages {
     sample: number,
     deltaPct: number,
   ) => string;
-  xpTitle: string;
-  xpEvidence: (
-    xpm: number,
-    bench: number,
-    bracket: string,
-    deltaPct: number,
-  ) => string;
-  xpFocus: (bench: number) => string;
   deathsTitleStrength: string;
   deathsTitleDeficit: string;
   /** `clock` names the window both numbers were read at (SPEC-0009). */
@@ -119,10 +111,6 @@ const en: DetectorMessages = {
     `${lastHits} last hits at ${clock} vs ~${bench} for the ${pairLabel}` +
     `${role === undefined ? "" : ` ${role}`} pool on this hero ` +
     `(${role === undefined ? "all roles, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
-  xpTitle: "Level curve fell behind",
-  xpEvidence: (xpm, bench, bracket, deltaPct) =>
-    `${xpm} XPM vs ~${bench} average for ${bracket} on this hero (${deltaPct}%).`,
-  xpFocus: (bench) => `Finish at or above ${bench} XPM next game.`,
   deathsTitleStrength: "You gave the enemy very little",
   deathsTitleDeficit: "Deaths fed the enemy's tempo",
   deathsEvidence: (deaths, bench, bracket, clock) =>
@@ -178,10 +166,6 @@ const uk: DetectorMessages = {
     `${lastHits} ластхітів на ${clock} проти ~${bench} у пулі ${pairLabel}` +
     `${role === undefined ? "" : ` ${role}`} на цьому герої ` +
     `(${role === undefined ? "усі ролі, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
-  xpTitle: "Крива рівнів відстала",
-  xpEvidence: (xpm, bench, bracket, deltaPct) =>
-    `${xpm} XPM проти ~${bench} у середньому для ${bracket} на цьому герої (${deltaPct}%).`,
-  xpFocus: (bench) => `Фініш наступної гри з XPM не нижче ${bench}.`,
   deathsTitleStrength: "Ти віддав ворогу дуже мало",
   deathsTitleDeficit: "Смерті годували темп ворога",
   deathsEvidence: (deaths, bench, bracket, clock) =>

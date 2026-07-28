@@ -363,18 +363,6 @@ describe("mapStratzHeroBenchmark", () => {
     expect(benchmark?.poolSize).toBe(9353);
   });
 
-  it("keeps the deprecated metrics reading the last bucket (migration shim)", () => {
-    const benchmark = mapStratzHeroBenchmark(payload, 1, "legend");
-
-    // Pre-SPEC-0009 consumers must see exactly what the ungrouped query used to
-    // return — which was the minute-35 bucket all along.
-    expect(benchmark?.metrics.lastHits).toBeCloseTo(250);
-    expect(benchmark?.metrics.deaths).toBeCloseTo(5.2);
-    expect(benchmark?.sampleSize).toBe(9353);
-    // STRATZ still carries no per-minute gold/XP — never invent them.
-    expect(benchmark?.metrics.gpm).toBeUndefined();
-    expect(benchmark?.metrics.xpm).toBeUndefined();
-  });
 
   it("returns undefined when there is nothing usable — never a fake benchmark", () => {
     expect(

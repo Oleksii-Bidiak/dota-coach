@@ -10,7 +10,6 @@ import {
   laningDeaths,
   laningLastHits,
   supportVision,
-  xpDevelopment,
 } from "./detectors";
 import {
   makeBenchmark,
@@ -145,7 +144,7 @@ describe("laningLastHits", () => {
   });
 });
 
-describe("farmSpeed / xpDevelopment", () => {
+describe("farmSpeed", () => {
   it("compares last hits to the bracket average at the same minute", () => {
     const finding = farmSpeed(makePlayer(), makeCtx());
     expect(finding?.insight.severity).toBe("major"); // 170 vs 220 at 35:00 = −23%
@@ -189,19 +188,8 @@ describe("farmSpeed / xpDevelopment", () => {
     expect(
       farmSpeed(makePlayer(), makeCtx({ benchmark: undefined })),
     ).toBeUndefined();
-    expect(
-      xpDevelopment(makePlayer(), makeCtx({ benchmark: undefined })),
-    ).toBeUndefined();
   });
 
-  it("reports XPM deficits only", () => {
-    expect(xpDevelopment(makePlayer(), makeCtx())?.insight.severity).toBe(
-      "minor", // 480 vs 560 = −14%
-    );
-    expect(
-      xpDevelopment(makePlayer({ experiencePerMinute: 700 }), makeCtx()),
-    ).toBeUndefined();
-  });
 });
 
 describe("deathsTotal", () => {
@@ -229,8 +217,6 @@ describe("deathsTotal", () => {
         higherBenchmark: makeBenchmark({
           bracket: "divine",
           minutes: makeBenchmarkMinutes({ deathsAt35: 5.1, matchCount: 12340 }),
-          metrics: { deaths: 5.1 },
-          sampleSize: 12340,
         }),
       }),
     );
@@ -321,7 +307,6 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
       laningLastHits(makePlayer({ lastHitsAtTen: 32 }), makeCtx()),
       laningLastHits(makePlayer({ lastHitsAtTen: 75 }), makeCtx()),
       farmSpeed(makePlayer(), makeCtx()),
-      xpDevelopment(makePlayer(), makeCtx()),
       deathsTotal(makePlayerWithDeaths(10), makeCtx()),
       killParticipation(makePlayer({ kills: 4, assists: 6 }), makeCtx()),
       impHeadline(makePlayer({ imp: -18 }), makeCtx()),
@@ -333,7 +318,7 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
 
   it("emits kind observation with no lesson, from every detector", () => {
     const findings = firingFindings();
-    expect(findings.length).toBe(10);
+    expect(findings.length).toBe(9);
     for (const { insight } of findings) {
       expect(insight.kind).toBe("observation");
       expect(insight.lesson).toBeUndefined();
@@ -428,7 +413,6 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
       laningLastHits(makePlayer({ lastHitsAtTen: 32 }), ukCtx()),
       laningLastHits(makePlayer({ lastHitsAtTen: 75 }), ukCtx()),
       farmSpeed(makePlayer(), ukCtx()),
-      xpDevelopment(makePlayer(), ukCtx()),
       deathsTotal(makePlayerWithDeaths(10), ukCtx()),
       killParticipation(makePlayer({ kills: 4, assists: 6 }), ukCtx()),
       impHeadline(makePlayer({ imp: -18 }), ukCtx()),
@@ -437,7 +421,7 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
         ukCtx({ role: "pos5" }),
       ),
     ].filter((f): f is Finding => f !== undefined);
-    expect(findings.length).toBe(10);
+    expect(findings.length).toBe(9);
     for (const { insight, focus } of findings) {
       const text =
         `${insight.title} ${insight.evidence} ${focus?.text ?? ""}`.toLowerCase();

@@ -1,15 +1,6 @@
 import type { Bracket, Role } from "../domain/player";
 
 /**
- * Metrics a bracket benchmark can carry. All per-match averages for the
- * player's bracket (and hero), sourced per ADR-0005. Partial on purpose: a
- * source that can't provide a metric simply omits it and the analyzer skips
- * the comparison rather than inventing one.
- */
-export type BenchmarkMetric =
-  "gpm" | "xpm" | "lastHits" | "kills" | "deaths" | "assists";
-
-/**
  * The bracket's average game at one match minute, cumulative from 0:00
  * (SPEC-0009). `matchCount` is the games still running at this minute — the
  * sample behind these averages, and the reason a late minute is a smaller
@@ -45,16 +36,6 @@ export interface HeroBenchmark {
   minutes: BenchmarkMinute[];
   /** Games in the pool at minute 0 — the honest pool size. */
   poolSize?: number;
-  /**
-   * @deprecated Migration shim (SPEC-0009): these are the LAST bucket, i.e.
-   * "average by minute 35 among games that lasted that long" — which is exactly
-   * what the pre-SPEC-0009 ungrouped query returned, so consumers reading it
-   * keep their current behaviour bug-for-bug. Read `minutes` instead; this
-   * field goes away once every consumer has migrated.
-   */
-  metrics: Partial<Record<BenchmarkMetric, number>>;
-  /** @deprecated Migration shim — the survivor count at the last bucket. */
-  sampleSize?: number;
 }
 
 /**

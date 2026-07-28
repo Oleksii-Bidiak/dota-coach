@@ -9,8 +9,6 @@ const bench = (overrides: Partial<HeroBenchmark> = {}): HeroBenchmark => ({
   bracket: "crusader",
   minutes: makeBenchmarkMinutes({ deathsAt35: 6.2, matchCount: 8220 }),
   poolSize: 8220,
-  metrics: { deaths: 6.2 },
-  sampleSize: 8220,
   ...overrides,
 });
 
@@ -19,8 +17,6 @@ const higher = (overrides: Partial<HeroBenchmark> = {}): HeroBenchmark =>
     bracket: "legend",
     minutes: makeBenchmarkMinutes({ deathsAt35: 5.1, matchCount: 12340 }),
     poolSize: 12340,
-    metrics: { deaths: 5.1 },
-    sampleSize: 12340,
     ...overrides,
   });
 

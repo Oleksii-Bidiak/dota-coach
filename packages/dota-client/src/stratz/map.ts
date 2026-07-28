@@ -309,20 +309,11 @@ export function mapStratzHeroBenchmark(
   );
   if (!usable) return undefined;
 
-  // Migration shim (SPEC-0009): the last bucket is what the pre-0009 ungrouped
-  // query returned, so un-migrated consumers keep their exact current values.
-  const last = minutes[minutes.length - 1];
-  const metrics: HeroBenchmark["metrics"] = {};
-  if (last?.lastHits !== undefined) metrics.lastHits = last.lastHits;
-  if (last?.deaths !== undefined) metrics.deaths = last.deaths;
-
   return {
     heroId,
     bracket,
     role: resolvedRole,
     minutes,
     poolSize: minutes[0]?.matchCount,
-    metrics,
-    sampleSize: last?.matchCount,
   };
 }

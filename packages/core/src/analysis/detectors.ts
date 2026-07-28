@@ -287,47 +287,6 @@ export const farmSpeed: Detector = (player, ctx) => {
   };
 };
 
-/**
- * XPM vs the bracket average. Deficits only — a farm strength is already
- * reported by farmSpeed and two near-identical strengths crowd the report.
- */
-export const xpDevelopment: Detector = (player, ctx) => {
-  if (!isCore(ctx.role)) return undefined;
-  const delta = compareToBenchmark(
-    player.experiencePerMinute,
-    ctx.benchmark?.metrics.xpm,
-  );
-  if (delta === undefined || delta.deltaPct > -10) return undefined;
-  const m = detectorMessages[ctx.locale ?? "en"];
-  const bench = Math.round(delta.benchmark);
-  return {
-    insight: {
-      id: "mid.xpm",
-      phase: "mid",
-      severity: delta.deltaPct <= -20 ? "major" : "minor",
-      kind: "observation",
-      title: m.xpTitle,
-      evidence: m.xpEvidence(
-        player.experiencePerMinute,
-        bench,
-        ctx.bracket,
-        delta.deltaPct,
-      ),
-      metric: {
-        value: player.experiencePerMinute,
-        benchmark: bench,
-        unit: "XPM",
-      },
-      timestamps: [],
-    },
-    focus: {
-      text: m.xpFocus(bench),
-      metricId: "xpm",
-      comparator: ">=",
-      target: bench,
-    },
-  };
-};
 
 /**
  * Deaths up to `minute`, or undefined when we cannot know them honestly.
@@ -532,7 +491,6 @@ export const DETECTORS: readonly Detector[] = [
   laningDeaths,
   laningLastHits,
   farmSpeed,
-  xpDevelopment,
   deathsTotal,
   killParticipation,
   supportVision,

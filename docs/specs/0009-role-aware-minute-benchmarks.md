@@ -267,11 +267,18 @@ groupByPosition, groupByTime) { heroId position time matchCount cs deaths }`
 
 ## Non-goals / future
 
-- **`xpDevelopment` stays silent and stays in the code.** The `xp` bucket exists
-  upstream, but the player side has no XP series to compare it against, so the
-  detector cannot fire honestly yet; OpenDota's `xp_t` (BACKLOG P2) is the
-  unlock. It is named in the data-coverage note so the silence is visible rather
-  than mysterious.
+- ~~`xpDevelopment` stays silent and stays in the code.~~ **Superseded during
+  implementation (founder call, 2026-07-28): deleted instead.** Keeping it meant
+  keeping the whole deprecated `metrics` shim alive for a single reader that
+  could never fire — STRATZ publishes no XPM field at all and the player side
+  has no XP series — which is the dead code `.claude/rules/code-quality.md`
+  bans. With it gone, `HeroBenchmark` is exactly the minute series. If OpenDota's
+  `xp_t` (BACKLOG P2) ever lands, the detector gets written against real data
+  rather than resurrected.
+  _Not added: a permanent "XP per minute unavailable" line in the data-coverage
+  note. That note lists per-match gaps; a limitation that holds for every match
+  ever would put the same clause in every report — banal filler by the
+  analysis-quality rule. The limitation lives in ADR-0005's addendum instead._
 - Whole-pool (non-survivor) averages: STRATZ offers no "average per game"
   aggregate, only the cumulative-at-minute series. Not worth building our own.
 - Per-medal brackets, patch-aware keys, `networth`/`level` buckets, and moving

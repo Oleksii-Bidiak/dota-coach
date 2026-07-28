@@ -137,8 +137,15 @@ why role blending was the larger error of the two.
 Consequences: the role dimension lives in the cached **payload**, so ADR-0006's
 `(patch, bracket, role, hero)` key intent is satisfied without a role column or
 a migration; thin or missing role pools fall back to the pooled series, so the
-change cannot reduce the sample any consumer sees today. Still no per-minute
-gold, still no XP on the player side — `xpDevelopment` stays silent by design.
+change cannot reduce the sample any consumer sees today.
+
+**There is still no per-minute gold, and no XP on the player side.** STRATZ
+publishes no XPM field at all (only an aggregate `xp`), and a match payload
+carries no XP series to compare against it, so an XP-vs-bracket comparison is
+not expressible with this data source at any granularity. The `xpDevelopment`
+detector was deleted rather than left silent (SPEC-0009 implementation note).
+Revisit if OpenDota's `xp_t` time series is adopted (BACKLOG P2) — that would be
+a new detector written against real data, not a restoration of this one.
 
 Revisit when: STRATZ exposes true per-game averages, a player-side XP series
 becomes available (OpenDota `xp_t`), or the corpus shows the 100-game role floor

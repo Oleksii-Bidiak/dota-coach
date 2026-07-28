@@ -131,8 +131,6 @@ describe("analyzeMatch — teaching sources (SPEC-0005 §1 + §3)", () => {
       higherBenchmark: makeBenchmark({
         bracket: "divine",
         minutes: makeBenchmarkMinutes({ deathsAt35: 5.1, matchCount: 12340 }),
-        metrics: { deaths: 5.1 },
-        sampleSize: 12340,
       }),
     });
   }

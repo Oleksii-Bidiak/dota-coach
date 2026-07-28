@@ -134,18 +134,6 @@ export function makeBenchmark(
     bracket: "legend",
     minutes,
     poolSize: minutes[0]?.matchCount,
-    // The `metrics` block is the SPEC-0009 migration shim: it mirrors the last
-    // bucket, except for gpm/xpm, which production can never produce and which
-    // only the not-yet-migrated farm/XP detectors still read.
-    metrics: {
-      gpm: 520,
-      xpm: 560,
-      deaths: 7,
-      lastHits: 220,
-      kills: 9,
-      assists: 12,
-    },
-    sampleSize: 4000,
     ...overrides,
   };
 }
