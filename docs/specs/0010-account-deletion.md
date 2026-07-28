@@ -47,6 +47,7 @@ silently and indefinitely.
 | `player_match_summaries` | DELETE by `steam_account_id`            | Personal: their ranked history rows.                                                            |
 | `events`                 | DELETE by `steam_account_id`            | Personal, and includes free-text feedback in `payload.text` (SPEC-0008).                        |
 | `corpus_labels`          | DELETE `WHERE cohort = 'account:<id>'`  | The steam32 is inside the VALUE, not a column — a `WHERE steam_account_id` would silently miss. |
+| `ingest_runs`            | DELETE `WHERE cohort = 'account:<id>'`  | Added 2026-07-28 by SPEC-0011 — the manifest test caught it the same day. Same account-in-a-value shape as `corpus_labels`. |
 | `sessions`               | DELETE by `steam_account_id` — **LAST** | Also the token revocation that does not exist today. Last, so the caller is not 401'd mid-run.  |
 | `matches`                | **KEPT**                                | Shared vendor cache; each row is a public match containing nine other players. See below.       |
 | `benchmarks`             | KEPT                                    | Bracket aggregates. No personal data.                                                           |

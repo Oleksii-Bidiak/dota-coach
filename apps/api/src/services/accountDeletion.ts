@@ -5,6 +5,7 @@ import type { createDb } from "../db";
 import {
   corpusLabels,
   events,
+  ingestRuns,
   playerMatchSummaries,
   reports,
   sessions,
@@ -27,6 +28,7 @@ export interface DeletionCounts {
   playerMatchSummaries: number;
   events: number;
   corpusLabels: number;
+  ingestRuns: number;
   sessions: number;
 }
 
@@ -52,6 +54,10 @@ export const DELETED_TABLES = [
   "player_match_summaries",
   "events",
   "corpus_labels",
+  // Its cohort can be "account:<steam32>" — the same account-in-a-value shape
+  // as corpus_labels. Caught by the manifest test on the day the table was
+  // added, which is the only reason it is here.
+  "ingest_runs",
   "sessions",
 ] as const;
 
@@ -100,6 +106,10 @@ export async function deleteAccount(
       .select({ value: count() })
       .from(corpusLabels)
       .where(eq(corpusLabels.cohort, cohort));
+    const runRows = await tx
+      .select({ value: count() })
+      .from(ingestRuns)
+      .where(eq(ingestRuns.cohort, cohort));
     const sessionRows = await tx
       .select({ value: count() })
       .from(sessions)
@@ -114,6 +124,7 @@ export async function deleteAccount(
         .where(eq(playerMatchSummaries.steamAccountId, steamAccountId));
       await tx.delete(events).where(eq(events.steamAccountId, steamAccountId));
       await tx.delete(corpusLabels).where(eq(corpusLabels.cohort, cohort));
+      await tx.delete(ingestRuns).where(eq(ingestRuns.cohort, cohort));
       // Last: this is also the token revocation the app has never had, and
       // cutting the caller's own session before the rest commits would 401 a
       // run that is still in progress.
@@ -127,6 +138,7 @@ export async function deleteAccount(
       playerMatchSummaries: summaryRows[0]?.value ?? 0,
       events: eventRows[0]?.value ?? 0,
       corpusLabels: labelRows[0]?.value ?? 0,
+      ingestRuns: runRows[0]?.value ?? 0,
       sessions: sessionRows[0]?.value ?? 0,
     } satisfies DeletionCounts;
   });

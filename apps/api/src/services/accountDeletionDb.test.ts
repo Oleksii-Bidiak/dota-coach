@@ -5,6 +5,7 @@ import { createDb } from "../db";
 import {
   corpusLabels,
   events,
+  ingestRuns,
   matches,
   playerMatchSummaries,
   reports,
@@ -60,6 +61,9 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       .values({ matchId: MATCH_ID, cohort: `account:${steamAccountId}` })
       .onConflictDoNothing();
     await db
+      .insert(ingestRuns)
+      .values({ cohort: `account:${steamAccountId}`, status: "done" });
+    await db
       .insert(sessions)
       .values({ token: `tok-${steamAccountId}`, steamAccountId });
   }
@@ -74,6 +78,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       await db
         .delete(corpusLabels)
         .where(eq(corpusLabels.cohort, `account:${id}`));
+      await db.delete(ingestRuns).where(eq(ingestRuns.cohort, `account:${id}`));
       await db.delete(sessions).where(eq(sessions.steamAccountId, id));
     }
     await db.delete(matches).where(eq(matches.matchId, MATCH_ID));
@@ -105,6 +110,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       playerMatchSummaries: 1,
       events: 1,
       corpusLabels: 1,
+      ingestRuns: 1,
       sessions: 1,
     });
     const left = await db
@@ -135,6 +141,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       playerMatchSummaries: 1,
       events: 1,
       corpusLabels: 1,
+      ingestRuns: 1,
       sessions: 1,
     });
   });
@@ -177,6 +184,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       playerMatchSummaries: 0,
       events: 0,
       corpusLabels: 0,
+      ingestRuns: 0,
       sessions: 0,
     });
   });

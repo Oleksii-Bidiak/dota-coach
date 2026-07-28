@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   index,
@@ -7,6 +8,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -145,6 +147,53 @@ export const events = pgTable(
       table.steamAccountId,
       table.createdAt,
     ),
+  ],
+);
+
+/**
+ * Corpus ingest runs (SPEC-0011). A run takes minutes to an hour, so it cannot
+ * live inside a request: the endpoint inserts a row, answers 202 with its id,
+ * and the run advances the row as it goes. The row is also the LOCK — the
+ * partial unique index below allows exactly one `running` row across every API
+ * instance, which an in-process check could not do.
+ *
+ * No `queued` status on purpose: the insert IS the lock, so there is no window
+ * where a run exists but is not holding it.
+ */
+export const ingestRuns = pgTable(
+  "ingest_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** "account:<steam32>" | "public" | "high-mmr". */
+    cohort: text("cohort").notNull(),
+    /** Games asked for; null in account mode, which takes the whole history. */
+    requested: integer("requested"),
+    /** running | done | failed | stopped */
+    status: text("status").notNull(),
+    discovered: integer("discovered").notNull().default(0),
+    alreadyCached: integer("already_cached").notNull().default(0),
+    fetched: integer("fetched").notNull().default(0),
+    skipped: integer("skipped").notNull().default(0),
+    callsSpent: integer("calls_spent").notNull().default(0),
+    /** "max-calls" | "budget" | "rate-limit" — a clean stop, not a failure. */
+    stoppedEarly: text("stopped_early"),
+    error: text("error"),
+    startedAt: timestamp("started_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** Advanced by the ingest's existing every-25-fetches tick; staleness = death. */
+    heartbeatAt: timestamp("heartbeat_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [
+    // Single-flight across instances: two runs would contend for the same
+    // free-tier quota, which is the whole resource this protects.
+    uniqueIndex("ingest_runs_single_active_idx")
+      .on(table.status)
+      .where(sql`${table.status} = 'running'`),
+    index("ingest_runs_started_idx").on(table.startedAt),
   ],
 );
 
