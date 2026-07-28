@@ -171,9 +171,25 @@ standing capture job does not apply: STRATZ parsed it and kept it.
 a full-corpus refetch is hours of sequential work, not minutes. Fetch streams
 selectively; do not take all 25 because they exist.
 
-**Still unverified:** whether `playbackData` is populated for EVERY match or
-only sufficiently-parsed ones. One match is one match. Sample before designing
-around it.
+**Coverage, measured the same day (39 calls) — `probe:playback-coverage`:**
+
+| population                               | full coverage                    |
+| ---------------------------------------- | -------------------------------- |
+| corpus, 20 evenly spread oldest → newest | **4/20 (20%)**                   |
+| eval golden set (12 cases)               | **9/12 (75%)**                   |
+| anything older than ~2026-06             | **0**, one unexplained exception |
+
+**`playbackData` is PERISHABLE.** Every covered match is recent; everything
+older than roughly two months is empty. The boundary is not clean — 2026-06-24
+covered, 2026-07-01 not, 2026-07-03 covered; two of three public matches from
+one day covered. So STRATZ parses most-but-not-all and drops playback after
+~2 months. Mechanism undocumented; this measures the shape, not the cause.
+
+Consequences for anyone planning around it: **a corpus backfill is impossible**
+(80% is past the window), a **capture-while-fresh job is required**, and the
+golden set's 75% coverage **will decay** unless captured now. An earlier note
+here said the data "survives replay expiry" on the strength of a single match;
+it does not, and the correction is recorded in ADR-0013.
 
 ## Live findings (2026-07-28) — positionIds + `time` probe (10 calls: 5 introspection, 5 live)
 

@@ -13,7 +13,8 @@
     "verify:live": "tsx scripts/verify-live.ts",
     "probe:opendota": "tsx scripts/probe-opendota.ts",
     "probe:stratz-stats": "tsx scripts/probe-stratz-stats.ts",
-    "probe:stratz-playback": "tsx scripts/probe-stratz-playback.ts"
+    "probe:stratz-playback": "tsx scripts/probe-stratz-playback.ts",
+    "probe:playback-coverage": "tsx scripts/probe-playback-coverage.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",
