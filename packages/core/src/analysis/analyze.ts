@@ -195,7 +195,8 @@ function laneOpponentOf(
  * placement that closes a gap, and a detector that names a blackout which never
  * happened is worse than one that stays quiet. The strictness is cheap —
  * measured over the 1549-match corpus, ward data is missing for the whole team
- * (269 complete, 104 absent) and never for part of it.
+ * (269 complete, 101 absent) and never for part of it, so this guard has never
+ * cost a report that could have had the finding.
  */
 function teamObserverTimesOf(
   player: PlayerPerformance,

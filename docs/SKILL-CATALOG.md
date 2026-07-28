@@ -40,9 +40,11 @@ Two extra conventions:
     every match (length = whole match minutes; increments, not cumulative).
   - STRATZ `stats.deathEvents { time, attacker }` — killer heroId, 2026-07-13.
   - STRATZ `heroStats.stats` minute buckets — SPEC-0009.
-  - STRATZ `stats.wards { time, type }` — present; the **`type` encoding is
-    still an assumption** (`0 = observer`), and `supportVision` already rests
-    on it.
+  - STRATZ `stats.wards { time, type }` — present, and the `type` encoding
+    (`0 = observer, 1 = sentry`) is **verified since 2026-07-29**, not assumed:
+    `pnpm --filter @dotacoach/dota-client verify:wards` proves it from frozen
+    payloads at zero vendor calls (SPEC-0025). It had been an assumption under
+    the shipped `supportVision` detector since v1a.
 
 ## 1. Лейнінг (0–10 хв) — окрема дисципліна
 

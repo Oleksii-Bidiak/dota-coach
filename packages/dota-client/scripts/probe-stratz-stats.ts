@@ -14,10 +14,12 @@
  * quota, measured 2026-07-28 — six aliases decremented every counter by 1):
  *
  *  1. `MatchPlayerStatsType` — the unknown menu.
- *  2. The ward event type — `wards[].type` is decoded as `0 = observer` on an
- *     ASSUMPTION (`VERIFY-LIVE` in schemas.ts and map.ts) that the shipped
- *     `supportVision` detector already rests on. If the field is an enum,
- *     introspection settles the encoding without spending a match call.
+ *  2. The ward event type — `wards[].type` was decoded as `0 = observer` on an
+ *     assumption the shipped `supportVision` detector rested on. Introspection
+ *     was the cheap hope and it FAILED: `type` is a plain `Int!`, no enum, so
+ *     the schema had no opinion to read. Settled instead by
+ *     `verify-ward-encoding.ts` against frozen payloads (SPEC-0025) — the
+ *     answer was in data the repo already held, not in the schema.
  *  3. `MatchPlayerType` — whether `campsStacked`, `buybackCount` and
  *     `stunDuration` exist as PER-PLAYER match fields. SPEC-0022's wishlist
  *     assumes they do; the only thing ever verified is `campsStacked` on the
@@ -53,7 +55,8 @@ const TYPES = [
   // Round 2 (2026-07-28). Round 1 enumerated MatchPlayerStatsType and found 37
   // fields where we select 3, so these are the ones worth opening next. It also
   // guessed the ward type's name wrong — it is MatchPlayerStats*WardEventType,
-  // and the encoding of `type` is still the thing a shipped detector rests on.
+  // whose `type` is an Int with no enum, which is why the encoding had to be
+  // settled empirically instead (`verify:wards`).
   // Round 3: the playback event types. Round 2 found playbackData carries 25
   // streams including playerUpdatePositionEvents — positions over time, which
   // is tier-3 on the insight ladder and the rung we reserved for a replay

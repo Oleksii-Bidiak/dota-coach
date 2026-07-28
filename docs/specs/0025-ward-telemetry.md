@@ -130,7 +130,7 @@ window edges.
 sentries are counter-vision, and mixing them into one rate would silently loosen
 a live threshold.** Only the evidence changes: it now states both counts.
 
-`4 observers and 15 sentries in 38:16 (~1.0 observers per 10 min) as pos5.`
+`4 observer wards and 15 sentries in 38:16 (~1.0 observers per 10 min) as pos5.`
 
 That is a sentence a player recognizes. The old one — `4 observer wards in
 38:16` — describes 21% of what they did and reads like broken data.
@@ -139,9 +139,15 @@ That is a sentence a player recognizes. The old one — `4 observer wards in
 
 Nothing throws. Absent ward data ⇒ both detectors silent, and the data-coverage
 note names the gap **for supports only** (for a core, missing ward data costs
-their report nothing, and listing it would be noise). 104 of the founder's 373
-support games are in this state — `stats` present, `wards` null — so the note is
-not a theoretical branch.
+their report nothing, and listing it would be noise). **101 of 370 support
+games** are in this state — `stats` present, `wards` null — so the note is not a
+theoretical branch.
+
+(Reading the raw corpus rows directly gives 373 / 104 instead. Same games: three
+support matches never reach a report at all because their bracket is
+unresolved, and since the "has ward data" count is 269 either way, all three of
+them were ward-less. The 370 / 101 pair is the one to quote — it counts reports,
+which is what the note appears in.)
 
 ### Edge cases
 
@@ -257,6 +263,8 @@ repo. No live component, no GSI, no game files, no process access.
 - `packages/core/src/analysis/analyze.ts` — `teamObserverTimes` in the context;
   coverage note gains a support-only gap.
 - `packages/core/src/i18n/detectors.ts` — interface + `en` + `uk`.
+- `packages/core/src/i18n/analyze.ts` — `gapWardEvents`, the coverage note's
+  wording for the gap above.
 - `packages/dota-client/scripts/verify-ward-encoding.ts` + a `verify:wards`
   script.
 - `apps/api/src/scripts/reportCandidates.ts` — a column for the new detector.
