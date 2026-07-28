@@ -37,10 +37,6 @@ the contracts.
       part, not the page.
 - [ ] **GDPR-lite data deletion** (from SPEC-0006 non-goals): delete-my-data
       endpoint + privacy note — required before **public** beta.
-- [ ] **UI polish pass, rest of it** (founder: "UI супер сирий"): readable
-      dates, loading skeletons, empty states, mobile-ish layout (hero
-      names/icons moved to P0). Consider extracting shared bits to
-      `packages/ui` (rule of three).
 
 ## P2 — when it hurts / Phase 2 seeds
 
@@ -108,6 +104,28 @@ the contracts.
 
 ## Done
 
+- [x] **UI polish pass + `packages/ui`** (`d52e6fa`..`6dd241e`) — the package
+      was born with `Card` and grew `Chip`, `SectionHeading` and `Button`, each
+      earned by counting duplications (3, 3, 4, 4) rather than by hunch. Tones
+      name a MEANING (`positive`, `attention`) so callers pick a verdict and the
+      palette follows. The Tailwind v4 trap was proved before it was fixed: a
+      build with no `@source` directive dropped `border-amber-900`,
+      `border-emerald-900` and `bg-slate-900/60` from dist, and
+      `apps/web/src/tailwindSource.test.ts` now fails if the line disappears.
+      Dates became readable: `formatMatchDate` in core says «сьогодні, 21:30»,
+      counts calendar days rather than 24-hour blocks, and always carries the
+      time — the old «5 лип» could not tell two games on the same evening
+      apart. It killed two duplicates (`formatDuration`, `dateLocale`).
+      Accessibility was the biggest real gap: landmark names were English
+      literals in a Ukrainian app, `<html lang>` was hardcoded to `en`, four
+      loading states were drawn but never announced, and `SteamIdForm` rejected
+      input by dimming a button and saying nothing. All fixed, all tested.
+      Plus three empty states (a blank panel read as breakage) and a match row
+      that stacks below `sm` — the app had exactly two breakpoints before this.
+      Deliberately not built: `Skeleton` and `EmptyState` from the plan's list
+      of six. A skeleton that replaces announced text trades accessibility for
+      polish, and the three empty states are one line each — neither had earned
+      a component. Web tests 46 → 52, workspace 508 → 528.
 - [x] **Web component tests** (`6c8799b`, `2f457c8`) — 16 → 45 tests. The real
       gap was structural: no test had ever rendered a `QueryClientProvider`, so
       every loading path, error path and enabled-guard in `App.tsx` was

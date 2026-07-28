@@ -113,7 +113,8 @@ packages/
   core/       Framework-agnostic domain logic (pure TS — no Node, no DOM, no React).
               This is the seam that lets desktop/mobile reuse logic later.
   dota-client/ Typed STRATZ (GraphQL) + OpenDota (REST) clients. Server-side only.
-  ui/         Shared React components (web now, reusable by RN later).
+  ui/         Shared presentational components (web now, reusable by RN later).
+              Consuming apps need a Tailwind `@source` line — see its CLAUDE.md.
   config/     Shared eslint / tsconfig / tailwind presets.
 services/     (future, behind stable interfaces)
   replay-parser/  Go + dotabuff/manta for local .dem parsing (Phase 2+).

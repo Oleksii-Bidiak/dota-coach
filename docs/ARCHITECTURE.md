@@ -7,18 +7,18 @@ framework-agnostic core, and every client talks to one backend.
 
 ## Stack (recommended)
 
-| Layer          | Choice                                                             | Why                                                                                      |
-| -------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Monorepo       | pnpm workspaces + Turborepo                                        | Shared types, one toolchain, cached builds.                                              |
-| Language (MVP) | TypeScript everywhere                                              | One language across web + api + shared types = fast iteration, fewer bugs.               |
-| Web            | React + Vite                                                       | Mature, portable patterns; easy to share components with RN later.                       |
-| API            | Fastify + TypeScript                                               | Fast, typed, owns vendor keys/caching/auth.                                              |
-| Domain core    | Pure TS (`packages/core`)                                          | No Node/DOM/React → reusable by every future client.                                     |
-| Data clients   | `packages/dota-client` (STRATZ GraphQL + OpenDota REST)            | Server-side only; maps vendor data to core types.                                        |
-| DB             | PostgreSQL + Drizzle                                               | TS-native, SQL stays visible.                                                            |
-| Cache          | PostgreSQL (`jsonb` + benchmark tables); Redis deferred (ADR-0006) | Cache immutable finished-match data; protect free API quotas; one less service pre-beta. |
-| Charts/UI      | recharts + Tailwind                                                | One chart lib, shared design tokens.                                                     |
-| Auth           | Token-based (bearer)                                               | Works for web now AND native clients later.                                              |
+| Layer          | Choice                                                             | Why                                                                                                        |
+| -------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Monorepo       | pnpm workspaces + Turborepo                                        | Shared types, one toolchain, cached builds.                                                                |
+| Language (MVP) | TypeScript everywhere                                              | One language across web + api + shared types = fast iteration, fewer bugs.                                 |
+| Web            | React + Vite                                                       | Mature, portable patterns; easy to share components with RN later.                                         |
+| API            | Fastify + TypeScript                                               | Fast, typed, owns vendor keys/caching/auth.                                                                |
+| Domain core    | Pure TS (`packages/core`)                                          | No Node/DOM/React → reusable by every future client.                                                       |
+| Data clients   | `packages/dota-client` (STRATZ GraphQL + OpenDota REST)            | Server-side only; maps vendor data to core types.                                                          |
+| DB             | PostgreSQL + Drizzle                                               | TS-native, SQL stays visible.                                                                              |
+| Cache          | PostgreSQL (`jsonb` + benchmark tables); Redis deferred (ADR-0006) | Cache immutable finished-match data; protect free API quotas; one less service pre-beta.                   |
+| Charts/UI      | recharts + Tailwind v4 (CSS-first config)                          | One chart lib; shared primitives in `packages/ui` own the palette so tone means the same thing everywhere. |
+| Auth           | Token-based (bearer)                                               | Works for web now AND native clients later.                                                                |
 
 ### Polyglot, deferred (Phase 2+ — only when justified)
 
@@ -41,7 +41,13 @@ framework-agnostic core, and every client talks to one backend.
    and mobile will call the same API. One backend, many shells.
 3. **Token auth, not cookie-only.** Native clients can't rely on browser cookies.
 4. **UI split.** Platform-neutral components in `packages/ui`; web-only glue in
-   `apps/web`. React Native can later reuse `ui` + `core`.
+   `apps/web`. React Native can later reuse `ui` + `core`. Live since
+   2026-07-28 with `Card`, `Chip`, `SectionHeading` and `Button`. Two
+   consequences worth knowing before adding to it: the package's API must not
+   name HTML elements (an `as="li"` prop means nothing in React Native), and
+   **every consuming app needs its own Tailwind `@source` line** pointing at
+   `packages/ui/src` or its classes are silently purged from that app's
+   bundle — see `packages/ui/CLAUDE.md`.
 5. **Language seam (SPEC-0007).** All user-facing text renders through typed
    `Record<Locale, …>` formatter catalogs in `packages/core/src/i18n/` — no
    i18n framework. Locale is a per-request value threaded through

@@ -12,8 +12,20 @@ globs: apps/web/**/*.{ts,tsx},packages/ui/**/*.{ts,tsx}
   the api response shapes) so the same logic can back mobile later.
 - State: server state via TanStack Query (cache, dedupe, retries); local UI state
   via React state. No global store unless a concrete need is shown.
-- Styling: Tailwind with the shared preset in `packages/config`. No ad-hoc CSS
+- Styling: Tailwind v4, configured **in CSS** (`@import "tailwindcss"` in the
+  app's stylesheet) — v4 dropped the JS config file, so there is no preset in
+  `packages/config` and inventing one would fight the framework. No ad-hoc CSS
   files unless a component genuinely needs them.
+- **Every app that consumes `packages/ui` needs `@source "…/packages/ui/src"`**
+  in its stylesheet. Tailwind emits only the classes it finds by scanning
+  source files and it does not scan workspace packages; without the directive
+  those classes are dropped from that app's bundle — silently, and only in a
+  production build. `apps/web/src/tailwindSource.test.ts` guards the one we
+  have.
+- Colour lives in `packages/ui`, not in callers. A component takes a tone that
+  names a MEANING (`positive`, `attention`) and maps it to a palette in one
+  place; a caller that picks `bg-amber-950` itself is how two warnings end up
+  different colours.
 - Components in `packages/ui` must be platform-neutral enough to port to React
   Native later: no direct `window`/`document` access in shared components; push
   that into web-only wrappers in `apps/web`.

@@ -13,8 +13,9 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 ## Phase 0 — Foundation (repo + rails)
 
 - Monorepo (pnpm + turbo), `core` / `dota-client` / `config` packages,
-  `apps/web` + `apps/api` skeletons. (`packages/ui` is created with the first
-  shared component — no empty shells.)
+  `apps/web` + `apps/api` skeletons. (`packages/ui` was created with the first
+  shared component — no empty shells — on 2026-07-28, when `Card` reached its
+  third duplication.)
 - Postgres + Drizzle; caching lives in Postgres for the MVP (ADR-0006, Redis
   deferred). CI (lint + typecheck + test). Token auth lands with spec 0001
   **v1b** (the v1a tracer slice shipped deliberately auth-less — see the spec's
