@@ -158,6 +158,68 @@ async function parseRate(ids: readonly string[]): Promise<void> {
   console.log(`Calls used: ${calls}`);
 }
 
+/**
+ * Asks OpenDota to parse one match, waits for the job, then re-reads the match
+ * and reports whether `has_parsed` actually flipped. The flag is the only
+ * honest success signal: a job that completes proves the queue accepted the
+ * work, not that a replay existed to parse.
+ */
+async function requestParse(id: string, label: string): Promise<void> {
+  calls += 1;
+  const response = await fetch(`${BASE}/request/${id}`, { method: "POST" });
+  const body: unknown = await response.json().catch(() => undefined);
+  console.log(`\n${label} ${id}: POST /request → HTTP ${response.status}`);
+  console.log(`  body: ${brief(body)}`);
+
+  const job =
+    typeof body === "object" && body !== null
+      ? (body as Json)["job"]
+      : undefined;
+  const jobId =
+    typeof job === "object" && job !== null
+      ? (job as Json)["jobId"]
+      : undefined;
+
+  if (jobId === undefined) {
+    console.log("  no jobId — nothing to poll (this itself is the finding)");
+  } else {
+    let settled = false;
+    for (let attempt = 1; attempt <= 10; attempt += 1) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const poll = await get(`/request/${String(jobId)}`);
+      // OpenDota answers a finished job with an empty/null body.
+      if (
+        poll.body === null ||
+        brief(poll.body) === "null" ||
+        poll.status === 404
+      ) {
+        console.log(`  job ${String(jobId)} finished after ~${attempt * 3}s`);
+        settled = true;
+        break;
+      }
+    }
+    if (!settled) console.log(`  job ${String(jobId)} still running after 30s`);
+  }
+
+  // The verdict: did the parsed layer actually appear?
+  const after = await get(`/matches/${id}`);
+  const odData =
+    typeof after.body === "object" && after.body !== null
+      ? (after.body as Json)["od_data"]
+      : undefined;
+  const players =
+    typeof after.body === "object" && after.body !== null
+      ? (after.body as Json)["players"]
+      : undefined;
+  const firstPlayer = (
+    Array.isArray(players) ? (players[0] ?? {}) : {}
+  ) as Json;
+  console.log(`  after: od_data=${brief(odData)}`);
+  console.log(
+    `  after: lh_t=${shape(firstPlayer["lh_t"])} purchase_log=${shape(firstPlayer["purchase_log"])}`,
+  );
+}
+
 async function main(): Promise<void> {
   const positional = args.filter((a) => !a.startsWith("--"));
   if (positional.length > 1) {
@@ -200,31 +262,21 @@ async function main(): Promise<void> {
   }
 
   if (withRequest) {
-    console.log("\n— request/poll contract (this ASKS OpenDota to parse) —");
-    calls += 1;
-    const response = await fetch(`${BASE}/request/${matchId}`, {
-      method: "POST",
-    });
-    const body: unknown = await response.json().catch(() => undefined);
-    console.log(`POST /request/${matchId}: HTTP ${response.status}`);
-    console.log(`  body shape: ${shape(body)}`);
-    if (typeof body === "object" && body !== null) {
-      console.log(`  top-level keys: [${Object.keys(body).join(",")}]`);
-      const job = (body as Json)["job"];
-      if (typeof job === "object" && job !== null) {
-        console.log(`  job keys: [${Object.keys(job).join(",")}]`);
-        const jobId = (job as Json)["jobId"];
-        if (jobId !== undefined) {
-          const poll = await get(`/request/${String(jobId)}`);
-          console.log(
-            `  GET /request/${String(jobId)}: HTTP ${poll.status} body=${shape(poll.body)}`,
-          );
-        }
-      }
+    console.log("\n— can a match be parsed ON REQUEST, and does AGE decide? —");
+    // The A/B that settles SPEC-0015. od_data reported has_parsed:false
+    // everywhere, but has_gcdata:true only on the FRESH pro match and false on
+    // our July one. Valve keeps replays for a couple of weeks, so the
+    // hypothesis is that old matches can never be parsed — which would make
+    // backfilling the 2398-match corpus impossible rather than merely
+    // expensive, and would mean no tier-2 detector can ever be validated
+    // against the frozen eval cases. Same request against both ages answers it.
+    if (typeof proId === "number") {
+      await requestParse(String(proId), "FRESH (pro)");
     }
+    await requestParse(matchId, "OLD (ours)");
   } else {
     console.log(
-      "\n(skipped POST /request — rerun with --request to verify the parse-job contract)",
+      "\n(skipped POST /request — rerun with --request to test whether match AGE decides parseability)",
     );
   }
 
