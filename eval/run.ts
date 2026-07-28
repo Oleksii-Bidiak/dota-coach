@@ -205,10 +205,12 @@ async function runCase(
           JSON.parse(readFileSync(benchmarkFile, "utf8")),
           me.heroId,
           match.bracket,
+          me.role,
         )
       : undefined;
 
-  // One pair up (SPEC-0005 §3) — frozen next to the own-pair benchmark.
+  // One pair up (SPEC-0005 §3) — frozen next to the own-pair benchmark, and
+  // read as the SAME role, or §3's pool-symmetry guard silences it.
   const higherBracket =
     match.bracket === undefined ? undefined : bracketPairUp(match.bracket);
   const higherFile = join(DATA_DIR, `${c.matchId}.benchmark-higher.json`);
@@ -218,6 +220,7 @@ async function runCase(
           JSON.parse(readFileSync(higherFile, "utf8")),
           me.heroId,
           higherBracket,
+          me.role,
         )
       : undefined;
 

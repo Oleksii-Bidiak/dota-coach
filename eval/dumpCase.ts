@@ -47,11 +47,16 @@ for (const id of ids) {
   const benchmark =
     own === undefined
       ? undefined
-      : mapStratzHeroBenchmark(own, player.heroId, match.bracket);
+      : mapStratzHeroBenchmark(own, player.heroId, match.bracket, player.role);
   const higherBenchmark =
     higherRaw === undefined || higherPair === undefined
       ? undefined
-      : mapStratzHeroBenchmark(higherRaw, player.heroId, higherPair);
+      : mapStratzHeroBenchmark(
+          higherRaw,
+          player.heroId,
+          higherPair,
+          player.role,
+        );
 
   const violations: string[] = [];
   const report = await composeReport({
