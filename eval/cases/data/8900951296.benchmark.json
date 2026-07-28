@@ -1,13 +1,1699 @@
 {
   "heroStats": {
-    "stats": [
+    "byRole": [
       {
         "heroId": 84,
-        "matchCount": 18004,
-        "cs": 96.03,
-        "kills": 4.33,
-        "deaths": 7.47,
-        "assists": 13.77
+        "position": "POSITION_1",
+        "time": 0,
+        "matchCount": 115,
+        "cs": 0,
+        "deaths": 0
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 1,
+        "matchCount": 115,
+        "cs": 0.02,
+        "deaths": 0.02
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 2,
+        "matchCount": 115,
+        "cs": 1.71,
+        "deaths": 0.08
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 3,
+        "matchCount": 115,
+        "cs": 5.99,
+        "deaths": 0.14
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 4,
+        "matchCount": 115,
+        "cs": 9.97,
+        "deaths": 0.27
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 5,
+        "matchCount": 115,
+        "cs": 13.94,
+        "deaths": 0.39
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 6,
+        "matchCount": 115,
+        "cs": 18.22,
+        "deaths": 0.52
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 7,
+        "matchCount": 115,
+        "cs": 22.18,
+        "deaths": 0.68
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 8,
+        "matchCount": 115,
+        "cs": 25.89,
+        "deaths": 0.85
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 9,
+        "matchCount": 115,
+        "cs": 29.8,
+        "deaths": 1.11
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 10,
+        "matchCount": 115,
+        "cs": 33.94,
+        "deaths": 1.34
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 11,
+        "matchCount": 115,
+        "cs": 38.2,
+        "deaths": 1.61
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 12,
+        "matchCount": 115,
+        "cs": 42.91,
+        "deaths": 1.83
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 13,
+        "matchCount": 115,
+        "cs": 48.88,
+        "deaths": 2.02
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 14,
+        "matchCount": 115,
+        "cs": 54.36,
+        "deaths": 2.22
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 15,
+        "matchCount": 115,
+        "cs": 60.16,
+        "deaths": 2.46
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 16,
+        "matchCount": 115,
+        "cs": 66.77,
+        "deaths": 2.57
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 17,
+        "matchCount": 115,
+        "cs": 73.74,
+        "deaths": 2.78
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 18,
+        "matchCount": 115,
+        "cs": 80.13,
+        "deaths": 2.98
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 19,
+        "matchCount": 115,
+        "cs": 87.85,
+        "deaths": 3.18
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 20,
+        "matchCount": 115,
+        "cs": 95.29,
+        "deaths": 3.4
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 21,
+        "matchCount": 115,
+        "cs": 102.09,
+        "deaths": 3.62
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 22,
+        "matchCount": 115,
+        "cs": 109.43,
+        "deaths": 3.78
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 23,
+        "matchCount": 115,
+        "cs": 116.91,
+        "deaths": 3.98
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 24,
+        "matchCount": 114,
+        "cs": 124.52,
+        "deaths": 4.18
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 25,
+        "matchCount": 113,
+        "cs": 131.2,
+        "deaths": 4.4
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 26,
+        "matchCount": 112,
+        "cs": 138.4,
+        "deaths": 4.67
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 27,
+        "matchCount": 112,
+        "cs": 144.9,
+        "deaths": 4.87
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 28,
+        "matchCount": 110,
+        "cs": 152.66,
+        "deaths": 5.05
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 29,
+        "matchCount": 110,
+        "cs": 159.88,
+        "deaths": 5.22
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 30,
+        "matchCount": 107,
+        "cs": 165.85,
+        "deaths": 5.47
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 31,
+        "matchCount": 106,
+        "cs": 172.76,
+        "deaths": 5.68
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 32,
+        "matchCount": 100,
+        "cs": 180.07,
+        "deaths": 5.94
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 33,
+        "matchCount": 95,
+        "cs": 186.56,
+        "deaths": 6.15
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 34,
+        "matchCount": 90,
+        "cs": 193.83,
+        "deaths": 6.33
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_1",
+        "time": 35,
+        "matchCount": 82,
+        "cs": 200.07,
+        "deaths": 6.55
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 0,
+        "matchCount": 1514,
+        "cs": 0,
+        "deaths": 0
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 1,
+        "matchCount": 1514,
+        "cs": 0.03,
+        "deaths": 0.02
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 2,
+        "matchCount": 1514,
+        "cs": 2.91,
+        "deaths": 0.05
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 3,
+        "matchCount": 1514,
+        "cs": 8.09,
+        "deaths": 0.07
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 4,
+        "matchCount": 1514,
+        "cs": 12.82,
+        "deaths": 0.13
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 5,
+        "matchCount": 1514,
+        "cs": 17.64,
+        "deaths": 0.19
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 6,
+        "matchCount": 1514,
+        "cs": 22.24,
+        "deaths": 0.28
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 7,
+        "matchCount": 1514,
+        "cs": 27.1,
+        "deaths": 0.4
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 8,
+        "matchCount": 1514,
+        "cs": 31.79,
+        "deaths": 0.56
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 9,
+        "matchCount": 1514,
+        "cs": 36.91,
+        "deaths": 0.69
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 10,
+        "matchCount": 1514,
+        "cs": 41.52,
+        "deaths": 0.85
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 11,
+        "matchCount": 1514,
+        "cs": 46.34,
+        "deaths": 1.03
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 12,
+        "matchCount": 1514,
+        "cs": 50.94,
+        "deaths": 1.23
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 13,
+        "matchCount": 1514,
+        "cs": 55.92,
+        "deaths": 1.45
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 14,
+        "matchCount": 1514,
+        "cs": 60.49,
+        "deaths": 1.68
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 15,
+        "matchCount": 1514,
+        "cs": 65.25,
+        "deaths": 1.91
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 16,
+        "matchCount": 1513,
+        "cs": 69.93,
+        "deaths": 2.11
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 17,
+        "matchCount": 1513,
+        "cs": 75.24,
+        "deaths": 2.33
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 18,
+        "matchCount": 1513,
+        "cs": 80.47,
+        "deaths": 2.57
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 19,
+        "matchCount": 1513,
+        "cs": 86.12,
+        "deaths": 2.8
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 20,
+        "matchCount": 1511,
+        "cs": 91.53,
+        "deaths": 3.01
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 21,
+        "matchCount": 1510,
+        "cs": 96.85,
+        "deaths": 3.23
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 22,
+        "matchCount": 1509,
+        "cs": 102.14,
+        "deaths": 3.45
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 23,
+        "matchCount": 1505,
+        "cs": 107.69,
+        "deaths": 3.66
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 24,
+        "matchCount": 1495,
+        "cs": 113,
+        "deaths": 3.88
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 25,
+        "matchCount": 1486,
+        "cs": 118.23,
+        "deaths": 4.11
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 26,
+        "matchCount": 1476,
+        "cs": 123.48,
+        "deaths": 4.34
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 27,
+        "matchCount": 1458,
+        "cs": 128.84,
+        "deaths": 4.53
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 28,
+        "matchCount": 1434,
+        "cs": 134.12,
+        "deaths": 4.75
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 29,
+        "matchCount": 1411,
+        "cs": 139.42,
+        "deaths": 4.98
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 30,
+        "matchCount": 1379,
+        "cs": 144.65,
+        "deaths": 5.18
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 31,
+        "matchCount": 1346,
+        "cs": 149.87,
+        "deaths": 5.39
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 32,
+        "matchCount": 1292,
+        "cs": 155.41,
+        "deaths": 5.62
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 33,
+        "matchCount": 1230,
+        "cs": 161.02,
+        "deaths": 5.85
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 34,
+        "matchCount": 1164,
+        "cs": 166.34,
+        "deaths": 6.09
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_2",
+        "time": 35,
+        "matchCount": 1113,
+        "cs": 171.84,
+        "deaths": 6.29
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 0,
+        "matchCount": 2973,
+        "cs": 0,
+        "deaths": 0
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 1,
+        "matchCount": 2973,
+        "cs": 0.01,
+        "deaths": 0.03
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 2,
+        "matchCount": 2973,
+        "cs": 1.71,
+        "deaths": 0.09
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 3,
+        "matchCount": 2973,
+        "cs": 6.04,
+        "deaths": 0.16
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 4,
+        "matchCount": 2973,
+        "cs": 10.45,
+        "deaths": 0.25
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 5,
+        "matchCount": 2973,
+        "cs": 14.69,
+        "deaths": 0.39
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 6,
+        "matchCount": 2973,
+        "cs": 18.91,
+        "deaths": 0.54
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 7,
+        "matchCount": 2973,
+        "cs": 23.07,
+        "deaths": 0.72
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 8,
+        "matchCount": 2973,
+        "cs": 27.03,
+        "deaths": 0.95
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 9,
+        "matchCount": 2973,
+        "cs": 31.12,
+        "deaths": 1.16
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 10,
+        "matchCount": 2973,
+        "cs": 35.31,
+        "deaths": 1.42
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 11,
+        "matchCount": 2973,
+        "cs": 39.69,
+        "deaths": 1.68
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 12,
+        "matchCount": 2973,
+        "cs": 44.15,
+        "deaths": 1.93
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 13,
+        "matchCount": 2973,
+        "cs": 49.13,
+        "deaths": 2.17
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 14,
+        "matchCount": 2973,
+        "cs": 54.03,
+        "deaths": 2.43
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 15,
+        "matchCount": 2973,
+        "cs": 59.1,
+        "deaths": 2.67
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 16,
+        "matchCount": 2973,
+        "cs": 64.05,
+        "deaths": 2.9
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 17,
+        "matchCount": 2973,
+        "cs": 69.35,
+        "deaths": 3.13
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 18,
+        "matchCount": 2973,
+        "cs": 75.02,
+        "deaths": 3.37
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 19,
+        "matchCount": 2972,
+        "cs": 80.55,
+        "deaths": 3.6
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 20,
+        "matchCount": 2971,
+        "cs": 85.83,
+        "deaths": 3.83
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 21,
+        "matchCount": 2966,
+        "cs": 91.09,
+        "deaths": 4.08
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 22,
+        "matchCount": 2961,
+        "cs": 96.28,
+        "deaths": 4.33
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 23,
+        "matchCount": 2959,
+        "cs": 101.51,
+        "deaths": 4.55
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 24,
+        "matchCount": 2951,
+        "cs": 106.86,
+        "deaths": 4.78
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 25,
+        "matchCount": 2931,
+        "cs": 111.89,
+        "deaths": 5.02
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 26,
+        "matchCount": 2899,
+        "cs": 116.92,
+        "deaths": 5.25
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 27,
+        "matchCount": 2859,
+        "cs": 122.01,
+        "deaths": 5.47
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 28,
+        "matchCount": 2818,
+        "cs": 127.09,
+        "deaths": 5.71
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 29,
+        "matchCount": 2763,
+        "cs": 132.07,
+        "deaths": 5.94
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 30,
+        "matchCount": 2688,
+        "cs": 137.11,
+        "deaths": 6.15
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 31,
+        "matchCount": 2634,
+        "cs": 142.22,
+        "deaths": 6.37
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 32,
+        "matchCount": 2547,
+        "cs": 147.23,
+        "deaths": 6.63
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 33,
+        "matchCount": 2429,
+        "cs": 152.33,
+        "deaths": 6.86
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 34,
+        "matchCount": 2317,
+        "cs": 157.51,
+        "deaths": 7.1
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_3",
+        "time": 35,
+        "matchCount": 2191,
+        "cs": 162.42,
+        "deaths": 7.34
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 0,
+        "matchCount": 5408,
+        "cs": 0,
+        "deaths": 0
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 1,
+        "matchCount": 5408,
+        "cs": 0.02,
+        "deaths": 0.03
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 2,
+        "matchCount": 5408,
+        "cs": 0.22,
+        "deaths": 0.1
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 3,
+        "matchCount": 5408,
+        "cs": 0.72,
+        "deaths": 0.2
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 4,
+        "matchCount": 5408,
+        "cs": 1.33,
+        "deaths": 0.34
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 5,
+        "matchCount": 5408,
+        "cs": 1.95,
+        "deaths": 0.51
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 6,
+        "matchCount": 5408,
+        "cs": 2.68,
+        "deaths": 0.67
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 7,
+        "matchCount": 5408,
+        "cs": 3.42,
+        "deaths": 0.86
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 8,
+        "matchCount": 5408,
+        "cs": 4.15,
+        "deaths": 1.09
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 9,
+        "matchCount": 5408,
+        "cs": 4.93,
+        "deaths": 1.28
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 10,
+        "matchCount": 5408,
+        "cs": 5.9,
+        "deaths": 1.54
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 11,
+        "matchCount": 5408,
+        "cs": 7.01,
+        "deaths": 1.81
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 12,
+        "matchCount": 5408,
+        "cs": 8.28,
+        "deaths": 2.08
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 13,
+        "matchCount": 5408,
+        "cs": 9.82,
+        "deaths": 2.33
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 14,
+        "matchCount": 5408,
+        "cs": 11.52,
+        "deaths": 2.6
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 15,
+        "matchCount": 5408,
+        "cs": 13.43,
+        "deaths": 2.85
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 16,
+        "matchCount": 5408,
+        "cs": 15.49,
+        "deaths": 3.09
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 17,
+        "matchCount": 5408,
+        "cs": 17.82,
+        "deaths": 3.33
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 18,
+        "matchCount": 5407,
+        "cs": 20.46,
+        "deaths": 3.58
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 19,
+        "matchCount": 5406,
+        "cs": 23.27,
+        "deaths": 3.81
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 20,
+        "matchCount": 5406,
+        "cs": 26.09,
+        "deaths": 4.05
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 21,
+        "matchCount": 5404,
+        "cs": 28.95,
+        "deaths": 4.29
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 22,
+        "matchCount": 5393,
+        "cs": 31.85,
+        "deaths": 4.54
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 23,
+        "matchCount": 5379,
+        "cs": 34.99,
+        "deaths": 4.77
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 24,
+        "matchCount": 5352,
+        "cs": 38.2,
+        "deaths": 5.02
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 25,
+        "matchCount": 5326,
+        "cs": 41.24,
+        "deaths": 5.26
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 26,
+        "matchCount": 5273,
+        "cs": 44.3,
+        "deaths": 5.51
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 27,
+        "matchCount": 5192,
+        "cs": 47.35,
+        "deaths": 5.73
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 28,
+        "matchCount": 5119,
+        "cs": 50.45,
+        "deaths": 5.95
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 29,
+        "matchCount": 5016,
+        "cs": 53.48,
+        "deaths": 6.18
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 30,
+        "matchCount": 4873,
+        "cs": 56.56,
+        "deaths": 6.41
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 31,
+        "matchCount": 4716,
+        "cs": 59.59,
+        "deaths": 6.63
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 32,
+        "matchCount": 4523,
+        "cs": 62.74,
+        "deaths": 6.88
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 33,
+        "matchCount": 4316,
+        "cs": 66.01,
+        "deaths": 7.14
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 34,
+        "matchCount": 4110,
+        "cs": 69.32,
+        "deaths": 7.38
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_4",
+        "time": 35,
+        "matchCount": 3867,
+        "cs": 72.61,
+        "deaths": 7.62
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 0,
+        "matchCount": 6777,
+        "cs": 0,
+        "deaths": 0
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 1,
+        "matchCount": 6777,
+        "cs": 0.02,
+        "deaths": 0.04
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 2,
+        "matchCount": 6777,
+        "cs": 0.2,
+        "deaths": 0.12
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 3,
+        "matchCount": 6777,
+        "cs": 0.76,
+        "deaths": 0.21
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 4,
+        "matchCount": 6777,
+        "cs": 1.5,
+        "deaths": 0.32
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 5,
+        "matchCount": 6777,
+        "cs": 2.26,
+        "deaths": 0.48
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 6,
+        "matchCount": 6777,
+        "cs": 3.1,
+        "deaths": 0.64
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 7,
+        "matchCount": 6777,
+        "cs": 3.93,
+        "deaths": 0.82
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 8,
+        "matchCount": 6777,
+        "cs": 4.73,
+        "deaths": 1.04
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 9,
+        "matchCount": 6777,
+        "cs": 5.57,
+        "deaths": 1.26
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 10,
+        "matchCount": 6777,
+        "cs": 6.54,
+        "deaths": 1.51
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 11,
+        "matchCount": 6777,
+        "cs": 7.6,
+        "deaths": 1.76
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 12,
+        "matchCount": 6777,
+        "cs": 8.82,
+        "deaths": 2.02
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 13,
+        "matchCount": 6777,
+        "cs": 10.24,
+        "deaths": 2.27
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 14,
+        "matchCount": 6777,
+        "cs": 11.77,
+        "deaths": 2.52
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 15,
+        "matchCount": 6777,
+        "cs": 13.46,
+        "deaths": 2.79
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 16,
+        "matchCount": 6775,
+        "cs": 15.37,
+        "deaths": 3.03
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 17,
+        "matchCount": 6775,
+        "cs": 17.4,
+        "deaths": 3.27
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 18,
+        "matchCount": 6775,
+        "cs": 19.72,
+        "deaths": 3.51
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 19,
+        "matchCount": 6774,
+        "cs": 22.15,
+        "deaths": 3.74
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 20,
+        "matchCount": 6772,
+        "cs": 24.67,
+        "deaths": 3.99
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 21,
+        "matchCount": 6769,
+        "cs": 27.28,
+        "deaths": 4.23
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 22,
+        "matchCount": 6758,
+        "cs": 29.95,
+        "deaths": 4.49
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 23,
+        "matchCount": 6735,
+        "cs": 32.88,
+        "deaths": 4.72
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 24,
+        "matchCount": 6718,
+        "cs": 35.77,
+        "deaths": 4.97
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 25,
+        "matchCount": 6683,
+        "cs": 38.61,
+        "deaths": 5.21
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 26,
+        "matchCount": 6627,
+        "cs": 41.54,
+        "deaths": 5.46
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 27,
+        "matchCount": 6539,
+        "cs": 44.39,
+        "deaths": 5.69
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 28,
+        "matchCount": 6452,
+        "cs": 47.28,
+        "deaths": 5.91
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 29,
+        "matchCount": 6320,
+        "cs": 50.09,
+        "deaths": 6.14
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 30,
+        "matchCount": 6153,
+        "cs": 52.95,
+        "deaths": 6.36
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 31,
+        "matchCount": 5982,
+        "cs": 55.84,
+        "deaths": 6.59
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 32,
+        "matchCount": 5687,
+        "cs": 58.66,
+        "deaths": 6.85
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 33,
+        "matchCount": 5405,
+        "cs": 61.73,
+        "deaths": 7.09
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 34,
+        "matchCount": 5147,
+        "cs": 64.84,
+        "deaths": 7.33
+      },
+      {
+        "heroId": 84,
+        "position": "POSITION_5",
+        "time": 35,
+        "matchCount": 4856,
+        "cs": 67.79,
+        "deaths": 7.58
+      }
+    ],
+    "pooled": [
+      {
+        "heroId": 84,
+        "time": 0,
+        "matchCount": 16787,
+        "cs": 0,
+        "deaths": 0
+      },
+      {
+        "heroId": 84,
+        "time": 1,
+        "matchCount": 16787,
+        "cs": 0.02,
+        "deaths": 0.03
+      },
+      {
+        "heroId": 84,
+        "time": 2,
+        "matchCount": 16787,
+        "cs": 0.73,
+        "deaths": 0.1
+      },
+      {
+        "heroId": 84,
+        "time": 3,
+        "matchCount": 16787,
+        "cs": 2.38,
+        "deaths": 0.18
+      },
+      {
+        "heroId": 84,
+        "time": 4,
+        "matchCount": 16787,
+        "cs": 4.11,
+        "deaths": 0.29
+      },
+      {
+        "heroId": 84,
+        "time": 5,
+        "matchCount": 16787,
+        "cs": 5.83,
+        "deaths": 0.44
+      },
+      {
+        "heroId": 84,
+        "time": 6,
+        "matchCount": 16787,
+        "cs": 7.6,
+        "deaths": 0.59
+      },
+      {
+        "heroId": 84,
+        "time": 7,
+        "matchCount": 16787,
+        "cs": 9.37,
+        "deaths": 0.77
+      },
+      {
+        "heroId": 84,
+        "time": 8,
+        "matchCount": 16787,
+        "cs": 11.08,
+        "deaths": 0.99
+      },
+      {
+        "heroId": 84,
+        "time": 9,
+        "matchCount": 16787,
+        "cs": 12.88,
+        "deaths": 1.19
+      },
+      {
+        "heroId": 84,
+        "time": 10,
+        "matchCount": 16787,
+        "cs": 14.77,
+        "deaths": 1.44
+      },
+      {
+        "heroId": 84,
+        "time": 11,
+        "matchCount": 16787,
+        "cs": 16.79,
+        "deaths": 1.69
+      },
+      {
+        "heroId": 84,
+        "time": 12,
+        "matchCount": 16787,
+        "cs": 18.93,
+        "deaths": 1.95
+      },
+      {
+        "heroId": 84,
+        "time": 13,
+        "matchCount": 16787,
+        "cs": 21.37,
+        "deaths": 2.19
+      },
+      {
+        "heroId": 84,
+        "time": 14,
+        "matchCount": 16787,
+        "cs": 23.85,
+        "deaths": 2.45
+      },
+      {
+        "heroId": 84,
+        "time": 15,
+        "matchCount": 16787,
+        "cs": 26.52,
+        "deaths": 2.7
+      },
+      {
+        "heroId": 84,
+        "time": 16,
+        "matchCount": 16784,
+        "cs": 29.3,
+        "deaths": 2.93
+      },
+      {
+        "heroId": 84,
+        "time": 17,
+        "matchCount": 16784,
+        "cs": 32.34,
+        "deaths": 3.17
+      },
+      {
+        "heroId": 84,
+        "time": 18,
+        "matchCount": 16783,
+        "cs": 35.65,
+        "deaths": 3.41
+      },
+      {
+        "heroId": 84,
+        "time": 19,
+        "matchCount": 16780,
+        "cs": 39.08,
+        "deaths": 3.64
+      },
+      {
+        "heroId": 84,
+        "time": 20,
+        "matchCount": 16775,
+        "cs": 42.48,
+        "deaths": 3.88
+      },
+      {
+        "heroId": 84,
+        "time": 21,
+        "matchCount": 16764,
+        "cs": 45.92,
+        "deaths": 4.12
+      },
+      {
+        "heroId": 84,
+        "time": 22,
+        "matchCount": 16736,
+        "cs": 49.38,
+        "deaths": 4.37
+      },
+      {
+        "heroId": 84,
+        "time": 23,
+        "matchCount": 16693,
+        "cs": 53.05,
+        "deaths": 4.6
+      },
+      {
+        "heroId": 84,
+        "time": 24,
+        "matchCount": 16630,
+        "cs": 56.73,
+        "deaths": 4.84
+      },
+      {
+        "heroId": 84,
+        "time": 25,
+        "matchCount": 16539,
+        "cs": 60.26,
+        "deaths": 5.08
+      },
+      {
+        "heroId": 84,
+        "time": 26,
+        "matchCount": 16387,
+        "cs": 63.84,
+        "deaths": 5.32
+      },
+      {
+        "heroId": 84,
+        "time": 27,
+        "matchCount": 16160,
+        "cs": 67.4,
+        "deaths": 5.54
+      },
+      {
+        "heroId": 84,
+        "time": 28,
+        "matchCount": 15933,
+        "cs": 71,
+        "deaths": 5.76
+      },
+      {
+        "heroId": 84,
+        "time": 29,
+        "matchCount": 15620,
+        "cs": 74.52,
+        "deaths": 5.99
+      },
+      {
+        "heroId": 84,
+        "time": 30,
+        "matchCount": 15200,
+        "cs": 78.07,
+        "deaths": 6.21
+      },
+      {
+        "heroId": 84,
+        "time": 31,
+        "matchCount": 14784,
+        "cs": 81.64,
+        "deaths": 6.43
+      },
+      {
+        "heroId": 84,
+        "time": 32,
+        "matchCount": 14149,
+        "cs": 85.24,
+        "deaths": 6.69
+      },
+      {
+        "heroId": 84,
+        "time": 33,
+        "matchCount": 13475,
+        "cs": 89,
+        "deaths": 6.93
+      },
+      {
+        "heroId": 84,
+        "time": 34,
+        "matchCount": 12828,
+        "cs": 92.78,
+        "deaths": 7.17
+      },
+      {
+        "heroId": 84,
+        "time": 35,
+        "matchCount": 12109,
+        "cs": 96.45,
+        "deaths": 7.41
       }
     ]
   }

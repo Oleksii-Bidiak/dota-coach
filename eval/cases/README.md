@@ -8,9 +8,20 @@ rule). Run it with `pnpm eval`; freeze a new case with
 
 ## Rules
 
-- `data/{matchId}.json` (+ `.benchmark.json`) is the raw STRATZ payload,
-  frozen at capture time. **Never delete or re-fetch** — comparability across
-  runs depends on it.
+- `data/{matchId}.json` is the raw STRATZ match payload, frozen at capture
+  time. **Never delete or re-fetch** — a finished match is immutable and
+  comparability across runs depends on it.
+- `data/{matchId}.benchmark.json` and `.benchmark-higher.json` are bracket
+  AGGREGATES, not that game. They follow the same freeze discipline day to
+  day, but a change to the benchmark query's SHAPE makes them unreadable —
+  the mapper rejects them and every case silently degrades to a report with
+  no comparisons. Re-fetch them together, in place:
+  `pnpm --filter @dotacoach/eval freeze -- --all --refresh-benchmarks`
+  (24 calls), and record the date below.
+  **Re-frozen 2026-07-28 (SPEC-0009: per-position + per-minute series).**
+  Judged scores from before that date are not comparable — the deterministic
+  layer now compares the player against their own role at the same match
+  minute, so the reports themselves changed.
 - Each case has a `{matchId}.case.json` (machine-read: ids + `knownIssues`
   for the judge's recall check, plus an optional `expect` block — SPEC-0003:
   `insightKinds` maps insight id → `"coaching" | "observation"` and `focus`
