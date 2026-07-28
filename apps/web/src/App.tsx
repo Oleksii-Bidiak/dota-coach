@@ -12,6 +12,7 @@ import {
 import { FeedbackBox } from "./components/FeedbackBox";
 import { MatchList } from "./components/MatchList";
 import { PeriodReportView } from "./components/PeriodReportView";
+import { PrivacyNote } from "./components/PrivacyNote";
 import { ProgressView } from "./components/ProgressView";
 import { ReportView } from "./components/ReportView";
 import { SteamIdForm } from "./components/SteamIdForm";
@@ -220,6 +221,10 @@ function AppContent() {
       {steamAccountId !== null && (
         <FeedbackBox steamAccountId={steamAccountId} />
       )}
+
+      {/* Always visible: a privacy note a tester has to hunt for is not a
+          privacy note (SPEC-0010). */}
+      <PrivacyNote />
     </main>
   );
 }

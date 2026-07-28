@@ -85,6 +85,11 @@ export interface UiStrings {
   emptyInsights: string;
   emptyFindings: string;
   emptyDeltas: string;
+  /** SPEC-0010: the privacy footer. Short on purpose — the full note is docs/PRIVACY.md. */
+  privacyHeading: string;
+  privacyStored: string;
+  privacyDeletion: string;
+  privacyContact: string;
 }
 
 const en: UiStrings = {
@@ -161,6 +166,12 @@ const en: UiStrings = {
   emptyFindings:
     "No habit separated the two stretches — the numbers were too close to call.",
   emptyDeltas: "Not enough stored games yet to show movement.",
+  privacyHeading: "Your data",
+  privacyStored:
+    "We store your Steam32 ID, your ranked history, the reports generated for you and any feedback you send. No email, no password, no IP address. The narrative model runs locally.",
+  privacyDeletion:
+    "To have it deleted, write to the founder with your Steam32 ID. Cached matches stay: each is a public game holding nine other players who did not ask to be deleted.",
+  privacyContact: "oleksii.bidiak@gmail.com",
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -239,6 +250,12 @@ const uk: UiStrings = {
   emptyFindings:
     "Жодна звичка не відрізнила два відрізки — числа надто близькі, щоб робити висновок.",
   emptyDeltas: "Поки замало збережених ігор, щоб показати динаміку.",
+  privacyHeading: "Твої дані",
+  privacyStored:
+    "Зберігаємо твій Steam32 ID, ранкед-історію, згенеровані звіти та відгуки, які ти надсилаєш. Ні пошти, ні пароля, ні IP. Мовна модель працює локально.",
+  privacyDeletion:
+    "Щоб видалити — напиши засновнику і вкажи свій Steam32 ID. Кешовані матчі лишаються: це публічні ігри, у яких крім тебе ще дев’ятеро людей, і вони не просили себе видаляти.",
+  privacyContact: "oleksii.bidiak@gmail.com",
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };

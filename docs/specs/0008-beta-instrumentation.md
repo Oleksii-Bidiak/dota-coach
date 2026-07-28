@@ -138,6 +138,9 @@ payload jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now()`,
 - GDPR-lite deletion (BACKLOG P1) must delete `events` rows for the
   account along with everything else — noted here so the P1 item picks it
   up; not implemented now.
+  _[done 2026-07-28, SPEC-0010: `events` is in the deletion manifest, and a
+  test holds that manifest against the live schema so the next table with a
+  `steam_account_id` cannot be forgotten the same way.]_
 - Aggregated retention charts, cohort analysis, per-day activity — the
   script's totals line is enough for 10 testers; revisit at public beta.
 - Client-side events (scroll depth, card expansions): deliberately none —

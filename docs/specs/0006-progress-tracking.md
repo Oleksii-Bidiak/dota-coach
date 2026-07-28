@@ -199,3 +199,6 @@ Per-hero/per-role progress splits; charts beyond the basic block (recharts
 only, when it earns its place); focus streaks/badges; coach-configurable
 thresholds; deleting/exporting user data (needed before public beta — GDPR
 hygiene; tracked separately).
+_[deletion resolved 2026-07-28 by SPEC-0010: operator-run erasure with a
+transactional manifest; the self-service endpoint waits on Steam OpenID per
+ADR-0009. EXPORT is still open — a different right and a different shape.]_
