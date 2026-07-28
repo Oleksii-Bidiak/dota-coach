@@ -41,8 +41,7 @@ the contracts.
       dates, loading skeletons, empty states, mobile-ish layout (hero
       names/icons moved to P0). Consider extracting shared bits to
       `packages/ui` (rule of three).
-- [ ] **Web component tests** (carry-over from the v1a review): SteamIdForm
-      parsing, ReportView/PeriodReportView rendering, error states.
+
 ## P2 — when it hurts / Phase 2 seeds
 
 - [ ] **Matchup card coverage — the rest of the hero pool** (follow-up to
@@ -109,6 +108,23 @@ the contracts.
 
 ## Done
 
+- [x] **Web component tests** (`6c8799b`, `2f457c8`) — 16 → 45 tests. The real
+      gap was structural: no test had ever rendered a `QueryClientProvider`, so
+      every loading path, error path and enabled-guard in `App.tsx` was
+      untested by construction. Now all four queries are driven through idle →
+      loading → error → success, with loading observed via a hand-resolved
+      promise. `api.test.ts` covers the session client that had nothing: token
+      minted once and reused, re-minted on account switch, and the 401 path
+      that re-mints and retries exactly once (a loop there would hammer the
+      endpoint, and the dev session store forgets tokens on restart).
+      Rig: `globals: true` (removes the `afterEach(cleanup)` copied into five
+      files), jest-dom, user-event, `src/test/renderWithProviders`.
+      Assertions go through accessible queries only — now a written rule in
+      `.claude/rules/frontend.md`, which is what makes the step-C extraction
+      into `packages/ui` a refactor rather than a test rewrite. Verified by
+      mutation, not by the green bar.
+      One gap pinned on purpose: `SteamIdForm` gives no reason when it rejects
+      a value (no message, no `aria-invalid`, no `aria-describedby`). Step C.
 - [x] **Role-aware minute-bucket benchmarks** (SPEC-0009, `dd6303a`..`04a1470`)
       — merged the former "role-filtered via `positionIds`" and "honest farm
       benchmark" items. The 2026-07-28 probe killed the planned design (`time`
