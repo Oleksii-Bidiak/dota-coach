@@ -742,7 +742,9 @@ interface DarkWindow {
  * The final window — the one closed by the match ending — is deliberately not a
  * candidate. It was ended by the match, not by a choice, and measured over the
  * corpus it was 11 of the 20 windows over 240 s: a team that stops warding at
- * 35:00 in a game that ends at 39:00 is not blind, it is winning or dead.
+ * 29:00 in a game that ends at 39:00 is not blind, it is winning or dead.
+ * (29:00 because the window is `next - (previous + lifetime)`: a ward placed at
+ * 35:00 is still lit at the 39:00 horn.)
  */
 function darkestVisionWindow(
   observerTimes: readonly number[],

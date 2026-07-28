@@ -109,8 +109,11 @@ strength — "your team had vision" is not a finding.
 
 **Why the final window is dropped, with the number that forced it.** Including
 it, 11 of the 20 windows over 240 s in the corpus were the tail: a team that stops
-warding at 35:00 in a game that ends at 39:00 gets accused of a four-minute
-blackout that the enemy's high-ground push created. Dropping it also drops real
+warding at 29:00 in a game that ends at 39:00 gets accused of a four-minute
+blackout that the enemy's high-ground push created. (29:00, not 35:00 — the
+arithmetic is `next − (previous + 360)`, so a ward at 35:00 is still lit at the
+39:00 horn and there is no tail window at all. The same trap as the acceptance
+criterion below.) Dropping it also drops real
 cases — a team that abandons vision for the last ten minutes and loses — and that
 is the trade taken, deliberately, on the "conservative triggers" rule.
 
