@@ -25,31 +25,17 @@ the contracts.
 
 ## P1 — high value, not blocking closed beta
 
-_Empty._ The whole track shipped on 2026-07-28. New P1 work goes here; the
-items this track created and did NOT close are below, deliberately, with the
-reason each was left.
+_Empty._ Everything here shipped on 2026-07-28, including the three items the
+track created for itself. One deliberate deferral stays listed, because it is
+not waiting on a decision — it is waiting on the deploy.
 
-- [ ] **Retire `POST /api/sessions`** (created by ADR-0010). Steam sign-in
-      exists now, so the public mint endpoint is no longer the only way in —
-      but it is still what the app uses by default, and removing it is a
-      migration rather than a feature. Retiring it is also what would let READ
-      paths be tightened: today someone can still read another player's
-      reports with a forged token, which is real, recoverable, and fixed by
-      this item rather than by a second half-measure.
-- [ ] **`GET /api/account/export`** (SPEC-0013 non-goal). The service and its
-      projection exist; the endpoint waits until the projection has earned
-      trust, because a mistaken disclosure is worse than a mistaken deletion —
-      invisible to its victim and permanent, where a deletion is visible and
-      restorable from a backup. When it lands: `requireVerifiedSession`,
-      a freshness window, `Cache-Control: no-store`.
-- [ ] **Per-IP rate limit on `/api/auth/steam/return`** (SPEC-0012 open
-      item). The review corrected the original reasoning: every local gate on
-      that route is attacker-writable, so cheap-reject makes a hostile request
-      cheap for STEAM, not for us. The nonce is bounded and indexed and the
-      in-memory store prunes, so it is no longer a memory-exhaustion path — but
-      it is still an unauthenticated route that can be made to POST outward.
-      Belongs with the deploy, where a proxy can do it properly (ADR-0007
-      defers the general case).
+- [ ] **Per-IP rate limit on `/api/auth/steam/return`** (SPEC-0012 open item,
+      P0-coupled). Every local gate on that route is attacker-writable, so
+      cheap-reject makes a hostile request cheap for STEAM, not for us. The
+      nonce is bounded and indexed and both stores prune, so it is no longer a
+      memory-exhaustion path — what remains is an unauthenticated route that
+      can be made to POST outward. Belongs with the deploy, where a proxy does
+      it properly (ADR-0007 defers the general case).
 
 ## P2 — when it hurts / Phase 2 seeds
 
@@ -116,6 +102,31 @@ reason each was left.
       deferred trigger: background ingest contends with live traffic).
 
 ## Done
+
+- [x] **Steam is the only way in** (SPEC-0014, `9a08b6a`) —
+      `POST /api/sessions` removed. ADR-0009 recorded the public mint as a
+      closed-beta trade AND named its exit; left next to a working sign-in it
+      would have been just the hole.
+      What it closed, concretely: with a public Steam ID and nothing else,
+      anyone could read another player's progress, and write reports and events
+      under their account while spending the shared vendor budget —
+      `assertOwnAccount` compared the session's claim against the URL, and the
+      claim was the forgery.
+      The founder's lookup survives behind `OPERATOR_TOKEN`
+      (`POST /api/admin/sessions`, plus a console field reusing
+      `SteamIdForm`). That session is deliberately unverified: operator
+      privilege cannot turn "someone else's data" into "Steam vouched for me",
+      so it reads and can never erase.
+      `session_created` moved with the sessions, or the beta funnel would have
+      silently lost its first step.
+
+- [x] **`GET /api/account/export`** (SPEC-0013, `9a08b6a`) — the non-goal
+      closed, once the projection had evidence instead of a promise.
+      `accountExport.corpus.test.ts` runs it over the real 1500-match corpus on
+      every test run and fails unless the output holds exactly one
+      steamAccountId and every other player carries exactly two fields. That is
+      what "let it earn trust" had to mean — waiting alone earns nothing.
+      Users can download their data from the app now, gated like erasure.
 
 - [x] **Steam OpenID sign-in + self-service erasure** (SPEC-0012 + ADR-0010,
       `8dc9bae`) — the follow-up ADR-0009 named. A session can finally prove

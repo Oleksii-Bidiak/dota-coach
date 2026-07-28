@@ -122,3 +122,47 @@ describe.skipIf(databaseUrl === undefined)("DELETE /api/account", () => {
     expect(await rowsFor(OTHER)).toBe(1);
   });
 });
+
+describe.skipIf(databaseUrl === undefined)("GET /api/account/export", () => {
+  const db = createDb(databaseUrl!);
+  const ACCOUNT = 990_100_003;
+  const store = createMemorySessionStore();
+  const app = buildApp({ sessions: store, db });
+
+  afterAll(async () => {
+    await db.delete(sessions).where(eq(sessions.steamAccountId, ACCOUNT));
+    await db.$client.end();
+  });
+
+  it("refuses a session nobody verified", async () => {
+    // Same gate as erasure, and for a sharper reason: a wrong disclosure is
+    // invisible to its victim and permanent.
+    const session = await store.create(ACCOUNT);
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/account/export",
+      headers: { authorization: `Bearer ${session.token}` },
+    });
+    expect(response.statusCode).toBe(403);
+  });
+
+  it("hands a verified session its own document, and never a token", async () => {
+    const session = await store.create(ACCOUNT, { verifiedAt: new Date() });
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/account/export",
+      headers: { authorization: `Bearer ${session.token}` },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["cache-control"]).toBe("no-store");
+    expect(String(response.headers["content-disposition"])).toContain(
+      "attachment",
+    );
+    const body = response.json();
+    expect(body.steamAccountId).toBe(ACCOUNT);
+    expect(body.sections.length).toBeGreaterThan(0);
+    // The one thing that must never leave, asserted on the whole document.
+    expect(JSON.stringify(body)).not.toContain(session.token);
+  });
+});

@@ -320,6 +320,29 @@ export async function exchangeSteamCode(code: string): Promise<Session> {
   return data.session;
 }
 
+/**
+ * A copy of everything we hold. Same gate as erasure, for a sharper reason:
+ * a mistaken disclosure is invisible to its victim and permanent.
+ */
+export async function downloadMyData(steamAccountId: number): Promise<Blob> {
+  const stored = currentSession();
+  const response = await fetch("/api/account/export", {
+    headers: { authorization: `Bearer ${stored?.token ?? ""}` },
+  });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as {
+      error?: { code?: string; message?: string };
+    };
+    throw new ApiError(
+      body.error?.code ?? "INTERNAL",
+      body.error?.message ?? `API responded with ${response.status}`,
+      response.status,
+    );
+  }
+  void steamAccountId;
+  return response.blob();
+}
+
 /** Erasure. Only a Steam-verified session may call it (ADR-0009 rule 2). */
 export async function deleteMyAccount(
   steamAccountId: number,

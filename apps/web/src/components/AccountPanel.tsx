@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   canDelete,
   deleteMyAccount,
+  downloadMyData,
   isVerified,
   signOut,
   STEAM_LOGIN_URL,
@@ -42,6 +43,23 @@ export function AccountPanel({
   // verification for 15 minutes, so offering the button past that would
   // promise something it answers 403 to.
   const deletable = canDelete(session, Date.now());
+
+  const download = async () => {
+    setError(null);
+    try {
+      const blob = await downloadMyData(session!.steamAccountId);
+      // A blob URL rather than a link to the endpoint: the request needs the
+      // bearer header, and a plain <a href> cannot carry one.
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `dotacoach-${session!.steamAccountId}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
 
   const erase = async () => {
     setError(null);
@@ -85,6 +103,11 @@ export function AccountPanel({
             </Card>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
+              {deletable && (
+                <Button variant="quiet" onClick={() => void download()}>
+                  {t.downloadMyData}
+                </Button>
+              )}
               {deletable ? (
                 <Button variant="quiet" onClick={() => setConfirming(true)}>
                   {t.deleteMyData}

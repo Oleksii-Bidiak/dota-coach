@@ -28,9 +28,10 @@ well-known broken libraries have.
   `POST /api/auth/steam/exchange`; `sessions.verified_at`; a
   `requireVerifiedSession` gate; `DELETE /api/account`; sign-in and erasure in
   the web app.
-- **Out:** retiring `POST /api/sessions` (its own backlog item); tightening
-  READ paths; a second identity provider; account linking or profile data —
-  we want the id and nothing else.
+- **Out:** a second identity provider; account linking or profile data — we
+  want the id and nothing else.
+  _[retiring `POST /api/sessions` and the read-path exposure that came with
+  it were out of scope here and are now done, in SPEC-0014, the same day.]_
 
 ## Behaviour (the contract)
 
@@ -205,9 +206,7 @@ and nothing else about them.
 
 ## Non-goals / future
 
-- **Retiring `POST /api/sessions`.** It is the only way in today and the web
-  app depends on it. Its own backlog item now that an alternative exists.
-- **Tightening read paths.** Still possible to read someone's reports with a
-  forged token; still recoverable, and the fix is the item above rather than a
-  second half-measure.
+- ~~Retiring `POST /api/sessions`~~ — **done in SPEC-0014**, same day. With
+  it went the read-path exposure: a forged session is no longer obtainable, so
+  another player's reports and progress are no longer readable.
 - Profile data, avatars, display names: we want the id and nothing else.

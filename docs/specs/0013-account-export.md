@@ -1,7 +1,8 @@
 # Spec: 0013 — Account data export
 
-- **Status:** implemented (2026-07-28) — operator CLI; the endpoint is a
-  deliberate non-goal, see below
+- **Status:** implemented (2026-07-28) — operator CLI **and** the
+  self-service endpoint, once the projection had evidence rather than a
+  promise (see below)
 - **Owner:** founder
 - **Related:** SPEC-0010 (deletion — the mirror of this), ADR-0009 (who may
   run it), ADR-0010, SPEC-0006 §non-goals (deferred this here)
@@ -93,11 +94,20 @@ disclosure is strictly worse than a wrong deletion on that axis: a deletion is
 visible to its victim, bounded, and restorable from `pnpm db:backup`; a
 disclosure is invisible, unbounded and permanent.
 
-A self-service endpoint would therefore need `requireVerifiedSession` as a
-_floor_, not as sufficient. It is a non-goal here because the risky part is
-the projection, which has existed for a day. Ship the CLI, let the projection
-earn trust, then add the endpoint with a freshness window, `Cache-Control:
-no-store` and `Content-Disposition: attachment`.
+A self-service endpoint therefore needs `requireVerifiedSession` as a
+_floor_, not as sufficient. It was a non-goal in the first draft because the
+risky part is the projection, which had existed for a day — and "let it earn
+trust" is not something waiting accomplishes on its own.
+
+**What earned it: `accountExport.corpus.test.ts`.** It runs the projection
+over the founder's real 1500-match corpus on every test run and fails unless
+the output contains exactly one steamAccountId and every other player carries
+exactly `heroId` and `isRadiant`. A fixture would only prove the code does
+what the fixture says; the corpus is the only thing that can answer "whatever
+shape the vendor actually sent". That converted "verified once by hand" into
+"verified on every run", so `GET /api/account/export` ships — gated by
+`requireVerifiedSession`, with `Cache-Control: no-store` and
+`Content-Disposition: attachment`.
 
 ### Errors
 
@@ -120,6 +130,10 @@ no-store` and `Content-Disposition: attachment`.
 - [x] Third-party data: run against 1557 real matches, the output contains one
       steamAccountId and no other player's metrics.
 - [x] Row counts including zeros appear in the manifest and the CLI summary.
+- [x] The projection is re-verified against the real corpus on every test run,
+      and the test fails loudly rather than vacuously if the corpus is empty.
+- [x] `GET /api/account/export` is 403 for an unverified session, and its
+      response contains no session token anywhere in the document.
 
 ## Fair-play check
 
@@ -135,8 +149,8 @@ live match involvement. Not a coaching feature at all.
 
 ## Non-goals / future
 
-- **`GET /api/account/export`** — deliberate, reasoning above. When it lands
-  it wraps this service unchanged.
+- ~~`GET /api/account/export`~~ — **shipped 2026-07-28** once the corpus
+  test existed. It wraps this service unchanged, as predicted.
 - **Re-import / portability to a competitor.** Art. 20 speaks of transmitting
   to another controller; nobody consumes this format and inventing an
   interchange schema for an audience of zero is not the work.

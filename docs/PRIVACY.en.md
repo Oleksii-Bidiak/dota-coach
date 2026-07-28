@@ -80,13 +80,15 @@ also stay. Neither contains anything personal.
 
 ## Getting a copy of your data
 
-Write to **oleksii.bidiak@gmail.com** with your Steam32 ID and you will receive
-a directory of JSON files plus a README explaining each one.
+**Sign in through Steam and use "Download my data".** You get a single JSON
+file containing everything we hold about you.
 
-There is no button for this yet, on purpose: a mistaken disclosure is worse
-than a mistaken deletion — a deletion is visible to you and restorable from a
-backup, a disclosure is neither. The export is run by hand until its contents
-have earned trust.
+The sign-in is required for the same reason as deletion, only more sharply: a
+mistaken disclosure is worse than a mistaken deletion — a deletion is visible
+to you and restorable from a backup, a disclosure is neither.
+
+You can also write to **oleksii.bidiak@gmail.com**, and you will receive a
+directory of files plus a README explaining each one.
 
 The export includes your history, reports, events and feedback, and the
 matches you played — with **your** player record in full and, for the other
