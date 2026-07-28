@@ -123,15 +123,43 @@ describe("laningLastHits", () => {
 });
 
 describe("farmSpeed / xpDevelopment", () => {
-  it("compares GPM to the bracket benchmark", () => {
+  it("compares last hits to the bracket average at the same minute", () => {
     const finding = farmSpeed(makePlayer(), makeCtx());
-    expect(finding?.insight.severity).toBe("major"); // 412 vs 520 = −21%
+    expect(finding?.insight.severity).toBe("major"); // 170 vs 220 at 35:00 = −23%
     expect(finding?.insight.metric).toEqual({
-      value: 412,
-      benchmark: 520,
-      unit: "GPM",
+      value: 170,
+      benchmark: 220,
+      unit: "cs",
     });
-    expect(finding?.insight.evidence).toContain("legend");
+    expect(finding?.insight.id).toBe("mid.farm");
+    // The window and the population are both visible in the sentence.
+    expect(finding?.insight.evidence).toContain("at 35:00");
+    expect(finding?.insight.evidence).toContain("Legend+Ancient");
+    expect(finding?.insight.evidence).toContain("all roles");
+    expect(finding?.insight.evidence).toContain("n=4000");
+    // Duration-dependent goals are not fair goals (SPEC-0009 §C).
+    expect(finding?.focus).toBeUndefined();
+  });
+
+  it("names the role when the pool is role-filtered", () => {
+    const finding = farmSpeed(
+      makePlayer(),
+      makeCtx({ benchmark: makeBenchmark({ role: "pos1" }) }),
+    );
+    expect(finding?.insight.evidence).toContain("Legend+Ancient pos1");
+    expect(finding?.insight.evidence).not.toContain("all roles");
+  });
+
+  it("stays silent on a game too short for a farm comparison", () => {
+    expect(
+      farmSpeed(makePlayer(), makeCtx({ durationSeconds: 840 })),
+    ).toBeUndefined();
+  });
+
+  it("stays silent without the player's last-hit series", () => {
+    expect(
+      farmSpeed(makePlayer({ lastHitsByMinute: undefined }), makeCtx()),
+    ).toBeUndefined();
   });
 
   it("stays silent without a benchmark (no invented reference)", () => {
@@ -353,9 +381,8 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
 
   it("keeps English bracket names and metric shorthands in Ukrainian evidence", () => {
     const farm = farmSpeed(makePlayer(), ukCtx());
-    expect(farm?.insight.evidence).toContain("legend");
-    expect(farm?.insight.evidence).toContain("GPM");
-    expect(farm?.insight.evidence).toContain("412");
+    expect(farm?.insight.evidence).toContain("Legend+Ancient");
+    expect(farm?.insight.evidence).toContain("170");
     const deaths = deathsTotal(makePlayerWithDeaths(10), ukCtx());
     expect(deaths?.insight.evidence).toBe(
       "10 смертей до 35:00 проти ~7 у середньому для legend на цьому герої.",

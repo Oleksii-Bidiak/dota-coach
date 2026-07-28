@@ -30,6 +30,15 @@ export function makePlayer(
     denies: 5,
     imp: -18,
     lastHitsAtTen: 32,
+    // Consistent with lastHitsAtTen (32 at 10:00) and lastHits (180 by the
+    // 45:00 end): a bad lane that never fully catches up, so 170 at 35:00 sits
+    // below makeBenchmark's 220 — the "farm below the bracket" this fixture
+    // has always claimed, now actually comparable (SPEC-0009).
+    lastHitsByMinute: Array.from({ length: 46 }, (_, minute) => {
+      if (minute <= 10) return Math.round(minute * 3.2);
+      if (minute <= 35) return Math.round(32 + (minute - 10) * 5.52);
+      return Math.round(170 + (minute - 35));
+    }),
     // All nine inside the 35:00 benchmark window, so "9 deaths" means the same
     // thing on both sides of the comparison (SPEC-0009 §B). Before that spec
     // three of these sat after 35:00 and were still weighed against a

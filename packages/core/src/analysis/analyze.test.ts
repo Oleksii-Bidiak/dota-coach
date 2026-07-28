@@ -38,19 +38,20 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
 
   it("has one machine-checkable focus, taken from the worst gap (SPEC-0003 rule 6)", () => {
     const report = analyzeFixture();
-    // The top-ranked major is mid.gpm (412 vs 520 = the largest metric gap);
-    // the focus must come from THAT insight, not from detector declaration
-    // order — the narrative's "biggest observation" and the focus agree.
+    // The focus comes from the highest-ranked insight that OFFERS one, not
+    // from detector declaration order. mid.farm outranks it on gap size but
+    // deliberately carries no focus (SPEC-0009 §C: a last-hit target depends
+    // on how long the game runs), so the laning goal is the honest choice.
     expect(report.focus).toEqual({
-      text: "Finish at or above 520 GPM next game.",
-      metricId: "gpm",
-      comparator: ">=",
-      target: 520,
-      insightId: "mid.gpm",
+      text: "Die at most once before the 10:00 mark next game.",
+      metricId: "laningDeaths",
+      comparator: "<=",
+      target: 1,
+      insightId: "laning.deaths",
     });
-    expect(report.insights.find((i) => i.severity === "major")?.id).toBe(
-      report.focus?.insightId,
-    );
+    expect(
+      report.insights.find((i) => i.id === report.focus?.insightId)?.severity,
+    ).toBe("major");
     // rule 6: the focus source insight is IN the report
     expect(report.insights.map((i) => i.id)).toContain(report.focus?.insightId);
   });
@@ -170,7 +171,7 @@ describe("analyzeMatch — teaching sources (SPEC-0005 §1 + §3)", () => {
 
 describe("analyzeMatch — insight floor (review regression)", () => {
   it("relaxes the strength cap so a clean game still gets 4+ real insights", () => {
-    // Everything went well: deathless laning, high cs@10, GPM/deaths/KP/IMP
+    // Everything went well: deathless laning, high cs@10, farm/deaths/KP/IMP
     // all on the strong side — six strength findings, zero problems.
     const cleanPlayer = makePlayer({
       kills: 14,
@@ -179,6 +180,12 @@ describe("analyzeMatch — insight floor (review regression)", () => {
       experiencePerMinute: 600,
       imp: 24,
       lastHitsAtTen: 60,
+      // 270 last hits by 35:00 against the fixture benchmark's 220 (+23%).
+      lastHitsByMinute: Array.from({ length: 46 }, (_, minute) =>
+        minute <= 10
+          ? minute * 6
+          : Math.round(60 + Math.min(minute, 35) * 8.4 - 84),
+      ),
       deathTimes: [1200, 1800],
     });
     const report = analyzeMatch({

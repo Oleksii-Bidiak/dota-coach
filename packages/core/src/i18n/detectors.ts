@@ -29,13 +29,20 @@ export interface DetectorMessages {
   lastHitsFocus: (target: number) => string;
   farmTitleStrength: string;
   farmTitleDeficit: string;
+  /**
+   * Names the window and the exact pool the aggregate came from: "for the pool"
+   * is load-bearing, because the number describes a population at a timestamp,
+   * never a person (SPEC-0009).
+   */
   farmEvidence: (
-    gpm: number,
+    lastHits: number,
+    clock: string,
     bench: number,
-    bracket: string,
+    pairLabel: string,
+    role: Role | undefined,
+    sample: number,
     deltaPct: number,
   ) => string;
-  farmFocus: (bench: number) => string;
   xpTitle: string;
   xpEvidence: (
     xpm: number,
@@ -95,9 +102,10 @@ const en: DetectorMessages = {
   lastHitsFocus: (target) => `Hit ${target} last hits by 10:00 next game.`,
   farmTitleStrength: "Farm speed above your bracket",
   farmTitleDeficit: "Farm speed below your bracket",
-  farmEvidence: (gpm, bench, bracket, deltaPct) =>
-    `${gpm} GPM vs ~${bench} average for ${bracket} on this hero (${signed(deltaPct)}%).`,
-  farmFocus: (bench) => `Finish at or above ${bench} GPM next game.`,
+  farmEvidence: (lastHits, clock, bench, pairLabel, role, sample, deltaPct) =>
+    `${lastHits} last hits at ${clock} vs ~${bench} for the ${pairLabel}` +
+    `${role === undefined ? "" : ` ${role}`} pool on this hero ` +
+    `(${role === undefined ? "all roles, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
   xpTitle: "Level curve fell behind",
   xpEvidence: (xpm, bench, bracket, deltaPct) =>
     `${xpm} XPM vs ~${bench} average for ${bracket} on this hero (${deltaPct}%).`,
@@ -149,9 +157,10 @@ const uk: DetectorMessages = {
     `${target} ${lastHitsUk(target)} до 10:00 наступної гри.`,
   farmTitleStrength: "Швидкість фарму вища за твій брекет",
   farmTitleDeficit: "Швидкість фарму нижча за твій брекет",
-  farmEvidence: (gpm, bench, bracket, deltaPct) =>
-    `${gpm} GPM проти ~${bench} у середньому для ${bracket} на цьому герої (${signed(deltaPct)}%).`,
-  farmFocus: (bench) => `Фініш наступної гри з GPM не нижче ${bench}.`,
+  farmEvidence: (lastHits, clock, bench, pairLabel, role, sample, deltaPct) =>
+    `${lastHits} ластхітів на ${clock} проти ~${bench} у пулі ${pairLabel}` +
+    `${role === undefined ? "" : ` ${role}`} на цьому герої ` +
+    `(${role === undefined ? "усі ролі, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
   xpTitle: "Крива рівнів відстала",
   xpEvidence: (xpm, bench, bracket, deltaPct) =>
     `${xpm} XPM проти ~${bench} у середньому для ${bracket} на цьому герої (${deltaPct}%).`,

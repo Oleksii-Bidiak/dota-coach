@@ -55,6 +55,12 @@ export interface PlayerPerformance {
   imp?: number;
   /** Cumulative last hits at the 10:00 mark (laning economy). */
   lastHitsAtTen?: number;
+  /**
+   * Cumulative last hits by match minute — `[t]` is the count at `t:00`, so
+   * `[0]` is 0 and `[10]` is cs@10. Absent when the vendor series cannot be
+   * reconciled with the match total (SPEC-0009 §B: omit, never estimate).
+   */
+  lastHitsByMinute?: number[];
   /** Match-clock seconds of each death, ascending. */
   deathTimes?: number[];
   /** Per-death events with killer identity, ascending by time (SPEC-0005 §1). */

@@ -57,6 +57,30 @@ function lastHitsAtTen(
     : undefined;
 }
 
+/**
+ * Cumulative last hits by match minute — `[t]` is the count at `t:00`.
+ *
+ * The vendor sends per-minute INCREMENTS: settled offline against the frozen
+ * corpus on 2026-07-28 (118 of 120 players have `sum(series) === numLastHits`),
+ * which resolves the VERIFY-LIVE question the cs@10 helper above was written
+ * around. The reconciliation guard stays for the remainder: a series that
+ * cannot be squared with the match total is omitted, never estimated.
+ */
+function lastHitsByMinute(
+  series: number[] | null | undefined,
+  totalLastHits: number,
+): number[] | undefined {
+  if (series == null || series.length === 0) return undefined;
+  const cumulative = [0];
+  for (const increment of series) {
+    cumulative.push(
+      (cumulative[cumulative.length - 1] ?? 0) + (increment ?? 0),
+    );
+  }
+  const total = cumulative[cumulative.length - 1] ?? 0;
+  return total <= totalLastHits ? cumulative : undefined;
+}
+
 /** Ward `type` 0 assumed to be observer wards (VERIFY-LIVE, see schemas.ts). */
 const OBSERVER_WARD_TYPE = 0;
 
@@ -92,6 +116,10 @@ function mapPlayer(
       raw.stats?.lastHitsPerMinute,
       raw.numLastHits,
       durationSeconds,
+    ),
+    lastHitsByMinute: lastHitsByMinute(
+      raw.stats?.lastHitsPerMinute,
+      raw.numLastHits,
     ),
     deathTimes: deathEvents?.map((event) => event.timeSeconds),
     deathEvents,

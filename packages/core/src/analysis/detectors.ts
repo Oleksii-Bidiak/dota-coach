@@ -1,5 +1,5 @@
 import type { PlayerPerformance } from "../domain/match";
-import type { Bracket, Role } from "../domain/player";
+import { bracketPairLabel, type Bracket, type Role } from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
 import { detectorMessages } from "../i18n/detectors";
 import type { Locale } from "../i18n/locale";
@@ -195,46 +195,56 @@ export const laningLastHits: Detector = (player, ctx) => {
   };
 };
 
-/** GPM vs the bracket average on this hero (cores only). */
+/** Games shorter than this make a farm comparison noise, not a signal. */
+const MIN_FARM_MINUTE = 15;
+
+/**
+ * Last hits vs the bracket average at the same match minute (cores only).
+ *
+ * Replaces the GPM comparison, which could never fire: STRATZ returns
+ * `goldPerMinute: null` on its aggregates, so `metrics.gpm` was always
+ * undefined and this detector had been silent since it shipped (SPEC-0009).
+ *
+ * No focus: "reach N last hits" depends on how long the game runs, so it is not
+ * a fair goal to hold a player to. The cs@10 focus stays the trackable one.
+ */
 export const farmSpeed: Detector = (player, ctx) => {
   if (!isCore(ctx.role)) return undefined;
-  const delta = compareToBenchmark(
-    player.goldPerMinute,
-    ctx.benchmark?.metrics.gpm,
-  );
-  if (delta === undefined) return undefined;
+  const minute = comparisonMinute(ctx.durationSeconds);
+  if (minute < MIN_FARM_MINUTE) return undefined;
+  const playerLastHits = player.lastHitsByMinute?.[minute];
+  if (playerLastHits === undefined) return undefined;
+  const bucket = benchmarkAtMinute(ctx.benchmark, minute);
+  const delta = compareToBenchmark(playerLastHits, bucket?.lastHits);
+  if (delta === undefined || bucket === undefined) return undefined;
   const m = detectorMessages[ctx.locale ?? "en"];
   let severity: CoachInsight["severity"];
   if (delta.deltaPct <= -20) severity = "major";
   else if (delta.deltaPct <= -10) severity = "minor";
-  else if (delta.deltaPct >= 10) severity = "strength";
+  // Stricter than the deficit thresholds on purpose: false praise costs more
+  // trust than a missed compliment (analysis-quality).
+  else if (delta.deltaPct >= 15) severity = "strength";
   else return undefined;
   const bench = Math.round(delta.benchmark);
   return {
     insight: {
-      id: "mid.gpm",
+      id: "mid.farm",
       phase: "mid",
       severity,
       kind: "observation",
       title: severity === "strength" ? m.farmTitleStrength : m.farmTitleDeficit,
       evidence: m.farmEvidence(
-        player.goldPerMinute,
+        playerLastHits,
+        formatMatchClock(minute * 60),
         bench,
-        ctx.bracket,
+        bracketPairLabel(ctx.bracket),
+        ctx.benchmark?.role,
+        bucket.matchCount,
         delta.deltaPct,
       ),
-      metric: { value: player.goldPerMinute, benchmark: bench, unit: "GPM" },
+      metric: { value: playerLastHits, benchmark: bench, unit: "cs" },
       timestamps: [],
     },
-    focus:
-      severity === "strength"
-        ? undefined
-        : {
-            text: m.farmFocus(bench),
-            metricId: "gpm",
-            comparator: ">=",
-            target: bench,
-          },
   };
 };
 
