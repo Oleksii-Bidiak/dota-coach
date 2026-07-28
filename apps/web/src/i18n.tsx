@@ -90,6 +90,18 @@ export interface UiStrings {
   privacyStored: string;
   privacyDeletion: string;
   privacyContact: string;
+  /** Steam sign-in and self-service erasure (SPEC-0012). */
+  accountHeading: string;
+  signInWithSteam: string;
+  signInWhy: string;
+  signInToDelete: string;
+  signedInAs: (steamAccountId: number) => string;
+  signOut: string;
+  deleteMyData: string;
+  deleteConfirm: string;
+  deleteYes: string;
+  deleteNo: string;
+  accountErased: string;
 }
 
 const en: UiStrings = {
@@ -172,6 +184,20 @@ const en: UiStrings = {
   privacyDeletion:
     "To have it deleted, write to the founder with your Steam32 ID. Cached matches stay: each is a public game holding nine other players who did not ask to be deleted.",
   privacyContact: "oleksii.bidiak@gmail.com",
+  accountHeading: "Your account",
+  signInWithSteam: "Sign in through Steam",
+  signInWhy:
+    "Signing in through Steam proves the account is yours. Typing an id does not, which is why deleting your data needs the sign-in.",
+  signInToDelete:
+    "To delete your data you have to sign in through Steam first — an account id anyone can look up is not proof it is yours.",
+  signedInAs: (steamAccountId) => `Signed in through Steam as ${steamAccountId}.`,
+  signOut: "Sign out",
+  deleteMyData: "Delete my data",
+  deleteConfirm:
+    "This erases your reports, match history, feedback and sessions. It cannot be undone. Cached matches stay — each is a public game with nine other players in it.",
+  deleteYes: "Yes, delete everything",
+  deleteNo: "Cancel",
+  accountErased: "Your data has been deleted. Nothing identifying you is left.",
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -256,6 +282,20 @@ const uk: UiStrings = {
   privacyDeletion:
     "Щоб видалити — напиши засновнику і вкажи свій Steam32 ID. Кешовані матчі лишаються: це публічні ігри, у яких крім тебе ще дев’ятеро людей, і вони не просили себе видаляти.",
   privacyContact: "oleksii.bidiak@gmail.com",
+  accountHeading: "Твій акаунт",
+  signInWithSteam: "Увійти через Steam",
+  signInWhy:
+    "Вхід через Steam підтверджує, що акаунт твій. Введений вручну id цього не доводить — тому видалення даних потребує входу.",
+  signInToDelete:
+    "Щоб видалити свої дані, спершу увійди через Steam: id акаунта може подивитись будь-хто, і він не є доказом.",
+  signedInAs: (steamAccountId) => `Вхід через Steam як ${steamAccountId}.`,
+  signOut: "Вийти",
+  deleteMyData: "Видалити мої дані",
+  deleteConfirm:
+    "Це зітре твої звіти, історію матчів, відгуки і сесії. Скасувати неможливо. Кешовані матчі лишаться — це публічні ігри, у яких крім тебе ще дев'ятеро людей.",
+  deleteYes: "Так, видалити все",
+  deleteNo: "Скасувати",
+  accountErased: "Твої дані видалено. Нічого, що вказує на тебе, не лишилось.",
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };

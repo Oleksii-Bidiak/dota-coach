@@ -32,6 +32,13 @@ const envSchema = z.object({
    */
   OPERATOR_TOKEN: z.string().min(24).optional(),
   /**
+   * Origin the browser reaches this app on, e.g. http://localhost:5173 in dev.
+   * Steam signs it as the realm and return_to, so it must be a fixed value —
+   * NEVER derived from Host or X-Forwarded-*, which the client controls.
+   * Unset means Steam sign-in is not registered (SPEC-0012).
+   */
+  STEAM_OPENID_REALM: z.string().url().optional(),
+  /**
    * Hard daily cap on outgoing STRATZ calls (default token allows 10 000/day;
    * 8 000 leaves interactive headroom). Calls past the cap are refused.
    */

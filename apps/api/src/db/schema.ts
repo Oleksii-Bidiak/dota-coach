@@ -61,16 +61,51 @@ export const vendorCallCounters = pgTable(
 );
 
 /**
- * Bearer-token sessions (SPEC-0001 v1b): session plumbing so native clients
- * work later. A token is bound to one steamAccountId; Steam identity
- * verification is a future slice.
+ * Bearer-token sessions (SPEC-0001 v1b, SPEC-0012). A token is bound to one
+ * steamAccountId. `verifiedAt` is set only when Steam itself asserted that
+ * ownership — verification is a property of how THIS TOKEN was obtained, not
+ * of the account (ADR-0010), so a token is never upgraded in place: the Steam
+ * return handler always inserts a fresh row.
+ *
+ * Null on every row minted by `POST /api/sessions`, which stays public and
+ * unverified. That is the correct value for rows that predate this column too
+ * — they were minted by exactly that endpoint.
  */
 export const sessions = pgTable("sessions", {
   token: text("token").primaryKey(),
   steamAccountId: bigint("steam_account_id", { mode: "number" }).notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
+});
+
+/**
+ * Used OpenID assertion nonces (SPEC-0012). Steam signs a `response_nonce`
+ * per assertion; storing it makes a replayed callback fail on the primary key
+ * instead of minting a second session from one sign-in. Rows are pruned by
+ * age, not by account — they carry no personal data, only a timestamp string
+ * Steam chose.
+ */
+export const openidNonces = pgTable("openid_nonces", {
+  nonce: text("nonce").primaryKey(),
+  seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * One-time codes handing a freshly verified session to the SPA (SPEC-0012).
+ *
+ * The session token itself never travels in a URL: a query string reaches the
+ * server log and the Referer header, and a fragment survives in browser
+ * history. The redirect carries a single-use code in the fragment instead,
+ * which the app exchanges over POST for the token — so what history keeps is
+ * a code that is already spent.
+ */
+export const authHandoff = pgTable("auth_handoff", {
+  code: text("code").primaryKey(),
+  token: text("token").notNull(),
+  steamAccountId: bigint("steam_account_id", { mode: "number" }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
 /**

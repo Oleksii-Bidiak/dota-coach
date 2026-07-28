@@ -1,0 +1,55 @@
+import { getTableColumns, getTableName, is } from "drizzle-orm";
+import { PgTable } from "drizzle-orm/pg-core";
+import { describe, expect, it } from "vitest";
+
+import * as schema from "../db/schema";
+import { EXPORT_EXCLUDED, EXPORT_INCLUDED } from "./accountExport";
+
+/**
+ * The same guard the deletion manifest has, pointed the other way. Deletion
+ * fails by keeping something; export fails by handing something over — so
+ * every table needs an explicit in-or-out decision, and a table nobody
+ * decided about must not compile away quietly.
+ */
+const tables = (Object.values(schema) as unknown[]).filter(
+  (value): value is PgTable => is(value, PgTable),
+);
+
+describe("the export manifest vs the live schema", () => {
+  it("has a decision for every table", () => {
+    const decided = new Set<string>([...EXPORT_INCLUDED, ...EXPORT_EXCLUDED]);
+    const undecided = tables
+      .map((table) => getTableName(table))
+      .filter((name) => !decided.has(name));
+    expect(undecided).toEqual([]);
+  });
+
+  it("decides each table exactly once", () => {
+    const both = EXPORT_INCLUDED.filter((name) =>
+      (EXPORT_EXCLUDED as readonly string[]).includes(name),
+    );
+    expect(both).toEqual([]);
+  });
+
+  it("includes every table that holds this account's data", () => {
+    // Anything with a steam_account_id is about a person; leaving one out of
+    // an export is an incomplete answer to a legal request.
+    const personal = tables
+      .filter((table) => "steamAccountId" in getTableColumns(table))
+      .map((table) => getTableName(table));
+    for (const name of personal) {
+      // auth_handoff is the one exception and it is excluded on purpose: it
+      // holds a live sign-in credential, not a record of anything.
+      if (name === "auth_handoff") {
+        expect(EXPORT_EXCLUDED).toContain(name);
+        continue;
+      }
+      expect(EXPORT_INCLUDED).toContain(name);
+    }
+  });
+
+  it("never exports the shared aggregates", () => {
+    expect(EXPORT_EXCLUDED).toContain("benchmarks");
+    expect(EXPORT_EXCLUDED).toContain("vendor_call_counters");
+  });
+});

@@ -3,6 +3,7 @@ import { count, eq } from "drizzle-orm";
 import { accountCohort } from "../corpus/ingest";
 import type { createDb } from "../db";
 import {
+  authHandoff,
   corpusLabels,
   events,
   ingestRuns,
@@ -29,6 +30,7 @@ export interface DeletionCounts {
   events: number;
   corpusLabels: number;
   ingestRuns: number;
+  authHandoff: number;
   sessions: number;
 }
 
@@ -58,11 +60,17 @@ export const DELETED_TABLES = [
   // as corpus_labels. Caught by the manifest test on the day the table was
   // added, which is the only reason it is here.
   "ingest_runs",
+  // An unspent sign-in code carries the account it would hand over; leaving
+  // one behind would also leave a usable way back into a deleted account.
+  "auth_handoff",
   "sessions",
 ] as const;
 
 /** Tables that legitimately keep account data because it is not only ours to delete. */
 export const RETAINED_TABLES = [
+  // Only a nonce string Steam chose and when we saw it — no account, by
+  // design, so replay protection survives an erasure.
+  "openid_nonces",
   "matches",
   "benchmarks",
   "vendor_call_counters",
@@ -110,6 +118,10 @@ export async function deleteAccount(
       .select({ value: count() })
       .from(ingestRuns)
       .where(eq(ingestRuns.cohort, cohort));
+    const handoffRows = await tx
+      .select({ value: count() })
+      .from(authHandoff)
+      .where(eq(authHandoff.steamAccountId, steamAccountId));
     const sessionRows = await tx
       .select({ value: count() })
       .from(sessions)
@@ -125,6 +137,9 @@ export async function deleteAccount(
       await tx.delete(events).where(eq(events.steamAccountId, steamAccountId));
       await tx.delete(corpusLabels).where(eq(corpusLabels.cohort, cohort));
       await tx.delete(ingestRuns).where(eq(ingestRuns.cohort, cohort));
+      await tx
+        .delete(authHandoff)
+        .where(eq(authHandoff.steamAccountId, steamAccountId));
       // Last: this is also the token revocation the app has never had, and
       // cutting the caller's own session before the rest commits would 401 a
       // run that is still in progress.
@@ -139,6 +154,7 @@ export async function deleteAccount(
       events: eventRows[0]?.value ?? 0,
       corpusLabels: labelRows[0]?.value ?? 0,
       ingestRuns: runRows[0]?.value ?? 0,
+      authHandoff: handoffRows[0]?.value ?? 0,
       sessions: sessionRows[0]?.value ?? 0,
     } satisfies DeletionCounts;
   });

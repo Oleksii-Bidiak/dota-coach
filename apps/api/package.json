@@ -11,6 +11,7 @@
     "test": "vitest run",
     "benchmarks:warm": "tsx src/scripts/warmBenchmarks.ts",
     "beta:stats": "tsx src/scripts/betaStats.ts",
+    "gdpr:export": "tsx src/scripts/exportAccount.ts",
     "gdpr:delete": "tsx src/scripts/deleteAccount.ts",
     "corpus:ingest": "tsx src/scripts/corpusIngest.ts",
     "corpus:stats": "tsx src/scripts/corpusStats.ts",

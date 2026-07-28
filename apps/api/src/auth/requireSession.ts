@@ -10,6 +10,12 @@ declare module "fastify" {
   interface FastifyRequest {
     /** Set by the requireSession preHandler; absent on public routes. */
     sessionAccountId?: number;
+    /**
+     * When Steam asserted this token's ownership, or null when nobody did.
+     * Set alongside `sessionAccountId`, so a route that reads one always has
+     * the other (SPEC-0012).
+     */
+    sessionVerifiedAt?: Date | null;
   }
 }
 
@@ -38,6 +44,36 @@ export function createRequireSession(
       });
     }
     request.sessionAccountId = session.steamAccountId;
+    request.sessionVerifiedAt = session.verifiedAt;
+  };
+}
+
+/**
+ * Destructive routes need a session Steam vouched for, not one someone typed
+ * an account id into (ADR-0009 rule 2, ADR-0010). Chain it AFTER
+ * `requireSession`, which is what puts the value on the request.
+ *
+ * The check is an explicit positive — a date that exists and is recent —
+ * rather than `!== false`, so a field that failed to load reads as "not
+ * verified" instead of as "fine".
+ */
+export function createRequireVerifiedSession(
+  maxAgeMs: number,
+  now: () => number = () => Date.now(),
+): preHandlerHookHandler {
+  return async (request, reply) => {
+    const verifiedAt = request.sessionVerifiedAt;
+    const fresh =
+      verifiedAt instanceof Date && now() - verifiedAt.getTime() <= maxAgeMs;
+    if (!fresh) {
+      return reply.status(403).send({
+        error: {
+          code: "VERIFICATION_REQUIRED",
+          message:
+            "Sign in through Steam to confirm this account is yours — this action cannot be undone",
+        },
+      });
+    }
   };
 }
 

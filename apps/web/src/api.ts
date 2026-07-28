@@ -43,9 +43,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 // and after a 401 (the api's dev session store is in-memory and forgets
 // tokens on restart).
 
-interface Session {
+export interface Session {
   token: string;
   steamAccountId: number;
+  /** True when Steam itself vouched for the account (SPEC-0012). */
+  verified?: boolean;
 }
 
 const SESSION_KEY = "dotacoach.session";
@@ -59,10 +61,29 @@ function readStoredSession(): Session | null {
   }
 }
 
+/** The stored session, for the UI to decide what it may offer. */
+export function currentSession(): Session | null {
+  return readStoredSession();
+}
+
+export function forgetSession(): void {
+  localStorage.removeItem(SESSION_KEY);
+}
+
 async function ensureSession(steamAccountId: number): Promise<string> {
   const stored = readStoredSession();
   if (stored !== null && stored.steamAccountId === steamAccountId) {
     return stored.token;
+  }
+  // Never silently replace a Steam-verified session with a typed-in one: it
+  // would trade proof of ownership for a claim, and the user would not see it
+  // happen.
+  if (stored?.verified === true) {
+    throw new ApiError(
+      "VERIFIED_SESSION_ACTIVE",
+      "Signed in through Steam as a different account — sign out first",
+      409,
+    );
   }
   const data = await request<{ session: Session }>("/api/sessions", {
     method: "POST",
@@ -87,7 +108,13 @@ async function authedRequest<T>(
     return await send(await ensureSession(steamAccountId));
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
-      localStorage.removeItem(SESSION_KEY);
+      // A dead token is re-minted — but a verified one is not silently
+      // downgraded to an unverified re-mint; the user signs in again.
+      if (readStoredSession()?.verified === true) {
+        forgetSession();
+        throw error;
+      }
+      forgetSession();
       return send(await ensureSession(steamAccountId));
     }
     throw error;
@@ -230,4 +257,42 @@ export async function startIngest(
     body: JSON.stringify(body),
   });
   return data.run;
+}
+
+// --- Steam sign-in (SPEC-0012) --------------------------------------------
+
+/** Where the browser goes to sign in. A full page navigation, not a fetch. */
+export const STEAM_LOGIN_URL = "/api/auth/steam/login";
+
+/**
+ * Swaps the one-time code the redirect left in the fragment for the session
+ * token, over POST. The token never travels in a URL — a query string reaches
+ * the server log and the Referer header, and a fragment survives in history,
+ * so what history keeps here is a code that is already spent.
+ */
+export async function exchangeSteamCode(code: string): Promise<Session> {
+  const data = await request<{ session: Session }>(
+    "/api/auth/steam/exchange",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code }),
+    },
+  );
+  const session: Session = { ...data.session, verified: true };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  return session;
+}
+
+/** Erasure. Only a Steam-verified session may call it (ADR-0009 rule 2). */
+export async function deleteMyAccount(
+  steamAccountId: number,
+): Promise<Record<string, number>> {
+  const data = await authedRequest<{ deleted: Record<string, number> }>(
+    steamAccountId,
+    "/api/account",
+    { method: "DELETE" },
+  );
+  forgetSession();
+  return data.deleted;
 }

@@ -1,0 +1,229 @@
+import { mapStratzMatch } from "@dotacoach/dota-client";
+import { count, eq, inArray } from "drizzle-orm";
+
+import { accountCohort } from "../corpus/ingest";
+import type { createDb } from "../db";
+import {
+  corpusLabels,
+  events,
+  ingestRuns,
+  matches,
+  playerMatchSummaries,
+  reports,
+  sessions,
+} from "../db/schema";
+
+/**
+ * Account export (SPEC-0013). The mirror of erasure, and a harder problem:
+ * deletion only has to name the right tables, while export has to name the
+ * right FIELDS. Handing someone a row that happens to contain nine other
+ * players is a disclosure, not a service.
+ *
+ * So the manifest here is (table, filter, projection), and every table in the
+ * schema carries an explicit in-or-out decision with a reason — held against
+ * the live schema by a test, exactly like the deletion manifest.
+ */
+
+/** What a section of the export is, so the manifest can explain itself. */
+export interface ExportSection {
+  table: string;
+  /** Rows written. Zero is a fact worth stating, not a section to omit. */
+  rows: number;
+  /** Why this table is in the export, and what was left out of it. */
+  note: string;
+}
+
+export interface AccountExport {
+  steamAccountId: number;
+  generatedAt: string;
+  sections: ExportSection[];
+  data: {
+    history: unknown[];
+    reports: unknown[];
+    events: unknown[];
+    matches: unknown[];
+    corpusLabels: unknown[];
+    ingestRuns: unknown[];
+    sessions: unknown[];
+  };
+}
+
+/** Tables an export deliberately leaves out, and why. */
+export const EXPORT_EXCLUDED = [
+  // Bracket aggregates over thousands of players. Not about this person.
+  "benchmarks",
+  // Per-vendor daily call totals. Operational, no subject.
+  "vendor_call_counters",
+  // A nonce string Steam chose plus when we saw it. No account, by design.
+  "openid_nonces",
+  // Live single-use sign-in codes. Exporting one would export a credential.
+  "auth_handoff",
+] as const;
+
+/** Tables an export includes, in the order they appear in the document. */
+export const EXPORT_INCLUDED = [
+  "player_match_summaries",
+  "reports",
+  "events",
+  "matches",
+  "corpus_labels",
+  "ingest_runs",
+  "sessions",
+] as const;
+
+/**
+ * The only part of a cached match that may be handed to ONE of its ten
+ * players. Their own player object in full; for the other nine, the hero and
+ * the side and nothing else — enough to read "died to Lina at 8:14", far short
+ * of nine strangers' per-minute timelines.
+ *
+ * Built as a whitelist over the MAPPED domain type rather than a redaction
+ * pass over `raw`: a redaction list starts leaking the day STRATZ adds a
+ * field, a whitelist does not.
+ */
+function projectMatch(raw: unknown, steamAccountId: number): unknown {
+  const match = mapStratzMatch(raw);
+  const mine = match.players.find((p) => p.steamAccountId === steamAccountId);
+  return {
+    matchId: match.matchId,
+    startDateTime: match.startDateTime,
+    durationSeconds: match.durationSeconds,
+    bracket: match.bracket,
+    isRanked: match.isRanked,
+    didRadiantWin: match.didRadiantWin,
+    you: mine,
+    others: match.players
+      .filter((p) => p.steamAccountId !== steamAccountId)
+      .map((p) => ({ heroId: p.heroId, isRadiant: p.isRadiant })),
+  };
+}
+
+/**
+ * Reads everything this account can be given, in one transaction so the
+ * document is a consistent snapshot rather than a series of moments.
+ */
+export async function exportAccount(
+  db: ReturnType<typeof createDb>,
+  steamAccountId: number,
+  now: () => number = () => Date.now(),
+): Promise<AccountExport> {
+  const cohort = accountCohort(steamAccountId);
+
+  return db.transaction(async (tx) => {
+    const history = await tx
+      .select()
+      .from(playerMatchSummaries)
+      .where(eq(playerMatchSummaries.steamAccountId, steamAccountId));
+    const reportRows = await tx
+      .select()
+      .from(reports)
+      .where(eq(reports.steamAccountId, steamAccountId));
+    const eventRows = await tx
+      .select()
+      .from(events)
+      .where(eq(events.steamAccountId, steamAccountId));
+    const labels = await tx
+      .select()
+      .from(corpusLabels)
+      .where(eq(corpusLabels.cohort, cohort));
+    const runs = await tx
+      .select()
+      .from(ingestRuns)
+      .where(eq(ingestRuns.cohort, cohort));
+    // Never the token: it is a live credential, not a record of the past.
+    const sessionRows = await tx
+      .select({
+        createdAt: sessions.createdAt,
+        verifiedAt: sessions.verifiedAt,
+      })
+      .from(sessions)
+      .where(eq(sessions.steamAccountId, steamAccountId));
+
+    const matchIds = history.map((row) => row.matchId);
+    const cached =
+      matchIds.length === 0
+        ? []
+        : await tx
+            .select()
+            .from(matches)
+            .where(inArray(matches.matchId, matchIds));
+    const projected: unknown[] = [];
+    let unreadable = 0;
+    for (const row of cached) {
+      try {
+        projected.push(projectMatch(row.raw, steamAccountId));
+      } catch {
+        // A payload the mapper cannot read is skipped rather than exported
+        // raw — raw is exactly what must not leave.
+        unreadable += 1;
+      }
+    }
+
+    return {
+      steamAccountId,
+      generatedAt: new Date(now()).toISOString(),
+      sections: [
+        {
+          table: "player_match_summaries",
+          rows: history.length,
+          note: "Your ranked history as the vendor returned it, one row per match.",
+        },
+        {
+          table: "reports",
+          rows: reportRows.length,
+          note: "Coach reports generated about you. Derived data — provided for completeness (Art. 15), not because it is data you supplied.",
+        },
+        {
+          table: "events",
+          rows: eventRows.length,
+          note: "Product events recorded for you, including the text of any feedback you sent.",
+        },
+        {
+          table: "matches",
+          rows: projected.length,
+          note:
+            "Cached matches you played in, PROJECTED: your own player record in full, and for the other nine players only hero and side. They did not consent to being exported to you." +
+            (unreadable > 0
+              ? ` ${unreadable} payload(s) the current mapper could not read were skipped rather than exported raw.`
+              : ""),
+        },
+        {
+          table: "corpus_labels",
+          rows: labels.length,
+          note: "Which of your matches were collected into the development corpus.",
+        },
+        {
+          table: "ingest_runs",
+          rows: runs.length,
+          note: "Collection runs carried out for your account.",
+        },
+        {
+          table: "sessions",
+          rows: sessionRows.length,
+          note: "When you signed in, and whether Steam verified it. Tokens are NOT included — a token is a live credential.",
+        },
+      ],
+      data: {
+        history: history.map((row) => row.raw),
+        reports: reportRows,
+        events: eventRows,
+        matches: projected,
+        corpusLabels: labels,
+        ingestRuns: runs,
+        sessions: sessionRows,
+      },
+    };
+  });
+}
+
+/** Total rows across the document — for the CLI's summary line. */
+export async function exportRowCount(
+  db: ReturnType<typeof createDb>,
+  steamAccountId: number,
+): Promise<number> {
+  const rows = await db
+    .select({ value: count() })
+    .from(playerMatchSummaries)
+    .where(eq(playerMatchSummaries.steamAccountId, steamAccountId));
+  return rows[0]?.value ?? 0;
+}

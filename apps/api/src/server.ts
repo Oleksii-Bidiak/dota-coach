@@ -1,6 +1,7 @@
 import { createStratzClient } from "@dotacoach/dota-client";
 
 import { buildApp, type AppDeps } from "./app";
+import { createPostgresHandoffStore } from "./auth/handoffStore";
 import { createPostgresSessionStore } from "./auth/postgresSessionStore";
 import {
   createBudgetedFetch,
@@ -56,7 +57,16 @@ const db =
   env.DATABASE_URL !== undefined ? createDb(env.DATABASE_URL) : undefined;
 const deps = buildDeps(env, db);
 const app = buildApp({
-  logger: true,
+  logger: {
+    // The default serializer logs req.url with its query string, and the
+    // Steam callback carries a signed assertion there. Path only.
+    serializers: {
+      req: (request: { method: string; url: string }) => ({
+        method: request.method,
+        url: request.url.split("?")[0],
+      }),
+    },
+  },
   deps,
   sessions: db !== undefined ? createPostgresSessionStore(db) : undefined,
   reports: db !== undefined ? createPostgresReportStore(db) : undefined,
@@ -74,6 +84,11 @@ const app = buildApp({
         }
       : undefined,
   operatorToken: env.OPERATOR_TOKEN,
+  steamRealm: env.STEAM_OPENID_REALM,
+  handoff: db !== undefined ? createPostgresHandoffStore(db) : undefined,
+  // Erasure is real SQL over real rows; without a database there is nothing
+  // to erase and the endpoint stays unregistered.
+  db,
 });
 
 if (deps === undefined) {
@@ -81,6 +96,11 @@ if (deps === undefined) {
 } else if (env.DATABASE_URL === undefined) {
   app.log.warn(
     "DATABASE_URL not set — vendor cache and served reports are in-memory and empty on restart (ADR-0006 wants Postgres; SPEC-0006 treats reports as user data)",
+  );
+}
+if (env.STEAM_OPENID_REALM === undefined) {
+  app.log.info(
+    "STEAM_OPENID_REALM not set — Steam sign-in is not registered (SPEC-0012), so no session can become verified and self-service erasure stays closed",
   );
 }
 if (env.OPERATOR_TOKEN === undefined) {

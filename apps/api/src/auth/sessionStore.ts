@@ -1,9 +1,21 @@
 import { randomBytes } from "node:crypto";
 
-/** An issued bearer session — one token, one Steam account. */
+/**
+ * An issued bearer session — one token, one Steam account.
+ *
+ * `verifiedAt` is REQUIRED rather than optional on purpose. The Postgres
+ * adapter selects an explicit column list, so an optional field would compile
+ * while every session silently read `undefined` — and the memory adapter,
+ * which is what every route test uses, would keep behaving correctly and hide
+ * it. Required turns that omission into a type error.
+ *
+ * Null means "someone asserted this account id"; a date means Steam itself
+ * asserted it, at that moment (ADR-0010).
+ */
 export interface Session {
   token: string;
   steamAccountId: number;
+  verifiedAt: Date | null;
 }
 
 /**
@@ -11,7 +23,16 @@ export interface Session {
  * for dev/tests — same split as the vendor cache.
  */
 export interface SessionStore {
-  create(steamAccountId: number): Promise<Session>;
+  /**
+   * Always INSERTS. There is deliberately no "mark this token verified":
+   * upgrading a token in place is account takeover — an attacker mints one,
+   * gets the victim to complete a Steam login carrying it, and the flip binds
+   * the attacker’s token to the victim’s account (ADR-0010).
+   */
+  create(
+    steamAccountId: number,
+    options?: { verifiedAt?: Date },
+  ): Promise<Session>;
   get(token: string): Promise<Session | undefined>;
 }
 
@@ -24,8 +45,12 @@ export function newSessionToken(): string {
 export function createMemorySessionStore(): SessionStore {
   const sessions = new Map<string, Session>();
   return {
-    create: (steamAccountId) => {
-      const session = { token: newSessionToken(), steamAccountId };
+    create: (steamAccountId, options) => {
+      const session: Session = {
+        token: newSessionToken(),
+        steamAccountId,
+        verifiedAt: options?.verifiedAt ?? null,
+      };
       sessions.set(session.token, session);
       return Promise.resolve(session);
     },

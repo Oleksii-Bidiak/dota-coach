@@ -111,6 +111,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       events: 1,
       corpusLabels: 1,
       ingestRuns: 1,
+      authHandoff: 0,
       sessions: 1,
     });
     const left = await db
@@ -142,6 +143,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       events: 1,
       corpusLabels: 1,
       ingestRuns: 1,
+      authHandoff: 0,
       sessions: 1,
     });
   });
@@ -185,6 +187,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       events: 0,
       corpusLabels: 0,
       ingestRuns: 0,
+      authHandoff: 0,
       sessions: 0,
     });
   });

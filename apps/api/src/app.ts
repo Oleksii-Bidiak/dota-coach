@@ -1,9 +1,17 @@
 import { AnalysisError, PeriodAnalysisError } from "@dotacoach/core";
 import { DotaClientError } from "@dotacoach/dota-client";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, {
+  type FastifyInstance,
+  type FastifyServerOptions,
+} from "fastify";
 
+import type { HandoffStore } from "./auth/handoffStore";
+import { createMemoryHandoffStore } from "./auth/handoffStore";
 import { createRequireOperator } from "./auth/requireOperator";
-import { createRequireSession } from "./auth/requireSession";
+import {
+  createRequireSession,
+  createRequireVerifiedSession,
+} from "./auth/requireSession";
 import {
   createMemorySessionStore,
   type SessionStore,
@@ -14,7 +22,10 @@ import {
   createMemoryReportStore,
   type ReportStore,
 } from "./reports/reportStore";
+import type { createDb } from "./db";
+import { registerAccountRoutes } from "./routes/account";
 import { registerAdminRoutes, type AdminDeps } from "./routes/admin";
+import { registerSteamAuthRoutes } from "./routes/authSteam";
 import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
@@ -47,7 +58,9 @@ const DOTA_CLIENT_STATUS: Record<DotaClientError["code"], number> = {
 export type AppDeps = Pick<ReportDeps, "dotaClient" | "cache" | "llm">;
 
 export interface BuildAppOptions {
-  logger?: boolean;
+  /** Fastify logger options — server.ts passes a serializer that keeps query
+   * strings (and the signed Steam assertion in them) out of the log. */
+  logger?: FastifyServerOptions["logger"];
   /** Omit to boot without vendor access — data routes then answer 503. */
   deps?: AppDeps;
   /** Omit for the in-memory store (dev/tests); Postgres in server.ts. */
@@ -63,7 +76,24 @@ export interface BuildAppOptions {
    */
   admin?: Omit<AdminDeps, "events">;
   operatorToken?: string;
+  /**
+   * Steam sign-in (SPEC-0012). Without a realm the routes are not registered
+   * — same rule as the operator console: no half-configured auth surface.
+   */
+  steamRealm?: string;
+  handoff?: HandoffStore;
+  /** Stubbed in tests so a sign-in never reaches steamcommunity.com. */
+  steamFetch?: typeof fetch;
+  /** Erasure needs real SQL, so the endpoint appears only with a database. */
+  db?: ReturnType<typeof createDb>;
 }
+
+/**
+ * How stale a Steam verification may be before a destructive action asks for
+ * it again. Long enough to click through a confirmation, short enough that a
+ * borrowed laptop is not an erasure.
+ */
+const VERIFICATION_MAX_AGE_MS = 15 * 60 * 1000;
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: options.logger ?? false });
@@ -74,6 +104,22 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const events = options.events ?? createNoopEventStore();
   registerSessionRoutes(app, sessions, events);
   const requireSession = createRequireSession(sessions);
+  if (options.steamRealm !== undefined && options.steamRealm !== "") {
+    registerSteamAuthRoutes(app, {
+      sessions,
+      handoff: options.handoff ?? createMemoryHandoffStore(),
+      realm: options.steamRealm,
+      fetchImpl: options.steamFetch,
+    });
+  }
+  if (options.db !== undefined) {
+    registerAccountRoutes(
+      app,
+      options.db,
+      requireSession,
+      createRequireVerifiedSession(VERIFICATION_MAX_AGE_MS),
+    );
+  }
   if (
     options.admin !== undefined &&
     options.operatorToken !== undefined &&

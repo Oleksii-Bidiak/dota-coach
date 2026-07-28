@@ -4,11 +4,14 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import {
   ApiError,
+  currentSession,
+  exchangeSteamCode,
   fetchProgress,
   fetchRecentMatches,
   requestPeriodReport,
   requestReport,
 } from "./api";
+import { AccountPanel } from "./components/AccountPanel";
 import { AdminConsole } from "./components/AdminConsole";
 import { FeedbackBox } from "./components/FeedbackBox";
 import { MatchList } from "./components/MatchList";
@@ -84,6 +87,30 @@ function AppContent() {
     run: number;
     refresh: boolean;
   } | null>(null);
+
+  // A Steam sign-in comes back as a one-time code in the fragment. Exchange
+  // it for the token, then replace the history entry so the code does not
+  // linger in the URL bar or in a bookmark.
+  useEffect(() => {
+    const code = /^#code=(.+)$/.exec(window.location.hash)?.[1];
+    if (code === undefined) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    void exchangeSteamCode(decodeURIComponent(code)).then(
+      (session) => {
+        setSteamAccountId(session.steamAccountId);
+      },
+      () => {
+        // A spent or expired code is not an error worth a banner: the user
+        // simply is not signed in, and the sign-in button is right there.
+      },
+    );
+  }, []);
+
+  // A verified session survives a reload; pick the account back up from it.
+  useEffect(() => {
+    const stored = currentSession();
+    if (stored?.verified === true) setSteamAccountId(stored.steamAccountId);
+  }, []);
 
   const matches = useQuery({
     queryKey: ["matches", steamAccountId],
@@ -222,6 +249,11 @@ function AppContent() {
       {steamAccountId !== null && (
         <FeedbackBox steamAccountId={steamAccountId} />
       )}
+
+      <AccountPanel
+        steamAccountId={steamAccountId}
+        onSignedOut={() => setSteamAccountId(null)}
+      />
 
       {/* Always visible: a privacy note a tester has to hunt for is not a
           privacy note (SPEC-0010). */}
