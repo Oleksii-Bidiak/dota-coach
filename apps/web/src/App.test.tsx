@@ -1,0 +1,328 @@
+import type {
+  MatchSummary,
+  PeriodReport,
+  ProgressReport,
+  Report,
+} from "@dotacoach/core";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import * as api from "./api";
+import { App } from "./App";
+import { renderWithProviders } from "./test/renderWithProviders";
+
+// The module boundary, not `fetch`: App's contract is with these four
+// functions, and mocking transport instead would drag session handling and
+// URL shapes into every assertion. `importOriginal` keeps `ApiError` real —
+// ErrorNote does an `instanceof` check on it to decide what the user reads.
+vi.mock("./api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./api")>()),
+  fetchRecentMatches: vi.fn(),
+  requestReport: vi.fn(),
+  fetchProgress: vi.fn(),
+  requestPeriodReport: vi.fn(),
+}));
+
+const match: MatchSummary = {
+  matchId: 8879735392,
+  heroId: 42,
+  won: true,
+  durationSeconds: 3060,
+  startDateTime: 1751500000,
+  kills: 14,
+  deaths: 9,
+  assists: 25,
+};
+
+const report: Report = {
+  matchId: 8879735392,
+  role: "pos3",
+  bracket: "crusader",
+  narrative: "Шаблонний наратив для тесту застосунку.",
+  narrativeSource: "template",
+  locale: "uk",
+  insights: [
+    {
+      id: "laning.last-hits",
+      phase: "laning",
+      severity: "strength",
+      kind: "observation",
+      title: "Сильна економіка на лінії",
+      evidence: "58 ластхітів на 10:00 на позиції pos3.",
+      timestamps: [600],
+    },
+  ],
+};
+
+const progress: ProgressReport = {
+  steamAccountId: 1088267496,
+  historyGames: 40,
+  focusState: "no-focus",
+  statDeltas: [],
+};
+
+const period: PeriodReport = {
+  steamAccountId: 1088267496,
+  historyGames: 120,
+  best: {
+    kind: "best",
+    startDateTime: 1751500000,
+    endDateTime: 1751900000,
+    games: 15,
+    wins: 11,
+    winrate: 11 / 15,
+  },
+  worst: {
+    kind: "worst",
+    startDateTime: 1750100000,
+    endDateTime: 1750500000,
+    games: 15,
+    wins: 4,
+    winrate: 4 / 15,
+  },
+  findings: [],
+  developmentFocus: "Не більше 4 ігор поспіль за сесію.",
+};
+
+/** A promise the test resolves by hand — the only way to observe `isLoading`. */
+function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+async function enterAccount(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText(/Steam ID/i), "1088267496");
+  await user.click(screen.getByRole("button", { name: "Завантажити матчі" }));
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.mocked(api.fetchRecentMatches).mockResolvedValue([match]);
+  vi.mocked(api.requestReport).mockResolvedValue(report);
+  vi.mocked(api.fetchProgress).mockResolvedValue(progress);
+  vi.mocked(api.requestPeriodReport).mockResolvedValue(period);
+});
+
+describe("App — before an account is entered", () => {
+  it("asks for nothing and shows nothing that needs one", () => {
+    renderWithProviders(<App />);
+
+    expect(api.fetchRecentMatches).not.toHaveBeenCalled();
+    expect(api.fetchProgress).not.toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: "Match picker" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Progress" })).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: "Period analysis controls" }),
+    ).toBeNull();
+    // The account form itself is always there.
+    expect(screen.getByLabelText(/Steam ID/i)).toBeInTheDocument();
+  });
+});
+
+describe("App — the matches query", () => {
+  it("goes loading, then renders the picker", async () => {
+    const gate = deferred<MatchSummary[]>();
+    vi.mocked(api.fetchRecentMatches).mockReturnValue(gate.promise);
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+    expect(screen.getByText("Завантажую матчі…")).toBeInTheDocument();
+
+    gate.resolve([match]);
+    expect(
+      await screen.findByRole("region", { name: "Match picker" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Завантажую матчі…")).toBeNull();
+  });
+
+  it("shows the api's own message when the call fails", async () => {
+    vi.mocked(api.fetchRecentMatches).mockRejectedValue(
+      new api.ApiError("PLAYER_NOT_FOUND", "Профіль закритий", 404),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.some((a) => a.textContent === "Профіль закритий")).toBe(true);
+    expect(screen.queryByRole("region", { name: "Match picker" })).toBeNull();
+  });
+
+  it("falls back to a generic message for a non-api failure", async () => {
+    // A TypeError from a dead dev server must not surface as raw JS text.
+    vi.mocked(api.fetchRecentMatches).mockRejectedValue(
+      new TypeError("Failed to fetch"),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+
+    const alerts = await screen.findAllByRole("alert");
+    const texts = alerts.map((a) => a.textContent);
+    expect(texts).toContain("Щось пішло не так — чи запущений API?");
+    expect(texts.join(" ")).not.toContain("Failed to fetch");
+  });
+});
+
+describe("App — the report query", () => {
+  it("stays idle until a match is picked, then loads and renders", async () => {
+    const gate = deferred<Report>();
+    vi.mocked(api.requestReport).mockReturnValue(gate.promise);
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+    await screen.findByRole("region", { name: "Match picker" });
+    expect(api.requestReport).not.toHaveBeenCalled();
+
+    const picker = screen.getByRole("region", { name: "Match picker" });
+    await user.click(within(picker).getAllByRole("button")[0]!);
+    expect(screen.getByText("Аналізую матч…")).toBeInTheDocument();
+
+    gate.resolve(report);
+    expect(
+      await screen.findByText("Сильна економіка на лінії"),
+    ).toBeInTheDocument();
+  });
+
+  it("surfaces a report failure without hiding the match picker", async () => {
+    vi.mocked(api.requestReport).mockRejectedValue(
+      new api.ApiError("QUOTA_BUDGET", "Денний бюджет вичерпано", 429),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+    const picker = await screen.findByRole("region", { name: "Match picker" });
+    await user.click(within(picker).getAllByRole("button")[0]!);
+
+    const alerts = await screen.findAllByRole("alert");
+    expect(
+      alerts.some((a) => a.textContent === "Денний бюджет вичерпано"),
+    ).toBe(true);
+    expect(
+      screen.getByRole("region", { name: "Match picker" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("App — the progress query", () => {
+  it("appears with the account and survives its own failure", async () => {
+    vi.mocked(api.fetchProgress).mockRejectedValue(
+      new api.ApiError("INTERNAL", "Прогрес недоступний", 500),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+
+    const section = await screen.findByRole("region", { name: "Progress" });
+    expect(
+      within(section)
+        .getAllByRole("alert")
+        .some((a) => a.textContent === "Прогрес недоступний"),
+    ).toBe(true);
+    // A failed progress panel must not take the report path down with it.
+    expect(
+      await screen.findByRole("region", { name: "Match picker" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("App — the period query", () => {
+  it("runs only when asked, and only then offers a refresh", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+    const controls = await screen.findByRole("region", {
+      name: "Period analysis controls",
+    });
+    expect(api.requestPeriodReport).not.toHaveBeenCalled();
+    expect(
+      within(controls).queryByRole("button", {
+        name: "Оновити історію і перерахувати",
+      }),
+    ).toBeNull();
+
+    await user.click(
+      within(controls).getByRole("button", {
+        name: "Порівняти найкращий і найгірший відрізки",
+      }),
+    );
+
+    expect(
+      await screen.findByRole("region", { name: "Period analysis" }),
+    ).toBeInTheDocument();
+    expect(api.requestPeriodReport).toHaveBeenCalledWith(1088267496, {
+      refresh: false,
+      locale: "uk",
+    });
+    expect(
+      within(controls).getByRole("button", {
+        name: "Оновити історію і перерахувати",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("asks for a re-ingest only when refresh is clicked", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+    const controls = await screen.findByRole("region", {
+      name: "Period analysis controls",
+    });
+    await user.click(
+      within(controls).getByRole("button", {
+        name: "Порівняти найкращий і найгірший відрізки",
+      }),
+    );
+    await screen.findByRole("region", { name: "Period analysis" });
+
+    await user.click(
+      within(controls).getByRole("button", {
+        name: "Оновити історію і перерахувати",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(api.requestPeriodReport).toHaveBeenLastCalledWith(1088267496, {
+        refresh: true,
+        locale: "uk",
+      });
+    });
+  });
+});
+
+describe("App — the locale toggle", () => {
+  it("flips the chrome and re-requests the report in the new language", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+    const picker = await screen.findByRole("region", { name: "Match picker" });
+    await user.click(within(picker).getAllByRole("button")[0]!);
+    await screen.findByText("Сильна економіка на лінії");
+
+    await user.click(screen.getByRole("button", { name: "eng" }));
+
+    expect(screen.getByLabelText(/Steam account ID/i)).toBeInTheDocument();
+    // Locale is part of the report query key (SPEC-0007): a fresh match must
+    // generate in the active language.
+    await waitFor(() => {
+      expect(api.requestReport).toHaveBeenLastCalledWith(
+        1088267496,
+        8879735392,
+        "en",
+      );
+    });
+  });
+});

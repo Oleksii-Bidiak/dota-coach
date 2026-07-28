@@ -19,3 +19,26 @@ globs: apps/web/**/*.{ts,tsx},packages/ui/**/*.{ts,tsx}
   that into web-only wrappers in `apps/web`.
 - Accessibility: every interactive element keyboard-reachable and labelled.
 - Charts: one charting lib (recharts). Don't add a second.
+
+## Tests
+
+- **Assert through accessible queries only** — `getByRole`, `getByLabelText`,
+  visible text. Never by CSS class, `data-testid`, or DOM structure. This is not
+  purity: it is what lets a component move into `packages/ui`, or have its
+  markup rewritten, without touching a single assertion. It also means a test
+  passing is evidence the thing is reachable by keyboard and screen reader.
+- Give every section an `aria-label` so tests (and users) can address it. Scope
+  assertions with `within(section)` rather than hoping a string is unique.
+- **Mock the module boundary, not the transport.** A component test mocks
+  `./api`; only `api.test.ts` mocks `fetch`. Mocking transport everywhere drags
+  session handling and URL shapes into assertions that are not about them.
+- Query states are behaviour: a component driven by TanStack Query is not
+  covered until loading, error and success are all exercised. Render through
+  `src/test/renderWithProviders` (retry off, no cache carry-over) and gate a
+  promise by hand to observe loading.
+- **Pin today's behaviour, including its gaps**, with a comment saying it is a
+  gap and where the fix belongs. A test that documents a missing error message
+  turns the eventual fix into a visible diff instead of a silent one.
+- `vitest.config.ts` sets `globals: true` purely so Testing Library registers
+  its own `afterEach(cleanup)`. Keep importing `describe`/`it`/`expect`
+  explicitly — the globals are for the library, not for brevity.
