@@ -1,0 +1,149 @@
+/**
+ * Introspects the STRATZ types we have never looked at.
+ *
+ * Usage: pnpm --filter @dotacoach/dota-client probe:stratz-stats
+ *
+ * Why this exists: every recorded conclusion of the form "STRATZ does not have
+ * X" traces back to probes of `heroStats` — the AGGREGATE side that feeds
+ * benchmarks. Nobody has ever enumerated `MatchPlayerStatsType` itself, which
+ * is where a per-player time series or item-purchase log would live if one
+ * exists. `MATCH_FOR_REPORT_QUERY` selects three fields under `stats`; this
+ * says how many there are to choose from.
+ *
+ * Three questions, one HTTP call (aliased selections each cost one unit of
+ * quota, measured 2026-07-28 — six aliases decremented every counter by 1):
+ *
+ *  1. `MatchPlayerStatsType` — the unknown menu.
+ *  2. The ward event type — `wards[].type` is decoded as `0 = observer` on an
+ *     ASSUMPTION (`VERIFY-LIVE` in schemas.ts and map.ts) that the shipped
+ *     `supportVision` detector already rests on. If the field is an enum,
+ *     introspection settles the encoding without spending a match call.
+ *  3. `MatchPlayerType` — whether `campsStacked`, `buybackCount` and
+ *     `stunDuration` exist as PER-PLAYER match fields. SPEC-0022's wishlist
+ *     assumes they do; the only thing ever verified is `campsStacked` on the
+ *     `heroStats` aggregate row, which is a different type.
+ *
+ * Prints field names and their types. No match data is fetched, so nothing
+ * here can leak a payload into a terminal or an AI context.
+ */
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
+
+// loadEnvFile never overrides already-set vars: real env wins, first file wins.
+for (const candidate of [
+  ".env.local",
+  ".env",
+  "../../.env.local",
+  "../../.env",
+]) {
+  const path = resolve(process.cwd(), candidate);
+  if (existsSync(path)) process.loadEnvFile(path);
+}
+
+const token = process.env["STRATZ_API_TOKEN"];
+if (token === undefined || token === "") {
+  console.error("FAIL: STRATZ_API_TOKEN not found in env / .env.local / .env");
+  process.exit(1);
+}
+
+/** Names the types we have never enumerated. Add here, not to a second script. */
+const TYPES = [
+  { alias: "stats", name: "MatchPlayerStatsType" },
+  { alias: "ward", name: "MatchPlayerWardEventType" },
+  { alias: "player", name: "MatchPlayerType" },
+  { alias: "death", name: "MatchPlayerStatsDeathEventType" },
+  { alias: "kill", name: "MatchPlayerStatsKillEventType" },
+] as const;
+
+const FIELD_SHAPE = `
+  name
+  type {
+    kind
+    name
+    ofType { kind name ofType { kind name ofType { kind name } } }
+  }
+`;
+
+const query = `query ProbeTypes {
+${TYPES.map(
+  (t) => `  ${t.alias}: __type(name: "${t.name}") {
+    name
+    kind
+    enumValues { name }
+    fields { ${FIELD_SHAPE} }
+  }`,
+).join("\n")}
+}`;
+
+interface TypeRef {
+  kind: string;
+  name: string | null;
+  ofType?: TypeRef | null;
+}
+
+/** Flattens a GraphQL type ref to something readable: `[Short]`, `Int!`, … */
+function renderType(ref: TypeRef | null | undefined): string {
+  if (ref === null || ref === undefined) return "?";
+  if (ref.kind === "NON_NULL") return `${renderType(ref.ofType)}!`;
+  if (ref.kind === "LIST") return `[${renderType(ref.ofType)}]`;
+  return ref.name ?? ref.kind;
+}
+
+interface IntrospectedType {
+  name: string;
+  kind: string;
+  enumValues: { name: string }[] | null;
+  fields: { name: string; type: TypeRef }[] | null;
+}
+
+const response = await fetch(STRATZ_GRAPHQL_URL, {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    // STRATZ requires this exact User-Agent for API access.
+    "user-agent": "STRATZ_API",
+    authorization: `Bearer ${token}`,
+  },
+  body: JSON.stringify({ query, variables: {} }),
+});
+
+if (!response.ok) {
+  console.error(`FAIL: HTTP ${response.status} ${await response.text()}`);
+  process.exit(1);
+}
+
+const body = (await response.json()) as {
+  data?: Record<string, IntrospectedType | null>;
+  errors?: { message: string }[];
+};
+
+if (body.errors !== undefined && body.errors.length > 0) {
+  console.error("FAIL:", body.errors.map((e) => e.message).join("; "));
+  process.exit(1);
+}
+
+/** Fields we already select, so the report shows the gap rather than a list. */
+const ALREADY_FETCHED = new Set(["lastHitsPerMinute", "deathEvents", "wards"]);
+
+for (const { alias, name } of TYPES) {
+  const type = body.data?.[alias];
+  console.log(`\n=== ${name} ===`);
+  if (type === null || type === undefined) {
+    console.log("  type not found under that name");
+    continue;
+  }
+  if (type.enumValues !== null && type.enumValues.length > 0) {
+    console.log(`  ENUM: ${type.enumValues.map((v) => v.name).join(", ")}`);
+  }
+  const fields = type.fields ?? [];
+  console.log(`  ${fields.length} fields`);
+  for (const field of fields) {
+    const mark = ALREADY_FETCHED.has(field.name) ? "*" : " ";
+    console.log(`  ${mark} ${field.name}: ${renderType(field.type)}`);
+  }
+}
+
+console.log("\n(* = already selected by MATCH_FOR_REPORT_QUERY)");
+console.log("1 HTTP call, 5 aliased selections.");
