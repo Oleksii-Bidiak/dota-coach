@@ -9,8 +9,16 @@ roadmap: when a row ships, link its spec/detector and update the status in the
 same commit.
 
 Status: ✅ shipped · 🟢 buildable now (data verified / static content) · 🟡
-needs the OpenDota parsed-match flow (P2 backlog) · 🔴 needs the replay parser
+**blocked on a data source we do not have** · 🔴 needs the replay parser
 (Phase 2+).
+
+> **🟡 was redefined on 2026-07-28 (ADR-0012).** It used to mean "needs the
+> OpenDota parsed-match flow", which read as a scheduling note — one integration
+> away. It is not: OpenDota reports `has_parsed:false` for every match probed,
+> including pro games, so that flow does not exist for us. A 🟡 row now means
+> nobody has a source for it, and the honest next step is to name one, not to
+> wait. Four rows left 🟡 in the same commit because their data was in our cache
+> all along.
 
 Two extra conventions:
 
@@ -18,10 +26,19 @@ Two extra conventions:
   two: the _education card + drill/quiz_ is buildable today from static data,
   while _detecting the skill in the player's own matches_ waits for its data
   tier. Ship the content now; never fake the detector.
-- **`(verify)`** — expected field, not yet live-verified. Probe-verified
-  OpenDota set so far: `lh_t`, `purchase_log`, `obs_log`, `teamfights`,
-  `lane_efficiency_pct`, benchmarks. Verification happens inside the P2
-  OpenDota backlog item before any detector ships.
+- **`(verify)`** — expected field, not yet live-verified. **Nothing is assumed
+  verified until a probe says so, and this list once said the opposite:** it
+  claimed `lh_t`, `purchase_log`, `obs_log`, `teamfights` and
+  `lane_efficiency_pct` were the "probe-verified OpenDota set". They were never
+  probed, and when they finally were (2026-07-28) not one of them existed in a
+  response. Verified today, by probe and named here:
+  - STRATZ `stats.lastHitsPerMinute` — a real per-minute CS series, cached for
+    every match (length = whole match minutes; increments, not cumulative).
+  - STRATZ `stats.deathEvents { time, attacker }` — killer heroId, 2026-07-13.
+  - STRATZ `heroStats.stats` minute buckets — SPEC-0009.
+  - STRATZ `stats.wards { time, type }` — present; the **`type` encoding is
+    still an assumption** (`0 = observer`), and `supportVision` already rests
+    on it.
 
 ## 1. Лейнінг (0–10 хв) — окрема дисципліна
 
@@ -44,30 +61,30 @@ to deserve its own table rather than a couple of rows under "mechanics".
 
 ## 2. Механіка поза лінією (micro)
 
-| Skill                                      | How we measure                                                           | Tier | Status |
-| ------------------------------------------ | ------------------------------------------------------------------------ | ---- | ------ |
-| Farm-pattern efficiency                    | `lh_t`/`gold_t` (verify) flatline windows ("farm stalled 12:00–16:00")   | 2    | 🟡     |
-| Item-timing discipline                     | `purchase_log` key-item timestamps vs bracket percentile                 | 2    | 🟡     |
-| Camp stacking                              | `campsStacked` vs role/bracket average (field live-verified)             | 1    | 🟢     |
-| Ability usage efficiency                   | `casts`/`apm` vs hero baseline; stun-duration per game (`stunDuration`)  | 1–2  | 🟢     |
-| Skill-build adaptation                     | ability-upgrade order (verify `ability_upgrades_arr`) vs matchup norm    | 2    | 🟡     |
-| Gold management (смерть з повним карманом) | unspent gold at death moments (verify granularity)                       | 2    | 🟡     |
-| TP/smoke discipline                        | `purchase_log`: TPs/smokes bought and when (e.g. 2 TPs in a 40-min game) | 2    | 🟡     |
+| Skill                                      | How we measure                                                                                        | Tier | Status       |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ---- | ------------ |
+| Farm-pattern efficiency                    | CS flatline windows from STRATZ `lastHitsPerMinute` — cached, per-minute                              | 2    | 🟢 SPEC-0024 |
+| Item-timing discipline                     | `purchase_log` key-item timestamps vs bracket percentile                                              | 2    | 🟡           |
+| Camp stacking                              | `campsStacked` — verified on the heroStats AGGREGATE row only; the per-player match field is unprobed | 1    | 🟡           |
+| Ability usage efficiency                   | `casts`/`apm`/`stunDuration` — no vendor field verified anywhere                                      | 1–2  | 🟡           |
+| Skill-build adaptation                     | ability-upgrade order (verify `ability_upgrades_arr`) vs matchup norm                                 | 2    | 🟡           |
+| Gold management (смерть з повним карманом) | unspent gold at death moments (verify granularity)                                                    | 2    | 🟡           |
+| TP/smoke discipline                        | `purchase_log`: TPs/smokes bought and when (e.g. 2 TPs in a 40-min game)                              | 2    | 🟡           |
 
 ## 3. Рішення (macro / особистий скіл)
 
-| Skill                                             | How we measure                                                                                                         | Tier | Status                 |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---- | ---------------------- |
-| Death discipline                                  | deaths vs bracket+hero average, death timestamps/clustering                                                            | 1–2  | ✅ (v1a)               |
-| Rotation triggers ("ти тут не фармиш — зміщайся") | lane state + position + free-camp map                                                                                  | 3–4  | 🔴 (quiz earlier)      |
-| Ганги (ротації на кіл)                            | proxy: pre-15:00 kill events outside own lane (`kills_log` (verify) + lane assignment); gank _quality_ needs positions | 2–3  | 🟡 proxy / 🔴 full     |
-| Дайвинг (tower diving)                            | dive math (tower aggro rules, damage per hit, HP thresholds) is teachable; dive success/fail detection needs positions | 3    | 🟢 content / 🔴 detect |
-| Power-spike awareness                             | activity (kills/objectives) in the window after a key item/level vs before                                             | 2–3  | 🟡                     |
-| Objective conversion                              | after won `teamfights`: tower/Roshan damage inside the death-timer window                                              | 2    | 🟡                     |
-| Counter-itemization vs enemy draft                | items bought vs enemy pick matchup table (founder's Orchid-vs-Ember example) — static knowledge + `purchase_log`       | 2    | 🟡                     |
-| Positioning / map awareness                       | deaths without vision nearby, isolation deaths                                                                         | 3    | 🔴                     |
-| Farm routing / map movement                       | position heatmap vs free-farm map                                                                                      | 3–4  | 🔴                     |
-| Comeback/throw behaviour                          | `radiant_gold_adv` swings vs the player's action pattern; `stompLost`/`comeBackWon` aggregates                         | 2    | 🟡                     |
+| Skill                                             | How we measure                                                                                                         | Tier | Status                       |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---- | ---------------------------- |
+| Death discipline                                  | deaths vs bracket+hero average, death timestamps/clustering                                                            | 1–2  | ✅ (v1a)                     |
+| Rotation triggers ("ти тут не фармиш — зміщайся") | lane state + position + free-camp map                                                                                  | 3–4  | 🔴 (quiz earlier)            |
+| Ганги (ротації на кіл)                            | proxy: all ten players' `deathEvents` (cached) + lane assignment; gank _quality_ needs positions                       | 2–3  | 🟢 proxy SPEC-0019 / 🔴 full |
+| Дайвинг (tower diving)                            | dive math (tower aggro rules, damage per hit, HP thresholds) is teachable; dive success/fail detection needs positions | 3    | 🟢 content / 🔴 detect       |
+| Power-spike awareness                             | activity (kills/objectives) in the window after a key item/level vs before                                             | 2–3  | 🟡                           |
+| Objective conversion                              | after won `teamfights`: tower/Roshan damage inside the death-timer window                                              | 2    | 🟡                           |
+| Counter-itemization vs enemy draft                | items bought vs enemy pick matchup table (founder's Orchid-vs-Ember example) — static knowledge + `purchase_log`       | 2    | 🟡                           |
+| Positioning / map awareness                       | deaths without vision nearby, isolation deaths                                                                         | 3    | 🔴                           |
+| Farm routing / map movement                       | position heatmap vs free-farm map                                                                                      | 3–4  | 🔴                           |
+| Comeback/throw behaviour                          | `radiant_gold_adv` swings vs the player's action pattern; `stompLost`/`comeBackWon` aggregates                         | 2    | 🟡                           |
 
 ## 4. Звички (habits / mental — cadence facts only, no clinical claims)
 
@@ -83,18 +100,18 @@ to deserve its own table rather than a couple of rows under "mechanics".
 
 ## 5. Командний скіл (team)
 
-| Skill                          | How we measure                                                                                                            | Tier | Status       |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---- | ------------ |
-| Kill participation / presence  | KP vs team kills                                                                                                          | 1    | ✅ (v1a)     |
-| Space creation                 | share of enemy attention (deaths/TPs drawn) while allies farm — the "WK +4 IMP" gap                                       | 3    | 🔴           |
-| Vision contribution            | obs wards per 10 min (supports)                                                                                           | 1    | ✅ (v1a)     |
-| Ward quality/uptime            | `obs_log` placement times vs objectives taken; heatmaps                                                                   | 2–3  | 🟡           |
-| Dewarding                      | sentries bought/placed vs enemy obs killed (verify sentry/ward-kill fields)                                               | 2    | 🟡           |
-| Smoke ganks                    | smokes bought (`purchase_log`) → kills inside the window after                                                            | 2    | 🟡           |
-| Teamfight cohesion             | joined fights vs solo deaths during allied fights (`teamfights` participation)                                            | 2    | 🟡           |
-| Initiation & follow-up         | who opens fights / joined-together share from `teamfights`; initiation _quality_ needs positions                          | 2–3  | 🟡 / 🔴 quiz |
-| Buyback discipline             | `buybackCount` context: buyback with no follow-up fight                                                                   | 1–2  | 🟢           |
-| Драфтинг (draft understanding) | pick/ban education + composition audit — skill `draft-trainer` (Phase 1 slice 5); post-match "what the draft was missing" | —    | planned      |
+| Skill                          | How we measure                                                                                                            | Tier | Status                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------- |
+| Kill participation / presence  | KP vs team kills                                                                                                          | 1    | ✅ (v1a)                  |
+| Space creation                 | share of enemy attention (deaths/TPs drawn) while allies farm — the "WK +4 IMP" gap                                       | 3    | 🔴                        |
+| Vision contribution            | obs wards per 10 min (supports)                                                                                           | 1    | ✅ (v1a)                  |
+| Ward quality/uptime            | placement cadence + vision gaps from STRATZ `wards[].time` (cached); heatmaps still need positions                        | 2–3  | 🟢 SPEC-0025 / 🔴 heatmap |
+| Dewarding                      | sentries placed and when (`wards[].type == 1`, cached); "enemy obs killed" needs a field we do not fetch                  | 2    | 🟢 half SPEC-0025         |
+| Smoke ganks                    | smokes bought (`purchase_log`) → kills inside the window after                                                            | 2    | 🟡                        |
+| Teamfight cohesion             | joined fights vs solo deaths during allied fights (`teamfights` participation)                                            | 2    | 🟡                        |
+| Initiation & follow-up         | who opens fights / joined-together share from `teamfights`; initiation _quality_ needs positions                          | 2–3  | 🟡 / 🔴 quiz              |
+| Buyback discipline             | `buybackCount` — no vendor field verified anywhere                                                                        | 1–2  | 🟡                        |
+| Драфтинг (draft understanding) | pick/ban education + composition audit — skill `draft-trainer` (Phase 1 slice 5); post-match "what the draft was missing" | —    | planned                   |
 
 **Що ми свідомо НЕ міряємо:** communication/voice, "attitude", flame — no data
 source exists and pretending otherwise would be exactly the confidently-wrong

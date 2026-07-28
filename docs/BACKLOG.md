@@ -58,20 +58,28 @@ specific file:
   is an append-only array; two trees both appending `idx: 9` conflict
   textually, and a mis-resolution ships a migration that silently never runs.
 
-| Wave | Track A                                                                | Track B                    |
-| ---- | ---------------------------------------------------------------------- | -------------------------- |
-| 0    | `develop` alone: these corrections, number stubs, RUNBOOK §7, hook fix | —                          |
-| 1    | OpenDota source 4a (migration idx 9)                                   | matchup cards              |
-| 2    | rate limiter on `develop`, then tier-2 detectors 4b                    | curriculum (+ hash router) |
-| 3    | whole-game v0                                                          | focus catalog              |
-| 4    | query v2 + refetch on `develop`, then player's story                   | patch-aware benchmarks     |
-| 5    | structured findings — `develop` alone, nothing else in flight          | —                          |
-| 6    | decision freeze-frames                                                 | —                          |
+| Wave | Track A                                                          | Track B                    |
+| ---- | ---------------------------------------------------------------- | -------------------------- |
+| 0    | `develop` alone: corrections, number stubs, RUNBOOK §7, hook fix | —                          |
+| 1    | ADR-0012 + withdrawals + STRATZ introspection probe              | matchup cards              |
+| 2    | SPEC-0024 CS series (farm flatline, lane-opponent diff)          | ADR-0013 replay recon      |
+| 3    | SPEC-0025 ward timing + sentries                                 | curriculum (+ hash router) |
+| 4    | SPEC-0019 rotation facts v0                                      | focus catalog              |
+| 5    | SPEC-0022 query v2 + refetch on `develop`                        | patch-aware benchmarks     |
+| 6    | player's story                                                   | —                          |
+| 7    | structured findings — `develop` alone, nothing else in flight    | —                          |
+| 8    | decision freeze-frames                                           | —                          |
+
+**Wave 1 was rewritten on 2026-07-28**, mid-flight, because its own probe
+disproved its premise (ADR-0012). What replaced OpenDota is not a substitute
+vendor — it is the data we were already caching and not reading.
 
 Pairings are not arbitrary: each wave gives the detector catalog to exactly
-one track and the web trio (`App.tsx`, `api.ts`, `i18n.tsx`) to the other.
-Wave 3 is safe only because whole-game v0 is observation-only and therefore
-emits no focus, so it never contends for `pickFocus` in `analyze.ts`.
+one track and the web trio (`App.tsx`, `api.ts`, `i18n.tsx`) to the other. The
+four new tier-2 detectors all want that catalog, which is why they occupy four
+consecutive waves instead of shipping together. Wave 4 is safe beside the focus
+catalog only because rotation facts are observation-only and therefore emit no
+focus, so they never contend for `pickFocus` in `analyze.ts`.
 
 `docs/BACKLOG.md` itself never enters a worktree — a Done entry is a separate
 `docs:` commit on `develop` after the fast-forward merge, which is also the
@@ -142,25 +150,40 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       payloads, so either the 12 cases are re-frozen with an explicit
       amendment to that rule, or the spec states plainly that the new
       detectors are not covered by the golden set.
-- [ ] **OpenDota parsed-match source (4a)** (probe-verified fields: `lh_t`,
-      `purchase_log`, `obs_log`, `teamfights`, `lane_efficiency_pct`) — the
-      SOURCE only: client + `POST /request/{id}` + polling flow, its own
-      cache table, and a per-vendor call budget. Today
-      `apps/api/src/budget/callBudget.ts` closes over ONE scalar cap for all
-      vendors, and the OpenDota client has no key plumbing and is not on
-      `ReportDeps` at all — it exists only in `apps/api/src/corpus/run.ts`.
-- [ ] **Tier-2 detectors on OpenDota data (4b)** — item timings vs bracket,
-      farm flatline windows, ward-timing quality. This is also what the
-      deleted "skill catalog detectors" umbrella actually meant: every 🟡 row
-      in `docs/SKILL-CATALOG.md` unlocks in this one batch, not as N tasks.
-      Blocked by 4a.
-- [ ] **Tier-1 detector leftovers** (replaces the "work through the skill
-      catalog" umbrella, deleted 2026-07-28 — "do the roadmap" is not a task
-      that can ever be ticked, and `docs/SKILL-CATALOG.md` already carries a
-      status column as its own queue): `campsStacked` (camp stacking),
-      `buybackCount` (buyback discipline), `stunDuration` (ability usage) —
-      catalog rows 51, 52, 96, all 🟢 tier-1. All three need the query-v2
-      batch first; none of them is in the match query today.
+- [ ] **Farm flatline + lane-opponent CS difference** (SPEC-0024) — from
+      `stats.lastHitsPerMinute`, which turned out to be a **real per-minute CS
+      series cached for every match since day one** (length = whole match
+      minutes, increments not cumulative; measured `sum === numLastHits` on the
+      frozen WK case). Detectors read two points out of ~51. The matching
+      per-minute `cs` benchmark is already cached too, so "farm stalled
+      12:00–16:00" is benchmarkable at **zero vendor calls**. The lane-opponent
+      comparison is free in the same way: all ten players' series are mapped and
+      only the report player's is read.
+- [ ] **Ward timing + sentries** (SPEC-0025) — `stats.wards` carries a
+      timestamp per ward and `map.ts` reduces the array to one count, discarding
+      every time and all sentries (64% of ward events). Blocked on one thing:
+      the `type` encoding (`0 = observer`) is still an ASSUMPTION marked
+      VERIFY-LIVE, and the shipped `supportVision` detector already rests on it.
+- [ ] **Tier-1 detector leftovers** — `campsStacked` (camp stacking),
+      `buybackCount` (buyback discipline), `stunDuration` (ability usage).
+      **Premise corrected 2026-07-28:** the earlier version of this line called
+      all three 🟢 tier-1 on the strength of SKILL-CATALOG saying "(field
+      live-verified)" for `campsStacked`. That verification was of the
+      **`heroStats` aggregate row**, a different type; the per-player match
+      field is unprobed, and the other two have no probe behind them anywhere.
+      All three now wait on `pnpm --filter @dotacoach/dota-client
+  probe:stratz-stats`, which says whether they exist at all.
+- [ ] ~~OpenDota parsed-match source (4a)~~ and ~~tier-2 detectors on OpenDota
+      (4b)~~ — **withdrawn 2026-07-28, ADR-0012.** The verify-first probe killed
+      the premise: `od_data.has_parsed` is false on every match probed,
+      including one from `/proMatches`, and not one of `lh_t`, `purchase_log`,
+      `obs_log`, `teamfights`, `lane_efficiency_pct` exists in a response. The
+      line above them claimed those fields were "probe-verified"; they never
+      were. OpenDota stays for match-id discovery only. Re-runnable check:
+      `pnpm --filter @dotacoach/dota-client probe:opendota`.
+      Still genuinely blocked, now with no source rather than one integration
+      away: item timings, starting buy, TP/smoke discipline, teamfight
+      cohesion, `lane_efficiency_pct`.
 - [ ] **Warm-up effect as a SPEC-0002 period factor** — game 1 of a session
       vs the rest (catalog row 81, 🟢 tier-1). Lives entirely in
       `packages/core/src/analysis/period.ts` + `i18n/period.ts`, which the

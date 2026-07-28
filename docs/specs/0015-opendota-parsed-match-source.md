@@ -1,32 +1,30 @@
-# Spec: OpenDota parsed-match source (P2 item 4a)
+# Spec: OpenDota parsed-match source (P2 item 4a) — WITHDRAWN
 
-- **Status:** allocated — not yet written
-- **Owner:** worktree `wt/opendota`, wave 1
-- **Related:** ADR-0006 (caching), ADR-0007 (call budget), ADR-0012 (second
-  vendor), SPEC-0023 (the detectors this unblocks)
+- **Status:** **withdrawn 2026-07-28, never written** — see ADR-0012
+- **Owner:** was worktree `wt/opendota`, wave 1
+- **Related:** ADR-0012 (the decision), SPEC-0023 (withdrawn with it),
+  SPEC-0024 / SPEC-0025 (what replaced it)
 
-> **Number reserved 2026-07-28.** This repo has no spec index and no number
-> allocator, so two parallel worktrees would both compute "next is 0015",
-> create files with different slugs, and git would merge them **with no
-> conflict at all** — leaving two SPEC-0015s and every cross-reference
-> ambiguous. Reserving numbers as committed stubs is the fix. Write this from
-> `docs/specs/TEMPLATE.md` when the wave opens.
+## Why this number is burned rather than reused
 
-## Problem / why
+The spec was going to describe adopting OpenDota's parsed-match payload as our
+tier-2 source. The verify-first probe it opened with killed its own premise:
+`od_data.has_parsed` is `false` on every match probed, including one taken from
+`/proMatches`, and not one of `lh_t`, `purchase_log`, `obs_log`, `teamfights`
+or `lane_efficiency_pct` appears in any response. Full evidence and reasoning
+in ADR-0012.
 
-The SOURCE half of the old "OpenDota time-series" item: client, request +
-polling flow (`POST /request/{id}`), its own cache table, and a per-vendor
-call budget. Detectors are deliberately out of scope — they are SPEC-0023.
+Two things worth keeping from the work, since they are the reason the answer
+came before the code:
 
-## Known starting conditions (verified 2026-07-28)
+1. **The five fields were never verified.** `docs/SKILL-CATALOG.md` marked them
+   `(verify)` and deferred verification into this item, while `docs/BACKLOG.md`
+   described them as "probe-verified". The backlog was wrong, and a spec written
+   from it would have been built against fields nobody had seen.
+2. **The probe survives** as `pnpm --filter @dotacoach/dota-client probe:opendota`.
+   It is the re-runnable answer to "did OpenDota start parsing again", which is
+   the only trigger that would revive this number's subject.
 
-- The OpenDota client has exactly one endpoint (`/publicMatches`) and **no API
-  key plumbing at all**; `DotaClientConfig` carries only `stratzApiToken`.
-- It is not on `ReportDeps` — it exists only in `apps/api/src/corpus/run.ts`.
-- `apps/api/src/budget/callBudget.ts` closes over **one scalar cap** shared by
-  every vendor. OpenDota calls are already counted under the vendor key
-  `"opendota"` but capped by the STRATZ number. Fixing that is this spec's job
-  and is why P2 item 11 (the per-minute limiter) is sequenced after it.
-- A new table means the erasure/export manifests must move with it —
-  `accountDeletionDb.test.ts` enumerates the live schema and fails otherwise.
-- This worktree owns migration **idx 9**.
+The number stays burned. A future OpenDota integration gets a fresh spec, so
+that this record of a rejected direction keeps pointing at what was actually
+checked and when.

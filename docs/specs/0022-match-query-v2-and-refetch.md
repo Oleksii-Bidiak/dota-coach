@@ -17,12 +17,29 @@ once and the refetch runs exactly once.
 
 ## Wishlist (append here before writing a feature spec that needs a field)
 
-| Field               | Wanted by                                     |
-| ------------------- | --------------------------------------------- |
-| `killEvents.isGank` | whole-game rotation facts v1 (SPEC-0019)      |
-| `campsStacked`      | camp-stacking detector (SKILL-CATALOG row 51) |
-| `buybackCount`      | buyback-discipline detector (row 96)          |
-| `stunDuration`      | ability-usage detector (row 52)               |
+| Field                                      | Wanted by                     | Does it exist?                                                            |
+| ------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------- |
+| `killEvents.isGank`                        | rotation facts v1 (SPEC-0019) | schema-confirmed 2026-07-13; never in a payload we hold                   |
+| `deathEvents.{assist,positionX,positionY}` | richer death attribution      | confirmed 9/9 on the WK case; we select only `time`+`attacker` on purpose |
+| `campsStacked`                             | camp-stacking detector        | **unverified as a per-player field**                                      |
+| `buybackCount`                             | buyback-discipline detector   | **unverified anywhere**                                                   |
+| `stunDuration`                             | ability-usage detector        | **unverified anywhere**                                                   |
+
+⚠️ **Correction to this spec's own first draft (2026-07-28).** It listed the
+bottom three as if they were known to exist on the match player. They are not.
+The only thing ever verified is `campsStacked` **on the `heroStats` aggregate
+row** — a different type, feeding benchmarks, not a per-match per-player value.
+`docs/SKILL-CATALOG.md` said "(field live-verified)" and meant the aggregate;
+this spec read it as the player field. `buybackCount` and `stunDuration` have no
+probe behind them at all.
+
+**This spec cannot be written until `pnpm --filter @dotacoach/dota-client
+probe:stratz-stats` reports what `MatchPlayerType` and `MatchPlayerStatsType`
+actually contain.** Half the wishlist may not exist. The other half may be far
+smaller than what is on offer — the same introspection is the only thing that
+can say whether STRATZ carries item timings or a gold/XP series, which would
+turn this from a small addition into the spec that replaces what OpenDota was
+supposed to provide (ADR-0012).
 
 ## The tension this spec has to resolve, not paper over
 
