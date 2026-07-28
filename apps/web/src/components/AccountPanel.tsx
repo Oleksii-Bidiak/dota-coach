@@ -2,9 +2,10 @@ import { Button, Card, SectionHeading } from "@dotacoach/ui";
 import { useState } from "react";
 
 import {
-  currentSession,
+  canDelete,
   deleteMyAccount,
-  forgetSession,
+  isVerified,
+  signOut,
   STEAM_LOGIN_URL,
   type Session,
 } from "../api";
@@ -17,25 +18,35 @@ import { useUiStrings } from "../i18n";
  * (ADR-0009).
  */
 export function AccountPanel({
+  session,
   steamAccountId,
   onSignedOut,
 }: {
+  /**
+   * Owned by App, not read from storage here. The sign-in completes
+   * asynchronously AFTER this component mounts, and a value read once at
+   * mount would leave a signed-in user looking at the sign-in button with no
+   * way to reach the delete control.
+   */
+  session: Session | null;
   steamAccountId: number | null;
   onSignedOut: () => void;
 }) {
   const t = useUiStrings();
-  const [session, setSession] = useState<Session | null>(currentSession);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [erased, setErased] = useState(false);
 
-  const verified = session?.verified === true;
+  const verified = isVerified(session);
+  // Signed in is not the same as allowed to delete: the server accepts a
+  // verification for 15 minutes, so offering the button past that would
+  // promise something it answers 403 to.
+  const deletable = canDelete(session, Date.now());
 
   const erase = async () => {
     setError(null);
     try {
       await deleteMyAccount(session!.steamAccountId);
-      setSession(null);
       setErased(true);
       onSignedOut();
     } catch (caught) {
@@ -73,16 +84,23 @@ export function AccountPanel({
               </div>
             </Card>
           ) : (
-            <div className="flex flex-wrap gap-3">
-              <Button variant="quiet" onClick={() => setConfirming(true)}>
-                {t.deleteMyData}
-              </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              {deletable ? (
+                <Button variant="quiet" onClick={() => setConfirming(true)}>
+                  {t.deleteMyData}
+                </Button>
+              ) : (
+                <a
+                  href={STEAM_LOGIN_URL}
+                  className="text-sm text-slate-400 underline-offset-2 hover:underline"
+                >
+                  {t.reverifyToDelete}
+                </a>
+              )}
               <Button
                 variant="quiet"
                 onClick={() => {
-                  forgetSession();
-                  setSession(null);
-                  onSignedOut();
+                  void signOut().then(onSignedOut);
                 }}
               >
                 {t.signOut}

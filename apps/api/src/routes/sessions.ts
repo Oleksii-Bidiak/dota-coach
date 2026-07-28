@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 
 import type { SessionStore } from "../auth/sessionStore";
@@ -18,6 +18,7 @@ export function registerSessionRoutes(
   app: FastifyInstance,
   sessions: SessionStore,
   events: EventStore,
+  requireSession: preHandlerHookHandler,
 ): void {
   app.post("/api/sessions", async (request, reply) => {
     const body = parseOr400(bodySchema, request.body, reply);
@@ -35,4 +36,17 @@ export function registerSessionRoutes(
     );
     return reply.status(201).send({ session });
   });
+
+  app.delete(
+    "/api/sessions/current",
+    { preHandler: requireSession },
+    async (request, reply) => {
+      // Signing out has to revoke the token, not just forget it: an
+      // exfiltrated one would otherwise stay valid until the account is
+      // erased (SPEC-0012).
+      const header = request.headers.authorization ?? "";
+      await sessions.revoke(header.slice("Bearer ".length));
+      return reply.status(204).send();
+    },
+  );
 }

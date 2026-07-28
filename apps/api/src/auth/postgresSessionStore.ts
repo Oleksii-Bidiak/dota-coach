@@ -36,5 +36,8 @@ export function createPostgresSessionStore(
         .limit(1);
       return rows[0];
     },
+    async revoke(token) {
+      await db.delete(sessions).where(eq(sessions.token, token));
+    },
   };
 }

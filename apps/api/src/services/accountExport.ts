@@ -1,5 +1,5 @@
 import { mapStratzMatch } from "@dotacoach/dota-client";
-import { count, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { accountCohort } from "../corpus/ingest";
 import type { createDb } from "../db";
@@ -84,6 +84,9 @@ export const EXPORT_INCLUDED = [
 function projectMatch(raw: unknown, steamAccountId: number): unknown {
   const match = mapStratzMatch(raw);
   const mine = match.players.find((p) => p.steamAccountId === steamAccountId);
+  // Not their match — skip it entirely rather than emit ten strangers under a
+  // heading that promises "your own record in full".
+  if (mine === undefined) return undefined;
   return {
     matchId: match.matchId,
     startDateTime: match.startDateTime,
@@ -151,7 +154,9 @@ export async function exportAccount(
     let unreadable = 0;
     for (const row of cached) {
       try {
-        projected.push(projectMatch(row.raw, steamAccountId));
+        const one = projectMatch(row.raw, steamAccountId);
+        if (one === undefined) unreadable += 1;
+        else projected.push(one);
       } catch {
         // A payload the mapper cannot read is skipped rather than exported
         // raw — raw is exactly what must not leave.
@@ -214,16 +219,4 @@ export async function exportAccount(
       },
     };
   });
-}
-
-/** Total rows across the document — for the CLI's summary line. */
-export async function exportRowCount(
-  db: ReturnType<typeof createDb>,
-  steamAccountId: number,
-): Promise<number> {
-  const rows = await db
-    .select({ value: count() })
-    .from(playerMatchSummaries)
-    .where(eq(playerMatchSummaries.steamAccountId, steamAccountId));
-  return rows[0]?.value ?? 0;
 }

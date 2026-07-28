@@ -6,6 +6,7 @@ import {
   ApiError,
   currentSession,
   exchangeSteamCode,
+  type Session,
   fetchProgress,
   fetchRecentMatches,
   requestPeriodReport,
@@ -81,6 +82,10 @@ function AppContent() {
   const t = useUiStrings();
   const { locale } = useLocale();
   const [steamAccountId, setSteamAccountId] = useState<number | null>(null);
+  // Owned here so the panel re-renders when the sign-in completes: the
+  // exchange resolves AFTER first paint, and a component reading storage at
+  // mount would show the sign-in button to someone already signed in.
+  const [session, setSession] = useState<Session | null>(currentSession);
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
   // null = not requested; refresh increments run and forces a re-ingest.
   const [periodRun, setPeriodRun] = useState<{
@@ -95,9 +100,18 @@ function AppContent() {
     const code = /^#code=(.+)$/.exec(window.location.hash)?.[1];
     if (code === undefined) return;
     window.history.replaceState(null, "", window.location.pathname);
-    void exchangeSteamCode(decodeURIComponent(code)).then(
-      (session) => {
-        setSteamAccountId(session.steamAccountId);
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(code);
+    } catch {
+      // A malformed fragment must not throw out of the effect — that unmounts
+      // the whole tree and the user gets a blank page from a bad link.
+      return;
+    }
+    void exchangeSteamCode(decoded).then(
+      (signedIn) => {
+        setSession(signedIn);
+        setSteamAccountId(signedIn.steamAccountId);
       },
       () => {
         // A spent or expired code is not an error worth a banner: the user
@@ -109,7 +123,10 @@ function AppContent() {
   // A verified session survives a reload; pick the account back up from it.
   useEffect(() => {
     const stored = currentSession();
-    if (stored?.verified === true) setSteamAccountId(stored.steamAccountId);
+    if (stored?.verifiedAt !== undefined) {
+      setSession(stored);
+      setSteamAccountId(stored.steamAccountId);
+    }
   }, []);
 
   const matches = useQuery({
@@ -251,8 +268,12 @@ function AppContent() {
       )}
 
       <AccountPanel
+        session={session}
         steamAccountId={steamAccountId}
-        onSignedOut={() => setSteamAccountId(null)}
+        onSignedOut={() => {
+          setSession(null);
+          setSteamAccountId(null);
+        }}
       />
 
       {/* Always visible: a privacy note a tester has to hunt for is not a

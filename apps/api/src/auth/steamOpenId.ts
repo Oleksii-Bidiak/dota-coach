@@ -132,6 +132,10 @@ export function checkAssertionLocally(
   }
 
   const nonce = params.get("openid.response_nonce") ?? "";
+  // Bounded before it reaches a text primary key: Postgres refuses an index
+  // row over ~2704 bytes, and that refusal escaped as a 500 rather than the
+  // 400 every other rejection produces. Steam nonces are ~40 characters.
+  if (nonce.length > 128) throw new SteamAssertionError("stale-nonce");
   // Steam's nonce starts with an RFC3339 timestamp. An assertion signed days
   // ago is stale whether or not we happen to still hold its nonce row.
   const stamped = Date.parse(nonce.slice(0, 20));

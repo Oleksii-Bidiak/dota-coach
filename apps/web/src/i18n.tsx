@@ -98,6 +98,8 @@ export interface UiStrings {
   signedInAs: (steamAccountId: number) => string;
   signOut: string;
   deleteMyData: string;
+  /** Signed in, but the 15-minute window the server accepts has passed. */
+  reverifyToDelete: string;
   deleteConfirm: string;
   deleteYes: string;
   deleteNo: string;
@@ -193,6 +195,7 @@ const en: UiStrings = {
   signedInAs: (steamAccountId) => `Signed in through Steam as ${steamAccountId}.`,
   signOut: "Sign out",
   deleteMyData: "Delete my data",
+  reverifyToDelete: "Sign in through Steam again to delete your data",
   deleteConfirm:
     "This erases your reports, match history, feedback and sessions. It cannot be undone. Cached matches stay — each is a public game with nine other players in it.",
   deleteYes: "Yes, delete everything",
@@ -291,6 +294,7 @@ const uk: UiStrings = {
   signedInAs: (steamAccountId) => `Вхід через Steam як ${steamAccountId}.`,
   signOut: "Вийти",
   deleteMyData: "Видалити мої дані",
+  reverifyToDelete: "Щоб видалити дані, увійди через Steam ще раз",
   deleteConfirm:
     "Це зітре твої звіти, історію матчів, відгуки і сесії. Скасувати неможливо. Кешовані матчі лишаться — це публічні ігри, у яких крім тебе ще дев'ятеро людей.",
   deleteYes: "Так, видалити все",

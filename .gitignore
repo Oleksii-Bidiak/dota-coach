@@ -25,3 +25,6 @@ backups/
 # misc
 .DS_Store
 *.log
+
+# GDPR exports: one persons complete data, one commit away from the repo.
+exports/

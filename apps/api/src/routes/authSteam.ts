@@ -31,6 +31,16 @@ import { parseOr400 } from "./validation";
 const STATE_COOKIE = "dc_openid_state";
 const STATE_TTL_SECONDS = 600;
 
+/**
+ * Binds the handoff code to the browser that signed in. The state cookie
+ * protects the CALLBACK; this protects the EXCHANGE — without it an attacker
+ * can complete their own sign-in, keep the unspent code from their Location
+ * header, and hand a victim `#code=…`, whose app would then adopt the
+ * attacker's session.
+ */
+const BINDING_COOKIE = "dc_signin_binding";
+const BINDING_TTL_SECONDS = 120;
+
 /** A sign-in code is exchanged immediately or not at all. */
 const HANDOFF_TTL_MS = 60_000;
 
@@ -40,10 +50,31 @@ const envelope = (code: string, message: string) => ({
   error: { code, message },
 });
 
+/** One cookie line, built the same way for both cookies this route sets. */
+function cookieLine(
+  name: string,
+  value: string,
+  maxAgeSeconds: number,
+  secure: boolean,
+): string {
+  // Both cookies are only ever needed by routes under this prefix, and the
+  // exchange lives there too — no reason to send either with every request.
+  return `${name}=${value}; HttpOnly; SameSite=Lax; Path=/api/auth/steam; Max-Age=${maxAgeSeconds}${
+    secure ? "; Secure" : ""
+  }`;
+}
+
 function readCookie(header: string | undefined, name: string): string {
   for (const part of (header ?? "").split(";")) {
     const [key, ...rest] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
+    if (key !== name) continue;
+    try {
+      return decodeURIComponent(rest.join("="));
+    } catch {
+      // A malformed cookie is a rejected sign-in, not a 500 — this is the
+      // one input on this route that could escape the uniform envelope.
+      return "";
+    }
   }
   return "";
 }
@@ -76,9 +107,7 @@ export function registerSteamAuthRoutes(
     // cross-site GET, which Strict would drop — taking the cookie with it.
     reply.header(
       "set-cookie",
-      `${STATE_COOKIE}=${state}; HttpOnly; SameSite=Lax; Path=/api/auth/steam; Max-Age=${STATE_TTL_SECONDS}${
-        deps.realm.startsWith("https://") ? "; Secure" : ""
-      }`,
+      cookieLine(STATE_COOKIE, state, STATE_TTL_SECONDS, secure(deps.realm)),
     );
     return reply.redirect(buildAuthUrl(deps.realm, state), 303);
   });
@@ -133,21 +162,32 @@ export function registerSteamAuthRoutes(
     }
 
     // A fresh row every time. Nothing anywhere upgrades an existing token.
+    const verifiedAt = new Date(now());
     const session = await deps.sessions.create(local.steamAccountId, {
-      verifiedAt: new Date(now()),
+      verifiedAt,
     });
     const code = randomBytes(32).toString("base64url");
+    const binding = randomBytes(32).toString("base64url");
     await deps.handoff.put({
       code,
       token: session.token,
       steamAccountId: session.steamAccountId,
+      verifiedAt,
+      binding,
       expiresAt: new Date(now() + HANDOFF_TTL_MS),
     });
 
-    reply.header(
-      "set-cookie",
-      `${STATE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/api/auth/steam; Max-Age=0`,
-    );
+    reply.header("set-cookie", [
+      cookieLine(STATE_COOKIE, "", 0, secure(deps.realm)),
+      // The exchange must come from THIS browser. The code alone is not a
+      // credential; the pair is.
+      cookieLine(
+        BINDING_COOKIE,
+        binding,
+        BINDING_TTL_SECONDS,
+        secure(deps.realm),
+      ),
+    ]);
     // No referrer: the fragment is not sent anywhere, but the URL of this
     // response should not travel either.
     reply.header("referrer-policy", "no-referrer");
@@ -157,22 +197,36 @@ export function registerSteamAuthRoutes(
   app.post("/api/auth/steam/exchange", async (request, reply) => {
     const body = parseOr400(exchangeSchema, request.body, reply);
     if (body === undefined) return reply;
-    const claimed = await deps.handoff.take(body.code, new Date(now()));
+    const binding = readCookie(request.headers.cookie, BINDING_COOKIE);
+    const claimed = await deps.handoff.take(
+      body.code,
+      binding,
+      new Date(now()),
+    );
+    // Expired, already spent, never existed, or handed to a different browser
+    // — one answer for all four.
     if (claimed === undefined) {
-      // Expired, already spent, or never existed — one answer for all three.
       return reply
         .status(401)
         .send(envelope("INVALID_CODE", "That sign-in link is no longer valid"));
     }
     reply.header("cache-control", "no-store");
+    reply.header(
+      "set-cookie",
+      cookieLine(BINDING_COOKIE, "", 0, secure(deps.realm)),
+    );
     return reply.send({
       session: {
         token: claimed.token,
         steamAccountId: claimed.steamAccountId,
+        verifiedAt: claimed.verifiedAt.toISOString(),
       },
     });
   });
 }
+
+/** Cookies are Secure whenever the app is actually served over https. */
+const secure = (realm: string): boolean => realm.startsWith("https://");
 
 /** One shape for every rejection — the reason goes to the log, not the caller. */
 function reject(reply: FastifyReply, reason: string): FastifyReply {

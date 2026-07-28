@@ -34,6 +34,12 @@ export interface SessionStore {
     options?: { verifiedAt?: Date },
   ): Promise<Session>;
   get(token: string): Promise<Session | undefined>;
+  /**
+   * Revokes one token. Without this, signing out only forgets the token in the
+   * browser while it stays valid on the server forever — nothing else deletes
+   * a session row except erasing the whole account.
+   */
+  revoke(token: string): Promise<void>;
 }
 
 /** 256 bits of randomness, URL-safe — opaque by construction. */
@@ -55,5 +61,9 @@ export function createMemorySessionStore(): SessionStore {
       return Promise.resolve(session);
     },
     get: (token) => Promise.resolve(sessions.get(token)),
+    revoke: (token) => {
+      sessions.delete(token);
+      return Promise.resolve();
+    },
   };
 }

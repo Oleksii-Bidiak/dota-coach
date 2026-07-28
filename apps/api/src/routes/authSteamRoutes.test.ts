@@ -30,6 +30,14 @@ function build(options: { steamFetch?: typeof fetch } = {}) {
   return { app, sessions, handoff };
 }
 
+/** The binding cookie the callback sets, which the exchange then requires. */
+function bindingFrom(setCookie: unknown): string {
+  const header = Array.isArray(setCookie)
+    ? setCookie.join("; ")
+    : String(setCookie);
+  return /dc_signin_binding=([^;]+)/.exec(header)?.[1] ?? "";
+}
+
 /** The state cookie the login step set, as the browser would send it back. */
 async function login(app: ReturnType<typeof build>["app"]) {
   const response = await app.inject({
@@ -111,7 +119,8 @@ describe("steam sign-in — the callback", () => {
     // The token must not be in the URL at all — that is the whole point of
     // the exchange step.
     const code = location.split("#code=")[1]!;
-    const record = await handoff.take(code, new Date(NOW));
+    const binding = bindingFrom(response.headers["set-cookie"]);
+    const record = await handoff.take(code, binding, new Date(NOW));
     expect(record).toBeDefined();
     expect(location).not.toContain(record!.token);
 
@@ -236,23 +245,80 @@ describe("steam sign-in — the exchange", () => {
       headers: { cookie },
     });
     const code = codeFrom(String(redirect.headers.location));
+    const bound = `dc_signin_binding=${bindingFrom(redirect.headers["set-cookie"])}`;
 
     const first = await app.inject({
       method: "POST",
       url: "/api/auth/steam/exchange",
+      headers: { cookie: bound },
       payload: { code },
     });
     expect(first.statusCode).toBe(200);
     expect(first.json().session.steamAccountId).toBe(STEAM32);
+    expect(first.json().session.verifiedAt).toBeTypeOf("string");
     expect(first.headers["cache-control"]).toBe("no-store");
 
     // Browser history keeps the fragment; a spent code makes that harmless.
     const second = await app.inject({
       method: "POST",
       url: "/api/auth/steam/exchange",
+      headers: { cookie: bound },
       payload: { code },
     });
     expect(second.statusCode).toBe(401);
+  });
+
+  it("refuses a code presented by a different browser", async () => {
+    // The attack this closes: an attacker completes their OWN sign-in, keeps
+    // the unspent code from the Location header, and sends a victim
+    // `#code=…`. Without the binding the victim's app would adopt the
+    // attacker's session, and everything the victim then wrote — feedback
+    // above all — would file under the attacker's account.
+    const { app } = build();
+    const { state, cookie } = await login(app);
+    const redirect = await app.inject({
+      method: "GET",
+      url: callback(state),
+      headers: { cookie },
+    });
+    const code = codeFrom(String(redirect.headers.location));
+
+    const stolen = await app.inject({
+      method: "POST",
+      url: "/api/auth/steam/exchange",
+      headers: { cookie: "dc_signin_binding=not-this-browser" },
+      payload: { code },
+    });
+    expect(stolen.statusCode).toBe(401);
+
+    // And the code is burned, so a wrong guess cannot be retried.
+    const retry = await app.inject({
+      method: "POST",
+      url: "/api/auth/steam/exchange",
+      headers: {
+        cookie: `dc_signin_binding=${bindingFrom(redirect.headers["set-cookie"])}`,
+      },
+      payload: { code },
+    });
+    expect(retry.statusCode).toBe(401);
+  });
+
+  it("refuses a code with no binding cookie at all", async () => {
+    const { app } = build();
+    const { state, cookie } = await login(app);
+    const redirect = await app.inject({
+      method: "GET",
+      url: callback(state),
+      headers: { cookie },
+    });
+    const code = codeFrom(String(redirect.headers.location));
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/auth/steam/exchange",
+      payload: { code },
+    });
+    expect(response.statusCode).toBe(401);
   });
 
   it("gives one answer for expired, spent and invented codes", async () => {
@@ -264,5 +330,32 @@ describe("steam sign-in — the exchange", () => {
     });
     expect(response.statusCode).toBe(401);
     expect(response.json().error.code).toBe("INVALID_CODE");
+  });
+});
+
+describe("signing out", () => {
+  it("revokes the token server-side, not just in the browser", async () => {
+    // Before this existed, sign-out only cleared localStorage while the token
+    // stayed valid forever — nothing but erasing the account deleted a row.
+    const { app, sessions } = build();
+    const session = await sessions.create(STEAM32, { verifiedAt: new Date() });
+
+    const response = await app.inject({
+      method: "DELETE",
+      url: "/api/sessions/current",
+      headers: { authorization: `Bearer ${session.token}` },
+    });
+
+    expect(response.statusCode).toBe(204);
+    expect(await sessions.get(session.token)).toBeUndefined();
+  });
+
+  it("needs a session to sign out of", async () => {
+    const { app } = build();
+    const response = await app.inject({
+      method: "DELETE",
+      url: "/api/sessions/current",
+    });
+    expect(response.statusCode).toBe(401);
   });
 });

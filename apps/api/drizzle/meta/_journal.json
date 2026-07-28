@@ -57,6 +57,13 @@
       "when": 1785233642057,
       "tag": "0007_charming_jetstream",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1785236442923,
+      "tag": "0008_clever_garia",
+      "breakpoints": true
     }
   ]
 }

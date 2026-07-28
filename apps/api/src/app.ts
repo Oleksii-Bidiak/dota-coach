@@ -102,8 +102,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   const sessions = options.sessions ?? createMemorySessionStore();
   const events = options.events ?? createNoopEventStore();
-  registerSessionRoutes(app, sessions, events);
   const requireSession = createRequireSession(sessions);
+  registerSessionRoutes(app, sessions, events, requireSession);
   if (options.steamRealm !== undefined && options.steamRealm !== "") {
     registerSteamAuthRoutes(app, {
       sessions,

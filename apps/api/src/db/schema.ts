@@ -87,10 +87,16 @@ export const sessions = pgTable("sessions", {
  * age, not by account — they carry no personal data, only a timestamp string
  * Steam chose.
  */
-export const openidNonces = pgTable("openid_nonces", {
-  nonce: text("nonce").primaryKey(),
-  seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const openidNonces = pgTable(
+  "openid_nonces",
+  {
+    nonce: text("nonce").primaryKey(),
+    seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // The prune runs on every callback; without this it is a sequential scan on
+  // an unauthenticated endpoint.
+  (table) => [index("openid_nonces_seen_at_idx").on(table.seenAt)],
+);
 
 /**
  * One-time codes handing a freshly verified session to the SPA (SPEC-0012).
@@ -105,6 +111,9 @@ export const authHandoff = pgTable("auth_handoff", {
   code: text("code").primaryKey(),
   token: text("token").notNull(),
   steamAccountId: bigint("steam_account_id", { mode: "number" }).notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+  /** Binds the code to the browser that began the sign-in (SPEC-0012). */
+  binding: text("binding").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
