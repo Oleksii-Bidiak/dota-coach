@@ -22,6 +22,13 @@ import { MaxCallsReachedError } from "./meteredFetch";
 export interface CorpusIngestDeps extends HistoryDeps {
   corpus: CorpusStore;
   log: (message: string) => void;
+  /**
+   * Called on the same tick the run already logs progress on (every 25
+   * fetches). The CLI leaves it unset; the operator console uses it to
+   * advance the run row, so progress is observable without a second
+   * mechanism running alongside the first (SPEC-0011).
+   */
+  onProgress?: (summary: CorpusRunSummary) => void;
 }
 
 export interface AccountIngestRequest {
@@ -106,6 +113,7 @@ export async function ingestAccountCohort(
         deps.log(
           `… ${summary.fetched} fetched, ${matchIds.length - cached.size - summary.fetched} to go`,
         );
+        deps.onProgress?.(summary);
       }
     } catch (error) {
       if (error instanceof DotaClientError) {

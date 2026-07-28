@@ -177,6 +177,7 @@ describe("event logging (SPEC-0008)", () => {
       deps: { dotaClient: fakeClient(), cache: createMemoryVendorCache() },
       events: {
         record: () => Promise.reject(new Error("events table missing")),
+        all: () => Promise.resolve([]),
       },
     });
     const response = await app.inject({
@@ -268,7 +269,10 @@ describe("POST /api/feedback (SPEC-0008)", () => {
 
   it("surfaces a failed insert as 500 — the client must keep the text", async () => {
     const app = buildApp({
-      events: { record: () => Promise.reject(new Error("insert failed")) },
+      events: {
+        record: () => Promise.reject(new Error("insert failed")),
+        all: () => Promise.resolve([]),
+      },
     });
     const response = await app.inject({
       method: "POST",

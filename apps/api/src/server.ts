@@ -7,6 +7,9 @@ import {
   createMemoryCallBudget,
   createPostgresCallBudget,
 } from "./budget/callBudget";
+import { createPostgresIngestRunStore } from "./corpus/ingestRunStore";
+import { createPostgresCorpusStore } from "./corpus/postgresCorpusStore";
+import { createCorpusContext } from "./corpus/run";
 import { createMemoryVendorCache } from "./cache/vendorCache";
 import { createPostgresVendorCache } from "./cache/postgresVendorCache";
 import { createDb } from "./db";
@@ -58,6 +61,19 @@ const app = buildApp({
   sessions: db !== undefined ? createPostgresSessionStore(db) : undefined,
   reports: db !== undefined ? createPostgresReportStore(db) : undefined,
   events: db !== undefined ? createPostgresEventStore(db) : undefined,
+  // The operator console needs BOTH a database (a run is a row) and the
+  // secret. Missing either means the admin routes are never registered —
+  // SPEC-0011 wants no admin surface rather than an unguarded one.
+  admin:
+    db !== undefined
+      ? {
+          runs: createPostgresIngestRunStore(db),
+          corpus: createPostgresCorpusStore(db),
+          budget: createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET),
+          createContext: createCorpusContext,
+        }
+      : undefined,
+  operatorToken: env.OPERATOR_TOKEN,
 });
 
 if (deps === undefined) {
@@ -65,6 +81,11 @@ if (deps === undefined) {
 } else if (env.DATABASE_URL === undefined) {
   app.log.warn(
     "DATABASE_URL not set — vendor cache and served reports are in-memory and empty on restart (ADR-0006 wants Postgres; SPEC-0006 treats reports as user data)",
+  );
+}
+if (env.OPERATOR_TOKEN === undefined) {
+  app.log.info(
+    "OPERATOR_TOKEN not set — the operator console is not registered (SPEC-0011); the CLI scripts still work",
   );
 }
 if (deps !== undefined && deps.llm === undefined) {

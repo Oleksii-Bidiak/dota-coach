@@ -2,6 +2,7 @@ import { AnalysisError, PeriodAnalysisError } from "@dotacoach/core";
 import { DotaClientError } from "@dotacoach/dota-client";
 import Fastify, { type FastifyInstance } from "fastify";
 
+import { createRequireOperator } from "./auth/requireOperator";
 import { createRequireSession } from "./auth/requireSession";
 import {
   createMemorySessionStore,
@@ -13,6 +14,7 @@ import {
   createMemoryReportStore,
   type ReportStore,
 } from "./reports/reportStore";
+import { registerAdminRoutes, type AdminDeps } from "./routes/admin";
 import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
@@ -54,6 +56,13 @@ export interface BuildAppOptions {
   reports?: ReportStore;
   /** Closed-beta event log (SPEC-0008). Omit to skip event writes (no DB). */
   events?: EventStore;
+  /**
+   * Operator console (SPEC-0011). BOTH must be present to register the admin
+   * routes: without the secret there is nothing to check, and a deployment
+   * that forgot it gets no admin surface rather than an open one.
+   */
+  admin?: Omit<AdminDeps, "events">;
+  operatorToken?: string;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -65,6 +74,17 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const events = options.events ?? createNoopEventStore();
   registerSessionRoutes(app, sessions, events);
   const requireSession = createRequireSession(sessions);
+  if (
+    options.admin !== undefined &&
+    options.operatorToken !== undefined &&
+    options.operatorToken !== ""
+  ) {
+    registerAdminRoutes(
+      app,
+      { ...options.admin, events },
+      createRequireOperator(options.operatorToken),
+    );
+  }
   // Feedback needs only a session and the event log — it works even when
   // vendor deps are absent (SPEC-0008).
   registerFeedbackRoutes(app, requireSession, events);

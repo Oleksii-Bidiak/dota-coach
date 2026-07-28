@@ -1,3 +1,5 @@
+import type { FunnelEventRow } from "./funnel";
+
 /**
  * Closed-beta event log port (SPEC-0008). Events are written by the API on
  * successful requests — the SPA's user actions map 1:1 onto API calls, so no
@@ -19,6 +21,13 @@ export interface AppEvent {
 
 export interface EventStore {
   record(event: AppEvent): Promise<void>;
+  /**
+   * Every event row, for the funnel. Only the operator console and
+   * `beta:stats` read this — the table is a few thousand rows for ten
+   * testers, so the aggregation lives in `computeFunnel` rather than in SQL,
+   * and there is one implementation of the arithmetic instead of two.
+   */
+  all(): Promise<FunnelEventRow[]>;
 }
 
 /**
@@ -41,7 +50,7 @@ export async function recordEvent(
 
 /** Without DATABASE_URL there is nowhere to write — events are skipped. */
 export function createNoopEventStore(): EventStore {
-  return { record: () => Promise.resolve() };
+  return { record: () => Promise.resolve(), all: () => Promise.resolve([]) };
 }
 
 export interface RecordedEvent extends AppEvent {
@@ -55,6 +64,7 @@ export function createMemoryEventStore(
   const rows: RecordedEvent[] = [];
   return {
     rows,
+    all: () => Promise.resolve([...rows]),
     record: (event) => {
       rows.push({ ...event, createdAt: now() });
       return Promise.resolve();

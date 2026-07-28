@@ -25,6 +25,13 @@ const envSchema = z.object({
   /** Optional: without it the data routes answer 503 NOT_CONFIGURED. */
   STRATZ_API_TOKEN: z.string().optional(),
   /**
+   * Operator console secret (SPEC-0011, ADR-0009). Optional: unset means the
+   * admin routes are not registered at all. A minimum length because the harm
+   * it guards against — a stranger burning the day vendor quota — costs the
+   * attacker nothing to attempt.
+   */
+  OPERATOR_TOKEN: z.string().min(24).optional(),
+  /**
    * Hard daily cap on outgoing STRATZ calls (default token allows 10 000/day;
    * 8 000 leaves interactive headroom). Calls past the cap are refused.
    */

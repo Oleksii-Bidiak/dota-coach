@@ -97,7 +97,10 @@ export async function ingestHighMmrCohort(
       await deps.cache.putMatch(matchId, raw);
       await deps.corpus.label(matchId, HIGH_MMR_COHORT);
       summary.fetched += 1;
-      if (summary.fetched % 25 === 0) deps.log(`… ${summary.fetched} fetched`);
+      if (summary.fetched % 25 === 0) {
+        deps.log(`… ${summary.fetched} fetched`);
+        deps.onProgress?.(summary);
+      }
     } catch (error) {
       if (error instanceof DotaClientError) {
         deps.log(`skipped match ${matchId}: ${error.message}`);
