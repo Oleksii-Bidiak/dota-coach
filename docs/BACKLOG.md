@@ -150,15 +150,6 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       payloads, so either the 12 cases are re-frozen with an explicit
       amendment to that rule, or the spec states plainly that the new
       detectors are not covered by the golden set.
-- [ ] **Farm flatline + lane-opponent CS difference** (SPEC-0024) — from
-      `stats.lastHitsPerMinute`, which turned out to be a **real per-minute CS
-      series cached for every match since day one** (length = whole match
-      minutes, increments not cumulative; measured `sum === numLastHits` on the
-      frozen WK case). Detectors read two points out of ~51. The matching
-      per-minute `cs` benchmark is already cached too, so "farm stalled
-      12:00–16:00" is benchmarkable at **zero vendor calls**. The lane-opponent
-      comparison is free in the same way: all ten players' series are mapped and
-      only the report player's is read.
 - [ ] **Ward timing + sentries** (SPEC-0025) — `stats.wards` carries a
       timestamp per ward and `map.ts` reduces the array to one count, discarding
       every time and all sentries (64% of ward events). Blocked on one thing:
@@ -233,6 +224,27 @@ probe:stratz-stats`, which says whether they exist at all.
 
 ## Done
 
+- [x] **Farm flatline + lane-opponent CS difference** (SPEC-0024, `5d409f2`
+      + `1737c90`) — the CS series was a per-minute time series all along and
+      the pipeline read two points out of ~51, so a report could say "22% below
+      bracket" and never say WHEN. Now it does, at zero vendor calls.
+      Measured over 1549 corpus reports: flatline **26.3%**, lane cs **21.2%**,
+      and the generic farm finding falls **29.6% → 10.5%** because the specific
+      one supersedes it — mostly a rewrite of existing findings plus ~7pp of
+      new coverage. Only 2.7% of reports reach the 7-insight cap, so
+      displacement is rare; measured, not assumed.
+      Two things the spec got wrong and the implementation corrected, both
+      recorded inline in it: reporting the LONGEST qualifying window names a
+      stall longer than the one that happened (stall 12:00–16:00, then farm at
+      exactly the bracket rate, and 12:00–18:00 still clears the bar), so
+      selection is deepest-first; and dead time is not computable from anything
+      we hold — `timeDead` was never fetched — so the evidence names death
+      TIMESTAMPS instead, on a founder call.
+      Review caught a real defect: the suppression dropped `mid.farm` by id
+      even when it was a STRENGTH, so a stall followed by a strong catch-up
+      traded a verifiable number for generic filler. 6 corpus reports were
+      affected. The regression test is mutation-verified — reverting the guard
+      fails it.
 - [x] **Steam is the only way in** (SPEC-0014, `9a08b6a`) —
       `POST /api/sessions` removed. ADR-0009 recorded the public mint as a
       closed-beta trade AND named its exit; left next to a working sign-in it
