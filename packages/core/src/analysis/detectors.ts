@@ -143,9 +143,11 @@ export const laningDeaths: Detector = (player, ctx) => {
 };
 
 /**
- * Last hits at 10:00 for cores. Thresholds are role-aware heuristics (the
- * benchmark source has no cs@10 aggregate yet), deliberately forgiving below
- * Ancient — tighten when a real bracket benchmark for cs@10 exists.
+ * Fallback thresholds for cs@10, used only when the bracket has no minute-10
+ * bucket to compare against. Role-aware heuristics, deliberately forgiving
+ * below Ancient. Kept so the detector is exactly as it was before SPEC-0009
+ * whenever the benchmark is missing — the change adds a better reference, it
+ * does not remove the old one.
  */
 const CS_AT_TEN = {
   pos1: { major: 35, minor: 45, strength: 55 },
@@ -153,26 +155,63 @@ const CS_AT_TEN = {
   pos3: { major: 25, minor: 35, strength: 45 },
 } as const;
 
+/** The minute cs@10 is, by definition, measured at. */
+const LANING_MINUTE = 10;
+
 export const laningLastHits: Detector = (player, ctx) => {
   const m = detectorMessages[ctx.locale ?? "en"];
   if (!isCore(ctx.role)) return undefined;
   const cs = player.lastHitsAtTen;
   if (cs === undefined) return undefined;
-  const t = CS_AT_TEN[ctx.role];
+
+  const bucket = benchmarkAtMinute(ctx.benchmark, LANING_MINUTE);
+  const delta = compareToBenchmark(cs, bucket?.lastHits);
+
   let severity: CoachInsight["severity"];
   let title: string;
-  if (cs < t.major) {
-    severity = "major";
-    title = m.lastHitsTitleMajor;
-  } else if (cs < t.minor) {
-    severity = "minor";
-    title = m.lastHitsTitleMinor;
-  } else if (cs >= t.strength) {
-    severity = "strength";
-    title = m.lastHitsTitleStrength;
+  let evidence: string;
+  let target: number;
+
+  if (delta !== undefined && bucket !== undefined) {
+    // Bracket-relative: a player at their bracket's average gets no insight,
+    // which is the point — the product compares like with like (ADR-0005).
+    if (delta.deltaPct <= -20) severity = "major";
+    else if (delta.deltaPct <= -10) severity = "minor";
+    else if (delta.deltaPct >= 15) severity = "strength";
+    else return undefined;
+    target = Math.round(delta.benchmark);
+    title =
+      severity === "major"
+        ? m.lastHitsTitleMajor
+        : severity === "minor"
+          ? m.lastHitsTitleMinor
+          : m.lastHitsTitleStrength;
+    evidence = m.lastHitsBenchmarkEvidence(
+      cs,
+      target,
+      bracketPairLabel(ctx.bracket),
+      ctx.benchmark?.role,
+      bucket.matchCount,
+      delta.deltaPct,
+    );
   } else {
-    return undefined;
+    const t = CS_AT_TEN[ctx.role];
+    if (cs < t.major) {
+      severity = "major";
+      title = m.lastHitsTitleMajor;
+    } else if (cs < t.minor) {
+      severity = "minor";
+      title = m.lastHitsTitleMinor;
+    } else if (cs >= t.strength) {
+      severity = "strength";
+      title = m.lastHitsTitleStrength;
+    } else {
+      return undefined;
+    }
+    target = t.strength;
+    evidence = m.lastHitsEvidence(cs, ctx.role);
   }
+
   return {
     insight: {
       id: "laning.last-hits",
@@ -180,17 +219,17 @@ export const laningLastHits: Detector = (player, ctx) => {
       severity,
       kind: "observation",
       title,
-      evidence: m.lastHitsEvidence(cs, ctx.role),
+      evidence,
       timestamps: [],
     },
     focus:
       severity === "strength"
         ? undefined
         : {
-            text: m.lastHitsFocus(t.strength),
+            text: m.lastHitsFocus(target),
             metricId: "csAtTen",
             comparator: ">=",
-            target: t.strength,
+            target,
           },
   };
 };

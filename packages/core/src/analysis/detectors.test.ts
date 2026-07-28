@@ -94,20 +94,43 @@ describe("laningDeaths", () => {
 });
 
 describe("laningLastHits", () => {
-  it("judges cs@10 with role-aware thresholds", () => {
+  it("judges cs@10 against the bracket's own minute-10 average (SPEC-0009)", () => {
+    // The fixture benchmark holds ~63 last hits at 10:00.
+    const finding = laningLastHits(
+      makePlayer({ lastHitsAtTen: 32 }),
+      makeCtx(),
+    );
+    expect(finding?.insight.severity).toBe("major"); // 32 vs 63 = -49%
+    expect(finding?.insight.evidence).toContain("cs@10");
+    expect(finding?.insight.evidence).toContain("Legend+Ancient");
+    expect(finding?.insight.evidence).toContain("n=4000");
+    expect(finding?.focus?.target).toBe(63);
     expect(
-      laningLastHits(makePlayer({ lastHitsAtTen: 32 }), makeCtx())?.insight
+      laningLastHits(makePlayer({ lastHitsAtTen: 75 }), makeCtx())?.insight
+        .severity,
+    ).toBe("strength"); // +19%
+    // A player AT their bracket's average gets no insight — comparing like
+    // with like means average is not a finding.
+    expect(
+      laningLastHits(makePlayer({ lastHitsAtTen: 63 }), makeCtx()),
+    ).toBeUndefined();
+  });
+
+  it("falls back to the role-aware thresholds when the bracket has no minute-10 bucket", () => {
+    const noBenchmark = makeCtx({ benchmark: undefined });
+    expect(
+      laningLastHits(makePlayer({ lastHitsAtTen: 32 }), noBenchmark)?.insight
         .severity,
     ).toBe("major");
     expect(
-      laningLastHits(makePlayer({ lastHitsAtTen: 60 }), makeCtx())?.insight
+      laningLastHits(makePlayer({ lastHitsAtTen: 60 }), noBenchmark)?.insight
         .severity,
     ).toBe("strength");
-    // 32 cs@10 is major for a pos1 but fine for a pos3
+    // 40 cs@10 is fine for a pos3 under the heuristic ladder.
     expect(
       laningLastHits(
         makePlayer({ lastHitsAtTen: 40 }),
-        makeCtx({ role: "pos3" }),
+        makeCtx({ role: "pos3", benchmark: undefined }),
       ),
     ).toBeUndefined();
   });
@@ -296,7 +319,7 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
       laningDeaths(makePlayer(), makeCtx()),
       laningDeaths(makePlayer({ deathTimes: [1200, 1800] }), makeCtx()),
       laningLastHits(makePlayer({ lastHitsAtTen: 32 }), makeCtx()),
-      laningLastHits(makePlayer({ lastHitsAtTen: 60 }), makeCtx()),
+      laningLastHits(makePlayer({ lastHitsAtTen: 75 }), makeCtx()),
       farmSpeed(makePlayer(), makeCtx()),
       xpDevelopment(makePlayer(), makeCtx()),
       deathsTotal(makePlayerWithDeaths(10), makeCtx()),
@@ -403,7 +426,7 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
       laningDeaths(makePlayer(), ukCtx()),
       laningDeaths(makePlayer({ deathTimes: [1200, 1800] }), ukCtx()),
       laningLastHits(makePlayer({ lastHitsAtTen: 32 }), ukCtx()),
-      laningLastHits(makePlayer({ lastHitsAtTen: 60 }), ukCtx()),
+      laningLastHits(makePlayer({ lastHitsAtTen: 75 }), ukCtx()),
       farmSpeed(makePlayer(), ukCtx()),
       xpDevelopment(makePlayer(), ukCtx()),
       deathsTotal(makePlayerWithDeaths(10), ukCtx()),

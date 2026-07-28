@@ -26,6 +26,15 @@ export interface DetectorMessages {
   lastHitsTitleMinor: string;
   lastHitsTitleStrength: string;
   lastHitsEvidence: (cs: number, role: Role) => string;
+  /** cs@10 against the bracket's own minute-10 average (SPEC-0009 §D). */
+  lastHitsBenchmarkEvidence: (
+    cs: number,
+    bench: number,
+    pairLabel: string,
+    role: Role | undefined,
+    sample: number,
+    deltaPct: number,
+  ) => string;
   lastHitsFocus: (target: number) => string;
   farmTitleStrength: string;
   farmTitleDeficit: string;
@@ -99,6 +108,10 @@ const en: DetectorMessages = {
   lastHitsTitleMinor: "Last hits at 10:00 have room",
   lastHitsTitleStrength: "Strong lane economy",
   lastHitsEvidence: (cs, role) => `${cs} last hits by 10:00 as ${role}.`,
+  lastHitsBenchmarkEvidence: (cs, bench, pairLabel, role, sample, deltaPct) =>
+    `${cs} cs@10 vs ~${bench} for the ${pairLabel}` +
+    `${role === undefined ? "" : ` ${role}`} pool on this hero ` +
+    `(${role === undefined ? "all roles, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
   lastHitsFocus: (target) => `Hit ${target} last hits by 10:00 next game.`,
   farmTitleStrength: "Farm speed above your bracket",
   farmTitleDeficit: "Farm speed below your bracket",
@@ -153,6 +166,10 @@ const uk: DetectorMessages = {
   lastHitsTitleStrength: "Сильна економіка на лінії",
   lastHitsEvidence: (cs, role) =>
     `${cs} ${lastHitsUk(cs)} до 10:00 на ролі ${role}.`,
+  lastHitsBenchmarkEvidence: (cs, bench, pairLabel, role, sample, deltaPct) =>
+    `${cs} cs@10 проти ~${bench} у пулі ${pairLabel}` +
+    `${role === undefined ? "" : ` ${role}`} на цьому герої ` +
+    `(${role === undefined ? "усі ролі, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
   lastHitsFocus: (target) =>
     `${target} ${lastHitsUk(target)} до 10:00 наступної гри.`,
   farmTitleStrength: "Швидкість фарму вища за твій брекет",
