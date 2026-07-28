@@ -50,11 +50,15 @@ if (token === undefined || token === "") {
 
 /** Names the types we have never enumerated. Add here, not to a second script. */
 const TYPES = [
-  { alias: "stats", name: "MatchPlayerStatsType" },
-  { alias: "ward", name: "MatchPlayerWardEventType" },
-  { alias: "player", name: "MatchPlayerType" },
-  { alias: "death", name: "MatchPlayerStatsDeathEventType" },
-  { alias: "kill", name: "MatchPlayerStatsKillEventType" },
+  // Round 2 (2026-07-28). Round 1 enumerated MatchPlayerStatsType and found 37
+  // fields where we select 3, so these are the ones worth opening next. It also
+  // guessed the ward type's name wrong — it is MatchPlayerStats*WardEventType,
+  // and the encoding of `type` is still the thing a shipped detector rests on.
+  { alias: "ward", name: "MatchPlayerStatsWardEventType" },
+  { alias: "wardKill", name: "MatchPlayerWardDestuctionObjectType" },
+  { alias: "purchase", name: "MatchPlayerItemPurchaseEventType" },
+  { alias: "location", name: "MatchPlayerStatsLocationReportType" },
+  { alias: "playback", name: "MatchPlayerPlaybackDataType" },
 ] as const;
 
 const FIELD_SHAPE = `
