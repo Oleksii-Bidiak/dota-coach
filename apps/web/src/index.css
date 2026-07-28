@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/*
+ * Tailwind v4 scans source files for class names and emits only what it finds.
+ * It scans this app by default and knows nothing about workspace packages, so
+ * a class that lives ONLY in packages/ui is silently dropped from the bundle:
+ * tests and `pnpm dev` look fine, `pnpm build` ships unstyled components.
+ * Measured on the very first extraction (Card, 2026-07-28): border-amber-900,
+ * border-emerald-900 and bg-slate-900/60 vanished from dist until this line
+ * existed.
+ */
+@source "../../../packages/ui/src";

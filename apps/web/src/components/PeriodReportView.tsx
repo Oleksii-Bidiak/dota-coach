@@ -3,6 +3,7 @@ import type {
   PeriodReport,
   PeriodWindow,
 } from "@dotacoach/core";
+import { Card } from "@dotacoach/ui";
 
 import { dateLocale, useLocale, useUiStrings } from "../i18n";
 
@@ -14,12 +15,12 @@ function WindowCard({ window }: { window: PeriodWindow }) {
       day: "numeric",
       month: "short",
     });
-  const tone =
-    window.kind === "best"
-      ? "border-emerald-900 bg-emerald-950/40 text-emerald-200"
-      : "border-rose-900 bg-rose-950/40 text-rose-200";
+  const isBest = window.kind === "best";
   return (
-    <div className={`flex-1 rounded-lg border p-3 ${tone}`}>
+    <Card
+      tone={isBest ? "positive" : "negative"}
+      className={`flex-1 ${isBest ? "text-emerald-200" : "text-rose-200"}`}
+    >
       <p className="text-xs uppercase tracking-wide opacity-70">
         {window.kind === "best" ? t.bestStretch : t.worstStretch}
       </p>
@@ -34,30 +35,35 @@ function WindowCard({ window }: { window: PeriodWindow }) {
         {t.gamesShort(window.games)}
         {window.bracket !== undefined && ` · ${window.bracket} ${t.lobbyAvg}`}
       </p>
-    </div>
+    </Card>
   );
 }
 
 function FindingRow({ finding }: { finding: PeriodFinding }) {
   const t = useUiStrings();
   return (
-    <li className="rounded-lg border border-slate-800 bg-slate-900/60 p-3">
-      <p className="font-medium text-slate-200">{finding.title}</p>
-      <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-        <p className="text-emerald-300">
-          <span className="text-xs uppercase tracking-wide text-emerald-500">
-            {t.bestLabel(finding.best.sample)}
-          </span>{" "}
-          {finding.best.label}
-        </p>
-        <p className="text-rose-300">
-          <span className="text-xs uppercase tracking-wide text-rose-500">
-            {t.worstLabel(finding.worst.sample)}
-          </span>{" "}
-          {finding.worst.label}
-        </p>
-      </div>
-      <p className="mt-2 text-sm text-slate-400">{finding.insight}</p>
+    // The <li> stays a bare list semantic and Card owns the surface: giving
+    // Card an `as` prop would bake HTML tag names into a package that has to
+    // port to React Native later (frontend rule).
+    <li>
+      <Card>
+        <p className="font-medium text-slate-200">{finding.title}</p>
+        <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+          <p className="text-emerald-300">
+            <span className="text-xs uppercase tracking-wide text-emerald-500">
+              {t.bestLabel(finding.best.sample)}
+            </span>{" "}
+            {finding.best.label}
+          </p>
+          <p className="text-rose-300">
+            <span className="text-xs uppercase tracking-wide text-rose-500">
+              {t.worstLabel(finding.worst.sample)}
+            </span>{" "}
+            {finding.worst.label}
+          </p>
+        </div>
+        <p className="mt-2 text-sm text-slate-400">{finding.insight}</p>
+      </Card>
     </li>
   );
 }
@@ -84,12 +90,12 @@ export function PeriodReportView({ report }: { report: PeriodReport }) {
         ))}
       </ul>
 
-      <div className="rounded-lg border border-amber-900 bg-amber-950/40 p-4">
+      <Card tone="attention" className="p-4">
         <p className="text-xs uppercase tracking-wide text-amber-500">
           {t.developmentFocus}
         </p>
         <p className="mt-1 text-amber-100">{report.developmentFocus}</p>
-      </div>
+      </Card>
 
       {report.dataCoverage !== undefined && (
         <p className="text-xs text-slate-500">
