@@ -1,0 +1,139 @@
+# Spec: 0013 — Account data export
+
+- **Status:** implemented (2026-07-28) — operator CLI; the endpoint is a
+  deliberate non-goal, see below
+- **Owner:** founder
+- **Related:** SPEC-0010 (deletion — the mirror of this), ADR-0009 (who may
+  run it), ADR-0010, SPEC-0006 §non-goals (deferred this here)
+
+## Problem / why
+
+GDPR Art. 20 gives a person the right to receive their data in a structured,
+commonly used, machine-readable form. SPEC-0006 deferred it, SPEC-0010 shipped
+the destroying half of the same obligation and named this as the other half.
+
+Deletion and export fail differently, and that difference is the whole design.
+**Deletion fails by keeping something. Export fails by handing something
+over.** A deletion that misses a table leaves data we should not have; an
+export that includes the wrong field discloses someone else's data to a
+stranger, invisibly and permanently.
+
+So where SPEC-0010's manifest is a list of tables, this one is a list of
+`(table, filter, projection)` — and the projection is where the risk lives.
+
+## Scope
+
+- **In:** an `exportAccount` service reading one consistent snapshot; an
+  operator CLI writing a directory of JSON plus a README; a manifest test
+  holding the decisions against the live schema.
+- **Out:** a self-service endpoint (below); scheduled exports; a UI;
+  re-import; anything that emits `matches.raw`.
+
+## Behaviour (the contract)
+
+### The manifest
+
+| Table                    | In            | Filter / projection                                                                                                |
+| ------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `player_match_summaries` | yes           | by account; whole row — already subject-only                                                                       |
+| `reports`                | yes           | by account; whole row, labelled **derived** (Art. 15 completeness, not Art. 20 portability)                        |
+| `events`                 | yes           | by account; includes the free text of feedback                                                                     |
+| `matches`                | **projected** | see below                                                                                                          |
+| `corpus_labels`          | yes           | exact `cohort = "account:<id>"`, never a prefix                                                                    |
+| `ingest_runs`            | yes           | same exact cohort match                                                                                            |
+| `sessions`               | **partial**   | `created_at` and `verified_at` only — **never the token**, which is a live credential and not a record of anything |
+| `auth_handoff`           | no            | a live single-use sign-in code; exporting one exports a way in                                                     |
+| `benchmarks`             | no            | aggregates over thousands of players; not about this person                                                        |
+| `vendor_call_counters`   | no            | operational totals, no subject                                                                                     |
+| `openid_nonces`          | no            | a string Steam chose and when we saw it                                                                            |
+
+### `matches` — the part that matters
+
+A cached match holds **ten** players' data: per-minute last hits, every death
+with its timestamp and killer, ward placements. Handing that row to one
+participant discloses nine strangers' game timelines to them.
+
+The export gives: match id, start, duration, bracket, ranked flag, who won,
+**the subject's own player record in full**, and for the other nine **only
+`heroId` and `isRadiant`** — enough to make "died to Lina at 8:14" readable,
+far short of their statistics. Their Steam ids are not included.
+
+This is a **whitelist over the mapped domain type**, not a redaction pass over
+`raw`. A redaction list starts leaking the day the vendor adds a field; a
+whitelist does not. A payload the current mapper cannot read is **skipped and
+counted**, never exported raw.
+
+Verified rather than asserted: run over the founder's real 1561-game history,
+`matches.json` contained exactly one `steamAccountId` — his — across 1557
+matches, and no third-party metric of any kind.
+
+### Format
+
+A directory: `manifest.json` (per-table decision, reason and row count,
+including zeros), `README.md` (what each file is, and what was deliberately
+left out), and one JSON file per section. JSON satisfies "structured, commonly
+used, machine-readable"; a PDF would not.
+
+A directory rather than a ZIP so there is no archive dependency and an
+operator can read what they are about to send.
+
+The whole read is one transaction — a document assembled from several moments
+is not a snapshot of anything.
+
+### Who may run it
+
+**Operator-only, by the same rule as deletion and for a sharper reason.**
+ADR-0009 gates _irreversible_ actions on a verified identity. A wrong
+disclosure is strictly worse than a wrong deletion on that axis: a deletion is
+visible to its victim, bounded, and restorable from `pnpm db:backup`; a
+disclosure is invisible, unbounded and permanent.
+
+A self-service endpoint would therefore need `requireVerifiedSession` as a
+_floor_, not as sufficient. It is a non-goal here because the risky part is
+the projection, which has existed for a day. Ship the CLI, let the projection
+earn trust, then add the endpoint with a freshness window, `Cache-Control:
+no-store` and `Content-Disposition: attachment`.
+
+### Errors
+
+- No `DATABASE_URL` → refuse to start.
+- An account with no data → every section reports 0 and the run **succeeds**;
+  an empty export is a valid answer to a valid request.
+- An unreadable cached payload → skipped, counted, and named in the manifest
+  note. Never emitted raw.
+
+## Acceptance criteria (testable)
+
+- [x] Every table in the live schema has an explicit in-or-out decision; a new
+      table with no decision fails the test. _(mirrors SPEC-0010's guard)_
+- [x] No table is both included and excluded.
+- [x] Every table carrying a `steam_account_id` is exported, except
+      `auth_handoff`, whose exclusion is asserted explicitly.
+- [x] `benchmarks` and `vendor_call_counters` are never exported.
+- [x] **The session token is never written.** The projection selects two
+      columns and the token is not one of them.
+- [x] Third-party data: run against 1557 real matches, the output contains one
+      steamAccountId and no other player's metrics.
+- [x] Row counts including zeros appear in the manifest and the CLI summary.
+
+## Fair-play check
+
+Reads our own database and writes files. No vendor call, no game process, no
+live match involvement. Not a coaching feature at all.
+
+## Data & dependencies
+
+- **DB:** read-only, one transaction. No schema change, no migration.
+- **Vendors:** none.
+- **Core:** uses `mapStratzMatch` to project cached payloads through the
+  domain type rather than reading vendor JSON directly.
+
+## Non-goals / future
+
+- **`GET /api/account/export`** — deliberate, reasoning above. When it lands
+  it wraps this service unchanged.
+- **Re-import / portability to a competitor.** Art. 20 speaks of transmitting
+  to another controller; nobody consumes this format and inventing an
+  interchange schema for an audience of zero is not the work.
+- **The other nine players' data, in any form.** Not a feature to add later —
+  it is the thing this spec exists to prevent.

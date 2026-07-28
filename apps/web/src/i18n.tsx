@@ -182,7 +182,7 @@ const en: UiStrings = {
   privacyStored:
     "We store your Steam32 ID, your ranked history, the reports generated for you and any feedback you send. No email, no password, no IP address. The narrative model runs locally.",
   privacyDeletion:
-    "To have it deleted, write to the founder with your Steam32 ID. Cached matches stay: each is a public game holding nine other players who did not ask to be deleted.",
+    "Sign in through Steam to delete it yourself, or write to the founder with your Steam32 ID. Cached matches stay: each is a public game holding nine other players who did not ask to be deleted.",
   privacyContact: "oleksii.bidiak@gmail.com",
   accountHeading: "Your account",
   signInWithSteam: "Sign in through Steam",
@@ -280,7 +280,7 @@ const uk: UiStrings = {
   privacyStored:
     "Зберігаємо твій Steam32 ID, ранкед-історію, згенеровані звіти та відгуки, які ти надсилаєш. Ні пошти, ні пароля, ні IP. Мовна модель працює локально.",
   privacyDeletion:
-    "Щоб видалити — напиши засновнику і вкажи свій Steam32 ID. Кешовані матчі лишаються: це публічні ігри, у яких крім тебе ще дев’ятеро людей, і вони не просили себе видаляти.",
+    "Щоб видалити — увійди через Steam і зроби це сам, або напиши засновнику зі своїм Steam32 ID. Кешовані матчі лишаються: це публічні ігри, у яких крім тебе ще дев’ятеро людей, і вони не просили себе видаляти.",
   privacyContact: "oleksii.bidiak@gmail.com",
   accountHeading: "Твій акаунт",
   signInWithSteam: "Увійти через Steam",

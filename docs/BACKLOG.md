@@ -25,20 +25,27 @@ the contracts.
 
 ## P1 — high value, not blocking closed beta
 
-- [ ] **Steam OpenID sign-in** (created by ADR-0009, pairs with the P0
-      deploy because it needs a stable return URL): `GET /api/auth/steam/login` + `/return` with `openid.mode=check_authentication`, steam64 → steam32,
-      the existing `sessionStore` unchanged. This is what a session currently
-      is NOT — proof that the caller owns the account. It unblocks the
-      self-service delete endpoint (a thin wrapper over `deleteAccount`, which
-      is already built and tested) and lets read paths be tightened at the same
-      time. ~2–3 sessions.
-- [ ] **English privacy note** before public beta: `docs/PRIVACY.md` and the
-      web footer are Ukrainian only — right for ten Ukrainian testers, wrong
-      for a public beta, and half-translating a document people rely on is
-      worse than picking one language.
-- [ ] **Data export (portability)**, the other half of SPEC-0006's deferred
-      GDPR line: produce a file rather than destroy rows. Needed before public
-      beta alongside deletion.
+_Empty._ The whole track shipped on 2026-07-28. New P1 work goes here; the
+items this track created and did NOT close are below, deliberately, with the
+reason each was left.
+
+- [ ] **Retire `POST /api/sessions`** (created by ADR-0010). Steam sign-in
+      exists now, so the public mint endpoint is no longer the only way in —
+      but it is still what the app uses by default, and removing it is a
+      migration rather than a feature. Retiring it is also what would let READ
+      paths be tightened: today someone can still read another player's
+      reports with a forged token, which is real, recoverable, and fixed by
+      this item rather than by a second half-measure.
+- [ ] **`GET /api/account/export`** (SPEC-0013 non-goal). The service and its
+      projection exist; the endpoint waits until the projection has earned
+      trust, because a mistaken disclosure is worse than a mistaken deletion —
+      invisible to its victim and permanent, where a deletion is visible and
+      restorable from a backup. When it lands: `requireVerifiedSession`,
+      a freshness window, `Cache-Control: no-store`.
+- [ ] **Per-IP rate limit on `/api/auth/steam/return`** (SPEC-0012 open
+      item). The cheap-reject ordering already removes the amplification value
+      of a hostile hit, and rate limiting belongs with the deploy where a proxy
+      can do it properly (ADR-0007 defers the general case).
 
 ## P2 — when it hurts / Phase 2 seeds
 
@@ -105,6 +112,48 @@ the contracts.
       deferred trigger: background ingest contends with live traffic).
 
 ## Done
+
+- [x] **Steam OpenID sign-in + self-service erasure** (SPEC-0012 + ADR-0010,
+      `8dc9bae`) — the follow-up ADR-0009 named. A session can finally prove
+      something, and `DELETE /api/account` is the thin wrapper that promise
+      implied.
+      The design decision worth remembering: **verification belongs to the
+      TOKEN, not the account**, and a token is never upgraded in place. An
+      "upgrade this session" path would be account takeover — mint a token,
+      get the victim to complete a Steam login carrying it, and the flip binds
+      the attacker's token to the victim's steam32.
+      `Session.verifiedAt` is REQUIRED rather than optional, which is what
+      turns the Postgres adapter's explicit column projection from a silent
+      fail-open into a compile error.
+      Steam only speaks OpenID 2.0, so state, nonce replay protection and
+      §11.1 return_to equality are all built by hand. The verification POST
+      goes to a hardcoded endpoint (believing `op_endpoint` would send the
+      question to the attacker), `claimed_id` is matched by an anchored regex
+      and NOT by core's forgiving `parseSteamAccountId`, and every local check
+      runs before the outbound call so the unauthenticated callback is not an
+      amplifier pointed at Steam.
+      The token never travels in a URL: the redirect carries a one-time code in
+      the fragment, exchanged over POST.
+
+- [x] **Data export / portability** (SPEC-0013, `8dc9bae`) — `pnpm gdpr:export`.
+      Deletion fails by keeping something; export fails by handing something
+      over, so the manifest here is (table, filter, **projection**).
+      `matches` is the whole problem: a cached row holds ten players' death
+      timelines and ward placements. The export gives the subject their own
+      record in full and, for the other nine, hero and side only — as a
+      whitelist over the mapped domain type, never a redaction pass over
+      `raw` (a redaction list starts leaking the day the vendor adds a field).
+      Verified on the founder's real 1561-game history: `matches.json` held
+      exactly one steamAccountId across 1557 matches and no third-party metric.
+      Session tokens are never exported — a token is a live key, not a record.
+      Operator-only on purpose; the endpoint is a named non-goal.
+
+- [x] **English privacy note** (`docs/PRIVACY.en.md`) — and a correction to the
+      Ukrainian one it exposed. The old text claimed nothing identifying
+      remains after deletion; a reviewer pointed out the steam32 is still
+      inside the shared `matches` payloads. Both versions now say that
+      plainly, because a privacy note that is comfortable rather than accurate
+      is worse than none.
 
 - [x] **Operator console** (SPEC-0011, `4bf1917`..`fce3aa1`) — ingest,
       run history, corpus and vendor spend behind an `OPERATOR_TOKEN` gate,

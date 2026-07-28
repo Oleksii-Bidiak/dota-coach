@@ -101,7 +101,11 @@ pnpm benchmarks:warm -- --account <steam32>
                           # change, see docs/RUNBOOK.md §4a
 pnpm gdpr:delete -- --account <steam32> [--confirm <steam32>]
                           # right-to-erasure (SPEC-0010) — dry run without
-                          # --confirm; operator-only until Steam OpenID
+                          # --confirm. Users can now do this themselves after
+                          # signing in through Steam (SPEC-0012)
+pnpm gdpr:export -- --account <steam32> [--out <dir>]
+                          # right-to-portability (SPEC-0013) — operator-only;
+                          # read the manifest before sending it to anyone
 ```
 
 The operator console (SPEC-0011) exposes the ingest and these stats over
