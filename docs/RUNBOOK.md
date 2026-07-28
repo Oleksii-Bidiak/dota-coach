@@ -430,6 +430,12 @@ _свій_ контейнер, якого немає. Усі команди до
 
 ```bash
 git worktree remove ../dota-coach-<name>
+git branch -d wt/<name>          # -d, не -D: відмовиться, якщо не влито
 docker compose exec -T postgres psql -U dotacoach -d postgres \
   -c 'DROP DATABASE dotacoach_<name>;'
 ```
+
+`git worktree remove` **падає з «Directory not empty»**, бо там лишається
+`node_modules` (191 МБ у виміряному випадку). Реєстрацію worktree він при цьому
+знімає, тож `git worktree list` уже чистий, а тека — ні. Доведеться прибрати її
+руками; спершу глянь `ls -a`, чи не лежить там скопійований `.env.local`.
