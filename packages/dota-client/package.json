@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify:live": "tsx scripts/verify-live.ts"
+    "verify:live": "tsx scripts/verify-live.ts",
+    "probe:opendota": "tsx scripts/probe-opendota.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",
