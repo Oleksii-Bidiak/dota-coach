@@ -108,9 +108,9 @@ to deserve its own table rather than a couple of rows under "mechanics".
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------- |
 | Kill participation / presence  | KP vs team kills                                                                                                          | 1    | ✅ (v1a)                              |
 | Space creation                 | share of enemy attention (deaths/TPs drawn) while allies farm — the "WK +4 IMP" gap                                       | 3    | 🔴                                    |
-| Vision contribution            | obs wards per 10 min (supports)                                                                                           | 1    | ✅ (v1a)                              |
-| Ward quality/uptime            | placement cadence + vision gaps from STRATZ `wards[].time` (cached); heatmaps still need positions                        | 2–3  | 🟢 SPEC-0025 / 🔴 heatmap             |
-| Dewarding                      | sentries placed and when (`wards[].type == 1`, cached) + `wardDestruction` for the kill half                              | 2    | 🟢 half SPEC-0025 / 🟡 half SPEC-0022 |
+| Vision contribution            | obs wards per 10 min (supports); sentries named in the evidence since SPEC-0025 — 71% of ward events                      | 1    | ✅ (v1a)                              |
+| Ward quality/uptime            | longest stretch with no team observer alive, from `wards[].time` (cached); heatmaps still need positions                  | 2–3  | ✅ SPEC-0025 / 🔴 heatmap             |
+| Dewarding                      | sentries placed and when (`wards[].type == 1`, cached, encoding verified) + `wardDestruction` for the kill half           | 2    | ✅ half SPEC-0025 / 🟡 half SPEC-0022 |
 | Smoke ganks                    | smokes bought (`purchase_log`) → kills inside the window after                                                            | 2    | 🟡                                    |
 | Teamfight cohesion             | joined fights vs solo deaths during allied fights (`teamfights` participation)                                            | 2    | 🟡                                    |
 | Initiation & follow-up         | who opens fights / joined-together share from `teamfights`; initiation _quality_ needs positions                          | 2–3  | 🟡 / 🔴 quiz                          |

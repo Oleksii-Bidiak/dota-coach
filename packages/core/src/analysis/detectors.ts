@@ -46,6 +46,13 @@ export interface DetectorContext {
    * two enemy cores in one lane after a swap. Silence beats a guessed opponent.
    */
   laneOpponent?: PlayerPerformance;
+  /**
+   * Every observer placement by the player's five, ascending (SPEC-0025 §A).
+   * Resolved by the analyzer — the same pattern `laneOpponent` and `teamKills`
+   * follow — and absent when ANY teammate is missing ward data, because one
+   * missing player could hold the placement that closes a gap.
+   */
+  teamObserverTimes?: readonly number[];
 }
 
 /**
@@ -652,12 +659,22 @@ export const impHeadline: Detector = (player, ctx) => {
   return undefined;
 };
 
-/** Observer wards per 10 minutes for supports. */
+/**
+ * Observer wards per 10 minutes for supports.
+ *
+ * The RATE stays observer-only (SPEC-0025 §B): observers are vision, sentries
+ * are counter-vision, and folding both into one number would quietly loosen a
+ * shipped threshold. The evidence names sentries because leaving them out
+ * described 29% of the player's warding and read like broken data.
+ */
 export const supportVision: Detector = (player, ctx) => {
   const m = detectorMessages[ctx.locale ?? "en"];
   if (isCore(ctx.role)) return undefined;
-  const wards = player.observerWardsPlaced;
-  if (wards === undefined || ctx.durationSeconds <= 0) return undefined;
+  if (player.wardEvents === undefined || ctx.durationSeconds <= 0) {
+    return undefined;
+  }
+  const wards = player.wardEvents.filter((w) => w.kind === "observer").length;
+  const sentries = player.wardEvents.length - wards;
   const per10 = wards / (ctx.durationSeconds / 600);
   let severity: CoachInsight["severity"];
   if (per10 < 0.8) severity = "major";
@@ -674,6 +691,7 @@ export const supportVision: Detector = (player, ctx) => {
         severity === "strength" ? m.visionTitleStrength : m.visionTitleDeficit,
       evidence: m.visionEvidence(
         wards,
+        sentries,
         formatMatchClock(ctx.durationSeconds),
         per10.toFixed(1),
         ctx.role,
@@ -692,6 +710,119 @@ export const supportVision: Detector = (player, ctx) => {
   };
 };
 
+/** An observer ward's lifetime. The constant that turns a gap into darkness. */
+const OBSERVER_LIFETIME_SECONDS = 360;
+/**
+ * Half an observer cycle with nothing at all. Calibrated, not guessed: over the
+ * dev corpus this fires on 7.4% of the support games that have ward data, where
+ * 120 s would fire on 17.1% — and two minutes without a ward is an ordinary
+ * game, not a finding.
+ */
+const MIN_DARK_SECONDS = 180;
+/** A full cycle with the map unlit. */
+const MAJOR_DARK_SECONDS = 360;
+
+interface DarkWindow {
+  fromSeconds: number;
+  toSeconds: number;
+  /** The placement that expired into this window; absent for the pre-first-ward one. */
+  previousPlacement?: number;
+}
+
+/**
+ * The longest stretch with no observer alive anywhere, for one team
+ * (SPEC-0025 §A).
+ *
+ * Placements are boundaries, with a virtual one at `-lifetime` so the stretch
+ * before the team's first ward counts. Every number here is a LOWER bound on
+ * the real darkness: a ward destroyed early only shortens its life, and
+ * overlapping wards cannot extend the window because it is measured from the
+ * last placement in the run.
+ *
+ * The final window — the one closed by the match ending — is deliberately not a
+ * candidate. It was ended by the match, not by a choice, and measured over the
+ * corpus it was 11 of the 20 windows over 240 s: a team that stops warding at
+ * 35:00 in a game that ends at 39:00 is not blind, it is winning or dead.
+ */
+function darkestVisionWindow(
+  observerTimes: readonly number[],
+  durationSeconds: number,
+): DarkWindow | undefined {
+  const boundaries = [
+    -OBSERVER_LIFETIME_SECONDS,
+    ...[...observerTimes].sort((a, b) => a - b),
+    durationSeconds,
+  ];
+  let best: DarkWindow | undefined;
+  let bestDark = 0;
+  // Stops one pair early: the last pair closes at `durationSeconds`, which is
+  // the match-end window this detector never reports.
+  for (let i = 0; i + 2 < boundaries.length; i += 1) {
+    const previous = boundaries[i] ?? 0;
+    const next = boundaries[i + 1] ?? 0;
+    const from = previous + OBSERVER_LIFETIME_SECONDS;
+    if (next - from <= bestDark) continue;
+    bestDark = next - from;
+    best = {
+      fromSeconds: from,
+      toSeconds: next,
+      ...(i === 0 ? {} : { previousPlacement: previous }),
+    };
+  }
+  return best !== undefined && bestDark >= MIN_DARK_SECONDS ? best : undefined;
+}
+
+/**
+ * A stretch where the team had no observer vision at all (SPEC-0025 §A).
+ *
+ * Supports only — the same guard `supportVision` uses. A pos1's report opening
+ * with the team's warding would spend one of seven slots on someone else's job.
+ *
+ * Observation, never coaching: the window says WHEN the map was dark, not why
+ * nobody lit it, and «ward more» is banned filler by name. The evidence carries
+ * the player's own share of the team's observers so the finding is checkable
+ * against their replay and reads as a fact about the game rather than an
+ * accusation.
+ */
+export const visionGap: Detector = (player, ctx) => {
+  if (isCore(ctx.role)) return undefined;
+  const observerTimes = ctx.teamObserverTimes;
+  if (observerTimes === undefined || ctx.durationSeconds <= 0) return undefined;
+  const window = darkestVisionWindow(observerTimes, ctx.durationSeconds);
+  if (window === undefined) return undefined;
+
+  const m = detectorMessages[ctx.locale ?? "en"];
+  const dark = window.toSeconds - window.fromSeconds;
+  const mine = (player.wardEvents ?? []).filter(
+    (w) => w.kind === "observer",
+  ).length;
+
+  return {
+    insight: {
+      id: "macro.vision-gap",
+      phase: "macro",
+      severity: dark >= MAJOR_DARK_SECONDS ? "major" : "minor",
+      kind: "observation",
+      title: m.visionGapTitle,
+      evidence: m.visionGapEvidence(
+        formatMatchClock(window.fromSeconds),
+        formatMatchClock(window.toSeconds),
+        formatMatchClock(dark),
+        window.previousPlacement === undefined
+          ? undefined
+          : formatMatchClock(window.previousPlacement),
+        mine,
+        observerTimes.length,
+      ),
+      // The bracketing placements: real events, not the derived window edges.
+      timestamps:
+        window.previousPlacement === undefined
+          ? [window.toSeconds]
+          : [window.previousPlacement, window.toSeconds],
+    },
+  };
+};
+
 /** All detectors, in report priority order (earlier ⇒ preferred when trimming). */
 export const DETECTORS: readonly Detector[] = [
   laningDeaths,
@@ -702,6 +833,7 @@ export const DETECTORS: readonly Detector[] = [
   deathsTotal,
   killParticipation,
   supportVision,
+  visionGap,
   impHeadline,
 ];
 

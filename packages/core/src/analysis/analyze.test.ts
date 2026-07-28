@@ -263,6 +263,21 @@ describe("analyzeMatch — degraded data (spec 0001 edge cases)", () => {
       "macro.data-coverage",
     ]);
   });
+
+  it("names missing ward data for a support and stays quiet about it for a core", () => {
+    const noteFor = (role: "pos1" | "pos5"): string | undefined =>
+      analyzeMatch({
+        match: makeMatch(strippedPlayer),
+        steamAccountId: TARGET_STEAM_ID,
+        bracket: "legend",
+        role,
+      }).insights.find((i) => i.id === "macro.data-coverage")?.evidence;
+    // SPEC-0025: absent wards silence both vision detectors for a support, so
+    // the gap is real for them — and costs a core's report nothing, so listing
+    // it there would be noise wearing honesty's clothes.
+    expect(noteFor("pos5")).toContain("ward placements");
+    expect(noteFor("pos1")).not.toContain("ward placements");
+  });
 });
 
 describe("analyzeMatch — typed failures", () => {

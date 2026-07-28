@@ -101,13 +101,34 @@ export interface DetectorMessages {
   impEvidence: (imp: number) => string;
   visionTitleStrength: string;
   visionTitleDeficit: string;
+  /**
+   * The RATE is observers only (SPEC-0025 §B) — sentries are counter-vision and
+   * folding them in would loosen a shipped threshold. They appear in the
+   * sentence because omitting them described under a third of the player's
+   * warding, and a number a player cannot recognize reads as broken data.
+   */
   visionEvidence: (
     wards: number,
+    sentries: number,
     clock: string,
     per10: string,
     role: Role,
   ) => string;
   visionFocus: string;
+  visionGapTitle: string;
+  /**
+   * `previous` is absent for the stretch before the team's FIRST observer —
+   * there is no earlier placement to name, and inventing one would be a
+   * different (and false) claim.
+   */
+  visionGapEvidence: (
+    from: string,
+    to: string,
+    dark: string,
+    previous: string | undefined,
+    mine: number,
+    teamTotal: number,
+  ) => string;
 }
 
 const signed = (deltaPct: number): string =>
@@ -165,15 +186,27 @@ const en: DetectorMessages = {
     `IMP ${imp > 0 ? `+${imp}` : imp} for this match (STRATZ contribution score, −100..100).`,
   visionTitleStrength: "The map stayed lit",
   visionTitleDeficit: "The team played blind",
-  visionEvidence: (wards, clock, per10, role) =>
-    `${wards} observer wards in ${clock} (~${per10} per 10 min) as ${role}.`,
+  visionEvidence: (wards, sentries, clock, per10, role) =>
+    `${wards} observer wards and ${sentries} sentries in ${clock} ` +
+    `(~${per10} observers per 10 min) as ${role}.`,
   visionFocus: "Place at least 2 observer wards every 10 minutes next game.",
+  visionGapTitle: "The map went dark for a stretch",
+  visionGapEvidence: (from, to, dark, previous, mine, teamTotal) =>
+    `${from}–${to}: no observer alive anywhere on the map (${dark}). ` +
+    `${
+      previous === undefined
+        ? `Your team's first observer was placed at ${to}`
+        : `The previous one was placed at ${previous}, the next at ${to}`
+    }. You placed ${mine} of your team's ${teamTotal} observers.`,
 };
 
 const deathsUk = (n: number): string =>
   ukPlural(n, "смерть", "смерті", "смертей");
 const lastHitsUk = (n: number): string =>
   ukPlural(n, "ластхіт", "ластхіти", "ластхітів");
+/** «сентрі» is indeclinable, so only observers need a plural. */
+const observersUk = (n: number): string =>
+  ukPlural(n, "обсервер", "обсервери", "обсерверів");
 
 const uk: DetectorMessages = {
   deathlessLaningTitle: "Лайнінг без жодної смерті",
@@ -230,9 +263,18 @@ const uk: DetectorMessages = {
     `IMP ${imp > 0 ? `+${imp}` : imp} за цей матч (оцінка внеску STRATZ, −100..100).`,
   visionTitleStrength: "Карта лишалася підсвіченою",
   visionTitleDeficit: "Команда грала наосліп",
-  visionEvidence: (wards, clock, per10, role) =>
-    `${wards} обсерверів за ${clock} (~${per10} на 10 хв) на ролі ${role}.`,
+  visionEvidence: (wards, sentries, clock, per10, role) =>
+    `${wards} ${observersUk(wards)} і ${sentries} сентрі за ${clock} ` +
+    `(~${per10} обсерверів на 10 хв) на ролі ${role}.`,
   visionFocus: "Щонайменше 2 обсервери кожні 10 хвилин наступної гри.",
+  visionGapTitle: "Карта згасла на відрізку",
+  visionGapEvidence: (from, to, dark, previous, mine, teamTotal) =>
+    `${from}–${to}: жодного живого обсервера на карті (${dark}). ` +
+    `${
+      previous === undefined
+        ? `Перший обсервер команди — о ${to}`
+        : `Попередній поставлено о ${previous}, наступний — о ${to}`
+    }. Твоїх обсерверів — ${mine} з ${teamTotal} командних.`,
 };
 
 export const detectorMessages: Record<Locale, DetectorMessages> = { en, uk };

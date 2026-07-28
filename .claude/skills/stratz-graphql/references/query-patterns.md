@@ -143,9 +143,15 @@ PlayerRuneDetailType { time, rune, action, gold, positionX, positionY }
 
 - **Ward positions exist** — heatmaps are not blocked. But `type` is `Int!`,
   **not an enum**, so introspection did NOT settle the `0 = observer`
-  assumption that `supportVision` already ships on. See SPEC-0025 for the
-  empirical way to close it (correlate `wards` counts against `itemPurchases`
-  of item ids 42 / 43).
+  assumption that `supportVision` already ships on.
+  **Closed empirically 2026-07-29 (SPEC-0025), 0 vendor calls:** `0 = observer,
+1 = sentry`, confirmed. Reproduce with `pnpm --filter @dotacoach/dota-client
+verify:wards`, which pairs the frozen `wards` arrays against the item
+  purchases in the captured `playbackData` (90 slots, 900 events). The lesson
+  for the next unverified constant: the answer came from data **already in the
+  repo**, and the second route — item 42 tracking the team-shared observer
+  restock ceiling in 18/18 team-matches — was needed because the first still
+  rested on remembering which item id is which.
 - **`buyBackEvents` exists** (inside `playbackData`), so buyback discipline has
   a source after all — a row recorded as sourceless one commit earlier.
 

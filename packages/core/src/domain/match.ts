@@ -29,6 +29,17 @@ export interface DeathEvent {
 }
 
 /**
+ * One ward this player placed (SPEC-0025 §A). `kind` is resolved at the vendor
+ * edge, so core never handles STRATZ's integer encoding — an encoding that was
+ * an unverified assumption until `pnpm --filter @dotacoach/dota-client
+ * verify:wards` settled it from frozen payloads.
+ */
+export interface WardEvent {
+  timeSeconds: number;
+  kind: "observer" | "sentry";
+}
+
+/**
  * A single player's numbers for one finished match. Required fields are the
  * aggregates every parsed match has; optional fields depend on how deeply the
  * vendor parsed the match and MUST degrade gracefully downstream — an absent
@@ -65,7 +76,13 @@ export interface PlayerPerformance {
   deathTimes?: number[];
   /** Per-death events with killer identity, ascending by time (SPEC-0005 §1). */
   deathEvents?: DeathEvent[];
-  observerWardsPlaced?: number;
+  /**
+   * Wards placed, ascending by time (SPEC-0025). Replaced an observer COUNT:
+   * the count discarded every timestamp and every sentry, which is 70.8% of the
+   * ward events in the dev corpus. Absent when the vendor sent no ward array —
+   * an empty array means "placed none", which is data, not absence.
+   */
+  wardEvents?: WardEvent[];
 }
 
 /** A finished match with all ten performances, mapped from the vendor at the edge. */

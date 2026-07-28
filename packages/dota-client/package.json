@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify:live": "tsx scripts/verify-live.ts",
+    "verify:wards": "tsx scripts/verify-ward-encoding.ts",
     "probe:opendota": "tsx scripts/probe-opendota.ts",
     "probe:stratz-stats": "tsx scripts/probe-stratz-stats.ts",
     "probe:stratz-playback": "tsx scripts/probe-stratz-playback.ts",

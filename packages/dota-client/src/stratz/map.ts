@@ -9,6 +9,7 @@ import {
   type PlayerPerformance,
   type Role,
   ROLES,
+  type WardEvent,
 } from "@dotacoach/core";
 
 import { DotaClientError } from "../errors";
@@ -88,8 +89,41 @@ function lastHitsByMinute(
   return total <= totalLastHits ? cumulative : undefined;
 }
 
-/** Ward `type` 0 assumed to be observer wards (VERIFY-LIVE, see schemas.ts). */
+/**
+ * Ward `type` 0 is an observer, 1 is a sentry — VERIFIED 2026-07-29, not
+ * assumed. Reproduce with `pnpm --filter @dotacoach/dota-client verify:wards`
+ * (0 vendor calls): across 90 frozen player-slots, no player ever placed a kind
+ * they had not bought, and only item 42 tracks the team-shared observer stock
+ * ceiling. Introspection cannot answer it — the vendor types `type` as a plain
+ * `Int` with no enum.
+ */
 const OBSERVER_WARD_TYPE = 0;
+const SENTRY_WARD_TYPE = 1;
+
+/**
+ * Wards placed, ascending (SPEC-0025). A type outside `{0, 1}` has never been
+ * observed — `verify:wards` asserts it over the frozen set — and if one appears
+ * the whole array is dropped rather than guessed into a kind. That is the
+ * conservative direction in BOTH directions that matter: an unknown ward
+ * silently filed as a sentry would understate vision, and one silently dropped
+ * from the observer series would invent a gap that never happened.
+ */
+function wardEvents(
+  wards: { time: number; type: number }[] | null | undefined,
+): WardEvent[] | undefined {
+  if (wards == null) return undefined;
+  const mapped: WardEvent[] = [];
+  for (const ward of wards) {
+    if (ward.type !== OBSERVER_WARD_TYPE && ward.type !== SENTRY_WARD_TYPE) {
+      return undefined;
+    }
+    mapped.push({
+      timeSeconds: ward.time,
+      kind: ward.type === OBSERVER_WARD_TYPE ? "observer" : "sentry",
+    });
+  }
+  return mapped.sort((a, b) => a.timeSeconds - b.timeSeconds);
+}
 
 function mapPlayer(
   raw: z.infer<typeof stratzMatchPlayerSchema>,
@@ -101,7 +135,6 @@ function mapPlayer(
       killerHeroId: event.attacker ?? undefined,
     }))
     .sort((a, b) => a.timeSeconds - b.timeSeconds);
-  const wards = raw.stats?.wards;
   return {
     steamAccountId: raw.steamAccountId,
     heroId: raw.heroId,
@@ -130,10 +163,7 @@ function mapPlayer(
     ),
     deathTimes: deathEvents?.map((event) => event.timeSeconds),
     deathEvents,
-    observerWardsPlaced:
-      wards == null
-        ? undefined
-        : wards.filter((w) => w.type === OBSERVER_WARD_TYPE).length,
+    wardEvents: wardEvents(raw.stats?.wards),
   };
 }
 

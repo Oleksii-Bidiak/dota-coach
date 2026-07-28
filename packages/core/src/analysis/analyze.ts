@@ -111,6 +111,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
       .map((p) => p.heroId),
     higherBenchmark,
     laneOpponent: laneOpponentOf(player, match, role),
+    teamObserverTimes: teamObserverTimesOf(player, match),
   };
 
   const findings = dropRedundantFarmFinding(
@@ -140,7 +141,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
   // function must never do (spec 0001).
   let insights = selectInsights(findings);
   if (insights.length < MIN_INSIGHTS) {
-    findings.push(coverageNote(player, benchmark, locale));
+    findings.push(coverageNote(player, role, benchmark, locale));
     insights = selectInsights(findings);
   }
   const focus = pickFocus(findings, insights);
@@ -185,6 +186,28 @@ function laneOpponentOf(
       assignedLane(other.role, other.isRadiant) === lane,
   );
   return candidates.length === 1 ? candidates[0] : undefined;
+}
+
+/**
+ * Every observer the player's team placed, ascending (SPEC-0025 §A).
+ *
+ * All five or nothing: a single teammate without ward data could be holding the
+ * placement that closes a gap, and a detector that names a blackout which never
+ * happened is worse than one that stays quiet. The strictness is cheap —
+ * measured over the 1549-match corpus, ward data is missing for the whole team
+ * (269 complete, 104 absent) and never for part of it.
+ */
+function teamObserverTimesOf(
+  player: PlayerPerformance,
+  match: Match,
+): number[] | undefined {
+  const team = match.players.filter((p) => p.isRadiant === player.isRadiant);
+  if (team.some((p) => p.wardEvents === undefined)) return undefined;
+  return team
+    .flatMap((p) => p.wardEvents ?? [])
+    .filter((w) => w.kind === "observer")
+    .map((w) => w.timeSeconds)
+    .sort((a, b) => a - b);
 }
 
 /**
@@ -285,6 +308,7 @@ function fallbackStrength(
 /** Honest note when the vendor data was too thin for a full report (spec 0001 edge case). */
 function coverageNote(
   player: PlayerPerformance,
+  role: Role,
   benchmark: HeroBenchmark | undefined,
   locale: Locale,
 ): Finding {
@@ -293,6 +317,12 @@ function coverageNote(
   if (player.deathTimes === undefined) gaps.push(m.gapDeathTimings);
   if (player.lastHitsAtTen === undefined) gaps.push(m.gapLastHitsAtTen);
   if (player.imp === undefined) gaps.push(m.gapImp);
+  // Supports only: for a core, absent ward data costs their report nothing, and
+  // listing a gap that changed no finding is noise dressed as honesty. 104 of
+  // the founder's 373 support games are in this state, so it is not theoretical.
+  if (!CORE_ROLES.includes(role) && player.wardEvents === undefined) {
+    gaps.push(m.gapWardEvents);
+  }
   if (benchmark === undefined) gaps.push(m.gapBracketBenchmarks);
   return {
     insight: {

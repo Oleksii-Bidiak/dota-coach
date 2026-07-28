@@ -62,6 +62,13 @@ interface CandidateRow {
   /** SPEC-0024: the two detectors added on already-cached data. */
   flatline: boolean;
   laneDiff: boolean;
+  /** SPEC-0025: supports only, so the denominator that matters is support games. */
+  support: boolean;
+  visionGap: boolean;
+  visionGapSeverity: string;
+  wardData: boolean;
+  /** Displacement can only happen at the 7-insight cap, so count it directly. */
+  insightCount: number;
   focus: string;
   kinds: string;
   severities: string;
@@ -72,7 +79,14 @@ function describeReport(
   report: Report,
 ): Omit<
   CandidateRow,
-  "matchId" | "hero" | "role" | "result" | "deaths" | "bench"
+  | "matchId"
+  | "hero"
+  | "role"
+  | "result"
+  | "deaths"
+  | "bench"
+  | "support"
+  | "wardData"
 > {
   const laning = report.insights.find((i) => i.id === "laning.deaths");
   const deaths = report.insights.find((i) => i.id === "macro.deaths");
@@ -89,6 +103,10 @@ function describeReport(
     cs10: has("laning.last-hits"),
     flatline: has("mid.farm-flatline"),
     laneDiff: has("laning.lane-cs-diff"),
+    visionGap: has("macro.vision-gap"),
+    visionGapSeverity:
+      report.insights.find((i) => i.id === "macro.vision-gap")?.severity ?? "—",
+    insightCount: report.insights.length,
     focus: report.focus?.metricId ?? "—",
     kinds: `${coaching}C/${report.insights.length - coaching}O`,
     severities: `${bySeverity("strength")}S/${bySeverity("major")}M/${bySeverity("minor")}m`,
@@ -166,7 +184,14 @@ try {
   for (const row of rows) {
     let base: Pick<
       CandidateRow,
-      "matchId" | "hero" | "role" | "result" | "deaths" | "bench"
+      | "matchId"
+      | "hero"
+      | "role"
+      | "result"
+      | "deaths"
+      | "bench"
+      | "support"
+      | "wardData"
     > = {
       matchId: row.matchId,
       hero: "?",
@@ -174,6 +199,8 @@ try {
       result: "L",
       deaths: undefined,
       bench: "none",
+      support: false,
+      wardData: false,
     };
     try {
       const match = mapStratzMatch(row.raw);
@@ -204,6 +231,12 @@ try {
             : higherBenchmark === undefined
               ? "own"
               : "both",
+        support: player.role === "pos4" || player.role === "pos5",
+        // The same all-or-nothing rule the analyzer applies (SPEC-0025 §A):
+        // one teammate short and the vision detectors have to stay quiet.
+        wardData: match.players
+          .filter((p) => p.isRadiant === player.isRadiant)
+          .every((p) => p.wardEvents !== undefined),
       };
 
       const gate: string[] = [];
@@ -234,6 +267,9 @@ try {
           cs10: false,
           flatline: false,
           laneDiff: false,
+          visionGap: false,
+          visionGapSeverity: "—",
+          insightCount: 0,
           focus: "—",
           kinds: "—",
           severities: "—",
@@ -252,12 +288,12 @@ try {
     return weight(b) - weight(a) || b.matchId - a.matchId;
   });
 
-  const header = `${"matchId".padEnd(12)} ${"hero".padEnd(20)} ${"role".padEnd(5)} W/L ${"deaths".padStart(6)} ${"bench".padEnd(5)} §1 §3 farm cs10 ${"focus".padEnd(17)} ${"kinds".padEnd(6)} ${"sev".padEnd(8)} note`;
+  const header = `${"matchId".padEnd(12)} ${"hero".padEnd(20)} ${"role".padEnd(5)} W/L ${"deaths".padStart(6)} ${"bench".padEnd(5)} §1 §3 farm cs10 vis ${"focus".padEnd(17)} ${"kinds".padEnd(6)} ${"sev".padEnd(8)} note`;
   console.log(header);
   console.log("-".repeat(header.length));
   for (const c of candidates) {
     console.log(
-      `${String(c.matchId).padEnd(12)} ${c.hero.padEnd(20)} ${c.role.padEnd(5)} ${c.result}   ${String(c.deaths ?? "—").padStart(6)} ${c.bench.padEnd(5)} ${c.s1 ? "✓" : "·"}  ${c.s3 ? "✓" : "·"}  ${c.farm ? "✓" : "·"}    ${c.cs10 ? "✓" : "·"}   ${c.focus.padEnd(17)} ${c.kinds.padEnd(6)} ${c.severities.padEnd(8)} ${c.note}`,
+      `${String(c.matchId).padEnd(12)} ${c.hero.padEnd(20)} ${c.role.padEnd(5)} ${c.result}   ${String(c.deaths ?? "—").padStart(6)} ${c.bench.padEnd(5)} ${c.s1 ? "✓" : "·"}  ${c.s3 ? "✓" : "·"}  ${c.farm ? "✓" : "·"}    ${c.cs10 ? "✓" : "·"}   ${c.visionGap ? "✓" : "·"}  ${c.focus.padEnd(17)} ${c.kinds.padEnd(6)} ${c.severities.padEnd(8)} ${c.note}`,
     );
   }
 
@@ -267,6 +303,11 @@ try {
   const cs10Count = candidates.filter((c) => c.cs10).length;
   const flatlineCount = candidates.filter((c) => c.flatline).length;
   const laneDiffCount = candidates.filter((c) => c.laneDiff).length;
+  const visionGapCount = candidates.filter((c) => c.visionGap).length;
+  const supportCount = candidates.filter((c) => c.support).length;
+  const supportWithWards = candidates.filter(
+    (c) => c.support && c.wardData,
+  ).length;
   const withBenchmark = candidates.filter((c) => c.bench !== "none").length;
   const withBothBenchmarks = candidates.filter(
     (c) => c.bench === "both",
@@ -294,6 +335,15 @@ try {
       `cs@10:       ${cs10Count} (${pct(cs10Count, candidates.length)})`,
       `flatline:    ${flatlineCount} (${pct(flatlineCount, candidates.length)}) — ${pct(flatlineCount, withBenchmark)} of the reports that had a benchmark`,
       `lane cs:     ${laneDiffCount} (${pct(laneDiffCount, candidates.length)})`,
+      // Supports-only detector: the honest denominator is support games with
+      // ward data, and the two narrower ones are printed so a low headline
+      // percentage cannot be misread as "it barely fires".
+      `vision gap:  ${visionGapCount} (${pct(visionGapCount, candidates.length)}) — ` +
+        `${pct(visionGapCount, supportWithWards)} of the ${supportWithWards} support games with ward data ` +
+        `(${supportCount} support games, ${supportCount - supportWithWards} without ward data)` +
+        ` [major ${candidates.filter((c) => c.visionGapSeverity === "major").length},` +
+        ` minor ${candidates.filter((c) => c.visionGapSeverity === "minor").length}]` +
+        `, at the 7-insight cap: ${candidates.filter((c) => c.visionGap && c.insightCount >= 7).length}`,
       `observation-only: ${observationOnly}`,
     ].join("\n"),
   );

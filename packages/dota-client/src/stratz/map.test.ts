@@ -63,8 +63,37 @@ describe("mapStratzMatch", () => {
     expect(player.won).toBe(true);
     expect(player.lastHits).toBe(220);
     expect(player.deathTimes).toEqual([250, 380]); // sorted ascending
-    expect(player.observerWardsPlaced).toBe(2); // sentry excluded
+    // Timestamps and sentries both survive the mapping now (SPEC-0025); the
+    // pre-0025 shape kept only the observer count.
+    expect(player.wardEvents).toEqual([
+      { timeSeconds: 300, kind: "observer" },
+      { timeSeconds: 900, kind: "sentry" },
+      { timeSeconds: 1500, kind: "observer" },
+    ]);
     expect(player.lastHitsAtTen).toBe(55); // sum of first 10 per-minute values
+  });
+
+  it("drops the whole ward array on a ward type it cannot name", () => {
+    const match = mapStratzMatch(
+      rawMatch({
+        players: [
+          rawPlayer({
+            stats: {
+              lastHitsPerMinute: [3, 4],
+              deathEvents: [],
+              wards: [
+                { time: 300, type: 0 },
+                { time: 900, type: 7 },
+              ],
+            },
+          }),
+        ],
+      }),
+    );
+    // Guessing a kind is worse than silence in both directions: filed as a
+    // sentry it understates vision, dropped from the observer series it invents
+    // a blackout. `verify:wards` asserts type 7 has never actually appeared.
+    expect(match.players[0]?.wardEvents).toBeUndefined();
   });
 
   it("maps death events with killer identity (SPEC-0005 §1)", () => {
@@ -144,7 +173,7 @@ describe("mapStratzMatch", () => {
     expect(player.role).toBeUndefined();
     expect(player.deathTimes).toBeUndefined();
     expect(player.lastHitsAtTen).toBeUndefined();
-    expect(player.observerWardsPlaced).toBeUndefined();
+    expect(player.wardEvents).toBeUndefined();
     expect(player.imp).toBeUndefined();
   });
 
@@ -362,7 +391,6 @@ describe("mapStratzHeroBenchmark", () => {
     expect(benchmark?.minutes.at(-1)?.deaths).toBeCloseTo(5.2);
     expect(benchmark?.poolSize).toBe(9353);
   });
-
 
   it("returns undefined when there is nothing usable — never a fake benchmark", () => {
     expect(

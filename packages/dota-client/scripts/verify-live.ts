@@ -126,7 +126,7 @@ await step("match payload + mapping", async () => {
     `roles ${counted((p) => p.role !== undefined)}, ` +
     `cs@10 ${counted((p) => p.lastHitsAtTen !== undefined)}, ` +
     `deathTimes ${counted((p) => p.deathTimes !== undefined)}, ` +
-    `obsWards ${counted((p) => p.observerWardsPlaced !== undefined)}, ` +
+    `wards ${counted((p) => p.wardEvents !== undefined)}, ` +
     `imp ${counted((p) => p.imp !== undefined)}`
   );
 });

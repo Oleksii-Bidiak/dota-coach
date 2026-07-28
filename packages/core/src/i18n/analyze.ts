@@ -22,6 +22,8 @@ export interface AnalyzeMessages {
   gapDeathTimings: string;
   gapLastHitsAtTen: string;
   gapImp: string;
+  /** Supports only: without it both vision detectors are silent (SPEC-0025). */
+  gapWardEvents: string;
   gapBracketBenchmarks: string;
   limitedDataTitle: string;
   limitedDataEvidence: (gaps: string) => string;
@@ -43,6 +45,7 @@ const en: AnalyzeMessages = {
   gapDeathTimings: "death timings",
   gapLastHitsAtTen: "last hits at 10:00",
   gapImp: "IMP",
+  gapWardEvents: "ward placements",
   gapBracketBenchmarks: "bracket benchmarks",
   limitedDataTitle: "Limited data for this match",
   limitedDataEvidence: (gaps) =>
@@ -69,6 +72,7 @@ const uk: AnalyzeMessages = {
   gapDeathTimings: "таймінги смертей",
   gapLastHitsAtTen: "ластхіти на 10:00",
   gapImp: "IMP",
+  gapWardEvents: "постановки вардів",
   gapBracketBenchmarks: "бенчмарки брекету",
   limitedDataTitle: "Обмежені дані по цьому матчу",
   limitedDataEvidence: (gaps) =>

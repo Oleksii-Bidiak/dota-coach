@@ -31,7 +31,12 @@ export const stratzMatchPlayerSchema = z.object({
       deathEvents: z
         .array(z.object({ time: z.number(), attacker: z.number().nullish() }))
         .nullish(),
-      /** VERIFY-LIVE: ward `type` assumed 0 = observer, 1 = sentry. */
+      /**
+       * Ward `type`: 0 = observer, 1 = sentry — VERIFIED 2026-07-29 from frozen
+       * payloads, see `map.ts` and `pnpm --filter @dotacoach/dota-client
+       * verify:wards`. The vendor types it as a plain `Int`, so the schema
+       * cannot say this and the check has to.
+       */
       wards: z
         .array(z.object({ time: z.number(), type: z.number() }))
         .nullish(),

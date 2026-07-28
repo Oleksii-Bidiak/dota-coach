@@ -14,6 +14,7 @@ import {
   laningDeaths,
   laningLastHits,
   supportVision,
+  visionGap,
 } from "./detectors";
 import {
   makeBenchmark,
@@ -32,6 +33,32 @@ function makeCtx(overrides: Partial<DetectorContext> = {}): DetectorContext {
     teamKills: 28,
     ...overrides,
   };
+}
+
+/**
+ * A context whose team wards leave one 4-minute blackout: an observer at 00:00
+ * expires at 06:00, the next lands at 10:00. Takes the ctx factory so the
+ * bilingual sweeps below can each build their own.
+ */
+const darkCtx = (
+  factory: (overrides?: Partial<DetectorContext>) => DetectorContext,
+): DetectorContext => factory({ role: "pos5", teamObserverTimes: [0, 600] });
+
+/** `count` observers plus `sentries` sentries, spread so no gap ever qualifies. */
+function makeWards(
+  count: number,
+  sentries = 0,
+): PlayerPerformance["wardEvents"] {
+  return [
+    ...Array.from({ length: count }, (_, i) => ({
+      timeSeconds: i * 120,
+      kind: "observer" as const,
+    })),
+    ...Array.from({ length: sentries }, (_, i) => ({
+      timeSeconds: i * 120 + 30,
+      kind: "sentry" as const,
+    })),
+  ];
 }
 
 describe("laningDeaths", () => {
@@ -355,14 +382,15 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
       killParticipation(makePlayer({ kills: 4, assists: 6 }), makeCtx()),
       impHeadline(makePlayer({ imp: -18 }), makeCtx()),
       supportVision(
-        makePlayer({ observerWardsPlaced: 2 }),
+        makePlayer({ wardEvents: makeWards(2) }),
         makeCtx({ role: "pos5" }),
       ),
+      visionGap(makePlayer({ wardEvents: makeWards(2) }), darkCtx(makeCtx)),
     ].filter((f): f is Finding => f !== undefined);
 
   it("emits kind observation with no lesson, from every detector", () => {
     const findings = firingFindings();
-    expect(findings.length).toBe(9);
+    expect(findings.length).toBe(10);
     for (const { insight } of findings) {
       expect(insight.kind).toBe("observation");
       expect(insight.lesson).toBeUndefined();
@@ -461,11 +489,12 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
       killParticipation(makePlayer({ kills: 4, assists: 6 }), ukCtx()),
       impHeadline(makePlayer({ imp: -18 }), ukCtx()),
       supportVision(
-        makePlayer({ observerWardsPlaced: 2 }),
+        makePlayer({ wardEvents: makeWards(2) }),
         ukCtx({ role: "pos5" }),
       ),
+      visionGap(makePlayer({ wardEvents: makeWards(2) }), darkCtx(ukCtx)),
     ].filter((f): f is Finding => f !== undefined);
-    expect(findings.length).toBe(9);
+    expect(findings.length).toBe(10);
     for (const { insight, focus } of findings) {
       const text =
         `${insight.title} ${insight.evidence} ${focus?.text ?? ""}`.toLowerCase();
@@ -481,20 +510,134 @@ describe("supportVision", () => {
 
   it("rates observer wards per 10 minutes for supports", () => {
     expect(
-      supportVision(makePlayer({ observerWardsPlaced: 2 }), asSupport)?.insight
-        .severity,
+      supportVision(makePlayer({ wardEvents: makeWards(2) }), asSupport)
+        ?.insight.severity,
     ).toBe("major"); // 2 wards in 45 min ≈ 0.4/10min
     expect(
-      supportVision(makePlayer({ observerWardsPlaced: 9 }), asSupport)?.insight
-        .severity,
+      supportVision(makePlayer({ wardEvents: makeWards(9) }), asSupport)
+        ?.insight.severity,
     ).toBe("strength"); // 9 in 45 min = 2.0/10min
   });
 
   it("never judges cores on wards and never invents a count", () => {
     expect(
-      supportVision(makePlayer({ observerWardsPlaced: 2 }), makeCtx()),
+      supportVision(makePlayer({ wardEvents: makeWards(2) }), makeCtx()),
     ).toBeUndefined();
     expect(supportVision(makePlayer(), asSupport)).toBeUndefined();
+  });
+
+  it("names sentries without letting them move the rate (SPEC-0025 §B)", () => {
+    const withSentries = supportVision(
+      makePlayer({ wardEvents: makeWards(2, 15) }),
+      asSupport,
+    );
+    expect(withSentries?.insight.evidence).toContain("15 sentries");
+    // 17 ward events, but the verdict is still the 2 observers'.
+    expect(withSentries?.insight.severity).toBe("major");
+  });
+});
+
+describe("visionGap (SPEC-0025 §A)", () => {
+  const asSupport = (
+    teamObserverTimes: number[],
+    overrides: Partial<DetectorContext> = {},
+  ): DetectorContext =>
+    makeCtx({ role: "pos5", teamObserverTimes, ...overrides });
+
+  it("names the stretch with no observer alive, and what bracketed it", () => {
+    const finding = visionGap(
+      makePlayer({
+        wardEvents: [
+          { timeSeconds: 20, kind: "observer" },
+          { timeSeconds: 300, kind: "sentry" },
+        ],
+      }),
+      asSupport([20, 600, 900, 1200], { durationSeconds: 1800 }),
+    );
+    // The 00:20 ward expires at 06:20; the next lands at 10:00 — 3:40 dark.
+    expect(finding?.insight.severity).toBe("minor");
+    expect(finding?.insight.evidence).toContain("6:20");
+    expect(finding?.insight.evidence).toContain("10:00");
+    expect(finding?.insight.evidence).toContain("3:40");
+    // Deliberately 1-of-4 rather than n-of-n: distinct numbers catch the two
+    // ways this sentence can lie — the arguments swapped, or the player's
+    // sentry counted as vision they provided.
+    expect(finding?.insight.evidence).toContain("1 of your team's 4 observers");
+    expect(finding?.insight.timestamps).toEqual([20, 600]);
+    expect(finding?.focus).toBeUndefined();
+  });
+
+  it("calls a full ward cycle in the dark major", () => {
+    expect(
+      visionGap(
+        makePlayer({ wardEvents: makeWards(1) }),
+        asSupport([0, 800], { durationSeconds: 1800 }),
+      )?.insight.severity,
+    ).toBe("major"); // 6:00 → 13:20 is 7:20 dark
+  });
+
+  it("stays silent for cores — the team's warding is not their report", () => {
+    expect(
+      visionGap(
+        makePlayer({ wardEvents: makeWards(2) }),
+        makeCtx({ role: "pos1", teamObserverTimes: [20, 540] }),
+      ),
+    ).toBeUndefined();
+  });
+
+  it("stays silent on gaps shorter than half a ward cycle", () => {
+    expect(
+      visionGap(
+        makePlayer({ wardEvents: makeWards(2) }),
+        asSupport([0, 420], { durationSeconds: 1800 }),
+      ),
+    ).toBeUndefined(); // 60s dark
+  });
+
+  it("never reports the stretch the match itself ended", () => {
+    // One ward at 00:00 in a 30-minute game: 24 minutes of darkness, all of it
+    // after the last placement, so there is nothing to report.
+    expect(
+      visionGap(
+        makePlayer({ wardEvents: makeWards(1) }),
+        asSupport([0], { durationSeconds: 1800 }),
+      ),
+    ).toBeUndefined();
+    // …and a team that never warded at all is supportVision's story, not this one.
+    expect(
+      visionGap(makePlayer({ wardEvents: [] }), asSupport([])),
+    ).toBeUndefined();
+  });
+
+  it("reports the pre-first-ward stretch without inventing a previous ward", () => {
+    const finding = visionGap(
+      makePlayer({ wardEvents: makeWards(1) }),
+      asSupport([932, 1000], { durationSeconds: 2296 }),
+    );
+    expect(finding?.insight.evidence).toContain("15:32");
+    expect(finding?.insight.evidence).not.toContain("previous");
+    expect(finding?.insight.timestamps).toEqual([932]);
+  });
+
+  it("keeps a pre-horn ward in the series and renders its clock as negative", () => {
+    const finding = visionGap(
+      makePlayer({ wardEvents: makeWards(1) }),
+      asSupport([-50, 700], { durationSeconds: 1800 }),
+    );
+    // A ward placed 50 s before the horn is real vision that expires at 5:10,
+    // so it both suppresses a head window and bounds the next one.
+    expect(finding?.insight.severity).toBe("major");
+    expect(finding?.insight.evidence).toContain("5:10");
+    expect(finding?.insight.evidence).toContain("-0:50");
+  });
+
+  it("stays silent when a teammate's ward data is missing", () => {
+    expect(
+      visionGap(
+        makePlayer({ wardEvents: makeWards(2) }),
+        makeCtx({ role: "pos5", teamObserverTimes: undefined }),
+      ),
+    ).toBeUndefined();
   });
 });
 
