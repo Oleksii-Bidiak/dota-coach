@@ -16,11 +16,17 @@ if git diff --quiet && git diff --cached --quiet; then
   exit 0
 fi
 
+# Scoped to the project dir, not a fixed /tmp path: parallel worktrees each run
+# this hook, and a shared log means the failure tail you are shown can be the
+# OTHER tree's run.
+LOG="${CLAUDE_PROJECT_DIR:-.}/.turbo/test-gate.log"
+mkdir -p "$(dirname "$LOG")"
+
 # --silent must precede the script name: after it, pnpm forwards the flag to
 # turbo, which rejects it and dumps usage instead of running tests.
-if ! pnpm --silent test >/tmp/dotacoach-test.log 2>&1; then
+if ! pnpm --silent test >"$LOG" 2>&1; then
   echo "Tests are failing. Fix them before finishing. See the tail below:" >&2
-  tail -n 30 /tmp/dotacoach-test.log >&2
+  tail -n 30 "$LOG" >&2
   exit 2
 fi
 
