@@ -1,6 +1,7 @@
 # Spec: 0011 — Operator console
 
-- **Status:** draft
+- **Status:** implemented (2026-07-28) — backend and page both ship; the
+  deploy that gives it a reason to exist is still P0
 - **Owner:** founder
 - **Related:** ADR-0009 (identity and privilege — decides the auth), ADR-0007
   (vendor call budget), SPEC-0004 (corpus ingest, whose CLI this exposes),
@@ -69,8 +70,10 @@ one.
   a **partial unique index** on `status = 'running'`, not by an in-process
   check: two API instances would each pass an in-process check and both start
   spending quota.
-- Otherwise inserts a `queued` row, starts the ingest in the background, and
-  answers `202 { runId }` immediately.
+- Otherwise inserts a `running` row, starts the ingest in the background, and
+  answers `202 { runId }` immediately. The row is inserted as `running`, not
+  `queued`: the insert IS the lock, and a queued row would be a run that
+  exists without holding it.
 
 `maxCalls` may only **lower** the ceiling. `BUDGET_SAFETY_FLOOR`,
 `DEFAULT_RUN_CALL_CAP` and `THROTTLE_MS` live in the transport
@@ -91,9 +94,12 @@ second mechanism.
 ### Restart semantics — the row outlives the process
 
 An instance restart mid-run leaves a `running` row nobody is advancing. A run
-whose `heartbeatAt` is older than **two heartbeat intervals** is stale: reading
-it marks it `failed` with "process died". Without this, one crash blocks every
-future run forever via the single-flight index.
+whose `heartbeatAt` is older than **five minutes** (`STALE_AFTER_MS`) is
+stale: reading or starting marks it `failed` with "process died". The ingest
+ticks every 25 fetches, which at the 1.5s pace is well under a minute, so the
+window is generous rather than twitchy. Without this, one crash blocks every
+future run forever via the single-flight index — and the only recourse would be
+psql, which is exactly the situation this console exists to remove.
 
 ### Stats
 
@@ -123,29 +129,44 @@ NOT_CONFIGURED`, same as the data routes.
 - A run that ends before its first heartbeat: counters are whatever the
   summary reports, `heartbeatAt` equals `startedAt`.
 - Two starts racing: exactly one wins the unique index; the loser gets `409`.
-- A stale run and a new start in the same instant: the stale sweep runs first
-  inside the same transaction as the insert, so the new run is not rejected by
-  a corpse.
+- A stale run and a new start in the same instant: `start()` sweeps before it
+  inserts, so a corpse never rejects a new run. The sweep is a separate
+  statement rather than part of the insert transaction — a race there would
+  cost one 409 and a retry, which is cheaper than the locking needed to make
+  the pair atomic.
 
 ## Acceptance criteria (testable)
 
-- [ ] Given no `Authorization` header, every admin route answers 401.
-- [ ] Given a wrong token, the response is byte-identical to the missing-token
-      one (no oracle).
-- [ ] Given `OPERATOR_TOKEN` unset, the admin routes are not registered — a
+- [x] Given no `Authorization` header, every admin route answers 401.
+      _(`adminRoutes.test.ts`, all four routes)_
+- [x] Given a wrong token, the response is byte-identical to the missing-token
+      one (no oracle), and a same-length guess is rejected too — the
+      comparison is `timingSafeEqual`, not `===`.
+- [x] Given `OPERATOR_TOKEN` unset, the admin routes are not registered — a
       request 404s rather than 401s.
-- [ ] Given a valid token and no active run, `POST /api/admin/ingest` answers
-      202 with a run id and does not block.
-- [ ] Given an active run, a second start answers 409 and names the active id.
-- [ ] Given a `running` row whose heartbeat is older than two intervals, a read
-      marks it `failed` and a new start is then accepted.
-- [ ] Given `maxCalls` above `DEFAULT_RUN_CALL_CAP`, the run still uses the
-      default — the endpoint cannot raise the ceiling.
-- [ ] Given a completed run, its row carries the same five counters the CLI
-      prints for the same cohort.
-- [ ] `usage(7)` returns seven days of rows regardless of how many vendors
-      recorded calls (regression test for the LIMIT bug).
-- [ ] `GET /api/admin/stats` makes zero vendor calls.
+- [x] Given a valid token and no active run, `POST /api/admin/ingest` answers
+      202 with a run id and does not block. _(the service test holds the
+      context factory open and asserts the caller already has the id)_
+- [x] Given an active run, a second start answers 409 and names the active id.
+- [x] Given a `running` row whose heartbeat is older than the staleness
+      window, a read marks it `failed` and a new start is then accepted —
+      including without an explicit sweep, because `start()` sweeps first.
+      _(`ingestRunStore.test.ts`, against the real database)_
+- [~] Given `maxCalls` above `DEFAULT_RUN_CALL_CAP`, the run still uses the
+      default. **Partly covered:** the service test proves the value is
+      forwarded verbatim and never inflated, and `createCorpusContext` already
+      had the trimming (it announces the trim in the log). The two are not
+      tested together, because doing so needs a context built against a real
+      database and token — which is the shape of test this repo keeps out of
+      the default suite.
+- [x] Given a completed run, its row carries the counters from the same
+      `CorpusRunSummary` the CLI prints — the service writes the summary
+      object it receives, so there is no second arithmetic to drift.
+- [x] `usage(7)` returns seven days of rows regardless of how many vendors
+      recorded calls. _(regression test seeds 7 days × 2 vendors; the old code
+      returns 4 days for that input)_
+- [x] `GET /api/admin/stats` makes zero vendor calls — the test builds the
+      app with no `deps` at all, so there is no vendor client to call.
 
 ## Fair-play check
 
@@ -163,6 +184,25 @@ nothing during a live match.
 - **API:** `AppDeps` gains the call budget and the corpus context so routes can
   read usage and start runs.
 - **Core:** untouched. Operator tooling is app plumbing.
+
+## Implementation notes
+
+- **No `queued` status** despite the first draft listing one. The insert IS
+  the lock, so a queued row would be a run that exists without holding it.
+- **The context factory is injected.** The service originally called
+  `createCorpusContext()` directly, which reads process env and builds a real
+  STRATZ client — inside a fire-and-forget task. That made a route test capable
+  of spending live quota; only vitest exiting first prevented it. Injecting the
+  factory is what makes the admin tests provably offline.
+- **`ingest_runs` is erased with an account.** Its cohort can be
+  `account:<steam32>`, which SPEC-0010's manifest test caught on the day this
+  table was added.
+- **The page has no router.** `#admin` is a convenience, not a boundary; the
+  server secret is the boundary. The operator secret is held in React state
+  only, never in storage.
+- **`apps/api` now runs test files sequentially.** Several suites share the
+  dev database and vitest parallelises files by default, which had one file's
+  cleanup truncating another's fixtures mid-assertion.
 
 ## Non-goals / future
 

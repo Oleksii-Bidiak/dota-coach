@@ -39,19 +39,6 @@ the contracts.
 - [ ] **Data export (portability)**, the other half of SPEC-0006's deferred
       GDPR line: produce a file rather than destroy rows. Needed before public
       beta alongside deletion.
-- [ ] **Operator admin UI** (founder idea 2026-07-27, **after deploy**):
-      today every operational action is a terminal command documented in
-      `docs/RUNBOOK.md` — corpus ingest per cohort, corpus/beta stats, eval
-      runs, vendor-budget usage. Once the app is deployed the founder will
-      not always have a checkout at hand, so put these behind a small
-      admin page: trigger an ingest with a cohort + count, watch its
-      progress, read `corpus:stats` / `beta:stats`, see today's vendor
-      spend. Constraints that must survive the move: ingest stays
-      **sequential and budgeted** (it is an operator tool that happens to
-      have a UI, not a public endpoint), the page is auth-gated to the
-      operator account, and a long run reports progress instead of blocking
-      a request. Needs its own spec — the endpoint contract is the risky
-      part, not the page.
 
 ## P2 — when it hurts / Phase 2 seeds
 
@@ -118,6 +105,25 @@ the contracts.
       deferred trigger: background ingest contends with live traffic).
 
 ## Done
+
+- [x] **Operator console** (SPEC-0011, `4bf1917`..`fce3aa1`) — ingest,
+      run history, corpus and vendor spend behind an `OPERATOR_TOKEN` gate,
+      plus a page at `#admin`. The backlog line said the endpoint contract was
+      the risky part rather than the page, and that was right.
+      Authorisation is a server-held secret compared in constant time, never a
+      session (ADR-0009); missing and wrong values are byte-identical, and with
+      no secret configured the routes are not registered at all. Single-flight
+      is a partial unique index, not an in-process check — two instances would
+      each pass their own. A dead process buries itself after five minutes
+      without a heartbeat, or one crash would block every future run forever.
+      Two things fell out of the work that were not on the list. The
+      `usage(days)` LIMIT-by-rows bug is fixed (it under-reported spend, the
+      dangerous direction). And the run service originally built a real STRATZ
+      client inside a fire-and-forget task, which made a route test capable of
+      spending live quota — the factory is injected now, so the admin tests are
+      provably offline.
+      Still needs the P0 deploy to be worth opening. **Add `OPERATOR_TOKEN` to
+      `.env.example`** — the assistant's permissions block that file.
 
 - [x] **GDPR-lite data deletion** (SPEC-0010 + ADR-0009, `d4d4485`..`cf2ed53`)
       — transactional erasure of the five personal tables, an operator CLI that

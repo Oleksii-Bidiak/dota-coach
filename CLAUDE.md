@@ -99,7 +99,14 @@ pnpm benchmarks:warm -- --account <steam32>
                           # fill the benchmarks cache for a corpus (budgeted,
                           # sequential) — required after a benchmark-query
                           # change, see docs/RUNBOOK.md §4a
+pnpm gdpr:delete -- --account <steam32> [--confirm <steam32>]
+                          # right-to-erasure (SPEC-0010) — dry run without
+                          # --confirm; operator-only until Steam OpenID
 ```
+
+The operator console (SPEC-0011) exposes the ingest and these stats over
+`/api/admin/*` behind `OPERATOR_TOKEN`, with a page at `#admin`. The CLIs stay
+— they are the fallback when the deploy is down.
 
 Always run `pnpm lint` and `pnpm test` before declaring a task done.
 
