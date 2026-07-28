@@ -5,8 +5,13 @@ import {
   heroName,
   type HeroBenchmark,
   type Report,
+  type Role,
 } from "@dotacoach/core";
-import { mapStratzHeroBenchmark, mapStratzMatch } from "@dotacoach/dota-client";
+import {
+  DotaClientError,
+  mapStratzHeroBenchmark,
+  mapStratzMatch,
+} from "@dotacoach/dota-client";
 import { eq } from "drizzle-orm";
 
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
@@ -27,7 +32,13 @@ import { composeReport, ReportRequestError } from "../services/reportService";
  * only (any age: selection needs direction, not freshness; `eval/freeze.ts`
  * fetches fresh ones for the cases that get frozen). `llm: undefined` keeps
  * the LLM out too. A missing benchmark row shows up in the `bench` column so
- * "§3 never fired" is not misread as a pipeline property.
+ * "§3 never fired" is not misread as a pipeline property — `pnpm
+ * benchmarks:warm` fills them.
+ *
+ * `--pooled` reads every benchmark role-blind, the way the pipeline did before
+ * SPEC-0009. Same cache, same matches, one variable changed: it answers "did
+ * role filtering thin the pools enough to cost us lessons?" — the regression
+ * the eval judge cannot see.
  */
 
 /** "Any age" for offline benchmark reads — must stay a valid Date offset. */
@@ -44,6 +55,10 @@ interface CandidateRow {
   bench: "both" | "own" | "none";
   s1: boolean;
   s3: boolean;
+  farm: boolean;
+  /** Praise inflation is a trust risk — the split has to stay visible. */
+  farmSeverity: string;
+  cs10: boolean;
   focus: string;
   kinds: string;
   severities: string;
@@ -58,12 +73,17 @@ function describeReport(
 > {
   const laning = report.insights.find((i) => i.id === "laning.deaths");
   const deaths = report.insights.find((i) => i.id === "macro.deaths");
+  const has = (id: string): boolean => report.insights.some((i) => i.id === id);
+  const farmInsight = report.insights.find((i) => i.id === "mid.farm");
   const coaching = report.insights.filter((i) => i.kind === "coaching").length;
   const bySeverity = (severity: string): number =>
     report.insights.filter((i) => i.severity === severity).length;
   return {
     s1: laning?.kind === "coaching",
     s3: deaths?.kind === "coaching",
+    farm: has("mid.farm"),
+    farmSeverity: farmInsight?.severity ?? "—",
+    cs10: has("laning.last-hits"),
     focus: report.focus?.metricId ?? "—",
     kinds: `${coaching}C/${report.insights.length - coaching}O`,
     severities: `${bySeverity("strength")}S/${bySeverity("major")}M/${bySeverity("minor")}m`,
@@ -75,8 +95,10 @@ const args = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
   options: {
     account: { type: "string" },
+    pooled: { type: "boolean" },
   },
 });
+const pooled = args.values.pooled === true;
 const account = Number(args.values.account ?? FOUNDER_STEAM32);
 if (!Number.isInteger(account) || account <= 0) {
   console.error(`--account must be a positive steam32 id`);
@@ -101,24 +123,35 @@ try {
     .where(eq(corpusLabels.cohort, cohort));
   console.log(`${rows.length} corpus matches in cohort ${cohort}\n`);
 
+  // Keyed by role too: one payload carries every position, and reading it as
+  // pos1 or as the pooled series yields different numbers (SPEC-0009).
   const benchmarkCache = new Map<string, HeroBenchmark | undefined>();
   async function benchmarkFor(
     heroId: number,
     bracket: Parameters<typeof mapStratzHeroBenchmark>[2],
+    role: Role | undefined,
   ): Promise<HeroBenchmark | undefined> {
-    const key = `${heroId}/${bracket}`;
+    const key = `${heroId}/${bracket}/${role ?? "all"}`;
     if (!benchmarkCache.has(key)) {
       const raw = await cache.getBenchmark(
         heroId,
         bracket,
         BENCHMARK_ANY_AGE_MS,
       );
-      benchmarkCache.set(
-        key,
-        raw === undefined
-          ? undefined
-          : mapStratzHeroBenchmark(raw, heroId, bracket),
-      );
+      let benchmark: HeroBenchmark | undefined;
+      try {
+        benchmark =
+          raw === undefined
+            ? undefined
+            : mapStratzHeroBenchmark(raw, heroId, bracket, role);
+      } catch (error) {
+        // Mirrors reportService: a payload the current mapper cannot read is
+        // "no benchmark", not a crash. Sweeping a cache left over from an
+        // older query shape has to report `bench: none`, not stop.
+        if (!(error instanceof DotaClientError)) throw error;
+        benchmark = undefined;
+      }
+      benchmarkCache.set(key, benchmark);
     }
     return benchmarkCache.get(key);
   }
@@ -146,12 +179,14 @@ try {
           "offline candidate skip",
         );
       }
-      const benchmark = await benchmarkFor(player.heroId, match.bracket);
+      // Mirrors reportService: the same role on both sides of the comparison.
+      const role = pooled ? undefined : player.role;
+      const benchmark = await benchmarkFor(player.heroId, match.bracket, role);
       const higherPair = bracketPairUp(match.bracket);
       const higherBenchmark =
         higherPair === undefined
           ? undefined
-          : await benchmarkFor(player.heroId, higherPair);
+          : await benchmarkFor(player.heroId, higherPair, role);
       base = {
         matchId: row.matchId,
         hero: heroName(player.heroId),
@@ -189,6 +224,9 @@ try {
           ...base,
           s1: false,
           s3: false,
+          farm: false,
+          farmSeverity: "—",
+          cs10: false,
           focus: "—",
           kinds: "—",
           severities: "—",
@@ -207,23 +245,46 @@ try {
     return weight(b) - weight(a) || b.matchId - a.matchId;
   });
 
-  const header = `${"matchId".padEnd(12)} ${"hero".padEnd(20)} ${"role".padEnd(5)} W/L ${"deaths".padStart(6)} ${"bench".padEnd(5)} §1 §3 ${"focus".padEnd(17)} ${"kinds".padEnd(6)} ${"sev".padEnd(8)} note`;
+  const header = `${"matchId".padEnd(12)} ${"hero".padEnd(20)} ${"role".padEnd(5)} W/L ${"deaths".padStart(6)} ${"bench".padEnd(5)} §1 §3 farm cs10 ${"focus".padEnd(17)} ${"kinds".padEnd(6)} ${"sev".padEnd(8)} note`;
   console.log(header);
   console.log("-".repeat(header.length));
   for (const c of candidates) {
     console.log(
-      `${String(c.matchId).padEnd(12)} ${c.hero.padEnd(20)} ${c.role.padEnd(5)} ${c.result}   ${String(c.deaths ?? "—").padStart(6)} ${c.bench.padEnd(5)} ${c.s1 ? "✓" : "·"}  ${c.s3 ? "✓" : "·"}  ${c.focus.padEnd(17)} ${c.kinds.padEnd(6)} ${c.severities.padEnd(8)} ${c.note}`,
+      `${String(c.matchId).padEnd(12)} ${c.hero.padEnd(20)} ${c.role.padEnd(5)} ${c.result}   ${String(c.deaths ?? "—").padStart(6)} ${c.bench.padEnd(5)} ${c.s1 ? "✓" : "·"}  ${c.s3 ? "✓" : "·"}  ${c.farm ? "✓" : "·"}    ${c.cs10 ? "✓" : "·"}   ${c.focus.padEnd(17)} ${c.kinds.padEnd(6)} ${c.severities.padEnd(8)} ${c.note}`,
     );
   }
 
   const s1Count = candidates.filter((c) => c.s1).length;
   const s3Count = candidates.filter((c) => c.s3).length;
+  const farmCount = candidates.filter((c) => c.farm).length;
+  const cs10Count = candidates.filter((c) => c.cs10).length;
+  const withBenchmark = candidates.filter((c) => c.bench !== "none").length;
+  const withBothBenchmarks = candidates.filter(
+    (c) => c.bench === "both",
+  ).length;
   const observationOnly = candidates.filter(
     (c) => !c.s1 && !c.s3 && c.kinds.startsWith("0C"),
   ).length;
+  const skipReasons = new Map<string, number>();
+  for (const c of candidates) {
+    if (c.kinds !== "—") continue;
+    skipReasons.set(c.note, (skipReasons.get(c.note) ?? 0) + 1);
+  }
+  const pct = (n: number, of: number): string =>
+    of === 0 ? "—" : `${((n / of) * 100).toFixed(1)}%`;
   console.log(
-    `\n${candidates.length} analyzed: ${s1Count} with a §1 lesson, ${s3Count} with a §3 lesson, ` +
-      `${observationOnly} observation-only, ${skipped} skipped. 0 vendor calls made.`,
+    [
+      "",
+      `${candidates.length} analyzed (${pooled ? "POOLED benchmarks — pre-SPEC-0009 population" : "role-aware benchmarks"}), 0 vendor calls made.`,
+      `skipped ${skipped}: ${[...skipReasons].map(([reason, n]) => `${reason} ${n}`).join(", ")}`,
+      `benchmarks present: own+higher ${withBothBenchmarks}, own only ${withBenchmark - withBothBenchmarks}, none ${candidates.length - withBenchmark}`,
+      `§1 lesson:   ${s1Count} (${pct(s1Count, candidates.length)})`,
+      `§3 lesson:   ${s3Count} (${pct(s3Count, candidates.length)}) — ${pct(s3Count, withBothBenchmarks)} of the reports that had both benchmarks`,
+      `farm:        ${farmCount} (${pct(farmCount, candidates.length)}) — ${pct(farmCount, withBenchmark)} of the reports that had a benchmark` +
+        ` [${["major", "minor", "strength"].map((s) => `${s} ${candidates.filter((c) => c.farmSeverity === s).length}`).join(", ")}]`,
+      `cs@10:       ${cs10Count} (${pct(cs10Count, candidates.length)})`,
+      `observation-only: ${observationOnly}`,
+    ].join("\n"),
   );
 } finally {
   await db.$client.end();

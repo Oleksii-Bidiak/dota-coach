@@ -54,6 +54,10 @@ const OPENDOTA_RUN_CALL_CAP = 200;
 export interface CorpusContext {
   /** Wide enough for every cohort: account, public (OpenDota) and high-mmr (ladder). */
   deps: PublicIngestDeps & HighMmrIngestDeps;
+  /** The context owns the connection; operator scripts that need to read the
+   * corpus itself (which matches, which heroes) borrow it rather than opening
+   * a second pool. */
+  db: ReturnType<typeof createDb>;
   budget: VendorCallBudget;
   metered: MeteredFetch;
   maxCalls: number;
@@ -127,6 +131,7 @@ export async function createCorpusContext(options: {
       log: options.log,
       warn: options.log,
     },
+    db,
     budget,
     metered,
     maxCalls,

@@ -5,14 +5,21 @@
  * and writes it under eval/cases/data/. Frozen payloads are never re-fetched
  * or deleted — comparability across eval runs depends on them (cases README).
  *
+ * The match payload is immutable and stays frozen forever. The two benchmark
+ * payloads are bracket AGGREGATES, not the player's game: when the query shape
+ * changes (SPEC-0009) the frozen ones stop being readable at all, and
+ * `--refresh-benchmarks` re-fetches them in place. That moves the
+ * comparability boundary — record the date in eval/cases/README.md.
+ *
  * Vendor cost: at most 2 STRATZ calls per new case (match + benchmark);
  * existing files are never re-fetched. Manual script — runs outside the api's
  * daily budget counter, so don't loop it over dozens of matches blindly.
  *
  * Usage: pnpm --filter @dotacoach/eval freeze -- --match 8879735392 --account 1088267496 [--note "..."]
+ *        pnpm --filter @dotacoach/eval freeze -- --all --refresh-benchmarks
  * Then fill in the expectations in eval/cases/{matchId}.md.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,23 +37,28 @@ function arg(name: string): string | undefined {
   return index > -1 ? process.argv[index + 1] : undefined;
 }
 
-async function main(): Promise<void> {
-  loadEnvFiles(join(HERE, ".."));
-  const matchId = Number(arg("match"));
-  const steamAccountId = Number(arg("account"));
-  if (!Number.isInteger(matchId) || !Number.isInteger(steamAccountId)) {
-    console.error(
-      "Usage: pnpm --filter @dotacoach/eval freeze -- --match <matchId> --account <steamAccountId> [--note <text>]",
-    );
-    process.exit(1);
-  }
-  const token = process.env.STRATZ_API_TOKEN;
-  if (token === undefined || token === "") {
-    console.error("STRATZ_API_TOKEN is not set (.env.local)");
-    process.exit(1);
-  }
-  const client = createStratzClient({ stratzApiToken: token });
+/** Every already-frozen case, for `--all`. */
+function frozenCases(): { matchId: number; steamAccountId: number }[] {
+  return readdirSync(CASES_DIR)
+    .filter((file) => file.endsWith(".case.json"))
+    .map((file) => {
+      const descriptor = JSON.parse(
+        readFileSync(join(CASES_DIR, file), "utf8"),
+      ) as { matchId: number; steamAccountId: number };
+      return {
+        matchId: descriptor.matchId,
+        steamAccountId: descriptor.steamAccountId,
+      };
+    })
+    .sort((a, b) => a.matchId - b.matchId);
+}
 
+async function freezeCase(
+  client: ReturnType<typeof createStratzClient>,
+  matchId: number,
+  steamAccountId: number,
+  refreshBenchmarks: boolean,
+): Promise<void> {
   // Match payload — frozen once, forever.
   const matchFile = join(DATA_DIR, `${matchId}.json`);
   let raw: unknown;
@@ -70,7 +82,7 @@ async function main(): Promise<void> {
   const benchmarkFile = join(DATA_DIR, `${matchId}.benchmark.json`);
   if (match.bracket === undefined) {
     console.warn("no bracket on this lobby — benchmark skipped");
-  } else if (existsSync(benchmarkFile)) {
+  } else if (existsSync(benchmarkFile) && !refreshBenchmarks) {
     console.log(`benchmark: already frozen, not re-fetching`);
   } else {
     const benchmarkRaw = await client.fetchHeroBenchmarkRaw(
@@ -90,7 +102,7 @@ async function main(): Promise<void> {
   const higherFile = join(DATA_DIR, `${matchId}.benchmark-higher.json`);
   if (higherBracket === undefined) {
     console.log("top pair (or no bracket) — higher benchmark skipped");
-  } else if (existsSync(higherFile)) {
+  } else if (existsSync(higherFile) && !refreshBenchmarks) {
     console.log(`higher benchmark: already frozen, not re-fetching`);
   } else {
     const higherRaw = await client.fetchHeroBenchmarkRaw(
@@ -128,6 +140,44 @@ async function main(): Promise<void> {
       `# Case ${matchId}\n\n- **Captured:** ${new Date().toISOString().slice(0, 10)}\n- **Player:** steamAccountId ${steamAccountId}, hero ${player.heroId}\n\n## Why this case exists\n\n(fill in — the player's own story is a hypothesis to check, not ground truth)\n\n## What a good report must do\n\n1. ...\n`,
     );
     console.log(`wrote ${mdFile} — fill in the expectations`);
+  }
+}
+
+async function main(): Promise<void> {
+  loadEnvFiles(join(HERE, ".."));
+  const refreshBenchmarks = process.argv.includes("--refresh-benchmarks");
+  const all = process.argv.includes("--all");
+  const cases = all
+    ? frozenCases()
+    : [
+        {
+          matchId: Number(arg("match")),
+          steamAccountId: Number(arg("account")),
+        },
+      ];
+  if (
+    cases.length === 0 ||
+    cases.some(
+      (c) =>
+        !Number.isInteger(c.matchId) || !Number.isInteger(c.steamAccountId),
+    )
+  ) {
+    console.error(
+      "Usage: pnpm --filter @dotacoach/eval freeze -- --match <matchId> --account <steamAccountId> [--note <text>]\n" +
+        "       pnpm --filter @dotacoach/eval freeze -- --all --refresh-benchmarks",
+    );
+    process.exit(1);
+  }
+  const token = process.env.STRATZ_API_TOKEN;
+  if (token === undefined || token === "") {
+    console.error("STRATZ_API_TOKEN is not set (.env.local)");
+    process.exit(1);
+  }
+  const client = createStratzClient({ stratzApiToken: token });
+
+  for (const { matchId, steamAccountId } of cases) {
+    if (all) console.log(`\n── ${matchId} ──`);
+    await freezeCase(client, matchId, steamAccountId, refreshBenchmarks);
   }
 }
 

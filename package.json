@@ -13,6 +13,7 @@
     "test:e2e": "turbo run test:e2e",
     "lint": "turbo run lint typecheck",
     "typecheck": "turbo run typecheck",
+    "benchmarks:warm": "pnpm --filter @dotacoach/api benchmarks:warm",
     "beta:stats": "pnpm --filter @dotacoach/api beta:stats",
     "corpus:ingest": "pnpm --filter @dotacoach/api corpus:ingest",
     "corpus:stats": "pnpm --filter @dotacoach/api corpus:stats",
