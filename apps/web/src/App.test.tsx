@@ -113,10 +113,10 @@ describe("App — before an account is entered", () => {
 
     expect(api.fetchRecentMatches).not.toHaveBeenCalled();
     expect(api.fetchProgress).not.toHaveBeenCalled();
-    expect(screen.queryByRole("region", { name: "Match picker" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Progress" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Вибір матчу" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Прогрес" })).toBeNull();
     expect(
-      screen.queryByRole("region", { name: "Period analysis controls" }),
+      screen.queryByRole("region", { name: "Керування аналізом періоду" }),
     ).toBeNull();
     // The account form itself is always there.
     expect(screen.getByLabelText(/Steam ID/i)).toBeInTheDocument();
@@ -135,7 +135,7 @@ describe("App — the matches query", () => {
 
     gate.resolve([match]);
     expect(
-      await screen.findByRole("region", { name: "Match picker" }),
+      await screen.findByRole("region", { name: "Вибір матчу" }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Завантажую матчі…")).toBeNull();
   });
@@ -151,7 +151,7 @@ describe("App — the matches query", () => {
 
     const alerts = await screen.findAllByRole("alert");
     expect(alerts.some((a) => a.textContent === "Профіль закритий")).toBe(true);
-    expect(screen.queryByRole("region", { name: "Match picker" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Вибір матчу" })).toBeNull();
   });
 
   it("falls back to a generic message for a non-api failure", async () => {
@@ -179,10 +179,10 @@ describe("App — the report query", () => {
     renderWithProviders(<App />);
 
     await enterAccount(user);
-    await screen.findByRole("region", { name: "Match picker" });
+    await screen.findByRole("region", { name: "Вибір матчу" });
     expect(api.requestReport).not.toHaveBeenCalled();
 
-    const picker = screen.getByRole("region", { name: "Match picker" });
+    const picker = screen.getByRole("region", { name: "Вибір матчу" });
     await user.click(within(picker).getAllByRole("button")[0]!);
     expect(screen.getByText("Аналізую матч…")).toBeInTheDocument();
 
@@ -200,7 +200,7 @@ describe("App — the report query", () => {
     renderWithProviders(<App />);
 
     await enterAccount(user);
-    const picker = await screen.findByRole("region", { name: "Match picker" });
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
     await user.click(within(picker).getAllByRole("button")[0]!);
 
     const alerts = await screen.findAllByRole("alert");
@@ -208,7 +208,7 @@ describe("App — the report query", () => {
       alerts.some((a) => a.textContent === "Денний бюджет вичерпано"),
     ).toBe(true);
     expect(
-      screen.getByRole("region", { name: "Match picker" }),
+      screen.getByRole("region", { name: "Вибір матчу" }),
     ).toBeInTheDocument();
   });
 });
@@ -223,7 +223,7 @@ describe("App — the progress query", () => {
 
     await enterAccount(user);
 
-    const section = await screen.findByRole("region", { name: "Progress" });
+    const section = await screen.findByRole("region", { name: "Прогрес" });
     expect(
       within(section)
         .getAllByRole("alert")
@@ -231,7 +231,7 @@ describe("App — the progress query", () => {
     ).toBe(true);
     // A failed progress panel must not take the report path down with it.
     expect(
-      await screen.findByRole("region", { name: "Match picker" }),
+      await screen.findByRole("region", { name: "Вибір матчу" }),
     ).toBeInTheDocument();
   });
 });
@@ -243,7 +243,7 @@ describe("App — the period query", () => {
 
     await enterAccount(user);
     const controls = await screen.findByRole("region", {
-      name: "Period analysis controls",
+      name: "Керування аналізом періоду",
     });
     expect(api.requestPeriodReport).not.toHaveBeenCalled();
     expect(
@@ -259,7 +259,7 @@ describe("App — the period query", () => {
     );
 
     expect(
-      await screen.findByRole("region", { name: "Period analysis" }),
+      await screen.findByRole("region", { name: "Аналіз періоду" }),
     ).toBeInTheDocument();
     expect(api.requestPeriodReport).toHaveBeenCalledWith(1088267496, {
       refresh: false,
@@ -278,14 +278,14 @@ describe("App — the period query", () => {
 
     await enterAccount(user);
     const controls = await screen.findByRole("region", {
-      name: "Period analysis controls",
+      name: "Керування аналізом періоду",
     });
     await user.click(
       within(controls).getByRole("button", {
         name: "Порівняти найкращий і найгірший відрізки",
       }),
     );
-    await screen.findByRole("region", { name: "Period analysis" });
+    await screen.findByRole("region", { name: "Аналіз періоду" });
 
     await user.click(
       within(controls).getByRole("button", {
@@ -302,13 +302,57 @@ describe("App — the period query", () => {
   });
 });
 
+describe("App — accessibility", () => {
+  it("announces every wait instead of only drawing it", async () => {
+    const gate = deferred<MatchSummary[]>();
+    vi.mocked(api.fetchRecentMatches).mockReturnValue(gate.promise);
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+
+    // A silent spinner is a blank screen to a screen-reader user.
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Завантажую матчі…");
+    expect(status).toHaveAttribute("aria-live", "polite");
+    gate.resolve([match]);
+  });
+
+  it("names its landmarks in the reader’s language, not in English", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    await enterAccount(user);
+    expect(
+      await screen.findByRole("region", { name: "Вибір матчу" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "eng" }));
+
+    expect(
+      await screen.findByRole("region", { name: "Match picker" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Вибір матчу" })).toBeNull();
+  });
+
+  it("keeps <html lang> on the language actually being read", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    // index.html ships lang="en" and the product default is Ukrainian.
+    expect(document.documentElement.lang).toBe("uk");
+    await user.click(screen.getByRole("button", { name: "eng" }));
+    expect(document.documentElement.lang).toBe("en");
+  });
+});
+
 describe("App — the locale toggle", () => {
   it("flips the chrome and re-requests the report in the new language", async () => {
     const user = userEvent.setup();
     renderWithProviders(<App />);
 
     await enterAccount(user);
-    const picker = await screen.findByRole("region", { name: "Match picker" });
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
     await user.click(within(picker).getAllByRole("button")[0]!);
     await screen.findByText("Сильна економіка на лінії");
 

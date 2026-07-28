@@ -50,17 +50,32 @@ describe("SteamIdForm", () => {
     expect(onSubmit).toHaveBeenCalledWith(86745912);
   });
 
-  it("says nothing about why a value was rejected (today's behaviour)", async () => {
-    // Pinned deliberately: the only feedback is a disabled button — no
-    // message, no aria-invalid, no aria-describedby. That is a gap, and it is
-    // step C's to fix. This test exists so the fix is a visible change here.
+  it("says why a value was rejected, and says it with the field", async () => {
     const user = userEvent.setup();
     render(<SteamIdForm onSubmit={vi.fn()} />);
 
     await user.type(field(), "abc");
 
+    const error = screen.getByRole("alert");
+    expect(error).toHaveTextContent(/Steam ID/);
+    expect(field()).toHaveAttribute("aria-invalid", "true");
+    // Described BY the error, not merely near it — otherwise a screen reader
+    // reads the field and never mentions what is wrong with it.
+    expect(field()).toHaveAttribute("aria-describedby", error.id);
+  });
+
+  it("stays quiet until something has actually been typed", async () => {
+    const user = userEvent.setup();
+    render(<SteamIdForm onSubmit={vi.fn()} />);
+
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(field()).not.toHaveAttribute("aria-invalid");
-    expect(field()).not.toHaveAttribute("aria-describedby");
+    expect(field()).toHaveAttribute("aria-invalid", "false");
+
+    await user.type(field(), "abc");
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+
+    // Clearing it is not a mistake either — the error goes away.
+    await user.clear(field());
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

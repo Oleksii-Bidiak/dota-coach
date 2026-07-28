@@ -25,9 +25,11 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
         )
       )}
 
-      {progress.statDeltas.length > 0 && (
-        <Card padding="md">
-          <SectionHeading level="sub">{t.dynamics}</SectionHeading>
+      <Card padding="md">
+        <SectionHeading level="sub">{t.dynamics}</SectionHeading>
+        {progress.statDeltas.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-400">{t.emptyDeltas}</p>
+        ) : (
           <ul className="mt-2 flex flex-col gap-1">
             {progress.statDeltas.map((delta) => (
               <li key={delta.metricId} className="text-sm text-slate-300">
@@ -35,8 +37,8 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
               </li>
             ))}
           </ul>
-        </Card>
-      )}
+        )}
+      </Card>
 
       {progress.deathPatterns !== undefined && (
         <Card padding="md">

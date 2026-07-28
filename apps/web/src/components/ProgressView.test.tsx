@@ -66,3 +66,14 @@ describe("ProgressView — cross-match death patterns (SPEC-0005 §4)", () => {
     expect(screen.queryByText(/смертей до 15:00/)).toBeNull();
   });
 });
+
+describe("ProgressView with no movement yet", () => {
+  it("explains the empty trend block instead of hiding it", () => {
+    // Hiding the block entirely made "no data yet" and "feature missing"
+    // look identical.
+    render(<ProgressView progress={baseProgress} />);
+    expect(
+      screen.getByText(/Поки замало збережених ігор, щоб показати динаміку/),
+    ).toBeInTheDocument();
+  });
+});

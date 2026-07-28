@@ -48,7 +48,7 @@ const report = (overrides: Partial<PeriodReport> = {}): PeriodReport => ({
 describe("PeriodReportView", () => {
   it("shows both windows with their winrate and win–loss split", () => {
     render(<PeriodReportView report={report()} />);
-    const section = screen.getByRole("region", { name: "Period analysis" });
+    const section = screen.getByRole("region", { name: "Аналіз періоду" });
 
     expect(within(section).getByText("73%")).toBeInTheDocument();
     expect(within(section).getByText("(11–4)")).toBeInTheDocument();
@@ -104,6 +104,10 @@ describe("PeriodReportView", () => {
   it("renders a report with no findings without inventing rows", () => {
     render(<PeriodReportView report={report({ findings: [] })} />);
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    // Silence looks like breakage; say plainly that nothing separated them.
+    expect(
+      screen.getByText(/Жодна звичка не відрізнила два відрізки/),
+    ).toBeInTheDocument();
     // The focus still ships — it is not derived from the findings list.
     expect(
       screen.getByText("Не більше 4 ігор поспіль за сесію наступні два тижні."),

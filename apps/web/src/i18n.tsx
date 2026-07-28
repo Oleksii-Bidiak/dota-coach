@@ -8,6 +8,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -66,6 +67,24 @@ export interface UiStrings {
   feedbackSending: string;
   feedbackThanks: string;
   feedbackError: string;
+  /**
+   * Landmark and control names read by screen readers. They used to be English
+   * literals in the JSX while the visible copy was Ukrainian, which left
+   * screen-reader users on a different language from everyone else.
+   */
+  regionMatchPicker: string;
+  regionProgress: string;
+  regionPeriodControls: string;
+  regionPeriodReport: string;
+  regionCoachReport: string;
+  listRecentMatches: string;
+  localeSwitch: string;
+  /** Why a Steam id was rejected — the form used to only dim its button. */
+  steamIdInvalid: string;
+  /** Nothing to show, said once and plainly. */
+  emptyInsights: string;
+  emptyFindings: string;
+  emptyDeltas: string;
 }
 
 const en: UiStrings = {
@@ -129,6 +148,19 @@ const en: UiStrings = {
   feedbackSending: "Sending…",
   feedbackThanks: "Thank you! Every note shapes what gets built next.",
   feedbackError: "Couldn't send — your text is kept, try again.",
+  regionMatchPicker: "Match picker",
+  regionProgress: "Progress",
+  regionPeriodControls: "Period analysis controls",
+  regionPeriodReport: "Period analysis",
+  regionCoachReport: "Coach report",
+  listRecentMatches: "Recent ranked matches",
+  localeSwitch: "Language",
+  steamIdInvalid:
+    "That is not a Steam ID we recognise. Paste a Steam32 or Steam64 id, or a profile link.",
+  emptyInsights: "Nothing in this match stood out enough to write down.",
+  emptyFindings:
+    "No habit separated the two stretches — the numbers were too close to call.",
+  emptyDeltas: "Not enough stored games yet to show movement.",
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -194,6 +226,19 @@ const uk: UiStrings = {
   feedbackSending: "Надсилаю…",
   feedbackThanks: "Дякую! Кожен відгук впливає на те, що буде далі.",
   feedbackError: "Не вдалося надіслати — текст збережено, спробуй ще раз.",
+  regionMatchPicker: "Вибір матчу",
+  regionProgress: "Прогрес",
+  regionPeriodControls: "Керування аналізом періоду",
+  regionPeriodReport: "Аналіз періоду",
+  regionCoachReport: "Звіт коуча",
+  listRecentMatches: "Останні рейтингові матчі",
+  localeSwitch: "Мова",
+  steamIdInvalid:
+    "Це не схоже на Steam ID. Встав Steam32 чи Steam64 id або посилання на профіль.",
+  emptyInsights: "У цьому матчі не знайшлося нічого, що варто записати.",
+  emptyFindings:
+    "Жодна звичка не відрізнила два відрізки — числа надто близькі, щоб робити висновок.",
+  emptyDeltas: "Поки замало збережених ігор, щоб показати динаміку.",
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };
@@ -231,6 +276,13 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       // Private-mode storage failures just cost persistence, not the toggle.
     }
   }, []);
+  // index.html ships `lang="en"` and the product default is Ukrainian, so
+  // without this a screen reader reads every Ukrainian sentence with English
+  // pronunciation rules, and translation tools offer to translate the page
+  // into the language it is already in.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
   return (
     <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>

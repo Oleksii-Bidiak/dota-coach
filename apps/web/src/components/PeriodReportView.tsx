@@ -73,7 +73,10 @@ function FindingRow({ finding }: { finding: PeriodFinding }) {
 export function PeriodReportView({ report }: { report: PeriodReport }) {
   const t = useUiStrings();
   return (
-    <section aria-label="Period analysis" className="flex flex-col gap-4">
+    <section
+      aria-label={t.regionPeriodReport}
+      className="flex flex-col gap-4"
+    >
       <header>
         <SectionHeading>{t.periodHeading(report.historyGames)}</SectionHeading>
       </header>
@@ -83,11 +86,15 @@ export function PeriodReportView({ report }: { report: PeriodReport }) {
         <WindowCard window={report.worst} />
       </div>
 
-      <ul className="flex flex-col gap-3">
-        {report.findings.map((finding) => (
-          <FindingRow key={finding.factor} finding={finding} />
-        ))}
-      </ul>
+      {report.findings.length === 0 ? (
+        <p className="text-sm text-slate-400">{t.emptyFindings}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {report.findings.map((finding) => (
+            <FindingRow key={finding.factor} finding={finding} />
+          ))}
+        </ul>
+      )}
 
       <Card tone="attention" padding="md">
         <p className="text-xs uppercase tracking-wide text-amber-500">

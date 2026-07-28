@@ -95,3 +95,15 @@ describe("ReportView — observation vs coaching cards (SPEC-0003)", () => {
     }
   });
 });
+
+describe("ReportView with nothing to report", () => {
+  it("says so rather than rendering an empty list", () => {
+    // A report can honestly have nothing to say (SPEC-0003: silence beats
+    // padding). A blank panel reads as a broken app; a sentence does not.
+    render(<ReportView report={{ ...report, insights: [] }} />);
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(
+      screen.getByText(/не знайшлося нічого, що варто записати/),
+    ).toBeInTheDocument();
+  });
+});

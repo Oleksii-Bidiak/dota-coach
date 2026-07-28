@@ -1,6 +1,6 @@
 import { Button, SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import {
   ApiError,
@@ -30,13 +30,27 @@ function ErrorNote({ error }: { error: unknown }) {
   );
 }
 
+/**
+ * A wait the app is doing, announced rather than only drawn. A polite live
+ * region is what makes a screen reader say "Analyzing the match…" instead of
+ * going quiet until the report appears.
+ */
+function Loading({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" aria-live="polite" className="text-slate-400">
+      {children}
+    </p>
+  );
+}
+
 /** УКР/ENG switch — chrome flips instantly, report text keeps its language. */
 function LocaleToggle() {
+  const t = useUiStrings();
   const { locale, setLocale } = useLocale();
   return (
     <div
       role="group"
-      aria-label="Мова / Language"
+      aria-label={t.localeSwitch}
       className="flex gap-1 rounded-lg border border-slate-700 p-0.5 text-xs font-semibold"
     >
       {(["uk", "en"] as const).map((option) => (
@@ -114,7 +128,7 @@ function AppContent() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-slate-100">
-      <header className="flex items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">DotaCoach</h1>
           <p className="mt-1 text-slate-400">{t.tagline}</p>
@@ -131,11 +145,12 @@ function AppContent() {
       />
 
       {matches.isError && <ErrorNote error={matches.error} />}
-      {matches.isLoading && (
-        <p className="text-slate-400">{t.loadingMatches}</p>
-      )}
+      {matches.isLoading && <Loading>{t.loadingMatches}</Loading>}
       {matches.isSuccess && (
-        <section aria-label="Match picker" className="flex flex-col gap-3">
+        <section
+          aria-label={t.regionMatchPicker}
+          className="flex flex-col gap-3"
+        >
           <SectionHeading>{t.pickMatch}</SectionHeading>
           <MatchList
             matches={matches.data}
@@ -147,30 +162,28 @@ function AppContent() {
 
       {steamAccountId !== null && (
         <section
-          aria-label="Progress"
+          aria-label={t.regionProgress}
           className="flex flex-col gap-3 border-t border-slate-800 pt-6"
         >
           <SectionHeading>{t.progressHeading}</SectionHeading>
           {progress.isError && <ErrorNote error={progress.error} />}
-          {progress.isLoading && (
-            <p className="text-slate-400">{t.progressLoading}</p>
-          )}
+          {progress.isLoading && <Loading>{t.progressLoading}</Loading>}
           {progress.isSuccess && <ProgressView progress={progress.data} />}
         </section>
       )}
 
       {report.isError && <ErrorNote error={report.error} />}
       {report.isLoading && selectedMatchId !== null && (
-        <p className="text-slate-400">{t.analyzingMatch}</p>
+        <Loading>{t.analyzingMatch}</Loading>
       )}
       {report.isSuccess && <ReportView report={report.data} />}
 
       {steamAccountId !== null && (
         <section
-          aria-label="Period analysis controls"
+          aria-label={t.regionPeriodControls}
           className="flex flex-col gap-3 border-t border-slate-800 pt-6"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               onClick={() =>
                 setPeriodRun((prev) => ({
@@ -197,9 +210,7 @@ function AppContent() {
             )}
           </div>
           {period.isError && <ErrorNote error={period.error} />}
-          {period.isLoading && (
-            <p className="text-slate-400">{t.periodLoading}</p>
-          )}
+          {period.isLoading && <Loading>{t.periodLoading}</Loading>}
           {period.isSuccess && <PeriodReportView report={period.data} />}
         </section>
       )}

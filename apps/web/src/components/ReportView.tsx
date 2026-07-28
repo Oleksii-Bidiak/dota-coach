@@ -56,7 +56,7 @@ function InsightCard({ insight }: { insight: CoachInsight }) {
 export function ReportView({ report }: { report: Report }) {
   const t = useUiStrings();
   return (
-    <section aria-label="Coach report" className="flex flex-col gap-4">
+    <section aria-label={t.regionCoachReport} className="flex flex-col gap-4">
       <header>
         <h2 className="text-lg font-semibold text-slate-100">
           {t.matchHeader(report.matchId, report.role, report.bracket)}
@@ -66,11 +66,15 @@ export function ReportView({ report }: { report: Report }) {
       {report.focusProgress !== undefined && (
         <FocusProgressCard progress={report.focusProgress} />
       )}
-      <ul className="flex flex-col gap-3">
-        {report.insights.map((insight) => (
-          <InsightCard key={insight.id} insight={insight} />
-        ))}
-      </ul>
+      {report.insights.length === 0 ? (
+        <p className="text-sm text-slate-400">{t.emptyInsights}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {report.insights.map((insight) => (
+            <InsightCard key={insight.id} insight={insight} />
+          ))}
+        </ul>
+      )}
       {report.focus !== undefined && (
         <aside className="rounded-lg border border-emerald-700 bg-emerald-950/40 p-4">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-emerald-300">
