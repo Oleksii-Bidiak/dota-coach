@@ -340,6 +340,45 @@ describe("POST /api/reports", () => {
     }
   });
 
+  /** The report player is POSITION_1 (see rawStratzPlayer). */
+  function benchmarkWithPos1(deathsAt35: number, matchCount: number) {
+    return benchmarkPayload(
+      { csAt35: 220, deathsAt35: 7, matchCount: 4000 },
+      { roleSeries: { POSITION_1: { csAt35: 260, deathsAt35, matchCount } } },
+    );
+  }
+
+  async function deathsBenchmarkFor(payload: unknown) {
+    const { app } = makeApp(
+      fakeClient({
+        fetchHeroBenchmarkRaw: vi.fn(
+          async (_heroId: number, bracket: string) =>
+            bracket === "divine" ? rawHigherBenchmark : payload,
+        ),
+      }),
+    );
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+    });
+    const { report } = response.json();
+    return (
+      report.insights as { id: string; metric?: { benchmark: number } }[]
+    ).find((insight) => insight.id === "macro.deaths")?.metric?.benchmark;
+  }
+
+  it("reads the benchmark against the player's own role (SPEC-0009)", async () => {
+    // One payload, two populations: pos1 averages 4 deaths by 35:00 while the
+    // all-roles pool averages 7. A pos1 player must be measured against pos1.
+    expect(await deathsBenchmarkFor(benchmarkWithPos1(4, 900))).toBe(4);
+  });
+
+  it("falls back to the pooled series when the role pool is too thin", async () => {
+    // 40 games is below ROLE_MIN_SAMPLE — the pooled number is used instead,
+    // which is exactly the number this report shipped before SPEC-0009.
+    expect(await deathsBenchmarkFor(benchmarkWithPos1(4, 40))).toBe(7);
+  });
+
   it("validates the body at the boundary", async () => {
     const { app } = makeApp();
     const response = await post(app, { steamAccountId: "abc" });

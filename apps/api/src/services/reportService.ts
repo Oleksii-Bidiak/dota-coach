@@ -12,6 +12,7 @@ import {
   type Match,
   type NarrativeRequest,
   type Report,
+  type Role,
 } from "@dotacoach/core";
 import {
   DotaClientError,
@@ -316,7 +317,7 @@ async function loadBenchmarkForPlayer(
 ): Promise<HeroBenchmark | undefined> {
   const player = match.players.find((p) => p.steamAccountId === steamAccountId);
   if (player === undefined || match.bracket === undefined) return undefined;
-  return loadBenchmark(deps, player.heroId, match.bracket);
+  return loadBenchmark(deps, player.heroId, match.bracket, player.role);
 }
 
 /**
@@ -325,6 +326,9 @@ async function loadBenchmarkForPlayer(
  * loaded sequentially AFTER it — never burst-parallel against the free API.
  * Absent for top-pair players (bracketPairUp → undefined) and on any vendor
  * failure: the lesson source then stays silent.
+ *
+ * Resolved against the SAME role as the own-pair benchmark: §3 compares two
+ * populations and they have to be the same kind of population (SPEC-0009 §E).
  */
 async function loadHigherBenchmarkForPlayer(
   deps: ReportDeps,
@@ -335,13 +339,20 @@ async function loadHigherBenchmarkForPlayer(
   if (player === undefined || match.bracket === undefined) return undefined;
   const higher = bracketPairUp(match.bracket);
   if (higher === undefined) return undefined;
-  return loadBenchmark(deps, player.heroId, higher);
+  return loadBenchmark(deps, player.heroId, higher, player.role);
 }
 
+/**
+ * Cache-first, then vendor. `role` selects which series the CACHED payload is
+ * read as (SPEC-0009) — it is not part of the cache key, because one payload
+ * carries every position plus the pooled series. So a role change costs no
+ * extra call, and the cache stays keyed by (hero, bracket).
+ */
 async function loadBenchmark(
   deps: ReportDeps,
   heroId: number,
   bracket: Bracket,
+  role: Role | undefined,
 ): Promise<HeroBenchmark | undefined> {
   try {
     let raw = await deps.cache.getBenchmark(
@@ -353,7 +364,7 @@ async function loadBenchmark(
       raw = await deps.dotaClient.fetchHeroBenchmarkRaw(heroId, bracket);
       await deps.cache.putBenchmark(heroId, bracket, raw);
     }
-    return mapStratzHeroBenchmark(raw, heroId, bracket);
+    return mapStratzHeroBenchmark(raw, heroId, bracket, role);
   } catch (error) {
     if (error instanceof DotaClientError) {
       deps.warn?.(
