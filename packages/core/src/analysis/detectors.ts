@@ -287,7 +287,6 @@ export const farmSpeed: Detector = (player, ctx) => {
   };
 };
 
-
 /**
  * Deaths up to `minute`, or undefined when we cannot know them honestly.
  * Exact from `deathTimes`; without it the whole-game total is only usable when
@@ -316,10 +315,16 @@ export const deathsTotal: Detector = (player, ctx) => {
   );
   if (delta === undefined) return undefined;
   const m = detectorMessages[ctx.locale ?? "en"];
+  // A deficit inside the window stands whatever came later — 10 deaths by
+  // 35:00 is already 10. Praise does not: a game whose losing fight happened
+  // at 41:00 must never be called clean because the first 35 minutes were.
+  // Praise only what the window can see in full.
+  const canPraise = deaths === player.deaths;
   let severity: CoachInsight["severity"];
   if (delta.deltaPct >= 40) severity = "major";
   else if (delta.deltaPct >= 20) severity = "minor";
-  else if (delta.deltaPct <= -25 && deaths <= 6) severity = "strength";
+  else if (delta.deltaPct <= -25 && deaths <= 6 && canPraise)
+    severity = "strength";
   else return undefined;
   const bench = Math.round(delta.benchmark);
   const clock = formatMatchClock(minute * 60);
@@ -344,7 +349,13 @@ export const deathsTotal: Detector = (player, ctx) => {
       kind: lesson === undefined ? "observation" : "coaching",
       title:
         severity === "strength" ? m.deathsTitleStrength : m.deathsTitleDeficit,
-      evidence: m.deathsEvidence(deaths, bench, ctx.bracket, clock),
+      evidence: m.deathsEvidence(
+        deaths,
+        bench,
+        ctx.bracket,
+        clock,
+        player.deaths,
+      ),
       metric: { value: deaths, benchmark: bench, unit: "deaths" },
       lesson,
       // Only the deaths the evidence actually counted.

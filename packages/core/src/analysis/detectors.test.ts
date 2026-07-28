@@ -189,7 +189,6 @@ describe("farmSpeed", () => {
       farmSpeed(makePlayer(), makeCtx({ benchmark: undefined })),
     ).toBeUndefined();
   });
-
 });
 
 describe("deathsTotal", () => {
@@ -261,6 +260,47 @@ describe("deathsTotal", () => {
     const finding = deathsTotal(makePlayerWithDeaths(10), makeCtx());
     expect(finding?.insight.kind).toBe("observation");
     expect(finding?.insight.lesson).toBeUndefined();
+  });
+
+  it("names the whole-game total when the window did not see it all", () => {
+    // The player checks the report against a scoreboard showing 11 deaths;
+    // evidence that only says "9" reads as a broken tool.
+    const finding = deathsTotal(
+      makePlayer({
+        deaths: 11,
+        deathTimes: [
+          250, 380, 545, 700, 900, 1100, 1300, 1500, 2090, 2400, 2600,
+        ],
+      }),
+      makeCtx(),
+    );
+    expect(finding?.insight.evidence).toContain("9 deaths by 35:00");
+    expect(finding?.insight.evidence).toContain("11 in the full game");
+    // A game that ends inside the window says it once, not twice.
+    expect(
+      deathsTotal(makePlayerWithDeaths(10), makeCtx())?.insight.evidence,
+    ).not.toContain("full game");
+  });
+
+  it("never praises a game whose deaths continued past the window", () => {
+    // Two deaths by 35:00 beats the 7-death average by far — but this player
+    // died four more times losing the game at 41:00. Calling that clean is
+    // the false praise the analysis-quality rule exists to prevent.
+    const lateCollapse = deathsTotal(
+      makePlayer({
+        deaths: 6,
+        deathTimes: [400, 1200, 2200, 2350, 2420, 2480],
+      }),
+      makeCtx(),
+    );
+    expect(lateCollapse).toBeUndefined();
+    // The same three deaths, all inside the window, stay a strength.
+    expect(
+      deathsTotal(
+        makePlayer({ deaths: 3, deathTimes: [400, 1200, 2000] }),
+        makeCtx(),
+      )?.insight.severity,
+    ).toBe("strength");
   });
 });
 

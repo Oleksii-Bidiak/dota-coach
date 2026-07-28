@@ -54,12 +54,19 @@ export interface DetectorMessages {
   ) => string;
   deathsTitleStrength: string;
   deathsTitleDeficit: string;
-  /** `clock` names the window both numbers were read at (SPEC-0009). */
+  /**
+   * `clock` names the window both numbers were read at (SPEC-0009).
+   * `total` is the whole-game count, printed only when it differs — the
+   * player checks the report against a scoreboard that shows the total, so a
+   * windowed number alone reads as wrong (analysis-quality: a finding a
+   * player can't verify against their own game is a bug).
+   */
   deathsEvidence: (
     deaths: number,
     bench: number,
     bracket: string,
     clock: string,
+    total: number,
   ) => string;
   deathsFocus: (bench: number, clock: string) => string;
   killParticipationTitleStrength: string;
@@ -113,8 +120,9 @@ const en: DetectorMessages = {
     `(${role === undefined ? "all roles, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
   deathsTitleStrength: "You gave the enemy very little",
   deathsTitleDeficit: "Deaths fed the enemy's tempo",
-  deathsEvidence: (deaths, bench, bracket, clock) =>
-    `${deaths} deaths by ${clock} vs ~${bench} average for ${bracket} on this hero.`,
+  deathsEvidence: (deaths, bench, bracket, clock, total) =>
+    `${deaths} deaths by ${clock} vs ~${bench} average for ${bracket} on this hero` +
+    `${total === deaths ? "" : ` (${total} in the full game)`}.`,
   deathsFocus: (bench, clock) =>
     `Keep it to at most ${bench} deaths by ${clock} next game.`,
   killParticipationTitleStrength: "You were in the fights that mattered",
@@ -168,8 +176,9 @@ const uk: DetectorMessages = {
     `(${role === undefined ? "усі ролі, " : ""}n=${sample}, ${signed(deltaPct)}%).`,
   deathsTitleStrength: "Ти віддав ворогу дуже мало",
   deathsTitleDeficit: "Смерті годували темп ворога",
-  deathsEvidence: (deaths, bench, bracket, clock) =>
-    `${deaths} ${deathsUk(deaths)} до ${clock} проти ~${bench} у середньому для ${bracket} на цьому герої.`,
+  deathsEvidence: (deaths, bench, bracket, clock, total) =>
+    `${deaths} ${deathsUk(deaths)} до ${clock} проти ~${bench} у середньому для ${bracket} на цьому герої` +
+    `${total === deaths ? "" : ` (${total} за всю гру)`}.`,
   deathsFocus: (bench, clock) =>
     `Щонайбільше ${bench} ${deathsUk(bench)} до ${clock} наступної гри.`,
   killParticipationTitleStrength: "Ти був у файтах, які вирішували",

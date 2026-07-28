@@ -180,6 +180,29 @@ thresholds, with a code comment asking for exactly this. New behaviour:
   role-filtered pool against an all-roles pool would put two different
   populations in one sentence.
 
+### §F Windowing must not launder a bad game (added 2026-07-28 after eval)
+
+Found by the re-frozen eval set, not by design: scoping the player's deaths to
+`comparisonMinute` also scopes what the report can SEE. Case 8900814909 (pos1
+Legend, 45-minute loss) came out as **«Ти віддав ворогу дуже мало — 2 смерті до
+35:00 проти ~4»**, a strength, while the player actually died 6 times and lost
+the game on high ground without buyback. Every number was true; the insight was
+false.
+
+Two rules, and they are deliberately asymmetric:
+
+- **A deficit may be windowed; praise may not.** 10 deaths by 35:00 is already
+  10 whatever came later, so a deficit stands. A low count is a claim about the
+  game that later minutes can refute, so `severity: "strength"` requires the
+  window to contain every death (`deathsUpToMinute === player.deaths`).
+- **Evidence names the whole-game total whenever it differs** from the windowed
+  count: `9 смертей до 35:00 … (11 за всю гру)`. The player checks the report
+  against a scoreboard that shows the total — a windowed number alone reads as
+  a broken tool, which the analysis-quality rule calls a bug outright.
+
+This applies to deaths only. A high last-hit count at 35:00 cannot be refuted by
+what happens at 40:00, so §C keeps its window with no extra guard.
+
 ### Evidence wording (both locales)
 
 Every benchmark sentence names the timestamp, marks the aggregate with `~`,
