@@ -1,83 +1,76 @@
 {
-  "label": "2026-07-28-07-01-57",
-  "ranAt": "2026-07-28T07:05:56.405Z",
-  "avg": 3.483333333333334,
-  "overallPass": false,
+  "label": "2026-07-28-07-23-27",
+  "ranAt": "2026-07-28T07:26:20.827Z",
+  "avg": 3.5083333333333333,
+  "overallPass": true,
   "results": [
     {
       "matchId": 8215687652,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": false,
-        "failures": [
-          "insight \"macro.deaths\" is observation, expected coaching"
-        ]
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 3,
-        "usefulness": 2,
-        "tone": 4,
-        "groundedness": 3
-      },
-      "weightedScore": 3.1999999999999993,
-      "judgeNote": "The report correctly identifies specific death timestamps and enemy mechanics but fails to address the critical data-coverage gap (missing IMP) noted in the case context, leading to an incomplete analysis of why the player's performance metrics are unreliable for this specific match."
-    },
-    {
-      "matchId": 8576582862,
       "narrativeSource": "llm",
       "hard": {
         "passed": true,
         "failures": []
       },
       "judgeScores": {
-        "specificity": 5,
-        "correctness": 5,
+        "specificity": 4,
+        "correctness": 3,
         "usefulness": 4,
-        "tone": 5,
+        "tone": 4,
+        "groundedness": 2
+      },
+      "weightedScore": 3.4999999999999996,
+      "judgeNote": "The report fails groundedness by ignoring the critical 'known real issues' (the specific LC matchup nuance about Duel/Overwhelming Odds and the lack of IMP data), instead presenting generic advice that contradicts the provided case notes."
+    },
+    {
+      "matchId": 8576582862,
+      "narrativeSource": "template",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 5,
+        "correctness": 4,
+        "usefulness": 5,
+        "tone": 4,
         "groundedness": 5
       },
-      "weightedScore": 4.8,
-      "judgeNote": "The report excels by grounding its coaching advice in specific match events (Windranger rotations, tree positioning) rather than generic platitudes, while correctly identifying the single actionable failure point despite the overall win."
+      "weightedScore": 4.6000000000000005,
+      "judgeNote": "The report excels by grounding every insight in specific timestamps and mechanics rather than generic praise, though it slightly underplays the 'clean game' context which makes the identified lessons feel even more critical."
     },
     {
       "matchId": 8714787112,
       "narrativeSource": "llm",
       "hard": {
-        "passed": false,
-        "failures": [
-          "insight \"macro.deaths\" is coaching, expected observation",
-          "focus {\"text\":\"Щонайбільше 5 смертей до 35:00 наступної гри.\",\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":5,\"insightId\":\"macro.deaths\"} != expected {\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":6,\"insightId\":\"macro.deaths\"}"
-        ]
+        "passed": true,
+        "failures": []
       },
       "judgeScores": {
         "specificity": 4,
-        "correctness": 3,
+        "correctness": 2,
         "usefulness": 3,
         "tone": 4,
         "groundedness": 2
       },
-      "weightedScore": 3.3,
-      "judgeNote": "The report fails groundedness by hallucinating a '179 last hits at 35:00' metric that is not provided in the input data and does not match the player's own hypothesis about lane issues."
+      "weightedScore": 3,
+      "judgeNote": "The report fails correctness and groundedness by hallucinating a 'Crusader+Archon' bracket comparison for the player's stats, inventing specific benchmark numbers (e.g., 227 CS) that contradict the provided match context data, while ignoring the explicit instruction to reward reports that confirm or refute the player's hypothesis rather than blindly agreeing with it."
     },
     {
       "matchId": 8842816425,
       "narrativeSource": "llm",
       "hard": {
-        "passed": false,
-        "failures": [
-          "expected insight \"laning.last-hits\" missing from the report"
-        ]
+        "passed": true,
+        "failures": []
       },
       "judgeScores": {
         "specificity": 4,
-        "correctness": 3,
-        "usefulness": 2,
-        "tone": 3,
+        "correctness": 2,
+        "usefulness": 3,
+        "tone": 4,
         "groundedness": 2
       },
       "weightedScore": 3,
-      "judgeNote": "The report fails to address the critical 'first blood' death at 0:00 and misrepresents laning deaths as a timing issue rather than an immediate threat, while also incorrectly attributing low kill participation to being out of game instead of acknowledging the early exit."
+      "judgeNote": "The report fails correctness and groundedness by hallucinating a '6 deaths' benchmark for the hero (actual data shows 10) and inventing a '6ish last hits' deficit where none exists, while also ignoring the critical fact that the player was already dead before the main game started."
     },
     {
       "matchId": 8865035960,
@@ -91,130 +84,30 @@
         "correctness": 3,
         "usefulness": 2,
         "tone": 3,
-        "groundedness": 3
+        "groundedness": 2
       },
-      "weightedScore": 3.0999999999999996,
-      "judgeNote": "The report correctly identifies specific match events but fails to surface the critical 'known real issues' regarding the regression of gating logic (treating multi-hero deaths as a coaching lesson instead of an observation) and uses inaccurate benchmark comparisons that contradict the provided case notes."
+      "weightedScore": 3,
+      "judgeNote": "The report fails to surface the critical 'regression' issue regarding the lack of a §2 card for early deaths, instead presenting them as generic observations and missing the specific benchmark comparison for Legend+Ancient deaths provided in the case notes."
     },
     {
       "matchId": 8879735392,
       "narrativeSource": "llm",
       "hard": {
-        "passed": false,
-        "failures": [
-          "focus {\"text\":\"Щонайбільше 6 смертей до 35:00 наступної гри.\",\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":6,\"insightId\":\"macro.deaths\"} != expected {\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":5,\"insightId\":\"macro.deaths\"}"
-        ]
+        "passed": true,
+        "failures": []
       },
       "judgeScores": {
         "specificity": 4,
-        "correctness": 3,
-        "usefulness": 2,
+        "correctness": 2,
+        "usefulness": 3,
         "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 3.0999999999999996,
-      "judgeNote": "The report fails to surface critical known issues (9 deaths vs ~5, missing rotation patterns) and invents a generic 'data coverage' insight while omitting the specific 10:00 last-hit stat in the narrative."
-    },
-    {
-      "matchId": 8890274107,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": false,
-        "failures": [
-          "focus {\"text\":\"Щонайбільше 5 смертей до 24:00 наступної гри.\",\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":5,\"insightId\":\"macro.deaths\"} != expected {\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":7,\"insightId\":\"macro.deaths\"}"
-        ]
-      },
-      "judgeScores": {
-        "specificity": 5,
-        "correctness": 4,
-        "usefulness": 5,
-        "tone": 4,
-        "groundedness": 4
-      },
-      "weightedScore": 4.500000000000001,
-      "judgeNote": "The report excels by converting vague 'draft issues' into a concrete, timestamped counter-strategy against the specific threat (Ember) while correctly identifying vision as a hidden strength."
-    },
-    {
-      "matchId": 8898385147,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": false,
-        "failures": [
-          "focus {\"text\":\"Щонайбільше 7 смертей до 35:00 наступної гри.\",\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":7,\"insightId\":\"macro.deaths\"} != expected {\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":6,\"insightId\":\"macro.deaths\"}"
-        ]
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 3,
-        "usefulness": 2,
-        "tone": 3,
-        "groundedness": 3
-      },
-      "weightedScore": 3.0999999999999996,
-      "judgeNote": "The report fails to surface the critical known issue of 48 last-hits at 10:00 (a major strength) and incorrectly attributes the player's low farm speed to a bracket gap rather than acknowledging the strong enemy laning that forced it, while also hallucinating specific death timestamps for the 'mid' phase insight."
-    },
-    {
-      "matchId": 8900814909,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": false,
-        "failures": [
-          "insight count 3 outside 4-7",
-          "expected insight \"macro.deaths\" missing from the report",
-          "focus {\"text\":\"Знову лайнінг без жодної смерті наступної гри — утримай власний стандарт.\",\"metricId\":\"laningDeaths\",\"comparator\":\"<=\",\"target\":0,\"insightId\":\"laning.deaths\"} != expected {\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":4,\"insightId\":\"macro.deaths\"}"
-        ]
-      },
-      "judgeScores": {
-        "specificity": 2,
-        "correctness": 3,
-        "usefulness": 2,
-        "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 2.5,
-      "judgeNote": "The report fails to address the player's specific memory of dying at high ground and missing buyback, instead offering generic praise for laning that ignores the match loss context."
-    },
-    {
-      "matchId": 8900951296,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": false,
-        "failures": [
-          "focus {\"text\":\"Щонайбільше 8 смертей до 35:00 наступної гри.\",\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":8,\"insightId\":\"macro.deaths\"} != expected {\"metricId\":\"deaths\",\"comparator\":\"<=\",\"target\":7,\"insightId\":\"macro.deaths\"}"
-        ]
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 3,
-        "usefulness": 4,
-        "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 3.4999999999999996,
-      "judgeNote": "The report fails the groundedness rubric by inventing a specific 'Telekinesis + Fade Bolt' combo mechanism for deaths that occurred before §2, contradicting the known issue that these were mere facts without a defined mechanism until the match-up card was issued."
-    },
-    {
-      "matchId": 8901170402,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": false,
-        "failures": [
-          "insight count 3 outside 4-7",
-          "expected insight \"macro.deaths\" missing from the report"
-        ]
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 3,
-        "usefulness": 2,
-        "tone": 3,
         "groundedness": 2
       },
       "weightedScore": 3,
-      "judgeNote": "The report fails to address the critical 'honest-focus' issue (lack of measurable goals) and treats a 6-death performance as purely positive without noting it exceeds average, missing the opportunity for constructive feedback."
+      "judgeNote": "The report fails to surface critical known issues (death disparity and lack of rotation pattern) while inventing a 'full data' insight that contradicts the case note's observation-only design."
     },
     {
-      "matchId": 8901261840,
+      "matchId": 8890274107,
       "narrativeSource": "llm",
       "hard": {
         "passed": true,
@@ -228,7 +121,92 @@
         "groundedness": 5
       },
       "weightedScore": 4.7,
-      "judgeNote": "The report excels by grounding every critique in specific timestamps and hero mechanics rather than generic advice, while correctly refraining from inventing macro lessons."
+      "judgeNote": "The report excels by grounding every coaching point in specific match data (timestamps, hero abilities, and exact death counts) rather than generic advice."
+    },
+    {
+      "matchId": 8898385147,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 2,
+        "tone": 4,
+        "groundedness": 3
+      },
+      "weightedScore": 3.1999999999999993,
+      "judgeNote": "The report fails to surface the critical known issue of 48 last-hits at 10:00 as a strength, instead inventing an unsupported '178 last-hits' metric and misreporting death counts (11 vs actual 14), which undermines its factual reliability despite good tone."
+    },
+    {
+      "matchId": 8900814909,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 2,
+        "usefulness": 3,
+        "tone": 4,
+        "groundedness": 2
+      },
+      "weightedScore": 3,
+      "judgeNote": "The report fails critically by ignoring known data issues (death count inflation post-35:00) and hallucinating a 'next game' comparison that does not exist in the provided context, rendering its praise factually unsupported."
+    },
+    {
+      "matchId": 8900951296,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 2,
+        "tone": 4,
+        "groundedness": 3
+      },
+      "weightedScore": 3.1999999999999993,
+      "judgeNote": "The report correctly identifies specific laning deaths but fails to distinguish between coaching insights (Rubick-specific) and generic macro observations, leading to a 'major' severity rating for the latter which dilutes actionable focus."
+    },
+    {
+      "matchId": 8901170402,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 5,
+        "usefulness": 3,
+        "tone": 5,
+        "groundedness": 5
+      },
+      "weightedScore": 4.300000000000001,
+      "judgeNote": "The report is factually precise and grounded in data but fails to provide actionable coaching value by omitting the critical 'no focus' insight, reducing it to a generic observation of macro-control."
+    },
+    {
+      "matchId": 8901261840,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 4,
+        "tone": 5,
+        "groundedness": 2
+      },
+      "weightedScore": 3.5999999999999996,
+      "judgeNote": "The report fails groundedness by treating a known non-issue (IMP score) as actionable advice and ignoring the rubric's explicit instruction to avoid inventing macro lessons about playing like higher brackets, while also failing to explicitly refute the player's hypothesis that their deaths were inevitable due to Jakiro's slowness."
     }
   ]
 }

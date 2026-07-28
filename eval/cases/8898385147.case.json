@@ -19,7 +19,7 @@
     "focus": {
       "metricId": "deaths",
       "comparator": "<=",
-      "target": 6,
+      "target": 7,
       "insightId": "macro.deaths"
     }
   }

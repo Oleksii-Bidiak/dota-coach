@@ -7,20 +7,21 @@
     "Участь у 37 з 51 вбивств (73%) — справжня сильна сторона, звіт відкривається нею",
     "18 ластхітів до 10:00 на pos1 — головний провал лайнінгу (major), різкий контраст із файтовим внеском",
     "§1: 2 з 2 смертей до 10:00 — від Tiny, що ротувався (6:46, 8:33) — coaching-урок навіть у виграші",
-    "13 смертей проти ~6 середніх для archon — major, попри перемогу",
-    "IMP -30 у виграній грі з KP 73% — гарний приклад сліпоти IMP; лише заголовок"
+    "9 смертей до 35:00 проти ~5.4 у пулі pos1 archon (13 за всю гру, 58 хв) — major, попри перемогу",
+    "IMP -30 у виграній грі з KP 73% — гарний приклад сліпоти IMP; лише заголовок",
+    "§3 запалюється: Divine+Immortal pos1 5.2 смерті на 35:00 (n=1999) проти 5.4 у Legend+Ancient — напрямок є, але розрив 0.15 смерті"
   ],
   "expect": {
     "insightKinds": {
       "laning.deaths": "coaching",
-      "macro.deaths": "observation",
+      "macro.deaths": "coaching",
       "laning.last-hits": "observation",
       "macro.kill-participation": "observation"
     },
     "focus": {
       "metricId": "deaths",
       "comparator": "<=",
-      "target": 6,
+      "target": 5,
       "insightId": "macro.deaths"
     }
   }

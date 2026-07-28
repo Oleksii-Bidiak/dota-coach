@@ -12,7 +12,6 @@
   ],
   "expect": {
     "insightKinds": {
-      "macro.deaths": "observation",
       "macro.vision": "observation",
       "macro.imp": "observation"
     }

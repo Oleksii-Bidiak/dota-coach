@@ -123,9 +123,10 @@ gpm · xpm · laningDeaths · wardsPer10.]_
    measurable per the `GameFocus` shape. A report with only observations
    still has a focus (a measurable target derived from the top `major`
    observation is a goal, not advice — allowed).
-7. Report floor stays per SPEC-0001 (4–7 insights, ≥1 strength), but there
-   is **no minimum number of coaching insights** — a fully-observational
-   report is valid. Honesty beats volume.
+7. Report floor stays per SPEC-0001 (4–7 insights, ≥1 strength — **3–7 since
+   2026-07-28**, see that spec's amendment), but there is **no minimum number
+   of coaching insights** — a fully-observational report is valid. Honesty
+   beats volume.
 
 ### Migration of existing detectors (v1a set)
 

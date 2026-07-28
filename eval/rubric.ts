@@ -13,7 +13,16 @@ import { BANNED_GENERIC_PHRASES } from "@dotacoach/core";
  * A violation fails the case outright, no LLM involved.
  */
 export const constraints = {
-  minInsights: 4,
+  /**
+   * 4 in SPEC-0001, lowered to 3 on 2026-07-28 (founder call). SPEC-0003
+   * already accepted in writing that "dropping insights can leave the report
+   * below the SPEC-0001 floor — honesty beats padding", and SPEC-0009's
+   * role-and-minute benchmarks made that routine: an average player in an
+   * unremarkable game genuinely has three things worth saying. Three honest
+   * insights beat four with an invented one, and padding is the failure mode
+   * this whole gate exists to prevent.
+   */
+  minInsights: 3,
   maxInsights: 7,
   minStrengths: 1,
   maxNarrativeChars: 900,

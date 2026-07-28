@@ -101,7 +101,11 @@ A game with no data can neither hit nor miss: it is left out of
 
 ## Rules (enforced by `validateReportLessonGate` in core)
 
-- 4–7 insights total. More than that and nothing gets actioned.
+- 3–7 insights total. More than that and nothing gets actioned; fewer than
+  three and there is nothing to read. The floor was 4 until 2026-07-28 —
+  role-aware minute benchmarks made three-insight reports a normal outcome for
+  an average game, and a third honest insight beats a fourth invented one
+  (SPEC-0001 amendment).
 - At least one `strength`, and `macro.imp` does not count as one: a positive
   IMP is a headline signal blind to role swaps and team decisions, so a report
   whose only good news is that score still gets a real strength from

@@ -118,6 +118,15 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
       _(Amended by SPEC-0003, 2026-07-12: "exactly one `nextGameFocus`" is now
       "at most one `focus: GameFocus`" — a thin-data report with no measurable
       target honestly ships without a focus; the rest stands as verified.)_
+      _(Amended 2026-07-28, founder call: the floor is **3**, not 4. SPEC-0003
+      already accepted in writing that dropping insights can leave a report
+      below this floor because honesty beats padding; SPEC-0009's role-aware
+      minute benchmarks made it routine — an average player in an unremarkable
+      game genuinely has three things worth saying, and the two frozen cases
+      that now sit at three are both correct reports. Core's `MIN_INSIGHTS`
+      is untouched: at 4 it still triggers the data-coverage note, which is a
+      prompt to explain thinness, not a gate. `eval/rubric.ts` carries the
+      gate.)_
 - [x] Benchmarks compare the player to their **own bracket-pair, hero, role and
       match minute** (a Legend pos3 at 35:00 vs the Legend+Ancient pos3 pool on
       the same hero at minute 35 — per-medal granularity doesn't exist upstream,
