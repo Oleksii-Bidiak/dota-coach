@@ -39,6 +39,45 @@ not waiting on a decision — it is waiting on the deploy.
 
 ## P2 — when it hurts / Phase 2 seeds
 
+**Execution order (founder decision 2026-07-28).** P2 runs now, ahead of the
+P0 deploy. Work goes in waves of at most **two** concurrent tracks — a git
+worktree plus `develop`, or two worktrees with `develop` idle. Never three:
+setup is ~20 min + a database clone per tree, and `docs/QUIZZES.md` already
+carries two walkthroughs at `awaiting` from concurrency of one.
+
+Two invariants hold the schedule together, and both exist because of one
+specific file:
+
+- **One owner per wave for `packages/core/src/i18n/detectors.ts`.** A new
+  detector edits it in three places (interface, `en`, `uk`), and git will
+  happily merge two worktrees into a file where `en` has key X and `uk` has
+  key Y. The `Record<Locale, DetectorMessages>` at the tail usually turns
+  that into a compile error — but a design that relies on a compile error to
+  do its job is how a wrong-language string reaches production.
+- **One migration-bearing item per wave.** `apps/api/drizzle/meta/_journal.json`
+  is an append-only array; two trees both appending `idx: 9` conflict
+  textually, and a mis-resolution ships a migration that silently never runs.
+
+| Wave | Track A                                                                | Track B                    |
+| ---- | ---------------------------------------------------------------------- | -------------------------- |
+| 0    | `develop` alone: these corrections, number stubs, RUNBOOK §7, hook fix | —                          |
+| 1    | OpenDota source 4a (migration idx 9)                                   | matchup cards              |
+| 2    | rate limiter on `develop`, then tier-2 detectors 4b                    | curriculum (+ hash router) |
+| 3    | whole-game v0                                                          | focus catalog              |
+| 4    | query v2 + refetch on `develop`, then player's story                   | patch-aware benchmarks     |
+| 5    | structured findings — `develop` alone, nothing else in flight          | —                          |
+| 6    | decision freeze-frames                                                 | —                          |
+
+Pairings are not arbitrary: each wave gives the detector catalog to exactly
+one track and the web trio (`App.tsx`, `api.ts`, `i18n.tsx`) to the other.
+Wave 3 is safe only because whole-game v0 is observation-only and therefore
+emits no focus, so it never contends for `pickFocus` in `analyze.ts`.
+
+`docs/BACKLOG.md` itself never enters a worktree — a Done entry is a separate
+`docs:` commit on `develop` after the fast-forward merge, which is also the
+only place the commit hash the convention asks for actually exists. Worktree
+recipe and the merge protocol: `docs/RUNBOOK.md` §7.
+
 - [ ] **Matchup card coverage — the rest of the hero pool** (follow-up to
       SPEC-0005 §2, founder question 2026-07-27 "хіба не потрібно описувати
       усіх героїв?"): the seed batch covers the heroes that actually trigger
@@ -59,24 +98,75 @@ not waiting on a decision — it is waiting on the deploy.
       whose claims detectors confirm/refute with numbers (the founder's
       original ai-coach motivation: «не розумію, чому гра йде/не йде»).
       Until then, read those judge notes as a product gap, not noise.
+      **Split it in the spec, and put the cheap half first**: storing the
+      story as report/judge CONTEXT (never as evidence) already closes the
+      measured judge penalty. The expensive half — detectors that confirm or
+      refute the player's claims — runs into a hole that needs its own
+      paragraph before any code: `allowedNumberTokens`
+      (`packages/core/src/llm/groundedness.ts:220-237`) builds its number
+      whitelist from insight text. If a player writes «мене вбили 8 разів
+      через пінг», the token `8` must NOT enter that set, or the gate starts
+      licensing the narrator to assert a user's guess as a finding.
 
-- [ ] **Whole-game analysis seed** (founder idea 2026-07-13): surface
-      ally/enemy rotation FACTS from the already-cached match payload —
-      `killEvents.isGank` + timestamps (probe-verified 2026-07-13), zero
-      extra API calls. Observation-only by the insight ladder (a teammate's
-      successful gank is game context, not the player's lesson; "you
-      didn't use the space" counterfactuals stay banned on tier-2 data).
-      Kinship: SPEC-0005 §4 cross-match patterns; corpus (SPEC-0004 cohort
-      a) first measures how common laning rotations actually are at
-      Crusader–Archon to calibrate §1 thresholds. Teaching version (lane
-      state before/after a gank) needs the Phase 2 replay parser.
-- [ ] **OpenDota time-series source** (probe-verified fields: `lh_t`,
-      `purchase_log`, `obs_log`, `teamfights`, `lane_efficiency_pct`) →
-      tier-2 detectors: item timings vs bracket, farm flatline windows,
-      ward-timing quality. Needs `POST /request/{id}` + polling flow and its
-      own call budget vendor key.
-- [ ] **Skill catalog detectors** — work through `docs/SKILL-CATALOG.md`
-      top-to-bottom as data tiers unlock.
+- [ ] **Whole-game analysis seed — v0** (founder idea 2026-07-13; premise
+      corrected 2026-07-28): surface ally/enemy rotation FACTS from what is
+      **actually** cached — `deathEvents.attacker` + timestamps + the
+      SPEC-0005 §1 lane rule. Zero extra API calls, genuinely.
+      **The earlier version of this line was wrong** and would have made the
+      next session prioritize on a false fact: it claimed `killEvents.isGank`
+      sits in the cached payload. It does not. `MATCH_FOR_REPORT_QUERY`
+      (`packages/dota-client/src/stratz/queries.ts:62-74`) selects only
+      `stats { lastHitsPerMinute, deathEvents{time,attacker}, wards{time,type} }`
+      — verified against the frozen payload `eval/cases/data/8879735392.json`,
+      whose `stats` keys are exactly those three. `isGank` exists in the
+      STRATZ _schema_ (SPEC-0005 §1 says so correctly and deliberately does
+      not depend on it); it has never been in a payload we hold.
+      **v1** (`isGank` corroboration) is therefore not free — it needs a
+      shared-query change plus a corpus refetch, so it moved into the
+      query-v2 batch below. Ship v0 first: it may be enough, which retires
+      the item at no vendor cost.
+      Observation-only by the insight ladder (a teammate's successful gank is
+      game context, not the player's lesson; "you didn't use the space"
+      counterfactuals stay banned on tier-2 data). Kinship: SPEC-0005 §4
+      cross-match patterns. Teaching version (lane state before/after a gank)
+      needs the Phase 2 replay parser.
+- [ ] **STRATZ match query v2 + one corpus refetch** (created 2026-07-28):
+      the single batch that pays for every new per-player field at once.
+      Adding a field to `MATCH_FOR_REPORT_QUERY` leaves ~1500 cached
+      `matches` rows incomplete, so doing it per-feature means paying the
+      refetch three times. Every P2 spec that wants a field appends it here
+      first; the refetch runs once. Current wishlist: `killEvents.isGank`
+      (whole-game v1), `campsStacked`, `buybackCount`, `stunDuration`.
+      Rollout precedent: RUNBOOK §4a. Note the tension to resolve in the
+      spec: `eval/cases/README.md` says "Never delete or re-fetch" the case
+      payloads, so either the 12 cases are re-frozen with an explicit
+      amendment to that rule, or the spec states plainly that the new
+      detectors are not covered by the golden set.
+- [ ] **OpenDota parsed-match source (4a)** (probe-verified fields: `lh_t`,
+      `purchase_log`, `obs_log`, `teamfights`, `lane_efficiency_pct`) — the
+      SOURCE only: client + `POST /request/{id}` + polling flow, its own
+      cache table, and a per-vendor call budget. Today
+      `apps/api/src/budget/callBudget.ts` closes over ONE scalar cap for all
+      vendors, and the OpenDota client has no key plumbing and is not on
+      `ReportDeps` at all — it exists only in `apps/api/src/corpus/run.ts`.
+- [ ] **Tier-2 detectors on OpenDota data (4b)** — item timings vs bracket,
+      farm flatline windows, ward-timing quality. This is also what the
+      deleted "skill catalog detectors" umbrella actually meant: every 🟡 row
+      in `docs/SKILL-CATALOG.md` unlocks in this one batch, not as N tasks.
+      Blocked by 4a.
+- [ ] **Tier-1 detector leftovers** (replaces the "work through the skill
+      catalog" umbrella, deleted 2026-07-28 — "do the roadmap" is not a task
+      that can ever be ticked, and `docs/SKILL-CATALOG.md` already carries a
+      status column as its own queue): `campsStacked` (camp stacking),
+      `buybackCount` (buyback discipline), `stunDuration` (ability usage) —
+      catalog rows 51, 52, 96, all 🟢 tier-1. All three need the query-v2
+      batch first; none of them is in the match query today.
+- [ ] **Warm-up effect as a SPEC-0002 period factor** — game 1 of a session
+      vs the rest (catalog row 81, 🟢 tier-1). Lives entirely in
+      `packages/core/src/analysis/period.ts` + `i18n/period.ts`, which the
+      report pipeline never touches — the cheapest item in P2 and the safest
+      filler for any wave with a free slot. Factors are pre-registered:
+      spec change in the same commit (SPEC-0002).
 - [ ] **New-player curriculum ("знання гри")** — SKILL-CATALOG §6 as a
       sequenced quiz/cards onboarding track (founder aim 2026-07-05: lower
       the entry barrier); static game data only, needs its own spec when
@@ -95,11 +185,23 @@ not waiting on a decision — it is waiting on the deploy.
       viewer's locale for free (LLM narrative stays in its generation
       language). Removes the "generated in the wrong language → pay to
       regenerate" edge. Big refactor of report persistence — needs an ADR
-      when prioritized.
-- [ ] **Decision quizzes** (Phase 2): freeze-frames from the user's own
-      matches; the honest format when detector certainty is low.
+      when prioritized. **Must land when nothing else is in flight**: its
+      blast radius covers the files every other P2 item edits, so a worktree
+      is actively harmful here.
+- [ ] **Decision freeze-frames** (Phase 2; renamed from "decision quizzes"
+      2026-07-28 — `docs/QUIZZES.md` already exists and means the
+      `implement-spec` handoff-quiz log, so shipping a product feature under
+      that word costs a session of confusion): freeze-frames from the user's
+      own matches; the honest format when detector certainty is low.
+      `docs/SKILL-CATALOG.md` proposal 3 makes the stronger case than "Phase
+      2" does — this is what lets the 🔴 rows ship before the replay parser
+      exists.
 - [ ] Per-minute rate limiter with interactive-priority queueing (ADR-0007
       deferred trigger: background ingest contends with live traffic).
+      Sequenced strictly AFTER the OpenDota source (4a): both rewrite the
+      signature of `apps/api/src/budget/callBudget.ts`, and doing 11 first
+      means writing that signature twice — 4a has to introduce per-vendor
+      caps anyway.
 
 ## Done
 
