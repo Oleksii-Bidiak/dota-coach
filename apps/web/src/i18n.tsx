@@ -198,10 +198,6 @@ const uk: UiStrings = {
 
 export const ui: Record<Locale, UiStrings> = { en, uk };
 
-/** Date-formatting locale for toLocaleDateString and friends. */
-export const dateLocale = (locale: Locale): string =>
-  locale === "uk" ? "uk-UA" : "en-GB";
-
 const STORAGE_KEY = "dotacoach.locale";
 /** The product default (SPEC-0007): first users read Ukrainian. */
 const DEFAULT_LOCALE: Locale = "uk";

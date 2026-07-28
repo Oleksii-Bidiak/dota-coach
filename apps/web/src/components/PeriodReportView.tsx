@@ -3,18 +3,14 @@ import type {
   PeriodReport,
   PeriodWindow,
 } from "@dotacoach/core";
+import { formatDateRange } from "@dotacoach/core";
 import { Card, SectionHeading } from "@dotacoach/ui";
 
-import { dateLocale, useLocale, useUiStrings } from "../i18n";
+import { useLocale, useUiStrings } from "../i18n";
 
 function WindowCard({ window }: { window: PeriodWindow }) {
   const t = useUiStrings();
   const { locale } = useLocale();
-  const formatDate = (unixSeconds: number): string =>
-    new Date(unixSeconds * 1000).toLocaleDateString(dateLocale(locale), {
-      day: "numeric",
-      month: "short",
-    });
   const isBest = window.kind === "best";
   return (
     <Card
@@ -31,8 +27,13 @@ function WindowCard({ window }: { window: PeriodWindow }) {
         </span>
       </p>
       <p className="text-xs opacity-70">
-        {formatDate(window.startDateTime)} – {formatDate(window.endDateTime)} ·{" "}
-        {t.gamesShort(window.games)}
+        {formatDateRange(
+          window.startDateTime,
+          window.endDateTime,
+          locale,
+          Date.now(),
+        )}{" "}
+        · {t.gamesShort(window.games)}
         {window.bracket !== undefined && ` · ${window.bracket} ${t.lobbyAvg}`}
       </p>
     </Card>

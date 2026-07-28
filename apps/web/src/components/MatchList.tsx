@@ -1,18 +1,17 @@
-import type { MatchSummary } from "@dotacoach/core";
+import {
+  formatMatchClock,
+  formatMatchDate,
+  type MatchSummary,
+} from "@dotacoach/core";
 import { Chip } from "@dotacoach/ui";
 
-import { dateLocale, useLocale, useUiStrings } from "../i18n";
+import { useLocale, useUiStrings } from "../i18n";
 import { HeroPortrait } from "./HeroPortrait";
 
 interface MatchListProps {
   matches: MatchSummary[];
   selectedMatchId: number | null;
   onSelect: (matchId: number) => void;
-}
-
-function formatDuration(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 /** Recent ranked matches — pick one to generate its report (spec 0001 "list"). */
@@ -23,11 +22,10 @@ export function MatchList({
 }: MatchListProps) {
   const t = useUiStrings();
   const { locale } = useLocale();
-  const formatDate = (unixSeconds: number): string =>
-    new Date(unixSeconds * 1000).toLocaleDateString(dateLocale(locale), {
-      day: "numeric",
-      month: "short",
-    });
+  // One "now" for the whole list: rendering "today" on one row and
+  // "yesterday" on the next because the clock ticked mid-render would be a
+  // baffling bug to read.
+  const now = Date.now();
 
   if (matches.length === 0) {
     return <p className="text-slate-400">{t.emptyMatches}</p>;
@@ -59,8 +57,8 @@ export function MatchList({
               <span>
                 {match.kills}/{match.deaths}/{match.assists}
               </span>
-              <span>{formatDuration(match.durationSeconds)}</span>
-              <span>{formatDate(match.startDateTime)}</span>
+              <span>{formatMatchClock(match.durationSeconds)}</span>
+              <span>{formatMatchDate(match.startDateTime, locale, now)}</span>
             </span>
           </button>
         </li>

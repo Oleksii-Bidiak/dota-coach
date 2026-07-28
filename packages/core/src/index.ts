@@ -1,5 +1,7 @@
-// Only the locale type and the plural helper are public i18n API — the
-// message catalogs stay internal to the analysis functions that render them.
+// The locale type, the plural helper and the date/number formatters are the
+// public i18n API — the message catalogs stay internal to the analysis
+// functions that render them.
+export * from "./i18n/dates";
 export * from "./i18n/locale";
 export * from "./i18n/plural";
 export * from "./domain/player";
