@@ -63,9 +63,14 @@ This is a **whitelist over the mapped domain type**, not a redaction pass over
 whitelist does not. A payload the current mapper cannot read is **skipped and
 counted**, never exported raw.
 
+A match the subject does not appear in is **skipped**, not exported: emitting
+ten strangers under a heading that promises "your own record in full" would be
+the exact failure this projection exists to prevent.
+
 Verified rather than asserted: run over the founder's real 1561-game history,
 `matches.json` contained exactly one `steamAccountId` — his — across 1557
-matches, and no third-party metric of any kind.
+matches, and no other player's metrics. (Match-level fields like the lobby
+bracket are present; they describe the game, not a person.)
 
 ### Format
 

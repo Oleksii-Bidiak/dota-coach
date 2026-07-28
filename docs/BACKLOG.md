@@ -43,9 +43,13 @@ reason each was left.
       restorable from a backup. When it lands: `requireVerifiedSession`,
       a freshness window, `Cache-Control: no-store`.
 - [ ] **Per-IP rate limit on `/api/auth/steam/return`** (SPEC-0012 open
-      item). The cheap-reject ordering already removes the amplification value
-      of a hostile hit, and rate limiting belongs with the deploy where a proxy
-      can do it properly (ADR-0007 defers the general case).
+      item). The review corrected the original reasoning: every local gate on
+      that route is attacker-writable, so cheap-reject makes a hostile request
+      cheap for STEAM, not for us. The nonce is bounded and indexed and the
+      in-memory store prunes, so it is no longer a memory-exhaustion path — but
+      it is still an unauthenticated route that can be made to POST outward.
+      Belongs with the deploy, where a proxy can do it properly (ADR-0007
+      defers the general case).
 
 ## P2 — when it hurts / Phase 2 seeds
 

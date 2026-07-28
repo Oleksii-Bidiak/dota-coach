@@ -67,9 +67,18 @@ this order:
 | 9   | Nonce inserted into `openid_nonces` (primary key)                                                    | A replay loses the race instead of minting a second session.                                                      |
 | 10  | Steam answers a line byte-equal to `is_valid:true`                                                   | See below.                                                                                                        |
 
-Checks 1–9 are all local. That ordering is deliberate: the endpoint is
-unauthenticated, and doing the outbound call first would make it an amplifier
-pointed at Steam's rate limits.
+Checks 1–9 are all local, and the ordering is deliberate: doing the outbound
+call first would make an unauthenticated route into an amplifier pointed at
+Steam's rate limits.
+
+Be precise about what that buys, though — an earlier draft of this spec
+overstated it. Every one of those gates is attacker-writable: the state is
+compared against a cookie they send themselves, the realm is public, and the
+rest are strings they type. So a determined caller still reaches the outbound
+POST. Cheap-reject makes a hostile request cheap for **Steam**, not for us.
+The nonce is length-bounded and its table indexed so the local path cannot be
+made expensive either; the rate limit that would close the rest is an open
+item below.
 
 **`claimed_id` is NOT parsed with `parseSteamAccountId`.** That helper takes
 the last run of 6+ digits out of arbitrary text — it exists to be forgiving
@@ -87,7 +96,7 @@ Steam saying no, and collapsing them would hide both.
 Every rejection returns the same `400 STEAM_SIGNIN_FAILED`; the reason goes to
 the log.
 
-### The handoff — why the token is not in the redirect
+### The handoff — why the token is not in the redirect, and why a code alone is not enough
 
 The callback creates a **new** session (never an upgrade — ADR-0010) and 303s
 to `${REALM}/#code=<one-time code>`.
@@ -96,6 +105,15 @@ A query string reaches the server log and the `Referer` header. A fragment is
 never sent to a server but survives in browser history. So the fragment
 carries a code with a 60-second life that is destroyed on first read, and the
 app exchanges it for the token over POST. What history keeps is spent.
+
+**The code is bound to the browser that signed in.** A second short-lived
+cookie is set alongside the redirect and required by the exchange, compared in
+constant time. Without it the attack is: complete your OWN sign-in, keep the
+unspent code from your Location header, send a victim `#code=…`, and their
+app adopts YOUR session — everything they then write, feedback above all,
+files under your account. The state cookie guards the callback; this guards
+the exchange. A wrong binding still burns the code, so a guess cannot be
+retried.
 
 `server.ts` additionally installs a pino serializer that logs the path without
 the query string, because the callback's own URL carries a signed assertion.
@@ -108,6 +126,14 @@ including every row that predates the column, which is the truth about them.
 `DELETE /api/account` requires a session whose `verified_at` is **within 15
 minutes**, takes the account from the session rather than the body, and calls
 the erasure service unchanged from SPEC-0010.
+
+The client is told `verifiedAt` for the same reason: "signed in" and "may
+delete" are different states, and a UI that offers a button the server answers
+403 to is worse than one that offers re-authentication.
+
+`DELETE /api/sessions/current` revokes a token. Sign-out that only clears
+localStorage leaves a working credential behind, and nothing else deleted a
+session row except erasing the whole account.
 
 ### Errors
 
@@ -143,10 +169,19 @@ the erasure service unchanged from SPEC-0010.
       rows actually gone (real database).
 - [x] A verified session cannot be silently replaced by typing another
       account id in the web app.
-- [~] Per-IP rate limiting on the callback. **Not built.** The cheap-reject
-  ordering removes the amplification value of an unauthenticated hit, and
-  a rate limiter is an ADR-0007 deferred item that belongs with the
-  deploy, where there is a proxy to do it properly.
+- [x] A handoff code presented by a different browser is refused, and burned
+      so the guess cannot be retried.
+- [x] Signing out revokes the token server-side.
+- [x] A stale verification offers re-authentication rather than a button the
+      server would refuse.
+- [~] Per-IP rate limiting on the callback. **Not built.** A review pointed out
+  that the original rationale here — "the cheap-reject ordering removes the
+  amplification value" — is wrong: every local gate is attacker-writable,
+  so a hostile request still reaches the outbound POST. What cheap-reject
+  buys is that it is not free to Steam, not that it is free to us. The
+  nonce is now length-bounded and its table indexed, and the in-memory
+  store prunes; the rate limit itself belongs with the deploy, where a
+  proxy can do it properly (ADR-0007 defers the general case).
 
 ## Fair-play check
 
@@ -157,7 +192,8 @@ and nothing else about them.
 ## Data & dependencies
 
 - **DB:** `sessions.verified_at` (nullable, no backfill); new `openid_nonces`
-  and `auth_handoff`. `auth_handoff` joins the deletion manifest — it holds a
+  (indexed on `seen_at`, because the prune runs on every callback) and
+  `auth_handoff` (carrying the browser binding and `verified_at`). `auth_handoff` joins the deletion manifest — it holds a
   usable way back into an account; `openid_nonces` is retained, having no
   subject by design.
 - **Network:** one POST to `steamcommunity.com` per successful-looking
