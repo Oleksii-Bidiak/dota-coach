@@ -1,6 +1,8 @@
 # Spec: New-player curriculum «знання гри» + hash router
 
-- **Status:** draft — awaiting founder approval
+- **Status:** implemented 2026-07-29 — approved with a founder note ("не
+  впевнений щодо курикулумів, але глянемо, що з цього вийде"), i.e. the seed
+  topic is the experiment that decides whether the other nine are ever written
 - **Owner:** wave 3 track B, on `develop` (`wt/cards` holds the second slot;
   the wave rule forbids a third tree)
 - **Related:** `docs/SKILL-CATALOG.md` §6 and proposal 5, SPEC-0014 (Steam is
@@ -75,6 +77,17 @@ buys two unfinished things instead of one finished one.
 `parseHashRoute(hash: string): Route` is a pure function; `useHashRoute(): Route`
 subscribes to `hashchange`. Both live in `apps/web/src/routing.ts` — a route is
 an app concern, not a domain type, so it does not belong in `core`.
+
+_[implemented as: the hook also re-reads the hash once inside the effect, not
+only at `useState` init. The sign-in exchange erases `#code=` with
+`history.replaceState`, which fires **no** `hashchange` event — without the
+re-read the route could be resolved from a fragment that no longer exists by
+the time the effect runs.]_
+
+_[implemented as: the entry point is a **"Знання гри" link in the main
+screen's header**, always visible. The spec named the screen and never said how
+anyone reaches it. A header link is the least committal option, which is the
+right shape for a feature the founder approved as an experiment.]_
 
 Three decisions that are not obvious and must not be re-litigated by accident:
 
@@ -160,6 +173,25 @@ Behaviour rules:
 - **A topic is complete when every question has been answered correctly at
   least once.**
 
+_[implemented as: `packages/ui` gains exactly **one** component,
+`QuizQuestionCard`, and it takes already-localized strings rather than the core
+types — so `packages/ui` still has no dependency on `core`, which is what keeps
+it presentational and portable. No `CurriculumCard` component: a heading plus a
+paragraph inside the existing `Card` is not an abstraction yet (rule of three).
+Choices are radios in a fieldset — picking one of a set is what a radio group
+means, it is keyboard-navigable with no code of ours, and it gives tests a real
+accessible name.]_
+
+_[implemented as: no retry BUTTON — re-selecting an option is the retry, and
+choices stay selectable after an answer. There is no score to protect. The
+topic page renders every question as a list rather than a wizard, so the
+reusable unit stays one question (which is what SPEC-0021 needs) and the page
+needs no state machine.]_
+
+_[implemented as: which option is currently selected is React state and is
+**not** persisted. What survives a reload is "you got this right once", not
+which radio was last pressed.]_
+
 Pure, DOM-free functions in `core` (deterministic, unit-testable, no mocks):
 
 ```ts
@@ -220,6 +252,14 @@ against, so SPEC-0020 has something to key on later.
 Seed size: **~4 cards and ~6 questions** — a real topic, reviewable in one
 sitting.
 
+_[implemented as: 4 cards and 6 questions, and **the patch number is NOT
+recorded** — every `sourceNote` says so in as many words. The session had no
+trustworthy way to determine the live patch, and inventing one would be exactly
+the fabrication this repo bans. The content is agent-authored and the founder
+confirms the facts and fills the patch in; until then it is seed content, not
+reviewed content. The gap is in the data itself rather than in a TODO
+somewhere, so it cannot be missed.]_
+
 ### Errors / failure modes
 
 - Unknown `#/learn/<topicId>` ⇒ the curriculum index, not a 404. Same posture as
@@ -242,45 +282,45 @@ sitting.
 
 **Router**
 
-- [ ] Given hash `#/learn`, the curriculum index renders and the match picker
+- [x] Given hash `#/learn`, the curriculum index renders and the match picker
       does not.
-- [ ] Given `#admin` **and** given `#/admin`, the operator console renders.
-- [ ] Given `#code=abc`, the default app renders and the sign-in exchange still
+- [x] Given `#admin` **and** given `#/admin`, the operator console renders.
+- [x] Given `#code=abc`, the default app renders and the sign-in exchange still
       runs (the existing sign-in test passes unmodified).
-- [ ] Given an unrecognised fragment `#nonsense`, the default app renders — no
+- [x] Given an unrecognised fragment `#nonsense`, the default app renders — no
       404 screen.
-- [ ] Given the hash changes from `#/` to `#/learn` **without a reload**, the
+- [x] Given the hash changes from `#/` to `#/learn` **without a reload**, the
       rendered view changes.
 
 **Shell logic (`core`, pure)**
 
-- [ ] `isTopicComplete` is false while one question is unanswered and true when
+- [x] `isTopicComplete` is false while one question is unanswered and true when
       every question id is present.
-- [ ] `topicProgress` counts distinct questions — answering the same question
+- [x] `topicProgress` counts distinct questions — answering the same question
       correctly twice reports 1, not 2.
 
 **Quiz behaviour (web / ui)**
 
-- [ ] Answering **correctly** shows the explanation; answering **incorrectly**
+- [x] Answering **correctly** shows the explanation; answering **incorrectly**
       also shows it.
-- [ ] A wrong answer can be retried, and a later correct answer completes the
+- [x] A wrong answer can be retried, and a later correct answer completes the
       question.
-- [ ] Progress survives a remount (written to `localStorage`, read back).
-- [ ] With `localStorage.setItem` throwing, the quiz still renders and answers
+- [x] Progress survives a remount (written to `localStorage`, read back).
+- [x] With `localStorage.setItem` throwing, the quiz still renders and answers
       still register for the session.
-- [ ] Signed out — no session in storage — `#/learn` renders the topic and the
+- [x] Signed out — no session in storage — `#/learn` renders the topic and the
       quiz is answerable end to end.
-- [ ] Every assertion uses accessible queries only (role / label / visible
+- [x] Every assertion uses accessible queries only (role / label / visible
       text), per the frontend rule; each section carries an `aria-label`.
 
 **Content (mirrors `matchup-cards/cards.test.ts`)**
 
-- [ ] The shipped topic has ≥1 card and ≥1 question.
-- [ ] Every card and question is non-empty in **both** `uk` and `en`.
-- [ ] Every card and question carries a non-empty `sourceNote`.
-- [ ] Every question's `correctOptionId` matches one of its own options, and
+- [x] The shipped topic has ≥1 card and ≥1 question.
+- [x] Every card and question is non-empty in **both** `uk` and `en`.
+- [x] Every card and question carries a non-empty `sourceNote`.
+- [x] Every question's `correctOptionId` matches one of its own options, and
       option ids are unique within a question.
-- [ ] No card body or question text contains a patch-volatile number — a guard
+- [x] No card body or question text contains a patch-volatile number — a guard
       rejecting a digit followed by a unit (`с`/`s`/`sec`/`секунд`/`%`), so the
       §D discipline is machine-enforced rather than review-only.
 
