@@ -74,9 +74,24 @@ const TYPES = [
   // these fields exist; it never said what is inside them, and the difference
   // is exactly the guessing `.claude/rules/dota-data.md` forbids.
   // (The vendor's own spelling of the ward type carries a typo — Destuction.)
-  { alias: "wardKill", name: "MatchPlayerWardDestuctionObjectType" },
-  { alias: "itemBuy", name: "MatchPlayerItemPurchaseEventType" },
-  { alias: "killEvent", name: "MatchPlayerStatsKillEventType" },
+  // Round 5 (2026-07-29, SPEC-0020) — the question that decides whether
+  // patch-aware BENCHMARKS are possible at all. This round introspects field
+  // ARGUMENTS, not just return types, which is what a filter question needs.
+  //
+  // The route is worth keeping because three type names were guessed wrong on
+  // the way: the schema root is `DotaQuery`, not `Query`, and `heroStats` is a
+  // `HeroStatsQuery`, not a `HeroStatsType`. The schema will name its own root
+  // — `__schema { queryType { name } }`, now printed on every run — and reading
+  // a type name off its parent beats a fourth guess.
+  //
+  // FINDING: `HeroStatsQuery.stats` takes heroIds, week, bracketBasicIds,
+  // positionIds, groupBy*, minTime/maxTime — and NO patch argument. STRATZ
+  // aggregates hero stats without a patch dimension, so a benchmark scoped to a
+  // patch cannot be requested; `week` is the only time filter that exists.
+  // `GameVersionType` below (id, name, asOfDateTime) does let a patch be named
+  // and dated, which is all that patch-aware CONTENT needs.
+  { alias: "gameVersion", name: "GameVersionType" },
+
   // The element type names above were read OFF the parent MatchPlayerStatsType
   // rather than guessed a second time — MatchPlayerInventoryObjectType and
   // MatchPlayerKillEventType were both wrong guesses.
@@ -84,6 +99,7 @@ const TYPES = [
 
 const FIELD_SHAPE = `
   name
+  args { name type { kind name ofType { kind name ofType { kind name } } } }
   type {
     kind
     name
@@ -92,6 +108,7 @@ const FIELD_SHAPE = `
 `;
 
 const query = `query ProbeTypes {
+  __schema { queryType { name } }
 ${TYPES.map(
   (t) => `  ${t.alias}: __type(name: "${t.name}") {
     name
@@ -120,7 +137,13 @@ interface IntrospectedType {
   name: string;
   kind: string;
   enumValues: { name: string }[] | null;
-  fields: { name: string; type: TypeRef }[] | null;
+  fields:
+    | {
+        name: string;
+        type: TypeRef;
+        args?: { name: string; type: TypeRef }[] | null;
+      }[]
+    | null;
 }
 
 const response = await fetch(STRATZ_GRAPHQL_URL, {
@@ -140,7 +163,9 @@ if (!response.ok) {
 }
 
 const body = (await response.json()) as {
-  data?: Record<string, IntrospectedType | null>;
+  data?: Record<string, IntrospectedType | null> & {
+    __schema?: { queryType?: { name?: string } };
+  };
   errors?: { message: string }[];
 };
 
@@ -151,6 +176,10 @@ if (body.errors !== undefined && body.errors.length > 0) {
 
 /** Fields we already select, so the report shows the gap rather than a list. */
 const ALREADY_FETCHED = new Set(["lastHitsPerMinute", "deathEvents", "wards"]);
+
+console.log(
+  `schema root query type: ${body.data?.__schema?.queryType?.name ?? "?"}`,
+);
 
 for (const { alias, name } of TYPES) {
   const type = body.data?.[alias];
@@ -167,6 +196,9 @@ for (const { alias, name } of TYPES) {
   for (const field of fields) {
     const mark = ALREADY_FETCHED.has(field.name) ? "*" : " ";
     console.log(`  ${mark} ${field.name}: ${renderType(field.type)}`);
+    for (const arg of field.args ?? []) {
+      console.log(`        (${arg.name}: ${renderType(arg.type)})`);
+    }
   }
 }
 
