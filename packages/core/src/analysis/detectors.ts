@@ -948,6 +948,12 @@ export const CONTEXT_INSIGHT_IDS: readonly string[] = [ROTATIONS_INSIGHT_ID];
  * a fact about the game the player could not have read themselves, which is the
  * entire reason the detector exists. That is why the test is who died, not how
  * many times.
+ *
+ * The two windows are NOT the same and the difference decides cases:
+ * `laning.deaths` reports the laning phase (<10:00) while a rotation kill
+ * counts to 15:00, so a death at 12:00 was never in the list the player read
+ * and cannot be a repeat of it. Without that check the finding was dropped as
+ * "already said" when it had not been said at all.
  */
 export function dropRedundantRotationFinding(
   findings: Finding[],
@@ -959,7 +965,10 @@ export function dropRedundantRotationFinding(
   if (!laningTaught || kills === undefined) return findings;
 
   const intoMyLane = kills.filter((k) => !k.byPlayerTeam && k.inPlayerLane);
-  if (intoMyLane.some((k) => !k.victimIsPlayer)) return findings;
+  const alreadyRead = intoMyLane.every(
+    (kill) => kill.victimIsPlayer && phaseOf(kill.timeSeconds) === "laning",
+  );
+  if (!alreadyRead) return findings;
   return findings.filter((f) => f.insight.id !== ROTATIONS_INSIGHT_ID);
 }
 

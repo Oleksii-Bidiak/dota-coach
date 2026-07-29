@@ -162,12 +162,28 @@ which is the direction an honest number is allowed to be wrong in.
 
 ### C. The redundancy rule
 
-If every rotation kill in the player's lane is the player's **own** death and
-`laning.deaths` already fired with a rotation lesson, `macro.rotations` is
-dropped: the player has just read those clocks under a heading that also taught
-them something. Implemented in `dropRedundantRotationFinding` beside
+`macro.rotations` is dropped only when all three hold:
+
+1. every rotation kill in the player's lane is the player's **own** death;
+2. every one of them falls **before 10:00**;
+3. `laning.deaths` fired as `coaching`.
+
+Then the player has just read those clocks under a heading that also taught them
+something. Implemented in `dropRedundantRotationFinding` beside
 `dropRedundantFarmFinding` in `detectors.ts` — the analyzer is the only place
 that sees the other findings.
+
+**Condition 2 is not decoration: the two windows differ.** `laning.deaths`
+reports the laning phase (<10:00) and a rotation kill counts to 15:00, so a
+death at 12:00 never appeared in the list the player read and cannot be a repeat
+of it.
+
+_[caught by the `docs-sync-reviewer` after the spec said "implemented": the code
+tested only conditions 1 and 3, so a 12:00 rotation kill was dropped as "already
+said" when it had not been said at all. Condition 3 also reads "a rotation
+lesson" in the drafted wording — the code accepts any coaching `laning.deaths`,
+and that is correct, because the rationale is the CLOCKS being printed (which
+happens whenever it fires) rather than the lesson's source.]_
 
 When a teammate is among the victims the finding survives, because "your lane
 was the map's focus" is not the same fact as "you died twice".

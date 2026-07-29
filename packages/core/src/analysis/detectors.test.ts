@@ -1019,6 +1019,18 @@ describe("dropRedundantRotationFinding (SPEC-0019 §C)", () => {
     expect(kept.map((f) => f.insight.id)).toContain(ROTATIONS_INSIGHT_ID);
   });
 
+  it("keeps it when a kill falls outside the window laning.deaths reports", () => {
+    // `laning.deaths` prints deaths before 10:00; a rotation kill at 12:40 was
+    // never in that list, so calling it a repeat would drop a fact the player
+    // has not read anywhere.
+    const late = [rotationKill(250), rotationKill(760)];
+    const kept = dropRedundantRotationFinding(
+      [laningFinding("coaching"), rotationFinding()],
+      late,
+    );
+    expect(kept.map((f) => f.insight.id)).toContain(ROTATIONS_INSIGHT_ID);
+  });
+
   it("keeps it when laning deaths taught nothing", () => {
     // An observation prints the clocks but explains none of them, so the map
     // fact still adds something the player did not just read.
