@@ -194,9 +194,14 @@ probe:stratz-stats`, which says whether they exist at all.
       card coverage. A new topic is one object plus a green content test.
       **Order them by patch stability, not by perceived value** — there is no
       invalidation mechanism until SPEC-0020, so map knowledge (rune and
-      spawn timings) rots fastest and neutral-creep tables next. Two open
-      debts from the seed topic: the founder has to confirm the facts and
-      fill the patch number into every `sourceNote`, and nothing counts
+      spawn timings) rots fastest and neutral-creep tables next. The seed
+      topic was founder-reviewed on 2026-07-29 (facts confirmed, patch
+      `7.41d` recorded); what is left from it: **two tower-aggro claims
+      nobody could confirm** — whether the aggro radius is smaller than the
+      attack range, and whether tower aggro can be pulled onto creeps (the
+      agent says no; if yes, one card and one question are wrong) — both
+      settleable in a demo lobby, see the header comment in
+      `packages/core/src/curriculum/topics/towers.ts`; and nothing counts
       curriculum usage (see the note in SPEC-0016 §C).
 - [ ] **Patch-aware benchmarks & content** — patch dimension on benchmarks
       and matchup tables + per-pool patch digest (SKILL-CATALOG proposal 6).

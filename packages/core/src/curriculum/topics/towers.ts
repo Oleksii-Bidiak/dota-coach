@@ -9,15 +9,24 @@ import type { CurriculumTopic } from "../types";
  * rates, no damage or armour numbers. The content test enforces that
  * mechanically so the discipline does not rest on review alone.
  *
- * PROVENANCE GAP, deliberate and visible: these strings were authored by the
- * agent on 2026-07-29 and the patch they were checked against is NOT recorded,
- * because the session had no trustworthy way to determine the live patch
- * number and inventing one would be exactly the fabrication this repo bans.
- * The founder confirms the facts and fills the patch in. Until then this is
- * seed content, not reviewed content.
+ * Provenance: authored by the agent, reviewed by the founder 2026-07-29, who
+ * also supplied the patch number — the agent had no trustworthy way to read the
+ * live patch and inventing one would be the fabrication this repo bans.
+ *
+ * TWO CLAIMS ARE DELIBERATELY ABSENT because neither party can confirm them
+ * (founder review, 2026-07-29), and an unverified mechanic in teaching content
+ * is worse than a thinner topic:
+ *   1. that a tower's aggro radius is slightly SMALLER than its attack range —
+ *      founder's impression, explicitly not confirmed by him;
+ *   2. that tower aggro can be pulled onto creeps the way lane creep aggro can
+ *      — the agent believes it cannot (a tower holds its target until that
+ *      target leaves range or dies), so the two of us disagree. If this turns
+ *      out to be true, the card `aggro-does-not-release-itself` and the
+ *      question `q-release-aggro` are both WRONG and must change together.
+ * Both are settleable in a demo lobby, which fair play treats as green.
  */
-const AUTHORED = "Authored 2026-07-29 by agent; founder review pending.";
-const PATCH = "Patch not recorded — founder to fill in.";
+const AUTHORED = "Authored 2026-07-29 by agent, founder-reviewed same day.";
+const PATCH = "7.41d";
 
 export const TOWER_TOPIC: CurriculumTopic = {
   id: "towers",
