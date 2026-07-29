@@ -54,6 +54,11 @@ const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
  */
 const V2_MARKER = "gameVersionId";
 
+/** Consecutive non-JSON answers before the run gives up and asks to be re-run. */
+const MAX_CONSECUTIVE_FAILURES = 3;
+/** Pause after a non-JSON answer — longer than the normal pace, on purpose. */
+const BACKOFF_MS = 30_000;
+
 const args = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
   options: {
@@ -149,6 +154,7 @@ try {
 
   let written = 0;
   let failed = 0;
+  let consecutiveFailures = 0;
   try {
     for (const matchId of pending.slice(0, maxCalls)) {
       const response = await metered.fetch(STRATZ_GRAPHQL_URL, {
@@ -163,10 +169,38 @@ try {
           variables: { matchId },
         }),
       });
-      const body = (await response.json()) as {
+      // A vendor under strain answers with an HTML error page, not JSON, and
+      // `response.json()` throws on it. The first long run died that way at
+      // call ~900 — with the work safe, because resume reads the data, but
+      // still dead. A bulk job against a free API has to survive the vendor
+      // having a bad minute.
+      const text = await response.text();
+      let body: {
         data?: { match?: unknown };
         errors?: { message: string }[];
       };
+      try {
+        body = JSON.parse(text) as typeof body;
+      } catch {
+        consecutiveFailures += 1;
+        console.warn(
+          `  match ${matchId}: HTTP ${response.status}, non-JSON response ` +
+            `(${text.slice(0, 80).replace(/\s+/g, " ")}…)`,
+        );
+        if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+          console.error(
+            `\nStopping: ${consecutiveFailures} non-JSON responses in a row. ` +
+              `That is the vendor asking us to stop, not a bug to push through. ` +
+              `Re-run later — progress is kept.`,
+          );
+          break;
+        }
+        // Back off before the next one rather than keeping the pace.
+        await new Promise((resolve) => setTimeout(resolve, BACKOFF_MS));
+        failed += 1;
+        continue;
+      }
+      consecutiveFailures = 0;
       if (body.errors !== undefined && body.errors.length > 0) {
         // One bad match must not end the run — but it must be visible, because
         // a silent skip looks exactly like a success in the final count.
