@@ -11,25 +11,41 @@ SPEC-0020 was allocated as "patch-aware benchmarks & content", on a premise
 benchmark that silently spans a balance patch compares a player against a game
 that no longer exists.
 
-The premise assumed we could ask STRATZ for a patch-scoped aggregate. Round 5 of
-`pnpm --filter @dotacoach/dota-client probe:stratz-stats` introspected field
-**arguments** — the thing a filter question actually needs, and the thing the
-probe could not read before — and settled it:
+The premise assumed we could ask STRATZ for a patch-scoped aggregate. It was
+already answered by an introspection run for SPEC-0009 on **2026-07-28**, and
+the answer is recorded verbatim in
+`.claude/skills/stratz-graphql/references/query-patterns.md` §"Live findings
+(2026-07-28)":
 
-- `HeroStatsQuery.stats` accepts `heroIds`, `week`, `bracketBasicIds`,
-  `positionIds`, the `groupBy*` family, and `minTime`/`maxTime`. **There is no
-  patch argument.** `week` is the only time filter in the schema.
-- `GameVersionType` (`id`, `name`, `asOfDateTime`) does exist, so a patch can be
-  named and dated — and `gameVersionId` now rides along on all 2398 cached
-  matches from the SPEC-0022 refetch.
+> `heroStats.stats` accepts `heroIds: [Short], week: Long, bracketBasicIds:
+[RankBracketBasicEnum], positionIds: [MatchPlayerPositionType], groupByTime:
+Boolean, groupByPosition: Boolean, groupByBracket: Boolean, minTime: Int,
+maxTime: Int`
+
+**There is no patch argument in that list.** `week` is the only time filter the
+field takes. Nothing in the later probe rounds changed it.
+
+`GameVersionType` (`id`, `name`, `asOfDateTime`) does exist — added to the probe
+in round 5, 2026-07-29 — so a patch can be named and dated. And `gameVersionId`
+now rides along on all 2398 cached matches from the SPEC-0022 refetch.
+
+**A correction about where this evidence lives**, because it nearly became a
+claim nobody could re-check: the first draft of this ADR credited the argument
+list to round 5 of `pnpm --filter @dotacoach/dota-client probe:stratz-stats`.
+That is wrong. Round 5 added `GameVersionType` to the probe's type list and
+wrote the argument-list finding into a source comment
+(`packages/dota-client/scripts/probe-stratz-stats.ts`), but `HeroStatsQuery` is
+not in that list and never has been — re-running the probe today does not
+reproduce it. The fact is real and was introspected properly; only the citation
+was careless. Cite `query-patterns.md` above, not the probe.
 
 So the vendor can tell us **which patch a match was played on** but not **what
 the bracket average was during a patch**. Those are different capabilities, and
 only the first one is ours.
 
-Getting here cost four wrong type-name guesses. The probe now prints the
-schema's own root name (`DotaQuery`, not `Query`; `heroStats` is a
-`HeroStatsQuery`) on every run, so the next round starts by reading.
+Getting here cost four wrong type-name guesses across the probe rounds. The
+probe now prints the schema's own root name (`DotaQuery`, not `Query`) on every
+run, so the next round starts by reading instead of guessing.
 
 ## Decision
 

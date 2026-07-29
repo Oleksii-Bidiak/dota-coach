@@ -67,8 +67,10 @@ export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
       firstBloodTime
       averageImp
       analysisOutcome
-      # The patch. SPEC-0020 (patch-aware benchmarks and curriculum content)
-      # cannot exist without it, and the product has no patch dimension today.
+      # The patch this match was played on. SPEC-0020 (patch-aware CONTENT)
+      # cannot exist without it. The benchmark half of that spec is withdrawn —
+      # heroStats.stats takes no patch argument, see ADR-0014 — so this scalar
+      # dates our own written material, not anyone's aggregate.
       gameVersionId
       towerStatusRadiant
       towerStatusDire

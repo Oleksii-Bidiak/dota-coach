@@ -173,8 +173,12 @@ failure. The games left out are named in `dataCoverage`.]_
       `insufficient-data`; deterministic across runs. (Plus: games missing
       the metric are left out, not counted as misses; an underivable metric
       returns `insufficient-data`, never a value.)
-- [x] `computeStatDeltas`: 20-game fixture → correct medians/deltas with
-      sample sizes; 12-game fixture → prior window short ⇒ metric omitted.
+- [x] `computeStatDeltas`: a `DELTA_WINDOW * 2`-game fixture → correct
+      medians/deltas with sample sizes; a `DELTA_WINDOW + 2`-game fixture →
+      prior window short ⇒ metric omitted. _[amended 2026-07-29: this read
+      "20-game" and "12-game", the literal sizes when `DELTA_WINDOW` was 10.
+      Stated against the constant now, the way `progress.test.ts` generates
+      them, so the next change to N does not silently falsify this line.]_
 - [x] Rubric/regex test: progress texts contain sample-size phrasing and no
       causal connectives ("завдяки", "бо", "because") — `findCausalConnective`
       in core, matched on whole words so "бо" never fires inside "боротьба".
