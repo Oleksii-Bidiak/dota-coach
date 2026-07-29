@@ -16,6 +16,11 @@ export interface PeriodMessages {
   droppedRoles: string;
   droppedParty: string;
   droppedPerformance: string;
+  /**
+   * Named metrics that exist inside the two windows but not across the history
+   * between them, so they carry no "vs your own median" comparison.
+   */
+  droppedPerformanceBaseline: (metrics: string) => string;
   heroPoolTitle: string;
   heroPoolLabel: (distinct: number, topSharePct: string) => string;
   heroPoolDirectionEqual: (bestPct: string, worstPct: string) => string;
@@ -45,7 +50,15 @@ export interface PeriodMessages {
     "goldPerMinute" | "deaths" | "lastHitsAtTen" | "killParticipation",
     string
   >;
-  performanceInsight: (short: string, historyMedian: string) => string;
+  /**
+   * @param historyGames games the median was actually computed over — the
+   *   sample size the statistical-hygiene rule demands next to a comparison.
+   */
+  performanceInsight: (
+    short: string,
+    historyMedian: string,
+    historyGames: number,
+  ) => string;
   performanceFocusDeaths: (value: string) => string;
   performanceFocusHold: (short: string, value: string) => string;
   durationTitle: string;
@@ -65,6 +78,8 @@ const en: PeriodMessages = {
   droppedRoles: "player roles unresolved in too many games",
   droppedParty: "party/solo flag unavailable from the data source",
   droppedPerformance: "no performance metric present on enough games",
+  droppedPerformanceBaseline: (metrics) =>
+    `${metrics} measured inside the two stretches only — no history to compare them against`,
   heroPoolTitle: "Hero pool",
   heroPoolLabel: (distinct, topSharePct) =>
     `${distinct} heroes (top hero ${topSharePct} of games)`,
@@ -106,8 +121,8 @@ const en: PeriodMessages = {
     lastHitsAtTen: "cs@10",
     killParticipation: "KP",
   },
-  performanceInsight: (short, historyMedian) =>
-    `${short} moved the most between the stretches (your history median is ${historyMedian}) — a correlation to test, not a proven cause.`,
+  performanceInsight: (short, historyMedian, historyGames) =>
+    `${short} moved the most between the stretches (your median over ${historyGames} games is ${historyMedian}) — a correlation to test, not a proven cause.`,
   performanceFocusDeaths: (value) =>
     `Next 10 games: keep deaths at or below ${value} — your best-stretch median.`,
   performanceFocusHold: (short, value) =>
@@ -134,6 +149,8 @@ const uk: PeriodMessages = {
   droppedRoles: "ролі гравця не визначені в занадто багатьох іграх",
   droppedParty: "прапорець паті/соло недоступний із джерела даних",
   droppedPerformance: "жодна метрика продуктивності не покриває достатньо ігор",
+  droppedPerformanceBaseline: (metrics) =>
+    `${metrics} — виміряні лише всередині двох відрізків, порівнювати з історією нема з чим`,
   heroPoolTitle: "Пул героїв",
   heroPoolLabel: (distinct, topSharePct) =>
     `${distinct} ${ukPlural(distinct, "герой", "герої", "героїв")} (топ-герой у ${topSharePct} ігор)`,
@@ -173,8 +190,8 @@ const uk: PeriodMessages = {
     lastHitsAtTen: "cs@10",
     killParticipation: "KP",
   },
-  performanceInsight: (short, historyMedian) =>
-    `${short} — найбільший рух між відрізками (медіана твоєї історії — ${historyMedian}); ${CORRELATION_UK}`,
+  performanceInsight: (short, historyMedian, historyGames) =>
+    `${short} — найбільший рух між відрізками (медіана за ${historyGames} ${ukPlural(historyGames, "гру", "гри", "ігор")} — ${historyMedian}); ${CORRELATION_UK}`,
   performanceFocusDeaths: (value) =>
     `Наступні 10 ігор: смерті не вище ${value} — медіана твого найкращого відрізка.`,
   performanceFocusHold: (short, value) =>

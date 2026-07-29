@@ -63,7 +63,11 @@ interface FactorResult {
 
 interface FactorOutcome {
   result?: FactorResult;
-  /** Human-readable reason the factor was dropped (goes to dataCoverage). */
+  /**
+   * Human-readable gap note (goes to dataCoverage). Usually the reason the
+   * whole factor was dropped, but a factor that still has something honest to
+   * say may report a partial gap alongside its result.
+   */
   dropped?: string;
 }
 
@@ -317,8 +321,24 @@ function performanceMedian(
   const values = (facts: MatchFacts[], key: MetricSpec["key"]): number[] =>
     facts.map((f) => f[key]).filter((v): v is number => v !== undefined);
 
-  const parts: { spec: MetricSpec; b: number; w: number; history: number }[] =
-    [];
+  // The games this factor claims a baseline over that are NOT one of the two
+  // windows. Deep-payload metrics are enriched for window matches only
+  // (SPEC-0002), so without this the "history median" of cs@10 or KP is the
+  // median of the two most EXTREME stretches by construction — a number the
+  // player cannot reproduce from their own history. Empty when the windows
+  // already cover the whole history, and then the windows ARE the history.
+  const windowMatchIds = new Set([...best, ...worst].map((f) => f.matchId));
+  const between = all.filter((f) => !windowMatchIds.has(f.matchId));
+
+  const parts: {
+    spec: MetricSpec;
+    b: number;
+    w: number;
+    history: number;
+    historySample: number;
+  }[] = [];
+  /** Measurable in both windows but with no history to compare against. */
+  const noBaseline: MetricSpec[] = [];
   for (const spec of PERFORMANCE_METRICS) {
     const bVals = values(best, spec.key);
     const wVals = values(worst, spec.key);
@@ -328,13 +348,28 @@ function performanceMedian(
     }
     const b = median(bVals);
     const w = median(wVals);
-    const history = median(values(all, spec.key));
-    if (b === undefined || w === undefined || history === undefined) continue;
-    parts.push({ spec, b, w, history });
+    if (b === undefined || w === undefined) continue;
+    // Same bar on the history between the windows: this factor is "vs your own
+    // median", so a metric that has no median outside the windows has nothing
+    // to be "vs".
+    if (values(between, spec.key).length * 2 < between.length) {
+      noBaseline.push(spec);
+      continue;
+    }
+    const historyValues = values(all, spec.key);
+    const history = median(historyValues);
+    if (history === undefined) continue;
+    parts.push({ spec, b, w, history, historySample: historyValues.length });
   }
+  const shorts = (specs: MetricSpec[]): string =>
+    specs.map((s) => m.performanceShorts[s.key]).join(", ");
   if (parts.length === 0) {
     return { dropped: m.droppedPerformance };
   }
+  const dropped =
+    noBaseline.length > 0
+      ? m.droppedPerformanceBaseline(shorts(noBaseline))
+      : undefined;
 
   const label = (pick: (p: (typeof parts)[number]) => number) =>
     parts
@@ -355,6 +390,7 @@ function performanceMedian(
   }
   const deathsPart = parts.find((p) => p.spec.key === "deaths");
   return {
+    dropped,
     result: {
       finding: {
         factor: "performance-median",
@@ -364,6 +400,7 @@ function performanceMedian(
         insight: m.performanceInsight(
           m.performanceShorts[top.spec.key],
           top.spec.format(top.history),
+          top.historySample,
         ),
       },
       strength: Math.min(strength, 1),

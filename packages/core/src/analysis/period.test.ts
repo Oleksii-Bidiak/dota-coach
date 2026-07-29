@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Match, PlayerPerformance } from "../domain/match";
-import type { MatchFacts } from "../domain/period";
+import type { MatchFacts, PeriodReport } from "../domain/period";
 import { PERIOD_FACTORS } from "../domain/period";
 import {
   analyzePeriod,
@@ -225,6 +225,84 @@ describe("analyzePeriod — degraded data", () => {
   });
 });
 
+/**
+ * Reproduces what the API actually does (SPEC-0002): the deep payload is
+ * fetched for the two chosen windows only, so a deep-only metric exists
+ * exactly there. `middle` fills the rest of the history, i.e. the case where
+ * the metric really does span the history.
+ */
+function withCsAtTen(
+  facts: MatchFacts[],
+  values: { best: number; worst: number; middle?: number },
+): MatchFacts[] {
+  const draft = analyzePeriod(42, facts);
+  const inside = (
+    f: MatchFacts,
+    w: { startDateTime: number; endDateTime: number },
+  ) => f.startDateTime >= w.startDateTime && f.startDateTime <= w.endDateTime;
+  return facts.map((f) => {
+    const lastHitsAtTen = inside(f, draft.best)
+      ? values.best
+      : inside(f, draft.worst)
+        ? values.worst
+        : values.middle;
+    return lastHitsAtTen === undefined ? f : { ...f, lastHitsAtTen };
+  });
+}
+
+describe("analyzePeriod — the performance baseline is history, not the windows", () => {
+  const performance = (report: PeriodReport) =>
+    report.findings.find((f) => f.factor === "performance-median")!;
+
+  it("compares a metric against the history when the history carries it", () => {
+    // 90 / 10 in the windows against 40 in between makes cs@10 the strongest
+    // mover, so the insight is about the metric under test — and its median is
+    // the one over all 60 games (40), never the 50 the two windows alone give.
+    const facts = withCsAtTen(contrastedHistory(), {
+      best: 90,
+      worst: 10,
+      middle: 40,
+    });
+    const finding = performance(analyzePeriod(42, facts));
+    expect(finding.best.label).toContain("cs@10 90");
+    expect(finding.worst.label).toContain("cs@10 10");
+    expect(finding.insight).toContain("cs@10 moved the most");
+    expect(finding.insight).toContain("over 60 games is 40");
+  });
+
+  it("drops a metric only the two windows carry, and names it in coverage", () => {
+    const facts = withCsAtTen(contrastedHistory(), { best: 55, worst: 30 });
+    const report = analyzePeriod(42, facts);
+    const finding = performance(report);
+    // cs@10 is on every game of both windows — but those windows are the
+    // extremes by construction, so their median is not "your history median".
+    expect(finding.best.label).not.toContain("cs@10");
+    expect(finding.worst.label).not.toContain("cs@10");
+    expect(report.dataCoverage).toContain("cs@10");
+    // The metrics the summary rows carry still make the comparison.
+    expect(finding.best.label).toContain("GPM");
+  });
+
+  it("keeps the metric when the two windows ARE the whole history", () => {
+    // 30 games, two disjoint 15-game windows: nothing is left unmeasured, so
+    // the window medians are the history medians.
+    const facts = Array.from({ length: 30 }, (_, i) =>
+      makeFacts(i, { won: i < 15 ? i % 5 !== 4 : i % 5 === 1 }),
+    );
+    const report = analyzePeriod(
+      42,
+      withCsAtTen(facts, { best: 55, worst: 30 }),
+    );
+    expect(report.best.games + report.worst.games).toBe(facts.length);
+    expect(performance(report).best.label).toContain("cs@10 55");
+  });
+
+  it("names the games the median was computed over (sample size)", () => {
+    const report = analyzePeriod(42, contrastedHistory());
+    expect(performance(report).insight).toContain("over 60 games");
+  });
+});
+
 describe("matchFactsEnrichment", () => {
   function performance(
     overrides: Partial<PlayerPerformance>,
@@ -271,9 +349,7 @@ describe("matchFactsEnrichment", () => {
   it("omits KP when the team somehow has zero kills", () => {
     const bloodless: Match = {
       ...match,
-      players: match.players.map((p) =>
-        p.isRadiant ? { ...p, kills: 0 } : p,
-      ),
+      players: match.players.map((p) => (p.isRadiant ? { ...p, kills: 0 } : p)),
     };
     const enrichment = matchFactsEnrichment(bloodless, 42);
     expect(enrichment.killParticipation).toBeUndefined();
