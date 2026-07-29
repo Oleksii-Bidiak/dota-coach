@@ -89,14 +89,56 @@ only the fields we already selected:
    matches (11%) as `ROLE_UNRESOLVED`**. If the other role fields are populated
    there, that share of the corpus comes back for free.
 
-The probe fetches **10 matches** with the full v2 query — deliberately including
-some of the 192 — and reports, per field, how many of the ten carried a value.
-It extends `packages/dota-client/scripts/probe-stratz-stats.ts`, the same
-pattern that produced the inventories.
+The probe fetches **10 matches** with the full v2 query — five from the
+unresolved pile and five ordinary — and reports, per field, how many carried a
+value.
 
 **A field empty on all ten is dropped from the query before the refetch.**
 Carrying an always-null field through 1549 calls is the one avoidable waste in
 this plan, and ten calls is what it costs to avoid it.
+
+_[implemented as `apps/api/src/scripts/probeMatchQueryV2.ts`, not as an
+extension of `probe-stratz-stats.ts`: choosing the sample needs the corpus, and
+`packages/dota-client` has no database access by design. `--match <id>` skips
+the corpus entirely, which is what let the query be validated while Postgres was
+down; `--dry-run` selects and measures at zero calls.]_
+
+### Measured (2026-07-29 — 10 calls, plus offline checks at zero)
+
+**Question 1 is answered: `averageRank` and `actualRank` both go.** `averageRank`
+was null on **10 of 10**, and `actualRank` equalled `rank` on **10 of 10**
+(34/34, 51/51, 33/33, …). One is empty, the other is a duplicate; neither enters
+the query. `streakPrediction` follows them at 9% fill, and it is a prediction
+about future games rather than a fact about this one.
+
+**Question 2 is answered NO, and the premise behind it was wrong.** The 192
+matches are not missing a role label — they are **unparsed**. Checked offline
+against every cached payload, not extrapolated from the sample: **192 of 192
+(100%) carry no per-player `stats` at all.** `roleBasic` is indeed populated
+where `position` is not (100% fill, returning `CORE`), and it rescues nothing,
+because a match with no series and no events has nothing for a detector to read.
+Fetching role fields will not return one of those 1549 reports.
+
+This spec had the number "192 come back for free" as a motivation. It was wrong,
+and the probe existing is the only reason that was found before 1549 calls were
+spent on the strength of it.
+
+**The fill rates split cleanly along the parse line**, which is the same finding
+from the other side:
+
+|                                                                                                                       | Parsed matches | Unparsed |
+| --------------------------------------------------------------------------------------------------------------------- | -------------- | -------- |
+| `leaverStatus`, `level`, `gold`, `goldSpent`, `heroHealing`, `playerSlot`, `neutral0Id`, `gameVersionId`, `roleBasic` | 100%           | **100%** |
+| `position`, `lane`, `role`, `award`, `behavior`, `isRandom`, `invisibleSeconds`, `intentionalFeeding`                 | 100%           | 0%       |
+| every `stats` series and event list                                                                                   | 100%           | 0%       |
+| `pickBans`, `towerDeaths`, `towerStatus`, `laneReport`, lane outcomes, the match series                               | 100%           | 0%       |
+
+**`leaverStatus` surviving on unparsed matches is the good news in this table** —
+the data-quality gate works exactly where the data is worst.
+
+**Payload: 44 KB on a parsed match** against the 25 KB baseline — **×1.8**, not
+the fivefold this spec budgeted for. Corpus estimate drops from 150–250 MB to
+**~68 MB**.
 
 ### B. The widened query
 
@@ -105,28 +147,48 @@ Everything below is schema-verified. Grouped by what decided it.
 **Per-player scalars** — all cheap, all about the player's own match:
 `leaverStatus`, `level`, `gold`, `goldSpent`, `heroHealing`, `isRandom`,
 `lane`, `role`, `roleBasic`, `award`, `behavior`, `playerSlot`,
-`invisibleSeconds`, `intentionalFeeding`, `streakPrediction`,
-`item0Id`–`item5Id`, `backpack0Id`–`backpack2Id`, `neutral0Id`.
+`invisibleSeconds`, `intentionalFeeding`, `item0Id`–`item5Id`,
+`backpack0Id`–`backpack2Id`, `neutral0Id`.
 
-Two of those are not "nice to have":
+**`leaverStatus` is the one that fixes something already broken.** A match where
+somebody abandoned is a 4v5, and every existing detector judges the player's
+deaths, farm and participation in it as though it were a normal game. That is a
+wrong answer we ship today, silently — and the probe found it is one of the few
+fields that survives on an unparsed match, so the gate works where it is needed
+most.
 
-- **`leaverStatus`** is a data-quality gate. A match where somebody abandoned is
-  a 4v5, and every existing detector judges the player's deaths, farm and
-  participation in it as though it were a normal game. That is a wrong answer we
-  ship today, silently.
-- **`lane` / `role` / `roleBasic`** are what §A's second question is about.
+`lane`/`role`/`roleBasic` stay in the query although they did **not** rescue the
+192 (see Measured). `roleBasic` at 100% fill is a coarse core/support label
+available where `position` is absent, which is the same distinction `isCore`
+already draws — cheap to carry, and a consumer may appear.
 
 **Per-player stats**, from the 2026-07-28 inventory: `killEvents`,
 `itemPurchases`, `goldPerMinute`, `networthPerMinute`, `experiencePerMinute`,
 `deniesPerMinute`, `campStack`, `wardDestruction`, `actionsPerMinute`,
 `deathEvents.{assist,positionX,positionY}`.
 
+Two of those had their sub-fields **guessed** in the first draft of the probe,
+and STRATZ rejected the query. The real shapes, introspected:
+
+- `killEvents` → `MatchPlayerStatsKillEventType`, **14 fields**, not the four
+  this spec assumed: `time, target, byAbility, byItem, gold, xp, positionX,
+positionY, assist, isSolo, isGank, isInvisible, isSmoke, isTpRecently`.
+  `positionX/Y` on a kill is tier-3 information arriving without a parser.
+- `wardDestruction` → `MatchPlayerWardDestuctionObjectType` (the vendor's typo),
+  `time, gold, experience, isWard` — there is **no** `isRadiant`, which is what
+  the rejection was about.
+- `itemPurchases` → `MatchPlayerItemPurchaseEventType`, `time, itemId`.
+
 **Match-level scalars and cheap series**: `gameVersionId`, `endDateTime`,
 `firstBloodTime`, `gameMode`, `regionId`, `numHumanPlayers`, `bracket`,
-`averageRank`, `actualRank`, `averageImp`, `analysisOutcome`,
-`towerStatusRadiant/Dire`, `barracksStatusRadiant/Dire`, `bottomLaneOutcome`,
-`midLaneOutcome`, `topLaneOutcome`, `radiantNetworthLeads`,
-`radiantExperienceLeads`, `radiantKills`, `direKills`.
+`averageImp`, `analysisOutcome`, `towerStatusRadiant/Dire`,
+`barracksStatusRadiant/Dire`, `bottomLaneOutcome`, `midLaneOutcome`,
+`topLaneOutcome`, `radiantNetworthLeads`, `radiantExperienceLeads`,
+`radiantKills`, `direKills`.
+
+**Dropped by the probe:** `averageRank` (null 10/10), `actualRank` (identical to
+`rank` 10/10), `streakPrediction` (9% fill, and a forecast rather than a fact
+about this match).
 
 **`gameVersionId` is the one that unblocks another spec.** The product has no
 patch dimension at all today; SPEC-0020 (patch-aware benchmarks and content)
@@ -198,12 +260,13 @@ payloads would have swapped rich frozen data for thinner fresh data.
 
 ## Acceptance criteria (testable)
 
-- [ ] The probe runs on 10 matches, reports per-field fill rates, spends ≤10
+- [x] The probe runs on 10 matches, reports per-field fill rates, spends ≤10
       calls and writes no cache rows.
-- [ ] A field empty across all ten probe matches is absent from the shipped
-      query, and this spec records which were dropped.
-- [ ] The probe answers both §A questions with numbers, or states plainly that
-      it could not.
+- [x] A field empty across all ten probe matches is absent from the shipped
+      query, and this spec records which were dropped — `averageRank`,
+      `actualRank`, `streakPrediction`.
+- [x] The probe answers both §A questions with numbers. The second answer is
+      NO, and it retired the premise behind the question.
 - [ ] `chatEvents`, `spectators` and `playbackData` appear nowhere in the query.
 - [ ] `mapStratzMatch` maps only `leaverStatus` and `gameVersionId` beyond
       today's fields; every other new field is reachable from the raw row alone.
@@ -217,8 +280,8 @@ payloads would have swapped rich frozen data for thinner fresh data.
       detector reads a new field yet, so nothing may move.
 - [ ] `pnpm report:candidates` after the refetch reports the same detector counts
       as before, **twice in a row** (RUNBOOK §4: one run is not a measurement).
-- [ ] The `ROLE_UNRESOLVED` count is re-measured and recorded here, whether or
-      not it improved.
+- [x] The `ROLE_UNRESOLVED` count is re-measured and recorded: it does not
+      improve, and cannot — 192 of 192 are unparsed, not unlabelled.
 
 ## Fair-play check
 
@@ -233,8 +296,9 @@ match?".
 - STRATZ `MATCH_FOR_REPORT_QUERY` only. No new vendor, no OpenDota (ADR-0012).
 - `matches.raw` rows are rewritten in place; **no migration** — the column is
   already `jsonb`.
-- Storage: from ~38 MB to an estimated 150–250 MB for the corpus. To be measured
-  on the probe's ten matches and recorded here **before** the refetch runs.
+- Storage: from ~38 MB to **~68 MB** — measured on the probe, 44 KB per parsed
+  match against a 25 KB baseline. The 150–250 MB this spec first budgeted for
+  assumed a fivefold widening; the real figure is 1.8×.
 
 ## Cost
 

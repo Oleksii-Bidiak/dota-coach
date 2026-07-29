@@ -282,12 +282,19 @@ const db =
 function selectSample(rows: { matchId: number; raw: unknown }[]): {
   unresolved: number[];
   resolved: number[];
+  /** Of the unresolved, how many carry no per-player `stats` at all. */
+  unresolvedAndUnparsed: number;
 } {
   const unresolved: number[] = [];
   const resolved: number[] = [];
+  let unresolvedAndUnparsed = 0;
   for (const row of rows) {
     const match = row.raw as {
-      players?: { steamAccountId?: number; position?: string | null }[];
+      players?: {
+        steamAccountId?: number;
+        position?: string | null;
+        stats?: Record<string, unknown> | null;
+      }[];
     };
     const player = match.players?.find((p) => p.steamAccountId === account);
     if (player === undefined) continue;
@@ -296,9 +303,27 @@ function selectSample(rows: { matchId: number; raw: unknown }[]): {
       position !== null &&
       position !== undefined &&
       position !== "POSITION_NONE";
-    (known ? resolved : unresolved).push(row.matchId);
+    if (known) {
+      resolved.push(row.matchId);
+      continue;
+    }
+    unresolved.push(row.matchId);
+    // The probe's finding, checkable offline: an unresolved position is not a
+    // missing LABEL, it is an unparsed match. A role fetched for one of these
+    // buys nothing, because there is no series and no event to analyse either.
+    const stats = player.stats;
+    const parsed =
+      stats !== null &&
+      stats !== undefined &&
+      Object.values(stats).some(
+        (value) =>
+          value !== null &&
+          value !== undefined &&
+          !(Array.isArray(value) && value.length === 0),
+      );
+    if (!parsed) unresolvedAndUnparsed += 1;
   }
-  return { unresolved, resolved };
+  return { unresolved, resolved, unresolvedAndUnparsed };
 }
 
 async function fetchMatch(matchId: number): Promise<unknown> {
@@ -353,11 +378,15 @@ try {
           .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))
           .where(eq(corpusLabels.cohort, `account:${account}`));
 
-  const { unresolved, resolved } = selectSample(rows);
+  const { unresolved, resolved, unresolvedAndUnparsed } = selectSample(rows);
   if (db !== undefined) {
     console.log(
       `corpus ${rows.length} matches · position unresolved for the subject: ` +
-        `${unresolved.length} · resolved: ${resolved.length}\n`,
+        `${unresolved.length} · resolved: ${resolved.length}`,
+    );
+    console.log(
+      `of the unresolved, ${unresolvedAndUnparsed} carry NO per-player stats ` +
+        `at all (${Math.round((unresolvedAndUnparsed / Math.max(1, unresolved.length)) * 100)}%)\n`,
     );
   }
 
