@@ -254,6 +254,29 @@ Rows are **replaced, not appended**. ADR-0006's "fetched once" becomes "fetched
 twice, ever", and that ADR gets an addendum saying so rather than being quietly
 contradicted.
 
+### Operational reality, first run (2026-07-29)
+
+**908 of 2398 refetched, then STRATZ began answering 503/504 to everything** —
+including a single interactive call, so it was not the bulk loop being singled
+out. We were inside every documented limit at the time: 1122 calls that day
+against our own 8 000 cap and the vendor’s 15 000, paced at 40/min against a
+measured 150/min ceiling.
+
+What that says about the vendor cannot be settled from here — an outage and a
+soft throttle look identical from the client. What it says about the SCRIPT is
+the part that matters: it stopped after three consecutive non-JSON answers,
+spent 3 calls doing so, and lost nothing. Re-running resumes from the data.
+
+**Two bugs the first runs found, both mine, both the same shape** — a rule
+written in one place and not applied in the next:
+
+1. The refetch wrote through , which is 
+   (ADR-0006). 200 calls reported success and changed nothing. The script now
+   verifies the FIRST row reads back with the marker and aborts otherwise, so
+   that class of bug costs one call.
+2.  threw on the vendor’s HTML error page and killed the run
+   at ~900. The defensive parse it needed already existed in the probe.
+
 ### E. The golden set — additive, not a re-freeze
 
 `eval/cases/README.md` says **"Never delete or re-fetch"** the 12 frozen
