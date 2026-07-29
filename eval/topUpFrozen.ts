@@ -34,7 +34,9 @@ const V2_MARKER = "gameVersionId";
 
 const dryRun = process.argv.includes("--dry-run");
 
-loadEnvFiles();
+// From the repo root, not this script's cwd — the same call every other eval
+// script makes, and the reason is that `.env.local` lives one level up.
+loadEnvFiles(join(HERE, ".."));
 const token = process.env["STRATZ_API_TOKEN"];
 if (!dryRun && (token === undefined || token === "")) {
   console.error("STRATZ_API_TOKEN is not set — run with --dry-run to survey");

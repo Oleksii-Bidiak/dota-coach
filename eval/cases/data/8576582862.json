@@ -61,27 +61,60 @@
         "deathEvents": [
           {
             "time": 769,
-            "attacker": 26
+            "attacker": 26,
+            "assist": [
+              36,
+              64
+            ],
+            "positionX": 94,
+            "positionY": 168
           },
           {
             "time": 1085,
-            "attacker": 36
+            "attacker": 36,
+            "assist": [
+              26,
+              64
+            ],
+            "positionX": 128,
+            "positionY": 138
           },
           {
             "time": 1151,
-            "attacker": 8
+            "attacker": 8,
+            "assist": [],
+            "positionX": 94,
+            "positionY": 124
           },
           {
             "time": 1419,
-            "attacker": 36
+            "attacker": 36,
+            "assist": [
+              8,
+              64,
+              26
+            ],
+            "positionX": 144,
+            "positionY": 74
           },
           {
             "time": 1868,
-            "attacker": 27
+            "attacker": 27,
+            "assist": [],
+            "positionX": 76,
+            "positionY": 74
           },
           {
             "time": 1916,
-            "attacker": 64
+            "attacker": 64,
+            "assist": [
+              36,
+              8,
+              26,
+              86
+            ],
+            "positionX": 76,
+            "positionY": 76
           }
         ],
         "wards": [
@@ -173,8 +206,477 @@
             "time": 1608,
             "type": 1
           }
+        ],
+        "deniesPerMinute": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          196,
+          145,
+          128,
+          120,
+          171,
+          158,
+          152,
+          165,
+          165,
+          187,
+          178,
+          187,
+          224,
+          242,
+          239,
+          230,
+          237,
+          229,
+          241,
+          241,
+          254,
+          246,
+          245,
+          247,
+          247,
+          243,
+          237,
+          239,
+          239,
+          235,
+          230,
+          227
+        ],
+        "networthPerMinute": [
+          588,
+          749,
+          689,
+          719,
+          810,
+          1117,
+          1207,
+          1167,
+          1421,
+          1581,
+          1904,
+          1994,
+          2218,
+          2821,
+          3303,
+          3438,
+          3482,
+          3730,
+          3775,
+          4134,
+          4284,
+          4734,
+          4779,
+          4996,
+          5098,
+          5366,
+          5438,
+          5433,
+          5725,
+          5980,
+          6076,
+          6176,
+          5494
+        ],
+        "experiencePerMinute": [
+          98,
+          194,
+          205,
+          251,
+          332,
+          179,
+          308,
+          236,
+          267,
+          228,
+          0,
+          174,
+          599,
+          785,
+          124,
+          251,
+          146,
+          41,
+          638,
+          0,
+          588,
+          156,
+          1081,
+          338,
+          326,
+          232,
+          28,
+          334,
+          1587,
+          14,
+          38,
+          229
+        ],
+        "actionsPerMinute": [
+          156,
+          177,
+          180,
+          203,
+          152,
+          182,
+          182,
+          185,
+          182,
+          159,
+          100,
+          145,
+          132,
+          94,
+          142,
+          124,
+          143,
+          136,
+          50,
+          40,
+          146,
+          128,
+          137,
+          131,
+          45,
+          77,
+          76,
+          106,
+          73,
+          4,
+          11,
+          40
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "killEvents": [
+          {
+            "time": 274,
+            "target": 26,
+            "byAbility": 5080,
+            "byItem": null,
+            "gold": 149,
+            "xp": 100,
+            "positionX": 164,
+            "positionY": 94,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 757,
+            "target": 8,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 181,
+            "xp": 183,
+            "positionX": 88,
+            "positionY": 170,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 43
+          },
+          {
+            "time": -89,
+            "itemId": 42
+          },
+          {
+            "time": -89,
+            "itemId": 39
+          },
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": -89,
+            "itemId": 216
+          },
+          {
+            "time": -81,
+            "itemId": 34
+          },
+          {
+            "time": -80,
+            "itemId": 16
+          },
+          {
+            "time": 96,
+            "itemId": 36
+          },
+          {
+            "time": 335,
+            "itemId": 42
+          },
+          {
+            "time": 335,
+            "itemId": 43
+          },
+          {
+            "time": 336,
+            "itemId": 39
+          },
+          {
+            "time": 372,
+            "itemId": 88
+          },
+          {
+            "time": 512,
+            "itemId": 42
+          },
+          {
+            "time": 512,
+            "itemId": 43
+          },
+          {
+            "time": 625,
+            "itemId": 180
+          },
+          {
+            "time": 628,
+            "itemId": 42
+          },
+          {
+            "time": 628,
+            "itemId": 43
+          },
+          {
+            "time": 722,
+            "itemId": 46
+          },
+          {
+            "time": 722,
+            "itemId": 46
+          },
+          {
+            "time": 790,
+            "itemId": 43
+          },
+          {
+            "time": 790,
+            "itemId": 43
+          },
+          {
+            "time": 907,
+            "itemId": 42
+          },
+          {
+            "time": 908,
+            "itemId": 43
+          },
+          {
+            "time": 982,
+            "itemId": 43
+          },
+          {
+            "time": 1016,
+            "itemId": 42
+          },
+          {
+            "time": 1016,
+            "itemId": 43
+          },
+          {
+            "time": 1016,
+            "itemId": 43
+          },
+          {
+            "time": 1024,
+            "itemId": 188
+          },
+          {
+            "time": 1025,
+            "itemId": 188
+          },
+          {
+            "time": 1229,
+            "itemId": 1
+          },
+          {
+            "time": 1235,
+            "itemId": 42
+          },
+          {
+            "time": 1236,
+            "itemId": 43
+          },
+          {
+            "time": 1236,
+            "itemId": 43
+          },
+          {
+            "time": 1358,
+            "itemId": 42
+          },
+          {
+            "time": 1359,
+            "itemId": 43
+          },
+          {
+            "time": 1555,
+            "itemId": 42
+          },
+          {
+            "time": 1602,
+            "itemId": 43
+          },
+          {
+            "time": 1602,
+            "itemId": 188
+          },
+          {
+            "time": 1680,
+            "itemId": 42
+          },
+          {
+            "time": 1680,
+            "itemId": 43
+          }
+        ],
+        "wardDestruction": [
+          {
+            "time": 97,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 719,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1227,
+            "gold": 181,
+            "experience": null,
+            "isWard": true
+          },
+          {
+            "time": 1312,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1574,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1610,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1695,
+            "gold": null,
+            "experience": null,
+            "isWard": true
+          }
         ]
-      }
+      },
+      "lane": "SAFE_LANE",
+      "role": "HARD_SUPPORT",
+      "roleBasic": "LIGHT_SUPPORT",
+      "leaverStatus": "NONE",
+      "heroHealing": 192,
+      "level": 13,
+      "gold": 326,
+      "goldSpent": 6355,
+      "isRandom": false,
+      "award": "NONE",
+      "behavior": 0,
+      "playerSlot": 0,
+      "invisibleSeconds": 4498,
+      "intentionalFeeding": false,
+      "item0Id": 31,
+      "item1Id": 36,
+      "item2Id": 180,
+      "item3Id": 1,
+      "item4Id": 188,
+      "item5Id": 218,
+      "backpack0Id": null,
+      "backpack1Id": null,
+      "backpack2Id": null,
+      "neutral0Id": 359
     },
     {
       "steamAccountId": 207538588,
@@ -231,19 +733,39 @@
         "deathEvents": [
           {
             "time": 429,
-            "attacker": null
+            "attacker": null,
+            "assist": [
+              36,
+              86
+            ],
+            "positionX": 176,
+            "positionY": 102
           },
           {
             "time": 588,
-            "attacker": 86
+            "attacker": 86,
+            "assist": [
+              26
+            ],
+            "positionX": 184,
+            "positionY": 90
           },
           {
             "time": 1735,
-            "attacker": 26
+            "attacker": 26,
+            "assist": [
+              36,
+              64
+            ],
+            "positionX": 66,
+            "positionY": 118
           },
           {
             "time": 1932,
-            "attacker": 54
+            "attacker": 54,
+            "assist": [],
+            "positionX": 76,
+            "positionY": 78
           }
         ],
         "wards": [
@@ -251,8 +773,333 @@
             "time": 1255,
             "type": 0
           }
-        ]
-      }
+        ],
+        "deniesPerMinute": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          2,
+          1,
+          5,
+          4,
+          0,
+          0,
+          0,
+          0,
+          5,
+          2,
+          0,
+          2,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          268,
+          237,
+          189,
+          166,
+          202,
+          184,
+          172,
+          191,
+          197,
+          192,
+          193,
+          207,
+          214,
+          229,
+          251,
+          254,
+          268,
+          273,
+          277,
+          282,
+          296,
+          300,
+          307,
+          313,
+          313,
+          314,
+          320,
+          323,
+          318,
+          311,
+          304,
+          301
+        ],
+        "networthPerMinute": [
+          600,
+          863,
+          1004,
+          1014,
+          1040,
+          1285,
+          1375,
+          1365,
+          1653,
+          1794,
+          1889,
+          2087,
+          2441,
+          2651,
+          3169,
+          3729,
+          4022,
+          4508,
+          4829,
+          5232,
+          5597,
+          6179,
+          6554,
+          7025,
+          7462,
+          7787,
+          8128,
+          8590,
+          9016,
+          9110,
+          9206,
+          9306,
+          9535
+        ],
+        "experiencePerMinute": [
+          98,
+          279,
+          171,
+          160,
+          247,
+          156,
+          182,
+          265,
+          267,
+          85,
+          167,
+          382,
+          223,
+          641,
+          1083,
+          350,
+          630,
+          404,
+          619,
+          499,
+          764,
+          451,
+          570,
+          657,
+          716,
+          493,
+          691,
+          639,
+          1448,
+          0,
+          95,
+          114
+        ],
+        "actionsPerMinute": [
+          120,
+          173,
+          162,
+          123,
+          96,
+          153,
+          161,
+          102,
+          169,
+          116,
+          58,
+          131,
+          53,
+          114,
+          94,
+          79,
+          52,
+          62,
+          99,
+          92,
+          61,
+          51,
+          70,
+          108,
+          88,
+          79,
+          72,
+          102,
+          103,
+          28,
+          70,
+          69
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "killEvents": [],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 34
+          },
+          {
+            "time": -89,
+            "itemId": 13
+          },
+          {
+            "time": -89,
+            "itemId": 11
+          },
+          {
+            "time": -89,
+            "itemId": 20
+          },
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": -89,
+            "itemId": 16
+          },
+          {
+            "time": -89,
+            "itemId": 237
+          },
+          {
+            "time": 138,
+            "itemId": 20
+          },
+          {
+            "time": 138,
+            "itemId": 72
+          },
+          {
+            "time": 184,
+            "itemId": 73
+          },
+          {
+            "time": 224,
+            "itemId": 46
+          },
+          {
+            "time": 298,
+            "itemId": 72
+          },
+          {
+            "time": 331,
+            "itemId": 73
+          },
+          {
+            "time": 339,
+            "itemId": 39
+          },
+          {
+            "time": 505,
+            "itemId": 29
+          },
+          {
+            "time": 726,
+            "itemId": 42
+          },
+          {
+            "time": 801,
+            "itemId": 50
+          },
+          {
+            "time": 1086,
+            "itemId": 162
+          },
+          {
+            "time": 1362,
+            "itemId": 170
+          },
+          {
+            "time": 1378,
+            "itemId": 154
+          },
+          {
+            "time": 1598,
+            "itemId": 8
+          },
+          {
+            "time": 1659,
+            "itemId": 17
+          },
+          {
+            "time": 1957,
+            "itemId": 143
+          }
+        ],
+        "wardDestruction": []
+      },
+      "lane": "SAFE_LANE",
+      "role": "CORE",
+      "roleBasic": "CORE",
+      "leaverStatus": "NONE",
+      "heroHealing": 191,
+      "level": 15,
+      "gold": 20,
+      "goldSpent": 10545,
+      "isRandom": false,
+      "award": "NONE",
+      "behavior": 0,
+      "playerSlot": 1,
+      "invisibleSeconds": 0,
+      "intentionalFeeding": false,
+      "item0Id": 73,
+      "item1Id": 73,
+      "item2Id": null,
+      "item3Id": 50,
+      "item4Id": 154,
+      "item5Id": 143,
+      "backpack0Id": null,
+      "backpack1Id": null,
+      "backpack2Id": null,
+      "neutral0Id": 1603
     },
     {
       "steamAccountId": 1010757236,
@@ -309,51 +1156,476 @@
         "deathEvents": [
           {
             "time": 568,
-            "attacker": 86
+            "attacker": 86,
+            "assist": [],
+            "positionX": 74,
+            "positionY": 134
           },
           {
             "time": 755,
-            "attacker": 64
+            "attacker": 64,
+            "assist": [
+              86,
+              36,
+              8
+            ],
+            "positionX": 84,
+            "positionY": 170
           },
           {
             "time": 1088,
-            "attacker": 86
+            "attacker": 86,
+            "assist": [
+              36,
+              64
+            ],
+            "positionX": 124,
+            "positionY": 142
           },
           {
             "time": 1214,
-            "attacker": 26
+            "attacker": 26,
+            "assist": [
+              36,
+              64
+            ],
+            "positionX": 120,
+            "positionY": 122
           },
           {
             "time": 1285,
-            "attacker": 8
+            "attacker": 8,
+            "assist": [
+              64,
+              26,
+              86,
+              36
+            ],
+            "positionX": 124,
+            "positionY": 128
           },
           {
             "time": 1416,
-            "attacker": 8
+            "attacker": 8,
+            "assist": [
+              64,
+              26
+            ],
+            "positionX": 146,
+            "positionY": 78
           },
           {
             "time": 1502,
-            "attacker": 8
+            "attacker": 8,
+            "assist": [
+              36,
+              86,
+              64
+            ],
+            "positionX": 110,
+            "positionY": 118
           },
           {
             "time": 1614,
-            "attacker": 8
+            "attacker": 8,
+            "assist": [
+              64
+            ],
+            "positionX": 68,
+            "positionY": 110
           },
           {
             "time": 1817,
-            "attacker": 26
+            "attacker": 26,
+            "assist": [
+              36,
+              86,
+              8,
+              64
+            ],
+            "positionX": 78,
+            "positionY": 104
           },
           {
             "time": 1872,
-            "attacker": 137
+            "attacker": 137,
+            "assist": [],
+            "positionX": 74,
+            "positionY": 78
           },
           {
             "time": 1909,
-            "attacker": 64
+            "attacker": 64,
+            "assist": [
+              36,
+              26,
+              86,
+              8
+            ],
+            "positionX": 82,
+            "positionY": 80
           }
         ],
-        "wards": []
-      }
+        "wards": [],
+        "deniesPerMinute": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          464,
+          395,
+          346,
+          330,
+          302,
+          267,
+          278,
+          270,
+          286,
+          282,
+          272,
+          275,
+          294,
+          338,
+          336,
+          344,
+          352,
+          338,
+          353,
+          354,
+          345,
+          358,
+          366,
+          355,
+          356,
+          346,
+          344,
+          341,
+          335,
+          329,
+          322,
+          318
+        ],
+        "networthPerMinute": [
+          730,
+          1189,
+          1510,
+          1624,
+          1877,
+          1997,
+          2087,
+          2378,
+          2634,
+          2946,
+          3109,
+          3274,
+          3573,
+          4011,
+          4909,
+          5217,
+          5686,
+          6173,
+          6268,
+          6728,
+          7096,
+          7083,
+          7532,
+          8041,
+          7969,
+          8356,
+          8242,
+          8313,
+          8587,
+          8765,
+          8921,
+          8961,
+          9061
+        ],
+        "experiencePerMinute": [
+          81,
+          208,
+          138,
+          256,
+          144,
+          101,
+          312,
+          476,
+          222,
+          260,
+          112,
+          174,
+          262,
+          842,
+          185,
+          650,
+          626,
+          41,
+          704,
+          515,
+          122,
+          156,
+          1250,
+          61,
+          256,
+          0,
+          292,
+          88,
+          151,
+          117,
+          28,
+          162
+        ],
+        "actionsPerMinute": [
+          72,
+          116,
+          118,
+          131,
+          118,
+          127,
+          107,
+          91,
+          115,
+          80,
+          81,
+          84,
+          68,
+          102,
+          100,
+          101,
+          100,
+          74,
+          59,
+          106,
+          63,
+          56,
+          99,
+          79,
+          66,
+          25,
+          92,
+          30,
+          13,
+          61,
+          28,
+          84
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "killEvents": [
+          {
+            "time": 24,
+            "target": 26,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 268,
+            "xp": 25,
+            "positionX": 114,
+            "positionY": 62,
+            "assist": null,
+            "isSolo": false,
+            "isGank": true,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 533,
+            "target": 8,
+            "byAbility": 994,
+            "byItem": null,
+            "gold": 165,
+            "xp": 128,
+            "positionX": 78,
+            "positionY": 154,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": true
+          },
+          {
+            "time": 827,
+            "target": 86,
+            "byAbility": 992,
+            "byItem": null,
+            "gold": 313,
+            "xp": 433,
+            "positionX": 78,
+            "positionY": 160,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1085,
+            "target": 36,
+            "byAbility": 994,
+            "byItem": null,
+            "gold": 102,
+            "xp": 188,
+            "positionX": 128,
+            "positionY": 140,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": true,
+            "isTpRecently": false
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 16
+          },
+          {
+            "time": -89,
+            "itemId": 34
+          },
+          {
+            "time": -89,
+            "itemId": 42
+          },
+          {
+            "time": -89,
+            "itemId": 43
+          },
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": -89,
+            "itemId": 13
+          },
+          {
+            "time": -89,
+            "itemId": 11
+          },
+          {
+            "time": 33,
+            "itemId": 29
+          },
+          {
+            "time": 308,
+            "itemId": 50
+          },
+          {
+            "time": 523,
+            "itemId": 46
+          },
+          {
+            "time": 524,
+            "itemId": 12
+          },
+          {
+            "time": 524,
+            "itemId": 177
+          },
+          {
+            "time": 524,
+            "itemId": 178
+          },
+          {
+            "time": 843,
+            "itemId": 1
+          },
+          {
+            "time": 1751,
+            "itemId": 116
+          }
+        ],
+        "wardDestruction": []
+      },
+      "lane": "OFF_LANE",
+      "role": "CORE",
+      "roleBasic": "CORE",
+      "leaverStatus": "NONE",
+      "heroHealing": 0,
+      "level": 12,
+      "gold": 388,
+      "goldSpent": 9625,
+      "isRandom": true,
+      "award": "NONE",
+      "behavior": 0,
+      "playerSlot": 2,
+      "invisibleSeconds": 0,
+      "intentionalFeeding": false,
+      "item0Id": 50,
+      "item1Id": 178,
+      "item2Id": 116,
+      "item3Id": 1,
+      "item4Id": null,
+      "item5Id": 11,
+      "backpack0Id": null,
+      "backpack1Id": null,
+      "backpack2Id": 16,
+      "neutral0Id": 1604
     },
     {
       "steamAccountId": 114683010,
@@ -410,43 +1682,101 @@
         "deathEvents": [
           {
             "time": 379,
-            "attacker": 64
+            "attacker": 64,
+            "assist": [
+              8
+            ],
+            "positionX": 80,
+            "positionY": 160
           },
           {
             "time": 558,
-            "attacker": 86
+            "attacker": 86,
+            "assist": [],
+            "positionX": 70,
+            "positionY": 166
           },
           {
             "time": 780,
-            "attacker": 86
+            "attacker": 86,
+            "assist": [
+              64,
+              26
+            ],
+            "positionX": 108,
+            "positionY": 162
           },
           {
             "time": 1100,
-            "attacker": 64
+            "attacker": 64,
+            "assist": [
+              36,
+              86
+            ],
+            "positionX": 124,
+            "positionY": 150
           },
           {
             "time": 1189,
-            "attacker": 36
+            "attacker": 36,
+            "assist": [
+              86,
+              26,
+              64
+            ],
+            "positionX": 120,
+            "positionY": 120
           },
           {
             "time": 1290,
-            "attacker": 36
+            "attacker": 36,
+            "assist": [
+              86,
+              64,
+              8,
+              26
+            ],
+            "positionX": 134,
+            "positionY": 124
           },
           {
             "time": 1499,
-            "attacker": 36
+            "attacker": 36,
+            "assist": [
+              8,
+              64
+            ],
+            "positionX": 110,
+            "positionY": 116
           },
           {
             "time": 1835,
-            "attacker": 36
+            "attacker": 36,
+            "assist": [
+              86,
+              26
+            ],
+            "positionX": 76,
+            "positionY": 88
           },
           {
             "time": 1881,
-            "attacker": 84
+            "attacker": 84,
+            "assist": [],
+            "positionX": 76,
+            "positionY": 88
           },
           {
             "time": 1957,
-            "attacker": 26
+            "attacker": 26,
+            "assist": [
+              64,
+              86,
+              8,
+              36
+            ],
+            "positionX": 82,
+            "positionY": 80
           }
         ],
         "wards": [
@@ -486,8 +1816,375 @@
             "time": 1646,
             "type": 1
           }
+        ],
+        "deniesPerMinute": [
+          0,
+          5,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          233,
+          164,
+          157,
+          150,
+          139,
+          132,
+          133,
+          140,
+          158,
+          175,
+          186,
+          194,
+          220,
+          247,
+          242,
+          248,
+          272,
+          262,
+          282,
+          289,
+          284,
+          280,
+          298,
+          291,
+          291,
+          283,
+          293,
+          300,
+          305,
+          306,
+          300,
+          306
+        ],
+        "networthPerMinute": [
+          730,
+          908,
+          998,
+          981,
+          1108,
+          1133,
+          1173,
+          1311,
+          1498,
+          1728,
+          2008,
+          2296,
+          2568,
+          3102,
+          3621,
+          3806,
+          4144,
+          4688,
+          4733,
+          5255,
+          5526,
+          5728,
+          5763,
+          6465,
+          6594,
+          6664,
+          6759,
+          7243,
+          7705,
+          8135,
+          8466,
+          8390,
+          8878
+        ],
+        "experiencePerMinute": [
+          109,
+          208,
+          166,
+          256,
+          135,
+          101,
+          129,
+          448,
+          364,
+          366,
+          360,
+          174,
+          646,
+          757,
+          637,
+          515,
+          514,
+          41,
+          724,
+          685,
+          44,
+          156,
+          667,
+          317,
+          347,
+          0,
+          661,
+          747,
+          570,
+          942,
+          406,
+          386
+        ],
+        "actionsPerMinute": [
+          213,
+          218,
+          224,
+          223,
+          216,
+          233,
+          59,
+          188,
+          226,
+          101,
+          224,
+          207,
+          227,
+          93,
+          186,
+          153,
+          146,
+          203,
+          77,
+          179,
+          96,
+          87,
+          185,
+          208,
+          197,
+          56,
+          216,
+          217,
+          175,
+          189,
+          117,
+          99
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "killEvents": [
+          {
+            "time": 839,
+            "target": 26,
+            "byAbility": 5439,
+            "byItem": null,
+            "gold": 189,
+            "xp": 217,
+            "positionX": 70,
+            "positionY": 180,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": true
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 43
+          },
+          {
+            "time": -89,
+            "itemId": 42
+          },
+          {
+            "time": -89,
+            "itemId": 28
+          },
+          {
+            "time": -89,
+            "itemId": 87
+          },
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": 262,
+            "itemId": 42
+          },
+          {
+            "time": 263,
+            "itemId": 43
+          },
+          {
+            "time": 264,
+            "itemId": 216
+          },
+          {
+            "time": 405,
+            "itemId": 34
+          },
+          {
+            "time": 405,
+            "itemId": 16
+          },
+          {
+            "time": 506,
+            "itemId": 180
+          },
+          {
+            "time": 585,
+            "itemId": 20
+          },
+          {
+            "time": 586,
+            "itemId": 13
+          },
+          {
+            "time": 620,
+            "itemId": 73
+          },
+          {
+            "time": 810,
+            "itemId": 46
+          },
+          {
+            "time": 985,
+            "itemId": 65
+          },
+          {
+            "time": 1019,
+            "itemId": 43
+          },
+          {
+            "time": 1020,
+            "itemId": 43
+          },
+          {
+            "time": 1371,
+            "itemId": 1
+          },
+          {
+            "time": 1481,
+            "itemId": 42
+          },
+          {
+            "time": 1482,
+            "itemId": 43
+          },
+          {
+            "time": 1482,
+            "itemId": 43
+          },
+          {
+            "time": 1706,
+            "itemId": 69
+          }
+        ],
+        "wardDestruction": [
+          {
+            "time": 302,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1046,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1586,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1647,
+            "gold": 209,
+            "experience": 28,
+            "isWard": true
+          }
         ]
-      }
+      },
+      "lane": "OFF_LANE",
+      "role": "LIGHT_SUPPORT",
+      "roleBasic": "LIGHT_SUPPORT",
+      "leaverStatus": "NONE",
+      "heroHealing": 0,
+      "level": 15,
+      "gold": 982,
+      "goldSpent": 8560,
+      "isRandom": true,
+      "award": "NONE",
+      "behavior": 0,
+      "playerSlot": 3,
+      "invisibleSeconds": 0,
+      "intentionalFeeding": false,
+      "item0Id": 180,
+      "item1Id": 69,
+      "item2Id": 73,
+      "item3Id": 1,
+      "item4Id": 65,
+      "item5Id": null,
+      "backpack0Id": null,
+      "backpack1Id": null,
+      "backpack2Id": null,
+      "neutral0Id": 71
     },
     {
       "steamAccountId": 424980009,
@@ -544,35 +2241,79 @@
         "deathEvents": [
           {
             "time": 767,
-            "attacker": 26
+            "attacker": 26,
+            "assist": [
+              36,
+              86,
+              64
+            ],
+            "positionX": 96,
+            "positionY": 172
           },
           {
             "time": 1090,
-            "attacker": 86
+            "attacker": 86,
+            "assist": [
+              36,
+              64
+            ],
+            "positionX": 134,
+            "positionY": 130
           },
           {
             "time": 1300,
-            "attacker": 36
+            "attacker": 36,
+            "assist": [
+              86,
+              26,
+              64
+            ],
+            "positionX": 156,
+            "positionY": 128
           },
           {
             "time": 1510,
-            "attacker": 64
+            "attacker": 64,
+            "assist": [
+              36,
+              86,
+              26
+            ],
+            "positionX": 132,
+            "positionY": 114
           },
           {
             "time": 1625,
-            "attacker": 64
+            "attacker": 64,
+            "assist": [
+              86,
+              26
+            ],
+            "positionX": 76,
+            "positionY": 112
           },
           {
             "time": 1723,
-            "attacker": 36
+            "attacker": 36,
+            "assist": [
+              26
+            ],
+            "positionX": 64,
+            "positionY": 118
           },
           {
             "time": 1886,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [],
+            "positionX": 76,
+            "positionY": 78
           },
           {
             "time": 1897,
-            "attacker": 8
+            "attacker": 8,
+            "assist": [],
+            "positionX": 80,
+            "positionY": 78
           }
         ],
         "wards": [
@@ -584,8 +2325,455 @@
             "time": 337,
             "type": 1
           }
+        ],
+        "deniesPerMinute": [
+          2,
+          1,
+          0,
+          1,
+          2,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          247,
+          233,
+          244,
+          267,
+          263,
+          274,
+          270,
+          324,
+          335,
+          379,
+          365,
+          393,
+          425,
+          414,
+          410,
+          422,
+          446,
+          431,
+          435,
+          443,
+          447,
+          460,
+          451,
+          451,
+          438,
+          425,
+          425,
+          413,
+          416,
+          405,
+          398,
+          388
+        ],
+        "networthPerMinute": [
+          588,
+          791,
+          1044,
+          1277,
+          1610,
+          1728,
+          2002,
+          2243,
+          2938,
+          3355,
+          4128,
+          4352,
+          5049,
+          5714,
+          5944,
+          6350,
+          6942,
+          7771,
+          7945,
+          8259,
+          8837,
+          9371,
+          9846,
+          10036,
+          10559,
+          10688,
+          10516,
+          10935,
+          11031,
+          11255,
+          11351,
+          11528,
+          11505
+        ],
+        "experiencePerMinute": [
+          240,
+          479,
+          450,
+          416,
+          416,
+          537,
+          362,
+          617,
+          414,
+          753,
+          325,
+          584,
+          555,
+          191,
+          245,
+          863,
+          985,
+          41,
+          486,
+          603,
+          459,
+          2209,
+          157,
+          435,
+          154,
+          0,
+          255,
+          150,
+          250,
+          42,
+          38,
+          0
+        ],
+        "actionsPerMinute": [
+          127,
+          167,
+          139,
+          166,
+          160,
+          172,
+          145,
+          167,
+          169,
+          123,
+          45,
+          82,
+          142,
+          98,
+          57,
+          101,
+          173,
+          139,
+          57,
+          176,
+          156,
+          146,
+          29,
+          142,
+          156,
+          66,
+          108,
+          39,
+          95,
+          1,
+          6,
+          22
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "killEvents": [
+          {
+            "time": 427,
+            "target": 36,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 165,
+            "xp": 113,
+            "positionX": 176,
+            "positionY": 106,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 548,
+            "target": 64,
+            "byAbility": 5131,
+            "byItem": null,
+            "gold": 165,
+            "xp": 137,
+            "positionX": 88,
+            "positionY": 174,
+            "assist": null,
+            "isSolo": false,
+            "isGank": true,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 572,
+            "target": 36,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 173,
+            "xp": 417,
+            "positionX": 154,
+            "positionY": 78,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": true
+          },
+          {
+            "time": 750,
+            "target": 36,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 173,
+            "xp": 119,
+            "positionX": 86,
+            "positionY": 164,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 761,
+            "target": 64,
+            "byAbility": 5131,
+            "byItem": null,
+            "gold": 181,
+            "xp": 182,
+            "positionX": 90,
+            "positionY": 172,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1009,
+            "target": 64,
+            "byAbility": null,
+            "byItem": 166,
+            "gold": 189,
+            "xp": 640,
+            "positionX": 130,
+            "positionY": 128,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1085,
+            "target": 26,
+            "byAbility": null,
+            "byItem": 166,
+            "gold": 197,
+            "xp": 188,
+            "positionX": 126,
+            "positionY": 140,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": true,
+            "isTpRecently": false
+          },
+          {
+            "time": 1155,
+            "target": 8,
+            "byAbility": null,
+            "byItem": 166,
+            "gold": 221,
+            "xp": 403,
+            "positionX": 94,
+            "positionY": 128,
+            "assist": null,
+            "isSolo": false,
+            "isGank": true,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": true
+          },
+          {
+            "time": 1293,
+            "target": 86,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 253,
+            "xp": 1999,
+            "positionX": 148,
+            "positionY": 128,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 34
+          },
+          {
+            "time": -89,
+            "itemId": 20
+          },
+          {
+            "time": -89,
+            "itemId": 16
+          },
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": 156,
+            "itemId": 36
+          },
+          {
+            "time": 156,
+            "itemId": 77
+          },
+          {
+            "time": 253,
+            "itemId": 216
+          },
+          {
+            "time": 257,
+            "itemId": 43
+          },
+          {
+            "time": 257,
+            "itemId": 42
+          },
+          {
+            "time": 469,
+            "itemId": 63
+          },
+          {
+            "time": 602,
+            "itemId": 46
+          },
+          {
+            "time": 777,
+            "itemId": 166
+          },
+          {
+            "time": 974,
+            "itemId": 67
+          },
+          {
+            "time": 1189,
+            "itemId": 98
+          }
+        ],
+        "wardDestruction": [
+          {
+            "time": 339,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1225,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          }
         ]
-      }
+      },
+      "lane": "MID_LANE",
+      "role": "CORE",
+      "roleBasic": "CORE",
+      "leaverStatus": "NONE",
+      "heroHealing": 0,
+      "level": 15,
+      "gold": 707,
+      "goldSpent": 11085,
+      "isRandom": false,
+      "award": "NONE",
+      "behavior": 0,
+      "playerSlot": 4,
+      "invisibleSeconds": 0,
+      "intentionalFeeding": false,
+      "item0Id": 98,
+      "item1Id": 36,
+      "item2Id": 166,
+      "item3Id": 63,
+      "item4Id": 23,
+      "item5Id": 60,
+      "backpack0Id": 77,
+      "backpack1Id": null,
+      "backpack2Id": null,
+      "neutral0Id": 1638
     },
     {
       "steamAccountId": 242917915,
@@ -642,11 +2830,22 @@
         "deathEvents": [
           {
             "time": 827,
-            "attacker": 137
+            "attacker": 137,
+            "assist": [
+              84,
+              27
+            ],
+            "positionX": 78,
+            "positionY": 160
           },
           {
             "time": 1293,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [
+              137
+            ],
+            "positionX": 148,
+            "positionY": 128
           }
         ],
         "wards": [
@@ -654,8 +2853,406 @@
             "time": -43,
             "type": 0
           }
-        ]
-      }
+        ],
+        "deniesPerMinute": [
+          0,
+          2,
+          3,
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          285,
+          265,
+          262,
+          289,
+          289,
+          326,
+          321,
+          340,
+          354,
+          427,
+          403,
+          398,
+          434,
+          435,
+          421,
+          434,
+          437,
+          445,
+          489,
+          484,
+          479,
+          484,
+          477,
+          481,
+          483,
+          483,
+          475,
+          476,
+          480,
+          496,
+          514,
+          518
+        ],
+        "networthPerMinute": [
+          600,
+          880,
+          1090,
+          1342,
+          1679,
+          1962,
+          2347,
+          2660,
+          3132,
+          3543,
+          4523,
+          4676,
+          5022,
+          5524,
+          6075,
+          6307,
+          6878,
+          7421,
+          7958,
+          9275,
+          9671,
+          10061,
+          10370,
+          10698,
+          11270,
+          11795,
+          12292,
+          12571,
+          13072,
+          13417,
+          14360,
+          15422,
+          16066
+        ],
+        "experiencePerMinute": [
+          233,
+          445,
+          366,
+          565,
+          365,
+          596,
+          423,
+          746,
+          496,
+          1234,
+          129,
+          394,
+          1179,
+          546,
+          260,
+          840,
+          771,
+          410,
+          3000,
+          689,
+          460,
+          465,
+          442,
+          708,
+          577,
+          766,
+          212,
+          784,
+          921,
+          294,
+          387,
+          868
+        ],
+        "actionsPerMinute": [
+          215,
+          204,
+          202,
+          210,
+          200,
+          176,
+          209,
+          158,
+          169,
+          204,
+          196,
+          159,
+          176,
+          123,
+          109,
+          180,
+          184,
+          143,
+          188,
+          207,
+          161,
+          121,
+          87,
+          144,
+          197,
+          182,
+          225,
+          164,
+          202,
+          189,
+          144,
+          175
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "killEvents": [
+          {
+            "time": 558,
+            "target": 84,
+            "byAbility": 5131,
+            "byItem": null,
+            "gold": 165,
+            "xp": 371,
+            "positionX": 70,
+            "positionY": 166,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 568,
+            "target": 137,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 165,
+            "xp": 385,
+            "positionX": 74,
+            "positionY": 134,
+            "assist": null,
+            "isSolo": false,
+            "isGank": true,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 588,
+            "target": 54,
+            "byAbility": 5131,
+            "byItem": null,
+            "gold": 165,
+            "xp": 174,
+            "positionX": 184,
+            "positionY": 90,
+            "assist": null,
+            "isSolo": false,
+            "isGank": true,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": true
+          },
+          {
+            "time": 780,
+            "target": 84,
+            "byAbility": 5438,
+            "byItem": null,
+            "gold": 181,
+            "xp": 275,
+            "positionX": 108,
+            "positionY": 162,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1088,
+            "target": 137,
+            "byAbility": 5131,
+            "byItem": null,
+            "gold": 197,
+            "xp": 412,
+            "positionX": 124,
+            "positionY": 142,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1090,
+            "target": 21,
+            "byAbility": null,
+            "byItem": 1107,
+            "gold": 221,
+            "xp": 1264,
+            "positionX": 134,
+            "positionY": 130,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 42
+          },
+          {
+            "time": -89,
+            "itemId": 15
+          },
+          {
+            "time": -89,
+            "itemId": 237
+          },
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": 223,
+            "itemId": 77
+          },
+          {
+            "time": 283,
+            "itemId": 29
+          },
+          {
+            "time": 349,
+            "itemId": 28
+          },
+          {
+            "time": 349,
+            "itemId": 87
+          },
+          {
+            "time": 349,
+            "itemId": 88
+          },
+          {
+            "time": 475,
+            "itemId": 180
+          },
+          {
+            "time": 480,
+            "itemId": 46
+          },
+          {
+            "time": 632,
+            "itemId": 46
+          },
+          {
+            "time": 711,
+            "itemId": 1
+          },
+          {
+            "time": 1016,
+            "itemId": 1107
+          },
+          {
+            "time": 1303,
+            "itemId": 69
+          },
+          {
+            "time": 1461,
+            "itemId": 226
+          },
+          {
+            "time": 1809,
+            "itemId": 1808
+          }
+        ],
+        "wardDestruction": []
+      },
+      "lane": "MID_LANE",
+      "role": "CORE",
+      "roleBasic": "CORE",
+      "leaverStatus": "NONE",
+      "heroHealing": 0,
+      "level": 19,
+      "gold": 2732,
+      "goldSpent": 15985,
+      "isRandom": false,
+      "award": "MVP",
+      "behavior": 0,
+      "playerSlot": 128,
+      "invisibleSeconds": 2107,
+      "intentionalFeeding": false,
+      "item0Id": 41,
+      "item1Id": 226,
+      "item2Id": 1,
+      "item3Id": 180,
+      "item4Id": 1808,
+      "item5Id": null,
+      "backpack0Id": null,
+      "backpack1Id": null,
+      "backpack2Id": null,
+      "neutral0Id": 1638
     },
     {
       "steamAccountId": 186697986,
@@ -712,19 +3309,42 @@
         "deathEvents": [
           {
             "time": 24,
-            "attacker": 137
+            "attacker": 137,
+            "assist": [
+              27,
+              54
+            ],
+            "positionX": 114,
+            "positionY": 62
           },
           {
             "time": 274,
-            "attacker": 27
+            "attacker": 27,
+            "assist": [
+              54
+            ],
+            "positionX": 164,
+            "positionY": 94
           },
           {
             "time": 839,
-            "attacker": 84
+            "attacker": 84,
+            "assist": [
+              137,
+              27
+            ],
+            "positionX": 70,
+            "positionY": 180
           },
           {
             "time": 1085,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [
+              137,
+              84
+            ],
+            "positionX": 126,
+            "positionY": 140
           }
         ],
         "wards": [
@@ -780,8 +3400,491 @@
             "time": 1750,
             "type": 0
           }
+        ],
+        "deniesPerMinute": [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          215,
+          155,
+          151,
+          158,
+          154,
+          144,
+          144,
+          138,
+          133,
+          154,
+          149,
+          144,
+          240,
+          247,
+          237,
+          232,
+          224,
+          216,
+          219,
+          218,
+          231,
+          243,
+          241,
+          250,
+          252,
+          253,
+          252,
+          257,
+          276,
+          282,
+          305,
+          323
+        ],
+        "networthPerMinute": [
+          520,
+          720,
+          760,
+          898,
+          1043,
+          1106,
+          1242,
+          1379,
+          1469,
+          1479,
+          1770,
+          1909,
+          1899,
+          3209,
+          3533,
+          3628,
+          3672,
+          3731,
+          3826,
+          4099,
+          4238,
+          4728,
+          5231,
+          5326,
+          5746,
+          6027,
+          6324,
+          6529,
+          6931,
+          7747,
+          8163,
+          9159,
+          10052
+        ],
+        "experiencePerMinute": [
+          90,
+          174,
+          236,
+          236,
+          34,
+          270,
+          174,
+          579,
+          111,
+          353,
+          309,
+          57,
+          1082,
+          535,
+          560,
+          88,
+          0,
+          154,
+          0,
+          453,
+          394,
+          997,
+          1114,
+          884,
+          157,
+          632,
+          94,
+          630,
+          1731,
+          62,
+          1207,
+          882
+        ],
+        "actionsPerMinute": [
+          234,
+          256,
+          215,
+          300,
+          235,
+          198,
+          320,
+          251,
+          179,
+          266,
+          262,
+          257,
+          256,
+          267,
+          84,
+          266,
+          282,
+          286,
+          73,
+          260,
+          272,
+          215,
+          173,
+          243,
+          273,
+          236,
+          288,
+          263,
+          259,
+          284,
+          241,
+          233
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "killEvents": [
+          {
+            "time": 767,
+            "target": 21,
+            "byAbility": 5047,
+            "byItem": null,
+            "gold": 355,
+            "xp": 579,
+            "positionX": 96,
+            "positionY": 172,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 769,
+            "target": 27,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 173,
+            "xp": 249,
+            "positionX": 94,
+            "positionY": 168,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1214,
+            "target": 137,
+            "byAbility": 5047,
+            "byItem": null,
+            "gold": 205,
+            "xp": 312,
+            "positionX": 120,
+            "positionY": 122,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1735,
+            "target": 54,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 245,
+            "xp": 611,
+            "positionX": 66,
+            "positionY": 118,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1817,
+            "target": 137,
+            "byAbility": 5047,
+            "byItem": null,
+            "gold": 221,
+            "xp": 249,
+            "positionX": 78,
+            "positionY": 104,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1957,
+            "target": 84,
+            "byAbility": 5047,
+            "byItem": null,
+            "gold": 245,
+            "xp": 434,
+            "positionX": 82,
+            "positionY": 80,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 34
+          },
+          {
+            "time": -89,
+            "itemId": 16
+          },
+          {
+            "time": -89,
+            "itemId": 42
+          },
+          {
+            "time": -89,
+            "itemId": 43
+          },
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": -89,
+            "itemId": 39
+          },
+          {
+            "time": -89,
+            "itemId": 1123
+          },
+          {
+            "time": 37,
+            "itemId": 35
+          },
+          {
+            "time": 37,
+            "itemId": 36
+          },
+          {
+            "time": 285,
+            "itemId": 29
+          },
+          {
+            "time": 405,
+            "itemId": 244
+          },
+          {
+            "time": 443,
+            "itemId": 42
+          },
+          {
+            "time": 443,
+            "itemId": 43
+          },
+          {
+            "time": 443,
+            "itemId": 43
+          },
+          {
+            "time": 588,
+            "itemId": 4205
+          },
+          {
+            "time": 683,
+            "itemId": 27
+          },
+          {
+            "time": 733,
+            "itemId": 46
+          },
+          {
+            "time": 733,
+            "itemId": 46
+          },
+          {
+            "time": 806,
+            "itemId": 214
+          },
+          {
+            "time": 912,
+            "itemId": 42
+          },
+          {
+            "time": 912,
+            "itemId": 43
+          },
+          {
+            "time": 913,
+            "itemId": 43
+          },
+          {
+            "time": 1064,
+            "itemId": 1
+          },
+          {
+            "time": 1133,
+            "itemId": 42
+          },
+          {
+            "time": 1134,
+            "itemId": 43
+          },
+          {
+            "time": 1134,
+            "itemId": 43
+          },
+          {
+            "time": 1702,
+            "itemId": 42
+          },
+          {
+            "time": 1703,
+            "itemId": 43
+          },
+          {
+            "time": 1811,
+            "itemId": 108
+          }
+        ],
+        "wardDestruction": [
+          {
+            "time": 506,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 513,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 979,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1155,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1492,
+            "gold": null,
+            "experience": null,
+            "isWard": true
+          },
+          {
+            "time": 1752,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          }
         ]
-      }
+      },
+      "lane": "OFF_LANE",
+      "role": "LIGHT_SUPPORT",
+      "roleBasic": "LIGHT_SUPPORT",
+      "leaverStatus": "NONE",
+      "heroHealing": 192,
+      "level": 16,
+      "gold": 2838,
+      "goldSpent": 8640,
+      "isRandom": false,
+      "award": "NONE",
+      "behavior": 0,
+      "playerSlot": 129,
+      "invisibleSeconds": 0,
+      "intentionalFeeding": false,
+      "item0Id": 108,
+      "item1Id": 214,
+      "item2Id": 36,
+      "item3Id": null,
+      "item4Id": 1,
+      "item5Id": null,
+      "backpack0Id": null,
+      "backpack1Id": null,
+      "backpack2Id": null,
+      "neutral0Id": 1638
     },
     {
       "steamAccountId": 1088267496,
@@ -838,23 +3941,505 @@
         "deathEvents": [
           {
             "time": 427,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [
+              27,
+              54
+            ],
+            "positionX": 176,
+            "positionY": 106
           },
           {
             "time": 572,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [
+              27
+            ],
+            "positionX": 154,
+            "positionY": 78
           },
           {
             "time": 750,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [
+              27,
+              84
+            ],
+            "positionX": 86,
+            "positionY": 164
           },
           {
             "time": 1085,
-            "attacker": 137
+            "attacker": 137,
+            "assist": [
+              84,
+              27,
+              21
+            ],
+            "positionX": 128,
+            "positionY": 140
           }
         ],
-        "wards": []
-      }
+        "wards": [],
+        "deniesPerMinute": [
+          1,
+          2,
+          1,
+          2,
+          2,
+          5,
+          3,
+          2,
+          0,
+          1,
+          3,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          332,
+          315,
+          281,
+          285,
+          295,
+          329,
+          334,
+          332,
+          335,
+          319,
+          310,
+          307,
+          325,
+          334,
+          343,
+          356,
+          353,
+          356,
+          414,
+          435,
+          435,
+          474,
+          493,
+          514,
+          530,
+          528,
+          538,
+          554,
+          565,
+          563,
+          585,
+          604
+        ],
+        "networthPerMinute": [
+          600,
+          927,
+          1190,
+          1370,
+          1663,
+          1838,
+          2391,
+          2749,
+          2995,
+          3349,
+          3436,
+          3648,
+          3922,
+          4360,
+          4802,
+          5275,
+          5675,
+          6139,
+          6542,
+          7821,
+          8676,
+          9097,
+          10407,
+          11305,
+          12305,
+          13231,
+          13691,
+          14489,
+          15480,
+          16354,
+          16880,
+          18113,
+          19302
+        ],
+        "experiencePerMinute": [
+          147,
+          300,
+          236,
+          236,
+          262,
+          384,
+          290,
+          90,
+          378,
+          122,
+          192,
+          166,
+          92,
+          323,
+          1097,
+          486,
+          519,
+          560,
+          1113,
+          834,
+          570,
+          1804,
+          1377,
+          1131,
+          796,
+          766,
+          874,
+          834,
+          2083,
+          136,
+          1317,
+          1000
+        ],
+        "actionsPerMinute": [
+          369,
+          392,
+          387,
+          441,
+          450,
+          336,
+          334,
+          301,
+          457,
+          237,
+          351,
+          256,
+          135,
+          269,
+          329,
+          342,
+          311,
+          336,
+          206,
+          434,
+          474,
+          502,
+          490,
+          427,
+          452,
+          382,
+          339,
+          436,
+          451,
+          358,
+          383,
+          452
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "killEvents": [
+          {
+            "time": 1085,
+            "target": 27,
+            "byAbility": 5159,
+            "byItem": null,
+            "gold": 189,
+            "xp": 232,
+            "positionX": 128,
+            "positionY": 138,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1189,
+            "target": 84,
+            "byAbility": 5159,
+            "byItem": null,
+            "gold": 213,
+            "xp": 263,
+            "positionX": 120,
+            "positionY": 120,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1290,
+            "target": 84,
+            "byAbility": 5159,
+            "byItem": null,
+            "gold": 213,
+            "xp": 215,
+            "positionX": 134,
+            "positionY": 124,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1300,
+            "target": 21,
+            "byAbility": null,
+            "byItem": 137,
+            "gold": 237,
+            "xp": 422,
+            "positionX": 156,
+            "positionY": 128,
+            "assist": null,
+            "isSolo": false,
+            "isGank": true,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1419,
+            "target": 27,
+            "byAbility": 5159,
+            "byItem": null,
+            "gold": 213,
+            "xp": 259,
+            "positionX": 144,
+            "positionY": 74,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": true
+          },
+          {
+            "time": 1499,
+            "target": 84,
+            "byAbility": 5159,
+            "byItem": null,
+            "gold": 221,
+            "xp": 313,
+            "positionX": 110,
+            "positionY": 116,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1723,
+            "target": 21,
+            "byAbility": 5158,
+            "byItem": null,
+            "gold": 245,
+            "xp": 936,
+            "positionX": 64,
+            "positionY": 118,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1835,
+            "target": 84,
+            "byAbility": 5159,
+            "byItem": null,
+            "gold": 237,
+            "xp": 842,
+            "positionX": 76,
+            "positionY": 88,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -85,
+            "itemId": 20
+          },
+          {
+            "time": -85,
+            "itemId": 44
+          },
+          {
+            "time": -84,
+            "itemId": 237
+          },
+          {
+            "time": -84,
+            "itemId": 16
+          },
+          {
+            "time": -79,
+            "itemId": 34
+          },
+          {
+            "time": 141,
+            "itemId": 13
+          },
+          {
+            "time": 141,
+            "itemId": 72
+          },
+          {
+            "time": 142,
+            "itemId": 16
+          },
+          {
+            "time": 142,
+            "itemId": 35
+          },
+          {
+            "time": 179,
+            "itemId": 73
+          },
+          {
+            "time": 179,
+            "itemId": 36
+          },
+          {
+            "time": 235,
+            "itemId": 29
+          },
+          {
+            "time": 902,
+            "itemId": 46
+          },
+          {
+            "time": 902,
+            "itemId": 46
+          },
+          {
+            "time": 1066,
+            "itemId": 137
+          },
+          {
+            "time": 1215,
+            "itemId": 48
+          },
+          {
+            "time": 1460,
+            "itemId": 23
+          },
+          {
+            "time": 1460,
+            "itemId": 57
+          },
+          {
+            "time": 1460,
+            "itemId": 244
+          },
+          {
+            "time": 1460,
+            "itemId": 99
+          },
+          {
+            "time": 1460,
+            "itemId": 100
+          },
+          {
+            "time": 1531,
+            "itemId": 94
+          },
+          {
+            "time": 1599,
+            "itemId": 4205
+          },
+          {
+            "time": 1755,
+            "itemId": 90
+          }
+        ],
+        "wardDestruction": []
+      },
+      "lane": "OFF_LANE",
+      "role": "CORE",
+      "roleBasic": "CORE",
+      "leaverStatus": "NONE",
+      "heroHealing": 7435,
+      "level": 19,
+      "gold": 3663,
+      "goldSpent": 16235,
+      "isRandom": false,
+      "award": "TOP_CORE",
+      "behavior": 0,
+      "playerSlot": 130,
+      "invisibleSeconds": 0,
+      "intentionalFeeding": false,
+      "item0Id": 90,
+      "item1Id": 137,
+      "item2Id": 100,
+      "item3Id": 48,
+      "item4Id": 73,
+      "item5Id": 36,
+      "backpack0Id": null,
+      "backpack1Id": null,
+      "backpack2Id": null,
+      "neutral0Id": 565
     },
     {
       "steamAccountId": 140193033,
@@ -911,15 +4496,31 @@
         "deathEvents": [
           {
             "time": 548,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [
+              137,
+              84
+            ],
+            "positionX": 88,
+            "positionY": 174
           },
           {
             "time": 761,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [
+              137,
+              27,
+              84
+            ],
+            "positionX": 90,
+            "positionY": 172
           },
           {
             "time": 1009,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [],
+            "positionX": 130,
+            "positionY": 128
           }
         ],
         "wards": [
@@ -1023,8 +4624,561 @@
             "time": 1713,
             "type": 1
           }
+        ],
+        "deniesPerMinute": [
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          215,
+          164,
+          181,
+          171,
+          173,
+          188,
+          212,
+          204,
+          197,
+          201,
+          191,
+          187,
+          244,
+          252,
+          249,
+          252,
+          248,
+          244,
+          281,
+          277,
+          275,
+          295,
+          304,
+          312,
+          328,
+          349,
+          351,
+          368,
+          366,
+          378,
+          395,
+          417
+        ],
+        "networthPerMinute": [
+          550,
+          710,
+          818,
+          1000,
+          1136,
+          1314,
+          1458,
+          1810,
+          1949,
+          2088,
+          2235,
+          2325,
+          2384,
+          3136,
+          3574,
+          3726,
+          3927,
+          4036,
+          4209,
+          5175,
+          5314,
+          5559,
+          6177,
+          6715,
+          7216,
+          7838,
+          8663,
+          9018,
+          9532,
+          9999,
+          10712,
+          11648,
+          12752
+        ],
+        "experiencePerMinute": [
+          118,
+          129,
+          276,
+          188,
+          274,
+          274,
+          403,
+          530,
+          202,
+          74,
+          273,
+          145,
+          556,
+          127,
+          107,
+          225,
+          256,
+          145,
+          1356,
+          378,
+          82,
+          1048,
+          1436,
+          698,
+          703,
+          1042,
+          935,
+          630,
+          1008,
+          383,
+          686,
+          920
+        ],
+        "actionsPerMinute": [
+          122,
+          105,
+          129,
+          133,
+          134,
+          141,
+          158,
+          116,
+          161,
+          89,
+          105,
+          117,
+          113,
+          90,
+          131,
+          117,
+          87,
+          75,
+          140,
+          117,
+          104,
+          149,
+          114,
+          131,
+          142,
+          165,
+          112,
+          126,
+          121,
+          122,
+          121,
+          128
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "killEvents": [
+          {
+            "time": 379,
+            "target": 84,
+            "byAbility": 5297,
+            "byItem": null,
+            "gold": 149,
+            "xp": 116,
+            "positionX": 80,
+            "positionY": 160,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 755,
+            "target": 137,
+            "byAbility": 5300,
+            "byItem": null,
+            "gold": 173,
+            "xp": 114,
+            "positionX": 84,
+            "positionY": 170,
+            "assist": null,
+            "isSolo": true,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1100,
+            "target": 84,
+            "byAbility": 5299,
+            "byItem": null,
+            "gold": 205,
+            "xp": 466,
+            "positionX": 124,
+            "positionY": 150,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": true,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1510,
+            "target": 21,
+            "byAbility": 5300,
+            "byItem": null,
+            "gold": 245,
+            "xp": 357,
+            "positionX": 132,
+            "positionY": 114,
+            "assist": null,
+            "isSolo": false,
+            "isGank": true,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1625,
+            "target": 21,
+            "byAbility": 5297,
+            "byItem": null,
+            "gold": 245,
+            "xp": 459,
+            "positionX": 76,
+            "positionY": 112,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": true,
+            "isTpRecently": false
+          },
+          {
+            "time": 1909,
+            "target": 137,
+            "byAbility": 5300,
+            "byItem": null,
+            "gold": 221,
+            "xp": 253,
+            "positionX": 82,
+            "positionY": 80,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": true,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1916,
+            "target": 27,
+            "byAbility": 1318,
+            "byItem": null,
+            "gold": 229,
+            "xp": 280,
+            "positionX": 76,
+            "positionY": 76,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": -89,
+            "itemId": 216
+          },
+          {
+            "time": -89,
+            "itemId": 16
+          },
+          {
+            "time": -89,
+            "itemId": 43
+          },
+          {
+            "time": -89,
+            "itemId": 43
+          },
+          {
+            "time": -89,
+            "itemId": 244
+          },
+          {
+            "time": 150,
+            "itemId": 42
+          },
+          {
+            "time": 151,
+            "itemId": 43
+          },
+          {
+            "time": 194,
+            "itemId": 36
+          },
+          {
+            "time": 379,
+            "itemId": 88
+          },
+          {
+            "time": 448,
+            "itemId": 42
+          },
+          {
+            "time": 448,
+            "itemId": 43
+          },
+          {
+            "time": 448,
+            "itemId": 43
+          },
+          {
+            "time": 628,
+            "itemId": 180
+          },
+          {
+            "time": 815,
+            "itemId": 42
+          },
+          {
+            "time": 815,
+            "itemId": 43
+          },
+          {
+            "time": 816,
+            "itemId": 43
+          },
+          {
+            "time": 816,
+            "itemId": 42
+          },
+          {
+            "time": 817,
+            "itemId": 42
+          },
+          {
+            "time": 980,
+            "itemId": 43
+          },
+          {
+            "time": 982,
+            "itemId": 43
+          },
+          {
+            "time": 1121,
+            "itemId": 254
+          },
+          {
+            "time": 1365,
+            "itemId": 42
+          },
+          {
+            "time": 1366,
+            "itemId": 42
+          },
+          {
+            "time": 1366,
+            "itemId": 43
+          },
+          {
+            "time": 1399,
+            "itemId": 100
+          },
+          {
+            "time": 1400,
+            "itemId": 42
+          },
+          {
+            "time": 1400,
+            "itemId": 43
+          },
+          {
+            "time": 1400,
+            "itemId": 43
+          },
+          {
+            "time": 1401,
+            "itemId": 43
+          },
+          {
+            "time": 1580,
+            "itemId": 43
+          },
+          {
+            "time": 1580,
+            "itemId": 43
+          },
+          {
+            "time": 1580,
+            "itemId": 43
+          },
+          {
+            "time": 1585,
+            "itemId": 42
+          },
+          {
+            "time": 1845,
+            "itemId": 108
+          }
+        ],
+        "wardDestruction": [
+          {
+            "time": 302,
+            "gold": 120,
+            "experience": null,
+            "isWard": true
+          },
+          {
+            "time": 304,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 594,
+            "gold": 139,
+            "experience": null,
+            "isWard": true
+          },
+          {
+            "time": 596,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 734,
+            "gold": 148,
+            "experience": null,
+            "isWard": true
+          },
+          {
+            "time": 1314,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1490,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1547,
+            "gold": 203,
+            "experience": null,
+            "isWard": true
+          },
+          {
+            "time": 1548,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1679,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          },
+          {
+            "time": 1680,
+            "gold": 212,
+            "experience": null,
+            "isWard": true
+          }
         ]
-      }
+      },
+      "lane": "SAFE_LANE",
+      "role": "HARD_SUPPORT",
+      "roleBasic": "LIGHT_SUPPORT",
+      "leaverStatus": "NONE",
+      "heroHealing": 0,
+      "level": 17,
+      "gold": 2573,
+      "goldSpent": 11755,
+      "isRandom": false,
+      "award": "TOP_SUPPORT",
+      "behavior": 0,
+      "playerSlot": 131,
+      "invisibleSeconds": 2208,
+      "intentionalFeeding": false,
+      "item0Id": 36,
+      "item1Id": 180,
+      "item2Id": 254,
+      "item3Id": 100,
+      "item4Id": 108,
+      "item5Id": null,
+      "backpack0Id": null,
+      "backpack1Id": null,
+      "backpack2Id": null,
+      "neutral0Id": 1599
     },
     {
       "steamAccountId": 49339206,
@@ -1081,19 +5235,3336 @@
         "deathEvents": [
           {
             "time": 533,
-            "attacker": 137
+            "attacker": 137,
+            "assist": [
+              84,
+              21
+            ],
+            "positionX": 78,
+            "positionY": 154
           },
           {
             "time": 757,
-            "attacker": 27
+            "attacker": 27,
+            "assist": [
+              137,
+              21
+            ],
+            "positionX": 88,
+            "positionY": 170
           },
           {
             "time": 1155,
-            "attacker": 21
+            "attacker": 21,
+            "assist": [
+              27,
+              137,
+              84
+            ],
+            "positionX": 94,
+            "positionY": 128
           }
         ],
-        "wards": []
-      }
+        "wards": [],
+        "deniesPerMinute": [
+          0,
+          1,
+          2,
+          3,
+          2,
+          6,
+          1,
+          3,
+          1,
+          0,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goldPerMinute": [
+          285,
+          244,
+          252,
+          275,
+          288,
+          301,
+          316,
+          332,
+          334,
+          327,
+          327,
+          327,
+          336,
+          343,
+          342,
+          357,
+          357,
+          394,
+          427,
+          429,
+          413,
+          444,
+          471,
+          496,
+          505,
+          509,
+          532,
+          556,
+          552,
+          568,
+          591,
+          613
+        ],
+        "networthPerMinute": [
+          600,
+          880,
+          1079,
+          1262,
+          1572,
+          1877,
+          2239,
+          2588,
+          3033,
+          3245,
+          3506,
+          3830,
+          4148,
+          4475,
+          4915,
+          5244,
+          5763,
+          6182,
+          7201,
+          8229,
+          8482,
+          8577,
+          9676,
+          10734,
+          11792,
+          12521,
+          13145,
+          14211,
+          15364,
+          15872,
+          16901,
+          18183,
+          19479
+        ],
+        "experiencePerMinute": [
+          118,
+          220,
+          219,
+          222,
+          274,
+          274,
+          346,
+          250,
+          279,
+          264,
+          386,
+          245,
+          359,
+          317,
+          443,
+          659,
+          495,
+          1391,
+          1027,
+          757,
+          0,
+          1748,
+          1639,
+          1177,
+          616,
+          766,
+          1003,
+          1377,
+          758,
+          220,
+          637,
+          2704
+        ],
+        "actionsPerMinute": [
+          152,
+          195,
+          211,
+          181,
+          159,
+          182,
+          142,
+          174,
+          202,
+          91,
+          160,
+          154,
+          120,
+          94,
+          116,
+          117,
+          119,
+          145,
+          131,
+          44,
+          17,
+          183,
+          139,
+          161,
+          182,
+          153,
+          170,
+          146,
+          125,
+          162,
+          154,
+          157
+        ],
+        "campStack": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "killEvents": [
+          {
+            "time": 1151,
+            "target": 27,
+            "byAbility": null,
+            "byItem": 145,
+            "gold": 197,
+            "xp": 757,
+            "positionX": 94,
+            "positionY": 124,
+            "assist": null,
+            "isSolo": true,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1285,
+            "target": 137,
+            "byAbility": 5028,
+            "byItem": null,
+            "gold": 205,
+            "xp": 239,
+            "positionX": 124,
+            "positionY": 128,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1416,
+            "target": 137,
+            "byAbility": 5030,
+            "byItem": null,
+            "gold": 213,
+            "xp": 281,
+            "positionX": 146,
+            "positionY": 78,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1502,
+            "target": 137,
+            "byAbility": null,
+            "byItem": null,
+            "gold": 213,
+            "xp": 232,
+            "positionX": 110,
+            "positionY": 118,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          },
+          {
+            "time": 1614,
+            "target": 137,
+            "byAbility": 5030,
+            "byItem": null,
+            "gold": 221,
+            "xp": 598,
+            "positionX": 68,
+            "positionY": 110,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": true,
+            "isTpRecently": false
+          },
+          {
+            "time": 1897,
+            "target": 21,
+            "byAbility": 5030,
+            "byItem": null,
+            "gold": 245,
+            "xp": 1882,
+            "positionX": 80,
+            "positionY": 78,
+            "assist": null,
+            "isSolo": false,
+            "isGank": false,
+            "isInvisible": false,
+            "isSmoke": false,
+            "isTpRecently": false
+          }
+        ],
+        "itemPurchases": [
+          {
+            "time": -89,
+            "itemId": 44
+          },
+          {
+            "time": -89,
+            "itemId": 11
+          },
+          {
+            "time": -89,
+            "itemId": 34
+          },
+          {
+            "time": -89,
+            "itemId": 1123
+          },
+          {
+            "time": -89,
+            "itemId": 16
+          },
+          {
+            "time": 110,
+            "itemId": 240
+          },
+          {
+            "time": 150,
+            "itemId": 36
+          },
+          {
+            "time": 221,
+            "itemId": 29
+          },
+          {
+            "time": 389,
+            "itemId": 1123
+          },
+          {
+            "time": 423,
+            "itemId": 63
+          },
+          {
+            "time": 1014,
+            "itemId": 145
+          },
+          {
+            "time": 1158,
+            "itemId": 170
+          },
+          {
+            "time": 1167,
+            "itemId": 188
+          },
+          {
+            "time": 1419,
+            "itemId": 147
+          },
+          {
+            "time": 1641,
+            "itemId": 46
+          },
+          {
+            "time": 1683,
+            "itemId": 46
+          },
+          {
+            "time": 1706,
+            "itemId": 135
+          }
+        ],
+        "wardDestruction": [
+          {
+            "time": 1359,
+            "gold": null,
+            "experience": null,
+            "isWard": true
+          },
+          {
+            "time": 1769,
+            "gold": null,
+            "experience": null,
+            "isWard": false
+          }
+        ]
+      },
+      "lane": "SAFE_LANE",
+      "role": "CORE",
+      "roleBasic": "CORE",
+      "leaverStatus": "NONE",
+      "heroHealing": 6492,
+      "level": 19,
+      "gold": 329,
+      "goldSpent": 20090,
+      "isRandom": false,
+      "award": "NONE",
+      "behavior": 0,
+      "playerSlot": 132,
+      "invisibleSeconds": 0,
+      "intentionalFeeding": false,
+      "item0Id": 147,
+      "item1Id": 36,
+      "item2Id": 145,
+      "item3Id": 63,
+      "item4Id": 21,
+      "item5Id": 135,
+      "backpack0Id": 23,
+      "backpack1Id": null,
+      "backpack2Id": 22,
+      "neutral0Id": 1605
     }
-  ]
+  ],
+  "endDateTime": 1764101066,
+  "gameMode": "ALL_PICK_RANKED",
+  "bracket": 3,
+  "regionId": 3,
+  "numHumanPlayers": 10,
+  "firstBloodTime": 24,
+  "averageImp": -1,
+  "analysisOutcome": "NONE",
+  "gameVersionId": 180,
+  "towerStatusRadiant": 0,
+  "towerStatusDire": 2038,
+  "barracksStatusRadiant": 0,
+  "barracksStatusDire": 63,
+  "topLaneOutcome": "DIRE_VICTORY",
+  "midLaneOutcome": "DIRE_VICTORY",
+  "bottomLaneOutcome": "DIRE_VICTORY",
+  "radiantNetworthLeads": [
+    236,
+    366,
+    383,
+    308,
+    -257,
+    -648,
+    -837,
+    -1833,
+    -2722,
+    -2434,
+    -2300,
+    -2432,
+    -2385,
+    -1526,
+    -2405,
+    -1953,
+    -1640,
+    -1639,
+    -639,
+    -2186,
+    -4991,
+    -5041,
+    -4927,
+    -7387,
+    -8215,
+    -10647,
+    -12551,
+    -15032,
+    -16304,
+    -18315,
+    -20144,
+    -22996,
+    -28164,
+    -33178
+  ],
+  "radiantExperienceLeads": [
+    0,
+    0,
+    -23,
+    20,
+    -127,
+    -291,
+    -282,
+    -1076,
+    -1225,
+    -1491,
+    -1378,
+    -1810,
+    -2058,
+    -1624,
+    -3053,
+    -1135,
+    -1385,
+    -1245,
+    -194,
+    -2278,
+    -5611,
+    -6420,
+    -5949,
+    -8939,
+    -11005,
+    -13956,
+    -15006,
+    -18197,
+    -19444,
+    -22035,
+    -24179,
+    -24216,
+    -27845,
+    -33328
+  ],
+  "radiantKills": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    2,
+    0,
+    0,
+    3,
+    2,
+    0,
+    0,
+    1,
+    0,
+    2,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "direKills": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    3,
+    0,
+    0,
+    3,
+    1,
+    0,
+    0,
+    0,
+    0,
+    4,
+    2,
+    1,
+    3,
+    0,
+    2,
+    1,
+    2,
+    1,
+    1,
+    2,
+    0,
+    2,
+    3,
+    1
+  ],
+  "pickBans": [
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 107,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 112,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 10,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 12,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 104,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 113,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 39,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 101,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 14,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 121,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 30,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 1,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 4,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 111,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 35,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": false,
+      "heroId": null,
+      "order": null,
+      "bannedHeroId": 138,
+      "isRadiant": null,
+      "playerIndex": null,
+      "wasBannedSuccessfully": true,
+      "isCaptain": null,
+      "baseWinRate": null,
+      "adjustedWinRate": null
+    },
+    {
+      "isPick": true,
+      "heroId": 84,
+      "order": 0,
+      "bannedHeroId": null,
+      "isRadiant": true,
+      "playerIndex": 3,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 56,
+      "adjustedWinRate": 62
+    },
+    {
+      "isPick": true,
+      "heroId": 137,
+      "order": 1,
+      "bannedHeroId": null,
+      "isRadiant": true,
+      "playerIndex": 2,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 56,
+      "adjustedWinRate": 60
+    },
+    {
+      "isPick": true,
+      "heroId": 86,
+      "order": 2,
+      "bannedHeroId": null,
+      "isRadiant": false,
+      "playerIndex": 5,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 51,
+      "adjustedWinRate": 54
+    },
+    {
+      "isPick": true,
+      "heroId": 26,
+      "order": 3,
+      "bannedHeroId": null,
+      "isRadiant": false,
+      "playerIndex": 6,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 51,
+      "adjustedWinRate": 55
+    },
+    {
+      "isPick": true,
+      "heroId": 27,
+      "order": 4,
+      "bannedHeroId": null,
+      "isRadiant": true,
+      "playerIndex": 0,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 59,
+      "adjustedWinRate": 50
+    },
+    {
+      "isPick": true,
+      "heroId": 54,
+      "order": 5,
+      "bannedHeroId": null,
+      "isRadiant": true,
+      "playerIndex": 1,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 51,
+      "adjustedWinRate": 47
+    },
+    {
+      "isPick": true,
+      "heroId": 36,
+      "order": 6,
+      "bannedHeroId": null,
+      "isRadiant": false,
+      "playerIndex": 7,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 51,
+      "adjustedWinRate": 56
+    },
+    {
+      "isPick": true,
+      "heroId": 64,
+      "order": 7,
+      "bannedHeroId": null,
+      "isRadiant": false,
+      "playerIndex": 8,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 56,
+      "adjustedWinRate": 51
+    },
+    {
+      "isPick": true,
+      "heroId": 21,
+      "order": 8,
+      "bannedHeroId": null,
+      "isRadiant": true,
+      "playerIndex": 4,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 56,
+      "adjustedWinRate": 59
+    },
+    {
+      "isPick": true,
+      "heroId": 8,
+      "order": 9,
+      "bannedHeroId": null,
+      "isRadiant": false,
+      "playerIndex": 9,
+      "wasBannedSuccessfully": null,
+      "isCaptain": null,
+      "baseWinRate": 59,
+      "adjustedWinRate": 45
+    }
+  ],
+  "towerDeaths": [
+    {
+      "time": 708,
+      "npcId": 27,
+      "isRadiant": false,
+      "attacker": 21
+    },
+    {
+      "time": 724,
+      "npcId": 18,
+      "isRadiant": true,
+      "attacker": 36
+    },
+    {
+      "time": 852,
+      "npcId": 26,
+      "isRadiant": false,
+      "attacker": 21
+    },
+    {
+      "time": 1108,
+      "npcId": 16,
+      "isRadiant": true,
+      "attacker": 8
+    },
+    {
+      "time": 1387,
+      "npcId": 17,
+      "isRadiant": true,
+      "attacker": 27
+    },
+    {
+      "time": 1457,
+      "npcId": 21,
+      "isRadiant": true,
+      "attacker": 86
+    },
+    {
+      "time": 1565,
+      "npcId": 20,
+      "isRadiant": true,
+      "attacker": 84
+    },
+    {
+      "time": 1635,
+      "npcId": 19,
+      "isRadiant": true,
+      "attacker": 8
+    },
+    {
+      "time": 1762,
+      "npcId": 23,
+      "isRadiant": true,
+      "attacker": 36
+    },
+    {
+      "time": 1775,
+      "npcId": 42,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1783,
+      "npcId": 39,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1808,
+      "npcId": 22,
+      "isRadiant": true,
+      "attacker": 36
+    },
+    {
+      "time": 1825,
+      "npcId": 38,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1829,
+      "npcId": 41,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1853,
+      "npcId": 24,
+      "isRadiant": true,
+      "attacker": 36
+    },
+    {
+      "time": 1865,
+      "npcId": 40,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1865,
+      "npcId": 43,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1867,
+      "npcId": 36,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1871,
+      "npcId": 36,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1873,
+      "npcId": 36,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1880,
+      "npcId": 36,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1885,
+      "npcId": 36,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1931,
+      "npcId": 36,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1942,
+      "npcId": 25,
+      "isRadiant": true,
+      "attacker": 8
+    },
+    {
+      "time": 1948,
+      "npcId": 36,
+      "isRadiant": true,
+      "attacker": null
+    },
+    {
+      "time": 1950,
+      "npcId": 25,
+      "isRadiant": true,
+      "attacker": 86
+    },
+    {
+      "time": 1969,
+      "npcId": 50,
+      "isRadiant": true,
+      "attacker": null
+    }
+  ],
+  "towerStatus": [
+    {
+      "towers": [
+        {
+          "npcId": 50,
+          "hp": 4500
+        },
+        {
+          "npcId": 35,
+          "hp": 2600
+        },
+        {
+          "npcId": 29,
+          "hp": 2500
+        },
+        {
+          "npcId": 26,
+          "hp": 1800
+        },
+        {
+          "npcId": 30,
+          "hp": 2500
+        },
+        {
+          "npcId": 27,
+          "hp": 1800
+        },
+        {
+          "npcId": 31,
+          "hp": 2500
+        },
+        {
+          "npcId": 34,
+          "hp": 2500
+        },
+        {
+          "npcId": 32,
+          "hp": 2500
+        },
+        {
+          "npcId": 33,
+          "hp": 2500
+        },
+        {
+          "npcId": 35,
+          "hp": 2600
+        },
+        {
+          "npcId": 25,
+          "hp": 2600
+        },
+        {
+          "npcId": 17,
+          "hp": 1800
+        },
+        {
+          "npcId": 28,
+          "hp": 1800
+        },
+        {
+          "npcId": 24,
+          "hp": 2500
+        },
+        {
+          "npcId": 23,
+          "hp": 2500
+        },
+        {
+          "npcId": 22,
+          "hp": 2500
+        },
+        {
+          "npcId": 21,
+          "hp": 2500
+        },
+        {
+          "npcId": 18,
+          "hp": 1800
+        },
+        {
+          "npcId": 20,
+          "hp": 2500
+        },
+        {
+          "npcId": 19,
+          "hp": 2500
+        },
+        {
+          "npcId": 16,
+          "hp": 1800
+        },
+        {
+          "npcId": 25,
+          "hp": 2600
+        },
+        {
+          "npcId": 39,
+          "hp": 2200
+        },
+        {
+          "npcId": 42,
+          "hp": 1300
+        },
+        {
+          "npcId": 40,
+          "hp": 2200
+        },
+        {
+          "npcId": 43,
+          "hp": 1300
+        },
+        {
+          "npcId": 38,
+          "hp": 2200
+        },
+        {
+          "npcId": 41,
+          "hp": 1300
+        },
+        {
+          "npcId": 46,
+          "hp": 2200
+        },
+        {
+          "npcId": 49,
+          "hp": 1300
+        },
+        {
+          "npcId": 48,
+          "hp": 1300
+        },
+        {
+          "npcId": 45,
+          "hp": 2200
+        },
+        {
+          "npcId": 44,
+          "hp": 2200
+        },
+        {
+          "npcId": 47,
+          "hp": 1300
+        },
+        {
+          "npcId": 51,
+          "hp": 4500
+        }
+      ]
+    },
+    {
+      "towers": [
+        {
+          "npcId": 18,
+          "hp": 1762
+        },
+        {
+          "npcId": 26,
+          "hp": 1794
+        }
+      ]
+    },
+    {
+      "towers": [
+        {
+          "npcId": 18,
+          "hp": 1259
+        },
+        {
+          "npcId": 17,
+          "hp": 1356
+        },
+        {
+          "npcId": 27,
+          "hp": 1785
+        },
+        {
+          "npcId": 16,
+          "hp": 1423
+        },
+        {
+          "npcId": 26,
+          "hp": 1725
+        }
+      ]
+    },
+    {
+      "towers": [
+        {
+          "npcId": 27,
+          "hp": 0
+        },
+        {
+          "npcId": 16,
+          "hp": 1107
+        },
+        {
+          "npcId": 18,
+          "hp": 0
+        },
+        {
+          "npcId": 30,
+          "hp": 2452
+        },
+        {
+          "npcId": 26,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "towers": [
+        {
+          "npcId": 17,
+          "hp": 416
+        },
+        {
+          "npcId": 28,
+          "hp": 1462
+        },
+        {
+          "npcId": 30,
+          "hp": 2391
+        },
+        {
+          "npcId": 16,
+          "hp": 0
+        },
+        {
+          "npcId": 19,
+          "hp": 2429
+        }
+      ]
+    },
+    {
+      "towers": [
+        {
+          "npcId": 17,
+          "hp": 0
+        },
+        {
+          "npcId": 29,
+          "hp": 1796
+        },
+        {
+          "npcId": 21,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "towers": [
+        {
+          "npcId": 29,
+          "hp": 1554
+        },
+        {
+          "npcId": 20,
+          "hp": 0
+        },
+        {
+          "npcId": 19,
+          "hp": 0
+        },
+        {
+          "npcId": 28,
+          "hp": 978
+        },
+        {
+          "npcId": 22,
+          "hp": 1380
+        },
+        {
+          "npcId": 24,
+          "hp": 2458
+        },
+        {
+          "npcId": 23,
+          "hp": 0
+        },
+        {
+          "npcId": 39,
+          "hp": 0
+        },
+        {
+          "npcId": 42,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "towers": [
+        {
+          "npcId": 22,
+          "hp": 0
+        },
+        {
+          "npcId": 38,
+          "hp": 0
+        },
+        {
+          "npcId": 41,
+          "hp": 0
+        },
+        {
+          "npcId": 24,
+          "hp": 0
+        },
+        {
+          "npcId": 25,
+          "hp": 0
+        },
+        {
+          "npcId": 40,
+          "hp": 0
+        },
+        {
+          "npcId": 43,
+          "hp": 0
+        },
+        {
+          "npcId": 25,
+          "hp": 0
+        },
+        {
+          "npcId": 28,
+          "hp": 50
+        },
+        {
+          "npcId": 50,
+          "hp": 156
+        }
+      ]
+    }
+  ],
+  "laneReport": {
+    "radiant": [
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 3,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 1
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 1
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 1
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      }
+    ],
+    "dire": [
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 1
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 1
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 2
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 3,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 5,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 4,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 3,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 1,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 3,
+          "neutralCount": 3
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 2,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 3,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 8
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 0,
+          "siegeCount": 1,
+          "denyCount": 2,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 4
+        },
+        "offLane": {
+          "meleeCount": 5,
+          "rangeCount": 1,
+          "siegeCount": 1,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 2
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 9
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 10
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 5
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 4,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 7
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 5,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 4
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 2
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 2
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 1,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 1
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 1,
+          "denyCount": 0,
+          "neutralCount": 1
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 4
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 5,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 2
+        },
+        "safeLane": {
+          "meleeCount": 7,
+          "rangeCount": 3,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        },
+        "safeLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 9
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 8,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 8,
+          "rangeCount": 5,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 12
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 13
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 2
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 7,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 3,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 6
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 8,
+          "rangeCount": 4,
+          "siegeCount": 1,
+          "denyCount": 0,
+          "neutralCount": 6
+        },
+        "safeLane": {
+          "meleeCount": 7,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 5,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        },
+        "offLane": {
+          "meleeCount": 2,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 11
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        },
+        "offLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 5
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 8
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 1,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 3,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 3
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 1,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 1
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 1,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 1,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 2
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 6,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 4
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 4,
+          "rangeCount": 4,
+          "siegeCount": 1,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 2,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 5
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 6
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 6
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 3,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 4
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 3,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 4,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      },
+      {
+        "midLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "offLane": {
+          "meleeCount": 0,
+          "rangeCount": 1,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        },
+        "safeLane": {
+          "meleeCount": 0,
+          "rangeCount": 0,
+          "siegeCount": 0,
+          "denyCount": 0,
+          "neutralCount": 0
+        }
+      }
+    ]
+  }
 }
