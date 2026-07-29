@@ -64,7 +64,7 @@ specific file:
 | 1    | ADR-0012 + withdrawals + STRATZ introspection probe              | matchup cards              |
 | 2    | SPEC-0024 CS series (farm flatline, lane-opponent diff)          | ADR-0013 replay recon      |
 | 3    | SPEC-0025 ward timing + sentries                                 | curriculum (+ hash router) |
-| 4    | SPEC-0019 rotation facts v0                                      | focus catalog              |
+| 4    | SPEC-0019 rotation facts v0 ✅                                   | SPEC-0017 focus catalog ✅ |
 | 5    | SPEC-0022 query v2 + refetch on `develop`                        | patch-aware benchmarks     |
 | 6    | player's story                                                   | —                          |
 | 7    | structured findings — `develop` alone, nothing else in flight    | —                          |
@@ -183,12 +183,6 @@ probe:stratz-stats`, which says whether they exist at all.
       curriculum usage (see the note in SPEC-0016 §C).
 - [ ] **Patch-aware benchmarks & content** — patch dimension on benchmarks
       and matchup tables + per-pool patch digest (SKILL-CATALOG proposal 6).
-- [ ] **Focus catalog / user-selectable focuses** (founder idea 2026-07-20,
-      quiz walkthrough): offer a set of focuses per position/playstyle the
-      user picks 1+ from (possibly subscription-tiered) instead of only the
-      single detector-derived focus; needs its own spec — must not weaken
-      «мовчання краще за вигадану ціль» (offered focuses are user-chosen
-      goals, not detector claims).
 - [ ] **Structured-findings storage → render-at-display** (founder UX
       question 2026-07-20): store computed findings instead of rendered
       text so the template part of a stored report can re-render in the
@@ -215,6 +209,28 @@ probe:stratz-stats`, which says whether they exist at all.
 
 ## Done
 
+- [x] **Focus catalog / user-selectable focuses** (SPEC-0017, `87ba03e` + `644549b` + `43e68cb`) — wave 4 track B.
+      The founder idea from 2026-07-20, and the constraint that decided its
+      size: progress can judge **five** metrics, so the honest version of a
+      catalog is a short list. A goal we cannot follow through on is the
+      invented target the whole gate exists to prevent.
+      **The target is never invented either** — it is a value the player
+      already records in `1 - FOCUS_HOLD_RATE` of the last 15 games, so the
+      goal reads as «роби те, що вже робиш у 4 іграх з 10, у 6 іграх з 10».
+      A fixed threshold («≤5 смертей кору») was rejected because nobody could
+      say where the 5 came from.
+      Types keep the promise the reserved stub demanded: `MeasurableGoal` is
+      what following a goal needs, `GameFocus` adds the insight it must cite,
+      `ChosenFocus` adds when the player picked it — a chosen goal is
+      structurally unable to become `Report.focus`.
+      **Tiering is deferred, not designed away.** No billing exists;
+      `MAX_ACTIVE_FOCUSES = 1` is one named threshold over a table that already
+      holds many rows per account, so turning tiers on is a number, not a
+      migration. Recorded next to it: the value of a focus is that there is
+      one, so «more focuses» may be a worse product, not a better tier.
+      The GDPR manifest tests caught what the spec missed — a new table with
+      `steam_account_id` belongs in SPEC-0010 and SPEC-0013, and in PRIVACY.md
+      (`bf60010`).
 - [x] **Whole-game rotation facts — v0** (SPEC-0019, `34318e3` + `da657fa` + `e1b79da`) — wave 4 track A.
       The premise the backlog corrected on 2026-07-28 was right that `isGank`
       is not cached, and wrong that this made the feature expensive: the query
