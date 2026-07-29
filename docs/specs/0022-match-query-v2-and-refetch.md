@@ -238,7 +238,17 @@ The rule this makes explicit: **an unmapped field in the cache is not dead code
 
 SPEC-0004's discipline, unchanged: sequential, budgeted, resumable, one call per
 match, never burst-parallel. Measured STRATZ limits: 15 000/day, 1 500/hour,
-150/minute, 8/second. ~1549 calls — roughly an hour at a courteous rate.
+150/minute, 8/second; our own cap is a deliberately conservative 8 000/day.
+
+**The corpus is 2398 matches, not the 1549 this spec kept saying.** 1549 is the
+founder's cohort; the cache also holds the four public bracket cohorts and the
+high-MMR etalon (SPEC-0004 cohorts b+c). All of them are refetched, and that is
+a choice rather than an oversight: fire rates for a new detector are measured
+across brackets, so a corpus half on v1 would report 0% for a field the older
+half simply cannot carry — a wrong number that looks like a finding.
+
+At 1500 ms pacing and a 1500-call per-run ceiling that is **two runs, ~60
+minutes total**, comfortably inside one day's headroom.
 
 Rows are **replaced, not appended**. ADR-0006's "fetched once" becomes "fetched
 twice, ever", and that ADR gets an addendum saying so rather than being quietly
@@ -274,8 +284,10 @@ payloads would have swapped rich frozen data for thinner fresh data.
 - [ ] `chatEvents`, `spectators` and `playbackData` appear nowhere in the query.
 - [ ] `mapStratzMatch` maps only `leaverStatus` and `gameVersionId` beyond
       today's fields; every other new field is reachable from the raw row alone.
-- [ ] The refetch is resumable: killed halfway and restarted, it spends no calls
-      on matches already carrying a v2 payload.
+- [x] The refetch is resumable: killed halfway and restarted, it spends no calls
+      on matches already carrying a v2 payload. The marker is `gameVersionId`
+      in the row itself — chosen because it survives an unparsed match, so the
+      resume logic cannot loop on rows it can never mark.
 - [ ] The refetch respects `STRATZ_DAILY_CALL_BUDGET` and stops rather than
       exceeding it.
 - [ ] The golden-set merge adds keys and changes none; a differing pre-existing
@@ -300,15 +312,17 @@ match?".
 - STRATZ `MATCH_FOR_REPORT_QUERY` only. No new vendor, no OpenDota (ADR-0012).
 - `matches.raw` rows are rewritten in place; **no migration** — the column is
   already `jsonb`.
-- Storage: from ~38 MB to **~105 MB** — measured on the shipped query, 77 KB per
+- Storage: from ~38 MB to **~164 MB** across all 2398 cached matches (~105 MB
+  for the founder cohort alone) — measured on the shipped query, 77 KB per
   parsed match against a 25 KB baseline (×3.1). The 150–250 MB first budgeted
   for assumed a fivefold widening.
 
 ## Cost
 
-10 calls for the probe, ~1549 for the refetch, 12 for the golden set. Under
-1 600 against a 15 000/day limit — one sitting, and the last one this corpus
-should ever need.
+20 calls for the probe (it was run twice — once on the candidate query, once on
+the shipped one), **2398** for the refetch, 12 for the golden set. About 2 430
+against our own 8 000/day cap and the vendor's 15 000 — one day, two runs, and
+the last refetch this corpus should ever need.
 
 ## Non-goals / future
 

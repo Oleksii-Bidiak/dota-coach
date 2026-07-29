@@ -24,7 +24,8 @@
     "db:backup": "node scripts/db-backup.mjs",
     "eval": "pnpm --filter @dotacoach/eval eval",
     "report:candidates": "pnpm --filter @dotacoach/api report:candidates",
-    "probe:query-v2": "pnpm --filter @dotacoach/api probe:query-v2"
+    "probe:query-v2": "pnpm --filter @dotacoach/api probe:query-v2",
+    "refetch:v2": "pnpm --filter @dotacoach/api refetch:v2"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
