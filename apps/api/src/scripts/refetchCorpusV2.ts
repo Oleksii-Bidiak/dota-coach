@@ -64,9 +64,17 @@ const args = parseArgs({
   options: {
     "dry-run": { type: "boolean" },
     "max-calls": { type: "string" },
+    "throttle-ms": { type: "string" },
   },
 });
 const dryRun = args.values["dry-run"] === true;
+/**
+ * The v2 payload is 3x heavier than v1 and the vendor answers 503/504 — not
+ * 429 — after a few hundred of them. That is their infrastructure struggling
+ * rather than a rate limit we are breaking, so the lever that helps is a
+ * gentler pace, not a smaller batch.
+ */
+const throttleMs = Number(args.values["throttle-ms"] ?? THROTTLE_MS);
 
 loadEnvFiles();
 const env = loadEnv();
@@ -132,8 +140,8 @@ try {
       `${BUDGET_SAFETY_FLOOR} reserved for interactive use → this run may make ` +
       `${Math.max(0, maxCalls)} calls`,
   );
-  const minutes = Math.round((maxCalls * THROTTLE_MS) / 60000);
-  console.log(`paced at ${THROTTLE_MS}ms — about ${minutes} min\n`);
+  const minutes = Math.round((maxCalls * throttleMs) / 60000);
+  console.log(`paced at ${throttleMs}ms — about ${minutes} min\n`);
 
   if (dryRun) {
     console.log("--dry-run: nothing fetched, nothing written.");
@@ -149,7 +157,7 @@ try {
 
   const metered = createMeteredFetch(
     createBudgetedFetch(fetch, budget, "stratz"),
-    { maxCalls, throttleMs: THROTTLE_MS },
+    { maxCalls, throttleMs },
   );
 
   let written = 0;
