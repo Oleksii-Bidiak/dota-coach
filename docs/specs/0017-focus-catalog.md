@@ -66,6 +66,20 @@ and the word stops meaning anything. Selling "more focuses" risks selling a
 worse experience. That is a product call, not an engineering one — this spec
 only guarantees it stays cheap to make.
 
+**Founder follow-up (2026-07-29, handoff walkthrough).** He argues a player who
+wants to work on their game comprehensively should be allowed to, since the
+game has many aspects at once. Two things came out of that exchange and both
+belong here rather than in a chat log:
+
+1. **Most of what he means by "aspects" are topics, not focuses** — peeling,
+   wave control, rune timings. A focus is a measurable goal with a verdict; a
+   topic is knowledge. His list went to the curriculum content track in
+   `docs/BACKLOG.md`, which is where it can actually be delivered.
+2. **If comprehensive work is to be sold, sequence beats parallelism.** Goals
+   one after another — close one, the next arrives — keeps every verdict
+   meaningful, while three at once produces three verdicts and no focus. Still
+   his call; the code is indifferent either way.
+
 ## Scope
 
 - **In:** the role-filtered catalog; the target computed from the player's own

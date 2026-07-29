@@ -170,6 +170,16 @@ probe:stratz-stats`, which says whether they exist at all.
       shell, the router and the tower-mechanics topic shipped; the remaining
       nine SKILL-CATALOG §6 topics are a CONTENT track, exactly like matchup
       card coverage. A new topic is one object plus a green content test.
+      **Founder topic list, support play (2026-07-29, SPEC-0017 walkthrough):**
+      peeling for the carry, pulling waves to deny XP, contesting the rune on
+      the 4:00 timer, ganking mid, and "creating space" as the idea that ties
+      them together. Offered as focus-catalog candidates; they belong HERE
+      instead, and the distinction is the useful part: a focus is a measurable
+      goal with a verdict, a topic is knowledge that needs explaining. None of
+      these five is measurable from cached data at any price — positions, rune
+      events and wave state are tier-3 and do not exist without a replay
+      parser — so as focuses they could only ever be silent, while as topics
+      they need nothing but writing.
       **Order them by patch stability, not by perceived value** — there is no
       invalidation mechanism until SPEC-0020, so map knowledge (rune and
       spawn timings) rots fastest and neutral-creep tables next. The seed
