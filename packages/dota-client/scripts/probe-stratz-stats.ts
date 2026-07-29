@@ -68,6 +68,18 @@ const TYPES = [
   { alias: "buyback", name: "BuyBackDetailType" },
   { alias: "rune", name: "PlayerRuneDetailType" },
   { alias: "purchase", name: "ItemPurchaseType" },
+  // Round 4 (2026-07-29, SPEC-0022). The v2 candidate query was written with
+  // GUESSED sub-fields on these three and STRATZ rejected the first one it
+  // reached: `wardDestruction.isRadiant` does not exist. The inventory said
+  // these fields exist; it never said what is inside them, and the difference
+  // is exactly the guessing `.claude/rules/dota-data.md` forbids.
+  // (The vendor's own spelling of the ward type carries a typo — Destuction.)
+  { alias: "wardKill", name: "MatchPlayerWardDestuctionObjectType" },
+  { alias: "itemBuy", name: "MatchPlayerItemPurchaseEventType" },
+  { alias: "killEvent", name: "MatchPlayerStatsKillEventType" },
+  // The element type names above were read OFF the parent MatchPlayerStatsType
+  // rather than guessed a second time — MatchPlayerInventoryObjectType and
+  // MatchPlayerKillEventType were both wrong guesses.
 ] as const;
 
 const FIELD_SHAPE = `
@@ -159,4 +171,4 @@ for (const { alias, name } of TYPES) {
 }
 
 console.log("\n(* = already selected by MATCH_FOR_REPORT_QUERY)");
-console.log("1 HTTP call, 5 aliased selections.");
+console.log(`1 HTTP call, ${TYPES.length} aliased selections.`);
