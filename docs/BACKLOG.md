@@ -116,6 +116,20 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       review. Cards for heroes that never kill in lane would be dead code:
       Crystal Maiden/Venomancer/Ogre Magi appear in 88 of the founder's
       games and trigger once between them.
+      **Batch 2 shipped 2026-07-29** (9 cards, 26 total): Anti-Mage,
+      Juggernaut, Zeus, Witch Doctor, Snapfire, Necrophos ×2, plus the missing
+      rotation cards for Sniper and Skywrath Mage. Uncovered triggers 266 →
+      214; §1 coaching lessons 114 → 153 on the corpus. **They are
+      agent-authored and NOT founder-reviewed — that review is a deploy
+      blocker.** The ranking now comes from `pnpm cards:coverage`, which reads
+      the trigger off the shipped attachment rule rather than a copy of it.
+      **Next tier, straight off that table** (all `deaths-in-lane` unless
+      noted): Jakiro 6, Silencer 6, Slark 6, Techies 6, Phoenix 6, Mars 6,
+      then the 5s — Lich, Wraith King, Phantom Assassin. Two cautions the
+      table cannot express: Techies has been reworked repeatedly, so a card
+      for it risks being the least patch-stable thing we ship; and a hero
+      whose lane kills have no single stable mechanism behind them still gets
+      no card, because silence beats a card that has to hedge.
 - [ ] **Report engages the player's story** (judge signal 2026-07-27): with
       `playerStory` in the judge context, the judge systematically penalizes
       reports that ignore the player's own hypothesis («не відповів на

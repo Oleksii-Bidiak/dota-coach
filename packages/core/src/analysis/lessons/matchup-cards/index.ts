@@ -255,4 +255,143 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     sourceNote:
       "Telekinesis is a unit-target lift that removes the victim's input and throws a bounded distance, Fade Bolt reduces the attack damage of heroes it hits, and Magic Stick gains charges from nearby enemy spell casts; checked against patch 7.39 as stable mechanics.",
   },
+
+  // ---------------------------------------------------------------------
+  // Batch 2 (2026-07-29) — ranked by `pnpm cards:coverage`, which reads the
+  // trigger off the SHIPPED attachment rule over the 1549-match corpus. These
+  // eight heroes are the top of the "no card for the tag they trigger on"
+  // column: 46 of the 266 uncovered triggers, 17%.
+  //
+  // PROVENANCE: authored by the agent, NOT yet founder-reviewed. Every
+  // `sourceNote` below says so. The seed batch's notes say "checked against
+  // patch 7.39" because the founder checked them; claiming the same here would
+  // be inventing a review that did not happen. No user can see these yet — the
+  // deploy is still open — and they must be reviewed before it lands.
+  // ---------------------------------------------------------------------
+  {
+    enemyHeroId: 1, // Anti-Mage — 7 triggers, all while founder played pos3
+    contextTag: "deaths-in-lane",
+    why: {
+      en: "Mana Break burns mana on every hit, so the escape or stun you were saving is simply not there when you need it — and Blink lets him open the fight from outside your vision and leave the same way.",
+      uk: "Mana Break спалює ману з кожного удару — і скіл на втечу чи стан, який ти беріг, просто недоступний у потрібний момент. А Blink дозволяє йому почати бійку з-поза твоєї візії й так само зникнути.",
+    },
+    action: {
+      en: "Treat mana, not HP, as your retreat trigger: walk out while you still have enough for 1 escape or disable. Against Anti-Mage a Magic Stick before 4:00 is mana, not just burst.",
+      uk: "Сигнал відходити — мана, а не HP: йди, поки її вистачає щонайменше на 1 скіл втечі або контролю. Проти Anti-Mage Magic Stick до 4:00 — це саме мана, а не тільки бурст.",
+    },
+    sourceNote:
+      "Mana Break is an attack modifier that burns a portion of the target's mana per hit and deals damage based on it; Blink is a short-cooldown self-teleport. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
+  {
+    enemyHeroId: 8, // Juggernaut — 7 triggers, mostly against pos3
+    contextTag: "deaths-in-lane",
+    why: {
+      en: "Blade Fury makes Juggernaut spell-immune while it spins, so a stun or nuke thrown at him mid-spin does nothing at all — the damage keeps ticking on you while your answer is wasted.",
+      uk: "Під час Blade Fury Juggernaut має імунітет до магії — стан чи нюк, кинутий у нього під час обертання, не робить нічого. Урон тікає по тобі далі, а твоя відповідь витрачена намарно.",
+    },
+    action: {
+      en: "Hold your disable until the spin ends instead of answering with it; the spin has a fixed duration and he has to commit first. If it starts on you below 50% HP, leave the wave — 1 creep is cheaper than the buyback.",
+      uk: "Тримай свій контроль до кінця обертання, а не відповідай ним одразу: тривалість фіксована, і заходити він мусить першим. Якщо Blade Fury почався на тобі нижче 50% HP — покинь хвилю, 1 крип дешевший за смерть.",
+    },
+    sourceNote:
+      "Blade Fury grants spell immunity for its duration while dealing area damage around Juggernaut. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
+  {
+    enemyHeroId: 22, // Zeus — 7 triggers across pos5/pos1/pos3
+    contextTag: "deaths-in-lane",
+    why: {
+      en: "Zeus needs no approach: his lane damage is spell damage cast from max range, so distance is not safety. From level 6 Thundergod's Wrath reaches the whole map, and it finds you wherever you walked off to heal.",
+      uk: "Zeus не мусить підходити: його урон у лінії — це спели з максимальної дистанції, тож відстань не рятує. А з 6 рівня Thundergod's Wrath дістає всю карту й знаходить тебе там, куди ти відійшов лікуватись.",
+    },
+    action: {
+      en: "Count his mana, not his position — a Zeus without mana cannot kill you at any range. And once he hits 6, do not sit below 30% HP anywhere on the map: walk to the fountain or take the TP instead of regenerating in the trees.",
+      uk: "Рахуй його ману, а не позицію: Zeus без мани не вб'є з жодної відстані. А щойно він узяв 6 рівень — не сиди нижче 30% HP ніде на карті: йди на фонтан або тисни TP, а не лікуйся в деревах.",
+    },
+    sourceNote:
+      "Zeus's laning damage comes from long-range targeted and chaining spells rather than attacks, and Thundergod's Wrath is a global-range ultimate that damages every visible enemy hero. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
+  {
+    enemyHeroId: 30, // Witch Doctor — 7 triggers, 5 of them on pos3
+    contextTag: "deaths-in-lane",
+    why: {
+      en: "Maledict does not hurt when it lands — it measures how much health you lose while it is on you and returns that as burst at intervals. Standing in the trade after the cast is what turns it into a kill.",
+      uk: "Maledict не болить у момент кастування — він вимірює, скільки здоров'я ти втратив, поки він висить, і повертає це вибухами через рівні проміжки. Убиває саме розмін, у якому ти лишився після касту.",
+    },
+    action: {
+      en: "The cast is the retreat signal, not the damage: step out the second Maledict lands and take 0 further hits until it expires. Every hit you eat during it is paid twice.",
+      uk: "Сигнал відходити — сам каст, а не урон: щойно Maledict повісився, виходь і до кінця його дії приймай 0 ударів. Кожен пропущений під ним удар оплачується двічі.",
+    },
+    sourceNote:
+      "Maledict applies a debuff that periodically bursts for an amount scaling with the health the victim has lost since it was applied. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
+  {
+    enemyHeroId: 128, // Snapfire — 7 triggers, 4 while founder played pos5
+    contextTag: "deaths-in-lane",
+    why: {
+      en: "Firesnap Cookie is fed to a creep or an ally, not thrown at you: that unit hops to where you stand and the landing stuns everything under it. The stun arrives from the friendly-looking unit beside you.",
+      uk: "Firesnap Cookie згодовують крипу чи союзнику, а не кидають у тебе: цей юніт стрибає туди, де ти стоїш, і приземлення стенить усе під ним. Стан прилітає від юніта, що стоїть поруч і виглядає нешкідливо.",
+    },
+    action: {
+      en: "Keep 1 full creep-width between yourself and her nearest unit while she is on screen — the hop needs a body next to you to land on. Below 50% HP take the last hit from outside the wave instead.",
+      uk: "Поки Snapfire на екрані, тримай між собою і її найближчим юнітом щонайменше 1 крипову дистанцію — стрибку потрібне тіло поруч із тобою. Нижче 50% HP добивай з-поза хвилі.",
+    },
+    sourceNote:
+      "Firesnap Cookie is cast on an allied unit or creep, which leaps to the target location and stuns enemies in the landing area. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
+  {
+    enemyHeroId: 36, // Necrophos — 6 triggers, split 2 rotation / 4 lane
+    contextTag: "deaths-in-lane",
+    why: {
+      en: "Heartstopper Aura drains a share of your maximum health for as long as you stand near him, with nothing cast and nothing to dodge. The health you plan to top up later is being spent while you last-hit.",
+      uk: "Heartstopper Aura стікає частку твого максимального здоров'я просто за перебування поруч — нічого не кастується і нічого не ухиляється. Здоров'я, яке ти збираєшся долити потім, витрачається просто поки ти добиваєш.",
+    },
+    action: {
+      en: "Regen against Necrophos is spent at 70% HP, not 40%: the aura keeps draining while the Salve ticks, so a late one loses the race. Once he is level 6, 50% HP inside his range is already lethal — Reaper's Scythe scales with the health you are missing.",
+      uk: "Проти Necrophos реген п'ється на 70% HP, а не на 40%: аура стікає й поки тікає Salve, тож пізній реген просто програє гонку. А з 6 рівня 50% HP у його радіусі — вже смертельно: Reaper's Scythe тим сильніший, чим більше HP тобі бракує.",
+    },
+    sourceNote:
+      "Heartstopper Aura applies continuous maximum-health-percentage degeneration to nearby enemies, and Reaper's Scythe damage scales with the target's missing health. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
+  {
+    enemyHeroId: 36, // Necrophos
+    contextTag: "deaths-from-rotation",
+    why: {
+      en: "A Necrophos arriving from another lane brings the aura with him, so your health starts falling before he casts anything — and Ghost Shroud raises the magic damage you then take from his lane partner.",
+      uk: "Necrophos, що прийшов з іншої лінії, приносить ауру з собою — здоров'я починає падати ще до першого касту. А Ghost Shroud підвищує магічний урон, який після цього по тобі проходить від його союзника.",
+    },
+    action: {
+      en: "His disappearance from the minimap is the signal to top up to full, not to keep farming: the aura means you cannot start the fight at 60% HP and out-heal it. Come back to the lane only after you have seen him elsewhere.",
+      uk: "Його зникнення з мінікарти — сигнал долити HP до повного, а не фармити далі: через ауру бійку з 60% HP просто не перелікувати. Повертайся на лінію лише після того, як побачив його деінде.",
+    },
+    sourceNote:
+      "Heartstopper Aura is a passive radius effect that travels with the hero, and Ghost Shroud increases magic damage taken by the affected unit. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
+  {
+    enemyHeroId: 35, // Sniper — lane card exists; 3 rotation triggers had none
+    contextTag: "deaths-from-rotation",
+    why: {
+      en: "Shrapnel is placed on the ground from far outside your vision, so the slow and the damage start before Sniper is anywhere on your screen. By the time he is visible you have already been walking slowly for seconds.",
+      uk: "Shrapnel ставиться на землю здалеку, з-поза твоєї візії — сповільнення й урон починаються ще до того, як Sniper з'явиться на екрані. Коли ти його побачив, ти вже кілька секунд ходиш повільно.",
+    },
+    action: {
+      en: "The falling shards are the gank, not a nuisance: leave the circle immediately, even mid-animation, instead of finishing the 1 last hit you were standing for. From level 6 also break line of sight — his channel needs to see you.",
+      uk: "Осколки, що падають — це вже ганк, а не дрібниця: виходь із кола негайно, навіть посеред анімації, а не дороблюй той 1 ластхіт, заради якого стояв. З 6 рівня ще й розривай лінію зору — його канал потребує бачити тебе.",
+    },
+    sourceNote:
+      "Shrapnel is a ground-targeted area effect with long cast range that slows and damages units inside it, and Assassinate is a channelled shot requiring vision of the target. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
+  {
+    enemyHeroId: 101, // Skywrath Mage — lane card exists; 2 rotation triggers had none
+    contextTag: "deaths-from-rotation",
+    why: {
+      en: "Ancient Seal comes first and it silences: the TP and the escape you were counting on are gone for its whole duration, and it raises the magic damage everything else then does to you.",
+      uk: "Першим прилітає Ancient Seal — сайленс: TP і скіл втечі, на які ти розраховував, недоступні всю його тривалість. А ще він підвищує магічний урон, який після цього по тобі проходить.",
+    },
+    action: {
+      en: "While Skywrath is off the minimap, stand only where you could walk out on foot — the silence removes the TP before the damage arrives. Buy 1 Magic Stick: he casts on the wave constantly, so it is charged when the seal lands.",
+      uk: "Поки Skywrath зник з мінікарти, стій лише там, звідки можеш вийти ногами — сайленс забирає TP ще до того, як прилетить урон. І візьми 1 Magic Stick: він кастує по хвилі постійно, тож на момент сілу той уже заряджений.",
+    },
+    sourceNote:
+      "Ancient Seal is a unit-target silence that also amplifies magic damage taken by the sealed hero, and Magic Stick gains charges from nearby enemy spell casts. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+  },
 ];

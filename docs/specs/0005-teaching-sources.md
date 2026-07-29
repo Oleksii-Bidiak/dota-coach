@@ -169,6 +169,19 @@ inventing it would be dead code.]_
   exercise the §2 path; full hero coverage is a content track, not a code
   task — see BACKLOG. Cards describe STABLE mechanics only (how an ability
   creates lane kills), never patch-volatile numbers, so they age well.]_
+  _[batch 2, 2026-07-29: the ranking is now produced by `pnpm cards:coverage`
+  rather than by a one-off query, and it reads the trigger off the SHIPPED
+  attachment rule instead of a reimplementation — the script hands
+  `deathAttributionLesson` a synthetic card for every hero and reads back
+  whichever one it returns, so the table can never rank heroes by a rule no
+  user meets. Measured effect of the 9 new cards over the 1549-match corpus:
+  uncovered triggers 266 → 214, and §1 coaching lessons **114 → 153** (7.4% →
+  9.9% of reports), observation-only reports 1056 → 1026. Both numbers
+  reproduced on two consecutive runs. No golden case moved — none of the 12 has
+  a batch-2 hero as its repeat laning killer. The new cards are agent-authored
+  and say so in `sourceNote`; they are NOT founder-reviewed yet, which is a
+  blocker for the deploy and not for the commit, since no user can reach them
+  until it lands.]_
 
 ### §3 Higher-bracket comparison (`LessonSource: "bracket-comparison"`)
 
@@ -251,7 +264,11 @@ analysis-quality.md`: that rule governs period COMPARISONS (two windows
       `matchup-cards/cards.test.ts` runs per card × per locale: a digit in
       every action, no banned filler, bounded length, real hero id, no
       duplicate hero+context+role, and the whole card through
-      `validateReportLessonGate`. 17 seed cards ship.]_
+      `validateReportLessonGate`. 17 seed cards ship.]_ _[batch 2, 2026-07-29:
+      9 more cards, 26 total. The suite caught one of them: Witch Doctor's
+      Ukrainian action had lost its number in translation while the English
+      kept it — exactly the per-locale gap the per-card × per-locale shape
+      exists to find.]_
 - [x] Bracket comparison silent when either sample < 100 or player is top
       pair; output contains both sample sizes (regex test).
       _[plus the direction guard: silent when averages tie at 0.1 precision]_
