@@ -38,6 +38,7 @@ So where SPEC-0010's manifest is a list of tables, this one is a list of
 | ------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `player_match_summaries` | yes           | by account; whole row — already subject-only                                                                       |
 | `reports`                | yes           | by account; whole row, labelled **derived** (Art. 15 completeness, not Art. 20 portability)                        |
+| `focus_selections`       | yes           | by account; whole row, including retired goals — a retired goal is why past games were judged the way they were (SPEC-0017)  |
 | `events`                 | yes           | by account; includes the free text of feedback                                                                     |
 | `matches`                | **projected** | see below                                                                                                          |
 | `corpus_labels`          | yes           | exact `cohort = "account:<id>"`, never a prefix                                                                    |

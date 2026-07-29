@@ -46,6 +46,7 @@ silently and indefinitely.
 | `reports`                | DELETE by `steam_account_id`            | Personal: the coaching text generated about this player.                                        |
 | `player_match_summaries` | DELETE by `steam_account_id`            | Personal: their ranked history rows.                                                            |
 | `events`                 | DELETE by `steam_account_id`            | Personal, and includes free-text feedback in `payload.text` (SPEC-0008).                        |
+| `focus_selections`       | DELETE by `steam_account_id`            | Added 2026-07-29 by SPEC-0017 — the manifest test caught it the same day. Goals the player set for themselves, including retired ones. |
 | `corpus_labels`          | DELETE `WHERE cohort = 'account:<id>'`  | The steam32 is inside the VALUE, not a column — a `WHERE steam_account_id` would silently miss. |
 | `ingest_runs`            | DELETE `WHERE cohort = 'account:<id>'`  | Added 2026-07-28 by SPEC-0011 — the manifest test caught it the same day. Same account-in-a-value shape as `corpus_labels`. |
 | `sessions`               | DELETE by `steam_account_id` — **LAST** | Also the token revocation that does not exist today. Last, so the caller is not 401'd mid-run.  |
@@ -95,8 +96,8 @@ rather than hiding it behind "we delete your data".
 
 ## Acceptance criteria (testable)
 
-- [x] Given an account with rows in all five personal tables, when deletion
-      runs, then all five are empty for that account and the report names a
+- [x] Given an account with rows in EVERY personal table, when deletion
+      runs, then all of them are empty for that account and the report names a
       non-zero count for each. _(`accountDeletionDb.test.ts`)_
 - [x] Given a second account with its own rows, when the first is deleted, then
       the second account's rows in every table are untouched. _(same file)_
@@ -130,9 +131,11 @@ match involvement of any kind. Deleting data cannot confer an in-match edge.
 
 ## Data & dependencies
 
-- **DB:** `reports`, `player_match_summaries`, `events`, `corpus_labels`,
-  `sessions` (deleted); `matches`, `benchmarks`, `vendor_call_counters`
-  (untouched). No migration — no schema change.
+- **DB:** the manifest above is the list, and it is the one that grows —
+  `DELETED_TABLES` in `accountDeletion.ts` is held against the live schema by a
+  test, so a new table with a `steam_account_id` fails a test rather than
+  leaking. It has grown twice since: `ingest_runs` (SPEC-0011),
+  `focus_selections` (SPEC-0017). No migration — no schema change.
 - **Vendors:** none. Zero calls.
 - **Core:** untouched. This is app plumbing over the database, not domain
   logic, and `packages/core` may not touch I/O.
