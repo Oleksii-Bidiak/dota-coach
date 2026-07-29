@@ -329,8 +329,11 @@ payloads would have swapped rich frozen data for thinner fresh data.
 - [x] The probe answers both §A questions with numbers. The second answer is
       NO, and it retired the premise behind the question.
 - [x] `chatEvents`, `spectators` and `playbackData` appear nowhere in the query.
-- [ ] `mapStratzMatch` maps only `leaverStatus` and `gameVersionId` beyond
-      today's fields; every other new field is reachable from the raw row alone.
+- [x] `mapStratzMatch` maps **nothing** new. Neither `leaverStatus` nor
+      `gameVersionId` has a shipped consumer yet — the data-quality gate and
+      SPEC-0020 are both their own specs — so mapping them here would have been
+      exactly the dead code this spec's own rule bans. Both wait in the raw
+      cache, reachable later at zero calls.
 - [x] The refetch is resumable: killed halfway and restarted, it spends no calls
       on matches already carrying a v2 payload. The marker is `gameVersionId`
       in the row itself — chosen because it survives an unparsed match, so the
