@@ -245,22 +245,31 @@ was the map's focus" is not the same fact as "you died twice".
 
 ## Measured (2026-07-29, `pnpm report:candidates`, 1549 reports, 0 vendor calls)
 
-| Question                                          | Answer                                                                                        |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Fire rate of `macro.rotations`                    | **424 / 1549 (27.4%)**                                                                        |
-| Reports carrying it that sit at the 7-insight cap | 37                                                                                            |
-| Other detectors' counts, with vs without it       | **identical** (§1 111, §3 210, farm 153, cs@10 538, flatline 407, lane cs 313, vision gap 20) |
-| Golden-set fire rate                              | 7 / 12 — a biased set, not a rate                                                             |
+| Question                                          | Answer                                                                                                                                                                                                                     |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fire rate of `macro.rotations`                    | **434 / 1549 (28.0%)**                                                                                                                                                                                                     |
+| Reports carrying it that sit at the 7-insight cap | 37                                                                                                                                                                                                                         |
+| Other detectors' counts, with this one shipped    | §1 111, §3 210, farm 163, cs@10 538, flatline 407, lane cs 329, vision gap 20 — **identical to SPEC-0024's independent measurement of the same corpus the day before this detector existed**, so it displaces none of them |
+| Golden-set fire rate                              | 7 / 12 — a biased set, not a rate                                                                                                                                                                                          |
 
-27.4% sits inside this codebase's normal band (cs@10 34.7%, flatline 26.3%,
-lane cs 20.2%), so the trigger stays as drafted.
+28.0% sits inside this codebase's normal band (cs@10 34.7%, flatline 26.3%,
+lane cs 21.2%), so the trigger stays as drafted.
 
-**A lesson worth keeping, paid for once.** The corpus counters said "displaces
+**Read this before quoting a number from this script.** Three earlier runs
+during implementation reported farm 153 and lane cs 313 — for detectors this
+change does not touch — while the two runs above, taken with
+`dota-coach-postgres-1` up and warm, agree with each other and with SPEC-0024.
+The corpus size (1549) and the benchmark line were identical in every run, so
+the discrepancy is invisible in the output. **A single run of this script is not
+a measurement**; run it twice and check the untouched detectors against a prior
+spec before quoting anything.
+
+**A lesson worth keeping, paid for twice.** The corpus counters said "displaces
 nothing" and were believed for about ten minutes. They only track seven
 detectors, and the finding was quietly costing a clean game its
 kill-participation strength — caught by `pnpm eval`, not by the corpus. A
 fire-rate table answers "how often", never "at whose expense"; the golden set is
-what answers the second question.
+what answers the second question. The second time was the numbers above.
 
 ## Fair-play check
 

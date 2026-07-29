@@ -223,7 +223,7 @@ probe:stratz-stats`, which says whether they exist at all.
       10/10 carry them in all 12 frozen cases, killer known on 98.4% of deaths.
       Zero vendor calls, no query change, no migration.
       `macro.rotations` fires on **two enemy rotation kills in the player's own
-      lane** (27.4% of the corpus) and stays observation-only. It leads with
+      lane** (28.0% of the corpus) and stays observation-only. It leads with
       the player's lane rather than with map activity for a product reason,
       not a technical one: 52% of enemy rotation kills land in the report
       player's lane, so the fact can be anchored to their game instead of

@@ -920,7 +920,7 @@ export const DETECTORS: readonly Detector[] = [
  * Without that rule a context finding silently shrinks the strength budget in
  * `selectInsights` — measured, not theorised: it cost a clean won game its "73%
  * kill participation" strength, and the corpus fire-rate counters did not see
- * it because they track only some detectors. The golden set did.
+ * it because they track only some detectors. The golden set did (SPEC-0019).
  */
 export const CONTEXT_INSIGHT_IDS: readonly string[] = [ROTATIONS_INSIGHT_ID];
 
