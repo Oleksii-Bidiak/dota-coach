@@ -13,9 +13,13 @@ import {
   laneCsDiff,
   laningDeaths,
   laningLastHits,
+  rotations,
   supportVision,
   visionGap,
+  dropRedundantRotationFinding,
+  ROTATIONS_INSIGHT_ID,
 } from "./detectors";
+import type { RotationKill } from "./rotations";
 import {
   makeBenchmark,
   makeBenchmarkMinutes,
@@ -34,6 +38,30 @@ function makeCtx(overrides: Partial<DetectorContext> = {}): DetectorContext {
     ...overrides,
   };
 }
+
+/**
+ * One kill from an enemy rotation, landing in the player's lane on the player
+ * unless told otherwise (SPEC-0019). Hero 14 is Pudge, so the dominant-rotator
+ * assertions read as the sentence a user would see.
+ */
+const rotationKill = (
+  timeSeconds: number,
+  overrides: Partial<RotationKill> = {},
+): RotationKill => ({
+  timeSeconds,
+  killerHeroId: 14,
+  victimHeroId: 1,
+  inPlayerLane: true,
+  byPlayerTeam: false,
+  victimIsPlayer: true,
+  ...overrides,
+});
+
+/** The smallest context that makes `rotations` fire. */
+const rotatedCtx = (
+  factory: (overrides?: Partial<DetectorContext>) => DetectorContext,
+  kills: RotationKill[] = [rotationKill(250), rotationKill(560)],
+): DetectorContext => factory({ rotationKills: kills });
 
 /**
  * A context whose team wards leave one 4-minute blackout: an observer at 00:00
@@ -386,11 +414,12 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
         makeCtx({ role: "pos5" }),
       ),
       visionGap(makePlayer({ wardEvents: makeWards(2) }), darkCtx(makeCtx)),
+      rotations(makePlayer(), rotatedCtx(makeCtx)),
     ].filter((f): f is Finding => f !== undefined);
 
   it("emits kind observation with no lesson, from every detector", () => {
     const findings = firingFindings();
-    expect(findings.length).toBe(10);
+    expect(findings.length).toBe(11);
     for (const { insight } of findings) {
       expect(insight.kind).toBe("observation");
       expect(insight.lesson).toBeUndefined();
@@ -867,5 +896,141 @@ describe("laneCsDiff", () => {
         }
       }
     }
+  });
+});
+
+describe("rotations (SPEC-0019 §B)", () => {
+  it("is silent when the payload could not build a kill log", () => {
+    expect(rotations(makePlayer(), makeCtx())).toBeUndefined();
+  });
+
+  it("is silent at one kill in the player's lane, and fires at two", () => {
+    const one = rotatedCtx(makeCtx, [rotationKill(250)]);
+    expect(rotations(makePlayer(), one)).toBeUndefined();
+    expect(rotations(makePlayer(), rotatedCtx(makeCtx))).toBeDefined();
+  });
+
+  it("counts only ENEMY rotations that landed in the player's own lane", () => {
+    // Four kills, none of which the trigger may count: two by the player's own
+    // team, two in other lanes. A detector that summed the log would fire here.
+    const elsewhere = rotatedCtx(makeCtx, [
+      rotationKill(250, { byPlayerTeam: true }),
+      rotationKill(300, { byPlayerTeam: true }),
+      rotationKill(400, { inPlayerLane: false, victimIsPlayer: false }),
+      rotationKill(500, { inPlayerLane: false, victimIsPlayer: false }),
+    ]);
+    expect(rotations(makePlayer(), elsewhere)).toBeUndefined();
+  });
+
+  it("is an observation with no focus and no lesson", () => {
+    const finding = rotations(makePlayer(), rotatedCtx(makeCtx));
+    expect(finding?.insight.kind).toBe("observation");
+    expect(finding?.insight.severity).toBe("minor");
+    expect(finding?.insight.phase).toBe("macro");
+    expect(finding?.insight.lesson).toBeUndefined();
+    // No focus is a contract, not an omission: it is what keeps this detector
+    // from contending for `pickFocus` (SPEC-0019 §B).
+    expect(finding?.focus).toBeUndefined();
+  });
+
+  it("states the count, the clocks and both whole-map numbers", () => {
+    const finding = rotations(
+      makePlayer(),
+      rotatedCtx(makeCtx, [
+        rotationKill(250),
+        rotationKill(560),
+        rotationKill(700, { byPlayerTeam: true, victimIsPlayer: false }),
+      ]),
+    );
+    expect(finding?.insight.evidence).toBe(
+      "2 kills from enemy rotations landed in your lane before 15:00 " +
+        "(4:10, 9:20). Most active: Pudge (2). Across the map: 2 kills from " +
+        "their rotations against 1 from yours.",
+    );
+    expect(finding?.insight.timestamps).toEqual([250, 560]);
+  });
+
+  it("names no dominant rotator when no hero did it twice", () => {
+    const finding = rotations(
+      makePlayer(),
+      rotatedCtx(makeCtx, [
+        rotationKill(250),
+        rotationKill(560, { killerHeroId: 106 }),
+      ]),
+    );
+    // Naming a "most active" hero out of two who each did it once would be a
+    // pattern claim the data does not carry.
+    expect(finding?.insight.evidence).not.toContain("Most active");
+    expect(finding?.insight.evidence).not.toContain("Pudge");
+  });
+
+  it("renders in Ukrainian with the same numbers and clocks", () => {
+    const finding = rotations(
+      makePlayer(),
+      makeCtx({
+        locale: "uk",
+        rotationKills: [rotationKill(250), rotationKill(560)],
+      }),
+    );
+    expect(finding?.insight.title).toBe("Ротації у твою лінію");
+    expect(finding?.insight.evidence).toBe(
+      "У твоїй лінії до 15:00 — 2 вбивства з ворожих ротацій (о 4:10, 9:20). " +
+        "Найактивніший — Pudge (2). По всій карті: 2 вбивства з їхніх ротацій " +
+        "проти 0 з ваших.",
+    );
+  });
+});
+
+describe("dropRedundantRotationFinding (SPEC-0019 §C)", () => {
+  const rotationFinding = (): Finding =>
+    rotations(makePlayer(), rotatedCtx(makeCtx)) as Finding;
+
+  const laningFinding = (kind: "coaching" | "observation"): Finding => ({
+    insight: {
+      id: "laning.deaths",
+      phase: "laning",
+      severity: "major",
+      kind,
+      title: "t",
+      evidence: "e",
+      timestamps: [],
+    },
+  });
+
+  const kills = [rotationKill(250), rotationKill(560)];
+
+  it("drops the rotation finding when it only repeats the player's own deaths", () => {
+    const kept = dropRedundantRotationFinding(
+      [laningFinding("coaching"), rotationFinding()],
+      kills,
+    );
+    expect(kept.map((f) => f.insight.id)).toEqual(["laning.deaths"]);
+  });
+
+  it("keeps it when a teammate is among the victims", () => {
+    const withTeammate = [
+      rotationKill(250),
+      rotationKill(560, { victimIsPlayer: false, victimHeroId: 5 }),
+    ];
+    const kept = dropRedundantRotationFinding(
+      [laningFinding("coaching"), rotationFinding()],
+      withTeammate,
+    );
+    expect(kept.map((f) => f.insight.id)).toContain(ROTATIONS_INSIGHT_ID);
+  });
+
+  it("keeps it when laning deaths taught nothing", () => {
+    // An observation prints the clocks but explains none of them, so the map
+    // fact still adds something the player did not just read.
+    const kept = dropRedundantRotationFinding(
+      [laningFinding("observation"), rotationFinding()],
+      kills,
+    );
+    expect(kept.map((f) => f.insight.id)).toContain(ROTATIONS_INSIGHT_ID);
+  });
+
+  it("is a no-op when there is no kill log", () => {
+    const findings = [laningFinding("coaching"), rotationFinding()];
+    expect(dropRedundantRotationFinding(findings, undefined)).toEqual(findings);
   });
 });

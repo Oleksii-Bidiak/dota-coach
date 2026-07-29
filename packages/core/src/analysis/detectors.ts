@@ -17,6 +17,7 @@ import {
   type AttributedDeath,
 } from "./lessons/deathAttribution";
 import { formatMatchClock, phaseOf } from "./phases";
+import type { RotationKill } from "./rotations";
 
 /** Everything a detector may look at besides the player's own numbers. */
 export interface DetectorContext {
@@ -46,6 +47,12 @@ export interface DetectorContext {
    * two enemy cores in one lane after a swap. Silence beats a guessed opponent.
    */
   laneOpponent?: PlayerPerformance;
+  /**
+   * Every kill in the match that met the rotation rule (SPEC-0019 §A).
+   * Resolved by the analyzer, and absent when any of the ten players lacks
+   * death events — an understated count is a wrong number, not a partial one.
+   */
+  rotationKills?: readonly RotationKill[];
   /**
    * Every observer placement by the player's five, ascending (SPEC-0025 §A).
    * Resolved by the analyzer — the same pattern `laneOpponent` and `teamKills`
@@ -825,6 +832,69 @@ export const visionGap: Detector = (player, ctx) => {
   };
 };
 
+export const ROTATIONS_INSIGHT_ID = "macro.rotations";
+
+/**
+ * Kills from enemy rotations in the player's own lane before the finding fires
+ * (SPEC-0019 §B). Two, because one is an accident and two is the map paying
+ * attention to your lane — the same "one is noise, a repeat is a pattern" line
+ * the §1 repeat-killer rule draws.
+ */
+const ROTATION_KILLS_IN_LANE = 2;
+
+/**
+ * What the map did around the player in the first 15:00 (SPEC-0019).
+ *
+ * Observation, always — and the reason is not modesty. This is the one finding
+ * built from OTHER people's games, so it is the one that can be read as an
+ * excuse ("their mid was everywhere, that's why I lost"). Two things hold that
+ * line: it fires on the player's own lane rather than on map activity in
+ * general, and it never advances past facts. A prescription here would need
+ * tier-3 data the ladder says we do not have.
+ *
+ * It emits no focus, which is also what keeps this detector safe to develop
+ * beside SPEC-0017 — the two never contend for `pickFocus`.
+ */
+export const rotations: Detector = (_player, ctx) => {
+  const m = detectorMessages[ctx.locale ?? "en"];
+  const kills = ctx.rotationKills;
+  if (kills === undefined) return undefined;
+
+  const intoMyLane = kills.filter((k) => !k.byPlayerTeam && k.inPlayerLane);
+  if (intoMyLane.length < ROTATION_KILLS_IN_LANE) return undefined;
+
+  const byRotator = new Map<number, number>();
+  for (const kill of intoMyLane) {
+    byRotator.set(
+      kill.killerHeroId,
+      (byRotator.get(kill.killerHeroId) ?? 0) + 1,
+    );
+  }
+  const dominant = [...byRotator.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .find(([, count]) => count >= 2);
+
+  const timestamps = intoMyLane.map((k) => k.timeSeconds);
+  return {
+    insight: {
+      id: ROTATIONS_INSIGHT_ID,
+      phase: "macro",
+      severity: "minor",
+      kind: "observation",
+      title: m.rotationsTitle,
+      evidence: m.rotationsEvidence(
+        intoMyLane.length,
+        timestamps.map(formatMatchClock).join(", "),
+        dominant === undefined ? undefined : heroName(dominant[0]),
+        dominant?.[1] ?? 0,
+        kills.filter((k) => !k.byPlayerTeam).length,
+        kills.filter((k) => k.byPlayerTeam).length,
+      ),
+      timestamps,
+    },
+  };
+};
+
 /** All detectors, in report priority order (earlier ⇒ preferred when trimming). */
 export const DETECTORS: readonly Detector[] = [
   laningDeaths,
@@ -836,6 +906,7 @@ export const DETECTORS: readonly Detector[] = [
   killParticipation,
   supportVision,
   visionGap,
+  rotations,
   impHeadline,
 ];
 
@@ -853,6 +924,31 @@ export const DETECTORS: readonly Detector[] = [
  * at 35:00") for generic filler, which is precisely what this codebase treats
  * as a defect.
  */
+/**
+ * `laning.deaths` already prints the clocks of the player's own rotation deaths
+ * — and, when it teaches, explains them. If the rotation finding has nothing to
+ * add beyond those same deaths, it is the same paragraph without the lesson, so
+ * it goes (SPEC-0019 §C).
+ *
+ * A teammate among the victims saves it: "your lane was where the map went" is
+ * a fact about the game the player could not have read themselves, which is the
+ * entire reason the detector exists. That is why the test is who died, not how
+ * many times.
+ */
+export function dropRedundantRotationFinding(
+  findings: Finding[],
+  kills: readonly RotationKill[] | undefined,
+): Finding[] {
+  const laningTaught = findings.some(
+    (f) => f.insight.id === "laning.deaths" && f.insight.kind === "coaching",
+  );
+  if (!laningTaught || kills === undefined) return findings;
+
+  const intoMyLane = kills.filter((k) => !k.byPlayerTeam && k.inPlayerLane);
+  if (intoMyLane.some((k) => !k.victimIsPlayer)) return findings;
+  return findings.filter((f) => f.insight.id !== ROTATIONS_INSIGHT_ID);
+}
+
 export function dropRedundantFarmFinding(findings: Finding[]): Finding[] {
   if (!findings.some((f) => f.insight.id === FARM_FLATLINE_INSIGHT_ID)) {
     return findings;

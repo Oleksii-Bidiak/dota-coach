@@ -7,11 +7,13 @@ import type { HeroBenchmark } from "./benchmark";
 import {
   DETECTORS,
   dropRedundantFarmFinding,
+  dropRedundantRotationFinding,
   IMP_INSIGHT_ID,
   type DetectorContext,
   type Finding,
 } from "./detectors";
 import { assignedLane, attributeDeaths } from "./lessons/deathAttribution";
+import { rotationKills } from "./rotations";
 import { formatMatchClock } from "./phases";
 
 export interface AnalyzeMatchInput {
@@ -112,12 +114,16 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     higherBenchmark,
     laneOpponent: laneOpponentOf(player, match, role),
     teamObserverTimes: teamObserverTimesOf(player, match),
+    rotationKills: rotationKills(match, steamAccountId),
   };
 
-  const findings = dropRedundantFarmFinding(
-    DETECTORS.map((detect) => detect(player, ctx)).filter(
-      (f): f is Finding => f !== undefined,
+  const findings = dropRedundantRotationFinding(
+    dropRedundantFarmFinding(
+      DETECTORS.map((detect) => detect(player, ctx)).filter(
+        (f): f is Finding => f !== undefined,
+      ),
     ),
+    ctx.rotationKills,
   );
 
   // A positive IMP does not settle the "every report leads with something

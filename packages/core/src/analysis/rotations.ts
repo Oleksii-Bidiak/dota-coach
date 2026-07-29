@@ -19,8 +19,8 @@ export interface RotationKill {
   timeSeconds: number;
   killerHeroId: number;
   victimHeroId: number;
-  /** Where the rotation landed — the victim's assigned lane. */
-  lane: "top" | "mid" | "bottom";
+  /** The rotation landed in the report player's own lane. */
+  inPlayerLane: boolean;
   /** The killer is on the report player's team. */
   byPlayerTeam: boolean;
   /** The victim is the report player themselves. */
@@ -48,9 +48,8 @@ export function rotationKills(
 ): RotationKill[] | undefined {
   const player = match.players.find((p) => p.steamAccountId === steamAccountId);
   if (player === undefined) return undefined;
-  if (assignedLane(player.role, player.isRadiant) === undefined) {
-    return undefined;
-  }
+  const playerLane = assignedLane(player.role, player.isRadiant);
+  if (playerLane === undefined) return undefined;
   if (match.players.some((p) => p.deathEvents === undefined)) return undefined;
 
   const byHero = new Map(match.players.map((p) => [p.heroId, p]));
@@ -73,7 +72,7 @@ export function rotationKills(
         timeSeconds: event.timeSeconds,
         killerHeroId: event.killerHeroId,
         victimHeroId: victim.heroId,
-        lane: victimLane,
+        inPlayerLane: victimLane === playerLane,
         byPlayerTeam: killer.isRadiant === player.isRadiant,
         victimIsPlayer: victim.steamAccountId === steamAccountId,
       });

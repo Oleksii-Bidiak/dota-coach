@@ -129,6 +129,20 @@ export interface DetectorMessages {
     mine: number,
     teamTotal: number,
   ) => string;
+  rotationsTitle: string;
+  /**
+   * `topRotator` is absent when no single hero produced two of the kills —
+   * naming a "most active" rotator out of a set where everyone did it once
+   * would be a pattern claim the data does not support.
+   */
+  rotationsEvidence: (
+    inLane: number,
+    clocks: string,
+    topRotator: string | undefined,
+    topCount: number,
+    enemyTotal: number,
+    teamTotal: number,
+  ) => string;
 }
 
 const signed = (deltaPct: number): string =>
@@ -198,6 +212,14 @@ const en: DetectorMessages = {
         ? `Your team's first observer was placed at ${to}`
         : `The previous one was placed at ${previous}, the next at ${to}`
     }. You placed ${mine} of your team's ${teamTotal} observers.`,
+  rotationsTitle: "Rotations into your lane",
+  rotationsEvidence: (inLane, clocks, topRotator, topCount, enemy, team) =>
+    `${inLane} kills from enemy rotations landed in your lane before 15:00 ` +
+    `(${clocks}).` +
+    (topRotator === undefined
+      ? ""
+      : ` Most active: ${topRotator} (${topCount}).`) +
+    ` Across the map: ${enemy} kills from their rotations against ${team} from yours.`,
 };
 
 const deathsUk = (n: number): string =>
@@ -207,6 +229,8 @@ const lastHitsUk = (n: number): string =>
 /** «сентрі» is indeclinable, so only observers need a plural. */
 const observersUk = (n: number): string =>
   ukPlural(n, "обсервер", "обсервери", "обсерверів");
+const killsUk = (n: number): string =>
+  ukPlural(n, "вбивство", "вбивства", "вбивств");
 
 const uk: DetectorMessages = {
   deathlessLaningTitle: "Лайнінг без жодної смерті",
@@ -275,6 +299,15 @@ const uk: DetectorMessages = {
         ? `Перший обсервер команди — о ${to}`
         : `Попередній поставлено о ${previous}, наступний — о ${to}`
     }. Твоїх обсерверів — ${mine} з ${teamTotal} командних.`,
+  rotationsTitle: "Ротації у твою лінію",
+  rotationsEvidence: (inLane, clocks, topRotator, topCount, enemy, team) =>
+    `У твоїй лінії до 15:00 — ${inLane} ${killsUk(inLane)} з ворожих ротацій ` +
+    `(о ${clocks}).` +
+    (topRotator === undefined
+      ? ""
+      : ` Найактивніший — ${topRotator} (${topCount}).`) +
+    ` По всій карті: ${enemy} ${killsUk(enemy)} з їхніх ротацій проти ` +
+    `${team} з ваших.`,
 };
 
 export const detectorMessages: Record<Locale, DetectorMessages> = { en, uk };

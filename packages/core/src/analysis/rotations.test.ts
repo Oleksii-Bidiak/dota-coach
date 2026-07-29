@@ -111,7 +111,7 @@ describe("rotationKills — the rule", () => {
         timeSeconds: 400,
         killerHeroId: DIRE.pos2,
         victimHeroId: RADIANT.pos1,
-        lane: "bottom",
+        inPlayerLane: true,
         byPlayerTeam: false,
         victimIsPlayer: true,
       },
@@ -168,7 +168,7 @@ describe("rotationKills — relative to the report player", () => {
     const kills = rotationKills(match, PLAYER_ID);
     expect(kills).toHaveLength(1);
     expect(kills?.[0]).toMatchObject({
-      lane: "bottom",
+      inPlayerLane: true,
       victimIsPlayer: false,
       byPlayerTeam: false,
     });
@@ -180,7 +180,7 @@ describe("rotationKills — relative to the report player", () => {
       [DIRE.pos1]: [{ timeSeconds: 500, killerHeroId: RADIANT.pos2 }],
     });
     expect(rotationKills(match, PLAYER_ID)?.[0]).toMatchObject({
-      lane: "top",
+      inPlayerLane: false,
       byPlayerTeam: true,
       victimIsPlayer: false,
     });
