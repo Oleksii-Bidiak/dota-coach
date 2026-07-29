@@ -1,86 +1,252 @@
 # Spec: STRATZ match query v2 + one corpus refetch
 
-- **Status:** allocated — not yet written. **Scope grew ~10× on 2026-07-28**;
-  see below before planning around the old estimate.
-- **Owner:** `develop` — no worktree may be live during the refetch
-- **Related:** ADR-0012 + its addendum (why this now carries most of tier-2),
-  ADR-0006 (immutable match cache), ADR-0007 (call budget), SPEC-0019,
-  SPEC-0024, SPEC-0025, `docs/RUNBOOK.md` §4a (rollout precedent)
+- **Status:** draft
+- **Owner:** wave 5 track A, on `develop` — **no worktree may be live during the
+  refetch**, and nothing else may spend vendor calls while it runs
+- **Related:** ADR-0006 (immutable match cache — the reason this is once-only),
+  ADR-0007 (call budget), ADR-0012 + addendum (why this carries most of tier-2),
+  SPEC-0004 (the sequential-budgeted-resumable ingest discipline this reuses),
+  SPEC-0019/0024/0025 (the detectors waiting on fields), SPEC-0020 (patch-aware
+  — blocked on one scalar here), `docs/RUNBOOK.md` §4a
 
 ## Problem / why
 
-Adding one per-player field to `MATCH_FOR_REPORT_QUERY` leaves every cached
-`matches` row incomplete, and ADR-0006 never re-fetches a finished match. Paying
-that per feature means paying it repeatedly, so this is the single batch where
-every wanted field lands at once and the refetch runs exactly once.
+Adding one field to `MATCH_FOR_REPORT_QUERY` leaves every cached `matches` row
+incomplete, and ADR-0006 never re-fetches a finished match. Paying that per
+feature means paying it repeatedly. This is the single batch where every wanted
+field lands at once and the refetch runs exactly once.
 
-**What changed on 2026-07-28.** The first introspection of
-`MatchPlayerStatsType` found **37 fields where we select 3**. This spec was
-drafted as a four-field top-up; it is in fact the spec that carries most of
-tier-2, because almost everything P2 wanted from OpenDota is sitting in a STRATZ
-query we never widened. Full inventory:
-`.claude/skills/stratz-graphql/references/query-patterns.md` (2026-07-28
-section).
+## The inventory is now complete (three introspections)
 
-## Candidate fields, and what each unblocks
+| Type                    | Fields | We select | When           |
+| ----------------------- | ------ | --------- | -------------- |
+| `MatchPlayerStatsType`  | 37     | 3         | 2026-07-28     |
+| `MatchType` (top level) | 56     | 7         | **2026-07-29** |
+| `MatchPlayerType`       | 55     | ~16       | **2026-07-29** |
 
-Everything here is **schema-confirmed by introspection**, not assumed. What is
-not yet known is which carry data on OUR matches — a shallow parse can leave any
-of them empty, which is the degradation every detector must survive.
+All schema-verified against the live API, 5 introspection calls in total, zero
+match-data calls. The per-player stats inventory lives in
+`.claude/skills/stratz-graphql/references/query-patterns.md`; the two new ones
+are folded into §B below.
 
-| Field                                                                    | Unblocks                                        | Note                                                                  |
-| ------------------------------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------------------------- |
-| `killEvents` (`isGank`, `isSolo`, `isSmoke`, `positionX/Y`)              | rotation facts v1 (SPEC-0019)                   | the flag SPEC-0005 §1 deliberately built without                      |
-| `itemPurchases`                                                          | item timings, starting buy, TP/smoke discipline | the `purchase_log` cluster, recorded as sourceless one commit earlier |
-| `goldPerMinute`, `networthPerMinute` (series)                            | farm/economy curves beyond CS                   | pairs with SPEC-0024                                                  |
-| `experiencePerMinute` (series)                                           | self- or opponent-relative XP                   | **not** vs bracket — `heroStats` has no XP                            |
-| `deniesPerMinute`                                                        | denies / lane control                           |                                                                       |
-| `campStack` (series)                                                     | camp stacking, per player at last               |                                                                       |
-| `wardDestruction`                                                        | the "enemy obs killed" half of dewarding        | pairs with SPEC-0025                                                  |
-| `actionsPerMinute`, `abilityCastReport`                                  | APM / ability usage                             |                                                                       |
-| `deathEvents.{assist,positionX,positionY}`                               | richer death attribution                        | 9/9 populated on the WK case                                          |
-| `heroDamageReport`, `farmDistributionReport`, `inventoryReport`, `runes` | unclaimed by any row yet                        | do not fetch without a consumer                                       |
+## The rule this spec revises, and why
 
-⚠️ **Two corrections this spec owes its own earlier drafts.** Draft 1 listed
-`campsStacked`/`buybackCount`/`stunDuration` as known per-player fields; only
-the `heroStats` **aggregate** `campsStacked` had ever been verified, a different
-type. Draft 2 said the introspection might find nothing. It found 37 fields, and
-the real per-player equivalent is `campStack` — a series, not a scalar.
-`buybackCount` and `stunDuration` do **not** appear on either type under those
-names.
+The earlier draft carried a rule from `.claude/rules/dota-data.md`: **a field
+enters the query when a spec consumes it, not because it exists.** That rule
+exists to protect quota and to keep dead weight out of the domain layer.
 
-## The discipline this spec must not lose
+**Quota is not what a wide query costs.** A call fetches a match, not a field.
+Selecting 40 fields instead of 4 costs the same number of calls; only the
+payload grows. Measured: the current payload is **25 KB/match, ~38 MB across the
+1549-match corpus**. Even a fivefold widening lands under 200 MB, which is
+nothing for Postgres — while a field left out costs **another full refetch**.
 
-Quota discipline is a written rule (`.claude/rules/dota-data.md`): request
-exactly the fields you need. A 37-field menu is an invitation to break it. **A
-field enters the query when a spec consumes it, not because it exists** — the
-`HERO_BENCHMARK_QUERY` precedent is instructive, where `kills`/`assists` were
-mapped for months and read by nothing until SPEC-0009 dropped them.
+So the line moves, deliberately, from _"is there a consumer?"_ to two questions
+that are actually about cost and harm:
 
-The counter-pressure is real and has to be weighed openly: the refetch is the
-expensive part, so a field left out today costs another full refetch tomorrow.
-The spec must state which fields it takes and why each has a consumer, rather
-than silently splitting the difference.
+1. **Do we know what it weighs?** A bounded list of scalars is free. An
+   un-drilled nested object is not — the one that was measured, `playbackData`,
+   is **791 KB/match, 32× the entire rest of the payload**, and ~1.2 GB at
+   corpus scale.
+2. **Is it about someone other than the player?** A wider payload means more
+   data about the other nine people in every match, none of whom asked us for
+   anything. That is a privacy decision, not a storage one, and no cheapness
+   argument overrides it.
 
-## The tension this spec has to resolve, not paper over
+**The consumer rule survives where it belongs: in `map.ts`.** ADR-0006 already
+separates the raw payload (stored once in jsonb) from the mapping (`mapStratz*`
+at the edge). So:
 
-`eval/cases/README.md` says **"Never delete or re-fetch"** the frozen case
-payloads, because comparability across runs depends on them. A detector reading
-a new field will stay silent on all 12 frozen cases, so the golden set cannot
-see it — and ADR-0004 makes that golden set how quality is measured.
+> **Wide fetch, narrow map.** The query takes everything cheap and
+> non-personal. `map.ts` maps only what a shipped spec consumes. A future
+> detector reads its field from the already-cached raw payload at **zero
+> calls**.
 
-Both honest options are open; the spec must pick one **explicitly**:
+This was learned the hard way during planning. Four fields were excluded as "no
+consumer" without their cost ever being measured; when drilled, three of the
+four turned out cheap, bounded and useful — `laneReport` alone carries per-lane
+deny counts the product has never had.
 
-1. Re-freeze the 12 cases and amend that rule in the same commit, accepting that
-   judged scores before the re-freeze are not comparable (precedent and exact
-   wording: the SPEC-0009 benchmark re-freeze).
-2. Ship the detectors and state plainly that they are not covered by the golden
-   set, and why.
+## Scope
 
-What is not acceptable is re-freezing quietly and leaving the rule standing.
+- **In:** the widened `MATCH_FOR_REPORT_QUERY`; a probe that must pass before
+  the refetch; the corpus refetch; the golden-set top-up; mapping ONLY for
+  fields a shipped spec already needs.
+- **Out:** new detectors (each is its own spec), `playbackData` at corpus scale,
+  any change to how reports are composed, and anything the probe finds empty.
+
+## Behaviour (the contract)
+
+### A. The probe runs first, and may cancel fields
+
+Two questions cannot be answered offline, because the frozen payloads contain
+only the fields we already selected:
+
+1. **Do `rank`, `averageRank` and `actualRank` diverge on the same match?**
+   Three separate scalars; only the first one's semantics are known.
+2. **Are `lane` / `role` / `roleBasic` populated where `position` is not?**
+   This one has a number attached: `pnpm report:candidates` skips **192 of 1749
+   matches (11%) as `ROLE_UNRESOLVED`**. If the other role fields are populated
+   there, that share of the corpus comes back for free.
+
+The probe fetches **10 matches** with the full v2 query — deliberately including
+some of the 192 — and reports, per field, how many of the ten carried a value.
+It extends `packages/dota-client/scripts/probe-stratz-stats.ts`, the same
+pattern that produced the inventories.
+
+**A field empty on all ten is dropped from the query before the refetch.**
+Carrying an always-null field through 1549 calls is the one avoidable waste in
+this plan, and ten calls is what it costs to avoid it.
+
+### B. The widened query
+
+Everything below is schema-verified. Grouped by what decided it.
+
+**Per-player scalars** — all cheap, all about the player's own match:
+`leaverStatus`, `level`, `gold`, `goldSpent`, `heroHealing`, `isRandom`,
+`lane`, `role`, `roleBasic`, `award`, `behavior`, `playerSlot`,
+`invisibleSeconds`, `intentionalFeeding`, `streakPrediction`,
+`item0Id`–`item5Id`, `backpack0Id`–`backpack2Id`, `neutral0Id`.
+
+Two of those are not "nice to have":
+
+- **`leaverStatus`** is a data-quality gate. A match where somebody abandoned is
+  a 4v5, and every existing detector judges the player's deaths, farm and
+  participation in it as though it were a normal game. That is a wrong answer we
+  ship today, silently.
+- **`lane` / `role` / `roleBasic`** are what §A's second question is about.
+
+**Per-player stats**, from the 2026-07-28 inventory: `killEvents`,
+`itemPurchases`, `goldPerMinute`, `networthPerMinute`, `experiencePerMinute`,
+`deniesPerMinute`, `campStack`, `wardDestruction`, `actionsPerMinute`,
+`deathEvents.{assist,positionX,positionY}`.
+
+**Match-level scalars and cheap series**: `gameVersionId`, `endDateTime`,
+`firstBloodTime`, `gameMode`, `regionId`, `numHumanPlayers`, `bracket`,
+`averageRank`, `actualRank`, `averageImp`, `analysisOutcome`,
+`towerStatusRadiant/Dire`, `barracksStatusRadiant/Dire`, `bottomLaneOutcome`,
+`midLaneOutcome`, `topLaneOutcome`, `radiantNetworthLeads`,
+`radiantExperienceLeads`, `radiantKills`, `direKills`.
+
+**`gameVersionId` is the one that unblocks another spec.** The product has no
+patch dimension at all today; SPEC-0020 (patch-aware benchmarks and content)
+cannot exist without it, and the curriculum's content-invalidation problem —
+raised by the founder at the SPEC-0016 walkthrough — reduces to this scalar.
+
+**Bounded nested objects, drilled and priced:**
+
+| Field                                 | Shape                                                                                                                                  | Bound             |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `pickBans`                            | scalars: `isPick, heroId, order, bannedHeroId, isRadiant, playerIndex, wasBannedSuccessfully, isCaptain, baseWinRate, adjustedWinRate` | ~24 rows          |
+| `towerDeaths`                         | `time, npcId, isRadiant, attacker`                                                                                                     | ≤22 rows          |
+| `towerStatus { towers { npcId hp } }` | final HP per tower                                                                                                                     | ~22 rows          |
+| `laneReport`                          | `radiant`/`dire` → `midLane`/`offLane`/`safeLane` → `{ meleeCount, rangeCount, siegeCount, denyCount, neutralCount }`                  | 30 scalars, fixed |
+
+`laneReport` is the quiet win: the product has lane last-hits and **no denies at
+all**, and this gives denies per lane per side. `towerDeaths` gives timestamped
+objective attribution — the bitmasks are end-state only and can never express
+when a tower fell or to whom.
+
+**Excluded — and the reason is never "no consumer":**
+
+| Field                           | Why not                                                                                                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `chatEvents`                    | The other nine players' chat. Personal data with no consumer, and a communications log has no place in a post-match coach.                                                                 |
+| `spectators`                    | Third parties who did not play the match.                                                                                                                                                  |
+| `playbackData` (both levels)    | 791 KB/match, ~1.2 GB at corpus scale, and PERISHABLE (~2 months, ~20% coverage) — most of the corpus can no longer serve it at any price. Capturing it is a different project (ADR-0013). |
+| `heroAverage`                   | A per-player self-join to the 69-field benchmark row type.                                                                                                                                 |
+| `steamAccount`, `hero`, `match` | Profiles, localisation, and a circular back-reference.                                                                                                                                     |
+| `outposts`                      | A separate feature (outpost control), not a cost question — it is cheap. Excluding it costs a future refetch, and that price is accepted here consciously rather than by default.          |
+
+### C. Mapping policy
+
+`map.ts` gains mappings ONLY for fields a shipped spec consumes. At the time of
+writing that is `leaverStatus` (the data-quality gate) and `gameVersionId`
+(SPEC-0020). Everything else lands in the raw jsonb and waits for its spec,
+which will then cost zero calls.
+
+The rule this makes explicit: **an unmapped field in the cache is not dead code
+— an unmapped field in `packages/core` is.**
+
+### D. The refetch
+
+SPEC-0004's discipline, unchanged: sequential, budgeted, resumable, one call per
+match, never burst-parallel. Measured STRATZ limits: 15 000/day, 1 500/hour,
+150/minute, 8/second. ~1549 calls — roughly an hour at a courteous rate.
+
+Rows are **replaced, not appended**. ADR-0006's "fetched once" becomes "fetched
+twice, ever", and that ADR gets an addendum saying so rather than being quietly
+contradicted.
+
+### E. The golden set — additive, not a re-freeze
+
+`eval/cases/README.md` says **"Never delete or re-fetch"** the 12 frozen
+payloads, because comparability across runs depends on them. This spec does
+**not** amend that rule, because it does not need to. The README already set the
+precedent when playback was captured: _"Adding this file is not re-fetching, and
+the rule above is untouched — nothing frozen was replaced."_
+
+So the v2 payload is fetched per case and **merged into the existing file,
+adding keys only**. Every pre-existing key must be byte-identical to what is
+frozen; **if any differs, the merge aborts and names the case and the key** — a
+finished match is immutable, so a difference is a signal about the vendor, not
+something to overwrite.
+
+This also protects what a naive re-freeze would have destroyed: three of the
+twelve cases are permanently past the playback window, and replacing their
+payloads would have swapped rich frozen data for thinner fresh data.
+
+## Acceptance criteria (testable)
+
+- [ ] The probe runs on 10 matches, reports per-field fill rates, spends ≤10
+      calls and writes no cache rows.
+- [ ] A field empty across all ten probe matches is absent from the shipped
+      query, and this spec records which were dropped.
+- [ ] The probe answers both §A questions with numbers, or states plainly that
+      it could not.
+- [ ] `chatEvents`, `spectators` and `playbackData` appear nowhere in the query.
+- [ ] `mapStratzMatch` maps only `leaverStatus` and `gameVersionId` beyond
+      today's fields; every other new field is reachable from the raw row alone.
+- [ ] The refetch is resumable: killed halfway and restarted, it spends no calls
+      on matches already carrying a v2 payload.
+- [ ] The refetch respects `STRATZ_DAILY_CALL_BUDGET` and stops rather than
+      exceeding it.
+- [ ] The golden-set merge adds keys and changes none; a differing pre-existing
+      key aborts it, naming case and key.
+- [ ] `pnpm eval` after the merge produces the same 12 reports as before it — no
+      detector reads a new field yet, so nothing may move.
+- [ ] `pnpm report:candidates` after the refetch reports the same detector counts
+      as before, **twice in a row** (RUNBOOK §4: one run is not a measurement).
+- [ ] The `ROLE_UNRESOLVED` count is re-measured and recorded here, whether or
+      not it improved.
+
+## Fair-play check
+
+Green. Post-match data about finished games, fetched server-side into a cache.
+No GSI, no live path, no game files, no automation. The one field excluded
+partly on fair-play grounds is `chatEvents`: a communications log has no
+coaching use that survives the question "would this help someone in a live
+match?".
+
+## Data & dependencies
+
+- STRATZ `MATCH_FOR_REPORT_QUERY` only. No new vendor, no OpenDota (ADR-0012).
+- `matches.raw` rows are rewritten in place; **no migration** — the column is
+  already `jsonb`.
+- Storage: from ~38 MB to an estimated 150–250 MB for the corpus. To be measured
+  on the probe's ten matches and recorded here **before** the refetch runs.
 
 ## Cost
 
-Refetching the cached corpus at one call per match, against measured STRATZ
-limits of 15 000/day, 1 500/hour, 150/minute, 8/second. Sequential, budgeted,
-resumable — the `corpus:ingest` discipline (SPEC-0004), not a burst.
+10 calls for the probe, ~1549 for the refetch, 12 for the golden set. Under
+1 600 against a 15 000/day limit — one sitting, and the last one this corpus
+should ever need.
+
+## Non-goals / future
+
+- **Detectors.** Every field here is inert until a spec consumes it. That is the
+  point of the split, not a shortcoming of it.
+- **`playbackData` at scale.** Perishable and 32× everything else; it needs its
+  own spec and a capture-at-freeze-time discipline, not a batch refetch.
+- **`outposts`, `chatEvents`, `spectators`.** Named above with reasons. Each
+  would cost a further refetch, and that is the honest price of leaving them.
