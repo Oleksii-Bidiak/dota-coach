@@ -118,18 +118,34 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       games and trigger once between them.
       **Batch 2 shipped 2026-07-29** (9 cards, 26 total): Anti-Mage,
       Juggernaut, Zeus, Witch Doctor, Snapfire, Necrophos ×2, plus the missing
-      rotation cards for Sniper and Skywrath Mage. Uncovered triggers 266 →
-      214; §1 coaching lessons 114 → 153 on the corpus. **They are
-      agent-authored and NOT founder-reviewed — that review is a deploy
-      blocker.** The ranking now comes from `pnpm cards:coverage`, which reads
-      the trigger off the shipped attachment rule rather than a copy of it.
-      **Next tier, straight off that table** (all `deaths-in-lane` unless
-      noted): Jakiro 6, Silencer 6, Slark 6, Techies 6, Phoenix 6, Mars 6,
-      then the 5s — Lich, Wraith King, Phantom Assassin. Two cautions the
-      table cannot express: Techies has been reworked repeatedly, so a card
-      for it risks being the least patch-stable thing we ship; and a hero
-      whose lane kills have no single stable mechanism behind them still gets
-      no card, because silence beats a card that has to hedge.
+      rotation cards for Sniper and Skywrath Mage. §1 coaching lessons
+      114 → 153 on the corpus; **truly silent triggers 210 → 171**, and that
+      −39 equals the +39 in lessons exactly. **They are agent-authored and NOT
+      founder-reviewed — that review is a deploy blocker**, and two claims were
+      already pulled before shipping (see below). The ranking comes from `pnpm
+    cards:coverage`, which reads the trigger off the shipped attachment rule
+      rather than a copy of it.
+      **Read "uncovered" carefully.** A trigger with no card is silent only on
+      the LANE tag: a rotation with no card still gets the vision-vs-roamer
+      action, and a rotation on a hero with a lane card gets that card via
+      `findMatchupCard`'s tag fallthrough. So the Sniper/Skywrath rotation
+      cards added zero lessons — they bought specificity. Rank the next batch
+      by the lane column, which is where the silence actually is.
+      **Next tier, straight off that table** (all `deaths-in-lane`): Jakiro 6,
+      Silencer 6, Slark 6, Techies 6, Phoenix 6, Mars 6, then the 5s — Lich,
+      Wraith King, Phantom Assassin. Two cautions the table cannot express:
+      Techies has been reworked repeatedly, so a card for it risks being the
+      least patch-stable thing we ship; and a hero whose lane kills have no
+      single stable mechanism behind them still gets no card, because silence
+      beats a card that has to hedge.
+      **Two claims pulled at review, both recorded in their `sourceNote`:** a
+      Reaper's Scythe clause (author said its damage scales with the target's
+      missing health, reviewer said damage scales with intelligence and only
+      the disable duration scales with missing health — neither could verify,
+      so it does not ship; settleable in a demo lobby alongside the tower
+      questions), and a Magic Stick tip on Anti-Mage (the stick charges on
+      enemy SPELL CASTS and Mana Break is a passive attack modifier, so the
+      tip is right on Rubick/Ember/Skywrath and wrong here).
 - [ ] **Report engages the player's story** (judge signal 2026-07-27): with
       `playerStory` in the judge context, the judge systematically penalizes
       reports that ignore the player's own hypothesis («не відповів на

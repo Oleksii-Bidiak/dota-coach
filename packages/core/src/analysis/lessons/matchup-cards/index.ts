@@ -276,11 +276,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
       uk: "Mana Break спалює ману з кожного удару — і скіл на втечу чи стан, який ти беріг, просто недоступний у потрібний момент. А Blink дозволяє йому почати бійку з-поза твоєї візії й так само зникнути.",
     },
     action: {
-      en: "Treat mana, not HP, as your retreat trigger: walk out while you still have enough for 1 escape or disable. Against Anti-Mage a Magic Stick before 4:00 is mana, not just burst.",
-      uk: "Сигнал відходити — мана, а не HP: йди, поки її вистачає щонайменше на 1 скіл втечі або контролю. Проти Anti-Mage Magic Stick до 4:00 — це саме мана, а не тільки бурст.",
+      en: "Treat mana, not HP, as your retreat trigger: leave while you still have enough for 1 escape or disable. It is his attacks that spend it, so count the hits you take rather than watching the health bar.",
+      uk: "Сигнал відходити — мана, а не HP: йди, поки її вистачає щонайменше на 1 скіл втечі або контролю. Витрачають її саме його удари, тож рахуй пропущені удари, а не дивись на смужку здоров'я.",
     },
     sourceNote:
-      "Mana Break is an attack modifier that burns a portion of the target's mana per hit and deals damage based on it; Blink is a short-cooldown self-teleport. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Mana Break is an attack modifier that burns a portion of the target's mana per hit and deals damage based on it; Blink is a short-cooldown self-teleport. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW. A Magic Stick recommendation was REMOVED before it shipped: the stick charges on nearby enemy SPELL CASTS, and Mana Break is a passive attack modifier, so Anti-Mage barely charges one in lane — the same tip is correct on the Rubick/Ember/Skywrath cards precisely because those heroes cast every wave.",
   },
   {
     enemyHeroId: 8, // Juggernaut — 7 triggers, mostly against pos3
@@ -346,11 +346,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
       uk: "Heartstopper Aura стікає частку твого максимального здоров'я просто за перебування поруч — нічого не кастується і нічого не ухиляється. Здоров'я, яке ти збираєшся долити потім, витрачається просто поки ти добиваєш.",
     },
     action: {
-      en: "Regen against Necrophos is spent at 70% HP, not 40%: the aura keeps draining while the Salve ticks, so a late one loses the race. Once he is level 6, 50% HP inside his range is already lethal — Reaper's Scythe scales with the health you are missing.",
-      uk: "Проти Necrophos реген п'ється на 70% HP, а не на 40%: аура стікає й поки тікає Salve, тож пізній реген просто програє гонку. А з 6 рівня 50% HP у його радіусі — вже смертельно: Reaper's Scythe тим сильніший, чим більше HP тобі бракує.",
+      en: "Regen against Necrophos is spent at 70% HP, not 40%: the aura keeps draining while the Salve ticks, so a late one loses the race to a drain that never stops.",
+      uk: "Проти Necrophos реген п'ється на 70% HP, а не на 40%: аура стікає й поки тікає Salve, тож пізній реген просто програє гонку стіканню, яке не спиняється.",
     },
     sourceNote:
-      "Heartstopper Aura applies continuous maximum-health-percentage degeneration to nearby enemies, and Reaper's Scythe damage scales with the target's missing health. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Heartstopper Aura applies continuous maximum-health-percentage degeneration to nearby enemies. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW. A Reaper's Scythe clause was REMOVED before it shipped: the author wrote that its damage scales with the target's missing health, a reviewer said the damage scales with Necrophos's intelligence and only the disable duration scales with missing health, and neither could verify which is true on the current patch. Settleable in a demo lobby; until then the card teaches only the aura, which both agreed on.",
   },
   {
     enemyHeroId: 36, // Necrophos

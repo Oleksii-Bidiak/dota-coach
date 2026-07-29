@@ -174,14 +174,23 @@ inventing it would be dead code.]_
   attachment rule instead of a reimplementation — the script hands
   `deathAttributionLesson` a synthetic card for every hero and reads back
   whichever one it returns, so the table can never rank heroes by a rule no
-  user meets. Measured effect of the 9 new cards over the 1549-match corpus:
-  uncovered triggers 266 → 214, and §1 coaching lessons **114 → 153** (7.4% →
-  9.9% of reports), observation-only reports 1056 → 1026. Both numbers
-  reproduced on two consecutive runs. No golden case moved — none of the 12 has
-  a batch-2 hero as its repeat laning killer. The new cards are agent-authored
-  and say so in `sourceNote`; they are NOT founder-reviewed yet, which is a
-  blocker for the deploy and not for the commit, since no user can reach them
-  until it lands.]_
+  user meets. Measured effect of the 9 new cards over the 1549-match corpus,
+  reproduced on two consecutive runs: §1 coaching lessons **114 → 153** (7.4% →
+  9.9% of reports), observation-only reports 1056 → 1026.
+  **"Uncovered" is not "silent", and only the second number is the product
+  one.** Uncovered triggers went 266 → 214, but a trigger without a card is
+  silent only when it is a LANE repeat: a rotation repeat with no card still
+  gets the explicit vision-vs-roamer action, and a rotation on a hero that has
+  a lane card gets that card, because `findMatchupCard` falls through to the
+  next tag. Truly silent triggers went **210 → 171**, and that −39 is exactly
+  the +39 in §1 lessons — two independent measurements agreeing. It also says
+  the Sniper and Skywrath rotation cards bought **zero** new lessons: they
+  replaced a generic action with a hero-specific one, which is worth doing and
+  is not what the coverage headline was measuring.
+  No golden case moved — none of the 12 has a batch-2 hero as its repeat laning
+  killer. The new cards are agent-authored and say so in `sourceNote`; they are
+  NOT founder-reviewed, which blocks the deploy and not the commit, since no
+  user can reach them until it lands.]_
 
 ### §3 Higher-bracket comparison (`LessonSource: "bracket-comparison"`)
 

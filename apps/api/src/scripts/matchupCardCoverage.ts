@@ -125,6 +125,20 @@ try {
   const covered = new Set(
     MATCHUP_CARDS.map((card) => `${card.enemyHeroId}|${card.contextTag}`),
   );
+  // The covered set is role-BLIND, and is only allowed to be while no shipped
+  // card is role-scoped. A `appliesToRoles` card would make its pair look
+  // covered for every role while `findMatchupCard` rejected it for most of
+  // them — the table would then hide a real gap instead of ranking it.
+  const roleScoped = MATCHUP_CARDS.filter(
+    (card) => card.appliesToRoles !== undefined,
+  );
+  if (roleScoped.length > 0) {
+    console.error(
+      `${roleScoped.length} shipped card(s) are role-scoped, and this table cannot see roles in its\n` +
+        `"missing card for" column — it would under-report the gap. Teach it roles before trusting it.`,
+    );
+    process.exit(1);
+  }
   const byHero = new Map<
     number,
     { rotation: number; lane: number; roles: Map<string, number> }
@@ -194,12 +208,29 @@ try {
 
   const uncovered = table.filter((r) => r.missing.length > 0);
   const uncoveredTriggers = uncovered.reduce((sum, r) => sum + r.total, 0);
+  // The only genuinely silent case. A LANE trigger carries just that one tag,
+  // so with no lane card `findMatchupCard` returns nothing and
+  // `deathAttributionLesson` returns undefined — the insight stays an
+  // observation. Every ROTATION trigger has a lesson either way.
+  const silent = table
+    .filter((r) => !covered.has(`${r.heroId}|deaths-in-lane`))
+    .reduce((sum, r) => sum + r.lane, 0);
+  const pct = (n: number): string =>
+    `${((n / Math.max(triggered, 1)) * 100).toFixed(1)}%`;
   console.log(
     [
       "",
-      `${table.length} heroes trigger at least once; ${uncovered.length} of them have no card for the tag they trigger on.`,
-      `Those ${uncovered.length} account for ${uncoveredTriggers} of ${triggered} triggers (${((uncoveredTriggers / Math.max(triggered, 1)) * 100).toFixed(1)}%).`,
-      `Next batch = the top of the "missing card for" column. A hero absent from this table entirely does not need a card.`,
+      `${table.length} heroes trigger at least once; ${uncovered.length} of them have no card for the tag they trigger on,`,
+      `accounting for ${uncoveredTriggers} of ${triggered} triggers (${pct(uncoveredTriggers)}).`,
+      "",
+      `Of those, ${silent} (${pct(silent)}) leave the report with NOTHING to teach — and that is the number that matters.`,
+      "The other two cases are not silence:",
+      "  · a rotation with no card still gets the explicit vision-vs-roamer action (deathAttribution's fallback);",
+      "  · a rotation on a hero that has a LANE card gets that card, because findMatchupCard falls through to the",
+      "    next tag. A new rotation card there buys specificity, not a lesson where there was none.",
+      "",
+      `Next batch = the top of the "missing card for" column, weighted toward the lane tag, which is where the silence is.`,
+      "A hero absent from this table entirely does not need a card.",
       "0 vendor calls made (no client is constructed).",
     ].join("\n"),
   );
