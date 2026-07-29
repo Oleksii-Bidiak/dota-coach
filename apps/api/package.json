@@ -19,6 +19,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "report:candidates": "tsx src/scripts/reportCandidates.ts",
+    "period:sweep": "tsx src/scripts/periodDepthSweep.ts",
     "probe:query-v2": "tsx src/scripts/probeMatchQueryV2.ts",
     "refetch:v2": "tsx src/scripts/refetchCorpusV2.ts"
   },

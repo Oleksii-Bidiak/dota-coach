@@ -6,8 +6,12 @@ import {
   type PeriodReport,
 } from "@dotacoach/core";
 
-import type { ReportDeps } from "./deps";
-import { enrichFacts, ingestHistory, readHistoryFacts } from "./history";
+import {
+  enrichFacts,
+  ingestHistory,
+  readHistoryFacts,
+  type HistoryDeps,
+} from "./history";
 
 export interface PeriodRequest {
   steamAccountId: number;
@@ -26,9 +30,13 @@ export interface PeriodRequest {
  * deep-enrich the two chosen windows → final report. Repeat analysis of an
  * ingested player costs zero vendor calls; `refresh` re-pages the history
  * (immutable rows make re-ingest idempotent).
+ *
+ * Takes {@link HistoryDeps}, not the full `ReportDeps`: nothing here persists a
+ * report, and the narrower type is what lets an offline script measure this
+ * exact function without standing up a report store.
  */
 export async function generatePeriodReport(
-  deps: ReportDeps,
+  deps: HistoryDeps,
   request: PeriodRequest,
 ): Promise<PeriodReport> {
   const { steamAccountId, historySize } = request;
