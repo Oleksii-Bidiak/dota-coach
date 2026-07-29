@@ -247,7 +247,12 @@ topics, and we have **no invalidation mechanism**: that lives in SPEC-0020, wave
   damage/armour values, and any other number a patch can move.
 
 Every card and question carries `sourceNote` naming the patch it was checked
-against, so SPEC-0020 has something to key on later.
+against, so SPEC-0020 has something to key on later. _[amended 2026-07-29:
+SPEC-0020 is now written (draft) and asks for a typed `checkedOnPatch` field
+rather than a patch name buried in `sourceNote` prose — free text is not
+readable by the staleness check that has to consume it. `sourceNote` keeps its
+authorship/review provenance. The founder still supplies the patch value; that
+constraint is unchanged and is why the seed topic has one at all.]_
 
 Seed size: **~4 cards and ~6 questions** — a real topic, reviewable in one
 sitting.

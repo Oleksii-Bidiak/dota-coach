@@ -170,8 +170,12 @@ it's the natural onboarding funnel before match analysis has anything to say.
    curriculum: quiz-first onboarding, знання-гри cards unlocking laning
    drills, detectors reused with beginner thresholds. This is the
    entry-barrier bet; gets its own spec when prioritized (backlog P2).
-6. **Patch-awareness is a platform property, not a feature.** Benchmarks and
-   matchup/content tables carry a patch dimension; on a patch: refresh
-   benchmarks (ADR-0006 staleness), invalidate matchup content, ship the
-   "що змінилось для твого пулу" digest. Prepares the service for tactic
-   and strategy churn on minor/major patches.
+6. **Patch-awareness is a platform property, not a feature.** On a patch:
+   refresh benchmarks (ADR-0006 staleness) and invalidate matchup/curriculum
+   content. _[amended 2026-07-29 by ADR-0014: the benchmark half of this
+   proposal is not buildable — `HeroStatsQuery.stats` has no patch argument, so
+   benchmarks cannot carry a patch dimension and the "що змінилось для твого
+   пулу" digest has no input. It matters less than it reads: a benchmark
+   compares a player to their own bracket right now, so a patch moves both
+   sides together and the verdict survives untouched. The half that genuinely
+   rots is content we hand-wrote, and that is SPEC-0020.]_

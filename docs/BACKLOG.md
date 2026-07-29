@@ -84,7 +84,7 @@ specific file:
 | 2    | SPEC-0024 CS series (farm flatline, lane-opponent diff)          | ADR-0013 replay recon      |
 | 3    | SPEC-0025 ward timing + sentries                                 | curriculum (+ hash router) |
 | 4    | SPEC-0019 rotation facts v0 ✅                                   | SPEC-0017 focus catalog ✅ |
-| 5    | SPEC-0022 query v2 + refetch ✅                                  | patch-aware benchmarks     |
+| 5    | SPEC-0022 query v2 + refetch ✅                                  | patch-aware content        |
 | 6    | player's story                                                   | —                          |
 | 7    | structured findings — `develop` alone, nothing else in flight    | —                          |
 | 8    | decision freeze-frames                                           | —                          |
@@ -214,8 +214,21 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       settleable in a demo lobby, see the header comment in
       `packages/core/src/curriculum/topics/towers.ts`; and nothing counts
       curriculum usage (see the note in SPEC-0016 §C).
-- [ ] **Patch-aware benchmarks & content** — patch dimension on benchmarks
-      and matchup tables + per-pool patch digest (SKILL-CATALOG proposal 6).
+- [ ] **Patch-aware content** (SPEC-0020, rewritten 2026-07-29, draft awaiting
+      founder approval) — a typed `checkedOnPatch` on curriculum cards, quiz
+      questions and matchup cards, the live patch read from `gameVersionId` on
+      matches we already cache, and an operator-only staleness report. Never a
+      user-facing "may be outdated" badge and never auto-suppression: the first
+      hands our maintenance problem to the player, the second silently empties
+      the curriculum the week after every patch.
+      **The benchmark half is withdrawn — ADR-0014.** `HeroStatsQuery.stats`
+      takes no patch argument, so a patch-scoped aggregate cannot be requested
+      at all; `week` is the only time filter STRATZ has. The per-pool patch
+      digest went with it — its input does not exist. Not a loss worth
+      mourning: the comparison layer was always the patch-resilient half,
+      because a player is measured against their own bracket right now and both
+      sides of that comparison move together when the game changes. What rots
+      is what we hand-wrote, and that is exactly what the surviving half fixes.
 - [ ] **Structured-findings storage → render-at-display** (founder UX
       question 2026-07-20): store computed findings instead of rendered
       text so the template part of a stored report can re-render in the

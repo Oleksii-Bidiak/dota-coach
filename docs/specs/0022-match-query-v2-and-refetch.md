@@ -195,9 +195,14 @@ positionY, assist, isSolo, isGank, isInvisible, isSmoke, isTpRecently`.
 about this match).
 
 **`gameVersionId` is the one that unblocks another spec.** The product has no
-patch dimension at all today; SPEC-0020 (patch-aware benchmarks and content)
-cannot exist without it, and the curriculum's content-invalidation problem —
-raised by the founder at the SPEC-0016 walkthrough — reduces to this scalar.
+patch dimension at all today; SPEC-0020 cannot exist without it, and the
+curriculum's content-invalidation problem — raised by the founder at the
+SPEC-0016 walkthrough — reduces to this scalar. _[amended 2026-07-29: SPEC-0020
+was "patch-aware benchmarks and content" when this was written. The benchmark
+half is withdrawn (ADR-0014) — `HeroStatsQuery.stats` has no patch argument, so
+a patch-scoped aggregate is not askable. `gameVersionId` unblocks the content
+half, which is the half that needed it: knowing which patch a match was played
+on is exactly what dates our own written material.]_
 
 **Bounded nested objects, drilled and priced:**
 
