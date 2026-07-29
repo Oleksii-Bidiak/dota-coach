@@ -1,6 +1,6 @@
 # Spec: Focus catalog / user-selectable focuses
 
-- **Status:** draft
+- **Status:** implemented 2026-07-29
 - **Owner:** wave 4 track B, on `develop` (`wt/cards` holds the other slot).
   Bears the wave's ONE migration; wave 4 track A bears none.
 - **Related:** SPEC-0003 (the lesson-or-silence gate and the honest-focus
@@ -70,8 +70,9 @@ only guarantees it stays cheap to make.
 
 - **In:** the role-filtered catalog; the target computed from the player's own
   history; the `ChosenFocus` type and its separation from `GameFocus`; one
-  table + migration; `GET`/`POST /api/focuses`; a `#/focus` screen; progress
-  judging the chosen focus when one exists; `packages/core/src/i18n/focuses.ts`.
+  table + migration; `GET`/`POST /api/players/:id/focuses`; a `#/focus` screen;
+  progress judging the chosen focus when one exists;
+  `packages/core/src/i18n/focuses.ts`.
 - **Out:** billing, plans, entitlements; clearing a focus by hand (choosing a
   new one replaces it); focus history UI; per-hero or per-lane focuses; any new
   metric; any change to how a REPORT picks its own focus.
@@ -117,6 +118,16 @@ the repo bans fabricated numbers — nobody could say where the 5 came from.
 
 **The sample size travels with the target**, always, in the same string.
 
+**`achievedShare` is counted, never inferred from the percentile position.**
+The first implementation reported `reached / n` — where the target sat in the
+sorted window — and that is wrong in the ordinary case. Seven games at 5 deaths
+put the player at or under a target of 5 in **7** of 15 games while the field
+claimed 6; rounding can move it further. The value is persisted, returned by
+both routes and included in the GDPR export, so it is a number the player is
+invited to check against their own match list and has to be able to reproduce.
+Counted against the ROUNDED target, which is the only target they are ever
+shown.
+
 ### C. The type distinction
 
 `GameFocus` keeps its `insightId`. The measurable part is extracted so both
@@ -144,9 +155,16 @@ export interface ChosenFocus extends MeasurableGoal {
 }
 ```
 
-`trackFocus` in `progress.ts` widens from `GameFocus` to `MeasurableGoal`, which
-is all it ever read. A `ChosenFocus` is structurally not a `GameFocus`, so it
-cannot reach `Report.focus` or anything that promises an insight.
+`computeFocusProgress` in `progress.ts` widens from `GameFocus` to
+`MeasurableGoal`, which is all it ever read. A `ChosenFocus` is structurally not
+a `GameFocus`, so it cannot reach `Report.focus` or anything that promises an
+insight.
+
+_[implemented as: the same function's second parameter also became a
+`FocusStart` union — `{ afterMatchId }` for a report's focus,
+`{ afterStartTime }` for a chosen one, which no match set. Pinned by
+`@ts-expect-error` assertions in `catalog.test.ts`, since the criterion below
+calls the invariant testable and the repo had no way to test a type.]_
 
 ### D. Persistence
 
@@ -158,18 +176,35 @@ active row in the same transaction and says so in the response. At the v0 limit
 of 1 that reads as "replace"; at a future limit of 3 the same code reads as "the
 oldest drops off", with no migration.
 
+**"The same transaction" is the load-bearing half of that sentence.** The store
+exposes ONE operation, `choose(account, focus, maxActive)`, and the Postgres
+adapter wraps it in a transaction that selects the active rows `FOR UPDATE`. It
+was first built as `clear()` then `insert()` — two awaits — which broke the
+invariant twice: a crash between them left the player with no active goal, and
+two simultaneous requests could both read "none active", both skip the retire,
+and both insert, leaving two goals against a limit of one. That limit exists
+precisely to make "your focus" mean one thing.
+
 Append-only because a cleared focus is history the progress block may still be
 judging games against — the same reason `reports` rows are immutable.
 
 ### E. API
 
-- `GET /api/focuses` → the catalog for the session's account and role, each
-  entry with its target, sample size, and `selectable: boolean` with a reason
-  when false. Plus the currently active focus, if any.
-- `POST /api/focuses` `{ metricId }` → validates the metric is offered for the
-  role and selectable, recomputes the target **server-side** (never trusts a
-  target from the client — a client-supplied goal is an invented one), inserts,
-  clears the oldest if over the limit, returns the active focus.
+- `GET /api/players/:steamAccountId/focuses` → the catalog for that account and
+  its role, each entry carrying either a `goal` (with its target, sample size
+  and rendered sentence) **or** an `unavailable` block with the reason and the
+  counts. Plus the currently active focus, if any.
+- `POST /api/players/:steamAccountId/focuses` `{ metricId }` → validates the
+  metric is offered for the role and available, recomputes the target
+  **server-side** (never trusts a target from the client — a client-supplied
+  goal is an invented one), and returns `{ active, replaced }`.
+
+_[implemented as: the paths are account-scoped, matching every other data route
+(`/api/players/:id/progress`). And selectability is structural — `goal` present
+means choosable, `unavailable` present means not — rather than the drafted
+`selectable: boolean` beside a reason, which would have allowed the two to
+disagree.]_
+
 - Both session-scoped: an account reads and writes only its own focuses.
 - Zero vendor calls. Targets come from stored history; a metric that needs a
   deep payload uses the cached match rows, exactly as progress already does.
@@ -203,27 +238,32 @@ chosen. Unselectable entries render with their reason, not hidden.
 
 ## Acceptance criteria (testable)
 
-- [ ] `focusCatalogFor` offers no `csAtTen` or `gpm` goal to pos4/pos5.
-- [ ] A target equals a value the player actually recorded in the window, and
+- [x] `focusCatalogFor` offers no `csAtTen` or `gpm` goal to pos4/pos5.
+- [x] A target equals a value the player actually recorded in the window, and
       the entry carries the sample size it was computed from.
-- [ ] With fewer than half the window carrying a metric, that entry is returned
-      `selectable: false` with a reason and a count, and no target.
-- [ ] The target is the value achieved in ~40% of window games, for both
+- [x] With fewer than half the window carrying a metric, that entry comes back
+      with an `unavailable` block (reason, counts, rendered sentence) and NO
+      target.
+- [x] The target is the value achieved in ~40% of window games, for both
       lower-is-better and higher-is-better metrics.
-- [ ] A `ChosenFocus` cannot be assigned to `Report.focus` (type-level).
-- [ ] `POST /api/focuses` recomputes the target server-side and ignores any
-      target in the request body.
-- [ ] Choosing a second focus at `MAX_ACTIVE_FOCUSES = 1` clears the first and
-      returns exactly one active focus.
-- [ ] A cleared focus row is retained, not deleted.
-- [ ] Progress judges the chosen focus when one is active, and only games after
-      `chosen_at`.
-- [ ] Progress falls back to the newest report's focus when none is chosen —
+- [x] `achievedShare` equals the COUNTED share of window games meeting the
+      rounded target, including when several games tie at it.
+- [x] A `ChosenFocus` cannot be assigned to `Report.focus` (type-level).
+- [x] `POST /api/players/:id/focuses` recomputes the target server-side and
+      ignores any target in the request body.
+- [x] Choosing a second focus at `MAX_ACTIVE_FOCUSES = 1` clears the first,
+      returns exactly one active focus, and names the retired one in
+      `replaced`.
+- [x] Above a limit of one, it is the OLDEST active goal that is retired.
+- [x] A cleared focus row is retained, not deleted.
+- [x] Progress judges the chosen focus when one is active, and only games that
+      STARTED after `chosen_at` — a game already under way is excluded.
+- [x] Progress falls back to the newest report's focus when none is chosen —
       identical behaviour to today, pinned by the existing tests staying green.
-- [ ] Every route rejects a session reading another account's focuses.
-- [ ] Both locales render; strings live in `packages/core/src/i18n/focuses.ts`,
-      not in `i18n/detectors.ts`.
-- [ ] Zero vendor calls on every path.
+- [x] Every route rejects a session reading another account's focuses.
+- [x] Both locales render; every sentence carrying a NUMBER lives in
+      `packages/core/src/i18n/focuses.ts`, never in `i18n/detectors.ts`.
+- [x] Zero vendor calls on every path.
 
 ## Fair-play check
 
@@ -242,6 +282,26 @@ automation, no vendor call.
 - Touches `progress.ts` only to widen a parameter type.
 - **Deliberately does NOT touch `i18n/detectors.ts`** — that is what made this
   safe to run in the same wave as SPEC-0019.
+
+_[implemented as, three things this section did not anticipate:_
+
+1. _**The GDPR manifests are part of the feature, not a follow-up.** A new
+   table holding a `steam_account_id` must be added to erasure (SPEC-0010) and
+   export (SPEC-0013) in the same commit — the manifest tests fail until it is,
+   which is how it was caught. `docs/PRIVACY.md` describes both to a human and
+   needed the same edit in three places (`bf60010`)._
+2. _**The i18n split is finer than "strings live in core".** Only sentences
+   carrying a NUMBER stayed in `packages/core/src/i18n/focuses.ts` — the goal
+   text and the not-enough-games text, both rendered server-side. Screen chrome
+   (nav link, heading, lead, button labels, the signed-out message) lives in
+   `apps/web/src/i18n.tsx` beside every other chrome string. Same split
+   SPEC-0016 drew, and it is what makes it impossible for the screen to
+   assemble a target without its sample size._
+3. _**`FocusCatalogView` lives in `core`, not the api.** It crosses the wire and
+   `apps/web` may not import from `apps/api`; a response shape declared twice
+   is a contract nobody owns._
+
+_]_
 
 ## Non-goals / future
 
