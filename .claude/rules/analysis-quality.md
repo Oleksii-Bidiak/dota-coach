@@ -60,6 +60,48 @@ authors).
   "at least one strength" requirement — prohibiting a misuse is weaker than
   removing its input (measured: half the narratives ignored the prompt rule).
 
+## Relative beats absolute — the patch-resilience rule
+
+**Prefer a comparison to a threshold. Not because it is more accurate, but
+because it does not rot** (founder goal, 2026-07-29; recorded in ADR-0014).
+
+Every number we show is a comparison against the player's own bracket _right
+now_, or against their own history. When a patch moves the game, both sides of
+such a comparison move together and the verdict stays true with nobody editing
+anything. That is why the analysis engine survives patches by construction —
+and it is a property to defend on every review, not an accident to rely on.
+
+Each hardcoded number spends some of that resilience. Three categories, and
+they carry different obligations:
+
+1. **A comparison** (bracket average, the player's own median, the lane
+   opponent). Preferred, always. No obligation — it self-normalises.
+2. **A game constant** — a fact about Dota, e.g. `OBSERVER_LIFETIME_SECONDS`
+   (ward duration) or `LANING_END_SECONDS`. Legitimate, but it is content
+   wearing the clothes of logic: a number Valve can move in any patch, which
+   nothing in our code would notice. It must name the patch it was checked on,
+   the way a matchup card's `sourceNote` does. (Curriculum cards go further and
+   ban patch-volatile numbers from user-facing text outright — SPEC-0016 §D —
+   because prose cannot be re-derived from data the way a constant can.)
+3. **A calibrated threshold** — our judgement about when something is worth
+   saying, e.g. `MIN_DARK_SECONDS`, the flatline shares, `MIN_LANE_CS_GAP`.
+   Allowed only when **derived from the corpus and shown to be**: the comment
+   states the fire rate it produces and the rate the rejected value produced.
+   `MIN_DARK_SECONDS = 180` is the standard to copy — _"fires on 7.4% of the
+   support games that have ward data, where 120 s would fire on 17.1%"_. A
+   threshold whose comment cannot say that is a guess wearing a number.
+
+**A fallback ladder is category 3 in disguise** and the easiest place to smuggle
+one in: `CS_AT_TEN` in `detectors.ts` states absolute "good farm" values that
+fire whenever the bracket benchmark is missing. Fallbacks are how absolutes
+re-enter a codebase that thinks it eliminated them, so hold them to the same
+bar as the primary path.
+
+When adding a detector: if the trigger can be phrased as "vs their bracket" or
+"vs their own past", phrase it that way even when a constant would be simpler.
+If it genuinely cannot, say which of the three categories it is and satisfy
+that category's obligation in the same commit.
+
 ## Cross-match / period analysis (statistical hygiene)
 
 - Windows ≥15 games; always surface sample sizes next to any comparison.
