@@ -29,6 +29,32 @@ _Empty._ Everything here shipped on 2026-07-28, including the three items the
 track created for itself. One deliberate deferral stays listed, because it is
 not waiting on a decision — it is waiting on the deploy.
 
+- [ ] **`MIN_WINRATE_GAP` does not gate anything — measured 2026-07-29,
+      founder decision needed.** `pnpm period:sweep` cuts the founder's 1587
+      cached summaries into non-overlapping stretches and re-runs each one with
+      its win/loss ORDER permuted — the only input window selection reads. Real
+      histories clear the 15 pp gate in 26/26, 15/15, 7/7 and 3/3 stretches at
+      sizes 60/100/200/500. **Shuffled ones clear it in 99–100% of 200 runs
+      each, and the median gap is the same number**: 45.0 vs 45.0 at size 200,
+      55.0 vs 55.0 at 500. Stable across seeds. So `WINDOWS_INDISTINGUISHABLE`
+      is a branch that cannot fire for a real player, and "best stretch vs worst
+      stretch" is a separation that pure noise reproduces — which is the failure
+      `.claude/rules/analysis-quality.md` names by name ("extreme windows exist
+      in pure noise"). Note the p95 of the shuffled gap is ABOVE the real median
+      at every size (45/55/60/65 pp), so there is no threshold that keeps the
+      real signal and rejects the noise — raising the constant is not the fix.
+      The options are a different null (compare against the player's own
+      shuffled distribution, which the sweep already computes), or dropping the
+      best/worst framing for something that survives the control. Not a code
+      change until the founder picks one; the findings themselves stay honest
+      because every one is phrased as a correlate.
+- [ ] **`DELTA_WINDOW = 10` breaks the ≥15-game rule** (found while tracing
+      progress depth, 2026-07-29). `.claude/rules/analysis-quality.md` requires
+      ≥15 games for a cross-match comparison; the neighbouring
+      `DEATH_PATTERN_MIN_GAMES = 10` carries an explicit written carve-out for
+      that rule and stat deltas carry none. Raising it to 15 needs 30 games,
+      inside the 40 `PROGRESS_HISTORY_GAMES` already fetches, so it costs zero
+      vendor calls. Founder decision: raise the constant, or write the carve-out.
 - [ ] **Per-IP rate limit on `/api/auth/steam/return`** (SPEC-0012 open item,
       P0-coupled). Every local gate on that route is attacker-writable, so
       cheap-reject makes a hostile request cheap for STEAM, not for us. The
@@ -154,6 +180,22 @@ probe:stratz-stats`, which says whether they exist at all.
       report pipeline never touches — the cheapest item in P2 and the safest
       filler for any wave with a free slot. Factors are pre-registered:
       spec change in the same commit (SPEC-0002).
+      **Landmine, 2026-07-29:** it is only cheap while it compares fields the
+      summary row carries. The moment a factor compares a deep-payload field
+      against "the player's history" it must reuse the between-the-windows
+      coverage bar in `performanceMedian` — `periodService` enriches the two
+      windows and nothing else, so the naive version reproduces the
+      median-of-extremes bug that fix just removed.
+- [ ] **Is the period report's window enrichment worth its calls?** (falls out
+      of the SPEC-0002 factor-5 fix, 2026-07-29.) `periodService` deep-fetches
+      up to 40 window matches per cold period report, and since cs@10 and KP
+      can no longer reach `performance-median` at any history the windows do
+      not cover, none of it feeds a period finding (`laningDeaths` never did).
+      Three honest options: drop the enrichment from the period path (saves up
+      to 40 calls, keeps the report identical); keep it purely as cache warming
+      for reports/progress and say so in the code; or give the period report a
+      factor that actually uses the depth. Measure first with `pnpm
+    period:sweep` — it runs the real `generatePeriodReport` offline.
 - [ ] **Curriculum topics — the other nine** (follow-up to SPEC-0016): the
       shell, the router and the tower-mechanics topic shipped; the remaining
       nine SKILL-CATALOG §6 topics are a CONTENT track, exactly like matchup
