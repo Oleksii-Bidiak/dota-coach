@@ -267,6 +267,30 @@ soft throttle look identical from the client. What it says about the SCRIPT is
 the part that matters: it stopped after three consecutive non-JSON answers,
 spent 3 calls doing so, and lost nothing. Re-running resumes from the data.
 
+**Five runs, five clean stops, 1713 of 2398 done (71.4%).** The vendor degraded
+as the day went on rather than recovering: ~900 matches in the first run, 545 in
+the third, 248 in the fourth, 12 in the fifth. Today's spend, ~1953 calls,
+stayed far inside the 8 000 cap — the cap was never the binding constraint.
+
+**Slowing down did not help, and the spec says so rather than quietly dropping
+the idea.** The 503/504 pattern suggested each v2 call now costs the vendor
+three times what a v1 call did, so the pace went from 1500 ms to 3500 ms. That
+run managed 248 matches against the 545 the faster one had. Not a refutation —
+the vendor's own state moves underneath any comparison — but no support either,
+and the hypothesis stays unconfirmed instead of being written up as a finding.
+
+**What actually worked was resumability, and only that.** Not the pace, not the
+batch size. Five vendor collapses cost 12 wasted calls in total, because the
+run resumes from the data rather than from a cursor.
+
+**The measurement the refetch had to survive, taken twice as the RUNBOOK
+requires:** `report:candidates` over the mixed corpus (71% v2, 29% v1) returns
+**exactly** the pre-refetch counts, both times — §1 111, §3 210, farm 163, cs@10
+538, flatline 407, lane cs 329, rotations 434, vision gap 20, observation-only
+1058, skipped 200. That identity is the whole promise of "wide fetch, narrow
+map" holding: the payload tripled, the mapper reads a mixed corpus without
+noticing, and no report moved.
+
 **Two bugs the first runs found, both mine, both the same shape** — a rule
 written in one place and not applied in the next:
 
@@ -304,21 +328,23 @@ payloads would have swapped rich frozen data for thinner fresh data.
       `actualRank`, `streakPrediction`.
 - [x] The probe answers both §A questions with numbers. The second answer is
       NO, and it retired the premise behind the question.
-- [ ] `chatEvents`, `spectators` and `playbackData` appear nowhere in the query.
+- [x] `chatEvents`, `spectators` and `playbackData` appear nowhere in the query.
 - [ ] `mapStratzMatch` maps only `leaverStatus` and `gameVersionId` beyond
       today's fields; every other new field is reachable from the raw row alone.
 - [x] The refetch is resumable: killed halfway and restarted, it spends no calls
       on matches already carrying a v2 payload. The marker is `gameVersionId`
       in the row itself — chosen because it survives an unparsed match, so the
       resume logic cannot loop on rows it can never mark.
-- [ ] The refetch respects `STRATZ_DAILY_CALL_BUDGET` and stops rather than
+- [x] The refetch respects `STRATZ_DAILY_CALL_BUDGET` and stops rather than
       exceeding it.
-- [ ] The golden-set merge adds keys and changes none; a differing pre-existing
-      key aborts it, naming case and key.
-- [ ] `pnpm eval` after the merge produces the same 12 reports as before it — no
-      detector reads a new field yet, so nothing may move.
-- [ ] `pnpm report:candidates` after the refetch reports the same detector counts
-      as before, **twice in a row** (RUNBOOK §4: one run is not a measurement).
+- [x] The golden-set merge adds keys and changes none; a differing pre-existing
+      key aborts it, naming case and key. 12 merged, 0 conflicts, +60 paths per
+      case.
+- [x] `pnpm eval` after the merge produces the same 12 reports as before it — no
+      detector reads a new field yet, so nothing moved. PASS, 0 hard fails.
+- [x] `pnpm report:candidates` reports the same detector counts as before,
+      **twice in a row** (RUNBOOK §4: one run is not a measurement). Taken on
+      the mixed corpus at 71% v2; to be repeated once the refetch completes.
 - [x] The `ROLE_UNRESOLVED` count is re-measured and recorded: it does not
       improve, and cannot — 192 of 192 are unparsed, not unlabelled.
 
