@@ -41,4 +41,22 @@ describe("narratableInsights — the narrator never sees IMP", () => {
     const insights = [insight()];
     expect(narratableInsights(insights)).toEqual(insights);
   });
+
+  it("withholds match context too (SPEC-0019)", () => {
+    // Same precedent as IMP: a model that never receives the enemy's rotations
+    // cannot phrase them into a causal excuse for the player's game.
+    const insights = [
+      insight(),
+      insight({
+        id: "macro.rotations",
+        phase: "macro",
+        severity: "minor",
+        title: "Rotations into your lane",
+        evidence: "2 kills from enemy rotations landed in your lane.",
+      }),
+    ];
+    expect(narratableInsights(insights).map((i) => i.id)).toEqual([
+      "laning.last-hits",
+    ]);
+  });
 });

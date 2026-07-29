@@ -5,6 +5,7 @@ import { analyzeMessages } from "../i18n/analyze";
 import type { Locale } from "../i18n/locale";
 import type { HeroBenchmark } from "./benchmark";
 import {
+  CONTEXT_INSIGHT_IDS,
   DETECTORS,
   dropRedundantFarmFinding,
   dropRedundantRotationFinding,
@@ -146,7 +147,12 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
   // and stays short — padding it with invented insights is the one thing this
   // function must never do (spec 0001).
   let insights = selectInsights(findings);
-  if (insights.length < MIN_INSIGHTS) {
+  // Judged on substance only: a match-context finding filling the fourth slot
+  // would silence the coverage note that explains WHY the report is short,
+  // which is padding by another route (SPEC-0019 §B).
+  const substantive = (list: CoachInsight[]): number =>
+    list.filter((i) => !CONTEXT_INSIGHT_IDS.includes(i.id)).length;
+  if (substantive(insights) < MIN_INSIGHTS) {
     findings.push(coverageNote(player, role, benchmark, locale));
     insights = selectInsights(findings);
   }
@@ -224,6 +230,16 @@ function teamObserverTimesOf(
  * floor (a clean game deserves its real strengths, not an empty report).
  */
 function selectInsights(findings: Finding[]): CoachInsight[] {
+  // Context is chosen last and never influences the choice before it: it must
+  // not shrink the strength budget below, and it must not push a real finding
+  // out. It appears only if the report has room left over (SPEC-0019 §B).
+  const context = findings.filter((f) =>
+    CONTEXT_INSIGHT_IDS.includes(f.insight.id),
+  );
+  findings = findings.filter(
+    (f) => !CONTEXT_INSIGHT_IDS.includes(f.insight.id),
+  );
+
   const byMagnitude = (a: CoachInsight, b: CoachInsight): number => {
     const gap = (i: CoachInsight): number =>
       i.metric === undefined
@@ -243,10 +259,12 @@ function selectInsights(findings: Finding[]): CoachInsight[] {
     MAX_STRENGTHS,
     MIN_INSIGHTS - majors.length - minors.length,
   );
-  return [...strengths.slice(0, strengthBudget), ...majors, ...minors].slice(
-    0,
-    MAX_INSIGHTS,
-  );
+  const selected = [
+    ...strengths.slice(0, strengthBudget),
+    ...majors,
+    ...minors,
+  ].slice(0, MAX_INSIGHTS);
+  return [...selected, ...context.map((f) => f.insight)].slice(0, MAX_INSIGHTS);
 }
 
 /**
@@ -361,10 +379,14 @@ export function buildNarrative(
   locale: Locale = "en",
 ): string {
   const m = analyzeMessages[locale];
-  const strength = insights.find((i) => i.severity === "strength");
+  // Match context is not the player's problem, and in a game with no majors it
+  // would otherwise be picked as one (SPEC-0019). It stays in the insight list
+  // the player reads; it just never becomes the narrative's subject.
+  const own = insights.filter((i) => !CONTEXT_INSIGHT_IDS.includes(i.id));
+  const strength = own.find((i) => i.severity === "strength");
   const problem =
-    insights.find((i) => i.severity === "major") ??
-    insights.find((i) => i.severity === "minor");
+    own.find((i) => i.severity === "major") ??
+    own.find((i) => i.severity === "minor");
 
   const sentences: string[] = [];
   if (strength !== undefined) {

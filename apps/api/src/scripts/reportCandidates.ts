@@ -66,6 +66,7 @@ interface CandidateRow {
   support: boolean;
   visionGap: boolean;
   visionGapSeverity: string;
+  rotations: boolean;
   wardData: boolean;
   /** Displacement can only happen at the 7-insight cap, so count it directly. */
   insightCount: number;
@@ -103,6 +104,7 @@ function describeReport(
     cs10: has("laning.last-hits"),
     flatline: has("mid.farm-flatline"),
     laneDiff: has("laning.lane-cs-diff"),
+    rotations: has("macro.rotations"),
     visionGap: has("macro.vision-gap"),
     visionGapSeverity:
       report.insights.find((i) => i.id === "macro.vision-gap")?.severity ?? "—",
@@ -269,6 +271,7 @@ try {
           laneDiff: false,
           visionGap: false,
           visionGapSeverity: "—",
+          rotations: false,
           insightCount: 0,
           focus: "—",
           kinds: "—",
@@ -304,6 +307,7 @@ try {
   const flatlineCount = candidates.filter((c) => c.flatline).length;
   const laneDiffCount = candidates.filter((c) => c.laneDiff).length;
   const visionGapCount = candidates.filter((c) => c.visionGap).length;
+  const rotationsCount = candidates.filter((c) => c.rotations).length;
   const supportCount = candidates.filter((c) => c.support).length;
   const supportWithWards = candidates.filter(
     (c) => c.support && c.wardData,
@@ -335,6 +339,11 @@ try {
       `cs@10:       ${cs10Count} (${pct(cs10Count, candidates.length)})`,
       `flatline:    ${flatlineCount} (${pct(flatlineCount, candidates.length)}) — ${pct(flatlineCount, withBenchmark)} of the reports that had a benchmark`,
       `lane cs:     ${laneDiffCount} (${pct(laneDiffCount, candidates.length)})`,
+      // The cap number is the one that matters here: `macro.rotations` is
+      // context, so a report already full of the player's own problems must
+      // not lose one to it (SPEC-0019).
+      `rotations:   ${rotationsCount} (${pct(rotationsCount, candidates.length)})` +
+        `, at the 7-insight cap: ${candidates.filter((c) => c.rotations && c.insightCount >= 7).length}`,
       // Supports-only detector: the honest denominator is support games with
       // ward data, and the two narrower ones are printed so a low headline
       // percentage cannot be misread as "it barely fires".

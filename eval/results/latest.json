@@ -1,29 +1,12 @@
 {
-  "label": "2026-07-28-18-06-24",
-  "ranAt": "2026-07-28T18:09:23.004Z",
-  "avg": 3.641666666666666,
+  "label": "2026-07-29-08-56-09",
+  "ranAt": "2026-07-29T08:59:20.727Z",
+  "avg": 3.4583333333333335,
   "overallPass": true,
   "results": [
     {
       "matchId": 8215687652,
       "narrativeSource": "llm",
-      "hard": {
-        "passed": true,
-        "failures": []
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 3,
-        "usefulness": 4,
-        "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 3.4999999999999996,
-      "judgeNote": "The report fails groundedness by hallucinating specific duel timings and mechanics for a player who died to Legion Commander's ultimate, contradicting the provided match data where deaths occurred at timestamps inconsistent with the described 'Duel' sequence."
-    },
-    {
-      "matchId": 8576582862,
-      "narrativeSource": "template",
       "hard": {
         "passed": true,
         "failures": []
@@ -36,78 +19,27 @@
         "groundedness": 5
       },
       "weightedScore": 4.7,
-      "judgeNote": "The report excels by identifying a specific mechanical failure (positioning against Windranger) that contradicts the player's vague hypothesis, while correctly framing early deaths as the only actionable lesson in an otherwise dominant performance."
+      "judgeNote": "The report excels by grounding every claim in specific timestamps and match events rather than generic advice, while honestly addressing the data gap for IMP."
+    },
+    {
+      "matchId": 8576582862,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 2,
+        "tone": 4,
+        "groundedness": 3
+      },
+      "weightedScore": 3.1999999999999993,
+      "judgeNote": "The report correctly identifies specific mechanical errors and data points but fails to surface the critical 'known issues' (that major problems do not exist in this clean win) and relies on a generic, unverified claim about opponent weakness rather than analyzing the actual match dynamics."
     },
     {
       "matchId": 8714787112,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": true,
-        "failures": []
-      },
-      "judgeScores": {
-        "specificity": 5,
-        "correctness": 4,
-        "usefulness": 3,
-        "tone": 5,
-        "groundedness": 2
-      },
-      "weightedScore": 4,
-      "judgeNote": "The report fails groundedness by hallucinating a specific opponent name (Ogre Magi) and inventing a 'Crusader+Archon' bracket comparison that contradicts the provided match context."
-    },
-    {
-      "matchId": 8842816425,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": true,
-        "failures": []
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 2,
-        "usefulness": 3,
-        "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 3,
-      "judgeNote": "The report fails correctness and groundedness by inventing a severe farm deficit (claiming 2 CS vs ~40 benchmark) that contradicts the known data showing only minor underperformance, while also misrepresenting the death count as '10' instead of the accurate '6'."
-    },
-    {
-      "matchId": 8865035960,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": true,
-        "failures": []
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 2,
-        "usefulness": 3,
-        "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 3,
-      "judgeNote": "The report fails correctness and groundedness by inventing a 'Legend+Ancient' benchmark for the player's bracket (Crusader+Archon) and misattributing deaths to specific heroes that contradict the known case note, while also hallucinating a future death cap target not supported by the data."
-    },
-    {
-      "matchId": 8879735392,
-      "narrativeSource": "llm",
-      "hard": {
-        "passed": true,
-        "failures": []
-      },
-      "judgeScores": {
-        "specificity": 4,
-        "correctness": 2,
-        "usefulness": 3,
-        "tone": 4,
-        "groundedness": 2
-      },
-      "weightedScore": 3,
-      "judgeNote": "The report fails to surface critical known issues (9 deaths vs ~5 bracket average) and invents a 'laning death' narrative that contradicts the match data, while also misreporting total deaths as 7 instead of 9."
-    },
-    {
-      "matchId": 8890274107,
       "narrativeSource": "llm",
       "hard": {
         "passed": true,
@@ -121,10 +53,27 @@
         "groundedness": 4
       },
       "weightedScore": 3.6999999999999993,
-      "judgeNote": "The report excels in actionable coaching but fails correctness by inventing a specific Magic Stick purchase time (3:00) that contradicts the match data showing 12 deaths and no mention of early itemization, while also misrepresenting the player's death count as 12 instead of the known 13."
+      "judgeNote": "The report excels at grounding insights in specific match data and known issues but fails correctness by inventing a comparative benchmark (Ogre Magi) that is not present in the provided context."
     },
     {
-      "matchId": 8898385147,
+      "matchId": 8842816425,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 4,
+        "tone": 2,
+        "groundedness": 3
+      },
+      "weightedScore": 3.3999999999999995,
+      "judgeNote": "The report fails to correct the user's false hypothesis about low farming by inventing a deficit that didn't exist, and uses toxic language ('next game') instead of constructive coaching."
+    },
+    {
+      "matchId": 8865035960,
       "narrativeSource": "llm",
       "hard": {
         "passed": true,
@@ -138,7 +87,58 @@
         "groundedness": 2
       },
       "weightedScore": 3.3,
-      "judgeNote": "The report fails to address the critical known issue of 48 last-hits at 10:00, which is a major strength that should be highlighted alongside the death count rather than ignored."
+      "judgeNote": "The report fails groundedness by inventing a specific 'Legend+Ancient' death benchmark (5.5) that contradicts the provided case note stating 6.0 deaths for that bracket, while also misidentifying the primary lane opponent as Snapfire instead of Pangolier."
+    },
+    {
+      "matchId": 8879735392,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 2,
+        "tone": 4,
+        "groundedness": 2
+      },
+      "weightedScore": 3.0999999999999996,
+      "judgeNote": "The report fails to surface critical known issues (death disparity, lack of rotation pattern) and invents a generic 'next game' goal that contradicts the match's specific context."
+    },
+    {
+      "matchId": 8890274107,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 2,
+        "tone": 4,
+        "groundedness": 3
+      },
+      "weightedScore": 3.1999999999999993,
+      "judgeNote": "The report fails correctness and groundedness by inventing a '12 deaths' metric (actual is 13) and claiming the player died in lane at specific timestamps that contradict the provided case note's rotation pattern, while also missing the critical instruction to avoid generic advice."
+    },
+    {
+      "matchId": 8898385147,
+      "narrativeSource": "llm",
+      "hard": {
+        "passed": true,
+        "failures": []
+      },
+      "judgeScores": {
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 2,
+        "tone": 4,
+        "groundedness": 5
+      },
+      "weightedScore": 3.3999999999999995,
+      "judgeNote": "The report correctly identifies major statistical failures (farm/deaths) but fails to surface the critical known issue of the player's strong laning phase surviving despite high death counts, and it incorrectly frames minor observations as actionable coaching points."
     },
     {
       "matchId": 8900814909,
@@ -148,14 +148,14 @@
         "failures": []
       },
       "judgeScores": {
-        "specificity": 4,
+        "specificity": 2,
         "correctness": 2,
         "usefulness": 3,
         "tone": 4,
         "groundedness": 2
       },
-      "weightedScore": 3,
-      "judgeNote": "The report fails correctness and groundedness by ignoring critical match data (high death count post-laning) and hallucinating a generic 'full data' claim while omitting the specific lesson about late-game fragility."
+      "weightedScore": 2.4000000000000004,
+      "judgeNote": "The report fails to surface critical known issues (post-35:00 deaths and lack of §3 activation) while inventing a generic 'next game' focus that contradicts the actual match data."
     },
     {
       "matchId": 8900951296,
@@ -167,12 +167,12 @@
       "judgeScores": {
         "specificity": 4,
         "correctness": 3,
-        "usefulness": 4,
-        "tone": 4,
+        "usefulness": 2,
+        "tone": 3,
         "groundedness": 2
       },
-      "weightedScore": 3.4999999999999996,
-      "judgeNote": "The report fails groundedness by inventing a specific 'Magic Stick' counter-strategy against Rubick that is not supported by the provided match data or known issues, while also misattributing the source of deaths in the narrative."
+      "weightedScore": 3,
+      "judgeNote": "The report fails to ground its 'major' death claim in the provided context because it invents a specific benchmark (~8 deaths) and misattributes the cause of early deaths, ignoring the case note that 18 deaths are facts without mechanism until the Rubick matchup is explicitly explained."
     },
     {
       "matchId": 8901170402,
@@ -182,14 +182,14 @@
         "failures": []
       },
       "judgeScores": {
-        "specificity": 4,
-        "correctness": 5,
-        "usefulness": 3,
-        "tone": 4,
-        "groundedness": 5
+        "specificity": 3,
+        "correctness": 4,
+        "usefulness": 2,
+        "tone": 3,
+        "groundedness": 3
       },
-      "weightedScore": 4.2,
-      "judgeNote": "The report is factually perfect and grounded in data, but fails to address the critical 'no focus' issue identified in the case notes, resulting in low usefulness for improvement."
+      "weightedScore": 3.0999999999999996,
+      "judgeNote": "The report fails to surface the critical known issue of 'no focus' (SPEC-0003) and misses the opportunity to challenge the player's hypothesis about enemy weakness, instead offering only generic macro observations."
     },
     {
       "matchId": 8901261840,
@@ -201,12 +201,12 @@
       "judgeScores": {
         "specificity": 5,
         "correctness": 5,
-        "usefulness": 4,
+        "usefulness": 5,
         "tone": 5,
         "groundedness": 5
       },
-      "weightedScore": 4.8,
-      "judgeNote": "The report excels by converting a generic 'high death count' observation into a concrete, data-backed lesson about Lion's cross-lane Earth Spike mechanics with precise timestamps."
+      "weightedScore": 5,
+      "judgeNote": "The report excels by rigorously anchoring every claim to specific timestamps and match data, explicitly rejecting generic advice like 'play like a higher bracket' in favor of actionable mechanics."
     }
   ]
 }

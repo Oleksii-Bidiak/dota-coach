@@ -906,9 +906,23 @@ export const DETECTORS: readonly Detector[] = [
   killParticipation,
   supportVision,
   visionGap,
-  rotations,
   impHeadline,
+  // Last, though the ordering is not what protects the report — see
+  // CONTEXT_INSIGHT_IDS and `selectInsights`.
+  rotations,
 ];
+
+/**
+ * Findings that describe the MATCH rather than the player (SPEC-0019).
+ *
+ * They are selected after everything else and never count toward the report's
+ * floor, because they are not evidence that the report has enough to say.
+ * Without that rule a context finding silently shrinks the strength budget in
+ * `selectInsights` — measured, not theorised: it cost a clean won game its "73%
+ * kill participation" strength, and the corpus fire-rate counters did not see
+ * it because they track only some detectors. The golden set did.
+ */
+export const CONTEXT_INSIGHT_IDS: readonly string[] = [ROTATIONS_INSIGHT_ID];
 
 /**
  * `farmSpeed` and `farmFlatline` describe the same DEFICIT; the flatline just

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { DeathEvent, Match } from "../domain/match";
+import type { Role } from "../domain/player";
 import { AnalysisError, analyzeMatch } from "./analyze";
 import { validateReportLessonGate } from "./lessonGate";
 import {
@@ -164,6 +166,93 @@ describe("analyzeMatch — teaching sources (SPEC-0005 §1 + §3)", () => {
         higherBenchmark: makeBenchmark({ bracket: "archon" }),
       }),
     ).toThrowError(AnalysisError);
+  });
+});
+
+/** The clean-game player used by both tests below: zero problems, six strengths. */
+function makeCleanPlayer() {
+  return makePlayer({
+    kills: 14,
+    deaths: 4,
+    goldPerMinute: 600,
+    experiencePerMinute: 600,
+    imp: 24,
+    lastHitsAtTen: 60,
+    lastHitsByMinute: Array.from({ length: 46 }, (_, minute) =>
+      minute <= 10
+        ? minute * 6
+        : Math.round(60 + Math.min(minute, 35) * 8.4 - 84),
+    ),
+    deathTimes: [1200, 1800],
+  });
+}
+
+const ROLE_ORDER: Role[] = ["pos1", "pos2", "pos3", "pos4", "pos5"];
+
+/**
+ * The fixture match upgraded until SPEC-0019's kill log can exist: every one of
+ * the ten carries death events (its all-or-nothing gate) and has a resolved
+ * role. The enemy midlaner then kills the player's pos5 — who shares the
+ * player's bottom lane — twice, which is the trigger.
+ *
+ * The victim is a TEAMMATE on purpose. Killing the report player instead would
+ * mean death events that contradict their own `deathTimes`, i.e. a player who
+ * cannot exist, and the test would be measuring the fixture rather than the code.
+ */
+function withRotationsIntoPlayerLane(match: Match): Match {
+  const roled = match.players.map((player, index) => ({
+    ...player,
+    role: player.role ?? ROLE_ORDER[index % 5],
+    deathEvents: (player.deathTimes ?? []).map((timeSeconds): DeathEvent => ({
+      timeSeconds,
+    })),
+  }));
+  const enemyMid = roled.find((p) => !p.isRadiant && p.role === "pos2");
+  const allyBottom = roled.find((p) => p.isRadiant && p.role === "pos5");
+  if (enemyMid === undefined || allyBottom === undefined) {
+    throw new Error("fixture: expected an enemy pos2 and an allied pos5");
+  }
+  allyBottom.deathEvents = [
+    { timeSeconds: 250, killerHeroId: enemyMid.heroId },
+    { timeSeconds: 560, killerHeroId: enemyMid.heroId },
+  ];
+  return { ...match, players: roled };
+}
+
+describe("analyzeMatch — match context never costs the player a slot (SPEC-0019)", () => {
+  const analyze = (match: Match) =>
+    analyzeMatch({
+      match,
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+
+  it("adds the rotation context without dropping a single real insight", () => {
+    const player = makeCleanPlayer();
+    const before = analyze(makeMatch(player));
+    const after = analyze(withRotationsIntoPlayerLane(makeMatch(player)));
+
+    // The regression this pins: as an ordinary minor, the context finding
+    // shrank the strength budget (`MIN_INSIGHTS - majors - minors`) and a clean
+    // game silently lost a strength to it. Caught by the golden set, not by the
+    // corpus fire-rate counters.
+    expect(after.insights.map((i) => i.id)).toEqual(
+      expect.arrayContaining(before.insights.map((i) => i.id)),
+    );
+    expect(after.insights.map((i) => i.id)).toContain("macro.rotations");
+    expect(after.insights.filter((i) => i.severity === "strength").length).toBe(
+      before.insights.filter((i) => i.severity === "strength").length,
+    );
+  });
+
+  it("never lets context stand in for substance at the 4-insight floor", () => {
+    const report = analyze(withRotationsIntoPlayerLane(makeMatch()));
+    const substantive = report.insights.filter(
+      (i) => i.id !== "macro.rotations",
+    );
+    expect(substantive.length).toBeGreaterThanOrEqual(4);
   });
 });
 
