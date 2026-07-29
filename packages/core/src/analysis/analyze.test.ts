@@ -248,11 +248,32 @@ describe("analyzeMatch — match context never costs the player a slot (SPEC-001
   });
 
   it("never lets context stand in for substance at the 4-insight floor", () => {
-    const report = analyze(withRotationsIntoPlayerLane(makeMatch()));
-    const substantive = report.insights.filter(
-      (i) => i.id !== "macro.rotations",
-    );
-    expect(substantive.length).toBeGreaterThanOrEqual(4);
+    // A thin game with EXACTLY three real findings (deathless laning, cs@10,
+    // kill participation) and no benchmark. Three is the number that
+    // discriminates: counting the context finding as a fourth would satisfy
+    // the floor and silence the coverage note, which is the whole defect.
+    const thin = makePlayer({
+      deathTimes: [1200, 1800],
+      deaths: 2,
+      kills: 2,
+      assists: 3,
+      lastHitsAtTen: 32,
+      imp: undefined,
+      lastHitsByMinute: undefined,
+    });
+    const report = analyzeMatch({
+      match: withRotationsIntoPlayerLane(makeMatch(thin)),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+    });
+
+    const ids = report.insights.map((i) => i.id);
+    expect(ids).toContain("macro.rotations");
+    expect(ids.filter((id) => id !== "macro.rotations")).toHaveLength(4);
+    // The report is short on substance and says so, instead of letting the
+    // enemy's rotations pass for a fourth finding of the player's own.
+    expect(ids).toContain("macro.data-coverage");
   });
 });
 
