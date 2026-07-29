@@ -1,39 +1,242 @@
 # Spec: Whole-game rotation facts — v0
 
-- **Status:** allocated — not yet written
-- **Owner:** worktree `wt/rotation`, wave 3
-- **Related:** SPEC-0005 §1 (death attribution) and §4 (cross-match patterns),
-  SPEC-0022 (the v1 field this deliberately does without),
+- **Status:** draft
+- **Owner:** wave 4 track A, on `develop` (no worktree — `wt/cards` holds the
+  second slot, and this spec bears no migration)
+- **Related:** SPEC-0005 §1 (death attribution — this reuses its rule, it does
+  not restate it), SPEC-0022 (the `isGank` corroboration this deliberately does
+  without), SPEC-0025 (the all-or-nothing data gate this copies),
   `.claude/rules/analysis-quality.md` (the insight ladder)
-
-> **Number reserved 2026-07-28** — see the note in SPEC-0015. Write this from
-> `docs/specs/TEMPLATE.md` when the wave opens.
 
 ## Problem / why
 
-Surface ally/enemy rotation FACTS as game context. Observation-only by the
-insight ladder: a teammate's successful gank is context, not the player's
-lesson, and "you didn't use the space" counterfactuals stay banned on tier-2
-data.
+A solo player sees their own lane. What happened on the rest of the map in the
+first fifteen minutes — who left their lane, how often, and where they landed —
+is the single largest thing a report can add that the player genuinely cannot
+reconstruct from memory. The founder's own words: he cannot "read" a game he
+played.
 
-## Why this is v0, and what v0 means precisely
+The report today says nothing about it. Death attribution (SPEC-0005 §1) knows
+that _the player_ died to a rotation, but only about the player, only before
+10:00, and only when one hero did it twice.
+
+## What the cache already holds (measured 2026-07-29, 0 vendor calls)
 
 The backlog used to claim this was free because `killEvents.isGank` sat in the
-cached payload. It does not, and never did — `MATCH_FOR_REPORT_QUERY` selects
-only `stats { lastHitsPerMinute, deathEvents{time,attacker}, wards{time,type} }`,
-verified against the frozen payload `eval/cases/data/8879735392.json`. (SPEC-0005
-§1 was right and careful about this: it notes `isGank` exists in the STRATZ
-_schema_ and deliberately builds the rotation rule without it.)
+payload. It does not, and never did. But the premise turned out to be true for
+a better reason: `MATCH_FOR_REPORT_QUERY` selects `stats { deathEvents { time,
+attacker } }` inside `players`, and `players` is **all ten**. A death event
+names its killer, so ten players' death events are a near-complete kill log for
+the whole game.
 
-**v0 uses only what is genuinely cached** — `deathEvents.attacker`, timestamps,
-and the SPEC-0005 §1 lane rule. Zero vendor calls. If v0 turns out to be
-enough, the item retires without ever paying for a refetch.
+Verified over the 12 frozen eval payloads:
 
-**v1** (`isGank` corroboration) belongs to the SPEC-0022 batch, not here.
+| Fact                                    | Result                       |
+| --------------------------------------- | ---------------------------- |
+| Players carrying `deathEvents`          | 10/10 in **all 12** cases    |
+| Deaths with a known killer              | 1116 / 1134 (**98.4%**)      |
+| Players with a resolved `position`      | 10/10 in all 12 cases        |
+| Rotation kills ≤15:00 under the §1 rule | 87 (24% of all early deaths) |
+| …per match                              | median ~7, range 1–14        |
 
-## Scheduling constraint worth keeping
+So v0 costs **zero vendor calls** and needs no refetch. If v0 is enough, the
+item retires without ever paying for one.
 
-Being observation-only is what makes this safe to run in the same wave as
-SPEC-0017: an observation emits no focus, so the two tracks never contend for
-`pickFocus` in `packages/core/src/analysis/analyze.ts`. If v0 grows a focus,
-that pairing is void.
+## The product risk, and the design that answers it
+
+A finding that says "the enemy midlaner killed nine times outside his lane"
+reads as an **excuse**. That is not hypothetical: the founder's self-assessment
+across the 12 golden cases already leans on external causes, and a feature that
+hands him a well-sourced one makes the product worse while looking smarter.
+
+The measurement that resolves it: of 61 enemy rotation kills across the 12
+cases, **32 (52%) landed in the report player's own lane**. So the fact can be
+anchored to the player's own game rather than presented as weather. v0 fires on
+the player's lane and uses the rest of the map only as the comparison — never
+the other way round.
+
+## Scope
+
+- **In scope:** one observation-only detector, `macro.rotations`; one pure
+  function in `packages/core` that builds the rotation-kill log from a cached
+  `Match`; its `DetectorContext` field; uk + en strings; a redundancy rule
+  against `laning.deaths`.
+- **Out of scope:** any prescription ("you should have pulled back", "your
+  supports should have rotated"), any focus, any vendor call, any DB change,
+  any web change (the report screen renders insights generically).
+
+## Behaviour (the contract)
+
+### A. The rotation-kill log (`packages/core/src/analysis/rotations.ts`)
+
+`rotationKills(match, steamAccountId): RotationKill[] | undefined`
+
+A **rotation kill** is a kill that satisfies the SPEC-0005 §1 rule exactly:
+
+- the death is at or before `ROTATION_CUTOFF_SECONDS` (15:00);
+- the killer's hero is resolved to a player with a resolved position;
+- the killer's role is pos2 or pos3;
+- the killer's assigned lane differs from the victim's assigned lane.
+
+Both lanes come from `assignedLane` in `lessons/deathAttribution.ts`. The
+rotator-role test is **extracted from `attributeDeaths` into one exported
+predicate** and used by both — that file already warns that a second copy of the
+lane table is how two rules silently disagree, and the same is true of the role
+test.
+
+```ts
+export interface RotationKill {
+  timeSeconds: number;
+  killerHeroId: number;
+  victimHeroId: number;
+  /** The lane the rotation landed in — the victim's assigned lane. */
+  lane: "top" | "mid" | "bottom";
+  /** Killer is on the report player's team. */
+  byPlayerTeam: boolean;
+  /** Victim is the report player themselves. */
+  victimIsPlayer: boolean;
+}
+```
+
+Returns `undefined` — never an empty array — when **any** of the ten players is
+missing `deathEvents`, and when the report player's role is unresolved. Both are
+all-or-nothing for the same reason SPEC-0025 gates the ward gap on all five
+teammates: the finding states a **count**, and a payload missing one player
+understates it silently. An understated count is a wrong number, not a partial
+one. (Measured cost so far: zero — 12/12 frozen cases carry all ten.)
+
+### B. The detector (`macro.rotations`)
+
+Fires when **at least two enemy rotation kills landed in the report player's own
+lane**. Always `kind: "observation"`, always `severity: "minor"`, **never a
+focus** — being observation-only is also what keeps this wave safe beside
+SPEC-0017, since the two then never contend for `pickFocus`.
+
+Severity `minor` here means "worth reading", not "your fault". The report schema
+has three severities and context has no home of its own; a fourth is a schema
+change that waits for a second context finding to justify it (rule of three).
+
+Evidence states, in this order:
+
+1. how many enemy rotation kills landed in the player's lane, **with clocks**;
+2. the hero that produced most of them, when one hero produced ≥2, by name;
+3. the whole-map comparison: enemy rotation kills vs the player's team's.
+
+It states nothing else. No cause, no counterfactual, no advice — tier-2 data
+does not license "you should have" (the ladder), and an observation is permitted
+to be facts and numbers alone («урок або мовчання»: facts are the base layer,
+necessary and never sufficient).
+
+The word used is **kills from rotations**, never "rotations". A rotation that
+produced no kill is invisible to death events and always will be without a
+replay parser. The count can therefore only **under**state — never overstate —
+which is the direction an honest number is allowed to be wrong in.
+
+### C. The redundancy rule
+
+If every rotation kill in the player's lane is the player's **own** death and
+`laning.deaths` already fired with a rotation lesson, `macro.rotations` is
+dropped: the player has just read those clocks under a heading that also taught
+them something. Implemented in `dropRedundantRotationFinding` beside
+`dropRedundantFarmFinding` in `detectors.ts` — the analyzer is the only place
+that sees the other findings.
+
+When a teammate is among the victims the finding survives, because "your lane
+was the map's focus" is not the same fact as "you died twice".
+
+### Errors / failure modes
+
+- No player has `deathEvents` (pre-SPEC-0005 cache, unparsed match) →
+  `rotationKills` returns `undefined` → the detector is silent. The
+  data-coverage note already reports the gap; nothing new is needed.
+- A death with `attacker: null` (1.6% measured) contributes nothing and is not
+  counted anywhere.
+- Positions unresolved for the killer or the victim → that kill is skipped. Both
+  lanes must be known or the comparison is meaningless.
+
+### Edge cases
+
+- **A rotation kill in a lane, by a hero whose own lane is unresolved** — skipped.
+  Silence beats a guessed lane.
+- **The player themselves is the rotator** (they are pos2/pos3 and killed
+  elsewhere) — counted in the team's number, exactly like any teammate. The
+  finding is about the map, and pretending the player was not part of it would
+  be a second, quieter lie.
+- **A game shorter than 15:00** — the cutoff simply clips; no special case.
+- **Both teams rotated equally** — still fires if two landed in the player's
+  lane. The trigger is the player's lane, not the asymmetry.
+
+## Acceptance criteria (testable)
+
+- [ ] `rotationKills` returns `undefined` when any of the ten players lacks
+      `deathEvents`, and when the report player's role is unresolved.
+- [ ] `rotationKills` returns `[]` (not `undefined`) for a match where every
+      player has death events and no kill meets the rule.
+- [ ] A kill by a pos2 in a lane that is not theirs, at 14:59, counts; the same
+      kill at 15:01 does not.
+- [ ] A kill by a pos4 in a foreign lane does **not** count in v0.
+- [ ] A kill by a pos2 inside their own lane does not count.
+- [ ] A death with `attacker: null` never appears in the log.
+- [ ] `victimIsPlayer` and `byPlayerTeam` are set from the report player, and a
+      teammate's death in the player's lane sets `victimIsPlayer: false`.
+- [ ] The detector is silent at one enemy rotation kill in the player's lane and
+      fires at two.
+- [ ] The finding's insight has `kind: "observation"`, `severity: "minor"` and
+      the finding carries **no** `focus`.
+- [ ] Evidence contains the count, every clock, and both whole-map numbers.
+- [ ] Evidence names the dominant rotator when one hero has ≥2 of the kills, and
+      omits the name when no hero does.
+- [ ] The finding is dropped when all its kills are the player's own deaths and
+      `laning.deaths` fired with a rotation lesson; it survives when a teammate
+      is among the victims.
+- [ ] Both locales render; no string falls back to the other language.
+- [ ] `validateReportLessonGate` passes on a report containing the finding
+      (an observation needs no `Lesson`).
+- [ ] Fixture tests cover fire / no-fire / missing-data, per the detector rule.
+
+## To measure before this ships
+
+`pnpm report:candidates` over the 1549-match corpus (0 vendor calls), reporting:
+
+1. the fire rate of `macro.rotations`;
+2. how often it lands in a report already at the 7-insight cap, i.e. what it
+   displaces;
+3. how many matches lose it to the all-or-nothing `deathEvents` gate.
+
+The golden set is chosen for interesting games and fires this trigger in 7 of 12
+cases — that number is **not** the expected rate and must not be quoted as one.
+If the corpus rate makes reports samey, the trigger narrows here in the spec
+before the code changes, not after.
+
+## Fair-play check
+
+Green, trivially. Post-match only; reads a Postgres-cached payload of a finished
+match; zero vendor calls; no GSI, no game process, no files, no automation. The
+data is the public match record both teams can already see on any stats site.
+
+## Data & dependencies
+
+- STRATZ `match.players.stats.deathEvents { time, attacker }` — **already
+  selected** by `MATCH_FOR_REPORT_QUERY` and already cached. No query change, so
+  no benchmark or cache warm-up is needed.
+- `match.players.position` for role resolution — already selected.
+- `assignedLane` and `ROTATION_CUTOFF_SECONDS` from
+  `packages/core/src/analysis/lessons/deathAttribution.ts`, imported, not copied.
+- New: `packages/core/src/analysis/rotations.ts`, one `DetectorContext` field,
+  one detector, one entry in `packages/core/src/i18n/detectors.ts`.
+- **No DB change, no migration** — which is why this item is safe in a wave
+  alongside another track.
+
+## Non-goals / future
+
+- **`isGank` corroboration** — belongs to the SPEC-0022 refetch batch, not here.
+- **pos4/pos5 rotators.** Measured: widening the rotator roles finds 114 kills
+  instead of 87 (**+31%**), and a roaming pos4 is the archetypal rotation. It
+  stays out of v0 only because the rule must have exactly one definition, and
+  changing it changes death attribution too. That is a deliberate decision with
+  a measured price, not an oversight — it is the first thing v1 should revisit.
+- **Rotations that produced no kill** — invisible without a replay parser
+  (ADR-0013). Permanently out of v0's reach, and the reason the count is named
+  as kills.
+- **Any counterfactual** — "you didn't use the space", "you should have rotated
+  back" — stays banned on tier-2 data by the insight ladder, at any version.

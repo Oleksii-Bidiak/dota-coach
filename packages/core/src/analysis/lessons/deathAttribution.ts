@@ -65,6 +65,20 @@ export function assignedLane(
 }
 
 /**
+ * The roles the §1 rule accepts as rotators. pos4 qualifies per spec only when
+ * the data marks them roaming — match payloads carry no roaming marker, so pos4
+ * never qualifies for now.
+ *
+ * Exported for SPEC-0019, which must ask the SAME question about what a
+ * rotation is. The warning on `assignedLane` applies here word for word: a
+ * second copy is how two rules silently start disagreeing. Widening this to
+ * pos4 widens death attribution too — deliberately, and in one place.
+ */
+export function isRotatorRole(role: Role | undefined): boolean {
+  return role === "pos2" || role === "pos3";
+}
+
+/**
  * Attributes the player's deaths to their killers (SPEC-0005 §1).
  *
  * The rotation rule is conservative and falsifiable — `fromRotation` is set
@@ -102,7 +116,7 @@ export function attributeDeaths(
       killer === undefined
         ? undefined
         : assignedLane(killer.role, killer.isRadiant);
-    const killerRotates = killer?.role === "pos2" || killer?.role === "pos3";
+    const killerRotates = isRotatorRole(killer?.role);
     if (
       event.timeSeconds <= ROTATION_CUTOFF_SECONDS &&
       killerRotates &&
