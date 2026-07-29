@@ -311,3 +311,45 @@ describe("SPEC-0007 — Ukrainian progress phrasing", () => {
     }
   });
 });
+
+describe("computeFocusProgress — a goal the player chose (SPEC-0017 §F)", () => {
+  /** Three games, one hour apart, all meeting a ≤5-deaths goal. */
+  const games = [
+    makeFacts(1, { deaths: 3 }),
+    makeFacts(2, { deaths: 4 }),
+    makeFacts(3, { deaths: 2 }),
+  ];
+  const at = (index: number) => games[index]!.startDateTime;
+
+  it("judges only games played after the goal was set", () => {
+    // Chosen just after the second game: the first two are someone else's
+    // promise, and grading them would be a verdict on a commitment the player
+    // had not made yet.
+    const progress = computeFocusProgress(
+      deathsFocus,
+      { afterStartTime: at(1) },
+      games,
+    );
+    expect(progress.gamesConsidered).toBe(1);
+  });
+
+  it("excludes a game that started at the very moment of choosing", () => {
+    // Strict, not inclusive: a game already under way when the goal was set
+    // was not played under it.
+    const progress = computeFocusProgress(
+      deathsFocus,
+      { afterStartTime: at(0) },
+      games,
+    );
+    expect(progress.gamesConsidered).toBe(2);
+  });
+
+  it("counts every game when the goal predates all of them", () => {
+    const progress = computeFocusProgress(
+      deathsFocus,
+      { afterStartTime: at(0) - 1 },
+      games,
+    );
+    expect(progress.gamesConsidered).toBe(3);
+  });
+});

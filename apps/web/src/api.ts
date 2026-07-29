@@ -400,8 +400,8 @@ export async function chooseFocus(
   steamAccountId: number,
   metricId: string,
   locale: Locale,
-): Promise<ChosenFocus[]> {
-  const data = await authedRequest<{ active: ChosenFocus[] }>(
+): Promise<{ active: ChosenFocus[]; replaced: ChosenFocus[] }> {
+  return authedRequest<{ active: ChosenFocus[]; replaced: ChosenFocus[] }>(
     steamAccountId,
     `/api/players/${steamAccountId}/focuses?locale=${locale}`,
     {
@@ -410,5 +410,4 @@ export async function chooseFocus(
       body: JSON.stringify({ metricId }),
     },
   );
-  return data.active;
 }

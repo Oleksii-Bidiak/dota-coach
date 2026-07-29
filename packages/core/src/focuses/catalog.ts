@@ -128,18 +128,31 @@ const roundTarget = (metricId: FocusMetricId, value: number): number =>
 function targetFrom(
   values: number[],
   lowerIsBetter: boolean,
+  round: (value: number) => number,
 ): { target: number; achievedShare: number } | undefined {
   const ordered = [...values].sort((a, b) => (lowerIsBetter ? a - b : b - a));
   const reached = Math.max(
     1,
     Math.floor(ordered.length * (1 - FOCUS_HOLD_RATE)),
   );
-  const target = ordered[reached - 1];
+  const picked = ordered[reached - 1];
   // Only reachable on an empty window, which the caller already excludes. The
   // guard stays so that lowering the sample bar can never produce a target
   // read off nothing — it would come back "not enough games" instead.
-  if (target === undefined) return undefined;
-  return { target, achievedShare: reached / ordered.length };
+  if (picked === undefined) return undefined;
+
+  // COUNTED, never assumed to be `reached / n`. Two things break that
+  // shortcut, and both are ordinary: ties at the boundary (deaths of
+  // 5,5,5,5,5,5,5,6,… puts SEVEN games at or under a target of 5, not six),
+  // and the rounding below, which can move the target past more games.
+  // `achievedShare` is persisted, returned by both routes and included in the
+  // GDPR export — a number the player cannot reproduce from their own match
+  // list is exactly what this codebase treats as fabricated.
+  const target = round(picked);
+  const met = ordered.filter((value) =>
+    lowerIsBetter ? value <= target : value >= target,
+  ).length;
+  return { target, achievedShare: met / ordered.length };
 }
 
 /**
@@ -172,7 +185,11 @@ export function focusOffersFor(
 
     const lowerIsBetter = LOWER_IS_BETTER.includes(metricId);
     const computed =
-      values.length < needed ? undefined : targetFrom(values, lowerIsBetter);
+      values.length < needed
+        ? undefined
+        : targetFrom(values, lowerIsBetter, (value) =>
+            roundTarget(metricId, value),
+          );
     if (computed === undefined) {
       return {
         metricId,
@@ -186,14 +203,13 @@ export function focusOffersFor(
     }
 
     const { target, achievedShare } = computed;
-    const rounded = roundTarget(metricId, target);
     return {
       metricId,
       goal: {
-        text: m.goalText(metricId, rounded, values.length),
+        text: m.goalText(metricId, target, values.length),
         metricId,
         comparator: lowerIsBetter ? "<=" : ">=",
-        target: rounded,
+        target,
         basis: { games: values.length, achievedShare },
       },
     };

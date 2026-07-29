@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { MatchFacts } from "../domain/period";
 import type { Role } from "../domain/player";
+import type { ChosenFocus, GameFocus, Report } from "../domain/report";
 import { FOCUS_HOLD_RATE } from "../domain/progress";
 import { computeFocusProgress } from "../analysis/progress";
 import {
@@ -116,6 +117,36 @@ describe("focusOffersFor — the target", () => {
     expect(goal?.comparator).toBe(">=");
   });
 
+  it("counts achievedShare, and does not assume the percentile rank", () => {
+    // Seven games at 5 deaths, so a target of 5 is met in 7 of 15 (46.7%) —
+    // not the 40% the percentile position suggests. `achievedShare` is
+    // persisted, returned by both routes and included in the GDPR export, so
+    // a player must be able to reproduce it from their own match list.
+    const history = withDeaths([
+      5, 5, 5, 5, 5, 5, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+    ]);
+    const goal = offer(focusOffersFor("pos1", history), "deaths")?.goal;
+    expect(goal?.target).toBe(5);
+    expect(goal?.basis.achievedShare).toBeCloseTo(7 / 15, 4);
+  });
+
+  it("counts achievedShare against the ROUNDED target", () => {
+    // Kill participation rounds to two decimals; counting against the raw
+    // value would claim a share for a target the player is never shown.
+    const shares = [0.312, 0.487, 0.501, 0.523, 0.544];
+    const history = Array.from({ length: 15 }, (_, i) =>
+      facts(i, { killParticipation: shares[i % shares.length] }),
+    );
+    const goal = offer(
+      focusOffersFor("pos5", history),
+      "killParticipation",
+    )?.goal;
+    const met = history.filter(
+      (f) => (f.killParticipation ?? 0) >= (goal?.target ?? 0),
+    ).length;
+    expect(goal?.basis.achievedShare).toBeCloseTo(met / 15, 4);
+  });
+
   it("carries the sample size inside the sentence, not beside it", () => {
     const history = withDeaths(Array.from({ length: 15 }, () => 5));
     const goal = offer(focusOffersFor("pos1", history, "uk"), "deaths")?.goal;
@@ -171,6 +202,31 @@ describe("focusOffersFor — a window too thin to read", () => {
     const offers = focusOffersFor("pos1", history);
     expect(offer(offers, "deaths")?.goal).toBeDefined();
     expect(offer(offers, "laningDeaths")?.unavailable?.games).toBe(3);
+  });
+});
+
+describe("a chosen goal cannot pose as a finding (SPEC-0017 §C)", () => {
+  it("does not typecheck as a GameFocus or as Report.focus", () => {
+    const chosen: ChosenFocus = {
+      text: "goal",
+      metricId: "deaths",
+      comparator: "<=",
+      target: 6,
+      chosenAt: "2026-07-29T10:00:00.000Z",
+      basis: { games: 15, achievedShare: 0.4 },
+    };
+
+    // The whole point of the type split: a goal the player picked has no
+    // insight and never can, so it must not reach anywhere that promises
+    // evidence. These lines fail to compile — remove either `@ts-expect-error`
+    // and `pnpm typecheck` goes red, which is the assertion.
+    // @ts-expect-error a ChosenFocus is missing `insightId`
+    const asFocus: GameFocus = chosen;
+    // @ts-expect-error and therefore cannot become a report's focus
+    const report: Pick<Report, "focus"> = { focus: chosen };
+
+    expect(asFocus.metricId).toBe("deaths");
+    expect(report.focus?.target).toBe(6);
   });
 });
 

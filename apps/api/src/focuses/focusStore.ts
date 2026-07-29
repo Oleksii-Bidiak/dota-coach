@@ -30,9 +30,21 @@ export const MAX_ACTIVE_FOCUSES = 1;
 export interface FocusStore {
   /** This account's active goals, oldest first — the order replacement uses. */
   listActive(steamAccountId: number): Promise<StoredFocus[]>;
-  insert(steamAccountId: number, focus: ChosenFocus): Promise<StoredFocus>;
-  /** Retires a row by id. Returns nothing: a missing row is already retired. */
-  clear(id: string): Promise<void>;
+  /**
+   * Retires whatever is over the limit and inserts the new goal — ONE
+   * operation, because it has to be atomic.
+   *
+   * It was two calls (`clear` then `insert`) and that was wrong twice over: a
+   * crash between them left the player with no active goal at all, and two
+   * simultaneous requests could both read "none active", both skip the retire,
+   * and both insert — two active goals against a limit of one, which is the
+   * exact invariant the limit exists to hold.
+   */
+  choose(
+    steamAccountId: number,
+    focus: ChosenFocus,
+    maxActive: number,
+  ): Promise<{ active: StoredFocus[]; replaced: StoredFocus[] }>;
 }
 
 export function createMemoryFocusStore(
@@ -52,22 +64,37 @@ export function createMemoryFocusStore(
           .sort((a, b) => a.chosenAt.getTime() - b.chosenAt.getTime()),
       ),
 
-    insert: (steamAccountId, focus) => {
-      const stored: StoredFocus = {
+    // Atomic by construction here: nothing awaits inside, so no other request
+    // can interleave. The Postgres adapter needs a real transaction for the
+    // same guarantee.
+    choose: (steamAccountId, focus, maxActive) => {
+      const active = rows
+        .filter(
+          (row) =>
+            row.steamAccountId === steamAccountId && row.clearedAt === null,
+        )
+        .sort((a, b) => a.chosenAt.getTime() - b.chosenAt.getTime());
+
+      const replaced = active.slice(
+        0,
+        Math.max(0, active.length + 1 - maxActive),
+      );
+      for (const row of replaced) row.clearedAt = now();
+
+      rows.push({
         id: `mem-${nextId++}`,
         steamAccountId,
         focus,
         chosenAt: now(),
         clearedAt: null,
-      };
-      rows.push(stored);
-      return Promise.resolve(stored);
-    },
-
-    clear: (id) => {
-      const row = rows.find((candidate) => candidate.id === id);
-      if (row !== undefined && row.clearedAt === null) row.clearedAt = now();
-      return Promise.resolve();
+      });
+      return Promise.resolve({
+        active: rows.filter(
+          (row) =>
+            row.steamAccountId === steamAccountId && row.clearedAt === null,
+        ),
+        replaced,
+      });
     },
   };
 }

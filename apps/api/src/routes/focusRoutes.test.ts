@@ -177,10 +177,17 @@ describe("POST /api/players/:id/focuses", () => {
   it("replaces the previous goal at the limit of one, keeping the row", async () => {
     const { app, focuses } = makeApp(historyRows(FIFTEEN));
     await choose(app, { metricId: "deaths" });
-    const { active } = (await choose(app, { metricId: "gpm" })).json();
+    const { active, replaced } = (
+      await choose(app, { metricId: "gpm" })
+    ).json();
 
     expect(active).toHaveLength(1);
     expect(active[0].metricId).toBe("gpm");
+    // The response says what it retired — at a limit of one, choosing a goal
+    // silently drops the previous one otherwise.
+    expect(replaced.map((g: { metricId: string }) => g.metricId)).toEqual([
+      "deaths",
+    ]);
     // The retired goal is history the progress block may still be judging
     // games against, so it is stamped, never deleted.
     expect(await focuses.listActive(STEAM_ID)).toHaveLength(1);

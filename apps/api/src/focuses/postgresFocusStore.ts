@@ -35,21 +35,42 @@ export function createPostgresFocusStore(
       return rows.map(toStored);
     },
 
-    async insert(steamAccountId, focus) {
-      const rows = await db
-        .insert(focusSelections)
-        .values({ steamAccountId, focus })
-        .returning();
-      return toStored(rows[0]!);
-    },
+    async choose(steamAccountId, focus, maxActive) {
+      return db.transaction(async (tx) => {
+        // FOR UPDATE, not just a read: two requests arriving together would
+        // otherwise both see "none active", both skip the retire, and both
+        // insert — leaving two active goals against a limit of one.
+        const active = await tx
+          .select()
+          .from(focusSelections)
+          .where(
+            and(
+              eq(focusSelections.steamAccountId, steamAccountId),
+              isNull(focusSelections.clearedAt),
+            ),
+          )
+          .orderBy(asc(focusSelections.chosenAt))
+          .for("update");
 
-    async clear(id) {
-      await db
-        .update(focusSelections)
-        .set({ clearedAt: new Date() })
-        .where(
-          and(eq(focusSelections.id, id), isNull(focusSelections.clearedAt)),
-        );
+        const over = Math.max(0, active.length + 1 - maxActive);
+        const replaced = active.slice(0, over);
+        for (const row of replaced) {
+          await tx
+            .update(focusSelections)
+            .set({ clearedAt: new Date() })
+            .where(eq(focusSelections.id, row.id));
+        }
+
+        const inserted = await tx
+          .insert(focusSelections)
+          .values({ steamAccountId, focus })
+          .returning();
+
+        return {
+          active: [...active.slice(over), ...inserted].map(toStored),
+          replaced: replaced.map(toStored),
+        };
+      });
     },
   };
 }

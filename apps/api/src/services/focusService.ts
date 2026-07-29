@@ -79,7 +79,7 @@ export async function chooseFocus(
   metricId: string,
   locale: Locale = "en",
   now: () => Date = () => new Date(),
-): Promise<ChosenFocus[]> {
+): Promise<{ active: ChosenFocus[]; replaced: ChosenFocus[] }> {
   const catalog = await buildFocusCatalog(
     deps,
     focuses,
@@ -89,15 +89,13 @@ export async function chooseFocus(
   const offer = catalog.offers.find((entry) => entry.metricId === metricId);
   if (offer?.goal === undefined) throw new FocusUnavailableError(metricId);
 
-  const active = await focuses.listActive(steamAccountId);
-  const over = active.length + 1 - MAX_ACTIVE_FOCUSES;
-  for (const retired of active.slice(0, Math.max(0, over))) {
-    await focuses.clear(retired.id);
-  }
-
-  await focuses.insert(
+  const result = await focuses.choose(
     steamAccountId,
     chooseGoal(offer.goal, now().toISOString()),
+    MAX_ACTIVE_FOCUSES,
   );
-  return (await focuses.listActive(steamAccountId)).map((row) => row.focus);
+  return {
+    active: result.active.map((row) => row.focus),
+    replaced: result.replaced.map((row) => row.focus),
+  };
 }

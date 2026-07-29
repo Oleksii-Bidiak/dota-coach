@@ -58,7 +58,10 @@ const renderCatalog = () =>
 
 beforeEach(() => {
   vi.mocked(api.fetchFocusCatalog).mockResolvedValue(catalog());
-  vi.mocked(api.chooseFocus).mockResolvedValue([chosen()]);
+  vi.mocked(api.chooseFocus).mockResolvedValue({
+    active: [chosen()],
+    replaced: [],
+  });
 });
 
 describe("FocusCatalog — query states", () => {

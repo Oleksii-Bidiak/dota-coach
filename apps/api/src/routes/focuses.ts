@@ -75,14 +75,16 @@ export function registerFocusRoutes(
       if (body === undefined) return reply;
 
       try {
-        const active = await chooseFocus(
+        // `replaced` is part of the answer, not decoration: at a limit of one
+        // choosing a goal silently retires the previous one, and a response
+        // that did not say so would leave the client guessing what happened.
+        return await chooseFocus(
           { ...deps, warn: (message) => request.log.warn(message) },
           focuses,
           params.steamAccountId,
           body.metricId,
           query.locale ?? DEFAULT_LOCALE,
         );
-        return { active };
       } catch (error) {
         if (!(error instanceof FocusUnavailableError)) throw error;
         // The UI can be stale or edited; the server decides what is offerable.
