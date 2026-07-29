@@ -102,10 +102,15 @@ const budget = createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET);
  * caller who does not have a spec behind them.
  */
 async function replaceMatch(matchId: number, raw: unknown): Promise<void> {
+  const fetchedAt = new Date();
   await db
     .insert(matches)
-    .values({ matchId, raw })
-    .onConflictDoUpdate({ target: matches.matchId, set: { raw } });
+    .values({ matchId, raw, fetchedAt })
+    // `fetchedAt` too, and the first version forgot it: rows carried today's
+    // payload while claiming they were fetched two weeks ago. A cache row that
+    // lies about its own age is worse than a stale one, because everything
+    // downstream reasons about staleness from that column.
+    .onConflictDoUpdate({ target: matches.matchId, set: { raw, fetchedAt } });
 }
 
 try {

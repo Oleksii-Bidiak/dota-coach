@@ -1,6 +1,6 @@
 # Spec: STRATZ match query v2 + one corpus refetch
 
-- **Status:** draft
+- **Status:** implemented 2026-07-29 — deviations and measurements recorded inline
 - **Owner:** wave 5 track A, on `develop` — **no worktree may be live during the
   refetch**, and nothing else may spend vendor calls while it runs
 - **Related:** ADR-0006 (immutable match cache — the reason this is once-only),
@@ -291,6 +291,48 @@ requires:** `report:candidates` over the mixed corpus (71% v2, 29% v1) returns
 map" holding: the payload tripled, the mapper reads a mixed corpus without
 noticing, and no report moved.
 
+### The refetch DID change reports, and that is the finding
+
+The spec predicted identity: no detector reads a new field, so nothing may
+move. On the mixed corpus that held exactly. **On the completed corpus it did
+not**, and the same numbers came back twice, so it is real:
+
+|                              | Before | After    |
+| ---------------------------- | ------ | -------- |
+| `ROLE_UNRESOLVED`            | 192    | **191**  |
+| §1 death-attribution lessons | 111    | **114**  |
+| §3 comparison lessons        | 210    | **211**  |
+| farm                         | 163    | **164**  |
+| `macro.rotations`            | 434    | **448**  |
+| observation-only             | 1058   | **1056** |
+
+Two causes, both about the VENDOR's data rather than our code:
+
+1. **41 rows were cached on 2026-07-12 — the day before `attacker` entered the
+   query.** They carried death events with no killer identity, ADR-0006 never
+   re-fetched them, and every death-attribution feature has been silently blind
+   on them ever since. `progressService.ts` documents the gap; nobody could
+   close it without exactly this refetch. That is where +3 §1 lessons and +14
+   rotations came from.
+2. **One match STRATZ had not parsed when we first cached it is parsed now.**
+
+**This qualifies ADR-0006 in a way worth stating plainly: a finished match is
+immutable, but the VENDOR'S DATA ABOUT IT IS NOT.** It gains a parse; it gains
+fields we did not ask for last time. "Fetch once and never again" is a quota
+policy that was silently doing duty as a correctness assumption, and the
+difference has been costing us 41 matches' worth of death attribution.
+
+The golden-set merge is the other half of the same evidence, from the opposite
+direction: **12 cases, 0 conflicts** — nothing that existed changed value. Data
+appears; it does not mutate.
+
+**A defect of mine the same check surfaced:** `replaceMatch` updated `raw` and
+not `fetched_at`, so 2398 rows carried a 2026-07-29 payload while claiming they
+were fetched between 07-12 and 07-28. Fixed for any future run. The existing
+rows still carry the wrong dates — nothing reads `matches.fetched_at` today
+(only `benchmarks` has a staleness window), so it is cosmetic, but a feature
+that ever does must not trust those rows.
+
 **Two bugs the first runs found, both mine, both the same shape** — a rule
 written in one place and not applied in the next:
 
@@ -346,8 +388,8 @@ payloads would have swapped rich frozen data for thinner fresh data.
 - [x] `pnpm eval` after the merge produces the same 12 reports as before it — no
       detector reads a new field yet, so nothing moved. PASS, 0 hard fails.
 - [x] `pnpm report:candidates` reports the same detector counts as before,
-      **twice in a row** (RUNBOOK §4: one run is not a measurement). Taken on
-      the mixed corpus at 71% v2; to be repeated once the refetch completes.
+      **twice in a row** (RUNBOOK §4: one run is not a measurement) — but they are
+      NOT the same as before, and the delta is the finding. See below.
 - [x] The `ROLE_UNRESOLVED` count is re-measured and recorded: it does not
       improve, and cannot — 192 of 192 are unparsed, not unlabelled.
 
