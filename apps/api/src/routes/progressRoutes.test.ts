@@ -1,11 +1,12 @@
 import { createMemorySessionStore } from "../auth/sessionStore";
-import type { LlmCoach, Report } from "@dotacoach/core";
+import { DELTA_WINDOW, type LlmCoach, type Report } from "@dotacoach/core";
 import type { DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app";
 import { benchmarkPayload } from "../testing/benchmarkFixtures";
 import { createMemoryVendorCache } from "../cache/vendorCache";
+import { PROGRESS_HISTORY_GAMES } from "../services/progressService";
 
 const STEAM_ID = 111;
 const T0 = 1_750_000_000;
@@ -175,7 +176,8 @@ function makeApp(data: Scenario, llm?: LlmCoach) {
         data.history.slice(page.skip, page.skip + page.take),
     ),
   };
-  const app = buildApp({ sessions,
+  const app = buildApp({
+    sessions,
     deps: { dotaClient: client, cache: createMemoryVendorCache(), llm },
   });
   return { app, client };
@@ -345,13 +347,21 @@ describe("GET /api/players/:steamAccountId/progress", () => {
     );
   });
 
+  it("pages enough history to fill both delta windows", async () => {
+    // What makes the ≥15-game window free: two full windows fit inside the
+    // page the progress view already fetches. Raise DELTA_WINDOW past 20 and
+    // this fails rather than the deltas quietly never computing.
+    expect(PROGRESS_HISTORY_GAMES).toBeGreaterThanOrEqual(DELTA_WINDOW * 2);
+  });
+
   it("computes stat deltas once both windows are full", async () => {
-    // 21 games: the 10 oldest at 8 deaths, the 10 newest at 4.
+    // Two full windows: the older half at 8 deaths, the newer half at 4.
+    const games = DELTA_WINDOW * 2;
     const deaths = [
-      ...Array.from({ length: 10 }, () => 8),
-      ...Array.from({ length: 10 }, () => 4),
+      ...Array.from({ length: DELTA_WINDOW }, () => 8),
+      ...Array.from({ length: DELTA_WINDOW }, () => 4),
     ];
-    const { app } = makeApp(scenario(20, deaths));
+    const { app } = makeApp(scenario(games, deaths));
 
     const { progress } = (await getProgress(app)).json();
     const deathsDelta = progress.statDeltas.find(
@@ -361,8 +371,8 @@ describe("GET /api/players/:steamAccountId/progress", () => {
       recentMedian: 4,
       priorMedian: 8,
       delta: -4,
-      sampleRecent: 10,
-      samplePrior: 10,
+      sampleRecent: DELTA_WINDOW,
+      samplePrior: DELTA_WINDOW,
     });
   });
 });

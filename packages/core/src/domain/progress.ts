@@ -15,8 +15,17 @@ export const FOCUS_MIN_GAMES = 5;
 /** Share of games that must satisfy the focus for a "holding" verdict. */
 export const FOCUS_HOLD_RATE = 0.6;
 
-/** Stat deltas compare the last N ranked games against the N before them. */
-export const DELTA_WINDOW = 10;
+/**
+ * Stat deltas compare the last N ranked games against the N before them.
+ *
+ * 15, not 10, since 2026-07-29: this IS a cross-match comparison, so the ≥15
+ * window in `.claude/rules/analysis-quality.md` applies to it — unlike
+ * {@link DEATH_PATTERN_MIN_GAMES}, which compares nothing and carries a written
+ * carve-out. Two full windows need 30 games, inside the 40 the progress view
+ * already pages, so the stricter bar costs zero vendor calls; it buys accuracy
+ * with silence on accounts between 20 and 29 stored games.
+ */
+export const DELTA_WINDOW = 15;
 
 /**
  * Metrics the delta block tracks (v1). Each one is derivable from stored

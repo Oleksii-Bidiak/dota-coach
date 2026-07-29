@@ -48,13 +48,6 @@ not waiting on a decision — it is waiting on the deploy.
       best/worst framing for something that survives the control. Not a code
       change until the founder picks one; the findings themselves stay honest
       because every one is phrased as a correlate.
-- [ ] **`DELTA_WINDOW = 10` breaks the ≥15-game rule** (found while tracing
-      progress depth, 2026-07-29). `.claude/rules/analysis-quality.md` requires
-      ≥15 games for a cross-match comparison; the neighbouring
-      `DEATH_PATTERN_MIN_GAMES = 10` carries an explicit written carve-out for
-      that rule and stat deltas carry none. Raising it to 15 needs 30 games,
-      inside the 40 `PROGRESS_HISTORY_GAMES` already fetches, so it costs zero
-      vendor calls. Founder decision: raise the constant, or write the carve-out.
 - [ ] **Per-IP rate limit on `/api/auth/steam/return`** (SPEC-0012 open item,
       P0-coupled). Every local gate on that route is attacker-writable, so
       cheap-reject makes a hostile request cheap for STEAM, not for us. The
@@ -195,7 +188,7 @@ probe:stratz-stats`, which says whether they exist at all.
       to 40 calls, keeps the report identical); keep it purely as cache warming
       for reports/progress and say so in the code; or give the period report a
       factor that actually uses the depth. Measure first with `pnpm
-    period:sweep` — it runs the real `generatePeriodReport` offline.
+period:sweep` — it runs the real `generatePeriodReport` offline.
 - [ ] **Curriculum topics — the other nine** (follow-up to SPEC-0016): the
       shell, the router and the tower-mechanics topic shipped; the remaining
       nine SKILL-CATALOG §6 topics are a CONTENT track, exactly like matchup
@@ -249,6 +242,26 @@ probe:stratz-stats`, which says whether they exist at all.
 
 ## Done
 
+- [x] **`DELTA_WINDOW` 10 → 15** (SPEC-0006 amended in the same commit) —
+      founder decision 2026-07-29: raise the constant rather than write a
+      carve-out. Stat deltas ARE a cross-match comparison, so the ≥15-game rule
+      applies; `DEATH_PATTERN_MIN_GAMES = 10` stays where it is because it
+      compares nothing and says so in a comment. Zero vendor calls (30 games fit
+      inside the 40 already paged); the cost is silence on accounts with 20–29
+      stored games. Two pins added so neither half can drift back: the ≥15 rule
+      in core, and `PROGRESS_HISTORY_GAMES >= DELTA_WINDOW * 2` in the API —
+      both mutation-checked, the second one because raising N past 20 would
+      otherwise make the deltas silently never compute.
+- [x] **`matches.fetched_at` corrected on all 2398 corpus rows** — founder
+      authorised the bulk UPDATE 2026-07-29. The SPEC-0022 refetch rewrote
+      `raw` and left the timestamp, so every row claimed to have been fetched
+      days before its own payload. Set to `2026-07-29 12:12:50+00`, the moment
+      commit `026a838` fixed the write path — before it the refetch was a no-op
+      against `onConflictDoNothing`, so no row's current payload can predate it.
+      A lower bound on purpose: erring early means a future staleness check
+      refetches, never that it trusts a payload as fresher than it is. Backup
+      taken first (`backups/dotacoach-2026-07-29T17-04-06.sql.gz`); the script
+      already sets the column correctly for future runs.
 - [x] **STRATZ match query v2 + one corpus refetch** (SPEC-0022, `4918175` + `9b0130e` + `026a838` + `bd10561` + `7039d20` + `fd5f64d`) — wave 5 track A.
       The inventory is now complete: 56 fields on the match type and 55 on the
       player type against the 7 and 16 we selected. **The rule moved**, with

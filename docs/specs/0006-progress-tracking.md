@@ -120,11 +120,23 @@ failure. The games left out are named in `dataCoverage`.]_
 - Core pure function `computeStatDeltas(history, metricIds)`: for each
   tracked metric (v1: `deaths`, `csAtTen`, `killParticipation` — the
   metrics detectors already compute from stored data), compare the last
-  **N = 10** ranked games vs the **10 before them** (windows too short →
+  **N = 15** ranked games vs the **15 before them** (windows too short →
   metric omitted, never padded).
+  _[amended 2026-07-29: N was 10 and should not have been. `.claude/rules/`
+  `analysis-quality.md` mandates ≥15 games for a cross-match comparison, and
+  this is one — the neighbouring `DEATH_PATTERN_MIN_GAMES = 10` is allowed to
+  be lower only because it compares nothing between windows and carries a
+  written carve-out saying so; stat deltas had no such carve-out and no
+  argument for one. Two full windows need 30 games, which fit inside the 40
+  `PROGRESS_HISTORY_GAMES` already pages, so the correction costs zero vendor
+  calls. What it costs instead is silence: an account with 20–29 stored ranked
+  games now gets no deltas where it used to get a comparison built on 10 games
+  a side. That is the intended trade. Both halves are pinned by tests — the
+  ≥15 rule in core, and `PROGRESS_HISTORY_GAMES >= DELTA_WINDOW * 2` in the
+  API, so raising N past 20 fails loudly instead of silently never computing.]_
 - Output per metric: `{ metricId, recentMedian, priorMedian, delta, sampleRecent, samplePrior }`.
 - **Phrasing rules (rubric-checked):** sample sizes always shown ("останні
-  10 vs попередні 10"); direction language only — "став помирати менше:
+  15 vs попередні 15"); direction language only — "став помирати менше:
   медіана 7 → 5" — no causal claims ("завдяки фокусу" is banned; if a focus
   existed in the window the UI may show both facts side by side and let the
   user connect them); regression-to-mean caution applies (SPEC-0002 rules).

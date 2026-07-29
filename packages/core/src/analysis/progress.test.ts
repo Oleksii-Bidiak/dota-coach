@@ -85,10 +85,11 @@ describe("computeFocusProgress", () => {
       makeFacts(-5, { deaths: 12 }),
       makeFacts(0, { deaths: 12 }), // the focus report's own match
     ];
-    const progress = computeFocusProgress(deathsFocus, { afterMatchId: FOCUS_MATCH_ID }, [
-      ...earlier,
-      ...history([1, 2, 3, 4, 5, 6]),
-    ]);
+    const progress = computeFocusProgress(
+      deathsFocus,
+      { afterMatchId: FOCUS_MATCH_ID },
+      [...earlier, ...history([1, 2, 3, 4, 5, 6])],
+    );
     expect(progress.gamesConsidered).toBe(6);
     expect(progress.gamesHit).toBe(5);
   });
@@ -107,7 +108,11 @@ describe("computeFocusProgress", () => {
       ),
       makeFacts(6), // never enriched — no laningDeaths
     ];
-    const progress = computeFocusProgress(focus, { afterMatchId: FOCUS_MATCH_ID }, facts);
+    const progress = computeFocusProgress(
+      focus,
+      { afterMatchId: FOCUS_MATCH_ID },
+      facts,
+    );
     expect(progress.gamesConsidered).toBe(5);
     expect(progress.gamesHit).toBe(4);
     expect(progress.verdict).toBe("holding");
@@ -135,7 +140,11 @@ describe("computeFocusProgress", () => {
 
   it("is deterministic across runs", () => {
     const facts = history([3, 5, 8, 4, 9, 5]);
-    const first = computeFocusProgress(deathsFocus, { afterMatchId: FOCUS_MATCH_ID }, facts);
+    const first = computeFocusProgress(
+      deathsFocus,
+      { afterMatchId: FOCUS_MATCH_ID },
+      facts,
+    );
     const second = computeFocusProgress(
       deathsFocus,
       { afterMatchId: FOCUS_MATCH_ID },
@@ -145,44 +154,59 @@ describe("computeFocusProgress", () => {
   });
 });
 
-describe("computeStatDeltas", () => {
-  /** 20 games, newest last: deaths improve 7 → 5, cs@10 present throughout. */
-  function twentyGames(): MatchFacts[] {
-    const prior = [7, 8, 6, 7, 9, 7, 6, 7, 8, 7]; // median 7
-    const recent = [5, 4, 6, 5, 5, 3, 5, 6, 4, 5]; // median 5
-    return [...prior, ...recent].map((deaths, i) =>
-      makeFacts(i + 1, { deaths, lastHitsAtTen: 40 + i }),
-    );
-  }
+/**
+ * Two full delta windows, newest last: deaths improve 7 → 5, cs@10 present
+ * throughout. Sized from the constant so raising the window is a one-line
+ * change; the 6/7/8 and 4/5/6 cycles hold their medians at any window size.
+ */
+function twoFullWindows(): MatchFacts[] {
+  const cycle = (around: number) =>
+    Array.from({ length: DELTA_WINDOW }, (_, i) => around + ((i % 3) - 1));
+  return [...cycle(7), ...cycle(5)].map((deaths, i) =>
+    makeFacts(i + 1, { deaths, lastHitsAtTen: 40 + i }),
+  );
+}
 
-  it("compares the last 10 games with the 10 before them, with sample sizes", () => {
-    const deltas = computeStatDeltas(twentyGames());
+describe("computeStatDeltas", () => {
+  it("compares windows of at least 15 games (analysis-quality rule)", () => {
+    // The rule mandates ≥15 games for a cross-match COMPARISON, and stat
+    // deltas are one. Lowering this is a rule change, not a tuning knob:
+    // DEATH_PATTERN_MIN_GAMES sits at 10 only because it compares nothing and
+    // carries a written carve-out for exactly that reason.
+    expect(DELTA_WINDOW).toBeGreaterThanOrEqual(15);
+  });
+
+  it("compares the last N games with the N before them, with sample sizes", () => {
+    const deltas = computeStatDeltas(twoFullWindows());
     const deaths = deltas.find((d) => d.metricId === "deaths");
     expect(deaths).toEqual({
       metricId: "deaths",
       recentMedian: 5,
       priorMedian: 7,
       delta: -2,
-      sampleRecent: 10,
-      samplePrior: 10,
+      sampleRecent: DELTA_WINDOW,
+      samplePrior: DELTA_WINDOW,
     });
     const cs = deltas.find((d) => d.metricId === "csAtTen");
-    expect(cs?.sampleRecent).toBe(10);
-    expect(cs?.delta).toBe(10);
+    expect(cs?.sampleRecent).toBe(DELTA_WINDOW);
+    // cs@10 climbs by 1 per game, so the two window medians sit N apart.
+    expect(cs?.delta).toBe(DELTA_WINDOW);
     // killParticipation is never enriched in this fixture → omitted, not zero.
     expect(deltas.some((d) => d.metricId === "killParticipation")).toBe(false);
   });
 
   it("omits every metric when the prior window is short — never pads", () => {
-    const twelve = twentyGames().slice(-12);
-    expect(twelve).toHaveLength(DELTA_WINDOW + 2);
-    expect(computeStatDeltas(twelve)).toEqual([]);
+    const short = twoFullWindows().slice(-(DELTA_WINDOW + 2));
+    expect(short).toHaveLength(DELTA_WINDOW + 2);
+    expect(computeStatDeltas(short)).toEqual([]);
   });
 
   it("omits a metric present on fewer than half the games in a window", () => {
-    const facts = twentyGames().map((f, i) =>
-      // cs@10 on only 4 of the 10 recent games.
-      i >= DELTA_WINDOW && i < DELTA_WINDOW + 6
+    // One more than half of the recent window loses cs@10, which is exactly
+    // what the "present on at least half" bar must reject.
+    const stripped = Math.floor(DELTA_WINDOW / 2) + 1;
+    const facts = twoFullWindows().map((f, i) =>
+      i >= DELTA_WINDOW && i < DELTA_WINDOW + stripped
         ? { ...f, lastHitsAtTen: undefined }
         : f,
     );
@@ -204,11 +228,7 @@ describe("progress phrasing (statistical hygiene)", () => {
       { afterMatchId: FOCUS_MATCH_ID },
       history([3, 4]),
     );
-    const deltas = computeStatDeltas(
-      [7, 8, 6, 7, 9, 7, 6, 7, 8, 7, 5, 4, 6, 5, 5, 3, 5, 6, 4, 5].map(
-        (deaths, i) => makeFacts(i + 1, { deaths }),
-      ),
-    );
+    const deltas = computeStatDeltas(twoFullWindows());
     return [
       describeFocusProgress(holding),
       describeFocusProgress(thin),
@@ -297,11 +317,7 @@ describe("SPEC-0007 — Ukrainian progress phrasing", () => {
   });
 
   it("renders stat deltas in Ukrainian without causal connectives", () => {
-    const deltas = computeStatDeltas(
-      [7, 8, 6, 7, 9, 7, 6, 7, 8, 7, 5, 4, 6, 5, 5, 3, 5, 6, 4, 5].map(
-        (deaths, i) => makeFacts(i + 1, { deaths }),
-      ),
-    );
+    const deltas = computeStatDeltas(twoFullWindows());
     expect(deltas.length).toBeGreaterThan(0);
     for (const delta of deltas) {
       const line = describeStatDelta(delta, "uk");
