@@ -270,11 +270,11 @@ spent 3 calls doing so, and lost nothing. Re-running resumes from the data.
 **Two bugs the first runs found, both mine, both the same shape** — a rule
 written in one place and not applied in the next:
 
-1. The refetch wrote through , which is 
+1. The refetch wrote through `putMatch`, which is `onConflictDoNothing`
    (ADR-0006). 200 calls reported success and changed nothing. The script now
    verifies the FIRST row reads back with the marker and aborts otherwise, so
    that class of bug costs one call.
-2.  threw on the vendor’s HTML error page and killed the run
+2. `response.json()` threw on the vendor's HTML error page and killed the run
    at ~900. The defensive parse it needed already existed in the probe.
 
 ### E. The golden set — additive, not a re-freeze
