@@ -44,8 +44,14 @@ and named as such — never as MMR deltas.
   profile-URL forms and converts — Steam32 = Steam64 − 76561197960265728),
   optional `historySize` (default 200, max 500 most recent ranked matches).
 - **Flow:** user requests period analysis → API ensures history summaries are
-  ingested (cache-first) → core selects windows and computes factor deltas →
-  `PeriodReport` returned and rendered.
+  ingested (cache-first) → core selects the windows → the API deep-fetches the
+  payload of the **window matches only** and merges the metrics the summary row
+  does not carry (cs@10, kill participation) → core recomputes the factors over
+  the enriched facts → `PeriodReport` returned and rendered. Window choice
+  reads only win/loss order, so enriching cannot move the windows between the
+  two passes. _[the two passes and their window-only scope were implicit in
+  "Data & dependencies" until 2026-07-29; factor 5's amendment turns on this
+  detail, so it belongs here]_
 - **Output — `PeriodReport`:**
   - `windows`: best and worst, each with date range, games count, winrate,
     and a bracket when resolvable (omitted otherwise). _[implemented as:_ the
@@ -87,20 +93,27 @@ and named as such — never as MMR deltas.
 4. Party vs solo share — only if the data source exposes it (verify live;
    otherwise dropped, see `dataCoverage`).
 5. Performance vs the player's own history median: GPM, CS@10, deaths,
-   kill participation. _[amended 2026-07-29:_ a metric joins this comparison
-   only when it is present on at least half of **each window and of the
-   history between them**; the insight names the games its median was computed
-   over; a metric that clears the window bars but not the history bar is named
-   in `dataCoverage` instead. Why: CS@10 and kill participation come from the
-   deep payload, which is fetched for the **two windows only** (see "Flow"), so
-   their "history median" was the median of the best and worst stretches by
-   construction — at the default 200-game history, ~40 games out of 200, and
-   the two most extreme ones. A per-window bar alone does not catch it: at a
-   60-game history the two windows are 40 of the 60 games, so any
-   share-of-the-whole-history rule passes at exactly the sizes where the bias
-   is largest per game. Consequence to keep in view: at any history where the
-   windows do not cover it, the deep enrichment in `periodService` no longer
-   feeds any period finding._]
+   kill participation. _[amended 2026-07-29:_ a metric joins this factor only
+   when it is present on at least half of **each window and of the history
+   between them**; the insight names the games its median was computed over.
+   A metric that clears the window bars but not the between-games bar is
+   dropped from the finding **entirely** — both window values and the history
+   figure — and named in `dataCoverage` instead; a factor whose title is
+   "performance vs your own median" has nothing to say about a metric with no
+   median. Why: CS@10 and kill participation come from the deep payload, which
+   is fetched for the **two windows only** (see "Flow"), so their "history
+   median" was the median of the best and worst stretches by construction — at
+   the default 200-game history, ~40 games out of 200, and the two most extreme
+   ones. A per-window bar alone does not catch it: at a 60-game history the two
+   windows are 40 of the 60 games, so any share-of-the-whole-history rule passes
+   at exactly the sizes where the bias is largest per game. **Consequence, and
+   it is the normal case rather than an edge one:** `periodService` never
+   enriches a between-game, so at every `historySize` where the windows leave a
+   gap — which is all of them above the 30–40 minimum — CS@10 and kill
+   participation can no longer reach this factor at all, and the up-to-40 deep
+   calls a cold period report spends feed no period finding (`laningDeaths` was
+   never read here either). Whether that enrichment stays is a separate
+   decision, tracked in BACKLOG._]_
 6. Game-duration distribution (median + share of games >45 min).
 
 Statistical hygiene (per `analysis-quality` rule): windows ≥15 games (target
@@ -123,10 +136,12 @@ to the mean and matchmaking pull make causal claims dishonest).
 - [x] Given a fixture missing a factor's data (no party flag), that factor is
       absent from findings and named in `dataCoverage`. (stripped-fixture test)
       _(verified: core "degraded data" suite)_
-- [x] A performance metric present **only inside the two windows** produces no
-      "vs history" comparison and is named in `dataCoverage`; the same metric
-      present across the history does produce one; when the two windows cover
-      the whole history it is kept, because then the windows are the history.
+- [x] A performance metric present **only inside the two windows** is absent
+      from the performance finding altogether — no window values, no history
+      median — and is named in `dataCoverage`; the same metric present across
+      the history does appear, and its insight quotes the median over the whole
+      history rather than over the windows; when the two windows cover the whole
+      history it is kept, because then the windows are the history.
       _(added 2026-07-29 — verified: core "the performance baseline is history,
       not the windows" suite. Mutation-checked case by case: the drop case is
       the one that fails on a straight revert of the fix; the two keep cases
