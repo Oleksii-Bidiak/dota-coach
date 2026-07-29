@@ -19,6 +19,9 @@ export {
   mapStratzMatchFacts,
   mapStratzRecentMatches,
 } from "./stratz/map";
+// The query text itself, so the SPEC-0022 probe can measure what is actually
+// sent rather than a second copy of it that would drift.
+export { MATCH_FOR_REPORT_QUERY } from "./stratz/queries";
 export {
   createOpenDotaClient,
   isUsableRankedMatch,

@@ -136,9 +136,13 @@ from the other side:
 **`leaverStatus` surviving on unparsed matches is the good news in this table** —
 the data-quality gate works exactly where the data is worst.
 
-**Payload: 44 KB on a parsed match** against the 25 KB baseline — **×1.8**, not
-the fivefold this spec budgeted for. Corpus estimate drops from 150–250 MB to
-**~68 MB**.
+**Payload: 77 KB on a parsed match** against the 25 KB baseline — **×3.1**. An
+earlier figure of 44 KB in this spec was measured on the probe CANDIDATE, which
+carried one lane of laneReport and one inventory slot; the shipped query carries
+all six lanes and the full inventory. Corpus, weighting the 192 unparsed matches
+at ~17 KB each: **~105 MB** — still well under the 150–250 MB first budgeted,
+and the difference between the two numbers is why the probe now sends the
+SHIPPED query rather than a copy of it.
 
 ### B. The widened query
 
@@ -296,9 +300,9 @@ match?".
 - STRATZ `MATCH_FOR_REPORT_QUERY` only. No new vendor, no OpenDota (ADR-0012).
 - `matches.raw` rows are rewritten in place; **no migration** — the column is
   already `jsonb`.
-- Storage: from ~38 MB to **~68 MB** — measured on the probe, 44 KB per parsed
-  match against a 25 KB baseline. The 150–250 MB this spec first budgeted for
-  assumed a fivefold widening; the real figure is 1.8×.
+- Storage: from ~38 MB to **~105 MB** — measured on the shipped query, 77 KB per
+  parsed match against a 25 KB baseline (×3.1). The 150–250 MB first budgeted
+  for assumed a fivefold widening.
 
 ## Cost
 

@@ -27,8 +27,14 @@
  */
 import { parseArgs } from "node:util";
 
+import { MATCH_FOR_REPORT_QUERY } from "@dotacoach/dota-client";
+
 import { eq } from "drizzle-orm";
 
+import {
+  createBudgetedFetch,
+  createPostgresCallBudget,
+} from "../budget/callBudget";
 import { createDb } from "../db";
 import { corpusLabels, matches } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
@@ -38,132 +44,14 @@ const SAMPLE_SIZE = 10;
 const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
 
 /**
- * The CANDIDATE query (SPEC-0022 §B). Not the shipped one — that is written
- * after this probe reports, with the empty fields removed. Keeping it here
- * rather than in `queries.ts` keeps the shipped query honest: nothing enters it
- * unmeasured.
+ * The probe sends the SHIPPED query, not a copy of it.
+ *
+ * It began as a separate candidate so that nothing entered the real query
+ * unmeasured. That job is done: the measurement happened, three fields were
+ * dropped, and the survivors are in `MATCH_FOR_REPORT_QUERY`. Keeping a second
+ * copy here would only guarantee the two drift — and then the probe would be
+ * reporting fill rates for a query nobody sends.
  */
-const CANDIDATE_QUERY = /* GraphQL */ `
-  query ProbeMatchV2($matchId: Long!) {
-    match(id: $matchId) {
-      id
-      gameVersionId
-      endDateTime
-      firstBloodTime
-      gameMode
-      regionId
-      numHumanPlayers
-      bracket
-      rank
-      averageRank
-      actualRank
-      averageImp
-      analysisOutcome
-      towerStatusRadiant
-      towerStatusDire
-      barracksStatusRadiant
-      barracksStatusDire
-      topLaneOutcome
-      midLaneOutcome
-      bottomLaneOutcome
-      radiantNetworthLeads
-      radiantExperienceLeads
-      radiantKills
-      direKills
-      pickBans {
-        isPick
-        heroId
-        order
-        bannedHeroId
-        isRadiant
-        playerIndex
-        wasBannedSuccessfully
-        isCaptain
-        baseWinRate
-        adjustedWinRate
-      }
-      towerDeaths {
-        time
-        npcId
-        isRadiant
-        attacker
-      }
-      towerStatus {
-        towers {
-          npcId
-          hp
-        }
-      }
-      laneReport {
-        radiant {
-          midLane {
-            meleeCount
-            rangeCount
-            siegeCount
-            denyCount
-            neutralCount
-          }
-        }
-      }
-      players {
-        steamAccountId
-        position
-        lane
-        role
-        roleBasic
-        leaverStatus
-        level
-        gold
-        goldSpent
-        heroHealing
-        isRandom
-        award
-        behavior
-        playerSlot
-        invisibleSeconds
-        intentionalFeeding
-        streakPrediction
-        item0Id
-        neutral0Id
-        gameVersionId
-        stats {
-          deniesPerMinute
-          goldPerMinute
-          networthPerMinute
-          experiencePerMinute
-          actionsPerMinute
-          campStack
-          itemPurchases {
-            time
-            itemId
-          }
-          killEvents {
-            time
-            target
-            byAbility
-            byItem
-            gold
-            xp
-            positionX
-            positionY
-            assist
-            isSolo
-            isGank
-            isInvisible
-            isSmoke
-            isTpRecently
-          }
-          wardDestruction {
-            time
-            gold
-            experience
-            isWard
-          }
-        }
-      }
-    }
-  }
-`;
 
 /** Every field the probe reports a fill rate for, addressed from the match root. */
 const MATCH_FIELDS = [
@@ -326,8 +214,26 @@ function selectSample(rows: { matchId: number; raw: unknown }[]): {
   return { unresolved, resolved, unresolvedAndUnparsed };
 }
 
+/**
+ * Every call this script makes is registered against the daily budget, because
+ * a script that spends vendor calls the counter cannot see makes
+ * `pnpm corpus:stats` lie about the day. (It did, on the first run of this
+ * probe: ten calls went out and the day showed none.)
+ *
+ * With `--match` and no database there is nothing to register against; the run
+ * is then bounded by the ids you typed, which is its own limit.
+ */
+const spend: typeof fetch =
+  db === undefined
+    ? fetch
+    : createBudgetedFetch(
+        fetch,
+        createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET),
+        "stratz",
+      );
+
 async function fetchMatch(matchId: number): Promise<unknown> {
-  const response = await fetch(STRATZ_GRAPHQL_URL, {
+  const response = await spend(STRATZ_GRAPHQL_URL, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -336,7 +242,7 @@ async function fetchMatch(matchId: number): Promise<unknown> {
       "user-agent": "STRATZ_API",
     },
     body: JSON.stringify({
-      query: CANDIDATE_QUERY,
+      query: MATCH_FOR_REPORT_QUERY,
       variables: { matchId },
     }),
   });

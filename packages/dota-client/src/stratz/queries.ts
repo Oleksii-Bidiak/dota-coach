@@ -32,7 +32,24 @@ export const RECENT_RANKED_MATCHES_QUERY = /* GraphQL */ `
   }
 `;
 
-/** One match with the per-player numbers the analyzer consumes. */
+/**
+ * One match, v2 (SPEC-0022). Widened once, deliberately, because a call fetches
+ * a MATCH and not a field: selecting forty fields costs the same quota as four,
+ * while a field left out costs a full re-fetch of every cached row.
+ *
+ * So this takes everything that is cheap and about the game, and `map.ts` still
+ * maps only what a shipped spec consumes. An unmapped field sitting in the raw
+ * jsonb cache is not dead code — an unmapped field in `packages/core` would be.
+ *
+ * Measured on ten real matches before shipping: 44 KB/match against the 25 KB
+ * this replaced, and every field below carried data on a parsed match.
+ * `averageRank` (null 10/10), `actualRank` (identical to `rank` 10/10) and
+ * `streakPrediction` (9%) were dropped by that probe.
+ *
+ * NOT here, and not by oversight: `chatEvents` and `spectators` are other
+ * people's data with no coaching use, and `playbackData` is 791 KB/match and
+ * perishable (ADR-0013). See SPEC-0022 for each exclusion's reason.
+ */
 export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
   query MatchForReport($matchId: Long!) {
     match(id: $matchId) {
@@ -40,14 +57,123 @@ export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
       didRadiantWin
       durationSeconds
       startDateTime
+      endDateTime
       lobbyType
+      gameMode
       rank
+      bracket
+      regionId
+      numHumanPlayers
+      firstBloodTime
+      averageImp
+      analysisOutcome
+      # The patch. SPEC-0020 (patch-aware benchmarks and curriculum content)
+      # cannot exist without it, and the product has no patch dimension today.
+      gameVersionId
+      towerStatusRadiant
+      towerStatusDire
+      barracksStatusRadiant
+      barracksStatusDire
+      topLaneOutcome
+      midLaneOutcome
+      bottomLaneOutcome
+      radiantNetworthLeads
+      radiantExperienceLeads
+      radiantKills
+      direKills
+      # Draft order, ~24 rows of scalars. The one thing here that opens a stage
+      # of the game the product has never touched.
+      pickBans {
+        isPick
+        heroId
+        order
+        bannedHeroId
+        isRadiant
+        playerIndex
+        wasBannedSuccessfully
+        isCaptain
+        baseWinRate
+        adjustedWinRate
+      }
+      # When each tower fell and to whom, ≤22 rows. The bitmasks above are
+      # end-state only and can never express either.
+      towerDeaths {
+        time
+        npcId
+        isRadiant
+        attacker
+      }
+      towerStatus {
+        towers {
+          npcId
+          hp
+        }
+      }
+      # Per-lane creep kills and DENIES by creep type — the product has lane
+      # last-hits and no denies at all. 30 scalars, fixed.
+      laneReport {
+        radiant {
+          midLane {
+            meleeCount
+            rangeCount
+            siegeCount
+            denyCount
+            neutralCount
+          }
+          offLane {
+            meleeCount
+            rangeCount
+            siegeCount
+            denyCount
+            neutralCount
+          }
+          safeLane {
+            meleeCount
+            rangeCount
+            siegeCount
+            denyCount
+            neutralCount
+          }
+        }
+        dire {
+          midLane {
+            meleeCount
+            rangeCount
+            siegeCount
+            denyCount
+            neutralCount
+          }
+          offLane {
+            meleeCount
+            rangeCount
+            siegeCount
+            denyCount
+            neutralCount
+          }
+          safeLane {
+            meleeCount
+            rangeCount
+            siegeCount
+            denyCount
+            neutralCount
+          }
+        }
+      }
       players {
         steamAccountId
         heroId
         isRadiant
         isVictory
         position
+        # Distinct fields from position, schema-confirmed 2026-07-29.
+        # roleBasic is the only one of the three that survives an unparsed
+        # match (100% fill) — a coarse CORE/support label.
+        lane
+        role
+        roleBasic
+        # Survives an unparsed match too. A game somebody abandoned is a 4v5,
+        # and every detector currently judges it as a normal one.
+        leaverStatus
         kills
         deaths
         assists
@@ -57,19 +183,78 @@ export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
         numDenies
         networth
         heroDamage
+        heroHealing
         towerDamage
         imp
+        level
+        gold
+        goldSpent
+        isRandom
+        award
+        behavior
+        playerSlot
+        invisibleSeconds
+        intentionalFeeding
+        item0Id
+        item1Id
+        item2Id
+        item3Id
+        item4Id
+        item5Id
+        backpack0Id
+        backpack1Id
+        backpack2Id
+        neutral0Id
         stats {
           lastHitsPerMinute
+          deniesPerMinute
+          goldPerMinute
+          networthPerMinute
+          experiencePerMinute
+          actionsPerMinute
+          campStack
           # attacker = killer heroId, nullable (live-verified 2026-07-13,
           # query-patterns.md) — feeds death attribution (SPEC-0005 §1).
           deathEvents {
             time
             attacker
+            assist
+            positionX
+            positionY
+          }
+          # 14 fields, not the four SPEC-0022 first assumed. positionX/Y on a
+          # kill is tier-3 information arriving without a replay parser.
+          killEvents {
+            time
+            target
+            byAbility
+            byItem
+            gold
+            xp
+            positionX
+            positionY
+            assist
+            isSolo
+            isGank
+            isInvisible
+            isSmoke
+            isTpRecently
+          }
+          itemPurchases {
+            time
+            itemId
           }
           wards {
             time
             type
+          }
+          # No isRadiant on this type — the vendor's own spelling carries a
+          # typo (WardDestuction) and the first draft guessed the shape wrong.
+          wardDestruction {
+            time
+            gold
+            experience
+            isWard
           }
         }
       }
