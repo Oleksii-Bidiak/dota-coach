@@ -188,10 +188,16 @@ probe:stratz-stats`, which says whether they exist at all.
       report pipeline never touches — the cheapest item in P2 and the safest
       filler for any wave with a free slot. Factors are pre-registered:
       spec change in the same commit (SPEC-0002).
-- [ ] **New-player curriculum ("знання гри")** — SKILL-CATALOG §6 as a
-      sequenced quiz/cards onboarding track (founder aim 2026-07-05: lower
-      the entry barrier); static game data only, needs its own spec when
-      prioritized.
+- [ ] **Curriculum topics — the other nine** (follow-up to SPEC-0016): the
+      shell, the router and the tower-mechanics topic shipped; the remaining
+      nine SKILL-CATALOG §6 topics are a CONTENT track, exactly like matchup
+      card coverage. A new topic is one object plus a green content test.
+      **Order them by patch stability, not by perceived value** — there is no
+      invalidation mechanism until SPEC-0020, so map knowledge (rune and
+      spawn timings) rots fastest and neutral-creep tables next. Two open
+      debts from the seed topic: the founder has to confirm the facts and
+      fill the patch number into every `sourceNote`, and nothing counts
+      curriculum usage (see the note in SPEC-0016 §C).
 - [ ] **Patch-aware benchmarks & content** — patch dimension on benchmarks
       and matchup tables + per-pool patch digest (SKILL-CATALOG proposal 6).
 - [ ] **Focus catalog / user-selectable focuses** (founder idea 2026-07-20,
@@ -226,6 +232,28 @@ probe:stratz-stats`, which says whether they exist at all.
 
 ## Done
 
+- [x] **New-player curriculum + hash router** (SPEC-0016, `d18b19a` + `682820f` + `80ef2ac` + `d623c7f`) — wave 3 track B. Three deliverables, because
+      two later specs inherit from this one: a hash router (SPEC-0017 and
+      SPEC-0021), a topic-agnostic quiz shell (SPEC-0021), and one seeded
+      topic.
+      **The reason to build it now was not the roadmap.** Since SPEC-0014 made
+      Steam sign-in the only way in, a signed-out visitor saw a header, a
+      locale toggle, a sign-in button and a privacy note — no product at all
+      until they handed over an account. The curriculum is the first screen
+      that is true for a stranger, so it is reachable with no account, no API
+      call and no migration; progress is a set of question ids in
+      `localStorage`.
+      Two design calls worth remembering: an unrecognised fragment resolves to
+      the app rather than a 404, because the fragment is also the **credential
+      transport** for the Steam code and a 404 would land mid-sign-in; and the
+      seed topic is tower mechanics because it is the most **patch-stable** of
+      the catalog's ten, which matters while content invalidation does not
+      exist (SPEC-0020).
+      Honest costs, both recorded in the spec rather than discovered later:
+      **nothing counts curriculum usage** (SPEC-0008's vocabulary is
+      server-written and a client-side action has no API call to hang an event
+      on), and the content is agent-authored with the **patch number
+      deliberately unrecorded** until the founder confirms the facts.
 - [x] **Ward timing + sentries** (SPEC-0025, `f3ce4a3`) — the mapper reduced `stats.wards`
       to one observer count, throwing away every timestamp and every sentry.
       Sentries are **70.8% of the founder's ward events**, so the one vision

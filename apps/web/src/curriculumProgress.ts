@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const STORAGE_KEY = "dotacoach.curriculum";
 
@@ -45,13 +45,28 @@ export interface CurriculumProgress {
 export function useCurriculumProgress(): CurriculumProgress {
   const [correctIds, setCorrectIds] =
     useState<ReadonlySet<string>>(readCorrectIds);
+
+  /**
+   * Persisting happens here rather than inside the state updater. React
+   * double-invokes updaters under StrictMode, and storage writes belong in an
+   * effect — the write is idempotent today, but a reducer that reaches outside
+   * itself is the shape that breaks the first time it stops being.
+   *
+   * The ref starts as the initial state, so the value we just READ from
+   * storage is never written straight back on mount.
+   */
+  const persisted = useRef(correctIds);
+  useEffect(() => {
+    if (persisted.current === correctIds) return;
+    persisted.current = correctIds;
+    writeCorrectIds(correctIds);
+  }, [correctIds]);
+
   const markCorrect = useCallback((questionId: string) => {
-    setCorrectIds((previous) => {
-      if (previous.has(questionId)) return previous;
-      const next = new Set(previous).add(questionId);
-      writeCorrectIds(next);
-      return next;
-    });
+    setCorrectIds((previous) =>
+      previous.has(questionId) ? previous : new Set(previous).add(questionId),
+    );
   }, []);
+
   return { correctIds, markCorrect };
 }
