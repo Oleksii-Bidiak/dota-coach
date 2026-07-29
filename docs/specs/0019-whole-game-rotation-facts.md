@@ -270,9 +270,39 @@ data is the public match record both teams can already see on any stats site.
 - **No DB change, no migration** — which is why this item is safe in a wave
   alongside another track.
 
+## The direction this is a first step toward (founder, 2026-07-29)
+
+Stated during the handoff walkthrough, and recorded here because v0's
+excuse-guard reads, on its own, as "the rest of the map is not our business" —
+which is the opposite of the intent:
+
+> **The aim is the whole map's activity. Sometimes the loss genuinely does not
+> depend on the player, and a coach that can never say so is lying by omission.**
+
+The guard and the aim are compatible, but only on one condition, and it is the
+condition a future version must not lose:
+
+- **Allowed:** stating what happened on the map, with numbers and timestamps,
+  as facts about the GAME.
+- **Banned:** offering those facts as the explanation of the player's own
+  result. "You died three times because their mid camped your lane" is a
+  tier-4 causal claim on tier-2 data, and it is also the sentence that turns a
+  report into an alibi.
+
+The difference is not tone, it is who the sentence is about. v0 leads with the
+player's lane because that is the version of "the map was busy" the player can
+still act on. A later version may widen the frame — SPEC-0021 freeze-frames and
+the Phase-2 replay parser are what would earn it — but the ban on causal
+attribution survives every widening.
+
 ## Non-goals / future
 
 - **`isGank` corroboration** — belongs to the SPEC-0022 refetch batch, not here.
+- **Rotations arriving by TP or the corner Twin Gates** (founder, 2026-07-29).
+  Not a gap: the rule keys on the killer's assigned lane differing from the
+  victim's, never on how they travelled, so a Twin Gate rotation already counts.
+  What genuinely excludes those cases is the ROLE restriction below — a support
+  save-TPing into a fight is exactly the pos4/pos5 hole.
 - **pos4/pos5 rotators.** Measured: widening the rotator roles finds 114 kills
   instead of 87 (**+31%**), and a roaming pos4 is the archetypal rotation. It
   stays out of v0 only because the rule must have exactly one definition, and
