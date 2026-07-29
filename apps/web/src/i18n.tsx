@@ -105,6 +105,22 @@ export interface UiStrings {
   deleteYes: string;
   deleteNo: string;
   accountErased: string;
+  /**
+   * Curriculum chrome (SPEC-0016). The card and question SENTENCES live in
+   * core beside the content, as matchup cards do — only the furniture is here.
+   */
+  learnNav: string;
+  learnHeading: string;
+  learnIntro: string;
+  learnBackToApp: string;
+  learnCardsHeading: string;
+  learnQuizHeading: string;
+  learnTopicProgress: (answered: number, total: number) => string;
+  learnTopicComplete: string;
+  learnAnswerCorrect: string;
+  learnAnswerIncorrect: string;
+  learnExplanation: string;
+  regionCurriculum: string;
 }
 
 const en: UiStrings = {
@@ -193,7 +209,8 @@ const en: UiStrings = {
     "Signing in through Steam proves the account is yours. Typing an id does not, which is why deleting your data needs the sign-in.",
   signInToDelete:
     "To delete your data you have to sign in through Steam first — an account id anyone can look up is not proof it is yours.",
-  signedInAs: (steamAccountId) => `Signed in through Steam as ${steamAccountId}.`,
+  signedInAs: (steamAccountId) =>
+    `Signed in through Steam as ${steamAccountId}.`,
   signOut: "Sign out",
   deleteMyData: "Delete my data",
   downloadMyData: "Download my data",
@@ -203,6 +220,19 @@ const en: UiStrings = {
   deleteYes: "Yes, delete everything",
   deleteNo: "Cancel",
   accountErased: "Your data has been deleted. Nothing identifying you is left.",
+  learnNav: "Game knowledge",
+  learnHeading: "Game knowledge",
+  learnIntro:
+    "Rules of the game, not readings of your matches. No account needed — your progress stays in this browser.",
+  learnBackToApp: "← Back to match analysis",
+  learnCardsHeading: "Read first",
+  learnQuizHeading: "Check yourself",
+  learnTopicProgress: (answered, total) => `${answered} of ${total} answered`,
+  learnTopicComplete: "Topic complete",
+  learnAnswerCorrect: "Correct",
+  learnAnswerIncorrect: "Not quite",
+  learnExplanation: "Why",
+  regionCurriculum: "Game knowledge",
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -303,6 +333,20 @@ const uk: UiStrings = {
   deleteYes: "Так, видалити все",
   deleteNo: "Скасувати",
   accountErased: "Твої дані видалено. Нічого, що вказує на тебе, не лишилось.",
+  learnNav: "Знання гри",
+  learnHeading: "Знання гри",
+  learnIntro:
+    "Правила гри, а не розбір твоїх матчів. Акаунт не потрібен — прогрес лишається в цьому браузері.",
+  learnBackToApp: "← До аналізу матчів",
+  learnCardsHeading: "Спершу прочитай",
+  learnQuizHeading: "Перевір себе",
+  learnTopicProgress: (answered, total) =>
+    `${answered} з ${total} ${ukPlural(total, "питання", "питань", "питань")}`,
+  learnTopicComplete: "Тему пройдено",
+  learnAnswerCorrect: "Правильно",
+  learnAnswerIncorrect: "Не так",
+  learnExplanation: "Чому",
+  regionCurriculum: "Знання гри",
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };

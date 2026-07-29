@@ -14,6 +14,7 @@ import {
 } from "./api";
 import { AccountPanel } from "./components/AccountPanel";
 import { AdminConsole } from "./components/AdminConsole";
+import { CurriculumView } from "./components/CurriculumView";
 import { FeedbackBox } from "./components/FeedbackBox";
 import { MatchList } from "./components/MatchList";
 import { PeriodReportView } from "./components/PeriodReportView";
@@ -21,6 +22,7 @@ import { PrivacyNote } from "./components/PrivacyNote";
 import { ProgressView } from "./components/ProgressView";
 import { ReportView } from "./components/ReportView";
 import { LocaleProvider, useLocale, useUiStrings } from "./i18n";
+import { useHashRoute } from "./routing";
 
 function ErrorNote({ error }: { error: unknown }) {
   const t = useUiStrings();
@@ -178,7 +180,14 @@ function AppContent() {
           <h1 className="text-2xl font-semibold">DotaCoach</h1>
           <p className="mt-1 text-slate-400">{t.tagline}</p>
         </div>
-        <LocaleToggle />
+        <div className="flex flex-wrap items-center gap-3">
+          {/* The only way into the curriculum, and the only thing on this
+              screen a signed-out visitor can use (SPEC-0016). */}
+          <a href="#/learn" className="text-sm text-sky-300 hover:text-sky-200">
+            {t.learnNav}
+          </a>
+          <LocaleToggle />
+        </div>
       </header>
 
       {matches.isError && <ErrorNote error={matches.error} />}
@@ -274,22 +283,52 @@ function AppContent() {
   );
 }
 
+/**
+ * The curriculum screen (SPEC-0016). Its own shell rather than a section of
+ * `AppContent`: it is reachable while signed out, and every query in
+ * `AppContent` is gated on an account.
+ */
+function CurriculumShell({ topicId }: { topicId?: string }) {
+  const t = useUiStrings();
+  return (
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-10 text-slate-100">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">{t.learnHeading}</h1>
+          <a
+            href="#/"
+            className="mt-1 inline-block text-sm text-sky-300 hover:text-sky-200"
+          >
+            {t.learnBackToApp}
+          </a>
+        </div>
+        <LocaleToggle />
+      </header>
+      <CurriculumView topicId={topicId} />
+    </main>
+  );
+}
+
+function RoutedApp() {
+  const route = useHashRoute();
+  if (route.name === "admin") {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-slate-100">
+        <h1 className="text-2xl font-semibold">DotaCoach · оператор</h1>
+        <AdminConsole />
+      </main>
+    );
+  }
+  if (route.name === "learn") return <CurriculumShell />;
+  if (route.name === "topic")
+    return <CurriculumShell topicId={route.topicId} />;
+  return <AppContent />;
+}
+
 export function App() {
-  // No router in this app, and adding one to reach a single operator-only
-  // screen would be a dependency for an audience of one. The hash is enough
-  // and it is not a security boundary — the server secret is (SPEC-0011).
-  const isAdmin =
-    typeof window !== "undefined" && window.location.hash === "#admin";
   return (
     <LocaleProvider>
-      {isAdmin ? (
-        <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-slate-100">
-          <h1 className="text-2xl font-semibold">DotaCoach · оператор</h1>
-          <AdminConsole />
-        </main>
-      ) : (
-        <AppContent />
-      )}
+      <RoutedApp />
     </LocaleProvider>
   );
 }
