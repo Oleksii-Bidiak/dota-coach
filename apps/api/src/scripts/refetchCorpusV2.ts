@@ -25,14 +25,13 @@
 import { parseArgs } from "node:util";
 
 import { MATCH_FOR_REPORT_QUERY } from "@dotacoach/dota-client";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import {
   BudgetExhaustedError,
   createBudgetedFetch,
   createPostgresCallBudget,
 } from "../budget/callBudget";
-import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import {
   BUDGET_SAFETY_FLOOR,
   DEFAULT_RUN_CALL_CAP,
@@ -76,11 +75,25 @@ if (!dryRun && (env.STRATZ_API_TOKEN ?? "") === "") {
 }
 
 const db = createDb(env.DATABASE_URL);
-const cache = createPostgresVendorCache(db);
 const budget = createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET);
 
-const sleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+/**
+ * The ADR-0006 exception, and it lives HERE rather than on the `VendorCache`
+ * port on purpose.
+ *
+ * `putMatch` is `onConflictDoNothing` because a finished match is immutable and
+ * first write wins — that invariant protects every production caller and must
+ * keep doing so. This script is the one sanctioned overwrite in the product's
+ * life (SPEC-0022), so it gets its own door, in the only file allowed through
+ * it. A `replaceMatch` on the shared port would be an invitation to a second
+ * caller who does not have a spec behind them.
+ */
+async function replaceMatch(matchId: number, raw: unknown): Promise<void> {
+  await db
+    .insert(matches)
+    .values({ matchId, raw })
+    .onConflictDoUpdate({ target: matches.matchId, set: { raw } });
+}
 
 try {
   // Every cached match, not one cohort: the query change orphans them all.
@@ -169,10 +182,33 @@ try {
         failed += 1;
         continue;
       }
-      // Replace, not merge: this is the ADR-0006 exception, and a half-old
-      // half-new row would be worse than either.
-      await cache.putMatch(matchId, match);
+      await replaceMatch(matchId, match);
       written += 1;
+
+      // Verify PERSISTENCE on the very first row, not on the batch.
+      //
+      // The first version of this script called `cache.putMatch`, which is
+      // `onConflictDoNothing` — "a finished match is immutable, first write
+      // wins, ever" (ADR-0006). Every write was silently discarded and the run
+      // reported 200 successes. The cost of finding that out afterwards was 200
+      // calls; the cost of finding it out here is one.
+      if (written === 1) {
+        const [check] = await db
+          .select({ raw: matches.raw })
+          .from(matches)
+          .where(eq(matches.matchId, matchId))
+          .limit(1);
+        const stored = check?.raw as Record<string, unknown> | undefined;
+        if (stored?.[V2_MARKER] === undefined) {
+          throw new Error(
+            `Wrote match ${matchId} and read back a row without ${V2_MARKER}. ` +
+              `The write is not landing — stopping after one call rather than ` +
+              `spending the rest of the corpus on it.`,
+          );
+        }
+        console.log("  first row verified in the database — continuing");
+      }
+
       if (written % 50 === 0) {
         console.log(`  ${written}/${maxCalls} refetched`);
       }
@@ -195,7 +231,6 @@ try {
   if (remaining > 0) {
     console.log("Re-run to continue — it resumes from the data, not a cursor.");
   }
-  await sleep(0);
 } finally {
   await db.$client.end();
 }
