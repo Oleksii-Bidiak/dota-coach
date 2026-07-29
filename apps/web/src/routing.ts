@@ -9,7 +9,8 @@ export type Route =
   | { name: "app" }
   | { name: "admin" }
   | { name: "learn" }
-  | { name: "topic"; topicId: string };
+  | { name: "topic"; topicId: string }
+  | { name: "focus" };
 
 const TOPIC_PATTERN = /^#\/learn\/([a-z0-9-]+)$/;
 
@@ -29,6 +30,7 @@ const TOPIC_PATTERN = /^#\/learn\/([a-z0-9-]+)$/;
 export function parseHashRoute(hash: string): Route {
   if (hash === "#admin" || hash === "#/admin") return { name: "admin" };
   if (hash === "#/learn") return { name: "learn" };
+  if (hash === "#/focus") return { name: "focus" };
   const topicId = TOPIC_PATTERN.exec(hash)?.[1];
   if (topicId !== undefined) return { name: "topic", topicId };
   return { name: "app" };

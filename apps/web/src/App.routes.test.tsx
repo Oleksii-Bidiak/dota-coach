@@ -15,6 +15,7 @@ vi.mock("./api", async (importOriginal) => ({
   fetchProgress: vi.fn(),
   requestPeriodReport: vi.fn(),
   exchangeSteamCode: vi.fn(),
+  fetchFocusCatalog: vi.fn(),
 }));
 
 function signedIn(): void {
@@ -29,11 +30,22 @@ function signedIn(): void {
 }
 
 beforeEach(() => {
+  // Call history, not implementations — every mock is re-armed just below.
+  // Without this an assertion that something was NOT called can pass or fail
+  // depending on which test ran first.
+  vi.clearAllMocks();
   localStorage.clear();
   window.location.hash = "";
   vi.mocked(api.fetchRecentMatches).mockResolvedValue([]);
   vi.mocked(api.fetchProgress).mockRejectedValue(new Error("not under test"));
   vi.mocked(api.exchangeSteamCode).mockRejectedValue(new Error("spent"));
+  vi.mocked(api.fetchFocusCatalog).mockResolvedValue({
+    steamAccountId: 1088267496,
+    role: "pos1",
+    historyGames: 20,
+    active: [],
+    offers: [],
+  });
 });
 
 describe("routing (SPEC-0016 §A)", () => {
@@ -113,5 +125,44 @@ describe("routing (SPEC-0016 §A)", () => {
       screen.getByRole("radio", { name: "Переключиться на тебе" }),
     );
     expect(screen.getByRole("status")).toHaveTextContent("Правильно");
+  });
+});
+
+describe("the focus catalog route (SPEC-0017 §G)", () => {
+  it("serves the catalog at #/focus for a signed-in player", async () => {
+    signedIn();
+    window.location.hash = "#/focus";
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("region", { name: "Каталог фокусів" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Вибір матчу" })).toBeNull();
+  });
+
+  it("tells a signed-out visitor WHY the screen is empty", async () => {
+    // The curriculum is the screen that works signed out; a goal cannot be,
+    // because there is nothing to measure it against (SPEC-0017 §G).
+    window.location.hash = "#/focus";
+    renderWithProviders(<App />);
+
+    expect(await screen.findByText(/Увійди через Steam/)).toBeInTheDocument();
+    expect(api.fetchFocusCatalog).not.toHaveBeenCalled();
+  });
+
+  it("offers the catalog link only once there is an account", async () => {
+    renderWithProviders(<App />);
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Знання гри" })).toBeVisible(),
+    );
+    expect(screen.queryByRole("link", { name: "Мій фокус" })).toBeNull();
+  });
+
+  it("links to the catalog from the main screen when signed in", async () => {
+    signedIn();
+    renderWithProviders(<App />);
+    expect(
+      await screen.findByRole("link", { name: "Мій фокус" }),
+    ).toHaveAttribute("href", "#/focus");
   });
 });

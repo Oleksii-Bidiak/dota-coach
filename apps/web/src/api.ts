@@ -1,4 +1,6 @@
 import type {
+  ChosenFocus,
+  FocusCatalogView,
   Locale,
   MatchSummary,
   PeriodReport,
@@ -376,4 +378,37 @@ export async function openAccountAsOperator(
   });
   localStorage.setItem(SESSION_KEY, JSON.stringify(data.session));
   return data.session;
+}
+
+/** The focus catalog for the signed-in player (SPEC-0017). */
+export async function fetchFocusCatalog(
+  steamAccountId: number,
+  locale: Locale,
+): Promise<FocusCatalogView> {
+  const data = await authedRequest<{ catalog: FocusCatalogView }>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/focuses?locale=${locale}`,
+  );
+  return data.catalog;
+}
+
+/**
+ * Takes a goal from the catalog. Only the metric is sent: the target is the
+ * server's to compute, and a client that could name one could name any number.
+ */
+export async function chooseFocus(
+  steamAccountId: number,
+  metricId: string,
+  locale: Locale,
+): Promise<ChosenFocus[]> {
+  const data = await authedRequest<{ active: ChosenFocus[] }>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/focuses?locale=${locale}`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ metricId }),
+    },
+  );
+  return data.active;
 }

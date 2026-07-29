@@ -3,7 +3,12 @@ import type { Locale } from "./locale";
 import { ukPlural } from "./plural";
 
 /**
- * Focus-catalog strings (SPEC-0017).
+ * Focus-catalog content strings (SPEC-0017).
+ *
+ * CONTENT only — the goal sentence and the reason a goal cannot be offered
+ * yet. Screen chrome (titles, button labels) lives in `apps/web/src/i18n.tsx`,
+ * the same split SPEC-0016 drew: a sentence that carries a number belongs
+ * beside the number, everything else belongs to the screen.
  *
  * A separate catalog from `i18n/detectors.ts` on purpose — that file has one
  * owner per wave, and keeping this one out of it is what let the catalog be
@@ -12,22 +17,32 @@ import { ukPlural } from "./plural";
 export interface FocusMessages {
   /**
    * The goal sentence. `games` is the window the target came from and is part
-   * of the SENTENCE, not a footnote: a target whose sample size can be dropped
-   * by a caller is a number the player cannot check (SPEC-0017 §B).
+   * of the SENTENCE, not a footnote: a target whose sample size a caller can
+   * drop is a number the player cannot check (SPEC-0017 §B).
    */
   goalText: (metricId: string, target: number, games: number) => string;
   /** Shown instead of a goal when the window is too thin to read one off. */
-  notEnoughGames: (games: number, needed: number) => string;
-  /** Section and control labels for the catalog screen. */
-  screenTitle: string;
-  screenLead: string;
-  activeLabel: string;
-  chooseAction: string;
-  noRole: string;
+  notEnoughGames: (metricId: string, games: number, needed: number) => string;
 }
 
 /** How many games in ten the goal asks for — derived, never typed by hand. */
 const HOLD_IN_TEN = Math.round(FOCUS_HOLD_RATE * 10);
+
+const EN_METRIC: Record<string, string> = {
+  deaths: "deaths",
+  laningDeaths: "deaths before 10:00",
+  csAtTen: "cs@10",
+  killParticipation: "kill participation",
+  gpm: "GPM",
+};
+
+const UK_METRIC: Record<string, string> = {
+  deaths: "смерті",
+  laningDeaths: "смерті до 10:00",
+  csAtTen: "cs@10",
+  killParticipation: "участь у вбивствах",
+  gpm: "GPM",
+};
 
 const en: FocusMessages = {
   goalText: (metricId, target, games) => {
@@ -43,15 +58,8 @@ const en: FocusMessages = {
               : `average at least ${target} gold per minute`;
     return `In ${HOLD_IN_TEN} games out of 10, ${goal} — target from your last ${games} games.`;
   },
-  notEnoughGames: (games, needed) =>
-    `${games} of the ${needed} games needed carry this metric.`,
-  screenTitle: "Your focus",
-  screenLead:
-    "Pick one goal to work on. Every target is a number you already reach in some of your recent games.",
-  activeLabel: "Current focus",
-  chooseAction: "Make this my focus",
-  noRole:
-    "Your position could not be resolved from recent games, so no goals are offered — a role-blind goal would suggest farm targets to a support.",
+  notEnoughGames: (metricId, games, needed) =>
+    `${EN_METRIC[metricId] ?? metricId}: ${games} of the ${needed} games needed carry this data.`,
 };
 
 const deathsUk = (n: number): string =>
@@ -74,15 +82,8 @@ const uk: FocusMessages = {
               : `тримати щонайменше ${target} золота за хвилину`;
     return `У ${HOLD_IN_TEN} іграх із 10 — ${goal}. Ціль із твоїх останніх ${games} ${gamesUk(games)}.`;
   },
-  notEnoughGames: (games, needed) =>
-    `Ця метрика є у ${games} ${gamesUk(games)} з потрібних ${needed}.`,
-  screenTitle: "Твій фокус",
-  screenLead:
-    "Обери одну ціль, над якою працюватимеш. Кожна ціль — це число, якого ти вже досягаєш у частині останніх ігор.",
-  activeLabel: "Поточний фокус",
-  chooseAction: "Зробити моїм фокусом",
-  noRole:
-    "Позицію не вдалося визначити з останніх ігор, тому цілі не пропонуються — ціль без ролі радила б саппорту фармові показники.",
+  notEnoughGames: (metricId, games, needed) =>
+    `${UK_METRIC[metricId] ?? metricId}: даних є у ${games} ${gamesUk(games)} з потрібних ${needed}.`,
 };
 
 export const focusMessages: Record<Locale, FocusMessages> = { en, uk };

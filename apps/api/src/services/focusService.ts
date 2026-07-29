@@ -2,7 +2,7 @@ import {
   chooseGoal,
   focusOffersFor,
   type ChosenFocus,
-  type FocusOffer,
+  type FocusCatalogView,
   type Locale,
   type MatchFacts,
   type Role,
@@ -11,17 +11,6 @@ import {
 import { MAX_ACTIVE_FOCUSES, type FocusStore } from "../focuses/focusStore";
 import type { ReportDeps } from "./deps";
 import { loadProgressHistory } from "./progressService";
-
-/** What the catalog screen needs in one round trip. */
-export interface FocusCatalogView {
-  steamAccountId: number;
-  /** Absent when recent games never resolved one — no goals are offered then. */
-  role?: Role;
-  offers: FocusOffer[];
-  active: ChosenFocus[];
-  /** Games the targets were read off, before the window was applied. */
-  historyGames: number;
-}
 
 /** Typed refusal the routes map to the API error envelope. */
 export class FocusUnavailableError extends Error {

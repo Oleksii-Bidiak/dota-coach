@@ -150,6 +150,9 @@ describe("focusOffersFor — a window too thin to read", () => {
       reason: "not-enough-games",
       games: 3,
       needed: 8,
+      // The counts and the sentence around them are one unit — a screen that
+      // assembled this itself could print a target's sample size or not.
+      text: "deaths: 3 of the 8 games needed carry this data.",
     });
   });
 

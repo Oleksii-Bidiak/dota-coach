@@ -110,6 +110,16 @@ export interface UiStrings {
    * core beside the content, as matchup cards do — only the furniture is here.
    */
   learnNav: string;
+  focusNav: string;
+  focusBackToApp: string;
+  focusSignedOut: string;
+  focusChosenLabel: string;
+  focusChoosing: string;
+  focusTitle: string;
+  focusLead: string;
+  focusChooseAction: string;
+  focusNoRole: string;
+  regionFocusCatalog: string;
   learnHeading: string;
   learnIntro: string;
   learnBackToApp: string;
@@ -221,6 +231,18 @@ const en: UiStrings = {
   deleteNo: "Cancel",
   accountErased: "Your data has been deleted. Nothing identifying you is left.",
   learnNav: "Game knowledge",
+  focusNav: "My focus",
+  focusBackToApp: "← Back to match analysis",
+  focusSignedOut: "Sign in through Steam to set a focus — a goal needs your own games to be measured against.",
+  focusChosenLabel: "Your current focus",
+  focusChoosing: "Saving…",
+  focusTitle: "Your focus",
+  focusLead:
+    "Pick one goal to work on. Every target is a number you already reach in some of your recent games.",
+  focusChooseAction: "Make this my focus",
+  focusNoRole:
+    "Your position could not be resolved from recent games, so no goals are offered — a role-blind goal would suggest farm targets to a support.",
+  regionFocusCatalog: "Focus catalog",
   learnHeading: "Game knowledge",
   learnIntro:
     "Rules of the game, not readings of your matches. No account needed — your progress stays in this browser.",
@@ -334,6 +356,18 @@ const uk: UiStrings = {
   deleteNo: "Скасувати",
   accountErased: "Твої дані видалено. Нічого, що вказує на тебе, не лишилось.",
   learnNav: "Знання гри",
+  focusNav: "Мій фокус",
+  focusBackToApp: "← До аналізу матчів",
+  focusSignedOut: "Увійди через Steam, щоб обрати фокус — ціль треба міряти по твоїх власних іграх.",
+  focusChosenLabel: "Твій поточний фокус",
+  focusChoosing: "Зберігаю…",
+  focusTitle: "Твій фокус",
+  focusLead:
+    "Обери одну ціль, над якою працюватимеш. Кожна ціль — це число, якого ти вже досягаєш у частині останніх ігор.",
+  focusChooseAction: "Зробити моїм фокусом",
+  focusNoRole:
+    "Позицію не вдалося визначити з останніх ігор, тому цілі не пропонуються — ціль без ролі радила б саппорту фармові показники.",
+  regionFocusCatalog: "Каталог фокусів",
   learnHeading: "Знання гри",
   learnIntro:
     "Правила гри, а не розбір твоїх матчів. Акаунт не потрібен — прогрес лишається в цьому браузері.",

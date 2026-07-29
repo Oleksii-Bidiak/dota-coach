@@ -56,13 +56,37 @@ export interface FocusOffer {
   metricId: FocusMetricId;
   /** Absent when the window is too thin — never a guessed number. */
   goal?: OfferedGoal;
-  /** Why the goal cannot be chosen yet, when it cannot. */
-  unavailable?: { reason: "not-enough-games"; games: number; needed: number };
+  /**
+   * Why the goal cannot be chosen yet, when it cannot. `text` is rendered here
+   * rather than in the screen for the same reason `goal.text` is: the counts
+   * and the sentence around them are one unit.
+   */
+  unavailable?: {
+    reason: "not-enough-games";
+    games: number;
+    needed: number;
+    text: string;
+  };
 }
 
 /** Stamps an offer as chosen. The only way a {@link ChosenFocus} is made. */
 export function chooseGoal(goal: OfferedGoal, chosenAt: string): ChosenFocus {
   return { ...goal, chosenAt };
+}
+
+/**
+ * The catalog screen's payload. Lives here rather than in the api because it
+ * crosses the wire: `apps/web` may not import from `apps/api`, and a response
+ * shape defined twice is a contract nobody owns.
+ */
+export interface FocusCatalogView {
+  steamAccountId: number;
+  /** Absent when recent games never resolved one — no goals are offered then. */
+  role?: Role;
+  offers: FocusOffer[];
+  active: ChosenFocus[];
+  /** Games loaded before the window was applied. */
+  historyGames: number;
 }
 
 /**
@@ -156,6 +180,7 @@ export function focusOffersFor(
           reason: "not-enough-games",
           games: values.length,
           needed,
+          text: m.notEnoughGames(metricId, values.length, needed),
         },
       };
     }

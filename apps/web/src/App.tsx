@@ -15,6 +15,7 @@ import {
 import { AccountPanel } from "./components/AccountPanel";
 import { AdminConsole } from "./components/AdminConsole";
 import { CurriculumView } from "./components/CurriculumView";
+import { FocusCatalog } from "./components/FocusCatalogView";
 import { FeedbackBox } from "./components/FeedbackBox";
 import { MatchList } from "./components/MatchList";
 import { PeriodReportView } from "./components/PeriodReportView";
@@ -186,6 +187,14 @@ function AppContent() {
           <a href="#/learn" className="text-sm text-sky-300 hover:text-sky-200">
             {t.learnNav}
           </a>
+          {steamAccountId !== null && (
+            <a
+              href="#/focus"
+              className="text-sm text-sky-300 hover:text-sky-200"
+            >
+              {t.focusNav}
+            </a>
+          )}
           <LocaleToggle />
         </div>
       </header>
@@ -309,6 +318,37 @@ function CurriculumShell({ topicId }: { topicId?: string }) {
   );
 }
 
+/**
+ * The focus catalog screen (SPEC-0017 §G). Behind sign-in, unlike the
+ * curriculum: a goal is a measured target, and there is nothing to measure it
+ * against without the player's own games.
+ */
+function FocusShell() {
+  const t = useUiStrings();
+  const session = currentSession();
+  return (
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-10 text-slate-100">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">{t.focusTitle}</h1>
+          <a
+            href="#/"
+            className="mt-1 inline-block text-sm text-sky-300 hover:text-sky-200"
+          >
+            {t.focusBackToApp}
+          </a>
+        </div>
+        <LocaleToggle />
+      </header>
+      {session === null ? (
+        <p className="text-sm text-slate-400">{t.focusSignedOut}</p>
+      ) : (
+        <FocusCatalog steamAccountId={session.steamAccountId} />
+      )}
+    </main>
+  );
+}
+
 function RoutedApp() {
   const route = useHashRoute();
   if (route.name === "admin") {
@@ -319,6 +359,7 @@ function RoutedApp() {
       </main>
     );
   }
+  if (route.name === "focus") return <FocusShell />;
   if (route.name === "learn") return <CurriculumShell />;
   if (route.name === "topic")
     return <CurriculumShell topicId={route.topicId} />;
