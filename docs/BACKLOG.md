@@ -65,7 +65,7 @@ specific file:
 | 2    | SPEC-0024 CS series (farm flatline, lane-opponent diff)          | ADR-0013 replay recon      |
 | 3    | SPEC-0025 ward timing + sentries                                 | curriculum (+ hash router) |
 | 4    | SPEC-0019 rotation facts v0 ✅                                   | SPEC-0017 focus catalog ✅ |
-| 5    | SPEC-0022 query v2 + refetch on `develop`                        | patch-aware benchmarks     |
+| 5    | SPEC-0022 query v2 + refetch ✅                                  | patch-aware benchmarks     |
 | 6    | player's story                                                   | —                          |
 | 7    | structured findings — `develop` alone, nothing else in flight    | —                          |
 | 8    | decision freeze-frames                                           | —                          |
@@ -116,18 +116,6 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       через пінг», the token `8` must NOT enter that set, or the gate starts
       licensing the narrator to assert a user's guess as a finding.
 
-- [ ] **STRATZ match query v2 + one corpus refetch** (created 2026-07-28):
-      the single batch that pays for every new per-player field at once.
-      Adding a field to `MATCH_FOR_REPORT_QUERY` leaves ~1500 cached
-      `matches` rows incomplete, so doing it per-feature means paying the
-      refetch three times. Every P2 spec that wants a field appends it here
-      first; the refetch runs once. Current wishlist: `killEvents.isGank`
-      (whole-game v1), `campsStacked`, `buybackCount`, `stunDuration`.
-      Rollout precedent: RUNBOOK §4a. Note the tension to resolve in the
-      spec: `eval/cases/README.md` says "Never delete or re-fetch" the case
-      payloads, so either the 12 cases are re-frozen with an explicit
-      amendment to that rule, or the spec states plainly that the new
-      detectors are not covered by the golden set.
 - [ ] **A golden-set case where `macro.vision-gap` fires** (SPEC-0025 follow-up)
       — the detector ships on unit tests plus a measured corpus fire rate, and
       **no frozen case exercises it**: all five support cases in the set happen
@@ -219,6 +207,36 @@ probe:stratz-stats`, which says whether they exist at all.
 
 ## Done
 
+- [x] **STRATZ match query v2 + one corpus refetch** (SPEC-0022, `4918175` + `9b0130e` + `026a838` + `bd10561` + `7039d20` + `fd5f64d`) — wave 5 track A.
+      The inventory is now complete: 56 fields on the match type and 55 on the
+      player type against the 7 and 16 we selected. **The rule moved**, with
+      arithmetic behind it: a call fetches a MATCH, not a field, so quota is
+      indifferent to query width. What a wide query costs is payload (25 → 77
+      KB/match) and other people's data — so the line is now "do we know what it
+      weighs, and is it about someone else", while the consumer rule survives in
+      `map.ts`. **Wide fetch, narrow map**; nothing new is mapped, because
+      neither `leaverStatus` nor `gameVersionId` has a shipped consumer yet.
+      Excluded on privacy, not cost: `chatEvents` (nine other players' chat),
+      `spectators`. Excluded on measured weight: `playbackData` (791 KB/match,
+      32× everything else, and perishable).
+      **The probe earned its keep twice.** It killed this spec's own motivating
+      number — the 192 ROLE_UNRESOLVED matches are not missing a label, 192 of
+      192 are unparsed — and it dropped three fields that were empty or
+      duplicated (`averageRank`, `actualRank`, `streakPrediction`).
+      **The refetch changed reports, which the spec had predicted it would not**:
+      41 rows were cached the day before `attacker` entered the query, so death
+      attribution had been blind on them for two weeks. §1 lessons 111 → 114,
+      rotations 434 → 448. The lesson is a qualification of ADR-0006 worth
+      carrying: a finished match is immutable, **the vendor's data about it is
+      not**.
+      2398 matches refetched over six runs, five of them cut short by vendor
+      503/504 — resumability cost 12 wasted calls in total, and slowing the pace
+      did not help (recorded as an unconfirmed hypothesis, not a finding).
+      Golden set topped up additively: 12 merged, 0 conflicts, `pnpm eval` PASS.
+      **Open:** 2398 rows carry a `fetched_at` that predates their payload —
+      `replaceMatch` did not update it. Fixed for future runs; the existing
+      dates need a bulk UPDATE nobody has authorised, and nothing reads that
+      column today.
 - [x] **Focus catalog / user-selectable focuses** (SPEC-0017, `87ba03e` + `644549b` + `43e68cb`) — wave 4 track B.
       The founder idea from 2026-07-20, and the constraint that decided its
       size: progress can judge **five** metrics, so the honest version of a
