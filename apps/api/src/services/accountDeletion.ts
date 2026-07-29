@@ -6,6 +6,7 @@ import {
   authHandoff,
   corpusLabels,
   events,
+  focusSelections,
   ingestRuns,
   playerMatchSummaries,
   reports,
@@ -26,6 +27,7 @@ import {
 /** Row counts per table, always including zeros — a zero is a fact, a missing key is a bug. */
 export interface DeletionCounts {
   reports: number;
+  focusSelections: number;
   playerMatchSummaries: number;
   events: number;
   corpusLabels: number;
@@ -53,6 +55,8 @@ export interface DeletionReport {
  */
 export const DELETED_TABLES = [
   "reports",
+  // Goals the player set for themselves (SPEC-0017) — as personal as a report.
+  "focus_selections",
   "player_match_summaries",
   "events",
   "corpus_labels",
@@ -102,6 +106,10 @@ export async function deleteAccount(
       .select({ value: count() })
       .from(reports)
       .where(eq(reports.steamAccountId, steamAccountId));
+    const focusRows = await tx
+      .select({ value: count() })
+      .from(focusSelections)
+      .where(eq(focusSelections.steamAccountId, steamAccountId));
     const summaryRows = await tx
       .select({ value: count() })
       .from(playerMatchSummaries)
@@ -132,6 +140,9 @@ export async function deleteAccount(
         .delete(reports)
         .where(eq(reports.steamAccountId, steamAccountId));
       await tx
+        .delete(focusSelections)
+        .where(eq(focusSelections.steamAccountId, steamAccountId));
+      await tx
         .delete(playerMatchSummaries)
         .where(eq(playerMatchSummaries.steamAccountId, steamAccountId));
       await tx.delete(events).where(eq(events.steamAccountId, steamAccountId));
@@ -150,6 +161,7 @@ export async function deleteAccount(
 
     return {
       reports: reportRows[0]?.value ?? 0,
+      focusSelections: focusRows[0]?.value ?? 0,
       playerMatchSummaries: summaryRows[0]?.value ?? 0,
       events: eventRows[0]?.value ?? 0,
       corpusLabels: labelRows[0]?.value ?? 0,

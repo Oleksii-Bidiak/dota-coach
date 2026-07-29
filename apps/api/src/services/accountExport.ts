@@ -6,6 +6,7 @@ import type { createDb } from "../db";
 import {
   corpusLabels,
   events,
+  focusSelections,
   ingestRuns,
   matches,
   playerMatchSummaries,
@@ -40,6 +41,7 @@ export interface AccountExport {
   data: {
     history: unknown[];
     reports: unknown[];
+    focusSelections: unknown[];
     events: unknown[];
     matches: unknown[];
     corpusLabels: unknown[];
@@ -64,6 +66,7 @@ export const EXPORT_EXCLUDED = [
 export const EXPORT_INCLUDED = [
   "player_match_summaries",
   "reports",
+  "focus_selections",
   "events",
   "matches",
   "corpus_labels",
@@ -121,6 +124,10 @@ export async function exportAccount(
       .select()
       .from(reports)
       .where(eq(reports.steamAccountId, steamAccountId));
+    const focusRows = await tx
+      .select()
+      .from(focusSelections)
+      .where(eq(focusSelections.steamAccountId, steamAccountId));
     const eventRows = await tx
       .select()
       .from(events)
@@ -193,6 +200,11 @@ export async function exportAccount(
               : ""),
         },
         {
+          table: "focus_selections",
+          rows: focusRows.length,
+          note: "Goals you chose for yourself, including retired ones — a retired goal stays because games were judged against it.",
+        },
+        {
           table: "corpus_labels",
           rows: labels.length,
           note: "Which of your matches were collected into the development corpus.",
@@ -211,6 +223,7 @@ export async function exportAccount(
       data: {
         history: history.map((row) => row.raw),
         reports: reportRows,
+        focusSelections: focusRows,
         events: eventRows,
         matches: projected,
         corpusLabels: labels,

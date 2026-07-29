@@ -1,0 +1,114 @@
+import {
+  chooseGoal,
+  focusOffersFor,
+  type ChosenFocus,
+  type FocusOffer,
+  type Locale,
+  type MatchFacts,
+  type Role,
+} from "@dotacoach/core";
+
+import { MAX_ACTIVE_FOCUSES, type FocusStore } from "../focuses/focusStore";
+import type { ReportDeps } from "./deps";
+import { loadProgressHistory } from "./progressService";
+
+/** What the catalog screen needs in one round trip. */
+export interface FocusCatalogView {
+  steamAccountId: number;
+  /** Absent when recent games never resolved one — no goals are offered then. */
+  role?: Role;
+  offers: FocusOffer[];
+  active: ChosenFocus[];
+  /** Games the targets were read off, before the window was applied. */
+  historyGames: number;
+}
+
+/** Typed refusal the routes map to the API error envelope. */
+export class FocusUnavailableError extends Error {
+  constructor(readonly metricId: string) {
+    super(`Focus "${metricId}" is not available for this player right now`);
+    this.name = "FocusUnavailableError";
+  }
+}
+
+/**
+ * The role the catalog is built for: the one the player actually played most
+ * in the loaded history.
+ *
+ * Derived rather than asked for, and absent when nothing resolves — a
+ * role-blind catalog would offer a support farm goals, which is the catalog
+ * contradicting a report that refuses to judge supports on last hits.
+ */
+export function modalRole(history: readonly MatchFacts[]): Role | undefined {
+  const counts = new Map<Role, number>();
+  for (const facts of history) {
+    if (facts.role === undefined) continue;
+    counts.set(facts.role, (counts.get(facts.role) ?? 0) + 1);
+  }
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  return ranked[0]?.[0];
+}
+
+/**
+ * The catalog for a player (SPEC-0017 §A/§B). Zero vendor calls beyond the
+ * history top-up progress already performs — targets are read off stored games.
+ */
+export async function buildFocusCatalog(
+  deps: ReportDeps,
+  focuses: FocusStore,
+  steamAccountId: number,
+  locale: Locale = "en",
+): Promise<FocusCatalogView> {
+  const history = await loadProgressHistory(deps, steamAccountId);
+  const role = modalRole(history);
+  const active = await focuses.listActive(steamAccountId);
+
+  return {
+    steamAccountId,
+    role,
+    offers: role === undefined ? [] : focusOffersFor(role, history, locale),
+    active: active.map((row) => row.focus),
+    historyGames: history.length,
+  };
+}
+
+/**
+ * Chooses a goal (SPEC-0017 §D/§E).
+ *
+ * The target is recomputed here from stored history and the request's is never
+ * read — a goal whose number came from the client is an invented goal, and this
+ * is the one place that rule can be enforced.
+ *
+ * At the limit the OLDEST active goal is retired in the same call. With
+ * `MAX_ACTIVE_FOCUSES = 1` that reads as "replace"; at a future limit it reads
+ * as "the oldest drops off", with no change here.
+ */
+export async function chooseFocus(
+  deps: ReportDeps,
+  focuses: FocusStore,
+  steamAccountId: number,
+  metricId: string,
+  locale: Locale = "en",
+  now: () => Date = () => new Date(),
+): Promise<ChosenFocus[]> {
+  const catalog = await buildFocusCatalog(
+    deps,
+    focuses,
+    steamAccountId,
+    locale,
+  );
+  const offer = catalog.offers.find((entry) => entry.metricId === metricId);
+  if (offer?.goal === undefined) throw new FocusUnavailableError(metricId);
+
+  const active = await focuses.listActive(steamAccountId);
+  const over = active.length + 1 - MAX_ACTIVE_FOCUSES;
+  for (const retired of active.slice(0, Math.max(0, over))) {
+    await focuses.clear(retired.id);
+  }
+
+  await focuses.insert(
+    steamAccountId,
+    chooseGoal(offer.goal, now().toISOString()),
+  );
+  return (await focuses.listActive(steamAccountId)).map((row) => row.focus);
+}

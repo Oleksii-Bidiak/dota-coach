@@ -17,6 +17,7 @@ import { createDb } from "./db";
 import { loadEnv, loadEnvFiles, type Env } from "./env";
 import { createPostgresEventStore } from "./events/postgresEventStore";
 import { createLocalLlmCoach } from "./llm/localLlm";
+import { createPostgresFocusStore } from "./focuses/postgresFocusStore";
 import { createPostgresReportStore } from "./reports/postgresReportStore";
 
 type Db = ReturnType<typeof createDb>;
@@ -70,6 +71,7 @@ const app = buildApp({
   deps,
   sessions: db !== undefined ? createPostgresSessionStore(db) : undefined,
   reports: db !== undefined ? createPostgresReportStore(db) : undefined,
+  focuses: db !== undefined ? createPostgresFocusStore(db) : undefined,
   events: db !== undefined ? createPostgresEventStore(db) : undefined,
   // The operator console needs BOTH a database (a run is a row) and the
   // secret. Missing either means the admin routes are never registered —

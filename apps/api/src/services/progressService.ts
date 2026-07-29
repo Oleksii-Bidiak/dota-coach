@@ -1,3 +1,4 @@
+import type { ChosenFocus } from "@dotacoach/core";
 import {
   analyzeDeathPatterns,
   attributeDeaths,
@@ -75,10 +76,20 @@ export async function generateProgressReport(
 ): Promise<ProgressReport> {
   const messages = COVERAGE_MESSAGES[locale];
   const facts = await loadProgressHistory(deps, steamAccountId);
-  const focusProgress = await trackLatestFocus(deps, steamAccountId, {
-    history: facts,
-    locale,
-  });
+  // A goal the player chose for themselves outranks the one their last report
+  // derived (SPEC-0017 §F) — they told us what they are working on. The REPORT
+  // still proposes its own; only what we track against changes.
+  const chosen = (await deps.focuses?.listActive(steamAccountId)) ?? [];
+  const focusProgress =
+    chosen[0] === undefined
+      ? await trackLatestFocus(deps, steamAccountId, {
+          history: facts,
+          locale,
+        })
+      : await trackChosenFocus(deps, steamAccountId, chosen[0].focus, {
+          history: facts,
+          locale,
+        });
 
   const statDeltas = computeStatDeltas(facts);
   const coverage: string[] = [];
@@ -165,6 +176,48 @@ export interface TrackFocusOptions {
  * structured focus yet: "generate your first report", never a fabricated
  * verdict.
  */
+/**
+ * Follow-through on a goal the player chose from the catalog (SPEC-0017 §F).
+ *
+ * Judged from the moment it was chosen, not from a match — no match set it, and
+ * grading it on games played before the player picked it would be a verdict on
+ * a promise they had not made.
+ *
+ * The locale is the REQUEST's, unlike the report path: a chosen goal's text was
+ * rendered when it was chosen and carries its own language, so there is no
+ * report whose language the prose has to match.
+ */
+export async function trackChosenFocus(
+  deps: ReportDeps,
+  steamAccountId: number,
+  focus: ChosenFocus,
+  options: { history?: MatchFacts[]; locale?: Locale } = {},
+): Promise<FocusProgress> {
+  const history =
+    options.history ?? (await loadProgressHistory(deps, steamAccountId));
+  const chosenAtSeconds = Math.floor(Date.parse(focus.chosenAt) / 1000);
+
+  const tracked = new Set(
+    history
+      .filter((fact) => fact.startDateTime > chosenAtSeconds)
+      .sort((a, b) => b.startDateTime - a.startDateTime)
+      .slice(0, MAX_TRACKED_GAMES)
+      .map((fact) => fact.matchId),
+  );
+  const facts = focusMetricNeedsDeepPayload(focus.metricId)
+    ? await enrichFacts(deps, steamAccountId, history, (fact) =>
+        tracked.has(fact.matchId),
+      )
+    : history;
+
+  return computeFocusProgress(
+    focus,
+    { afterStartTime: chosenAtSeconds },
+    facts,
+    options.locale ?? "en",
+  );
+}
+
 export async function trackLatestFocus(
   deps: ReportDeps,
   steamAccountId: number,

@@ -1,0 +1,218 @@
+import type { DotaClient } from "@dotacoach/dota-client";
+import { describe, expect, it, vi } from "vitest";
+
+import { buildApp } from "../app";
+import { createMemorySessionStore } from "../auth/sessionStore";
+import { createMemoryVendorCache } from "../cache/vendorCache";
+import { benchmarkPayload } from "../testing/benchmarkFixtures";
+import { createMemoryFocusStore } from "../focuses/focusStore";
+
+const STEAM_ID = 111;
+const T0 = 1_750_000_000;
+const HOUR = 3600;
+const FIRST_MATCH_ID = 8_100_000_000;
+
+/**
+ * `deaths.length` ranked games, newest last. Only the summary row matters here
+ * — `deaths` and `gpm` live on it, which is exactly why they are the metrics a
+ * catalog can offer without a single deep fetch.
+ */
+const historyRows = (deaths: number[], position = "POSITION_1") =>
+  deaths
+    .map((value, index) => ({
+      id: FIRST_MATCH_ID + index,
+      durationSeconds: 2400,
+      startDateTime: T0 + index * 6 * HOUR,
+      rank: 54,
+      players: [
+        {
+          heroId: 1,
+          isVictory: index % 2 === 0,
+          position,
+          kills: 8,
+          deaths: value,
+          assists: 10,
+          goldPerMinute: 500,
+          partyId: null,
+        },
+      ],
+    }))
+    .reverse();
+
+const sessions = createMemorySessionStore();
+
+async function authHeaders(steamAccountId: number = STEAM_ID) {
+  const session = await sessions.create(steamAccountId);
+  return { authorization: `Bearer ${session.token}` };
+}
+
+function makeApp(history: Record<string, unknown>[]) {
+  const client: DotaClient = {
+    fetchRecentRankedMatches: vi.fn(async () => []),
+    fetchMatchRaw: vi.fn(async () => {
+      throw new Error("the focus catalog must not fetch a deep payload");
+    }),
+    fetchHeroBenchmarkRaw: vi.fn(async () => benchmarkPayload({ csAt35: 220, deathsAt35: 7, matchCount: 4000 })),
+    fetchPlayerMatchHistoryRaw: vi.fn(
+      async (_id: number, page: { take: number; skip: number }) =>
+        history.slice(page.skip, page.skip + page.take),
+    ),
+  };
+  const focuses = createMemoryFocusStore();
+  const app = buildApp({
+    sessions,
+    focuses,
+    deps: { dotaClient: client, cache: createMemoryVendorCache() },
+  });
+  return { app, client, focuses };
+}
+
+const getCatalog = async (
+  app: ReturnType<typeof buildApp>,
+  steamAccountId: number = STEAM_ID,
+) =>
+  app.inject({
+    method: "GET",
+    url: `/api/players/${steamAccountId}/focuses`,
+    headers: await authHeaders(steamAccountId),
+  });
+
+const choose = async (
+  app: ReturnType<typeof buildApp>,
+  payload: Record<string, unknown>,
+  steamAccountId: number = STEAM_ID,
+) =>
+  app.inject({
+    method: "POST",
+    url: `/api/players/${steamAccountId}/focuses`,
+    payload,
+    headers: await authHeaders(steamAccountId),
+  });
+
+/** Fifteen games, deaths 1..15 — the 40% target lands on 6 (see catalog.test). */
+const FIFTEEN = Array.from({ length: 15 }, (_, i) => i + 1);
+
+describe("GET /api/players/:id/focuses", () => {
+  it("offers goals for the role the player actually played", async () => {
+    const { app, client } = makeApp(historyRows(FIFTEEN));
+    const response = await getCatalog(app);
+
+    expect(response.statusCode).toBe(200);
+    const { catalog } = response.json();
+    expect(catalog.role).toBe("pos1");
+    expect(catalog.offers.map((o: { metricId: string }) => o.metricId)).toEqual(
+      ["deaths", "laningDeaths", "csAtTen", "gpm"],
+    );
+    // A catalog that spends a deep fetch per metric would be a tax on browsing.
+    expect(client.fetchMatchRaw).not.toHaveBeenCalled();
+  });
+
+  it("offers a support participation instead of farm", async () => {
+    const { app } = makeApp(historyRows(FIFTEEN, "POSITION_5"));
+    const { catalog } = (await getCatalog(app)).json();
+    const ids = catalog.offers.map((o: { metricId: string }) => o.metricId);
+    expect(ids).toContain("killParticipation");
+    expect(ids).not.toContain("csAtTen");
+  });
+
+  it("carries a target and its sample size, or says why it has none", async () => {
+    const { app } = makeApp(historyRows(FIFTEEN));
+    const { catalog } = (await getCatalog(app)).json();
+    const deaths = catalog.offers.find(
+      (o: { metricId: string }) => o.metricId === "deaths",
+    );
+    expect(deaths.goal.target).toBe(6);
+    expect(deaths.goal.basis.games).toBe(15);
+    expect(deaths.goal.text).toContain("15");
+
+    // laningDeaths needs the deep payload nothing fetched, so it stays honest.
+    const laning = catalog.offers.find(
+      (o: { metricId: string }) => o.metricId === "laningDeaths",
+    );
+    expect(laning.goal).toBeUndefined();
+    expect(laning.unavailable.reason).toBe("not-enough-games");
+  });
+
+  it("offers nothing when no recent game resolved a role", async () => {
+    const { app } = makeApp(historyRows(FIFTEEN, "POSITION_NONE"));
+    const { catalog } = (await getCatalog(app)).json();
+    expect(catalog.role).toBeUndefined();
+    expect(catalog.offers).toEqual([]);
+  });
+
+  it("refuses another player's catalog", async () => {
+    const { app } = makeApp(historyRows(FIFTEEN));
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/players/222/focuses",
+      headers: await authHeaders(STEAM_ID),
+    });
+    expect(response.statusCode).toBe(403);
+  });
+});
+
+describe("POST /api/players/:id/focuses", () => {
+  it("stores the goal and returns it as active", async () => {
+    const { app } = makeApp(historyRows(FIFTEEN));
+    const response = await choose(app, { metricId: "deaths" });
+
+    expect(response.statusCode).toBe(200);
+    const { active } = response.json();
+    expect(active).toHaveLength(1);
+    expect(active[0].metricId).toBe("deaths");
+    expect(active[0].target).toBe(6);
+    expect(Date.parse(active[0].chosenAt)).not.toBeNaN();
+  });
+
+  it("IGNORES a target supplied by the client", async () => {
+    // A goal whose number came from the caller is a goal nobody measured.
+    const { app } = makeApp(historyRows(FIFTEEN));
+    const { active } = (
+      await choose(app, { metricId: "deaths", target: 1, comparator: ">=" })
+    ).json();
+    expect(active[0].target).toBe(6);
+    expect(active[0].comparator).toBe("<=");
+  });
+
+  it("replaces the previous goal at the limit of one, keeping the row", async () => {
+    const { app, focuses } = makeApp(historyRows(FIFTEEN));
+    await choose(app, { metricId: "deaths" });
+    const { active } = (await choose(app, { metricId: "gpm" })).json();
+
+    expect(active).toHaveLength(1);
+    expect(active[0].metricId).toBe("gpm");
+    // The retired goal is history the progress block may still be judging
+    // games against, so it is stamped, never deleted.
+    expect(await focuses.listActive(STEAM_ID)).toHaveLength(1);
+  });
+
+  it("refuses a metric the role is not offered", async () => {
+    const { app } = makeApp(historyRows(FIFTEEN, "POSITION_5"));
+    const response = await choose(app, { metricId: "csAtTen" });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe("FOCUS_NOT_AVAILABLE");
+  });
+
+  it("refuses a metric whose window is too thin", async () => {
+    const { app } = makeApp(historyRows([4, 5, 6]));
+    const response = await choose(app, { metricId: "deaths" });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe("FOCUS_NOT_AVAILABLE");
+  });
+
+  it("rejects a body with no metric", async () => {
+    const { app } = makeApp(historyRows(FIFTEEN));
+    expect((await choose(app, {})).statusCode).toBe(400);
+  });
+
+  it("refuses to set another player's focus", async () => {
+    const { app } = makeApp(historyRows(FIFTEEN));
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/players/222/focuses",
+      payload: { metricId: "deaths" },
+      headers: await authHeaders(STEAM_ID),
+    });
+    expect(response.statusCode).toBe(403);
+  });
+});

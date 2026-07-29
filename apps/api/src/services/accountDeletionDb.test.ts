@@ -5,6 +5,7 @@ import { createDb } from "../db";
 import {
   corpusLabels,
   events,
+  focusSelections,
   ingestRuns,
   matches,
   playerMatchSummaries,
@@ -63,6 +64,10 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
     await db
       .insert(ingestRuns)
       .values({ cohort: `account:${steamAccountId}`, status: "done" });
+    await db.insert(focusSelections).values({
+      steamAccountId,
+      focus: { text: "g", metricId: "deaths", comparator: "<=", target: 6 },
+    });
     await db
       .insert(sessions)
       .values({ token: `tok-${steamAccountId}`, steamAccountId });
@@ -79,6 +84,9 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
         .delete(corpusLabels)
         .where(eq(corpusLabels.cohort, `account:${id}`));
       await db.delete(ingestRuns).where(eq(ingestRuns.cohort, `account:${id}`));
+      await db
+        .delete(focusSelections)
+        .where(eq(focusSelections.steamAccountId, id));
       await db.delete(sessions).where(eq(sessions.steamAccountId, id));
     }
     await db.delete(matches).where(eq(matches.matchId, MATCH_ID));
@@ -107,6 +115,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
     expect(report.dryRun).toBe(false);
     expect(report.deleted).toEqual({
       reports: 1,
+      focusSelections: 1,
       playerMatchSummaries: 1,
       events: 1,
       corpusLabels: 1,
@@ -139,6 +148,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
     const neighbour = await deleteAccount(db, NEIGHBOUR, { dryRun: true });
     expect(neighbour.deleted).toEqual({
       reports: 1,
+      focusSelections: 1,
       playerMatchSummaries: 1,
       events: 1,
       corpusLabels: 1,
@@ -183,6 +193,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
     const report = await deleteAccount(db, TARGET, { dryRun: false });
     expect(report.deleted).toEqual({
       reports: 0,
+      focusSelections: 0,
       playerMatchSummaries: 0,
       events: 0,
       corpusLabels: 0,

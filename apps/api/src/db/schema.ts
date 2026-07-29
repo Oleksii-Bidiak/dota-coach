@@ -257,3 +257,39 @@ export const benchmarks = pgTable(
   },
   (table) => [primaryKey({ columns: [table.heroId, table.bracket] })],
 );
+
+/**
+ * Goals the player chose for themselves (SPEC-0017).
+ *
+ * Append-only, like `reports` and for the same reason: a cleared goal is
+ * history the progress block may still be judging games against, so it is
+ * retired by stamping `cleared_at`, never deleted.
+ *
+ * The table holds many rows per account from day one although
+ * `MAX_ACTIVE_FOCUSES` is 1. That is not speculative flexibility — the founder
+ * asked for the count to become tier-dependent, and this is what keeps that a
+ * change to one number rather than a migration.
+ */
+export const focusSelections = pgTable(
+  "focus_selections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    steamAccountId: bigint("steam_account_id", { mode: "number" }).notNull(),
+    /** The ChosenFocus served, incl. the basis its target was read off. */
+    focus: jsonb("focus").notNull(),
+    chosenAt: timestamp("chosen_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** Null while active. Set when replaced — the row itself stays. */
+    clearedAt: timestamp("cleared_at", { withTimezone: true }),
+  },
+  // The only read is "this account's active goals, oldest first" — oldest
+  // because that is the one replacement retires.
+  (table) => [
+    index("focus_selections_account_idx").on(
+      table.steamAccountId,
+      table.clearedAt,
+      table.chosenAt,
+    ),
+  ],
+);

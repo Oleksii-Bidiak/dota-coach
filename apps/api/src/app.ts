@@ -19,6 +19,10 @@ import {
 import { BudgetExhaustedError } from "./budget/callBudget";
 import { createNoopEventStore, type EventStore } from "./events/eventStore";
 import {
+  createMemoryFocusStore,
+  type FocusStore,
+} from "./focuses/focusStore";
+import {
   createMemoryReportStore,
   type ReportStore,
 } from "./reports/reportStore";
@@ -29,6 +33,7 @@ import { registerSteamAuthRoutes } from "./routes/authSteam";
 import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
+import { registerFocusRoutes } from "./routes/focuses";
 import { registerProgressRoutes } from "./routes/progress";
 import { registerReportRoutes } from "./routes/reports";
 import { registerSessionRoutes } from "./routes/sessions";
@@ -67,6 +72,8 @@ export interface BuildAppOptions {
   sessions?: SessionStore;
   /** Persisted reports (SPEC-0006). Omit for the in-memory store (dev/tests). */
   reports?: ReportStore;
+  /** Chosen focuses (SPEC-0017). Omit for the in-memory store (dev/tests). */
+  focuses?: FocusStore;
   /** Closed-beta event log (SPEC-0008). Omit to skip event writes (no DB). */
   events?: EventStore;
   /**
@@ -145,6 +152,12 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     registerReportRoutes(app, deps, requireSession, events);
     registerPeriodReportRoutes(app, deps, requireSession, events);
     registerProgressRoutes(app, deps, requireSession, events);
+    registerFocusRoutes(
+      app,
+      deps,
+      options.focuses ?? createMemoryFocusStore(),
+      requireSession,
+    );
   } else {
     const notConfigured = envelope(
       "NOT_CONFIGURED",
