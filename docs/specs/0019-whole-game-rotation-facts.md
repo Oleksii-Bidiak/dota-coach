@@ -1,6 +1,6 @@
 # Spec: Whole-game rotation facts — v0
 
-- **Status:** draft
+- **Status:** implemented 2026-07-29
 - **Owner:** wave 4 track A, on `develop` (no worktree — `wt/cards` holds the
   second slot, and this spec bears no migration)
 - **Related:** SPEC-0005 §1 (death attribution — this reuses its rule, it does
@@ -98,6 +98,11 @@ export interface RotationKill {
 }
 ```
 
+_[implemented as: `lane: "top" | "mid" | "bottom"` became
+`inPlayerLane: boolean`. The detector needs the comparison with the player's
+lane, never the lane's name — evidence does not print it — so the field as
+drafted would have shipped unread.]_
+
 Returns `undefined` — never an empty array — when **any** of the ten players is
 missing `deathEvents`, and when the report player's role is unresolved. Both are
 all-or-nothing for the same reason SPEC-0025 gates the ward gap on all five
@@ -115,6 +120,29 @@ SPEC-0017, since the two then never contend for `pickFocus`.
 Severity `minor` here means "worth reading", not "your fault". The report schema
 has three severities and context has no home of its own; a fourth is a schema
 change that waits for a second context finding to justify it (rule of three).
+
+**Context is selected last, never displaces, and never counts toward the floor.**
+`CONTEXT_INSIGHT_IDS` in `detectors.ts` names the finding, and `selectInsights`
+appends context after the real selection, so it can neither push a finding out
+nor shrink the strength budget. `analyzeMatch` judges the 4-insight floor on
+substance only — a context finding filling the fourth slot would silence the
+coverage note that explains why a report is short, which is padding by another
+route.
+
+_[added during implementation, not drafted: without this rule a clean won game
+lost its "73% kill participation" strength, because the strength budget is
+`max(2, MIN_INSIGHTS − majors − minors)` and one more minor shrinks it. The
+corpus fire-rate counters could not see it; the golden set failed on it.]_
+
+**The narrator never receives it.** `narratableInsights` withholds context the
+way it already withholds IMP: handed the enemy's rotations, a model writes the
+causal sentence that explains the player's game by someone else's — the tier-4
+counterfactual this spec bans, arriving through the phrasing layer instead of
+the detector. The template narrative skips it as a subject for the same reason.
+
+_[added during implementation, not drafted. The judge average moved 3.35 → 3.46
+across the change, which is inside the documented ±1.5-per-case noise and is
+NOT offered as evidence for it — the argument stands on its own.]_
 
 Evidence states, in this order:
 
@@ -168,45 +196,55 @@ was the map's focus" is not the same fact as "you died twice".
 
 ## Acceptance criteria (testable)
 
-- [ ] `rotationKills` returns `undefined` when any of the ten players lacks
+- [x] `rotationKills` returns `undefined` when any of the ten players lacks
       `deathEvents`, and when the report player's role is unresolved.
-- [ ] `rotationKills` returns `[]` (not `undefined`) for a match where every
+- [x] `rotationKills` returns `[]` (not `undefined`) for a match where every
       player has death events and no kill meets the rule.
-- [ ] A kill by a pos2 in a lane that is not theirs, at 14:59, counts; the same
+- [x] A kill by a pos2 in a lane that is not theirs, at 14:59, counts; the same
       kill at 15:01 does not.
-- [ ] A kill by a pos4 in a foreign lane does **not** count in v0.
-- [ ] A kill by a pos2 inside their own lane does not count.
-- [ ] A death with `attacker: null` never appears in the log.
-- [ ] `victimIsPlayer` and `byPlayerTeam` are set from the report player, and a
+- [x] A kill by a pos4 in a foreign lane does **not** count in v0.
+- [x] A kill by a pos2 inside their own lane does not count.
+- [x] A death with `attacker: null` never appears in the log.
+- [x] `victimIsPlayer` and `byPlayerTeam` are set from the report player, and a
       teammate's death in the player's lane sets `victimIsPlayer: false`.
-- [ ] The detector is silent at one enemy rotation kill in the player's lane and
+- [x] The detector is silent at one enemy rotation kill in the player's lane and
       fires at two.
-- [ ] The finding's insight has `kind: "observation"`, `severity: "minor"` and
+- [x] The finding's insight has `kind: "observation"`, `severity: "minor"` and
       the finding carries **no** `focus`.
-- [ ] Evidence contains the count, every clock, and both whole-map numbers.
-- [ ] Evidence names the dominant rotator when one hero has ≥2 of the kills, and
+- [x] Evidence contains the count, every clock, and both whole-map numbers.
+- [x] Evidence names the dominant rotator when one hero has ≥2 of the kills, and
       omits the name when no hero does.
-- [ ] The finding is dropped when all its kills are the player's own deaths and
+- [x] The finding is dropped when all its kills are the player's own deaths and
       `laning.deaths` fired with a rotation lesson; it survives when a teammate
       is among the victims.
-- [ ] Both locales render; no string falls back to the other language.
-- [ ] `validateReportLessonGate` passes on a report containing the finding
+- [x] Both locales render; no string falls back to the other language.
+- [x] `validateReportLessonGate` passes on a report containing the finding
       (an observation needs no `Lesson`).
-- [ ] Fixture tests cover fire / no-fire / missing-data, per the detector rule.
+- [x] Fixture tests cover fire / no-fire / missing-data, per the detector rule.
+- [x] Adding the finding to a clean game removes none of its other insights and
+      none of its strengths.
+- [x] The 4-insight floor is judged without it, so a short report still gets its
+      coverage note.
+- [x] `narratableInsights` withholds it, exactly as it withholds IMP.
 
-## To measure before this ships
+## Measured (2026-07-29, `pnpm report:candidates`, 1549 reports, 0 vendor calls)
 
-`pnpm report:candidates` over the 1549-match corpus (0 vendor calls), reporting:
+| Question                                          | Answer                                                                                        |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Fire rate of `macro.rotations`                    | **424 / 1549 (27.4%)**                                                                        |
+| Reports carrying it that sit at the 7-insight cap | 37                                                                                            |
+| Other detectors' counts, with vs without it       | **identical** (§1 111, §3 210, farm 153, cs@10 538, flatline 407, lane cs 313, vision gap 20) |
+| Golden-set fire rate                              | 7 / 12 — a biased set, not a rate                                                             |
 
-1. the fire rate of `macro.rotations`;
-2. how often it lands in a report already at the 7-insight cap, i.e. what it
-   displaces;
-3. how many matches lose it to the all-or-nothing `deathEvents` gate.
+27.4% sits inside this codebase's normal band (cs@10 34.7%, flatline 26.3%,
+lane cs 20.2%), so the trigger stays as drafted.
 
-The golden set is chosen for interesting games and fires this trigger in 7 of 12
-cases — that number is **not** the expected rate and must not be quoted as one.
-If the corpus rate makes reports samey, the trigger narrows here in the spec
-before the code changes, not after.
+**A lesson worth keeping, paid for once.** The corpus counters said "displaces
+nothing" and were believed for about ten minutes. They only track seven
+detectors, and the finding was quietly costing a clean game its
+kill-participation strength — caught by `pnpm eval`, not by the corpus. A
+fire-rate table answers "how often", never "at whose expense"; the golden set is
+what answers the second question.
 
 ## Fair-play check
 
@@ -224,6 +262,11 @@ data is the public match record both teams can already see on any stats site.
   `packages/core/src/analysis/lessons/deathAttribution.ts`, imported, not copied.
 - New: `packages/core/src/analysis/rotations.ts`, one `DetectorContext` field,
   one detector, one entry in `packages/core/src/i18n/detectors.ts`.
+  _[implemented as: also `CONTEXT_INSIGHT_IDS` + its handling in
+  `selectInsights`, `analyzeMatch`'s floor check, `buildNarrative` and
+  `narratableInsights` — see §B. And a `rotations` column in
+  `apps/api/src/scripts/reportCandidates.ts`, without which the fire rate could
+  not be measured at all.]_
 - **No DB change, no migration** — which is why this item is safe in a wave
   alongside another track.
 

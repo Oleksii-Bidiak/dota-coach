@@ -116,28 +116,6 @@ recipe and the merge protocol: `docs/RUNBOOK.md` §7.
       через пінг», the token `8` must NOT enter that set, or the gate starts
       licensing the narrator to assert a user's guess as a finding.
 
-- [ ] **Whole-game analysis seed — v0** (founder idea 2026-07-13; premise
-      corrected 2026-07-28): surface ally/enemy rotation FACTS from what is
-      **actually** cached — `deathEvents.attacker` + timestamps + the
-      SPEC-0005 §1 lane rule. Zero extra API calls, genuinely.
-      **The earlier version of this line was wrong** and would have made the
-      next session prioritize on a false fact: it claimed `killEvents.isGank`
-      sits in the cached payload. It does not. `MATCH_FOR_REPORT_QUERY`
-      (`packages/dota-client/src/stratz/queries.ts:62-74`) selects only
-      `stats { lastHitsPerMinute, deathEvents{time,attacker}, wards{time,type} }`
-      — verified against the frozen payload `eval/cases/data/8879735392.json`,
-      whose `stats` keys are exactly those three. `isGank` exists in the
-      STRATZ _schema_ (SPEC-0005 §1 says so correctly and deliberately does
-      not depend on it); it has never been in a payload we hold.
-      **v1** (`isGank` corroboration) is therefore not free — it needs a
-      shared-query change plus a corpus refetch, so it moved into the
-      query-v2 batch below. Ship v0 first: it may be enough, which retires
-      the item at no vendor cost.
-      Observation-only by the insight ladder (a teammate's successful gank is
-      game context, not the player's lesson; "you didn't use the space"
-      counterfactuals stay banned on tier-2 data). Kinship: SPEC-0005 §4
-      cross-match patterns. Teaching version (lane state before/after a gank)
-      needs the Phase 2 replay parser.
 - [ ] **STRATZ match query v2 + one corpus refetch** (created 2026-07-28):
       the single batch that pays for every new per-player field at once.
       Adding a field to `MATCH_FOR_REPORT_QUERY` leaves ~1500 cached
@@ -237,6 +215,30 @@ probe:stratz-stats`, which says whether they exist at all.
 
 ## Done
 
+- [x] **Whole-game rotation facts — v0** (SPEC-0019, `34318e3` + `da657fa` + `e1b79da`) — wave 4 track A.
+      The premise the backlog corrected on 2026-07-28 was right that `isGank`
+      is not cached, and wrong that this made the feature expensive: the query
+      selects `deathEvents { time, attacker }` inside `players`, and `players`
+      is **all ten**. Ten players' death events are a near-complete kill log —
+      10/10 carry them in all 12 frozen cases, killer known on 98.4% of deaths.
+      Zero vendor calls, no query change, no migration.
+      `macro.rotations` fires on **two enemy rotation kills in the player's own
+      lane** (27.4% of the corpus) and stays observation-only. It leads with
+      the player's lane rather than with map activity for a product reason,
+      not a technical one: 52% of enemy rotation kills land in the report
+      player's lane, so the fact can be anchored to their game instead of
+      handing them a well-sourced excuse.
+      **Two defects the corpus counters could not see and the golden set
+      could.** As an ordinary minor the finding shrank the strength budget and
+      cost a clean won game its kill-participation strength; context now
+      selects last, never displaces, and never counts toward the 4-insight
+      floor (`CONTEXT_INSIGHT_IDS`). And the narrator no longer receives it, by
+      the IMP precedent — a model handed the enemy's rotations writes the
+      causal excuse the ladder bans. A fire-rate table answers "how often",
+      never "at whose expense".
+      Open for v1: pos4/pos5 rotators (+31% measured, 114 kills vs 87) — out of
+      v0 only because the rotation rule must have exactly one definition,
+      shared with death attribution.
 - [x] **New-player curriculum + hash router** (SPEC-0016, `d18b19a` + `682820f` + `80ef2ac` + `d623c7f`) — wave 3 track B. Three deliverables, because
       two later specs inherit from this one: a hash router (SPEC-0017 and
       SPEC-0021), a topic-agnostic quiz shell (SPEC-0021), and one seeded
