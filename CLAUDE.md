@@ -98,6 +98,9 @@ pnpm report:candidates    # golden-set candidate table + detector fire rates —
 pnpm period:sweep         # does the period report need its history depth? runs
                           # generatePeriodReport at 60/100/200/500 plus a
                           # shuffled-win-order control, 0 vendor calls
+pnpm cards:coverage       # which enemy hero earns the next matchup card —
+                          # trigger table read off the shipped attachment rule
+                          # over the corpus, 0 vendor calls
 pnpm benchmarks:warm -- --account <steam32>
                           # fill the benchmarks cache for a corpus (budgeted,
                           # sequential) — required after a benchmark-query

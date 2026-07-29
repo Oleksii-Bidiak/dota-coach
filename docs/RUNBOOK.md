@@ -253,6 +253,7 @@ pnpm db:backup        # бекап бази у backups/
 pnpm db:studio        # візуальний перегляд бази
 pnpm report:candidates # кандидати в golden set (офлайн, 0 запитів) — див. попередження нижче
 pnpm period:sweep      # чи потрібна періодному звіту така глибина історії (офлайн, 0 запитів)
+pnpm cards:coverage    # який герой заслуговує наступну матчап-картку (офлайн, 0 запитів)
 pnpm benchmarks:warm -- --account <steam32>   # наповнити кеш бенчмарків
 pnpm gdpr:delete -- --account <steam32>       # видалення даних (суха прогонка)
 pnpm gdpr:export -- --account <steam32>       # копія даних (портативність)

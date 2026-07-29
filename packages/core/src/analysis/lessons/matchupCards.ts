@@ -3,6 +3,13 @@ import type { Locale } from "../../i18n/locale";
 import { MATCHUP_CARDS } from "./matchup-cards";
 
 /**
+ * The shipped card set. Re-exported because coverage measurement has to ask
+ * what actually ships — a script that kept its own list would rank the next
+ * batch against cards that may no longer exist.
+ */
+export { MATCHUP_CARDS };
+
+/**
  * The finding context a card applies to (SPEC-0005 §2). A tag describes the
  * SITUATION, not the hero: the same enemy teaches different things when it
  * repeatedly killed you in lane versus when it rotated in from another lane.

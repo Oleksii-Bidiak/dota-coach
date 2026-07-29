@@ -25,6 +25,7 @@
     "eval": "pnpm --filter @dotacoach/eval eval",
     "report:candidates": "pnpm --filter @dotacoach/api report:candidates",
     "period:sweep": "pnpm --filter @dotacoach/api period:sweep",
+    "cards:coverage": "pnpm --filter @dotacoach/api cards:coverage",
     "probe:query-v2": "pnpm --filter @dotacoach/api probe:query-v2",
     "refetch:v2": "pnpm --filter @dotacoach/api refetch:v2"
   },
