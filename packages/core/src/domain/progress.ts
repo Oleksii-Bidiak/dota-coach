@@ -1,6 +1,6 @@
 import type { Locale } from "../i18n/locale";
 import type { Role } from "./player";
-import type { GameFocus } from "./report";
+import type { MeasurableGoal } from "./report";
 
 /**
  * Progress tracking (SPEC-0006): did the focus we gave the player actually
@@ -72,7 +72,7 @@ export interface DeathPatterns {
 
 /** How the focus we set is being followed through in the games since. */
 export interface FocusProgress {
-  focus: GameFocus;
+  focus: MeasurableGoal;
   /**
    * Language of the follow-through texts — matches the locale of the REPORT
    * that set the quoted focus (SPEC-0007), so the sentence never wraps a

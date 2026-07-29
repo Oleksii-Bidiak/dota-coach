@@ -47,7 +47,7 @@ describe("computeFocusProgress", () => {
     // 4 of 6 games at or under 5 deaths → 67% ≥ the 60% bar.
     const progress = computeFocusProgress(
       deathsFocus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       history([3, 5, 8, 4, 9, 5]),
     );
     expect(progress.verdict).toBe("holding");
@@ -60,7 +60,7 @@ describe("computeFocusProgress", () => {
     // 2 of 6 → 33%.
     const progress = computeFocusProgress(
       deathsFocus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       history([9, 8, 3, 7, 10, 4]),
     );
     expect(progress.verdict).toBe("not-holding");
@@ -71,7 +71,7 @@ describe("computeFocusProgress", () => {
   it("stays silent below the minimum sample — no early verdict", () => {
     const progress = computeFocusProgress(
       deathsFocus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       history([3, 4, 2, 5]),
     );
     expect(progress.gamesConsidered).toBe(4);
@@ -85,7 +85,7 @@ describe("computeFocusProgress", () => {
       makeFacts(-5, { deaths: 12 }),
       makeFacts(0, { deaths: 12 }), // the focus report's own match
     ];
-    const progress = computeFocusProgress(deathsFocus, FOCUS_MATCH_ID, [
+    const progress = computeFocusProgress(deathsFocus, { afterMatchId: FOCUS_MATCH_ID }, [
       ...earlier,
       ...history([1, 2, 3, 4, 5, 6]),
     ]);
@@ -107,7 +107,7 @@ describe("computeFocusProgress", () => {
       ),
       makeFacts(6), // never enriched — no laningDeaths
     ];
-    const progress = computeFocusProgress(focus, FOCUS_MATCH_ID, facts);
+    const progress = computeFocusProgress(focus, { afterMatchId: FOCUS_MATCH_ID }, facts);
     expect(progress.gamesConsidered).toBe(5);
     expect(progress.gamesHit).toBe(4);
     expect(progress.verdict).toBe("holding");
@@ -124,7 +124,7 @@ describe("computeFocusProgress", () => {
     };
     const progress = computeFocusProgress(
       focus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       history([5, 5, 5, 5, 5, 5]),
     );
     expect(progress.verdict).toBe("insufficient-data");
@@ -135,10 +135,10 @@ describe("computeFocusProgress", () => {
 
   it("is deterministic across runs", () => {
     const facts = history([3, 5, 8, 4, 9, 5]);
-    const first = computeFocusProgress(deathsFocus, FOCUS_MATCH_ID, facts);
+    const first = computeFocusProgress(deathsFocus, { afterMatchId: FOCUS_MATCH_ID }, facts);
     const second = computeFocusProgress(
       deathsFocus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       [...facts].reverse(),
     );
     expect(second).toEqual(first);
@@ -196,12 +196,12 @@ describe("progress phrasing (statistical hygiene)", () => {
   const texts = (): string[] => {
     const holding = computeFocusProgress(
       deathsFocus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       history([3, 5, 8, 4, 9, 5]),
     );
     const thin = computeFocusProgress(
       deathsFocus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       history([3, 4]),
     );
     const deltas = computeStatDeltas(
@@ -249,7 +249,7 @@ describe("SPEC-0007 — Ukrainian progress phrasing", () => {
   it("renders the verdict line in Ukrainian with counts and median", () => {
     const progress = computeFocusProgress(
       deathsFocus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       history([3, 5, 8, 4, 9, 5]),
       "uk",
     );
@@ -266,7 +266,7 @@ describe("SPEC-0007 — Ukrainian progress phrasing", () => {
       describeFocusProgress(
         computeFocusProgress(
           deathsFocus,
-          FOCUS_MATCH_ID,
+          { afterMatchId: FOCUS_MATCH_ID },
           history(played),
           "uk",
         ),
@@ -280,7 +280,7 @@ describe("SPEC-0007 — Ukrainian progress phrasing", () => {
   it("renders coverage notes in Ukrainian and counts only games with data", () => {
     const progress = computeFocusProgress(
       deathsFocus,
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       [...history([3, 4, 5, 3, 4, 5]), makeFacts(7, { deaths: undefined })],
       "uk",
     );
@@ -289,7 +289,7 @@ describe("SPEC-0007 — Ukrainian progress phrasing", () => {
     );
     const missing = computeFocusProgress(
       { ...deathsFocus, metricId: "wardsPer10" },
-      FOCUS_MATCH_ID,
+      { afterMatchId: FOCUS_MATCH_ID },
       history([3]),
       "uk",
     );

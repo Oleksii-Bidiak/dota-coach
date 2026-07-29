@@ -201,7 +201,7 @@ export async function trackLatestFocus(
   // The request locale (options.locale) deliberately does not apply here.
   return computeFocusProgress(
     focus,
-    previous.matchId,
+    { afterMatchId: previous.matchId },
     facts,
     previous.report.locale ?? "en",
   );

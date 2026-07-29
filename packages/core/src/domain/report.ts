@@ -77,16 +77,48 @@ export interface CoachInsight {
  * Machine-checkable next-game goal (consumed by SPEC-0006 progress tracking).
  * The target always comes from real numbers — a benchmark, a role threshold,
  * or the player's own achieved standard. Never invented.
+ *
+ * This is the part progress tracking needs and the ONLY part it may assume: a
+ * goal can be checked against a match without knowing where it came from.
  */
-export interface GameFocus {
+export interface MeasurableGoal {
   /** Human phrasing, e.g. "Finish with at most 5 deaths next game." */
   text: string;
   /** e.g. "deaths", "csAtTen", "killParticipation" — vocabulary in report-schema.md. */
   metricId: string;
   comparator: "<=" | ">=";
   target: number;
+}
+
+/**
+ * A goal the ANALYZER derived from a finding in this match.
+ */
+export interface GameFocus extends MeasurableGoal {
   /** The insight this focus came from — must exist in Report.insights (rule 6). */
   insightId: string;
+}
+
+/**
+ * A goal the PLAYER chose from the catalog (SPEC-0017).
+ *
+ * It cites no insight and never can — there is no finding behind it, only the
+ * player's own history. Keeping the two apart in the type is what stops a
+ * chosen goal from reaching a place that promises evidence: `ChosenFocus` is
+ * not assignable to `GameFocus`, so it cannot become `Report.focus`.
+ */
+export interface ChosenFocus extends MeasurableGoal {
+  /** ISO timestamp; only games after it can be judged against this goal. */
+  chosenAt: string;
+  /**
+   * The window the target was read off. Printed with the goal, never hidden —
+   * a target without its sample size is a number the player cannot check.
+   */
+  basis: {
+    /** Games in the window that carried the metric. */
+    games: number;
+    /** Share of those games the player already met the target in, 0..1. */
+    achievedShare: number;
+  };
 }
 
 /** Who phrased the narrative. The findings are identical either way (ADR-0004). */

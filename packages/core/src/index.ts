@@ -22,6 +22,7 @@ export * from "./analysis/lessons/matchupCards";
 export * from "./analysis/lessons/deathPatterns";
 export * from "./analysis/period";
 export * from "./curriculum";
+export * from "./focuses";
 export * from "./analysis/progress";
 export * from "./llm/coach";
 export * from "./llm/groundedness";

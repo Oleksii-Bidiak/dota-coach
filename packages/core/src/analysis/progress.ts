@@ -8,7 +8,7 @@ import {
   type StatDelta,
   type TrackedDeltaMetricId,
 } from "../domain/progress";
-import type { GameFocus } from "../domain/report";
+import type { MeasurableGoal } from "../domain/report";
 import type { Locale } from "../i18n/locale";
 import { progressMessages } from "../i18n/progress";
 
@@ -124,33 +124,48 @@ const metricLabel = (metricId: string, locale: Locale): string =>
   progressMessages[locale].metricLabels[metricId] ?? metricId;
 
 /** Focus texts are full sentences; embedding them in prose drops the full stop. */
-const quoteFocus = (focus: GameFocus): string =>
+const quoteFocus = (focus: MeasurableGoal): string =>
   `"${focus.text.trim().replace(/\.$/, "")}"`;
 
-const satisfies = (value: number, focus: GameFocus): boolean =>
+const satisfies = (value: number, focus: MeasurableGoal): boolean =>
   focus.comparator === "<=" ? value <= focus.target : value >= focus.target;
 
 /**
- * Focus follow-through: of the games the player played AFTER the report that
- * set this focus, how many met it.
+ * Where a goal's clock starts. A report's focus is judged from the match it was
+ * about; a goal the player chose (SPEC-0017) is judged from the moment they
+ * chose it, since no match set it. Both mean "only games after this".
+ */
+export type FocusStart = { afterMatchId: number } | { afterStartTime: number };
+
+/**
+ * Focus follow-through: of the games the player played AFTER the goal was set,
+ * how many met it.
  *
  * `gamesConsidered` counts only the games that actually carry the focus metric
  * — a game with no data can neither hit nor miss, and counting it as a miss
  * would invent a failure. The gap is reported in `dataCoverage` instead.
  *
- * @param focus the focus from the player's latest report with one
- * @param focusMatchId the match that report was about; only later matches count
+ * Takes a {@link MeasurableGoal}, not a `GameFocus`: following a goal through
+ * needs the metric and the target, never the finding behind it — which is what
+ * lets a chosen goal be tracked without pretending it has one.
+ *
+ * @param focus the goal being followed through
+ * @param start the boundary games must come after
  * @param history the player's stored ranked matches, any order
  */
 export function computeFocusProgress(
-  focus: GameFocus,
-  focusMatchId: number,
+  focus: MeasurableGoal,
+  start: FocusStart,
   history: MatchFacts[],
   locale: Locale = "en",
 ): FocusProgress {
   const m = progressMessages[locale];
   // Match ids grow over time — the same ordering the caches rely on.
-  const since = history.filter((f) => f.matchId > focusMatchId);
+  const since = history.filter((facts) =>
+    "afterMatchId" in start
+      ? facts.matchId > start.afterMatchId
+      : facts.startDateTime > start.afterStartTime,
+  );
   const readMetric = FOCUS_METRIC_VALUES[focus.metricId];
 
   if (readMetric === undefined) {
