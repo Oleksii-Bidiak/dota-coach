@@ -26,6 +26,24 @@ export const matches = pgTable("matches", {
 });
 
 /**
+ * Raw STRATZ `playbackData` — the perishable tier-3 slice (ADR-0013),
+ * captured while fresh by the weekly operator CLI (SPEC-0026). Not a column
+ * on `matches`: a ~28 KB row and a ~800 KB row have different lifecycle and
+ * backup costs, which is why SPEC-0022 excluded playback from the match query.
+ * Store-once immutable like `matches`; the ABSENCE of a row is load-bearing —
+ * it keeps a match a retry candidate until it ages out of the vendor window.
+ * Keyed by match only (ten players' public game, no personal-data column), so
+ * the GDPR deletion manifest is deliberately untouched.
+ */
+export const matchPlayback = pgTable("match_playback", {
+  matchId: bigint("match_id", { mode: "number" }).primaryKey(),
+  raw: jsonb("raw").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
  * Raw ranked-history summary rows, one per (player, match) — SPEC-0002. A
  * finished match's summary never changes, so first write wins; MatchFacts are
  * mapped from these rows in-process (no derived table until SQL-side

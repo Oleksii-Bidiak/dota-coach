@@ -24,6 +24,8 @@ import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { PLAYBACK_QUERY } from "@dotacoach/dota-client";
+
 import { loadEnvFiles } from "../apps/api/src/env";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -33,47 +35,9 @@ const DATA_DIR = join(CASES_DIR, "data");
 const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
 const THROTTLE_MS = 1500;
 
-/**
- * The streams captured, and why these and not the other twenty.
- *
- * `playerUpdatePositionEvents` is the point: positions over time are what makes
- * this tier-3, and nothing else we hold carries them. `csEvents` is kept
- * because its per-kill `positionX/Y` + `mapLocation` + `isNeutral/isAncient`
- * describe farm ROUTING, which the durable `stats.lastHitsPerMinute` series
- * cannot — it only says how many, never where.
- *
- * `buyBackEvents` and `runeEvents` are tiny and have no durable equivalent we
- * have verified. `purchaseEvents` overlaps `stats.itemPurchases`, which is
- * durable, and is kept only because it costs almost nothing next to positions.
- *
- * Deliberately NOT captured: the ~20 remaining streams. Their field names are
- * unintrospected, so requesting them would be guesswork against a live API
- * (`.claude/rules/dota-data.md`), and several are plainly irrelevant
- * (`allTalks`, `chatWheels`). The honest cost of that choice: if a later
- * detector needs one of them, these nine cases will likely be past the window
- * and it cannot be captured retroactively.
- */
-const PLAYBACK_QUERY = `query CapturePlayback($matchId: Long!) {
-  match(id: $matchId) {
-    id
-    durationSeconds
-    players {
-      steamAccountId
-      heroId
-      isRadiant
-      playbackData {
-        playerUpdatePositionEvents { time x y }
-        csEvents {
-          time attacker npcId gold xp positionX positionY
-          isCreep isNeutral isAncient mapLocation
-        }
-        buyBackEvents { time heroId deathTimeRemaining cost }
-        runeEvents { time rune action gold positionX positionY }
-        purchaseEvents { time itemId }
-      }
-    }
-  }
-}`;
+// The query and its stream-selection rationale live in
+// `packages/dota-client/src/stratz/queries.ts` since SPEC-0026: the weekly
+// capture CLI sends the same shape, and two copies would drift.
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);

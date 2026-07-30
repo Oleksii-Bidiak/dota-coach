@@ -76,6 +76,9 @@ export const RETAINED_TABLES = [
   // design, so replay protection survives an erasure.
   "openid_nonces",
   "matches",
+  // Same reasoning as `matches`, same key (SPEC-0026): one public game's
+  // playback for all ten players, no steam_account_id column of ours.
+  "match_playback",
   "benchmarks",
   "vendor_call_counters",
 ] as const;

@@ -53,6 +53,7 @@ function fakeContext(overrides: Partial<CorpusContext> = {}): CorpusContext {
       log: vi.fn(),
       warn: vi.fn(),
     },
+    stratz: {} as CorpusContext["stratz"],
     db: {} as CorpusContext["db"],
     budget: {} as CorpusContext["budget"],
     metered: { fetch: globalThis.fetch, callsSpent: () => 7 },

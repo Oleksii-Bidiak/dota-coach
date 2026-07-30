@@ -54,6 +54,12 @@ const OPENDOTA_RUN_CALL_CAP = 200;
 export interface CorpusContext {
   /** Wide enough for every cohort: account, public (OpenDota) and high-mmr (ladder). */
   deps: PublicIngestDeps & HighMmrIngestDeps;
+  /**
+   * The same metered client instance `deps.dotaClient` holds, at its full
+   * type — the playback capture (SPEC-0026) needs the `PlaybackSource` port
+   * that the ingest deps interfaces deliberately do not carry.
+   */
+  stratz: ReturnType<typeof createStratzClient>;
   /** The context owns the connection; operator scripts that need to read the
    * corpus itself (which matches, which heroes) borrow it rather than opening
    * a second pool. */
@@ -119,18 +125,21 @@ export async function createCorpusContext(options: {
     { maxCalls: OPENDOTA_RUN_CALL_CAP, throttleMs: OPENDOTA_THROTTLE_MS },
   );
 
+  const stratz = createStratzClient(
+    { stratzApiToken: env.STRATZ_API_TOKEN },
+    { fetchImpl: metered.fetch },
+  );
+
   return {
     deps: {
-      dotaClient: createStratzClient(
-        { stratzApiToken: env.STRATZ_API_TOKEN },
-        { fetchImpl: metered.fetch },
-      ),
+      dotaClient: stratz,
       openDota: createOpenDotaClient({ fetchImpl: openDotaMetered.fetch }),
       cache: createPostgresVendorCache(db),
       corpus: createPostgresCorpusStore(db),
       log: options.log,
       warn: options.log,
     },
+    stratz,
     db,
     budget,
     metered,

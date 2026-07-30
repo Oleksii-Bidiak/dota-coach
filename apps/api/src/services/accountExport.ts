@@ -54,6 +54,11 @@ export interface AccountExport {
 export const EXPORT_EXCLUDED = [
   // Bracket aggregates over thousands of players. Not about this person.
   "benchmarks",
+  // Raw positions-over-time for all ten players of a public game (SPEC-0026).
+  // The `matches` projection exists because nine other people did not consent
+  // to being exported; playback is the same problem at every 1.5 seconds of
+  // the game, and no projection of it is a shipped product surface yet.
+  "match_playback",
   // Per-vendor daily call totals. Operational, no subject.
   "vendor_call_counters",
   // A nonce string Steam chose plus when we saw it. No account, by design.

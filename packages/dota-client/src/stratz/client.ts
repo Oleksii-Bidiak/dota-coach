@@ -6,6 +6,7 @@ import {
   HERO_BENCHMARK_QUERY,
   LEADERBOARD_SEASON_QUERY,
   MATCH_FOR_REPORT_QUERY,
+  PLAYBACK_QUERY,
   PLAYER_MATCH_HISTORY_QUERY,
   RECENT_RANKED_MATCHES_QUERY,
 } from "./queries";
@@ -87,6 +88,22 @@ export interface LeaderboardSource {
   fetchLeaderboardPlayerIds(division: LeaderboardDivision): Promise<number[]>;
 }
 
+/**
+ * Playback capture — a SEPARATE port from `DotaClient` for the same reason as
+ * `LeaderboardSource`: only the capture CLI and the eval rescue tool need it
+ * (SPEC-0026), and widening the request-serving client would force every
+ * consumer and test double to carry a method they never call.
+ */
+export interface PlaybackSource {
+  /**
+   * Raw match payload with the five ADR-0013 playback streams — cache it
+   * whole. `playbackData` may be null on every player (past the vendor
+   * window, or not parsed yet); that is data, not an error — the caller
+   * decides what an empty capture means.
+   */
+  fetchMatchPlaybackRaw(matchId: number): Promise<unknown>;
+}
+
 interface GraphQLEnvelope {
   data?: unknown;
   errors?: { message?: string }[];
@@ -95,7 +112,7 @@ interface GraphQLEnvelope {
 export function createStratzClient(
   config: DotaClientConfig,
   transport: StratzTransport = {},
-): DotaClient & LeaderboardSource {
+): DotaClient & LeaderboardSource & PlaybackSource {
   const fetchImpl = transport.fetchImpl ?? fetch;
   const sleep =
     transport.sleep ??
@@ -182,6 +199,23 @@ export function createStratzClient(
         throw new DotaClientError(
           "NOT_FOUND",
           `STRATZ has no match ${matchId} — it may not be parsed yet; try again in a few minutes`,
+        );
+      }
+      return match;
+    },
+
+    async fetchMatchPlaybackRaw(matchId) {
+      const data = await execute(PLAYBACK_QUERY, { matchId });
+      const match = (data as Record<string, unknown> | null | undefined)?.[
+        "match"
+      ];
+      if (match == null) {
+        // Distinct from an empty capture: the vendor does not know the match
+        // at all, which for a corpus-sourced id is abnormal and worth a skip
+        // count, not a silent "empty".
+        throw new DotaClientError(
+          "NOT_FOUND",
+          `STRATZ has no match ${matchId} — nothing to capture`,
         );
       }
       return match;

@@ -15,6 +15,7 @@
     "gdpr:delete": "tsx src/scripts/deleteAccount.ts",
     "corpus:ingest": "tsx src/scripts/corpusIngest.ts",
     "corpus:stats": "tsx src/scripts/corpusStats.ts",
+    "playback:capture": "tsx src/scripts/playbackCapture.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",

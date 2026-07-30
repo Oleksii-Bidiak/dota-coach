@@ -11,6 +11,7 @@ export {
   type DotaClientConfig,
   type LeaderboardDivision,
   type LeaderboardSource,
+  type PlaybackSource,
   type StratzTransport,
 } from "./stratz/client";
 export {
@@ -20,8 +21,10 @@ export {
   mapStratzRecentMatches,
 } from "./stratz/map";
 // The query text itself, so the SPEC-0022 probe can measure what is actually
-// sent rather than a second copy of it that would drift.
-export { MATCH_FOR_REPORT_QUERY } from "./stratz/queries";
+// sent rather than a second copy of it that would drift. PLAYBACK_QUERY is
+// exported for the same reason: eval's rescue tool must send the exact query
+// the capture CLI sends (SPEC-0026).
+export { MATCH_FOR_REPORT_QUERY, PLAYBACK_QUERY } from "./stratz/queries";
 export {
   createValveDatafeedClient,
   type PatchNotes,

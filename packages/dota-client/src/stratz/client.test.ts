@@ -138,6 +138,41 @@ describe("createStratzClient — entities", () => {
     });
   });
 
+  it("returns the raw playback payload and sends the five ADR-0013 streams", async () => {
+    const match = { id: 42, players: [{ playbackData: null }] };
+    const fetchImpl = vi.fn(async () => jsonResponse({ data: { match } }));
+    const { client } = makeClient(fetchImpl as unknown as typeof fetch);
+
+    // An all-null playbackData is data, not an error — the capture decides.
+    await expect(client.fetchMatchPlaybackRaw(42)).resolves.toEqual(match);
+
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    const query = JSON.parse(init.body as string).query as string;
+    for (const stream of [
+      "playerUpdatePositionEvents",
+      "csEvents",
+      "buyBackEvents",
+      "runeEvents",
+      "purchaseEvents",
+    ]) {
+      expect(query).toContain(stream);
+    }
+  });
+
+  it("treats a null playback match as NOT_FOUND", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ data: { match: null } }),
+    );
+    const { client } = makeClient(fetchImpl as unknown as typeof fetch);
+
+    await expect(client.fetchMatchPlaybackRaw(42)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
   it("refuses to hand over an unusable heroStats payload", async () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse({ data: { heroStats: { stats: "garbage" } } }),

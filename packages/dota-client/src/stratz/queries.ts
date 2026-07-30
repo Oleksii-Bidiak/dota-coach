@@ -265,6 +265,76 @@ export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
 `;
 
 /**
+ * The perishable tier-3 slice of one match (ADR-0013, SPEC-0026). Moved here
+ * verbatim from `eval/capturePlayback.ts` so the capture CLI and the eval
+ * rescue tool cannot fork the stream selection — changing it is a contract
+ * change to ADR-0013 clause 3 and SPEC-0026 together.
+ *
+ * The streams, and why these and not the other twenty:
+ * `playerUpdatePositionEvents` is the point — positions over time are what
+ * makes this tier-3, and nothing else we hold carries them. `csEvents` is kept
+ * because its per-kill `positionX/Y` + `mapLocation` + `isNeutral/isAncient`
+ * describe farm ROUTING, which the durable `stats.lastHitsPerMinute` series
+ * cannot — it only says how many, never where. `buyBackEvents` and
+ * `runeEvents` are tiny and have no durable equivalent we have verified.
+ * `purchaseEvents` overlaps the durable `stats.itemPurchases` and is kept only
+ * because it costs almost nothing next to positions. The ~20 remaining
+ * streams are unintrospected and deliberately not requested; the honest cost:
+ * if a later detector needs one, past matches cannot supply it retroactively.
+ */
+export const PLAYBACK_QUERY = /* GraphQL */ `
+  query CapturePlayback($matchId: Long!) {
+    match(id: $matchId) {
+      id
+      durationSeconds
+      players {
+        steamAccountId
+        heroId
+        isRadiant
+        playbackData {
+          playerUpdatePositionEvents {
+            time
+            x
+            y
+          }
+          csEvents {
+            time
+            attacker
+            npcId
+            gold
+            xp
+            positionX
+            positionY
+            isCreep
+            isNeutral
+            isAncient
+            mapLocation
+          }
+          buyBackEvents {
+            time
+            heroId
+            deathTimeRemaining
+            cost
+          }
+          runeEvents {
+            time
+            rune
+            action
+            gold
+            positionX
+            positionY
+          }
+          purchaseEvents {
+            time
+            itemId
+          }
+        }
+      }
+    }
+  }
+`;
+
+/**
  * One page of ranked match history for period analysis (SPEC-0002).
  * Live-verified 2026-07-04: take ≤100 + skip paging, rank (lobby average),
  * partyId (null = solo), gpm/imp/position on summary players. No isParsed

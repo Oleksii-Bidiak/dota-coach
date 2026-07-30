@@ -1,7 +1,7 @@
 # Spec: Playback capture while fresh
 
-- **Status:** approved — contract ratified with the tier-3 pivot plan
-  (founder sign-off 2026-07-30); implements ADR-0013 clauses 2–6
+- **Status:** implemented 2026-07-30 — contract ratified with the tier-3
+  pivot plan (founder sign-off 2026-07-30); implements ADR-0013 clauses 2–6
 - **Owner:** Oleksii
 - **Related:** ADR-0013 (the decision this executes), ADR-0006 (store-once
   cache), SPEC-0004 (the ingest CLI shape this clones), SPEC-0022 (why
@@ -75,25 +75,29 @@ changing it is a contract change to both documents.
 
 ## Acceptance criteria (testable)
 
-- [ ] Given N in-window cohort matches of which K are stored, `--dry-run`
+- [x] Given N in-window cohort matches of which K are stored, `--dry-run`
       reports candidates N, already stored K, would-fetch N−K, and spends 0
       vendor calls.
-- [ ] Given a populated response, a `match_playback` row is written and an
+- [x] Given a populated response, a `match_playback` row is written and an
       immediate re-run skips that match with 0 vendor calls for it.
-- [ ] Given an all-null `playbackData` response, no row is written, the
+- [x] Given an all-null `playbackData` response, no row is written, the
       summary counts it as empty, and the match remains a candidate for the
       next run.
-- [ ] Given a corpus match older than `PLAYBACK_WINDOW_DAYS`, it never appears
+- [x] Given a corpus match older than `PLAYBACK_WINDOW_DAYS`, it never appears
       as a candidate and no call is spent on it.
-- [ ] Given more candidates than the per-run ceiling, the run stops early
+- [x] Given more candidates than the per-run ceiling, the run stops early
       with the resume line, and a re-run continues where it stopped.
-- [ ] Given the daily budget spent to the safety floor, the run refuses
+- [x] Given the daily budget spent to the safety floor, the run refuses
       before any vendor call.
-- [ ] `eval/capturePlayback.ts` and the capture CLI resolve the same
+- [x] `eval/capturePlayback.ts` and the capture CLI resolve the same
       `PLAYBACK_QUERY` export from `packages/dota-client` (asserted by test or
       import check, not convention).
-- [ ] `match_playback` has no `steam_account_id` column; the existing GDPR
-      manifest test passes unchanged.
+- [x] `match_playback` has no `steam_account_id` column; the GDPR manifest
+      tests pass. _[implemented as: the manifest tests demand an explicit
+      decision for EVERY table, not just ones with an account column — so the
+      table is listed in `RETAINED_TABLES` (deletion) and `EXPORT_EXCLUDED`
+      (export), each with its reason: ten players' public game, same standing
+      as `matches`, and no export projection of playback exists yet.]_
 
 ## Fair-play check
 
