@@ -286,15 +286,15 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     enemyHeroId: 8, // Juggernaut — 7 triggers, mostly against pos3
     contextTag: "deaths-in-lane",
     why: {
-      en: "Blade Fury makes Juggernaut spell-immune while it spins, so a stun or nuke thrown at him mid-spin does nothing at all — the damage keeps ticking on you while your answer is wasted.",
-      uk: "Під час Blade Fury Juggernaut має імунітет до магії — стан чи нюк, кинутий у нього під час обертання, не робить нічого. Урон тікає по тобі далі, а твоя відповідь витрачена намарно.",
+      en: "While Blade Fury spins, Juggernaut cannot be stunned or slowed at all, and most magic damage aimed at him is absorbed. Your answer is spent for almost nothing while his damage keeps ticking on you.",
+      uk: "Поки крутиться Blade Fury, Juggernaut не піддається ані стану, ані сповільненню, а більшість магічного урону по ньому гаситься. Твоя відповідь витрачається майже намарно, а його урон тікає по тобі далі.",
     },
     action: {
       en: "Hold your disable until the spin ends instead of answering with it; the spin has a fixed duration and he has to commit first. If it starts on you below 50% HP, leave the wave — 1 creep is cheaper than the buyback.",
       uk: "Тримай свій контроль до кінця обертання, а не відповідай ним одразу: тривалість фіксована, і заходити він мусить першим. Якщо Blade Fury почався на тобі нижче 50% HP — покинь хвилю, 1 крип дешевший за смерть.",
     },
     sourceNote:
-      "Blade Fury grants spell immunity for its duration while dealing area damage around Juggernaut. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Blade Fury renders Juggernaut DEBUFF immune with a large magic resistance bonus, and applies a strong dispel when the spin ends. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed, which says debuff immunity plus resistance, not spell immunity. The first version claimed a nuke thrown mid-spin 'does nothing at all' — false, it lands reduced. The disable half of the advice survives because stuns genuinely do not apply. AWAITING FOUNDER REVIEW.",
   },
   {
     enemyHeroId: 22, // Zeus — 7 triggers across pos5/pos1/pos3
@@ -314,15 +314,15 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     enemyHeroId: 30, // Witch Doctor — 7 triggers, 5 of them on pos3
     contextTag: "deaths-in-lane",
     why: {
-      en: "Maledict does not hurt when it lands — it measures how much health you lose while it is on you and returns that as burst at intervals. Standing in the trade after the cast is what turns it into a kill.",
-      uk: "Maledict не болить у момент кастування — він вимірює, скільки здоров'я ти втратив, поки він висить, і повертає це вибухами через рівні проміжки. Убиває саме розмін, у якому ти лишився після касту.",
+      en: "Maledict ticks quietly while it is on you, then bursts at intervals for an amount set by how much health you have lost since it landed. Staying in the trade after the cast is what turns it into a kill.",
+      uk: "Maledict тихо тікає уроном, поки висить, а потім вибухає через рівні проміжки на суму, яку задає втрачене тобою відтоді здоров'я. Убиває саме розмін, у якому ти лишився після касту.",
     },
     action: {
-      en: "The cast is the retreat signal, not the damage: step out the second Maledict lands and take 0 further hits until it expires. Every hit you eat during it is paid twice.",
-      uk: "Сигнал відходити — сам каст, а не урон: щойно Maledict повісився, виходь і до кінця його дії приймай 0 ударів. Кожен пропущений під ним удар оплачується двічі.",
+      en: "The cast is the retreat signal, not the health bar: step out the second Maledict lands and take 0 further hits until it expires. Every hit you eat during it is paid twice.",
+      uk: "Сигнал відходити — сам каст, а не смужка здоров'я: щойно Maledict повісився, виходь і до кінця його дії приймай 0 ударів. Кожен пропущений під ним удар оплачується двічі.",
     },
     sourceNote:
-      "Maledict applies a debuff that periodically bursts for an amount scaling with the health the victim has lost since it was applied. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Maledict deals damage every second AND bursts at intervals for an amount scaling with the health lost since it was applied. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed. The first version said it 'does not hurt when it lands', which is false — it carries per-second damage of its own. The burst half was right and the advice is unchanged. AWAITING FOUNDER REVIEW.",
   },
   {
     enemyHeroId: 128, // Snapfire — 7 triggers, 4 while founder played pos5
@@ -356,15 +356,15 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     enemyHeroId: 36, // Necrophos
     contextTag: "deaths-from-rotation",
     why: {
-      en: "A Necrophos arriving from another lane brings the aura with him, so your health starts falling before he casts anything — and Ghost Shroud raises the magic damage you then take from his lane partner.",
-      uk: "Necrophos, що прийшов з іншої лінії, приносить ауру з собою — здоров'я починає падати ще до першого касту. А Ghost Shroud підвищує магічний урон, який після цього по тобі проходить від його союзника.",
+      en: "A Necrophos arriving from another lane brings Heartstopper with him, so your health falls before he casts anything. And in Ghost Shroud he cannot be attacked at all while an aura slows everyone near him — you can neither burst him nor walk away.",
+      uk: "Necrophos, що прийшов з іншої лінії, приносить Heartstopper із собою — здоров'я падає ще до першого касту. А під Ghost Shroud його взагалі не можна атакувати, поки аура сповільнює всіх довкола: ані вбити, ані відійти.",
     },
     action: {
       en: "His disappearance from the minimap is the signal to top up to full, not to keep farming: the aura means you cannot start the fight at 60% HP and out-heal it. Come back to the lane only after you have seen him elsewhere.",
       uk: "Його зникнення з мінікарти — сигнал долити HP до повного, а не фармити далі: через ауру бійку з 60% HP просто не перелікувати. Повертайся на лінію лише після того, як побачив його деінде.",
     },
     sourceNote:
-      "Heartstopper Aura is a passive radius effect that travels with the hero, and Ghost Shroud increases magic damage taken by the affected unit. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Heartstopper Aura is a passive radius effect that travels with the hero. Ghost Shroud makes Necrophos unable to attack or be attacked, emits a slowing aura, and amplifies his own restoration. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed. The first version said Ghost Shroud raises the magic damage YOU take — it is Necrophos who takes extra magic damage in that form, so the claim was pointed at the wrong hero. AWAITING FOUNDER REVIEW.",
   },
   {
     enemyHeroId: 35, // Sniper — lane card exists; 3 rotation triggers had none
