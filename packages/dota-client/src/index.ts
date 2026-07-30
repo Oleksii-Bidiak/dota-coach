@@ -20,6 +20,7 @@ export {
   mapStratzMatchFacts,
   mapStratzRecentMatches,
 } from "./stratz/map";
+export { mapStratzPlayback } from "./stratz/mapPlayback";
 // The query text itself, so the SPEC-0022 probe can measure what is actually
 // sent rather than a second copy of it that would drift. PLAYBACK_QUERY is
 // exported for the same reason: eval's rescue tool must send the exact query

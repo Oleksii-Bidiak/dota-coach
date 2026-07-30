@@ -1,7 +1,8 @@
 # Spec: Playback mapping at the edge
 
-- **Status:** approved — this step is named verbatim in the tier-3 pivot plan
-  (founder sign-off 2026-07-30): "mapping at the edge, no user-visible change"
+- **Status:** implemented 2026-07-30 — this step is named verbatim in the
+  tier-3 pivot plan (founder sign-off 2026-07-30): "mapping at the edge, no
+  user-visible change"
 - **Owner:** Oleksii
 - **Related:** SPEC-0026 (produces the raw payloads this maps), ADR-0013
   (stream selection), SPEC-0021 (the first consumer — decision freeze-frames,
@@ -69,16 +70,16 @@ the vendor's bare `time`.
 
 ## Acceptance criteria (testable)
 
-- [ ] All nine golden `.playback.json` files map without error; each yields
+- [x] All nine golden `.playback.json` files map without error; each yields
       10 players, and every player with vendor playback carries non-empty
       `positions` sorted ascending by `timeSeconds`.
-- [ ] A player with `playbackData: null` maps to a `PlayerPlayback` with all
+- [x] A player with `playbackData: null` maps to a `PlayerPlayback` with all
       five stream fields absent — the player is not dropped.
-- [ ] A `CsEvent` with null `gold`/`xp`/`positionX`/`positionY` maps to
+- [x] A `CsEvent` with null `gold`/`xp`/`positionX`/`positionY` maps to
       omitted fields, not zeros.
-- [ ] A malformed payload (missing `players`, wrong types) throws
+- [x] A malformed payload (missing `players`, wrong types) throws
       `DotaClientError` with code `VENDOR_ERROR`, naming the first bad path.
-- [ ] `packages/core` gains no imports (pure types), and the mapper lives in
+- [x] `packages/core` gains no imports (pure types), and the mapper lives in
       `packages/dota-client` — verified by lint/typecheck as usual.
 
 ## Fair-play check
