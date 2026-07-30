@@ -185,3 +185,28 @@ truth about M3           → a written demo-lobby protocol
   durable lesson from it is rule 2 above, which does not depend on them. Trigger:
   confirm the table if and when someone writes a card whose sentence is about a
   behavior flag.]_
+
+## Addendum (2026-07-30): the custom game is the planned M3 verifier
+
+Recorded with the tier-3 pivot — an intention with a trigger, not scheduled
+work.
+
+The first negative above ("M3 costs human time in a demo lobby, and there is
+exactly one verifier who does it rarely") now has its planned counter: the
+founder is willing to invest in **our own Dota custom game as a mechanics
+lab** — repeatable scenario setups (tower aggro pulls, Break vs. auto-cast,
+re-acquisition timing) instead of hand-built demo lobbies, so one verification
+run is scripted once and re-run after any patch. The same lobby doubles as a
+marketing surface: a shareable "test what you think you know" toy is content,
+and it is the one place the fair-play invariant explicitly allows everything
+(CLAUDE.md, invariant 2 — the custom-game carve-out; Green by construction).
+
+This does not change the epistemics of rule 5: truth about M3 still comes from
+a written lobby protocol with a human running it. What it changes is the cost
+per verification and, later, who can run one — a scripted scenario is the
+first step toward more than one verifier.
+
+**Trigger to activate** (until then, nothing is built): the M3 queue in
+`docs/BACKLOG.md`'s Founder queue exceeds ~5 unverified claims, or a shipped
+card / freeze-frame is blocked on an M3 fact. When it fires, the work starts
+with a spec and the `fair-play-reviewer` pass the workshop tooling deserves.

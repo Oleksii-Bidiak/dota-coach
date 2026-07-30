@@ -142,7 +142,17 @@ Prioritised additions (pick by user feedback):
 - **Drill generator:** outputs a Training-Polygon / demo-mode routine or
   deep-links to the right existing custom game, tied to detected weaknesses.
 - **Local replay parsing** (`services/replay-parser`, Go/manta) **only if** we
-  need data beyond STRATZ.
+  need data beyond STRATZ — where "beyond" reads two ways since ADR-0013's
+  ratification (2026-07-30): fields STRATZ lacks, and coverage STRATZ does not
+  guarantee (~75% in-window, 0% outside). Probe-first when the trigger fires:
+  replay-salt/retention probe, one manta parse, exit = position diff against
+  captured playback of the same match.
+- **Local-LLM hosting** (recorded intention, tier-3 pivot 2026-07-30): the
+  founder is willing to fund a server able to host the narrative model when
+  the time comes. ADR-0002's provider abstraction is already the code-side
+  decision; this line is the ops half. **Trigger:** the deploy lands, or
+  narrative quality measurably blocks the coaching-rate floor
+  (`.claude/rules/analysis-quality.md`).
 
 ## Phase 3 — Teams
 
@@ -155,11 +165,19 @@ Prioritised additions (pick by user feedback):
   capture. **Fair-play reviewer must sign off.**
 - **Mobile (Expo):** reuse `core` + `ui`; review-on-the-go, dashboards, quizzes.
 
-## Phase 5 — Custom game (optional, separate track)
+## Phase 5 — Custom game (separate track; purpose rewritten 2026-07-30)
 
-- Only if we can beat existing trainers: a `dota-custom/` workshop project
-  (Lua + Panorama) with adaptive last-hit/under-tower drills scored into our
-  progress tracker. Treat as its own sub-project with its own toolchain.
+- **Primary purpose now: the M3 mechanics lab** (ADR-0015 addendum) — scripted,
+  repeatable verification scenarios for engine/unit-AI truths (tower aggro,
+  Break interactions, timings) that today cost the founder a hand-built demo
+  lobby each. Doubles as marketing: a shareable "test what you think you know"
+  toy. Trigger: the M3 queue exceeds ~5 unverified claims, or shipped content
+  is blocked on an M3 fact.
+- The original trainer idea (adaptive last-hit/under-tower drills scored into
+  progress tracking) stays secondary: only if we can beat existing trainers.
+- Either way: a `dota-custom/` workshop project (Lua + Panorama), its own
+  sub-project and toolchain, and the one place the fair-play invariant allows
+  everything (CLAUDE.md invariant 2).
 
 ---
 
