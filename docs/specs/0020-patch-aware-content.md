@@ -99,10 +99,13 @@ who reviewed, and what was deliberately left out.
 
 Two facts the implementation had to establish rather than assume:
 
-1. **The bit-to-name table for `behavior` is unconfirmed.** `135176` =
-   131072+4096+8 is arithmetic and certain; the flag names are not. Tier
-   `derived` is blocked until the table comes from an official source. Tier
-   `declared` and the churn index are not blocked.
+1. **The bit-to-name table for `behavior` is unconfirmed, and blocks nothing.**
+   `135176` = 131072+4096+8 is arithmetic and certain; the flag names are
+   recalled, not read. That costs us nothing today: `behavior` is stored as a raw
+   number and compared as one, so a reclassification is detected without anyone
+   knowing what the bits mean. The table would only be needed to write a sentence
+   ABOUT a flag, which no card does. _[amended 2026-07-30 — this originally said
+   tier `derived` was blocked; it was a gate on a tier with no members.]_
 2. **The id spaces.** `itemdata` is addressed by `item_id` while the item section
    of the patch notes carries `ability_id`. _Settled by measurement 2026-07-30:_
    all **68 of 68** patch-note item ids resolve in `itemlist`, whose data key is

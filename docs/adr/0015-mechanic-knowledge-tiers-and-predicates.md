@@ -171,8 +171,17 @@ truth about M3           → a written demo-lobby protocol
   coach and the only thing that would have caught the Abaddon case. It is mostly
   empirical, so the trigger is verification capacity: build it when more than one
   person runs lobby protocols, not before.
-- **Follow-up, with its trigger.** The bit-to-name table for `behavior` is not yet
+- **Follow-up, with its trigger.** The bit-to-name table for `behavior` is not
   confirmed from an official source — the arithmetic `135176` = 131072+4096+8 is
   certain, the flag names are recalled, and the Valve developer wiki returned 403.
-  **Tier M2 rests entirely on that table**; M1 and the churn index do not. Confirm
-  it before shipping any M2 claim.
+  _[amended 2026-07-30 after founder pushback: the first version of this bullet
+  called that a blocker on tier M2. It is not, and the correction matters because
+  the overstatement was about to be carried into three documents. **Detection
+  needs no decode at all** — `behavior` is stored as a raw number and the diff
+  compares numbers rather than interpreting them, so a future reclassification
+  would be flagged either way. The table is needed only to AUTHOR a claim about
+  what a particular bit means, and no such claim exists or is queued. The orb
+  example that motivated it is an artefact: orb effects were removed, and the
+  durable lesson from it is rule 2 above, which does not depend on them. Trigger:
+  confirm the table if and when someone writes a card whose sentence is about a
+  behavior flag.]_
