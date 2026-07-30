@@ -1,3 +1,5 @@
+import { PLAYBACK_WINDOW_DAYS } from "../corpus/playbackCapture";
+import { createPostgresPlaybackStore } from "../corpus/postgresPlaybackStore";
 import { createCorpusContext } from "../corpus/run";
 
 /**
@@ -23,6 +25,23 @@ try {
     const lastAdded = new Date(cohort.lastAddedAt).toISOString().slice(0, 10);
     log(
       `  ${cohort.cohort.padEnd(24)} ${String(cohort.matches).padStart(6)} matches   last: ${lastAdded}`,
+    );
+  }
+
+  // Tier-3 coverage (SPEC-0026): how much of the perishable window is banked.
+  // "empty" here = in the window but not stored — either awaiting the next
+  // weekly retry or permanently uncovered by the vendor.
+  const playback = createPostgresPlaybackStore(context.db);
+  const since =
+    Math.floor(Date.now() / 1000) - PLAYBACK_WINDOW_DAYS * 24 * 60 * 60;
+  log(
+    `\nPlayback captured (matches in the ${PLAYBACK_WINDOW_DAYS}-day window)`,
+  );
+  for (const cohort of cohorts) {
+    const candidates = await playback.listCandidates(cohort.cohort, since);
+    const stored = await playback.hasPlayback(candidates);
+    log(
+      `  ${cohort.cohort.padEnd(24)} ${String(stored.size).padStart(6)}/${String(candidates.length).padEnd(6)} stored`,
     );
   }
 
