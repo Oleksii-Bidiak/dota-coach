@@ -15,12 +15,44 @@ re-explaining. New quizzes are still appended here (newest on top) so an
 unanswered quiz survives between sessions, but grading happens in
 dialogue, not by waiting for written answers.
 
-**How to use (session):** on session start, check for `status: awaiting
-walkthrough` quizzes and offer to run the walkthrough. Record a one-line
+**How to use (session):** walkthroughs run **batched at wave boundaries**
+(founder decision 2026-07-30): when a wave closes or ≥3 quizzes sit at
+`awaiting walkthrough`, the next session opens with one combined
+walkthrough over the whole queue — related questions merged, still 2–3 at
+a time. Do not open a walkthrough per spec as it lands. Record a one-line
 protocol under each `> Відповідь:`, then flip the status to
-`accepted via walkthrough (<date>)`.
+`accepted via walkthrough (<date>)`. The queue of pending
+founder-synchronous work (quizzes, card reviews, M3 lobby questions) lives
+in `docs/BACKLOG.md` → "Founder queue".
 
 ---
+
+## SPEC-0026 — захоплення playback, поки воно живе (2026-07-30, `155a7de`)
+
+**Status:** awaiting walkthrough (батчити за правилом 2026-07-30)
+
+Контекст: STRATZ віддає tier-3 дані (позиції гравців кожні ~1.5 с) лише
+~2 місяці після матчу, і докачати заднім числом неможливо. Тепер є
+`pnpm playback:capture` — щотижнева операторська команда, яка зберігає ці
+дані для матчів корпусу, поки вони ще існують. Це фундамент усього
+tier-3 півоту: freeze-frames і нові детектори читатимуть саме цю таблицю.
+
+1. Матч зіграно сьогодні, а capture не запускали три місяці. Що з його
+   playback-даними і чому?
+   > Відповідь:
+2. Чому порожня відповідь від STRATZ ("playbackData: null") свідомо НЕ
+   пише рядок у базу? Що б зламалось, якби писала?
+   > Відповідь:
+3. Чому playback лежить в окремій таблиці `match_playback`, а не колонкою
+   в `matches`?
+   > Відповідь:
+4. Dry-run для high-MMR когорти показав 0 кандидатів у вікні, хоча в
+   когорті 300 матчів. Чому, і що треба зробити, щоб еталон почав
+   наповнюватись?
+   > Відповідь:
+5. Користувач просить видалити свої дані (GDPR). Що станеться з
+   playback-рядами матчів, у яких він грав, і чому це правильно?
+   > Відповідь:
 
 ## SPEC-0017 — каталог фокусів (2026-07-29, `87ba03e` + `644549b` + `43e68cb`)
 

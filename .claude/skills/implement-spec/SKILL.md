@@ -86,3 +86,12 @@ Record a one-line protocol per question (what he answered, what needed
 re-explaining) and flip the status to `accepted via walkthrough (<date>)`.
 An unwalked quiz does NOT block the next BACKLOG item — acceptance is
 deferred, not skipped.
+
+**Walkthroughs run BATCHED, at wave boundaries** (founder decision
+2026-07-30 — his synchronous time is the scarcest resource in the project):
+do not open a walkthrough per spec as it lands. Instead, when a wave closes
+or ≥3 quizzes sit at `awaiting walkthrough`, the next session OPENS with one
+combined walkthrough covering the whole queue — related questions merged,
+still 2–3 at a time. Every founder-synchronous ask (quiz, card review,
+demo-lobby M3 question) is appended to the **Founder queue** section in
+`docs/BACKLOG.md` rather than raised as its own blocking request.
