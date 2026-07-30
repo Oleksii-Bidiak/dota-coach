@@ -87,6 +87,30 @@ describe("findSuspicions — declared content against a snapshot pair", () => {
     expect(findings[0]?.detail).toContain("0.6/0.7/0.8");
   });
 
+  it("queues rather than withholds when only the tooltip prose changed", () => {
+    // Valve rewrites tooltips for style. Withholding on a copy-edit would hide a
+    // correct card from users, and withheld content is invisible to the one
+    // person who could clear it (founder decision, 2026-07-30).
+    const descCard: ProvenancedContent = {
+      id: "matchup:36:deaths-in-lane",
+      provenance: {
+        tier: "declared",
+        dependsOn: [{ kind: "ability", id: 5310, field: "desc" }],
+        sourceNote: "test",
+      },
+    };
+    const before = snapshot("7.41c", [scythe]);
+    const after = snapshot("7.42", [
+      { ...scythe, desc: "Stuns the target, then deals damage. Reworded." },
+    ]);
+
+    const findings = findSuspicions([descCard], before, after, quiet);
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.level).toBe("ambient");
+    expect(withheldContentIds(findings).size).toBe(0);
+  });
+
   it("stays silent when the field it depends on is untouched", () => {
     const before = snapshot("7.41c", [scythe]);
     const after = snapshot("7.41d", [scythe]);

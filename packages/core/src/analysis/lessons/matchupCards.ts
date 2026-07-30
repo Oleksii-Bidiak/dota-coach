@@ -1,5 +1,7 @@
-import type { Role } from "../../domain/player";
 import type { Locale } from "../../i18n/locale";
+import type { ProvenancedContent } from "../../mechanics/suspicion";
+import type { MechanicRef } from "../../mechanics/types";
+import type { Role } from "../../domain/player";
 import { MATCHUP_CARDS } from "./matchup-cards";
 
 /**
@@ -39,6 +41,54 @@ export interface MatchupCard {
   action: Record<Locale, string>;
   /** Why this is true + the patch it was checked against. Reviewer-facing only. */
   sourceNote: string;
+  /**
+   * The observables this card rests on (SPEC-0020 §A), so a later patch can be
+   * asked whether they moved.
+   *
+   * Optional only because the 17 seed cards predate the mechanism and were
+   * founder-reviewed on 7.39 under a different provenance story. Backfilling
+   * them is queued in `docs/BACKLOG.md`; the gap is pinned by a test so it
+   * cannot quietly become permanent. New cards should carry it.
+   */
+  dependsOn?: readonly MechanicRef[];
+}
+
+/**
+ * The id a card is known by in suspicion reports and in the operator queue.
+ *
+ * Derived from the two fields that identify a card rather than its position in
+ * the array, so inserting a card above it does not rename it in a report
+ * somebody is holding.
+ */
+export function matchupCardId(card: MatchupCard): string {
+  return `matchup:${card.enemyHeroId}:${card.contextTag}`;
+}
+
+/**
+ * Cards that declare what they rest on, shaped for `findSuspicions`.
+ *
+ * Lives here, beside the cards, and is used by BOTH the operator report and the
+ * eventual withholding path. A second copy of this mapping inside a script is
+ * exactly how a measurement starts describing a rule no user ever meets — the
+ * mistake `matchupCardCoverage.ts` was written to avoid.
+ *
+ * Cards with no `dependsOn` are omitted rather than reported as unverifiable:
+ * they are the pre-SPEC-0020 seed batch, and a missing declaration is not the
+ * same claim as a declaration that stopped resolving.
+ */
+export function provenancedMatchupCards(
+  cards: readonly MatchupCard[] = MATCHUP_CARDS,
+): ProvenancedContent[] {
+  return cards
+    .filter((card) => card.dependsOn !== undefined && card.dependsOn.length > 0)
+    .map((card) => ({
+      id: matchupCardId(card),
+      provenance: {
+        tier: "declared" as const,
+        dependsOn: card.dependsOn as readonly [MechanicRef, ...MechanicRef[]],
+        sourceNote: card.sourceNote,
+      },
+    }));
 }
 
 /** Everything the attachment rule needs from the match being analyzed. */

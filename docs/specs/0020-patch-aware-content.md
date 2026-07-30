@@ -119,9 +119,10 @@ Two facts the implementation had to establish rather than assume:
 A pure core function takes the content set, the previous snapshot and the current
 one, and returns:
 
-- **direct** — a `dependsOn` ref whose field changed value or disappeared;
-- **ambient** — the ability was touched in the newest patch, or a general-section
-  note matched one of the content's `topics`;
+- **direct** — a `dependsOn` ref whose **numeric** field changed value;
+- **ambient** — a `dependsOn` ref whose **prose** field (`desc`) changed; or the
+  ability was touched in the newest patch; or a general-section note matched one
+  of the content's `topics`;
 - **unverifiable** — a `dependsOn` ref naming an id or field absent from the
   snapshot. Reported distinctly, never silently treated as fresh, per the
   missing-data discipline every detector follows.
@@ -139,6 +140,19 @@ letter patch drain the product.
 
 **Unverifiable** behaves like direct — a claim we can no longer evaluate is not a
 claim we should be teaching.
+
+**Why prose does not withhold** (founder decision, 2026-07-30). A card depends on
+both the tooltip text and the numbers under it, and the two rot differently.
+Valve rewrites tooltips for style, so a `desc` diff cannot tell a copy-edit from
+a reworked mechanic; withholding on it would hide a correct card because somebody
+fixed a comma — and withheld content is invisible to the one person who could
+clear it. Numbers do not move for style. So prose queues and numbers silence,
+which is an honest statement of what each signal can actually distinguish.
+
+Note what this mechanism is **not** for: it detects a claim going stale, never a
+claim that was wrong when written. All three defects found on 2026-07-30 were
+birth defects — the Juggernaut card was wrong the day it was authored — and they
+were caught by reading the card against the feed, not by any diff.
 
 ### E. The general-section watch is a word search, not a model
 

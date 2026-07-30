@@ -281,6 +281,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Mana Break is an attack modifier that burns a portion of the target's mana per hit and deals damage based on it; Blink is a short-cooldown self-teleport. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW. A Magic Stick recommendation was REMOVED before it shipped: the stick charges on nearby enemy SPELL CASTS, and Mana Break is a passive attack modifier, so Anti-Mage barely charges one in lane — the same tip is correct on the Rubick/Ember/Skywrath cards precisely because those heroes cast every wave.",
+    dependsOn: [
+      { kind: "ability", id: 5003, field: "desc" },
+      { kind: "ability", id: 5003, field: "mana_per_hit" },
+      { kind: "ability", id: 5004, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 8, // Juggernaut — 7 triggers, mostly against pos3
@@ -295,6 +300,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Blade Fury renders Juggernaut DEBUFF immune with a large magic resistance bonus, and applies a strong dispel when the spin ends. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed, which says debuff immunity plus resistance, not spell immunity. The first version claimed a nuke thrown mid-spin 'does nothing at all' — false, it lands reduced. The disable half of the advice survives because stuns genuinely do not apply. AWAITING FOUNDER REVIEW.",
+    dependsOn: [
+      { kind: "ability", id: 5028, field: "desc" },
+      { kind: "ability", id: 5028, field: "immunity_resist" },
+      { kind: "ability", id: 5028, field: "duration" },
+    ],
   },
   {
     enemyHeroId: 22, // Zeus — 7 triggers across pos5/pos1/pos3
@@ -309,6 +319,10 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Zeus's laning damage comes from long-range targeted and chaining spells rather than attacks, and Thundergod's Wrath is a global-range ultimate that damages every visible enemy hero. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+    dependsOn: [
+      { kind: "ability", id: 5113, field: "desc" },
+      { kind: "ability", id: 5111, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 30, // Witch Doctor — 7 triggers, 5 of them on pos3
@@ -323,6 +337,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Maledict deals damage every second AND bursts at intervals for an amount scaling with the health lost since it was applied. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed. The first version said it 'does not hurt when it lands', which is false — it carries per-second damage of its own. The burst half was right and the advice is unchanged. AWAITING FOUNDER REVIEW.",
+    dependsOn: [
+      { kind: "ability", id: 5140, field: "desc" },
+      { kind: "ability", id: 5140, field: "ticks" },
+      { kind: "ability", id: 5140, field: "bonus_damage" },
+    ],
   },
   {
     enemyHeroId: 128, // Snapfire — 7 triggers, 4 while founder played pos5
@@ -337,6 +356,10 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Firesnap Cookie is cast on an allied unit or creep, which leaps to the target location and stuns enemies in the landing area. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+    dependsOn: [
+      { kind: "ability", id: 6483, field: "desc" },
+      { kind: "ability", id: 6483, field: "impact_radius" },
+    ],
   },
   {
     enemyHeroId: 36, // Necrophos — 6 triggers, split 2 rotation / 4 lane
@@ -351,6 +374,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Heartstopper Aura applies continuous maximum-health-percentage degeneration to nearby enemies. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW. A Reaper's Scythe clause was REMOVED before it shipped: the author wrote that its damage scales with the target's missing health, a reviewer said the damage scales with Necrophos's intelligence and only the disable duration scales with missing health, and neither could verify which is true on the current patch. Settleable in a demo lobby; until then the card teaches only the aura, which both agreed on.",
+    dependsOn: [
+      { kind: "ability", id: 5159, field: "desc" },
+      { kind: "ability", id: 5159, field: "aura_radius" },
+      { kind: "ability", id: 5159, field: "aura_damage" },
+    ],
   },
   {
     enemyHeroId: 36, // Necrophos
@@ -365,6 +393,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Heartstopper Aura is a passive radius effect that travels with the hero. Ghost Shroud makes Necrophos unable to attack or be attacked, emits a slowing aura, and amplifies his own restoration. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed. The first version said Ghost Shroud raises the magic damage YOU take — it is Necrophos who takes extra magic damage in that form, so the claim was pointed at the wrong hero. AWAITING FOUNDER REVIEW.",
+    dependsOn: [
+      { kind: "ability", id: 5159, field: "desc" },
+      { kind: "ability", id: 1270, field: "desc" },
+      { kind: "ability", id: 1270, field: "movement_speed" },
+    ],
   },
   {
     enemyHeroId: 35, // Sniper — lane card exists; 3 rotation triggers had none
@@ -379,6 +412,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Shrapnel is a ground-targeted area effect with long cast range that slows and damages units inside it, and Assassinate is a channelled shot requiring vision of the target. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+    dependsOn: [
+      { kind: "ability", id: 5154, field: "desc" },
+      { kind: "ability", id: 5154, field: "AbilityCastRange" },
+      { kind: "ability", id: 5157, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 101, // Skywrath Mage — lane card exists; 2 rotation triggers had none
@@ -393,5 +431,10 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Ancient Seal is a unit-target silence that also amplifies magic damage taken by the sealed hero, and Magic Stick gains charges from nearby enemy spell casts. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+    dependsOn: [
+      { kind: "ability", id: 5583, field: "desc" },
+      { kind: "ability", id: 5583, field: "resist_debuff" },
+      { kind: "item", id: 34, field: "desc" },
+    ],
   },
 ];

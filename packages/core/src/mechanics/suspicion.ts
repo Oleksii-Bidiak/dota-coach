@@ -73,6 +73,17 @@ const LEVEL_RANK: Record<SuspicionLevel, number> = {
   ambient: 2,
 };
 
+/**
+ * Fields whose change is a WORDING signal rather than a mechanical one.
+ *
+ * Valve rewrites tooltips for style, so a `desc` diff cannot tell a copy-edit
+ * from a reworked mechanic. Withholding on it would hide a correct card because
+ * somebody fixed a comma, and withheld content is invisible to the one person
+ * who could re-verify it. Numbers do not move for style, so they keep
+ * withholding (founder decision, 2026-07-30).
+ */
+const PROSE_FIELDS: ReadonlySet<string> = new Set(["desc"]);
+
 function describeRef(ref: MechanicRef): string {
   return `${ref.kind} ${ref.id}.${ref.field}`;
 }
@@ -115,12 +126,15 @@ function refFindings(
   // change. Treating it as direct would silence every card the day it was
   // written, which is the opposite of the point.
   if (previousValue !== undefined && previousValue !== value) {
+    const prose = PROSE_FIELDS.has(ref.field);
     return [
       {
         contentId,
-        level: "direct",
+        level: prose ? "ambient" : "direct",
         ref,
-        detail: `${describeRef(ref)} — ${facts.name}: "${previousValue}" → "${value}"`,
+        detail: prose
+          ? `${describeRef(ref)} — ${facts.name} was reworded; read it and decide whether the card still holds`
+          : `${describeRef(ref)} — ${facts.name}: "${previousValue}" → "${value}"`,
       },
     ];
   }
