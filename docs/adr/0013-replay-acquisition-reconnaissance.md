@@ -1,7 +1,8 @@
 # 0013. Tier-3 data without a replay parser
 
-- **Status:** allocated — reconnaissance DONE, decision not yet written
-- **Date:** reserved 2026-07-28; premise inverted the same day
+- **Status:** accepted 2026-07-30 (reconnaissance 2026-07-28; the decision below
+  was ratified two days later as part of the tier-3 pivot)
+- **Date:** reserved 2026-07-28; premise inverted the same day; decided 2026-07-30
 - **Deciders:** Oleksii
 
 > This number was reserved for "replay acquisition reconnaissance": how to get
@@ -104,22 +105,87 @@ measurement does not establish it — only the shape.
   either way: reading a `.dem` post-match is Green, and the only gate is the
   Amber "new native module" review.
 
-## Decision (to be written)
+## Decision (ratified 2026-07-30, with the tier-3 pivot)
 
-Deliberately not ratified, and the shape changed once already when the corpus
-measurement contradicted the single-match one. What holds:
+The context that forced the ratification: `pnpm report:candidates` measured the
+coaching-rate at ~10% — nine of eleven detectors are structurally incapable of
+saying _why_ on tier-1/2 data, and the founder confirmed the resulting product
+is not one he would pay for. Tier-3 is the only way up, and this document holds
+the only two roads to tier-3. Both are taken, in order:
 
-1. **Do not build the replay parser now.** STRATZ exposes the data; the trigger
-   is not met.
-2. **Treat playback as perishable.** Any plan that assumes it can be fetched
-   later for a match analysed today is wrong. This is a capture decision, not a
-   query decision.
-3. **The urgent, cheap piece is the golden set.** Nine of twelve cases are
-   covered today and will age out. Capturing their playback now costs 9 calls
-   and preserves the only population against which a tier-3 detector could ever
-   be validated (ADR-0004). Whatever else is decided, this should not wait for
-   it — and it interacts with `eval/cases/README.md`'s "never re-fetch" rule,
-   the same tension SPEC-0022 must resolve.
+1. **Dual track.** STRATZ `playbackData`, captured while fresh, is the tier-3
+   **bridge** — it starts feeding detectors now, with zero new runtime. The
+   Go/manta parser (`services/replay-parser`) is the **durable path**, activated
+   by trigger (below), not by date. "Do not build the parser now" from the
+   pre-decision holds; what changes is that its trigger is now written down.
 
-What still needs deciding: which streams, at what storage cost, and whether
-capture runs for every user match at report time or as a background job.
+2. **Capture is a standing operator CLI, run weekly** (founder decision
+   2026-07-30): `pnpm playback:capture`, specified in SPEC-0026, cloned from
+   the SPEC-0004 ingest shape — sequential, budgeted, resumable, never an
+   endpoint. Report-time auto-capture is explicitly deferred with a trigger:
+   revisit at deploy / first external users, because for a stranger's match a
+   missed window is a permanently degraded report, which a weekly operator
+   cadence cannot promise to strangers. The cadence obligation goes in the
+   RUNBOOK: a missed fortnight is recoverable, a missed quarter is not.
+
+3. **Streams: the `eval/capturePlayback.ts` selection, verbatim.** Positions
+   (`playerUpdatePositionEvents`), `csEvents` (farm routing), `buyBackEvents`,
+   `runeEvents`, `purchaseEvents` — the per-stream justification lives in that
+   file's header and is adopted as the decision. The query moves to
+   `packages/dota-client` and eval imports it, so the selection cannot fork.
+   The honest cost recorded there stands: if a later detector needs one of the
+   ~20 unrequested streams, past matches cannot supply it retroactively.
+
+4. **Storage: a new `match_playback` Postgres jsonb table** (`match_id` PK, raw
+   payload, `fetched_at`) under ADR-0006's store-once-immutable rule. NOT a
+   widening of `matches` — SPEC-0022 deliberately excluded playback from the
+   match query (a ~28 KB row and a ~800 KB row have different lifecycle and
+   backup costs), and NOT eval fixture files — those are for the frozen golden
+   set only; corpus-scale data belongs where `report:candidates` can join it.
+   Measured sizing from the nine captured cases: ~800 KB median compact, so on
+   the order of 50 MB/month at the founder's play rate plus the etalon slice.
+
+5. **Budget: through the counter, unlike the eval script.** The standing job
+   goes via `createCorpusContext` — `createPostgresCallBudget`,
+   `BUDGET_SAFETY_FLOOR`, 1.5 s throttle, sequential. The manual eval capture
+   runs outside the counter and says so; a weekly job does not get that caveat.
+
+6. **Scope: the founder's account plus the high-MMR etalon** (founder decision
+   2026-07-30, same ladder source as `corpus:ingest --high-mmr`) — captured
+   going forward only; backfill is impossible by construction. The other
+   cohorts join when a trigger fires: a shipped tier-3 detector whose
+   thresholds need bracket-diverse calibration data.
+
+7. **The golden set rescue already happened** (`9daa791`): nine cases hold
+   `eval/cases/data/{id}.playback.json`; three (8215687652, 8576582862, 8714787112) were past the window and are lost. Tier-3 detectors validate
+   against the nine, **named** per `eval/cases/README.md`'s "say which" rule.
+
+8. **The parser trigger, amended.** `docs/ARCHITECTURE.md`'s "only if we need
+   data beyond STRATZ" now reads two ways, both in force: fields STRATZ lacks
+   (the ~20 uncaptured streams), and **coverage STRATZ does not guarantee**
+   (~75% in-window, 0% outside, patchy for unexplained reasons). The parser
+   probe opens when either bites a shipped detector. Its precondition is the
+   Valve retention/salt probe — the "~two weeks" above is folklore until
+   measured — and its exit criterion is a position-by-position diff of manta
+   output against STRATZ playback **for the same match**, which any freshly
+   captured match can supply. Fair play unchanged: post-match `.dem` reading is
+   Green; the Go module goes through the Amber new-native-dep review.
+
+## Consequences
+
+- The coaching-rate floor (`.claude/rules/analysis-quality.md`) becomes
+  serviceable: freeze-frames (SPEC-0021) and the first assertive tier-3
+  detectors (dead-map death, rotation attribution) can only exist on captured
+  playback, and every week of capture widens the population they can be
+  calibrated on. Until that population grows, tier-3 thresholds carry honest
+  small-n statements instead of corpus fire rates.
+- **Named risk, accepted:** this path spends more months at zero external
+  users while deepening the STRATZ dependency, and the founder chose it over
+  "external eyes first" knowingly (2026-07-30). Standing mitigations: the
+  coaching-rate makes drift measurable weekly, and a cheap checkpoint stays
+  available without a deploy — when the first dead-map-death "why" reports
+  exist, hand two or three rendered reports to Dota-playing friends; one
+  evening falsifies or supports "worth paying for" before further buildout.
+- A second STRATZ query shape now lives in `packages/dota-client` with two
+  consumers (capture CLI, eval). Any change to the stream selection is a
+  contract change: it must update this ADR's clause 3 and SPEC-0026 together.
