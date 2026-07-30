@@ -1,29 +1,192 @@
 # Spec: Decision freeze-frames
 
-- **Status:** allocated — not yet written
-- **Owner:** wave 6
-- **Related:** ADR-0004, `docs/SKILL-CATALOG.md` proposal 3, SPEC-0016 (card /
-  quiz shell), SPEC-0019 (rotation facts as stems)
-
-> **Number reserved 2026-07-28** — see the note in SPEC-0015. Write this from
-> `docs/specs/TEMPLATE.md` when the wave opens.
+- **Status:** approved — founder sign-off in-chat 2026-07-30 (wave 8 of the
+  tier-3 pivot): reveal-only format, ≤3 laning frames at t−5s, playback-only
+  availability, 0 vendor calls
+- **Owner:** Oleksii
+- **Related:** ADR-0004 (findings are computed), ADR-0013 (playback bridge),
+  SPEC-0026 (the `match_playback` rows this reads), SPEC-0027 (the types this
+  consumes), SPEC-0016 (why NOT its quiz card — see Behaviour), SPEC-0019
+  (rotation stems, later), `docs/SKILL-CATALOG.md` proposal 3,
+  `.claude/rules/analysis-quality.md` (the floor counts frames separately)
 
 ## Problem / why
 
-Freeze-frames from the user's own matches: the honest format when detector
-certainty is low — ask the player what they would do, rather than assert what
-they should have done.
+Only ~10% of reports can say _why_ a death happened. For the rest, the honest
+format is not silence and not a guessed prescription — it is the player's own
+match, frozen five seconds before their death, asking **«де були вороги?»**
+and then showing the truth. The player supplies the judgment; the data
+supplies the facts. This is the first user-visible tier-3 feature and the
+thing that lets 🔴 catalog rows ship before a replay parser exists.
 
 ## Naming
 
-Renamed from "decision quizzes" on 2026-07-28. `docs/QUIZZES.md` already exists
-in this repo and means something else entirely — the acceptance log for
-`implement-spec` handoff walkthroughs. A product feature sharing that word
-would cost a session of confusion for every future reader.
+Renamed from "decision quizzes" 2026-07-28: `docs/QUIZZES.md` already means
+the implement-spec acceptance log.
 
-## The stronger argument than "Phase 2"
+## Scope
 
-`docs/SKILL-CATALOG.md` proposal 3 positions freeze-frames as the honest
-fallback for 🔴 rows _before_ the replay parser exists — i.e. the thing that
-makes the whole replay-tier of the catalog shippable early. That is a better
-reason to build it than its position in the roadmap.
+- In scope: a pure core builder (`buildDeathFreezeFrames`), a read path for
+  stored playback, one authenticated GET endpoint (0 vendor calls), a
+  schematic minimap component in `packages/ui`, a report-page section with a
+  question → reveal interaction, uk/en strings, tests at every layer.
+- Out of scope: any scoring or correctness verdict, vision simulation, frames
+  for non-laning deaths, report-time playback capture (SPEC-0026 non-goal),
+  the freeze-frame-rate line in `report:candidates` (lands with the wave-9
+  playback join), persistence of reveal state, rotation stems (SPEC-0019
+  integration is a later wave).
+
+## Behaviour (the contract)
+
+### The honesty rule that shapes the format
+
+Playback positions are **omniscient ground truth** — they say where every
+hero WAS, never what this player COULD SEE (vision is not in the data). So
+the feature may never say "you should have seen X". The format is:
+question first, enemies hidden → the player answers in their head → one
+button reveals where the enemies actually were. **No scoring, ever** — there
+is no machine-checkable right answer without vision data, and a fabricated
+verdict is the trust-killer the analysis-quality rule exists to prevent.
+This is also why SPEC-0016's `QuizQuestionCard` is NOT reused: correctness
+(`correctChoiceId`, the verdict block) is load-bearing in its contract, and
+a reveal has none. The new `FreezeFrameMap` is a first concrete component,
+not a premature abstraction — the rule of three is about extracting shared
+helpers, not about refusing a component its own existence.
+
+### Which moments become frames
+
+- The **viewing player's laning-phase deaths**: `deathTimes` entries with
+  `timeSeconds ≤ LANING_END_SECONDS` (600, existing constant), ascending,
+  **first 3 at most** — laning deaths are where §1 lessons already live and
+  where a rotation approach is visible in a 5-second window.
+- Frame moment: `FRAME_LEAD_SECONDS = 5` before the death. A format
+  decision, not a calibrated threshold: 5 s shows the approach (a rotating
+  enemy is mid-map), not the fight itself. No fire-rate obligation — the
+  frame asserts nothing.
+- Position at frame time = the player's **last sample at or before** that
+  moment (last-known-position semantics — sample gaps mean "stood still",
+  measured: median dt 1 s, gaps to 87 s across 141,295 samples). A frame is
+  built only when **all ten players** have such a sample; otherwise that
+  frame is skipped (honest silence, SPEC-0027's completeness rule).
+- The killer (`deathEvents[].killerHeroId`, when present) is flagged on the
+  frame so the reveal can highlight who actually took the kill. Absent ⇒ no
+  highlight, never guessed.
+
+### Core (`packages/core`)
+
+`buildDeathFreezeFrames(playback: MatchPlayback, viewer: { steamAccountId },
+deaths: { deathTimes, deathEvents? }): DeathFreezeFrame[]` — pure,
+deterministic, fixture-tested. Types:
+
+- `DeathFreezeFrame { deathTimeSeconds, frameTimeSeconds, victimHeroId,
+killerHeroId?, positions: FramePosition[] }`
+- `FramePosition { heroId, isRadiant, isSelf, x, y }` with `x`/`y`
+  **normalized to 0..1** in Dota orientation (y grows northward; the SVG
+  flips it). Normalization constants `MAP_COORD_MIN = 60`,
+  `MAP_COORD_MAX = 196` are a measured vendor property (all 9 golden
+  captures, 141,295 samples, 2026-07-30 — the occupied band of STRATZ's
+  ~0..255 minimap grid), clamped so an outlier can never leave the map.
+
+### API
+
+`GET /api/players/:steamAccountId/matches/:matchId/freeze-frames` —
+`requireSession` + `assertOwnAccount` (the focuses.ts route shape). **Zero
+vendor calls by contract**: the match comes from the Postgres cache only
+(`cache.getMatch`), playback from the new `PlaybackStore.getPlayback`
+(store read method + `deps.playback` wiring + the 503 `NOT_CONFIGURED` stub
+in the no-deps branch). Response envelope:
+
+```
+{ frames: DeathFreezeFrame[] & hero names, coverage: "ok" | "no-playback" |
+  "no-match" | "no-deaths" }
+```
+
+- `no-playback` — no `match_playback` row (not captured / past window /
+  never in corpus). The normal case for every non-corpus player today; the
+  UI shows nothing.
+- `no-match` — match not in the cache (no report was ever built): frames
+  are a report companion, they never trigger a fetch.
+- `no-deaths` — playback exists, but no laning deaths (or no `deathTimes`).
+- Positions are enriched with `heroName` (core `heroNames`) server-side so
+  the web stays thin.
+
+### Web (`apps/web` + `packages/ui`)
+
+- New `FreezeFrameMap` in `packages/ui`: presentational SVG — schematic
+  minimap (square, river diagonal, no Valve assets), dots for
+  allies/self/enemies with meaning-named tones, self visually distinct,
+  killer highlighted when revealed. All strings and positions are props; no
+  fetch, no window/document; accessible: the map carries an `aria-label`,
+  every dot a title/label, the reveal state is announced.
+- Report page gains a section (own `aria-label` region) under the report,
+  rendered **only when** the query returns `coverage: "ok"` and ≥1 frame.
+  Per frame: header «M:SS — за N секунд до твоєї смерті», the map with
+  enemies hidden, question «Де в цей момент були вороги?», a Button
+  («Показати») → enemies + killer appear; reveal is local state, one-way.
+- TanStack Query via the `authedRequest`/`fetchProgress` pattern; loading /
+  error / success all exercised in tests through `renderWithProviders`,
+  accessible queries only.
+- uk/en chrome strings in `i18n.tsx`; every number in user-facing text
+  (timestamps) comes from the API payload, not the dictionary.
+
+### Errors / failure modes
+
+Auth: 401 without a session, 403 for another account (existing guards).
+Invalid params → 400 envelope via `parseOr400`. Store/db failure → standard
+500 envelope, never a vendor leak. Absent data is **not an error** — it is
+`coverage` + empty frames and a silent UI.
+
+## Acceptance criteria (testable)
+
+- [ ] Core: over the golden fixture 8890274107 (Ogre pos5 — laning deaths at
+      known times), `buildDeathFreezeFrames` returns ≤3 frames, each with
+      exactly 10 positions, all coordinates in [0,1], frame time = death − 5,
+      ascending by death time.
+- [ ] Core: a player with no sample at/before frame time ⇒ that frame is
+      skipped entirely; frames with data still return.
+- [ ] Core: `killerHeroId` present only when `deathEvents` carries an
+      attacker for that death; never guessed.
+- [ ] API: 200 with `coverage:"no-playback"` and `frames: []` when no row —
+      and the dota-client stub proves **no vendor call** was attempted.
+- [ ] API: 200 `coverage:"no-match"` when playback exists but the match is
+      not cached; `coverage:"ok"` + frames on the happy path (integration
+      test seeds the memory stores).
+- [ ] API: 401 without a token; 403 with another account's token.
+- [ ] Web: with a mocked api returning 2 frames, the section renders by its
+      accessible name; enemies are absent from the map before the reveal
+      (not merely hidden — not in the DOM), appear after pressing the
+      button; the killer's marker is distinguishable by accessible label.
+- [ ] Web: `coverage:"no-playback"` renders NO section at all; loading and
+      error states exercised.
+- [ ] ui: `FreezeFrameMap` renders 10 labelled dots from normalized
+      positions; y-axis flip verified (a y=1 position renders at the top).
+- [ ] `pnpm lint && pnpm test` green; `pnpm eval` untouched (no report
+      pipeline change — the report row and narrative are untouched by
+      contract).
+
+## Fair-play check
+
+Post-match only, built exclusively from playback captured after the match
+ended (SPEC-0026), served to the account that played it. No live data, no
+overlay, no in-match surface of any kind. Green.
+
+## Data & dependencies
+
+- Reads: `match_playback.raw` → `mapStratzPlayback` (SPEC-0027);
+  `matches` cache → `mapStratzMatch` (death times/events, hero ids).
+- New code: `packages/core/src/analysis/freezeFrames.ts` + domain type;
+  `PlaybackStore.getPlayback` + postgres impl; `apps/api/src/routes/
+freezeFrames.ts` + service; `packages/ui/src/FreezeFrameMap.tsx`;
+  web section + api client fn + i18n strings.
+- No DB migration (reads existing tables). No new dependencies.
+
+## Non-goals / future
+
+- Scoring, streaks, or any "correct" verdict — requires vision data we do
+  not have; revisit only with a replay parser (Phase 4+ of the catalog).
+- Mid/late-game deaths, teamfight frames, rotation stems (SPEC-0019) as
+  frame captions — later waves, on top of this contract.
+- Frames for players outside the captured corpus — arrives with report-time
+  capture, deliberately deferred (ADR-0013 clause 2 trigger).
+- The freeze-frame-rate line beside the coaching-rate — wave 9, with the
+  `report:candidates` playback join.
