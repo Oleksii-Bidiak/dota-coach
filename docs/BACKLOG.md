@@ -36,9 +36,9 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic. (The Reaper's Scythe dispute is NOT here — `6eeefb7` closed it
       from Valve's own datafeed, M2, in the founder's favour.)
-- [ ] **Walkthrough queue:** SPEC-0026 (playback capture) + SPEC-0027
-      (playback mapping) — 2 awaiting; run when the batch rule fires (≥3, or
-      a wave boundary — one is right now, so the next live session qualifies).
+- [x] **Walkthrough queue:** SPEC-0026 + SPEC-0027 — both accepted via
+      walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`; re-explain
+      candidates noted there). Queue empty.
 
 ## P1 — high value, not blocking closed beta
 
