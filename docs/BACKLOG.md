@@ -43,18 +43,14 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic. (The Reaper's Scythe dispute is NOT here — `6eeefb7` closed it
       from Valve's own datafeed, M2, in the founder's favour.)
-- [ ] **`MIN_WINRATE_GAP` decision — does the period best/worst framing
-      survive its own control?** (moved here from P1 2026-07-30: it waits on
-      a founder DECISION, not on the deploy). Measured 2026-07-29: shuffled
-      win/loss orders clear the 15 pp gate in 99–100% of 200 runs with the
-      SAME median gap as real histories, and the shuffled p95 sits above the
-      real median at every size — so no threshold fixes it. Options on the
-      table: (a) a different null — judge the player's gap against their OWN
-      shuffled distribution, which `pnpm period:sweep` already computes;
-      (b) drop the best/worst framing for something that survives the
-      control; (c) leave as is — findings stay phrased as correlates, but a
-      shipped feature stays measurably meaningless. Evidence: the 2026-07-29
-      sweep (re-runnable, 0 vendor calls).
+- [x] **`MIN_WINRATE_GAP` decision — DECIDED 2026-07-30, in-chat:** the
+      founder chose **(a) the player's own shuffled distribution as the
+      null** — best/worst windows are shown only when the real gap beats the
+      player's own noise, knowingly accepting that the feature will speak
+      much less often. Rejected: dropping the framing, and leaving a
+      measurably meaningless gate. Implementation is the [filler] item in P2
+      ("shuffled-null gate"); the 2026-07-29 sweep evidence lives in the
+      Done entry of that date.
 - [x] **Walkthrough queue:** SPEC-0026 + SPEC-0027 — both accepted via
       walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`; re-explain
       candidates noted there). Queue empty.
@@ -219,6 +215,15 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       introspection). But all three would be OBSERVATIONS, and the floor rule
       is explicit: observations do not move the coaching-rate. Revisit after
       the tier-3 waves, if at all.
+- [ ] **[filler] Shuffled-null gate for period windows** (founder decision
+      2026-07-30, in-chat): `WINDOWS_INDISTINGUISHABLE` starts meaning
+      something — show best/worst factors only when the player's real gap
+      exceeds their OWN shuffled-history distribution (p95), which `pnpm
+    period:sweep` already computes offline. SPEC-0002 amendment in the
+      same commit (the gate is a pre-registered contract change); expect the
+      period report to go quiet for most players — that is the point, not a
+      regression. Verify with the sweep: real histories may pass, shuffled
+      ones must not.
 - [ ] **[filler] Warm-up effect as a SPEC-0002 period factor** — game 1 of a session
       vs the rest (catalog row 81, 🟢 tier-1). Lives entirely in
       `packages/core/src/analysis/period.ts` + `i18n/period.ts`, which the
