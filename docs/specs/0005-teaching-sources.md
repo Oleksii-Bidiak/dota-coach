@@ -188,9 +188,28 @@ inventing it would be dead code.]_
   replaced a generic action with a hero-specific one, which is worth doing and
   is not what the coverage headline was measuring.
   No golden case moved — none of the 12 has a batch-2 hero as its repeat laning
-  killer. The new cards are agent-authored and say so in `sourceNote`; they are
-  NOT founder-reviewed, which blocks the deploy and not the commit, since no
-  user can reach them until it lands.]_
+  killer.]_
+  _[founder review, 2026-07-30 — and it produced an authoring rule worth more
+  than the individual verdicts. **He rejected positional instructions and asked
+  for a purchase or a countable mechanic in every case where both were
+  possible.** Three of five verdicts took that shape: Zeus "do not sit below 30%
+  HP anywhere on the map" → buy Infused Raindrops; Juggernaut "hold your disable
+  until the spin ends" → buy Wind Lace, with his reasoning that holding a stun
+  teaches nothing because you cannot land one anyway; Necrophos "drink regen at
+  70% HP" → teach the player to reckon Reaper's Scythe damage against their own
+  missing health. His two remaining notes were factual: Mana Break also DEALS
+  damage from what it burns (the card omitted it), and he accepted the Skywrath
+  card while asking it be recorded that he is not strong at that matchup.
+
+  So for the next batch: **prefer a purchase or a number the player can count
+  over a rule about where to stand.** A positional rule is easy to write, sounds
+  correct, and cannot be followed minute by minute — which is how "banal filler"
+  gets past a review that is only checking whether the words are true.
+
+  This also settled the Reaper's Scythe dispute that had been sitting open since
+  a425aad, in the founder's favour and against the reviewer: `damage_per_health`
+  exists, `stun_duration` is flat, and intelligence appears nowhere in the
+  ability. The pulled clause is restored.]_
 
 ### §3 Higher-bracket comparison (`LessonSource: "bracket-comparison"`)
 

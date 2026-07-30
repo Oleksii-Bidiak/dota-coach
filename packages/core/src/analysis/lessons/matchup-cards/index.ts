@@ -272,18 +272,19 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     enemyHeroId: 1, // Anti-Mage — 7 triggers, all while founder played pos3
     contextTag: "deaths-in-lane",
     why: {
-      en: "Mana Break burns mana on every hit, so the escape or stun you were saving is simply not there when you need it — and Blink lets him open the fight from outside your vision and leave the same way.",
-      uk: "Mana Break спалює ману з кожного удару — і скіл на втечу чи стан, який ти беріг, просто недоступний у потрібний момент. А Blink дозволяє йому почати бійку з-поза твоєї візії й так само зникнути.",
+      en: "Mana Break burns mana on every hit AND turns part of what it burns into extra damage — the escape you were saving is gone, and your health fell faster than his attacks alone explain.",
+      uk: "Mana Break з кожним ударом палить ману Й частину спаленого перетворює на додатковий урон — скіл втечі вже недоступний, а здоров'я впало швидше, ніж пояснюють самі удари.",
     },
     action: {
-      en: "Treat mana, not HP, as your retreat trigger: leave while you still have enough for 1 escape or disable. It is his attacks that spend it, so count the hits you take rather than watching the health bar.",
-      uk: "Сигнал відходити — мана, а не HP: йди, поки її вистачає щонайменше на 1 скіл втечі або контролю. Витрачають її саме його удари, тож рахуй пропущені удари, а не дивись на смужку здоров'я.",
+      en: "Leave while you still have mana for 1 escape or disable — it runs out before your health does. Count the hits you take rather than the health bar: each one costs you mana and health at the same time.",
+      uk: "Йди, поки мани вистачає щонайменше на 1 скіл втечі чи контролю — вона закінчиться раніше за здоров'я. Рахуй пропущені удари, а не смужку HP: кожен забирає і ману, і здоров'я одразу.",
     },
     sourceNote:
-      "Mana Break is an attack modifier that burns a portion of the target's mana per hit and deals damage based on it; Blink is a short-cooldown self-teleport. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW. A Magic Stick recommendation was REMOVED before it shipped: the stick charges on nearby enemy SPELL CASTS, and Mana Break is a passive attack modifier, so Anti-Mage barely charges one in lane — the same tip is correct on the Rubick/Ember/Skywrath cards precisely because those heroes cast every wave.",
+      "Mana Break is an attack modifier that burns a portion of the target's mana per hit and deals damage equal to a percentage of the mana burnt; Blink is a short-cooldown self-teleport. Authored 2026-07-29 by agent; FOUNDER REVIEW 2026-07-30 — he pointed out that the burn also deals damage, which the first version omitted entirely, so the card understated why health falls. Confirmed in Valve's datafeed (`percent_damage_per_burn`). A Magic Stick recommendation was REMOVED before it shipped: the stick charges on nearby enemy SPELL CASTS, and Mana Break is a passive attack modifier, so Anti-Mage barely charges one in lane — the same tip is correct on the Rubick/Ember/Skywrath cards precisely because those heroes cast every wave.",
     dependsOn: [
       { kind: "ability", id: 5003, field: "desc" },
       { kind: "ability", id: 5003, field: "mana_per_hit" },
+      { kind: "ability", id: 5003, field: "percent_damage_per_burn" },
       { kind: "ability", id: 5004, field: "desc" },
     ],
   },
@@ -291,37 +292,40 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     enemyHeroId: 8, // Juggernaut — 7 triggers, mostly against pos3
     contextTag: "deaths-in-lane",
     why: {
-      en: "While Blade Fury spins, Juggernaut cannot be stunned or slowed at all, and most magic damage aimed at him is absorbed. Your answer is spent for almost nothing while his damage keeps ticking on you.",
-      uk: "Поки крутиться Blade Fury, Juggernaut не піддається ані стану, ані сповільненню, а більшість магічного урону по ньому гаситься. Твоя відповідь витрачається майже намарно, а його урон тікає по тобі далі.",
+      en: "Blade Fury is damage in a circle around Juggernaut for a fixed time, and nothing you cast interrupts it — no stun and no slow applies while it spins. The only thing that lowers the damage you take is leaving the circle sooner.",
+      uk: "Blade Fury — це урон у колі навколо Juggernaut на фіксований час, і жоден твій скіл його не перерве: ані стан, ані сповільнення на нього не діють. Урон знижує лише одне — вийти з кола раніше.",
     },
     action: {
-      en: "Hold your disable until the spin ends instead of answering with it; the spin has a fixed duration and he has to commit first. If it starts on you below 50% HP, leave the wave — 1 creep is cheaper than the buyback.",
-      uk: "Тримай свій контроль до кінця обертання, а не відповідай ним одразу: тривалість фіксована, і заходити він мусить першим. Якщо Blade Fury почався на тобі нижче 50% HP — покинь хвилю, 1 крип дешевший за смерть.",
+      en: "Do not answer the spin — you cannot. Buy 1 Wind Lace before you upgrade Boots: against Blade Fury movement speed is the only defence that does anything. Below 50% HP give up the creep and walk out early.",
+      uk: "Не відповідай на обертання — ти не можеш. Візьми 1 Wind Lace до апгрейду Boots: проти Blade Fury швидкість руху — єдиний захист, який хоч щось дає. Нижче 50% HP віддай крип і виходь раніше.",
     },
     sourceNote:
-      "Blade Fury renders Juggernaut DEBUFF immune with a large magic resistance bonus, and applies a strong dispel when the spin ends. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed, which says debuff immunity plus resistance, not spell immunity. The first version claimed a nuke thrown mid-spin 'does nothing at all' — false, it lands reduced. The disable half of the advice survives because stuns genuinely do not apply. AWAITING FOUNDER REVIEW.",
+      "Blade Fury renders Juggernaut DEBUFF immune with a large magic resistance bonus for a fixed duration, dealing damage in a radius around him. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's datafeed (debuff immunity plus resistance, not spell immunity — the first version claimed a mid-spin nuke 'does nothing at all', which is false). REWRITTEN 2026-07-30 on founder review: he rejected the original advice outright — 'if he is spinning you cannot stun him anyway', so telling a player to HOLD a disable teaches nothing. His counter-proposal, movement speed, is what ships. Note the justification is leaving the radius sooner, NOT out-running him: `bonus_movespeed` is an empty array on 7.41d, so the spin grants him no speed at all on this patch.",
     dependsOn: [
       { kind: "ability", id: 5028, field: "desc" },
       { kind: "ability", id: 5028, field: "immunity_resist" },
       { kind: "ability", id: 5028, field: "duration" },
+      { kind: "ability", id: 5028, field: "blade_fury_radius" },
+      { kind: "item", id: 244, field: "desc" },
     ],
   },
   {
     enemyHeroId: 22, // Zeus — 7 triggers across pos5/pos1/pos3
     contextTag: "deaths-in-lane",
     why: {
-      en: "Zeus needs no approach: his lane damage is spell damage cast from max range, so distance is not safety. From level 6 Thundergod's Wrath reaches the whole map, and it finds you wherever you walked off to heal.",
-      uk: "Zeus не мусить підходити: його урон у лінії — це спели з максимальної дистанції, тож відстань не рятує. А з 6 рівня Thundergod's Wrath дістає всю карту й знаходить тебе там, куди ти відійшов лікуватись.",
+      en: "Zeus needs no approach: every point of damage he does in lane is a spell cast from max range, so distance is not safety. From level 6 Thundergod's Wrath reaches the whole map.",
+      uk: "Zeus не мусить підходити: кожна одиниця його урону в лінії — це спел із максимальної дистанції, тож відстань не рятує. А з 6 рівня Thundergod's Wrath дістає всю карту.",
     },
     action: {
-      en: "Count his mana, not his position — a Zeus without mana cannot kill you at any range. And once he hits 6, do not sit below 30% HP anywhere on the map: walk to the fountain or take the TP instead of regenerating in the trees.",
-      uk: "Рахуй його ману, а не позицію: Zeus без мани не вб'є з жодної відстані. А щойно він узяв 6 рівень — не сиди нижче 30% HP ніде на карті: йди на фонтан або тисни TP, а не лікуйся в деревах.",
+      en: "Buy 1 Infused Raindrops before your first big item: everything he does is a magic damage instance, which is exactly what the charges eat. Count his mana too — a Zeus without mana kills nobody at any range.",
+      uk: "Візьми 1 Infused Raindrops до першого великого предмета: увесь його урон — це магічні інстанси, а саме їх з'їдають заряди. І рахуй його ману — Zeus без мани не вб'є з жодної відстані.",
     },
     sourceNote:
-      "Zeus's laning damage comes from long-range targeted and chaining spells rather than attacks, and Thundergod's Wrath is a global-range ultimate that damages every visible enemy hero. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Zeus's laning damage comes from long-range targeted and chaining spells rather than attacks, and Thundergod's Wrath is a global-range ultimate. Infused Raindrops consumes a charge to block magic damage from instances over a threshold. Authored 2026-07-29 by agent; REWRITTEN 2026-07-30 on founder review — he proposed Raindrops, and it replaces the original advice 'do not sit below 30% HP anywhere on the map', which was formally true and impossible to act on minute by minute.",
     dependsOn: [
       { kind: "ability", id: 5113, field: "desc" },
       { kind: "ability", id: 5111, field: "desc" },
+      { kind: "item", id: 265, field: "desc" },
     ],
   },
   {
@@ -365,19 +369,21 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     enemyHeroId: 36, // Necrophos — 6 triggers, split 2 rotation / 4 lane
     contextTag: "deaths-in-lane",
     why: {
-      en: "Heartstopper Aura drains a share of your maximum health for as long as you stand near him, with nothing cast and nothing to dodge. The health you plan to top up later is being spent while you last-hit.",
-      uk: "Heartstopper Aura стікає частку твого максимального здоров'я просто за перебування поруч — нічого не кастується і нічого не ухиляється. Здоров'я, яке ти збираєшся долити потім, витрачається просто поки ти добиваєш.",
+      en: "Two things punish the same state. Heartstopper drains a share of your max health just for standing near him, and Reaper's Scythe deals damage set by the health you are ALREADY missing — the lower you are, the harder it lands.",
+      uk: "Дві речі карають той самий стан. Heartstopper стікає частку максимального HP просто за перебування поруч, а Reaper's Scythe б'є тим сильніше, чим більше здоров'я тобі ВЖЕ бракує.",
     },
     action: {
-      en: "Regen against Necrophos is spent at 70% HP, not 40%: the aura keeps draining while the Salve ticks, so a late one loses the race to a drain that never stops.",
-      uk: "Проти Necrophos реген п'ється на 70% HP, а не на 40%: аура стікає й поки тікає Salve, тож пізній реген просто програє гонку стіканню, яке не спиняється.",
+      en: "Against Necrophos your missing health IS his damage: top up before the trade, not after it. Once he has his ultimate, treat any moment below half HP as lethal and step out — 1 creep is cheaper than the kill.",
+      uk: "Проти Necrophos твоє відсутнє здоров'я — це його урон: доливай HP до розміну, а не після нього. Щойно він узяв ульт, вважай будь-який момент нижче половини смертельним і виходь — 1 крип дешевший за вбивство.",
     },
     sourceNote:
-      "Heartstopper Aura applies continuous maximum-health-percentage degeneration to nearby enemies. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW. A Reaper's Scythe clause was REMOVED before it shipped: the author wrote that its damage scales with the target's missing health, a reviewer said the damage scales with Necrophos's intelligence and only the disable duration scales with missing health, and neither could verify which is true on the current patch. Settleable in a demo lobby; until then the card teaches only the aura, which both agreed on.",
+      "Heartstopper Aura applies continuous maximum-health-percentage degeneration to nearby enemies. Reaper's Scythe stuns and then deals damage based on the health the target is missing (`damage_per_health`). Authored 2026-07-29 by agent; REWRITTEN 2026-07-30 on founder review — he asked that the card teach the player to reckon the Scythe damage, which replaced an invented threshold ('drink regen at 70% HP') that no measurement supported. THE SCYTHE CLAUSE IS RESTORED: it was pulled in a425aad because a reviewer said the damage scales with Necrophos's intelligence and neither party could verify it. Valve's datafeed settles it — `damage_per_health` [0.7,0.8,0.9], a flat `stun_duration`, and no mention of intelligence anywhere in the ability. The original author was right and the reviewer was wrong.",
     dependsOn: [
       { kind: "ability", id: 5159, field: "desc" },
       { kind: "ability", id: 5159, field: "aura_radius" },
       { kind: "ability", id: 5159, field: "aura_damage" },
+      { kind: "ability", id: 5161, field: "desc" },
+      { kind: "ability", id: 5161, field: "damage_per_health" },
     ],
   },
   {
@@ -430,7 +436,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
       uk: "Поки Skywrath зник з мінікарти, стій лише там, звідки можеш вийти ногами — сайленс забирає TP ще до того, як прилетить урон. І візьми 1 Magic Stick: він кастує по хвилі постійно, тож на момент сілу той уже заряджений.",
     },
     sourceNote:
-      "Ancient Seal is a unit-target silence that also amplifies magic damage taken by the sealed hero, and Magic Stick gains charges from nearby enemy spell casts. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Ancient Seal is a unit-target silence that also amplifies magic damage taken by the sealed hero, and Magic Stick gains charges from nearby enemy spell casts. Authored 2026-07-29 by agent; ACCEPTED by founder 2026-07-30 with a caveat he asked to be recorded: he does not consider himself strong at standing against heavy harass, so this card has his approval but not his expertise behind it. Worth re-checking against a player who plays the matchup well.",
     dependsOn: [
       { kind: "ability", id: 5583, field: "desc" },
       { kind: "ability", id: 5583, field: "resist_debuff" },
