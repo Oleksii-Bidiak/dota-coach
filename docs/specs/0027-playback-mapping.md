@@ -1,0 +1,101 @@
+# Spec: Playback mapping at the edge
+
+- **Status:** approved — this step is named verbatim in the tier-3 pivot plan
+  (founder sign-off 2026-07-30): "mapping at the edge, no user-visible change"
+- **Owner:** Oleksii
+- **Related:** SPEC-0026 (produces the raw payloads this maps), ADR-0013
+  (stream selection), SPEC-0021 (the first consumer — decision freeze-frames,
+  next wave), `.claude/rules/dota-data.md` (map at the edge),
+  `.claude/rules/core-portability.md`
+
+## Problem / why
+
+Captured playback sits in `match_playback` as raw vendor jsonb, and the rule
+is absolute: raw payloads never enter business logic. Before any tier-3
+feature can exist, core needs the domain vocabulary (positions over time, farm
+routing events) and dota-client needs the one mapper that turns a stored
+payload into it. This wave ships exactly that seam — nothing user-visible.
+
+## Scope
+
+- In scope: domain types in `packages/core/src/domain/playback.ts`; a zod
+  schema and `mapStratzPlayback` in `packages/dota-client`; fixture tests over
+  the nine golden playback files. 0 vendor calls.
+- Out of scope: any detector, freeze-frames, joining `match_playback` into
+  `report:candidates`, any endpoint.
+
+## Behaviour (the contract)
+
+`mapStratzPlayback(raw: unknown): MatchPlayback` — raw is the stored
+`match_playback.raw` (or a golden `.playback.json`), shape guarded by zod at
+the edge, `DotaClientError("VENDOR_ERROR")` with the first issues on mismatch
+(the `mapStratzMatch` precedent).
+
+Domain types (core, pure data):
+
+- `MatchPlayback { matchId, durationSeconds, players: PlayerPlayback[] }` —
+  every player of the match appears, in payload order.
+- `PlayerPlayback { steamAccountId, heroId, isRadiant, positions?,
+csEvents?, runeEvents?, buybackEvents?, itemPurchases? }` — the five streams
+  are **all absent together** when the vendor served `playbackData: null` for
+  that player (partial coverage is stored as returned, SPEC-0026). Downstream
+  decides completeness; e.g. a 10-player freeze-frame requires all ten to
+  carry positions.
+- `PositionSample { timeSeconds, x, y }` — the tier-3 core: one sample per
+  ~1.5 s of match clock.
+- `CsEvent { timeSeconds, npcId, attacker, gold?, xp?, x?, y?, isCreep,
+isNeutral, isAncient, mapLocation }` — farm routing. `gold`/`xp`/positions
+  are nullable in real payloads (measured: ~7% of events in the golden set)
+  and degrade to omission. **`attacker` and `npcId` semantics are
+  unverified** against live data; both are mapped 1:1 under their vendor
+  names and documented as such — a detector may not consume them until a
+  probe settles what they mean (dota-data rule: never invent).
+- `RuneEvent { timeSeconds, rune, action, x, y }` — `rune`/`action` are the
+  vendor's enum strings, passed through. The vendor's `gold` field is
+  **dropped at the edge**: null on every event across all nine fixtures, and
+  an unmapped-but-cached field is recoverable while an unread core field is
+  dead code (SPEC-0022 principle).
+- `BuybackEvent { timeSeconds, deathTimeRemainingSeconds, cost }` — the
+  vendor's `heroId` is dropped: the stream is per-player and the player
+  already carries it.
+- `ItemPurchase { timeSeconds, itemId }`.
+
+All event arrays are **sorted ascending by `timeSeconds` by the mapper** —
+the vendor's ordering is unverified, and every consumer wants time order, so
+the guarantee lives in one place.
+
+Naming: `timeSeconds` (house convention — `DeathEvent`, `WardEvent`), never
+the vendor's bare `time`.
+
+## Acceptance criteria (testable)
+
+- [ ] All nine golden `.playback.json` files map without error; each yields
+      10 players, and every player with vendor playback carries non-empty
+      `positions` sorted ascending by `timeSeconds`.
+- [ ] A player with `playbackData: null` maps to a `PlayerPlayback` with all
+      five stream fields absent — the player is not dropped.
+- [ ] A `CsEvent` with null `gold`/`xp`/`positionX`/`positionY` maps to
+      omitted fields, not zeros.
+- [ ] A malformed payload (missing `players`, wrong types) throws
+      `DotaClientError` with code `VENDOR_ERROR`, naming the first bad path.
+- [ ] `packages/core` gains no imports (pure types), and the mapper lives in
+      `packages/dota-client` — verified by lint/typecheck as usual.
+
+## Fair-play check
+
+Post-match data mapping only; no live data, no game-client interaction. Green.
+
+## Data & dependencies
+
+- Input: `match_playback.raw` rows (SPEC-0026) / golden fixtures in
+  `eval/cases/data/`. Shape measured 2026-07-30 over all nine fixtures (90
+  players, 0 null playback in the golden set — empties are never stored).
+- No DB, no vendor calls, no new dependencies.
+
+## Non-goals / future
+
+- Verifying `csEvents.attacker`/`npcId` semantics — probe when the farm-
+  routing detector (wave 9+) wants them.
+- Mapping the ~20 uncaptured streams — impossible by construction (ADR-0013).
+- Any aggregation (lane inference, distance) — that is detector logic, next
+  waves, in core with its own specs.
