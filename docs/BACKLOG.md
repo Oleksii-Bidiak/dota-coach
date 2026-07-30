@@ -77,17 +77,32 @@ specific file:
   is an append-only array; two trees both appending `idx: 9` conflict
   textually, and a mis-resolution ships a migration that silently never runs.
 
-| Wave | Track A                                                          | Track B                    |
-| ---- | ---------------------------------------------------------------- | -------------------------- |
-| 0    | `develop` alone: corrections, number stubs, RUNBOOK §7, hook fix | —                          |
-| 1    | ADR-0012 + withdrawals + STRATZ introspection probe              | matchup cards              |
-| 2    | SPEC-0024 CS series (farm flatline, lane-opponent diff)          | ADR-0013 replay recon      |
-| 3    | SPEC-0025 ward timing + sentries                                 | curriculum (+ hash router) |
-| 4    | SPEC-0019 rotation facts v0 ✅                                   | SPEC-0017 focus catalog ✅ |
-| 5    | SPEC-0022 query v2 + refetch ✅                                  | patch-aware content        |
-| 6    | player's story                                                   | —                          |
-| 7    | structured findings — `develop` alone, nothing else in flight    | —                          |
-| 8    | decision freeze-frames                                           | —                          |
+| Wave | Track A                                                                 | Track B                    |
+| ---- | ----------------------------------------------------------------------- | -------------------------- |
+| 0    | `develop` alone: corrections, number stubs, RUNBOOK §7, hook fix        | —                          |
+| 1    | ADR-0012 + withdrawals + STRATZ introspection probe                     | matchup cards              |
+| 2    | SPEC-0024 CS series (farm flatline, lane-opponent diff)                 | ADR-0013 replay recon      |
+| 3    | SPEC-0025 ward timing + sentries                                        | curriculum (+ hash router) |
+| 4    | SPEC-0019 rotation facts v0 ✅                                          | SPEC-0017 focus catalog ✅ |
+| 5    | SPEC-0022 query v2 + refetch ✅                                         | patch-aware content        |
+| 6    | SPEC-0026 playback capture — `develop` alone (the wave's one migration) | —                          |
+| 7    | playback mapping at the edge (`mapStratzPlayback` + core types)         | —                          |
+| 8    | SPEC-0021 decision freeze-frames (write the spec first — it is a stub)  | —                          |
+| 9    | dead-map-death detector — first assertive tier-3                        | —                          |
+| 10   | rotation attribution / lane state (tier-3 on SPEC-0019 stems)           | —                          |
+| 11   | space creation (the WK case — its playback is captured)                 | —                          |
+| 12   | player's story                                                          | —                          |
+| 13   | structured findings — `develop` alone, nothing else in flight           | —                          |
+
+**Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
+ratified).** The coaching-rate is ~10% and only tier-3 mechanisms move it, so
+capture and the detectors it feeds go ahead of player's story and structured
+findings — narrating better around observations does not fix a report that has
+nothing to teach. The tier-3 waves run single-track: every detector wants
+`i18n/detectors.ts` (one owner per wave), and the perishable capture window
+prices delay in permanently lost corpus, so nothing competes with it for a
+session. The 2026-07-28 decision that P2 runs ahead of the P0 deploy was
+reaffirmed with the pivot.
 
 **Wave 1 was rewritten on 2026-07-28**, mid-flight, because its own probe
 disproved its premise (ADR-0012). What replaced OpenDota is not a substitute
@@ -142,32 +157,32 @@ cards:coverage`, which reads the trigger off the shipped attachment rule
       shipped cards:
 
       | ability                     | patches touched | last  |
-              | --------------------------- | --------------- | ----- |
-              | juggernaut_blade_fury       | 6               | 7.41d |
-              | necrolyte_ghost_shroud      | 5               | 7.41  |
-              | snapfire_firesnap_cookie    | 4               | 7.41d |
-              | antimage_mana_break         | 3               | 7.41b |
-              | zuus_thundergods_wrath      | 1               | 7.41  |
-              | witch_doctor_maledict       | 1               | 7.40  |
-              | necrolyte_heartstopper_aura | 1               | 7.38  |
-              | skywrath_mage_ancient_seal  | 1               | 7.38  |
-              | sniper_shrapnel             | 0               | —     |
+                  | --------------------------- | --------------- | ----- |
+                  | juggernaut_blade_fury       | 6               | 7.41d |
+                  | necrolyte_ghost_shroud      | 5               | 7.41  |
+                  | snapfire_firesnap_cookie    | 4               | 7.41d |
+                  | antimage_mana_break         | 3               | 7.41b |
+                  | zuus_thundergods_wrath      | 1               | 7.41  |
+                  | witch_doctor_maledict       | 1               | 7.40  |
+                  | necrolyte_heartstopper_aura | 1               | 7.38  |
+                  | skywrath_mage_ancient_seal  | 1               | 7.38  |
+                  | sniper_shrapnel             | 0               | —     |
 
-              Read it as risk ranking, not invalidation: Blade Fury's spell immunity is
-              the ability's identity and six touches are probably number tweaks. That
-              gap is exactly why `dependsOn` names a FIELD — churn ranks what to watch,
-              the snapshot diff says what actually broke.
-              The other caution stands and no measurement touches it: a hero whose lane
-              kills have no single stable mechanism still gets no card, because silence
-              beats a card that has to hedge.
-              **Two claims pulled at review, both recorded in their `sourceNote`:** a
-              Reaper's Scythe clause (author said its damage scales with the target's
-              missing health, reviewer said damage scales with intelligence and only
-              the disable duration scales with missing health — neither could verify,
-              so it does not ship; settleable in a demo lobby alongside the tower
-              questions), and a Magic Stick tip on Anti-Mage (the stick charges on
-              enemy SPELL CASTS and Mana Break is a passive attack modifier, so the
-              tip is right on Rubick/Ember/Skywrath and wrong here).
+                  Read it as risk ranking, not invalidation: Blade Fury's spell immunity is
+                  the ability's identity and six touches are probably number tweaks. That
+                  gap is exactly why `dependsOn` names a FIELD — churn ranks what to watch,
+                  the snapshot diff says what actually broke.
+                  The other caution stands and no measurement touches it: a hero whose lane
+                  kills have no single stable mechanism still gets no card, because silence
+                  beats a card that has to hedge.
+                  **Two claims pulled at review, both recorded in their `sourceNote`:** a
+                  Reaper's Scythe clause (author said its damage scales with the target's
+                  missing health, reviewer said damage scales with intelligence and only
+                  the disable duration scales with missing health — neither could verify,
+                  so it does not ship; settleable in a demo lobby alongside the tower
+                  questions), and a Magic Stick tip on Anti-Mage (the stick charges on
+                  enemy SPELL CASTS and Mana Break is a passive attack modifier, so the
+                  tip is right on Rubick/Ember/Skywrath and wrong here).
 
 - [ ] **Backfill `dependsOn` on the 17 seed matchup cards** (SPEC-0020 §A):
       the 9 batch-2 cards declare what they rest on; the seed batch predates the
