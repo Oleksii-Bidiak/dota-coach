@@ -23,11 +23,6 @@
       "Bash(gh pr:*)",
       "Bash(gh issue:*)"
     ],
-    "ask": [
-      "Bash(git push:*)",
-      "Bash(pnpm add:*)",
-      "Bash(pnpm remove:*)"
-    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
@@ -42,6 +37,11 @@
       "Bash(git push --force:*)",
       "Bash(curl:*)",
       "Bash(wget:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm remove:*)"
     ]
   },
   "hooks": {
@@ -90,5 +90,11 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "andrej-karpathy-skills@karpathy-skills": true
   }
 }
