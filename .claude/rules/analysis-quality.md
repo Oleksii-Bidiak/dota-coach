@@ -27,6 +27,37 @@ observation, not the prescription) or use the decision-quiz format — silence
 beats guessing (ADR-0004: findings are computed; the LLM phrases, never
 authors).
 
+## The floor — an all-observation report is a defect class (2026-07-30)
+
+Everything else in this file says what may NOT be said. This section is the
+one requirement, added when the measured consequence of restriction-only
+rules arrived: ~74% of corpus reports were observation-only — the exact
+"recites obvious stats" product the first paragraph calls dead — and nothing
+in the process counted that as a problem.
+
+- **The tracked metric is the coaching-rate**: the share of reports carrying
+  ≥1 `kind: "coaching"` insight, printed as the headline of
+  `pnpm report:candidates`. Baseline 2026-07-30: **21.2% (338/1591)** — and
+  read it honestly: only 10.0% carry a §1 mechanism; the §3 remainder is a
+  bracket comparison restated as an imperative. Both halves are printed, so
+  quote the pair, not the flattering one.
+- A report with zero coaching insights is a **product defect to log, not an
+  error to hide** — and not a defect of any single detector: each detector's
+  silence stays individually correct (see "Урок або мовчання"). The defect
+  is that the product has too few mechanism sources, which is a backlog
+  fact, not a threshold fact.
+- Any wave that touches `packages/core/src/analysis` re-runs
+  `pnpm report:candidates` and states the coaching-rate delta in its Done
+  entry.
+- **The only admissible ways to raise the floor are new teaching sources or
+  higher data tiers** (ROADMAP, 2026-07-18) — never loosened thresholds,
+  never reclassified observations. A rising floor bought by a weaker gate is
+  the founding defect wearing a metric as a disguise.
+- Freeze-frames (SPEC-0021) are counted on a separate line, never merged
+  into the coaching-rate (founder decision, 2026-07-30): a question the
+  player answers is honest low-certainty coaching, but blending the formats
+  would let the number rise without a single new mechanism.
+
 ## Detector rules
 
 - **Falsifiable definition first.** Every detector states its trigger

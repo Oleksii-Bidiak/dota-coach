@@ -319,6 +319,13 @@ try {
   const observationOnly = candidates.filter(
     (c) => !c.s1 && !c.s3 && c.kinds.startsWith("0C"),
   ).length;
+  // The floor metric (analysis-quality.md "The floor"): a report with zero
+  // coaching insights is a product defect to count, not an error to hide.
+  // Only new teaching sources or higher data tiers may move this number —
+  // never loosened thresholds.
+  const coachingReports = candidates.filter(
+    (c) => c.kinds !== "—" && !c.kinds.startsWith("0C"),
+  ).length;
   const skipReasons = new Map<string, number>();
   for (const c of candidates) {
     if (c.kinds !== "—") continue;
@@ -330,6 +337,7 @@ try {
     [
       "",
       `${candidates.length} analyzed (${pooled ? "POOLED benchmarks — pre-SPEC-0009 population" : "role-aware benchmarks"}), 0 vendor calls made.`,
+      `coaching-rate: ${coachingReports}/${candidates.length} (${pct(coachingReports, candidates.length)}) reports with ≥1 coaching insight — the floor metric`,
       `skipped ${skipped}: ${[...skipReasons].map(([reason, n]) => `${reason} ${n}`).join(", ")}`,
       `benchmarks present: own+higher ${withBothBenchmarks}, own only ${withBenchmark - withBothBenchmarks}, none ${candidates.length - withBenchmark}`,
       `§1 lesson:   ${s1Count} (${pct(s1Count, candidates.length)})`,
