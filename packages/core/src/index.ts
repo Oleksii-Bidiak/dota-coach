@@ -21,6 +21,8 @@ export * from "./analysis/lessons/bracketComparison";
 export * from "./analysis/lessons/matchupCards";
 export * from "./analysis/lessons/deathPatterns";
 export * from "./analysis/period";
+export * from "./mechanics/types";
+export * from "./mechanics/suspicion";
 export * from "./curriculum";
 export * from "./focuses";
 export * from "./analysis/progress";

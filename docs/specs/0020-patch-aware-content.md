@@ -97,16 +97,19 @@ who reviewed, and what was deliberately left out.
 - Fetch loops are sequential, never burst-parallel — the same courtesy the
   vendor rule imposes on STRATZ and OpenDota.
 
-Two facts the implementation must establish rather than assume:
+Two facts the implementation had to establish rather than assume:
 
 1. **The bit-to-name table for `behavior` is unconfirmed.** `135176` =
    131072+4096+8 is arithmetic and certain; the flag names are not. Tier
    `derived` is blocked until the table comes from an official source. Tier
    `declared` and the churn index are not blocked.
-2. **The id spaces may differ.** `itemdata` is addressed by `item_id`, while the
-   item section of the patch notes carries `ability_id`. Whether those are the
-   same number for the same item is **unverified**. Item-level `dependsOn` is not
-   allowed until it is.
+2. **The id spaces.** `itemdata` is addressed by `item_id` while the item section
+   of the patch notes carries `ability_id`. _Settled by measurement 2026-07-30:_
+   all **68 of 68** patch-note item ids resolve in `itemlist`, whose data key is
+   literally `itemabilities` — items are abilities in Valve's model. Item
+   `dependsOn` is therefore allowed. The two id sets are still kept **separate**
+   in `PatchSignals`, because the ranges overlap numerically (hero ability 1447,
+   item 1872) and a merged set could blame an item for a hero's change.
 
 ### C. Suspicion is computed, at two strengths
 
@@ -144,6 +147,29 @@ output is a queue for a human, and nothing it produces reaches a user.
 The highest-value note in the whole window is one line in that section — _"Facets
 removed from the game"_ (7.41) — which is why the section is in scope despite
 carrying no ids.
+
+**Measured hit rates over the 16-patch window (2026-07-30), because a topic that
+matches everything is as useless as one that matches nothing:**
+
+| topic         | notes matched | verdict                              |
+| ------------- | ------------- | ------------------------------------ |
+| `facet`       | 3             | works — catches the system's removal |
+| `orb`         | 2             | works                                |
+| `tower`       | 41            | noise — almost all map geometry      |
+| `aggro`       | **0**         | never appears in seventeen months    |
+| `tower aggro` | **0**         | never appears                        |
+
+**So the watch does not protect the tower cards, and structurally cannot.** The
+patch-note sections are `general_notes`, `heroes`, `items`, `neutral_items` and
+`neutral_creeps` — **there is no buildings section at all**, so a tower change
+can only ever surface as general prose, and that prose has not used the word
+"aggro" once in the window.
+
+Therefore an `emergent` claim carries a **re-verification interval** in
+`verifiedBy` rather than relying on the watch: it is queued after N patches
+regardless of whether anything matched. For the tower topic the keyword watch is
+a bonus, not the mechanism. This is the honest cost of tier M3 and it is paid in
+founder-time, which ADR-0015 already names as the scarce resource.
 
 ## Acceptance criteria (testable)
 

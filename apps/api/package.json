@@ -22,7 +22,10 @@
     "period:sweep": "tsx src/scripts/periodDepthSweep.ts",
     "cards:coverage": "tsx src/scripts/matchupCardCoverage.ts",
     "probe:query-v2": "tsx src/scripts/probeMatchQueryV2.ts",
-    "refetch:v2": "tsx src/scripts/refetchCorpusV2.ts"
+    "refetch:v2": "tsx src/scripts/refetchCorpusV2.ts",
+    "probe:valve-feed": "tsx src/scripts/probeValveFeed.ts",
+    "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",
+    "mechanics:volatility": "tsx src/scripts/mechanicsVolatility.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",

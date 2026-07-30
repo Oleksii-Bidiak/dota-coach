@@ -23,6 +23,13 @@ export {
 // sent rather than a second copy of it that would drift.
 export { MATCH_FOR_REPORT_QUERY } from "./stratz/queries";
 export {
+  createValveDatafeedClient,
+  type PatchNotes,
+  type PatchRelease,
+  type ValveDatafeedClient,
+  type ValveTransport,
+} from "./valve/client";
+export {
   createOpenDotaClient,
   isUsableRankedMatch,
   type OpenDotaClient,
