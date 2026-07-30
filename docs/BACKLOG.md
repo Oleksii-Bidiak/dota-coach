@@ -13,15 +13,22 @@ the contracts.
 - Adding/reordering is cheap: edit this file, one-line rationale in the
   commit message. Anything phase-sized goes to `ROADMAP.md` instead.
 
-## P0 — next up (order per ADR-0008: 0003 → verify → 0005 §1+§3 → 0006 → deploy → beta)
+## P0 — deploy (deliberately parked behind the tier-3 waves)
 
-- [ ] **Deploy pipeline** (moved up from P2/P1 per ADR-0008):
-      Railway/Fly + managed Postgres (PITR), env with STRATZ token, deploy
-      from `develop` (closes the Phase 0 gate).
+- [ ] **Deploy pipeline** — Railway/Fly + managed Postgres (PITR), env with
+      STRATZ token, deploy from `develop` (closes the Phase 0 gate).
       _CI is done: lint + typecheck + test + build run on push, and since
       2026-07-28 (SPEC-0010) with a Postgres service and `db:migrate`, so the
       `skipIf(DATABASE_URL)` suites actually execute instead of skipping
       green._
+      **Status (reconciled 2026-07-30): parked by the founder, twice and
+      knowingly** — 2026-07-28 behind P2, 2026-07-30 behind the tier-3 pivot
+      (his stated blockers: report quality + hosting cost). It activates when
+      he says so; the natural checkpoint is after wave 9 (dead-map death),
+      when reports first carry a tier-3 "why". Must clear WITH it: batch-2
+      card review (Founder queue) and the per-IP rate limit (P1). The old
+      ADR-0008 ordering that used to live in this header is fully shipped —
+      deploy is the last piece of it.
 
 ## Founder queue — batched synchronous work (rule of 2026-07-30)
 
@@ -36,50 +43,45 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic. (The Reaper's Scythe dispute is NOT here — `6eeefb7` closed it
       from Valve's own datafeed, M2, in the founder's favour.)
+- [ ] **`MIN_WINRATE_GAP` decision — does the period best/worst framing
+      survive its own control?** (moved here from P1 2026-07-30: it waits on
+      a founder DECISION, not on the deploy). Measured 2026-07-29: shuffled
+      win/loss orders clear the 15 pp gate in 99–100% of 200 runs with the
+      SAME median gap as real histories, and the shuffled p95 sits above the
+      real median at every size — so no threshold fixes it. Options on the
+      table: (a) a different null — judge the player's gap against their OWN
+      shuffled distribution, which `pnpm period:sweep` already computes;
+      (b) drop the best/worst framing for something that survives the
+      control; (c) leave as is — findings stay phrased as correlates, but a
+      shipped feature stays measurably meaningless. Evidence: the 2026-07-29
+      sweep (re-runnable, 0 vendor calls).
 - [x] **Walkthrough queue:** SPEC-0026 + SPEC-0027 — both accepted via
       walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`; re-explain
       candidates noted there). Queue empty.
 
-## P1 — high value, not blocking closed beta
+## P1 — deploy-coupled (nothing here is runnable before the deploy)
 
-_Empty._ Everything here shipped on 2026-07-28, including the three items the
-track created for itself. One deliberate deferral stays listed, because it is
-not waiting on a decision — it is waiting on the deploy.
+Everything else that lived here shipped on 2026-07-28. The
+`MIN_WINRATE_GAP` decision moved to the Founder queue on 2026-07-30 — it
+waits on the founder, not on the deploy; the full measurement lives in its
+entry there and in the 2026-07-29 sweep.
 
-- [ ] **`MIN_WINRATE_GAP` does not gate anything — measured 2026-07-29,
-      founder decision needed.** `pnpm period:sweep` cuts the founder's 1587
-      cached summaries into non-overlapping stretches and re-runs each one with
-      its win/loss ORDER permuted — the only input window selection reads. Real
-      histories clear the 15 pp gate in 26/26, 15/15, 7/7 and 3/3 stretches at
-      sizes 60/100/200/500. **Shuffled ones clear it in 99–100% of 200 runs
-      each, and the median gap is the same number**: 45.0 vs 45.0 at size 200,
-      55.0 vs 55.0 at 500. Stable across seeds. So `WINDOWS_INDISTINGUISHABLE`
-      is a branch that cannot fire for a real player, and "best stretch vs worst
-      stretch" is a separation that pure noise reproduces — which is the failure
-      `.claude/rules/analysis-quality.md` names by name ("extreme windows exist
-      in pure noise"). Note the p95 of the shuffled gap is ABOVE the real median
-      at every size (45/55/60/65 pp), so there is no threshold that keeps the
-      real signal and rejects the noise — raising the constant is not the fix.
-      The options are a different null (compare against the player's own
-      shuffled distribution, which the sweep already computes), or dropping the
-      best/worst framing for something that survives the control. Not a code
-      change until the founder picks one; the findings themselves stay honest
-      because every one is phrased as a correlate.
-- [ ] **Per-IP rate limit on `/api/auth/steam/return`** (SPEC-0012 open item,
-      P0-coupled). Every local gate on that route is attacker-writable, so
-      cheap-reject makes a hostile request cheap for STEAM, not for us. The
-      nonce is bounded and indexed and both stores prune, so it is no longer a
-      memory-exhaustion path — what remains is an unauthenticated route that
-      can be made to POST outward. Belongs with the deploy, where a proxy does
-      it properly (ADR-0007 defers the general case).
+- [ ] **[lands WITH the deploy PR] Per-IP rate limit on
+      `/api/auth/steam/return`** (SPEC-0012 open item). Every local gate on
+      that route is attacker-writable, so cheap-reject makes a hostile
+      request cheap for STEAM, not for us. The nonce is bounded and indexed
+      and both stores prune, so it is no longer a memory-exhaustion path —
+      what remains is an unauthenticated route that can be made to POST
+      outward. Belongs with the deploy, where a proxy does it properly
+      (ADR-0007 defers the general case).
 
 ## P2 — when it hurts / Phase 2 seeds
 
 **Execution order (founder decision 2026-07-28).** P2 runs now, ahead of the
 P0 deploy. Work goes in waves of at most **two** concurrent tracks — a git
 worktree plus `develop`, or two worktrees with `develop` idle. Never three:
-setup is ~20 min + a database clone per tree, and `docs/QUIZZES.md` already
-carries two walkthroughs at `awaiting` from concurrency of one.
+setup is ~20 min + a database clone per tree, and concurrency of one has
+already twice filled the walkthrough queue to its batch threshold.
 
 Two invariants hold the schedule together, and both exist because of one
 specific file:
@@ -138,77 +140,36 @@ focus, so they never contend for `pickFocus` in `analyze.ts`.
 only place the commit hash the convention asks for actually exists. Worktree
 recipe and the merge protocol: `docs/RUNBOOK.md` §7.
 
-- [ ] **Matchup card coverage — the rest of the hero pool** (follow-up to
-      SPEC-0005 §2, founder question 2026-07-27 "хіба не потрібно описувати
-      усіх героїв?"): the seed batch covers the heroes that actually trigger
-      the §2 attachment most often; full coverage of ~126 heroes is a
-      CONTENT track, not a code task — the mechanism ships done and a new
-      card is one object plus a green content test. Ship in evidence-ranked
-      batches (next batch = next tier of the corpus trigger table), each
-      card carrying a stable mechanism + a number-bearing action + founder
-      review. Cards for heroes that never kill in lane would be dead code:
-      Crystal Maiden/Venomancer/Ogre Magi appear in 88 of the founder's
-      games and trigger once between them.
-      **Batch 2 shipped 2026-07-29** (9 cards, 26 total): Anti-Mage,
-      Juggernaut, Zeus, Witch Doctor, Snapfire, Necrophos ×2, plus the missing
-      rotation cards for Sniper and Skywrath Mage. §1 coaching lessons
-      114 → 153 on the corpus; **truly silent triggers 210 → 171**, and that
-      −39 equals the +39 in lessons exactly. **They are agent-authored and NOT
-      founder-reviewed — that review is a deploy blocker**, and two claims were
-      already pulled before shipping (see below). The ranking comes from `pnpm
-cards:coverage`, which reads the trigger off the shipped attachment rule
-      rather than a copy of it.
-      **Read "uncovered" carefully.** A trigger with no card is silent only on
-      the LANE tag: a rotation with no card still gets the vision-vs-roamer
-      action, and a rotation on a hero with a lane card gets that card via
-      `findMatchupCard`'s tag fallthrough. So the Sniper/Skywrath rotation
-      cards added zero lessons — they bought specificity. Rank the next batch
-      by the lane column, which is where the silence actually is.
-      **Next tier, straight off that table** (all `deaths-in-lane`): Jakiro 6,
-      Silencer 6, Slark 6, Techies 6, Phoenix 6, Mars 6, then the 5s — Lich,
-      Wraith King, Phantom Assassin. (Those counts are TRIGGERS from
-      `cards:coverage`, not churn — do not read them against the numbers below.)
-      **The Techies caution was a hunch and `pnpm mechanics:volatility` refutes
-      it.** Over 7.38 → 7.41d, Techies' abilities were touched 5, 5, 2 and 2
-      times — while `juggernaut_blade_fury`, which we ALREADY shipped a card on,
-      was touched **6** times and sits in the game's top 15. Churn for the nine
-      shipped cards:
+**How to read the open items (reconciled 2026-07-30):** every line leads
+with one status tag. `[wave N]` — scheduled in the table above, do not pick
+it out of order. `[filler]` — safe for any wave with a free slot, no founder
+time needed. `[deploy]` — becomes real at deploy, not before. `[content — on
+founder's order]` — paused; runs only when the founder explicitly calls it.
+`[waits on: X]` — blocked, and says by what. An open item without a tag is a
+bug in this file: tag it or close it.
 
-      | ability                     | patches touched | last  |
-                                              | --------------------------- | --------------- | ----- |
-                                              | juggernaut_blade_fury       | 6               | 7.41d |
-                                              | necrolyte_ghost_shroud      | 5               | 7.41  |
-                                              | snapfire_firesnap_cookie    | 4               | 7.41d |
-                                              | antimage_mana_break         | 3               | 7.41b |
-                                              | zuus_thundergods_wrath      | 1               | 7.41  |
-                                              | witch_doctor_maledict       | 1               | 7.40  |
-                                              | necrolyte_heartstopper_aura | 1               | 7.38  |
-                                              | skywrath_mage_ancient_seal  | 1               | 7.38  |
-                                              | sniper_shrapnel             | 0               | —     |
-
-                                              Read it as risk ranking, not invalidation: Blade Fury's spell immunity is
-                                              the ability's identity and six touches are probably number tweaks. That
-                                              gap is exactly why `dependsOn` names a FIELD — churn ranks what to watch,
-                                              the snapshot diff says what actually broke.
-                                              The other caution stands and no measurement touches it: a hero whose lane
-                                              kills have no single stable mechanism still gets no card, because silence
-                                              beats a card that has to hedge.
-                                              **Two claims pulled at review, both recorded in their `sourceNote`:** a
-                                              Reaper's Scythe clause (author said its damage scales with the target's
-                                              missing health, reviewer said damage scales with intelligence and only
-                                              the disable duration scales with missing health — neither could verify,
-                                              so it does not ship; settleable in a demo lobby alongside the tower
-                                              questions), and a Magic Stick tip on Anti-Mage (the stick charges on
-                                              enemy SPELL CASTS and Mana Break is a passive attack modifier, so the
-                                              tip is right on Rubick/Ember/Skywrath and wrong here).
-
-- [ ] **Extract the shared `stopOrThrow` run-stop helper** (code-reviewer
+- [ ] **[content — on founder's order] Matchup card coverage — the rest of
+      the hero pool** (SPEC-0005 §2 follow-up). The mechanism ships done: a
+      card is one object plus a green content test; rank batches with `pnpm
+cards:coverage` by the LANE column (rotation cards buy specificity,
+      not lessons — measured on batch 2). Next tier when it resumes:
+      Jakiro/Silencer/Slark/Techies/Phoenix/Mars (6 lane triggers each),
+      then Lich/Wraith King/Phantom Assassin (5).
+      **Paused post-pivot (2026-07-30):** the founder chose tier-3
+      mechanisms over content scaling as the way up, and batch-2 review
+      proved agent-authored cards ship birth defects — no batch 3 before the
+      four outstanding batch-2 verdicts land (Founder queue) AND he
+      explicitly orders one. Batch-2 history (stats, the founder's verdicts,
+      two pulled claims) lives in the 2026-07-29/30 Done entries, each
+      card's `sourceNote`, and commits `7f9b55a`/`6eeefb7`/`422990d`; churn
+      per ability is re-runnable via `pnpm mechanics:volatility`.
+- [ ] **[filler] Extract the shared `stopOrThrow` run-stop helper** (code-reviewer
       finding on SPEC-0026, 2026-07-30): `ingest.ts`, `highMmrIngest.ts`,
       `publicIngest.ts` and now `playbackCapture.ts` each carry the same
       three-branch stop/skip classification — the rule-of-three line was
       crossed at the third copy. One helper in `corpus/`, four call sites,
       before a fifth CLI copies it again.
-- [ ] **Backfill `dependsOn` on the 17 seed matchup cards** (SPEC-0020 §A):
+- [ ] **[filler] Backfill `dependsOn` on the 17 seed matchup cards** (SPEC-0020 §A):
       the 9 batch-2 cards declare what they rest on; the seed batch predates the
       mechanism and was founder-reviewed on 7.39 under the older "checked against
       patch X" convention. The gap is PINNED by
@@ -219,7 +180,7 @@ cards:coverage`, which reads the trigger off the shipped attachment rule
       `CurriculumCard` and `QuizQuestion`, which carry none at all yet.
       Cheap to do: `data/mechanics-snapshot.json` already holds every ability
       and item, so choosing a card's observables is a lookup, not research.
-- [ ] **Report engages the player's story** (judge signal 2026-07-27): with
+- [ ] **[wave 12] Report engages the player's story** (judge signal 2026-07-27): with
       `playerStory` in the judge context, the judge systematically penalizes
       reports that ignore the player's own hypothesis («не відповів на
       гіпотезу про інтернет/суперників») — 3 of 4 score drops in the first
@@ -238,39 +199,27 @@ cards:coverage`, which reads the trigger off the shipped attachment rule
       через пінг», the token `8` must NOT enter that set, or the gate starts
       licensing the narrator to assert a user's guess as a finding.
 
-- [ ] **A golden-set case where `macro.vision-gap` fires** (SPEC-0025 follow-up)
-      — the detector ships on unit tests plus a measured corpus fire rate, and
-      **no frozen case exercises it**: all five support cases in the set happen
-      to have no qualifying blackout. Candidates from `pnpm report:candidates`:
-      `8678912769` (Venomancer pos5, §1 lesson + a 3:14 window at 12:47) and
-      `8289468120` (Crystal Maiden pos5, an 11:20 window). Freezing either also
-      needs `capture:playback` in the same sitting (ADR-0013 perishability).
-- [ ] **Tier-1 detector leftovers** — `campsStacked` (camp stacking),
-      `buybackCount` (buyback discipline), `stunDuration` (ability usage).
-      **Premise corrected 2026-07-28:** the earlier version of this line called
-      all three 🟢 tier-1 on the strength of SKILL-CATALOG saying "(field
-      live-verified)" for `campsStacked`. That verification was of the
-      **`heroStats` aggregate row**, a different type; the per-player match
-      field is unprobed, and the other two have no probe behind them anywhere.
-      All three now wait on `pnpm --filter @dotacoach/dota-client
-probe:stratz-stats`, which says whether they exist at all.
-- [ ] ~~OpenDota parsed-match source (4a)~~ and ~~tier-2 detectors on OpenDota
-      (4b)~~ — **withdrawn 2026-07-28, ADR-0012.** The verify-first probe killed
-      the premise: `od_data.has_parsed` is false on every match probed,
-      including one from `/proMatches`, and not one of `lh_t`, `purchase_log`,
-      `obs_log`, `teamfights`, `lane_efficiency_pct` exists in a response. The
-      line above them claimed those fields were "probe-verified"; they never
-      were. OpenDota stays for match-id discovery only. Re-runnable check:
-      `pnpm --filter @dotacoach/dota-client probe:opendota`.
-      **Amended hours later, same day:** the first introspection of
-      `MatchPlayerStatsType` found 37 fields where our query selects 3. Item
-      timings, starting buy, TP/smoke discipline, denies, camp stacking, APM
-      and dewarding's kill half all have a STRATZ source after all
-      (`itemPurchases`, `deniesPerMinute`, `campStack`, `actionsPerMinute`,
-      `wardDestruction`) — they moved to SPEC-0022, which grew from a
-      four-field top-up into the batch that carries most of tier-2. Genuinely
-      sourceless now: `lane_efficiency_pct`, teamfight objects, buyback count.
-- [ ] **Warm-up effect as a SPEC-0002 period factor** — game 1 of a session
+- [ ] **[filler] A golden-set case where `macro.vision-gap` fires**
+      (SPEC-0025 follow-up) — the detector ships on unit tests plus a measured
+      corpus fire rate, and **no frozen case exercises it**: all five support
+      cases in the set happen to have no qualifying blackout. Candidates from
+      `pnpm report:candidates`: `8678912769` (Venomancer pos5, §1 lesson + a
+      3:14 window at 12:47) and `8289468120` (Crystal Maiden pos5, an 11:20
+      window). **Correction 2026-07-30:** both candidates are far outside the
+      playback window (pre-2026-06 ids), so neither can double as a tier-3
+      validation case — freeze one for the tier-2 vision-gap purpose only, and
+      watch the weekly captures for a FRESH support blackout to freeze WITH
+      its playback when one appears.
+- [ ] **[deprioritized post-pivot] Tier-1 detector leftovers** —
+      `campsStacked` (camp stacking), `buybackCount` (buyback discipline),
+      `stunDuration` (ability usage). **Status reconciled 2026-07-30:**
+      `campStack` and `actionsPerMinute` are in the cache since the SPEC-0022
+      v2 query, so the data half of the old "waits on a probe" note is
+      resolved for them; `buybackCount` remains sourceless (ADR-0012
+      introspection). But all three would be OBSERVATIONS, and the floor rule
+      is explicit: observations do not move the coaching-rate. Revisit after
+      the tier-3 waves, if at all.
+- [ ] **[filler] Warm-up effect as a SPEC-0002 period factor** — game 1 of a session
       vs the rest (catalog row 81, 🟢 tier-1). Lives entirely in
       `packages/core/src/analysis/period.ts` + `i18n/period.ts`, which the
       report pipeline never touches — the cheapest item in P2 and the safest
@@ -282,7 +231,7 @@ probe:stratz-stats`, which says whether they exist at all.
       coverage bar in `performanceMedian` — `periodService` enriches the two
       windows and nothing else, so the naive version reproduces the
       median-of-extremes bug that fix just removed.
-- [ ] **Is the period report's window enrichment worth its calls?** (falls out
+- [ ] **[filler — measure first] Is the period report's window enrichment worth its calls?** (falls out
       of the SPEC-0002 factor-5 fix, 2026-07-29.) `periodService` deep-fetches
       up to 40 window matches per cold period report, and since cs@10 and KP
       can no longer reach `performance-median` at any history the windows do
@@ -292,7 +241,7 @@ probe:stratz-stats`, which says whether they exist at all.
       for reports/progress and say so in the code; or give the period report a
       factor that actually uses the depth. Measure first with `pnpm
 period:sweep` — it runs the real `generatePeriodReport` offline.
-- [ ] **Curriculum topics — the other nine** (follow-up to SPEC-0016): the
+- [ ] **[content — on founder's order] Curriculum topics — the other nine** (follow-up to SPEC-0016): the
       shell, the router and the tower-mechanics topic shipped; the remaining
       nine SKILL-CATALOG §6 topics are a CONTENT track, exactly like matchup
       card coverage. A new topic is one object plus a green content test.
@@ -317,22 +266,7 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       settleable in a demo lobby, see the header comment in
       `packages/core/src/curriculum/topics/towers.ts`; and nothing counts
       curriculum usage (see the note in SPEC-0016 §C).
-- [ ] **Patch-aware content** (SPEC-0020, rewritten 2026-07-29, draft awaiting
-      founder approval) — a typed `checkedOnPatch` on curriculum cards, quiz
-      questions and matchup cards, the live patch read from `gameVersionId` on
-      matches we already cache, and an operator-only staleness report. Never a
-      user-facing "may be outdated" badge and never auto-suppression: the first
-      hands our maintenance problem to the player, the second silently empties
-      the curriculum the week after every patch.
-      **The benchmark half is withdrawn — ADR-0014.** `HeroStatsQuery.stats`
-      takes no patch argument, so a patch-scoped aggregate cannot be requested
-      at all; `week` is the only time filter STRATZ has. The per-pool patch
-      digest went with it — its input does not exist. Not a loss worth
-      mourning: the comparison layer was always the patch-resilient half,
-      because a player is measured against their own bracket right now and both
-      sides of that comparison move together when the game changes. What rots
-      is what we hand-wrote, and that is exactly what the surviving half fixes.
-- [ ] **Structured-findings storage → render-at-display** (founder UX
+- [ ] **[wave 13] Structured-findings storage → render-at-display** (founder UX
       question 2026-07-20): store computed findings instead of rendered
       text so the template part of a stored report can re-render in the
       viewer's locale for free (LLM narrative stays in its generation
@@ -341,23 +275,43 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       when prioritized. **Must land when nothing else is in flight**: its
       blast radius covers the files every other P2 item edits, so a worktree
       is actively harmful here.
-- [ ] **Decision freeze-frames** (Phase 2; renamed from "decision quizzes"
-      2026-07-28 — `docs/QUIZZES.md` already exists and means the
-      `implement-spec` handoff-quiz log, so shipping a product feature under
-      that word costs a session of confusion): freeze-frames from the user's
-      own matches; the honest format when detector certainty is low.
-      `docs/SKILL-CATALOG.md` proposal 3 makes the stronger case than "Phase
-      2" does — this is what lets the 🔴 rows ship before the replay parser
-      exists.
-- [ ] Per-minute rate limiter with interactive-priority queueing (ADR-0007
-      deferred trigger: background ingest contends with live traffic).
-      Sequenced strictly AFTER the OpenDota source (4a): both rewrite the
-      signature of `apps/api/src/budget/callBudget.ts`, and doing 11 first
-      means writing that signature twice — 4a has to introduce per-vendor
-      caps anyway.
+- [ ] **[wave 8 — NEXT UP] Decision freeze-frames** (SPEC-0021, a stub —
+      write the spec first). Renamed from "decision quizzes" 2026-07-28
+      (`docs/QUIZZES.md` already means the handoff-quiz log). Freeze-frames
+      from the user's own captured playback: the honest format when detector
+      certainty is low — `docs/SKILL-CATALOG.md` proposal 3 is the case for
+      it. First user-visible tier-3 feature; consumes the SPEC-0027 types
+      and the SPEC-0016 quiz shell.
+- [ ] **[deploy] Per-minute rate limiter with interactive-priority
+      queueing** (ADR-0007 deferred trigger: background ingest contends with
+      live traffic — which cannot happen before a deploy exists). **Stale
+      sequencing removed 2026-07-30:** the old "strictly AFTER the OpenDota
+      source (4a)" is void — 4a was withdrawn (ADR-0012). What remains true:
+      ADR-0012 intended per-vendor budget caps and `callBudget.ts` still has
+      the single scalar, so whoever lands this writes that signature once,
+      with per-vendor caps included.
 
 ## Done
 
+- [x] **SPEC-0020 patch-aware content — approved and shipped in its ADR-0015
+      form** (`f755cb0` mechanics snapshot + churn + suspicion rules,
+      `f336992` "prose queues, numbers silence", `35e011e` amendment) — the
+      P2 line still said "draft awaiting founder approval"; reconciled
+      2026-07-30. The `checkedOnPatch` date-stamp design died in review;
+      what shipped is the ADR-0015 predicate (`dependsOn` observables +
+      direct/ambient suspicion). Remaining tail = the seed-card `dependsOn`
+      backfill, tracked by its own [filler] line above. The benchmark half
+      stays dead (ADR-0014).
+- [x] ~~OpenDota parsed-match source (4a)~~ / ~~tier-2 detectors on
+      OpenDota (4b)~~ — **withdrawn 2026-07-28, ADR-0012** (moved out of the
+      open P2 list 2026-07-30; it was closed history sitting among open
+      items). The probe killed the premise: `has_parsed` false on every
+      match, none of the parsed fields exist. Same-day amendment:
+      `MatchPlayerStatsType` introspection found 37 fields where we selected
+      3 — item timings, denies, camp stacking, APM, ward destruction all
+      moved to SPEC-0022 and shipped there. Genuinely sourceless:
+      `lane_efficiency_pct`, teamfight objects, buyback count. Re-runnable:
+      `pnpm --filter @dotacoach/dota-client probe:opendota`.
 - [x] **Wave 6 — SPEC-0026 playback capture while fresh** (`0f8e0ff` ADR-0013
       decision, `674192d` spec, `155a7de` implementation, `f5a1ed0`
       corpus:stats coverage line) — 2026-07-30, the tier-3 pivot's first
