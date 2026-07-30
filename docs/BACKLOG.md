@@ -36,8 +36,9 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic. (The Reaper's Scythe dispute is NOT here — `6eeefb7` closed it
       from Valve's own datafeed, M2, in the founder's favour.)
-- [ ] **Walkthrough queue:** SPEC-0026 (playback capture) — 1 awaiting; run
-      when the batch rule fires.
+- [ ] **Walkthrough queue:** SPEC-0026 (playback capture) + SPEC-0027
+      (playback mapping) — 2 awaiting; run when the batch rule fires (≥3, or
+      a wave boundary — one is right now, so the next live session qualifies).
 
 ## P1 — high value, not blocking closed beta
 
@@ -93,22 +94,22 @@ specific file:
   is an append-only array; two trees both appending `idx: 9` conflict
   textually, and a mis-resolution ships a migration that silently never runs.
 
-| Wave | Track A                                                                 | Track B                    |
-| ---- | ----------------------------------------------------------------------- | -------------------------- |
-| 0    | `develop` alone: corrections, number stubs, RUNBOOK §7, hook fix        | —                          |
-| 1    | ADR-0012 + withdrawals + STRATZ introspection probe                     | matchup cards              |
-| 2    | SPEC-0024 CS series (farm flatline, lane-opponent diff)                 | ADR-0013 replay recon      |
-| 3    | SPEC-0025 ward timing + sentries                                        | curriculum (+ hash router) |
-| 4    | SPEC-0019 rotation facts v0 ✅                                          | SPEC-0017 focus catalog ✅ |
-| 5    | SPEC-0022 query v2 + refetch ✅                                         | patch-aware content        |
-| 6    | SPEC-0026 playback capture — `develop` alone (the wave's one migration) | —                          |
-| 7    | playback mapping at the edge (`mapStratzPlayback` + core types)         | —                          |
-| 8    | SPEC-0021 decision freeze-frames (write the spec first — it is a stub)  | —                          |
-| 9    | dead-map-death detector — first assertive tier-3                        | —                          |
-| 10   | rotation attribution / lane state (tier-3 on SPEC-0019 stems)           | —                          |
-| 11   | space creation (the WK case — its playback is captured)                 | —                          |
-| 12   | player's story                                                          | —                          |
-| 13   | structured findings — `develop` alone, nothing else in flight           | —                          |
+| Wave | Track A                                                                    | Track B                    |
+| ---- | -------------------------------------------------------------------------- | -------------------------- |
+| 0    | `develop` alone: corrections, number stubs, RUNBOOK §7, hook fix           | —                          |
+| 1    | ADR-0012 + withdrawals + STRATZ introspection probe                        | matchup cards              |
+| 2    | SPEC-0024 CS series (farm flatline, lane-opponent diff)                    | ADR-0013 replay recon      |
+| 3    | SPEC-0025 ward timing + sentries                                           | curriculum (+ hash router) |
+| 4    | SPEC-0019 rotation facts v0 ✅                                             | SPEC-0017 focus catalog ✅ |
+| 5    | SPEC-0022 query v2 + refetch ✅                                            | patch-aware content        |
+| 6    | SPEC-0026 playback capture — `develop` alone (the wave's one migration) ✅ | —                          |
+| 7    | playback mapping at the edge (`mapStratzPlayback` + core types) ✅         | —                          |
+| 8    | SPEC-0021 decision freeze-frames (write the spec first — it is a stub)     | —                          |
+| 9    | dead-map-death detector — first assertive tier-3                           | —                          |
+| 10   | rotation attribution / lane state (tier-3 on SPEC-0019 stems)              | —                          |
+| 11   | space creation (the WK case — its playback is captured)                    | —                          |
+| 12   | player's story                                                             | —                          |
+| 13   | structured findings — `develop` alone, nothing else in flight              | —                          |
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
@@ -174,32 +175,32 @@ cards:coverage`, which reads the trigger off the shipped attachment rule
       shipped cards:
 
       | ability                     | patches touched | last  |
-                                  | --------------------------- | --------------- | ----- |
-                                  | juggernaut_blade_fury       | 6               | 7.41d |
-                                  | necrolyte_ghost_shroud      | 5               | 7.41  |
-                                  | snapfire_firesnap_cookie    | 4               | 7.41d |
-                                  | antimage_mana_break         | 3               | 7.41b |
-                                  | zuus_thundergods_wrath      | 1               | 7.41  |
-                                  | witch_doctor_maledict       | 1               | 7.40  |
-                                  | necrolyte_heartstopper_aura | 1               | 7.38  |
-                                  | skywrath_mage_ancient_seal  | 1               | 7.38  |
-                                  | sniper_shrapnel             | 0               | —     |
+                                              | --------------------------- | --------------- | ----- |
+                                              | juggernaut_blade_fury       | 6               | 7.41d |
+                                              | necrolyte_ghost_shroud      | 5               | 7.41  |
+                                              | snapfire_firesnap_cookie    | 4               | 7.41d |
+                                              | antimage_mana_break         | 3               | 7.41b |
+                                              | zuus_thundergods_wrath      | 1               | 7.41  |
+                                              | witch_doctor_maledict       | 1               | 7.40  |
+                                              | necrolyte_heartstopper_aura | 1               | 7.38  |
+                                              | skywrath_mage_ancient_seal  | 1               | 7.38  |
+                                              | sniper_shrapnel             | 0               | —     |
 
-                                  Read it as risk ranking, not invalidation: Blade Fury's spell immunity is
-                                  the ability's identity and six touches are probably number tweaks. That
-                                  gap is exactly why `dependsOn` names a FIELD — churn ranks what to watch,
-                                  the snapshot diff says what actually broke.
-                                  The other caution stands and no measurement touches it: a hero whose lane
-                                  kills have no single stable mechanism still gets no card, because silence
-                                  beats a card that has to hedge.
-                                  **Two claims pulled at review, both recorded in their `sourceNote`:** a
-                                  Reaper's Scythe clause (author said its damage scales with the target's
-                                  missing health, reviewer said damage scales with intelligence and only
-                                  the disable duration scales with missing health — neither could verify,
-                                  so it does not ship; settleable in a demo lobby alongside the tower
-                                  questions), and a Magic Stick tip on Anti-Mage (the stick charges on
-                                  enemy SPELL CASTS and Mana Break is a passive attack modifier, so the
-                                  tip is right on Rubick/Ember/Skywrath and wrong here).
+                                              Read it as risk ranking, not invalidation: Blade Fury's spell immunity is
+                                              the ability's identity and six touches are probably number tweaks. That
+                                              gap is exactly why `dependsOn` names a FIELD — churn ranks what to watch,
+                                              the snapshot diff says what actually broke.
+                                              The other caution stands and no measurement touches it: a hero whose lane
+                                              kills have no single stable mechanism still gets no card, because silence
+                                              beats a card that has to hedge.
+                                              **Two claims pulled at review, both recorded in their `sourceNote`:** a
+                                              Reaper's Scythe clause (author said its damage scales with the target's
+                                              missing health, reviewer said damage scales with intelligence and only
+                                              the disable duration scales with missing health — neither could verify,
+                                              so it does not ship; settleable in a demo lobby alongside the tower
+                                              questions), and a Magic Stick tip on Anti-Mage (the stick charges on
+                                              enemy SPELL CASTS and Mana Break is a passive attack modifier, so the
+                                              tip is right on Rubick/Ember/Skywrath and wrong here).
 
 - [ ] **Extract the shared `stopOrThrow` run-stop helper** (code-reviewer
       finding on SPEC-0026, 2026-07-30): `ingest.ts`, `highMmrIngest.ts`,
@@ -357,6 +358,23 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Wave 6 — SPEC-0026 playback capture while fresh** (`0f8e0ff` ADR-0013
+      decision, `674192d` spec, `155a7de` implementation, `f5a1ed0`
+      corpus:stats coverage line) — 2026-07-30, the tier-3 pivot's first
+      shipped wave. First live run banked 131/153 of the founder's in-window
+      matches (22 empty = parse lag, weekly retry); high-MMR etalon exposed as
+      having ZERO fresh matches (newest 2025-02) — etalon capture needs a
+      fresh `corpus:ingest --high-mmr` first; 3 lost golden cases confirmed
+      unrecoverable. Coaching-rate floor landed alongside (`3c3e7ef`):
+      21.2% / §1 10.0% baseline.
+- [x] **Wave 7 — SPEC-0027 playback mapping at the edge** (`17ccae5` spec,
+      `7e90409` implementation) — 2026-07-30. Core owns the tier-3 vocabulary
+      (`MatchPlayback` + five streams), dota-client owns the one zod-guarded
+      mapper, every stream sorted by `timeSeconds` in one place, validated
+      against all nine golden captures. `csEvents.attacker`/`npcId` semantics
+      remain unverified — probe before any detector consumes them. Coaching-
+      rate delta: none, by design — this wave ships vocabulary, not lessons;
+      the floor stays 21.2% until wave 8+.
 - [x] **`DELTA_WINDOW` 10 → 15** (SPEC-0006 amended in the same commit) —
       founder decision 2026-07-29: raise the constant rather than write a
       carve-out. Stat deltas ARE a cross-match comparison, so the ≥15-game rule
