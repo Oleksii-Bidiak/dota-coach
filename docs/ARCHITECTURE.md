@@ -23,7 +23,9 @@ framework-agnostic core, and every client talks to one backend.
 ### Polyglot, deferred (Phase 2+ — only when justified)
 
 - `services/replay-parser` — **Go** with `dotabuff/manta` for local `.dem`
-  parsing, when we need data STRATZ doesn't expose.
+  parsing, when we need data beyond STRATZ — which since ADR-0013 (2026-07-30)
+  reads two ways: fields STRATZ doesn't expose, and coverage STRATZ doesn't
+  guarantee (playback: ~75% inside a ~2-month window, 0% outside).
 - `services/ml-coach` — **Python + FastAPI** for custom models / LLM
   orchestration when heuristics aren't enough.
 - These sit **behind stable interfaces defined in `packages/core`**, so adding
