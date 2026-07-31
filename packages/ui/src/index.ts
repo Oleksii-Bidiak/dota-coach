@@ -2,6 +2,12 @@ export { Button, type ButtonProps } from "./Button";
 export { Card, type CardProps } from "./Card";
 export { Chip, type ChipProps, type ChipTone } from "./Chip";
 export {
+  FreezeFrameMap,
+  toSvgPoint,
+  type FrameDot,
+  type FreezeFrameMapProps,
+} from "./FreezeFrameMap";
+export {
   QuizQuestionCard,
   type QuizChoice,
   type QuizQuestionCardProps,

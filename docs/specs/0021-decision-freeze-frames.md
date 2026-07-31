@@ -1,8 +1,8 @@
 # Spec: Decision freeze-frames
 
-- **Status:** approved — founder sign-off in-chat 2026-07-30 (wave 8 of the
-  tier-3 pivot): reveal-only format, ≤3 laning frames at t−5s, playback-only
-  availability, 0 vendor calls
+- **Status:** implemented 2026-07-31 (approved in-chat 2026-07-30, wave 8 of
+  the tier-3 pivot): reveal-only format, ≤3 laning frames at t−5s,
+  playback-only availability, 0 vendor calls
 - **Owner:** Oleksii
 - **Related:** ADR-0004 (findings are computed), ADR-0013 (playback bridge),
   SPEC-0026 (the `match_playback` rows this reads), SPEC-0027 (the types this
@@ -106,9 +106,15 @@ in the no-deps branch). Response envelope:
   UI shows nothing.
 - `no-match` — match not in the cache (no report was ever built): frames
   are a report companion, they never trigger a fetch.
-- `no-deaths` — playback exists, but no laning deaths (or no `deathTimes`).
+- `no-deaths` — playback exists, but no laning deaths (or no `deathTimes`),
+  **or** every laning death's frame was skipped because some player lacked
+  a position sample at frame time — the honest-silence path collapses into
+  the same coverage value, since both mean "nothing to show".
 - Positions are enriched with `heroName` (core `heroNames`) server-side so
   the web stays thin.
+- A `coverage:"ok"` response records a `freeze_frames_viewed` event
+  (`{ matchId, frames }`) — the SPEC-0008 vocabulary grows by one entry so
+  `beta:stats` can answer whether the format reaches a player at all.
 
 ### Web (`apps/web` + `packages/ui`)
 
@@ -138,29 +144,34 @@ Invalid params → 400 envelope via `parseOr400`. Store/db failure → standard
 
 ## Acceptance criteria (testable)
 
-- [ ] Core: over the golden fixture 8890274107 (Ogre pos5 — laning deaths at
+- [x] Core: over the golden fixture 8890274107 (Ogre pos5 — laning deaths at
       known times), `buildDeathFreezeFrames` returns ≤3 frames, each with
       exactly 10 positions, all coordinates in [0,1], frame time = death − 5,
       ascending by death time.
-- [ ] Core: a player with no sample at/before frame time ⇒ that frame is
+      _[implemented as: the golden acceptance test lives in
+      `packages/dota-client/src/stratz/freezeFrames.golden.test.ts`, not in
+      core — reading the committed fixture needs `node:fs`, which core is
+      not allowed to import; the builder under test is still the core one.]_
+- [x] Core: a player with no sample at/before frame time ⇒ that frame is
       skipped entirely; frames with data still return.
-- [ ] Core: `killerHeroId` present only when `deathEvents` carries an
+- [x] Core: `killerHeroId` present only when `deathEvents` carries an
       attacker for that death; never guessed.
-- [ ] API: 200 with `coverage:"no-playback"` and `frames: []` when no row —
+- [x] API: 200 with `coverage:"no-playback"` and `frames: []` when no row —
       and the dota-client stub proves **no vendor call** was attempted.
-- [ ] API: 200 `coverage:"no-match"` when playback exists but the match is
+- [x] API: 200 `coverage:"no-match"` when playback exists but the match is
       not cached; `coverage:"ok"` + frames on the happy path (integration
       test seeds the memory stores).
-- [ ] API: 401 without a token; 403 with another account's token.
-- [ ] Web: with a mocked api returning 2 frames, the section renders by its
+- [x] API: 401 without a token; 403 with another account's token.
+- [x] Web: with a mocked api returning 2 frames, the section renders by its
       accessible name; enemies are absent from the map before the reveal
       (not merely hidden — not in the DOM), appear after pressing the
       button; the killer's marker is distinguishable by accessible label.
-- [ ] Web: `coverage:"no-playback"` renders NO section at all; loading and
-      error states exercised.
-- [ ] ui: `FreezeFrameMap` renders 10 labelled dots from normalized
+- [x] Web: `coverage:"no-playback"` renders NO section at all; loading and
+      error states exercised (both render nothing — deliberate silence for
+      a report companion, pinned in the tests).
+- [x] ui: `FreezeFrameMap` renders 10 labelled dots from normalized
       positions; y-axis flip verified (a y=1 position renders at the top).
-- [ ] `pnpm lint && pnpm test` green; `pnpm eval` untouched (no report
+- [x] `pnpm lint && pnpm test` green; `pnpm eval` untouched (no report
       pipeline change — the report row and narrative are untouched by
       contract).
 

@@ -17,6 +17,7 @@ import { AdminConsole } from "./components/AdminConsole";
 import { CurriculumView } from "./components/CurriculumView";
 import { FocusCatalog } from "./components/FocusCatalogView";
 import { FeedbackBox } from "./components/FeedbackBox";
+import { FreezeFramesSection } from "./components/FreezeFramesSection";
 import { MatchList } from "./components/MatchList";
 import { PeriodReportView } from "./components/PeriodReportView";
 import { PrivacyNote } from "./components/PrivacyNote";
@@ -232,6 +233,16 @@ function AppContent() {
         <Loading>{t.analyzingMatch}</Loading>
       )}
       {report.isSuccess && <ReportView report={report.data} />}
+      {/* Rendered only alongside a report — frames are its companion, and the
+          query is a cache/playback read that costs zero vendor calls. */}
+      {report.isSuccess &&
+        steamAccountId !== null &&
+        selectedMatchId !== null && (
+          <FreezeFramesSection
+            steamAccountId={steamAccountId}
+            matchId={selectedMatchId}
+          />
+        )}
 
       {steamAccountId !== null && (
         <section

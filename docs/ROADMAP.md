@@ -133,7 +133,11 @@ Prioritised additions (pick by user feedback):
 
 - **Replay auto-tagging:** flag missed last hits, deaths to repeated ganks, bad
   rotations, missed Roshan — with jump-to-timestamp.
-- **Decision quizzes:** freeze-frames from the user's own matches ("what now?").
+- **Decision quizzes:** ~~freeze-frames from the user's own matches ("what
+  now?")~~ — shipped early as SPEC-0021 **decision freeze-frames**
+  (2026-07-31, wave 8 of the tier-3 pivot): reveal-only «де були вороги?»
+  on the player's laning deaths, no scoring. What remains for this phase is
+  widening it past laning deaths (teamfight frames, rotation-stem captions).
 - **Vision/warding review:** ward placement heatmaps and uptime.
 - **Item-timing benchmarking:** key item timings vs bracket.
 - **"Shadow a pro":** compare the user's match to a pro on the same hero.

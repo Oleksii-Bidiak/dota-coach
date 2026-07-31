@@ -22,6 +22,8 @@ export interface AccountFunnel {
   focusesSet: number;
   periodReports: number;
   progressViews: number;
+  /** Freeze-frame sets served with frames in them (SPEC-0021). */
+  freezeFramesViews: number;
   feedback: number;
   /** ≥1 report_generated (SPEC-0008). */
   activated: boolean;
@@ -86,6 +88,7 @@ function aggregate(
     focusesSet: reports.filter((e) => e.payload["hasFocus"] === true).length,
     periodReports: count("period_report_generated"),
     progressViews: count("progress_viewed"),
+    freezeFramesViews: count("freeze_frames_viewed"),
     feedback: count("feedback_submitted"),
     activated: reports.length > 0,
     returnedWithin48h: times.some((t) => {

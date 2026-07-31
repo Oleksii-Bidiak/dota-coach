@@ -131,6 +131,24 @@ export interface UiStrings {
   learnAnswerIncorrect: string;
   learnExplanation: string;
   regionCurriculum: string;
+  /**
+   * Decision freeze-frames (SPEC-0021). Reveal-only — there is deliberately
+   * no "correct/incorrect" string here: positions are omniscient truth, not
+   * what the player could see, so the feature never grades an answer.
+   */
+  regionFreezeFrames: string;
+  freezeFramesHeading: string;
+  /** «M:SS — за N секунд до твоєї смерті» — both numbers from the payload. */
+  freezeFrameCaption: (clock: string, leadSeconds: number) => string;
+  freezeFrameQuestion: string;
+  freezeFrameReveal: string;
+  freezeFrameRevealed: string;
+  freezeFrameKiller: (heroName: string) => string;
+  freezeFrameMapLabel: (clock: string) => string;
+  freezeFrameDotSelf: (heroName: string) => string;
+  freezeFrameDotAlly: (heroName: string) => string;
+  freezeFrameDotEnemy: (heroName: string) => string;
+  freezeFrameDotKiller: (heroName: string) => string;
 }
 
 const en: UiStrings = {
@@ -233,7 +251,8 @@ const en: UiStrings = {
   learnNav: "Game knowledge",
   focusNav: "My focus",
   focusBackToApp: "← Back to match analysis",
-  focusSignedOut: "Sign in through Steam to set a focus — a goal needs your own games to be measured against.",
+  focusSignedOut:
+    "Sign in through Steam to set a focus — a goal needs your own games to be measured against.",
   focusChosenLabel: "Your current focus",
   focusChoosing: "Saving…",
   focusTitle: "Your focus",
@@ -255,6 +274,19 @@ const en: UiStrings = {
   learnAnswerIncorrect: "Not quite",
   learnExplanation: "Why",
   regionCurriculum: "Game knowledge",
+  regionFreezeFrames: "Freeze-frames",
+  freezeFramesHeading: "Freeze-frames: your laning deaths",
+  freezeFrameCaption: (clock, leadSeconds) =>
+    `${clock} — ${leadSeconds} seconds before your death`,
+  freezeFrameQuestion: "Where were the enemies at this moment?",
+  freezeFrameReveal: "Reveal",
+  freezeFrameRevealed: "Enemies revealed.",
+  freezeFrameKiller: (name) => `The kill went to ${name}.`,
+  freezeFrameMapLabel: (clock) => `Minimap at ${clock}`,
+  freezeFrameDotSelf: (name) => `${name} (you)`,
+  freezeFrameDotAlly: (name) => `${name} (ally)`,
+  freezeFrameDotEnemy: (name) => `${name} (enemy)`,
+  freezeFrameDotKiller: (name) => `${name} (enemy, took the kill)`,
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -358,7 +390,8 @@ const uk: UiStrings = {
   learnNav: "Знання гри",
   focusNav: "Мій фокус",
   focusBackToApp: "← До аналізу матчів",
-  focusSignedOut: "Увійди через Steam, щоб обрати фокус — ціль треба міряти по твоїх власних іграх.",
+  focusSignedOut:
+    "Увійди через Steam, щоб обрати фокус — ціль треба міряти по твоїх власних іграх.",
   focusChosenLabel: "Твій поточний фокус",
   focusChoosing: "Зберігаю…",
   focusTitle: "Твій фокус",
@@ -381,6 +414,24 @@ const uk: UiStrings = {
   learnAnswerIncorrect: "Не так",
   learnExplanation: "Чому",
   regionCurriculum: "Знання гри",
+  regionFreezeFrames: "Стоп-кадри",
+  freezeFramesHeading: "Стоп-кадри: твої смерті на лінії",
+  freezeFrameCaption: (clock, leadSeconds) =>
+    `${clock} — за ${leadSeconds} ${ukPlural(
+      leadSeconds,
+      "секунду",
+      "секунди",
+      "секунд",
+    )} до твоєї смерті`,
+  freezeFrameQuestion: "Де в цей момент були вороги?",
+  freezeFrameReveal: "Показати",
+  freezeFrameRevealed: "Вороги показані.",
+  freezeFrameKiller: (name) => `Вбивство забрав ${name}.`,
+  freezeFrameMapLabel: (clock) => `Мінімапа на ${clock}`,
+  freezeFrameDotSelf: (name) => `${name} (ти)`,
+  freezeFrameDotAlly: (name) => `${name} (союзник)`,
+  freezeFrameDotEnemy: (name) => `${name} (ворог)`,
+  freezeFrameDotKiller: (name) => `${name} (ворог, забрав вбивство)`,
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };

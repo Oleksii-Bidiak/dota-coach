@@ -10,6 +10,7 @@ import {
 } from "./budget/callBudget";
 import { createPostgresIngestRunStore } from "./corpus/ingestRunStore";
 import { createPostgresCorpusStore } from "./corpus/postgresCorpusStore";
+import { createPostgresPlaybackStore } from "./corpus/postgresPlaybackStore";
 import { createCorpusContext } from "./corpus/run";
 import { createMemoryVendorCache } from "./cache/vendorCache";
 import { createPostgresVendorCache } from "./cache/postgresVendorCache";
@@ -72,6 +73,7 @@ const app = buildApp({
   sessions: db !== undefined ? createPostgresSessionStore(db) : undefined,
   reports: db !== undefined ? createPostgresReportStore(db) : undefined,
   focuses: db !== undefined ? createPostgresFocusStore(db) : undefined,
+  playback: db !== undefined ? createPostgresPlaybackStore(db) : undefined,
   events: db !== undefined ? createPostgresEventStore(db) : undefined,
   // The operator console needs BOTH a database (a run is a row) and the
   // secret. Missing either means the admin routes are never registered —

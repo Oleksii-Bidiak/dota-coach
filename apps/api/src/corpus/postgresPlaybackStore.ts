@@ -44,5 +44,14 @@ export function createPostgresPlaybackStore(
         .values({ matchId, raw })
         .onConflictDoNothing();
     },
+
+    async getPlayback(matchId) {
+      const rows = await db
+        .select({ raw: matchPlayback.raw })
+        .from(matchPlayback)
+        .where(eq(matchPlayback.matchId, matchId))
+        .limit(1);
+      return rows[0]?.raw;
+    },
   };
 }

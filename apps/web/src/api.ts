@@ -392,6 +392,45 @@ export async function fetchFocusCatalog(
   return data.catalog;
 }
 
+// --- Decision freeze-frames (SPEC-0021) ------------------------------------
+// A report companion, not a report field: served only where playback was
+// captured (SPEC-0026), and absence is a `coverage` answer, never an error.
+
+export interface FreezeFramePosition {
+  heroId: number;
+  heroName: string;
+  isRadiant: boolean;
+  isSelf: boolean;
+  /** Normalized 0..1, Dota orientation (y grows northward). */
+  x: number;
+  y: number;
+}
+
+export interface FreezeFrame {
+  deathTimeSeconds: number;
+  frameTimeSeconds: number;
+  victimHeroId: number;
+  victimHeroName: string;
+  killerHeroId?: number;
+  killerHeroName?: string;
+  positions: FreezeFramePosition[];
+}
+
+export interface FreezeFramesResponse {
+  coverage: "ok" | "no-playback" | "no-match" | "no-deaths";
+  frames: FreezeFrame[];
+}
+
+export async function fetchFreezeFrames(
+  steamAccountId: number,
+  matchId: number,
+): Promise<FreezeFramesResponse> {
+  return authedRequest<FreezeFramesResponse>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/matches/${matchId}/freeze-frames`,
+  );
+}
+
 /**
  * Takes a goal from the catalog. Only the metric is sent: the target is the
  * server's to compute, and a client that could name one could name any number.

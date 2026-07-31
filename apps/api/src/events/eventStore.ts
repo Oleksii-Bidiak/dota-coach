@@ -4,14 +4,17 @@ import type { FunnelEventRow } from "./funnel";
  * Closed-beta event log port (SPEC-0008). Events are written by the API on
  * successful requests — the SPA's user actions map 1:1 onto API calls, so no
  * client-side analytics code exists. The vocabulary is closed on purpose:
- * every question the closed beta must answer is covered by these five.
+ * every entry answers a named question, and growing it is a spec change
+ * (`freeze_frames_viewed` arrived with SPEC-0021 — the tier-3 pivot's
+ * "does the new format actually reach a player" question).
  */
 export type AppEventType =
   | "session_created"
   | "report_generated"
   | "period_report_generated"
   | "progress_viewed"
-  | "feedback_submitted";
+  | "feedback_submitted"
+  | "freeze_frames_viewed";
 
 export interface AppEvent {
   steamAccountId: number;

@@ -39,6 +39,7 @@ try {
       `  ${String(a.steamAccountId).padEnd(12)} first ${day(a.firstSeen)}  last ${day(a.lastSeen)}  ` +
         `sessions ${a.sessions}  reports ${a.reportsNew}+${a.reportsStored} stored  ` +
         `focuses ${a.focusesSet}  period ${a.periodReports}  progress ${a.progressViews}  ` +
+        `frames ${a.freezeFramesViews}  ` +
         `feedback ${a.feedback}  activated ${a.activated ? "yes" : "no"}  ` +
         `returned<48h ${a.returnedWithin48h ? "yes" : "no"}`,
     );

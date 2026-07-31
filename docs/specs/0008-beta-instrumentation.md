@@ -40,13 +40,18 @@ All events are written by the API itself when a request **succeeds** —
 the SPA's user actions map 1:1 onto API calls, so no browser code is
 needed. Closed vocabulary:
 
-| type                      | logged when                  | payload                                                  |
-| ------------------------- | ---------------------------- | -------------------------------------------------------- |
-| `session_created`         | POST /api/sessions 201       | `{}`                                                     |
-| `report_generated`        | POST /api/reports 200        | `{ matchId, stored, locale, hasFocus, narrativeSource }` |
-| `period_report_generated` | POST /api/period-reports 200 | `{}`                                                     |
-| `progress_viewed`         | progress endpoint 200        | `{}`                                                     |
-| `feedback_submitted`      | POST /api/feedback 201       | `{ text, locale }`                                       |
+| type                      | logged when                                            | payload                                                  |
+| ------------------------- | ------------------------------------------------------ | -------------------------------------------------------- |
+| `session_created`         | POST /api/sessions 201                                 | `{}`                                                     |
+| `report_generated`        | POST /api/reports 200                                  | `{ matchId, stored, locale, hasFocus, narrativeSource }` |
+| `period_report_generated` | POST /api/period-reports 200                           | `{}`                                                     |
+| `progress_viewed`         | progress endpoint 200                                  | `{}`                                                     |
+| `feedback_submitted`      | POST /api/feedback 201                                 | `{ text, locale }`                                       |
+| `freeze_frames_viewed`    | freeze-frames GET 200 with `coverage:"ok"` (SPEC-0021) | `{ matchId, frames }`                                    |
+
+Growing this vocabulary is a spec change by design — `freeze_frames_viewed`
+was added with SPEC-0021 because the tier-3 pivot's beta question is
+whether the new format reaches a player at all.
 
 - `stored` is `true` when the reports endpoint served an already-stored
   row (a re-view), `false` when the pipeline ran. `hasFocus` mirrors

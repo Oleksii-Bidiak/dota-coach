@@ -18,10 +18,7 @@ import {
 } from "./auth/sessionStore";
 import { BudgetExhaustedError } from "./budget/callBudget";
 import { createNoopEventStore, type EventStore } from "./events/eventStore";
-import {
-  createMemoryFocusStore,
-  type FocusStore,
-} from "./focuses/focusStore";
+import { createMemoryFocusStore, type FocusStore } from "./focuses/focusStore";
 import {
   createMemoryReportStore,
   type ReportStore,
@@ -31,6 +28,8 @@ import { registerAccountRoutes } from "./routes/account";
 import { registerAdminRoutes, type AdminDeps } from "./routes/admin";
 import { registerSteamAuthRoutes } from "./routes/authSteam";
 import { registerFeedbackRoutes } from "./routes/feedback";
+import type { PlaybackStore } from "./corpus/playbackStore";
+import { registerFreezeFrameRoutes } from "./routes/freezeFrames";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
 import { registerFocusRoutes } from "./routes/focuses";
@@ -74,6 +73,12 @@ export interface BuildAppOptions {
   reports?: ReportStore;
   /** Chosen focuses (SPEC-0017). Omit for the in-memory store (dev/tests). */
   focuses?: FocusStore;
+  /**
+   * Captured playback (SPEC-0026/0021). Omit and the freeze-frame route
+   * honestly answers `coverage: "no-playback"` for everything — absence of
+   * data, never an error.
+   */
+  playback?: PlaybackStore;
   /** Closed-beta event log (SPEC-0008). Omit to skip event writes (no DB). */
   events?: EventStore;
   /**
@@ -158,6 +163,13 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       options.focuses ?? createMemoryFocusStore(),
       requireSession,
     );
+    registerFreezeFrameRoutes(
+      app,
+      deps,
+      options.playback,
+      requireSession,
+      events,
+    );
   } else {
     const notConfigured = envelope(
       "NOT_CONFIGURED",
@@ -174,6 +186,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     );
     app.get("/api/players/:steamAccountId/progress", async (_request, reply) =>
       reply.status(503).send(notConfigured),
+    );
+    app.get(
+      "/api/players/:steamAccountId/matches/:matchId/freeze-frames",
+      async (_request, reply) => reply.status(503).send(notConfigured),
     );
   }
 

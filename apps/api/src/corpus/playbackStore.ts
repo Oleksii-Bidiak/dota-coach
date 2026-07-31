@@ -16,6 +16,11 @@ export interface PlaybackStore {
   hasPlayback(matchIds: number[]): Promise<Set<number>>;
   /** First write wins, ever — a stored capture is immutable (ADR-0006). */
   putPlayback(matchId: number, raw: unknown): Promise<void>;
+  /**
+   * The stored raw payload, for `mapStratzPlayback` (SPEC-0021 freeze
+   * frames). Undefined = never captured / past the window — data, not error.
+   */
+  getPlayback(matchId: number): Promise<unknown>;
 }
 
 /** In-memory adapter — tests without Postgres. */
@@ -47,6 +52,10 @@ export function createMemoryPlaybackStore(
     putPlayback(matchId, raw) {
       if (!stored.has(matchId)) stored.set(matchId, raw);
       return Promise.resolve();
+    },
+
+    getPlayback(matchId) {
+      return Promise.resolve(stored.get(matchId));
     },
   };
 }
