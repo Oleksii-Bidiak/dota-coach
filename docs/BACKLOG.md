@@ -51,9 +51,18 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       measurably meaningless gate. Implementation is the [filler] item in P2
       ("shuffled-null gate"); the 2026-07-29 sweep evidence lives in the
       Done entry of that date.
-- [ ] **Walkthrough: SPEC-0021** (wave-8 boundary) — 5 questions in
-      `docs/QUIZZES.md`, awaiting the founder. Re-explain candidate carried
-      over from the 0027 protocol: чому гарантія сортування живе в мапері.
+- [ ] **Walkthroughs: SPEC-0021 + SPEC-0028** (waves 8–9) — 5+5 questions
+      in `docs/QUIZZES.md`, awaiting the founder in one sitting. Re-explain
+      candidate carried over from the 0027 protocol: чому гарантія
+      сортування живе в мапері.
+- [ ] **ADR-0013 friends-checkpoint is now OPEN (2026-07-31):** the named
+      condition — "the first dead-map-death 'why' reports exist" — is met
+      (SPEC-0028 fires on 21 corpus reports and on golden 8865035960).
+      The recorded option: hand 2–3 rendered reports to Dota-playing
+      friends, no deploy — one evening falsifies or supports "worth paying
+      for" before more tier-3 buildout. Founder's call whether and when;
+      recorded as available, not scheduled (he rejected "external eyes
+      first", ADR-0013).
 - [x] **Walkthrough queue (previous batch):** SPEC-0026 + SPEC-0027 — both
       accepted via walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`;
       re-explain candidates noted there).
@@ -106,7 +115,7 @@ specific file:
 | 6    | SPEC-0026 playback capture — `develop` alone (the wave's one migration) ✅ | —                          |
 | 7    | playback mapping at the edge (`mapStratzPlayback` + core types) ✅         | —                          |
 | 8    | SPEC-0021 decision freeze-frames ✅                                        | —                          |
-| 9    | dead-map-death detector — first assertive tier-3                           | —                          |
+| 9    | SPEC-0028 dead-map-death detector — first assertive tier-3 ✅              | —                          |
 | 10   | rotation attribution / lane state (tier-3 on SPEC-0019 stems)              | —                          |
 | 11   | space creation (the WK case — its playback is captured)                    | —                          |
 | 12   | player's story                                                             | —                          |
@@ -294,6 +303,22 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Wave 9 — SPEC-0028 dead-map-death detector** (`ae992c3`; spec
+      written+approved+implemented same day) — 2026-07-31, the first
+      assertive tier-3 detector. **Coaching-rate 21.2% → 22.0%** (350/1591;
+      12 observation-only reports gained their first coaching insight) —
+      the first floor movement since the metric was set, via a new
+      mechanism source. Dead-map fires on 16.0% of the 131 playback-covered
+      reports; `report:candidates` also gained the freeze-frame-rate line
+      (77.9% of covered reports carry ≥1 frame — separate, never merged).
+      Calibration probe committed (`deadMapProbe.ts`): the "killer moved a
+      lot" hypothesis measurably died (killer displacement ≈ any enemy's);
+      the golden set exposed the pre-horn hole (−0:06/0:05) → the
+      after-the-horn trigger clause. Both reviewers passed
+      (fix-then-ship applied: shared `lastKnownAt`, constant imported not
+      re-declared, ward lifetime threaded from the constant into the
+      lesson text). ADR-0013 friends-checkpoint condition now met — queued
+      as a Founder-queue decision.
 - [x] **Wave 8 — SPEC-0021 decision freeze-frames** (`2716936` spec,
       `b0cbb98` implementation) — 2026-07-31, the first user-visible tier-3
       feature. Reveal-only «де були вороги?» on ≤3 laning deaths at t−5s,
