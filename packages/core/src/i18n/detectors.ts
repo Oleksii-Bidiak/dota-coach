@@ -143,6 +143,30 @@ export interface DetectorMessages {
     enemyTotal: number,
     teamTotal: number,
   ) => string;
+  /**
+   * Dead-map deaths (SPEC-0028). The claim is about the TEAM's ward state —
+   * «ти не бачив»/"you couldn't see" is forbidden phrasing (per-player vision
+   * is not in the data), and «ротація» waits for wave-10 region semantics.
+   * `darkSince` is absent when the team had not placed a single observer yet.
+   */
+  deadMapTitle: (count: number) => string;
+  deadMapDeathLine: (
+    clock: string,
+    killer: string,
+    mapSharePct: number,
+    darkSince: string | undefined,
+  ) => string;
+  deadMapWhy: (count: number) => string;
+  /**
+   * `wardLifetime` is `formatMatchClock(OBSERVER_LIFETIME_SECONDS)` threaded
+   * from the detector — a category-2 constant must not be re-stated as prose
+   * (analysis-quality: content wearing the clothes of logic goes stale
+   * silently when Valve moves the number).
+   */
+  deadMapAction: (
+    wardLifetime: string,
+    firstDarkSince: string | undefined,
+  ) => string;
 }
 
 const signed = (deltaPct: number): string =>
@@ -220,6 +244,21 @@ const en: DetectorMessages = {
       ? ""
       : ` Most active: ${topRotator} (${topCount}).`) +
     ` Across the map: ${enemy} kills from their rotations against ${team} from yours.`,
+  deadMapTitle: (count) =>
+    count === 1 ? "A death on a dark map" : "Deaths on a dark map",
+  deadMapDeathLine: (clock, killer, mapSharePct, darkSince) =>
+    `${clock}: ${killer} covered ~${mapSharePct}% of the map in the final minute` +
+    (darkSince === undefined
+      ? " — your team had not placed a single observer yet."
+      : ` — no allied observer alive since ${darkSince}.`),
+  deadMapWhy: (count) =>
+    count === 1
+      ? "At that moment your team had zero observers alive anywhere, so the killer crossed the map with nothing there to show it."
+      : `At each of these ${count} moments your team had zero observers alive anywhere, so the killers crossed the map with nothing there to show it.`,
+  deadMapAction: (wardLifetime, firstDarkSince) =>
+    firstDarkSince === undefined
+      ? `An observer lives ${wardLifetime} — until the first one is down, treat every far position as watched by nobody and hold nearer your tower.`
+      : `An observer lives ${wardLifetime} — when the last one expires (like at ${firstDarkSince}), a new one goes down or you step back until it does.`,
 };
 
 const deathsUk = (n: number): string =>
@@ -308,6 +347,21 @@ const uk: DetectorMessages = {
       : ` Найактивніший — ${topRotator} (${topCount}).`) +
     ` По всій карті: ${enemy} ${killsUk(enemy)} з їхніх ротацій проти ` +
     `${team} з ваших.`,
+  deadMapTitle: (count) =>
+    count === 1 ? "Смерть на темній мапі" : "Смерті на темній мапі",
+  deadMapDeathLine: (clock, killer, mapSharePct, darkSince) =>
+    `${clock}: ${killer} пройшов ~${mapSharePct}% мапи за останню хвилину` +
+    (darkSince === undefined
+      ? " — команда ще не поставила жодного обсервера."
+      : ` — жодного живого обсервера з ${darkSince}.`),
+  deadMapWhy: (count) =>
+    count === 1
+      ? "У той момент у команди не було жодного живого обсервера — кілер перетнув мапу, і цього не було чому показати."
+      : `У кожен із цих ${count} моментів у команди не було жодного живого обсервера — кілери перетинали мапу, і цього не було чому показати.`,
+  deadMapAction: (wardLifetime, firstDarkSince) =>
+    firstDarkSince === undefined
+      ? `Обсервер живе ${wardLifetime} — поки не стоїть перший, вважай кожну далеку позицію непроглянутою і тримайся ближче до своєї вежі.`
+      : `Обсервер живе ${wardLifetime} — коли останній згасає (як о ${firstDarkSince}), ставиться новий або відступай, доки його немає.`,
 };
 
 export const detectorMessages: Record<Locale, DetectorMessages> = { en, uk };

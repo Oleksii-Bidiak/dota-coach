@@ -2,8 +2,10 @@ import { parseArgs } from "node:util";
 
 import {
   bracketPairUp,
+  buildDeathFreezeFrames,
   heroName,
   type HeroBenchmark,
+  type MatchPlayback,
   type Report,
   type Role,
 } from "@dotacoach/core";
@@ -11,12 +13,13 @@ import {
   DotaClientError,
   mapStratzHeroBenchmark,
   mapStratzMatch,
+  mapStratzPlayback,
 } from "@dotacoach/dota-client";
 import { eq } from "drizzle-orm";
 
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { createDb } from "../db";
-import { corpusLabels, matches } from "../db/schema";
+import { corpusLabels, matches, matchPlayback } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 import { composeReport, ReportRequestError } from "../services/reportService";
 
@@ -68,6 +71,11 @@ interface CandidateRow {
   visionGapSeverity: string;
   rotations: boolean;
   wardData: boolean;
+  /** SPEC-0028: tier-3 coverage and the detector it feeds. */
+  hasPlayback: boolean;
+  deadMap: boolean;
+  /** SPEC-0021: would this report carry ≥1 freeze-frame? Separate metric. */
+  hasFrames: boolean;
   /** Displacement can only happen at the 7-insight cap, so count it directly. */
   insightCount: number;
   focus: string;
@@ -88,6 +96,8 @@ function describeReport(
   | "bench"
   | "support"
   | "wardData"
+  | "hasPlayback"
+  | "hasFrames"
 > {
   const laning = report.insights.find((i) => i.id === "laning.deaths");
   const deaths = report.insights.find((i) => i.id === "macro.deaths");
@@ -105,6 +115,7 @@ function describeReport(
     flatline: has("mid.farm-flatline"),
     laneDiff: has("laning.lane-cs-diff"),
     rotations: has("macro.rotations"),
+    deadMap: has("macro.dead-map-death"),
     visionGap: has("macro.vision-gap"),
     visionGapSeverity:
       report.insights.find((i) => i.id === "macro.vision-gap")?.severity ?? "—",
@@ -142,9 +153,16 @@ const cache = createPostgresVendorCache(db);
 try {
   const cohort = `account:${account}`;
   const rows = await db
-    .select({ matchId: corpusLabels.matchId, raw: matches.raw })
+    .select({
+      matchId: corpusLabels.matchId,
+      raw: matches.raw,
+      playbackRaw: matchPlayback.raw,
+    })
     .from(corpusLabels)
     .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))
+    // Left: tier-3 coverage is partial by nature (SPEC-0026 window) and a
+    // match without playback still produces its tier-1/2 report.
+    .leftJoin(matchPlayback, eq(matchPlayback.matchId, corpusLabels.matchId))
     .where(eq(corpusLabels.cohort, cohort));
   console.log(`${rows.length} corpus matches in cohort ${cohort}\n`);
 
@@ -184,6 +202,17 @@ try {
   const candidates: CandidateRow[] = [];
   let skipped = 0;
   for (const row of rows) {
+    // A stored payload the current mapper cannot read counts as "no
+    // playback" — the same degradation the report service applies.
+    let playback: MatchPlayback | undefined;
+    try {
+      playback =
+        row.playbackRaw === null
+          ? undefined
+          : mapStratzPlayback(row.playbackRaw);
+    } catch {
+      playback = undefined;
+    }
     let base: Pick<
       CandidateRow,
       | "matchId"
@@ -194,6 +223,8 @@ try {
       | "bench"
       | "support"
       | "wardData"
+      | "hasPlayback"
+      | "hasFrames"
     > = {
       matchId: row.matchId,
       hero: "?",
@@ -203,6 +234,8 @@ try {
       bench: "none",
       support: false,
       wardData: false,
+      hasPlayback: playback !== undefined,
+      hasFrames: false,
     };
     try {
       const match = mapStratzMatch(row.raw);
@@ -239,6 +272,19 @@ try {
         wardData: match.players
           .filter((p) => p.isRadiant === player.isRadiant)
           .every((p) => p.wardEvents !== undefined),
+        hasPlayback: playback !== undefined,
+        // SPEC-0021 coverage: would this report carry ≥1 freeze-frame?
+        hasFrames:
+          playback !== undefined &&
+          player.deathTimes !== undefined &&
+          buildDeathFreezeFrames(
+            playback,
+            { steamAccountId: account },
+            {
+              deathTimes: player.deathTimes,
+              deathEvents: player.deathEvents,
+            },
+          ).length > 0,
       };
 
       const gate: string[] = [];
@@ -249,6 +295,7 @@ try {
         higherBenchmark,
         llm: undefined,
         locale: "uk",
+        playback,
         onLessonGateViolations: (violations) => {
           gate.push(...violations.map((v) => `rule ${v.rule}`));
         },
@@ -272,6 +319,7 @@ try {
           visionGap: false,
           visionGapSeverity: "—",
           rotations: false,
+          deadMap: false,
           insightCount: 0,
           focus: "—",
           kinds: "—",
@@ -291,12 +339,12 @@ try {
     return weight(b) - weight(a) || b.matchId - a.matchId;
   });
 
-  const header = `${"matchId".padEnd(12)} ${"hero".padEnd(20)} ${"role".padEnd(5)} W/L ${"deaths".padStart(6)} ${"bench".padEnd(5)} §1 §3 farm cs10 vis ${"focus".padEnd(17)} ${"kinds".padEnd(6)} ${"sev".padEnd(8)} note`;
+  const header = `${"matchId".padEnd(12)} ${"hero".padEnd(20)} ${"role".padEnd(5)} W/L ${"deaths".padStart(6)} ${"bench".padEnd(5)} §1 §3 farm cs10 vis dm ${"focus".padEnd(17)} ${"kinds".padEnd(6)} ${"sev".padEnd(8)} note`;
   console.log(header);
   console.log("-".repeat(header.length));
   for (const c of candidates) {
     console.log(
-      `${String(c.matchId).padEnd(12)} ${c.hero.padEnd(20)} ${c.role.padEnd(5)} ${c.result}   ${String(c.deaths ?? "—").padStart(6)} ${c.bench.padEnd(5)} ${c.s1 ? "✓" : "·"}  ${c.s3 ? "✓" : "·"}  ${c.farm ? "✓" : "·"}    ${c.cs10 ? "✓" : "·"}   ${c.visionGap ? "✓" : "·"}  ${c.focus.padEnd(17)} ${c.kinds.padEnd(6)} ${c.severities.padEnd(8)} ${c.note}`,
+      `${String(c.matchId).padEnd(12)} ${c.hero.padEnd(20)} ${c.role.padEnd(5)} ${c.result}   ${String(c.deaths ?? "—").padStart(6)} ${c.bench.padEnd(5)} ${c.s1 ? "✓" : "·"}  ${c.s3 ? "✓" : "·"}  ${c.farm ? "✓" : "·"}    ${c.cs10 ? "✓" : "·"}   ${c.visionGap ? "✓" : "·"}  ${c.deadMap ? "✓" : "·"}  ${c.focus.padEnd(17)} ${c.kinds.padEnd(6)} ${c.severities.padEnd(8)} ${c.note}`,
     );
   }
 
@@ -338,6 +386,17 @@ try {
       "",
       `${candidates.length} analyzed (${pooled ? "POOLED benchmarks — pre-SPEC-0009 population" : "role-aware benchmarks"}), 0 vendor calls made.`,
       `coaching-rate: ${coachingReports}/${candidates.length} (${pct(coachingReports, candidates.length)}) reports with ≥1 coaching insight — the floor metric`,
+      // Tier-3 lines are read against the playback-covered denominator: the
+      // corpus-wide number is bounded by capture coverage, not detector
+      // quality, and every NEW weekly-captured match gets the covered rate.
+      `dead-map:    ${candidates.filter((c) => c.deadMap).length} — ${pct(
+        candidates.filter((c) => c.deadMap).length,
+        candidates.filter((c) => c.hasPlayback).length,
+      )} of the ${candidates.filter((c) => c.hasPlayback).length} playback-covered reports (SPEC-0028)`,
+      `freeze-frames: ${candidates.filter((c) => c.hasFrames).length}/${candidates.filter((c) => c.hasPlayback).length} (${pct(
+        candidates.filter((c) => c.hasFrames).length,
+        candidates.filter((c) => c.hasPlayback).length,
+      )}) playback-covered reports carry ≥1 frame — a separate line, never merged into the coaching-rate (founder decision 2026-07-30)`,
       `skipped ${skipped}: ${[...skipReasons].map(([reason, n]) => `${reason} ${n}`).join(", ")}`,
       `benchmarks present: own+higher ${withBothBenchmarks}, own only ${withBenchmark - withBothBenchmarks}, none ${candidates.length - withBenchmark}`,
       `§1 lesson:   ${s1Count} (${pct(s1Count, candidates.length)})`,

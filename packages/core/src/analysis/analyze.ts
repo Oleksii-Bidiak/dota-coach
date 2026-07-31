@@ -1,4 +1,5 @@
 import type { Match, PlayerPerformance } from "../domain/match";
+import type { MatchPlayback } from "../domain/playback";
 import { bracketPairUp, type Bracket, type Role } from "../domain/player";
 import type { CoachInsight, GameFocus, Report } from "../domain/report";
 import { analyzeMessages } from "../i18n/analyze";
@@ -13,6 +14,7 @@ import {
   type DetectorContext,
   type Finding,
 } from "./detectors";
+import { findDeadMapDeaths } from "./deadMapDeath";
 import { assignedLane, attributeDeaths } from "./lessons/deathAttribution";
 import { rotationKills } from "./rotations";
 import { formatMatchClock } from "./phases";
@@ -36,6 +38,13 @@ export interface AnalyzeMatchInput {
    * product default ("uk") explicitly.
    */
   locale?: Locale;
+  /**
+   * Captured tier-3 playback for this match (SPEC-0028). Optional by design:
+   * absent for every match without a `match_playback` row, and the report is
+   * then byte-identical to the pre-playback pipeline — tier-3 detectors stay
+   * silent, nothing degrades.
+   */
+  playback?: MatchPlayback;
 }
 
 /** Typed failure the API maps to its error envelope. */
@@ -99,6 +108,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     );
   }
 
+  const teamObserverTimes = teamObserverTimesOf(player, match);
   const ctx: DetectorContext = {
     durationSeconds: match.durationSeconds,
     bracket,
@@ -114,7 +124,18 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
       .map((p) => p.heroId),
     higherBenchmark,
     laneOpponent: laneOpponentOf(player, match, role),
-    teamObserverTimes: teamObserverTimesOf(player, match),
+    teamObserverTimes,
+    // Tier-3 context exists only where playback was captured (SPEC-0028);
+    // the finder owns every silence rule, including unknowable darkness.
+    deadMapDeaths:
+      input.playback === undefined
+        ? undefined
+        : findDeadMapDeaths({
+            playback: input.playback,
+            viewer: { steamAccountId },
+            deathEvents: player.deathEvents ?? [],
+            teamObserverTimes,
+          }),
     rotationKills: rotationKills(match, steamAccountId),
   };
 

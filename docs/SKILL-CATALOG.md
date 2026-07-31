@@ -79,18 +79,18 @@ to deserve its own table rather than a couple of rows under "mechanics".
 
 ## 3. Рішення (macro / особистий скіл)
 
-| Skill                                             | How we measure                                                                                                         | Tier | Status                       |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---- | ---------------------------- |
-| Death discipline                                  | deaths vs bracket+hero average, death timestamps/clustering                                                            | 1–2  | ✅ (v1a)                     |
-| Rotation triggers ("ти тут не фармиш — зміщайся") | lane state + position + free-camp map                                                                                  | 3–4  | 🔴 (quiz earlier)            |
-| Ганги (ротації на кіл)                            | proxy: all ten players' `deathEvents` (cached) + lane assignment; gank _quality_ needs positions                       | 2–3  | 🟢 proxy SPEC-0019 / 🔴 full |
-| Дайвинг (tower diving)                            | dive math (tower aggro rules, damage per hit, HP thresholds) is teachable; dive success/fail detection needs positions | 3    | 🟢 content / 🔴 detect       |
-| Power-spike awareness                             | activity (kills/objectives) in the window after a key item/level vs before                                             | 2–3  | 🟡                           |
-| Objective conversion                              | after won `teamfights`: tower/Roshan damage inside the death-timer window                                              | 2    | 🟡                           |
-| Counter-itemization vs enemy draft                | items bought vs enemy pick matchup table (founder's Orchid-vs-Ember example) — static knowledge + `purchase_log`       | 2    | 🟡                           |
-| Positioning / map awareness                       | deaths without vision nearby, isolation deaths                                                                         | 3    | 🔴                           |
-| Farm routing / map movement                       | position heatmap vs free-farm map                                                                                      | 3–4  | 🔴                           |
-| Comeback/throw behaviour                          | `radiant_gold_adv` swings vs the player's action pattern; `stompLost`/`comeBackWon` aggregates                         | 2    | 🟡                           |
+| Skill                                             | How we measure                                                                                                         | Tier | Status                                                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------- |
+| Death discipline                                  | deaths vs bracket+hero average, death timestamps/clustering                                                            | 1–2  | ✅ (v1a)                                                                                          |
+| Rotation triggers ("ти тут не фармиш — зміщайся") | lane state + position + free-camp map                                                                                  | 3–4  | 🔴 (quiz earlier)                                                                                 |
+| Ганги (ротації на кіл)                            | proxy: all ten players' `deathEvents` (cached) + lane assignment; gank _quality_ needs positions                       | 2–3  | 🟢 proxy SPEC-0019 / 🔴 full                                                                      |
+| Дайвинг (tower diving)                            | dive math (tower aggro rules, damage per hit, HP thresholds) is teachable; dive success/fail detection needs positions | 3    | 🟢 content / 🔴 detect                                                                            |
+| Power-spike awareness                             | activity (kills/objectives) in the window after a key item/level vs before                                             | 2–3  | 🟡                                                                                                |
+| Objective conversion                              | after won `teamfights`: tower/Roshan damage inside the death-timer window                                              | 2    | 🟡                                                                                                |
+| Counter-itemization vs enemy draft                | items bought vs enemy pick matchup table (founder's Orchid-vs-Ember example) — static knowledge + `purchase_log`       | 2    | 🟡                                                                                                |
+| Positioning / map awareness                       | deaths without vision nearby, isolation deaths                                                                         | 3    | 🟢 partial SPEC-0028 (dark-map deaths on captured playback); isolation + region semantics wave 10 |
+| Farm routing / map movement                       | position heatmap vs free-farm map                                                                                      | 3–4  | 🔴                                                                                                |
+| Comeback/throw behaviour                          | `radiant_gold_adv` swings vs the player's action pattern; `stompLost`/`comeBackWon` aggregates                         | 2    | 🟡                                                                                                |
 
 ## 4. Звички (habits / mental — cadence facts only, no clinical claims)
 

@@ -10,6 +10,7 @@ import {
   type LlmCoach,
   type Locale,
   type Match,
+  type MatchPlayback,
   type NarrativeRequest,
   type Report,
   type Role,
@@ -18,6 +19,7 @@ import {
   DotaClientError,
   mapStratzHeroBenchmark,
   mapStratzMatch,
+  mapStratzPlayback,
 } from "@dotacoach/dota-client";
 
 import type { ReportDeps } from "./deps";
@@ -146,6 +148,7 @@ export async function generateReport(
     llm: deps.llm,
     warn: deps.warn,
     locale: options.locale,
+    playback: await loadPlayback(deps, matchId),
   });
 
   const served: Report = {
@@ -203,6 +206,12 @@ export interface ComposeReportInput {
    * fail `pnpm eval`, not silently ship a quieter report.
    */
   onLessonGateViolations?: (violations: LessonGateViolation[]) => void;
+  /**
+   * Captured tier-3 playback (SPEC-0028), read from `match_playback` only —
+   * never fetched here. Absent (the eval harness, every non-corpus match) ⇒
+   * the report is byte-identical to the pre-playback pipeline.
+   */
+  playback?: MatchPlayback;
 }
 
 /**
@@ -254,6 +263,7 @@ export async function composeReport(
     benchmark,
     higherBenchmark,
     locale,
+    playback: input.playback,
   });
   // «Урок або мовчання» in production (SPEC-0003, founder decision
   // 2026-07-12): a gate violation is a code bug — degrade the insight to a
@@ -306,6 +316,28 @@ async function applyLlmNarrative(
       `LLM narrative unavailable (${(error as Error).message}) — shipping the template narrative`,
     );
     return report;
+  }
+}
+
+/**
+ * Captured playback for the tier-3 detectors (SPEC-0028). Best-effort and
+ * strictly read-only: no row, no store, or an unmappable payload all mean
+ * `undefined` — the report then ships without tier-3 findings, never fails,
+ * and never spends a vendor call.
+ */
+async function loadPlayback(
+  deps: ReportDeps,
+  matchId: number,
+): Promise<MatchPlayback | undefined> {
+  if (deps.playback === undefined) return undefined;
+  try {
+    const raw = await deps.playback.getPlayback(matchId);
+    return raw === undefined ? undefined : mapStratzPlayback(raw);
+  } catch (error) {
+    deps.warn?.(
+      `playback unavailable for match ${matchId} (${(error as Error).message}) — report ships without tier-3 findings`,
+    );
+    return undefined;
   }
 }
 

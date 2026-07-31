@@ -2,6 +2,7 @@ import type { LlmCoach } from "@dotacoach/core";
 import type { DotaClient } from "@dotacoach/dota-client";
 
 import type { VendorCache } from "../cache/vendorCache";
+import type { PlaybackStore } from "../corpus/playbackStore";
 import type { FocusStore } from "../focuses/focusStore";
 import type { ReportStore } from "../reports/reportStore";
 
@@ -19,6 +20,11 @@ export interface ReportDeps {
   focuses?: FocusStore;
   /** Absent = template narrative only (LLM_PROVIDER=none). */
   llm?: LlmCoach;
+  /**
+   * Captured tier-3 playback rows (SPEC-0026/0028). Read-only for reports:
+   * a missing row silences the tier-3 detectors, it never triggers a fetch.
+   */
+  playback?: PlaybackStore;
   /** For degradation warnings; fastify's request.log fits. */
   warn?: (message: string) => void;
 }

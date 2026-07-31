@@ -16,6 +16,7 @@ import {
   laningKillersSummary,
   type AttributedDeath,
 } from "./lessons/deathAttribution";
+import type { DeadMapDeath } from "./deadMapDeath";
 import { formatMatchClock, phaseOf } from "./phases";
 import type { RotationKill } from "./rotations";
 
@@ -60,6 +61,13 @@ export interface DetectorContext {
    * missing player could hold the placement that closes a gap.
    */
   teamObserverTimes?: readonly number[];
+  /**
+   * The player's dead-map deaths (SPEC-0028), resolved by the analyzer from
+   * captured playback. Absent when there is no playback for the match (the
+   * normal case for every non-corpus player today) or when darkness is
+   * unknowable (missing ward data); empty = judged, none qualified.
+   */
+  deadMapDeaths?: readonly DeadMapDeath[];
 }
 
 /**
@@ -717,8 +725,12 @@ export const supportVision: Detector = (player, ctx) => {
   };
 };
 
-/** An observer ward's lifetime. The constant that turns a gap into darkness. */
-const OBSERVER_LIFETIME_SECONDS = 360;
+/**
+ * An observer ward's lifetime. The constant that turns a gap into darkness.
+ * Category-2 game constant (checked on patch 7.36); exported since SPEC-0028
+ * so the dead-map finder judges "alive" by the same number.
+ */
+export const OBSERVER_LIFETIME_SECONDS = 360;
 /**
  * Half an observer cycle with nothing at all. Calibrated, not guessed: over the
  * dev corpus this fires on 7.4% of the support games that have ward data, where
@@ -832,6 +844,64 @@ export const visionGap: Detector = (player, ctx) => {
   };
 };
 
+/** Evidence lists at most this many dead-map deaths; severity counts them all. */
+export const DEAD_MAP_MAX_LISTED = 3;
+
+/**
+ * Deaths on a dark map (SPEC-0028) — the first assertive tier-3 detector.
+ *
+ * The mechanism is fully in the data, which is what licenses `coaching`
+ * («урок або мовчання»): the team had zero observers alive AND the named
+ * killer covered ≥ a quarter of the map in the last minute. Both halves carry
+ * timestamps the player can check against the replay. The finder (and every
+ * silence rule) lives in `deadMapDeath.ts`; the analyzer resolves
+ * `ctx.deadMapDeaths` only when the match has captured playback.
+ *
+ * Severity: minor for one such death, major for ≥2 — measured over the
+ * playback-covered corpus, ≥2 happens in 4.7% of matches (6/127), rare
+ * enough to hold the "biggest fix" slot honestly.
+ */
+export const deadMapDeath: Detector = (player, ctx) => {
+  const deaths = ctx.deadMapDeaths;
+  if (deaths === undefined || deaths.length === 0) return undefined;
+  const m = detectorMessages[ctx.locale ?? "en"];
+
+  const listed = deaths.slice(0, DEAD_MAP_MAX_LISTED);
+  const lines = listed.map((death) =>
+    m.deadMapDeathLine(
+      formatMatchClock(death.timeSeconds),
+      heroName(death.killerHeroId),
+      Math.round(death.approachMapShare * 100),
+      death.darkSinceSeconds === undefined
+        ? undefined
+        : formatMatchClock(death.darkSinceSeconds),
+    ),
+  );
+  const first = listed[0]!;
+
+  return {
+    insight: {
+      id: "macro.dead-map-death",
+      phase: "macro",
+      severity: deaths.length >= 2 ? "major" : "minor",
+      kind: "coaching",
+      title: m.deadMapTitle(deaths.length),
+      evidence: lines.join(" "),
+      lesson: {
+        why: m.deadMapWhy(deaths.length),
+        action: m.deadMapAction(
+          formatMatchClock(OBSERVER_LIFETIME_SECONDS),
+          first.darkSinceSeconds === undefined
+            ? undefined
+            : formatMatchClock(first.darkSinceSeconds),
+        ),
+        source: "explicit-rule",
+      },
+      timestamps: listed.map((death) => death.timeSeconds),
+    },
+  };
+};
+
 export const ROTATIONS_INSIGHT_ID = "macro.rotations";
 
 /**
@@ -903,6 +973,7 @@ export const DETECTORS: readonly Detector[] = [
   farmSpeed,
   farmFlatline,
   deathsTotal,
+  deadMapDeath,
   killParticipation,
   supportVision,
   visionGap,

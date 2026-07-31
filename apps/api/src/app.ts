@@ -152,6 +152,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     const deps: ReportDeps = {
       ...options.deps,
       reports: options.reports ?? createMemoryReportStore(),
+      // The same store the freeze-frame route reads: reports gain tier-3
+      // findings exactly where playback was captured (SPEC-0028).
+      playback: options.playback,
     };
     registerPlayerRoutes(app, deps, requireSession);
     registerReportRoutes(app, deps, requireSession, events);

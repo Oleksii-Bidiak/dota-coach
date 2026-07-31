@@ -1,4 +1,8 @@
-import type { MatchPlayback, PlayerPlayback } from "../domain/playback";
+import type {
+  MatchPlayback,
+  PlayerPlayback,
+  PositionSample,
+} from "../domain/playback";
 import { LANING_END_SECONDS } from "./phases";
 
 /**
@@ -68,13 +72,15 @@ function normalize(value: number): number {
  * Last sample at or before `timeSeconds` — last-known-position semantics:
  * sample gaps mean the hero stood still (measured: median dt 1 s), so the
  * most recent sample IS the position. Undefined when the frame predates the
- * player's first sample.
+ * player's first sample. Exported since SPEC-0028: every tier-3 consumer
+ * (freeze-frames, dead-map finder, the calibration probe) must read a
+ * position the same way, or two features could disagree about where a hero
+ * stood.
  */
-function lastKnownPosition(
-  player: PlayerPlayback,
+export function lastKnownAt(
+  positions: readonly PositionSample[] | undefined,
   timeSeconds: number,
 ): { x: number; y: number } | undefined {
-  const positions = player.positions;
   if (positions === undefined || positions.length === 0) return undefined;
   // Sorted ascending by the SPEC-0027 mapper guarantee — scan from the end.
   for (let i = positions.length - 1; i >= 0; i -= 1) {
@@ -84,6 +90,14 @@ function lastKnownPosition(
     }
   }
   return undefined;
+}
+
+/** `lastKnownAt` over a player's stream — the shape the frame builder walks. */
+function lastKnownPosition(
+  player: PlayerPlayback,
+  timeSeconds: number,
+): { x: number; y: number } | undefined {
+  return lastKnownAt(player.positions, timeSeconds);
 }
 
 /**
