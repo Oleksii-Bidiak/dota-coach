@@ -51,9 +51,12 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       measurably meaningless gate. Implementation is the [filler] item in P2
       ("shuffled-null gate"); the 2026-07-29 sweep evidence lives in the
       Done entry of that date.
-- [x] **Walkthrough queue:** SPEC-0026 + SPEC-0027 — both accepted via
-      walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`; re-explain
-      candidates noted there). Queue empty.
+- [ ] **Walkthrough: SPEC-0021** (wave-8 boundary) — 5 questions in
+      `docs/QUIZZES.md`, awaiting the founder. Re-explain candidate carried
+      over from the 0027 protocol: чому гарантія сортування живе в мапері.
+- [x] **Walkthrough queue (previous batch):** SPEC-0026 + SPEC-0027 — both
+      accepted via walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`;
+      re-explain candidates noted there).
 
 ## P1 — deploy-coupled (nothing here is runnable before the deploy)
 
@@ -102,7 +105,7 @@ specific file:
 | 5    | SPEC-0022 query v2 + refetch ✅                                            | patch-aware content        |
 | 6    | SPEC-0026 playback capture — `develop` alone (the wave's one migration) ✅ | —                          |
 | 7    | playback mapping at the edge (`mapStratzPlayback` + core types) ✅         | —                          |
-| 8    | SPEC-0021 decision freeze-frames (write the spec first — it is a stub)     | —                          |
+| 8    | SPEC-0021 decision freeze-frames ✅                                        | —                          |
 | 9    | dead-map-death detector — first assertive tier-3                           | —                          |
 | 10   | rotation attribution / lane state (tier-3 on SPEC-0019 stems)              | —                          |
 | 11   | space creation (the WK case — its playback is captured)                    | —                          |
@@ -219,7 +222,7 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       2026-07-30, in-chat): `WINDOWS_INDISTINGUISHABLE` starts meaning
       something — show best/worst factors only when the player's real gap
       exceeds their OWN shuffled-history distribution (p95), which `pnpm
-    period:sweep` already computes offline. SPEC-0002 amendment in the
+period:sweep` already computes offline. SPEC-0002 amendment in the
       same commit (the gate is a pre-registered contract change); expect the
       period report to go quiet for most players — that is the point, not a
       regression. Verify with the sweep: real histories may pass, shuffled
@@ -280,13 +283,6 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       when prioritized. **Must land when nothing else is in flight**: its
       blast radius covers the files every other P2 item edits, so a worktree
       is actively harmful here.
-- [ ] **[wave 8 — NEXT UP] Decision freeze-frames** (SPEC-0021, a stub —
-      write the spec first). Renamed from "decision quizzes" 2026-07-28
-      (`docs/QUIZZES.md` already means the handoff-quiz log). Freeze-frames
-      from the user's own captured playback: the honest format when detector
-      certainty is low — `docs/SKILL-CATALOG.md` proposal 3 is the case for
-      it. First user-visible tier-3 feature; consumes the SPEC-0027 types
-      and the SPEC-0016 quiz shell.
 - [ ] **[deploy] Per-minute rate limiter with interactive-priority
       queueing** (ADR-0007 deferred trigger: background ingest contends with
       live traffic — which cannot happen before a deploy exists). **Stale
@@ -298,6 +294,17 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Wave 8 — SPEC-0021 decision freeze-frames** (`2716936` spec,
+      `b0cbb98` implementation) — 2026-07-31, the first user-visible tier-3
+      feature. Reveal-only «де були вороги?» on ≤3 laning deaths at t−5s,
+      zero vendor calls (proven by a throw-on-everything client stub), no
+      scoring ever. `freeze_frames_viewed` grew the SPEC-0008 vocabulary so
+      `beta:stats` can say whether the format reaches anyone. Coaching-rate
+      delta: **none by design** (21.2% before and after) — frames stay off
+      the floor per the 2026-07-30 founder decision; the separate
+      freeze-frame-rate line lands with wave 9's `report:candidates`
+      playback join. Both reviewers passed (one spec clarification:
+      incomplete-sample frames collapse into `no-deaths`).
 - [x] **SPEC-0020 patch-aware content — approved and shipped in its ADR-0015
       form** (`f755cb0` mechanics snapshot + churn + suspicion rules,
       `f336992` "prose queues, numbers silence", `35e011e` amendment) — the
