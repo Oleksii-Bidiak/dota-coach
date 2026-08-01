@@ -293,6 +293,27 @@ describe("POST /api/reports", () => {
     expect(second.json().report.playerStory).toBe(story);
   });
 
+  it("silently ignores a story sent for a match whose report is already stored", async () => {
+    // Pins today's GAP, not a virtue (review 2026-08-02): the stored report
+    // wins (SPEC-0006) and the late story is dropped with no signal to the
+    // client — the surfacing fix is the [filler] BACKLOG item "late-story
+    // feedback". When that lands, this assertion is the visible diff.
+    const { app } = makeApp();
+    const first = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+    });
+    expect(first.statusCode).toBe(200);
+
+    const late = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Певно, слабший суперник.",
+    });
+    expect(late.statusCode).toBe(200);
+    expect(late.json().report.playerStory).toBeUndefined();
+  });
+
   it("rejects a story above the cap and collapses a blank one to absent", async () => {
     const { app } = makeApp();
     const over = await post(app, {
