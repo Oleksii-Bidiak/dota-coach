@@ -51,10 +51,10 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       measurably meaningless gate. Implementation is the [filler] item in P2
       ("shuffled-null gate"); the 2026-07-29 sweep evidence lives in the
       Done entry of that date.
-- [ ] **Walkthroughs: SPEC-0021 + SPEC-0028** (waves 8–9) — 5+5 questions
-      in `docs/QUIZZES.md`, awaiting the founder in one sitting. Re-explain
-      candidate carried over from the 0027 protocol: чому гарантія
-      сортування живе в мапері.
+- [ ] **Walkthroughs: SPEC-0021 + SPEC-0028 + SPEC-0029** (waves 8–10) —
+      5+5+5 questions in `docs/QUIZZES.md`, awaiting the founder in one
+      sitting. Re-explain candidate carried over from the 0027 protocol:
+      чому гарантія сортування живе в мапері.
 - [ ] **ADR-0013 friends-checkpoint is now OPEN (2026-07-31):** the named
       condition — "the first dead-map-death 'why' reports exist" — is met
       (SPEC-0028 fires on 21 corpus reports and on golden 8865035960).
@@ -62,7 +62,8 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       friends, no deploy — one evening falsifies or supports "worth paying
       for" before more tier-3 buildout. Founder's call whether and when;
       recorded as available, not scheduled (he rejected "external eyes
-      first", ADR-0013).
+      first", ADR-0013). _Wave 10 strengthens the material: 48 covered
+      reports now also carry a rotation-death «why» (2026-08-01)._
 - [x] **Walkthrough queue (previous batch):** SPEC-0026 + SPEC-0027 — both
       accepted via walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`;
       re-explain candidates noted there).
@@ -116,7 +117,7 @@ specific file:
 | 7    | playback mapping at the edge (`mapStratzPlayback` + core types) ✅         | —                          |
 | 8    | SPEC-0021 decision freeze-frames ✅                                        | —                          |
 | 9    | SPEC-0028 dead-map-death detector — first assertive tier-3 ✅              | —                          |
-| 10   | rotation attribution / lane state (tier-3 on SPEC-0019 stems)              | —                          |
+| 10   | SPEC-0029 rotation-death + map regions ✅                                  | —                          |
 | 11   | space creation (the WK case — its playback is captured)                    | —                          |
 | 12   | player's story                                                             | —                          |
 | 13   | structured findings — `develop` alone, nothing else in flight              | —                          |
@@ -303,6 +304,34 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Wave 10 — SPEC-0029 rotation-death + map regions** (`0a1aba7` probe,
+      `bbfd10a` spec, `6af99bb` implementation; written+approved+implemented
+      same day) — 2026-08-01, the second assertive tier-3 detector and the
+      first place the product says «ротація» (positionally corroborated, not
+      role-inferred). **Coaching-rate 22.0% → 23.4%** (372/1591; measured
+      twice, identical) — the floor's second move, again via a new mechanism
+      source. Rot-death fires on 48 = 36.6% of the 131 playback-covered
+      reports; dead-map (16.0%), freeze-frames (77.9%) and §1 (10.0%) all
+      unchanged. The map got 7 regions (28/18/40 widths, probe-calibrated:
+      92.9% core agreement, median own-lane run 311 s with 12 s flicker
+      merge) — the probe's heatmaps showed lanes do NOT hug the band edges
+      (laning zones sit at the corner bends, 20–40 units inset), and
+      aggregate agreement proved the WRONG metric (monotone in width;
+      longest-own-lane-run replaced it). Three false-positive classes found
+      and cut by their own clauses: boundary flicker (approach≥25, −30% of
+      raw hits), global ults (kill-proximity≤15 — Zeus/Spectre never moved),
+      instant teleports (absence≥5 s — Spectre Reality leaves no observable
+      window); the SPEC-0028 fountain-walk-back confound measured at 10.3%
+      of raw hits and cut by the base clause. Golden: 5 of 9 captures fire —
+      the shipped finder reproduced the probe's verdicts exactly. Isolation
+      deaths finally DEFINED (nearest ally ≥20 units, all-allies rule) and
+      shipped as an evidence field; compound detector measured single-digit
+      and deferred. Dead-map evidence now names `fromRegion` («прийшов з
+      міда»); dead-map wins a both-qualify death (3/67 measured). pos4/5
+      rotators arrive positionally (26% of rotation deaths) without touching
+      the role table. Both reviewers passed (fix-then-ship applied:
+      redundancy-branch tests added, isolation comment completed; docs-sync:
+      2 annotations). Eval PASS 12/12, judge 3.69.
 - [x] **Wave 9 — SPEC-0028 dead-map-death detector** (`ae992c3`; spec
       written+approved+implemented same day) — 2026-07-31, the first
       assertive tier-3 detector. **Coaching-rate 21.2% → 22.0%** (350/1591;
