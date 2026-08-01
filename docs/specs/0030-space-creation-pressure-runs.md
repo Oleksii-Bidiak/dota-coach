@@ -1,0 +1,206 @@
+# Spec: Space creation — solo-lane pressure runs
+
+- **Status:** approved 2026-08-01 in-chat (wave 11 of the tier-3 pivot;
+  probe `spaceProbe.ts`, commit `bdd8c3f`): D1 died runs excluded, D2
+  dwell≥60/enemySec≥45, D3 half-aware copy, D4 mirror deferred — all four
+  as recommended
+- **Owner:** Oleksii
+- **Related:** SPEC-0029 (map regions + `regionRuns` — the vocabulary this
+  detector is built on; `ISOLATION_MIN_DISTANCE`), SPEC-0027 (playback types;
+  the `csEvents.attacker`/`npcId` ban this spec partially lifts), SPEC-0021
+  (last-known-position + honesty rules), SPEC-0028/SPEC-0029 (the detectors
+  that already own the DEATHS a pressure run may end in), ADR-0013 (playback
+  bridge), `docs/SKILL-CATALOG.md` §5 «Space creation» (the flagship 🔴 —
+  «the metric IMP can't see», the founder's WK case
+  `eval/cases/8879735392.md`), `.claude/rules/analysis-quality.md`
+
+## Problem / why
+
+The founder's WK game is the founding grievance of the whole product: a
+maximally team-oriented match (split-pushing, tanking, initiating) that
+IMP scored +4 ≈ "average". The catalog calls space creation **the
+differentiation proof** — the contribution no free dashboard can see. With
+captured positions, regions (SPEC-0029) and now-verified `csEvents`, it is
+finally measurable: **the player alone occupied a lane after the laning
+stage, enemies spent real time in that lane with them, and the team
+meanwhile farmed elsewhere** — every number a position/event fact.
+
+This is a STRENGTH source, not a coaching source: it asserts no mistake and
+prescribes nothing, so the coaching-rate floor does not move by design
+(wave-8 precedent). Its product value: reports finally carry a strength
+that bracket stats cannot produce — and since a positive IMP may no longer
+satisfy the "at least one strength" requirement, a real positional strength
+takes exactly the slot IMP lost.
+
+## What the probe measured first (2026-08-01, pre-spec)
+
+`spaceProbe.ts` over 131 playback-covered founder matches + the 9 golden
+captures. Findings that shaped the contract:
+
+- **The proximity candidate is wrong and rejected with numbers.** "≥2
+  enemies within 16 units while allies ≥20 away" fires mostly during
+  laning (57.7% of windows) — the offlaner "holds two" because that is the
+  lane ASSIGNMENT, not a decision — and the WK split-push never fires: the
+  answer to a push arrives in the LANE, not within 16 units of the pusher.
+  Attention is a region-level phenomenon.
+- **The stream pauses while dead — mostly.** Median death→next-sample gap
+  is 29 s ending ~62 grid units away (respawn), but 25% of deaths keep
+  sampling at the corpse (p25 gap = 1 s). A run must therefore truncate at
+  the viewer's death or corpse seconds count as presence.
+- **`csEvents` semantics are settled** (255,537 events): `attacker` is the
+  owner's heroId in 100.0% of events; the event position sits at the owner
+  (≤10 units in 99.7%); `gold` present on 95.5%. The stream IS "the owner's
+  own creep kills, where they stood". `mapLocation` independently
+  corroborates the SPEC-0029 geometry (MID_LANE→mid 100.0%, SAFE/OFF lanes
+  →the correct side 90–100%). `npcId` (small creep-type ints) stays
+  unverified and stays banned.
+- **Responders are mostly already there.** Only 38.1% of named responders
+  first appear >10 s after the run begins — so the copy must say «провів
+  там же N с», never «прийшов відповідати», unless the per-responder
+  arrival fact says so.
+- Rates at the reference trigger (dwell≥60 s, enemy-seconds≥45, solo≥80%,
+  ally-distance≥20): **68 runs in 50/131 covered matches (38.2%)**; median
+  dwell 84 s; ≥2 named responders in 54.4%; allied cs during a run median
+  27 (~990 gold); median 3 of 4 allies majority-in-OTHER-lanes; 9/68 runs
+  end in the viewer's death; survived-only: 59 runs in 46/131 (35.1%).
+- Golden captures: 4/9 fire (WK case ×2 — Ursa held on bottom at 100%
+  enemy half, Pudge+Shadow Shaman held on top at minute 29 — exactly the
+  founder's account; plus Night Stalker 112 s and Phantom Lancer 75 s in
+  two other captures).
+- The mirror («подарований простір» — one enemy holding ≥2 of our team,
+  nobody killed) exists in 16.8% of covered matches — measured, deferred.
+
+## Scope
+
+- In scope: the pressure-run finder in core, the `macro.space-creation`
+  strength insight (en/uk), the partial `csEvents` ban lift (attacker
+  verified ⇒ allied/self cs counts usable as evidence), golden pinning over
+  the 9 captures, `report:candidates` column + summary line, the probe kept
+  as the committed sweep harness.
+- Out of scope: any coaching/prescriptive use (no mechanism exists for
+  "create more space" that survives «урок або мовчання»); the mirror
+  detector; laning-phase attention (that is the lane assignment); tower/
+  objective corroboration (no time-series exists); `csEvents.npcId`
+  consumption; high-MMR calibration (etalon has no fresh captures).
+
+## Behaviour (the contract)
+
+### Finder: `findSpaceCreationRuns` (core, pure)
+
+Inputs: `playback` (MatchPlayback), `viewer` {steamAccountId}, per-player
+death times for ALL ten players (dead-mask + truncation), the viewer's
+`isRadiant`. Output: `SpaceCreationRun[]` ascending by start time; empty
+array = judged, none qualified. Every data gap silences a run, never
+estimates: a player with no position stream ⇒ return `[]` (the all-ten
+rule — attention counting with a missing enemy track would undercount);
+missing death data for any player ⇒ return `[]` (a dead enemy would count
+as attending).
+
+A qualifying run, every clause a measured fact:
+
+1. The viewer's `regionRuns` (SPEC-0029, 12 s flicker merge) run in a
+   **lane** region, clipped to `t ≥ LANING_END_SECONDS` (post-laning only —
+   during laning, lane presence is the assignment, not a decision), and
+   truncated at the viewer's first death inside it (25% of deaths keep
+   sampling at the corpse).
+2. Dwell ≥ `SPACE_DWELL_MIN_SECONDS` (60; category-3: 45 → 47.3% of
+   covered matches, 60 → 38.2%, 90 → 19.8%).
+3. Solo: nearest **living** ally ≥ `ISOLATION_MIN_DISTANCE` (20, reused
+   from SPEC-0029) for ≥ `SPACE_SOLO_MIN_SHARE` (0.8; 0.6 → 48.9% of
+   matches — no longer "alone"; iso 30 → 28.2%) of the run's seconds.
+4. Attention: total **living**-enemy seconds inside the run's lane region
+   ≥ `SPACE_ATTENTION_MIN_ENEMY_SECONDS` (45; category-3: 20 → 47.3%,
+   45 → 38.2%, 90 → 16.8%). Liveness via the dead-mask: dead from a death
+   time until the player's next position sample.
+5. D1 (approved): runs ending in the viewer's death (death within 5 s of
+   the truncated end) are EXCLUDED — a died run is no strength, and the
+   death itself already belongs to dead-map/rotation-death. Shipped rate:
+   59 runs in 46/131 covered matches (35.1%).
+
+Evidence carried per run: lane region, start/end seconds, dwell, per-enemy
+seconds-in-lane for responders ≥ `SPACE_RESPONDER_MIN_SECONDS` (15) with
+an `arrived` flag (first seen >10 s after start), enemy-half share of the
+viewer's seconds, the viewer's own cs count, allied cs count + summed
+gold, count of allies whose majority region is a DIFFERENT lane.
+
+### Insight: `macro.space-creation`
+
+- `kind: "observation"`, `severity: "strength"`, phase `macro` — counted
+  OUTSIDE the coaching-rate (never merged; wave-8 rule).
+- Fires when ≥1 qualifying run exists; lists the top
+  `SPACE_CREATION_MAX_LISTED` (2) runs by enemy-seconds; timestamps = run
+  starts.
+- Copy carries: the clock range, the lane (viewer-relative SPEC-0029
+  helpers), who spent how long there («Pudge провів там же 40 с» — or
+  «прийшов і провів», only when `arrived`), what the team did meanwhile
+  (allied cs + gold, allies-in-other-lanes count), and the viewer's own cs.
+  Honesty rules inherited verbatim: positions are omniscient, vision is
+  not in the data — never «вони злякалися», never intent, only presence
+  and numbers. No banned generic phrases; bilingual blacklist sweep in
+  tests.
+- D3 (approved): the copy DISTINGUISHES pushing-in (enemy-half share
+  ≥50% — «пушив … на ворожій половині») from holding one's own lane
+  («сам тримав свою лінію»).
+
+### Report pipeline
+
+- `analyze.ts` computes runs only when playback is present; absent
+  playback ⇒ the detector is silent (no data-coverage note change).
+- `report:candidates` gains a `space` column and a summary line with the
+  playback-covered denominator, between the rot-death and freeze-frames
+  lines.
+- Eval stays byte-identical: eval cases pass no playback into the
+  analyzer today and continue not to.
+
+## Founder decisions (D1–D4, approved 2026-08-01 — all as recommended)
+
+- **D1 — died runs: EXCLUDED.** A run that ends with your death is not a
+  strength; the death itself belongs to dead-map/rotation-death. 35.1% of
+  covered matches (the include-alternative measured 38.2%).
+- **D2 — trigger combo: dwell≥60 / enemySec≥45** (38.2%; rejected:
+  stricter 60/90 → 16.8%, looser 45/45 → 47.3%).
+- **D3 — copy split: half-aware** (пушив на ворожій половині / сам тримав
+  свою лінію, threshold ≥50% of run seconds).
+- **D4 — mirror: DEFERRED.** «Подарований простір» (16.8% of matches)
+  needs its own no-kill honesty work and has no coaching mechanism yet.
+
+## Acceptance criteria (testable)
+
+- [ ] `findSpaceCreationRuns` fixture tests: fire; each clause's silence
+      (short dwell, low enemy-seconds, not solo, laning-only run, missing
+      any player's positions, missing death data, death truncation, D1);
+      responder `arrived` flag; allied cs/gold sums.
+- [ ] Golden pinning across all 9 captures with values from the shipped
+      finder matching the probe's Table 6 (4/9 fire; WK case = 2 runs).
+- [ ] Detector tests: strength insight in both locales, timestamps = run
+      starts, bilingual banned-phrase sweep, «at least one strength»
+      satisfied by this insight in a report otherwise strength-less.
+- [ ] `pnpm report:candidates` twice: identical rates; coaching-rate
+      unchanged vs 23.4% (this wave adds no coaching source — stated in
+      the Done entry); space line present with covered denominator.
+- [ ] `pnpm eval` byte-identical (12/12 hard ok, judge within noise).
+- [ ] `pnpm lint && pnpm test` green.
+
+## Fair-play check
+
+Post-match only: reads cached playback of finished matches. No live GSI,
+no memory reads, no automation, no game-file mods. Nothing here can grant
+an in-match edge — the data does not exist until the match is over.
+
+## Data & dependencies
+
+- STRATZ playback (SPEC-0026/0027): positions all ten, `csEvents` (time,
+  gold, owner semantics verified by this wave's probe).
+- Match payload: per-player `deathEvents`/`deathTimes` (all ten).
+- Core: `regionRuns`/`regionAt`/`isLaneRegion` (SPEC-0029),
+  `LANING_END_SECONDS`, `ISOLATION_MIN_DISTANCE`, `lastKnownAt`.
+- No DB changes, no query changes, no migration, 0 vendor calls.
+
+## Non-goals / future
+
+- The mirror («подарований простір») — rates measured (16.8%), deferred
+  per D4.
+- A coaching form of space creation — requires a mechanism (why THIS push
+  was wrong/right) that only a fight/objective timeline could give.
+- Tower damage / objective linkage; rune & smoke context.
+- `csEvents.npcId` stays banned until its own probe.
