@@ -51,10 +51,10 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       measurably meaningless gate. Implementation is the [filler] item in P2
       ("shuffled-null gate"); the 2026-07-29 sweep evidence lives in the
       Done entry of that date.
-- [ ] **Walkthroughs: SPEC-0021 + SPEC-0028 + SPEC-0029 + SPEC-0030**
-      (waves 8–11) — 5+5+5+5 questions in `docs/QUIZZES.md`, awaiting the
-      founder in one sitting. Re-explain candidate carried over from the
-      0027 protocol: чому гарантія сортування живе в мапері.
+- [ ] **Walkthroughs: SPEC-0021 + SPEC-0028 + SPEC-0029 + SPEC-0030 +
+      SPEC-0018** (waves 8–12) — 5×5 questions in `docs/QUIZZES.md`,
+      awaiting the founder in one sitting. Re-explain candidate carried
+      over from the 0027 protocol: чому гарантія сортування живе в мапері.
 - [ ] **ADR-0013 friends-checkpoint is now OPEN (2026-07-31):** the named
       condition — "the first dead-map-death 'why' reports exist" — is met
       (SPEC-0028 fires on 21 corpus reports and on golden 8865035960).
@@ -122,7 +122,7 @@ specific file:
 | 9    | SPEC-0028 dead-map-death detector — first assertive tier-3 ✅              | —                          |
 | 10   | SPEC-0029 rotation-death + map regions ✅                                  | —                          |
 | 11   | SPEC-0030 space creation (the WK case fires twice) ✅                      | —                          |
-| 12   | player's story                                                             | —                          |
+| 12   | SPEC-0018 player's story — cheap half ✅                                   | —                          |
 | 13   | structured findings — `develop` alone, nothing else in flight              | —                          |
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
@@ -192,24 +192,23 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       `CurriculumCard` and `QuizQuestion`, which carry none at all yet.
       Cheap to do: `data/mechanics-snapshot.json` already holds every ability
       and item, so choosing a card's observables is a lookup, not research.
-- [ ] **[wave 12] Report engages the player's story** (judge signal 2026-07-27): with
-      `playerStory` in the judge context, the judge systematically penalizes
-      reports that ignore the player's own hypothesis («не відповів на
-      гіпотезу про інтернет/суперників») — 3 of 4 score drops in the first
-      judged run. Today the report pipeline never sees a story; product
-      shape would be an optional "як тобі ця гра?" self-assessment input
-      whose claims detectors confirm/refute with numbers (the founder's
-      original ai-coach motivation: «не розумію, чому гра йде/не йде»).
-      Until then, read those judge notes as a product gap, not noise.
-      **Split it in the spec, and put the cheap half first**: storing the
-      story as report/judge CONTEXT (never as evidence) already closes the
-      measured judge penalty. The expensive half — detectors that confirm or
-      refute the player's claims — runs into a hole that needs its own
-      paragraph before any code: `allowedNumberTokens`
-      (`packages/core/src/llm/groundedness.ts:220-237`) builds its number
-      whitelist from insight text. If a player writes «мене вбили 8 разів
-      через пінг», the token `8` must NOT enter that set, or the gate starts
-      licensing the narrator to assert a user's guess as a finding.
+- [x] **[wave 12] Report engages the player's story — cheap half SHIPPED
+      2026-08-01 (SPEC-0018)**, see the Done entry. The expensive half —
+      detectors that confirm/refute the player's claims with numbers —
+      remains future work in the spec's non-goals, with the probe's V1
+      narratives as the measured warning of what shortcutting it looks
+      like (a local narrator handed the story VERDICTS it — «не
+      підтверджується даними» about claims no detector measured). The
+      `allowedNumberTokens` trap is closed and regression-tested.
+- [ ] **[filler] Late-story feedback** (wave-12 review, 2026-08-02): a
+      story sent for a match whose report is already stored is silently
+      dropped — spec-compliant (SPEC-0006: the stored report is what the
+      user saw), but nothing tells the user, and the web has no
+      `regenerate` path at all. Smallest fix: return `stored` (or
+      `storyAttached`) in the POST /api/reports response, show one inline
+      note when a typed story didn't attach, and wire `regenerate` as the
+      escape hatch. The drop direction is pinned in `routes.test.ts`
+      («silently ignores a story…») so the fix lands as a visible diff.
 
 - [ ] **[filler] A golden-set case where `macro.vision-gap` fires**
       (SPEC-0025 follow-up) — the detector ships on unit tests plus a measured
@@ -307,6 +306,31 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Wave 12 — SPEC-0018 the report engages the player's story (cheap
+      half)** (`b8e0ea4` probe, `237b2c6` spec, `4ec5c7a` implementation,
+      `82ec39d` review pin; written+approved+implemented same day) —
+      2026-08-01/02. The founder's original grievance gets its input: an
+      optional «Як тобі ця гра?» (≤500 chars, snapshot at match pick), the
+      narrative leads with «Твоя версія гри: „…“ — нижче те, що показують
+      цифри цього матчу», the story rides the report verbatim and persists
+      with the stored row (GDPR export/erasure inherit — no migration).
+      **Nothing judges the hypothesis**: the analyzer never sees the story,
+      the narrator never sees it (D1 — the probe caught a story-fed
+      narrator VERDICTING it in 6/12 narratives, incl. refuting a buyback
+      claim the data says nothing about), and the groundedness gate strips
+      ONLY the byte-exact catalog acknowledgment — story numbers are never
+      whitelisted (the «8 разів» trap, regression-tested). Probe numbers
+      (2 passes × 12 frozen cases): acknowledgment variant judge 3.75 vs
+      3.53 baseline vs 3.59 narrator-context; post-implementation
+      `pnpm eval` PASS 12/12 hard ok over all 12 real stories, judge
+      signal 3.57. Coaching-rate untouched at 23.4% (372/1591, twice) —
+      presentation context, not a teaching source. `report_generated`
+      gained `hasStory` (SPEC-0008 table same commit). Reviewers: ship;
+      the one product gap — a late story for an already-stored report is
+      silently dropped — is pinned by test and filed as the [filler]
+      «late-story feedback» item. Expensive half (claim-confirming
+      detectors) stays in non-goals with the V1 narratives as the measured
+      warning.
 - [x] **Wave 11 — SPEC-0030 space creation (solo-lane pressure runs)**
       (`bdd8c3f` probe, `9ebc36f` spec, `7cff2fe` implementation, `71a3888`
       review fixes; written+approved+implemented same day) — 2026-08-01,

@@ -100,9 +100,12 @@ narrator + judge (noise ±1.5/case — direction, not decimals):
 - **Story tokens never enter `allowedNumberTokens`** — the trap this spec
   was reserved for: a player writing «мене вбили 8 разів через пінг» must
   not license the narrator's «8». Regression-tested explicitly.
-- `sanitizeReportLessons`' narrative rebuild and eval `hardChecks` see the
-  same acknowledged narrative and apply the same strip — one builder, one
-  strip rule, no forks.
+- The byte-exact builder/strip pair has ONE home: `attachPlayerStory`
+  builds the acknowledgment from the catalog, `stripStoryAcknowledgment`
+  strips the same catalog output, and eval `hardChecks` exercises the pair
+  on the served narrative. _[implemented as: `sanitizeReportLessons` runs
+  BEFORE the story is attached and never sees an acknowledged narrative —
+  safer than the draft wording, which claimed it applied the strip too.]_
 
 ### Events
 
@@ -149,7 +152,8 @@ narrator + judge (noise ±1.5/case — direction, not decimals):
 - [x] `pnpm report:candidates` twice: coaching-rate unchanged at 23.4%
       (372/1591) — corpus matches have no stories; the analyzer never sees
       stories.
-- [x] `pnpm lint && pnpm test` green (554 core / 240 api / 114 web).
+- [x] `pnpm lint && pnpm test` green (554 core / 241 api / 114 web — the
+      241st pins the late-story silent drop, review 2026-08-02).
 
 ## Fair-play check
 

@@ -101,7 +101,8 @@ row per steamAccountId plus a totals line:
 
 - [x] Given a valid session, when POST /api/reports succeeds, then exactly
       one `report_generated` event row exists with that steamAccountId and
-      payload `{ matchId, stored, locale, hasFocus, narrativeSource }`;
+      payload `{ matchId, stored, locale, hasFocus, narrativeSource,
+    hasStory }` (`hasStory` since SPEC-0018);
       `stored` is false on first generation and true on a repeat request.
 - [x] Given the event store throws on insert, when POST /api/reports is
       called, then the response is still 200 with the report and a warning
