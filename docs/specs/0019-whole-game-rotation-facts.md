@@ -333,8 +333,14 @@ attribution survives every widening.
   stays out of v0 only because the rule must have exactly one definition, and
   changing it changes death attribution too. That is a deliberate decision with
   a measured price, not an oversight — it is the first thing v1 should revisit.
+  _[partially delivered by another route: SPEC-0029's positional rotation rule
+  (2026-08-01) has no role clause at all — pos1/4/5 killers are 26% of its
+  measured rotation deaths. The ROLE table here stays untouched.]_
 - **Rotations that produced no kill** — invisible without a replay parser
   (ADR-0013). Permanently out of v0's reach, and the reason the count is named
-  as kills.
+  as kills. _[obsolete for playback-covered matches since SPEC-0029: captured
+  positions make a kill-less rotation visible in principle — what is still
+  missing is a report format with an anchor event for it (SPEC-0029 non-goal),
+  so the count here rightly stays kills.]_
 - **Any counterfactual** — "you didn't use the space", "you should have rotated
   back" — stays banned on tier-2 data by the insight ladder, at any version.

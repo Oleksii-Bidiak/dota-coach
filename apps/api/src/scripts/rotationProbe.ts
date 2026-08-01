@@ -54,7 +54,10 @@ const W = MAP_COORD_MAX - MAP_COORD_MIN; // 136 — occupied band, measured (SPE
 
 // Reference combo used by every non-sweep table; update after reading the
 // sweep tables and re-run — spec numbers must come from a run where REF
-// equals the pick.
+// equals the pick. The PICKED values ship in core's `regions.ts` /
+// `rotationDeath.ts`; this file keeps a parameterized COPY on purpose — it
+// is the sweep harness those constants' calibration comments cite, so it
+// must be able to run values the shipped code refuses.
 const REF = { laneWidth: 28, midHalf: 18, baseDepth: 40 };
 const REF_DWELL = 30;
 const REF_TRAVEL = 60;

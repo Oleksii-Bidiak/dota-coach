@@ -135,7 +135,9 @@ Prioritised additions (pick by user feedback):
   rotations, missed Roshan — with jump-to-timestamp. _Partially arrived early:
   SPEC-0028 (2026-07-31, wave 9) ships dead-map deaths — the player's deaths
   with zero allied observers alive and a cross-map killer approach — as the
-  first assertive tier-3 detector, on captured playback instead of replays._
+  first assertive tier-3 detector, on captured playback instead of replays;
+  SPEC-0029 (2026-08-01, wave 10) adds rotation deaths (the killer's measured
+  lane dwell → departure → arrival) with named map regions._
 - **Decision quizzes:** ~~freeze-frames from the user's own matches ("what
   now?")~~ — shipped early as SPEC-0021 **decision freeze-frames**
   (2026-07-31, wave 8 of the tier-3 pivot): reveal-only «де були вороги?»

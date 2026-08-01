@@ -1,9 +1,9 @@
 # Spec: Rotation-death detector + map regions
 
-- **Status:** approved 2026-08-01 (in-chat, wave 10 of the tier-3 pivot;
-  probe `rotationProbe.ts`, commit `0a1aba7`): D1 window ≤900, D2 dead-map
-  wins, D3 isolation as evidence field, D4 retrofit in-wave — all four as
-  recommended
+- **Status:** implemented 2026-08-01 (approved same day in-chat, wave 10 of
+  the tier-3 pivot; probe `rotationProbe.ts`, commit `0a1aba7`): D1 window
+  ≤900, D2 dead-map wins, D3 isolation as evidence field, D4 retrofit
+  in-wave — all four as recommended
 - **Owner:** Oleksii
 - **Related:** SPEC-0028 (dead-map — the sibling detector whose non-goals this
   closes: region naming, the «ротація» word, the laning-gank confound),
@@ -79,7 +79,11 @@ On the occupied band (`MAP_COORD_MIN..MAX`, 60..196; `u/v` from the SW
 corner, y north): corner triangles `u+v ≤ 40` / `≥ 2W−40` are the bases; the
 main-diagonal band `|u−v| ≤ 18` is mid; edge corridors of width 28 (NW side
 → top, SE side → bottom); the remaining interior splits into the two jungles
-by the diagonal. The _layout_ (corner bases, diagonal mid, edge lanes) is a
+by the river axis (`u+v` vs `W` — both of a side's jungle pockets lie on its
+side of the river). _[implemented as: `regions.ts` also becomes the one home
+of `MAP_WIDTH_GRID_UNITS` (dead-map's private copy removed) and of
+`regionRuns` + `FLICKER_MERGE_SECONDS` — the canonical region-presence
+reader, same one-home rule as `lastKnownAt`.]_ The _layout_ (corner bases, diagonal mid, edge lanes) is a
 category-2 map fact — verified against this corpus's heatmaps (patches
 7.36–7.39 era captures); the _widths_ are category-3, calibrated: at 28/18,
 core minute-2..8 agreement with `assignedLane` is 92.9% and the median
@@ -137,7 +141,12 @@ biggest-fix slot).
 - **evidence** per death: time, killer, source region by name, dwell start,
   absence seconds, kill region by name — «12:55: Pudge зник з міда (стояв
   там з 11:20) і за 17 с вбив тебе на боті»; plus the isolation field when
-  present (D3): «; найближчий союзник — за ~N% мапи».
+  present (D3): «; найближчий союзник — за ~N% мапи». _[implemented as:
+  jungle/base names render RELATIVE to the viewing player («твої джунглі» /
+  «ворожі джунглі», «твоя/ворожа база») — absolute Radiant/Dire tells the
+  player nothing about whose territory it was; the catalog inflects regions
+  with private per-locale case helpers (genitive «з міда» vs locative «на
+  боті») instead of one `regionName` formatter.]_
 - **why**: the mechanism — the killer was _visible_ in a named lane for
   ≥30 s and _absent_ from it for a stated number of seconds before the
   kill; the disappearance is the observable trigger.
@@ -174,7 +183,10 @@ grid units at the death moment (p90 of all deaths is 18.1; 20 marks the top
 decile), computable only when all four allies have a position sample at `t`
 (all-or-nothing, as SPEC-0025's ward rule). Wave 10 ships it as the
 `nearestAllyDistance` evidence enrichment on rotation-death lines — a fact,
-not a claim; «far from allies» alone carries no mechanism. Compound-trigger
+not a claim; «far from allies» alone carries no mechanism. _[implemented as:
+the field is `nearestAllyMapShare` — a 0..1 share of the map's occupied
+width, matching `approachMapShare`'s precedent in `deadMapDeath.ts`, not a
+raw grid-unit distance.]_ Compound-trigger
 detector (isolation+dark 2–4 deaths, isolation+rotation 5/67): measured,
 recorded, deferred.
 
@@ -185,7 +197,10 @@ already-computed killer position at t−60); `deadMapDeathLine` names it:
 «прийшов з міда — ~34% мапи за останню хвилину». No trigger change; the
 golden `EXPECTED` pins only `{t, killer}`, so pinning is unaffected.
 Dead-map's own copy still never says «ротація» (its mechanism is the dark
-map, not the departure).
+map, not the departure). _[implemented as: `fromRegion` is REQUIRED, not
+optional — `regionAt` is total and every qualifying death has the t−60
+position by construction, so an optional field would only invite dead
+fallback branches.]_
 
 ### Redundancy & precedence
 
@@ -229,32 +244,47 @@ follow the existing report-path envelopes.
 
 ## Acceptance criteria (testable)
 
-- [ ] `regions.test.ts`: every region reachable, precedence order (base >
+- [x] `regions.test.ts`: every region reachable, precedence order (base >
       mid > lanes > jungle), corner ties, clamping; the calibration
       comment states the chosen AND rejected widths with their measured
       numbers.
-- [ ] `rotationDeath.test.ts`: fire; no-fire per clause (killer unknown;
+- [x] `rotationDeath.test.ts`: fire; no-fire per clause (killer unknown;
       t < 60; t > window; dwell 29; travel 61; travel 4; source = kill
       region; base touched; approach 24; proximity 16; killer/victim
       sample missing; excluded time); flicker-merge keeps a run alive
       across a <12 s excursion; isolation field only when all four allies
-      have samples.
-- [ ] Detector: 1 death → minor, ≥2 → major, ≤3 listed ascending; lesson
+      have samples. _[implemented as: the flicker-merge and short-dwell
+      cases use the exact sweep values (dwell 25, travel 100, travel 3);
+      the merge test lives in `regions.test.ts` beside the reader it
+      exercises.]_
+- [x] Detector: 1 death → minor, ≥2 → major, ≤3 listed ascending; lesson
       complete (why + action-with-digit + explicit-rule); uk/en pass the
-      bilingual banned-phrase sweep.
-- [ ] Golden validation in dota-client: fire/no-fire pinned for ALL nine
+      bilingual banned-phrase sweep. _[implemented as: the sweep covers
+      OBSERVATION_ADVICE_BLACKLIST and BANNED_GENERIC_PHRASES over
+      title+evidence+lesson in both locales — coaching prose is narrator
+      input.]_
+- [x] Golden validation in dota-client: fire/no-fire pinned for ALL nine
       captures (probe says 5 fire: 8842816425, 8865035960 ×2, 8879735392,
       8890274107 ×2, 8901261840 ×2; 4 stay silent: 8898385147, 8900814909,
       8900951296, 8901170402) — values recomputed by the shipped finder at
-      the approved window, not copied from the probe.
-- [ ] `composeReport` without playback byte-identical; `pnpm eval` PASS
-      with no case drift.
-- [ ] API integration test: seeded playback row ⇒ report carries
-      `macro.rotation-death`; `fetchMatchRaw` uncalled.
-- [ ] `report:candidates` prints the rot-death line over the
+      the approved window, not copied from the probe. _[implemented as: the
+      shipped finder reproduced the probe's verdicts exactly, including the
+      `{t, killer, from}` projections, on the first run — finder ≡ probe.]_
+- [x] `composeReport` without playback byte-identical; `pnpm eval` PASS
+      with no case drift (12/12 hard ok, judge signal 3.69 — within the
+      measured ±1.5/case noise of wave 9's 3.73).
+- [x] API integration test: seeded playback row ⇒ report carries
+      `macro.rotation-death`; `fetchMatchRaw` uncalled. _[implemented as:
+      the fixture keeps an observer ALIVE at the death, so the same test
+      also pins the D2 boundary — dead-map silent, rotation carries.]_
+- [x] `report:candidates` prints the rot-death line over the
       playback-covered denominator; the coaching-rate delta vs 22.0%
-      (350/1591) is stated in the wave's Done entry.
-- [ ] `pnpm lint && pnpm test` green.
+      (350/1591) is stated in the wave's Done entry. Measured 2026-08-01
+      (two identical runs): coaching-rate 22.0% → **23.4% (372/1591)**;
+      rot-death on 48 — 36.6% of the 131 playback-covered reports;
+      dead-map unchanged at 16.0%, freeze-frames unchanged at 77.9%, §1
+      unchanged at 10.0%.
+- [x] `pnpm lint && pnpm test` green.
 
 ## Fair-play check
 

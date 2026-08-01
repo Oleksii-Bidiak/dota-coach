@@ -19,6 +19,7 @@ import {
   dropRedundantRotationFinding,
   ROTATIONS_INSIGHT_ID,
 } from "./detectors";
+import type { RotationDeath } from "./rotationDeath";
 import type { RotationKill } from "./rotations";
 import {
   makeBenchmark,
@@ -1044,5 +1045,61 @@ describe("dropRedundantRotationFinding (SPEC-0019 §C)", () => {
   it("is a no-op when there is no kill log", () => {
     const findings = [laningFinding("coaching"), rotationFinding()];
     expect(dropRedundantRotationFinding(findings, undefined)).toEqual(findings);
+  });
+
+  // The SPEC-0029 route: `macro.rotation-death` teaches the player's own
+  // rotation deaths with positions, and the windows match (both cut at
+  // 15:00), so the check is per-death coverage, not phase.
+  const rotationDeathFinding = (): Finding => ({
+    insight: {
+      id: "macro.rotation-death",
+      phase: "macro",
+      severity: "minor",
+      kind: "coaching",
+      title: "t",
+      evidence: "e",
+      timestamps: [],
+    },
+  });
+
+  const rotationDeathAt = (timeSeconds: number): RotationDeath => ({
+    timeSeconds,
+    killerHeroId: 9,
+    sourceRegion: "mid",
+    killRegion: "bottom",
+    dwellFromSeconds: timeSeconds - 140,
+    departedAtSeconds: timeSeconds - 40,
+    absenceSeconds: 40,
+  });
+
+  it("drops the observation when rotation-death judged every in-lane kill (SPEC-0029)", () => {
+    // No laning.deaths at all — the new route stands on its own.
+    const kept = dropRedundantRotationFinding(
+      [rotationDeathFinding(), rotationFinding()],
+      kills,
+      [rotationDeathAt(250), rotationDeathAt(560)],
+    );
+    expect(kept.map((f) => f.insight.id)).toEqual(["macro.rotation-death"]);
+  });
+
+  it("keeps the observation when an in-lane kill was not among the judged deaths", () => {
+    // The 560 kill failed a finder clause — the observation still tells the
+    // player something the coaching insight did not.
+    const kept = dropRedundantRotationFinding(
+      [rotationDeathFinding(), rotationFinding()],
+      kills,
+      [rotationDeathAt(250)],
+    );
+    expect(kept.map((f) => f.insight.id)).toContain(ROTATIONS_INSIGHT_ID);
+  });
+
+  it("ignores judged deaths when the rotation-death insight did not fire", () => {
+    // Judged-but-silent (e.g. trimmed elsewhere) must not delete the fact.
+    const kept = dropRedundantRotationFinding(
+      [laningFinding("observation"), rotationFinding()],
+      kills,
+      [rotationDeathAt(250), rotationDeathAt(560)],
+    );
+    expect(kept.map((f) => f.insight.id)).toContain(ROTATIONS_INSIGHT_ID);
   });
 });

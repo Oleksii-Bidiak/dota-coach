@@ -70,6 +70,8 @@ describe("findDeadMapDeaths", () => {
     expect(death.killerHeroId).toBe(6);
     expect(death.approachDistance).toBeCloseTo(Math.hypot(40, 80), 5);
     expect(death.approachMapShare).toBeCloseTo(Math.hypot(40, 80) / 136, 5);
+    // (60,180) is on the west edge → the SPEC-0029 retrofit names "top".
+    expect(death.fromRegion).toBe("top");
     // No observer was ever placed — a different fact than "the last expired".
     expect(death.darkSinceSeconds).toBeUndefined();
   });
@@ -131,7 +133,10 @@ describe("findDeadMapDeaths", () => {
 });
 
 describe("deadMapDeath detector", () => {
-  const basePlayer = { steamAccountId: VIEWER } as PlayerPerformance;
+  const basePlayer = {
+    steamAccountId: VIEWER,
+    isRadiant: true,
+  } as PlayerPerformance;
   const ctx = (
     deadMapDeaths: DetectorContext["deadMapDeaths"],
   ): DetectorContext =>
@@ -149,6 +154,7 @@ describe("deadMapDeath detector", () => {
     killerHeroId: 9,
     approachDistance: 40,
     approachMapShare: 40 / 136,
+    fromRegion: "mid" as const,
     darkSinceSeconds: timeSeconds - 100,
   });
 

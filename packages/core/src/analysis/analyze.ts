@@ -15,6 +15,7 @@ import {
   type Finding,
 } from "./detectors";
 import { findDeadMapDeaths } from "./deadMapDeath";
+import { findRotationDeaths } from "./rotationDeath";
 import { assignedLane, attributeDeaths } from "./lessons/deathAttribution";
 import { rotationKills } from "./rotations";
 import { formatMatchClock } from "./phases";
@@ -109,6 +110,18 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
   }
 
   const teamObserverTimes = teamObserverTimesOf(player, match);
+  // Tier-3 context exists only where playback was captured. Dead-map first:
+  // its deaths are excluded from the rotation finder (SPEC-0029 D2 — the
+  // stronger mechanism wins; one death, one lesson).
+  const deadMapDeaths =
+    input.playback === undefined
+      ? undefined
+      : findDeadMapDeaths({
+          playback: input.playback,
+          viewer: { steamAccountId },
+          deathEvents: player.deathEvents ?? [],
+          teamObserverTimes,
+        });
   const ctx: DetectorContext = {
     durationSeconds: match.durationSeconds,
     bracket,
@@ -125,16 +138,15 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     higherBenchmark,
     laneOpponent: laneOpponentOf(player, match, role),
     teamObserverTimes,
-    // Tier-3 context exists only where playback was captured (SPEC-0028);
-    // the finder owns every silence rule, including unknowable darkness.
-    deadMapDeaths:
+    deadMapDeaths,
+    rotationDeaths:
       input.playback === undefined
         ? undefined
-        : findDeadMapDeaths({
+        : findRotationDeaths({
             playback: input.playback,
             viewer: { steamAccountId },
             deathEvents: player.deathEvents ?? [],
-            teamObserverTimes,
+            excludeTimes: (deadMapDeaths ?? []).map((d) => d.timeSeconds),
           }),
     rotationKills: rotationKills(match, steamAccountId),
   };
@@ -146,6 +158,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
       ),
     ),
     ctx.rotationKills,
+    ctx.rotationDeaths,
   );
 
   // A positive IMP does not settle the "every report leads with something

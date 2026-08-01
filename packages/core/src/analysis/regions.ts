@@ -1,0 +1,149 @@
+import type { PositionSample } from "../domain/playback";
+import { MAP_COORD_MAX, MAP_COORD_MIN } from "./freezeFrames";
+
+/**
+ * Map regions (SPEC-0029): the vocabulary that lets tier-3 findings say WHERE.
+ * Seven regions on the occupied minimap band — three lanes, two jungles, two
+ * bases. The lane literals are IDENTICAL to `assignedLane`'s so the two
+ * vocabularies can never drift apart.
+ *
+ * The LAYOUT (corner bases, diagonal mid, edge lanes, jungles between) is a
+ * category-2 map fact — verified against the corpus heatmaps (patch
+ * 7.36–7.39-era captures, `rotationProbe.ts`): laning hotspots sit at the
+ * NW/SE corner bends, mid on the main diagonal, bases in the SW/NE corners.
+ * The WIDTHS are category-3, calibrated by the probe (see each constant).
+ */
+
+/** The three lanes — literals shared with `assignedLane` (deathAttribution). */
+export type LaneRegion = "top" | "mid" | "bottom";
+
+export type MapRegion =
+  LaneRegion | "radiant_jungle" | "dire_jungle" | "radiant_base" | "dire_base";
+
+export const isLaneRegion = (region: MapRegion): region is LaneRegion =>
+  region === "top" || region === "mid" || region === "bottom";
+
+/** Grid units of the occupied band — the one denominator that turns a
+ * distance into "share of the map" for user text (136). */
+export const MAP_WIDTH_GRID_UNITS = MAP_COORD_MAX - MAP_COORD_MIN;
+
+/**
+ * Side-lane corridor width along the map edges. Calibrated (rotationProbe,
+ * 2026-08-01, 127 covered matches): lanes do NOT hug the band edges — laning
+ * hotspots sit 20–40 units inset at the corner bends, so at 28 the cores'
+ * minute-2..8 agreement with `assignedLane` is 92.9% and the median longest
+ * own-lane run is 311 s, where 24 gives 85.5%/224 s (side-lane dwells too
+ * fragile to detect) and 32 gives 95.2% but over-covers: mid-game (12..20
+ * min) samples — half of which are jungle farming — read 85.1% "lane" vs
+ * 75.1% at 28.
+ */
+export const LANE_CORRIDOR_WIDTH = 28;
+
+/**
+ * Half-width of the mid corridor around the main diagonal. Calibrated with
+ * the corridor above: overall agreement 92.8–93.0% at 18 vs 91.4–91.7% at 14
+ * (pos2's median own-lane run 311 s at 28/18); 22 adds only 0.4% while
+ * widening the band to 44 units — jungle camps next to mid start reading as
+ * "lane".
+ */
+export const MID_HALF_WIDTH = 18;
+
+/**
+ * Depth of the base corner triangles (u+v from the corner). The laning
+ * metrics are insensitive to it (base share of laning samples 0.2–1.0%
+ * across 30–50); 40 is the middle value. What it feeds is the walk-back
+ * clause: 10.3% of raw rotation source-run hits at travel≤60 pass through a
+ * base and are not rotations (SPEC-0029 clause 4).
+ */
+export const BASE_DEPTH = 40;
+
+const clampToBand = (value: number): number =>
+  Math.min(MAP_COORD_MAX, Math.max(MAP_COORD_MIN, value));
+
+/**
+ * Region of a raw-grid position. Total: positions are clamped into the
+ * occupied band first (the SPEC-0021 rule — an outlier can never leave the
+ * map). `u`/`v` grow east/north from the SW (Radiant) corner; precedence is
+ * bases > mid > side lanes > jungles, so every corner tie resolves the same
+ * way every time.
+ */
+export function regionAt(x: number, y: number): MapRegion {
+  const u = clampToBand(x) - MAP_COORD_MIN;
+  const v = clampToBand(y) - MAP_COORD_MIN;
+  const width = MAP_WIDTH_GRID_UNITS;
+  if (u + v <= BASE_DEPTH) return "radiant_base";
+  if (2 * width - u - v <= BASE_DEPTH) return "dire_base";
+  if (Math.abs(u - v) <= MID_HALF_WIDTH) return "mid";
+  if (v > u && Math.min(u, width - v) <= LANE_CORRIDOR_WIDTH) return "top";
+  if (u > v && Math.min(v, width - u) <= LANE_CORRIDOR_WIDTH) return "bottom";
+  return u + v < width ? "radiant_jungle" : "dire_jungle";
+}
+
+/**
+ * A hero standing at a region boundary flickers between regions sample to
+ * sample, shredding the dwell runs the rotation finder needs. Excursions
+ * shorter than this, bounded by the SAME region on both sides, are absorbed
+ * into it. Calibrated (rotationProbe): median longest own-lane laning run is
+ * 174 s unmerged, 294 s at 8, 311 s at 12, 321 s at 16 — 12 is where the
+ * curve flattens.
+ */
+export const FLICKER_MERGE_SECONDS = 12;
+
+/** A maximal stretch of samples classified into one region. */
+export interface RegionRun {
+  region: MapRegion;
+  /** Match-clock seconds of the run's first/last sample. */
+  startSeconds: number;
+  endSeconds: number;
+  /** Real samples in the run — a dwell claim needs ≥2, not one sighting. */
+  sampleCount: number;
+}
+
+/**
+ * Compresses a position stream (ascending, SPEC-0027 guarantee) into region
+ * runs up to `untilSeconds`, merging sub-`FLICKER_MERGE_SECONDS` excursions.
+ * The one way every consumer reads region presence — a second copy of this
+ * loop is how two features disagree about where a hero was standing.
+ */
+export function regionRuns(
+  positions: readonly PositionSample[],
+  untilSeconds: number,
+): RegionRun[] {
+  const runs: RegionRun[] = [];
+  for (const sample of positions) {
+    if (sample.timeSeconds > untilSeconds) break;
+    const region = regionAt(sample.x, sample.y);
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last.region === region) {
+      last.endSeconds = sample.timeSeconds;
+      last.sampleCount += 1;
+    } else {
+      runs.push({
+        region,
+        startSeconds: sample.timeSeconds,
+        endSeconds: sample.timeSeconds,
+        sampleCount: 1,
+      });
+    }
+  }
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (let i = 1; i < runs.length - 1; i += 1) {
+      const run = runs[i]!;
+      const previous = runs[i - 1]!;
+      const next = runs[i + 1]!;
+      if (
+        run.endSeconds - run.startSeconds < FLICKER_MERGE_SECONDS &&
+        previous.region === next.region
+      ) {
+        previous.endSeconds = next.endSeconds;
+        previous.sampleCount += run.sampleCount + next.sampleCount;
+        runs.splice(i, 2);
+        merged = true;
+        i -= 1;
+      }
+    }
+  }
+  return runs;
+}

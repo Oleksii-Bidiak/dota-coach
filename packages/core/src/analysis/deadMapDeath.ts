@@ -1,7 +1,8 @@
 import type { DeathEvent } from "../domain/match";
 import type { MatchPlayback } from "../domain/playback";
 import { OBSERVER_LIFETIME_SECONDS } from "./detectors";
-import { lastKnownAt, MAP_COORD_MAX, MAP_COORD_MIN } from "./freezeFrames";
+import { lastKnownAt } from "./freezeFrames";
+import { MAP_WIDTH_GRID_UNITS, regionAt, type MapRegion } from "./regions";
 
 /**
  * Dead-map deaths (SPEC-0028): the viewing player's deaths where BOTH halves
@@ -11,8 +12,9 @@ import { lastKnownAt, MAP_COORD_MAX, MAP_COORD_MIN } from "./freezeFrames";
  *
  * The claim is about the TEAM's ward state, never about what the player saw —
  * per-player vision is not in the data (same honesty rule as SPEC-0021), so
- * «ти не бачив» is forbidden phrasing and «ротація» waits for the wave-10
- * region semantics.
+ * «ти не бачив» is forbidden phrasing. Since SPEC-0029 the evidence names the
+ * region the killer came from — but «ротація» stays out of THIS detector's
+ * copy: its mechanism is the dark map, not the departure.
  */
 
 /** How far back the killer's approach is measured from the kill. */
@@ -28,9 +30,6 @@ export const DEAD_MAP_APPROACH_WINDOW_SECONDS = 60;
  */
 export const DEAD_MAP_APPROACH_MIN = 30;
 
-/** Denominator that turns grid units into "share of the map" for user text. */
-const MAP_WIDTH_GRID_UNITS = MAP_COORD_MAX - MAP_COORD_MIN;
-
 export interface DeadMapDeath {
   timeSeconds: number;
   killerHeroId: number;
@@ -38,6 +37,8 @@ export interface DeadMapDeath {
   approachDistance: number;
   /** The same distance as a share of the map's occupied width, 0..1. */
   approachMapShare: number;
+  /** Where the killer stood 60 s before the kill (SPEC-0029 D4 retrofit). */
+  fromRegion: MapRegion;
   /**
    * When the team's last observer expired before this death; absent when the
    * team had not placed a single observer by then — a different (and worse)
@@ -121,6 +122,7 @@ export function findDeadMapDeaths(
       killerHeroId: death.killerHeroId,
       approachDistance,
       approachMapShare: approachDistance / MAP_WIDTH_GRID_UNITS,
+      fromRegion: regionAt(killerBefore.x, killerBefore.y),
       ...(lastPlacedBefore === undefined
         ? {}
         : { darkSinceSeconds: lastPlacedBefore + OBSERVER_LIFETIME_SECONDS }),

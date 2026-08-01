@@ -18,6 +18,11 @@ import {
 } from "./lessons/deathAttribution";
 import type { DeadMapDeath } from "./deadMapDeath";
 import { formatMatchClock, phaseOf } from "./phases";
+import {
+  ROTATION_DWELL_MIN_SECONDS,
+  ROTATION_TRAVEL_MAX_SECONDS,
+  type RotationDeath,
+} from "./rotationDeath";
 import type { RotationKill } from "./rotations";
 
 /** Everything a detector may look at besides the player's own numbers. */
@@ -68,6 +73,14 @@ export interface DetectorContext {
    * unknowable (missing ward data); empty = judged, none qualified.
    */
   deadMapDeaths?: readonly DeadMapDeath[];
+  /**
+   * The player's rotation deaths (SPEC-0029), resolved by the analyzer from
+   * captured playback with dead-map's deaths excluded (D2: one death, one
+   * lesson). Absent only when there is no playback; empty = judged, none
+   * qualified — the finder needs no ward data, so there is no unknowable
+   * case.
+   */
+  rotationDeaths?: readonly RotationDeath[];
 }
 
 /**
@@ -871,6 +884,8 @@ export const deadMapDeath: Detector = (player, ctx) => {
     m.deadMapDeathLine(
       formatMatchClock(death.timeSeconds),
       heroName(death.killerHeroId),
+      death.fromRegion,
+      player.isRadiant,
       Math.round(death.approachMapShare * 100),
       death.darkSinceSeconds === undefined
         ? undefined
@@ -894,6 +909,70 @@ export const deadMapDeath: Detector = (player, ctx) => {
           first.darkSinceSeconds === undefined
             ? undefined
             : formatMatchClock(first.darkSinceSeconds),
+        ),
+        source: "explicit-rule",
+      },
+      timestamps: listed.map((death) => death.timeSeconds),
+    },
+  };
+};
+
+export const ROTATION_DEATH_INSIGHT_ID = "macro.rotation-death";
+
+/** Evidence lists at most this many rotation deaths; severity counts them all. */
+export const ROTATION_DEATH_MAX_LISTED = 3;
+
+/**
+ * Deaths to rotations (SPEC-0029) — the second assertive tier-3 detector,
+ * and the one place «ротація» is allowed in product copy: the killer's lane
+ * dwell, departure and arrival are all measured positions, not a role
+ * inference.
+ *
+ * `coaching` is licensed by the mechanism being fully in the data («урок або
+ * мовчання»): the killer was VISIBLY in a named lane for ≥30 s and absent
+ * from it for a stated number of seconds before the kill — the disappearance
+ * is the minimap-observable trigger the lesson teaches. Every silence rule
+ * lives in `rotationDeath.ts`; the analyzer resolves `ctx.rotationDeaths`
+ * only when the match has captured playback, with dead-map's deaths already
+ * excluded (D2 precedence).
+ *
+ * Severity: minor for one, major for ≥2 — measured over the playback-covered
+ * corpus, ≥2 happens in 10.2% of matches (13/127).
+ */
+export const rotationDeath: Detector = (player, ctx) => {
+  const deaths = ctx.rotationDeaths;
+  if (deaths === undefined || deaths.length === 0) return undefined;
+  const m = detectorMessages[ctx.locale ?? "en"];
+
+  const listed = deaths.slice(0, ROTATION_DEATH_MAX_LISTED);
+  const lines = listed.map((death) =>
+    m.rotationDeathLine(
+      formatMatchClock(death.timeSeconds),
+      heroName(death.killerHeroId),
+      death.sourceRegion,
+      formatMatchClock(death.dwellFromSeconds),
+      death.absenceSeconds,
+      death.killRegion,
+      player.isRadiant,
+      death.nearestAllyMapShare === undefined
+        ? undefined
+        : Math.round(death.nearestAllyMapShare * 100),
+    ),
+  );
+
+  return {
+    insight: {
+      id: ROTATION_DEATH_INSIGHT_ID,
+      phase: "macro",
+      severity: deaths.length >= 2 ? "major" : "minor",
+      kind: "coaching",
+      title: m.rotationDeathTitle(deaths.length),
+      evidence: lines.join(" "),
+      lesson: {
+        why: m.rotationDeathWhy(deaths.length, ROTATION_DWELL_MIN_SECONDS),
+        action: m.rotationDeathAction(
+          ROTATION_DWELL_MIN_SECONDS,
+          ROTATION_TRAVEL_MAX_SECONDS,
         ),
         source: "explicit-rule",
       },
@@ -974,6 +1053,7 @@ export const DETECTORS: readonly Detector[] = [
   farmFlatline,
   deathsTotal,
   deadMapDeath,
+  rotationDeath,
   killParticipation,
   supportVision,
   visionGap,
@@ -1025,21 +1105,43 @@ export const CONTEXT_INSIGHT_IDS: readonly string[] = [ROTATIONS_INSIGHT_ID];
  * counts to 15:00, so a death at 12:00 was never in the list the player read
  * and cannot be a repeat of it. Without that check the finding was dropped as
  * "already said" when it had not been said at all.
+ *
+ * Since SPEC-0029 there is a second redundancy route: `macro.rotation-death`
+ * teaches the player's own rotation deaths with positions. The observation
+ * goes when that insight fired AND every in-lane rotation kill is one of the
+ * deaths it judged — here the windows DO match (both cut at 15:00), so the
+ * check is per-death coverage, not phase.
  */
 export function dropRedundantRotationFinding(
   findings: Finding[],
   kills: readonly RotationKill[] | undefined,
+  rotationDeaths?: readonly RotationDeath[],
 ): Finding[] {
+  if (kills === undefined) return findings;
+  const intoMyLane = kills.filter((k) => !k.byPlayerTeam && k.inPlayerLane);
+
   const laningTaught = findings.some(
     (f) => f.insight.id === "laning.deaths" && f.insight.kind === "coaching",
   );
-  if (!laningTaught || kills === undefined) return findings;
+  const laningRedundant =
+    laningTaught &&
+    intoMyLane.every(
+      (kill) => kill.victimIsPlayer && phaseOf(kill.timeSeconds) === "laning",
+    );
 
-  const intoMyLane = kills.filter((k) => !k.byPlayerTeam && k.inPlayerLane);
-  const alreadyRead = intoMyLane.every(
-    (kill) => kill.victimIsPlayer && phaseOf(kill.timeSeconds) === "laning",
+  const rotationTaught = findings.some(
+    (f) => f.insight.id === ROTATION_DEATH_INSIGHT_ID,
   );
-  if (!alreadyRead) return findings;
+  const taughtTimes = new Set(
+    (rotationDeaths ?? []).map((death) => death.timeSeconds),
+  );
+  const rotationRedundant =
+    rotationTaught &&
+    intoMyLane.every(
+      (kill) => kill.victimIsPlayer && taughtTimes.has(kill.timeSeconds),
+    );
+
+  if (!laningRedundant && !rotationRedundant) return findings;
   return findings.filter((f) => f.insight.id !== ROTATIONS_INSIGHT_ID);
 }
 

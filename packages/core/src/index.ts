@@ -24,6 +24,8 @@ export * from "./analysis/lessons/deathPatterns";
 export * from "./analysis/period";
 export * from "./analysis/freezeFrames";
 export * from "./analysis/deadMapDeath";
+export * from "./analysis/regions";
+export * from "./analysis/rotationDeath";
 export * from "./mechanics/types";
 export * from "./mechanics/suspicion";
 export * from "./curriculum";

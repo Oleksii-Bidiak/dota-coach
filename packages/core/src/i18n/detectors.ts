@@ -1,3 +1,4 @@
+import type { LaneRegion, MapRegion } from "../analysis/regions";
 import type { Role } from "../domain/player";
 import type { Locale } from "./locale";
 import { ukPlural } from "./plural";
@@ -146,13 +147,17 @@ export interface DetectorMessages {
   /**
    * Dead-map deaths (SPEC-0028). The claim is about the TEAM's ward state —
    * «ти не бачив»/"you couldn't see" is forbidden phrasing (per-player vision
-   * is not in the data), and «ротація» waits for wave-10 region semantics.
-   * `darkSince` is absent when the team had not placed a single observer yet.
+   * is not in the data). Since SPEC-0029 the line names `fromRegion` — but
+   * «ротація» stays out of dead-map copy (its mechanism is the dark map, not
+   * the departure). `darkSince` is absent when the team had not placed a
+   * single observer yet.
    */
   deadMapTitle: (count: number) => string;
   deadMapDeathLine: (
     clock: string,
     killer: string,
+    fromRegion: MapRegion,
+    viewerIsRadiant: boolean,
     mapSharePct: number,
     darkSince: string | undefined,
   ) => string;
@@ -167,10 +172,79 @@ export interface DetectorMessages {
     wardLifetime: string,
     firstDarkSince: string | undefined,
   ) => string;
+  /**
+   * Rotation deaths (SPEC-0029) — the ONE place «ротація» is allowed: here
+   * the word is positionally corroborated (the killer's lane dwell,
+   * departure and arrival are all measured), not inferred from draft roles.
+   * Jungle/base names render relative to the VIEWING player («твої
+   * джунглі»), because absolute Radiant/Dire tells the player nothing about
+   * whose territory it was. `dwellMin`/`travelMax` are the finder's
+   * calibrated constants threaded as params — never re-stated in prose (the
+   * `wardLifetime` rule above).
+   */
+  rotationDeathTitle: (count: number) => string;
+  rotationDeathLine: (
+    clock: string,
+    killer: string,
+    sourceLane: LaneRegion,
+    heldSinceClock: string,
+    absenceSeconds: number,
+    killRegion: MapRegion,
+    viewerIsRadiant: boolean,
+    allyMapSharePct: number | undefined,
+  ) => string;
+  rotationDeathWhy: (count: number, dwellMin: number) => string;
+  rotationDeathAction: (dwellMin: number, travelMax: number) => string;
 }
 
 const signed = (deltaPct: number): string =>
   `${deltaPct > 0 ? "+" : ""}${deltaPct}`;
+
+/** Whether a region belongs to the viewer's side ("your" vs "the enemy"). */
+const isViewersSide = (
+  region: "radiant_jungle" | "dire_jungle" | "radiant_base" | "dire_base",
+  viewerIsRadiant: boolean,
+): boolean => region.startsWith("radiant") === viewerIsRadiant;
+
+/** en region in the FROM position: "left mid", "came from your jungle". */
+const enRegionFrom = (region: MapRegion, viewerIsRadiant: boolean): string => {
+  switch (region) {
+    case "top":
+      return "the top lane";
+    case "mid":
+      return "mid";
+    case "bottom":
+      return "the bottom lane";
+    case "radiant_jungle":
+    case "dire_jungle":
+      return isViewersSide(region, viewerIsRadiant)
+        ? "your jungle"
+        : "the enemy jungle";
+    case "radiant_base":
+    case "dire_base":
+      return isViewersSide(region, viewerIsRadiant)
+        ? "your base"
+        : "the enemy base";
+  }
+};
+
+/** en region in the AT position: "in mid", "in your jungle", "at your base". */
+const enRegionAt = (region: MapRegion, viewerIsRadiant: boolean): string => {
+  switch (region) {
+    case "top":
+      return "in the top lane";
+    case "mid":
+      return "in mid";
+    case "bottom":
+      return "in the bottom lane";
+    case "radiant_jungle":
+    case "dire_jungle":
+      return `in ${isViewersSide(region, viewerIsRadiant) ? "your" : "the enemy"} jungle`;
+    case "radiant_base":
+    case "dire_base":
+      return `at ${isViewersSide(region, viewerIsRadiant) ? "your" : "the enemy"} base`;
+  }
+};
 
 const en: DetectorMessages = {
   deathlessLaningTitle: "Deathless laning phase",
@@ -246,8 +320,16 @@ const en: DetectorMessages = {
     ` Across the map: ${enemy} kills from their rotations against ${team} from yours.`,
   deadMapTitle: (count) =>
     count === 1 ? "A death on a dark map" : "Deaths on a dark map",
-  deadMapDeathLine: (clock, killer, mapSharePct, darkSince) =>
-    `${clock}: ${killer} covered ~${mapSharePct}% of the map in the final minute` +
+  deadMapDeathLine: (
+    clock,
+    killer,
+    fromRegion,
+    viewerIsRadiant,
+    mapSharePct,
+    darkSince,
+  ) =>
+    `${clock}: ${killer} came from ${enRegionFrom(fromRegion, viewerIsRadiant)} — ` +
+    `~${mapSharePct}% of the map in the final minute` +
     (darkSince === undefined
       ? " — your team had not placed a single observer yet."
       : ` — no allied observer alive since ${darkSince}.`),
@@ -259,6 +341,30 @@ const en: DetectorMessages = {
     firstDarkSince === undefined
       ? `An observer lives ${wardLifetime} — until the first one is down, treat every far position as watched by nobody and hold nearer your tower.`
       : `An observer lives ${wardLifetime} — when the last one expires (like at ${firstDarkSince}), a new one goes down or you step back until it does.`,
+  rotationDeathTitle: (count) =>
+    count === 1 ? "A death to a rotation" : "Deaths to rotations",
+  rotationDeathLine: (
+    clock,
+    killer,
+    sourceLane,
+    heldSinceClock,
+    absenceSeconds,
+    killRegion,
+    viewerIsRadiant,
+    allyMapSharePct,
+  ) =>
+    `${clock}: ${killer} vanished from ${enRegionFrom(sourceLane, viewerIsRadiant)} ` +
+    `(held it since ${heldSinceClock}) and ${absenceSeconds} s later killed you ` +
+    `${enRegionAt(killRegion, viewerIsRadiant)}` +
+    (allyMapSharePct === undefined
+      ? "."
+      : ` — nearest ally ~${allyMapSharePct}% of the map away.`),
+  rotationDeathWhy: (count, dwellMin) =>
+    count === 1
+      ? `The killer had been visible in another lane for at least ${dwellMin} s — the moment they vanished from it, they were already on their way to you.`
+      : `Each of these killers had been visible in another lane for at least ${dwellMin} s — the moment they vanished from it, they were already on their way to you.`,
+  rotationDeathAction: (dwellMin, travelMax) =>
+    `A hero who held a lane for ${dwellMin}+ s has vanished from it — spend the next ${travelMax} s under your own tower until they show up again.`,
 };
 
 const deathsUk = (n: number): string =>
@@ -270,6 +376,52 @@ const observersUk = (n: number): string =>
   ukPlural(n, "обсервер", "обсервери", "обсерверів");
 const killsUk = (n: number): string =>
   ukPlural(n, "вбивство", "вбивства", "вбивств");
+const secondsUk = (n: number): string =>
+  ukPlural(n, "секунду", "секунди", "секунд");
+
+/** uk region in the FROM (genitive) position: «з міда», «з твоїх джунглів». */
+const ukRegionFrom = (region: MapRegion, viewerIsRadiant: boolean): string => {
+  switch (region) {
+    case "top":
+      return "з топу";
+    case "mid":
+      return "з міда";
+    case "bottom":
+      return "з боту";
+    case "radiant_jungle":
+    case "dire_jungle":
+      return isViewersSide(region, viewerIsRadiant)
+        ? "з твоїх джунглів"
+        : "з ворожих джунглів";
+    case "radiant_base":
+    case "dire_base":
+      return isViewersSide(region, viewerIsRadiant)
+        ? "з твоєї бази"
+        : "з ворожої бази";
+  }
+};
+
+/** uk region in the AT (locative) position: «на міді», «у твоїх джунглях». */
+const ukRegionAt = (region: MapRegion, viewerIsRadiant: boolean): string => {
+  switch (region) {
+    case "top":
+      return "на топі";
+    case "mid":
+      return "на міді";
+    case "bottom":
+      return "на боті";
+    case "radiant_jungle":
+    case "dire_jungle":
+      return isViewersSide(region, viewerIsRadiant)
+        ? "у твоїх джунглях"
+        : "у ворожих джунглях";
+    case "radiant_base":
+    case "dire_base":
+      return isViewersSide(region, viewerIsRadiant)
+        ? "на твоїй базі"
+        : "на ворожій базі";
+  }
+};
 
 const uk: DetectorMessages = {
   deathlessLaningTitle: "Лайнінг без жодної смерті",
@@ -349,8 +501,16 @@ const uk: DetectorMessages = {
     `${team} з ваших.`,
   deadMapTitle: (count) =>
     count === 1 ? "Смерть на темній мапі" : "Смерті на темній мапі",
-  deadMapDeathLine: (clock, killer, mapSharePct, darkSince) =>
-    `${clock}: ${killer} пройшов ~${mapSharePct}% мапи за останню хвилину` +
+  deadMapDeathLine: (
+    clock,
+    killer,
+    fromRegion,
+    viewerIsRadiant,
+    mapSharePct,
+    darkSince,
+  ) =>
+    `${clock}: ${killer} прийшов ${ukRegionFrom(fromRegion, viewerIsRadiant)} — ` +
+    `~${mapSharePct}% мапи за останню хвилину` +
     (darkSince === undefined
       ? " — команда ще не поставила жодного обсервера."
       : ` — жодного живого обсервера з ${darkSince}.`),
@@ -362,6 +522,30 @@ const uk: DetectorMessages = {
     firstDarkSince === undefined
       ? `Обсервер живе ${wardLifetime} — поки не стоїть перший, вважай кожну далеку позицію непроглянутою і тримайся ближче до своєї вежі.`
       : `Обсервер живе ${wardLifetime} — коли останній згасає (як о ${firstDarkSince}), ставиться новий або відступай, доки його немає.`,
+  rotationDeathTitle: (count) =>
+    count === 1 ? "Смерть від ротації" : "Смерті від ротацій",
+  rotationDeathLine: (
+    clock,
+    killer,
+    sourceLane,
+    heldSinceClock,
+    absenceSeconds,
+    killRegion,
+    viewerIsRadiant,
+    allyMapSharePct,
+  ) =>
+    `${clock}: ${killer} зник ${ukRegionFrom(sourceLane, viewerIsRadiant)} ` +
+    `(стояв там з ${heldSinceClock}) і за ${absenceSeconds} ${secondsUk(absenceSeconds)} ` +
+    `вбив тебе ${ukRegionAt(killRegion, viewerIsRadiant)}` +
+    (allyMapSharePct === undefined
+      ? "."
+      : ` — найближчий союзник був за ~${allyMapSharePct}% мапи.`),
+  rotationDeathWhy: (count, dwellMin) =>
+    count === 1
+      ? `Кілер перед цим щонайменше ${dwellMin} с був видимий на іншій лінії — його зникнення з неї означало, що він уже в дорозі.`
+      : `Кожен із цих кілерів перед вбивством щонайменше ${dwellMin} с був видимий на іншій лінії — зникнення з лінії означало, що він уже в дорозі.`,
+  rotationDeathAction: (dwellMin, travelMax) =>
+    `Герой, що простояв на лінії ${dwellMin}+ с, зник з неї — наступні ${travelMax} с тримайся під своєю вежею, доки він не з'явиться знову.`,
 };
 
 export const detectorMessages: Record<Locale, DetectorMessages> = { en, uk };

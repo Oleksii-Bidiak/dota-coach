@@ -108,7 +108,10 @@ honestly).
 - A fountain walk-back also satisfies clause 3 — and the claim stays true:
   the killer did cross an unwatched map. The insight never says «ротація»
   (that word waits for wave-10 region semantics), it says «прийшов
-  здалеку/з іншої частини мапи».
+  здалеку/з іншої частини мапи». _[implemented as: SPEC-0029's retrofit
+  (2026-08-01) replaced the example — the line now names `fromRegion`
+  directly, e.g. «прийшов з міда»; «ротація» itself still never appears in
+  dead-map's own copy.]_
 
 ### Silence (every gap is silence, never a guess)
 
@@ -191,8 +194,12 @@ in-match surface. Green.
 ## Non-goals / future
 
 - Region names («з міда», «з джунглів») and the rotation word — wave 10.
+  _[arrived: SPEC-0029 (2026-08-01) — the evidence line now names
+  `fromRegion`, «ротація» lives in the new detector's copy only.]_
 - A laning-gank detector without the dark clause — needs region semantics
-  to beat the fountain-walk confound.
+  to beat the fountain-walk confound. _[arrived: SPEC-0029's rotation-death
+  detector — its base clause is what beats the confound (measured: 10.3% of
+  raw hits at travel≤60 were walk-backs/respawns).]_
 - Attaching the SPEC-0021 freeze-frame of the same death to the insight.
 - Bracket calibration against the high-MMR etalon — after a fresh
   `corpus:ingest --high-mmr` + capture.
