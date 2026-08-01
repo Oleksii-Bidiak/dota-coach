@@ -1,10 +1,10 @@
 import type { Bracket } from "../../domain/player";
 import { bracketPairLabel, bracketPairUp } from "../../domain/player";
-import type { Lesson } from "../../domain/report";
-import { lessonMessages } from "../../i18n/lessons";
 import type { Locale } from "../../i18n/locale";
 import { benchmarkAtMinute, type HeroBenchmark } from "../benchmark";
+import type { RenderedLesson } from "../detectors";
 import { formatMatchClock } from "../phases";
+import { refRenderer } from "../render";
 
 /** Both aggregates need this many matches behind them (SPEC-0005 §3). */
 const MIN_SAMPLE = 100;
@@ -34,7 +34,7 @@ export function bracketComparisonLesson(
   ownBenchmark: HeroBenchmark | undefined,
   higherBenchmark: HeroBenchmark | undefined,
   locale: Locale = "en",
-): Lesson | undefined {
+): RenderedLesson | undefined {
   const higherPair = bracketPairUp(bracket);
   if (higherPair === undefined) return undefined; // top pair — silence
   if (ownBenchmark === undefined || higherBenchmark === undefined)
@@ -75,9 +75,10 @@ export function bracketComparisonLesson(
   // gate's number tracing when the LLM rephrases the token.
   const higherLabel = bracketPairLabel(higherPair);
   const clock = formatMatchClock(minute * 60);
-  const m = lessonMessages[locale];
+  const r = refRenderer("lesson", locale);
   return {
-    why: m.bracketComparisonWhy(
+    why: r(
+      "bracketComparisonWhy",
       higherLabel,
       higherAvg.toFixed(1),
       higherSample,
@@ -87,7 +88,7 @@ export function bracketComparisonLesson(
       playerDeaths,
       clock,
     ),
-    action: m.bracketComparisonAction(target, higherLabel, clock),
+    action: r("bracketComparisonAction", target, higherLabel, clock),
     source: "bracket-comparison",
   };
 }

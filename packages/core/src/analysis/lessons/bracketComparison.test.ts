@@ -32,13 +32,13 @@ describe("bracketComparisonLesson (SPEC-0005 §3)", () => {
     expect(lesson).toBeDefined();
     expect(lesson?.source).toBe("bracket-comparison");
     // Both sample sizes appear in the output (acceptance criterion).
-    expect(lesson?.why).toMatch(/n=12340/);
-    expect(lesson?.why).toMatch(/n=8220/);
-    expect(lesson?.why).toContain("Legend+Ancient");
-    expect(lesson?.why).toContain("Crusader+Archon");
-    expect(lesson?.why).toContain("you had 9");
-    expect(lesson?.why).toContain("By 35:00");
-    expect(lesson?.action).toContain("at most 5 deaths by 35:00");
+    expect(lesson?.why.text).toMatch(/n=12340/);
+    expect(lesson?.why.text).toMatch(/n=8220/);
+    expect(lesson?.why.text).toContain("Legend+Ancient");
+    expect(lesson?.why.text).toContain("Crusader+Archon");
+    expect(lesson?.why.text).toContain("you had 9");
+    expect(lesson?.why.text).toContain("By 35:00");
+    expect(lesson?.action.text).toContain("at most 5 deaths by 35:00");
   });
 
   it("phrases direction, never cause", () => {
@@ -194,10 +194,10 @@ describe("bracketComparisonLesson (SPEC-0005 §3)", () => {
       bench(),
       higher(),
     );
-    expect(lesson?.why).toContain("20:00");
-    expect(lesson?.why).toContain("3.5");
-    expect(lesson?.why).toContain("2.9");
-    expect(lesson?.action).toContain("by 20:00");
+    expect(lesson?.why.text).toContain("20:00");
+    expect(lesson?.why.text).toContain("3.5");
+    expect(lesson?.why.text).toContain("2.9");
+    expect(lesson?.action.text).toContain("by 20:00");
   });
 
   it("stays silent when either benchmark lacks the deaths average", () => {
@@ -232,17 +232,17 @@ describe("bracketComparisonLesson — Ukrainian locale (SPEC-0007)", () => {
       higher(),
       "uk",
     );
-    expect(lesson?.why).toContain("Legend+Ancient");
-    expect(lesson?.why).toContain("Crusader+Archon");
-    expect(lesson?.why).toContain("у тебе 9");
-    expect(lesson?.why).toContain("До 35:00");
+    expect(lesson?.why.text).toContain("Legend+Ancient");
+    expect(lesson?.why.text).toContain("Crusader+Archon");
+    expect(lesson?.why.text).toContain("у тебе 9");
+    expect(lesson?.why.text).toContain("До 35:00");
     // Exact printed forms survive translation — the groundedness gate
     // traces these tokens (n=..., one-decimal averages).
-    expect(lesson?.why).toMatch(/n=12340/);
-    expect(lesson?.why).toMatch(/n=8220/);
-    expect(lesson?.why).toContain("5.1");
-    expect(lesson?.why).toContain("6.2");
-    expect(lesson?.action).toContain("Щонайбільше 5 смертей до 35:00");
+    expect(lesson?.why.text).toMatch(/n=12340/);
+    expect(lesson?.why.text).toMatch(/n=8220/);
+    expect(lesson?.why.text).toContain("5.1");
+    expect(lesson?.why.text).toContain("6.2");
+    expect(lesson?.action.text).toContain("Щонайбільше 5 смертей до 35:00");
   });
 
   it("phrases direction, never cause, in Ukrainian too", () => {

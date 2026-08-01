@@ -28,6 +28,62 @@ import {
   SPACE_PUSHING_MIN_ENEMY_HALF_SHARE,
   type SpaceCreationRun,
 } from "./spaceCreation";
+import {
+  concatRendered,
+  litRendered,
+  refRenderer,
+  type Rendered,
+} from "./render";
+import type { LessonSource } from "../domain/report";
+
+/**
+ * A lesson whose strings still carry their refs (SPEC-0031 emission shape —
+ * lesson SOURCES return this; `insightWith` flattens it into the outward
+ * `Lesson` plus the stored refs).
+ */
+export interface RenderedLesson {
+  why: Rendered;
+  action: Rendered;
+  source: LessonSource;
+}
+
+/** Builds an insight from Rendered strings — text and refs in one motion. */
+function insightWith(
+  base: Omit<CoachInsight, "title" | "evidence" | "lesson" | "refs">,
+  title: Rendered,
+  evidence: Rendered,
+  lesson?: RenderedLesson,
+): CoachInsight {
+  return {
+    ...base,
+    title: title.text,
+    evidence: evidence.text,
+    ...(lesson === undefined
+      ? {}
+      : {
+          lesson: {
+            why: lesson.why.text,
+            action: lesson.action.text,
+            source: lesson.source,
+          },
+        }),
+    refs: {
+      title: title.ref,
+      evidence: evidence.ref,
+      ...(lesson === undefined
+        ? {}
+        : { lessonWhy: lesson.why.ref, lessonAction: lesson.action.ref }),
+    },
+  };
+}
+
+/** A focus candidate from a Rendered goal text. */
+function focusWith(
+  text: Rendered,
+  goal: Omit<FocusCandidate, "text" | "textRef">,
+): FocusCandidate {
+  return { text: text.text, textRef: text.ref, ...goal };
+}
 
 /** Everything a detector may look at besides the player's own numbers. */
 export interface DetectorContext {
@@ -128,24 +184,28 @@ const isCore = (role: Role): role is "pos1" | "pos2" | "pos3" =>
 
 /** Deaths before 10:00, with timestamps — the classic "lane died to rotations". */
 export const laningDeaths: Detector = (player, ctx) => {
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   const times = player.deathTimes;
   if (times === undefined) return undefined;
   const laning = times.filter((t) => phaseOf(t) === "laning");
   if (laning.length === 0) {
+    const focusText = r("deathlessLaningFocus");
     return {
-      insight: {
-        id: "laning.deaths",
-        phase: "laning",
-        severity: "strength",
-        kind: "observation",
-        title: m.deathlessLaningTitle,
-        evidence: m.deathlessLaningEvidence,
-        timestamps: [],
-      },
+      insight: insightWith(
+        {
+          id: "laning.deaths",
+          phase: "laning",
+          severity: "strength",
+          kind: "observation",
+          timestamps: [],
+        },
+        r("deathlessLaningTitle"),
+        r("deathlessLaningEvidence"),
+      ),
       // Hold-the-standard focus: the target is the player's own achieved 0.
       focus: {
-        text: m.deathlessLaningFocus,
+        text: focusText.text,
+        textRef: focusText.ref,
         metricId: "laningDeaths",
         comparator: "<=",
         target: 0,
@@ -170,27 +230,29 @@ export const laningDeaths: Detector = (player, ctx) => {
     ctx.attributedDeaths === undefined
       ? undefined
       : laningKillersSummary(ctx.attributedDeaths, ctx.locale);
-  const evidence = m.laningDeathsEvidence(laning.length, clocks);
+  const evidence = r("laningDeathsEvidence", laning.length, clocks);
+  const focusText = r("laningDeathsFocus");
 
   return {
-    insight: {
-      id: "laning.deaths",
-      phase: "laning",
-      severity: laning.length >= 3 ? "major" : "minor",
-      kind: lesson === undefined ? "observation" : "coaching",
-      title:
-        laning.length >= 3
-          ? m.laningDeathsTitleMajor
-          : m.laningDeathsTitleMinor,
-      evidence:
-        lesson === undefined && killers !== undefined
-          ? `${evidence} ${killers}`
-          : evidence,
+    insight: insightWith(
+      {
+        id: "laning.deaths",
+        phase: "laning",
+        severity: laning.length >= 3 ? "major" : "minor",
+        kind: lesson === undefined ? "observation" : "coaching",
+        timestamps: laning,
+      },
+      laning.length >= 3
+        ? r("laningDeathsTitleMajor")
+        : r("laningDeathsTitleMinor"),
+      lesson === undefined && killers !== undefined
+        ? concatRendered(" ", [evidence, killers])
+        : evidence,
       lesson,
-      timestamps: laning,
-    },
+    ),
     focus: {
-      text: m.laningDeathsFocus,
+      text: focusText.text,
+      textRef: focusText.ref,
       metricId: "laningDeaths",
       comparator: "<=",
       target: 1,
@@ -215,7 +277,7 @@ const CS_AT_TEN = {
 const LANING_MINUTE = 10;
 
 export const laningLastHits: Detector = (player, ctx) => {
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   if (!isCore(ctx.role)) return undefined;
   const cs = player.lastHitsAtTen;
   if (cs === undefined) return undefined;
@@ -224,8 +286,8 @@ export const laningLastHits: Detector = (player, ctx) => {
   const delta = compareToBenchmark(cs, bucket?.lastHits);
 
   let severity: CoachInsight["severity"];
-  let title: string;
-  let evidence: string;
+  let title: Rendered;
+  let evidence: Rendered;
   let target: number;
 
   if (delta !== undefined && bucket !== undefined) {
@@ -238,11 +300,12 @@ export const laningLastHits: Detector = (player, ctx) => {
     target = Math.round(delta.benchmark);
     title =
       severity === "major"
-        ? m.lastHitsTitleMajor
+        ? r("lastHitsTitleMajor")
         : severity === "minor"
-          ? m.lastHitsTitleMinor
-          : m.lastHitsTitleStrength;
-    evidence = m.lastHitsBenchmarkEvidence(
+          ? r("lastHitsTitleMinor")
+          : r("lastHitsTitleStrength");
+    evidence = r(
+      "lastHitsBenchmarkEvidence",
       cs,
       target,
       bracketPairLabel(ctx.bracket),
@@ -254,39 +317,40 @@ export const laningLastHits: Detector = (player, ctx) => {
     const t = CS_AT_TEN[ctx.role];
     if (cs < t.major) {
       severity = "major";
-      title = m.lastHitsTitleMajor;
+      title = r("lastHitsTitleMajor");
     } else if (cs < t.minor) {
       severity = "minor";
-      title = m.lastHitsTitleMinor;
+      title = r("lastHitsTitleMinor");
     } else if (cs >= t.strength) {
       severity = "strength";
-      title = m.lastHitsTitleStrength;
+      title = r("lastHitsTitleStrength");
     } else {
       return undefined;
     }
     target = t.strength;
-    evidence = m.lastHitsEvidence(cs, ctx.role);
+    evidence = r("lastHitsEvidence", cs, ctx.role);
   }
 
   return {
-    insight: {
-      id: "laning.last-hits",
-      phase: "laning",
-      severity,
-      kind: "observation",
+    insight: insightWith(
+      {
+        id: "laning.last-hits",
+        phase: "laning",
+        severity,
+        kind: "observation",
+        timestamps: [],
+      },
       title,
       evidence,
-      timestamps: [],
-    },
+    ),
     focus:
       severity === "strength"
         ? undefined
-        : {
-            text: m.lastHitsFocus(target),
+        : focusWith(r("lastHitsFocus", target), {
             metricId: "csAtTen",
             comparator: ">=",
             target,
-          },
+          }),
   };
 };
 
@@ -312,7 +376,7 @@ export const farmSpeed: Detector = (player, ctx) => {
   const bucket = benchmarkAtMinute(ctx.benchmark, minute);
   const delta = compareToBenchmark(playerLastHits, bucket?.lastHits);
   if (delta === undefined || bucket === undefined) return undefined;
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   let severity: CoachInsight["severity"];
   if (delta.deltaPct <= -20) severity = "major";
   else if (delta.deltaPct <= -10) severity = "minor";
@@ -322,13 +386,18 @@ export const farmSpeed: Detector = (player, ctx) => {
   else return undefined;
   const bench = Math.round(delta.benchmark);
   return {
-    insight: {
-      id: FARM_INSIGHT_ID,
-      phase: "mid",
-      severity,
-      kind: "observation",
-      title: severity === "strength" ? m.farmTitleStrength : m.farmTitleDeficit,
-      evidence: m.farmEvidence(
+    insight: insightWith(
+      {
+        id: FARM_INSIGHT_ID,
+        phase: "mid",
+        severity,
+        kind: "observation",
+        metric: { value: playerLastHits, benchmark: bench, unit: "cs" },
+        timestamps: [],
+      },
+      severity === "strength" ? r("farmTitleStrength") : r("farmTitleDeficit"),
+      r(
+        "farmEvidence",
         playerLastHits,
         formatMatchClock(minute * 60),
         bench,
@@ -337,9 +406,7 @@ export const farmSpeed: Detector = (player, ctx) => {
         bucket.matchCount,
         delta.deltaPct,
       ),
-      metric: { value: playerLastHits, benchmark: bench, unit: "cs" },
-      timestamps: [],
-    },
+    ),
   };
 };
 
@@ -447,7 +514,7 @@ export const farmFlatline: Detector = (player, ctx) => {
   if (window === undefined) return undefined;
 
   const share = window.playerGain / window.bracketGain;
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   const fromSeconds = window.fromMinute * 60;
   const toSeconds = window.toMinute * 60;
 
@@ -460,13 +527,22 @@ export const farmFlatline: Detector = (player, ctx) => {
   const namesDeaths = deathsInWindow.length / span >= FLATLINE_DEATH_SHARE;
 
   return {
-    insight: {
-      id: FARM_FLATLINE_INSIGHT_ID,
-      phase: "mid",
-      severity: share <= FLATLINE_MAJOR_SHARE ? "major" : "minor",
-      kind: "observation",
-      title: m.farmFlatlineTitle,
-      evidence: m.farmFlatlineEvidence(
+    insight: insightWith(
+      {
+        id: FARM_FLATLINE_INSIGHT_ID,
+        phase: "mid",
+        severity: share <= FLATLINE_MAJOR_SHARE ? "major" : "minor",
+        kind: "observation",
+        metric: {
+          value: window.playerGain,
+          benchmark: Math.round(window.bracketGain),
+          unit: "cs",
+        },
+        timestamps: namesDeaths ? deathsInWindow : [],
+      },
+      r("farmFlatlineTitle"),
+      r(
+        "farmFlatlineEvidence",
         formatMatchClock(fromSeconds),
         formatMatchClock(toSeconds),
         window.playerGain,
@@ -475,13 +551,7 @@ export const farmFlatline: Detector = (player, ctx) => {
           ? deathsInWindow.map((t) => formatMatchClock(t))
           : undefined,
       ),
-      metric: {
-        value: window.playerGain,
-        benchmark: Math.round(window.bracketGain),
-        unit: "cs",
-      },
-      timestamps: namesDeaths ? deathsInWindow : [],
-    },
+    ),
   };
 };
 
@@ -509,22 +579,24 @@ export const laneCsDiff: Detector = (player, ctx) => {
   const gap = mine - theirs;
   if (Math.abs(gap) < MIN_LANE_CS_GAP) return undefined;
 
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   let severity: CoachInsight["severity"];
   if (gap > 0) severity = "strength";
   else severity = gap <= -MAJOR_LANE_CS_GAP ? "major" : "minor";
 
   return {
-    insight: {
-      id: "laning.lane-cs-diff",
-      phase: "laning",
-      severity,
-      kind: "observation",
-      title: gap > 0 ? m.laneCsDiffTitleAhead : m.laneCsDiffTitleBehind,
-      evidence: m.laneCsDiffEvidence(mine, theirs, heroName(opponent.heroId)),
-      metric: { value: mine, benchmark: theirs, unit: "cs" },
-      timestamps: [],
-    },
+    insight: insightWith(
+      {
+        id: "laning.lane-cs-diff",
+        phase: "laning",
+        severity,
+        kind: "observation",
+        metric: { value: mine, benchmark: theirs, unit: "cs" },
+        timestamps: [],
+      },
+      gap > 0 ? r("laneCsDiffTitleAhead") : r("laneCsDiffTitleBehind"),
+      r("laneCsDiffEvidence", mine, theirs, heroName(opponent.heroId)),
+    ),
   };
 };
 
@@ -555,7 +627,7 @@ export const deathsTotal: Detector = (player, ctx) => {
     benchmarkAtMinute(ctx.benchmark, minute)?.deaths,
   );
   if (delta === undefined) return undefined;
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   // A deficit inside the window stands whatever came later — 10 deaths by
   // 35:00 is already 10. Praise does not: a game whose losing fight happened
   // at 41:00 must never be called clean because the first 35 minutes were.
@@ -583,42 +655,38 @@ export const deathsTotal: Detector = (player, ctx) => {
           ctx.locale,
         );
   return {
-    insight: {
-      id: "macro.deaths",
-      phase: "macro",
-      severity,
-      kind: lesson === undefined ? "observation" : "coaching",
-      title:
-        severity === "strength" ? m.deathsTitleStrength : m.deathsTitleDeficit,
-      evidence: m.deathsEvidence(
-        deaths,
-        bench,
-        ctx.bracket,
-        clock,
-        player.deaths,
-      ),
-      metric: { value: deaths, benchmark: bench, unit: "deaths" },
+    insight: insightWith(
+      {
+        id: "macro.deaths",
+        phase: "macro",
+        severity,
+        kind: lesson === undefined ? "observation" : "coaching",
+        metric: { value: deaths, benchmark: bench, unit: "deaths" },
+        // Only the deaths the evidence actually counted.
+        timestamps: (player.deathTimes ?? []).filter(
+          (time) => time <= minute * 60,
+        ),
+      },
+      severity === "strength"
+        ? r("deathsTitleStrength")
+        : r("deathsTitleDeficit"),
+      r("deathsEvidence", deaths, bench, ctx.bracket, clock, player.deaths),
       lesson,
-      // Only the deaths the evidence actually counted.
-      timestamps: (player.deathTimes ?? []).filter(
-        (time) => time <= minute * 60,
-      ),
-    },
+    ),
     focus:
       severity === "strength"
         ? undefined
-        : {
-            text: m.deathsFocus(bench, clock),
+        : focusWith(r("deathsFocus", bench, clock), {
             metricId: "deaths",
             comparator: "<=",
             target: bench,
-          },
+          }),
   };
 };
 
 /** Share of the team's kills the player was part of. */
 export const killParticipation: Detector = (player, ctx) => {
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   if (ctx.teamKills < 10) return undefined; // low-kill games make the ratio noise
   const involved = player.kills + player.assists;
   const share = involved / ctx.teamKills;
@@ -628,31 +696,32 @@ export const killParticipation: Detector = (player, ctx) => {
   else if (share < 0.5) severity = "minor";
   else return undefined;
   return {
-    insight: {
-      id: "macro.kill-participation",
-      phase: "macro",
-      severity,
-      kind: "observation",
-      title:
-        severity === "strength"
-          ? m.killParticipationTitleStrength
-          : m.killParticipationTitleDeficit,
-      evidence: m.killParticipationEvidence(
+    insight: insightWith(
+      {
+        id: "macro.kill-participation",
+        phase: "macro",
+        severity,
+        kind: "observation",
+        timestamps: [],
+      },
+      severity === "strength"
+        ? r("killParticipationTitleStrength")
+        : r("killParticipationTitleDeficit"),
+      r(
+        "killParticipationEvidence",
         involved,
         ctx.teamKills,
         Math.round(share * 100),
       ),
-      timestamps: [],
-    },
+    ),
     focus:
       severity === "strength"
         ? undefined
-        : {
-            text: m.killParticipationFocus,
+        : focusWith(r("killParticipationFocus"), {
             metricId: "killParticipation",
             comparator: ">=",
             target: 0.5,
-          },
+          }),
   };
 };
 
@@ -666,33 +735,37 @@ export const IMP_INSIGHT_ID = "macro.imp";
 
 /** STRATZ IMP headline — impact vs the model's expectation. Pair with evidence, never alone. */
 export const impHeadline: Detector = (player, ctx) => {
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   const imp = player.imp;
   if (imp === undefined) return undefined;
   if (imp >= 10) {
     return {
-      insight: {
-        id: IMP_INSIGHT_ID,
-        phase: "macro",
-        severity: "strength",
-        kind: "observation",
-        title: m.impTitlePositive,
-        evidence: m.impEvidence(imp),
-        timestamps: [],
-      },
+      insight: insightWith(
+        {
+          id: IMP_INSIGHT_ID,
+          phase: "macro",
+          severity: "strength",
+          kind: "observation",
+          timestamps: [],
+        },
+        r("impTitlePositive"),
+        r("impEvidence", imp),
+      ),
     };
   }
   if (imp <= -15) {
     return {
-      insight: {
-        id: IMP_INSIGHT_ID,
-        phase: "macro",
-        severity: "minor",
-        kind: "observation",
-        title: m.impTitleNegative,
-        evidence: m.impEvidence(imp),
-        timestamps: [],
-      },
+      insight: insightWith(
+        {
+          id: IMP_INSIGHT_ID,
+          phase: "macro",
+          severity: "minor",
+          kind: "observation",
+          timestamps: [],
+        },
+        r("impTitleNegative"),
+        r("impEvidence", imp),
+      ),
     };
   }
   return undefined;
@@ -707,7 +780,7 @@ export const impHeadline: Detector = (player, ctx) => {
  * described 29% of the player's warding and read like broken data.
  */
 export const supportVision: Detector = (player, ctx) => {
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   if (isCore(ctx.role)) return undefined;
   if (player.wardEvents === undefined || ctx.durationSeconds <= 0) {
     return undefined;
@@ -721,31 +794,34 @@ export const supportVision: Detector = (player, ctx) => {
   else if (per10 >= 1.8) severity = "strength";
   else return undefined;
   return {
-    insight: {
-      id: "macro.vision",
-      phase: "macro",
-      severity,
-      kind: "observation",
-      title:
-        severity === "strength" ? m.visionTitleStrength : m.visionTitleDeficit,
-      evidence: m.visionEvidence(
+    insight: insightWith(
+      {
+        id: "macro.vision",
+        phase: "macro",
+        severity,
+        kind: "observation",
+        timestamps: [],
+      },
+      severity === "strength"
+        ? r("visionTitleStrength")
+        : r("visionTitleDeficit"),
+      r(
+        "visionEvidence",
         wards,
         sentries,
         formatMatchClock(ctx.durationSeconds),
         per10.toFixed(1),
         ctx.role,
       ),
-      timestamps: [],
-    },
+    ),
     focus:
       severity === "strength"
         ? undefined
-        : {
-            text: m.visionFocus,
+        : focusWith(r("visionFocus"), {
             metricId: "wardsPer10",
             comparator: ">=",
             target: 2,
-          },
+          }),
   };
 };
 
@@ -836,20 +912,28 @@ export const visionGap: Detector = (player, ctx) => {
   const window = darkestVisionWindow(observerTimes, ctx.durationSeconds);
   if (window === undefined) return undefined;
 
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   const dark = window.toSeconds - window.fromSeconds;
   const mine = (player.wardEvents ?? []).filter(
     (w) => w.kind === "observer",
   ).length;
 
   return {
-    insight: {
-      id: "macro.vision-gap",
-      phase: "macro",
-      severity: dark >= MAJOR_DARK_SECONDS ? "major" : "minor",
-      kind: "observation",
-      title: m.visionGapTitle,
-      evidence: m.visionGapEvidence(
+    insight: insightWith(
+      {
+        id: "macro.vision-gap",
+        phase: "macro",
+        severity: dark >= MAJOR_DARK_SECONDS ? "major" : "minor",
+        kind: "observation",
+        // The bracketing placements: real events, not the derived window edges.
+        timestamps:
+          window.previousPlacement === undefined
+            ? [window.toSeconds]
+            : [window.previousPlacement, window.toSeconds],
+      },
+      r("visionGapTitle"),
+      r(
+        "visionGapEvidence",
         formatMatchClock(window.fromSeconds),
         formatMatchClock(window.toSeconds),
         formatMatchClock(dark),
@@ -859,12 +943,7 @@ export const visionGap: Detector = (player, ctx) => {
         mine,
         observerTimes.length,
       ),
-      // The bracketing placements: real events, not the derived window edges.
-      timestamps:
-        window.previousPlacement === undefined
-          ? [window.toSeconds]
-          : [window.previousPlacement, window.toSeconds],
-    },
+    ),
   };
 };
 
@@ -888,11 +967,12 @@ export const DEAD_MAP_MAX_LISTED = 3;
 export const deadMapDeath: Detector = (player, ctx) => {
   const deaths = ctx.deadMapDeaths;
   if (deaths === undefined || deaths.length === 0) return undefined;
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
 
   const listed = deaths.slice(0, DEAD_MAP_MAX_LISTED);
   const lines = listed.map((death) =>
-    m.deadMapDeathLine(
+    r(
+      "deadMapDeathLine",
       formatMatchClock(death.timeSeconds),
       heroName(death.killerHeroId),
       death.fromRegion,
@@ -906,16 +986,20 @@ export const deadMapDeath: Detector = (player, ctx) => {
   const first = listed[0]!;
 
   return {
-    insight: {
-      id: "macro.dead-map-death",
-      phase: "macro",
-      severity: deaths.length >= 2 ? "major" : "minor",
-      kind: "coaching",
-      title: m.deadMapTitle(deaths.length),
-      evidence: lines.join(" "),
-      lesson: {
-        why: m.deadMapWhy(deaths.length),
-        action: m.deadMapAction(
+    insight: insightWith(
+      {
+        id: "macro.dead-map-death",
+        phase: "macro",
+        severity: deaths.length >= 2 ? "major" : "minor",
+        kind: "coaching",
+        timestamps: listed.map((death) => death.timeSeconds),
+      },
+      r("deadMapTitle", deaths.length),
+      concatRendered(" ", lines),
+      {
+        why: r("deadMapWhy", deaths.length),
+        action: r(
+          "deadMapAction",
           formatMatchClock(OBSERVER_LIFETIME_SECONDS),
           first.darkSinceSeconds === undefined
             ? undefined
@@ -923,8 +1007,7 @@ export const deadMapDeath: Detector = (player, ctx) => {
         ),
         source: "explicit-rule",
       },
-      timestamps: listed.map((death) => death.timeSeconds),
-    },
+    ),
   };
 };
 
@@ -953,11 +1036,12 @@ export const ROTATION_DEATH_MAX_LISTED = 3;
 export const rotationDeath: Detector = (player, ctx) => {
   const deaths = ctx.rotationDeaths;
   if (deaths === undefined || deaths.length === 0) return undefined;
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
 
   const listed = deaths.slice(0, ROTATION_DEATH_MAX_LISTED);
   const lines = listed.map((death) =>
-    m.rotationDeathLine(
+    r(
+      "rotationDeathLine",
       formatMatchClock(death.timeSeconds),
       heroName(death.killerHeroId),
       death.sourceRegion,
@@ -972,23 +1056,26 @@ export const rotationDeath: Detector = (player, ctx) => {
   );
 
   return {
-    insight: {
-      id: ROTATION_DEATH_INSIGHT_ID,
-      phase: "macro",
-      severity: deaths.length >= 2 ? "major" : "minor",
-      kind: "coaching",
-      title: m.rotationDeathTitle(deaths.length),
-      evidence: lines.join(" "),
-      lesson: {
-        why: m.rotationDeathWhy(deaths.length, ROTATION_DWELL_MIN_SECONDS),
-        action: m.rotationDeathAction(
+    insight: insightWith(
+      {
+        id: ROTATION_DEATH_INSIGHT_ID,
+        phase: "macro",
+        severity: deaths.length >= 2 ? "major" : "minor",
+        kind: "coaching",
+        timestamps: listed.map((death) => death.timeSeconds),
+      },
+      r("rotationDeathTitle", deaths.length),
+      concatRendered(" ", lines),
+      {
+        why: r("rotationDeathWhy", deaths.length, ROTATION_DWELL_MIN_SECONDS),
+        action: r(
+          "rotationDeathAction",
           ROTATION_DWELL_MIN_SECONDS,
           ROTATION_TRAVEL_MAX_SECONDS,
         ),
         source: "explicit-rule",
       },
-      timestamps: listed.map((death) => death.timeSeconds),
-    },
+    ),
   };
 };
 
@@ -1014,7 +1101,7 @@ export const SPACE_CREATION_MAX_LISTED = 2;
 export const spaceCreation: Detector = (player, ctx) => {
   const runs = ctx.spaceCreationRuns;
   if (runs === undefined || runs.length === 0) return undefined;
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
 
   // Top runs by attention held, shown in match order.
   const listed = [...runs]
@@ -1022,7 +1109,8 @@ export const spaceCreation: Detector = (player, ctx) => {
     .slice(0, SPACE_CREATION_MAX_LISTED)
     .sort((a, b) => a.startSeconds - b.startSeconds);
   const lines = listed.map((run) =>
-    m.spaceCreationLine(
+    r(
+      "spaceCreationLine",
       formatMatchClock(run.startSeconds),
       formatMatchClock(run.endSeconds),
       run.region,
@@ -1042,15 +1130,17 @@ export const spaceCreation: Detector = (player, ctx) => {
   );
 
   return {
-    insight: {
-      id: SPACE_CREATION_INSIGHT_ID,
-      phase: "macro",
-      severity: "strength",
-      kind: "observation",
-      title: m.spaceCreationTitle(runs.length),
-      evidence: lines.join(" "),
-      timestamps: listed.map((run) => run.startSeconds),
-    },
+    insight: insightWith(
+      {
+        id: SPACE_CREATION_INSIGHT_ID,
+        phase: "macro",
+        severity: "strength",
+        kind: "observation",
+        timestamps: listed.map((run) => run.startSeconds),
+      },
+      r("spaceCreationTitle", runs.length),
+      concatRendered(" ", lines),
+    ),
   };
 };
 
@@ -1078,7 +1168,7 @@ const ROTATION_KILLS_IN_LANE = 2;
  * beside SPEC-0017 — the two never contend for `pickFocus`.
  */
 export const rotations: Detector = (_player, ctx) => {
-  const m = detectorMessages[ctx.locale ?? "en"];
+  const r = refRenderer("detector", ctx.locale ?? "en");
   const kills = ctx.rotationKills;
   if (kills === undefined) return undefined;
 
@@ -1098,13 +1188,17 @@ export const rotations: Detector = (_player, ctx) => {
 
   const timestamps = intoMyLane.map((k) => k.timeSeconds);
   return {
-    insight: {
-      id: ROTATIONS_INSIGHT_ID,
-      phase: "macro",
-      severity: "minor",
-      kind: "observation",
-      title: m.rotationsTitle,
-      evidence: m.rotationsEvidence(
+    insight: insightWith(
+      {
+        id: ROTATIONS_INSIGHT_ID,
+        phase: "macro",
+        severity: "minor",
+        kind: "observation",
+        timestamps,
+      },
+      r("rotationsTitle"),
+      r(
+        "rotationsEvidence",
         intoMyLane.length,
         timestamps.map(formatMatchClock).join(", "),
         dominant === undefined ? undefined : heroName(dominant[0]),
@@ -1112,8 +1206,7 @@ export const rotations: Detector = (_player, ctx) => {
         kills.filter((k) => !k.byPlayerTeam).length,
         kills.filter((k) => k.byPlayerTeam).length,
       ),
-      timestamps,
-    },
+    ),
   };
 };
 

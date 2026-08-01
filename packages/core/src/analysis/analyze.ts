@@ -15,6 +15,7 @@ import {
   type Finding,
 } from "./detectors";
 import { findDeadMapDeaths } from "./deadMapDeath";
+import { concatRendered, refRenderer, type Rendered } from "./render";
 import { findRotationDeaths } from "./rotationDeath";
 import { findSpaceCreationRuns } from "./spaceCreation";
 import { assignedLane, attributeDeaths } from "./lessons/deathAttribution";
@@ -356,27 +357,22 @@ function fallbackStrength(
   match: Match,
   locale: Locale,
 ): Finding {
-  const m = analyzeMessages[locale];
+  const a = refRenderer("analyze", locale);
   const clock = formatMatchClock(match.durationSeconds);
-  const insight: CoachInsight = player.won
-    ? {
-        id: "macro.victory",
-        phase: "macro",
-        severity: "strength",
-        kind: "observation",
-        title: m.victoryTitle,
-        evidence: m.victoryEvidence(clock),
-        timestamps: [],
-      }
-    : {
-        id: "macro.persistence",
-        phase: "macro",
-        severity: "strength",
-        kind: "observation",
-        title: m.persistenceTitle,
-        evidence: m.persistenceEvidence(player.kills, player.assists, clock),
-        timestamps: [],
-      };
+  const title = player.won ? a("victoryTitle") : a("persistenceTitle");
+  const evidence = player.won
+    ? a("victoryEvidence", clock)
+    : a("persistenceEvidence", player.kills, player.assists, clock);
+  const insight: CoachInsight = {
+    id: player.won ? "macro.victory" : "macro.persistence",
+    phase: "macro",
+    severity: "strength",
+    kind: "observation",
+    title: title.text,
+    evidence: evidence.text,
+    timestamps: [],
+    refs: { title: title.ref, evidence: evidence.ref },
+  };
   return { insight };
 }
 
@@ -387,30 +383,35 @@ function coverageNote(
   benchmark: HeroBenchmark | undefined,
   locale: Locale,
 ): Finding {
-  const m = analyzeMessages[locale];
-  const gaps: string[] = [];
-  if (player.deathTimes === undefined) gaps.push(m.gapDeathTimings);
-  if (player.lastHitsAtTen === undefined) gaps.push(m.gapLastHitsAtTen);
-  if (player.imp === undefined) gaps.push(m.gapImp);
+  const a = refRenderer("analyze", locale);
+  // Gap NAMES stay refs (SPEC-0031): the joined list must re-localize when
+  // a stored report is rendered in the other locale.
+  const gaps: Rendered[] = [];
+  if (player.deathTimes === undefined) gaps.push(a("gapDeathTimings"));
+  if (player.lastHitsAtTen === undefined) gaps.push(a("gapLastHitsAtTen"));
+  if (player.imp === undefined) gaps.push(a("gapImp"));
   // Supports only: for a core, absent ward data costs their report nothing, and
   // listing a gap that changed no finding is noise dressed as honesty. 104 of
   // the founder's 373 support games are in this state, so it is not theoretical.
   if (!CORE_ROLES.includes(role) && player.wardEvents === undefined) {
-    gaps.push(m.gapWardEvents);
+    gaps.push(a("gapWardEvents"));
   }
-  if (benchmark === undefined) gaps.push(m.gapBracketBenchmarks);
+  if (benchmark === undefined) gaps.push(a("gapBracketBenchmarks"));
+  const title = gaps.length > 0 ? a("limitedDataTitle") : a("noGapsTitle");
+  const evidence =
+    gaps.length > 0
+      ? a("limitedDataEvidence", concatRendered(", ", gaps))
+      : a("noGapsEvidence");
   return {
     insight: {
       id: "macro.data-coverage",
       phase: "macro",
       severity: "minor",
       kind: "observation",
-      title: gaps.length > 0 ? m.limitedDataTitle : m.noGapsTitle,
-      evidence:
-        gaps.length > 0
-          ? m.limitedDataEvidence(gaps.join(", "))
-          : m.noGapsEvidence,
+      title: title.text,
+      evidence: evidence.text,
       timestamps: [],
+      refs: { title: title.ref, evidence: evidence.ref },
     },
   };
 }

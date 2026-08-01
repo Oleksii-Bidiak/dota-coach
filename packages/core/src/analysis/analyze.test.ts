@@ -46,6 +46,8 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
     // on how long the game runs), so the laning goal is the honest choice.
     expect(report.focus).toEqual({
       text: "Die at most once before the 10:00 mark next game.",
+      // SPEC-0031: the focus text also carries the ref it renders from.
+      textRef: { msg: "detector", key: "laningDeathsFocus" },
       metricId: "laningDeaths",
       comparator: "<=",
       target: 1,

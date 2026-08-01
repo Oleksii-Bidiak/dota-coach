@@ -1,14 +1,31 @@
 import { describe, expect, it } from "vitest";
 
+import type { Lesson } from "../../domain/report";
+
 import type { Match, PlayerPerformance } from "../../domain/match";
 import type { Role } from "../../domain/player";
 import { validateReportLessonGate } from "../lessonGate";
 import {
   attributeDeaths,
-  deathAttributionLesson,
+  deathAttributionLesson as renderedDeathAttributionLesson,
   laningKillersSummary,
   VISION_VS_ROAMER_ACTION,
 } from "./deathAttribution";
+
+/** SPEC-0031: the lesson source now returns Rendered strings; these
+ * tests assert the TEXT, so flatten at the boundary once. */
+const deathAttributionLesson = (
+  ...args: Parameters<typeof renderedDeathAttributionLesson>
+): Lesson | undefined => {
+  const lesson = renderedDeathAttributionLesson(...args);
+  return lesson === undefined
+    ? undefined
+    : {
+        why: lesson.why.text,
+        action: lesson.action.text,
+        source: lesson.source,
+      };
+};
 
 const VICTIM_ID = 111;
 
@@ -199,7 +216,7 @@ describe("laningKillersSummary — facts only", () => {
         { timeSeconds: 392, killerHeroId: 106 },
         { timeSeconds: 545, killerHeroId: 106 },
         { timeSeconds: 1500, killerHeroId: 17 }, // past laning — excluded
-      ]),
+      ])?.text,
     ).toBe("Killed by Ember Spirit ×2, Juggernaut.");
   });
 
@@ -236,7 +253,7 @@ describe("SPEC-0007 — Ukrainian locale for §1 texts", () => {
           { timeSeconds: 545, killerHeroId: 106 },
         ],
         "uk",
-      ),
+      )?.text,
     ).toBe("Вбивали: Ember Spirit ×2, Juggernaut.");
   });
 });

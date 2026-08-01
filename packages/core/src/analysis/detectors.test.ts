@@ -99,6 +99,8 @@ describe("laningDeaths", () => {
     expect(finding?.insight.evidence).toContain("4:10");
     expect(finding?.focus).toEqual({
       text: "Die at most once before the 10:00 mark next game.",
+      // SPEC-0031: the focus text also carries the ref it renders from.
+      textRef: { msg: "detector", key: "laningDeathsFocus" },
       metricId: "laningDeaths",
       comparator: "<=",
       target: 1,

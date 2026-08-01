@@ -1,10 +1,16 @@
 import type { Match, PlayerPerformance } from "../../domain/match";
 import { heroName } from "../../domain/heroNames";
 import type { Role } from "../../domain/player";
-import type { Lesson } from "../../domain/report";
 import { lessonMessages } from "../../i18n/lessons";
 import type { Locale } from "../../i18n/locale";
+import type { RenderedLesson } from "../detectors";
 import { formatMatchClock, phaseOf } from "../phases";
+import {
+  cardRendered,
+  concatRendered,
+  refRenderer,
+  type Rendered,
+} from "../render";
 import {
   findMatchupCard,
   type ContextTag,
@@ -193,7 +199,7 @@ export function deathAttributionLesson(
   locale: Locale = "en",
   matchup?: MatchupContext,
   cards?: readonly MatchupCard[],
-): Lesson | undefined {
+): RenderedLesson | undefined {
   // Deliberately narrower than the 15:00 fromRotation window: the lesson is
   // about the laning stage (<10:00); the wider flag stays for §4 consumers.
   const laningDeaths = attributed.filter(
@@ -204,18 +210,25 @@ export function deathAttributionLesson(
   if (repeat === undefined) return undefined;
 
   const fromRotation = rotationRepeat !== undefined;
-  const m = lessonMessages[locale];
+  const r = refRenderer("lesson", locale);
   const clocks = repeat.deaths
     .map((d) => formatMatchClock(d.timeSeconds))
     .join(", ");
-  const attributionWhy = (
-    fromRotation ? m.deathAttributionWhy : m.repeatedKillerWhy
-  )(
-    repeat.deaths.length,
-    laningDeaths.length,
-    heroName(repeat.killerHeroId),
-    clocks,
-  );
+  const attributionWhy = fromRotation
+    ? r(
+        "deathAttributionWhy",
+        repeat.deaths.length,
+        laningDeaths.length,
+        heroName(repeat.killerHeroId),
+        clocks,
+      )
+    : r(
+        "repeatedKillerWhy",
+        repeat.deaths.length,
+        laningDeaths.length,
+        heroName(repeat.killerHeroId),
+        clocks,
+      );
 
   // A mixed repeat — the same hero killed you once from a rotation and once
   // standing in your lane — still deserves the rotation card if one exists:
@@ -233,8 +246,11 @@ export function deathAttributionLesson(
       : findMatchupCard(repeat.killerHeroId, contextTags, matchup, cards);
   if (card !== undefined) {
     return {
-      why: `${attributionWhy} ${card.why[locale]}`,
-      action: card.action[locale],
+      why: concatRendered(" ", [
+        attributionWhy,
+        cardRendered(card, "why", locale),
+      ]),
+      action: cardRendered(card, "action", locale),
       source: "matchup-knowledge",
     };
   }
@@ -244,7 +260,7 @@ export function deathAttributionLesson(
   if (!fromRotation) return undefined;
   return {
     why: attributionWhy,
-    action: m.visionVsRoamerAction,
+    action: r("visionVsRoamerAction"),
     source: "death-attribution",
   };
 }
@@ -258,7 +274,7 @@ export function deathAttributionLesson(
 export function laningKillersSummary(
   attributed: AttributedDeath[],
   locale: Locale = "en",
-): string | undefined {
+): Rendered | undefined {
   const counts = new Map<number, number>();
   for (const death of attributed) {
     if (phaseOf(death.timeSeconds) !== "laning") continue;
@@ -271,5 +287,5 @@ export function laningKillersSummary(
     .map(([hero, count]) =>
       count > 1 ? `${heroName(hero)} ×${count}` : heroName(hero),
     );
-  return lessonMessages[locale].killedBy(parts.join(", "));
+  return refRenderer("lesson", locale)("killedBy", parts.join(", "));
 }

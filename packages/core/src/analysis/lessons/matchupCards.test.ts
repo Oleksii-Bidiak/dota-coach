@@ -1,9 +1,27 @@
 import { describe, expect, it } from "vitest";
 
+import type { Lesson } from "../../domain/report";
+
 import { validateReportLessonGate } from "../lessonGate";
 import type { AttributedDeath } from "./deathAttribution";
-import { deathAttributionLesson } from "./deathAttribution";
+import { deathAttributionLesson as renderedDeathAttributionLesson } from "./deathAttribution";
 import { findMatchupCard, type MatchupCard } from "./matchupCards";
+
+/** SPEC-0031: the lesson source now returns Rendered strings; these
+ * tests assert the TEXT, so flatten at the boundary once. */
+const deathAttributionLesson = (
+  ...args: Parameters<typeof renderedDeathAttributionLesson>
+): Lesson | undefined => {
+  const lesson = renderedDeathAttributionLesson(...args);
+  return lesson === undefined
+    ? undefined
+    : {
+        why: lesson.why.text,
+        action: lesson.action.text,
+        source: lesson.source,
+      };
+};
+
 
 /** Test cards — deliberately independent of the shipped content. */
 const EMBER = 106;
