@@ -56,6 +56,11 @@ output.
   "what the user saw", SPEC-0006); `report.locale` tells the client what it is,
   and `regenerate: true` produces a new row in the requested locale. No LLM
   call is ever spent silently because of a language mismatch.
+  _[amended 2026-08-02 by ADR-0011/SPEC-0031: rows stored since then are
+  STRUCTURED and render in the requested locale at serve time (template
+  strings; the LLM prose stays frozen in its generation locale, off-locale
+  views get the template narrative) — still 0 LLM calls. Legacy rendered
+  rows keep this rule verbatim; `regenerate` remains their path.]_
 
 ### API
 
@@ -150,6 +155,9 @@ instruction, and legacy en reports flow through the same validators.
 - [x] Requesting a stored uk report with `locale: "en"` (no regenerate)
       returns the stored uk row and spends 0 LLM calls; with
       `regenerate: true` a new en row is added. (route test)
+      _[amended 2026-08-02: for structured rows the same request now
+      returns the row RENDERED in en — the route test asserts the new
+      contract, and a legacy-row test pins the old one.]_
 - [x] Web: toggle flips all chrome instantly and persists across reload;
       report body language changes only via regenerate. (web test for chrome;
       the report-body rule is the API contract above)

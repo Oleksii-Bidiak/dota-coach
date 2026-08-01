@@ -209,8 +209,14 @@ export function stripRenderRefs(report: Report): Report {
     ...(report.focus === undefined
       ? {}
       : {
-          focus: (({ textRef: _textRef, ...rest }) => rest)(report.focus),
+          focus: (({ textRef, ...rest }) => {
+            void textRef;
+            return rest;
+          })(report.focus),
         }),
-    insights: report.insights.map(({ refs: _refs, ...insight }) => insight),
+    insights: report.insights.map(({ refs, ...insight }) => {
+      void refs;
+      return insight;
+    }),
   };
 }

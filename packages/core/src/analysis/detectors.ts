@@ -2,7 +2,6 @@ import { heroName } from "../domain/heroNames";
 import type { PlayerPerformance } from "../domain/match";
 import { bracketPairLabel, type Bracket, type Role } from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
-import { detectorMessages } from "../i18n/detectors";
 import type { Locale } from "../i18n/locale";
 import {
   benchmarkAtMinute,
@@ -30,7 +29,6 @@ import {
 } from "./spaceCreation";
 import {
   concatRendered,
-  litRendered,
   refRenderer,
   type Rendered,
 } from "./render";

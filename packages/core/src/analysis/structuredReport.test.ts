@@ -81,7 +81,10 @@ describe("structureReport ↔ renderStructuredReport (SPEC-0031)", () => {
     const report = analyzed("uk");
     const broken = {
       ...report,
-      insights: report.insights.map(({ refs: _refs, ...insight }) => insight),
+      insights: report.insights.map(({ refs, ...insight }) => {
+        void refs;
+        return insight;
+      }),
     };
     expect(() => structureReport(broken)).toThrow(/no render refs/);
   });

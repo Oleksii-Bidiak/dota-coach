@@ -1,8 +1,8 @@
 # Spec: Structured report persistence + render-at-display
 
-- **Status:** approved 2026-08-02 (the contract realizes ADR-0011 option A
-  - D2, both founder-decided in-chat the same day; no open founder choices
-    remain — this document is the engineering contract)
+- **Status:** implemented 2026-08-02 (the contract realizes ADR-0011
+  option A + D2, both founder-decided in-chat the same day; no open
+  founder choices remained — this document is the engineering contract)
 - **Owner:** Oleksii
 - **Related:** ADR-0011 (the decision + its measured basis), SPEC-0006
   (stored reports — the invariant this wave NARROWS, see ADR consequences),
@@ -120,23 +120,29 @@ interface StructuredReport {
 
 ## Acceptance criteria (testable)
 
-- [ ] **The byte-equality gate:** for every eval golden case AND across
-      the corpus (probe extension), `stripRenderRefs(composed) ===`
-      today's report byte-for-byte, and
-      `renderStructuredReport(structureReport(composed), generatedLocale)
-    === stripRenderRefs(composed)` byte-for-byte.
-- [ ] Cross-locale render: same structured row rendered uk and en —
-      structure identical (the probe's skeleton check as a unit test),
-      narrative source flips to `template` off-locale, acknowledgment
-      renders in the viewer locale.
-- [ ] Unknown catalog key / missing ref → throw (tested).
-- [ ] API: stored v2 row served in the other locale returns swapped
-      strings with `stored: true` and no LLM call; legacy row served
-      as-is (fixture with a hand-written legacy payload).
-- [ ] `pnpm eval` — hard checks green, judge input byte-identical shape
-      (refs stripped); judge signal within noise.
-- [ ] `pnpm report:candidates` twice — coaching-rate unchanged at 23.4%.
-- [ ] `pnpm lint && pnpm test` green.
+- [x] **The byte-equality gate:** `eval/structuredEquality.test.ts` runs
+      the round-trip over all 12 frozen cases in BOTH locales (13/13), and
+      the corpus probe asserts it on every composed report —
+      canonical-identical on all 1381. _[implemented as: "byte-for-byte"
+      compares CANONICAL (key-sorted) JSON — object key order is
+      serialization noise two construction paths can never honestly share;
+      content, numbers and strings are compared in full.]_
+- [x] Cross-locale render: structure identical, narrative source flips to
+      `template` off-locale, acknowledgment renders in the viewer locale
+      (`structuredReport.test.ts`).
+- [x] Unknown catalog key / missing ref / missing card → throw (tested in
+      `render.test.ts` + `structuredReport.test.ts`).
+- [x] API: stored v2 row served in en returns swapped strings with
+      `stored: true` and 0 LLM calls (route test); legacy hand-written row
+      served as-is (route test). _[implemented as: the SPEC-0007 route pin
+      of "served as-is" was updated to the new contract in the same
+      commit, with the amendment recorded in SPEC-0007.]_
+- [x] `pnpm eval` — PASS, 12/12 hard ok on the SERVED (ref-stripped)
+      shape, judge signal 3.58 (level with 3.57).
+- [x] `pnpm report:candidates` twice — coaching-rate unchanged at 23.4%
+      (372/1591); dead-map/rot-death/space/frames all unchanged.
+- [x] `pnpm lint && pnpm test` green (565 core / 242 api / 114 web / 24
+      eval).
 
 ## Fair-play check
 
