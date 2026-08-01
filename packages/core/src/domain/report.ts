@@ -1,6 +1,7 @@
 import type { Locale } from "../i18n/locale";
 import type { Bracket, Role } from "./player";
 import type { FocusProgress } from "./progress";
+import type { InsightRenderRefs, RenderRef } from "./renderRef";
 
 /** Game phase an insight belongs to. Coaching is judged per phase, never blended. */
 export type Phase = "laning" | "mid" | "late" | "draft" | "macro";
@@ -71,6 +72,12 @@ export interface CoachInsight {
   lesson?: Lesson;
   /** Match-clock seconds the insight refers to (for a replay UI later). */
   timestamps: number[];
+  /**
+   * Where each rendered string came from (SPEC-0031) — persistence
+   * plumbing for render-at-display. Internal: `stripRenderRefs` removes it
+   * before a report is served or judged, so the outward shape is unchanged.
+   */
+  refs?: InsightRenderRefs;
 }
 
 /**
@@ -96,6 +103,8 @@ export interface MeasurableGoal {
 export interface GameFocus extends MeasurableGoal {
   /** The insight this focus came from — must exist in Report.insights (rule 6). */
   insightId: string;
+  /** Render ref for `text` (SPEC-0031) — internal, stripped before serving. */
+  textRef?: RenderRef;
 }
 
 /**

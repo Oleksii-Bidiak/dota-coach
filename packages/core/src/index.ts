@@ -28,6 +28,7 @@ export * from "./analysis/regions";
 export * from "./analysis/rotationDeath";
 export * from "./analysis/spaceCreation";
 export * from "./analysis/playerStory";
+export * from "./analysis/render";
 export * from "./mechanics/types";
 export * from "./mechanics/suspicion";
 export * from "./curriculum";
