@@ -51,6 +51,12 @@ isNeutral, isAncient, mapLocation }` — farm routing. `gold`/`xp`/positions
   unverified** against live data; both are mapped 1:1 under their vendor
   names and documented as such — a detector may not consume them until a
   probe settles what they mean (dota-data rule: never invent).
+  _[amended 2026-08-01 by SPEC-0030's probe (255,537 corpus events):
+  `attacker` IS the owning player's heroId in 100.0% of events and each
+  event sits at the owner's own position (≤10 grid units in 99.7%) — the
+  stream is "this player's creep kills, where they stood", so cs counts
+  and gold are now consumable by detectors. `npcId` (small creep-type
+  ints) remains unverified and remains banned.]_
 - `RuneEvent { timeSeconds, rune, action, x, y }` — `rune`/`action` are the
   vendor's enum strings, passed through. The vendor's `gold` field is
   **dropped at the edge**: null on every event across all nine fixtures, and
@@ -96,7 +102,9 @@ Post-match data mapping only; no live data, no game-client interaction. Green.
 ## Non-goals / future
 
 - Verifying `csEvents.attacker`/`npcId` semantics — probe when the farm-
-  routing detector (wave 9+) wants them.
+  routing detector (wave 9+) wants them. _[arrived: the `attacker` half was
+  settled by SPEC-0030's probe, 2026-08-01 — see the amendment above;
+  `npcId` still awaits its own probe.]_
 - Mapping the ~20 uncaptured streams — impossible by construction (ADR-0013).
 - Any aggregation (lane inference, distance) — that is detector logic, next
   waves, in core with its own specs.

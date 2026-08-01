@@ -195,6 +195,33 @@ export interface DetectorMessages {
   ) => string;
   rotationDeathWhy: (count: number, dwellMin: number) => string;
   rotationDeathAction: (dwellMin: number, travelMax: number) => string;
+  /**
+   * Space creation (SPEC-0030) — the first positional strength. The copy is
+   * presence with durations, never intent: a responder is phrased as having
+   * COME only when `arrived` is true (first seen while the viewer already
+   * held the lane); everyone else just «провів там же N с». D3: `pushingIn`
+   * switches the verb (пушив … на ворожій половині / сам тримав …).
+   * `enemySeconds` backs the no-named-responder fallback so the attention
+   * fact never disappears from the line.
+   */
+  spaceCreationTitle: (count: number) => string;
+  spaceCreationLine: (
+    startClock: string,
+    endClock: string,
+    lane: LaneRegion,
+    pushingIn: boolean,
+    dwellSeconds: number,
+    enemySeconds: number,
+    responders: readonly {
+      name: string;
+      seconds: number;
+      arrived: boolean;
+    }[],
+    selfCs: number,
+    alliedCs: number,
+    alliedGoldRounded: number,
+    alliesElsewhere: number,
+  ) => string;
 }
 
 const signed = (deltaPct: number): string =>
@@ -365,6 +392,38 @@ const en: DetectorMessages = {
       : `Each of these killers had been visible in another lane for at least ${dwellMin} s — the moment they vanished from it, they were already on their way to you.`,
   rotationDeathAction: (dwellMin, travelMax) =>
     `A hero who held a lane for ${dwellMin}+ s has vanished from it — spend the next ${travelMax} s under your own tower until they show up again.`,
+  spaceCreationTitle: (count) =>
+    count === 1
+      ? "You made space for your team"
+      : "You kept making space for your team",
+  spaceCreationLine: (
+    startClock,
+    endClock,
+    lane,
+    pushingIn,
+    dwellSeconds,
+    enemySeconds,
+    responders,
+    selfCs,
+    alliedCs,
+    alliedGoldRounded,
+    alliesElsewhere,
+  ) =>
+    `${startClock}–${endClock}: you ` +
+    (pushingIn
+      ? `pushed ${enRegionFrom(lane, true)} on the enemy half`
+      : `held ${enRegionFrom(lane, true)} alone`) +
+    ` for ${dwellSeconds} s — ` +
+    (responders.length === 0
+      ? `enemy heroes spent ${enemySeconds} s there in total`
+      : responders
+          .map(
+            (r) =>
+              `${r.name} ${r.arrived ? "came and spent" : "spent"} ${r.seconds} s there`,
+          )
+          .join(", ")) +
+    `; meanwhile your team took ${alliedCs} creeps (~${alliedGoldRounded} gold), ` +
+    `${alliesElsewhere} of 4 allies in other lanes, and you took ${selfCs} yourself.`,
 };
 
 const deathsUk = (n: number): string =>
@@ -378,6 +437,20 @@ const killsUk = (n: number): string =>
   ukPlural(n, "вбивство", "вбивства", "вбивств");
 const secondsUk = (n: number): string =>
   ukPlural(n, "секунду", "секунди", "секунд");
+const creepsUk = (n: number): string => ukPlural(n, "кріпа", "кріпи", "кріпів");
+
+/** uk lane in the ACCUSATIVE («пушив топ», «тримав мід») — the borrowed lane
+ * names don't decline, so this is the bare name. */
+const ukLaneAccusative = (lane: LaneRegion): string => {
+  switch (lane) {
+    case "top":
+      return "топ";
+    case "mid":
+      return "мід";
+    case "bottom":
+      return "бот";
+  }
+};
 
 /** uk region in the FROM (genitive) position: «з міда», «з твоїх джунглів». */
 const ukRegionFrom = (region: MapRegion, viewerIsRadiant: boolean): string => {
@@ -546,6 +619,38 @@ const uk: DetectorMessages = {
       : `Кожен із цих кілерів перед вбивством щонайменше ${dwellMin} с був видимий на іншій лінії — зникнення з лінії означало, що він уже в дорозі.`,
   rotationDeathAction: (dwellMin, travelMax) =>
     `Герой, що простояв на лінії ${dwellMin}+ с, зник з неї — наступні ${travelMax} с тримайся під своєю вежею, доки він не з'явиться знову.`,
+  spaceCreationTitle: (count) =>
+    count === 1
+      ? "Ти створив простір для команди"
+      : "Ти створював простір для команди",
+  spaceCreationLine: (
+    startClock,
+    endClock,
+    lane,
+    pushingIn,
+    dwellSeconds,
+    enemySeconds,
+    responders,
+    selfCs,
+    alliedCs,
+    alliedGoldRounded,
+    alliesElsewhere,
+  ) =>
+    `${startClock}–${endClock}: ти ${dwellSeconds} ${secondsUk(dwellSeconds)} сам ` +
+    (pushingIn
+      ? `пушив ${ukLaneAccusative(lane)} на ворожій половині`
+      : `тримав ${ukLaneAccusative(lane)}`) +
+    ` — ` +
+    (responders.length === 0
+      ? `вороги сумарно провели там ${enemySeconds} ${secondsUk(enemySeconds)}`
+      : responders
+          .map(
+            (r) =>
+              `${r.name} ${r.arrived ? "прийшов і провів там" : "провів там же"} ${r.seconds} ${secondsUk(r.seconds)}`,
+          )
+          .join(", ")) +
+    `; команда тим часом зняла ${alliedCs} ${creepsUk(alliedCs)} (~${alliedGoldRounded} голди), ` +
+    `${alliesElsewhere} із 4 союзників на інших лініях, ти сам — ${selfCs}.`,
 };
 
 export const detectorMessages: Record<Locale, DetectorMessages> = { en, uk };

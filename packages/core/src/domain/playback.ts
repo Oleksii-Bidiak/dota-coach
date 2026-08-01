@@ -19,9 +19,13 @@ export interface PositionSample {
  * One creep-kill event — farm ROUTING, which the durable per-minute CS series
  * cannot express (it says how many, never where).
  *
- * `attacker` and `npcId` are the vendor's fields under the vendor's names and
- * their SEMANTICS ARE UNVERIFIED against live data — no detector may consume
- * them until a probe settles what they mean (SPEC-0027 non-goal).
+ * Semantics settled by SPEC-0030's probe (2026-08-01, 255,537 corpus
+ * events): the stream is THE OWNER'S OWN creep kills, where they stood —
+ * `attacker` is the owning player's heroId in 100.0% of events and the
+ * event position sits at the owner (≤10 grid units in 99.7%), so counts,
+ * gold and positions are consumable by detectors. `npcId` (small
+ * creep-type ints) REMAINS UNVERIFIED and stays banned until its own
+ * probe (SPEC-0027 non-goal).
  */
 export interface CsEvent {
   timeSeconds: number;

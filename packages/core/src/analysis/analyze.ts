@@ -16,6 +16,7 @@ import {
 } from "./detectors";
 import { findDeadMapDeaths } from "./deadMapDeath";
 import { findRotationDeaths } from "./rotationDeath";
+import { findSpaceCreationRuns } from "./spaceCreation";
 import { assignedLane, attributeDeaths } from "./lessons/deathAttribution";
 import { rotationKills } from "./rotations";
 import { formatMatchClock } from "./phases";
@@ -149,6 +150,21 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
             excludeTimes: (deadMapDeaths ?? []).map((d) => d.timeSeconds),
           }),
     rotationKills: rotationKills(match, steamAccountId),
+    spaceCreationRuns:
+      input.playback === undefined
+        ? undefined
+        : findSpaceCreationRuns({
+            playback: input.playback,
+            viewer: { steamAccountId },
+            playerDeaths: match.players.map((p) => {
+              const deathTimes =
+                p.deathTimes ?? p.deathEvents?.map((d) => d.timeSeconds);
+              return {
+                heroId: p.heroId,
+                ...(deathTimes === undefined ? {} : { deathTimes }),
+              };
+            }),
+          }),
   };
 
   const findings = dropRedundantRotationFinding(

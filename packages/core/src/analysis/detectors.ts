@@ -24,6 +24,10 @@ import {
   type RotationDeath,
 } from "./rotationDeath";
 import type { RotationKill } from "./rotations";
+import {
+  SPACE_PUSHING_MIN_ENEMY_HALF_SHARE,
+  type SpaceCreationRun,
+} from "./spaceCreation";
 
 /** Everything a detector may look at besides the player's own numbers. */
 export interface DetectorContext {
@@ -81,6 +85,13 @@ export interface DetectorContext {
    * case.
    */
   rotationDeaths?: readonly RotationDeath[];
+  /**
+   * The player's solo-lane pressure runs (SPEC-0030), resolved by the
+   * analyzer from captured playback. Absent when there is no playback;
+   * empty = judged, none qualified (the finder folds its own missing-data
+   * silences into the empty array — a strength needs no unknowable case).
+   */
+  spaceCreationRuns?: readonly SpaceCreationRun[];
 }
 
 /**
@@ -981,6 +992,68 @@ export const rotationDeath: Detector = (player, ctx) => {
   };
 };
 
+export const SPACE_CREATION_INSIGHT_ID = "macro.space-creation";
+
+/** Evidence lists at most this many pressure runs; the title counts them all. */
+export const SPACE_CREATION_MAX_LISTED = 2;
+
+/**
+ * Space creation (SPEC-0030) — the first positional STRENGTH source: after
+ * the laning stage the player alone occupied a lane while living enemies
+ * spent ≥45 s in it with them and the team was elsewhere. Observation by
+ * design — it asserts no mistake, so it never touches the coaching-rate;
+ * its job is the contribution no bracket stat can see (the founder's WK
+ * case), taking exactly the strength slot a positive IMP may no longer
+ * fill.
+ *
+ * Every silence rule lives in `spaceCreation.ts`; the analyzer resolves
+ * `ctx.spaceCreationRuns` only when the match has captured playback. D1:
+ * runs the player died in are already excluded by the finder — a died run
+ * is no strength, and the death belongs to dead-map/rotation-death.
+ */
+export const spaceCreation: Detector = (player, ctx) => {
+  const runs = ctx.spaceCreationRuns;
+  if (runs === undefined || runs.length === 0) return undefined;
+  const m = detectorMessages[ctx.locale ?? "en"];
+
+  // Top runs by attention held, shown in match order.
+  const listed = [...runs]
+    .sort((a, b) => b.enemySeconds - a.enemySeconds)
+    .slice(0, SPACE_CREATION_MAX_LISTED)
+    .sort((a, b) => a.startSeconds - b.startSeconds);
+  const lines = listed.map((run) =>
+    m.spaceCreationLine(
+      formatMatchClock(run.startSeconds),
+      formatMatchClock(run.endSeconds),
+      run.region,
+      run.enemyHalfShare >= SPACE_PUSHING_MIN_ENEMY_HALF_SHARE,
+      run.dwellSeconds,
+      run.enemySeconds,
+      run.responders.map((responder) => ({
+        name: heroName(responder.heroId),
+        seconds: responder.seconds,
+        arrived: responder.arrived,
+      })),
+      run.selfCsCount,
+      run.alliedCsCount,
+      Math.round(run.alliedCsGold / 100) * 100,
+      run.alliesInOtherLanes,
+    ),
+  );
+
+  return {
+    insight: {
+      id: SPACE_CREATION_INSIGHT_ID,
+      phase: "macro",
+      severity: "strength",
+      kind: "observation",
+      title: m.spaceCreationTitle(runs.length),
+      evidence: lines.join(" "),
+      timestamps: listed.map((run) => run.startSeconds),
+    },
+  };
+};
+
 export const ROTATIONS_INSIGHT_ID = "macro.rotations";
 
 /**
@@ -1046,6 +1119,12 @@ export const rotations: Detector = (_player, ctx) => {
 
 /** All detectors, in report priority order (earlier ⇒ preferred when trimming). */
 export const DETECTORS: readonly Detector[] = [
+  // First on purpose (founder decision 2026-08-01): order only matters when
+  // the strength budget trims, and the positional strength must survive the
+  // cut before any bench strength — a stat Dotabuff shows for free never
+  // outranks the contribution only positions can see. Measured: 8 of 131
+  // covered reports had the run trimmed by earlier bench strengths.
+  spaceCreation,
   laningDeaths,
   laningLastHits,
   laneCsDiff,

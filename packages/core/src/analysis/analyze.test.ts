@@ -334,6 +334,69 @@ describe("analyzeMatch — IMP is a headline, not a strength story", () => {
   });
 });
 
+describe("analyzeMatch — space creation is a real strength (SPEC-0030)", () => {
+  it("satisfies the strength requirement, suppressing the fallback", () => {
+    // The rough-game fixture has no strengths of its own; a captured hold
+    // (viewer alone on bottom 650–900 s, one enemy in the lane throughout,
+    // allies parked in mid) must take the strength slot the fallback would
+    // otherwise fill.
+    const match = makeMatch();
+    for (const p of match.players) {
+      if (p.steamAccountId !== TARGET_STEAM_ID) p.deathTimes = [];
+    }
+    const at = (
+      heroId: number,
+      isRadiant: boolean,
+      samples: [number, number, number][],
+      steamAccountId: number,
+    ) => ({
+      steamAccountId,
+      heroId,
+      isRadiant,
+      positions: samples.map(([timeSeconds, x, y]) => ({ timeSeconds, x, y })),
+    });
+    const hold: [number, number, number][] = Array.from(
+      { length: 26 },
+      (_, i) => [650 + i * 10, 165, 85],
+    );
+    const playback = {
+      matchId: match.matchId,
+      durationSeconds: match.durationSeconds,
+      players: [
+        at(1, true, hold, TARGET_STEAM_ID),
+        ...[11, 12, 13, 14].map((heroId, i) =>
+          at(heroId, true, [[0, 128, 128]], 1001 + i),
+        ),
+        at(
+          15,
+          false,
+          Array.from({ length: 20 }, (_, i): [number, number, number] => [
+            660 + i * 10,
+            168,
+            88,
+          ]),
+          1005,
+        ),
+        ...[16, 17, 18, 19].map((heroId, i) =>
+          at(heroId, false, [[0, 190, 190]], 1006 + i),
+        ),
+      ],
+    };
+    const report = analyzeMatch({
+      match,
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      playback,
+    });
+    const ids = report.insights.map((i) => i.id);
+    expect(
+      report.insights.find((i) => i.id === "macro.space-creation")?.severity,
+    ).toBe("strength");
+    expect(ids).not.toContain("macro.persistence");
+  });
+});
+
 describe("analyzeMatch — degraded data (spec 0001 edge cases)", () => {
   const strippedPlayer = makePlayer({
     deathTimes: undefined,

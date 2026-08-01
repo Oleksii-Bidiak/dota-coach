@@ -76,6 +76,8 @@ interface CandidateRow {
   deadMap: boolean;
   /** SPEC-0029: the second assertive tier-3 detector. */
   rotDeath: boolean;
+  /** SPEC-0030: the positional strength — counted OUTSIDE the coaching-rate. */
+  space: boolean;
   /** SPEC-0021: would this report carry ≥1 freeze-frame? Separate metric. */
   hasFrames: boolean;
   /** Displacement can only happen at the 7-insight cap, so count it directly. */
@@ -119,6 +121,7 @@ function describeReport(
     rotations: has("macro.rotations"),
     deadMap: has("macro.dead-map-death"),
     rotDeath: has("macro.rotation-death"),
+    space: has("macro.space-creation"),
     visionGap: has("macro.vision-gap"),
     visionGapSeverity:
       report.insights.find((i) => i.id === "macro.vision-gap")?.severity ?? "—",
@@ -324,6 +327,7 @@ try {
           rotations: false,
           deadMap: false,
           rotDeath: false,
+          space: false,
           insightCount: 0,
           focus: "—",
           kinds: "—",
@@ -343,12 +347,12 @@ try {
     return weight(b) - weight(a) || b.matchId - a.matchId;
   });
 
-  const header = `${"matchId".padEnd(12)} ${"hero".padEnd(20)} ${"role".padEnd(5)} W/L ${"deaths".padStart(6)} ${"bench".padEnd(5)} §1 §3 farm cs10 vis dm rot ${"focus".padEnd(17)} ${"kinds".padEnd(6)} ${"sev".padEnd(8)} note`;
+  const header = `${"matchId".padEnd(12)} ${"hero".padEnd(20)} ${"role".padEnd(5)} W/L ${"deaths".padStart(6)} ${"bench".padEnd(5)} §1 §3 farm cs10 vis dm rot sp ${"focus".padEnd(17)} ${"kinds".padEnd(6)} ${"sev".padEnd(8)} note`;
   console.log(header);
   console.log("-".repeat(header.length));
   for (const c of candidates) {
     console.log(
-      `${String(c.matchId).padEnd(12)} ${c.hero.padEnd(20)} ${c.role.padEnd(5)} ${c.result}   ${String(c.deaths ?? "—").padStart(6)} ${c.bench.padEnd(5)} ${c.s1 ? "✓" : "·"}  ${c.s3 ? "✓" : "·"}  ${c.farm ? "✓" : "·"}    ${c.cs10 ? "✓" : "·"}   ${c.visionGap ? "✓" : "·"}  ${c.deadMap ? "✓" : "·"}  ${c.rotDeath ? "✓" : "·"}   ${c.focus.padEnd(17)} ${c.kinds.padEnd(6)} ${c.severities.padEnd(8)} ${c.note}`,
+      `${String(c.matchId).padEnd(12)} ${c.hero.padEnd(20)} ${c.role.padEnd(5)} ${c.result}   ${String(c.deaths ?? "—").padStart(6)} ${c.bench.padEnd(5)} ${c.s1 ? "✓" : "·"}  ${c.s3 ? "✓" : "·"}  ${c.farm ? "✓" : "·"}    ${c.cs10 ? "✓" : "·"}   ${c.visionGap ? "✓" : "·"}  ${c.deadMap ? "✓" : "·"}  ${c.rotDeath ? "✓" : "·"}   ${c.space ? "✓" : "·"}  ${c.focus.padEnd(17)} ${c.kinds.padEnd(6)} ${c.severities.padEnd(8)} ${c.note}`,
     );
   }
 
@@ -401,6 +405,10 @@ try {
         candidates.filter((c) => c.rotDeath).length,
         candidates.filter((c) => c.hasPlayback).length,
       )} of the ${candidates.filter((c) => c.hasPlayback).length} playback-covered reports (SPEC-0029)`,
+      `space:       ${candidates.filter((c) => c.space).length} — ${pct(
+        candidates.filter((c) => c.space).length,
+        candidates.filter((c) => c.hasPlayback).length,
+      )} of the ${candidates.filter((c) => c.hasPlayback).length} playback-covered reports (SPEC-0030, a strength — never merged into the coaching-rate)`,
       `freeze-frames: ${candidates.filter((c) => c.hasFrames).length}/${candidates.filter((c) => c.hasPlayback).length} (${pct(
         candidates.filter((c) => c.hasFrames).length,
         candidates.filter((c) => c.hasPlayback).length,

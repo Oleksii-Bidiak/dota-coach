@@ -83,6 +83,12 @@ const DEATH_AFTER_WINDOW_SECONDS = 5;
 // arrives in the LANE, not within 16 units of the pusher. So candidate B:
 // post-laning only, the viewer's own regionRuns dwell in a lane while solo,
 // attention = enemy-seconds spent in THAT SAME lane region.
+// The PICKED values ship in core's `spaceCreation.ts`; this file keeps a
+// parameterized COPY on purpose — it is the sweep harness those constants'
+// calibration comments cite, so it must be able to run values the shipped
+// code refuses. One shipped divergence: the finder demands positions AND
+// death data for all ten (miscounting silence rule) where the probe judged
+// optimistically — finder 45/131 vs probe 46/131.
 const REF_PRESSURE = {
   /** Min viewer dwell in the lane region (regionRuns semantics, 12 s merge). */
   dwellSeconds: 60,

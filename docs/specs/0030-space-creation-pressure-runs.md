@@ -1,9 +1,11 @@
 # Spec: Space creation — solo-lane pressure runs
 
-- **Status:** approved 2026-08-01 in-chat (wave 11 of the tier-3 pivot;
-  probe `spaceProbe.ts`, commit `bdd8c3f`): D1 died runs excluded, D2
-  dwell≥60/enemySec≥45, D3 half-aware copy, D4 mirror deferred — all four
-  as recommended
+- **Status:** implemented 2026-08-01 (approved same day in-chat, wave 11 of
+  the tier-3 pivot; probe `spaceProbe.ts`, commit `bdd8c3f`): D1 died runs
+  excluded, D2 dwell≥60/enemySec≥45, D3 half-aware copy, D4 mirror
+  deferred — all four as recommended. A fifth in-chat decision arrived
+  during implementation: the positional strength ranks FIRST among
+  strengths (see the trim note in Behaviour).
 - **Owner:** Oleksii
 - **Related:** SPEC-0029 (map regions + `regionRuns` — the vocabulary this
   detector is built on; `ISOLATION_MIN_DISTANCE`), SPEC-0027 (playback types;
@@ -102,7 +104,10 @@ A qualifying run, every clause a measured fact:
    **lane** region, clipped to `t ≥ LANING_END_SECONDS` (post-laning only —
    during laning, lane presence is the assignment, not a decision), and
    truncated at the viewer's first death inside it (25% of deaths keep
-   sampling at the corpse).
+   sampling at the corpse). _[implemented as: under D1 the truncation is
+   unreachable — a run with an interior death is excluded whole, which is
+   outcome-identical; the truncated portion would only ever feed the
+   D1-include alternative.]_
 2. Dwell ≥ `SPACE_DWELL_MIN_SECONDS` (60; category-3: 45 → 47.3% of
    covered matches, 60 → 38.2%, 90 → 19.8%).
 3. Solo: nearest **living** ally ≥ `ISOLATION_MIN_DISTANCE` (20, reused
@@ -115,7 +120,11 @@ A qualifying run, every clause a measured fact:
 5. D1 (approved): runs ending in the viewer's death (death within 5 s of
    the truncated end) are EXCLUDED — a died run is no strength, and the
    death itself already belongs to dead-map/rotation-death. Shipped rate:
-   59 runs in 46/131 covered matches (35.1%).
+   59 runs in 46/131 covered matches (35.1%). _[implemented as: the finder
+   fires on 45/131 (34.4%) — the probe's 46 included matches it judged on
+   optimistic data (missing per-player death data read as "always alive",
+   a missing enemy stream as "enemy absent"); the shipped all-ten rule
+   silences the 4 covered matches with missing death data, 127 are clean.]_
 
 Evidence carried per run: lane region, start/end seconds, dwell, per-enemy
 seconds-in-lane for responders ≥ `SPACE_RESPONDER_MIN_SECONDS` (15) with
@@ -130,6 +139,13 @@ gold, count of allies whose majority region is a DIFFERENT lane.
 - Fires when ≥1 qualifying run exists; lists the top
   `SPACE_CREATION_MAX_LISTED` (2) runs by enemy-seconds; timestamps = run
   starts.
+- _[implemented as (founder decision 2026-08-01, in-chat): `spaceCreation`
+  is FIRST in `DETECTORS` — order only matters when the 2-strength budget
+  trims, and the positional strength must survive the cut before any bench
+  strength (a stat Dotabuff shows for free never outranks the contribution
+  only positions can see). Measured before the reorder: 8 of 131 covered
+  reports had the run trimmed by earlier bench strengths (37 shown of 45
+  found); after: all 45 reach the report — 34.4% of covered.]_
 - Copy carries: the clock range, the lane (viewer-relative SPEC-0029
   helpers), who spent how long there («Pudge провів там же 40 с» — or
   «прийшов і провів», only when `arrived`), what the team did meanwhile
@@ -166,20 +182,24 @@ gold, count of allies whose majority region is a DIFFERENT lane.
 
 ## Acceptance criteria (testable)
 
-- [ ] `findSpaceCreationRuns` fixture tests: fire; each clause's silence
+- [x] `findSpaceCreationRuns` fixture tests: fire; each clause's silence
       (short dwell, low enemy-seconds, not solo, laning-only run, missing
       any player's positions, missing death data, death truncation, D1);
       responder `arrived` flag; allied cs/gold sums.
-- [ ] Golden pinning across all 9 captures with values from the shipped
-      finder matching the probe's Table 6 (4/9 fire; WK case = 2 runs).
-- [ ] Detector tests: strength insight in both locales, timestamps = run
+- [x] Golden pinning across all 9 captures with values from the shipped
+      finder matching the probe's Table 6 (4/9 fire; WK case = 2 runs) —
+      passed on the first run, finder ≡ probe.
+- [x] Detector tests: strength insight in both locales, timestamps = run
       starts, bilingual banned-phrase sweep, «at least one strength»
-      satisfied by this insight in a report otherwise strength-less.
-- [ ] `pnpm report:candidates` twice: identical rates; coaching-rate
-      unchanged vs 23.4% (this wave adds no coaching source — stated in
-      the Done entry); space line present with covered denominator.
-- [ ] `pnpm eval` byte-identical (12/12 hard ok, judge within noise).
-- [ ] `pnpm lint && pnpm test` green.
+      satisfied by this insight in a report otherwise strength-less
+      (`analyze.test.ts`: the fallback strength is suppressed).
+- [x] `pnpm report:candidates` twice: identical rates; coaching-rate
+      unchanged at 23.4% (372/1591 — this wave adds no coaching source);
+      space line 45 — 34.4% of the 131 playback-covered reports; dead-map
+      16.0%, rot-death 36.6%, freeze-frames 77.9% all unchanged.
+- [x] `pnpm eval` — PASS, 12/12 hard ok, judge signal 3.57 (within the
+      measured ±1.5/case noise of wave 10's 3.69).
+- [x] `pnpm lint && pnpm test` green (546 core tests, workspace green).
 
 ## Fair-play check
 

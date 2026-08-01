@@ -106,18 +106,18 @@ to deserve its own table rather than a couple of rows under "mechanics".
 
 ## 5. Командний скіл (team)
 
-| Skill                          | How we measure                                                                                                            | Tier | Status                                |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------- |
-| Kill participation / presence  | KP vs team kills                                                                                                          | 1    | ✅ (v1a)                              |
-| Space creation                 | share of enemy attention (deaths/TPs drawn) while allies farm — the "WK +4 IMP" gap                                       | 3    | 🔴                                    |
-| Vision contribution            | obs wards per 10 min (supports); sentries named in the evidence since SPEC-0025 — 71% of ward events                      | 1    | ✅ (v1a)                              |
-| Ward quality/uptime            | longest stretch with no team observer alive, from `wards[].time` (cached); heatmaps still need positions                  | 2–3  | ✅ SPEC-0025 / 🔴 heatmap             |
-| Dewarding                      | sentries placed and when (`wards[].type == 1`, cached, encoding verified) + `wardDestruction` for the kill half           | 2    | ✅ half SPEC-0025 / 🟡 half SPEC-0022 |
-| Smoke ganks                    | smokes bought (`purchase_log`) → kills inside the window after                                                            | 2    | 🟡                                    |
-| Teamfight cohesion             | joined fights vs solo deaths during allied fights (`teamfights` participation)                                            | 2    | 🟡                                    |
-| Initiation & follow-up         | who opens fights / joined-together share from `teamfights`; initiation _quality_ needs positions                          | 2–3  | 🟡 / 🔴 quiz                          |
-| Buyback discipline             | `buybackCount` — no vendor field verified anywhere                                                                        | 1–2  | 🟡                                    |
-| Драфтинг (draft understanding) | pick/ban education + composition audit — skill `draft-trainer` (Phase 1 slice 5); post-match "what the draft was missing" | —    | planned                               |
+| Skill                          | How we measure                                                                                                                                                | Tier | Status                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------ |
+| Kill participation / presence  | KP vs team kills                                                                                                                                              | 1    | ✅ (v1a)                                         |
+| Space creation                 | solo-lane pressure runs: post-laning lane hold alone + living-enemy seconds in that lane + allied cs meanwhile (TPs drawn stay unmeasurable — no TP-use data) | 3    | 🟢 SPEC-0030 (covered playback; mirror deferred) |
+| Vision contribution            | obs wards per 10 min (supports); sentries named in the evidence since SPEC-0025 — 71% of ward events                                                          | 1    | ✅ (v1a)                                         |
+| Ward quality/uptime            | longest stretch with no team observer alive, from `wards[].time` (cached); heatmaps still need positions                                                      | 2–3  | ✅ SPEC-0025 / 🔴 heatmap                        |
+| Dewarding                      | sentries placed and when (`wards[].type == 1`, cached, encoding verified) + `wardDestruction` for the kill half                                               | 2    | ✅ half SPEC-0025 / 🟡 half SPEC-0022            |
+| Smoke ganks                    | smokes bought (`purchase_log`) → kills inside the window after                                                                                                | 2    | 🟡                                               |
+| Teamfight cohesion             | joined fights vs solo deaths during allied fights (`teamfights` participation)                                                                                | 2    | 🟡                                               |
+| Initiation & follow-up         | who opens fights / joined-together share from `teamfights`; initiation _quality_ needs positions                                                              | 2–3  | 🟡 / 🔴 quiz                                     |
+| Buyback discipline             | `buybackCount` — no vendor field verified anywhere                                                                                                            | 1–2  | 🟡                                               |
+| Драфтинг (draft understanding) | pick/ban education + composition audit — skill `draft-trainer` (Phase 1 slice 5); post-match "what the draft was missing"                                     | —    | planned                                          |
 
 **Що ми свідомо НЕ міряємо:** communication/voice, "attitude", flame — no data
 source exists and pretending otherwise would be exactly the confidently-wrong
@@ -166,6 +166,11 @@ it's the natural onboarding funnel before match analysis has anything to say.
 4. **Space creation is the flagship 🔴** — it's exactly the founder's WK
    case (eval/cases/8879735392.md): the metric IMP can't see. When the
    parser lands, this detector is the product's differentiation proof.
+   _[delivered 2026-08-01 without the parser: SPEC-0030 ships it as a
+   positional strength on captured playback (34.4% of covered reports; the
+   WK case fires twice — Ursa held on bottom, Pudge+Shadow Shaman on top),
+   and it ranks first among strengths by founder decision. The parser
+   would widen coverage, not the definition.]_
 5. **Новачковий трек** — section 6 sequenced into a "перші 100 годин"
    curriculum: quiz-first onboarding, знання-гри cards unlocking laning
    drills, detectors reused with beginner thresholds. This is the
