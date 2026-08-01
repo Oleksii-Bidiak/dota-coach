@@ -1,4 +1,4 @@
-import type { Report } from "@dotacoach/core";
+import type { StoredReportPayload } from "./reportStore";
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 
 import type { createDb } from "../db";
@@ -13,9 +13,10 @@ export function createPostgresReportStore(
     id: row.id,
     steamAccountId: row.steamAccountId,
     matchId: row.matchId,
-    // jsonb round-trips as `unknown`; the row was written from a Report and is
-    // served back verbatim (persistence must not reshape what the user saw).
-    report: row.report as Report,
+    // jsonb round-trips as `unknown`; the row was written from a report payload
+    // (legacy rendered or SPEC-0031 structured) and is served back verbatim —
+    // persistence must not reshape it; RENDERING happens in the service.
+    report: row.report as StoredReportPayload,
     createdAt: row.createdAt,
   });
 

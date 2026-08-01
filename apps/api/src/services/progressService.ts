@@ -16,6 +16,7 @@ import {
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
 
+import { storedFocusView } from "../reports/reportStore";
 import type { ReportDeps } from "./deps";
 import { enrichFacts, ingestHistory, readHistoryFacts } from "./history";
 
@@ -227,8 +228,12 @@ export async function trackLatestFocus(
     steamAccountId,
     options.beforeMatchId,
   );
-  const focus = previous?.report.focus;
-  if (previous === undefined || focus === undefined) return undefined;
+  // SPEC-0031: a structured row's focus renders its text here, in the
+  // locale that SET it (see storedFocusView).
+  const view = previous === undefined ? undefined : storedFocusView(previous.report);
+  const focus = view?.focus;
+  if (previous === undefined || focus === undefined || view === undefined)
+    return undefined;
 
   const history =
     options.history ?? (await loadProgressHistory(deps, steamAccountId));
@@ -256,7 +261,7 @@ export async function trackLatestFocus(
     focus,
     { afterMatchId: previous.matchId },
     facts,
-    previous.report.locale ?? "en",
+    view.locale,
   );
 }
 

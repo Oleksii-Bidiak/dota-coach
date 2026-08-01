@@ -1,12 +1,54 @@
-import type { Report } from "@dotacoach/core";
+import {
+  isStructuredReport,
+  renderRef,
+  type GameFocus,
+  type Locale,
+  type Report,
+  type StructuredReport,
+} from "@dotacoach/core";
 
-/** One served report, exactly as the user saw it. */
+/**
+ * A stored payload: legacy rows hold the rendered `Report` verbatim; rows
+ * written since SPEC-0031 hold the structured shape and are rendered at
+ * serve time in the requested locale.
+ */
+export type StoredReportPayload = Report | StructuredReport;
+
+/** One served report row. */
 export interface StoredReport {
   id: string;
   steamAccountId: number;
   matchId: number;
-  report: Report;
+  report: StoredReportPayload;
   createdAt: Date;
+}
+
+/**
+ * The focus (and the locale that set it) of a stored payload, whichever
+ * shape it is — the one read progress tracking is allowed (SPEC-0031): a
+ * structured focus renders its text in the GENERATION locale, because the
+ * follow-through quotes the goal the user was actually shown (SPEC-0007).
+ */
+export function storedFocusView(payload: StoredReportPayload): {
+  focus: GameFocus | undefined;
+  locale: Locale;
+} {
+  if (isStructuredReport(payload)) {
+    return {
+      locale: payload.generatedLocale,
+      focus:
+        payload.focus === undefined
+          ? undefined
+          : {
+              text: renderRef(payload.generatedLocale, payload.focus.text),
+              metricId: payload.focus.metricId,
+              comparator: payload.focus.comparator,
+              target: payload.focus.target,
+              insightId: payload.focus.insightId,
+            },
+    };
+  }
+  return { focus: payload.focus, locale: payload.locale ?? "en" };
 }
 
 /**
@@ -24,7 +66,7 @@ export interface ReportStore {
   insert(
     steamAccountId: number,
     matchId: number,
-    report: Report,
+    report: StoredReportPayload,
   ): Promise<StoredReport>;
   /**
    * The report whose focus is the one currently being tracked: the one for the

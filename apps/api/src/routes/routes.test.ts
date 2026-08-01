@@ -1,3 +1,4 @@
+import type { Report } from "@dotacoach/core";
 import type {
   CoachInsight,
   LlmCoach,
@@ -8,6 +9,7 @@ import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { createMemorySessionStore } from "../auth/sessionStore";
+import { createMemoryReportStore } from "../reports/reportStore";
 import { buildApp } from "../app";
 import {
   benchmarkPayload,
@@ -335,7 +337,7 @@ describe("POST /api/reports", () => {
     );
   });
 
-  it("defaults new reports to Ukrainian and honors an explicit locale (SPEC-0007)", async () => {
+  it("defaults new reports to Ukrainian, and a stored row re-renders in the requested locale (SPEC-0007 + SPEC-0031)", async () => {
     const { app } = makeApp();
     const ukResponse = await post(app, {
       steamAccountId: STEAM_ID,
@@ -345,15 +347,23 @@ describe("POST /api/reports", () => {
     expect(uk.locale).toBe("uk");
     expect(uk.narrative).toContain("Головне спостереження:");
 
-    // A stored report is served as-is — requesting en does NOT translate it.
+    // SPEC-0031: the stored STRUCTURED row renders in the requested locale
+    // — no regeneration, no LLM call, same facts in the other language.
+    // (Pre-SPEC-0031 this served the uk row as-is; ADR-0011 removed that
+    // edge for new rows.)
     const storedResponse = await post(app, {
       steamAccountId: STEAM_ID,
       matchId: MATCH_ID,
       locale: "en",
     });
-    expect(storedResponse.json().report.locale).toBe("uk");
+    const storedEn = storedResponse.json().report;
+    expect(storedEn.locale).toBe("en");
+    expect(storedEn.narrative).toContain("The biggest observation:");
+    expect(storedEn.insights.map((i: { id: string }) => i.id)).toEqual(
+      uk.insights.map((i: { id: string }) => i.id),
+    );
 
-    // regenerate is the way to get the other language (a NEW stored row).
+    // regenerate still exists — it makes a NEW stored row.
     const enResponse = await post(app, {
       steamAccountId: STEAM_ID,
       matchId: MATCH_ID,
@@ -363,6 +373,36 @@ describe("POST /api/reports", () => {
     const en = enResponse.json().report;
     expect(en.locale).toBe("en");
     expect(en.narrative).toContain("The biggest observation:");
+  });
+
+  it("serves a pre-SPEC-0031 legacy rendered row as-is, whatever locale is asked", async () => {
+    const reports = createMemoryReportStore();
+    const legacy: Report = {
+      matchId: MATCH_ID,
+      role: "pos1",
+      bracket: "legend",
+      locale: "uk",
+      narrative: "Легасі-наратив.",
+      narrativeSource: "template",
+      insights: [],
+    };
+    await reports.insert(STEAM_ID, MATCH_ID, legacy);
+    const app = buildApp({
+      sessions,
+      deps: { dotaClient: fakeClient(), cache: createMemoryVendorCache() },
+      reports,
+    });
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/reports",
+      payload: { steamAccountId: STEAM_ID, matchId: MATCH_ID, locale: "en" },
+      headers: await authHeaders(),
+    });
+    expect(response.statusCode).toBe(200);
+    // A legacy row has no refs to render from — it is what the user saw,
+    // served verbatim; regenerate remains its path to the other language.
+    expect(response.json().report.locale).toBe("uk");
+    expect(response.json().report.narrative).toBe("Легасі-наратив.");
   });
 
   it("fetches the match once and serves the immutable cache afterwards", async () => {

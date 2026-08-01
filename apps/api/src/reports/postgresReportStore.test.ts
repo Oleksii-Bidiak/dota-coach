@@ -51,7 +51,7 @@ describe.skipIf(databaseUrl === undefined)("createPostgresReportStore", () => {
     await store.insert(STEAM_ID, 100, makeReport({ narrative: "second" }));
 
     const latest = await store.getLatestForMatch(STEAM_ID, 100);
-    expect(latest?.report.narrative).toBe("second");
+    expect((latest?.report as Report).narrative).toBe("second");
     expect(latest?.matchId).toBe(100);
   });
 

@@ -92,8 +92,8 @@ function triggerOf(
     { enemyHeroIds, role },
     PROBE_CARDS,
   );
-  if (lesson?.action.startsWith(PROBE_MARKER) !== true) return undefined;
-  const [, id, tag] = lesson.action.split(":");
+  if (lesson?.action.text.startsWith(PROBE_MARKER) !== true) return undefined;
+  const [, id, tag] = lesson.action.text.split(":");
   return { heroId: Number(id), tag: tag as ContextTag };
 }
 

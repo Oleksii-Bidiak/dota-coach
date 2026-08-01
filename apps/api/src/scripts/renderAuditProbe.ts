@@ -18,6 +18,13 @@ import { createDb } from "../db";
 import { corpusLabels, matches, matchPlayback } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
+import {
+  canonicalJson,
+  renderStructuredReport,
+  stripRenderRefs,
+  structureReport,
+} from "@dotacoach/core";
+
 import { composeReport, ReportRequestError } from "../services/reportService";
 
 /**
@@ -155,6 +162,7 @@ try {
   let skipped = 0;
   let structuralMismatches = 0;
   let nonDeterministic = 0;
+  let roundTripMismatches = 0;
   const mismatchExamples: string[] = [];
 
   for (const row of rows) {
@@ -190,6 +198,14 @@ try {
       composed += 1;
 
       if (JSON.stringify(uk1) !== JSON.stringify(uk2)) nonDeterministic += 1;
+      // SPEC-0031 corpus-wide equality gate: the structured round-trip must
+      // reproduce the served report exactly.
+      if (
+        canonicalJson(renderStructuredReport(structureReport(uk1), "uk")) !==
+        canonicalJson(stripRenderRefs(uk1))
+      ) {
+        roundTripMismatches += 1;
+      }
       if (JSON.stringify(skeleton(uk1)) !== JSON.stringify(skeleton(en))) {
         structuralMismatches += 1;
         if (mismatchExamples.length < 3) {
@@ -222,6 +238,9 @@ try {
   );
   console.log(
     `\nstructure locale-invariant:  ${structuralMismatches === 0 ? "YES — every skeleton identical across uk/en" : `NO — ${structuralMismatches}/${composed} differ (e.g. ${mismatchExamples.join(", ")})`}`,
+  );
+  console.log(
+    `structured round-trip:       ${roundTripMismatches === 0 ? "YES — render(structure(r)) canonical-identical on every report" : `NO — ${roundTripMismatches}/${composed} mismatch`}`,
   );
   console.log(
     `template byte-determinism:   ${nonDeterministic === 0 ? "YES — every uk double-compose byte-identical" : `NO — ${nonDeterministic}/${composed} differ`}`,

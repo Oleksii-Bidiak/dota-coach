@@ -27,6 +27,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  stripRenderRefs,
   bracketPairUp,
   formatMatchClock,
   type LlmCoach,
@@ -255,10 +256,13 @@ async function runCase(
     },
   });
 
-  const hard = runHardChecks(report, match.durationSeconds);
+  // SPEC-0031: refs are persistence plumbing — the judged/checked shape is
+  // the SERVED one, byte-identical to the pre-refactor report.
+  const served = stripRenderRefs(report);
+  const hard = runHardChecks(served, match.durationSeconds);
   const expectationFailures = [
     ...gateViolations,
-    ...checkExpectations(c, report),
+    ...checkExpectations(c, served),
   ];
   if (expectationFailures.length > 0) {
     hard.failures.push(...expectationFailures);
@@ -271,8 +275,8 @@ async function runCase(
   if (judge !== undefined) {
     const verdict = await judgeReport(
       judge,
-      report,
-      buildMatchContext(raw, c, report),
+      served,
+      buildMatchContext(raw, c, served),
     );
     judgeScores = verdict.scores;
     judgeNote = verdict.overallNote;

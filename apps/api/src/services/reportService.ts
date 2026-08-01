@@ -2,8 +2,12 @@ import {
   analyzeMatch,
   attachPlayerStory,
   bracketPairUp,
+  isStructuredReport,
   narratableInsights,
+  renderStructuredReport,
   sanitizeReportLessons,
+  stripRenderRefs,
+  structureReport,
   verifyNarrativeGrounded,
   type Bracket,
   type HeroBenchmark,
@@ -133,7 +137,18 @@ export async function generateReport(
       steamAccountId,
       matchId,
     );
-    if (stored !== undefined) return { report: stored.report, stored: true };
+    if (stored !== undefined) {
+      // SPEC-0031: a structured row renders in the REQUESTED locale — the
+      // wrong-language edge is gone for new reports, 0 LLM calls. Legacy
+      // rendered rows are served exactly as they were shown (regenerate
+      // remains their path to the other language).
+      return {
+        report: isStructuredReport(stored.report)
+          ? renderStructuredReport(stored.report, options.locale ?? "en")
+          : stored.report,
+        stored: true,
+      };
+    }
   }
 
   let raw = await deps.cache.getMatch(matchId);
@@ -169,8 +184,11 @@ export async function generateReport(
       options.locale ?? "en",
     ),
   };
-  const stored = await deps.reports.insert(steamAccountId, matchId, served);
-  return { report: stored.report, stored: false };
+  // SPEC-0031: persistence stores the STRUCTURE (refs, numbers, frozen LLM
+  // prose); the outward report is the rendered one, refs stripped so the
+  // served shape is unchanged from before the refactor.
+  await deps.reports.insert(steamAccountId, matchId, structureReport(served));
+  return { report: stripRenderRefs(served), stored: false };
 }
 
 /**
