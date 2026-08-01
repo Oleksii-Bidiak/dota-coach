@@ -137,7 +137,9 @@ Prioritised additions (pick by user feedback):
   with zero allied observers alive and a cross-map killer approach — as the
   first assertive tier-3 detector, on captured playback instead of replays;
   SPEC-0029 (2026-08-01, wave 10) adds rotation deaths (the killer's measured
-  lane dwell → departure → arrival) with named map regions._
+  lane dwell → departure → arrival) with named map regions; SPEC-0030
+  (2026-08-01, wave 11) adds space-creation pressure runs — the flagship
+  positional strength SKILL-CATALOG §5 named, delivered without the parser._
 - **Decision quizzes:** ~~freeze-frames from the user's own matches ("what
   now?")~~ — shipped early as SPEC-0021 **decision freeze-frames**
   (2026-07-31, wave 8 of the tier-3 pivot): reveal-only «де були вороги?»

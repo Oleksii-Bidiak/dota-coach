@@ -199,7 +199,7 @@ gold, count of allies whose majority region is a DIFFERENT lane.
       16.0%, rot-death 36.6%, freeze-frames 77.9% all unchanged.
 - [x] `pnpm eval` — PASS, 12/12 hard ok, judge signal 3.57 (within the
       measured ±1.5/case noise of wave 10's 3.69).
-- [x] `pnpm lint && pnpm test` green (546 core tests, workspace green).
+- [x] `pnpm lint && pnpm test` green (547 core tests, workspace green).
 
 ## Fair-play check
 

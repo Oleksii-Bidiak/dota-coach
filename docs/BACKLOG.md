@@ -51,10 +51,10 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       measurably meaningless gate. Implementation is the [filler] item in P2
       ("shuffled-null gate"); the 2026-07-29 sweep evidence lives in the
       Done entry of that date.
-- [ ] **Walkthroughs: SPEC-0021 + SPEC-0028 + SPEC-0029** (waves 8–10) —
-      5+5+5 questions in `docs/QUIZZES.md`, awaiting the founder in one
-      sitting. Re-explain candidate carried over from the 0027 protocol:
-      чому гарантія сортування живе в мапері.
+- [ ] **Walkthroughs: SPEC-0021 + SPEC-0028 + SPEC-0029 + SPEC-0030**
+      (waves 8–11) — 5+5+5+5 questions in `docs/QUIZZES.md`, awaiting the
+      founder in one sitting. Re-explain candidate carried over from the
+      0027 protocol: чому гарантія сортування живе в мапері.
 - [ ] **ADR-0013 friends-checkpoint is now OPEN (2026-07-31):** the named
       condition — "the first dead-map-death 'why' reports exist" — is met
       (SPEC-0028 fires on 21 corpus reports and on golden 8865035960).
@@ -63,7 +63,10 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       for" before more tier-3 buildout. Founder's call whether and when;
       recorded as available, not scheduled (he rejected "external eyes
       first", ADR-0013). _Wave 10 strengthens the material: 48 covered
-      reports now also carry a rotation-death «why» (2026-08-01)._
+      reports now also carry a rotation-death «why» (2026-08-01). Wave 11
+      again: 45 covered reports now lead with a positional strength IMP
+      cannot see — the exact differentiation claim a friend would be
+      judging (2026-08-01)._
 - [x] **Walkthrough queue (previous batch):** SPEC-0026 + SPEC-0027 — both
       accepted via walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`;
       re-explain candidates noted there).
@@ -118,7 +121,7 @@ specific file:
 | 8    | SPEC-0021 decision freeze-frames ✅                                        | —                          |
 | 9    | SPEC-0028 dead-map-death detector — first assertive tier-3 ✅              | —                          |
 | 10   | SPEC-0029 rotation-death + map regions ✅                                  | —                          |
-| 11   | space creation (the WK case — its playback is captured)                    | —                          |
+| 11   | SPEC-0030 space creation (the WK case fires twice) ✅                      | —                          |
 | 12   | player's story                                                             | —                          |
 | 13   | structured findings — `develop` alone, nothing else in flight              | —                          |
 
@@ -304,6 +307,46 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Wave 11 — SPEC-0030 space creation (solo-lane pressure runs)**
+      (`bdd8c3f` probe, `9ebc36f` spec, `7cff2fe` implementation, `71a3888`
+      review fixes; written+approved+implemented same day) — 2026-08-01,
+      the FIRST positional strength and the catalog's flagship 🔴 delivered
+      without the parser: after the laning stage the player alone held a
+      lane (dwell ≥60 s, nearest living ally ≥20 for ≥80% of it) while
+      living enemies spent ≥45 s in that same lane and the team farmed
+      elsewhere. Fires on **45 = 34.4% of the 131 playback-covered
+      reports**; the WK case 8879735392 fires twice with exactly the
+      founder's split-push story (Ursa held on bottom at 100% enemy half;
+      Pudge + Shadow Shaman held on top at minute 29). **Coaching-rate
+      unchanged at 23.4%** (372/1591, measured twice) — by design: a
+      strength is not a coaching source and its line is never merged
+      (wave-8 rule); dead-map 16.0%, rot-death 36.6%, freeze-frames 77.9%
+      all unchanged. Probe verdicts worth remembering: the proximity
+      candidate REJECTED with numbers (57.7% of its windows are the laning
+      dual-lane — the assignment, not a decision; the WK split-push never
+      fired because the answer to a push arrives in the LANE, not within
+      16 units of the pusher); `csEvents` semantics SETTLED over 255,537
+      events (attacker = owner heroId in 100.0%, event at the owner ≤10
+      units in 99.7% — the SPEC-0027 ban lifted for everything but
+      `npcId`), unlocking «команда тим часом зняла N кріпів (~X голди)» as
+      evidence; the dead-mask measured (the stream pauses on death but 25%
+      of deaths keep sampling at the corpse → a run with an interior death
+      is excluded whole); only 38.1% of named responders ARRIVE after the
+      hold starts, so the copy defaults to «провів там же» and reserves
+      «прийшов» for the per-responder arrival fact. Founder decisions: D1
+      died runs excluded (a died run is no strength; the death belongs to
+      dead-map/rotation-death), D2 dwell≥60/enemySec≥45, D3 half-aware
+      copy (пушив на ворожій половині / сам тримав свою лінію), D4 mirror
+      «подарований простір» deferred (16.8% measured) — plus a fifth,
+      mid-implementation: **the positional strength ranks FIRST among
+      strengths** (measured: 8/131 covered reports had the run trimmed by
+      bench strengths under the 2-strength budget; after the reorder all
+      45 reach the report and the narrative leads with it — a stat
+      Dotabuff shows for free never outranks what only positions can see).
+      Golden: 4/9 captures fire, finder ≡ probe on the first run. Both
+      reviewers passed (fix-then-ship: jungle-ally branch test, en lane
+      helper; docs-sync drifts closed in this commit). Eval PASS 12/12,
+      judge signal 3.57.
 - [x] **Wave 10 — SPEC-0029 rotation-death + map regions** (`0a1aba7` probe,
       `bbfd10a` spec, `6af99bb` implementation; written+approved+implemented
       same day) — 2026-08-01, the second assertive tier-3 detector and the
