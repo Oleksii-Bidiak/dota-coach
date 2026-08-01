@@ -273,6 +273,19 @@ const enRegionAt = (region: MapRegion, viewerIsRadiant: boolean): string => {
   }
 };
 
+/** en lane name («the top lane», «mid») — lanes have no side to resolve,
+ * so unlike `enRegionFrom` no viewer flag has to be faked. */
+const enLaneName = (lane: LaneRegion): string => {
+  switch (lane) {
+    case "top":
+      return "the top lane";
+    case "mid":
+      return "mid";
+    case "bottom":
+      return "the bottom lane";
+  }
+};
+
 const en: DetectorMessages = {
   deathlessLaningTitle: "Deathless laning phase",
   deathlessLaningEvidence: "No deaths before 10:00.",
@@ -411,8 +424,8 @@ const en: DetectorMessages = {
   ) =>
     `${startClock}–${endClock}: you ` +
     (pushingIn
-      ? `pushed ${enRegionFrom(lane, true)} on the enemy half`
-      : `held ${enRegionFrom(lane, true)} alone`) +
+      ? `pushed ${enLaneName(lane)} on the enemy half`
+      : `held ${enLaneName(lane)} alone`) +
     ` for ${dwellSeconds} s — ` +
     (responders.length === 0
       ? `enemy heroes spent ${enemySeconds} s there in total`

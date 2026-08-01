@@ -179,6 +179,17 @@ describe("findSpaceCreationRuns", () => {
     );
   });
 
+  it("counts neither a jungle-camping ally nor a dead one as in another lane", () => {
+    const p = playback();
+    // Hero 3 parks in the radiant jungle (150,100) — 21.2 units away, so the
+    // viewer stays solo; hero 4 is dead for the whole run (no sample after
+    // the death), so it has no majority region at all.
+    p.players[2] = player(3, true, [[0, 150, 100]]);
+    const found = find({ playback: p, playerDeaths: deaths({ 4: [580] }) });
+    expect(found).toHaveLength(1);
+    expect(found[0]!.alliesInOtherLanes).toBe(2);
+  });
+
   it("is silent when an ally shadows the viewer (not solo)", () => {
     const p = playback();
     p.players[1] = player(2, true, [[0, 166, 86]], { csEvents: [] });
