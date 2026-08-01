@@ -160,7 +160,6 @@ describe("App — the matches query", () => {
     signedIn();
     renderWithProviders(<App />);
 
-
     const alerts = await screen.findAllByRole("alert");
     expect(alerts.some((a) => a.textContent === "Профіль закритий")).toBe(true);
     expect(screen.queryByRole("region", { name: "Вибір матчу" })).toBeNull();
@@ -173,7 +172,6 @@ describe("App — the matches query", () => {
     );
     signedIn();
     renderWithProviders(<App />);
-
 
     const alerts = await screen.findAllByRole("alert");
     const texts = alerts.map((a) => a.textContent);
@@ -231,7 +229,6 @@ describe("App — the progress query", () => {
     );
     signedIn();
     renderWithProviders(<App />);
-
 
     const section = await screen.findByRole("region", { name: "Прогрес" });
     await waitFor(() => {
@@ -321,7 +318,6 @@ describe("App — accessibility", () => {
     signedIn();
     renderWithProviders(<App />);
 
-
     // A silent spinner is a blank screen to a screen-reader user. Several
     // queries start together now that a session is present at mount, so pick
     // the one being asserted rather than assuming it is alone.
@@ -384,6 +380,49 @@ describe("App — the locale toggle", () => {
         1088267496,
         8879735392,
         "en",
+        undefined,
+      );
+    });
+  });
+});
+
+describe("App — the player's story (SPEC-0018)", () => {
+  it("snapshots the story at match pick and sends it with the request", async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderWithProviders(<App />);
+
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
+    await user.type(
+      screen.getByLabelText("Як тобі ця гра? (не обов'язково)"),
+      "Певно, слабший суперник.",
+    );
+    await user.click(within(picker).getAllByRole("button")[0]!);
+
+    await waitFor(() => {
+      expect(api.requestReport).toHaveBeenLastCalledWith(
+        1088267496,
+        8879735392,
+        "uk",
+        "Певно, слабший суперник.",
+      );
+    });
+  });
+
+  it("sends no story when the field was left empty", async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderWithProviders(<App />);
+
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
+    await user.click(within(picker).getAllByRole("button")[0]!);
+
+    await waitFor(() => {
+      expect(api.requestReport).toHaveBeenLastCalledWith(
+        1088267496,
+        8879735392,
+        "uk",
+        undefined,
       );
     });
   });

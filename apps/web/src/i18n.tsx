@@ -25,6 +25,10 @@ export interface UiStrings {
   errorFallback: string;
   loadingMatches: string;
   pickMatch: string;
+  /** SPEC-0018: the optional self-assessment captured with the match pick. */
+  storyLabel: string;
+  storyPlaceholder: string;
+  storyBlockHeading: string;
   analyzingMatch: string;
   progressHeading: string;
   progressLoading: string;
@@ -156,6 +160,10 @@ const en: UiStrings = {
   errorFallback: "Something went wrong — is the API running?",
   loadingMatches: "Loading matches…",
   pickMatch: "Pick a ranked match",
+  storyLabel: "How did this game feel? (optional)",
+  storyPlaceholder:
+    "In your own words — why did the game go the way it did? The report will answer with numbers.",
+  storyBlockHeading: "Your read on the game",
   analyzingMatch: "Analyzing the match…",
   progressHeading: "Progress",
   progressLoading: "Looking at your recent games…",
@@ -296,6 +304,10 @@ const uk: UiStrings = {
   errorFallback: "Щось пішло не так — чи запущений API?",
   loadingMatches: "Завантажую матчі…",
   pickMatch: "Вибери ранкед-матч",
+  storyLabel: "Як тобі ця гра? (не обов'язково)",
+  storyPlaceholder:
+    "Своїми словами — чому гра пішла чи не пішла? Звіт відповість цифрами.",
+  storyBlockHeading: "Твоя версія гри",
   analyzingMatch: "Аналізую матч…",
   progressHeading: "Прогрес",
   progressLoading: "Дивлюсь на твої останні ігри…",

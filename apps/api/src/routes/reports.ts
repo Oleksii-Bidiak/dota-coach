@@ -1,3 +1,4 @@
+import { PLAYER_STORY_MAX_CHARS } from "@dotacoach/core";
 import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 
@@ -21,6 +22,17 @@ const bodySchema = z.object({
    * switches its language.
    */
   locale: localeSchema.optional(),
+  /**
+   * The player's own account of the match (SPEC-0018) — optional free text,
+   * capped; blank collapses to absent. Used only when a report is actually
+   * generated (a stored report is served as-is).
+   */
+  playerStory: z
+    .string()
+    .trim()
+    .max(PLAYER_STORY_MAX_CHARS)
+    .optional()
+    .transform((story) => (story === "" ? undefined : story)),
 });
 
 export function registerReportRoutes(
@@ -41,7 +53,11 @@ export function registerReportRoutes(
         { ...deps, warn: (message) => request.log.warn(message) },
         body.steamAccountId,
         body.matchId,
-        { regenerate: body.regenerate, locale: body.locale ?? DEFAULT_LOCALE },
+        {
+          regenerate: body.regenerate,
+          locale: body.locale ?? DEFAULT_LOCALE,
+          playerStory: body.playerStory,
+        },
       );
       await recordEvent(
         events,
@@ -54,6 +70,9 @@ export function registerReportRoutes(
             locale: report.locale ?? "en",
             hasFocus: report.focus !== undefined,
             narrativeSource: report.narrativeSource,
+            // SPEC-0018: whether the SERVED report carries a story (a stored
+            // report keeps the one it was generated with).
+            hasStory: report.playerStory !== undefined,
           },
         },
         (message) => request.log.warn(message),

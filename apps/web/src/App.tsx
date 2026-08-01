@@ -1,3 +1,4 @@
+import { PLAYER_STORY_MAX_CHARS } from "@dotacoach/core";
 import { Button, SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
@@ -90,6 +91,13 @@ function AppContent() {
   // mount would show the sign-in button to someone already signed in.
   const [session, setSession] = useState<Session | null>(currentSession);
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
+  // SPEC-0018: the optional self-assessment. The draft is live in the
+  // textarea; the SNAPSHOT is frozen at match-pick time so later typing
+  // never mutates an in-flight or cached report request.
+  const [storyDraft, setStoryDraft] = useState("");
+  const [storyForReport, setStoryForReport] = useState<string | undefined>(
+    undefined,
+  );
   // null = not requested; refresh increments run and forces a re-ingest.
   const [periodRun, setPeriodRun] = useState<{
     run: number;
@@ -145,7 +153,8 @@ function AppContent() {
   // match generates in the active language.
   const report = useQuery({
     queryKey: ["report", steamAccountId, selectedMatchId, locale],
-    queryFn: () => requestReport(steamAccountId!, selectedMatchId!, locale),
+    queryFn: () =>
+      requestReport(steamAccountId!, selectedMatchId!, locale, storyForReport),
     enabled: steamAccountId !== null && selectedMatchId !== null,
     retry: false,
   });
@@ -208,10 +217,25 @@ function AppContent() {
           className="flex flex-col gap-3"
         >
           <SectionHeading>{t.pickMatch}</SectionHeading>
+          <label className="flex flex-col gap-1 text-sm text-slate-300">
+            {t.storyLabel}
+            <textarea
+              value={storyDraft}
+              onChange={(event) => setStoryDraft(event.target.value)}
+              maxLength={PLAYER_STORY_MAX_CHARS}
+              rows={3}
+              placeholder={t.storyPlaceholder}
+              className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-100 placeholder:text-slate-500"
+            />
+          </label>
           <MatchList
             matches={matches.data}
             selectedMatchId={selectedMatchId}
-            onSelect={setSelectedMatchId}
+            onSelect={(matchId) => {
+              const story = storyDraft.trim();
+              setStoryForReport(story === "" ? undefined : story);
+              setSelectedMatchId(matchId);
+            }}
           />
         </section>
       )}

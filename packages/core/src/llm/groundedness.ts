@@ -4,6 +4,7 @@ import {
 } from "../analysis/lessonGate";
 import { formatMatchClock } from "../analysis/phases";
 import { findCausalConnective } from "../analysis/progress";
+import { analyzeMessages } from "../i18n/analyze";
 import type { NarrativeRequest } from "./coach";
 
 /**
@@ -100,7 +101,7 @@ export function verifyNarrativeGrounded(
   request: NarrativeRequest,
 ): GroundednessResult {
   const violations: GroundednessViolation[] = [];
-  const trimmed = narrative.trim();
+  const trimmed = stripStoryAcknowledgment(narrative.trim(), request);
 
   if (trimmed.length < MIN_NARRATIVE_CHARS) {
     violations.push({
@@ -183,6 +184,29 @@ export function verifyNarrativeGrounded(
   }
 
   return { grounded: violations.length === 0, violations };
+}
+
+/**
+ * SPEC-0018 D2: the deterministic acknowledgment that quotes the player's
+ * story is the ONE narrative sentence the gate must not scan — the quoted
+ * story's digits and phrases are the player's words, not the narrator's
+ * claims. Strictly byte-exact: only the catalog-built sentence for THIS
+ * request's story and locale is stripped, so any other text — including a
+ * paraphrased acknowledgment or an echoed story number elsewhere — is
+ * checked as always. The story's tokens are deliberately NEVER added to
+ * `allowedNumberTokens` (the trap SPEC-0018 was reserved for).
+ */
+function stripStoryAcknowledgment(
+  narrative: string,
+  request: NarrativeRequest,
+): string {
+  const story = request.playerStory?.trim();
+  if (story === undefined || story.length === 0) return narrative;
+  const acknowledgment =
+    analyzeMessages[request.locale ?? "en"].storyAcknowledgment(story);
+  return narrative.startsWith(acknowledgment)
+    ? narrative.slice(acknowledgment.length).trim()
+    : narrative;
 }
 
 /**

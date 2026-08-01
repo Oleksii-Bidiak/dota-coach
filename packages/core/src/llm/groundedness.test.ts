@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CoachInsight } from "../domain/report";
+import { analyzeMessages } from "../i18n/analyze";
 import type { NarrativeRequest } from "./coach";
 import { verifyNarrativeGrounded } from "./groundedness";
 
@@ -406,5 +407,52 @@ describe("SPEC-0007 — the gate is bilingual", () => {
     expect(result.violations.some((v) => v.kind === "ungrounded-number")).toBe(
       true,
     );
+  });
+});
+
+describe("player-story acknowledgment strip (SPEC-0018)", () => {
+  const STORY = "Мене вбили 8 разів через пінг, грай обережніше не виходило.";
+  const withStory = (overrides: Partial<NarrativeRequest> = {}) =>
+    request({ locale: "uk", playerStory: STORY, ...overrides });
+  const ack = analyzeMessages.uk.storyAcknowledgment(STORY);
+
+  it("passes a narrative whose ONLY story text is the byte-exact acknowledgment", () => {
+    // The quoted story carries a foreign number (8) and a banned phrase
+    // («грай обережніше») — both are the player's words, not the narrator's.
+    const result = verifyNarrativeGrounded(
+      `${ack} 58 last hits at 10:00 as pos3 — 9 deaths against 5.2.`,
+      withStory(),
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.grounded).toBe(true);
+  });
+
+  it("still rejects story numbers echoed OUTSIDE the acknowledgment — the reserved trap", () => {
+    const result = verifyNarrativeGrounded(
+      `${ack} You died 8 times, the data shows — with 58 last hits at 10:00 as pos3.`,
+      withStory(),
+    );
+    expect(result.grounded).toBe(false);
+    expect(
+      result.violations.some(
+        (v) => v.kind === "ungrounded-number" && v.detail.includes('"8"'),
+      ),
+    ).toBe(true);
+  });
+
+  it("does not strip a paraphrased acknowledgment — only the catalog's byte-exact sentence", () => {
+    const result = verifyNarrativeGrounded(
+      `Твоя версія: мене вбили 8 разів через пінг. 58 last hits at 10:00.`,
+      withStory(),
+    );
+    expect(result.grounded).toBe(false);
+  });
+
+  it("is inert without a story — the request stays byte-identical to today", () => {
+    const result = verifyNarrativeGrounded(
+      "58 last hits at 10:00 as pos3 — 9 deaths against 5.2.",
+      request(),
+    );
+    expect(result.grounded).toBe(true);
   });
 });

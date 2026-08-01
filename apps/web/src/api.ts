@@ -161,6 +161,7 @@ export async function requestReport(
   steamAccountId: number,
   matchId: number,
   locale: Locale,
+  playerStory?: string,
 ): Promise<Report> {
   const data = await authedRequest<{ report: Report }>(
     steamAccountId,
@@ -168,7 +169,16 @@ export async function requestReport(
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ steamAccountId, matchId, locale }),
+      body: JSON.stringify({
+        steamAccountId,
+        matchId,
+        locale,
+        // SPEC-0018: only sent when the player wrote something — an absent
+        // story keeps the request byte-identical to before.
+        ...(playerStory === undefined || playerStory.trim() === ""
+          ? {}
+          : { playerStory: playerStory.trim() }),
+      }),
     },
   );
   return data.report;

@@ -267,6 +267,53 @@ describe("POST /api/reports", () => {
     expect(deaths?.lesson?.source).toBe("bracket-comparison");
   });
 
+  it("attaches the player's story: echoed verbatim, acknowledged, persisted (SPEC-0018)", async () => {
+    const { app } = makeApp();
+    const story = "Певно, слабший суперник.";
+    const first = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: story,
+    });
+    expect(first.statusCode).toBe(200);
+    const { report } = first.json();
+    expect(report.playerStory).toBe(story);
+    // The deterministic acknowledgment leads the narrative (D2), quoting
+    // the story verbatim — the narrator itself never saw it (D1).
+    expect(report.narrative.startsWith("Твоя версія гри:")).toBe(true);
+    expect(report.narrative).toContain(story);
+
+    // A re-view WITHOUT a story serves the STORED report — the story it was
+    // generated with replays (SPEC-0006 semantics).
+    const second = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+    });
+    expect(second.statusCode).toBe(200);
+    expect(second.json().report.playerStory).toBe(story);
+  });
+
+  it("rejects a story above the cap and collapses a blank one to absent", async () => {
+    const { app } = makeApp();
+    const over = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "х".repeat(501),
+    });
+    expect(over.statusCode).toBe(400);
+
+    const blank = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "   ",
+    });
+    expect(blank.statusCode).toBe(200);
+    expect(blank.json().report.playerStory).toBeUndefined();
+    expect(blank.json().report.narrative.startsWith("Твоя версія гри:")).toBe(
+      false,
+    );
+  });
+
   it("defaults new reports to Ukrainian and honors an explicit locale (SPEC-0007)", async () => {
     const { app } = makeApp();
     const ukResponse = await post(app, {

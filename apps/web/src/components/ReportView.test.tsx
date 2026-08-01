@@ -1,5 +1,5 @@
 import type { Report } from "@dotacoach/core";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ReportView } from "./ReportView";
@@ -105,5 +105,26 @@ describe("ReportView with nothing to report", () => {
     expect(
       screen.getByText(/не знайшлося нічого, що варто записати/),
     ).toBeInTheDocument();
+  });
+});
+
+describe("ReportView — the player's story block (SPEC-0018)", () => {
+  it("renders the story as the player's own labeled words", () => {
+    render(
+      <ReportView
+        report={{ ...report, playerStory: "Певно, слабший суперник." }}
+      />,
+    );
+    const block = screen.getByRole("complementary", {
+      name: "Твоя версія гри",
+    });
+    expect(within(block).getByText("Певно, слабший суперник.")).toBeDefined();
+  });
+
+  it("renders no story block when the report carries none", () => {
+    render(<ReportView report={report} />);
+    expect(
+      screen.queryByRole("complementary", { name: "Твоя версія гри" }),
+    ).toBeNull();
   });
 });

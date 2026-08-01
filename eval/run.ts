@@ -240,6 +240,10 @@ async function runCase(
     // EVAL_LOCALE=en runs a DIAGNOSTIC pass (judge language-sensitivity
     // measurements) — never the baseline.
     locale: process.env["EVAL_LOCALE"] === "en" ? "en" : "uk",
+    // SPEC-0018: the case's story enters the pipeline the way a user's
+    // would — acknowledged in the narrative, never seen by the narrator.
+    // Judged runs before this wave are not comparable.
+    playerStory: c.playerStory,
     llm,
     warn: (message) => console.warn(`  [warn] ${message}`),
     onLessonGateViolations: (violations) => {

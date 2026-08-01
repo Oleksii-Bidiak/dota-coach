@@ -1,7 +1,7 @@
 # Spec: Report engages the player's story
 
-- **Status:** approved 2026-08-01 in-chat (wave 12; probe
-  `eval/storyProbe.ts`, commit `b8e0ea4`): D1 narrator never sees the
+- **Status:** implemented 2026-08-01 (approved same day in-chat, wave 12;
+  probe `eval/storyProbe.ts`, commit `b8e0ea4`): D1 narrator never sees the
   story, D2 acknowledgment in the narrative + byte-exact gate strip, D3
   persisted inside the stored report, D4 cap 500 chars — all four as
   recommended
@@ -128,23 +128,28 @@ narrator + judge (noise ±1.5/case — direction, not decimals):
 
 ## Acceptance criteria (testable)
 
-- [ ] Core: acknowledgment builder both locales; gate strips the byte-exact
+- [x] Core: acknowledgment builder both locales; gate strips the byte-exact
       acknowledgment and still fails a narrative whose OTHER sentences echo
       story numbers (the «8 разів» regression test); story tokens never in
       `allowedNumberTokens`; absent story ⇒ byte-identical narrative and
-      request.
-- [ ] API route: story roundtrip (body → report.playerStory → stored row);
-      cap enforced with a 400; absent story unchanged behaviour;
-      `report_generated` carries `hasStory`.
-- [ ] Web: accessible-query test — the input is labeled, optional, its
-      value rides the report request, and the story block renders with the
-      report.
-- [ ] Eval: cases feed `playerStory` into `composeReport`; `pnpm eval`
-      passes hard checks (the strip keeps quoted stories out of the gate's
-      reach) and the judge delta vs 3.57 is stated in the Done entry.
-- [ ] `pnpm report:candidates` twice: coaching-rate unchanged at 23.4% —
-      corpus matches have no stories; the analyzer never sees stories.
-- [ ] `pnpm lint && pnpm test` green.
+      request. A paraphrased acknowledgment is NOT stripped (tested).
+- [x] API route: story roundtrip (body → report.playerStory → stored row,
+      replayed on a story-less re-view); cap enforced with a 400; blank
+      collapses to absent; `report_generated` carries `hasStory`; the
+      prompt builder stays blind to `request.playerStory` (tested).
+- [x] Web: accessible-query tests — labeled optional textarea, snapshot at
+      match pick rides the request, empty field sends nothing, the story
+      block renders as the player's own labeled words and is absent
+      otherwise.
+- [x] Eval: cases feed `playerStory` into `composeReport`; `pnpm eval`
+      PASS 12/12 hard ok over all 12 real stories (incl. the WK story's
+      digit) — judge signal 3.57, level with the wave-11 baseline; the
+      controlled 2-pass probe comparison (3.75 vs 3.53) remains the
+      engagement measurement.
+- [x] `pnpm report:candidates` twice: coaching-rate unchanged at 23.4%
+      (372/1591) — corpus matches have no stories; the analyzer never sees
+      stories.
+- [x] `pnpm lint && pnpm test` green (554 core / 240 api / 114 web).
 
 ## Fair-play check
 

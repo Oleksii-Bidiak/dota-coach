@@ -155,4 +155,13 @@ export interface Report {
    * THIS match. Absent when no earlier report carried a focus.
    */
   focusProgress?: FocusProgress;
+  /**
+   * The player's own account of the match, VERBATIM (SPEC-0018) — a
+   * hypothesis the report answers with numbers, never a finding: the
+   * analyzer and the narrator never see it, and its numbers are never
+   * whitelisted by the groundedness gate. Persisted with the report row so
+   * a re-view replays the context it was generated in (SPEC-0006), and so
+   * GDPR export/erasure inherit it with the row.
+   */
+  playerStory?: string;
 }

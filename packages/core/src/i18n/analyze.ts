@@ -29,6 +29,14 @@ export interface AnalyzeMessages {
   limitedDataEvidence: (gaps: string) => string;
   noGapsTitle: string;
   noGapsEvidence: string;
+  /**
+   * The SPEC-0018 acknowledgment: quotes the player's story VERBATIM and
+   * promises numbers, judging nothing. The groundedness gate strips the
+   * byte-exact output of this builder before scanning — change the wording
+   * here and the strip follows automatically; never re-phrase it anywhere
+   * else.
+   */
+  storyAcknowledgment: (story: string) => string;
 }
 
 const en: AnalyzeMessages = {
@@ -56,6 +64,8 @@ const en: AnalyzeMessages = {
   noGapsTitle: "Full data for this match",
   noGapsEvidence:
     "Every tracked metric was available from the data source for this match.",
+  storyAcknowledgment: (story) =>
+    `Your read on this game: "${story}" — below is what the numbers show.`,
 };
 
 const uk: AnalyzeMessages = {
@@ -79,6 +89,8 @@ const uk: AnalyzeMessages = {
     `Джерело даних не віддало для цього матчу: ${gaps}.`,
   noGapsTitle: "Повні дані по цьому матчу",
   noGapsEvidence: "Джерело даних віддало всі відстежувані метрики цього матчу.",
+  storyAcknowledgment: (story) =>
+    `Твоя версія гри: „${story}“ — нижче те, що показують цифри цього матчу.`,
 };
 
 export const analyzeMessages: Record<Locale, AnalyzeMessages> = { en, uk };

@@ -24,6 +24,14 @@ export interface NarrativeRequest {
    * focus.text. Absent when the report has no measurable target (SPEC-0003).
    */
   focus?: GameFocus;
+  /**
+   * The player's story, for the GATE only (SPEC-0018 D1): the groundedness
+   * gate strips the byte-exact acknowledgment sentence built from it before
+   * scanning. Prompt builders MUST ignore this field — a hypothesis the
+   * model cannot see is one it cannot verdict — and the story's numbers are
+   * never whitelisted.
+   */
+  playerStory?: string;
 }
 
 /**

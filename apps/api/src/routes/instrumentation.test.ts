@@ -206,13 +206,16 @@ describe("event logging (SPEC-0008)", () => {
         locale: report.locale ?? "en",
         hasFocus: report.focus !== undefined,
         narrativeSource: report.narrativeSource,
+        // SPEC-0018: no story was sent, and the served report carries none.
+        hasStory: false,
       },
       expect.objectContaining({ matchId: MATCH_ID, stored: true }),
     ]);
   });
 
   it("still answers 200 when the event insert fails (fire-and-forget)", async () => {
-    const app = buildApp({ sessions,
+    const app = buildApp({
+      sessions,
       deps: { dotaClient: fakeClient(), cache: createMemoryVendorCache() },
       events: {
         record: () => Promise.reject(new Error("events table missing")),
@@ -307,7 +310,8 @@ describe("POST /api/feedback (SPEC-0008)", () => {
   });
 
   it("surfaces a failed insert as 500 — the client must keep the text", async () => {
-    const app = buildApp({ sessions,
+    const app = buildApp({
+      sessions,
       events: {
         record: () => Promise.reject(new Error("insert failed")),
         all: () => Promise.resolve([]),

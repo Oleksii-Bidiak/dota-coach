@@ -218,8 +218,8 @@ async function main(): Promise<void> {
     `  ${cases.filter((c) => (c.playerStory?.match(/\d+/g) ?? []).length > 0).length}/${cases.length} stories contain digits\n`,
   );
 
-  const scores: Record<string, number[]> = { V0: [], V1: [], V2: [] };
-  const gateKills: Record<string, number> = { V0: 0, V1: 0, V2: 0 };
+  const scores = { V0: [] as number[], V1: [] as number[], V2: [] as number[] };
+  const gateKills = { V0: 0, V1: 0, V2: 0 };
   const printedNarratives: string[] = [];
 
   for (let pass = 1; pass <= PASSES; pass += 1) {

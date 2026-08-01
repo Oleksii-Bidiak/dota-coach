@@ -96,6 +96,13 @@ export function runHardChecks(
   const request: NarrativeRequest = {
     role: report.role,
     bracket: report.bracket,
+    // SPEC-0018: locale + story let the gate strip the byte-exact
+    // acknowledgment sentence — the quoted story is the player's words. Any
+    // OTHER story echo (numbers included) still fails, same as production.
+    ...(report.locale === undefined ? {} : { locale: report.locale }),
+    ...(report.playerStory === undefined
+      ? {}
+      : { playerStory: report.playerStory }),
     insights: report.insights,
     focus: report.focus,
   };

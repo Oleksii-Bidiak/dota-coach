@@ -1,5 +1,6 @@
 import {
   analyzeMatch,
+  attachPlayerStory,
   bracketPairUp,
   narratableInsights,
   sanitizeReportLessons,
@@ -94,6 +95,13 @@ export interface GenerateReportOptions {
    * mismatch. Defaults to "en" like core; routes pass the product default.
    */
   locale?: Locale;
+  /**
+   * The player's story (SPEC-0018) — used only when a report is actually
+   * GENERATED; a stored report is served as-is with whatever story it was
+   * generated with (SPEC-0006), so `regenerate` is the way to attach one to
+   * a match that already has a report.
+   */
+  playerStory?: string;
 }
 
 export interface ServedReport {
@@ -149,6 +157,7 @@ export async function generateReport(
     warn: deps.warn,
     locale: options.locale,
     playback: await loadPlayback(deps, matchId),
+    playerStory: options.playerStory,
   });
 
   const served: Report = {
@@ -212,6 +221,13 @@ export interface ComposeReportInput {
    * the report is byte-identical to the pre-playback pipeline.
    */
   playback?: MatchPlayback;
+  /**
+   * The player's story (SPEC-0018): presentation context only. The analyzer
+   * and the narrator never see it — it is attached AFTER the narrative is
+   * resolved (acknowledgment + `report.playerStory`). Absent ⇒
+   * byte-identical pipeline.
+   */
+  playerStory?: string;
 }
 
 /**
@@ -278,7 +294,13 @@ export async function composeReport(
     );
     onLessonGateViolations?.(violations);
   }
-  return applyLlmNarrative(report, llm, warn);
+  // Story LAST (SPEC-0018 D1/D2): the narrator phrased a story-free request,
+  // so the story can neither be adopted nor verdicted; the acknowledgment
+  // lands on whichever narrative (LLM or template) survived.
+  return attachPlayerStory(
+    await applyLlmNarrative(report, llm, warn),
+    input.playerStory,
+  );
 }
 
 /**

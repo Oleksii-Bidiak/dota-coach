@@ -63,6 +63,17 @@ export function ReportView({ report }: { report: Report }) {
         </h2>
         <p className="mt-2 text-slate-300">{report.narrative}</p>
       </header>
+      {report.playerStory !== undefined && (
+        <aside
+          aria-label={t.storyBlockHeading}
+          className="rounded-lg border border-slate-700 bg-slate-900/60 p-4"
+        >
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+            {t.storyBlockHeading}
+          </h3>
+          <p className="mt-1 text-slate-300">{report.playerStory}</p>
+        </aside>
+      )}
       {report.focusProgress !== undefined && (
         <FocusProgressCard progress={report.focusProgress} />
       )}
