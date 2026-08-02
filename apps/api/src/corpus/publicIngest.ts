@@ -5,9 +5,8 @@ import {
   type OpenDotaClient,
 } from "@dotacoach/dota-client";
 
-import { BudgetExhaustedError } from "../budget/callBudget";
 import type { CorpusIngestDeps, CorpusRunSummary } from "./ingest";
-import { MaxCallsReachedError } from "./meteredFetch";
+import { stopOrThrow as runStopOrThrow } from "./runStop";
 
 /**
  * Dev-corpus ingest (SPEC-0004), cohorts "public" and "high-mmr". Ids come
@@ -272,28 +271,23 @@ async function discoverBandIds(
   return ids.slice(0, wanted);
 }
 
-/** Same clean-stop contract as cohort "account": a ceiling is not an error. */
+/**
+ * Same clean-stop contract as cohort "account" (shared `runStop`), plus the
+ * one stop only this cohort can hit. OpenDota's free tier is per-minute
+ * limited and shared with everyone else using it: hitting that is an
+ * expected condition for a bulk discovery run, not a bug — stop cleanly,
+ * keep what was stored, say when to resume.
+ */
 function stopOrThrow(
   error: unknown,
   summary: CorpusRunSummary,
   deps: PublicIngestDeps,
 ): CorpusRunSummary {
-  if (error instanceof MaxCallsReachedError) {
-    deps.log(error.message);
-    return { ...summary, stoppedEarly: "max-calls" };
-  }
-  if (error instanceof BudgetExhaustedError) {
-    deps.log(error.message);
-    return { ...summary, stoppedEarly: "budget" };
-  }
-  // OpenDota's free tier is per-minute limited and shared with everyone else
-  // using it. Hitting that is an expected condition for a bulk discovery run,
-  // not a bug: stop cleanly, keep what was stored, say when to resume.
   if (error instanceof DotaClientError && error.code === "RATE_LIMITED") {
     deps.log(
       `${error.message} — discovery stopped; everything already fetched is stored, re-run to continue.`,
     );
     return { ...summary, stoppedEarly: "rate-limit" };
   }
-  throw error;
+  return runStopOrThrow(error, summary, deps.log);
 }

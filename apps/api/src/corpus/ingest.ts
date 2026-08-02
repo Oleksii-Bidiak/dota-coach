@@ -4,10 +4,9 @@ import {
   mapStratzMatchFacts,
 } from "@dotacoach/dota-client";
 
-import { BudgetExhaustedError } from "../budget/callBudget";
 import { ingestFullHistory, type HistoryDeps } from "../services/history";
 import type { CorpusStore } from "./corpusStore";
-import { MaxCallsReachedError } from "./meteredFetch";
+import { stopOrThrow } from "./runStop";
 
 /**
  * Dev-corpus ingest (SPEC-0004), cohort "account": page a player's ranked
@@ -74,7 +73,7 @@ export async function ingestAccountCohort(
         ? await knownMatchIds(deps, steamAccountId)
         : await ingestFullHistory(deps, steamAccountId);
   } catch (error) {
-    return stopOrThrow(error, summary, deps);
+    return stopOrThrow(error, summary, deps.log);
   }
   summary.discovered = matchIds.length;
 
@@ -122,31 +121,10 @@ export async function ingestAccountCohort(
         summary.skipped += 1;
         continue;
       }
-      return stopOrThrow(error, summary, deps);
+      return stopOrThrow(error, summary, deps.log);
     }
   }
   return summary;
-}
-
-/**
- * A run that hits its call ceiling or the daily budget stops cleanly: whatever
- * was stored stays stored, and the next run resumes from there. Anything else
- * is a real error and must surface.
- */
-function stopOrThrow(
-  error: unknown,
-  summary: CorpusRunSummary,
-  deps: CorpusIngestDeps,
-): CorpusRunSummary {
-  if (error instanceof MaxCallsReachedError) {
-    deps.log(error.message);
-    return { ...summary, stoppedEarly: "max-calls" };
-  }
-  if (error instanceof BudgetExhaustedError) {
-    deps.log(error.message);
-    return { ...summary, stoppedEarly: "budget" };
-  }
-  throw error;
 }
 
 /**

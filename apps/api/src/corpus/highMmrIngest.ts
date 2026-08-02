@@ -7,9 +7,8 @@ import {
   type LeaderboardSource,
 } from "@dotacoach/dota-client";
 
-import { BudgetExhaustedError } from "../budget/callBudget";
 import type { CorpusIngestDeps, CorpusRunSummary } from "./ingest";
-import { MaxCallsReachedError } from "./meteredFetch";
+import { stopOrThrow } from "./runStop";
 
 /**
  * Dev-corpus ingest (SPEC-0004), cohort "high-mmr": the etalon of how much
@@ -78,7 +77,7 @@ export async function ingestHighMmrCohort(
   try {
     ids = await discoverImmortalMatchIds(deps, request.count);
   } catch (error) {
-    return stopOrThrow(error, summary, deps);
+    return stopOrThrow(error, summary, deps.log);
   }
   summary.discovered = ids.length;
   deps.log(`${ids.length} Immortal-verified match ids discovered`);
@@ -107,7 +106,7 @@ export async function ingestHighMmrCohort(
         summary.skipped += 1;
         continue;
       }
-      return stopOrThrow(error, summary, deps);
+      return stopOrThrow(error, summary, deps.log);
     }
   }
   return summary;
@@ -164,20 +163,4 @@ function isImmortalLobby(row: unknown): boolean {
   const rank = (row as { rank?: unknown } | null)?.rank;
   if (typeof rank !== "number") return false;
   return bracketFromRankTier(rank) === "immortal";
-}
-
-function stopOrThrow(
-  error: unknown,
-  summary: CorpusRunSummary,
-  deps: CorpusIngestDeps,
-): CorpusRunSummary {
-  if (error instanceof MaxCallsReachedError) {
-    deps.log(error.message);
-    return { ...summary, stoppedEarly: "max-calls" };
-  }
-  if (error instanceof BudgetExhaustedError) {
-    deps.log(error.message);
-    return { ...summary, stoppedEarly: "budget" };
-  }
-  throw error;
 }

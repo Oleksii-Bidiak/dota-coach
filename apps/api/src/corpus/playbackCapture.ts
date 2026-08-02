@@ -1,8 +1,7 @@
 import { DotaClientError, type PlaybackSource } from "@dotacoach/dota-client";
 
-import { BudgetExhaustedError } from "../budget/callBudget";
-import { MaxCallsReachedError } from "./meteredFetch";
 import type { PlaybackStore } from "./playbackStore";
+import { stopOrThrow } from "./runStop";
 
 /**
  * Capture-while-fresh (SPEC-0026, ADR-0013): store the raw playback of every
@@ -105,16 +104,8 @@ export async function capturePlayback(
         continue;
       }
       // Ceiling and budget stops are clean: stored captures stay stored and
-      // the next run resumes. Same contract as the ingest.
-      if (error instanceof MaxCallsReachedError) {
-        deps.log(error.message);
-        return { ...summary, stoppedEarly: "max-calls" };
-      }
-      if (error instanceof BudgetExhaustedError) {
-        deps.log(error.message);
-        return { ...summary, stoppedEarly: "budget" };
-      }
-      throw error;
+      // the next run resumes. Same contract as the ingest (shared runStop).
+      return stopOrThrow(error, summary, deps.log);
     }
   }
   return summary;
