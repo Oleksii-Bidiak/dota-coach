@@ -233,15 +233,8 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       like (a local narrator handed the story VERDICTS it — «не
       підтверджується даними» about claims no detector measured). The
       `allowedNumberTokens` trap is closed and regression-tested.
-- [ ] **[filler] Late-story feedback** (wave-12 review, 2026-08-02): a
-      story sent for a match whose report is already stored is silently
-      dropped — spec-compliant (SPEC-0006: the stored report is what the
-      user saw), but nothing tells the user, and the web has no
-      `regenerate` path at all. Smallest fix: return `stored` (or
-      `storyAttached`) in the POST /api/reports response, show one inline
-      note when a typed story didn't attach, and wire `regenerate` as the
-      escape hatch. The drop direction is pinned in `routes.test.ts`
-      («silently ignores a story…») so the fix lands as a visible diff.
+- [x] **[filler] Late-story feedback — SHIPPED 2026-08-03** (`723ab84`),
+      see the Done entry.
 
 - [ ] **[filler] A golden-set case where `macro.vision-gap` fires**
       (SPEC-0025 follow-up) — the detector ships on unit tests plus a measured
@@ -324,10 +317,27 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Late-story feedback — the drop says so, the web gets regenerate**
+      (`723ab84`; SPEC-0018 amended + SPEC-0006 envelope note) —
+      2026-08-03. POST /api/reports answers `{ report, stored,
+    storyAttached? }`; `storyAttached` exists only when a story was SENT
+      (keyed on `stored` alone the note would fire on every innocent
+      re-view), and a re-send of the story the row was generated with
+      counts as attached. The web shows one role=status note plus
+      «Згенерувати заново з нотаткою», wired through a run counter in the
+      report query key — the API `regenerate` flag was complete since
+      SPEC-0006; the WEB path had never been built, and SPEC-0018 §Input
+      claimed it existed (that drift is fixed in the same amendment).
+      Events untouched by design: a web regenerate is an ordinary
+      `report_generated` with `stored: false`. The 2026-08-02 pin flipped
+      additively: the late story still stays OUT of the served report
+      (SPEC-0006 direction unchanged) — what changed is that the drop now
+      has a signal and an escape hatch, both covered by accessible-query
+      tests.
 - [x] **Warm-up period factor — game 1 of a session vs the rest**
       (`066d491`; SPEC-0002 factor 7 + factor-3 correction in the same
       commit) — 2026-08-03, catalog row 81 closed. `SESSION_GAP_SECONDS =
-    3600` is a measured constant: the founder's inter-game gap histogram
+3600` is a measured constant: the founder's inter-game gap histogram
       is bimodal (714 gaps at 10–30 min vs 623 above 8 h; the 30 min–8 h
       valley holds 193 of 1605), and the rejected 1800/14400 candidates are
       recorded next to it. His split at 3600: openers 51.1% (726) vs rest
