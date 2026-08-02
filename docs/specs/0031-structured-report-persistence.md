@@ -35,7 +35,7 @@ the disease (store structure, render at display) rather than patch it.
 ### Render refs (core)
 
 ```ts
-type RenderArg = JsonPrimitive | JsonArray | JsonObject | RenderRef;
+type RenderArg = JsonPrimitive | JsonArray | JsonObject | { $ref: RenderRef };
 type RenderRef =
   | {
       msg: "detector" | "analyze" | "lesson" | "progress";
@@ -141,7 +141,7 @@ interface StructuredReport {
       shape, judge signal 3.58 (level with 3.57).
 - [x] `pnpm report:candidates` twice — coaching-rate unchanged at 23.4%
       (372/1591); dead-map/rot-death/space/frames all unchanged.
-- [x] `pnpm lint && pnpm test` green (565 core / 242 api / 114 web / 24
+- [x] `pnpm lint && pnpm test` green (565 core / 244 api / 114 web / 24
       eval).
 
 ## Fair-play check

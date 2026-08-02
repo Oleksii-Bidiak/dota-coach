@@ -4,7 +4,8 @@
   self-service endpoint, once the projection had evidence rather than a
   promise (see below)
 - **Owner:** founder
-- **Related:** SPEC-0010 (deletion — the mirror of this), ADR-0009 (who may
+- **Related:** SPEC-0031 (structured rows export rendered), SPEC-0010
+  (deletion — the mirror of this), ADR-0009 (who may
   run it), ADR-0010, SPEC-0006 §non-goals (deferred this here)
 
 ## Problem / why
@@ -37,7 +38,7 @@ So where SPEC-0010's manifest is a list of tables, this one is a list of
 | Table                    | In            | Filter / projection                                                                                                |
 | ------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `player_match_summaries` | yes           | by account; whole row — already subject-only                                                                       |
-| `reports`                | yes           | by account; whole row, labelled **derived** (Art. 15 completeness, not Art. 20 portability)                        |
+| `reports`                | yes           | by account; whole row, labelled **derived** (Art. 15 completeness, not Art. 20 portability). _Since ADR-0011/SPEC-0031 a structured row is exported RENDERED in its generation locale (`renderExportedReport`) — the person gets the report as they saw it, never the internal ref format; tested in `accountExport.test.ts`._ |
 | `focus_selections`       | yes           | by account; whole row, including retired goals — a retired goal is why past games were judged the way they were (SPEC-0017)  |
 | `events`                 | yes           | by account; includes the free text of feedback                                                                     |
 | `matches`                | **projected** | see below                                                                                                          |

@@ -41,6 +41,10 @@ export const reports = pgTable("reports", {
   steamAccountId: bigint("steam_account_id", { mode: "number" }).notNull(),
   matchId: bigint("match_id", { mode: "number" }).notNull(),
   report: jsonb("report").notNull(), // the exact Report served, incl. narrativeSource
+  // [amended 2026-08-02 by ADR-0011/SPEC-0031: rows written since then hold
+  // the STRUCTURED shape (numbers, ids, render refs, frozen LLM prose) and
+  // render at serve time; «what the user saw» narrows to the numbers, ids
+  // and LLM prose — template WORDING is catalog-current by design]
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -162,7 +166,7 @@ failure. The games left out are named in `dataCoverage`.]_
 ## Acceptance criteria (testable)
 
 - [x] Requesting a report twice for the same match performs 0 LLM calls the
-      second time and returns byte-identical `report` jsonb; `regenerate`
+      second time and returns byte-identical `report` jsonb _[amended 2026-08-02: for structured rows the identical thing is the stored STRUCTURE; the rendered strings are rebuilt per serve — ADR-0011]_; `regenerate`
       inserts a second row and both remain readable.
       (`progressRoutes.test.ts` — "serves the stored report on a repeat
       request", "regenerate inserts a NEW row")

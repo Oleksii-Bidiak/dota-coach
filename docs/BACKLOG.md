@@ -52,9 +52,10 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
       ("shuffled-null gate"); the 2026-07-29 sweep evidence lives in the
       Done entry of that date.
 - [ ] **Walkthroughs: SPEC-0021 + SPEC-0028 + SPEC-0029 + SPEC-0030 +
-      SPEC-0018** (waves 8–12) — 5×5 questions in `docs/QUIZZES.md`,
-      awaiting the founder in one sitting. Re-explain candidate carried
-      over from the 0027 protocol: чому гарантія сортування живе в мапері.
+      SPEC-0018 + SPEC-0031/ADR-0011** (waves 8–13) — 6×5 questions in
+      `docs/QUIZZES.md`, awaiting the founder in one sitting. Re-explain
+      candidate carried over from the 0027 protocol: чому гарантія
+      сортування живе в мапері.
 - [ ] **ADR-0013 friends-checkpoint is now OPEN (2026-07-31):** the named
       condition — "the first dead-map-death 'why' reports exist" — is met
       (SPEC-0028 fires on 21 corpus reports and on golden 8865035960).
@@ -123,7 +124,7 @@ specific file:
 | 10   | SPEC-0029 rotation-death + map regions ✅                                  | —                          |
 | 11   | SPEC-0030 space creation (the WK case fires twice) ✅                      | —                          |
 | 12   | SPEC-0018 player's story — cheap half ✅                                   | —                          |
-| 13   | structured findings — `develop` alone, nothing else in flight              | —                          |
+| 13   | ADR-0011 + SPEC-0031 structured findings, render-at-display ✅             | —                          |
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
@@ -286,15 +287,13 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       settleable in a demo lobby, see the header comment in
       `packages/core/src/curriculum/topics/towers.ts`; and nothing counts
       curriculum usage (see the note in SPEC-0016 §C).
-- [ ] **[wave 13] Structured-findings storage → render-at-display** (founder UX
-      question 2026-07-20): store computed findings instead of rendered
-      text so the template part of a stored report can re-render in the
-      viewer's locale for free (LLM narrative stays in its generation
-      language). Removes the "generated in the wrong language → pay to
-      regenerate" edge. Big refactor of report persistence — needs an ADR
-      when prioritized. **Must land when nothing else is in flight**: its
-      blast radius covers the files every other P2 item edits, so a worktree
-      is actively harmful here.
+- [x] **[wave 13] Structured-findings storage → render-at-display —
+      SHIPPED 2026-08-02 (ADR-0011 accepted, option A; SPEC-0031)**, see
+      the Done entry. The founder chose the full refactor over the cheap
+      dual-locale patch the session recommended; the recorded price is
+      catalog drift-on-deploy (wording is catalog-current; numbers, ids
+      and LLM prose stay frozen), the rail is the corpus-wide
+      canonical-JSON equality gate.
 - [ ] **[deploy] Per-minute rate limiter with interactive-priority
       queueing** (ADR-0007 deferred trigger: background ingest contends with
       live traffic — which cannot happen before a deploy exists). **Stale
@@ -306,6 +305,36 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Wave 13 — ADR-0011 + SPEC-0031 structured findings, rendered at
+      display** (`231df42` probe, `f1ef197` ADR+spec, `e32c14b`/`d851274`
+      core, `2a4f123`-range api/eval, `6c6bb09` review fixes;
+      decided+implemented same day) — 2026-08-02. **The founder chose
+      option A — the full refactor — declining the recommended cheap
+      option C**, and the wrong-language edge is gone at the root: every
+      report string now emits a RENDER REF (catalog key + locale-neutral
+      args; concat/lit/card composites for joins, hero lists and
+      bilingual matchup-card text), persistence stores the v2 STRUCTURE
+      (numbers, ids, refs, frozen LLM prose, playerStory — no rendered
+      template strings), and serving renders in the REQUESTED locale with
+      0 LLM calls. D2: off-locale views get the viewer-locale TEMPLATE
+      narrative, honestly labeled; the LLM prose ships only in its
+      generation locale. Probe first (1381 corpus reports, both locales):
+      rows ~2 KB, 60.9% rendered text, structure locale-invariant on ALL
+      1381, pipeline byte-deterministic — then the rail: the corpus-wide
+      canonical-JSON equality gate (render(structure(r)) identical on all
+      1381; golden 13/13 both locales incl. story-ack round-trips).
+      Recorded price (ADR-0011): SPEC-0006's «what the user saw» narrows
+      to «the numbers, ids and LLM prose you saw» — template WORDING is
+      catalog-current on every deploy. Legacy rows serve as-is verbatim
+      (pinned); regenerate remains their path. Reviewers: fix-then-ship —
+      the GDPR export now renders v2 rows before they leave
+      (`renderExportedReport`; the internal ref format never reaches a
+      portability document) and renderRef resolves catalog keys as OWN
+      properties only (a stored ref with key «toString» throws instead of
+      rendering garbage). SPEC-0007/0006/0013 + ARCHITECTURE amended in
+      the close-out commit. Eval PASS 12/12 on the served shape, judge
+      3.58; coaching-rate untouched at 23.4% (twice); all detector rates
+      unchanged.
 - [x] **Wave 12 — SPEC-0018 the report engages the player's story (cheap
       half)** (`b8e0ea4` probe, `237b2c6` spec, `4ec5c7a` implementation,
       `82ec39d` review pin; written+approved+implemented same day) —

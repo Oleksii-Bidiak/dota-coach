@@ -54,7 +54,9 @@ framework-agnostic core, and every client talks to one backend.
    `Record<Locale, …>` formatter catalogs in `packages/core/src/i18n/` — no
    i18n framework. Locale is a per-request value threaded through
    `composeReport`/period/progress and stored on `Report.locale` (a stored
-   report keeps its language; `regenerate` switches). Core defaults to `en`;
+   report keeps its language; `regenerate` switches — legacy rows only
+   since ADR-0011: structured rows render their template strings in the
+   REQUESTED locale at serve time, the frozen LLM prose excepted). Core defaults to `en`;
    the PRODUCT default (`uk`) is an api-layer constant
    (`apps/api/src/locale.ts`). Text-scanning quality gates are bilingual
    always — never locale-switched.
