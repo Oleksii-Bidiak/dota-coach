@@ -72,11 +72,34 @@ and named as such — never as MMR deltas.
   - `dataCoverage` note when history < 60 games, windows overlap, a factor was
     dropped for missing data, or a performance metric was dropped for having
     no history to compare itself against (see factor 5).
+  - `noiseGate` _[added 2026-08-03]_: the gate the report cleared —
+    `{ realGap, shuffledP95, shuffles }` — surfaced so the report shows its
+    comparison's denominator (statistical-hygiene rule); the web renders it
+    as one transparency line next to `dataCoverage`.
 - **Errors / failure modes** (SPEC-0001 envelope):
   - `NO_HISTORY` (422): fewer than 30 ranked matches — actionable message.
-  - `WINDOWS_INDISTINGUISHABLE` (422): best and worst windows not meaningfully
-    separable (uniform winrate) — honest "no signal yet" guidance, never
-    fabricated findings.
+  - `WINDOWS_INDISTINGUISHABLE` (422): the best-vs-worst winrate gap does not
+    **strictly** beat the p95 of the player's **own shuffled win/loss order** —
+    honest "no stretch stands out from your own noise" guidance, never
+    fabricated findings; the message quotes the player's real gap and their
+    noise p95, so the refusal is verifiable. _[amended 2026-08-03:_ the
+    original prose here said "not meaningfully separable (uniform winrate)",
+    which never described the shipped code — the actual gate was a fixed
+    15 pp gap this spec did not state. The 2026-07-29 sweep measured that gap
+    meaningless: reshuffles of the founder's own win/loss order cleared it in
+    99–100% of runs at every history size, with the shuffled p95 sitting
+    ABOVE the real median gap — the gate admitted pure selection-bias noise
+    as "best/worst stretches". Founder decision 2026-07-30, option (a): the
+    null model is the player's own shuffled history, knowingly accepting the
+    feature speaks much less often — a quiet report is the correct outcome,
+    not a regression. Contract: 200 reshuffles (mulberry32, seed 1,
+    Fisher–Yates over the win flags only), each re-scanned by the same
+    rolling-sum window scan as the real pass, nearest-rank p95 over the
+    UNCENSORED gap distribution, and the real gap must be strictly greater —
+    ties fail (conservative). Deterministic by construction, so repeat
+    analyses stay byte-identical. Estimator stability is measured in
+    `periodNull.ts` (`GATE_SHUFFLES` comment): p95 moves at most one window
+    quantum (5 pp) across seeds 1–5 and 200→1000 shuffles._]_
   - Vendor errors (404/429/502/503) exactly as in SPEC-0001.
 - **Edge cases:** a role/hero switch mid-history surfaces as a finding itself
   (hero-pool/role factors), not as noise; win/loss streaks at the history edge
@@ -119,7 +142,11 @@ and named as such — never as MMR deltas.
 Statistical hygiene (per `analysis-quality` rule): windows ≥15 games (target
 ~20, rolling winrate); factors fixed above — no post-hoc metric fishing;
 sample sizes always shown; correlate phrasing only (selection bias, regression
-to the mean and matchmaking pull make causal claims dishonest).
+to the mean and matchmaking pull make causal claims dishonest). The
+best/worst framing itself is gated on the player's own shuffled null (see
+`WINDOWS_INDISTINGUISHABLE` above) — the self-calibrating form of the
+"relative beats absolute" rule: no fixed gap constant survives here
+_[amended 2026-08-03]_.
 
 ## Acceptance criteria (testable)
 
@@ -133,6 +160,16 @@ to the mean and matchmaking pull make causal claims dishonest).
 - [x] Given a uniform-winrate fixture, the API responds 422
       `WINDOWS_INDISTINGUISHABLE`; no findings are fabricated.
       _(verified: `apps/api/src/routes/periodRoutes.test.ts`)_
+- [x] A history whose gap clears the old fixed 15 pp floor but not the p95 of
+      its own shuffled null answers 422 — the old gate's false positive,
+      mutation-checked: a revert to the fixed-gap gate fails this test.
+      _(added 2026-08-03 — verified: core "refuses a gap the player's own
+      shuffled history produces")_
+- [x] An admitted report carries `noiseGate` with `realGap > shuffledP95`,
+      and the determinism criterion holds through the seeded shuffles: repeat
+      analysis of identical input is byte-identical.
+      _(added 2026-08-03 — verified: core "admits a report only past its own
+      noise" + "is deterministic for identical input")_
 - [x] Given a fixture missing a factor's data (no party flag), that factor is
       absent from findings and named in `dataCoverage`. (stripped-fixture test)
       _(verified: core "degraded data" suite)_

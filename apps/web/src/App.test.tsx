@@ -65,6 +65,7 @@ const progress: ProgressReport = {
 const period: PeriodReport = {
   steamAccountId: 1088267496,
   historyGames: 120,
+  noiseGate: { realGap: 7 / 15, shuffledP95: 0.4, shuffles: 200 },
   best: {
     kind: "best",
     startDateTime: 1751500000,

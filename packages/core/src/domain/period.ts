@@ -86,6 +86,20 @@ export interface PeriodFinding {
 export interface PeriodReport {
   steamAccountId: number;
   historyGames: number;
+  /**
+   * The gate that admitted this report: the real best-vs-worst winrate gap
+   * against the p95 of the player's OWN reshuffled win/loss order
+   * (SPEC-0002 amendment 2026-08-03). Surfaced so the report can show its
+   * sample next to the comparison, per the statistical-hygiene rule.
+   */
+  noiseGate: {
+    /** 0..1 — the admitted report's real gap. */
+    realGap: number;
+    /** 0..1 — p95 of the shuffled-null gaps the real gap had to beat. */
+    shuffledP95: number;
+    /** Reshuffles the null was computed over. */
+    shuffles: number;
+  };
   best: PeriodWindow;
   worst: PeriodWindow;
   /** 2–6 findings, strongest signal first. */

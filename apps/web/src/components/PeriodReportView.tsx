@@ -73,10 +73,7 @@ function FindingRow({ finding }: { finding: PeriodFinding }) {
 export function PeriodReportView({ report }: { report: PeriodReport }) {
   const t = useUiStrings();
   return (
-    <section
-      aria-label={t.regionPeriodReport}
-      className="flex flex-col gap-4"
-    >
+    <section aria-label={t.regionPeriodReport} className="flex flex-col gap-4">
       <header>
         <SectionHeading>{t.periodHeading(report.historyGames)}</SectionHeading>
       </header>
@@ -102,6 +99,14 @@ export function PeriodReportView({ report }: { report: PeriodReport }) {
         </p>
         <p className="mt-1 text-amber-100">{report.developmentFocus}</p>
       </Card>
+
+      <p className="text-xs text-slate-500">
+        {t.noiseGateLine(
+          Math.round(report.noiseGate.realGap * 100),
+          Math.round(report.noiseGate.shuffledP95 * 100),
+          report.noiseGate.shuffles,
+        )}
+      </p>
 
       {report.dataCoverage !== undefined && (
         <p className="text-xs text-slate-500">

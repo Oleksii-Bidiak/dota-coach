@@ -12,7 +12,12 @@ import { bracketFromRankTier, type Role } from "../domain/player";
 import type { Locale } from "../i18n/locale";
 import { periodMessages, type PeriodMessages } from "../i18n/period";
 import { LANING_END_SECONDS } from "./phases";
-import { scanWindows } from "./periodNull";
+import {
+  GATE_SHUFFLES,
+  percentile,
+  scanWindows,
+  shuffledGaps,
+} from "./periodNull";
 
 /**
  * Period analysis (SPEC-0002): find the player's best and worst stretch of
@@ -26,8 +31,6 @@ export const MIN_HISTORY_GAMES = 30;
 export const SHORT_HISTORY_GAMES = 60;
 export const WINDOW_TARGET = 20;
 export const WINDOW_MIN = 15;
-/** Below this best-vs-worst winrate gap there is no honest signal. */
-export const MIN_WINRATE_GAP = 0.15;
 export const MAX_FINDINGS = 6;
 
 export type PeriodAnalysisErrorCode =
@@ -460,8 +463,10 @@ function gameDuration(
  * compares the pre-registered factors between them.
  *
  * @throws PeriodAnalysisError NO_HISTORY (< {@link MIN_HISTORY_GAMES} games)
- * @throws PeriodAnalysisError WINDOWS_INDISTINGUISHABLE (winrate gap below
- *   {@link MIN_WINRATE_GAP} — no honest signal, never fabricated findings)
+ * @throws PeriodAnalysisError WINDOWS_INDISTINGUISHABLE (the real gap does
+ *   not beat the p95 of the player's own shuffled win/loss order — the
+ *   stretches are indistinguishable from the player's own noise; no honest
+ *   signal, never fabricated findings)
  */
 export function analyzePeriod(
   steamAccountId: number,
@@ -479,15 +484,23 @@ export function analyzePeriod(
 
   const window =
     facts.length >= SHORT_HISTORY_GAMES ? WINDOW_TARGET : WINDOW_MIN;
-  const { bestStart, worstStart, gap } = scanWindows(
-    facts.map((f) => f.won),
-    window,
-  );
+  const won = facts.map((f) => f.won);
+  const { bestStart, worstStart, gap } = scanWindows(won, window);
 
-  if (gap < MIN_WINRATE_GAP) {
+  // The gate (SPEC-0002, founder decision 2026-07-30): windows are shown only
+  // when the real gap STRICTLY beats the p95 of the player's own reshuffled
+  // win/loss order — ties fail, the conservative direction. The old fixed
+  // 0.15 floor was measured meaningless (2026-07-29 sweep: shuffled histories
+  // cleared it in 99–100% of runs at every size).
+  const noiseP95 = percentile(shuffledGaps(won, window), 0.95)!;
+  if (!(gap > noiseP95)) {
     throw new PeriodAnalysisError(
       "WINDOWS_INDISTINGUISHABLE",
-      m.errorWindowsIndistinguishable,
+      m.errorWindowsIndistinguishable(
+        Math.round(gap * 100),
+        Math.round(noiseP95 * 100),
+        GATE_SHUFFLES,
+      ),
     );
   }
 
@@ -528,6 +541,7 @@ export function analyzePeriod(
   return {
     steamAccountId,
     historyGames: facts.length,
+    noiseGate: { realGap: gap, shuffledP95: noiseP95, shuffles: GATE_SHUFFLES },
     best,
     worst,
     findings: ranked.map((r) => r.finding),

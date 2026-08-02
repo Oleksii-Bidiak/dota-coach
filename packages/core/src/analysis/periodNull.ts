@@ -15,6 +15,14 @@
  * Reshuffles per gate decision. The 2026-07-29 sweep evidence behind the
  * founder's option-(a) decision was computed at 200 (`pnpm period:sweep`
  * default) — the shipped gate repeats that measurement, not a cousin of it.
+ *
+ * Estimator stability, measured 2026-08-03 on the founder's 1587 cached
+ * summaries and the test fixtures: the null's p95 moves at most one window
+ * quantum (5 pp at window 20) across seeds 1–5, and going 200 → 1000
+ * shuffles moves it by the same single quantum at one size and not at all
+ * elsewhere — so more shuffles buy nothing the quantisation doesn't already
+ * bound. 200 shuffles of a ≤500-game scan is sub-millisecond; the choice is
+ * about estimator stability, not cost.
  */
 export const GATE_SHUFFLES = 200;
 /** Fixed seed: the gate is a deterministic function of the history. */

@@ -11,6 +11,7 @@ import {
   WINDOW_MIN,
   WINDOW_TARGET,
 } from "./period";
+import { GATE_SHUFFLES } from "./periodNull";
 
 const HOUR = 3600;
 const T0 = 1_750_000_000; // fixed anchor so tests are deterministic
@@ -91,7 +92,15 @@ describe("analyzePeriod — window selection", () => {
   });
 
   it("uses the smaller window and flags coverage on a short history", () => {
-    const facts = contrastedHistory().slice(0, 45);
+    // Dedicated 45-game fixture: a 45-game history runs its OWN null at
+    // window 15, and contrastedHistory().slice(0, 45) ties its p95 exactly
+    // (46.7 pp vs 46.7 pp, measured 2026-08-03) — a tie fails the strict
+    // gate. This contrast (86.7 pp vs p95 ≤ 53.3 across seeds 1–5) passes.
+    const facts = Array.from({ length: 45 }, (_, i) =>
+      makeFacts(i, {
+        won: i < 15 ? i !== 7 : i < 30 ? i % 2 === 0 : i === 37,
+      }),
+    );
     const report = analyzePeriod(42, facts);
     expect(report.best.games).toBe(WINDOW_MIN);
     expect(report.dataCoverage).toMatch(/short history \(45 games\)/);
@@ -122,6 +131,45 @@ describe("analyzePeriod — window selection", () => {
         "WINDOWS_INDISTINGUISHABLE",
       );
     }
+  });
+
+  it("refuses a gap the player's own shuffled history produces (mutation killer)", () => {
+    // 12/20 → 10/20 → 8/20: a 20 pp real gap — comfortably past the old
+    // fixed 15 pp floor, and well inside this history's own null (p95 45 pp
+    // at seeds 1–5, measured 2026-08-03). A revert to the fixed-gap gate
+    // turns this into a report and fails here.
+    const facts = Array.from({ length: 60 }, (_, i) =>
+      makeFacts(i, {
+        won:
+          i < 20
+            ? i % 2 === 0 || i === 1 || i === 3
+            : i < 40
+              ? i % 2 === 0
+              : i % 2 === 0 && i % 5 !== 0,
+      }),
+    );
+    try {
+      analyzePeriod(42, facts);
+      expect.unreachable("should have thrown");
+    } catch (error) {
+      expect(error).toBeInstanceOf(PeriodAnalysisError);
+      expect((error as PeriodAnalysisError).code).toBe(
+        "WINDOWS_INDISTINGUISHABLE",
+      );
+      // The refusal quotes both numbers so the player can verify it.
+      expect((error as PeriodAnalysisError).message).toMatch(/\(20 pp\)/);
+      expect((error as PeriodAnalysisError).message).toMatch(/p95: 45 pp/);
+    }
+  });
+
+  it("admits a report only past its own noise and says so in the report", () => {
+    const report = analyzePeriod(42, contrastedHistory());
+    expect(report.noiseGate.shuffles).toBe(GATE_SHUFFLES);
+    expect(report.noiseGate.realGap).toBeCloseTo(0.6, 10);
+    expect(report.noiseGate.shuffledP95).toBeCloseTo(0.45, 10);
+    expect(report.noiseGate.realGap).toBeGreaterThan(
+      report.noiseGate.shuffledP95,
+    );
   });
 });
 

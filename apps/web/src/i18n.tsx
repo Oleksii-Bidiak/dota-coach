@@ -58,6 +58,8 @@ export interface UiStrings {
   worstLabel: (sample: number) => string;
   developmentFocus: string;
   dataCoverage: string;
+  /** SPEC-0002 noise-gate transparency: the gap the report had to beat. */
+  noiseGateLine: (realGapPp: number, p95Pp: number, shuffles: number) => string;
   noFocusYet: string;
   dynamics: string;
   /** SPEC-0005 §4 heading for cross-match death patterns. */
@@ -203,6 +205,8 @@ const en: UiStrings = {
   worstLabel: (sample) => `worst (${sample} games):`,
   developmentFocus: "Development focus",
   dataCoverage: "Data coverage",
+  noiseGateLine: (realGapPp, p95Pp, shuffles) =>
+    `Stretch gap ${realGapPp} pp vs your own noise p95 ${p95Pp} pp over ${shuffles} reshuffles — shown only when the gap beats the noise.`,
   noFocusYet: "No trackable focus yet — generate your first match report.",
   dynamics: "Trend",
   deathPatterns: "Death patterns",
@@ -345,6 +349,8 @@ const uk: UiStrings = {
   worstLabel: (sample) => `найгірший (${sample} ${ukGames(sample)}):`,
   developmentFocus: "Фокус розвитку",
   dataCoverage: "Покриття даних",
+  noiseGateLine: (realGapPp, p95Pp, shuffles) =>
+    `Розрив між відрізками ${realGapPp} пп проти p95 твого власного шуму ${p95Pp} пп на ${shuffles} перемішуваннях — показуємо лише коли розрив більший за шум.`,
   noFocusYet:
     "Ще немає фокуса, який можна відстежувати — згенеруй перший звіт по матчу.",
   dynamics: "Динаміка",

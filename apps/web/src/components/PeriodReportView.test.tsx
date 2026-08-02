@@ -7,6 +7,7 @@ import { PeriodReportView } from "./PeriodReportView";
 const report = (overrides: Partial<PeriodReport> = {}): PeriodReport => ({
   steamAccountId: 1088267496,
   historyGames: 120,
+  noiseGate: { realGap: 7 / 15, shuffledP95: 0.4, shuffles: 200 },
   best: {
     kind: "best",
     startDateTime: 1751500000,
@@ -54,6 +55,14 @@ describe("PeriodReportView", () => {
     expect(within(section).getByText("(11–4)")).toBeInTheDocument();
     expect(within(section).getByText("27%")).toBeInTheDocument();
     expect(within(section).getByText("(4–11)")).toBeInTheDocument();
+  });
+
+  it("shows the noise gate it had to beat, with both numbers (SPEC-0002)", () => {
+    render(<PeriodReportView report={report()} />);
+    const section = screen.getByRole("region", { name: "Аналіз періоду" });
+    expect(
+      within(section).getByText(/47 пп проти p95 твого власного шуму 40 пп/),
+    ).toBeInTheDocument();
   });
 
   it("names the sample size next to every compared value", () => {

@@ -2,7 +2,6 @@ import { parseArgs } from "node:util";
 
 import {
   analyzePeriod,
-  MIN_WINRATE_GAP,
   PeriodAnalysisError,
   percentile,
   scanWindows,
@@ -34,21 +33,18 @@ import { generatePeriodReport } from "../services/periodService";
  * endpoint runs, so the printed answer is the one a user would get. If the top
  * finding and the focus do not move, the depth is not buying an answer.
  *
- * **B — slices vs shuffled.** A longer history offers more overlapping windows
- * to pick extremes from (~181 at 200 games versus ~41 at 60) while
- * {@link MIN_WINRATE_GAP} stays a fixed 0.15, so the gate gets easier to clear
- * by luck alone as N grows — the selection bias `.claude/rules/analysis-quality.md`
- * names ("extreme windows exist in pure noise"). The control: permute the
- * player's win/loss ORDER and nothing else, which is precisely the input the
- * window search reads, and re-run. If shuffled histories clear the gate as
- * often and by as much as the real ones, the gate is theatre at that N.
- *
- * The shuffled columns report the UNCENSORED null (core `shuffledGaps`):
- * every permutation contributes its gap, including the ones the fixed gate
- * would reject. (Before 2026-08-03 the printed p95 only collected shuffles
- * that had already cleared 0.15 — a p95 of the survivors, not of the null.)
- * The `new gate` column answers the SPEC-0002 follow-up directly: how many
- * real slices beat the p95 of their own uncensored null.
+ * **B — slices vs their own null.** A longer history offers more overlapping
+ * windows to pick extremes from (~181 at 200 games versus ~41 at 60) — the
+ * selection bias `.claude/rules/analysis-quality.md` names ("extreme windows
+ * exist in pure noise"). Since the 2026-08-03 SPEC-0002 amendment the gate IS
+ * the null model: a report exists only when the real gap strictly beats the
+ * p95 of the player's own reshuffled win/loss order, so `reports` here counts
+ * slices with structure their own noise cannot fake. The shuffled columns
+ * print that null UNCENSORED (core `shuffledGaps`; the pre-amendment sweep
+ * collected only shuffles that had already cleared the old fixed 0.15 gate —
+ * a p95 of the survivors, not of the null — which this file must never do
+ * again). Historical evidence that killed the 0.15 gate: shuffled histories
+ * cleared it in 99–100% of runs at every size (2026-07-29).
  *
  * ZERO vendor calls by construction, not by care: the client handed to the
  * services throws on every method. It throws a {@link DotaClientError} so a
@@ -202,12 +198,12 @@ try {
     `\nB. Slices — every non-overlapping stretch of N, real win order vs ${shuffles} shuffles of it`,
   );
   console.log(
-    `   (the shipped gate needs a best-vs-worst gap of ${(MIN_WINRATE_GAP * 100).toFixed(0)} pp; "no signal" = WINDOWS_INDISTINGUISHABLE;`,
+    `   ("no signal" = WINDOWS_INDISTINGUISHABLE — the real gap did not beat the null's p95;`,
   );
   console.log(
-    `    shuffled columns are the UNCENSORED null; "new gate" = real slices whose gap beats their own null's p95)`,
+    `    med gap covers ALL slices, gated or not; null columns are UNCENSORED — every permutation counts)`,
   );
-  const headerB = `${"size".padStart(4)} ${"slices".padStart(6)} ${"reports".padStart(7)} ${"no signal".padStart(9)} ${"med gap".padStart(7)} ${"new gate".padStart(8)}  |  ${"shuffled ≥ gate".padStart(15)} ${"med gap".padStart(7)} ${"p95 gap".padStart(7)}`;
+  const headerB = `${"size".padStart(4)} ${"slices".padStart(6)} ${"reports".padStart(7)} ${"no signal".padStart(9)} ${"med gap".padStart(7)}  |  ${"null med gap".padStart(12)} ${"p95 gap".padStart(7)}`;
   console.log(headerB);
   console.log("-".repeat(headerB.length));
   for (const size of SIZES) {
@@ -220,28 +216,23 @@ try {
     const nullGaps: number[] = [];
     let realReports = 0;
     let noSignal = 0;
-    let shuffledCleared = 0;
-    let newGatePasses = 0;
     for (let i = 0; i < sliceCount; i += 1) {
       const slice = history.slice(i * size, (i + 1) * size);
       const outcome = analyze(slice);
       if (outcome.kind === "report") {
         realReports += 1;
-        realGaps.push(gapOf(outcome.report));
       } else if (outcome.code === "WINDOWS_INDISTINGUISHABLE") {
         noSignal += 1;
       }
-      // The same scan + null the gate itself runs, per slice. Seeds vary by
-      // slice so the null is not one repeated permutation set.
+      // Real gap for EVERY slice, gated or not (analyzePeriod throws the
+      // gated ones away), plus the pooled null. Seeds vary by slice so the
+      // diagnostic null is not one repeated permutation set (the gate itself
+      // always runs GATE_SEED).
       const won = slice.map((f) => f.won);
       const window =
         slice.length >= SHORT_HISTORY_GAMES ? WINDOW_TARGET : WINDOW_MIN;
-      const realGap = scanWindows(won, window).gap;
-      const sliceNull = shuffledGaps(won, window, shuffles, seed + i);
-      const p95 = percentile(sliceNull, 0.95)!;
-      if (realGap > p95) newGatePasses += 1;
-      shuffledCleared += sliceNull.filter((g) => g >= MIN_WINRATE_GAP).length;
-      nullGaps.push(...sliceNull);
+      realGaps.push(scanWindows(won, window).gap);
+      nullGaps.push(...shuffledGaps(won, window, shuffles, seed + i));
     }
     const share = (n: number, of: number): string =>
       of === 0 ? "—" : `${((n / of) * 100).toFixed(0)}%`;
@@ -252,12 +243,8 @@ try {
         `${realReports} (${share(realReports, sliceCount)})`.padStart(7),
         String(noSignal).padStart(9),
         pp(median(realGaps)).padStart(7),
-        `${newGatePasses}/${sliceCount}`.padStart(8),
         " | ",
-        `${shuffledCleared} (${share(shuffledCleared, nullGaps.length)})`.padStart(
-          15,
-        ),
-        pp(median(nullGaps)).padStart(7),
+        pp(median(nullGaps)).padStart(12),
         pp(percentile(nullGaps, 0.95)).padStart(7),
       ].join(" "),
     );

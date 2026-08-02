@@ -174,10 +174,13 @@ describe("POST /api/period-reports", () => {
   });
 
   it("ingests a long history in ≤ ceil(historySize/100) page calls (SPEC-0002)", async () => {
-    // 250 rows: strong first hundred, weak tail — windows stay distinguishable.
+    // 250 rows: strong first hundred (90%), weak tail (10%). The contrast is
+    // this extreme on purpose: at n=200 the shuffled-null p95 is 55–60 pp
+    // (measured 2026-08-03), so the old 70%/30% fixture (40 pp gap) would be
+    // gated as indistinguishable from the player's own noise.
     const long = Array.from({ length: 250 }, (_, i) =>
       rawHistoryRow(i, {
-        player: { isVictory: i < 100 ? i % 10 < 7 : i % 10 < 3 },
+        player: { isVictory: i < 100 ? i % 10 < 9 : i % 10 < 1 },
       }),
     ).reverse();
     const { deps, history } = buildDeps(long);
@@ -260,7 +263,7 @@ describe("POST /api/period-reports", () => {
   });
 
   it("answers 503 without vendor configuration", async () => {
-    const app = buildApp({ sessions,});
+    const app = buildApp({ sessions });
     const response = await post(app, { steamAccountId: STEAM_ID });
     expect(response.statusCode).toBe(503);
     expect(response.json().error.code).toBe("NOT_CONFIGURED");

@@ -10,7 +10,17 @@ import { ukPlural } from "./plural";
  */
 export interface PeriodMessages {
   errorNoHistory: (min: number, actual: number) => string;
-  errorWindowsIndistinguishable: string;
+  /**
+   * The shuffled-null gate refused the report: the real best-vs-worst gap
+   * (in percentage points) sits within what reshuffles of the player's own
+   * results produce. Quotes both numbers — a refusal the player cannot
+   * verify against their own data is as bad as a fabricated finding.
+   */
+  errorWindowsIndistinguishable: (
+    realGapPp: number,
+    noiseP95Pp: number,
+    shuffles: number,
+  ) => string;
   coverageShortHistory: (games: number) => string;
   coverageWindowsOverlap: string;
   droppedRoles: string;
@@ -70,8 +80,8 @@ export interface PeriodMessages {
 const en: PeriodMessages = {
   errorNoHistory: (min, actual) =>
     `Period analysis needs at least ${min} ranked matches; this account has ${actual}. Play more ranked games and try again.`,
-  errorWindowsIndistinguishable:
-    "Winrate is steady across this history — no best/worst stretch stands out yet, so there is nothing honest to compare. Check back after more ranked games.",
+  errorWindowsIndistinguishable: (realGapPp, noiseP95Pp, shuffles) =>
+    `Your best–worst stretch gap (${realGapPp} pp) is within what ${shuffles} reshuffles of your own results produce (p95: ${noiseP95Pp} pp) — no stretch stands out from your normal variance yet, so there is nothing honest to compare. Check back after more ranked games.`,
   coverageShortHistory: (games) =>
     `short history (${games} games) — windows are noisier than usual`,
   coverageWindowsOverlap: "best and worst windows overlap",
@@ -141,8 +151,8 @@ const CORRELATION_UK = "кореляція для перевірки, не до�
 const uk: PeriodMessages = {
   errorNoHistory: (min, actual) =>
     `Аналіз періоду потребує щонайменше ${min} ранкед-матчів; на цьому акаунті ${actual}. Зіграй більше ранкед-ігор і повернись.`,
-  errorWindowsIndistinguishable:
-    "Вінрейт рівний по всій цій історії — найкращий/найгірший відрізок поки не виділяється, тож чесно порівнювати нема чого. Повернись після нових ранкед-ігор.",
+  errorWindowsIndistinguishable: (realGapPp, noiseP95Pp, shuffles) =>
+    `Розрив між найкращим і найгіршим відрізком (${realGapPp} пп) — у межах того, що дають ${shuffles} перемішувань твоїх же результатів (p95: ${noiseP95Pp} пп). Жоден відрізок поки не виділяється з твого власного шуму, тож чесно порівнювати нема чого. Повернись після нових ранкед-ігор.`,
   coverageShortHistory: (games) =>
     `коротка історія (${games} ${ukPlural(games, "гра", "гри", "ігор")}) — вікна шумніші за звичайні`,
   coverageWindowsOverlap: "найкраще і найгірше вікна перетинаються",
