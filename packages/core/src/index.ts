@@ -22,6 +22,7 @@ export * from "./analysis/lessons/bracketComparison";
 export * from "./analysis/lessons/matchupCards";
 export * from "./analysis/lessons/deathPatterns";
 export * from "./analysis/period";
+export * from "./analysis/periodNull";
 export * from "./analysis/freezeFrames";
 export * from "./analysis/deadMapDeath";
 export * from "./analysis/regions";

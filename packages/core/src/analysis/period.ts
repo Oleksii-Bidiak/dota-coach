@@ -12,6 +12,7 @@ import { bracketFromRankTier, type Role } from "../domain/player";
 import type { Locale } from "../i18n/locale";
 import { periodMessages, type PeriodMessages } from "../i18n/period";
 import { LANING_END_SECONDS } from "./phases";
+import { scanWindows } from "./periodNull";
 
 /**
  * Period analysis (SPEC-0002): find the player's best and worst stretch of
@@ -478,28 +479,12 @@ export function analyzePeriod(
 
   const window =
     facts.length >= SHORT_HISTORY_GAMES ? WINDOW_TARGET : WINDOW_MIN;
-  let bestStart = 0;
-  let worstStart = 0;
-  let bestWins = -1;
-  let worstWins = window + 1;
-  let wins = 0;
-  for (let i = 0; i < facts.length; i += 1) {
-    if (facts[i]!.won) wins += 1;
-    if (i < window - 1) continue;
-    if (i >= window && facts[i - window]!.won) wins -= 1;
-    const start = i - window + 1;
-    // Ties resolve to the most recent stretch — recent habits matter more.
-    if (wins >= bestWins) {
-      bestWins = wins;
-      bestStart = start;
-    }
-    if (wins <= worstWins) {
-      worstWins = wins;
-      worstStart = start;
-    }
-  }
+  const { bestStart, worstStart, gap } = scanWindows(
+    facts.map((f) => f.won),
+    window,
+  );
 
-  if ((bestWins - worstWins) / window < MIN_WINRATE_GAP) {
+  if (gap < MIN_WINRATE_GAP) {
     throw new PeriodAnalysisError(
       "WINDOWS_INDISTINGUISHABLE",
       m.errorWindowsIndistinguishable,

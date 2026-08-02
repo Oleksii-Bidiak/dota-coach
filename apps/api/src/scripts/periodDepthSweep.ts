@@ -4,6 +4,12 @@ import {
   analyzePeriod,
   MIN_WINRATE_GAP,
   PeriodAnalysisError,
+  percentile,
+  scanWindows,
+  SHORT_HISTORY_GAMES,
+  shuffledGaps,
+  WINDOW_MIN,
+  WINDOW_TARGET,
   type MatchFacts,
   type PeriodAnalysisErrorCode,
   type PeriodReport,
@@ -36,6 +42,13 @@ import { generatePeriodReport } from "../services/periodService";
  * player's win/loss ORDER and nothing else, which is precisely the input the
  * window search reads, and re-run. If shuffled histories clear the gate as
  * often and by as much as the real ones, the gate is theatre at that N.
+ *
+ * The shuffled columns report the UNCENSORED null (core `shuffledGaps`):
+ * every permutation contributes its gap, including the ones the fixed gate
+ * would reject. (Before 2026-08-03 the printed p95 only collected shuffles
+ * that had already cleared 0.15 — a p95 of the survivors, not of the null.)
+ * The `new gate` column answers the SPEC-0002 follow-up directly: how many
+ * real slices beat the p95 of their own uncensored null.
  *
  * ZERO vendor calls by construction, not by care: the client handed to the
  * services throws on every method. It throws a {@link DotaClientError} so a
@@ -72,34 +85,6 @@ for (const [name, value] of [
   }
 }
 
-/** mulberry32 — a seeded PRNG, so a sweep is reproducible from its `--seed`. */
-function prng(from: number): () => number {
-  let a = from >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/**
- * Permutes the win/loss sequence and leaves every other fact in place. Window
- * selection reads only `won`, so this is the null model for the gate: the same
- * player, the same overall winrate, no temporal structure.
- */
-function shuffleOutcomes(
-  facts: MatchFacts[],
-  random: () => number,
-): MatchFacts[] {
-  const won = facts.map((f) => f.won);
-  for (let i = won.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(random() * (i + 1));
-    [won[i], won[j]] = [won[j]!, won[i]!];
-  }
-  return facts.map((f, i) => ({ ...f, won: won[i]! }));
-}
-
 type Outcome =
   | { kind: "report"; report: PeriodReport }
   | { kind: "error"; code: PeriodAnalysisErrorCode };
@@ -117,14 +102,6 @@ function analyze(facts: MatchFacts[]): Outcome {
 
 const gapOf = (report: PeriodReport): number =>
   report.best.winrate - report.worst.winrate;
-
-/** Nearest-rank percentile; `at` is 0..1. Undefined on an empty sample. */
-function percentile(values: number[], at: number): number | undefined {
-  if (values.length === 0) return undefined;
-  const sorted = [...values].sort((a, b) => a - b);
-  const rank = Math.ceil(at * sorted.length);
-  return sorted[Math.min(Math.max(rank, 1), sorted.length) - 1]!;
-}
 
 const median = (values: number[]): number | undefined =>
   percentile(values, 0.5);
@@ -225,9 +202,12 @@ try {
     `\nB. Slices — every non-overlapping stretch of N, real win order vs ${shuffles} shuffles of it`,
   );
   console.log(
-    `   (the gate needs a best-vs-worst gap of ${(MIN_WINRATE_GAP * 100).toFixed(0)} pp; "no signal" = WINDOWS_INDISTINGUISHABLE)`,
+    `   (the shipped gate needs a best-vs-worst gap of ${(MIN_WINRATE_GAP * 100).toFixed(0)} pp; "no signal" = WINDOWS_INDISTINGUISHABLE;`,
   );
-  const headerB = `${"size".padStart(4)} ${"slices".padStart(6)} ${"reports".padStart(7)} ${"no signal".padStart(9)} ${"med gap".padStart(7)}  |  ${"shuffled reports".padStart(16)} ${"med gap".padStart(7)} ${"p95 gap".padStart(7)}`;
+  console.log(
+    `    shuffled columns are the UNCENSORED null; "new gate" = real slices whose gap beats their own null's p95)`,
+  );
+  const headerB = `${"size".padStart(4)} ${"slices".padStart(6)} ${"reports".padStart(7)} ${"no signal".padStart(9)} ${"med gap".padStart(7)} ${"new gate".padStart(8)}  |  ${"shuffled ≥ gate".padStart(15)} ${"med gap".padStart(7)} ${"p95 gap".padStart(7)}`;
   console.log(headerB);
   console.log("-".repeat(headerB.length));
   for (const size of SIZES) {
@@ -237,12 +217,11 @@ try {
       continue;
     }
     const realGaps: number[] = [];
-    const shuffledGaps: number[] = [];
+    const nullGaps: number[] = [];
     let realReports = 0;
     let noSignal = 0;
-    let shuffledRuns = 0;
-    let shuffledReports = 0;
-    const random = prng(seed);
+    let shuffledCleared = 0;
+    let newGatePasses = 0;
     for (let i = 0; i < sliceCount; i += 1) {
       const slice = history.slice(i * size, (i + 1) * size);
       const outcome = analyze(slice);
@@ -252,14 +231,17 @@ try {
       } else if (outcome.code === "WINDOWS_INDISTINGUISHABLE") {
         noSignal += 1;
       }
-      for (let s = 0; s < shuffles; s += 1) {
-        const shuffled = analyze(shuffleOutcomes(slice, random));
-        shuffledRuns += 1;
-        if (shuffled.kind === "report") {
-          shuffledReports += 1;
-          shuffledGaps.push(gapOf(shuffled.report));
-        }
-      }
+      // The same scan + null the gate itself runs, per slice. Seeds vary by
+      // slice so the null is not one repeated permutation set.
+      const won = slice.map((f) => f.won);
+      const window =
+        slice.length >= SHORT_HISTORY_GAMES ? WINDOW_TARGET : WINDOW_MIN;
+      const realGap = scanWindows(won, window).gap;
+      const sliceNull = shuffledGaps(won, window, shuffles, seed + i);
+      const p95 = percentile(sliceNull, 0.95)!;
+      if (realGap > p95) newGatePasses += 1;
+      shuffledCleared += sliceNull.filter((g) => g >= MIN_WINRATE_GAP).length;
+      nullGaps.push(...sliceNull);
     }
     const share = (n: number, of: number): string =>
       of === 0 ? "—" : `${((n / of) * 100).toFixed(0)}%`;
@@ -270,12 +252,13 @@ try {
         `${realReports} (${share(realReports, sliceCount)})`.padStart(7),
         String(noSignal).padStart(9),
         pp(median(realGaps)).padStart(7),
+        `${newGatePasses}/${sliceCount}`.padStart(8),
         " | ",
-        `${shuffledReports} (${share(shuffledReports, shuffledRuns)})`.padStart(
-          16,
+        `${shuffledCleared} (${share(shuffledCleared, nullGaps.length)})`.padStart(
+          15,
         ),
-        pp(median(shuffledGaps)).padStart(7),
-        pp(percentile(shuffledGaps, 0.95)).padStart(7),
+        pp(median(nullGaps)).padStart(7),
+        pp(percentile(nullGaps, 0.95)).padStart(7),
       ].join(" "),
     );
   }
