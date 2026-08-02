@@ -460,7 +460,12 @@ export function sessionOpeners(
  * a median of 9 openers on the founder's history, and 0% of its 20-game
  * windows fall under 3 — so the bars exist for the opposite shape: marathon
  * sessions, where openers are scarce and a 2-opener "comparison" would be
- * noise wearing a split.
+ * noise wearing a split. On the founder's history (726 openers / 879 rest at
+ * the 3600 gap) any history bar from 8 to 15 behaves identically — the value
+ * only binds degenerate shapes: every-game-its-own-session (rest ≈ 0) and
+ * one-long-sitting (openers ≈ 0). 10 is a judgment inside that indifferent
+ * range, not a measurement: the smallest split where a double-digit winrate
+ * difference outweighs a single flipped game (1/10 = 10 pp).
  */
 const WARMUP_MIN_WINDOW_SPLIT = 3;
 const WARMUP_MIN_HISTORY_SPLIT = 10;

@@ -8,6 +8,8 @@ import {
   matchFactsEnrichment,
   MIN_HISTORY_GAMES,
   PeriodAnalysisError,
+  SESSION_GAP_SECONDS,
+  sessionOpeners,
   WINDOW_MIN,
   WINDOW_TARGET,
 } from "./period";
@@ -130,6 +132,27 @@ describe("analyzePeriod — window selection", () => {
       expect((error as PeriodAnalysisError).code).toBe(
         "WINDOWS_INDISTINGUISHABLE",
       );
+    }
+  });
+
+  it("fails a gap that exactly TIES the null's p95 — strict >, ties lose", () => {
+    // contrastedHistory().slice(0, 45) runs window 15 over 45 games and its
+    // real gap (7/15 = 46.7 pp) exactly EQUALS its null's p95 (measured
+    // 2026-08-03, identical across seeds 1–5 and 200→1000 shuffles). The
+    // spec says ties fail (conservative); a gate relaxed to >= turns this
+    // exact input into a report and fails here.
+    const facts = contrastedHistory().slice(0, 45);
+    try {
+      analyzePeriod(42, facts);
+      expect.unreachable("should have thrown");
+    } catch (error) {
+      expect(error).toBeInstanceOf(PeriodAnalysisError);
+      expect((error as PeriodAnalysisError).code).toBe(
+        "WINDOWS_INDISTINGUISHABLE",
+      );
+      // Both quoted numbers are the same — the tie is visible to the player.
+      expect((error as PeriodAnalysisError).message).toMatch(/\(47 pp\)/);
+      expect((error as PeriodAnalysisError).message).toMatch(/p95: 47 pp/);
     }
   });
 
@@ -303,8 +326,9 @@ describe("analyzePeriod — warm-up factor (SPEC-0002 factor 7)", () => {
 
   it("never counts the history's first game as an opener (pin)", () => {
     // 10 sessions of 6 → exactly 9 knowable openers, one under the ≥10
-    // history bar. Counting game 0 as an opener would make it 10 and the
-    // factor would fire — this test is the visible diff for that mistake.
+    // history bar. This pins the warmup-level exclusion (the `firstId`
+    // filter inside the factor); the sessionOpeners-level exclusion and the
+    // exact gap boundary are pinned by the direct unit test below.
     const facts = contrastedHistory().map((f, i) => {
       const session = Math.floor(i / 6);
       const inSession = i % 6;
@@ -316,6 +340,39 @@ describe("analyzePeriod — warm-up factor (SPEC-0002 factor 7)", () => {
     const report = analyzePeriod(42, facts);
     expect(report.findings.map((f) => f.factor)).not.toContain("warm-up");
     expect(report.dataCoverage).toMatch(/too few session openers/);
+  });
+
+  it("never frames the split as live/in-match guidance (fair play)", () => {
+    // The main fair-play sweep runs on contrastedHistory, where this factor
+    // drops — so its strings need their own pass, on the report they fire in.
+    const text = JSON.stringify(report);
+    expect(text).not.toMatch(/\blive\b|overlay|during (this|the) match/i);
+  });
+});
+
+describe("sessionOpeners", () => {
+  it("excludes the first game and honors the exact gap boundary", () => {
+    // g1 starts exactly SESSION_GAP_SECONDS after g0 ends → opener (>=);
+    // g2 starts one second under the threshold after g1 ends → not one.
+    // g0 is never an opener no matter its spacing — its previous game is
+    // outside the fetched history, so its status is unknowable.
+    const duration = 2400;
+    const facts = [
+      makeFacts(0, { startDateTime: T0, durationSeconds: duration }),
+      makeFacts(1, {
+        startDateTime: T0 + duration + SESSION_GAP_SECONDS,
+        durationSeconds: duration,
+      }),
+      makeFacts(2, {
+        startDateTime:
+          T0 + 2 * duration + SESSION_GAP_SECONDS + (SESSION_GAP_SECONDS - 1),
+        durationSeconds: duration,
+      }),
+    ];
+    const openers = sessionOpeners(facts, SESSION_GAP_SECONDS);
+    expect(openers.has(facts[0]!.matchId)).toBe(false);
+    expect(openers.has(facts[1]!.matchId)).toBe(true);
+    expect(openers.has(facts[2]!.matchId)).toBe(false);
   });
 });
 
