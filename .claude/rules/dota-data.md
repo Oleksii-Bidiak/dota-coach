@@ -8,6 +8,12 @@ globs: packages/dota-client/**/*.ts
 We consume two free community APIs. Treat their quotas as a shared resource and
 their data as the source of truth for MVP (no local replay parsing yet).
 
+- **The highest-value tier-3 data never arrives on a request path.** STRATZ
+  `playbackData` is banked by the weekly operator CLI `pnpm playback:capture`
+  (SPEC-0026) into `match_playback`; the vendor window is ~2 months and
+  backfill is impossible, so a skipped quarter is permanently lost corpus
+  (ADR-0013). Detectors read the capture table, never fetch playback live.
+
 - **STRATZ** is GraphQL — request exactly the fields you need, nothing more.
   Over-fetching wastes quota and bloats responses. See skill `stratz-graphql`
   and the `stratz-schema-explorer` subagent for schema discovery (keeps large

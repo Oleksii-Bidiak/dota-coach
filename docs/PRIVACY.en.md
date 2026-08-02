@@ -6,7 +6,7 @@ Ukrainian version: [`PRIVACY.md`](./PRIVACY.md). The two say the same things;
 if they ever disagree, the Ukrainian one was written first and is the one to
 trust until this is fixed.
 
-**Updated:** 2026-07-28 · Deletion contract:
+**Updated:** 2026-08-02 · Deletion contract:
 [`docs/specs/0010-account-deletion.md`](./specs/0010-account-deletion.md) ·
 Export contract: [`docs/specs/0013-account-export.md`](./specs/0013-account-export.md)
 
@@ -17,16 +17,25 @@ Export contract: [`docs/specs/0013-account-export.md`](./specs/0013-account-expo
 Everything hangs off one number — your **Steam32 ID**. No email, no password,
 no name, no IP address, no user agent.
 
-| What                          | Why                                                                         |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| Your Steam32 ID               | Without it there is nothing to attach matches and reports to.               |
-| Your ranked history           | So progress can be measured across games, not just inside one.              |
-| Generated reports             | So a report is not paid for twice, and so you can see what you read before. |
-| Session tokens                | So the app knows whose account is open.                                     |
-| Beta events and your feedback | So we know whether the product works, and can read what you wrote.          |
+| What                          | Why                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| Your Steam32 ID               | Without it there is nothing to attach matches and reports to.                                       |
+| Your ranked history           | So progress can be measured across games, not just inside one.                                      |
+| Generated reports             | So a report is not paid for twice, and so you can see what you read before.                         |
+| Your chosen goals             | So the app knows what you are working on and judges progress against it.                            |
+| Your "version of the game"    | If you typed a story for a report (up to 500 chars), it lives inside the stored report (SPEC-0018). |
+| Session tokens                | So the app knows whose account is open.                                                             |
+| Beta events and your feedback | So we know whether the product works, and can read what you wrote.                                  |
 
-Your **free-text feedback** is stored exactly as you typed it. That is personal
-data, and it is deleted with everything else.
+Your **free text** — feedback and the "version of the game" — is stored
+exactly as you typed it. That is personal data, and it is deleted with
+everything else.
+
+On "see what you read before", exactly rather than comfortably: since
+2026-08-02 a report is stored as structure, and every view renders its text
+through the current product in your language. What is kept unchanged is the
+**numbers, ids and the language-model prose**; template wording may read
+differently after a product update (ADR-0011).
 
 ## What we do not do
 
@@ -43,7 +52,9 @@ data, and it is deleted with everything else.
   Steam32 ID. This is public data they already publish; your profile has to
   have `Expose Public Match Data` enabled.
 - **The language model runs locally**, on the developer's machine. The text of
-  your report does not reach any external AI service.
+  your report does not reach any external AI service. Your "version of the
+  game" never reaches a language model **at all** — local or otherwise: its
+  text is placed into the report deterministically, word for word (SPEC-0018).
 
 ## Deleting your data
 
@@ -59,7 +70,8 @@ your Steam32 ID and it will be done by hand.
 
 ### What disappears
 
-Your reports, match history, events, feedback, corpus labels and sessions —
+Your reports (together with your "version of the game", if you wrote one),
+match history, chosen goals, events, feedback, corpus labels and sessions —
 all of it, in one transaction. There is no partial deletion.
 
 ### What stays, and why
@@ -90,7 +102,9 @@ to you and restorable from a backup, a disclosure is neither.
 You can also write to **oleksii.bidiak@gmail.com**, and you will receive a
 directory of files plus a README explaining each one.
 
-The export includes your history, reports, events and feedback, and the
+The export includes your history, your reports — rendered as you saw them,
+your "version of the game" included — your chosen goals (retired ones too),
+events and feedback, and the
 matches you played — with **your** player record in full and, for the other
 nine players in each game, only which hero they played and which side they
 were on. Their statistics and their Steam IDs are not yours to receive.

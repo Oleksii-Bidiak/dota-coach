@@ -15,8 +15,11 @@ stats has no future).
 1. **API aggregates** (GPM, KDA, CS@10) → may state deviations vs bracket.
 2. **API time-series** (per-minute CS/XP, item timings, ward/death events) →
    may localize _when_ something went wrong, with timestamps.
-3. **Replay-derived game state** (positions, lane states — Phase 2 parser) →
-   may identify decision triggers ("lane frozen against you, jungle empty").
+3. **Replay-derived game state** (positions, lane states) → may identify
+   decision triggers ("lane frozen against you, jungle empty"). _Reachable
+   TODAY on playback-covered matches (ADR-0013: weekly capture +
+   `mapStratzPlayback`; SPEC-0028/0029/0030 ship on it) — the Phase-2 parser
+   widens coverage, it is no longer the precondition._
 4. **Counterfactual judgment** ("you should have rotated") → only on tier-3
    data plus an explicit rule or higher-bracket comparison. Never on tier-1/2
    data alone.
@@ -40,7 +43,10 @@ in the process counted that as a problem.
   `pnpm report:candidates`. Baseline 2026-07-30: **21.2% (338/1591)** — and
   read it honestly: only 10.0% carry a §1 mechanism; the §3 remainder is a
   bracket comparison restated as an imperative. Both halves are printed, so
-  quote the pair, not the flattering one.
+  quote the pair, not the flattering one. Current floor (2026-08-02):
+  **23.4% (372/1591)** after the two tier-3 mechanism sources
+  (SPEC-0028/0029) — re-run the tool before quoting a delta; the 21.2%
+  baseline stays as the fixed reference point, never a current claim.
 - A report with zero coaching insights is a **product defect to log, not an
   error to hide** — and not a defect of any single detector: each detector's
   silence stays individually correct (see "Урок або мовчання"). The defect
