@@ -5,20 +5,20 @@ added later **without rewriting business logic**. The single most important
 design decision is the portability seam: all domain logic lives in a
 framework-agnostic core, and every client talks to one backend.
 
-## Stack (recommended)
+## Stack (shipped — every row is in production use on `develop`)
 
-| Layer          | Choice                                                             | Why                                                                                                        |
-| -------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Monorepo       | pnpm workspaces + Turborepo                                        | Shared types, one toolchain, cached builds.                                                                |
-| Language (MVP) | TypeScript everywhere                                              | One language across web + api + shared types = fast iteration, fewer bugs.                                 |
-| Web            | React + Vite                                                       | Mature, portable patterns; easy to share components with RN later.                                         |
-| API            | Fastify + TypeScript                                               | Fast, typed, owns vendor keys/caching/auth.                                                                |
-| Domain core    | Pure TS (`packages/core`)                                          | No Node/DOM/React → reusable by every future client.                                                       |
-| Data clients   | `packages/dota-client` (STRATZ GraphQL + OpenDota REST)            | Server-side only; maps vendor data to core types.                                                          |
-| DB             | PostgreSQL + Drizzle                                               | TS-native, SQL stays visible.                                                                              |
-| Cache          | PostgreSQL (`jsonb` + benchmark tables); Redis deferred (ADR-0006) | Cache immutable finished-match data; protect free API quotas; one less service pre-beta.                   |
-| Charts/UI      | recharts + Tailwind v4 (CSS-first config)                          | One chart lib; shared primitives in `packages/ui` own the palette so tone means the same thing everywhere. |
-| Auth           | Token-based (bearer)                                               | Works for web now AND native clients later.                                                                |
+| Layer          | Choice                                                                                        | Why                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Monorepo       | pnpm workspaces + Turborepo                                                                   | Shared types, one toolchain, cached builds.                                                                |
+| Language (MVP) | TypeScript everywhere                                                                         | One language across web + api + shared types = fast iteration, fewer bugs.                                 |
+| Web            | React + Vite                                                                                  | Mature, portable patterns; easy to share components with RN later.                                         |
+| API            | Fastify + TypeScript                                                                          | Fast, typed, owns vendor keys/caching/auth.                                                                |
+| Domain core    | Pure TS (`packages/core`)                                                                     | No Node/DOM/React → reusable by every future client.                                                       |
+| Data clients   | `packages/dota-client` (STRATZ GraphQL + OpenDota REST)                                       | Server-side only; maps vendor data to core types.                                                          |
+| DB             | PostgreSQL + Drizzle                                                                          | TS-native, SQL stays visible.                                                                              |
+| Cache          | PostgreSQL (`jsonb` + benchmark tables); Redis deferred (ADR-0006)                            | Cache immutable finished-match data; protect free API quotas; one less service pre-beta.                   |
+| Charts/UI      | recharts + Tailwind v4 (CSS-first config)                                                     | One chart lib; shared primitives in `packages/ui` own the palette so tone means the same thing everywhere. |
+| Auth           | Token-based (bearer); the ONLY issuer is Steam OpenID sign-in (SPEC-0012/0014, ADR-0009/0010) | Works for web now AND native clients later; a public mint was the forgery hole SPEC-0014 closed.           |
 
 ### Polyglot, deferred (Phase 2+ — only when justified)
 
@@ -73,16 +73,26 @@ Player → web (React) → apps/api → packages/dota-client → STRATZ / OpenDo
                           │              │
                           │              └─ map vendor JSON → core domain types
                           ├─ cache (Postgres, ADR-0006): finished matches = hard cache
-                          ├─ reports (Postgres, SPEC-0006): served reports = user data,
-                          │    append-only — a repeat request replays the stored row
+                          ├─ match_playback (Postgres, SPEC-0026): tier-3 positions,
+                          │    captured WEEKLY by operator CLI (~2-month vendor window)
+                          ├─ reports (Postgres, SPEC-0006 + SPEC-0031): served reports =
+                          │    user data, append-only — structured (v2) rows re-render in
+                          │    the REQUESTED locale at serve; legacy rows replay verbatim
                           └─ packages/core: phase split, benchmark, build CoachInsight[]
 web ← Report (JSON) ← apps/api
 ```
 
-The `reports` table is the only store that holds **generated** output rather than
-cached vendor payloads: an LLM narrative is non-deterministic, so what the user
-was shown is kept, and it is also what progress tracking (SPEC-0006) measures
-follow-through against.
+The `reports` table is the only store that holds **generated** output rather
+than cached vendor payloads. Since SPEC-0031 (ADR-0011, option A) a row stores
+the STRUCTURE — numbers, ids, render refs, the player's story (SPEC-0018), and
+the one genuinely non-deterministic artifact, the frozen LLM prose — and
+display renders it through the CURRENT catalogs in the viewer's locale (0 LLM
+calls; off-locale views get the template narrative, honestly labeled). «What
+the user saw» is guaranteed for the numbers, ids and LLM prose; template
+wording is catalog-current on every deploy — the recorded price of ADR-0011.
+Progress tracking (SPEC-0006) measures follow-through against the stored
+focus, read in its generation locale. Legacy (pre-v2) rows replay verbatim;
+`regenerate` remains their path to a new locale.
 
 The same cache pays a second dividend: the **progress** view re-reads already
 stored match payloads (never fetching on a miss) to compute cross-match death
@@ -96,12 +106,24 @@ small typed payload (no IP, no user agent), never blocks a user request on an
 insert failure, and feeds the `pnpm beta:stats` funnel. Feedback from the
 in-app form lands in the same table as `feedback_submitted`.
 
-Off to the side of that flow sits the **dev corpus** (SPEC-0004): an operator CLI
-(`pnpm corpus:ingest`, never an endpoint) that fills the same `matches` cache in
-bulk and records provenance in `corpus_labels`. It exists so detector thresholds,
-benchmarks and eval cases are tuned on real matches — it serves no request, and a
-match it collected is indistinguishable from one a report fetched, which is the
-point: one cache, one mapping path.
+Off to the side of that flow sits the **dev corpus** (SPEC-0004): an operator
+CLI (`pnpm corpus:ingest`) that fills the same `matches` cache in bulk and
+records provenance in `corpus_labels`. It exists so detector thresholds,
+benchmarks and eval cases are tuned on real matches — it serves no request,
+and a match it collected is indistinguishable from one a report fetched, which
+is the point: one cache, one mapping path. Since SPEC-0011 the ingest and its
+stats are also exposed over `/api/admin/*` behind `OPERATOR_TOKEN` (the
+console at `#admin`); the CLIs remain the fallback when the deploy is down.
+
+The **tier-3 lane** (ADR-0013) runs beside it: `pnpm playback:capture` — an
+operator CLI run WEEKLY — banks STRATZ `playbackData` into `match_playback`
+(matchId-keyed `jsonb`, ~800 KB/match) while the perishable ~2-month vendor
+window is open; backfill is impossible. `packages/dota-client` maps it once
+(`mapStratzPlayback`, SPEC-0027) into core's `MatchPlayback` streams, on which
+four surfaces ship today: dead-map deaths (SPEC-0028), rotation deaths + map
+regions (SPEC-0029), space-creation runs (SPEC-0030) and decision
+freeze-frames (SPEC-0021). Coverage is a property of a match, not of the
+product: an uncovered match simply keeps its tier-1/2 report.
 
 ## The fair-play boundary (in architecture terms)
 
@@ -120,8 +142,10 @@ point: one cache, one mapping path.
 - **Last-hit / mechanics trainers** already exist as custom games (Training
   Polygon is the de-facto standard; "Last Hit Exercises" even covers under-tower).
   Our trainers should either deep-link to these or only build a custom if we add
-  something they lack (e.g. difficulty adapted to the user's replay-detected
-  weaknesses, scored into our progress tracker).
+  something they lack. _[Purpose rewritten 2026-07-30 (ROADMAP Phase 5,
+  ADR-0015 addendum): our custom game's PRIMARY purpose is now the M3
+  mechanics lab — scripted verification of engine/unit-AI claims; the
+  adaptive-trainer idea is secondary, and only if it beats what exists.]_
 - **Coaching/analytics tools** (LaneMind, Dota Coach AI) exist — differentiate on
   the _coaching report quality_ and the integrated post-match → drills → progress
   loop, not on raw stats.
