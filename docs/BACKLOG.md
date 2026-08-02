@@ -208,12 +208,8 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       two pulled claims) lives in the 2026-07-29/30 Done entries, each
       card's `sourceNote`, and commits `7f9b55a`/`6eeefb7`/`422990d`; churn
       per ability is re-runnable via `pnpm mechanics:volatility`.
-- [ ] **[filler] Extract the shared `stopOrThrow` run-stop helper** (code-reviewer
-      finding on SPEC-0026, 2026-07-30): `ingest.ts`, `highMmrIngest.ts`,
-      `publicIngest.ts` and now `playbackCapture.ts` each carry the same
-      three-branch stop/skip classification — the rule-of-three line was
-      crossed at the third copy. One helper in `corpus/`, four call sites,
-      before a fifth CLI copies it again.
+- [x] **[filler] Extract the shared `stopOrThrow` run-stop helper — SHIPPED
+      2026-08-03** (`66955f2`), see the Done entry.
 - [ ] **[filler] Backfill `dependsOn` on the 17 seed matchup cards** (SPEC-0020 §A):
       the 9 batch-2 cards declare what they rest on; the seed batch predates the
       mechanism and was founder-reviewed on 7.39 under the older "checked against
@@ -317,10 +313,22 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Shared `stopOrThrow` run-stop helper** (`66955f2`) — 2026-08-03.
+      `corpus/runStop.ts` owns the ceiling/budget stop-or-rethrow all four
+      corpus CLIs carried copies of; generic over the summary type so
+      `PlaybackCaptureSummary`'s narrower union survives, and publicIngest
+      keeps its OpenDota RATE_LIMITED branch locally, checked before
+      delegating. The direct unit test closes a real gap (highMmrIngest and
+      playbackCapture had never asserted their budget branch). The backlog
+      line undercounted: a 5th and 6th copy already exist in
+      `scripts/refetchCorpusV2.ts` and `scripts/warmBenchmarks.ts` — left
+      alone on purpose; warmBenchmarks records `error.name` instead of the
+      canonical labels, so folding it in is a behaviour change to decide
+      separately, not an extraction.
 - [x] **Late-story feedback — the drop says so, the web gets regenerate**
       (`723ab84`; SPEC-0018 amended + SPEC-0006 envelope note) —
       2026-08-03. POST /api/reports answers `{ report, stored,
-    storyAttached? }`; `storyAttached` exists only when a story was SENT
+storyAttached? }`; `storyAttached` exists only when a story was SENT
       (keyed on `stored` alone the note would fire on every innocent
       re-view), and a re-send of the story the row was generated with
       counts as attached. The web shows one role=status note plus
