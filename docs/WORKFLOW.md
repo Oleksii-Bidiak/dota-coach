@@ -9,19 +9,24 @@ ability to roll back or understand past decisions.
   branches — they'd be pure overhead for a team of one.
 - `main` is reserved: it gets the **first beta release** (a tagged, deployable
   commit). Until then, `main` stays untouched.
-- **Closed beta deploys from `develop`** (ADR-0008): the beta URL tracks
+- **Closed beta will deploy from `develop`** (ADR-0008): the beta URL tracks
   `develop` — it's a feedback channel, not a release. `main` and the first
-  tag stay reserved for the public beta.
+  tag stay reserved for the public beta. _(No deploy exists yet — parked by
+  founder decision, BACKLOG P0; the no-deploy alternative for first external
+  contact is the ADR-0013 friends-checkpoint.)_
 - Reassess at beta: when the first user or contributor arrives, introduce short
   feature branches + PR review (the `code-reviewer` subagent becomes the PR gate).
-- **One deliberate exception, from 2026-07-28: P2 runs in short-lived
-  worktrees** (`wt/<name>`, at most two at a time). Two AI sessions editing one
-  checkout is not a thing; the branches exist to give each a tree, not to gate
-  anything. They stay short, rebase onto `develop`, and land **`--ff-only`**, so
-  `develop` remains the straight line that `git log --oneline -15` relies on.
-  Still no PRs, still no review gate — the rule that changed is "one checkout",
-  not "one line of history". Setup and the merge protocol:
-  `docs/RUNBOOK.md` §7 and the P2 execution order in `docs/BACKLOG.md`.
+- **One deliberate exception, from 2026-07-28 — currently DORMANT: P2 may run
+  in short-lived worktrees** (`wt/<name>`, at most two at a time). Two AI
+  sessions editing one checkout is not a thing; the branches exist to give
+  each a tree, not to gate anything. They stay short, rebase onto `develop`,
+  and land **`--ff-only`**, so `develop` remains the straight line that
+  `git log --oneline -15` relies on. Still no PRs, still no review gate — the
+  rule that changed is "one checkout", not "one line of history". _(In
+  practice waves 6–13 ran single-track on `develop` — every tier-3 detector
+  wanted `i18n/detectors.ts` — and the wave table closed 2026-08-02; the
+  recipe stays for when parallel work resumes.)_ Setup and the merge
+  protocol: `docs/RUNBOOK.md` §7 and the wave history in `docs/BACKLOG.md`.
 
 ## Commits
 
@@ -38,6 +43,11 @@ ability to roll back or understand past decisions.
 2. Non-trivial change → run the `code-reviewer` subagent before committing.
 3. Finished a feature → run the `docs-sync-reviewer` subagent.
 4. The `docs-reminder` hook nudges if you changed code but not docs.
+5. Touched the report pipeline, a prompt, or anything in
+   `packages/core/src/analysis`? → `pnpm eval` must stay green (RUNBOOK §2),
+   and an analysis wave states its coaching-rate delta from
+   `pnpm report:candidates` in its Done entry
+   (`.claude/rules/analysis-quality.md` §"The floor").
 
 ## Spec-first
 
@@ -71,6 +81,13 @@ Rituals that make this work:
   guessing.
 - **Mid-task crash/handoff:** commits are per logical step, so the next
   session continues from `git log` + the unticked spec criteria.
+- **Founder queue (rule of 2026-07-30):** anything that needs the founder
+  LIVE — walkthroughs, content verdicts, M3 checks, decisions — is APPENDED
+  to the Founder queue in `docs/BACKLOG.md`, never asked inline; one sitting
+  clears the queue at a wave boundary or when ≥3 items wait.
+- **Weekly operator duty:** `pnpm playback:capture` (RUNBOOK §1a) — the
+  playback window is ~2 months and a skipped quarter is unrecoverable, so
+  this is a calendar obligation, not a backlog item.
 
 ## Releases
 

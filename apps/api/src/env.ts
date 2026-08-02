@@ -39,8 +39,9 @@ const envSchema = z.object({
    */
   STEAM_OPENID_REALM: z.string().url().optional(),
   /**
-   * Hard daily cap on outgoing STRATZ calls (default token allows 10 000/day;
-   * 8 000 leaves interactive headroom). Calls past the cap are refused.
+   * Hard daily cap on outgoing STRATZ calls (measured token ceiling is
+   * 15 000/day, 1 500/hour — SPEC-0022, 2026-07-29; 8 000 leaves interactive
+   * headroom). Calls past the cap are refused.
    */
   STRATZ_DAILY_CALL_BUDGET: z.coerce.number().int().positive().default(8000),
   /**
