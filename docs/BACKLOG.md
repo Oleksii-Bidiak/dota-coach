@@ -266,18 +266,9 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
 - [x] **[filler] Shuffled-null gate for period windows — SHIPPED 2026-08-03**
       (`18368f7` extraction, `65b62db` gate flip + SPEC-0002 amendment), see
       the Done entry.
-- [ ] **[filler] Warm-up effect as a SPEC-0002 period factor** — game 1 of a session
-      vs the rest (catalog row 81, 🟢 tier-1). Lives entirely in
-      `packages/core/src/analysis/period.ts` + `i18n/period.ts`, which the
-      report pipeline never touches — the cheapest item in P2 and the safest
-      filler for any wave with a free slot. Factors are pre-registered:
-      spec change in the same commit (SPEC-0002).
-      **Landmine, 2026-07-29:** it is only cheap while it compares fields the
-      summary row carries. The moment a factor compares a deep-payload field
-      against "the player's history" it must reuse the between-the-windows
-      coverage bar in `performanceMedian` — `periodService` enriches the two
-      windows and nothing else, so the naive version reproduces the
-      median-of-extremes bug that fix just removed.
+- [x] **[filler] Warm-up effect as a SPEC-0002 period factor — SHIPPED
+      2026-08-03** (`066d491`), see the Done entry. The 2026-07-29 landmine
+      was dodged by design: the factor reads summary fields only.
 - [ ] **[filler — measure first] Is the period report's window enrichment worth its calls?** (falls out
       of the SPEC-0002 factor-5 fix, 2026-07-29.) `periodService` deep-fetches
       up to 40 window matches per cold period report, and since cs@10 and KP
@@ -333,6 +324,21 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Warm-up period factor — game 1 of a session vs the rest**
+      (`066d491`; SPEC-0002 factor 7 + factor-3 correction in the same
+      commit) — 2026-08-03, catalog row 81 closed. `SESSION_GAP_SECONDS =
+    3600` is a measured constant: the founder's inter-game gap histogram
+      is bimodal (714 gaps at 10–30 min vs 623 above 8 h; the 30 min–8 h
+      valley holds 193 of 1605), and the rejected 1800/14400 candidates are
+      recorded next to it. His split at 3600: openers 51.1% (726) vs rest
+      48.7% (879) — a small, honest signal that will rarely top the
+      ranking. The history's first game is never an opener (unknowable →
+      omission; pinned by a 9-opener fixture that fires iff game 0 is
+      miscounted). Found and struck in the same commit: SPEC-0002 factor 3
+      promised "games per session" that no code ever computed — corrected
+      with a dated note instead of retrofitted, so a shipped factor's
+      strength ordering stays put. Coaching-rate untouched at 23.4%
+      (372/1591), §1 10.0% — period factors never fed the floor metric.
 - [x] **Shuffled-null gate for period windows** (`18368f7` extraction +
       uncensored null helpers, `65b62db` gate flip; SPEC-0002 amended in the
       flip commit) — 2026-08-03, the decided-2026-07-30 founder call
