@@ -263,15 +263,9 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       introspection). But all three would be OBSERVATIONS, and the floor rule
       is explicit: observations do not move the coaching-rate. Revisit after
       the tier-3 waves, if at all.
-- [ ] **[filler] Shuffled-null gate for period windows** (founder decision
-      2026-07-30, in-chat): `WINDOWS_INDISTINGUISHABLE` starts meaning
-      something — show best/worst factors only when the player's real gap
-      exceeds their OWN shuffled-history distribution (p95), which `pnpm
-period:sweep` already computes offline. SPEC-0002 amendment in the
-      same commit (the gate is a pre-registered contract change); expect the
-      period report to go quiet for most players — that is the point, not a
-      regression. Verify with the sweep: real histories may pass, shuffled
-      ones must not.
+- [x] **[filler] Shuffled-null gate for period windows — SHIPPED 2026-08-03**
+      (`18368f7` extraction, `65b62db` gate flip + SPEC-0002 amendment), see
+      the Done entry.
 - [ ] **[filler] Warm-up effect as a SPEC-0002 period factor** — game 1 of a session
       vs the rest (catalog row 81, 🟢 tier-1). Lives entirely in
       `packages/core/src/analysis/period.ts` + `i18n/period.ts`, which the
@@ -339,6 +333,33 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Shuffled-null gate for period windows** (`18368f7` extraction +
+      uncensored null helpers, `65b62db` gate flip; SPEC-0002 amended in the
+      flip commit) — 2026-08-03, the decided-2026-07-30 founder call
+      implemented. Best/worst windows now exist only when the real winrate
+      gap STRICTLY beats the p95 of 200 deterministic reshuffles of the
+      player's own win/loss order; `MIN_WINRATE_GAP` deleted (keeping a
+      measurably meaningless floor was the rejected option). The extraction
+      commit proved itself byte-identical (full suite green, untouched);
+      the flip was measured before it was made: founder history real med gap
+      30/40/45/55 pp at sizes 60/100/200/500 vs null p95 45/55/60/65–70 —
+      **his own period report now answers 422 at every size, the accepted
+      outcome, not a regression**. Two fixtures fell inside their own noise
+      and were strengthened, never the gate loosened: the 45-game slice TIED
+      its p95 (46.7 vs 46.7 — strict gate fails ties by design) and the
+      route 70/30 long fixture (40 vs 55–60). The sweep's old p95 was
+      quietly CENSORED (only shuffles clearing 0.15 entered the
+      distribution) — the core `shuffledGaps` null is uncensored and the
+      sweep now imports it. Refusals quote the player's real gap and noise
+      p95; admitted reports carry `noiseGate` rendered as a transparency
+      line (en/uk). Mutation killer: a 20 pp history (past the old floor,
+      inside its own null) must 422 — reverting to the fixed gate fails it.
+      Two economics notes for open items: gated players now cost **zero
+      deep enrichment calls** (the gate throws before enrichment), which
+      shifts the premises of "is window enrichment worth its calls"; and
+      the period report going quiet for most players is the recorded price
+      of the founder's option (a). Coaching-rate untouched at 23.4%
+      (372/1591), §1 10.0% — period reports never fed the floor metric.
 - [x] **Wave 13 — ADR-0011 + SPEC-0031 structured findings, rendered at
       display** (`231df42` probe, `f1ef197` ADR+spec, `e32c14b`/`d851274`
       core, `2a4f123`-range api/eval, `6c6bb09` review fixes;
