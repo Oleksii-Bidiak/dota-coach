@@ -51,12 +51,44 @@ pnpm db:backup      # gzip pg_dump of the dev DB into backups/ (never `docker co
 # Operator CLIs (full guide: docs/RUNBOOK.md, uk)
 pnpm corpus:ingest      # dev-corpus ingest (budgeted, sequential, resumable)
 pnpm corpus:stats       # corpus size + vendor-call usage + playback coverage
-pnpm playback:capture   # tier-3 playback capture — WEEKLY; the vendor window
-                        # is ~2 months and backfill is impossible (ADR-0013)
+pnpm playback:capture   # tier-3 playback capture — WEEKLY, see the ritual
+                        # section right below
 pnpm report:candidates  # coaching-rate floor + detector fire rates, 0 calls
 pnpm beta:stats         # closed-beta funnel (events table only)
 pnpm gdpr:export        # right to portability · pnpm gdpr:delete — erasure
 ```
+
+## Weekly operator ritual — playback capture
+
+Tier-3 data (player positions over time) is **perishable**: STRATZ keeps
+`playbackData` for ~2 months and backfill is impossible — a skipped fortnight
+is recoverable, a skipped quarter is lost corpus forever (ADR-0013). This is
+what dead-map deaths, rotation deaths, space creation and freeze-frames run
+on, so once a week: corpus first (it supplies the candidates), capture right
+after.
+
+```bash
+docker compose up -d postgres                            # DB on :5433
+pnpm corpus:ingest -- --account 1088267496               # top up the corpus
+pnpm playback:capture -- --account 1088267496 --dry-run  # plan only, 0 calls
+pnpm playback:capture -- --account 1088267496            # founder account
+pnpm playback:capture -- --high-mmr                      # Immortal etalon
+```
+
+- Exactly one cohort per run: `--account <steam32>` **or** `--high-mmr`.
+  `--max-calls N` lowers (never raises) the run's call ceiling.
+- One match ≈ 1 call and ~800 KB; everything goes through the shared daily
+  budget (500 calls stay reserved for interactive use).
+- `empty (retry)` is **not** an error: STRATZ has not parsed that match yet
+  (typical for the freshest games). No row is written, and next week's run
+  retries until the match leaves the window. If empties become the MAJORITY
+  inside the window, re-measure `PLAYBACK_WINDOW_DAYS` (coverage table in
+  ADR-0013).
+- An interrupted run is safe to restart — stored matches are never
+  re-fetched.
+- Verify the result: `pnpm corpus:stats` prints the playback-coverage line.
+
+Full operator guide: `docs/RUNBOOK.md` §1a (uk).
 
 ## Layout
 
