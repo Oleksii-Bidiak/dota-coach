@@ -69,6 +69,9 @@ const PROBE_CARDS: readonly MatchupCard[] = Object.keys(HERO_NAMES).flatMap(
         uk: `${PROBE_MARKER}${id}:${contextTag}`,
       },
       sourceNote: "probe",
+      // Required by type since the 2026-08-03 backfill; a probe card is a
+      // measuring instrument, so any resolvable ref satisfies it.
+      dependsOn: [{ kind: "ability", id: 5075, field: "desc" }],
     })),
 );
 

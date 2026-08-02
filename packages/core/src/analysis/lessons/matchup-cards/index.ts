@@ -30,6 +30,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Meat Hook collides with and drags the first unit in its path (creeps included) while Rot and Dismember supply the kill damage; collision behaviour checked against patch 7.39 as a stable mechanic.",
+    dependsOn: [
+      { kind: "ability", id: 5075, field: "desc" },
+      { kind: "ability", id: 5076, field: "desc" },
+      { kind: "ability", id: 5077, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 14, // Pudge
@@ -44,6 +49,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Meat Hook is a point-targeted projectile that requires no vision of the victim, which is what makes fog hooks from a rotating Pudge land; checked against patch 7.39 as a stable mechanic.",
+    dependsOn: [{ kind: "ability", id: 5075, field: "desc" }],
   },
   {
     enemyHeroId: 104, // Legion Commander
@@ -58,6 +64,12 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Duel is asymmetric — the dueled hero cannot use items or abilities, while Legion Commander is barred only from items and keeps casting (Press the Attack dispel/heal, Overwhelming Odds scaling per unit hit); checked against patch 7.39 as a stable mechanic.",
+    dependsOn: [
+      { kind: "ability", id: 5598, field: "desc" },
+      { kind: "ability", id: 5596, field: "desc" },
+      { kind: "ability", id: 5595, field: "desc" },
+      { kind: "ability", id: 5595, field: "damage_per_unit" },
+    ],
   },
   {
     enemyHeroId: 47, // Viper
@@ -72,6 +84,12 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Poison Attack applies a stacking debuff that slows movement speed and reduces magic resistance with a damage-over-time component, and hero-sourced damage cancels Salve/Clarity regen; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5218, field: "desc" },
+      { kind: "ability", id: 5218, field: "movement_speed" },
+      { kind: "ability", id: 5218, field: "magic_resistance" },
+      { kind: "item", id: 39, field: "break_on_hero_damage" },
+    ],
   },
   {
     enemyHeroId: 2, // Axe
@@ -86,6 +104,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Berserker's Call is a short-radius taunt that forces attacks onto Axe and Counter Helix triggers on Axe being attacked, so a taunt inside the creep wave compounds both; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5007, field: "desc" },
+      { kind: "ability", id: 5007, field: "radius" },
+      { kind: "ability", id: 5009, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 6, // Drow Ranger
@@ -100,6 +123,12 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Frost Arrows is a per-attack movement slow available from her first skill point and Gust applies a silence plus a knockback that interrupts channels; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5019, field: "desc" },
+      { kind: "ability", id: 5019, field: "frost_arrows_movement_speed" },
+      { kind: "ability", id: 5632, field: "desc" },
+      { kind: "item", id: 244, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 70, // Ursa
@@ -114,6 +143,13 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Fury Swipes stacks bonus damage on consecutive attacks against the same target and the stacks expire after a gap in attacks, Earthshock slows in an area around Ursa, and Overpower grants an attack-speed burst; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5359, field: "desc" },
+      { kind: "ability", id: 5359, field: "bonus_reset_time" },
+      { kind: "ability", id: 5359, field: "damage_per_stack" },
+      { kind: "ability", id: 5357, field: "desc" },
+      { kind: "ability", id: 5358, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 21, // Windranger
@@ -128,6 +164,12 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Shackleshot needs a secondary unit or tree behind the primary target for the long stun, and Powershot loses damage for every unit it passes through; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5130, field: "desc" },
+      { kind: "ability", id: 5130, field: "shackle_distance" },
+      { kind: "ability", id: 5131, field: "desc" },
+      { kind: "ability", id: 5131, field: "damage_reduction" },
+    ],
   },
   {
     enemyHeroId: 85, // Undying
@@ -142,6 +184,12 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Decay transfers max HP from the target to Undying for a duration, Tombstone is destroyed by a fixed number of attacks rather than by damage, and its zombies gain Deathlust bonus speed against low-health targets; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5442, field: "desc" },
+      { kind: "ability", id: 5442, field: "str_steal" },
+      { kind: "ability", id: 5444, field: "desc" },
+      { kind: "ability", id: 5444, field: "hits_to_destroy_tooltip" },
+    ],
   },
   {
     enemyHeroId: 26, // Lion
@@ -156,6 +204,10 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Earth Spike into Hex as a back-to-back disable chain, and Hex blocking item use as well as abilities, are named stable mechanics checked against patch 7.39.",
+    dependsOn: [
+      { kind: "ability", id: 5044, field: "desc" },
+      { kind: "ability", id: 5045, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 26, // Lion
@@ -170,6 +222,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Earth Spike is a point-target line spell that requires no vision of the victim, so the stun can arrive out of fog ahead of the hero model; checked against patch 7.39 as a stable mechanic.",
+    dependsOn: [{ kind: "ability", id: 5044, field: "desc" }],
   },
   {
     enemyHeroId: 35, // Sniper
@@ -184,6 +237,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Shrapnel is a ground-targeted static area that slows and damages over time and never follows the target, and Assassinate's cast range exceeds the victim's vision; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5154, field: "desc" },
+      { kind: "ability", id: 5157, field: "desc" },
+      { kind: "ability", id: 5157, field: "AbilityCastRange" },
+    ],
   },
   {
     enemyHeroId: 15, // Razor
@@ -198,6 +256,12 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Static Link is a leashed damage steal that breaks when the target leaves its radius, and the beam visibly snapping is the on-screen cue the victim can act on; checked against patch 7.39 as a stable mechanic.",
+    dependsOn: [
+      { kind: "ability", id: 5083, field: "desc" },
+      { kind: "ability", id: 5083, field: "drain_length" },
+      { kind: "ability", id: 5083, field: "drain_duration" },
+      { kind: "item", id: 244, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 101, // Skywrath Mage
@@ -212,6 +276,14 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Ancient Seal's silence plus magic-damage amplification is what converts Skywrath's long-range Arcane Bolt chip and Mystic Flare into a lane kill, while his low HP pool and heavy mana consumption are the standing weaknesses the counter-play exploits; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5581, field: "desc" },
+      { kind: "ability", id: 5583, field: "desc" },
+      { kind: "ability", id: 5583, field: "resist_debuff" },
+      { kind: "ability", id: 5584, field: "desc" },
+      { kind: "item", id: 31, field: "desc" },
+      { kind: "item", id: 36, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 106, // Ember Spirit — golden-set case 8890274107
@@ -226,6 +298,12 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Rests on three stable Ember mechanics — Searing Chains rooting the target, Sleight of Fist returning him to his original position after the flurry, and Flame Guard absorbing magic damage while Ember spends mana every wave; checked against patch 7.39.",
+    dependsOn: [
+      { kind: "ability", id: 5603, field: "desc" },
+      { kind: "ability", id: 5604, field: "desc" },
+      { kind: "ability", id: 5605, field: "desc" },
+      { kind: "item", id: 34, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 71, // Spirit Breaker — golden-set case 8842816425
@@ -240,6 +318,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Charge of Darkness has global cast range and grants Spirit Breaker vision of the charged target through fog, its indicator is visible only to his own team, and arrival applies a stun followed by Greater Bash procs; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5353, field: "desc" },
+      { kind: "ability", id: 5353, field: "stun_duration" },
+      { kind: "ability", id: 5355, field: "desc" },
+    ],
   },
   {
     enemyHeroId: 86, // Rubick — golden-set case 8900951296
@@ -254,6 +337,13 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Telekinesis is a unit-target lift that removes the victim's input and throws a bounded distance, Fade Bolt reduces the attack damage of heroes it hits, and Magic Stick gains charges from nearby enemy spell casts; checked against patch 7.39 as stable mechanics.",
+    dependsOn: [
+      { kind: "ability", id: 5448, field: "desc" },
+      { kind: "ability", id: 5448, field: "max_land_distance" },
+      { kind: "ability", id: 5450, field: "desc" },
+      { kind: "ability", id: 5450, field: "damage_reduction" },
+      { kind: "item", id: 34, field: "desc" },
+    ],
   },
 
   // ---------------------------------------------------------------------

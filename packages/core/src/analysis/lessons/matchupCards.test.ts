@@ -22,7 +22,6 @@ const deathAttributionLesson = (
       };
 };
 
-
 /** Test cards — deliberately independent of the shipped content. */
 const EMBER = 106;
 const SPIRIT_BREAKER = 71;
@@ -39,6 +38,9 @@ const rotationCard: MatchupCard = {
     uk: "Обсервер на річковому фланзі міда до 2:00, а зниклий Ember вважай уже присутнім на твоїй лінії.",
   },
   sourceNote: "Fire Remnant travel mechanic, stable across 7.3x.",
+  // A real ref is not needed for attachment-rule tests — the field is
+  // required by type, so the fixtures carry a minimal one.
+  dependsOn: [{ kind: "ability", id: 5606, field: "desc" }],
 };
 
 const laneCard: MatchupCard = {
@@ -53,6 +55,7 @@ const laneCard: MatchupCard = {
     uk: "Тримай TP з 3:00 і розривай лінію зору, щойно чуєш звук чарджу.",
   },
   sourceNote: "Charge of Darkness targeting mechanic, stable across 7.3x.",
+  dependsOn: [{ kind: "ability", id: 5353, field: "desc" }],
 };
 
 const roleScopedCard: MatchupCard = {

@@ -33,10 +33,6 @@ const snapshot = JSON.parse(
   ),
 ) as MechanicSnapshot;
 
-const withProvenance = MATCHUP_CARDS.filter(
-  (card) => card.dependsOn !== undefined,
-);
-
 describe("matchup card provenance against the committed snapshot", () => {
   it("has a snapshot to check against, stamped with a patch", () => {
     expect(snapshot.patch).toMatch(/^\d+\.\d+/);
@@ -44,11 +40,11 @@ describe("matchup card provenance against the committed snapshot", () => {
   });
 
   it.each(
-    withProvenance.map(
+    MATCHUP_CARDS.map(
       (card) => [`${card.enemyHeroId}|${card.contextTag}`, card] as const,
     ),
   )("card %s: every observable it rests on still exists", (_id, card) => {
-    for (const ref of card.dependsOn ?? []) {
+    for (const ref of card.dependsOn) {
       const facts = resolveRef(snapshot, ref);
       expect(
         facts,
@@ -59,20 +55,6 @@ describe("matchup card provenance against the committed snapshot", () => {
         `${ref.kind} ${ref.id} has no field "${ref.field}" on ${snapshot.patch}`,
       ).toBeDefined();
     }
-  });
-
-  it("pins how many cards still carry no provenance at all", () => {
-    // THIS IS A GAP, deliberately pinned rather than hidden. The 17 seed cards
-    // predate SPEC-0020 and were founder-reviewed on 7.39 under the older
-    // "checked against patch X" convention; the 9 batch-2 cards carry refs.
-    // Backfilling the seed batch is queued in docs/BACKLOG.md — when it lands,
-    // this number goes to 0 and the field becomes required on the type.
-    const missing = MATCHUP_CARDS.filter(
-      (card) => card.dependsOn === undefined,
-    );
-
-    expect(missing).toHaveLength(17);
-    expect(withProvenance).toHaveLength(9);
   });
 
   it("a moved number withholds exactly the card resting on it", () => {
@@ -112,11 +94,12 @@ describe("matchup card provenance against the committed snapshot", () => {
   });
 
   it("never lets a card depend on nothing at all", () => {
-    // An empty array reads as "checked" while asserting nothing — worse than
-    // the honest absence the seed cards carry.
-    for (const card of withProvenance) {
+    // An empty array reads as "checked" while asserting nothing. The
+    // non-empty tuple type makes this statically impossible for literals;
+    // the runtime sweep stays as the guard against the type ever loosening.
+    for (const card of MATCHUP_CARDS) {
       expect(
-        card.dependsOn?.length,
+        card.dependsOn.length,
         `card ${card.enemyHeroId}|${card.contextTag} has an empty dependsOn`,
       ).toBeGreaterThan(0);
     }

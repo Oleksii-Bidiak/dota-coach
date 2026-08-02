@@ -201,11 +201,18 @@ founder-time, which ADR-0015 already names as the scarce resource.
 > for number-backed `dependsOn` changes. The first box is knowingly NOT met:
 > the 17 seed matchup cards predate the mechanism and carry no provenance —
 > pinned by `contentProvenance.test.ts` and tracked as the BACKLOG [filler]
-> backfill item; `CurriculumCard`/`QuizQuestion` carry none at all yet.]_
+> backfill item; `CurriculumCard`/`QuizQuestion` carry none at all yet.
+> *[updated 2026-08-03: the MatchupCard half of that first box is now MET —
+> the seed batch is backfilled, `dependsOn` is required (non-empty tuple) on
+> the type, and the count pin is deleted; `CurriculumCard`/`QuizQuestion`
+> still carry none and keep their own [filler] line.]*]_
 
 - [ ] Every `MatchupCard`, `CurriculumCard` and `QuizQuestion` carries a
       `ContentProvenance`; a content test enumerates them and fails on any
       `dependsOn` ref whose id or field is absent from the committed snapshot.
+      _[2026-08-03: the MatchupCard third of this box is done — all 26 cards
+      declare refs and the it.each validates every one against the snapshot;
+      the curriculum/quiz thirds remain open.]_
 - [ ] `pnpm mechanics:snapshot` run twice in a row produces an empty diff both
       times, and prints its vendor-call count as `report:candidates` does.
 - [ ] **Mutation check:** altering `damage_per_health` in the snapshot flags

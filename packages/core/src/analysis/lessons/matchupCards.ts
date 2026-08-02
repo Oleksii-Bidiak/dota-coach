@@ -42,15 +42,12 @@ export interface MatchupCard {
   /** Why this is true + the patch it was checked against. Reviewer-facing only. */
   sourceNote: string;
   /**
-   * The observables this card rests on (SPEC-0020 §A), so a later patch can be
-   * asked whether they moved.
-   *
-   * Optional only because the 17 seed cards predate the mechanism and were
-   * founder-reviewed on 7.39 under a different provenance story. Backfilling
-   * them is queued in `docs/BACKLOG.md`; the gap is pinned by a test so it
-   * cannot quietly become permanent. New cards should carry it.
+   * The observables this card rests on (SPEC-0020 §A), so a later patch can
+   * be asked whether they moved. Non-empty by type: a claim that rests on
+   * nothing is not a claim (the seed batch was backfilled 2026-08-03, which
+   * is what let this stop being optional).
    */
-  dependsOn?: readonly MechanicRef[];
+  dependsOn: readonly [MechanicRef, ...MechanicRef[]];
 }
 
 /**
@@ -65,30 +62,25 @@ export function matchupCardId(card: MatchupCard): string {
 }
 
 /**
- * Cards that declare what they rest on, shaped for `findSuspicions`.
+ * Cards shaped for `findSuspicions` — every card, since `dependsOn` became
+ * required (2026-08-03 backfill).
  *
  * Lives here, beside the cards, and is used by BOTH the operator report and the
  * eventual withholding path. A second copy of this mapping inside a script is
  * exactly how a measurement starts describing a rule no user ever meets — the
  * mistake `matchupCardCoverage.ts` was written to avoid.
- *
- * Cards with no `dependsOn` are omitted rather than reported as unverifiable:
- * they are the pre-SPEC-0020 seed batch, and a missing declaration is not the
- * same claim as a declaration that stopped resolving.
  */
 export function provenancedMatchupCards(
   cards: readonly MatchupCard[] = MATCHUP_CARDS,
 ): ProvenancedContent[] {
-  return cards
-    .filter((card) => card.dependsOn !== undefined && card.dependsOn.length > 0)
-    .map((card) => ({
-      id: matchupCardId(card),
-      provenance: {
-        tier: "declared" as const,
-        dependsOn: card.dependsOn as readonly [MechanicRef, ...MechanicRef[]],
-        sourceNote: card.sourceNote,
-      },
-    }));
+  return cards.map((card) => ({
+    id: matchupCardId(card),
+    provenance: {
+      tier: "declared" as const,
+      dependsOn: card.dependsOn,
+      sourceNote: card.sourceNote,
+    },
+  }));
 }
 
 /** Everything the attachment rule needs from the match being analyzed. */
