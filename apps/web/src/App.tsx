@@ -1,5 +1,5 @@
 import { PLAYER_STORY_MAX_CHARS } from "@dotacoach/core";
-import { Button, SectionHeading } from "@dotacoach/ui";
+import { Button, Card, SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -98,6 +98,9 @@ function AppContent() {
   const [storyForReport, setStoryForReport] = useState<string | undefined>(
     undefined,
   );
+  // 0 = serve the stored report if one exists; each increment forces one
+  // regenerate run (SPEC-0018 escape hatch for the late-story drop).
+  const [reportRegen, setReportRegen] = useState(0);
   // null = not requested; refresh increments run and forces a re-ingest.
   const [periodRun, setPeriodRun] = useState<{
     run: number;
@@ -152,9 +155,15 @@ function AppContent() {
   // Locale is part of the key: a stored report is served as-is, but a FRESH
   // match generates in the active language.
   const report = useQuery({
-    queryKey: ["report", steamAccountId, selectedMatchId, locale],
+    queryKey: ["report", steamAccountId, selectedMatchId, locale, reportRegen],
     queryFn: () =>
-      requestReport(steamAccountId!, selectedMatchId!, locale, storyForReport),
+      requestReport(
+        steamAccountId!,
+        selectedMatchId!,
+        locale,
+        storyForReport,
+        reportRegen > 0,
+      ),
     enabled: steamAccountId !== null && selectedMatchId !== null,
     retry: false,
   });
@@ -234,6 +243,7 @@ function AppContent() {
             onSelect={(matchId) => {
               const story = storyDraft.trim();
               setStoryForReport(story === "" ? undefined : story);
+              setReportRegen(0);
               setSelectedMatchId(matchId);
             }}
           />
@@ -256,7 +266,26 @@ function AppContent() {
       {report.isLoading && selectedMatchId !== null && (
         <Loading>{t.analyzingMatch}</Loading>
       )}
-      {report.isSuccess && <ReportView report={report.data} />}
+      {/* The late-story drop, surfaced (SPEC-0018): a typed note that did not
+          ride the served report is said out loud, with regenerate as the
+          escape hatch — not an error, so role=status, not alert. */}
+      {report.isSuccess && report.data.storyAttached === false && (
+        <Card>
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3"
+          >
+            <p className="text-sm text-slate-300">{t.storyNotAttached}</p>
+            <Button
+              variant="secondary"
+              onClick={() => setReportRegen((run) => run + 1)}
+            >
+              {t.storyRegenerate}
+            </Button>
+          </div>
+        </Card>
+      )}
+      {report.isSuccess && <ReportView report={report.data.report} />}
       {/* Rendered only alongside a report — frames are its companion, and the
           query is a cache/playback read that costs zero vendor calls. */}
       {report.isSuccess &&

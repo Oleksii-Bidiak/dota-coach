@@ -114,7 +114,7 @@ function signedIn(steamAccountId = 1088267496): void {
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(api.fetchRecentMatches).mockResolvedValue([match]);
-  vi.mocked(api.requestReport).mockResolvedValue(report);
+  vi.mocked(api.requestReport).mockResolvedValue({ report, stored: false });
   vi.mocked(api.fetchProgress).mockResolvedValue(progress);
   vi.mocked(api.requestPeriodReport).mockResolvedValue(period);
 });
@@ -183,7 +183,7 @@ describe("App — the matches query", () => {
 
 describe("App — the report query", () => {
   it("stays idle until a match is picked, then loads and renders", async () => {
-    const gate = deferred<Report>();
+    const gate = deferred<api.ServedReport>();
     vi.mocked(api.requestReport).mockReturnValue(gate.promise);
     const user = userEvent.setup();
     signedIn();
@@ -196,7 +196,7 @@ describe("App — the report query", () => {
     await user.click(within(picker).getAllByRole("button")[0]!);
     expect(screen.getByText("Аналізую матч…")).toBeInTheDocument();
 
-    gate.resolve(report);
+    gate.resolve({ report, stored: false });
     expect(
       await screen.findByText("Сильна економіка на лінії"),
     ).toBeInTheDocument();
@@ -382,6 +382,7 @@ describe("App — the locale toggle", () => {
         8879735392,
         "en",
         undefined,
+        false,
       );
     });
   });
@@ -406,6 +407,7 @@ describe("App — the player's story (SPEC-0018)", () => {
         8879735392,
         "uk",
         "Певно, слабший суперник.",
+        false,
       );
     });
   });
@@ -424,7 +426,80 @@ describe("App — the player's story (SPEC-0018)", () => {
         8879735392,
         "uk",
         undefined,
+        false,
       );
     });
+  });
+
+  it("surfaces the late-story drop and regenerates on request", async () => {
+    // The stored report won (SPEC-0006) — the typed note is not in it. The
+    // note must say so, and its button must re-request with regenerate.
+    vi.mocked(api.requestReport).mockResolvedValue({
+      report,
+      stored: true,
+      storyAttached: false,
+    });
+    const user = userEvent.setup();
+    signedIn();
+    renderWithProviders(<App />);
+
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
+    await user.type(
+      screen.getByLabelText("Як тобі ця гра? (не обов'язково)"),
+      "Певно, слабший суперник.",
+    );
+    await user.click(within(picker).getAllByRole("button")[0]!);
+
+    expect(
+      await screen.findByText(
+        "У цього матчу вже є збережений звіт, тож твоя нотатка до нього не потрапила.",
+      ),
+    ).toBeInTheDocument();
+
+    vi.mocked(api.requestReport).mockResolvedValue({
+      report: { ...report, playerStory: "Певно, слабший суперник." },
+      stored: false,
+      storyAttached: true,
+    });
+    await user.click(
+      screen.getByRole("button", { name: "Згенерувати заново з нотаткою" }),
+    );
+
+    await waitFor(() => {
+      expect(api.requestReport).toHaveBeenLastCalledWith(
+        1088267496,
+        8879735392,
+        "uk",
+        "Певно, слабший суперник.",
+        true,
+      );
+    });
+    // The note leaves once the story rides the served report.
+    await waitFor(() => {
+      expect(
+        screen.queryByText(
+          "У цього матчу вже є збережений звіт, тож твоя нотатка до нього не потрапила.",
+        ),
+      ).toBeNull();
+    });
+  });
+
+  it("shows no drop note on an ordinary story-less re-view", async () => {
+    // `stored: true` alone is NOT the trigger — nothing was sent, so nothing
+    // was dropped.
+    vi.mocked(api.requestReport).mockResolvedValue({ report, stored: true });
+    const user = userEvent.setup();
+    signedIn();
+    renderWithProviders(<App />);
+
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
+    await user.click(within(picker).getAllByRole("button")[0]!);
+    await screen.findByText("Сильна економіка на лінії");
+
+    expect(
+      screen.queryByText(
+        "У цього матчу вже є збережений звіт, тож твоя нотатка до нього не потрапила.",
+      ),
+    ).toBeNull();
   });
 });

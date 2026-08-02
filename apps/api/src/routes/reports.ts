@@ -49,7 +49,7 @@ export function registerReportRoutes(
       if (body === undefined) return reply;
       if (!assertOwnAccount(request, reply, body.steamAccountId)) return reply;
 
-      const { report, stored } = await generateReport(
+      const { report, stored, storyAttached } = await generateReport(
         { ...deps, warn: (message) => request.log.warn(message) },
         body.steamAccountId,
         body.matchId,
@@ -77,7 +77,10 @@ export function registerReportRoutes(
         },
         (message) => request.log.warn(message),
       );
-      return { report };
+      // `stored` + `storyAttached` let the client tell an ordinary re-view
+      // from the late-story drop (SPEC-0018 amendment 2026-08-03) instead of
+      // the drop staying silent.
+      return { report, stored, storyAttached };
     },
   );
 }

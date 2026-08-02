@@ -68,8 +68,24 @@ narrator + judge (noise ±1.5/case — direction, not decimals):
   length capped at `PLAYER_STORY_MAX_CHARS` (D4); zod-rejected above the
   cap (400, standard envelope). Absent story ⇒ the pipeline is
   byte-identical to today.
-- Regenerate resends whatever is in the input; a STORED report is served
-  as-is with whatever story it was generated with (SPEC-0006 semantics).
+- A STORED report is served as-is with whatever story it was generated
+  with (SPEC-0006 semantics). _[amended 2026-08-03 — the late-story drop
+  is surfaced, closing the wave-12 review gap:_ the response is now the
+  envelope `{ report, stored, storyAttached? }`. `storyAttached` is present
+  only when THIS request sent a story: whether that story rides the served
+  report verbatim (a re-send of the exact story the row was generated with
+  counts as attached — the user sees their words; a story-less re-view
+  leaves the field absent so it is never misread as a drop). On
+  `storyAttached: false` the web shows one inline note (role=status, not
+  an error) with a «Згенерувати заново з нотаткою» button — the regenerate
+  escape hatch, wired through the web for the first time: the original
+  text here claimed "regenerate resends whatever is in the input" while
+  the web had NO regenerate control at all; the API flag existed since
+  SPEC-0006, the web now drives it via a run counter in the report query
+  key, reset on match change. Events are deliberately untouched: no new
+  type, no payload key — a web regenerate lands as an ordinary
+  `report_generated` with `stored: false`, which the funnel already counts
+  honestly._]_
 
 ### Report
 
@@ -145,6 +161,16 @@ narrator + judge (noise ±1.5/case — direction, not decimals):
       match pick rides the request, empty field sends nothing, the story
       block renders as the player's own labeled words and is absent
       otherwise.
+- [x] Late-story feedback _[added 2026-08-03]_: a late story answers with
+      `stored: true, storyAttached: false` and stays out of the served
+      report (SPEC-0006 direction unchanged); regenerate with the story
+      attaches it to a new row (`storyAttached: true`); a story-less
+      re-view carries NO `storyAttached`; the web shows the drop note only
+      when a typed story didn't attach, hides it on ordinary re-views, and
+      its button re-requests with `regenerate` — all via accessible
+      queries. _(api "drops a late story but says so"; web "surfaces the
+      late-story drop and regenerates on request" + "shows no drop note on
+      an ordinary story-less re-view")_
 - [x] Eval: cases feed `playerStory` into `composeReport`; `pnpm eval`
       PASS 12/12 hard ok over all 12 real stories (incl. the WK story's
       digit) — judge signal 3.57, level with the wave-11 baseline; the

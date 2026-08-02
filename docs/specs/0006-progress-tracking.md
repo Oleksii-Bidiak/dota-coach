@@ -54,7 +54,10 @@ export const reports = pgTable("reports", {
 - Rows are **immutable**: re-requesting a report for the same match returns
   the stored row (cache semantics, 0 LLM calls); an explicit `regenerate`
   flag inserts a NEW row (both kept — history of what the user actually
-  saw). Latest row wins for display.
+  saw). Latest row wins for display. _[noted 2026-08-03: the route response
+  became the envelope `{ report, stored, storyAttached? }` so a client can
+  tell a re-view from the SPEC-0018 late-story drop — the invariant here is
+  untouched; the envelope only says out loud which branch served._]_
 - Data routes stay session-scoped (SPEC-0001 v1b): a session reads only its
   own account's reports.
 - `pnpm db:backup` becomes part of the founder's routine once real reports

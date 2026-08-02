@@ -29,6 +29,9 @@ export interface UiStrings {
   storyLabel: string;
   storyPlaceholder: string;
   storyBlockHeading: string;
+  /** The late-story drop, surfaced (SPEC-0018). */
+  storyNotAttached: string;
+  storyRegenerate: string;
   analyzingMatch: string;
   progressHeading: string;
   progressLoading: string;
@@ -166,6 +169,9 @@ const en: UiStrings = {
   storyPlaceholder:
     "In your own words — why did the game go the way it did? The report will answer with numbers.",
   storyBlockHeading: "Your read on the game",
+  storyNotAttached:
+    "This match already has a stored report, so your note didn't attach to it.",
+  storyRegenerate: "Regenerate with my note",
   analyzingMatch: "Analyzing the match…",
   progressHeading: "Progress",
   progressLoading: "Looking at your recent games…",
@@ -312,6 +318,9 @@ const uk: UiStrings = {
   storyPlaceholder:
     "Своїми словами — чому гра пішла чи не пішла? Звіт відповість цифрами.",
   storyBlockHeading: "Твоя версія гри",
+  storyNotAttached:
+    "У цього матчу вже є збережений звіт, тож твоя нотатка до нього не потрапила.",
+  storyRegenerate: "Згенерувати заново з нотаткою",
   analyzingMatch: "Аналізую матч…",
   progressHeading: "Прогрес",
   progressLoading: "Дивлюсь на твої останні ігри…",

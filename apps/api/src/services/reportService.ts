@@ -112,6 +112,15 @@ export interface ServedReport {
   report: Report;
   /** True when an already-stored row was served (a re-view, 0 LLM calls). */
   stored: boolean;
+  /**
+   * Present only when this request SENT a story: whether that story rides
+   * the served report verbatim. False means the late-story drop happened —
+   * the stored row won (SPEC-0006) and the sent story is not in what the
+   * user sees; `regenerate` is the escape hatch (SPEC-0018 amendment
+   * 2026-08-03). A story-less request leaves it undefined so an ordinary
+   * re-view is not misread as a drop.
+   */
+  storyAttached?: boolean;
 }
 
 /**
@@ -142,11 +151,13 @@ export async function generateReport(
       // wrong-language edge is gone for new reports, 0 LLM calls. Legacy
       // rendered rows are served exactly as they were shown (regenerate
       // remains their path to the other language).
+      const report = isStructuredReport(stored.report)
+        ? renderStructuredReport(stored.report, options.locale ?? "en")
+        : stored.report;
       return {
-        report: isStructuredReport(stored.report)
-          ? renderStructuredReport(stored.report, options.locale ?? "en")
-          : stored.report,
+        report,
         stored: true,
+        storyAttached: storyAttached(report, options.playerStory),
       };
     }
   }
@@ -188,7 +199,26 @@ export async function generateReport(
   // prose); the outward report is the rendered one, refs stripped so the
   // served shape is unchanged from before the refactor.
   await deps.reports.insert(steamAccountId, matchId, structureReport(served));
-  return { report: stripRenderRefs(served), stored: false };
+  const outward = stripRenderRefs(served);
+  return {
+    report: outward,
+    stored: false,
+    storyAttached: storyAttached(outward, options.playerStory),
+  };
+}
+
+/**
+ * Did the story THIS request sent ride the served report verbatim?
+ * Undefined when no story was sent — the field must never make an ordinary
+ * story-less re-view look like a drop. On the stored branch a re-send of
+ * the exact story the row was generated with counts as attached (the user
+ * sees their words), while any other late story is the SPEC-0006 drop.
+ */
+function storyAttached(
+  report: Report,
+  sent: string | undefined,
+): boolean | undefined {
+  return sent === undefined ? undefined : report.playerStory === sent;
 }
 
 /**

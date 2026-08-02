@@ -157,31 +157,39 @@ export async function fetchRecentMatches(
   return data.matches;
 }
 
+/**
+ * The POST /api/reports envelope: `storyAttached` is present only when a
+ * story was sent, and false means the late-story drop — the stored report
+ * won and the typed note is not in it (SPEC-0018).
+ */
+export interface ServedReport {
+  report: Report;
+  stored: boolean;
+  storyAttached?: boolean;
+}
+
 export async function requestReport(
   steamAccountId: number,
   matchId: number,
   locale: Locale,
   playerStory?: string,
-): Promise<Report> {
-  const data = await authedRequest<{ report: Report }>(
-    steamAccountId,
-    "/api/reports",
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        steamAccountId,
-        matchId,
-        locale,
-        // SPEC-0018: only sent when the player wrote something — an absent
-        // story keeps the request byte-identical to before.
-        ...(playerStory === undefined || playerStory.trim() === ""
-          ? {}
-          : { playerStory: playerStory.trim() }),
-      }),
-    },
-  );
-  return data.report;
+  regenerate?: boolean,
+): Promise<ServedReport> {
+  return await authedRequest<ServedReport>(steamAccountId, "/api/reports", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      steamAccountId,
+      matchId,
+      locale,
+      // SPEC-0018: only sent when the player wrote something — an absent
+      // story keeps the request byte-identical to before.
+      ...(playerStory === undefined || playerStory.trim() === ""
+        ? {}
+        : { playerStory: playerStory.trim() }),
+      ...(regenerate === true ? { regenerate: true } : {}),
+    }),
+  });
 }
 
 /** Focus follow-through + stat deltas (SPEC-0006). */

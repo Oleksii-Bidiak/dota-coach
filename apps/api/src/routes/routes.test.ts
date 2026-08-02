@@ -278,28 +278,33 @@ describe("POST /api/reports", () => {
       playerStory: story,
     });
     expect(first.statusCode).toBe(200);
-    const { report } = first.json();
+    const { report, stored, storyAttached } = first.json();
     expect(report.playerStory).toBe(story);
+    expect(stored).toBe(false);
+    expect(storyAttached).toBe(true);
     // The deterministic acknowledgment leads the narrative (D2), quoting
     // the story verbatim — the narrator itself never saw it (D1).
     expect(report.narrative.startsWith("Твоя версія гри:")).toBe(true);
     expect(report.narrative).toContain(story);
 
     // A re-view WITHOUT a story serves the STORED report — the story it was
-    // generated with replays (SPEC-0006 semantics).
+    // generated with replays (SPEC-0006 semantics), and `storyAttached`
+    // stays absent: nothing was sent, so nothing was dropped.
     const second = await post(app, {
       steamAccountId: STEAM_ID,
       matchId: MATCH_ID,
     });
     expect(second.statusCode).toBe(200);
     expect(second.json().report.playerStory).toBe(story);
+    expect(second.json().stored).toBe(true);
+    expect(second.json().storyAttached).toBeUndefined();
   });
 
-  it("silently ignores a story sent for a match whose report is already stored", async () => {
-    // Pins today's GAP, not a virtue (review 2026-08-02): the stored report
-    // wins (SPEC-0006) and the late story is dropped with no signal to the
-    // client — the surfacing fix is the [filler] BACKLOG item "late-story
-    // feedback". When that lands, this assertion is the visible diff.
+  it("drops a late story but says so: stored report wins, storyAttached: false", async () => {
+    // The SPEC-0006 direction is unchanged — the stored report is what the
+    // user saw, so the late story is still NOT in it. What the 2026-08-03
+    // late-story fix added is the signal: the envelope now carries
+    // `stored` + `storyAttached: false`, and the web offers `regenerate`.
     const { app } = makeApp();
     const first = await post(app, {
       steamAccountId: STEAM_ID,
@@ -314,6 +319,22 @@ describe("POST /api/reports", () => {
     });
     expect(late.statusCode).toBe(200);
     expect(late.json().report.playerStory).toBeUndefined();
+    expect(late.json().stored).toBe(true);
+    expect(late.json().storyAttached).toBe(false);
+
+    // The escape hatch: regenerate with the story attaches it to a NEW row.
+    const regenerated = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Певно, слабший суперник.",
+      regenerate: true,
+    });
+    expect(regenerated.statusCode).toBe(200);
+    expect(regenerated.json().report.playerStory).toBe(
+      "Певно, слабший суперник.",
+    );
+    expect(regenerated.json().stored).toBe(false);
+    expect(regenerated.json().storyAttached).toBe(true);
   });
 
   it("rejects a story above the cap and collapses a blank one to absent", async () => {
