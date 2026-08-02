@@ -1,9 +1,18 @@
+import {
+  stripRenderRefs,
+  structureReport,
+  type Report,
+} from "@dotacoach/core";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 
 import * as schema from "../db/schema";
-import { EXPORT_EXCLUDED, EXPORT_INCLUDED } from "./accountExport";
+import {
+  EXPORT_EXCLUDED,
+  EXPORT_INCLUDED,
+  renderExportedReport,
+} from "./accountExport";
 
 /**
  * The same guard the deletion manifest has, pointed the other way. Deletion
@@ -51,5 +60,47 @@ describe("the export manifest vs the live schema", () => {
   it("never exports the shared aggregates", () => {
     expect(EXPORT_EXCLUDED).toContain("benchmarks");
     expect(EXPORT_EXCLUDED).toContain("vendor_call_counters");
+  });
+});
+
+describe("renderExportedReport (SPEC-0031, review 2026-08-02)", () => {
+  const refsReport: Report = {
+    matchId: 1,
+    role: "pos1",
+    bracket: "legend",
+    locale: "uk",
+    // Exactly buildNarrative's output for this insight set — the rendered
+    // narrative is REBUILT from the structure, so the fixture must match.
+    narrative:
+      "Ти закрив гру — Перемога за 38:16. За доступними даними цього матчу суттєвих прогалин не видно.",
+    narrativeSource: "template",
+    insights: [
+      {
+        id: "macro.victory",
+        phase: "macro",
+        severity: "strength",
+        kind: "observation",
+        title: "Ти закрив гру",
+        evidence: "Перемога за 38:16.",
+        timestamps: [],
+        refs: {
+          title: { lit: "Ти закрив гру" },
+          evidence: { lit: "Перемога за 38:16." },
+        },
+      },
+    ],
+  };
+
+  it("exports a structured row as the RENDERED report the user saw", () => {
+    const exported = renderExportedReport(structureReport(refsReport));
+    expect(exported).toEqual(stripRenderRefs(refsReport));
+    // The internal ref format must never reach a portability document.
+    expect(JSON.stringify(exported)).not.toContain('"msg"');
+    expect(JSON.stringify(exported)).not.toContain('"lit"');
+  });
+
+  it("passes a legacy rendered row through verbatim", () => {
+    const legacy = stripRenderRefs(refsReport);
+    expect(renderExportedReport(legacy)).toBe(legacy);
   });
 });

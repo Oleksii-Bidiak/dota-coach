@@ -104,9 +104,16 @@ export function structureReport(report: Report): StructuredReport {
       const acknowledgment = analyzeMessages[
         generatedLocale
       ].storyAcknowledgment(report.playerStory);
-      if (narrative.startsWith(acknowledgment)) {
-        narrative = narrative.slice(acknowledgment.length).trim();
+      if (!narrative.startsWith(acknowledgment)) {
+        // attachPlayerStory always runs last, so a story-carrying report
+        // whose narrative lacks the ack is a pipeline bug — storing it
+        // whole would double the ack on every later render (review
+        // 2026-08-02: this module throws on every other broken invariant).
+        throw new Error(
+          "structureReport: story-carrying narrative lacks the acknowledgment",
+        );
       }
+      narrative = narrative.slice(acknowledgment.length).trim();
     }
     llmNarrative = narrative;
   }

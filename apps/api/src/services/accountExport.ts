@@ -1,8 +1,14 @@
+import {
+  isStructuredReport,
+  renderStructuredReport,
+  stripRenderRefs,
+} from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
 import { eq, inArray } from "drizzle-orm";
 
 import { accountCohort } from "../corpus/ingest";
 import type { createDb } from "../db";
+import type { StoredReportPayload } from "../reports/reportStore";
 import {
   corpusLabels,
   events,
@@ -107,6 +113,17 @@ function projectMatch(raw: unknown, steamAccountId: number): unknown {
       .filter((p) => p.steamAccountId !== steamAccountId)
       .map((p) => ({ heroId: p.heroId, isRadiant: p.isRadiant })),
   };
+}
+
+/**
+ * SPEC-0031: a structured row exports RENDERED in its generation locale —
+ * portability hands the person their reports as they saw them, never an
+ * internal ref format (review 2026-08-02). Legacy rows pass through.
+ */
+export function renderExportedReport(payload: StoredReportPayload): unknown {
+  return isStructuredReport(payload)
+    ? stripRenderRefs(renderStructuredReport(payload, payload.generatedLocale))
+    : payload;
 }
 
 /**
@@ -227,7 +244,10 @@ export async function exportAccount(
       ],
       data: {
         history: history.map((row) => row.raw),
-        reports: reportRows,
+        reports: reportRows.map((row) => ({
+          ...row,
+          report: renderExportedReport(row.report as StoredReportPayload),
+        })),
         focusSelections: focusRows,
         events: eventRows,
         matches: projected,

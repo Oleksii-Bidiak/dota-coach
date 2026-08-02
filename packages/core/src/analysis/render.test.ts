@@ -65,6 +65,11 @@ describe("refRenderer ↔ renderRef (SPEC-0031)", () => {
     expect(() =>
       renderRef("uk", { msg: "detector", key: "noSuchKey" }),
     ).toThrow(/unknown detector catalog key/);
+    // Prototype-inherited keys must not resolve: a stored ref outlives
+    // deploys, and "toString" would otherwise render "[object Undefined]".
+    expect(() => renderRef("uk", { msg: "detector", key: "toString" })).toThrow(
+      /unknown detector catalog key/,
+    );
     expect(() =>
       renderRef("uk", { card: "matchup:0:no-such", field: "why" }),
     ).toThrow(/unknown matchup card/);

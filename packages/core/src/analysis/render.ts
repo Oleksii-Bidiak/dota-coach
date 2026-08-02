@@ -88,7 +88,12 @@ export function renderRef(locale: Locale, ref: RenderRef): string {
     string,
     unknown
   >;
-  const entry = catalog[ref.key];
+  // Own-property only: refs come from the DB and outlive deploys, and a
+  // prototype-inherited key ("toString") would otherwise resolve to a
+  // callable and render garbage instead of throwing (review 2026-08-02).
+  const entry = Object.prototype.hasOwnProperty.call(catalog, ref.key)
+    ? catalog[ref.key]
+    : undefined;
   if (entry === undefined) {
     throw new Error(`renderRef: unknown ${ref.msg} catalog key "${ref.key}"`);
   }
@@ -151,7 +156,9 @@ export function refRenderer<C extends CatalogId>(
     unknown
   >;
   const impl = (key: string, ...args: unknown[]): Rendered => {
-    const entry = catalog[key];
+    const entry = Object.prototype.hasOwnProperty.call(catalog, key)
+      ? catalog[key]
+      : undefined;
     if (entry === undefined) {
       throw new Error(`refRenderer: unknown ${catalogId} key "${key}"`);
     }
