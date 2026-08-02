@@ -3,6 +3,22 @@
 > A living business doc. Treat numbers as working assumptions to validate, not
 > facts. Update as real data arrives (single source of truth).
 
+> **Reality check, 2026-08-02 — read this first.** The body below predates the
+> 2026-07-30 tier-3 pivot. What changed since it was written: the closed-beta
+> trigger in §7 is superseded — the founder put tier-3 report quality BEFORE
+> external testers and parked the deploy (BACKLOG P0); the recorded first
+> external contact is the ADR-0013 friends-checkpoint (2–3 rendered reports
+> handed to Dota-playing friends, no deploy). The differentiator that actually
+> shipped is **tier-3 positional insight from captured playback** — dead-map
+> deaths (SPEC-0028), measured rotation deaths (SPEC-0029), space-creation
+> runs (SPEC-0030), decision freeze-frames (SPEC-0021) — things a stats site
+> structurally cannot compute; §3 below still leads with the drill loop, which
+> is unbuilt Phase-2 work. The quality metric the product steers by today is
+> the **coaching-rate** (23.4% on 2026-08-02, `pnpm report:candidates`),
+> which §8 predates. Factual errors in the body are fixed inline; §§2–8
+> (ICP, pricing, channels) still deserve a founder pass before this doc is
+> shown to anyone external.
+
 ## 1. Market context
 
 - Dota 2 has roughly **7–8M monthly active players** and ~**91.6M registered
@@ -42,12 +58,19 @@ Explicit non-targets at launch: hard-stuck Heralds wanting magic, and Immortals
 
 ## 3. Value proposition & differentiation
 
-**"Your honest post-game coach: every match becomes a specific lesson and a
-measurable next step."**
+**"Your honest post-game coach: a specific, verifiable lesson when your match
+carries one — and honest silence instead of filler."**
+
+_(Rewritten 2026-08-02: the earlier "every match becomes a lesson" contradicted
+the product's own «урок або мовчання» gate — silence on a report with nothing
+to teach is the design, not a gap.)_
 
 The moat isn't raw stats (STRATZ/OpenDota give those free) — it's the **closed
 improvement loop**: report → targeted drill → progress tracking, tied to _your_
-replays and bracket. Differentiation vs the field:
+replays and bracket — and, since the tier-3 pivot, **positional insight a
+stats site cannot compute** (dead-map deaths, measured rotations, space
+creation). Drills are still Phase 2: do not sell them yet. Differentiation vs
+the field:
 
 | Competitor type                        | What they do                                   | Our edge                                                                                                 |
 | -------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -85,7 +108,8 @@ The dominant variable cost is **LLM inference** for coach reports/narratives, pl
 - **Tiered model use.** Cheap/fast model for parsing, tagging, and metric deltas;
   premium model only for the final narrative. Most tokens run cheap.
 - **Cache hard.** Finished-match data is immutable → cache vendor responses and
-  computed benchmarks in Redis. Re-reports reuse cached analysis.
+  computed benchmarks in Postgres (ADR-0006; Redis only when its named
+  triggers fire). Re-reports reuse cached analysis.
 - **Free-tier caps** (1 report/week) bound the cost of non-payers.
 - **BYOK** moves inference cost to power users entirely.
 - Target **70%+ gross margin** on Pro after infra + AI at steady state; model it
@@ -119,20 +143,31 @@ Ranked by expected CAC efficiency for this audience:
 Maps onto `docs/ROADMAP.md`:
 
 - **Closed beta (free).** Goal: validate that reports change behaviour and that
-  retention cadence is real. Harvest testimonials + before/after MMR stories. No
-  payment yet. Instrument everything. Starts when the coaching loop ships
+  retention cadence is real. Harvest testimonials + before/after stories
+  (winrate/medal — no per-match MMR exists in public APIs). No
+  payment yet. Instrument everything. ~~Starts when the coaching loop ships
   (SPEC-0003 + 0005 §1/§3 + 0006) and `pnpm eval` is green on the current
-  frozen set — per ADR-0008, not when the full golden set is complete.
+  frozen set — per ADR-0008.~~ _[Superseded 2026-07-30: every named condition
+  was met by 2026-07-13 and the founder still chose tier-3 quality first —
+  the beta now starts on his word, with the deploy parked (BACKLOG P0) and
+  the ADR-0013 friends-checkpoint as the recorded pre-beta reality test.]_
 - **Public beta (free + Pro waitlist).** Open the funnel, launch programmatic SEO,
   seed communities. Measure activation and week-2 retention.
 - **Monetize: launch Pro** (freemium live, PPP pricing, BYOK option). Optimize
   free→Pro conversion. This is the first revenue.
 - **Add Team tier** once individual retention is proven — higher ARPU, lower churn.
 - **Expand surfaces** (desktop capture, companion mobile, optional custom game)
-  _if_ they pull their weight, each behind a fair-play review.
+  _if_ they pull their weight, each behind a fair-play review. _(The custom
+  game's primary purpose since 2026-07-30 is the M3 mechanics lab + a
+  shareable "test what you think you know" marketing toy — ROADMAP Phase 5.)_
 
 ## 8. Metrics that matter
 
+- **Report quality (live TODAY, pre-deploy):** the **coaching-rate** — share
+  of reports carrying ≥1 real coaching insight, headline of
+  `pnpm report:candidates` (23.4% on 2026-08-02 vs the 21.2% pivot
+  baseline). The only metric measurable before a deploy exists, and the one
+  the founder steers by (`.claude/rules/analysis-quality.md` §"The floor").
 - **Activation:** linked Steam account → first useful report (the aha moment).
 - **Retention:** % returning to review within 48h of a match (the cadence bet);
   W1/W4 retention.
@@ -143,21 +178,22 @@ Maps onto `docs/ROADMAP.md`:
 
 ## 9. Risks & mitigations
 
-| Risk                                                                        | Mitigation                                                                                                                                       |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Vendor dependency** (STRATZ/OpenDota change terms, rate-limit, or charge) | Abstract behind `dota-client`; cache aggressively; have a Go/manta local-parser fallback path designed (Phase 2)                                 |
-| **LLM cost blows up margin**                                                | Tiered models, caching, free-tier caps, BYOK                                                                                                     |
-| **Low ARPU in core regions**                                                | PPP/regional pricing from day one; BYOK; ad-free free tier that's genuinely useful                                                               |
-| **Valve ToS / API ambiguity** (GSI unofficial for Dota)                     | Fair-play invariant; post-match/read-only; no memory/automation; "not affiliated with Valve" notice; legal review before any desktop GSI feature |
-| **Patch dependency** (a balance patch invalidates benchmarks/meta)          | Bracket-relative benchmarks; fast data refresh; treat patches as recurring planned work                                                          |
-| **Competition / commoditization**                                           | Compete on the _loop_ and report quality, not raw stats; trust via fair play                                                                     |
-| **Solo-founder bandwidth**                                                  | Lean scope, AI-assisted dev, docs-as-SSOT so nothing lives only in your head, ruthless MVP cuts (customs out)                                    |
+| Risk                                                                        | Mitigation                                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Vendor dependency** (STRATZ/OpenDota change terms, rate-limit, or charge) | Abstract behind `dota-client`; cache aggressively; Go/manta parser as trigger-gated, probe-first recorded work (ADR-0013). The vendor risk that DID land: playback is perishable (~2-month window) — mitigated by the weekly `pnpm playback:capture` operator duty |
+| **LLM cost blows up margin**                                                | Tiered models, caching, free-tier caps, BYOK                                                                                                                                                                                                                       |
+| **Low ARPU in core regions**                                                | PPP/regional pricing from day one; BYOK; ad-free free tier that's genuinely useful                                                                                                                                                                                 |
+| **Valve ToS / API ambiguity** (GSI unofficial for Dota)                     | Fair-play invariant; post-match/read-only; no memory/automation; "not affiliated with Valve" notice; legal review before any desktop GSI feature                                                                                                                   |
+| **Patch dependency** (a balance patch invalidates benchmarks/meta)          | Bracket-relative benchmarks; fast data refresh; treat patches as recurring planned work                                                                                                                                                                            |
+| **Competition / commoditization**                                           | Compete on the _loop_ and report quality, not raw stats; trust via fair play                                                                                                                                                                                       |
+| **Solo-founder bandwidth**                                                  | Lean scope, AI-assisted dev, docs-as-SSOT so nothing lives only in your head, ruthless MVP cuts (customs out)                                                                                                                                                      |
 
 ## 10. Legal / ops checklist (pre-monetization)
 
 - Stripe (with regional pricing); handle EU VAT / sales tax.
-- Privacy: you process Steam IDs and match data — privacy policy + ToS, GDPR-aware
-  (core EU/UA users), clear data deletion.
+- Privacy: largely DONE pre-beta (2026-08-02) — `docs/PRIVACY.md` + `.en.md`
+  live, self-service erasure (SPEC-0010/0012) and export (SPEC-0013) shipped,
+  Steam OpenID the only sign-in (SPEC-0014). Genuinely still missing: **ToS**.
 - "Not affiliated with or endorsed by Valve Corporation" disclaimer.
 - Respect STRATZ/OpenDota API terms (attribution, rate limits).
 
@@ -212,5 +248,9 @@ launch and design the other in:
   slower revenue, more content to author.
 
 Either way: make the content/data model **curriculum-aware now** (tag concepts by
-skill level) so whichever half you add second is additive, not a rewrite. This
-choice changes positioning and the first spec — decide before Phase 1.
+skill level) so whichever half you add second is additive, not a rewrite.
+~~This choice changes positioning and the first spec — decide before
+Phase 1.~~ _[Decided and long since acted on: Option A (ADR-0003), Phase 1
+shipped. The beginner half got its first real slice early — the SPEC-0016
+curriculum shell + towers topic is live as the signed-out landing surface,
+exactly the "add later as top-of-funnel" this section predicted.]_

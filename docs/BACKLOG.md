@@ -70,6 +70,13 @@ batch-3 content and the towers topic's two flagged claims.
       `docs/QUIZZES.md`, awaiting the founder in one sitting. Re-explain
       candidate carried over from the 0027 protocol: чому гарантія
       сортування живе в мапері.
+- [ ] **GO-TO-MARKET §§2–8 founder pass** (queued by the 2026-08-02 docs
+      audit): the doc got a dated reality-check preamble and inline factual
+      fixes (beta trigger superseded, Redis→Postgres, honest value prop,
+      coaching-rate in §8, legal checklist narrowed to ToS), but ICP,
+      pricing and channels are business judgment — review before the doc is
+      shown to anyone external. Not urgent while the deploy is parked; can
+      ride any sitting or an async read.
 - [ ] **ADR-0013 friends-checkpoint is now OPEN (2026-07-31):** the named
       condition — "the first dead-map-death 'why' reports exist" — is met
       (SPEC-0028 fires on 21 corpus reports and on golden 8865035960).
