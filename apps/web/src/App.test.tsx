@@ -382,7 +382,6 @@ describe("App — the locale toggle", () => {
         8879735392,
         "en",
         undefined,
-        false,
       );
     });
   });
@@ -407,7 +406,6 @@ describe("App — the player's story (SPEC-0018)", () => {
         8879735392,
         "uk",
         "Певно, слабший суперник.",
-        false,
       );
     });
   });
@@ -426,7 +424,6 @@ describe("App — the player's story (SPEC-0018)", () => {
         8879735392,
         "uk",
         undefined,
-        false,
       );
     });
   });
@@ -481,6 +478,19 @@ describe("App — the player's story (SPEC-0018)", () => {
           "У цього матчу вже є збережений звіт, тож твоя нотатка до нього не потрапила.",
         ),
       ).toBeNull();
+    });
+
+    // Regenerate is a one-shot mutation, never query state (review
+    // 2026-08-03): a locale toggle after it re-reads in the new language —
+    // it must NOT fire another live regenerate.
+    await user.click(screen.getByRole("button", { name: "eng" }));
+    await waitFor(() => {
+      expect(api.requestReport).toHaveBeenLastCalledWith(
+        1088267496,
+        8879735392,
+        "en",
+        "Певно, слабший суперник.",
+      );
     });
   });
 

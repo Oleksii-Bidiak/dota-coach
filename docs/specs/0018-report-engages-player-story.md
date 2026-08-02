@@ -81,11 +81,14 @@ narrator + judge (noise ±1.5/case — direction, not decimals):
   escape hatch, wired through the web for the first time: the original
   text here claimed "regenerate resends whatever is in the input" while
   the web had NO regenerate control at all; the API flag existed since
-  SPEC-0006, the web now drives it via a run counter in the report query
-  key, reset on match change. Events are deliberately untouched: no new
-  type, no payload key — a web regenerate lands as an ordinary
-  `report_generated` with `stored: false`, which the funnel already counts
-  honestly._]_
+  SPEC-0006. The web drives it as a one-shot MUTATION whose success is
+  written into the read query's cache — never as query state: `regenerate`
+  spends an LLM call and inserts a row, and a flag inside an
+  auto-revalidated query would re-fire on window focus or a locale toggle
+  with no user action (caught in review before shipping). Events are
+  deliberately untouched: no new type, no payload key — a web regenerate
+  lands as an ordinary `report_generated` with `stored: false`, which the
+  funnel already counts honestly._]_
 
 ### Report
 

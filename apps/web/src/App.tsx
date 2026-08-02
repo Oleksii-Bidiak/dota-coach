@@ -1,6 +1,6 @@
 import { PLAYER_STORY_MAX_CHARS } from "@dotacoach/core";
 import { Button, Card, SectionHeading } from "@dotacoach/ui";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 
 import {
@@ -98,9 +98,6 @@ function AppContent() {
   const [storyForReport, setStoryForReport] = useState<string | undefined>(
     undefined,
   );
-  // 0 = serve the stored report if one exists; each increment forces one
-  // regenerate run (SPEC-0018 escape hatch for the late-story drop).
-  const [reportRegen, setReportRegen] = useState(0);
   // null = not requested; refresh increments run and forces a re-ingest.
   const [periodRun, setPeriodRun] = useState<{
     run: number;
@@ -155,17 +152,34 @@ function AppContent() {
   // Locale is part of the key: a stored report is served as-is, but a FRESH
   // match generates in the active language.
   const report = useQuery({
-    queryKey: ["report", steamAccountId, selectedMatchId, locale, reportRegen],
+    queryKey: ["report", steamAccountId, selectedMatchId, locale],
     queryFn: () =>
+      requestReport(steamAccountId!, selectedMatchId!, locale, storyForReport),
+    enabled: steamAccountId !== null && selectedMatchId !== null,
+    retry: false,
+  });
+
+  // The SPEC-0018 escape hatch is a MUTATION, not a query flag: `regenerate`
+  // spends an LLM call and inserts a row, and a flag inside an
+  // auto-revalidated useQuery would re-fire on window focus or a locale
+  // toggle with no user action (code review, 2026-08-03). A mutation fires
+  // exactly once per click; the read query stays regenerate-free forever.
+  const queryClient = useQueryClient();
+  const regenerateReport = useMutation({
+    mutationFn: () =>
       requestReport(
         steamAccountId!,
         selectedMatchId!,
         locale,
         storyForReport,
-        reportRegen > 0,
+        true,
       ),
-    enabled: steamAccountId !== null && selectedMatchId !== null,
-    retry: false,
+    onSuccess: (served) => {
+      queryClient.setQueryData(
+        ["report", steamAccountId, selectedMatchId, locale],
+        served,
+      );
+    },
   });
 
   const progress = useQuery({
@@ -243,7 +257,6 @@ function AppContent() {
             onSelect={(matchId) => {
               const story = storyDraft.trim();
               setStoryForReport(story === "" ? undefined : story);
-              setReportRegen(0);
               setSelectedMatchId(matchId);
             }}
           />
@@ -278,7 +291,8 @@ function AppContent() {
             <p className="text-sm text-slate-300">{t.storyNotAttached}</p>
             <Button
               variant="secondary"
-              onClick={() => setReportRegen((run) => run + 1)}
+              disabled={regenerateReport.isPending}
+              onClick={() => regenerateReport.mutate()}
             >
               {t.storyRegenerate}
             </Button>
