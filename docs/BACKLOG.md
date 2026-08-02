@@ -210,17 +210,12 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       per ability is re-runnable via `pnpm mechanics:volatility`.
 - [x] **[filler] Extract the shared `stopOrThrow` run-stop helper — SHIPPED
       2026-08-03** (`66955f2`), see the Done entry.
-- [ ] **[filler] Backfill `dependsOn` on the 17 seed matchup cards** (SPEC-0020 §A):
-      the 9 batch-2 cards declare what they rest on; the seed batch predates the
-      mechanism and was founder-reviewed on 7.39 under the older "checked against
-      patch X" convention. The gap is PINNED by
-      `apps/api/src/content/contentProvenance.test.ts`, which asserts the count
-      is exactly 17 — so it fails the day someone adds a card without
-      provenance, and again the day the backfill lands. When it reaches 0, make
-      `dependsOn` required on `MatchupCard` and delete the pin. Same job for
-      `CurriculumCard` and `QuizQuestion`, which carry none at all yet.
-      Cheap to do: `data/mechanics-snapshot.json` already holds every ability
-      and item, so choosing a card's observables is a lookup, not research.
+- [ ] **[filler] Backfill `dependsOn` on `CurriculumCard` and `QuizQuestion`**
+      (SPEC-0020 §A remainder): the MatchupCard half SHIPPED 2026-08-03
+      (`1c14b4b`, see Done) — all 26 cards declare refs and the field is
+      required. Curriculum and quiz content still carry no provenance at
+      all; same recipe (lookup in `data/mechanics-snapshot.json`, then make
+      the field required).
 - [x] **[wave 12] Report engages the player's story — cheap half SHIPPED
       2026-08-01 (SPEC-0018)**, see the Done entry. The expensive half —
       detectors that confirm/refute the player's claims with numbers —
@@ -313,6 +308,21 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **`dependsOn` backfill on the 17 seed matchup cards; field required**
+      (`1c14b4b`; SPEC-0020 §F annotated) — 2026-08-03. Batch-2 convention
+      applied: desc per named ability + the numeric specialValues whose
+      movement would change the advice + item refs for what an action says
+      to buy (incl. `item_flask.break_on_hero_damage` behind the Viper
+      salve rule). 79 new refs, all resolving against 7.41d via the
+      existing it.each — the test did the real validation work, as the
+      backlog predicted. `dependsOn` is now a required non-empty tuple;
+      the 17/9 count pin is deleted; the filter+cast in
+      `provenancedMatchupCards` collapsed; fixtures + PROBE_CARDS carry
+      minimal refs. The item-ref judgment call (batch-2 convention over
+      skipping) was made once up front so all 17 came out consistent.
+      Remainder (CurriculumCard/QuizQuestion) got its own [filler] line.
+      Coaching-rate untouched at 23.4% (372/1591) — refs never change when
+      a card fires.
 - [x] **Shared `stopOrThrow` run-stop helper** (`66955f2`) — 2026-08-03.
       `corpus/runStop.ts` owns the ceiling/budget stop-or-rethrow all four
       corpus CLIs carried copies of; generic over the summary type so
