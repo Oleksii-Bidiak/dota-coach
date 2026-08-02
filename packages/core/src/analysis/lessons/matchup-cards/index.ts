@@ -258,7 +258,10 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
       "Static Link is a leashed damage steal that breaks when the target leaves its radius, and the beam visibly snapping is the on-screen cue the victim can act on; checked against patch 7.39 as a stable mechanic.",
     dependsOn: [
       { kind: "ability", id: 5083, field: "desc" },
-      { kind: "ability", id: 5083, field: "drain_length" },
+      // The break distance is cast range + this buffer — the "walk until the
+      // beam snaps" mechanic. (`drain_length` is a 10-second temporal knob,
+      // not the leash; declaring it was the wrong-field bug review caught.)
+      { kind: "ability", id: 5083, field: "drain_range_buffer" },
       { kind: "ability", id: 5083, field: "drain_duration" },
       { kind: "item", id: 244, field: "desc" },
     ],
@@ -318,9 +321,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     sourceNote:
       "Charge of Darkness has global cast range and grants Spirit Breaker vision of the charged target through fog, its indicator is visible only to his own team, and arrival applies a stun followed by Greater Bash procs; checked against patch 7.39 as stable mechanics.",
+    // No stun_duration ref on purpose: the card makes only existence claims
+    // about the arrival ("no window"), so a retuned stun number must not
+    // withhold a card whose text needs no change.
     dependsOn: [
       { kind: "ability", id: 5353, field: "desc" },
-      { kind: "ability", id: 5353, field: "stun_duration" },
       { kind: "ability", id: 5355, field: "desc" },
     ],
   },
@@ -339,6 +344,9 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
       "Telekinesis is a unit-target lift that removes the victim's input and throws a bounded distance, Fade Bolt reduces the attack damage of heroes it hits, and Magic Stick gains charges from nearby enemy spell casts; checked against patch 7.39 as stable mechanics.",
     dependsOn: [
       { kind: "ability", id: 5448, field: "desc" },
+      // "The lift kills you, not the throw" — the disable window is the
+      // card's load-bearing claim, so its duration is watched too.
+      { kind: "ability", id: 5448, field: "lift_duration" },
       { kind: "ability", id: 5448, field: "max_land_distance" },
       { kind: "ability", id: 5450, field: "desc" },
       { kind: "ability", id: 5450, field: "damage_reduction" },

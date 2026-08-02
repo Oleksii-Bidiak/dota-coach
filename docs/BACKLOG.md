@@ -313,9 +313,17 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       applied: desc per named ability + the numeric specialValues whose
       movement would change the advice + item refs for what an action says
       to buy (incl. `item_flask.break_on_hero_damage` behind the Viper
-      salve rule). 79 new refs, all resolving against 7.41d via the
-      existing it.each — the test did the real validation work, as the
-      backlog predicted. `dependsOn` is now a required non-empty tuple;
+      salve rule). 63 new refs (60 on the seed cards + 3 fixture/probe), all
+      resolving against 7.41d via the existing it.each — the test did the
+      real validation work, as the backlog predicted; the commit message's
+      «79» was a miscount, caught by docs-sync. Post-review corrections
+      (semantic, not resolution: it.each can't see a WRONG field, only a
+      missing one): Razor watched `drain_length` — a 10-second temporal
+      knob — instead of `drain_range_buffer`, the actual «walk until the
+      beam snaps» leash mechanic; Rubick gained `lift_duration` («the lift
+      kills you» had no watched number); Spirit Breaker dropped
+      `stun_duration` (existence-only claims — a retuned stun must not
+      withhold an unchanged card). `dependsOn` is now a required non-empty tuple;
       the 17/9 count pin is deleted; the filter+cast in
       `provenancedMatchupCards` collapsed; fixtures + PROBE_CARDS carry
       minimal refs. The item-ref judgment call (batch-2 convention over
