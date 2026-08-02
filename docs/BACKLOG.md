@@ -24,17 +24,31 @@ the contracts.
       **Status (reconciled 2026-07-30): parked by the founder, twice and
       knowingly** — 2026-07-28 behind P2, 2026-07-30 behind the tier-3 pivot
       (his stated blockers: report quality + hosting cost). It activates when
-      he says so; the natural checkpoint is after wave 9 (dead-map death),
-      when reports first carry a tier-3 "why". Must clear WITH it: batch-2
-      card review (Founder queue) and the per-IP rate limit (P1). The old
-      ADR-0008 ordering that used to live in this header is fully shipped —
-      deploy is the last piece of it.
+      he says so; the wave-9 checkpoint this header used to name has long
+      passed — the tier-3 waves closed 2026-08-02 with wave 13, and covered
+      reports now carry dead-map/rotation-death «why» plus the space-creation
+      strength. The recorded no-deploy alternative for first external contact
+      is the ADR-0013 friends-checkpoint (Founder queue). Must clear WITH the
+      deploy: batch-2 card review (Founder queue) and the per-IP rate limit
+      (P1). The old ADR-0008 ordering that used to live in this header is
+      fully shipped — deploy is the last piece of it.
 
 ## Founder queue — batched synchronous work (rule of 2026-07-30)
 
 Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
+
+**Agenda for the next sitting (prepared 2026-08-02; the wave table is closed,
+so this queue IS the next work):** ① six walkthroughs — open `docs/QUIZZES.md`
+and go top-down (newest SPEC-0031 first, 6×5 questions); ② the four batch-2
+card verdicts — the cards marked `AWAITING FOUNDER REVIEW` in
+`packages/core/src/analysis/lessons/matchup-cards/index.ts` (Witch Doctor,
+Snapfire, Necrophos rotation, Sniper rotation); ③ the two tower-aggro M3
+claims — header comment in `packages/core/src/curriculum/topics/towers.ts`;
+④ the ADR-0013 friends-checkpoint decision. ② is a named deploy blocker;
+④ decides first external contact; neither ① nor ③ blocks anything except
+batch-3 content and the towers topic's two flagged claims.
 
 - [ ] **Batch-2 matchup card review — deploy blocker.** 9 agent-authored
       cards shipped 2026-07-29; four still have no verdict: Witch Doctor,
@@ -125,6 +139,17 @@ specific file:
 | 11   | SPEC-0030 space creation (the WK case fires twice) ✅                      | —                          |
 | 12   | SPEC-0018 player's story — cheap half ✅                                   | —                          |
 | 13   | ADR-0011 + SPEC-0031 structured findings, render-at-display ✅             | —                          |
+
+**The table is CLOSED (2026-08-02).** Wave 13 was its last row; every wave
+shipped. It stays as history — the two invariants above still bind any future
+wave — but nothing is scheduled: the next wave starts on the founder's word,
+after the Founder-queue sitting. The standing candidates, each recorded with
+its trigger: mirror «подарований простір» (SPEC-0030 D4, measured 16.8%);
+SPEC-0018 expensive half (claim-confirming detectors); the `npcId` probe
+(SPEC-0027 leftover — the one csEvents field still banned); the Go/manta
+parser probe (ADR-0013 trigger); a fresh-capture golden case for
+`macro.vision-gap` (its [filler] line below). [filler] items stay safe for
+any session; [deploy] items wake with the deploy.
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1

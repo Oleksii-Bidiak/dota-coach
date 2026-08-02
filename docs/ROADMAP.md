@@ -10,6 +10,37 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 
 ---
 
+## Where we are — status 2026-08-02
+
+The one-screen answer to "what's the current state"; update this section on
+every phase-level shift instead of growing more update blocks below.
+
+- **Phases 0–1 are built**, except two named leftovers: the **deploy**
+  (Phase 0 gate; parked by the founder, twice and knowingly — report quality
+  - hosting cost) and the Phase 1 **e2e test** over the real UI.
+- **The tier-3 pivot (2026-07-30, ADR-0013) ran ahead of Phase 1.5**, and its
+  wave table is fully closed (waves 0–13, 2026-08-02 — see BACKLOG Done):
+  weekly playback capture + mapping at the edge, decision freeze-frames, the
+  dead-map and rotation-death coaching detectors, the space-creation
+  positional strength, the player's story (cheap half), and structured
+  reports rendered at display in the viewer's locale (ADR-0011). Covered
+  reports now carry tier-3 «why» mechanisms — the differentiation thesis is
+  in the product, not only in the docs.
+- **The floor the founder steers by:** coaching-rate **23.4%** (372/1591; §1
+  mechanism 10.0%) — up from the 21.2% pivot baseline via the two assertive
+  tier-3 detectors. Only new teaching sources or higher data tiers may move
+  it (`.claude/rules/analysis-quality.md`).
+- **Nothing is scheduled next; the founder's word starts the next block.**
+  First in line regardless: the Founder-queue sitting (six spec
+  walkthroughs, four card verdicts, two M3 questions, the ADR-0013
+  friends-checkpoint decision) — agenda in `docs/BACKLOG.md`. After it, the
+  live options: first external contact (friends checkpoint with no deploy,
+  or the deploy + closed beta), more tier-3 (mirror «подарований простір»,
+  SPEC-0018 expensive half), the Go/manta parser probe (ADR-0013 trigger),
+  or the M3 custom-game lab (Phase 5 trigger).
+- **Standing operator duty:** `pnpm playback:capture` weekly — the vendor
+  window is ~2 months and backfill is impossible (ADR-0013).
+
 ## Phase 0 — Foundation (repo + rails)
 
 - Monorepo (pnpm + turbo), `core` / `dota-client` / `config` packages,
@@ -122,6 +153,14 @@ small — the goal is feedback, not features.
 > the in-app form over external channels) + `pnpm beta:stats` funnel. Only
 > Deploy + CI remains before this phase's gate can be attempted.
 
+> **Update (2026-08-02):** CI closed 2026-07-28 (SPEC-0010 gave it a Postgres
+> service + migrate step), so the deploy is the LAST piece — and it stays
+> parked by the founder (2026-07-28 behind P2, 2026-07-30 behind the tier-3
+> pivot; his stated blockers: report quality + hosting cost). The recorded
+> no-deploy alternative for first external contact is the ADR-0013
+> friends-checkpoint (Founder queue) — its named condition has been met since
+> wave 9.
+
 - **Gate:** ≥5 external testers each complete the loop report → focus →
   progress at least once, and their feedback is collected. (Tester
   recruiting is founder work outside the BACKLOG; this gate names the
@@ -145,7 +184,10 @@ Prioritised additions (pick by user feedback):
   (2026-07-31, wave 8 of the tier-3 pivot): reveal-only «де були вороги?»
   on the player's laning deaths, no scoring. What remains for this phase is
   widening it past laning deaths (teamfight frames, rotation-stem captions).
-- **Vision/warding review:** ward placement heatmaps and uptime.
+- **Vision/warding review:** ward placement heatmaps and uptime. _Half
+  arrived early: SPEC-0025 (2026-07-30, wave 3) ships ward timings + sentries
+  in the vision line and `macro.vision-gap` (longest team-wide darkness).
+  Heatmaps and per-ward uptime remain here._
 - **Item-timing benchmarking:** key item timings vs bracket.
 - **"Shadow a pro":** compare the user's match to a pro on the same hero.
 - **Mental game:** detect tilt patterns from match _cadence_ (post-hoc), suggest
