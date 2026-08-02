@@ -419,6 +419,117 @@ function performanceMedian(
   };
 }
 
+/**
+ * Gap that ends a session. Measured on the founder's 1606 cached summaries
+ * (2026-08-03): the inter-game gap histogram is bimodal — 714 gaps fall in
+ * 10–30 min (in-session requeues) and 623 above 8 h (true breaks), with the
+ * whole 30 min–8 h valley holding only 193. 3600 sits in that valley; the
+ * rejected 1800 adds 90 borderline 30–60 min pauses as "new sessions" (a
+ * long pause becomes a fresh sit-down), and 14400 merges 87 multi-hour
+ * breaks into one session (dinner and back is "the same session"). Between
+ * those, the opener/rest split barely moves: opener winrate 51.1–52.0% vs
+ * rest 48.3–48.8% across all four candidates.
+ */
+export const SESSION_GAP_SECONDS = 3600;
+
+/**
+ * Match ids of games that START a session over a chronologically sorted
+ * history: the gap since the previous game ENDED (same arithmetic as the
+ * requeue check in {@link sessionCadence}) reaches `gapSeconds`. The
+ * history's FIRST game is never included — whether it opened a session
+ * depends on a game outside the fetched history, and unknown degrades to
+ * omission, never a guess.
+ */
+export function sessionOpeners(
+  sorted: readonly MatchFacts[],
+  gapSeconds: number,
+): Set<number> {
+  const openers = new Set<number>();
+  for (let i = 1; i < sorted.length; i += 1) {
+    const prev = sorted[i - 1]!;
+    const gap =
+      sorted[i]!.startDateTime - (prev.startDateTime + prev.durationSeconds);
+    if (gap >= gapSeconds) openers.add(sorted[i]!.matchId);
+  }
+  return openers;
+}
+
+/**
+ * Minimum session openers AND non-openers, per window / across the history.
+ * The house "half the window" bar cannot apply here — a 20-game window holds
+ * a median of 9 openers on the founder's history, and 0% of its 20-game
+ * windows fall under 3 — so the bars exist for the opposite shape: marathon
+ * sessions, where openers are scarce and a 2-opener "comparison" would be
+ * noise wearing a split.
+ */
+const WARMUP_MIN_WINDOW_SPLIT = 3;
+const WARMUP_MIN_HISTORY_SPLIT = 10;
+
+function warmup(
+  best: MatchFacts[],
+  worst: MatchFacts[],
+  all: MatchFacts[],
+  m: PeriodMessages,
+): FactorOutcome {
+  const openers = sessionOpeners(all, SESSION_GAP_SECONDS);
+  const firstId = all[0]!.matchId;
+  const split = (facts: MatchFacts[]) => {
+    const classified = facts.filter((f) => f.matchId !== firstId);
+    const open = classified.filter((f) => openers.has(f.matchId));
+    const rest = classified.filter((f) => !openers.has(f.matchId));
+    return { open, rest };
+  };
+  const wins = (facts: MatchFacts[]) => facts.filter((f) => f.won).length;
+
+  const history = split(all);
+  if (
+    history.open.length < WARMUP_MIN_HISTORY_SPLIT ||
+    history.rest.length < WARMUP_MIN_HISTORY_SPLIT
+  ) {
+    return { dropped: m.droppedWarmup };
+  }
+  const b = split(best);
+  const w = split(worst);
+  for (const side of [b, w]) {
+    if (
+      side.open.length < WARMUP_MIN_WINDOW_SPLIT ||
+      side.rest.length < WARMUP_MIN_WINDOW_SPLIT
+    ) {
+      return { dropped: m.droppedWarmup };
+    }
+  }
+
+  const openWr = wins(history.open) / history.open.length;
+  const restWr = wins(history.rest) / history.rest.length;
+  const label = (side: { open: MatchFacts[]; rest: MatchFacts[] }) =>
+    m.warmupLabel(
+      wins(side.open),
+      side.open.length,
+      wins(side.rest),
+      side.rest.length,
+    );
+  return {
+    result: {
+      finding: {
+        factor: "warm-up",
+        title: m.warmupTitle,
+        // sample = the window's opener count: the scarce denominator of the
+        // split, not the window size.
+        best: { label: label(b), sample: b.open.length },
+        worst: { label: label(w), sample: w.open.length },
+        insight: m.warmupInsight(
+          pct(openWr),
+          history.open.length,
+          pct(restWr),
+          history.rest.length,
+        ),
+      },
+      strength: Math.abs(openWr - restWr),
+      focus: m.warmupFocus(openWr < restWr),
+    },
+  };
+}
+
 function gameDuration(
   best: MatchFacts[],
   worst: MatchFacts[],
@@ -525,6 +636,7 @@ export function analyzePeriod(
     partyShare(bestFacts, worstFacts, m),
     performanceMedian(bestFacts, worstFacts, facts, m),
     gameDuration(bestFacts, worstFacts, m),
+    warmup(bestFacts, worstFacts, facts, m),
   ];
   for (const outcome of outcomes) {
     if (outcome.dropped !== undefined) coverage.push(outcome.dropped);

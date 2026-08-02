@@ -111,8 +111,15 @@ and named as such — never as MMR deltas.
 
 1. Hero-pool width (distinct heroes per game) + top-hero share.
 2. Role stability (share of games on the primary role).
-3. Session cadence: games per session, share queued <10 min after a loss,
-   share of games started after midnight local time.
+3. Session cadence: share queued <10 min after a loss, share of games
+   started after midnight local time. _[corrected 2026-08-03:_ the draft also
+   promised "games per session", which was never implemented —
+   `sessionCadence` ships the requeue and night shares only, and no session
+   definition existed anywhere in the code. Struck rather than retrofitted:
+   implementing it now would silently change a shipped factor's strength
+   ordering, and the session concept the draft never defined now lives in
+   factor 7 with a measured gap constant. If games-per-session is ever
+   wanted, it re-enters as its own pre-registered spec change._]_
 4. Party vs solo share — only if the data source exposes it (verify live;
    otherwise dropped, see `dataCoverage`).
 5. Performance vs the player's own history median: GPM, CS@10, deaths,
@@ -138,6 +145,25 @@ and named as such — never as MMR deltas.
    never read here either). Whether that enrichment stays is a separate
    decision, tracked in BACKLOG._]_
 6. Game-duration distribution (median + share of games >45 min).
+7. Warm-up effect _[added 2026-08-03, catalog row 81]_: winrate of
+   session-opening games vs the rest, from summary fields only (`won`,
+   `startDateTime`, `durationSeconds` — never deep-payload metrics, so the
+   factor-5 baseline machinery is not in play). A session opener is a game
+   whose gap since the previous game ENDED reaches `SESSION_GAP_SECONDS`
+   (3600 — measured on the founder's 1606 summaries: the inter-game gap
+   histogram is bimodal with 714 gaps at 10–30 min and 623 above 8 h; the
+   30 min–8 h valley holds 193, and the rejected 1800/14400 candidates
+   respectively split hour-long pauses into "sessions" and merge multi-hour
+   breaks). The history's first game is excluded — its opener status is
+   unknowable, and unknown degrades to omission. Minimum split: 3 openers
+   AND 3 later games per window, 10 and 10 across the history (the "half
+   the window" bar cannot apply — a 20-game window held a median of 9
+   openers on the founder's history with 0% of windows under 3; the bars
+   guard the marathon-session shape instead); otherwise the factor drops
+   into `dataCoverage`. Labels give each window's split with counts,
+   `sample` is the window's opener count, the insight quotes the
+   history-wide split with both sample sizes, and the focus phrases both
+   directions as checkable experiments.
 
 Statistical hygiene (per `analysis-quality` rule): windows ≥15 games (target
 ~20, rolling winrate); factors fixed above — no post-hoc metric fishing;

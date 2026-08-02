@@ -191,6 +191,7 @@ describe("analyzePeriod — findings", () => {
       "party-share",
       "performance-median",
       "game-duration",
+      "warm-up",
     ]);
     for (const finding of report.findings) {
       expect(PERIOD_FACTORS).toContain(finding.factor);
@@ -227,6 +228,94 @@ describe("analyzePeriod — findings", () => {
   it("is deterministic for identical input", () => {
     const again = analyzePeriod(42, contrastedHistory());
     expect(JSON.stringify(again)).toBe(JSON.stringify(report));
+  });
+});
+
+/**
+ * 60 games in 15 clean sessions of 4 (300 s between games inside a session,
+ * ~7 h between sessions), with the SAME win contrast the main fixture uses
+ * (17/20 → 10/20 → 5/20 — measured past its own null: 60 pp vs p95 45).
+ * Slump wins sit on the third game of each session, so every slump opener
+ * is a loss — the split the factor exists to see.
+ */
+function sessionedHistory(): MatchFacts[] {
+  return Array.from({ length: 60 }, (_, i) => {
+    const session = Math.floor(i / 4);
+    const inSession = i % 4;
+    return makeFacts(i, {
+      won: i < 20 ? i % 7 !== 3 : i < 40 ? i % 2 === 0 : i % 4 === 2,
+      startDateTime: T0 + session * 10 * HOUR + inSession * 2700,
+    });
+  });
+}
+
+describe("analyzePeriod — warm-up factor (SPEC-0002 factor 7)", () => {
+  const report = analyzePeriod(42, sessionedHistory());
+  const warmup = report.findings.find((f) => f.factor === "warm-up");
+
+  it("splits session openers against the rest in both windows", () => {
+    expect(warmup).toBeDefined();
+    // Best window: games 1–20 (start 0 and 1 tie at 17 wins; ties go to the
+    // most recent), so its openers are 4, 8, 12, 16, 20 — all won. The
+    // history's first game never counts as an opener, but here it sits
+    // outside the window anyway. Worst window (40–59): openers 40, 44, 48,
+    // 52, 56 all lost.
+    expect(warmup!.best.label).toMatch(/5\/5/);
+    expect(warmup!.worst.label).toMatch(/0\/5/);
+    // sample = the window's opener count, the scarce denominator.
+    expect(warmup!.best.sample).toBe(5);
+    expect(warmup!.worst.sample).toBe(5);
+  });
+
+  it("quotes the history-wide split with both sample sizes", () => {
+    // 14 openers (9 won = 64%), 45 later games (22 won = 49%).
+    expect(warmup!.insight).toMatch(/64%/);
+    expect(warmup!.insight).toMatch(/14 games/);
+    expect(warmup!.insight).toMatch(/49%/);
+    expect(warmup!.insight).toMatch(/45 games/);
+    expect(warmup!.insight).toMatch(/correlation/);
+  });
+
+  it("is deterministic with the factor firing", () => {
+    expect(JSON.stringify(analyzePeriod(42, sessionedHistory()))).toBe(
+      JSON.stringify(report),
+    );
+  });
+
+  it("drops into dataCoverage when a window has too few openers", () => {
+    // The main fixture: games 0–39 are 6 h apart (every game its own
+    // session), the slump is back-to-back — so the best window has no
+    // "later games" and the worst has one opener. Both bars fail.
+    const dropped = analyzePeriod(42, contrastedHistory());
+    expect(dropped.findings.map((f) => f.factor)).not.toContain("warm-up");
+    expect(dropped.dataCoverage).toMatch(/too few session openers/);
+  });
+
+  it("drops on a single-session history (no openers at all)", () => {
+    const facts = contrastedHistory().map((f, i) => ({
+      ...f,
+      startDateTime: T0 + i * 2700, // 300 s gaps: one long sitting
+    }));
+    const report = analyzePeriod(42, facts);
+    expect(report.findings.map((f) => f.factor)).not.toContain("warm-up");
+    expect(report.dataCoverage).toMatch(/too few session openers/);
+  });
+
+  it("never counts the history's first game as an opener (pin)", () => {
+    // 10 sessions of 6 → exactly 9 knowable openers, one under the ≥10
+    // history bar. Counting game 0 as an opener would make it 10 and the
+    // factor would fire — this test is the visible diff for that mistake.
+    const facts = contrastedHistory().map((f, i) => {
+      const session = Math.floor(i / 6);
+      const inSession = i % 6;
+      return {
+        ...f,
+        startDateTime: T0 + session * 10 * HOUR + inSession * 2700,
+      };
+    });
+    const report = analyzePeriod(42, facts);
+    expect(report.findings.map((f) => f.factor)).not.toContain("warm-up");
+    expect(report.dataCoverage).toMatch(/too few session openers/);
   });
 });
 

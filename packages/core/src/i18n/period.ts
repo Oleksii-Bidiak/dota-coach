@@ -75,6 +75,22 @@ export interface PeriodMessages {
   durationLabel: (medianMinutes: string, longSharePct: string) => string;
   durationInsight: string;
   durationFocus: string;
+  warmupTitle: string;
+  warmupLabel: (
+    openWins: number,
+    openGames: number,
+    restWins: number,
+    restGames: number,
+  ) => string;
+  /** History-wide split with both sample sizes (statistical-hygiene rule). */
+  warmupInsight: (
+    openPct: string,
+    openGames: number,
+    restPct: string,
+    restGames: number,
+  ) => string;
+  warmupFocus: (openersWorse: boolean) => string;
+  droppedWarmup: string;
 }
 
 const en: PeriodMessages = {
@@ -144,6 +160,17 @@ const en: PeriodMessages = {
     "game length distribution differed between the stretches — a correlation to test, not a proven cause.",
   durationFocus:
     "Next 10 games: when you are ahead, look for a closing push before the 45-minute mark instead of letting the game drift.",
+  warmupTitle: "Session warm-up",
+  warmupLabel: (openWins, openGames, restWins, restGames) =>
+    `first game of a session: ${openWins}/${openGames} won · later games: ${restWins}/${restGames}`,
+  warmupInsight: (openPct, openGames, restPct, restGames) =>
+    `session openers won ${openPct} (${openGames} games) vs ${restPct} in later games (${restGames} games) across this history — a correlation to test, not a proven cause.`,
+  warmupFocus: (openersWorse) =>
+    openersWorse
+      ? "For the next 2 weeks: one unranked warm-up game before the first ranked game of a session — then compare your game-1 winrates."
+      : "For the next 2 weeks: note how you start sessions (your openers already run above the rest) and repeat that start — then check the split again.",
+  droppedWarmup:
+    "too few session openers to compare first games against the rest (needs 3 per stretch, 10 across the history)",
 };
 
 const CORRELATION_UK = "кореляція для перевірки, не доведена причина.";
@@ -212,6 +239,17 @@ const uk: PeriodMessages = {
   durationInsight: `розподіл тривалості ігор відрізнявся між відрізками — ${CORRELATION_UK}`,
   durationFocus:
     "Наступні 10 ігор: із перевагою — завершальний пуш до 45-ї хвилини, без дрейфу гри.",
+  warmupTitle: "Розігрів сесії",
+  warmupLabel: (openWins, openGames, restWins, restGames) =>
+    `перша гра сесії: ${openWins}/${openGames} виграно · наступні ігри: ${restWins}/${restGames}`,
+  warmupInsight: (openPct, openGames, restPct, restGames) =>
+    `перші ігри сесій: ${openPct} перемог (${openGames} ${ukPlural(openGames, "гра", "гри", "ігор")}) проти ${restPct} у наступних (${restGames} ${ukPlural(restGames, "гра", "гри", "ігор")}) по всій історії — ${CORRELATION_UK}`,
+  warmupFocus: (openersWorse) =>
+    openersWorse
+      ? "Наступні 2 тижні: одна гра поза ранкедом перед першою ранкед-грою сесії — потім порівняй вінрейти перших ігор."
+      : "Наступні 2 тижні: зафіксуй, як починаєш сесії (перші ігри вже йдуть краще за наступні), і повторюй такий старт — потім перевір розподіл знову.",
+  droppedWarmup:
+    "замало перших ігор сесій для порівняння з наступними (потрібно 3 на відрізок, 10 по історії)",
 };
 
 export const periodMessages: Record<Locale, PeriodMessages> = { en, uk };

@@ -115,15 +115,15 @@ to deserve its own table rather than a couple of rows under "mechanics".
 
 ## 4. Звички (habits / mental — cadence facts only, no clinical claims)
 
-| Skill                 | How we measure                                                                          | Tier | Status                                            |
-| --------------------- | --------------------------------------------------------------------------------------- | ---- | ------------------------------------------------- |
-| Tilt-queue discipline | requeue <10 min after a loss, per window                                                | 1    | ✅ (SPEC-0002)                                    |
-| Session hygiene       | night-games share, games-per-session                                                    | 1    | ✅ (SPEC-0002)                                    |
-| Hero-pool discipline  | pool width / top-hero share across windows                                              | 1    | ✅ (SPEC-0002)                                    |
-| Role discipline       | primary-role share across windows                                                       | 1    | ✅ (SPEC-0002)                                    |
-| Focus follow-through  | did the player hold the last `developmentFocus`? (progress tracking, slice 4)           | 1    | ✅ (SPEC-0006 follow-through + SPEC-0017 catalog) |
-| Warm-up effect        | game 1 of a session vs the rest — new SPEC-0002 factor ⇒ spec change in the same commit | 1    | 🟢                                                |
-| Patch adaptation      | winrate/hero-pool across a patch boundary (patch calendar from constants (verify))      | 1    | 🟢                                                |
+| Skill                 | How we measure                                                                     | Tier | Status                                            |
+| --------------------- | ---------------------------------------------------------------------------------- | ---- | ------------------------------------------------- |
+| Tilt-queue discipline | requeue <10 min after a loss, per window                                           | 1    | ✅ (SPEC-0002)                                    |
+| Session hygiene       | night-games share (games-per-session was never implemented — struck 2026-08-03)    | 1    | ✅ (SPEC-0002)                                    |
+| Hero-pool discipline  | pool width / top-hero share across windows                                         | 1    | ✅ (SPEC-0002)                                    |
+| Role discipline       | primary-role share across windows                                                  | 1    | ✅ (SPEC-0002)                                    |
+| Focus follow-through  | did the player hold the last `developmentFocus`? (progress tracking, slice 4)      | 1    | ✅ (SPEC-0006 follow-through + SPEC-0017 catalog) |
+| Warm-up effect        | game 1 of a session vs the rest (session gap 3600 s, measured)                     | 1    | ✅ (SPEC-0002 factor 7, 2026-08-03)               |
+| Patch adaptation      | winrate/hero-pool across a patch boundary (patch calendar from constants (verify)) | 1    | 🟢                                                |
 
 ## 5. Командний скіл (team)
 

@@ -57,6 +57,7 @@ export const PERIOD_FACTORS = [
   "party-share",
   "performance-median",
   "game-duration",
+  "warm-up",
 ] as const;
 
 export type PeriodFactorId = (typeof PERIOD_FACTORS)[number];
