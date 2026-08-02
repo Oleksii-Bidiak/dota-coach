@@ -1,7 +1,8 @@
 # Spec: 0011 — Operator console
 
 - **Status:** implemented (2026-07-28) — backend and page both ship; the
-  deploy that gives it a reason to exist is still P0
+  deploy that gives it a reason to exist is parked by founder decision
+  (2026-07-30, tier-3 pivot) and activates on his word — BACKLOG P0
 - **Owner:** founder
 - **Related:** ADR-0009 (identity and privilege — decides the auth), ADR-0007
   (vendor call budget), SPEC-0004 (corpus ingest, whose CLI this exposes),
@@ -9,7 +10,8 @@
 - **Blocked on:** the P0 deploy for its _value_, not its correctness. Every
   endpoint below is buildable and testable now; the reason to want a web page
   is having no checkout at hand, which only starts being true once the app
-  runs somewhere.
+  runs somewhere. _[2026-08-02: that deploy is parked, not queued — the CLIs
+  remain the operator path until it lands.]_
 
 ## Problem / why
 
@@ -153,12 +155,12 @@ NOT_CONFIGURED`, same as the data routes.
       including without an explicit sweep, because `start()` sweeps first.
       _(`ingestRunStore.test.ts`, against the real database)_
 - [~] Given `maxCalls` above `DEFAULT_RUN_CALL_CAP`, the run still uses the
-      default. **Partly covered:** the service test proves the value is
-      forwarded verbatim and never inflated, and `createCorpusContext` already
-      had the trimming (it announces the trim in the log). The two are not
-      tested together, because doing so needs a context built against a real
-      database and token — which is the shape of test this repo keeps out of
-      the default suite.
+  default. **Partly covered:** the service test proves the value is
+  forwarded verbatim and never inflated, and `createCorpusContext` already
+  had the trimming (it announces the trim in the log). The two are not
+  tested together, because doing so needs a context built against a real
+  database and token — which is the shape of test this repo keeps out of
+  the default suite.
 - [x] Given a completed run, its row carries the counters from the same
       `CorpusRunSummary` the CLI prints — the service writes the summary
       object it receives, so there is no second arithmetic to drift.

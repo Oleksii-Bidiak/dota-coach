@@ -1,6 +1,9 @@
 # Spec: 0001 — First coach report (link → import → report)
 
-- **Status:** accepted — implementing v1b (v1a shipped 2026-07-04)
+- **Status:** implemented — v1a 2026-07-04, v1b 2026-07-05. _[Reconciled
+  2026-08-02: the v1b session contract below was later superseded —
+  `POST /api/sessions` was REMOVED by SPEC-0014 (2026-07-28); Steam OpenID
+  (SPEC-0012) is the only issuer, operator lookup via SPEC-0011.]_
 - **Owner:** founder
 - **Related:** ROADMAP Phase 1 (slices 1 & 3); ADR-0002 (LLM port), ADR-0003
   (grinder-first), ADR-0004 (valid-advice grounding + eval), ADR-0006 (Postgres
@@ -39,7 +42,9 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
 - **Link (v1a):** user enters their Steam account ID (32-bit account ID) by
   hand; we resolve it to a player and confirm at least one parsed ranked match
   exists.
-- **Session (v1b):** `POST /api/sessions { steamAccountId }` issues an opaque
+- **Session (v1b):** _[superseded by SPEC-0014 — this endpoint no longer
+  exists; the paragraph is kept as the record of the v1b slice]_
+  `POST /api/sessions { steamAccountId }` issues an opaque
   bearer token bound to that account (stored server-side; Postgres when
   `DATABASE_URL` is set, in-memory fallback for dev — same pattern as the
   vendor cache). All data routes require `Authorization: Bearer <token>`

@@ -1,10 +1,11 @@
 # Spec: Report engages the player's story
 
-- **Status:** implemented 2026-08-01 (approved same day in-chat, wave 12;
-  probe `eval/storyProbe.ts`, commit `b8e0ea4`): D1 narrator never sees the
-  story, D2 acknowledgment in the narrative + byte-exact gate strip, D3
-  persisted inside the stored report, D4 cap 500 chars — all four as
-  recommended
+- **Status:** the CHEAP half implemented 2026-08-01 (approved same day
+  in-chat, wave 12; probe `eval/storyProbe.ts`, commit `b8e0ea4`): D1
+  narrator never sees the story, D2 acknowledgment in the narrative +
+  byte-exact gate strip, D3 persisted inside the stored report, D4 cap 500
+  chars — all four as recommended. The expensive half (claim-confirming
+  detectors) stays future work — see non-goals
 - **Owner:** Oleksii
 - **Related:** ADR-0004 (the LLM phrases, never authors — the rule this
   feature stress-tests), SPEC-0007 (locale), SPEC-0006 (stored reports are

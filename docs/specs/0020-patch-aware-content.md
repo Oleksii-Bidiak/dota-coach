@@ -1,6 +1,9 @@
 # Spec: 0020 — Patch-aware content (knowing when our own writing went stale)
 
-- **Status:** accepted — approved with the mechanics plan, 2026-07-30
+- **Status:** implemented 2026-07-30 in its ADR-0015 form (`f755cb0` snapshot
+  - churn + suspicion rules, `f336992` "prose queues, numbers silence",
+    `35e011e` amendment) — reconciled 2026-08-02; see the acceptance note below
+    for the recorded tail
 - **Owner:** founder
 - **Related:** ADR-0015 (the three tiers, the predicate rule, the two suspicion
   levels — this spec implements it), ADR-0014 (why the benchmark half is dead),
@@ -190,6 +193,16 @@ founder-time, which ADR-0015 already names as the scarce resource.
 
 ## Acceptance criteria (testable)
 
+> _[Reconciled 2026-08-02 — the boxes were left untouched when the BACKLOG
+> line moved to Done. What shipped and what remains: the snapshot, churn
+> index, suspicion predicate and their tests landed (`f755cb0`); §D's
+> behaviour was AMENDED before shipping to "prose queues, numbers silence"
+> (`f336992`), so the sixth box's "absent from user-facing output" holds only
+> for number-backed `dependsOn` changes. The first box is knowingly NOT met:
+> the 17 seed matchup cards predate the mechanism and carry no provenance —
+> pinned by `contentProvenance.test.ts` and tracked as the BACKLOG [filler]
+> backfill item; `CurriculumCard`/`QuizQuestion` carry none at all yet.]_
+
 - [ ] Every `MatchupCard`, `CurriculumCard` and `QuizQuestion` carries a
       `ContentProvenance`; a content test enumerates them and fails on any
       `dependsOn` ref whose id or field is absent from the committed snapshot.
@@ -243,3 +256,8 @@ invalidation mechanism exists. That instruction exists only because of this gap.
 Once this ships, topics can be ordered by teaching value, and the churn index
 answers "is this stable?" with a count instead of a hunch — including the Techies
 caution, which is currently the agent's guess.
+
+_[Reconciled 2026-08-02: the mechanism shipped, but the stability ordering
+STAYS for curriculum topics — `CurriculumCard` carries no `dependsOn` yet
+(the BACKLOG [filler] backfill), so invalidation does not actually function
+for that content type until the backfill lands.]_

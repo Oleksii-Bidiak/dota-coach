@@ -207,4 +207,6 @@ in-match surface. Green.
   reports have playback today, so the corpus-wide coaching-rate moves
   little; the honest number to watch is the fire rate over
   playback-covered reports (16.5% measured), which is what every NEW
-  weekly-captured match gets.
+  weekly-captured match gets. _[Reconciled 2026-08-02: coverage is now
+  131/1591 and the re-measured fire rate is 16.0% (SPEC-0030's probe run);
+  the ship-time figures above are kept as the record.]_

@@ -301,8 +301,10 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       events and wave state are tier-3 and do not exist without a replay
       parser — so as focuses they could only ever be silent, while as topics
       they need nothing but writing.
-      **Order them by patch stability, not by perceived value** — there is no
-      invalidation mechanism until SPEC-0020, so map knowledge (rune and
+      **Order them by patch stability, not by perceived value** — SPEC-0020's
+      invalidation mechanism shipped 2026-07-30 but does not yet FUNCTION for
+      curriculum content (`CurriculumCard` carries no `dependsOn` — the
+      [filler] backfill above), so map knowledge (rune and
       spawn timings) rots fastest and neutral-creep tables next. The seed
       topic was founder-reviewed on 2026-07-29 (facts confirmed, patch
       `7.41d` recorded); what is left from it: **two tower-aggro claims

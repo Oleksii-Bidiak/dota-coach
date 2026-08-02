@@ -159,6 +159,10 @@ The word used is **kills from rotations**, never "rotations". A rotation that
 produced no kill is invisible to death events and always will be without a
 replay parser. The count can therefore only **under**state — never overstate —
 which is the direction an honest number is allowed to be wrong in.
+_[The "always will be" clause is obsolete for playback-covered matches since
+SPEC-0029 (2026-08-01) — captured positions corroborate rotations without a
+parser; the amended non-goal below records the same. This detector's own copy
+and rule are unchanged.]_
 
 ### C. The redundancy rule
 
