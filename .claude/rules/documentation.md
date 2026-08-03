@@ -6,6 +6,7 @@ the doc is right and the code is a bug — or the doc must be updated first, on
 purpose. This is the most important workflow rule here.
 
 ## The loop (Spec-Driven Development)
+
 1. **Spec before code.** Any non-trivial feature starts with a spec in
    `docs/specs/` (use the `write-spec` skill + `docs/specs/TEMPLATE.md`). For a
    tiny fix, a spec isn't required — use judgment.
@@ -20,16 +21,21 @@ purpose. This is the most important workflow rule here.
    rewrite history, add a superseding ADR.
 
 ## Where docs live (the map)
+
 - `docs/ARCHITECTURE.md` — system shape, stack, portability seams. **Always
   current.**
 - `docs/ROADMAP.md` — phased plan.
 - `docs/adr/` — decision log (immutable; supersede, don't delete).
 - `docs/specs/` — per-feature behaviour + contract (the acceptance criteria).
+- `docs/protocols/` — reproducible demo-lobby verification procedures for
+  emergent-tier (M3) content; each is named by a
+  `ContentProvenance.verifiedBy.protocol` path and updated with every run.
 - `docs/business/` — go-to-market, monetization, metrics.
 - `docs/WORKFLOW.md` — how we work (branching, commits, releases).
 - Inline: TSDoc on public functions/types; comments explain **why**.
 
 ## Standards
+
 - Docs are prose + tables, not walls of text. Keep each doc focused; link rather
   than duplicate (one fact, one home).
 - Code examples in docs must compile / match real signatures.

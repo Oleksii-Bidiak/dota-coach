@@ -6,7 +6,8 @@ serves — same detectors, groundedness gate, prompt, and transport (parity
 rule). Run it with `pnpm eval`; freeze a new case with
 `pnpm --filter @dotacoach/eval freeze -- --match <id> --account <steam32>`
 (add `--from-cache` to read the Postgres corpus instead of the vendor — same
-bytes, 0 calls; only works for matches the corpus already holds).
+values, 0 calls; jsonb keeps values, not byte order; only works for matches
+the corpus already holds).
 
 ## Rules
 
@@ -29,8 +30,9 @@ bytes, 0 calls; only works for matches the corpus already holds).
   today and captured next quarter is a case captured never. It is also the
   reason a tier-3 detector can be validated against nine cases and not twelve —
   say which, rather than reporting an average over a set that silently differs.
-  A fourth playback-less case exists ON PURPOSE: 8678912769 (played 2026-05,
-  frozen 2026-08-03 from the corpus cache, already past the window) — the
+  A fourth playback-less case exists ON PURPOSE: 8678912769 (played
+  2026-02-05 per the frozen payload's own `startDateTime`, frozen 2026-08-03
+  from the corpus cache, long past the window) — the
   2026-07-30 backlog correction froze it strictly for the tier-2
   `macro.vision-gap` purpose, so its missing playback is a recorded property,
   not a mistake to fix.

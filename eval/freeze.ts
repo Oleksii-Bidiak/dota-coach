@@ -16,11 +16,13 @@
  * daily budget counter, so don't loop it over dozens of matches blindly.
  *
  * `--from-cache` freezes from the Postgres corpus cache at 0 vendor calls.
- * The shapes are identical by construction: `matches.raw` is exactly what
+ * The VALUES are identical by construction: `matches.raw` is exactly what
  * `fetchMatchRaw` returned (ADR-0006 stores the raw payload once, forever)
- * and `benchmarks.raw` is exactly `fetchHeroBenchmarkRaw`'s return — so the
- * frozen file is the same bytes either way. A match or benchmark absent from
- * the cache fails loudly; drop the flag to pay the vendor calls instead.
+ * and `benchmarks.raw` is exactly `fetchHeroBenchmarkRaw`'s return. The
+ * bytes may differ — jsonb preserves values, not key order or whitespace —
+ * which is fine, because everything that reads a frozen file parses it.
+ * A match or benchmark absent from the cache fails loudly; drop the flag to
+ * pay the vendor calls instead.
  *
  * Usage: pnpm --filter @dotacoach/eval freeze -- --match 8879735392 --account 1088267496 [--note "..."] [--from-cache]
  *        pnpm --filter @dotacoach/eval freeze -- --all --refresh-benchmarks
@@ -94,8 +96,9 @@ async function freezeCase(
   const match = mapStratzMatch(raw);
   const player = match.players.find((p) => p.steamAccountId === steamAccountId);
   if (player === undefined) {
-    console.error(`account ${steamAccountId} not found in match ${matchId}`);
-    process.exit(1);
+    // Thrown, not process.exit(1): exit() skips main()'s finally, leaving
+    // the --from-cache DB connection open (review finding, 2026-08-03).
+    throw new Error(`account ${steamAccountId} not found in match ${matchId}`);
   }
   const benchmarkFile = join(DATA_DIR, `${matchId}.benchmark.json`);
   if (match.bracket === undefined) {

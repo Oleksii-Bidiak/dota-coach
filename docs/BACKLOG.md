@@ -328,8 +328,9 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       boundary-sentinel in one case, and the report also carries a §1
       Legion-Commander-card lesson, so the case trains the coaching path
       too. `freeze.ts` gained `--from-cache` (reads `matches.raw` + both
-      benchmark rows from Postgres — byte-identical to the vendor return by
-      ADR-0006 construction), so the freeze cost 0 vendor calls despite
+      benchmark rows from Postgres — value-identical to the vendor return by
+      ADR-0006 construction; jsonb keeps values, not bytes), so the freeze
+      cost 0 vendor calls despite
       `bench: both`. Deliberately playback-less (match predates the vendor
       window) and story-less (a corpus game the founder has no memory of) —
       both recorded in `eval/cases/README.md`, which now says 13 cases; the
@@ -758,7 +759,8 @@ storyAttached? }`; `storyAttached` exists only when a story was SENT
       transport** for the Steam code and a 404 would land mid-sign-in; and the
       seed topic is tower mechanics because it is the most **patch-stable** of
       the catalog's ten, which matters while content invalidation does not
-      exist (SPEC-0020).
+      exist (SPEC-0020). _[2026-08-03: it exists and functions for curriculum
+      now (`0334a81`) — the reasoning above is historical.]_
       Honest costs, both recorded in the spec rather than discovered later:
       **nothing counts curriculum usage** (SPEC-0008's vocabulary is
       server-written and a client-side action has no API call to hang an event

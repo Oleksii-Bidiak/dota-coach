@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 
 import {
   analyzePeriod,
+  MIN_HISTORY_GAMES,
   PeriodAnalysisError,
   percentile,
   scanWindows,
@@ -70,7 +71,7 @@ import { generatePeriodReport } from "../services/periodService";
  * set), which is the only history shape where window enrichment can legally
  * reach factor 5 at all.
  */
-const SIZES = [30, 60, 100, 200, 500];
+const SIZES = [MIN_HISTORY_GAMES, 60, 100, 200, 500];
 
 const FOUNDER_STEAM32 = 1088267496;
 
@@ -204,8 +205,30 @@ try {
     row.misses += misses;
     row.hits += selected - misses;
     const final = analyzePeriod(account, enriched);
-    if (JSON.stringify(final) === JSON.stringify(draft)) row.identical += 1;
-    else row.differs += 1;
+    if (JSON.stringify(final) === JSON.stringify(draft)) {
+      row.identical += 1;
+      return;
+    }
+    row.differs += 1;
+    // Print WHAT differs, not just that something did: the BACKLOG records
+    // this instrument's output as decision evidence, so "differs by one
+    // dataCoverage sentence" must be reproducible by re-running the sweep,
+    // never by trusting whoever last eyeballed a manual diff (review
+    // finding, 2026-08-03).
+    const before = draft as unknown as Record<string, unknown>;
+    const after = final as unknown as Record<string, unknown>;
+    const changed = [
+      ...new Set([...Object.keys(before), ...Object.keys(after)]),
+    ].filter(
+      (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+    );
+    console.log(
+      `   differs (size ${row.size}): fields [${changed.join(", ")}]`,
+    );
+    for (const key of changed) {
+      console.log(`     ${key} pass-1:   ${JSON.stringify(before[key])}`);
+      console.log(`     ${key} enriched: ${JSON.stringify(after[key])}`);
+    }
   };
 
   // Newest first, the order the cache and the endpoint both use.

@@ -100,8 +100,9 @@ pnpm report:candidates    # golden-set candidate table + detector fire rates —
                           # runs composeReport offline over the corpus, 0 vendor
                           # calls; --pooled reads benchmarks role-blind (A/B)
 pnpm period:sweep         # does the period report need its history depth? runs
-                          # generatePeriodReport at 60/100/200/500 plus a
-                          # shuffled-win-order control, 0 vendor calls
+                          # generatePeriodReport at 30/60/100/200/500 plus a
+                          # shuffled-win-order control and an enrichment-yield
+                          # dual-run, 0 vendor calls
 pnpm cards:coverage       # which enemy hero earns the next matchup card —
                           # trigger table read off the shipped attachment rule
                           # over the corpus, 0 vendor calls
@@ -183,6 +184,8 @@ reading them inline. `/clear` between unrelated tasks.
 - **Running things by hand** (corpus ingest, eval, beta stats, vendor limits,
   troubleshooting) → `docs/RUNBOOK.md` — operator-facing, in Ukrainian
 - Decisions log → `docs/adr/` · Feature specs → `docs/specs/`
+- Demo-lobby verification procedures for emergent (M3) content →
+  `docs/protocols/` — referenced by `ContentProvenance.verifiedBy.protocol`
 - Go-to-market / monetization → `docs/business/`
 - Domain knowledge (roles, lanes, terms) → skill `dota-domain`
 - Building a coach report → skill `coach-report`
