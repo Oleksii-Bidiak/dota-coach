@@ -39,16 +39,23 @@ Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
 
-**Agenda for the next sitting (prepared 2026-08-02; the wave table is closed,
-so this queue IS the next work):** ① six walkthroughs — open `docs/QUIZZES.md`
+**Agenda for the next sitting (prepared 2026-08-02, extended 2026-08-03; the
+wave table is closed, so this queue IS the next work — and the sitting should
+run ON FABLE before the week ends, it is the dialogue work where model
+quality matters most):** ① six walkthroughs — open `docs/QUIZZES.md`
 and go top-down (newest SPEC-0031 first, 6×5 questions); ② the four batch-2
 card verdicts — the cards marked `AWAITING FOUNDER REVIEW` in
 `packages/core/src/analysis/lessons/matchup-cards/index.ts` (Witch Doctor,
 Snapfire, Necrophos rotation, Sniper rotation); ③ the two tower-aggro M3
 claims — header comment in `packages/core/src/curriculum/topics/towers.ts`;
-④ the ADR-0013 friends-checkpoint decision. ② is a named deploy blocker;
-④ decides first external contact; neither ① nor ③ blocks anything except
-batch-3 content and the towers topic's two flagged claims.
+④ the ADR-0013 friends-checkpoint decision; ⑤ the period-enrichment
+decision — measured 2026-08-03, numbers + option-(a) recommendation on the
+P2 measure-first item; ⑥ approve (or amend) the four draft specs
+SPEC-0032…0035 — they unlock the whole tier-3 track v2, and SPEC-0034 names
+the one ship-or-park question to answer at approval. ② is a named deploy
+blocker; ④ decides first external contact; ⑥ gates every v2 line; neither
+① nor ③ blocks anything except batch-3 content and the towers topic's two
+flagged claims.
 
 - [ ] **Batch-2 matchup card review — deploy blocker.** 9 agent-authored
       cards shipped 2026-07-29; four still have no verdict: Witch Doctor,
@@ -61,6 +68,15 @@ batch-3 content and the towers topic's two flagged claims.
       `docs/protocols/tower-aggro.md` (disputed section А/Б) into the
       sitting; a run also stamps the whole topic's first real
       `verifiedBy.onPatch`._
+- [ ] **Approve the tier-3 track v2 spec batch: SPEC-0032 / 0033 / 0034 /
+      0035** (drafted 2026-08-03, the last Fable week, so that Sonnet/Opus
+      sessions implement mechanically). SPEC-0034 carries the one
+      deliberately open ship-or-park question; the other three are
+      approve-or-amend. Every v2 line in P2 waits on this item.
+- [ ] **Period-enrichment decision** (measured 2026-08-03 — sweep section C:
+      1/106 slices reaches enrichment, the difference is one dataCoverage
+      sentence, between=0 never occurred). Session recommendation: option
+      (a) drop. Full numbers on the P2 measure-first item.
 - [x] **`MIN_WINRATE_GAP` decision — DECIDED 2026-07-30, in-chat:** the
       founder chose **(a) the player's own shuffled distribution as the
       null** — best/worst windows are shown only when the real gap beats the
@@ -153,14 +169,43 @@ specific file:
 
 **The table is CLOSED (2026-08-02).** Wave 13 was its last row; every wave
 shipped. It stays as history — the two invariants above still bind any future
-wave — but nothing is scheduled: the next wave starts on the founder's word,
-after the Founder-queue sitting. The standing candidates, each recorded with
-its trigger: mirror «подарований простір» (SPEC-0030 D4, measured 16.8%);
-SPEC-0018 expensive half (claim-confirming detectors); the `npcId` probe
-(SPEC-0027 leftover — the one csEvents field still banned); the Go/manta
-parser probe (ADR-0013 trigger); a fresh-capture golden case for
-`macro.vision-gap` (its [filler] line below). [filler] items stay safe for
-any session; [deploy] items wake with the deploy.
+wave. _[2026-08-03: the standing candidates that used to live in this
+paragraph as prose are now the **tier-3 track v2** below, each with a draft
+spec — they were untracked checkbox-less lines, which this file's own rule
+calls a bug.]_ [filler] items stay safe for any session; [deploy] items wake
+with the deploy.
+
+### Tier-3 track v2 (specs drafted 2026-08-03, the Fable→Sonnet handoff week)
+
+The founder's remaining strong-model week went into SPECS so the next
+sessions — on weaker models — implement mechanically (see
+`docs/WORKFLOW.md` §Model capacity: spec ambiguity = STOP + Founder queue,
+never improvisation). Order is riskiest-last on purpose: the small probes
+build the evidence the bigger work consumes. Every line waits on the
+founder approving its spec at the sitting; the old-table invariants (one
+`i18n/detectors.ts` owner per wave; one migration-bearing item per wave)
+carry over.
+
+| #    | Work                                                                                                                          | Spec      | Sized for                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------- |
+| v2.1 | npcId probe (H0 index-or-identity first)                                                                                      | SPEC-0035 | one session                |
+| v2.2 | Mirror Stage A — region-model re-measurement                                                                                  | SPEC-0034 | one session                |
+| v2.3 | Mirror Stage B — `macro.gifted-space` observation (only on the founder's «ship» branch)                                       | SPEC-0034 | one session                |
+| v2.4 | Story-claim engagement wave E1 (classifier + C7 + C3)                                                                         | SPEC-0032 | one session                |
+| v2.5 | Wave E2 (C1 lane-verdict)                                                                                                     | SPEC-0032 | one session                |
+| v2.6 | Wave E3 (C4 space + C6 closeness)                                                                                             | SPEC-0032 | one session                |
+| —    | Go/manta parser probe — OUTSIDE the queue, trigger-gated (ADR-0013 §8: fires when fields or coverage bite a shipped detector) | SPEC-0033 | two sessions when it fires |
+
+- [ ] **[waits on: SPEC-0035 approval] npcId probe** — offline, 0 vendor
+      calls; both outcomes update the ban text in `playback.ts`.
+- [ ] **[waits on: SPEC-0034 approval] Mirror «подарований простір»** —
+      Stage A re-measure (the 16.8% is the rejected proximity model's
+      number), Stage B on the founder's branch answer recorded at approval.
+- [ ] **[waits on: SPEC-0032 approval] Story-claim engagement (expensive
+      half of SPEC-0018)** — three waves, one claim class per session;
+      C2/C5 mechanisms are separate future specs.
+- [ ] **[waits on: ADR-0013 trigger + SPEC-0033 approval] Go/manta parser
+      probe** — armed, not scheduled; Stage 0 retention/salt first.
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
@@ -235,6 +280,11 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       2026-07-30 correction prescribed. Still standing from the old line:
       watch the weekly captures for a FRESH support blackout to freeze WITH
       its playback when one appears.
+- [ ] **[filler] Phase-1 e2e test over the real UI** (the ROADMAP Phase-1
+      leftover, owed since the phase closed): the playwright rig exists
+      (`pnpm test:e2e`) but nothing drives the real report flow end to end.
+      This line was missing from this file entirely — an untagged-gap bug by
+      this file's own rule; recorded 2026-08-03 during the track-v2 sweep.
 - [ ] **[deprioritized post-pivot] Tier-1 detector leftovers** —
       `campsStacked` (camp stacking), `buybackCount` (buyback discipline),
       `stunDuration` (ability usage). **Status reconciled 2026-07-30:**
