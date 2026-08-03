@@ -15,6 +15,10 @@ secrets/
 # Dota replays (never commit; also denied from Claude's reads in settings.json)
 data/replays/
 *.dem
+# parser-derived positions (SPEC-0033) — regenerable from the .dem, keep out
+data/parsed/
+# Go build outputs (services/replay-parser)
+services/replay-parser/bin/
 
 # Claude Code personal overrides (not shared with the team)
 .claude/settings.local.json
