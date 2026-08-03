@@ -22,7 +22,7 @@ report currently cannot name.
 ## The measurement debt this spec settles first
 
 The 16.8% came from the PROXIMITY probe (`findMirrorWindows` in
-`apps/api/src/scripts/spaceProbe.ts:540-605`: radius/iso around the holder).
+`apps/api/src/scripts/spaceProbe.ts:540-609`: radius/iso around the holder).
 The direct detector REJECTED the proximity model with numbers — 57.7% of its
 windows were the laning assignment, not a decision; attention is a
 region-level phenomenon (SPEC-0030 probe findings). The mirror inherits that
@@ -105,7 +105,9 @@ the right play was, only that numbers went one way and nothing came back.
       verdicts; the proximity 16.8% is quoted next to it as the rejected
       model's number.
 - [ ] Every constant in Stage A is IMPORTED from `spaceCreation.ts` /
-      `regions.ts` — a re-declared threshold fails review by rule.
+      `regions.ts` / `rotationDeath.ts` (`ISOLATION_MIN_DISTANCE` lives in
+      the last one — `spaceCreation.ts` imports it without re-exporting) —
+      a re-declared threshold fails review by rule.
 - [ ] (Stage B) Given a covered match with an unconverted mirror window, when
       the report is composed, then `macro.gifted-space` appears as
       observation/minor with both timestamps and all three numbers, in both

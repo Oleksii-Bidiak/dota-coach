@@ -53,8 +53,9 @@ computed numbers**, never generated judgment.
 4. **The LLM phrases, never authors** (ADR-0004): the block is
    template-rendered through the SPEC-0031 catalog (render refs +
    locale-neutral args). The narrator never receives it.
-5. **Story numbers never enter `allowedNumberTokens`** (SPEC-0018 §D —
-   regression-tested there; this spec adds no path around it).
+5. **Story numbers never enter `allowedNumberTokens`** (SPEC-0018, «The
+   narrator and the gate (the two traps, resolved)» — regression-tested
+   there; this spec adds no path around it).
 
 ## The pre-registered claim taxonomy (N=12 founder stories, 2026-08-03)
 
