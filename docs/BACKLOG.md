@@ -224,6 +224,46 @@ wave; one migration-bearing item per wave) carry over.
       fields or coverage bite a shipped detector; Stage 0 retention/salt
       first.
 
+### UI/UX + productization track (founder direction, 2026-08-03 sitting close)
+
+Ordered by the founder at the sitting close: strong UI/UX developed in
+parallel via Claude Design (the MCP bridge to Design exists in sessions —
+projects, files, previews, comments), where he intends to prototype feature
+ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
+
+- [ ] **[spec to write WITH founder — this week if Fable capacity allows]
+      Per-user playback capture + entitlements (SPEC-0036 candidate).**
+      The ask: manage capture per user from the operator console, gated by
+      subscription tier. Direction fixed at the sitting close: (1)
+      `capture_entitlements` table (steam32, tier, active_until) — the
+      button edits rights, never fires vendor calls directly; (2) API-side
+      scheduler (deploy-coupled; CLI stays fallback) draining entitled
+      accounts sequentially under `callBudget` WITH per-vendor caps (the
+      ADR-0012 signature), priority: paying → window-edge-first → etalon;
+      budget exhausted = visible stop, never a silent skip; (3) the
+      invariant: entitlements are sized BY the measured budget —
+      overselling capture is permanent data loss (ADR-0013 perishability);
+      (4) console: per-account coverage table, budget burn-down,
+      budget-gated «capture now»; the user sees their own honest coverage
+      number. Touches SPEC-0011, callBudget, GO-TO-MARKET tiers.
+- [ ] **[design track] Claude Design pipeline probe** — seed one Design
+      project with golden-case report data as mocks (no invented numbers
+      even in mockups), `packages/ui` tone semantics and the `regions.ts`
+      geometry; founder vibecodes screens (report page, freeze-frames,
+      admin capture panel, subscription states); sessions read
+      files+comments over MCP and port approved screens into `packages/ui`
+      with accessible-query tests.
+- [ ] **[design track] Freeze-frame map fidelity** — today's minimap is
+      deliberately schematic (MVP thin slice; founder surprise recorded
+      2026-08-03: «я думав, буде реальна карта»). Strong option: a stylized
+      map drawn from OUR `regions.ts` geometry — no Valve assets, no
+      licensing risk, and it shows exactly the regions the detectors think
+      in; a real-map underlay needs a Valve asset licensing check for
+      commercial use first. Also verify the no-laning-deaths state renders
+      an honest note, not silence (smoke 2026-08-03: 8926607048 — first
+      death 11:25, frames correctly absent; two other covered matches
+      rendered fine).
+
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
 mechanism (baseline 2026-07-30) — and only tier-3 mechanisms move it — so
