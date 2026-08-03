@@ -55,7 +55,11 @@ const DISPUTED = `${REVIEWED}; the protocol's creep-pull check can falsify this 
  * notes over the measured window (§E) — a queue that cries wolf every patch
  * protects nothing. The quiet phrases miss some real notes ("Tower attack
  * priority changed" contains no watched word); that miss is priced in, and
- * `RECHECK_AFTER_PATCHES` is what actually catches it.
+ * `RECHECK_AFTER_PATCHES` is what actually catches it. Only "tower" and
+ * "aggro" carry §E-measured hit rates; "backdoor"/"glyph"/"tower gold"/
+ * "tower bounty" follow the same narrow-phrase heuristic unmeasured — a
+ * deliberate economy, since the age recheck is the real guard for all of
+ * them (code review, 2026-08-03).
  */
 function emergent(
   topics: readonly [string, ...string[]],
