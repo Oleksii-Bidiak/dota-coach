@@ -24,6 +24,7 @@
     "cards:coverage": "tsx src/scripts/matchupCardCoverage.ts",
     "probe:query-v2": "tsx src/scripts/probeMatchQueryV2.ts",
     "probe:replay-retention": "tsx src/scripts/replayRetentionProbe.ts",
+    "probe:replay-diff": "tsx src/scripts/replayDiffProbe.ts",
     "refetch:v2": "tsx src/scripts/refetchCorpusV2.ts",
     "probe:valve-feed": "tsx src/scripts/probeValveFeed.ts",
     "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",
