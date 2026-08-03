@@ -121,6 +121,15 @@ pass.
       judging (2026-08-01)._ **Sitting 2026-08-03: asked directly —
       declined again («лишаємо відкритим»). Stays available-not-scheduled;
       revisit at the next milestone, do not re-ask before one.**
+- [ ] **Free-tier capture — deferred BY the founder 2026-08-03 (SPEC-0036
+      D-2, in-chat: «зараз не можу вирішити»):** does Free get playback
+      capture — none, best-effort below paying priority, or a sign-up trial
+      window? Deferral is safe by default: the SPEC-0036 plan set ships
+      without `free`, and no entitlement row = no capture, so nothing is
+      silently promised. Reopens naturally with the billing decision (GTM
+      §10); any answer that adds capture load re-runs the SPEC-0036 §d
+      capacity formula first. Small enough to ride any sitting or an
+      in-chat call.
 - [x] **Walkthrough queue (previous batch):** SPEC-0026 + SPEC-0027 — both
       accepted via walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`;
       re-explain candidates noted there).
@@ -231,21 +240,22 @@ parallel via Claude Design (the MCP bridge to Design exists in sessions —
 projects, files, previews, comments), where he intends to prototype feature
 ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
 
-- [ ] **[spec to write WITH founder — this week if Fable capacity allows]
-      Per-user playback capture + entitlements (SPEC-0036 candidate).**
-      The ask: manage capture per user from the operator console, gated by
-      subscription tier. Direction fixed at the sitting close: (1)
-      `capture_entitlements` table (steam32, tier, active_until) — the
-      button edits rights, never fires vendor calls directly; (2) API-side
-      scheduler (deploy-coupled; CLI stays fallback) draining entitled
-      accounts sequentially under `callBudget` WITH per-vendor caps (the
-      ADR-0012 signature), priority: paying → window-edge-first → etalon;
-      budget exhausted = visible stop, never a silent skip; (3) the
-      invariant: entitlements are sized BY the measured budget —
-      overselling capture is permanent data loss (ADR-0013 perishability);
-      (4) console: per-account coverage table, budget burn-down,
-      budget-gated «capture now»; the user sees their own honest coverage
-      number. Touches SPEC-0011, callBudget, GO-TO-MARKET tiers.
+- [ ] **[waits on: founder read → approved] Per-user playback capture +
+      entitlements — SPEC-0036 WRITTEN 2026-08-03**
+      (`docs/specs/0036-per-user-capture-entitlements.md`, drafted this
+      week on Fable as the sitting ordered). The sitting-close direction
+      held unchanged; four in-session founder decisions are recorded in the
+      spec's own section: drain = incremental ingest + capture (a stranger
+      with rights but no ingest would have 0 candidates forever);
+      **Free-tier capture DEFERRED** («зараз не можу вирішити») → its own
+      Founder-queue line; window-edge-first = the match ordering WITHIN an
+      account, etalon always last; no capacity override — hard 422, the
+      lever is the env caps. Capacity formula pins ≈70 entitled accounts at
+      today's measured budget. Implementation: one wave, carries the wave's
+      migration (`capture_entitlements` + `ingest_runs.kind`); the timer is
+      deploy-coupled but the CLI drain (`--entitled`) + console panel are
+      buildable before the deploy. The ADR-0012 per-vendor caps land HERE
+      (the [deploy] limiter line below now owns only the queueing).
 - [ ] **[design track] Claude Design pipeline probe** — seed one Design
       project with golden-case report data as mocks (no invented numbers
       even in mockups), `packages/ui` tone semantics and the `regions.ts`
@@ -426,10 +436,11 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       queueing** (ADR-0007 deferred trigger: background ingest contends with
       live traffic — which cannot happen before a deploy exists). **Stale
       sequencing removed 2026-07-30:** the old "strictly AFTER the OpenDota
-      source (4a)" is void — 4a was withdrawn (ADR-0012). What remains true:
-      ADR-0012 intended per-vendor budget caps and `callBudget.ts` still has
-      the single scalar, so whoever lands this writes that signature once,
-      with per-vendor caps included.
+      source (4a)" is void — 4a was withdrawn (ADR-0012). **Scope narrowed
+      2026-08-03:** the ADR-0012 per-vendor caps signature this line used to
+      claim now belongs to SPEC-0036 (which needs it for the capture drain)
+      — this line owns only the per-minute queueing, and by the time it
+      lands `callBudget.ts` should already take `VendorCaps`.
 
 ## Done
 
