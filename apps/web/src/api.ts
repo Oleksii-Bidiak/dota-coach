@@ -264,8 +264,18 @@ export interface IngestRun {
 export interface AdminStats {
   corpus: { cohort: string; matches: number; lastAddedAt: number }[];
   usage: { vendor: string; day: string; calls: number }[];
+  /** Per-vendor daily caps (SPEC-0036) — the burn-down's denominator. */
+  caps: Record<string, number>;
   beta: { totals: Record<string, number> };
 }
+
+/**
+ * Calls the server keeps in reserve for interactive traffic. Mirrors
+ * `BUDGET_SAFETY_FLOOR` in the api, which is the authority: this copy only
+ * decides whether the console offers a button the server would refuse anyway
+ * with a 429, so a drift shows up as a redundant click, never as a spent call.
+ */
+export const INTERACTIVE_CALL_FLOOR = 500;
 
 export type IngestStart =
   | { cohort: "account"; steamAccountId: number }
@@ -304,6 +314,106 @@ export async function startIngest(
     body: JSON.stringify(body),
   });
   return data.run;
+}
+
+// --- Playback capture + entitlements (SPEC-0036) ---------------------------
+// Rights editing and the drain are separate calls on purpose: the first cannot
+// spend a vendor call, the second is the only thing that can.
+
+export type CapturePlan = "pro" | "team" | "comp";
+
+/** `no-data` rather than 100% when nothing is in the 60-day window. */
+export type CaptureCoverage =
+  | { inWindow: number; captured: number; pct: number; status?: undefined }
+  | { status: "no-data" };
+
+export interface CaptureEntitlementRow {
+  steamAccountId: number;
+  plan: CapturePlan;
+  activeUntil: string;
+  entitled: boolean;
+  coverage: CaptureCoverage;
+  /** When the drain last reached this account; null = never. */
+  lastCaptureAt: string | null;
+}
+
+export interface CaptureCapacity {
+  granted: number;
+  max: number;
+  formulaInputs: Record<string, number>;
+}
+
+export interface EntitlementsPayload {
+  entitlements: CaptureEntitlementRow[];
+  capacity: CaptureCapacity;
+}
+
+/** What the drain is asked to do — one account, the etalon, or everyone. */
+export type CaptureStart =
+  { steamAccountId: number } | { cohort: "high-mmr" } | { all: true };
+
+export async function fetchEntitlements(
+  token: string,
+): Promise<EntitlementsPayload> {
+  return operator<EntitlementsPayload>(token, "/api/admin/entitlements");
+}
+
+export async function grantEntitlement(
+  token: string,
+  steamAccountId: number,
+  grant: { plan: CapturePlan; activeUntil: string },
+): Promise<CaptureEntitlementRow> {
+  const data = await operator<{ entitlement: CaptureEntitlementRow }>(
+    token,
+    `/api/admin/entitlements/${steamAccountId}`,
+    {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(grant),
+    },
+  );
+  return data.entitlement;
+}
+
+export async function revokeEntitlement(
+  token: string,
+  steamAccountId: number,
+): Promise<void> {
+  await operator<{ revoked: number }>(
+    token,
+    `/api/admin/entitlements/${steamAccountId}`,
+    { method: "DELETE" },
+  );
+}
+
+export async function startCapture(
+  token: string,
+  body: CaptureStart,
+): Promise<IngestRun> {
+  const data = await operator<{ run: IngestRun }>(token, "/api/admin/capture", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return data.run;
+}
+
+/** The signed-in player's own coverage line. */
+export interface MyCoverage {
+  windowDays: number;
+  entitled: boolean;
+  plan?: CapturePlan;
+  activeUntil?: string;
+  inWindow?: number;
+  captured?: number;
+  pct?: number;
+  status?: "no-data";
+}
+
+export async function fetchMyCoverage(
+  steamAccountId: number,
+): Promise<MyCoverage> {
+  return authedRequest<MyCoverage>(steamAccountId, "/api/account/coverage");
 }
 
 // --- Steam sign-in (SPEC-0012) --------------------------------------------

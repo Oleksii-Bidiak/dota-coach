@@ -1,14 +1,16 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
+import { renderWithProviders } from "../test/renderWithProviders";
 import { AccountPanel } from "./AccountPanel";
 
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
   deleteMyAccount: vi.fn(),
   forgetSession: vi.fn(),
+  fetchMyCoverage: vi.fn(),
 }));
 
 const fresh = () => new Date().toISOString();
@@ -21,12 +23,20 @@ beforeEach(() => {
   // called?" is the assertion that matters most here.
   vi.clearAllMocks();
   vi.mocked(api.deleteMyAccount).mockResolvedValue({ reports: 3 });
+  vi.mocked(api.fetchMyCoverage).mockResolvedValue({
+    windowDays: 60,
+    entitled: false,
+  });
 });
 
 describe("AccountPanel", () => {
   it("offers Steam sign-in when nobody has signed in", () => {
-    render(
-      <AccountPanel session={null} steamAccountId={null} onSignedOut={vi.fn()} />,
+    renderWithProviders(
+      <AccountPanel
+        session={null}
+        steamAccountId={null}
+        onSignedOut={vi.fn()}
+      />,
     );
 
     const link = screen.getByRole("link", { name: "Увійти через Steam" });
@@ -37,7 +47,7 @@ describe("AccountPanel", () => {
   it("does NOT offer deletion to a session nobody verified", async () => {
     // The heart of ADR-0009: an account id anyone can look up is a claim, and
     // destroying data on a claim would let anyone erase anyone.
-    render(
+    renderWithProviders(
       <AccountPanel
         session={{ token: "t", steamAccountId: ACCOUNT }}
         steamAccountId={ACCOUNT}
@@ -53,7 +63,7 @@ describe("AccountPanel", () => {
 
   it("asks before erasing, and says what survives", async () => {
     const user = userEvent.setup();
-    render(
+    renderWithProviders(
       <AccountPanel
         session={{ token: "t", steamAccountId: ACCOUNT, verifiedAt: fresh() }}
         steamAccountId={ACCOUNT}
@@ -72,7 +82,7 @@ describe("AccountPanel", () => {
   it("erases only after the confirmation is taken", async () => {
     const onSignedOut = vi.fn();
     const user = userEvent.setup();
-    render(
+    renderWithProviders(
       <AccountPanel
         session={{ token: "t", steamAccountId: ACCOUNT, verifiedAt: fresh() }}
         steamAccountId={ACCOUNT}
@@ -90,7 +100,7 @@ describe("AccountPanel", () => {
 
   it("lets a cancelled confirmation change nothing", async () => {
     const user = userEvent.setup();
-    render(
+    renderWithProviders(
       <AccountPanel
         session={{ token: "t", steamAccountId: ACCOUNT, verifiedAt: fresh() }}
         steamAccountId={ACCOUNT}
@@ -112,7 +122,7 @@ describe("AccountPanel", () => {
       new api.ApiError("VERIFICATION_REQUIRED", "Підтверди через Steam", 403),
     );
     const user = userEvent.setup();
-    render(
+    renderWithProviders(
       <AccountPanel
         session={{ token: "t", steamAccountId: ACCOUNT, verifiedAt: fresh() }}
         steamAccountId={ACCOUNT}
@@ -129,11 +139,70 @@ describe("AccountPanel", () => {
   });
 });
 
+describe("AccountPanel — playback-capture coverage", () => {
+  const signedIn = (
+    <AccountPanel
+      session={{ token: "t", steamAccountId: ACCOUNT, verifiedAt: fresh() }}
+      steamAccountId={ACCOUNT}
+      onSignedOut={vi.fn()}
+    />
+  );
+
+  it("states the coverage number for a subscriber", async () => {
+    vi.mocked(api.fetchMyCoverage).mockResolvedValue({
+      windowDays: 60,
+      entitled: true,
+      plan: "pro",
+      inWindow: 40,
+      captured: 30,
+      pct: 75,
+    });
+    renderWithProviders(signedIn);
+
+    expect(
+      await screen.findByText(/30 з 40 твоїх ігор за останні 60 днів \(75%\)/),
+    ).toBeInTheDocument();
+  });
+
+  it("says there is nothing to capture rather than showing 100% on an empty window", async () => {
+    vi.mocked(api.fetchMyCoverage).mockResolvedValue({
+      windowDays: 60,
+      entitled: true,
+      plan: "pro",
+      status: "no-data",
+    });
+    renderWithProviders(signedIn);
+
+    expect(await screen.findByText(/захоплювати нічого/)).toBeInTheDocument();
+    expect(screen.queryByText(/%/)).toBeNull();
+  });
+
+  it("tells someone without a subscription that nothing is being stored", async () => {
+    renderWithProviders(signedIn);
+
+    // The honest third state: without a subscription the numbers would not be
+    // a measurement of anything we promised.
+    expect(await screen.findByText(/лише за підпискою/)).toBeInTheDocument();
+  });
+
+  it("says nothing at all when the coverage read fails", async () => {
+    // A missing line beats an alarming one: coverage is context, and a failed
+    // read of it must not look like a data-loss warning.
+    vi.mocked(api.fetchMyCoverage).mockRejectedValue(
+      new api.ApiError("INTERNAL", "boom", 500),
+    );
+    renderWithProviders(signedIn);
+
+    expect(await screen.findByText(/Вхід через Steam/)).toBeInTheDocument();
+    expect(screen.queryByText(/підпискою/)).toBeNull();
+  });
+});
+
 describe("AccountPanel — a verification that has gone stale", () => {
   it("offers re-authentication instead of a button the server would refuse", () => {
     // The server accepts a verification for 15 minutes. Showing the delete
     // button past that promises something that answers 403.
-    render(
+    renderWithProviders(
       <AccountPanel
         session={{ token: "t", steamAccountId: ACCOUNT, verifiedAt: stale() }}
         steamAccountId={ACCOUNT}

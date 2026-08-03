@@ -158,6 +158,18 @@ export interface UiStrings {
   freezeFrameDotAlly: (heroName: string) => string;
   freezeFrameDotEnemy: (heroName: string) => string;
   freezeFrameDotKiller: (heroName: string) => string;
+  /**
+   * Playback-capture coverage (SPEC-0036). Three honest states, and the
+   * no-data one exists because 0 of 0 must never render as 100%.
+   */
+  coverageLine: (
+    captured: number,
+    inWindow: number,
+    pct: number,
+    windowDays: number,
+  ) => string;
+  coverageNoData: (windowDays: number) => string;
+  coverageNotEntitled: string;
 }
 
 const en: UiStrings = {
@@ -305,6 +317,12 @@ const en: UiStrings = {
   freezeFrameDotAlly: (name) => `${name} (ally)`,
   freezeFrameDotEnemy: (name) => `${name} (enemy)`,
   freezeFrameDotKiller: (name) => `${name} (enemy, took the kill)`,
+  coverageLine: (captured, inWindow, pct, windowDays) =>
+    `Deep replay data is stored for ${captured} of your ${inWindow} games from the last ${windowDays} days (${pct}%).`,
+  coverageNoData: (windowDays) =>
+    `No games in the last ${windowDays} days yet, so there is nothing to capture.`,
+  coverageNotEntitled:
+    "Deep replay data is captured for subscribers only — right now we are not storing it for your games.",
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -459,6 +477,12 @@ const uk: UiStrings = {
   freezeFrameDotAlly: (name) => `${name} (союзник)`,
   freezeFrameDotEnemy: (name) => `${name} (ворог)`,
   freezeFrameDotKiller: (name) => `${name} (ворог, забрав вбивство)`,
+  coverageLine: (captured, inWindow, pct, windowDays) =>
+    `Глибокі дані реплею збережені для ${captured} з ${inWindow} твоїх ${ukGames(inWindow)} за останні ${windowDays} днів (${pct}%).`,
+  coverageNoData: (windowDays) =>
+    `За останні ${windowDays} днів немає зіграних ігор — захоплювати нічого.`,
+  coverageNotEntitled:
+    "Глибокі дані реплею захоплюються лише за підпискою — зараз ми їх для твоїх ігор не зберігаємо.",
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };
