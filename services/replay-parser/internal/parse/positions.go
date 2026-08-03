@@ -44,12 +44,28 @@ type heroTrack struct {
 	seen  bool
 }
 
+// Ticks per second of Dota's server clock. MEASURED on the probe replay
+// (2026-08-04): at the first post-horn gamerules update, NetTick=6804 and
+// m_flGameStartTime=226.80 — NetTick/30 = 226.80 exactly. This build no
+// longer networks m_fGameTime at all (verified by --dump-clock); the clock
+// is NetTick minus the pause accounting gamerules keeps in ticks.
+const ticksPerSecond = 30
+
 type extractor struct {
-	emit func(Sample) error
+	parser *manta.Parser
+	emit   func(Sample) error
 
 	heroID        [playerSlots]int32
 	selectedIndex [playerSlots]int32 // entity index of m_hSelectedHero; -1 until known
 	track         [playerSlots]heroTrack
+
+	// Cached gamerules state — the clock inputs. Gamerules updates are no
+	// longer guaranteed every tick (m_fGameTime is gone), so emission is
+	// driven from EVERY entity update against parser.NetTick instead.
+	startTime      float64 // m_flGameStartTime; 0 until the horn
+	pausedTicks    int64   // m_nTotalPausedTicks
+	pauseStartTick int64   // m_nPauseStartTick
+	paused         bool    // m_bGamePaused
 
 	lastEmitted int
 }
@@ -64,7 +80,7 @@ func Extract(r io.Reader, emit func(Sample) error) error {
 	if err != nil {
 		return fmt.Errorf("manta: %w", err)
 	}
-	x := &extractor{emit: emit, lastEmitted: -1}
+	x := &extractor{parser: parser, emit: emit, lastEmitted: -1}
 	for i := range x.selectedIndex {
 		x.selectedIndex[i] = -1
 	}
@@ -76,13 +92,31 @@ func (x *extractor) onEntity(e *manta.Entity, _ manta.EntityOp) error {
 	class := e.GetClassName()
 	switch {
 	case class == "CDOTAGamerulesProxy":
-		return x.onGameRules(e)
+		x.cacheGameRules(e)
 	case class == "CDOTA_PlayerResource":
 		x.onPlayerResource(e)
 	case strings.HasPrefix(class, "CDOTA_Unit_Hero_"):
 		x.onHero(e)
 	}
-	return nil
+	// Every entity update advances the clock check: hero entities update
+	// near-continuously, so per-second emission never stalls even when
+	// gamerules stays quiet.
+	return x.maybeEmit()
+}
+
+func (x *extractor) cacheGameRules(e *manta.Entity) {
+	if v, ok := getFloat(e, "m_pGameRules.m_flGameStartTime"); ok {
+		x.startTime = v
+	}
+	if v, ok := getInt(e, "m_pGameRules.m_nTotalPausedTicks"); ok {
+		x.pausedTicks = v
+	}
+	if v, ok := getInt(e, "m_pGameRules.m_nPauseStartTick"); ok {
+		x.pauseStartTick = v
+	}
+	if v, ok := getBool(e, "m_pGameRules.m_bGamePaused"); ok {
+		x.paused = v
+	}
 }
 
 func (x *extractor) onPlayerResource(e *manta.Entity) {
@@ -137,13 +171,18 @@ func (x *extractor) slotFor(e *manta.Entity) int {
 	return -1
 }
 
-func (x *extractor) onGameRules(e *manta.Entity) error {
-	gameTime, okT := getFloat(e, "m_pGameRules.m_fGameTime")
-	startTime, okS := getFloat(e, "m_pGameRules.m_flGameStartTime")
-	if !okT || !okS || startTime <= 0 {
+func (x *extractor) maybeEmit() error {
+	if x.startTime <= 0 {
 		return nil // pre-horn: STRATZ playback time starts at the horn too
 	}
-	target := int(math.Floor(gameTime - startTime))
+	// Game time freezes during a pause while NetTick keeps running:
+	// subtract accumulated paused ticks, and inside a live pause pin the
+	// clock to the tick the pause began on.
+	effectiveTicks := int64(x.parser.NetTick) - x.pausedTicks
+	if x.paused {
+		effectiveTicks = x.pauseStartTick - x.pausedTicks
+	}
+	target := int(math.Floor(float64(effectiveTicks)/ticksPerSecond - x.startTime))
 	for x.lastEmitted < target {
 		x.lastEmitted++
 		for p := 0; p < playerSlots; p++ {
@@ -215,9 +254,75 @@ func getFloat(e *manta.Entity, name string) (float64, bool) {
 	return 0, false
 }
 
+func getBool(e *manta.Entity, name string) (bool, bool) {
+	if v, ok := e.Get(name).(bool); ok {
+		return v, true
+	}
+	return false, false
+}
+
 // --- dump mode ---------------------------------------------------------------
 
 var errDumpDone = errors.New("dump complete")
+
+// DumpClock settles where the game clock lives in THIS build — written when
+// the first sighting of CDOTAGamerulesProxy carried m_flGameStartTime but no
+// m_fGameTime. Cheap by construction: candidate paths are probed with
+// e.Get() on gamerules updates only (a full e.Map() scan of every update
+// runs for tens of minutes on a 100 MB demo — measured, killed). Once the
+// horn has sounded (m_flGameStartTime > 0) it reports each candidate's
+// value, plus a full one-time key dump of the gamerules entity so a renamed
+// clock field is visible by eye, then stops.
+func DumpClock(r io.Reader, w io.Writer) error {
+	parser, err := manta.NewStreamParser(r)
+	if err != nil {
+		return fmt.Errorf("manta: %w", err)
+	}
+	candidates := []string{
+		"m_pGameRules.m_fGameTime",
+		"m_pGameRules.m_flGameTime",
+		"m_fGameTime",
+		"m_flGameTime",
+	}
+	updates := 0
+	parser.OnEntity(func(e *manta.Entity, _ manta.EntityOp) error {
+		if e.GetClassName() != "CDOTAGamerulesProxy" {
+			return nil
+		}
+		updates++
+		start, ok := getFloat(e, "m_pGameRules.m_flGameStartTime")
+		if !ok || start <= 0 {
+			return nil // pre-horn — the clock question only matters after it
+		}
+		fmt.Fprintf(w, "gamerules update #%d, m_flGameStartTime=%.2f, NetTick=%d (NetTick/30=%.2f)\n",
+			updates, start, parser.NetTick, float64(parser.NetTick)/30)
+		for _, path := range candidates {
+			if v, ok := getFloat(e, path); ok {
+				fmt.Fprintf(w, "  %s = %.2f\n", path, v)
+			} else {
+				fmt.Fprintf(w, "  %s = ABSENT\n", path)
+			}
+		}
+		fmt.Fprintln(w, "\nall gamerules keys at this update:")
+		keys := make([]string, 0)
+		for key, value := range e.Map() {
+			keys = append(keys, fmt.Sprintf("  %s = %v (%T)", key, value, value))
+		}
+		sort.Strings(keys)
+		for _, line := range keys {
+			fmt.Fprintln(w, line)
+		}
+		return errDumpDone
+	})
+	err = parser.Start()
+	if err != nil && errors.Is(err, errDumpDone) {
+		return nil
+	}
+	if err == nil {
+		fmt.Fprintf(w, "horn never seen: m_flGameStartTime stayed ≤ 0 across %d gamerules updates\n", updates)
+	}
+	return err
+}
 
 // Dump prints the property keys (with values and wire types) the extractor
 // relies on, as they appear in THIS replay — the mechanical field-name check
@@ -229,7 +334,7 @@ func Dump(r io.Reader, w io.Writer) error {
 		return fmt.Errorf("manta: %w", err)
 	}
 	pending := map[string][]string{
-		"CDOTAGamerulesProxy":  {"GameTime", "GameStartTime"},
+		"CDOTAGamerulesProxy":  {"Time"},
 		"CDOTA_PlayerResource": {"m_nSelectedHeroID", "m_hSelectedHero", "m_iPlayerSteamID"},
 		"hero":                 {"m_cell", "m_vec", "m_lifeState", "m_iPlayerID", "m_hReplicatingOtherHeroModel"},
 	}
