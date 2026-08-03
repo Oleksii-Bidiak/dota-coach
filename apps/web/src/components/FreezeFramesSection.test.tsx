@@ -120,6 +120,22 @@ describe("FreezeFramesSection — query states", () => {
     );
     expect(querySection()).not.toBeInTheDocument();
   });
+
+  it("renders an honest note for coverage no-deaths — this player HAS capture, so silence would read as a broken section", async () => {
+    vi.mocked(api.fetchFreezeFrames).mockResolvedValue({
+      coverage: "no-deaths",
+      frames: [],
+    });
+    renderSection();
+    const section = await screen.findByRole("region", { name: "Стоп-кадри" });
+
+    // Disjunctive by contract: "no-deaths" also covers a death whose frame was
+    // skipped for a missing position, so the note may not claim which happened.
+    expect(within(section).getByRole("status")).toHaveTextContent(
+      "Стоп-кадрів для цього матчу немає: або смертей на лінії не було, або на той момент бракує позицій.",
+    );
+    expect(within(section).queryByRole("img")).not.toBeInTheDocument();
+  });
 });
 
 describe("FreezeFramesSection — the reveal contract", () => {

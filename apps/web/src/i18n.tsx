@@ -147,6 +147,13 @@ export interface UiStrings {
    */
   regionFreezeFrames: string;
   freezeFramesHeading: string;
+  /**
+   * Shown on `coverage: "no-deaths"` for a player who HAS capture. Deliberately
+   * disjunctive: that one coverage value covers both "no laning deaths" and
+   * "a player had no position sample at frame time" (SPEC-0021 §API), and the
+   * note may not pick the flattering half as if it knew which happened.
+   */
+  freezeFrameNoDeaths: string;
   /** «M:SS — за N секунд до твоєї смерті» — both numbers from the payload. */
   freezeFrameCaption: (clock: string, leadSeconds: number) => string;
   freezeFrameQuestion: string;
@@ -306,6 +313,8 @@ const en: UiStrings = {
   regionCurriculum: "Game knowledge",
   regionFreezeFrames: "Freeze-frames",
   freezeFramesHeading: "Freeze-frames: your laning deaths",
+  freezeFrameNoDeaths:
+    "No freeze-frames for this match: either there were no laning deaths, or positions are missing for that moment.",
   freezeFrameCaption: (clock, leadSeconds) =>
     `${clock} — ${leadSeconds} seconds before your death`,
   freezeFrameQuestion: "Where were the enemies at this moment?",
@@ -461,6 +470,8 @@ const uk: UiStrings = {
   regionCurriculum: "Знання гри",
   regionFreezeFrames: "Стоп-кадри",
   freezeFramesHeading: "Стоп-кадри: твої смерті на лінії",
+  freezeFrameNoDeaths:
+    "Стоп-кадрів для цього матчу немає: або смертей на лінії не було, або на той момент бракує позицій.",
   freezeFrameCaption: (clock, leadSeconds) =>
     `${clock} — за ${leadSeconds} ${ukPlural(
       leadSeconds,

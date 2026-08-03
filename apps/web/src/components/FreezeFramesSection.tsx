@@ -1,4 +1,4 @@
-import { formatMatchClock } from "@dotacoach/core";
+import { formatMatchClock, regionPolygons } from "@dotacoach/core";
 import {
   Button,
   Card,
@@ -19,6 +19,10 @@ import { useUiStrings } from "../i18n";
  * Never graded: positions are omniscient truth, not what the player could
  * see, so there is no machine-checkable right answer.
  */
+
+/** Pure and constant — the same seven regions the detectors classify into,
+ * built once rather than per frame per render. */
+const MAP_REGIONS = regionPolygons();
 
 function FrameCard({ frame }: { frame: FreezeFrame }) {
   const t = useUiStrings();
@@ -76,7 +80,11 @@ function FrameCard({ frame }: { frame: FreezeFrame }) {
           frame.deathTimeSeconds - frame.frameTimeSeconds,
         )}
       </p>
-      <FreezeFrameMap label={t.freezeFrameMapLabel(clock)} dots={dots} />
+      <FreezeFrameMap
+        label={t.freezeFrameMapLabel(clock)}
+        dots={dots}
+        regions={MAP_REGIONS}
+      />
       {revealed ? (
         // The reveal announced, not just drawn — the map alone is silent to a
         // screen reader that already passed it.
@@ -111,17 +119,17 @@ export function FreezeFramesSection({
     retry: false,
   });
 
-  // A companion, not a deliverable: while loading, on error, and for every
-  // non-"ok" coverage the section simply does not exist. Most players have no
-  // captured playback (SPEC-0026 scope), and a placeholder would advertise a
-  // gap they can do nothing about.
-  if (
-    !frames.isSuccess ||
-    frames.data.coverage !== "ok" ||
-    frames.data.frames.length === 0
-  ) {
-    return null;
-  }
+  // A companion, not a deliverable: while loading, on error, and when the
+  // player has no captured playback (SPEC-0026 scope) or no cached match, the
+  // section simply does not exist — a placeholder would advertise a gap they
+  // can do nothing about.
+  if (!frames.isSuccess) return null;
+  const { coverage, frames: list } = frames.data;
+  // "no-deaths" is the exception (SPEC-0021 amended 2026-08-04): this player
+  // HAS capture and has seen frames on other matches, so silence here reads
+  // as a broken section rather than as an absence.
+  const noFrames = coverage === "no-deaths";
+  if (!noFrames && (coverage !== "ok" || list.length === 0)) return null;
 
   return (
     <section
@@ -129,13 +137,19 @@ export function FreezeFramesSection({
       className="flex flex-col gap-3 border-t border-slate-800 pt-6"
     >
       <SectionHeading>{t.freezeFramesHeading}</SectionHeading>
-      <ul className="flex list-none flex-col gap-4 p-0">
-        {frames.data.frames.map((frame) => (
-          <li key={frame.deathTimeSeconds}>
-            <FrameCard frame={frame} />
-          </li>
-        ))}
-      </ul>
+      {noFrames ? (
+        <p role="status" className="text-sm text-slate-300">
+          {t.freezeFrameNoDeaths}
+        </p>
+      ) : (
+        <ul className="flex list-none flex-col gap-4 p-0">
+          {list.map((frame) => (
+            <li key={frame.deathTimeSeconds}>
+              <FrameCard frame={frame} />
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

@@ -124,11 +124,36 @@ in the no-deps branch). Response envelope:
   killer highlighted when revealed. All strings and positions are props; no
   fetch, no window/document; accessible: the map carries an `aria-label`,
   every dot a title/label, the reveal state is announced.
+
+  _[amended 2026-08-04, BACKLOG «Freeze-frame map fidelity»: the schematic
+  square was an MVP thin slice and read as one («я думав, буде реальна
+  карта»). The map now also draws the **seven regions of `regions.ts`** —
+  `regionPolygons()` in core returns them normalized in the same space as the
+  dots, and `FreezeFrameMap` takes an optional `regions` prop. Still no Valve
+  assets: the silhouette is OUR calibrated geometry, so the map shows exactly
+  the vocabulary the detectors reason in. The shapes are decorative and
+  `aria-hidden` — the accessible contract above is unchanged. `packages/ui`
+  gains no dependency on `packages/core`; the geometry arrives as data.
+  Region LABELS are deliberately not drawn: their names
+  (`i18n/detectors.ts`) are viewer-relative and would need the viewer's side
+  threaded into a presentational component.]_
+
 - Report page gains a section (own `aria-label` region) under the report,
-  rendered **only when** the query returns `coverage: "ok"` and ≥1 frame.
+  rendered ~~**only when** the query returns `coverage: "ok"` and ≥1 frame~~.
   Per frame: header «M:SS — за N секунд до твоєї смерті», the map with
   enemies hidden, question «Де в цей момент були вороги?», a Button
   («Показати») → enemies + killer appear; reveal is local state, one-way.
+
+  _[amended 2026-08-04: `coverage: "no-deaths"` now renders the section with
+  a single `role="status"` note instead of nothing. That player HAS capture
+  and has seen frames on other matches, so silence reads as a broken section
+  rather than as an absence. Every OTHER non-`ok` coverage keeps the original
+  silence. The note is **disjunctive by contract** — «або смертей на лінії не
+  було, або на той момент бракує позицій» — because `no-deaths` collapses two
+  causes (see §API), and a note that picked one would assert something the
+  payload does not say. Splitting the coverage value so the note could be
+  specific is a real improvement and is listed under Non-goals.]_
+
 - TanStack Query via the `authedRequest`/`fetchProgress` pattern; loading /
   error / success all exercised in tests through `renderWithProviders`,
   accessible queries only.
@@ -140,7 +165,12 @@ in the no-deps branch). Response envelope:
 Auth: 401 without a session, 403 for another account (existing guards).
 Invalid params → 400 envelope via `parseOr400`. Store/db failure → standard
 500 envelope, never a vendor leak. Absent data is **not an error** — it is
-`coverage` + empty frames and a silent UI.
+`coverage` + empty frames and ~~a silent UI~~.
+
+_[amended 2026-08-04: silent for `no-playback` / `no-match`, one `role="status"`
+note for `no-deaths`. The API side of this paragraph is unchanged — absent data
+is still not an error and still costs zero vendor calls; only the UI's response
+to one coverage value moved. See §Web for why that value is the exception.]_
 
 ## Acceptance criteria (testable)
 
@@ -201,3 +231,15 @@ freezeFrames.ts` + service; `packages/ui/src/FreezeFrameMap.tsx`;
   capture, deliberately deferred (ADR-0013 clause 2 trigger).
 - The freeze-frame-rate line beside the coaching-rate — wave 9, with the
   `report:candidates` playback join.
+- Splitting `no-deaths` into "no laning deaths" vs "a frame was skipped for a
+  missing position" (added 2026-08-04). It would let the UI note name the
+  actual cause instead of disjoining both, but it is an API contract change
+  across the route, its tests and this spec — out of scope for a web-only
+  wave. Until then the disjunction is the honest wording, not a placeholder.
+- Region LABELS on the map (added 2026-08-04). The names live in
+  `i18n/detectors.ts` and are viewer-relative («свій ліс»), so drawing them
+  means threading the viewer's side into a presentational component. Revisit
+  when the format has earned it.
+- A real-map underlay. Needs a Valve asset licensing check for commercial use
+  before any code; the stylized `regions.ts` route was chosen precisely to
+  avoid that gate, and it stays available rather than rejected.

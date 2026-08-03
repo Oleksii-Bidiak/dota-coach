@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { MAP_COORD_MIN } from "./freezeFrames";
 import {
   BASE_DEPTH,
   FLICKER_MERGE_SECONDS,
   isLaneRegion,
+  MAP_WIDTH_GRID_UNITS,
   regionAt,
+  regionPolygons,
   regionRuns,
+  type NormalizedPoint,
 } from "./regions";
 
 describe("regionAt", () => {
@@ -61,6 +65,99 @@ describe("isLaneRegion", () => {
     expect(isLaneRegion("bottom")).toBe(true);
     expect(isLaneRegion("radiant_jungle")).toBe(false);
     expect(isLaneRegion("dire_base")).toBe(false);
+  });
+});
+
+describe("regionPolygons", () => {
+  const polygons = regionPolygons();
+
+  /** Ray casting — a point exactly on an edge may land either way, which is
+   * why the agreement test below skips the boundaries. */
+  const contains = (
+    polygon: readonly NormalizedPoint[],
+    x: number,
+    y: number,
+  ): boolean => {
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+      const a = polygon[i]!;
+      const b = polygon[j]!;
+      if (
+        a.y > y !== b.y > y &&
+        x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x
+      ) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  };
+
+  const shoelaceArea = (polygon: readonly NormalizedPoint[]): number => {
+    let doubled = 0;
+    for (let i = 0; i < polygon.length; i += 1) {
+      const point = polygon[i]!;
+      const next = polygon[(i + 1) % polygon.length]!;
+      doubled += point.x * next.y - next.x * point.y;
+    }
+    return Math.abs(doubled) / 2;
+  };
+
+  /** Normalized 0..1 back to the raw grid `regionAt` takes. */
+  const raw = (value: number): number =>
+    MAP_COORD_MIN + value * MAP_WIDTH_GRID_UNITS;
+
+  it("names every region the classifier can return", () => {
+    expect(new Set(polygons.map((polygon) => polygon.region))).toEqual(
+      new Set([
+        "radiant_base",
+        "dire_base",
+        "mid",
+        "top",
+        "bottom",
+        "radiant_jungle",
+        "dire_jungle",
+      ]),
+    );
+  });
+
+  it("tiles the whole map — the areas sum to 1, so there is no hole", () => {
+    const total = polygons.reduce(
+      (sum, polygon) => sum + shoelaceArea(polygon.points),
+      0,
+    );
+    expect(total).toBeCloseTo(1, 10);
+  });
+
+  it("draws exactly what regionAt classifies", () => {
+    // The one defect this drawing can have is disagreeing with the analysis,
+    // and it is invisible by eye. Sample a dense grid and demand that exactly
+    // ONE polygon covers each point (which also rules out overlap). Points
+    // whose classification is unstable within EPSILON are skipped: those sit
+    // on a region border, where `<=` vs `<` is arbitrary.
+    const STEP = 1 / 160;
+    const EPSILON = 1 / 400;
+    let checked = 0;
+    for (let x = STEP / 2; x < 1; x += STEP) {
+      for (let y = STEP / 2; y < 1; y += STEP) {
+        const here = regionAt(raw(x), raw(y));
+        const onBorder = [
+          [-1, -1],
+          [-1, 1],
+          [1, -1],
+          [1, 1],
+        ].some(
+          ([dx, dy]) =>
+            regionAt(raw(x + dx! * EPSILON), raw(y + dy! * EPSILON)) !== here,
+        );
+        if (onBorder) continue;
+        const covering = polygons.filter((polygon) =>
+          contains(polygon.points, x, y),
+        );
+        expect(covering.map((polygon) => polygon.region)).toEqual([here]);
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(20000);
   });
 });
 
