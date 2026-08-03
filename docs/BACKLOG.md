@@ -104,6 +104,12 @@ pass.
       capacity refusal, the only sanctioned lever, window-edge-first ordering,
       the weekly empty-retry cadence, rights-cannot-spend-by-construction, and
       the honest 0/0 coverage line). Queued 2026-08-03; not blocking.
+- [ ] **Walkthrough queue: freeze-frame map fidelity** (`docs/QUIZZES.md`,
+      4 questions — why the drawing still needs a rail when it shares the
+      classifier's constants, why a real-map underlay is gated and not
+      next, why the no-deaths note is disjunctive, and what breaks if
+      `packages/ui` imports `packages/core`). Queued 2026-08-04; not
+      blocking. Two now wait — one under the batch threshold of three.
 - [ ] **`.env.example` — four SPEC-0036 vars, by hand** (the implementing
       session's tooling cannot write that path):
       `OPENDOTA_DAILY_CALL_BUDGET=3000`, `CAPTURE_DAILY_CALL_CAP=1500`,
@@ -276,7 +282,10 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       admin capture panel, subscription states); sessions read
       files+comments over MCP and port approved screens into `packages/ui`
       with accessible-query tests.
-- [ ] **[design track] Freeze-frame map fidelity** — today's minimap is
+- [x] **[design track] Freeze-frame map fidelity — SHIPPED 2026-08-04**, see
+      the Done entry. The line below is the original description, kept for its
+      reasoning.
+- [x] **[design track] Freeze-frame map fidelity** — today's minimap is
       deliberately schematic (MVP thin slice; founder surprise recorded
       2026-08-03: «я думав, буде реальна карта»). Strong option: a stylized
       map drawn from OUR `regions.ts` geometry — no Valve assets, no
@@ -457,6 +466,38 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Freeze-frame map fidelity (UI/UX track)** — 2026-08-04. The minimap now
+      draws the **seven regions of `regions.ts`**, so the picture and the
+      analysis share one geometry instead of two ideas of where a lane is. New
+      `regionPolygons()` in core returns them normalized in the dots' own
+      space; every vertex is expressed in the SAME constants `regionAt`
+      branches on, so a re-calibration moves the drawing with the classifier.
+      What is NOT derived is the layout, and that is the whole reason the wave
+      carries a rail: a dense grid-agreement test demands that **exactly one**
+      polygon contains each sampled point and that its region is the one
+      `regionAt` returns. Mutation-checked both ways — shifting one vertex by
+      2% of the map fails it, and so does a corridor width wide enough to break
+      the layout (28 → 60). A drawing that disagrees with the analysis is the
+      one defect this feature can have and it is invisible by eye.
+      `packages/ui` gained NO dependency on `packages/core`: the geometry
+      arrives as data, RN-portability intact. Region labels deliberately not
+      drawn — their names are viewer-relative and would need the viewer's side
+      threaded into a presentational component; the founder's «я ще не знаю, чи
+      ця фіча приживеться» is the reason to stop at the silhouette.
+      Second half: `coverage: "no-deaths"` renders an honest note instead of
+      nothing (SPEC-0021 §Web/§Errors amended in the same commit — they
+      mandated silence for every non-`ok` coverage). The note is **disjunctive
+      on purpose** — that one coverage value collapses "no laning deaths" and
+      "a player had no position sample at frame time", so a note claiming
+      either would assert what the payload does not say. Splitting the coverage
+      value is now a SPEC-0021 non-goal, not a silent omission.
+      Gates: lint + typecheck green, 1207 tests (core 589, web 130, api 339,
+      dota-client 98, ui 26, eval 25). Coaching-rate re-run per the
+      analysis-quality rule: **23.7% (380/1606), §1 mechanism 10.1%** — up from
+      the 23.4%/10.0% floor purely because the corpus grew to 1606 reports
+      after SPEC-0036's capture; this wave added no detector and moved no
+      threshold. Freeze-frames now reach 114/145 (78.6%) of playback-covered
+      reports, still counted on its own line.
 - [x] **SPEC-0036 — per-user playback capture + entitlements** — 2026-08-03,
       the first piece of the productization track and the first thing in this
       repo that can promise a stranger something. **The founder's invariant is
