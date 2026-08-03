@@ -253,6 +253,13 @@ rather than a patch name buried in `sourceNote` prose — free text is not
 readable by the staleness check that has to consume it. `sourceNote` keeps its
 authorship/review provenance. The founder still supplies the patch value; that
 constraint is unchanged and is why the seed topic has one at all.]_
+_[landed 2026-08-03: the typed field is `provenance: ContentProvenance`
+(SPEC-0020 §A), required on both `CurriculumCard` and `QuizQuestion`;
+`verifiedBy.onPatch` is the machine-readable patch and `sourceNote` moved
+INSIDE the provenance object — one field, one home. Every towers claim is
+tier-`emergent` (tower behaviour exists in no datafeed), so its reproducible
+check is the written lobby procedure `docs/protocols/tower-aggro.md`, whose
+existence the content test asserts.]_
 
 Seed size: **~4 cards and ~6 questions** — a real topic, reviewable in one
 sitting.
@@ -263,7 +270,9 @@ trustworthy way to determine the live patch, and inventing one would be exactly
 the fabrication this repo bans. The content is agent-authored and the founder
 confirms the facts and fills the patch in; until then it is seed content, not
 reviewed content. The gap is in the data itself rather than in a TODO
-somewhere, so it cannot be missed.]_
+somewhere, so it cannot be missed.]_ _[resolved 2026-07-29 at the founder
+review: facts confirmed, patch `7.41d` supplied; since 2026-08-03 it is the
+typed `verifiedBy.onPatch`.]_
 
 ### Errors / failure modes
 
@@ -322,7 +331,9 @@ somewhere, so it cannot be missed.]_
 
 - [x] The shipped topic has ≥1 card and ≥1 question.
 - [x] Every card and question is non-empty in **both** `uk` and `en`.
-- [x] Every card and question carries a non-empty `sourceNote`.
+- [x] Every card and question carries a non-empty `sourceNote`. _[2026-08-03:
+      the string now lives at `provenance.sourceNote` (SPEC-0020 §A backfill)
+      — still required, still non-empty, still pinned by the content test.]_
 - [x] Every question's `correctOptionId` matches one of its own options, and
       option ids are unique within a question.
 - [x] No card body or question text contains a patch-volatile number — a guard

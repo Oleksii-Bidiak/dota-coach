@@ -1,9 +1,12 @@
+import type { ContentProvenance } from "../../mechanics/types";
 import type { CurriculumTopic } from "../types";
 
 /**
- * Seed topic (SPEC-0016 §D): tower mechanics, chosen as the most patch-stable
- * of the catalog's ten topics — content invalidation does not exist yet
- * (SPEC-0020), so a topic has to age well by construction.
+ * Seed topic (SPEC-0016 §D): tower mechanics, chosen in 2026-07 as the most
+ * patch-stable of the catalog's ten topics — at the time content invalidation
+ * did not exist, so a topic had to age well by construction. Since 2026-08-03
+ * every claim carries `emergent` provenance (SPEC-0020 §A), so ageing is now
+ * watched rather than merely hoped for.
  *
  * Every claim here is a RULE, never a value: no cooldowns, no regeneration
  * rates, no damage or armour numbers. The content test enforces that
@@ -28,6 +31,50 @@ import type { CurriculumTopic } from "../types";
 const AUTHORED = "Authored 2026-07-29 by agent, founder-reviewed same day.";
 const PATCH = "7.41d";
 
+/**
+ * Every claim in this topic is tier-`emergent` (ADR-0015 M3): tower behaviour
+ * exists in no datafeed — the mechanics snapshot holds hero abilities and items
+ * only, and SPEC-0020 §E measured the patch-note general section saying "aggro"
+ * ZERO times over sixteen patches. So provenance here is a verification record
+ * plus a keyword watch, and the age rule is the real guard.
+ *
+ * Four letter patches is roughly a quarter at the feed's measured cadence
+ * (16 patches over 17 months, SPEC-0020 §E). A quarterly demo-lobby recheck is
+ * a cost the one verifier can actually pay; queueing every patch would drown
+ * the operator queue, and a yearly interval would let a reworked mechanic
+ * teach wrong for a year.
+ */
+const RECHECK_AFTER_PATCHES = 4;
+
+const REVIEWED =
+  "agent-authored; founder knowledge review 2026-07-29 — no lobby run yet";
+const DISPUTED = `${REVIEWED}; the protocol's creep-pull check can falsify this claim (header note 2)`;
+
+/**
+ * `topics` are deliberately NARROW phrases: bare "tower" matched 41 general
+ * notes over the measured window (§E) — a queue that cries wolf every patch
+ * protects nothing. The quiet phrases miss some real notes ("Tower attack
+ * priority changed" contains no watched word); that miss is priced in, and
+ * `RECHECK_AFTER_PATCHES` is what actually catches it.
+ */
+function emergent(
+  topics: readonly [string, ...string[]],
+  sourceNote: string,
+  by: string = REVIEWED,
+): ContentProvenance {
+  return {
+    tier: "emergent",
+    verifiedBy: {
+      protocol: "docs/protocols/tower-aggro.md",
+      onPatch: PATCH,
+      by,
+      recheckAfterPatches: RECHECK_AFTER_PATCHES,
+    },
+    topics,
+    sourceNote,
+  };
+}
+
 export const TOWER_TOPIC: CurriculumTopic = {
   id: "towers",
   title: {
@@ -45,7 +92,10 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Вежа переключається на тебе тієї миті, коли ти атакуєш ворожого героя в її радіусі. Спрацьовує саме атака з руки — сам факт, що ти стоїш під вежею, аґро не дає.",
         en: "A tower switches to you the moment you attack an enemy hero inside its range. It is the right-click attack that draws it — merely standing under the tower does not.",
       },
-      sourceNote: `Core tower-aggro rule, long-standing. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["aggro"],
+        `Core tower-aggro rule, long-standing. ${AUTHORED} ${PATCH}`,
+      ),
     },
     {
       id: "aggro-does-not-release-itself",
@@ -57,7 +107,11 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Щойно вежа переключилась на тебе, вона б'є, поки ти лишаєшся в її радіусі. Припинити атакувати недостатньо — щоб зняти аґро, треба вийти за межу радіусу.",
         en: "Once a tower has switched to you it keeps attacking while you stay inside its range. Stopping your attacks is not enough — to shed the aggro you have to leave the range.",
       },
-      sourceNote: `Aggro persistence rule. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["aggro"],
+        `Aggro persistence rule. ${AUTHORED} ${PATCH}`,
+        DISPUTED,
+      ),
     },
     {
       id: "backdoor-protection",
@@ -69,7 +123,10 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Будівля, поруч з якою немає кріпів атакувальника, отримує менше урону і відновлює здоров'я. Тому пуш без своєї хвилі кріпів іде значно повільніше, ніж здається.",
         en: "A building with none of the attacker's creeps nearby takes reduced damage and regenerates. That is why pushing without your own creep wave is far slower than it looks.",
       },
-      sourceNote: `Backdoor protection — existence and effect only, no rates. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["backdoor"],
+        `Backdoor protection — existence and effect only, no rates. ${AUTHORED} ${PATCH}`,
+      ),
     },
     {
       id: "glyph",
@@ -81,7 +138,10 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Гліф робить твої будівлі невразливими на короткий час. Кулдаун спільний на всю команду, тож щойно його витратив хтось один, кнопка зникає для всіх.",
         en: "The glyph makes your buildings invulnerable for a short time. The cooldown is shared by the whole team, so once one player spends it the button is gone for everyone.",
       },
-      sourceNote: `Glyph effect and shared cooldown, no duration. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["glyph"],
+        `Glyph effect and shared cooldown, no duration. ${AUTHORED} ${PATCH}`,
+      ),
     },
   ],
   questions: [
@@ -126,7 +186,10 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Атака по ворожому герою в радіусі вежі переводить її на тебе. Це базове правило аґро, і саме воно робить розмін під вежею дорогим.",
         en: "Attacking an enemy hero inside a tower's range turns the tower onto you. That is the base aggro rule, and it is what makes trading under a tower expensive.",
       },
-      sourceNote: `Follows the aggro card. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["aggro"],
+        `Follows the aggro card. ${AUTHORED} ${PATCH}`,
+      ),
     },
     {
       id: "q-spell-does-not-draw-aggro",
@@ -162,7 +225,10 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Аґро вежі викликає атака з руки, а не закляття. Тому почати розмін під вежею закляттями безпечніше, ніж почати його атаками.",
         en: "Tower aggro comes from a right-click attack, not from a spell. That is why opening a trade under a tower with spells is safer than opening it with attacks.",
       },
-      sourceNote: `Follows the aggro card. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["aggro"],
+        `Follows the aggro card. ${AUTHORED} ${PATCH}`,
+      ),
     },
     {
       id: "q-release-aggro",
@@ -198,7 +264,11 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Аґро тримається на тобі, поки ти в радіусі вежі. Зняти його можна тільки виходом за межу — стояти й не бити не допомагає.",
         en: "The aggro stays on you as long as you are inside the tower's range. The only way to shed it is to leave — standing still and not attacking does nothing.",
       },
-      sourceNote: `Follows the aggro-persistence card. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["aggro"],
+        `Follows the aggro-persistence card. ${AUTHORED} ${PATCH}`,
+        DISPUTED,
+      ),
     },
     {
       id: "q-backdoor-push",
@@ -234,7 +304,10 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Захист від бекдору вмикається, коли поруч із будівлею немає кріпів атакувальника. Саме тому пуш майже завжди йде разом із хвилею, а не замість неї.",
         en: "Backdoor protection kicks in when the attacker has no creeps near the building. That is why a push almost always goes with the wave rather than instead of it.",
       },
-      sourceNote: `Follows the backdoor card. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["backdoor"],
+        `Follows the backdoor card. ${AUTHORED} ${PATCH}`,
+      ),
     },
     {
       id: "q-glyph",
@@ -277,7 +350,10 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Гліф — це коротка невразливість будівель і одна кнопка на всю команду. Витратив хтось один — немає ні в кого.",
         en: "The glyph is a short building invulnerability and one button for the whole team. One player spending it removes it for everyone.",
       },
-      sourceNote: `Follows the glyph card. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["glyph"],
+        `Follows the glyph card. ${AUTHORED} ${PATCH}`,
+      ),
     },
     {
       id: "q-tower-gold",
@@ -313,7 +389,10 @@ export const TOWER_TOPIC: CurriculumTopic = {
         uk: "Знищена вежа дає золото всій команді, а добивання додає бонус тому, хто його зробив. Тому забирати вежу самому — питання бонусу, а не самого золота.",
         en: "A destroyed tower pays the whole team, and the last hit adds a bonus for whoever took it. Taking the tower yourself is about the bonus, not about whether you get paid.",
       },
-      sourceNote: `Tower bounty split. ${AUTHORED} ${PATCH}`,
+      provenance: emergent(
+        ["tower gold", "tower bounty"],
+        `Tower bounty split. ${AUTHORED} ${PATCH}`,
+      ),
     },
   ],
 };

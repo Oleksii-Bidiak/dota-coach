@@ -14,7 +14,17 @@ const question = (id: string) => ({
   ],
   correctOptionId: "a",
   explanation: bilingual(`because ${id}`),
-  sourceNote: "fixture",
+  provenance: {
+    tier: "emergent" as const,
+    verifiedBy: {
+      protocol: "fixture",
+      onPatch: "0",
+      by: "fixture",
+      recheckAfterPatches: 99,
+    },
+    topics: ["fixture"] as const,
+    sourceNote: "fixture",
+  },
 });
 
 const topic: CurriculumTopic = {

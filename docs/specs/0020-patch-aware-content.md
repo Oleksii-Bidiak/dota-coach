@@ -205,14 +205,30 @@ founder-time, which ADR-0015 already names as the scarce resource.
 > *[updated 2026-08-03: the MatchupCard half of that first box is now MET —
 > the seed batch is backfilled, `dependsOn` is required (non-empty tuple) on
 > the type, and the count pin is deleted; `CurriculumCard`/`QuizQuestion`
-> still carry none and keep their own [filler] line.]*]_
+> still carry none and keep their own [filler] line.]*
+> *[updated 2026-08-03, later the same day: the curriculum/quiz remainder is
+> also MET — see the first box's note. The backlog line's "same recipe
+> (lookup in the snapshot)" premise was WRONG for this content and the box
+> below says why.]*]_
 
-- [ ] Every `MatchupCard`, `CurriculumCard` and `QuizQuestion` carries a
+- [x] Every `MatchupCard`, `CurriculumCard` and `QuizQuestion` carries a
       `ContentProvenance`; a content test enumerates them and fails on any
       `dependsOn` ref whose id or field is absent from the committed snapshot.
       _[2026-08-03: the MatchupCard third of this box is done — all 26 cards
       declare refs and the it.each validates every one against the snapshot;
       the curriculum/quiz thirds remain open.]_
+      _[2026-08-03, later the same day: the curriculum/quiz thirds are done,
+      and NOT by the recipe the backlog assumed. No towers claim has a
+      possible `dependsOn` ref — the snapshot holds hero abilities and items
+      only; "tower", "backdoor", "glyph" and "aggro" appear nowhere in it in
+      any form — which is exactly the case the `emergent` arm and §E exist
+      for. `provenance: ContentProvenance` is required on both types (it
+      subsumes the old flat `sourceNote`); all towers content is
+      tier-`emergent`, keyed to `docs/protocols/tower-aggro.md` with
+      `recheckAfterPatches: 4`; `provenancedCurriculum()` mirrors
+      `provenancedMatchupCards()`; and the integration test additionally
+      asserts the named protocol document exists on disk — for an emergent
+      claim the written procedure IS the observable.]_
 - [ ] `pnpm mechanics:snapshot` run twice in a row produces an empty diff both
       times, and prints its vendor-call count as `report:candidates` does.
 - [ ] **Mutation check:** altering `damage_per_health` in the snapshot flags
@@ -268,3 +284,12 @@ _[Reconciled 2026-08-02: the mechanism shipped, but the stability ordering
 STAYS for curriculum topics — `CurriculumCard` carries no `dependsOn` yet
 (the BACKLOG [filler] backfill), so invalidation does not actually function
 for that content type until the backfill lands.]_
+
+_[2026-08-03: the backfill landed and the stability-ordering instruction is
+LIFTED — with one honest asterisk. Invalidation now functions for curriculum
+content, but differently per tier: a future `declared` topic (a neutral-camp
+table) gets the full withhold-on-numbers machinery, while `emergent` topics
+like towers get only the keyword watch plus the `recheckAfterPatches` age
+queue — nothing can ever auto-silence them, a founder lobby run is the only
+verifier. Order new topics by teaching value, and let the churn index price
+the `declared` ones.]_

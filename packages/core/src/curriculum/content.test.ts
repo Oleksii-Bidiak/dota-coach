@@ -84,11 +84,19 @@ describe("curriculum content", () => {
   it.each(CURRICULUM_TOPICS.map((topic) => [topic.id, topic] as const))(
     "%s: everything carries provenance",
     (_id, topic) => {
-      for (const card of topic.cards) {
-        expect(card.sourceNote.trim().length).toBeGreaterThan(0);
-      }
-      for (const question of topic.questions) {
-        expect(question.sourceNote.trim().length).toBeGreaterThan(0);
+      for (const piece of [...topic.cards, ...topic.questions]) {
+        expect(piece.provenance.sourceNote.trim().length).toBeGreaterThan(0);
+        // The non-empty tuples are statically enforced for literals; the
+        // runtime sweep guards against the type ever loosening — same
+        // posture as the matchup-card dependsOn sweep.
+        if (piece.provenance.tier === "emergent") {
+          expect(piece.provenance.topics.length).toBeGreaterThan(0);
+          expect(
+            piece.provenance.verifiedBy.protocol.trim().length,
+          ).toBeGreaterThan(0);
+        } else {
+          expect(piece.provenance.dependsOn.length).toBeGreaterThan(0);
+        }
       }
     },
   );

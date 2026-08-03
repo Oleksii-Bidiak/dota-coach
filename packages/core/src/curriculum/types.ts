@@ -1,3 +1,4 @@
+import type { ContentProvenance } from "../mechanics/types";
 import type { Locale } from "../i18n/locale";
 
 /**
@@ -19,8 +20,15 @@ export interface CurriculumCard {
   title: LocalizedText;
   /** The mechanism, in prose. Stable rules only — no patch-volatile numbers. */
   body: LocalizedText;
-  /** Reviewer-facing provenance + the patch checked. Never shown to a user. */
-  sourceNote: string;
+  /**
+   * Why we believe this and how a patch can put it in doubt (SPEC-0020 §A).
+   * Carries the full union — unlike `MatchupCard`, which predates it and keeps
+   * a flat `dependsOn` + `sourceNote` that its adapter reassembles — because
+   * curriculum claims span tiers: the towers topic is engine behaviour with no
+   * feed observable (`emergent`), a future neutral-camp table would be
+   * `declared`. Reviewer-facing only; never shown to a user.
+   */
+  provenance: ContentProvenance;
 }
 
 export interface QuizOption {
@@ -40,7 +48,8 @@ export interface QuizQuestion {
    * and a quiz that only explains failures teaches the guesser nothing.
    */
   explanation: LocalizedText;
-  sourceNote: string;
+  /** Same contract as `CurriculumCard.provenance`. */
+  provenance: ContentProvenance;
 }
 
 /**
