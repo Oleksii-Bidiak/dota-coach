@@ -202,3 +202,16 @@ own ADR + spec after a GO.
 
 The verdict lands here when the probe closes (the numbers live in
 SPEC-0033's report sections).
+
+**Stage 0 measured (2026-08-04):** the `.dem` retention window is **longer
+than 14 days and shorter than 57** (HTTP 200 at 1d and 14d, 502 at 57d) —
+the «roughly two weeks» in this ADR's body is hereby corrected by
+measurement. Salts are minted on demand via OpenDota `POST /request/{id}`
+(2 calls + queue latency; every passive field on both vendors is dead, and
+OpenDota's `/api/replays` endpoint no longer exists). GC data outlives the
+replay file, so old matches can regain a salt but never the `.dem`. Fresh
+replays now arrive **zstd**-compressed under the `.dem.bz2` URL (14d ones
+still bzip2). Sizing: ≈56 MB compressed per match ⇒ ≈5.2 GB/month at the
+founder's rate — ~100× the playback figure above; the `.dem` is a transient
+artifact, not a stored corpus. Full tables: SPEC-0033 «Probe report —
+Stage 0».

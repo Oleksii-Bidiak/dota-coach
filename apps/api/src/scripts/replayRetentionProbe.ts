@@ -9,6 +9,12 @@
  *  1. WHERE a replay salt/cluster comes from (H2) — STRATZ introspected first,
  *     OpenDota `/replays` as the batched fallback; every source lands in the
  *     salt-source table with its cost and the ages it worked at.
+ *     MEASURED 2026-08-04: both passive routes are dead (STRATZ serves
+ *     `replaySalt: null`; `/api/replays` is removed, 404). The working route
+ *     is `POST /request/{id}` → `GET /api/matches/{id}` (2 calls + queue) —
+ *     kept OUT of this script on purpose: at 2 calls/match a full matrix
+ *     busts the ≤15-call AC, so request-route lookups were spent by hand on
+ *     three ages. See SPEC-0033 «Probe report — Stage 0».
  *  2. WHETHER Valve still serves the .dem at a given age (H1/H3) — one download
  *     attempt per match across ~6 age buckets. A 404 is DATA (a retention
  *     point), never a retry loop.

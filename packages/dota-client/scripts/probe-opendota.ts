@@ -265,8 +265,11 @@ async function main(): Promise<void> {
     console.log("\n— can a match be parsed ON REQUEST, and does AGE decide? —");
     // The A/B that settles SPEC-0015. od_data reported has_parsed:false
     // everywhere, but has_gcdata:true only on the FRESH pro match and false on
-    // our July one. Valve keeps replays for a couple of weeks, so the
-    // hypothesis is that old matches can never be parsed — which would make
+    // our July one. Valve retires replay FILES somewhere in the 15–56 day
+    // band (measured, SPEC-0033 Stage 0 2026-08-04 — the old "couple of
+    // weeks" guess was wrong in the short direction), while GC data (the
+    // salt) outlives the file. So the surviving hypothesis is narrower:
+    // old matches can regain a salt but never the .dem — which would make
     // backfilling the 2398-match corpus impossible rather than merely
     // expensive, and would mean no tier-2 detector can ever be validated
     // against the frozen eval cases. Same request against both ages answers it.
