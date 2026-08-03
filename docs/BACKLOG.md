@@ -56,7 +56,11 @@ batch-3 content and the towers topic's two flagged claims.
 - [ ] **M3 demo-lobby questions (2 queued; custom-game lab trigger is ~5,
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic. (The Reaper's Scythe dispute is NOT here — `6eeefb7` closed it
-      from Valve's own datafeed, M2, in the founder's favour.)
+      from Valve's own datafeed, M2, in the founder's favour.) _2026-08-03:
+      the lobby procedure for both is now WRITTEN — take
+      `docs/protocols/tower-aggro.md` (disputed section А/Б) into the
+      sitting; a run also stamps the whole topic's first real
+      `verifiedBy.onPatch`._
 - [x] **`MIN_WINRATE_GAP` decision — DECIDED 2026-07-30, in-chat:** the
       founder chose **(a) the player's own shuffled distribution as the
       null** — best/worst windows are shown only when the real gap beats the
@@ -210,12 +214,10 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       per ability is re-runnable via `pnpm mechanics:volatility`.
 - [x] **[filler] Extract the shared `stopOrThrow` run-stop helper — SHIPPED
       2026-08-03** (`66955f2`), see the Done entry.
-- [ ] **[filler] Backfill `dependsOn` on `CurriculumCard` and `QuizQuestion`**
-      (SPEC-0020 §A remainder): the MatchupCard half SHIPPED 2026-08-03
-      (`1c14b4b`, see Done) — all 26 cards declare refs and the field is
-      required. Curriculum and quiz content still carry no provenance at
-      all; same recipe (lookup in `data/mechanics-snapshot.json`, then make
-      the field required).
+- [x] **[filler] Backfill provenance on `CurriculumCard` and `QuizQuestion` —
+      SHIPPED 2026-08-03** (`0334a81`), see the Done entry. The line's "same
+      recipe (snapshot lookup)" premise was wrong for this content — it went
+      emergent-tier, and the Done entry says why.
 - [x] **[wave 12] Report engages the player's story — cheap half SHIPPED
       2026-08-01 (SPEC-0018)**, see the Done entry. The expensive half —
       detectors that confirm/refute the player's claims with numbers —
@@ -277,11 +279,11 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       events and wave state are tier-3 and do not exist without a replay
       parser — so as focuses they could only ever be silent, while as topics
       they need nothing but writing.
-      **Order them by patch stability, not by perceived value** — SPEC-0020's
-      invalidation mechanism shipped 2026-07-30 but does not yet FUNCTION for
-      curriculum content (`CurriculumCard` carries no `dependsOn` — the
-      [filler] backfill above), so map knowledge (rune and
-      spawn timings) rots fastest and neutral-creep tables next. The seed
+      ~~**Order them by patch stability, not by perceived value**~~
+      _[lifted 2026-08-03, `0334a81`: invalidation now functions for
+      curriculum content — order by teaching value; the churn index prices
+      `declared` topics and the `recheckAfterPatches` age rule covers
+      `emergent` ones, which nothing can auto-silence.]_ The seed
       topic was founder-reviewed on 2026-07-29 (facts confirmed, patch
       `7.41d` recorded); what is left from it: **two tower-aggro claims
       nobody could confirm** — whether the aggro radius is smaller than the
@@ -308,7 +310,31 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
-- [x] **`dependsOn` backfill on the 17 seed matchup cards; field required**
+- [x] **Provenance backfill on `CurriculumCard` + `QuizQuestion` — the
+      SPEC-0020 §A remainder, closed via the emergent tier, not dependsOn**
+      (`0334a81`; SPEC-0020 §F first box closed, SPEC-0016 §D annotated) —
+      2026-08-03. The backlog's "same recipe (snapshot lookup)" premise
+      measurably failed: the mechanics snapshot holds 734 hero abilities +
+      544 items and NO towers claim has a possible ref — "tower",
+      "backdoor", "glyph", "aggro" appear in no name, no desc, none of the
+      3484 specialValues keys. That is the case ADR-0015 M3 and the
+      `emergent` arm were built for, so `provenance: ContentProvenance`
+      (full union, subsuming the old flat `sourceNote`) became required on
+      both types and all 10 towers pieces are tier-`emergent`: keyed to the
+      NEW `docs/protocols/tower-aggro.md` (the reproducible demo-lobby
+      procedure — including the two disputed M3 claims as explicit
+      falsifiers, which makes it prep for the Founder-queue sitting),
+      `onPatch: 7.41d`, `recheckAfterPatches: 4` (~quarterly at the
+      measured 16-patches/17-months feed cadence). Topics are narrow
+      phrases — bare "tower" rejected with §E's number (41 general-note
+      hits/16 patches = a queue that cries wolf). `provenancedCurriculum()`
+      mirrors the matchup adapter; the integration test now proves id
+      uniqueness across content families, that a numeric mutation can never
+      withhold emergent content, that keyword hits queue ambient-only, and
+      that every named protocol document exists on disk. The
+      stability-ordering instruction for future topics is lifted (per-tier
+      asterisk recorded in SPEC-0020). Coaching-rate untouched —
+      `packages/core/src/analysis` not modified.
       (`1c14b4b`; SPEC-0020 §F annotated) — 2026-08-03. Batch-2 convention
       applied: desc per named ability + the numeric specialValues whose
       movement would change the advice + item refs for what an action says
