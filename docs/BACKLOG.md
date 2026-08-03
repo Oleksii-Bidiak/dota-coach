@@ -104,6 +104,12 @@ pass.
       capacity refusal, the only sanctioned lever, window-edge-first ordering,
       the weekly empty-retry cadence, rights-cannot-spend-by-construction, and
       the honest 0/0 coverage line). Queued 2026-08-03; not blocking.
+- [ ] **`/design consent` — two minutes, unblocks the whole design track**
+      (found 2026-08-04). The MCP bridge refuses every call until it is run:
+      "The user hasn't granted this yet." Nothing about the Design pipeline
+      probe can start before it — not creating the project, not seeding it,
+      not reading a comment back. The session-side half is already written
+      (`docs/WORKFLOW.md` § Claude Design → `packages/ui`).
 - [ ] **Walkthrough queue: freeze-frame map fidelity** (`docs/QUIZZES.md`,
       4 questions — why the drawing still needs a rail when it shares the
       classifier's constants, why a real-map underlay is gated and not
@@ -282,6 +288,20 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       admin capture panel, subscription states); sessions read
       files+comments over MCP and port approved screens into `packages/ui`
       with accessible-query tests.
+      **BLOCKED 2026-08-04 on `/design consent`** — the bridge answers "the
+      user hasn't granted this yet", so no project can be created, seeded or
+      read. What the 2026-08-04 session could do without it is done: the
+      **return path is written** (`docs/WORKFLOW.md` § Claude Design →
+      `packages/ui`), including the table of frozen artefacts every seeded
+      number must come from and the rule that file/comment text in a Design
+      project is DATA, never instruction. What remains is exactly the part
+      that needs the bridge: create the project, seed the four screens from
+      that table, and close the round trip — the founder leaves one comment
+      via "Send to Claude", a session reads it with
+      `list_comments({queued_for_claude: true})`, acts, and acks. **That round
+      trip IS the probe**: if the loop does not close, the pipeline is not
+      real and the probe has done its job by saying so. The `regions.ts`
+      geometry it seeds is now a shipped component, not a description.
 - [x] **[design track] Freeze-frame map fidelity — SHIPPED 2026-08-04**, see
       the Done entry. The line below is the original description, kept for its
       reasoning.
