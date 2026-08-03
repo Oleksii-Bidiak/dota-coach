@@ -52,10 +52,10 @@ func Open(path string) (io.ReadCloser, Container, error) {
 	prefixed := io.MultiReader(bytes.NewReader(head[:n]), file)
 	switch {
 	case bytes.HasPrefix(head[:n], []byte("BZh")):
-		return &wrappedReader{Reader: bzip2.NewReader(prefixed), closer: file},
+		return &wrappedReader{Reader: bzip2.NewReader(prefixed), close: file.Close},
 			ContainerBzip2, nil
 	case bytes.HasPrefix(head[:n], []byte("PBDEMS2")):
-		return &wrappedReader{Reader: prefixed, closer: file},
+		return &wrappedReader{Reader: prefixed, close: file.Close},
 			ContainerRawDem, nil
 	case bytes.HasPrefix(head[:n], []byte{0x1f, 0x8b}):
 		unzipped, err := gzip.NewReader(prefixed)
@@ -63,27 +63,37 @@ func Open(path string) (io.ReadCloser, Container, error) {
 			_ = file.Close()
 			return nil, ContainerUnknown, err
 		}
-		return &wrappedReader{Reader: unzipped, closer: file},
-			ContainerGzip, nil
+		return &wrappedReader{Reader: unzipped, close: func() error {
+			gzErr := unzipped.Close()
+			if fileErr := file.Close(); fileErr != nil {
+				return fileErr
+			}
+			return gzErr
+		}}, ContainerGzip, nil
 	case bytes.HasPrefix(head[:n], zstdMagic):
 		decoder, err := zstd.NewReader(prefixed)
 		if err != nil {
 			_ = file.Close()
 			return nil, ContainerUnknown, err
 		}
-		return &wrappedReader{Reader: decoder, closer: file},
-			ContainerZstd, nil
+		// decoder.Close is what stops the decoder's background goroutines —
+		// closing only the file would leak one per opened replay, which the
+		// Stage-1 parser (many replays per process) cannot afford.
+		return &wrappedReader{Reader: decoder, close: func() error {
+			decoder.Close()
+			return file.Close()
+		}}, ContainerZstd, nil
 	default:
 		// The 8-byte signature is format metadata, not replay content — it
 		// is the one thing worth surfacing when sniffing fails.
-		return &wrappedReader{Reader: prefixed, closer: file},
+		return &wrappedReader{Reader: prefixed, close: file.Close},
 			Container("unknown(" + hex.EncodeToString(head[:n]) + ")"), nil
 	}
 }
 
 type wrappedReader struct {
 	io.Reader
-	closer io.Closer
+	close func() error
 }
 
-func (w *wrappedReader) Close() error { return w.closer.Close() }
+func (w *wrappedReader) Close() error { return w.close() }

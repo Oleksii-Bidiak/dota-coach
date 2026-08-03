@@ -53,13 +53,10 @@ import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
 
 const FOUNDER_STEAM32 = 1088267496;
 const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
-const OPENDOTA_REPLAYS_URL = "https://api.opendota.com/api/replays";
 /** SPEC-0033 AC: vendor calls across the WHOLE probe. */
 const PROBE_CALL_CAP = 15;
 /** Same pacing for vendors and Valve hosts (SPEC-0033 AC). */
 const PACE_MS = 1500;
-/** OpenDota `/replays` takes repeated match_id params; 5 per call is safe. */
-const OPENDOTA_REPLAYS_CHUNK = 5;
 /** Repo-root `data/replays/` regardless of cwd (house pattern: spaceProbe). */
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPLAYS_DIR = path.join(HERE, "../../../../data/replays");
@@ -111,10 +108,13 @@ const args = parseArgs({
 });
 const account = Number(args.values.account ?? FOUNDER_STEAM32);
 const dryRun = args.values["dry-run"] === true;
-const callCap = Math.min(
-  Number(args.values["max-calls"] ?? PROBE_CALL_CAP),
-  PROBE_CALL_CAP,
-);
+// A malformed --max-calls must fall back to the cap, never to NaN — a NaN
+// here makes every ">= callCap" check false and silently disables the one
+// guarantee this script owes SPEC-0033.
+const requestedCap = Number(args.values["max-calls"] ?? PROBE_CALL_CAP);
+const callCap = Number.isFinite(requestedCap)
+  ? Math.min(requestedCap, PROBE_CALL_CAP)
+  : PROBE_CALL_CAP;
 
 loadEnvFiles();
 const env = loadEnv();
@@ -270,36 +270,26 @@ async function fetchStratzSalt(
   };
 }
 
-/** H2, OpenDota half: `/replays` returns cluster+salt for several ids a call. */
-async function fetchOpenDotaSalts(
+/**
+ * H2, OpenDota half — MEASURED DEAD 2026-08-04: `GET /api/replays` is removed
+ * from the OpenDota API (HTTP 404 `{"error":"Not Found"}`, multi- AND
+ * single-id — a structural removal, not flakiness). A re-run must not spend
+ * budget rediscovering that, so this is a logged skip, kept as a named
+ * function so the salt-source table still carries the row. The WORKING route
+ * is active and deliberately NOT wired here: `POST /request/{id}` →
+ * `GET /api/matches/{id}` costs 2 calls + parse-queue latency per match,
+ * which busts the ≤15-call AC on a full matrix — see SPEC-0033 «Probe
+ * report — Stage 0» for the three ages it was spent on by hand.
+ */
+function fetchOpenDotaSalts(
   matchIds: number[],
-): Promise<Map<number, { cluster?: number; salt?: number }>> {
-  const found = new Map<number, { cluster?: number; salt?: number }>();
-  for (let i = 0; i < matchIds.length; i += OPENDOTA_REPLAYS_CHUNK) {
-    const chunk = matchIds.slice(i, i + OPENDOTA_REPLAYS_CHUNK);
-    const query = chunk.map((id) => `match_id=${id}`).join("&");
-    const response = await vendorFetch(
-      "opendota",
-      `${OPENDOTA_REPLAYS_URL}?${query}`,
-    );
-    if (!response.ok) {
-      console.log(`opendota /replays chunk: HTTP ${response.status}`);
-      continue;
-    }
-    const rows = (await response.json()) as {
-      match_id?: number;
-      cluster?: number;
-      replay_salt?: number;
-    }[];
-    for (const row of rows) {
-      if (row.match_id === undefined) continue;
-      found.set(row.match_id, {
-        cluster: row.cluster,
-        salt: row.replay_salt,
-      });
-    }
-  }
-  return found;
+): Map<number, { cluster?: number; salt?: number }> {
+  console.log(
+    `opendota /replays: SKIPPED — endpoint removed (measured 2026-08-04, ` +
+      `SPEC-0033 Stage 0); ${matchIds.length} matches not queried. ` +
+      `Working route: POST /request/{id} → GET /matches/{id}, 2 calls/match.`,
+  );
+  return new Map();
 }
 
 /**
@@ -406,9 +396,7 @@ try {
     }
   }
 
-  const openDotaSalts = await fetchOpenDotaSalts(
-    candidates.map((c) => c.matchId),
-  );
+  const openDotaSalts = fetchOpenDotaSalts(candidates.map((c) => c.matchId));
 
   // Prefer whichever source actually produced numbers, per match.
   const saltRows: SaltRow[] = candidates.map((candidate) => {
@@ -448,11 +436,11 @@ try {
     } |`,
   );
   const openDotaHits = saltRows.filter((r) => r.source === "opendota").length;
-  const openDotaCovered = [...openDotaSalts.values()].filter(
-    (v) => v.salt !== undefined,
-  ).length;
   console.log(
-    `| OpenDota \`/replays\` | \`replay_salt\`, \`cluster\` | ~${OPENDOTA_REPLAYS_CHUNK} matches/call | salted ${openDotaCovered}/${candidates.length} selected (used for ${openDotaHits}) |`,
+    `| OpenDota \`GET /api/replays\` | — | — | endpoint removed (404, measured 2026-08-04) — skipped, ${openDotaHits} used |`,
+  );
+  console.log(
+    `| OpenDota \`POST /request/{id}\` → \`GET /matches/{id}\` | \`replay_salt\`, \`cluster\`, \`replay_url\` | 2/match + queue | the working route — run by hand within the call cap, see SPEC-0033 Stage 0 report |`,
   );
 
   console.log("\n## Download matrix (H1/H3)\n");
@@ -469,8 +457,10 @@ try {
     (max, row) => Math.max(max, row.ageDays),
     -1,
   );
+  // Valve's measured "gone" is an HTTP 502, not a 404 (Stage 0 report) — any
+  // non-200 HTTP status counts as refused here.
   const youngestRefused = downloads
-    .filter((row) => row.status.startsWith("HTTP 4"))
+    .filter((row) => row.status.startsWith("HTTP") && row.status !== "HTTP 200")
     .reduce((min, row) => Math.min(min, row.ageDays), Infinity);
   console.log(
     `\nmeasured retention: oldest age still served = ${
