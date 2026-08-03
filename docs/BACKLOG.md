@@ -265,6 +265,20 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       for reports/progress and say so in the code; or give the period report a
       factor that actually uses the depth. Measure first with `pnpm
 period:sweep` — it runs the real `generatePeriodReport` offline.
+      _**MEASURED 2026-08-03** (sweep section C, dual-run over the founder
+      corpus): post-gate, **1 of 106 slices** reaches enrichment at all
+      (a size-30 slice; sizes 60–500: 0 of 53). For that one report the
+      enriched output differs by EXACTLY one `dataCoverage` sentence — «KP
+      measured inside the two stretches only — no history to compare them
+      against» — an artifact OF the enrichment describing its own
+      unusability; zero findings, factors or numbers moved. The between=0
+      shape (windows covering the whole history — the only one where deep
+      data can legally feed factor 5) occurred **0 times in 106 slices**.
+      Cold price of keeping it: ~26 deep calls for that one report.
+      Session recommendation: option (a) drop, recording the one-sentence
+      nuance in SPEC-0002. NOT implemented — the approved plan's
+      stop-condition («differs outside the degenerate») fired, so the
+      choice returns to the founder._
 - [ ] **[content — on founder's order] Curriculum topics — the other nine** (follow-up to SPEC-0016): the
       shell, the router and the tower-mechanics topic shipped; the remaining
       nine SKILL-CATALOG §6 topics are a CONTENT track, exactly like matchup

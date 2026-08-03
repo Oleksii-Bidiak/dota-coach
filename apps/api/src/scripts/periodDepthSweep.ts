@@ -18,7 +18,7 @@ import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { createDb } from "../db";
 import { loadEnv, loadEnvFiles } from "../env";
-import { readHistoryFacts } from "../services/history";
+import { enrichFacts, readHistoryFacts } from "../services/history";
 import { generatePeriodReport } from "../services/periodService";
 
 /**
@@ -46,6 +46,15 @@ import { generatePeriodReport } from "../services/periodService";
  * again). Historical evidence that killed the 0.15 gate: shuffled histories
  * cleared it in 99–100% of runs at every size (2026-07-29).
  *
+ * **C — enrichment yield.** For every gate-passing slice of B, the report is
+ * computed twice: pass-1 alone (no deep data) and pass-1 + cache-only window
+ * enrichment, exactly the service's two-pass shape. The BACKLOG asks whether
+ * the up-to-40 deep calls of a cold period report buy anything; the code
+ * argument says they cannot — `performanceMedian` drops any metric whose
+ * values exist only inside the windows unless the BETWEEN set is empty
+ * (`period.ts`, the factor-5 baseline guard) — and this section turns that
+ * argument into a corpus-measured count of `identical` vs `differs`.
+ *
  * ZERO vendor calls by construction, not by care: the client handed to the
  * services throws on every method. It throws a {@link DotaClientError} so a
  * deep-payload cache miss degrades that match's enrichment exactly as a vendor
@@ -54,8 +63,14 @@ import { generatePeriodReport } from "../services/periodService";
  * the analysis when it is a property of this machine's cache.
  */
 
-/** The endpoint's default sits in the middle of this; 500 is its max. */
-const SIZES = [60, 100, 200, 500];
+/**
+ * The endpoint's default sits in the middle of this; 500 is its max. 30 is
+ * `MIN_HISTORY_GAMES` — added 2026-08-03 for section C because it is the ONE
+ * size where the two 15-game windows can cover the whole slice (empty BETWEEN
+ * set), which is the only history shape where window enrichment can legally
+ * reach factor 5 at all.
+ */
+const SIZES = [30, 60, 100, 200, 500];
 
 const FOUNDER_STEAM32 = 1088267496;
 
@@ -84,6 +99,20 @@ for (const [name, value] of [
 type Outcome =
   | { kind: "report"; report: PeriodReport }
   | { kind: "error"; code: PeriodAnalysisErrorCode };
+
+/** Section C accumulator, one per size. */
+interface EnrichmentYieldRow {
+  size: number;
+  reports: number;
+  identical: number;
+  differs: number;
+  /** Gate-passing slices whose two windows cover the WHOLE slice. */
+  betweenEmpty: number;
+  /** Window matches the service's second pass would deep-fetch. */
+  selected: number;
+  hits: number;
+  misses: number;
+}
 
 function analyze(facts: MatchFacts[]): Outcome {
   try {
@@ -135,6 +164,50 @@ try {
       degradedEnrichments += 1;
     },
   };
+  /**
+   * Section C: replays the service's second pass — same window ranges, same
+   * `enrichFacts`, but cache-only (the offline client turns every miss into a
+   * degrade) — and asks whether the enriched report differs from pass-1 at
+   * all. `analyzePeriod` cannot newly throw here: the gate reads only the
+   * win/loss order, which enrichment never touches.
+   */
+  const measureEnrichment = async (
+    slice: MatchFacts[],
+    draft: PeriodReport,
+    row: EnrichmentYieldRow,
+  ): Promise<void> => {
+    row.reports += 1;
+    const ranges: [number, number][] = [
+      [draft.best.startDateTime, draft.best.endDateTime],
+      [draft.worst.startDateTime, draft.worst.endDateTime],
+    ];
+    const inWindows = (fact: MatchFacts): boolean =>
+      ranges.some(
+        ([from, to]) => fact.startDateTime >= from && fact.startDateTime <= to,
+      );
+    const selected = slice.filter(inWindows).length;
+    if (selected === slice.length) row.betweenEmpty += 1;
+    let misses = 0;
+    const enriched = await enrichFacts(
+      {
+        dotaClient: offline,
+        cache: deps.cache,
+        warn: () => {
+          misses += 1;
+        },
+      },
+      account,
+      slice,
+      inWindows,
+    );
+    row.selected += selected;
+    row.misses += misses;
+    row.hits += selected - misses;
+    const final = analyzePeriod(account, enriched);
+    if (JSON.stringify(final) === JSON.stringify(draft)) row.identical += 1;
+    else row.differs += 1;
+  };
+
   // Newest first, the order the cache and the endpoint both use.
   const history = await readHistoryFacts(
     deps,
@@ -206,6 +279,7 @@ try {
   const headerB = `${"size".padStart(4)} ${"slices".padStart(6)} ${"reports".padStart(7)} ${"no signal".padStart(9)} ${"med gap".padStart(7)}  |  ${"null med gap".padStart(12)} ${"p95 gap".padStart(7)}`;
   console.log(headerB);
   console.log("-".repeat(headerB.length));
+  const enrichmentYield: EnrichmentYieldRow[] = [];
   for (const size of SIZES) {
     const sliceCount = Math.floor(history.length / size);
     if (sliceCount === 0) {
@@ -216,11 +290,22 @@ try {
     const nullGaps: number[] = [];
     let realReports = 0;
     let noSignal = 0;
+    const yieldRow: EnrichmentYieldRow = {
+      size,
+      reports: 0,
+      identical: 0,
+      differs: 0,
+      betweenEmpty: 0,
+      selected: 0,
+      hits: 0,
+      misses: 0,
+    };
     for (let i = 0; i < sliceCount; i += 1) {
       const slice = history.slice(i * size, (i + 1) * size);
       const outcome = analyze(slice);
       if (outcome.kind === "report") {
         realReports += 1;
+        await measureEnrichment(slice, outcome.report, yieldRow);
       } else if (outcome.code === "WINDOWS_INDISTINGUISHABLE") {
         noSignal += 1;
       }
@@ -246,6 +331,35 @@ try {
         " | ",
         pp(median(nullGaps)).padStart(12),
         pp(percentile(nullGaps, 0.95)).padStart(7),
+      ].join(" "),
+    );
+    enrichmentYield.push(yieldRow);
+  }
+
+  console.log(
+    "\nC. Enrichment yield — gate-passing slices: pass-1 (summary only) vs pass-1 + cache-enriched windows",
+  );
+  console.log(
+    `   ("between=0" = the two windows cover the whole slice — the only history shape where deep`,
+  );
+  console.log(
+    `    data can reach factor 5; "win-matches" = what a cold second pass would deep-fetch)`,
+  );
+  const headerC = `${"size".padStart(4)} ${"reports".padStart(7)} ${"identical".padStart(9)} ${"differs".padStart(7)} ${"between=0".padStart(9)}  ${"win-matches".padStart(11)} ${"cache hit".padStart(9)} ${"miss".padStart(5)}`;
+  console.log(headerC);
+  console.log("-".repeat(headerC.length));
+  for (const row of enrichmentYield) {
+    console.log(
+      [
+        String(row.size).padStart(4),
+        String(row.reports).padStart(7),
+        String(row.identical).padStart(9),
+        String(row.differs).padStart(7),
+        String(row.betweenEmpty).padStart(9),
+        "",
+        String(row.selected).padStart(11),
+        String(row.hits).padStart(9),
+        String(row.misses).padStart(5),
       ].join(" "),
     );
   }
