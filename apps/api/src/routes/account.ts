@@ -1,24 +1,48 @@
 import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 
+import type { PlaybackStore } from "../corpus/playbackStore";
 import type { createDb } from "../db";
+import type { EntitlementStore } from "../entitlements/entitlementStore";
 import { deleteAccount } from "../services/accountDeletion";
+import { accountCoverage } from "../services/captureCoverage";
 import { exportAccount } from "../services/accountExport";
 
 /**
- * Self-service erasure and export (SPEC-0010, SPEC-0012, SPEC-0013). ADR-0009
- * said both wait for a verified identity; SPEC-0012 delivered one, so here
- * they are — thin wrappers over the services the CLIs have been using.
+ * Self-service erasure and export (SPEC-0010, SPEC-0012, SPEC-0013), plus the
+ * capture-coverage read (SPEC-0036). Thin wrappers over the services the CLIs
+ * have been using.
  *
  * Two gates, in order: `requireSession` proves there is a session and which
  * account it claims, `requireVerifiedSession` proves Steam vouched for that
- * claim recently. Deleting is irreversible, and a claim is not proof.
+ * claim recently. Deleting is irreversible, and a claim is not proof — but a
+ * plain read of your own coverage is neither, so it stops at the first gate.
  */
+export interface CaptureCoverageDeps {
+  playback: PlaybackStore;
+  entitlements: EntitlementStore;
+}
 export function registerAccountRoutes(
   app: FastifyInstance,
   db: ReturnType<typeof createDb>,
   requireSession: preHandlerHookHandler,
   requireVerifiedSession: preHandlerHookHandler,
+  capture?: CaptureCoverageDeps,
 ): void {
+  if (capture !== undefined) {
+    app.get(
+      "/api/account/coverage",
+      // `requireSession` ALONE, deliberately (SPEC-0036 §e): reading your own
+      // capture coverage is neither destructive nor a disclosure beyond the
+      // owner, so it does not earn the 15-minute Steam re-verification the
+      // erasure and export routes below ask for.
+      { preHandler: requireSession },
+      async (request, reply) =>
+        reply.send(
+          await accountCoverage(capture, request.sessionAccountId!, Date.now()),
+        ),
+    );
+  }
+
   app.delete(
     "/api/account",
     { preHandler: [requireSession, requireVerifiedSession] },

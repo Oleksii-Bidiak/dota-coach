@@ -8,13 +8,21 @@ import {
   type IngestRunStore,
 } from "../corpus/ingestRunStore";
 import type { SessionStore } from "../auth/sessionStore";
+import type { PlaybackStore } from "../corpus/playbackStore";
+import { BUDGET_SAFETY_FLOOR } from "../corpus/run";
+import type { EntitlementStore } from "../entitlements/entitlementStore";
 import type { EventStore } from "../events/eventStore";
 import { computeFunnel } from "../events/funnel";
+import {
+  startCaptureDrain,
+  type CaptureRequest,
+} from "../services/captureDrainService";
 import {
   startIngestRun,
   type CorpusContextFactory,
   type IngestRequest,
 } from "../services/ingestRunService";
+import { registerEntitlementRoutes } from "./entitlements";
 import { parseOr400 } from "./validation";
 
 /**
@@ -45,6 +53,17 @@ const operatorSessionSchema = z.object({
   steamAccountId: z.number().int().positive(),
 });
 
+/**
+ * The capture drain's three shapes (SPEC-0036 §e). Not a discriminated union:
+ * each arm is identified by which key is present, which is what the console's
+ * three buttons naturally send.
+ */
+const captureSchema = z.union([
+  z.object({ steamAccountId: z.number().int().positive() }),
+  z.object({ cohort: z.literal("high-mmr") }),
+  z.object({ all: z.literal(true) }),
+]);
+
 /** Recent runs shown on the page — enough to see the last few days. */
 const RECENT_RUNS = 20;
 /** Vendor-usage window on the stats endpoint, in days. */
@@ -58,6 +77,12 @@ export interface AdminDeps {
   events: EventStore;
   /** Injected so a route test cannot start a run against the real vendors. */
   createContext: CorpusContextFactory;
+  /** Who capture is promised to (SPEC-0036). */
+  entitlements: EntitlementStore;
+  /** Read-only, for the coverage column of the entitlements listing. */
+  playback: PlaybackStore;
+  /** `CAPTURE_DAILY_CALL_CAP` — capacity input and the drain's tick ceiling. */
+  captureCallCap: number;
 }
 
 export function registerAdminRoutes(
@@ -65,6 +90,19 @@ export function registerAdminRoutes(
   deps: AdminDeps,
   requireOperator: preHandlerHookHandler,
 ): void {
+  // Rights editing lives behind its own deps type, which has no context
+  // factory — see `routes/entitlements.ts`. Passing `deps` wholesale here
+  // would quietly hand those handlers the ability to spend vendor calls.
+  registerEntitlementRoutes(
+    app,
+    {
+      entitlements: deps.entitlements,
+      playback: deps.playback,
+      captureCallCap: deps.captureCallCap,
+    },
+    requireOperator,
+  );
+
   app.post(
     "/api/admin/ingest",
     { preHandler: requireOperator },
@@ -120,6 +158,61 @@ export function registerAdminRoutes(
   );
 
   app.post(
+    "/api/admin/capture",
+    { preHandler: requireOperator },
+    async (request, reply) => {
+      const body = parseOr400(captureSchema, request.body, reply);
+      if (body === undefined) return reply;
+      // Checked HERE, before the run row exists, because the drain runs
+      // detached: `createCorpusContext` would refuse the same thing, but by
+      // then the request has answered 202 and the refusal is only visible as
+      // a failed run half an hour later.
+      const stratzCap = deps.budget.caps["stratz"] ?? 0;
+      const spentToday = await deps.budget.used("stratz");
+      if (stratzCap - spentToday <= BUDGET_SAFETY_FLOOR) {
+        return reply.status(429).send({
+          error: {
+            code: "QUOTA_BUDGET",
+            message: `Only ${stratzCap - spentToday} STRATZ calls are left today and ${BUDGET_SAFETY_FLOOR} stay reserved for interactive use — no capture was started. Resume after midnight UTC.`,
+            details: { spentToday, cap: stratzCap, floor: BUDGET_SAFETY_FLOOR },
+          },
+        });
+      }
+      try {
+        const { run } = await startCaptureDrain(
+          {
+            runs: deps.runs,
+            entitlements: deps.entitlements,
+            playback: deps.playback,
+            createContext: deps.createContext,
+            maxCalls: deps.captureCallCap,
+            log: (message) => {
+              request.log.info(message);
+            },
+          },
+          body as CaptureRequest,
+        );
+        // 202, exactly like the ingest button: a full drain is up to two hours
+        // of paced sequential calls, and the run id is what an operator
+        // watches instead of a held-open connection.
+        return reply.status(202).send({ runId: run.id, run });
+      } catch (error) {
+        if (error instanceof RunInProgressError) {
+          // Shared with the ingest lock on purpose — both spend the same quota.
+          return reply.status(409).send({
+            error: {
+              code: "RUN_IN_PROGRESS",
+              message: error.message,
+              details: { activeRunId: error.activeRunId },
+            },
+          });
+        }
+        throw error;
+      }
+    },
+  );
+
+  app.post(
     "/api/admin/sessions",
     { preHandler: requireOperator },
     async (request, reply) => {
@@ -144,6 +237,9 @@ export function registerAdminRoutes(
     async () => ({
       corpus: await deps.corpus.stats(),
       usage: await deps.budget.usage(USAGE_DAYS),
+      // Additive (SPEC-0036 §e): the console's burn-down bars need a
+      // denominator, and per-vendor caps are the only honest one.
+      caps: deps.budget.caps,
       beta: computeFunnel(await deps.events.all()),
     }),
   );

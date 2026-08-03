@@ -18,9 +18,11 @@ globs: apps/api/**/*.ts
   ADR-0006 trigger fires. Caching is both a cost control and a courtesy to
   free APIs.
 - Every outgoing vendor call goes through the daily call budget
-  (`src/budget/callBudget.ts`, `STRATZ_DAILY_CALL_BUDGET`): free vendor tiers
-  can silently roll into paid ones, so calls past the cap are refused (429
-  `QUOTA_BUDGET`), never silently made. Bulk fetch loops stay sequential —
+  (`src/budget/callBudget.ts`), which takes **per-vendor caps** — build them
+  with `vendorCaps(env)` so nothing reaches `consume()` without one. Free
+  vendor tiers can silently roll into paid ones, so calls past a cap are
+  refused (429 `QUOTA_BUDGET`) and a vendor with NO configured cap is refused
+  outright — never treated as unlimited. Bulk fetch loops stay sequential —
   never burst-parallel against a shared free API.
 - Auth via bearer tokens (not cookie-only) so native clients work later.
 - Keep handlers thin: parse → call core/service → shape response. Logic lives in

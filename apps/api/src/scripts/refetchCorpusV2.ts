@@ -43,7 +43,7 @@ import {
 } from "../corpus/meteredFetch";
 import { createDb } from "../db";
 import { matches } from "../db/schema";
-import { loadEnv, loadEnvFiles } from "../env";
+import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
 
 const STRATZ_GRAPHQL_URL = "https://api.stratz.com/graphql";
 
@@ -88,7 +88,7 @@ if (!dryRun && (env.STRATZ_API_TOKEN ?? "") === "") {
 }
 
 const db = createDb(env.DATABASE_URL);
-const budget = createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET);
+const budget = createPostgresCallBudget(db, vendorCaps(env));
 
 /**
  * The ADR-0006 exception, and it lives HERE rather than on the `VendorCache`

@@ -2,7 +2,11 @@ import { DotaClientError } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { MaxCallsReachedError } from "./meteredFetch";
-import { capturePlayback, PLAYBACK_WINDOW_DAYS } from "./playbackCapture";
+import {
+  capturePlayback,
+  EMPTY_RETRY_INTERVAL_MS,
+  PLAYBACK_WINDOW_DAYS,
+} from "./playbackCapture";
 import { createMemoryPlaybackStore } from "./playbackStore";
 
 const NOW_MS = 1_753_800_000_000; // fixed clock — the window edge is relative
@@ -113,7 +117,7 @@ describe("capturePlayback", () => {
     expect(store.stored.has(101)).toBe(true);
   });
 
-  it("stops cleanly at the per-run call ceiling, keeping what it stored", async () => {
+  it("stops cleanly at the per-run call ceiling, keeping the match nearest the window edge", async () => {
     const store = createMemoryPlaybackStore([
       candidate(102, 1),
       candidate(101, 2),
@@ -129,7 +133,85 @@ describe("capturePlayback", () => {
 
     expect(summary.stoppedEarly).toBe("max-calls");
     expect(summary.captured).toBe(1);
-    expect(store.stored.has(102)).toBe(true);
+    // WINDOW-EDGE-FIRST (SPEC-0036 §c.4, reversing SPEC-0026): the run kept
+    // the OLDER match. That is the whole point — 101 would have aged out of
+    // the vendor window before the next tick and been lost forever, while 102
+    // still has ~59 days of retry runway.
+    expect(store.stored.has(101)).toBe(true);
+    expect(store.stored.has(102)).toBe(false);
+  });
+
+  it("asks about candidates oldest first", async () => {
+    const store = createMemoryPlaybackStore([
+      candidate(101, 1),
+      candidate(102, 30),
+      candidate(103, 15),
+    ]);
+    const deps = makeDeps(store, async () => populated);
+
+    await capturePlayback(deps, { cohort: COHORT });
+
+    expect(
+      deps.playbackSource.fetchMatchPlaybackRaw.mock.calls.map(
+        ([matchId]) => matchId,
+      ),
+    ).toEqual([102, 103, 101]);
+  });
+});
+
+/**
+ * The weekly retry cadence (SPEC-0036 §c.5). Load-bearing arithmetic, not
+ * politeness: the §d capacity formula prices the empty-retry pass as WEEKLY,
+ * so a daily drain without this costs ×7 what the formula says — and the
+ * number of accounts we may safely sell to is computed from that cost.
+ */
+describe("capturePlayback — empty-retry cadence", () => {
+  it("does not re-ask about a match that answered empty this week", async () => {
+    const store = createMemoryPlaybackStore([candidate(101, 1)]);
+    const deps = makeDeps(store, async () => allNull);
+    const drainRequest = {
+      cohort: COHORT,
+      retryEmptyAfterMs: EMPTY_RETRY_INTERVAL_MS,
+    };
+
+    const first = await capturePlayback(deps, drainRequest);
+    const second = await capturePlayback(deps, drainRequest);
+
+    expect(first.empty).toBe(1);
+    expect(second).toMatchObject({ empty: 0, emptySkipped: 1 });
+    // One call for the whole week, not one per daily tick.
+    expect(deps.playbackSource.fetchMatchPlaybackRaw).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries once the week has passed", async () => {
+    const store = createMemoryPlaybackStore([candidate(101, 1)]);
+    let now = NOW_MS;
+    const deps = { ...makeDeps(store, async () => allNull), now: () => now };
+    const drainRequest = {
+      cohort: COHORT,
+      retryEmptyAfterMs: EMPTY_RETRY_INTERVAL_MS,
+    };
+
+    await capturePlayback(deps, drainRequest);
+    now += EMPTY_RETRY_INTERVAL_MS + 1;
+    const later = await capturePlayback(deps, drainRequest);
+
+    expect(later.empty).toBe(1);
+    expect(deps.playbackSource.fetchMatchPlaybackRaw).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves the weekly CLI's every-run retry alone", async () => {
+    // The SPEC-0026 operator command passes no interval and keeps its old
+    // behaviour exactly: it runs weekly already, so suppressing retries would
+    // cost it a whole week for nothing.
+    const store = createMemoryPlaybackStore([candidate(101, 1)]);
+    const deps = makeDeps(store, async () => allNull);
+
+    await capturePlayback(deps, { cohort: COHORT });
+    const second = await capturePlayback(deps, { cohort: COHORT });
+
+    expect(second).toMatchObject({ empty: 1, emptySkipped: 0 });
+    expect(deps.playbackSource.fetchMatchPlaybackRaw).toHaveBeenCalledTimes(2);
   });
 
   it("only lists the requested cohort", async () => {

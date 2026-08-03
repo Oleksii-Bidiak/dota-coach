@@ -35,11 +35,23 @@ pnpm playback:capture -- --high-mmr        [--max-calls N] [--dry-run]
 
 Operator CLI — never an endpoint (SPEC-0004 precedent). Exactly one cohort
 flag per run, mirroring `corpus:ingest`. The weekly routine is two commands:
-founder account, then the high-MMR etalon (ADR-0013 clause 6).
+founder account, then the high-MMR etalon (ADR-0013 clause 6). _[amended
+2026-08-03 by SPEC-0036 §c.3: `--entitled` collapses the routine into one
+command that ingests and captures every entitled account in drain order and
+the etalon last. The single-cohort flags are unchanged and stay the surgical
+tool; "never an endpoint" is superseded only for the drain, which has a
+budget-gated admin trigger with a run row behind it.]_
 
 - **Candidates** come from the already-ingested corpus, filtered to the run's
-  cohort, with a start time inside `PLAYBACK_WINDOW_DAYS = 60` of now, newest
-  first. The window is a **measured vendor property, not a game constant**
+  cohort, with a start time inside `PLAYBACK_WINDOW_DAYS = 60` of now, ~~newest
+  first~~ **OLDEST first** _[amended 2026-08-03 by SPEC-0036 §c.4: the
+  ordering is reversed for every caller. Newest-first was reasoned from "the
+  freshest matches have the longest remaining window"; under budget pressure
+  that is the argument for the opposite. A stopped run loses its oldest
+  unreached match FOREVER — it ages out before the next pass — while a fresh
+  one keeps ~59 days of retry runway. Ordered by the payload's own
+  `startDateTime`, with match id only as a tiebreaker.]_. The window is a
+  **measured vendor property, not a game constant**
   (ADR-0013 coverage table, 2026-07-28; the boundary is patchy) — the constant
   carries that source note. Matches outside the window are never candidates:
   no call is spent on a certainly-expired match.
@@ -56,6 +68,13 @@ founder account, then the high-MMR etalon (ADR-0013 clause 6).
   absence of a row keeps the match a candidate, re-runs retry it on every
   weekly pass until it ages out of the window, which handles STRATZ's parse
   lag on fresh matches and its patchy coverage without any extra state.
+  _[amended 2026-08-03 by SPEC-0036 §c.5: still true for this CLI, and the
+  absence of a `match_playback` row is still the retry state. The DAILY drain
+  additionally suppresses a retry for one UTC week per match, recorded in
+  `playback_capture_attempts` — without it a daily tick would re-ask about
+  every never-parsing match every day and cost ×7 what the SPEC-0036 §d
+  capacity formula budgets. The weekly CLI passes no interval and is
+  unchanged.]_
 - **Errors / failure modes:** HTTP or GraphQL error on one match → log it,
   write nothing, continue with the next (one bad match must not kill a bulk
   run). Daily budget at the safety floor → refuse before the first call with

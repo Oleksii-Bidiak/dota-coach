@@ -10,6 +10,7 @@ import { accountCohort } from "../corpus/ingest";
 import type { createDb } from "../db";
 import type { StoredReportPayload } from "../reports/reportStore";
 import {
+  captureEntitlements,
   corpusLabels,
   events,
   focusSelections,
@@ -52,6 +53,7 @@ export interface AccountExport {
     matches: unknown[];
     corpusLabels: unknown[];
     ingestRuns: unknown[];
+    captureEntitlements: unknown[];
     sessions: unknown[];
   };
 }
@@ -67,6 +69,9 @@ export const EXPORT_EXCLUDED = [
   "match_playback",
   // Per-vendor daily call totals. Operational, no subject.
   "vendor_call_counters",
+  // "This match id answered empty on this date" (SPEC-0036). Keyed by match,
+  // about our vendor rather than about a person — same call as match_playback.
+  "playback_capture_attempts",
   // A nonce string Steam chose plus when we saw it. No account, by design.
   "openid_nonces",
   // Live single-use sign-in codes. Exporting one would export a credential.
@@ -82,6 +87,7 @@ export const EXPORT_INCLUDED = [
   "matches",
   "corpus_labels",
   "ingest_runs",
+  "capture_entitlements",
   "sessions",
 ] as const;
 
@@ -162,6 +168,10 @@ export async function exportAccount(
       .select()
       .from(ingestRuns)
       .where(eq(ingestRuns.cohort, cohort));
+    const entitlements = await tx
+      .select()
+      .from(captureEntitlements)
+      .where(eq(captureEntitlements.steamAccountId, steamAccountId));
     // Never the token: it is a live credential, not a record of the past.
     const sessionRows = await tx
       .select({
@@ -237,6 +247,11 @@ export async function exportAccount(
           note: "Collection runs carried out for your account.",
         },
         {
+          table: "capture_entitlements",
+          rows: entitlements.length,
+          note: "Your playback-capture subscription: which plan, until when, and when the capture last ran for you.",
+        },
+        {
           table: "sessions",
           rows: sessionRows.length,
           note: "When you signed in, and whether Steam verified it. Tokens are NOT included — a token is a live credential.",
@@ -253,6 +268,7 @@ export async function exportAccount(
         matches: projected,
         corpusLabels: labels,
         ingestRuns: runs,
+        captureEntitlements: entitlements,
         sessions: sessionRows,
       },
     };

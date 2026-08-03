@@ -4,15 +4,27 @@ import type { createDb } from "../db";
 import { vendorCallCounters } from "../db/schema";
 
 /**
+ * Daily cap per vendor, e.g. `{ stratz: 8000, opendota: 3000 }`. One scalar for
+ * both vendors was a live defect, not a tidy simplification (ADR-0012):
+ * OpenDota's free tier serves 3000/day against our STRATZ cap of 8000, so a
+ * shared number permitted spending more OpenDota calls than the vendor will
+ * answer. The counters were already per-vendor; only the limit was not.
+ */
+export type VendorCaps = Record<string, number>;
+
+/**
  * Hard daily budget for vendor API calls. Free tiers can silently roll into
  * paid ones (OpenDota does), and quota overruns are invisible until the bill —
  * so every outgoing vendor call goes through `consume`, which throws once the
  * day's cap is reached. Counters are per UTC day and reset at midnight UTC.
  */
 export interface VendorCallBudget {
+  /** The configured caps, so a console can show a burn-down denominator. */
+  readonly caps: VendorCaps;
   /**
    * Registers one call. Rejects with {@link BudgetExhaustedError} when the
-   * day's budget is already spent — the call must NOT be made.
+   * day's budget is already spent — the call must NOT be made, and with
+   * {@link UnknownVendorError} when the vendor has no configured cap.
    */
   consume(vendor: string): Promise<void>;
   /**
@@ -44,6 +56,30 @@ export class BudgetExhaustedError extends Error {
   }
 }
 
+/**
+ * A vendor nobody configured a cap for. Thrown rather than defaulted, in both
+ * adapters, before anything is counted: a typo that fell through to "no limit"
+ * would be an unlimited budget wearing a vendor name.
+ */
+export class UnknownVendorError extends Error {
+  constructor(vendor: string, known: string[]) {
+    super(
+      `No daily call budget is configured for vendor "${vendor}" (known: ${known.join(", ")}) — refusing the call rather than treating it as unlimited`,
+    );
+    this.name = "UnknownVendorError";
+  }
+}
+
+/** The cap for `vendor`, or a throw — never a default. */
+function capFor(caps: VendorCaps, vendor: string): number {
+  // Own properties only: a vendor named "toString" must not inherit a cap from
+  // Object.prototype and read as configured.
+  if (!Object.hasOwn(caps, vendor)) {
+    throw new UnknownVendorError(vendor, Object.keys(caps));
+  }
+  return caps[vendor]!;
+}
+
 const utcDay = (now: number): string =>
   new Date(now).toISOString().slice(0, 10);
 
@@ -52,16 +88,24 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** In-memory adapter — dev without Postgres and tests. */
 export function createMemoryCallBudget(
-  dailyBudget: number,
+  caps: VendorCaps,
   now: () => number = () => Date.now(),
 ): VendorCallBudget {
   const counters = new Map<string, number>();
   return {
+    caps,
+
     consume(vendor) {
+      let cap: number;
+      try {
+        cap = capFor(caps, vendor);
+      } catch (error) {
+        return Promise.reject(error as Error);
+      }
       const key = `${vendor}:${utcDay(now())}`;
       const used = counters.get(key) ?? 0;
-      if (used >= dailyBudget) {
-        return Promise.reject(new BudgetExhaustedError(vendor, dailyBudget));
+      if (used >= cap) {
+        return Promise.reject(new BudgetExhaustedError(vendor, cap));
       }
       counters.set(key, used + 1);
       return Promise.resolve();
@@ -88,11 +132,16 @@ export function createMemoryCallBudget(
 /** Postgres adapter — one atomic upsert-increment per vendor call. */
 export function createPostgresCallBudget(
   db: ReturnType<typeof createDb>,
-  dailyBudget: number,
+  caps: VendorCaps,
   now: () => number = () => Date.now(),
 ): VendorCallBudget {
   return {
+    caps,
+
     async consume(vendor) {
+      // Looked up BEFORE the upsert: an unknown vendor must not leave a
+      // counter row behind on its way to being refused.
+      const cap = capFor(caps, vendor);
       const rows = await db
         .insert(vendorCallCounters)
         .values({ vendor, day: utcDay(now()), calls: 1 })
@@ -101,8 +150,8 @@ export function createPostgresCallBudget(
           set: { calls: sql`${vendorCallCounters.calls} + 1` },
         })
         .returning({ calls: vendorCallCounters.calls });
-      if ((rows[0]?.calls ?? 0) > dailyBudget) {
-        throw new BudgetExhaustedError(vendor, dailyBudget);
+      if ((rows[0]?.calls ?? 0) > cap) {
+        throw new BudgetExhaustedError(vendor, cap);
       }
     },
 

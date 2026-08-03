@@ -28,7 +28,14 @@ import { registerAccountRoutes } from "./routes/account";
 import { registerAdminRoutes, type AdminDeps } from "./routes/admin";
 import { registerSteamAuthRoutes } from "./routes/authSteam";
 import { registerFeedbackRoutes } from "./routes/feedback";
-import type { PlaybackStore } from "./corpus/playbackStore";
+import {
+  createMemoryPlaybackStore,
+  type PlaybackStore,
+} from "./corpus/playbackStore";
+import {
+  createMemoryEntitlementStore,
+  type EntitlementStore,
+} from "./entitlements/entitlementStore";
 import { registerFreezeFrameRoutes } from "./routes/freezeFrames";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
@@ -82,11 +89,21 @@ export interface BuildAppOptions {
   /** Closed-beta event log (SPEC-0008). Omit to skip event writes (no DB). */
   events?: EventStore;
   /**
+   * Who playback capture is promised to (SPEC-0036). Omit and the coverage
+   * route answers "not entitled" for everyone, which is the truth without a
+   * database.
+   */
+  entitlements?: EntitlementStore;
+  /**
    * Operator console (SPEC-0011). BOTH must be present to register the admin
    * routes: without the secret there is nothing to check, and a deployment
    * that forgot it gets no admin surface rather than an open one.
+   *
+   * `entitlements` and `playback` are filled in from the options above — they
+   * are shared with the user-facing coverage route, and two copies would be
+   * two answers to the same question.
    */
-  admin?: Omit<AdminDeps, "events" | "sessions">;
+  admin?: Omit<AdminDeps, "events" | "sessions" | "entitlements" | "playback">;
   operatorToken?: string;
   /**
    * Steam sign-in (SPEC-0012). Without a realm the routes are not registered
@@ -125,12 +142,18 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       fetchImpl: options.steamFetch,
     });
   }
+  // Both surfaces read the same two stores, so they are resolved once. The
+  // empty fallbacks answer honestly rather than 404: no rows means nobody is
+  // entitled and nothing is captured, which is exactly true without a database.
+  const entitlements = options.entitlements ?? createMemoryEntitlementStore();
+  const coveragePlayback = options.playback ?? createMemoryPlaybackStore([]);
   if (options.db !== undefined) {
     registerAccountRoutes(
       app,
       options.db,
       requireSession,
       createRequireVerifiedSession(VERIFICATION_MAX_AGE_MS),
+      { playback: coveragePlayback, entitlements },
     );
   }
   if (
@@ -140,7 +163,13 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   ) {
     registerAdminRoutes(
       app,
-      { ...options.admin, events, sessions },
+      {
+        ...options.admin,
+        events,
+        sessions,
+        entitlements,
+        playback: coveragePlayback,
+      },
       createRequireOperator(options.operatorToken),
     );
   }

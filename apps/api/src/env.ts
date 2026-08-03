@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 
 import { z } from "zod";
 
+import type { VendorCaps } from "./budget/callBudget";
+
 /**
  * Loads .env files into process.env before parsing. `process.loadEnvFile`
  * never overrides variables that are already set, so real environment
@@ -45,6 +47,29 @@ const envSchema = z.object({
    */
   STRATZ_DAILY_CALL_BUDGET: z.coerce.number().int().positive().default(8000),
   /**
+   * Hard daily cap on outgoing OpenDota calls. 3000 is the vendor's documented
+   * free-tier limit (checked 2026-08-03) — a game constant about someone
+   * else's service, so it is named and dated rather than tuned. Purely
+   * protective: OpenDota serves match-id discovery only (ADR-0012), a handful
+   * of calls per corpus run.
+   */
+  OPENDOTA_DAILY_CALL_BUDGET: z.coerce.number().int().positive().default(3000),
+  /**
+   * The capture drain's daily timer (SPEC-0036 §c.1). Default `off`: no timer
+   * is registered at all, so a parked deploy has zero background vendor
+   * activity — the drain then runs only when an operator asks for it.
+   */
+  CAPTURE_SCHEDULER: z.enum(["off", "daily"]).default("off"),
+  /** UTC hour the daily drain fires at. 4 is off-peak for our traffic. */
+  CAPTURE_SCHEDULER_UTC_HOUR: z.coerce.number().int().min(0).max(23).default(4),
+  /**
+   * Ceiling on ONE drain tick. 1500 = `DEFAULT_RUN_CALL_CAP` (corpus/run.ts);
+   * duplicated as a literal rather than imported because that module reads
+   * this one. It is also the `A` input of the SPEC-0036 §d capacity formula —
+   * raising it raises `MAX_ENTITLED`, which is the sanctioned lever.
+   */
+  CAPTURE_DAILY_CALL_CAP: z.coerce.number().int().positive().default(1500),
+  /**
    * LLM narrative provider (ADR-0002). "none" = deterministic template
    * narrative only. "local" = OpenAI-compatible server (LM Studio/Ollama).
    * The anthropic adapter is deferred until there is API budget (SPEC-0001).
@@ -58,6 +83,18 @@ const envSchema = z.object({
 });
 
 export type Env = z.infer<typeof envSchema>;
+
+/**
+ * The per-vendor daily caps the budget is built from (ADR-0012, SPEC-0036 §b).
+ * One place assembles them so a new vendor cannot reach `consume()` without a
+ * cap — which the budget refuses outright rather than treating as unlimited.
+ */
+export function vendorCaps(env: Env): VendorCaps {
+  return {
+    stratz: env.STRATZ_DAILY_CALL_BUDGET,
+    opendota: env.OPENDOTA_DAILY_CALL_BUDGET,
+  };
+}
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const env = envSchema.parse(source);

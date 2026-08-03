@@ -10,7 +10,7 @@ import {
 } from "../budget/callBudget";
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { createDb } from "../db";
-import { loadEnv, loadEnvFiles } from "../env";
+import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
 import type { HighMmrIngestDeps } from "./highMmrIngest";
 import { createMeteredFetch, type MeteredFetch } from "./meteredFetch";
 import { createPostgresCorpusStore } from "./postgresCorpusStore";
@@ -92,8 +92,12 @@ export async function createCorpusContext(options: {
   }
 
   const db = createDb(env.DATABASE_URL);
-  const budget = createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET);
+  const budget = createPostgresCallBudget(db, vendorCaps(env));
 
+  // STRATZ-only on purpose (SPEC-0036 §b): STRATZ is the vendor interactive
+  // traffic needs, so it is the one the floor protects. The OpenDota cap is
+  // purely protective — discovery spends a handful of calls per run and never
+  // competes with a report.
   const spentToday = await budget.used("stratz");
   const headroom =
     env.STRATZ_DAILY_CALL_BUDGET - spentToday - BUDGET_SAFETY_FLOOR;

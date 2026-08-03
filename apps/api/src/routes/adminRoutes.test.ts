@@ -17,6 +17,8 @@ const OPERATOR = "op-test-1";
 const run = (overrides: Partial<IngestRun> = {}): IngestRun => ({
   id: "11111111-2222-3333-4444-555555555555",
   cohort: "public",
+  kind: "ingest",
+  summary: null,
   requested: 300,
   status: "running",
   discovered: 0,
@@ -67,8 +69,9 @@ function app(options: { runs?: IngestRunStore } = {}) {
     admin: {
       runs: options.runs ?? fakeRuns(),
       corpus: fakeCorpus(),
-      budget: createMemoryCallBudget(100),
+      budget: createMemoryCallBudget({ stratz: 100, opendota: 100 }),
       createContext: neverStarts,
+      captureCallCap: 1500,
     },
     operatorToken: OPERATOR,
     events: createMemoryEventStore(),

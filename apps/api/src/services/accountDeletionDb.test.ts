@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createDb } from "../db";
 import {
+  captureEntitlements,
   corpusLabels,
   events,
   focusSelections,
@@ -69,6 +70,14 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       focus: { text: "g", metricId: "deaths", comparator: "<=", target: 6 },
     });
     await db
+      .insert(captureEntitlements)
+      .values({
+        steamAccountId,
+        plan: "comp",
+        activeUntil: new Date("2027-01-01T00:00:00Z"),
+      })
+      .onConflictDoNothing();
+    await db
       .insert(sessions)
       .values({ token: `tok-${steamAccountId}`, steamAccountId });
   }
@@ -87,6 +96,9 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       await db
         .delete(focusSelections)
         .where(eq(focusSelections.steamAccountId, id));
+      await db
+        .delete(captureEntitlements)
+        .where(eq(captureEntitlements.steamAccountId, id));
       await db.delete(sessions).where(eq(sessions.steamAccountId, id));
     }
     await db.delete(matches).where(eq(matches.matchId, MATCH_ID));
@@ -120,6 +132,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       events: 1,
       corpusLabels: 1,
       ingestRuns: 1,
+      captureEntitlements: 1,
       authHandoff: 0,
       sessions: 1,
     });
@@ -153,6 +166,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       events: 1,
       corpusLabels: 1,
       ingestRuns: 1,
+      captureEntitlements: 1,
       authHandoff: 0,
       sessions: 1,
     });
@@ -198,6 +212,7 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       events: 0,
       corpusLabels: 0,
       ingestRuns: 0,
+      captureEntitlements: 0,
       authHandoff: 0,
       sessions: 0,
     });

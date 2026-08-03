@@ -78,6 +78,13 @@
       "when": 1785427764130,
       "tag": "0010_bumpy_kronos",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1785772362353,
+      "tag": "0011_famous_magik",
+      "breakpoints": true
     }
   ]
 }

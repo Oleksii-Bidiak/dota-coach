@@ -44,6 +44,59 @@ export const matchPlayback = pgTable("match_playback", {
 });
 
 /**
+ * When a match last answered with EMPTY playback (SPEC-0036 §c.5). Deliberately
+ * NOT a row in `match_playback`: absence there is what keeps a match a retry
+ * candidate, and writing a marker into it would end the retry forever.
+ *
+ * Load-bearing for the capacity formula, not bookkeeping: without it a daily
+ * drain would re-ask the vendor about every never-parsing match every day, and
+ * the `f·W` term of §d — a WEEKLY empty-retry pass — would be off by ×7.
+ * Keyed by match only (one public game, no personal-data column), so the GDPR
+ * manifests treat it exactly like `match_playback`.
+ */
+export const playbackCaptureAttempts = pgTable("playback_capture_attempts", {
+  matchId: bigint("match_id", { mode: "number" }).primaryKey(),
+  lastEmptyAt: timestamp("last_empty_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
+ * Who we have promised playback capture to (SPEC-0036). RIGHTS, never calls:
+ * a row says an account is entitled, and the drain is the only thing that
+ * spends anything. Entitled ⇔ `active_until > now()`; an expired row stays as
+ * history and stops counting against capacity, and revoking is a DELETE.
+ *
+ * `plan`, not `tier`, on purpose: "tier" already means the data tiers 1–3 in
+ * every ADR and rule file here, and `tier = "pro"` sitting next to "tier-3
+ * detector" is a collision a later reader pays for.
+ *
+ * Until billing exists the value is an OPERATOR ASSERTION and the console is
+ * the billing system (SPEC-0036 §a) — the table is shaped so a future Stripe
+ * webhook writes the same row.
+ */
+export const captureEntitlements = pgTable("capture_entitlements", {
+  steamAccountId: bigint("steam_account_id", { mode: "number" }).primaryKey(),
+  /** "pro" | "team" | "comp" — closed set, validated by zod at the edge. */
+  plan: text("plan").notNull(),
+  activeUntil: timestamp("active_until", { withTimezone: true }).notNull(),
+  grantedAt: timestamp("granted_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  /**
+   * When the drain last reached this account. Null = never drained, which
+   * sorts FIRST (SPEC-0036 §c.3) — a new subscriber must not queue behind
+   * everyone else on their first day. Lives here rather than being derived
+   * from run history because one drain run row covers many accounts, so
+   * `ingest_runs` cannot answer "when was account X last drained".
+   */
+  lastDrainedAt: timestamp("last_drained_at", { withTimezone: true }),
+});
+
+/**
  * Raw ranked-history summary rows, one per (player, match) — SPEC-0002. A
  * finished match's summary never changes, so first write wins; MatchFacts are
  * mapped from these rows in-process (no derived table until SQL-side
@@ -221,13 +274,23 @@ export const events = pgTable(
  *
  * No `queued` status on purpose: the insert IS the lock, so there is no window
  * where a run exists but is not holding it.
+ *
+ * SPEC-0036 gave the table a second `kind`. The lock is deliberately SHARED
+ * across kinds: an ingest and a capture drain contend for the same free-tier
+ * quota, so two locks would defeat the point of having one.
  */
 export const ingestRuns = pgTable(
   "ingest_runs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    /** "account:<steam32>" | "public" | "high-mmr". */
+    /** "account:<steam32>" | "public" | "high-mmr" | "entitled" (drain). */
     cohort: text("cohort").notNull(),
+    /**
+     * "ingest" | "capture" (SPEC-0036). Defaulted rather than backfilled: every
+     * row that predates the column was an ingest, which is what the default
+     * says about them.
+     */
+    kind: text("kind").notNull().default("ingest"),
     /** Games asked for; null in account mode, which takes the whole history. */
     requested: integer("requested"),
     /** running | done | failed | stopped */
@@ -239,6 +302,13 @@ export const ingestRuns = pgTable(
     callsSpent: integer("calls_spent").notNull().default(0),
     /** "max-calls" | "budget" | "rate-limit" — a clean stop, not a failure. */
     stoppedEarly: text("stopped_early"),
+    /**
+     * Structured outcome for runs the four scalar counters cannot describe: a
+     * capture drain touches many accounts, and SPEC-0036 §c.6 requires a
+     * stopped run to name the per-account results AND the ordered accounts it
+     * never reached. Null on ingest runs — their counters say everything.
+     */
+    summary: jsonb("summary"),
     error: text("error"),
     startedAt: timestamp("started_at", { withTimezone: true })
       .notNull()

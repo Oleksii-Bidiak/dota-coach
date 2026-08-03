@@ -4,6 +4,7 @@ import { accountCohort } from "../corpus/ingest";
 import type { createDb } from "../db";
 import {
   authHandoff,
+  captureEntitlements,
   corpusLabels,
   events,
   focusSelections,
@@ -32,6 +33,7 @@ export interface DeletionCounts {
   events: number;
   corpusLabels: number;
   ingestRuns: number;
+  captureEntitlements: number;
   authHandoff: number;
   sessions: number;
 }
@@ -64,6 +66,10 @@ export const DELETED_TABLES = [
   // as corpus_labels. Caught by the manifest test on the day the table was
   // added, which is the only reason it is here.
   "ingest_runs",
+  // What someone is subscribed to and until when (SPEC-0036) is squarely their
+  // data. Erasing the row also ends the capture promise, which is correct: an
+  // account that no longer exists must not keep costing vendor calls.
+  "capture_entitlements",
   // An unspent sign-in code carries the account it would hand over; leaving
   // one behind would also leave a usable way back into a deleted account.
   "auth_handoff",
@@ -79,6 +85,9 @@ export const RETAINED_TABLES = [
   // Same reasoning as `matches`, same key (SPEC-0026): one public game's
   // playback for all ten players, no steam_account_id column of ours.
   "match_playback",
+  // "This match id answered empty on this date" (SPEC-0036) — a fact about a
+  // public match and our vendor, keyed the same way, about nobody.
+  "playback_capture_attempts",
   "benchmarks",
   "vendor_call_counters",
 ] as const;
@@ -129,6 +138,10 @@ export async function deleteAccount(
       .select({ value: count() })
       .from(ingestRuns)
       .where(eq(ingestRuns.cohort, cohort));
+    const entitlementRows = await tx
+      .select({ value: count() })
+      .from(captureEntitlements)
+      .where(eq(captureEntitlements.steamAccountId, steamAccountId));
     const handoffRows = await tx
       .select({ value: count() })
       .from(authHandoff)
@@ -152,6 +165,9 @@ export async function deleteAccount(
       await tx.delete(corpusLabels).where(eq(corpusLabels.cohort, cohort));
       await tx.delete(ingestRuns).where(eq(ingestRuns.cohort, cohort));
       await tx
+        .delete(captureEntitlements)
+        .where(eq(captureEntitlements.steamAccountId, steamAccountId));
+      await tx
         .delete(authHandoff)
         .where(eq(authHandoff.steamAccountId, steamAccountId));
       // Last: this is also the token revocation the app has never had, and
@@ -169,6 +185,7 @@ export async function deleteAccount(
       events: eventRows[0]?.value ?? 0,
       corpusLabels: labelRows[0]?.value ?? 0,
       ingestRuns: runRows[0]?.value ?? 0,
+      captureEntitlements: entitlementRows[0]?.value ?? 0,
       authHandoff: handoffRows[0]?.value ?? 0,
       sessions: sessionRows[0]?.value ?? 0,
     } satisfies DeletionCounts;

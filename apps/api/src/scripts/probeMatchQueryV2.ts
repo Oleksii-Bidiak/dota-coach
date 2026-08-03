@@ -37,7 +37,7 @@ import {
 } from "../budget/callBudget";
 import { createDb } from "../db";
 import { corpusLabels, matches } from "../db/schema";
-import { loadEnv, loadEnvFiles } from "../env";
+import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
 
 const FOUNDER_STEAM32 = 1088267496;
 const SAMPLE_SIZE = 10;
@@ -228,7 +228,7 @@ const spend: typeof fetch =
     ? fetch
     : createBudgetedFetch(
         fetch,
-        createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET),
+        createPostgresCallBudget(db, vendorCaps(env)),
         "stratz",
       );
 

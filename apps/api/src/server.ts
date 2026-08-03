@@ -15,7 +15,9 @@ import { createCorpusContext } from "./corpus/run";
 import { createMemoryVendorCache } from "./cache/vendorCache";
 import { createPostgresVendorCache } from "./cache/postgresVendorCache";
 import { createDb } from "./db";
-import { loadEnv, loadEnvFiles, type Env } from "./env";
+import { createPostgresEntitlementStore } from "./entitlements/postgresEntitlementStore";
+import { startCaptureScheduler } from "./services/captureScheduler";
+import { loadEnv, loadEnvFiles, vendorCaps, type Env } from "./env";
 import { createPostgresEventStore } from "./events/postgresEventStore";
 import { createLocalLlmCoach } from "./llm/localLlm";
 import { createPostgresFocusStore } from "./focuses/postgresFocusStore";
@@ -27,10 +29,11 @@ function buildDeps(env: Env, db: Db | undefined): AppDeps | undefined {
   if (env.STRATZ_API_TOKEN === undefined) return undefined;
   // Every outgoing STRATZ call consumes from a hard daily budget — the
   // counter survives restarts when Postgres is around (SPEC-0002).
+  const caps = vendorCaps(env);
   const budget =
     db !== undefined
-      ? createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET)
-      : createMemoryCallBudget(env.STRATZ_DAILY_CALL_BUDGET);
+      ? createPostgresCallBudget(db, caps)
+      : createMemoryCallBudget(caps);
   return {
     dotaClient: createStratzClient(
       { stratzApiToken: env.STRATZ_API_TOKEN },
@@ -78,13 +81,16 @@ const app = buildApp({
   // The operator console needs BOTH a database (a run is a row) and the
   // secret. Missing either means the admin routes are never registered —
   // SPEC-0011 wants no admin surface rather than an unguarded one.
+  entitlements:
+    db !== undefined ? createPostgresEntitlementStore(db) : undefined,
   admin:
     db !== undefined
       ? {
           runs: createPostgresIngestRunStore(db),
           corpus: createPostgresCorpusStore(db),
-          budget: createPostgresCallBudget(db, env.STRATZ_DAILY_CALL_BUDGET),
+          budget: createPostgresCallBudget(db, vendorCaps(env)),
           createContext: createCorpusContext,
+          captureCallCap: env.CAPTURE_DAILY_CALL_CAP,
         }
       : undefined,
   operatorToken: env.OPERATOR_TOKEN,
@@ -112,6 +118,33 @@ if (env.OPERATOR_TOKEN === undefined) {
     "OPERATOR_TOKEN not set — the operator console is not registered (SPEC-0011); the CLI scripts still work",
   );
 }
+// The capture drain's daily timer (SPEC-0036 §c.1). Registered only when the
+// operator asked for it AND there is a database to hold the run lock —
+// default `off` means literally no timer exists, which is the parked-deploy
+// safety: no background vendor call can happen by accident.
+if (env.CAPTURE_SCHEDULER === "daily" && db !== undefined) {
+  startCaptureScheduler(
+    {
+      runs: createPostgresIngestRunStore(db),
+      entitlements: createPostgresEntitlementStore(db),
+      playback: createPostgresPlaybackStore(db),
+      createContext: createCorpusContext,
+      maxCalls: env.CAPTURE_DAILY_CALL_CAP,
+      log: (message) => {
+        app.log.info(message);
+      },
+    },
+    { utcHour: env.CAPTURE_SCHEDULER_UTC_HOUR },
+  );
+  app.log.info(
+    `capture drain scheduled daily at ${env.CAPTURE_SCHEDULER_UTC_HOUR}:00 UTC, up to ${env.CAPTURE_DAILY_CALL_CAP} calls per tick`,
+  );
+} else if (env.CAPTURE_SCHEDULER === "daily") {
+  app.log.warn(
+    "CAPTURE_SCHEDULER=daily but DATABASE_URL is not set — the drain's lock is a row, so no timer was registered",
+  );
+}
+
 if (deps !== undefined && deps.llm === undefined) {
   app.log.info(
     "LLM_PROVIDER=none — narratives use the deterministic template (set LLM_PROVIDER=local + LLM_MODEL for LLM phrasing)",

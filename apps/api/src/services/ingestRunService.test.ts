@@ -11,6 +11,8 @@ import {
 const run: IngestRun = {
   id: "run-1",
   cohort: "public",
+  kind: "ingest",
+  summary: null,
   requested: 300,
   status: "running",
   discovered: 0,

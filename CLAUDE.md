@@ -90,10 +90,15 @@ pnpm corpus:ingest -- --high-mmr --count N    # Immortal etalon (STRATZ ladder)
                           # dev-corpus ingest (SPEC-0004) — operator CLI, never an
                           # endpoint: sequential, budgeted, resumable
 pnpm corpus:stats         # corpus size per cohort + recent vendor-call usage
+pnpm playback:capture -- --entitled            # the whole weekly routine, once
 pnpm playback:capture -- --account <steam32> | --high-mmr [--max-calls N] [--dry-run]
                           # tier-3 playback capture (SPEC-0026) — run WEEKLY
                           # after corpus:ingest; the vendor window is ~2 months
-                          # and backfill is impossible (ADR-0013)
+                          # and backfill is impossible (ADR-0013). --entitled
+                          # (SPEC-0036) ingests AND captures every subscribed
+                          # account in drain order, etalon last; oldest matches
+                          # first, because those are the ones a stopped run
+                          # loses forever
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —

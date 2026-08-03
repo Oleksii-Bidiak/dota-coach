@@ -22,7 +22,7 @@ describe.skipIf(databaseUrl === undefined)(
     const db = createDb(databaseUrl!);
     const VENDOR = "test-vendor";
     const NOON = Date.UTC(2026, 6, 14, 12, 0, 0);
-    const budget = createPostgresCallBudget(db, 3, () => NOON);
+    const budget = createPostgresCallBudget(db, { [VENDOR]: 3 }, () => NOON);
 
     const clean = async (): Promise<void> => {
       await db

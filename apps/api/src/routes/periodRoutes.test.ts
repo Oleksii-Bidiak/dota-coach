@@ -272,7 +272,7 @@ describe("POST /api/period-reports", () => {
 
 describe("vendor call budget", () => {
   it("refuses calls past the daily cap and counts retries too", async () => {
-    const budget = createMemoryCallBudget(2);
+    const budget = createMemoryCallBudget({ stratz: 2 });
     const inner = vi.fn(async () => new Response("{}", { status: 200 }));
     const budgeted = createBudgetedFetch(
       inner as unknown as typeof fetch,
@@ -290,7 +290,7 @@ describe("vendor call budget", () => {
 
   it("resets the counter on the next UTC day", async () => {
     let now = Date.UTC(2026, 6, 4, 23, 59);
-    const budget = createMemoryCallBudget(1, () => now);
+    const budget = createMemoryCallBudget({ stratz: 1 }, () => now);
     await budget.consume("stratz");
     await expect(budget.consume("stratz")).rejects.toBeInstanceOf(
       BudgetExhaustedError,

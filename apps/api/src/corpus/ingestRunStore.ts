@@ -12,9 +12,17 @@ import type { CorpusRunSummary } from "./ingest";
 
 export type RunStatus = "running" | "done" | "failed" | "stopped";
 
+/**
+ * What the run was doing. The two kinds share this table AND its lock on
+ * purpose (SPEC-0036 §c.1): they contend for the same free-tier quota, so a
+ * second lock would defeat the one that exists.
+ */
+export type RunKind = "ingest" | "capture";
+
 export interface IngestRun {
   id: string;
   cohort: string;
+  kind: RunKind;
   requested: number | null;
   status: RunStatus;
   discovered: number;
@@ -23,6 +31,8 @@ export interface IngestRun {
   skipped: number;
   callsSpent: number;
   stoppedEarly: string | null;
+  /** Structured outcome a capture drain needs; null on ingest runs. */
+  summary: unknown;
   error: string | null;
   startedAt: Date;
   heartbeatAt: Date;
@@ -49,7 +59,11 @@ export const STALE_AFTER_MS = 5 * 60 * 1000;
 
 export interface IngestRunStore {
   /** Inserts a `running` row, or throws {@link RunInProgressError}. */
-  start(cohort: string, requested: number | undefined): Promise<IngestRun>;
+  start(
+    cohort: string,
+    requested: number | undefined,
+    kind?: RunKind,
+  ): Promise<IngestRun>;
   /** Advances counters and the heartbeat mid-run; a no-op for a finished run. */
   heartbeat(runId: string, progress: Partial<CorpusRunSummary>): Promise<void>;
   finish(
@@ -58,6 +72,8 @@ export interface IngestRunStore {
       status: Exclude<RunStatus, "running">;
       summary?: CorpusRunSummary;
       callsSpent?: number;
+      /** Structured detail the four counters cannot hold (a capture drain). */
+      detail?: unknown;
       error?: string;
     },
   ): Promise<void>;
@@ -89,13 +105,14 @@ export function createPostgresIngestRunStore(
   now: () => number = () => Date.now(),
 ): IngestRunStore {
   const store: IngestRunStore = {
-    async start(cohort, requested) {
+    async start(cohort, requested, kind = "ingest") {
       await store.sweepStale();
       try {
         const rows = await db
           .insert(ingestRuns)
           .values({
             cohort,
+            kind,
             requested: requested ?? null,
             status: "running",
             // Written from the injected clock rather than left to the column
@@ -162,6 +179,7 @@ export function createPostgresIngestRunStore(
           ...(outcome.callsSpent === undefined
             ? {}
             : { callsSpent: outcome.callsSpent }),
+          ...(outcome.detail === undefined ? {} : { summary: outcome.detail }),
           error: outcome.error ?? null,
           heartbeatAt: new Date(now()),
           finishedAt: new Date(now()),
