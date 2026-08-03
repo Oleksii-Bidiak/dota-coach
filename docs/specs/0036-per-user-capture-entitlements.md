@@ -1,8 +1,11 @@
 # Spec: Per-user playback capture + entitlements
 
-- **Status:** draft — direction fixed at the 2026-08-03 sitting close
-  (BACKLOG «UI/UX + productization track»); four in-session founder decisions
-  recorded below (D-1…D-4); awaiting founder read → approved
+- **Status:** **implemented 2026-08-03** — approved by the founder's
+  instruction to implement it as written; direction fixed at the 2026-08-03
+  sitting close (BACKLOG «UI/UX + productization track»); four in-session
+  founder decisions recorded below (D-1…D-4). Three implementation deviations
+  are recorded inline as `_[implemented as: …]_`; nothing in the contract
+  moved.
 - **Owner:** Oleksii
 - **Related:** ADR-0013 (perishability; this spec fires the clause-2 deferral
   trigger «deploy / first external users»), ADR-0012 (the per-vendor budget
@@ -85,6 +88,14 @@ capture_entitlements
   granted_at        timestamptz  not null default now()
   updated_at        timestamptz  not null default now()
 ```
+
+_[implemented as: one extra nullable column, `last_drained_at timestamptz`.
+Two things this spec REQUIRES have no other source: §c.3's least-recently-
+drained ordering and §e's `lastCaptureAt` per entitlement. Both were written
+as "read from run history", but one drain run row spans many accounts, so
+`ingest_runs` cannot answer "when was account X last drained" at all. Null =
+never drained and sorts first. A renewal deliberately does NOT reset it —
+otherwise a renewal would send the account back to the head of the queue.]_
 
 - The column is **`plan`, not `tier`** — a deliberate naming deviation from
   the sitting's word: «tier» already means data tiers 1–3 across every ADR
@@ -182,12 +193,26 @@ The drain algorithm — transcribe, do not redesign:
    last empty attempt is < 7 days old; where the attempt timestamp lives is
    the implementer's choice, but it must not be a row in `match_playback` —
    absence of a row stays the retry state.)
+   _[implemented as: a second small table in the same migration,
+   `playback_capture_attempts (match_id PK, last_empty_at)`. Keyed by match
+   only, like `match_playback`, so the GDPR manifests classify it identically
+   (retained, not exported). `capturePlayback` RECORDS an empty answer on every
+   trigger but only SUPPRESSES a retry when given `retryEmptyAfterMs` — so the
+   weekly SPEC-0026 CLI keeps its retry-every-run behaviour exactly, and only
+   the daily drain is throttled. The capture summary gained an `emptySkipped`
+   count: a drain that skipped everything must not read as a drain that found
+   nothing.]_
 6. **Stops — visible, never silent:** `BudgetExhaustedError` or the run
    ceiling finishes the run row with `status: "stopped"`,
    `stoppedEarly: "budget" | "max-calls"`, and a summary listing per-account
    results **plus the ordered list of entitled accounts not reached**. A
    per-match vendor error keeps SPEC-0026 semantics: log, write nothing,
    continue.
+   _[implemented as: `ingest_runs` gained a nullable `summary jsonb` column in
+   the same migration. The row's four scalar counters describe the CAPTURE
+   half (what the console's existing run line reads); the per-account
+   breakdown, the ingest half and `notReached` live in the jsonb, where they
+   cannot be mistaken for capture numbers. Ingest runs leave it null.]_
 
 ### d) Capacity — the sizing invariant
 
@@ -272,41 +297,81 @@ the founder asks whether external users actually look at their coverage.
 
 ## Acceptance criteria (testable)
 
-- [ ] Given `MAX_ENTITLED` computed as N with N entitled rows, when the
+Every box below names the test that closes it, so a later reader can check the
+claim rather than trust it.
+
+- [x] Given `MAX_ENTITLED` computed as N with N entitled rows, when the
       operator PUTs a new account, then 422 `CAPACITY_EXCEEDED` with
       `{ granted, max }` and no row is written.
-- [ ] Given an existing entitlement row, when the operator PUTs the same
+      — `routes/entitlementRoutes.test.ts` "refuses a NEW account past
+      capacity, and writes nothing" (run at a cap that yields exactly one seat).
+- [x] Given an existing entitlement row, when the operator PUTs the same
       account (renewal), then the row updates regardless of capacity.
-- [ ] Given entitlement routes wired with a `CorpusContextFactory` that
+      — same file, "lets a renewal through a full table"; the Postgres SET
+      clause is pinned separately in
+      `entitlements/postgresEntitlementStore.test.ts`.
+- [x] Given entitlement routes wired with a `CorpusContextFactory` that
       throws on invocation, all entitlement CRUD requests succeed — proving
       rights-edits cannot spend vendor calls by construction.
-- [ ] Given entitled accounts across plans, the drain order is
+      — same file, "edits rights with a context factory that throws on sight".
+      Structural, not incidental: `EntitlementDeps` in `routes/entitlements.ts`
+      has no context factory to hold.
+- [x] Given entitled accounts across plans, the drain order is
       deterministic: paying plans before `comp`, least-recently-drained
       first within a band, matches ascending `startDateTime` within an
       account, `high-mmr` last.
-- [ ] Given the budget exhausts mid-drain, the run row finishes
+      — `entitlements/entitlementStore.test.ts` (four `drainOrder` cases),
+      `services/captureDrainService.test.ts` "puts the etalon last",
+      `corpus/playbackCapture.test.ts` "asks about candidates oldest first",
+      and `corpus/postgresPlaybackStore.test.ts` "orders candidates
+      window-edge-first, by start time and not by id".
+- [x] Given the budget exhausts mid-drain, the run row finishes
       `status: "stopped"`, `stoppedEarly: "budget"`, and the summary names
       the ordered entitled accounts not reached.
-- [ ] Given an empty capture attempt this UTC week, the next daily tick
+      — `services/captureDrainService.test.ts` "stops on a budget refusal and
+      names who was not reached, in order" (+ the max-calls twin).
+- [x] Given an empty capture attempt this UTC week, the next daily tick
       skips that match; the next weekly pass retries it (and the match
       still ages out of the window as in SPEC-0026).
-- [ ] Given the STRATZ budget at the safety floor, `POST /api/admin/capture`
+      — `corpus/playbackCapture.test.ts` "empty-retry cadence" (three cases,
+      including that the weekly CLI is unaffected) and
+      `corpus/postgresPlaybackStore.test.ts` "remembers an empty answer".
+- [x] Given the STRATZ budget at the safety floor, `POST /api/admin/capture`
       refuses 429 `QUOTA_BUDGET` before the first vendor call.
-- [ ] Given a running drain (or ingest), a second `POST /api/admin/capture`
+      — `routes/captureRoutes.test.ts` "refuses 429 at the interactive floor,
+      before a run row exists" (asserts `runs.start` was never called).
+- [x] Given a running drain (or ingest), a second `POST /api/admin/capture`
       answers 409 `RUN_IN_PROGRESS` — single-flight shared across `kind`.
-- [ ] Given `caps = { stratz: 8000, opendota: 3000 }`,
+      — same file, "answers 409 when an ingest already holds the shared lock".
+- [x] Given `caps = { stratz: 8000, opendota: 3000 }`,
       `consume("opendota")` refuses at 3000 while `used("stratz") < 8000` —
       and a mutation check reverting to a shared scalar fails this.
-- [ ] Given `consume("unknown-vendor")`, the call throws — it never
+      — `budget/callBudget.test.ts` "per-vendor caps" ("exhausts the cheaper
+      vendor while the dearer one still has room").
+- [x] Given `consume("unknown-vendor")`, the call throws — it never
       consumes and never passes.
-- [ ] Given an account with zero in-window ingested matches,
+      — same block, plus a prototype-pollution case: a vendor named
+      `toString` must not inherit a cap.
+- [x] Given an account with zero in-window ingested matches,
       `GET /api/account/coverage` returns the `no-data` shape — never a
       percentage.
-- [ ] Given `CAPTURE_SCHEDULER` unset or `off`, no timer is registered and
+      — `routes/coverageRoutes.test.ts` (seven cases, incl. the expired-plan
+      and out-of-window ones); the same rule at the admin listing is in
+      `routes/entitlementRoutes.test.ts`, and in the UI in
+      `AdminConsole.test.tsx` / `AccountPanel.test.tsx`.
+- [x] Given `CAPTURE_SCHEDULER` unset or `off`, no timer is registered and
       no background vendor call can occur.
-- [ ] The GDPR manifest tests pass with `capture_entitlements` in
+      — `env.test.ts` pins the `off` default and that a typo is rejected
+      rather than read as "on"; `services/captureScheduler.test.ts` pins the
+      fire-once-per-UTC-day decision. _[the `if` that registers the timer
+      lives in `server.ts`, the composition root, which has no test in this
+      repo — that gap is unchanged by this spec.]_
+- [x] The GDPR manifest tests pass with `capture_entitlements` in
       `DELETED_TABLES` and in the export; `pnpm gdpr:delete` removes the
       row, `pnpm gdpr:export` includes it.
+      — `services/accountDeletion.test.ts` (manifest vs live schema),
+      `services/accountDeletionDb.test.ts` now SEEDS an entitlement row and
+      asserts it is deleted, `services/accountExport.test.ts`.
 
 ## Fair-play check
 
@@ -328,7 +393,11 @@ reads, no input automation, no game-file modification.
 - **Env:** `OPENDOTA_DAILY_CALL_BUDGET` (3000), `CAPTURE_SCHEDULER` (off),
   `CAPTURE_SCHEDULER_UTC_HOUR` (4), `CAPTURE_DAILY_CALL_CAP` (1500) — all
   added to `.env.example` by hand (it is gitignored-adjacent; the SPEC-0011
-  lesson).
+  lesson). _[implemented as: every default lives in `env.ts` with its source
+  note and is pinned by `env.test.ts`, so a `.env` that names none of them
+  behaves exactly as specified. The `.env.example` edit is founder homework —
+  the implementing session's tooling cannot write that path. Documented in
+  RUNBOOK §1b instead, as a table.]_
 - **Code touched:** `apps/api/src/budget/callBudget.ts` (caps signature),
   `corpus/run.ts` + `app.ts` (wiring), new
   `services/captureDrainService.ts` cloning `ingestRunService.ts`,

@@ -100,6 +100,16 @@ pass.
       in the mapper) did NOT stick — explained a second time from a
       different angle; third check at the next sitting decides whether it
       is «lives in the file» knowledge.
+- [ ] **Walkthrough queue: SPEC-0036** (`docs/QUIZZES.md`, 6 questions —
+      capacity refusal, the only sanctioned lever, window-edge-first ordering,
+      the weekly empty-retry cadence, rights-cannot-spend-by-construction, and
+      the honest 0/0 coverage line). Queued 2026-08-03; not blocking.
+- [ ] **`.env.example` — four SPEC-0036 vars, by hand** (the implementing
+      session's tooling cannot write that path):
+      `OPENDOTA_DAILY_CALL_BUDGET=3000`, `CAPTURE_DAILY_CALL_CAP=1500`,
+      `CAPTURE_SCHEDULER=off`, `CAPTURE_SCHEDULER_UTC_HOUR=4`. Every default
+      already lives in `env.ts` and is test-pinned, so nothing breaks without
+      them — this is documentation for the next reader. Table in RUNBOOK §1b.
 - [ ] **GO-TO-MARKET §§2–8 founder pass** (queued by the 2026-08-02 docs
       audit): the doc got a dated reality-check preamble and inline factual
       fixes (beta trigger superseded, Redis→Postgres, honest value prop,
@@ -240,7 +250,10 @@ parallel via Claude Design (the MCP bridge to Design exists in sessions —
 projects, files, previews, comments), where he intends to prototype feature
 ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
 
-- [ ] **[waits on: founder read → approved] Per-user playback capture +
+- [x] **Per-user playback capture + entitlements — SHIPPED 2026-08-03**
+      (SPEC-0036), see the Done entry. The line below is the original
+      pre-implementation description, kept for its reasoning.
+- [x] **[was: waits on founder read → approved] Per-user playback capture +
       entitlements — SPEC-0036 WRITTEN 2026-08-03**
       (`docs/specs/0036-per-user-capture-entitlements.md`, drafted this
       week on Fable as the sitting ordered). The sitting-close direction
@@ -444,6 +457,60 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **SPEC-0036 — per-user playback capture + entitlements** — 2026-08-03,
+      the first piece of the productization track and the first thing in this
+      repo that can promise a stranger something. **The founder's invariant is
+      implemented as a refusal**: capacity is computed FROM the measured budget
+      (`2·M + f·W ≈ 74` calls/account/week, ×2 safety, ÷ a 1500-call day =
+      **70 accounts**) and a 71st grant answers **422 `CAPACITY_EXCEEDED`
+      writing no row — because an uncaptured match is permanently lost data for
+      that customer, not a refund case (ADR-0013). There is no override; the
+      only lever is `CAPTURE_DAILY_CALL_CAP`, which moves what we can actually
+      deliver.
+      **The ADR-0012 defect is closed in the same wave**: the budget takes
+      per-vendor caps (`{ stratz: 8000, opendota: 3000 }`), and a vendor with no
+      configured cap is REFUSED rather than treated as unlimited — a typo can
+      no longer become an infinite budget. The 500-call interactive floor stays
+      STRATZ-only, on purpose.
+      One migration (`0011`): `capture_entitlements`,
+      `playback_capture_attempts`, `ingest_runs.kind` + `.summary`. Three
+      recorded deviations, all forced by the spec's own acceptance criteria and
+      logged inline as `_[implemented as: …]_`: `last_drained_at` on the
+      entitlement (one drain row spans many accounts, so run history cannot say
+      when account X was last drained), `ingest_runs.summary jsonb` (four
+      scalars cannot name the per-account results §c.6 demands), and the
+      attempts table for the weekly empty-retry cadence.
+      **Two behaviour reversals worth remembering.** Capture candidates now go
+      **oldest first** (SPEC-0026 amended): under budget pressure the match at
+      the window edge is the one a stopped run loses forever, while a fresh one
+      keeps ~59 days of runway — the asymmetry IS the argument. And an empty
+      answer is retried at most once per UTC week on the daily drain; without
+      that the `f·W` term is off by ×7 and capacity would be 17, not 70 (pinned
+      by a test that asserts the relationship, not the constant).
+      Drain = ingest + capture per account (D-1), paying plans first,
+      never-drained first, etalon always last (D-3); a stop names the accounts
+      it never reached, in order. Three triggers, one code path: the
+      env-gated daily timer (**default `off`** — a parked deploy registers no
+      timer at all), `POST /api/admin/capture`, and
+      `pnpm playback:capture -- --entitled`, which collapses the whole weekly
+      ritual into one command. Rights editing cannot spend a vendor call **by
+      construction** — `EntitlementDeps` has no context factory to hold, proven
+      by a test that wires one which explodes on sight.
+      Console gained «Захоплення playback» (subscriptions, coverage,
+      capacity strip, per-vendor burn-down, budget-gated buttons with a visible
+      reason); the signed-in player gets one honest coverage line in three
+      states — and **0 of 0 renders as «немає даних», never 100%**, asserted at
+      every layer. GDPR: `capture_entitlements` erased and exported,
+      `playback_capture_attempts` retained-with-a-reason like `match_playback`.
+      Free tier stays absent by decision (D-2), so nothing is promised silently.
+      Gates: lint + typecheck green, **1177 tests pass** (api 339, web 129);
+      `pnpm eval` NOT run and not needed — the report pipeline and prompts are
+      untouched. **Coaching-rate untouched at 23.4% (372/1591), §1 10.0%**:
+      `packages/core/src/analysis` was not modified in this wave — the floor
+      moves on teaching sources, and this ships plumbing that keeps the tier-3
+      data arriving. Founder homework: add the four env vars to `.env.example`
+      by hand (RUNBOOK §1b has the table); walkthrough queued in
+      `docs/QUIZZES.md`.
 - [x] **Golden case 13 — `macro.vision-gap` finally has a frozen exerciser**
       (`ab06df8`; SPEC-0025 §A claim closed with a dated note; `6a4cdde` is
       the same-day review-finding comment on item A) — 2026-08-03.
