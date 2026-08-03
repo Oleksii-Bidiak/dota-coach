@@ -4,7 +4,9 @@
   fired only by the ADR-0013 §8 trigger (missing fields or coverage biting a
   shipped detector). (Authored 2026-08-03; this spec makes the probe
   MECHANICAL for a weaker-model session — every step has a testable exit,
-  nothing is left to invent.)
+  nothing is left to invent.) **FIRED 2026-08-04** — founder decision, not a
+  §8 bite; rationale recorded in the ADR-0013 follow-up note. Probe in
+  progress.
 - **Owner:** founder
 - **Related:** ADR-0013 (the trigger and exit criterion this spec expands),
   ADR-0006 (store-once caching), SPEC-0026/0027 (playback capture + mapping —

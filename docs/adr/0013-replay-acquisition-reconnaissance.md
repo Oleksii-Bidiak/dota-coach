@@ -189,3 +189,16 @@ the only two roads to tier-3. Both are taken, in order:
 - A second STRATZ query shape now lives in `packages/dota-client` with two
   consumers (capture CLI, eval). Any change to the stream selection is a
   contract change: it must update this ADR's clause 3 and SPEC-0026 together.
+
+## Follow-up (2026-08-04): §8 trigger fired — probe in progress
+
+The probe opened on a **founder decision of 2026-08-04**, not on the §8
+"bites a shipped detector" condition — recorded as such deliberately. The
+founder chose to buy the acquisition/retention numbers early: SPEC-0033
+Stage 0 doubles as the measurement that retires the "~two weeks" folklore
+above, and the probe is cheap (≤15 vendor calls, two sessions). Scope stays
+exactly SPEC-0033's: probe only; the production service remains gated on its
+own ADR + spec after a GO.
+
+The verdict lands here when the probe closes (the numbers live in
+SPEC-0033's report sections).

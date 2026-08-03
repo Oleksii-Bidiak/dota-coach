@@ -250,10 +250,10 @@ wave; one migration-bearing item per wave) carry over.
       SPEC-0018)** (SPEC-0032 approved 2026-08-03 incl. the hand-labels) —
       three waves, one claim class per session; C2/C5 mechanisms are
       separate future specs.
-- [ ] **[waits on: ADR-0013 trigger] Go/manta parser probe** (SPEC-0033
-      approved & armed 2026-08-03) — not scheduled; fires when missing
-      fields or coverage bite a shipped detector; Stage 0 retention/salt
-      first.
+- [ ] **[IN PROGRESS 2026-08-04] Go/manta parser probe** (SPEC-0033 —
+      FIRED 2026-08-04 by founder decision, ahead of the §8 bite; see the
+      ADR-0013 follow-up note) — Session A: Stage 0 retention/salt;
+      Session B: manta parse + diff + verdict.
 
 ### UI/UX + productization track (founder direction, 2026-08-03 sitting close)
 
