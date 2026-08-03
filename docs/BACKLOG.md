@@ -229,15 +229,10 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
 - [x] **[filler] Late-story feedback — SHIPPED 2026-08-03** (`723ab84`),
       see the Done entry.
 
-- [ ] **[filler] A golden-set case where `macro.vision-gap` fires**
-      (SPEC-0025 follow-up) — the detector ships on unit tests plus a measured
-      corpus fire rate, and **no frozen case exercises it**: all five support
-      cases in the set happen to have no qualifying blackout. Candidates from
-      `pnpm report:candidates`: `8678912769` (Venomancer pos5, §1 lesson + a
-      3:14 window at 12:47) and `8289468120` (Crystal Maiden pos5, an 11:20
-      window). **Correction 2026-07-30:** both candidates are far outside the
-      playback window (pre-2026-06 ids), so neither can double as a tier-3
-      validation case — freeze one for the tier-2 vision-gap purpose only, and
+- [x] **[filler] A golden-set case where `macro.vision-gap` fires — SHIPPED
+      2026-08-03** (`ab06df8`), see the Done entry. `8678912769` is case 13,
+      frozen from the corpus cache at 0 vendor calls, tier-2-only as the
+      2026-07-30 correction prescribed. Still standing from the old line:
       watch the weekly captures for a FRESH support blackout to freeze WITH
       its playback when one appears.
 - [ ] **[deprioritized post-pivot] Tier-1 detector leftovers** —
@@ -324,6 +319,29 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Golden case 13 — `macro.vision-gap` finally has a frozen exerciser**
+      (`ab06df8`; SPEC-0025 §A claim closed with a dated note; `6a4cdde` is
+      the same-day review-finding comment on item A) — 2026-08-03.
+      `8678912769` (Venomancer pos5, legend): the 12:47–16:01 darkness
+      window (3:14 = 194 s) sits 14 s above `MIN_DARK_SECONDS` — the
+      representative minor branch (17 of 20 corpus fires) and a
+      boundary-sentinel in one case, and the report also carries a §1
+      Legion-Commander-card lesson, so the case trains the coaching path
+      too. `freeze.ts` gained `--from-cache` (reads `matches.raw` + both
+      benchmark rows from Postgres — byte-identical to the vendor return by
+      ADR-0006 construction), so the freeze cost 0 vendor calls despite
+      `bench: both`. Deliberately playback-less (match predates the vendor
+      window) and story-less (a corpus game the founder has no memory of) —
+      both recorded in `eval/cases/README.md`, which now says 13 cases; the
+      RUNBOOK's three counts and the `structuredEquality` floor (≥13)
+      updated with it. Validated offline: canonical round-trip 13/13 both
+      locales, `pnpm eval` PASS 13/13 hard ok in template mode, and a
+      mutation-check (expected kind flipped → exactly this case hard-fails).
+      **Deferred honestly: the LLM-narrative + judge eval run — LM Studio
+      was down this session**; the judged `latest.json` baseline
+      (2026-08-01, avg 3.58) is untouched, so the next judged run still
+      compares against it. ADR-0013 left as-is: append-only, its «9/12» was
+      true at decision time.
 - [x] **Provenance backfill on `CurriculumCard` + `QuizQuestion` — the
       SPEC-0020 §A remainder, closed via the emergent tier, not dependsOn**
       (`0334a81`; SPEC-0020 §F first box closed, SPEC-0016 §D annotated) —
