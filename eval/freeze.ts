@@ -15,7 +15,14 @@
  * existing files are never re-fetched. Manual script — runs outside the api's
  * daily budget counter, so don't loop it over dozens of matches blindly.
  *
- * Usage: pnpm --filter @dotacoach/eval freeze -- --match 8879735392 --account 1088267496 [--note "..."]
+ * `--from-cache` freezes from the Postgres corpus cache at 0 vendor calls.
+ * The shapes are identical by construction: `matches.raw` is exactly what
+ * `fetchMatchRaw` returned (ADR-0006 stores the raw payload once, forever)
+ * and `benchmarks.raw` is exactly `fetchHeroBenchmarkRaw`'s return — so the
+ * frozen file is the same bytes either way. A match or benchmark absent from
+ * the cache fails loudly; drop the flag to pay the vendor calls instead.
+ *
+ * Usage: pnpm --filter @dotacoach/eval freeze -- --match 8879735392 --account 1088267496 [--note "..."] [--from-cache]
  *        pnpm --filter @dotacoach/eval freeze -- --all --refresh-benchmarks
  * Then fill in the expectations in eval/cases/{matchId}.md.
  */
@@ -23,10 +30,21 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { bracketPairUp } from "@dotacoach/core";
+import { bracketPairUp, type Bracket } from "@dotacoach/core";
 import { createStratzClient, mapStratzMatch } from "@dotacoach/dota-client";
 
+import { createPostgresVendorCache } from "../apps/api/src/cache/postgresVendorCache";
+import { createDb } from "../apps/api/src/db";
 import { loadEnvFiles } from "../apps/api/src/env";
+
+/**
+ * What freezing actually consumes — satisfied by the real STRATZ client and by
+ * the cache-backed reader, so `freezeCase` cannot tell them apart.
+ */
+interface FreezeSource {
+  fetchMatchRaw(matchId: number): Promise<unknown>;
+  fetchHeroBenchmarkRaw(heroId: number, bracket: Bracket): Promise<unknown>;
+}
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CASES_DIR = join(HERE, "cases");
@@ -54,7 +72,7 @@ function frozenCases(): { matchId: number; steamAccountId: number }[] {
 }
 
 async function freezeCase(
-  client: ReturnType<typeof createStratzClient>,
+  client: FreezeSource,
   matchId: number,
   steamAccountId: number,
   refreshBenchmarks: boolean,
@@ -168,16 +186,60 @@ async function main(): Promise<void> {
     );
     process.exit(1);
   }
-  const token = process.env.STRATZ_API_TOKEN;
-  if (token === undefined || token === "") {
-    console.error("STRATZ_API_TOKEN is not set (.env.local)");
-    process.exit(1);
+  const fromCache = process.argv.includes("--from-cache");
+  let source: FreezeSource;
+  let cleanup = async (): Promise<void> => {};
+  if (fromCache) {
+    const databaseUrl = process.env.DATABASE_URL;
+    if (databaseUrl === undefined || databaseUrl === "") {
+      console.error("DATABASE_URL is not set — --from-cache reads Postgres");
+      process.exit(1);
+    }
+    const db = createDb(databaseUrl);
+    const cache = createPostgresVendorCache(db);
+    // The freeze wants the stored row whatever its age — staleness is a
+    // serving concern, and the README records the benchmark boundary anyway.
+    const ANY_AGE_MS = 1000 * 60 * 60 * 24 * 365 * 100;
+    source = {
+      fetchMatchRaw: async (matchId) => {
+        const raw = await cache.getMatch(matchId);
+        if (raw === undefined) {
+          throw new Error(
+            `match ${matchId} is not in the corpus cache — drop --from-cache to fetch it`,
+          );
+        }
+        return raw;
+      },
+      fetchHeroBenchmarkRaw: async (heroId, bracket) => {
+        const raw = await cache.getBenchmark(heroId, bracket, ANY_AGE_MS);
+        if (raw === undefined) {
+          throw new Error(
+            `benchmark (hero ${heroId}, ${bracket}) is not cached — drop --from-cache or warm it`,
+          );
+        }
+        return raw;
+      },
+    };
+    cleanup = async (): Promise<void> => {
+      await db.$client.end();
+    };
+    console.log("--from-cache: reading the Postgres corpus, 0 vendor calls");
+  } else {
+    const token = process.env.STRATZ_API_TOKEN;
+    if (token === undefined || token === "") {
+      console.error("STRATZ_API_TOKEN is not set (.env.local)");
+      process.exit(1);
+    }
+    source = createStratzClient({ stratzApiToken: token });
   }
-  const client = createStratzClient({ stratzApiToken: token });
 
-  for (const { matchId, steamAccountId } of cases) {
-    if (all) console.log(`\n── ${matchId} ──`);
-    await freezeCase(client, matchId, steamAccountId, refreshBenchmarks);
+  try {
+    for (const { matchId, steamAccountId } of cases) {
+      if (all) console.log(`\n── ${matchId} ──`);
+      await freezeCase(source, matchId, steamAccountId, refreshBenchmarks);
+    }
+  } finally {
+    await cleanup();
   }
 }
 

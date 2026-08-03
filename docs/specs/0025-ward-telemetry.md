@@ -225,6 +225,12 @@ fire rate with no frozen case behind it. Candidates for closing that gap, from
 the sweep: `8678912769` (Venomancer pos5, §1 lesson **and** a 3:14 window at
 12:47) and `8289468120` (Crystal Maiden pos5, an 11:20 window). Note the
 perishability rule — a new case must capture playback at freeze time (ADR-0013).
+_[closed 2026-08-03: `8678912769` is frozen as case 13 (from the corpus cache,
+0 vendor calls) and §A now has a golden exerciser — the 3:14 window sits 14 s
+above `MIN_DARK_SECONDS`, pinning the minor branch and the boundary at once.
+The playback half of the perishability note could not apply: the match was
+already past the vendor window, so the case is deliberately tier-2-only
+(recorded in `eval/cases/README.md` and the case's `.md`).]_
 
 `pnpm eval`: PASS, 12/12 hard ok, three consecutive runs at avg 3.53 / 3.37 /
 3.47 against a committed baseline of 3.508.

@@ -80,7 +80,7 @@ async function composeFor(
 
 describe("structured round-trip equals the served report on every golden case", () => {
   it("covers the whole frozen set", () => {
-    expect(cases.length).toBeGreaterThanOrEqual(12);
+    expect(cases.length).toBeGreaterThanOrEqual(13);
   });
 
   for (const c of cases) {

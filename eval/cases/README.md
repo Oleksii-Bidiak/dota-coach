@@ -4,7 +4,9 @@ Frozen real matches used to judge report quality. The harness lives one level
 up (`eval/run.ts`) and calls the SAME `composeReport` pipeline production
 serves — same detectors, groundedness gate, prompt, and transport (parity
 rule). Run it with `pnpm eval`; freeze a new case with
-`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <steam32>`.
+`pnpm --filter @dotacoach/eval freeze -- --match <id> --account <steam32>`
+(add `--from-cache` to read the Postgres corpus instead of the vendor — same
+bytes, 0 calls; only works for matches the corpus already holds).
 
 ## Rules
 
@@ -27,6 +29,11 @@ rule). Run it with `pnpm eval`; freeze a new case with
   today and captured next quarter is a case captured never. It is also the
   reason a tier-3 detector can be validated against nine cases and not twelve —
   say which, rather than reporting an average over a set that silently differs.
+  A fourth playback-less case exists ON PURPOSE: 8678912769 (played 2026-05,
+  frozen 2026-08-03 from the corpus cache, already past the window) — the
+  2026-07-30 backlog correction froze it strictly for the tier-2
+  `macro.vision-gap` purpose, so its missing playback is a recorded property,
+  not a mistake to fix.
 - `data/{matchId}.benchmark.json` and `.benchmark-higher.json` are bracket
   AGGREGATES, not that game. They follow the same freeze discipline day to
   day, but a change to the benchmark query's SHAPE makes them unreadable —
@@ -46,8 +53,8 @@ rule). Run it with `pnpm eval`; freeze a new case with
   founder's) is a **hypothesis to check, not ground truth** — the tool exists
   to analyze and debug the player's self-assessment, not to confirm it.
   Since 2026-07-27 that story lives in the optional `playerStory` field
-  (Ukrainian, the player's own words; all 12 cases filled by the founder from
-  memory). It is passed to the judge next to `knownIssues` with an explicit
+  (Ukrainian, the player's own words; the original 12 cases filled by the
+  founder from memory — case 13 legitimately carries none). It is passed to the judge next to `knownIssues` with an explicit
   "hypothesis, don't reward agreement" instruction — the interesting cases
   are where the pipeline sees X but the player remembers Y. This changed
   what the judge measures (first judged run 2026-07-27: it penalizes
@@ -57,9 +64,13 @@ rule). Run it with `pnpm eval`; freeze a new case with
   later.
 - Target set size: 15–20 matches across brackets/roles before the judge is
   trusted (old-repo guidance). Freeze costs ≤2 STRATZ calls per case.
-  **Current: 12 cases (2026-07-18)** — one account (founder), lobby brackets
+  **Current: 13 cases (2026-08-03)** — one account (founder), lobby brackets
   crusader/archon/legend, roles pos1–pos5, wins and losses, §1×6 / §3×4 /
-  observation-only / a no-focus silence case. True cross-bracket diversity
+  observation-only / a no-focus silence case; the 13th (8678912769,
+  Venomancer pos5 legend) is the set's first `macro.vision-gap` exerciser —
+  frozen 2026-08-03 at 0 vendor calls, deliberately playback-less, no
+  `playerStory` (a corpus game the founder has no memory of; the field is
+  optional). True cross-bracket diversity
   waits for SPEC-0004 cohorts (b)/(c). Candidates come from
   `pnpm report:candidates` (offline, 0 vendor calls); authoring helper:
   `npx tsx eval/dumpCase.ts <matchId...>` prints the frozen case's real
