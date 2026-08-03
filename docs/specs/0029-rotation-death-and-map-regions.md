@@ -314,3 +314,13 @@ Post-match only: cached match + playback captured after the match ended
   matches) but a no-kill rotation has no anchor event in the report;
   needs its own format.
 - River region; regional sub-names («біля Рошана», «на руні»).
+- **Assist-blind rotation deaths (founder candidate, sitting 2026-08-03):**
+  the detector keys on `deathEvents.attacker`, so a gank where the rotator
+  stunned and the laner finished (or the assist never registered — e.g.
+  offlaners splitting) is missed. His proposal, recorded as v1: widen to
+  «any enemy near the kill with a fresh absence from their own lane» —
+  purely positional (needs no assist log; per-death assist lists are
+  unverified in our cache and would need their own probe first). Obligation
+  before implementing: a probe stating how many deaths the widening adds,
+  with the observable-window honesty clauses (approach/proximity/absence)
+  re-applied to the second enemy.

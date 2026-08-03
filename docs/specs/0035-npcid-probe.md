@@ -1,6 +1,7 @@
 # Spec: 0035 — npcId probe (the last csEvents ban)
 
-- **Status:** draft — awaiting founder approval (authored 2026-08-03)
+- **Status:** approved — founder sitting 2026-08-03, as written (authored
+  2026-08-03). Unblocks v2.1.
 - **Owner:** founder
 - **Related:** SPEC-0027 (the ban's origin — «probe before any detector
   consumes»), SPEC-0030 (settled the `attacker` half over 255,537 events),

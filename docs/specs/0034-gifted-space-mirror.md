@@ -1,8 +1,8 @@
 # Spec: 0034 — «Подарований простір»: the mirror of space creation
 
-- **Status:** draft — awaiting founder approval (authored 2026-08-03). One
-  open product question is deliberately left FOR the approval — it is marked
-  below; everything else is fixed.
+- **Status:** approved — founder sitting 2026-08-03, as written; the open
+  question below was answered **«ship»** at approval, so Stage B is
+  unconditional. Unblocks v2.2 and v2.3. (Authored 2026-08-03.)
 - **Owner:** founder
 - **Related:** SPEC-0030 (the direct detector this mirrors; §D4 recorded the
   deferral), SPEC-0029 (regions), SPEC-0021 (honesty rules inherited),
@@ -86,6 +86,10 @@ that same region during the window, qualifying at
   the direct detector is.
 
 ### ⚠ The open question FOR THE FOUNDER at approval (both branches written)
+
+> **ANSWERED at approval (2026-08-03): «ship».** Stage B proceeds as the
+> observation below once Stage A's re-measurement lands. The branch text is
+> kept for the record.
 
 An unconverted mirror window is a fact without a lesson: we cannot say what
 the right play was, only that numbers went one way and nothing came back.

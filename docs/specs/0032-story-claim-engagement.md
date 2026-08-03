@@ -1,8 +1,10 @@
 # Spec: 0032 — Player-story claim engagement (the expensive half of SPEC-0018)
 
-- **Status:** draft — awaiting founder approval (authored 2026-08-03, the
-  Fable→Sonnet handoff week; every judgment is fixed in this text so
-  implementation needs none)
+- **Status:** approved — founder sitting 2026-08-03, as written, INCLUDING
+  the story→class table for the 12 golden cases (the hand-labels the eval
+  pin rests on). (Authored 2026-08-03, the Fable→Sonnet handoff week; every
+  judgment is fixed in this text so implementation needs none.) Unblocks
+  v2.4–v2.6.
 - **Owner:** founder
 - **Related:** SPEC-0018 (cheap half — shipped; this spec is its recorded
   non-goal), SPEC-0031 (render-at-display — the output rides it), SPEC-0024 /

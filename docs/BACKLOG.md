@@ -39,44 +39,51 @@ Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
 
-**Agenda for the next sitting (prepared 2026-08-02, extended 2026-08-03; the
-wave table is closed, so this queue IS the next work — and the sitting should
-run ON FABLE before the week ends, it is the dialogue work where model
-quality matters most):** ① six walkthroughs — open `docs/QUIZZES.md`
-and go top-down (newest SPEC-0031 first, 6×5 questions); ② the four batch-2
-card verdicts — the cards marked `AWAITING FOUNDER REVIEW` in
-`packages/core/src/analysis/lessons/matchup-cards/index.ts` (Witch Doctor,
-Snapfire, Necrophos rotation, Sniper rotation); ③ the two tower-aggro M3
-claims — header comment in `packages/core/src/curriculum/topics/towers.ts`;
-④ the ADR-0013 friends-checkpoint decision; ⑤ the period-enrichment
-decision — measured 2026-08-03, numbers + option-(a) recommendation on the
-P2 measure-first item; ⑥ approve (or amend) the four draft specs
-SPEC-0032…0035 — they unlock the whole tier-3 track v2, and SPEC-0034 names
-the one ship-or-park question to answer at approval. ② is a named deploy
-blocker; ④ decides first external contact; ⑥ gates every v2 line; neither
-① nor ③ blocks anything except batch-3 content and the towers topic's two
-flagged claims.
+**THE SITTING RAN 2026-08-03, ON FABLE — agenda ①–⑥ all cleared.**
+Outcomes, item by item: ① all six walkthroughs accepted (protocols in
+`docs/QUIZZES.md`; honest score 9/30 unaided; the 0027 sort-guarantee
+re-explain did not stick — explained a second time, third check next
+sitting); ② three of four card verdicts landed (WD approved;
+Snapfire + Necrophos-rotation approved with amendments — applied same day;
+Sniper-rotation DEFERRED to a demo lobby); ③ the tower-aggro protocol was
+handed over — the lobby run is founder homework, now with a THIRD question
+(Assassinate LoS, `docs/protocols/assassinate-los.md`); ④ friends-checkpoint
+declined again — stays recorded as available, not scheduled; ⑤ enrichment:
+option (a) drop chosen; ⑥ all four specs approved, SPEC-0034 branch =
+**ship**. New founder candidate from the walkthrough dialogue: assist-blind
+rotation deaths → recorded in SPEC-0029 non-goals. What remains
+founder-synchronous below: the lobby run (② remainder + ③) and the GTM
+pass.
 
-- [ ] **Batch-2 matchup card review — deploy blocker.** 9 agent-authored
-      cards shipped 2026-07-29; four still have no verdict: Witch Doctor,
-      Snapfire, Necrophos (rotation), Sniper (`6eeefb7` closing note).
-- [ ] **M3 demo-lobby questions (2 queued; custom-game lab trigger is ~5,
+- [x] **Batch-2 matchup card review — SITTING 2026-08-03: 3 of 4 verdicts
+      landed (`ca57d70`).** WD approved as corrected; Snapfire approved with amendments
+      (self-cast + fixed-hop mechanics, hop direction from the founder's
+      experience); Necrophos rotation approved with amendments (attacks-only
+      narrowing + magic counter-window; ward-secured walk-out advice — his
+      wording). **Sniper rotation DEFERRED — the one remaining deploy
+      blocker in this batch**: the Assassinate LoS claim goes to the demo
+      lobby (`docs/protocols/assassinate-los.md`) before the card gets a
+      verdict. Founder-review caveat recorded in the batch header (his own
+      framing: plausibility checks by a learning player, not final
+      authority).
+- [ ] **M3 demo-lobby questions (3 queued; custom-game lab trigger is ~5,
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
-      topic. (The Reaper's Scythe dispute is NOT here — `6eeefb7` closed it
-      from Valve's own datafeed, M2, in the founder's favour.) _2026-08-03:
-      the lobby procedure for both is now WRITTEN — take
-      `docs/protocols/tower-aggro.md` (disputed section А/Б) into the
-      sitting; a run also stamps the whole topic's first real
-      `verifiedBy.onPatch`._
-- [ ] **Approve the tier-3 track v2 spec batch: SPEC-0032 / 0033 / 0034 /
-      0035** (drafted 2026-08-03, the last Fable week, so that Sonnet/Opus
-      sessions implement mechanically). SPEC-0034 carries the one
-      deliberately open ship-or-park question; the other three are
-      approve-or-amend. Every v2 line in P2 waits on this item.
-- [ ] **Period-enrichment decision** (measured 2026-08-03 — sweep section C:
-      1/106 slices reaches enrichment, the difference is one dataCoverage
-      sentence, between=0 never occurred). Session recommendation: option
-      (a) drop. Full numbers on the P2 measure-first item.
+      topic + the Assassinate LoS claim from the batch-2 Sniper rotation
+      card (added at the 2026-08-03 sitting). (The Reaper's Scythe dispute
+      is NOT here — `6eeefb7` closed it from Valve's own datafeed, M2, in
+      the founder's favour.) _Both procedures are WRITTEN —
+      `docs/protocols/tower-aggro.md` (disputed А/Б) and
+      `docs/protocols/assassinate-los.md`; handed to the founder at the
+      sitting, the run is his homework. A tower run also stamps the topic's
+      first real `verifiedBy.onPatch`._
+- [x] **Tier-3 track v2 spec batch APPROVED at the sitting 2026-08-03:
+      SPEC-0032 / 0033 / 0034 / 0035** — all four as written; SPEC-0034's
+      ship-or-park question answered **«ship»** (Stage B unconditional);
+      SPEC-0033 approved-and-armed (fires only on the ADR-0013 §8 trigger).
+      Every v2 line below is now unblocked for mechanical implementation.
+- [x] **Period-enrichment decision — DECIDED 2026-08-03, at the sitting:
+      option (a) drop.** Implementation is the new [filler] line in P2; the
+      measurement lives on the (now closed) measure-first item there.
 - [x] **`MIN_WINRATE_GAP` decision — DECIDED 2026-07-30, in-chat:** the
       founder chose **(a) the player's own shuffled distribution as the
       null** — best/worst windows are shown only when the real gap beats the
@@ -85,11 +92,14 @@ flagged claims.
       measurably meaningless gate. Implementation is the [filler] item in P2
       ("shuffled-null gate"); the 2026-07-29 sweep evidence lives in the
       Done entry of that date.
-- [ ] **Walkthroughs: SPEC-0021 + SPEC-0028 + SPEC-0029 + SPEC-0030 +
-      SPEC-0018 + SPEC-0031/ADR-0011** (waves 8–13) — 6×5 questions in
-      `docs/QUIZZES.md`, awaiting the founder in one sitting. Re-explain
-      candidate carried over from the 0027 protocol: чому гарантія
-      сортування живе в мапері.
+- [x] **Walkthroughs: SPEC-0021 + SPEC-0028 + SPEC-0029 + SPEC-0030 +
+      SPEC-0018 + SPEC-0031/ADR-0011 — ALL SIX ACCEPTED at the 2026-08-03
+      sitting** (protocols recorded per question in `docs/QUIZZES.md`).
+      Pattern held: product decisions reproduce far better than
+      infrastructure ones. The carried-over 0027 re-explain (sort guarantee
+      in the mapper) did NOT stick — explained a second time from a
+      different angle; third check at the next sitting decides whether it
+      is «lives in the file» knowledge.
 - [ ] **GO-TO-MARKET §§2–8 founder pass** (queued by the 2026-08-02 docs
       audit): the doc got a dated reality-check preamble and inline factual
       fixes (beta trigger superseded, Redis→Postgres, honest value prop,
@@ -108,7 +118,9 @@ flagged claims.
       reports now also carry a rotation-death «why» (2026-08-01). Wave 11
       again: 45 covered reports now lead with a positional strength IMP
       cannot see — the exact differentiation claim a friend would be
-      judging (2026-08-01)._
+      judging (2026-08-01)._ **Sitting 2026-08-03: asked directly —
+      declined again («лишаємо відкритим»). Stays available-not-scheduled;
+      revisit at the next milestone, do not re-ask before one.**
 - [x] **Walkthrough queue (previous batch):** SPEC-0026 + SPEC-0027 — both
       accepted via walkthrough 2026-07-30 (protocols in `docs/QUIZZES.md`;
       re-explain candidates noted there).
@@ -181,10 +193,10 @@ The founder's remaining strong-model week went into SPECS so the next
 sessions — on weaker models — implement mechanically (see
 `docs/WORKFLOW.md` §Model capacity: spec ambiguity = STOP + Founder queue,
 never improvisation). Order is riskiest-last on purpose: the small probes
-build the evidence the bigger work consumes. Every line waits on the
-founder approving its spec at the sitting; the old-table invariants (one
-`i18n/detectors.ts` owner per wave; one migration-bearing item per wave)
-carry over.
+build the evidence the bigger work consumes. **All four specs were approved
+at the 2026-08-03 sitting (SPEC-0034 branch: ship) — every line below is
+unblocked**; the old-table invariants (one `i18n/detectors.ts` owner per
+wave; one migration-bearing item per wave) carry over.
 
 | #    | Work                                                                                                                          | Spec      | Sized for                  |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------- |
@@ -196,16 +208,21 @@ carry over.
 | v2.6 | Wave E3 (C4 space + C6 closeness)                                                                                             | SPEC-0032 | one session                |
 | —    | Go/manta parser probe — OUTSIDE the queue, trigger-gated (ADR-0013 §8: fires when fields or coverage bite a shipped detector) | SPEC-0033 | two sessions when it fires |
 
-- [ ] **[waits on: SPEC-0035 approval] npcId probe** — offline, 0 vendor
-      calls; both outcomes update the ban text in `playback.ts`.
-- [ ] **[waits on: SPEC-0034 approval] Mirror «подарований простір»** —
-      Stage A re-measure (the 16.8% is the rejected proximity model's
-      number), Stage B on the founder's branch answer recorded at approval.
-- [ ] **[waits on: SPEC-0032 approval] Story-claim engagement (expensive
-      half of SPEC-0018)** — three waves, one claim class per session;
-      C2/C5 mechanisms are separate future specs.
-- [ ] **[waits on: ADR-0013 trigger + SPEC-0033 approval] Go/manta parser
-      probe** — armed, not scheduled; Stage 0 retention/salt first.
+- [ ] **[wave v2.1] npcId probe** (SPEC-0035 approved 2026-08-03) —
+      offline, 0 vendor calls; both outcomes update the ban text in
+      `playback.ts`.
+- [ ] **[wave v2.2–3] Mirror «подарований простір»** (SPEC-0034 approved
+      2026-08-03, branch «ship») — Stage A re-measure (the 16.8% is the
+      rejected proximity model's number), then Stage B
+      `macro.gifted-space`.
+- [ ] **[wave v2.4–6] Story-claim engagement (expensive half of
+      SPEC-0018)** (SPEC-0032 approved 2026-08-03 incl. the hand-labels) —
+      three waves, one claim class per session; C2/C5 mechanisms are
+      separate future specs.
+- [ ] **[waits on: ADR-0013 trigger] Go/manta parser probe** (SPEC-0033
+      approved & armed 2026-08-03) — not scheduled; fires when missing
+      fields or coverage bite a shipped detector; Stage 0 retention/salt
+      first.
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
@@ -300,7 +317,14 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
 - [x] **[filler] Warm-up effect as a SPEC-0002 period factor — SHIPPED
       2026-08-03** (`066d491`), see the Done entry. The 2026-07-29 landmine
       was dodged by design: the factor reads summary fields only.
-- [ ] **[filler — measure first] Is the period report's window enrichment worth its calls?** (falls out
+- [ ] **[filler] Drop the period-path window enrichment — founder decision
+      2026-08-03 (sitting), option (a).** Remove the deep-fetch from
+      `periodService`'s period path (up to ~26–40 cold calls saved), record
+      the one-sentence dataCoverage nuance in SPEC-0002 in the same commit,
+      and keep the measured numbers below as the rationale. Gated players
+      already cost zero enrichment calls (the shuffled-null gate throws
+      first) — this closes the ungated remainder.
+- [x] **[measure first — MEASURED, then DECIDED 2026-08-03] Is the period report's window enrichment worth its calls?** (falls out
       of the SPEC-0002 factor-5 fix, 2026-07-29.) `periodService` deep-fetches
       up to 40 window matches per cold period report, and since cs@10 and KP
       can no longer reach `performance-median` at any history the windows do

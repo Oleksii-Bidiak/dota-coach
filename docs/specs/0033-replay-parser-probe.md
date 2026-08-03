@@ -1,8 +1,10 @@
 # Spec: 0033 — Go/manta replay-parser probe (the ADR-0013 durable path, probed first)
 
-- **Status:** draft — awaiting founder approval (authored 2026-08-03; this
-  spec makes the probe MECHANICAL for a weaker-model session — every step has
-  a testable exit, nothing is left to invent)
+- **Status:** approved & ARMED — founder sitting 2026-08-03, as written;
+  fired only by the ADR-0013 §8 trigger (missing fields or coverage biting a
+  shipped detector). (Authored 2026-08-03; this spec makes the probe
+  MECHANICAL for a weaker-model session — every step has a testable exit,
+  nothing is left to invent.)
 - **Owner:** founder
 - **Related:** ADR-0013 (the trigger and exit criterion this spec expands),
   ADR-0006 (store-once caching), SPEC-0026/0027 (playback capture + mapping —
