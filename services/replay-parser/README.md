@@ -19,7 +19,10 @@ review, recorded in the SPEC-0033 probe report).
 - `cmd/replay-parser` — (Stage 1) `replay-parser <file.dem> --out
 positions.jsonl`: per-second hero positions `{timeSeconds, heroId, x, y}`
   normalized to the STRATZ playback grid. One binary, no server, no network.
-- `internal/dem` — file/bzip2 reader.
+- `internal/dem` — file reader that sniffs the container by magic bytes
+  (bzip2 / gzip / zstd / raw `PBDEMS2`): measured 2026-08-04, Valve serves
+  fresh replays **zstd**-compressed under the `.dem.bz2` URL while
+  two-week-old ones are still bzip2 — the extension is decoration.
 
 ## Build & run (Windows, from this directory)
 

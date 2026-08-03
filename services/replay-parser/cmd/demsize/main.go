@@ -20,8 +20,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: demsize <file.dem|file.dem.bz2> [...]")
 		os.Exit(2)
 	}
-	fmt.Println("| file | compressed | unpacked | ratio |")
-	fmt.Println("| --- | --- | --- | --- |")
+	fmt.Println("| file | container | on disk | unpacked | ratio |")
+	fmt.Println("| --- | --- | --- | --- | --- |")
 	exit := 0
 	for _, path := range os.Args[1:] {
 		if err := report(path); err != nil {
@@ -37,7 +37,7 @@ func report(path string) error {
 	if err != nil {
 		return err
 	}
-	reader, err := dem.Open(path)
+	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
 	}
@@ -46,8 +46,9 @@ func report(path string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("| %s | %.1f MB | %.1f MB | %.2fx |\n",
+	fmt.Printf("| %s | %s | %.1f MB | %.1f MB | %.2fx |\n",
 		filepath.Base(path),
+		container,
 		float64(info.Size())/1024/1024,
 		float64(unpacked)/1024/1024,
 		float64(unpacked)/float64(info.Size()))

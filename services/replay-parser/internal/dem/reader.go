@@ -6,24 +6,79 @@
 package dem
 
 import (
+	"bytes"
 	"compress/bzip2"
+	"compress/gzip"
+	"encoding/hex"
 	"io"
 	"os"
-	"strings"
+
+	"github.com/klauspost/compress/zstd"
 )
 
-// Open returns a reader over the raw .dem bytes. The caller owns Close —
-// closing releases the underlying file; the stdlib bzip2 wrapper has no
-// Close of its own.
-func Open(path string) (io.ReadCloser, error) {
+// Container names what the first bytes of the file actually were. Measured
+// during SPEC-0033 Stage 0: Valve served one fresh replay as a raw .dem
+// under a .dem.bz2 URL, so the extension cannot be trusted.
+type Container string
+
+const (
+	ContainerBzip2   Container = "bzip2"
+	ContainerGzip    Container = "gzip"
+	ContainerZstd    Container = "zstd"
+	ContainerRawDem  Container = "raw-dem"
+	ContainerUnknown Container = "unknown"
+)
+
+// zstdMagic — 0xFD2FB528 little-endian. Measured on 2026-08-04: a replay
+// downloaded fresh (age 1d) arrived zstd-compressed under the .dem.bz2 URL,
+// while a 14d one was still bzip2 — Valve changed the container recently,
+// so the extension is decoration and only the magic is truth.
+var zstdMagic = []byte{0x28, 0xb5, 0x2f, 0xfd}
+
+// Open returns a reader over the raw .dem bytes, sniffing the container from
+// the magic bytes: "BZh" = bzip2, "PBDEMS2" = raw Source 2 demo. The caller
+// owns Close — closing releases the underlying file.
+func Open(path string) (io.ReadCloser, Container, error) {
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return nil, ContainerUnknown, err
 	}
-	if strings.HasSuffix(path, ".bz2") {
-		return &wrappedReader{Reader: bzip2.NewReader(file), closer: file}, nil
+	head := make([]byte, 8)
+	n, err := io.ReadFull(file, head)
+	if err != nil && err != io.ErrUnexpectedEOF {
+		_ = file.Close()
+		return nil, ContainerUnknown, err
 	}
-	return file, nil
+	prefixed := io.MultiReader(bytes.NewReader(head[:n]), file)
+	switch {
+	case bytes.HasPrefix(head[:n], []byte("BZh")):
+		return &wrappedReader{Reader: bzip2.NewReader(prefixed), closer: file},
+			ContainerBzip2, nil
+	case bytes.HasPrefix(head[:n], []byte("PBDEMS2")):
+		return &wrappedReader{Reader: prefixed, closer: file},
+			ContainerRawDem, nil
+	case bytes.HasPrefix(head[:n], []byte{0x1f, 0x8b}):
+		unzipped, err := gzip.NewReader(prefixed)
+		if err != nil {
+			_ = file.Close()
+			return nil, ContainerUnknown, err
+		}
+		return &wrappedReader{Reader: unzipped, closer: file},
+			ContainerGzip, nil
+	case bytes.HasPrefix(head[:n], zstdMagic):
+		decoder, err := zstd.NewReader(prefixed)
+		if err != nil {
+			_ = file.Close()
+			return nil, ContainerUnknown, err
+		}
+		return &wrappedReader{Reader: decoder, closer: file},
+			ContainerZstd, nil
+	default:
+		// The 8-byte signature is format metadata, not replay content — it
+		// is the one thing worth surfacing when sniffing fails.
+		return &wrappedReader{Reader: prefixed, closer: file},
+			Container("unknown(" + hex.EncodeToString(head[:n]) + ")"), nil
+	}
 }
 
 type wrappedReader struct {
