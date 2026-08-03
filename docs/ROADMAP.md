@@ -10,7 +10,7 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 
 ---
 
-## Where we are — status 2026-08-02
+## Where we are — status 2026-08-03
 
 The one-screen answer to "what's the current state"; update this section on
 every phase-level shift instead of growing more update blocks below.
@@ -30,14 +30,19 @@ every phase-level shift instead of growing more update blocks below.
   mechanism 10.0%) — up from the 21.2% pivot baseline via the two assertive
   tier-3 detectors. Only new teaching sources or higher data tiers may move
   it (`.claude/rules/analysis-quality.md`).
-- **Nothing is scheduled next; the founder's word starts the next block.**
-  First in line regardless: the Founder-queue sitting (six spec
-  walkthroughs, four card verdicts, two M3 questions, the ADR-0013
-  friends-checkpoint decision) — agenda in `docs/BACKLOG.md`. After it, the
-  live options: first external contact (friends checkpoint with no deploy,
-  or the deploy + closed beta), more tier-3 (mirror «подарований простір»,
-  SPEC-0018 expensive half), the Go/manta parser probe (ADR-0013 trigger),
-  or the M3 custom-game lab (Phase 5 trigger).
+- **The next block is SPECCED and waits on the sitting.** The last
+  strong-model week (Fable ends ~2026-08-09) was spent authoring the
+  **tier-3 track v2** specs — SPEC-0032 (story-claim engagement), SPEC-0033
+  (Go/manta parser probe, armed not fired), SPEC-0034 (gifted-space mirror),
+  SPEC-0035 (npcId probe) — so that weaker-model sessions implement them
+  mechanically (`docs/WORKFLOW.md` §Model capacity). First in line: the
+  Founder-queue sitting, ON FABLE — six spec walkthroughs, four card
+  verdicts, two M3 questions, the ADR-0013 friends-checkpoint decision, the
+  period-enrichment decision, and the v2 spec-batch approval — agenda in
+  `docs/BACKLOG.md`. The live options after it are unchanged: first
+  external contact (friends checkpoint with no deploy, or the deploy +
+  closed beta), the v2 track itself, or the M3 custom-game lab (Phase 5
+  trigger).
 - **Standing operator duty:** `pnpm playback:capture` weekly — the vendor
   window is ~2 months and backfill is impossible (ADR-0013).
 

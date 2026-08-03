@@ -89,6 +89,30 @@ Rituals that make this work:
   playback window is ~2 months and a skipped quarter is unrecoverable, so
   this is a calendar obligation, not a backlog item.
 
+## Model capacity (added 2026-08-03, the Fable→Sonnet/Opus handoff)
+
+The strongest available model authored the tier-3 track v2 specs
+(SPEC-0032…0035) precisely so that weaker-model sessions can implement them
+without exercising judgment. Rules for sessions on a weaker model:
+
+- **Implement-spec strictly.** The founder approved that exact text; a
+  weaker model has LESS licence to redesign, not more. Deviations follow the
+  normal `_[implemented as: …]_` rule only for facts the spec got wrong,
+  never for taste.
+- **Ambiguity = STOP.** If a spec underdetermines a decision, the session
+  stops that thread and APPENDS the question to the Founder queue — never
+  improvises a threshold, a phrasing rule, or a taxonomy change. Silence
+  beats guessing applies to sessions, not only detectors.
+- **Smaller slices.** One v2 line (one probe, one claim class) per session.
+  The wave invariants hold: one `i18n/detectors.ts` owner, one
+  migration-bearing item at a time.
+- **Verification is not optional.** Every new gate/threshold ships with its
+  mutation-check (revert the logic → a named test goes red, recorded in the
+  commit); `code-reviewer` runs on every non-trivial change as before.
+- **No new spec authoring** on a weaker model without the founder in the
+  loop — drafting judgment-heavy contracts is exactly what was front-loaded
+  into the Fable week.
+
 ## Releases
 
 - Tag releases on `main`: `v0.1.0-beta`, etc. Keep a short `CHANGELOG.md`
