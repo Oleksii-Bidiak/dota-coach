@@ -365,6 +365,16 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
   // patch 7.39" because the founder checked them; claiming the same here would
   // be inventing a review that did not happen. No user can see these yet — the
   // deploy is still open — and they must be reviewed before it lands.
+  //
+  // Review status 2026-08-03 (founder sitting): 8 of 9 reviewed; the Sniper
+  // rotation card is lobby-gated (see its sourceNote) and remains the one
+  // open deploy blocker in this batch.
+  //
+  // FOUNDER-REVIEW CAVEAT (his own words, recorded 2026-08-03): he is not a
+  // professional player and his verdicts are plausibility checks by a
+  // learning player, not final authority — one reason this service exists is
+  // so he (and its users) can grow. Where a sourceNote asks for expert
+  // re-review (e.g. Skywrath rotation), that ask stands.
   // ---------------------------------------------------------------------
   {
     enemyHeroId: 1, // Anti-Mage — 7 triggers, all while founder played pos3
@@ -438,7 +448,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
       uk: "Сигнал відходити — сам каст, а не смужка здоров'я: щойно Maledict повісився, виходь і до кінця його дії приймай 0 ударів. Кожен пропущений під ним удар оплачується двічі.",
     },
     sourceNote:
-      "Maledict deals damage every second AND bursts at intervals for an amount scaling with the health lost since it was applied. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed. The first version said it 'does not hurt when it lands', which is false — it carries per-second damage of its own. The burst half was right and the advice is unchanged. AWAITING FOUNDER REVIEW.",
+      "Maledict deals damage every second AND bursts at intervals for an amount scaling with the health lost since it was applied. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed. The first version said it 'does not hurt when it lands', which is false — it carries per-second damage of its own. The burst half was right and the advice is unchanged. FOUNDER REVIEW 2026-08-03 — approved as corrected.",
     dependsOn: [
       { kind: "ability", id: 5140, field: "desc" },
       { kind: "ability", id: 5140, field: "ticks" },
@@ -449,18 +459,21 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     enemyHeroId: 128, // Snapfire — 7 triggers, 4 while founder played pos5
     contextTag: "deaths-in-lane",
     why: {
-      en: "Firesnap Cookie is fed to a creep or an ally, not thrown at you: that unit hops to where you stand and the landing stuns everything under it. The stun arrives from the friendly-looking unit beside you.",
-      uk: "Firesnap Cookie згодовують крипу чи союзнику, а не кидають у тебе: цей юніт стрибає туди, де ти стоїш, і приземлення стенить усе під ним. Стан прилітає від юніта, що стоїть поруч і виглядає нешкідливо.",
+      en: "Firesnap Cookie is fed to a creep, an ally or Snapfire herself, never thrown at you: the eater hops a short fixed distance the way it was moving at the cast, and the landing stuns the impact zone. The stun comes from the body beside you — or Snapfire herself.",
+      uk: "Firesnap Cookie згодовують крипу, союзнику або самій собі: поїдач стрибає на коротку фіксовану відстань у напрямку свого руху в момент касту, і приземлення стенить усе в зоні удару. Стан прилітає від тіла поруч — або від самої Snapfire на власному печиві.",
     },
     action: {
-      en: "Keep 1 full creep-width between yourself and her nearest unit while she is on screen — the hop needs a body next to you to land on. Below 50% HP take the last hit from outside the wave instead.",
-      uk: "Поки Snapfire на екрані, тримай між собою і її найближчим юнітом щонайменше 1 крипову дистанцію — стрибку потрібне тіло поруч із тобою. Нижче 50% HP добивай з-поза хвилі.",
+      en: "While she is on screen keep 1 full creep-width from any of her units moving toward you — herself included: the hop needs a body within jump range of you. Below 50% HP take the last hit from outside the wave instead.",
+      uk: "Поки Snapfire на екрані, тримай щонайменше 1 крипову дистанцію від будь-якого її юніта, що рухається на тебе, — включно з нею самою: стрибку потрібне тіло на відстані стрибка. Нижче 50% HP добивай з-поза хвилі.",
     },
     sourceNote:
-      "Firesnap Cookie is cast on an allied unit or creep, which leaps to the target location and stuns enemies in the landing area. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Firesnap Cookie is cast on an allied unit, a creep or Snapfire herself (the desc's own first-named eater is Mortimer — her own mount), which hops a short fixed distance and stuns enemies in the landing zone. Authored 2026-07-29 by agent; AMENDED + FOUNDER REVIEW 2026-08-03 — self-cast added (desc-grounded), 'hops to where you stand' corrected to the fixed short hop, and the hop DIRECTION (the unit's movement direction at the moment of the cast) supplied by the founder from play experience: the desc is silent on aiming.",
     dependsOn: [
       { kind: "ability", id: 6483, field: "desc" },
       { kind: "ability", id: 6483, field: "impact_radius" },
+      // "short fixed distance" is load-bearing for the keep-your-distance
+      // advice — if Valve moves the hop range, the card must resurface.
+      { kind: "ability", id: 6483, field: "jump_horizontal_distance" },
     ],
   },
   {
@@ -488,15 +501,15 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     enemyHeroId: 36, // Necrophos
     contextTag: "deaths-from-rotation",
     why: {
-      en: "A Necrophos arriving from another lane brings Heartstopper with him, so your health falls before he casts anything. And in Ghost Shroud he cannot be attacked at all while an aura slows everyone near him — you can neither burst him nor walk away.",
-      uk: "Necrophos, що прийшов з іншої лінії, приносить Heartstopper із собою — здоров'я падає ще до першого касту. А під Ghost Shroud його взагалі не можна атакувати, поки аура сповільнює всіх довкола: ані вбити, ані відійти.",
+      en: "A Necrophos arriving from another lane brings Heartstopper with him — your health falls before he casts anything. And in Ghost Shroud attacks cannot touch him while his aura slows everyone around: only magic gets through, and it hits him harder in that form.",
+      uk: "Necrophos з іншої лінії приносить Heartstopper із собою — здоров'я падає ще до першого касту. А під Ghost Shroud його не беруть атаки, поки аура сповільнює всіх довкола: пробиває цю форму лише магія, якої він у ній отримує більше.",
     },
     action: {
-      en: "His disappearance from the minimap is the signal to top up to full, not to keep farming: the aura means you cannot start the fight at 60% HP and out-heal it. Come back to the lane only after you have seen him elsewhere.",
-      uk: "Його зникнення з мінікарти — сигнал долити HP до повного, а не фармити далі: через ауру бійку з 60% HP просто не перелікувати. Повертайся на лінію лише після того, як побачив його деінде.",
+      en: "His disappearance from the minimap is the signal to top up to full, not to keep farming: the aura means you cannot start the fight at 60% HP and out-heal it. And plan for the walk-out, not the trade: a ward on his approach path buys the seconds you need to leave on foot.",
+      uk: "Його зникнення з мінікарти — сигнал долити HP до повного, а не фармити далі: через ауру бійку з 60% HP просто не перелікувати. І розраховуй не на розмін, а на відхід: вард на його підхід дає секунди, за які ти виходиш ногами.",
     },
     sourceNote:
-      "Heartstopper Aura is a passive radius effect that travels with the hero. Ghost Shroud makes Necrophos unable to attack or be attacked, emits a slowing aura, and amplifies his own restoration. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed. The first version said Ghost Shroud raises the magic damage YOU take — it is Necrophos who takes extra magic damage in that form, so the claim was pointed at the wrong hero. AWAITING FOUNDER REVIEW.",
+      "Heartstopper Aura is a passive radius effect that travels with the hero. Ghost Shroud makes Necrophos unable to attack or be attacked, emits a slowing aura, amplifies his own restoration — and he takes additional magic damage in that form. Authored 2026-07-29 by agent; CORRECTED 2026-07-30 against Valve's own datafeed (the first version pointed the magic-damage claim at the wrong hero). AMENDED + FOUNDER REVIEW 2026-08-03 — 'cannot be attacked at all / neither burst nor walk away' narrowed to attacks with the magic counter-window stated (the same datafeed fact, now aimed at the right consumer; existence-only claim, so no numeric ref — the Spirit Breaker precedent), and the return-to-lane sentence replaced by the founder's own advice: plan the walk-out and secure it with ward vision rather than wait to spot him elsewhere.",
     dependsOn: [
       { kind: "ability", id: 5159, field: "desc" },
       { kind: "ability", id: 1270, field: "desc" },
@@ -515,7 +528,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
       uk: "Осколки, що падають — це вже ганк, а не дрібниця: виходь із кола негайно, навіть посеред анімації, а не дороблюй той 1 ластхіт, заради якого стояв. З 6 рівня ще й розривай лінію зору — його канал потребує бачити тебе.",
     },
     sourceNote:
-      "Shrapnel is a ground-targeted area effect with long cast range that slows and damages units inside it, and Assassinate is a channelled shot requiring vision of the target. Authored 2026-07-29 by agent, AWAITING FOUNDER REVIEW.",
+      "Shrapnel is a ground-targeted area effect with long cast range that slows and damages units inside it, and Assassinate is a channelled shot requiring vision of the target. Authored 2026-07-29 by agent; FOUNDER REVIEW 2026-08-03 — DEFERRED to a demo-lobby run: the Assassinate line-of-sight claim ('his channel needs to see you') could not be verified — Valve's desc is silent on fog behaviour ('locks onto a target… after a short aiming duration' even weakly suggests the opposite) — and it is the same claim class the Reaper's Scythe dispute proved both agents and reviewers get wrong. Queued as lobby question 3 (docs/protocols/assassinate-los.md); this card stays the batch's one open deploy blocker until the run lands.",
     dependsOn: [
       { kind: "ability", id: 5154, field: "desc" },
       { kind: "ability", id: 5154, field: "AbilityCastRange" },
