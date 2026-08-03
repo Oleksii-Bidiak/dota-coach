@@ -1,0 +1,271 @@
+// Package parse extracts per-second hero position samples from a Source 2
+// Dota 2 replay via dotabuff/manta (SPEC-0033 Stage 1).
+//
+// Post-match replay files only — no network, no game-client contact
+// (fair-play invariant; the manta addition passed the Amber review before
+// its first parse, recorded in the SPEC-0033 probe report).
+package parse
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"sort"
+	"strings"
+
+	"github.com/dotabuff/manta"
+
+	"dotacoach/replay-parser/internal/grid"
+)
+
+// Sample is one hero-second, already on the STRATZ playback grid — the
+// exact shape SPEC-0033 pins: {timeSeconds, heroId, x, y}.
+type Sample struct {
+	TimeSeconds int     `json:"timeSeconds"`
+	HeroID      int32   `json:"heroId"`
+	X           float64 `json:"x"`
+	Y           float64 `json:"y"`
+}
+
+const (
+	playerSlots = 10
+	// Source 2 "no entity" handle value: a REAL hero carries it in
+	// m_hReplicatingOtherHeroModel; illusions carry the replicated
+	// hero's handle instead.
+	invalidHandle = 16777215
+	// Low bits of a Source 2 entity handle are the entity index.
+	handleIndexMask = 0x3fff
+)
+
+type heroTrack struct {
+	x, y  float64
+	alive bool
+	seen  bool
+}
+
+type extractor struct {
+	emit func(Sample) error
+
+	heroID        [playerSlots]int32
+	selectedIndex [playerSlots]int32 // entity index of m_hSelectedHero; -1 until known
+	track         [playerSlots]heroTrack
+
+	lastEmitted int
+}
+
+// Extract streams the replay and calls emit once per ALIVE hero per integer
+// second of match clock (0:00 = the horn, matching STRATZ playback time).
+// Samples arrive in ascending time order; within one second, in player-slot
+// order. Dead heroes emit nothing — mirroring STRATZ's pause-on-death, which
+// is what the diff's dead-window rule (SPEC-0033 Stage 1.4) leans on.
+func Extract(r io.Reader, emit func(Sample) error) error {
+	parser, err := manta.NewStreamParser(r)
+	if err != nil {
+		return fmt.Errorf("manta: %w", err)
+	}
+	x := &extractor{emit: emit, lastEmitted: -1}
+	for i := range x.selectedIndex {
+		x.selectedIndex[i] = -1
+	}
+	parser.OnEntity(x.onEntity)
+	return parser.Start()
+}
+
+func (x *extractor) onEntity(e *manta.Entity, _ manta.EntityOp) error {
+	class := e.GetClassName()
+	switch {
+	case class == "CDOTAGamerulesProxy":
+		return x.onGameRules(e)
+	case class == "CDOTA_PlayerResource":
+		x.onPlayerResource(e)
+	case strings.HasPrefix(class, "CDOTA_Unit_Hero_"):
+		x.onHero(e)
+	}
+	return nil
+}
+
+func (x *extractor) onPlayerResource(e *manta.Entity) {
+	for p := 0; p < playerSlots; p++ {
+		if id, ok := getInt(e, fmt.Sprintf("m_vecPlayerTeamData.%04d.m_nSelectedHeroID", p)); ok && id > 0 {
+			x.heroID[p] = int32(id)
+		}
+		if h, ok := getUint(e, fmt.Sprintf("m_vecPlayerTeamData.%04d.m_hSelectedHero", p)); ok && h != invalidHandle {
+			x.selectedIndex[p] = int32(h & handleIndexMask)
+		}
+	}
+}
+
+func (x *extractor) onHero(e *manta.Entity) {
+	p := x.slotFor(e)
+	if p < 0 {
+		return
+	}
+	cellX, okX := getUint(e, "CBodyComponent.m_cellX")
+	cellY, okY := getUint(e, "CBodyComponent.m_cellY")
+	if !okX || !okY {
+		return // position not in this update — keep the last known one
+	}
+	vecX, _ := getFloat(e, "CBodyComponent.m_vecX")
+	vecY, _ := getFloat(e, "CBodyComponent.m_vecY")
+	life, _ := getUint(e, "m_lifeState")
+	x.track[p] = heroTrack{
+		x:     grid.FromCell(cellX, vecX),
+		y:     grid.FromCell(cellY, vecY),
+		alive: life == 0,
+		seen:  true,
+	}
+}
+
+// slotFor pins the REAL hero for a slot. Primary: the entity index
+// PlayerResource says the player selected (m_hSelectedHero) — immune to
+// illusions AND to clones sharing m_iPlayerID. Fallback (before
+// PlayerResource is seen): m_iPlayerID on a non-illusion.
+func (x *extractor) slotFor(e *manta.Entity) int {
+	idx := e.GetIndex()
+	for p := 0; p < playerSlots; p++ {
+		if x.selectedIndex[p] == idx {
+			return p
+		}
+	}
+	if h, ok := getUint(e, "m_hReplicatingOtherHeroModel"); ok && h != invalidHandle {
+		return -1 // an illusion
+	}
+	if p, ok := getInt(e, "m_iPlayerID"); ok && p >= 0 && p < playerSlots && x.selectedIndex[p] < 0 {
+		return int(p)
+	}
+	return -1
+}
+
+func (x *extractor) onGameRules(e *manta.Entity) error {
+	gameTime, okT := getFloat(e, "m_pGameRules.m_fGameTime")
+	startTime, okS := getFloat(e, "m_pGameRules.m_flGameStartTime")
+	if !okT || !okS || startTime <= 0 {
+		return nil // pre-horn: STRATZ playback time starts at the horn too
+	}
+	target := int(math.Floor(gameTime - startTime))
+	for x.lastEmitted < target {
+		x.lastEmitted++
+		for p := 0; p < playerSlots; p++ {
+			t := x.track[p]
+			if !t.seen || !t.alive || x.heroID[p] <= 0 {
+				continue
+			}
+			sample := Sample{
+				TimeSeconds: x.lastEmitted,
+				HeroID:      x.heroID[p],
+				X:           t.x,
+				Y:           t.y,
+			}
+			if err := x.emit(sample); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// --- numeric coercion -------------------------------------------------------
+// manta returns properties as whatever width the wire used, and widths move
+// between game builds. Coercing here keeps the extractor honest about
+// presence (ok=false only when the property is truly absent) without
+// caring about representation.
+
+func getUint(e *manta.Entity, name string) (uint64, bool) {
+	switch v := e.Get(name).(type) {
+	case uint64:
+		return v, true
+	case uint32:
+		return uint64(v), true
+	case int32:
+		if v >= 0 {
+			return uint64(v), true
+		}
+	case int64:
+		if v >= 0 {
+			return uint64(v), true
+		}
+	}
+	return 0, false
+}
+
+func getInt(e *manta.Entity, name string) (int64, bool) {
+	switch v := e.Get(name).(type) {
+	case int64:
+		return v, true
+	case int32:
+		return int64(v), true
+	case uint32:
+		return int64(v), true
+	case uint64:
+		if v <= math.MaxInt64 {
+			return int64(v), true
+		}
+	}
+	return 0, false
+}
+
+func getFloat(e *manta.Entity, name string) (float64, bool) {
+	switch v := e.Get(name).(type) {
+	case float32:
+		return float64(v), true
+	case float64:
+		return v, true
+	}
+	return 0, false
+}
+
+// --- dump mode ---------------------------------------------------------------
+
+var errDumpDone = errors.New("dump complete")
+
+// Dump prints the property keys (with values and wire types) the extractor
+// relies on, as they appear in THIS replay — the mechanical field-name check
+// SPEC-0033 asks for before wiring, because property names move between game
+// builds. Stops after the first sighting of each of the three entity kinds.
+func Dump(r io.Reader, w io.Writer) error {
+	parser, err := manta.NewStreamParser(r)
+	if err != nil {
+		return fmt.Errorf("manta: %w", err)
+	}
+	pending := map[string][]string{
+		"CDOTAGamerulesProxy":  {"GameTime", "GameStartTime"},
+		"CDOTA_PlayerResource": {"m_nSelectedHeroID", "m_hSelectedHero", "m_iPlayerSteamID"},
+		"hero":                 {"m_cell", "m_vec", "m_lifeState", "m_iPlayerID", "m_hReplicatingOtherHeroModel"},
+	}
+	parser.OnEntity(func(e *manta.Entity, _ manta.EntityOp) error {
+		class := e.GetClassName()
+		kind := class
+		if strings.HasPrefix(class, "CDOTA_Unit_Hero_") {
+			kind = "hero"
+		}
+		needles, wanted := pending[kind]
+		if !wanted {
+			return nil
+		}
+		delete(pending, kind)
+		fmt.Fprintf(w, "\n## %s (%s)\n", kind, class)
+		keys := make([]string, 0)
+		for key, value := range e.Map() {
+			for _, needle := range needles {
+				if strings.Contains(key, needle) {
+					keys = append(keys, fmt.Sprintf("%s = %v (%T)", key, value, value))
+					break
+				}
+			}
+		}
+		sort.Strings(keys)
+		for _, line := range keys {
+			fmt.Fprintln(w, " ", line)
+		}
+		if len(pending) == 0 {
+			return errDumpDone
+		}
+		return nil
+	})
+	err = parser.Start()
+	if err != nil && errors.Is(err, errDumpDone) {
+		return nil
+	}
+	return err
+}
