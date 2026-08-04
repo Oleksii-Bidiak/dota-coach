@@ -55,6 +55,37 @@ const envSchema = z.object({
    */
   OPENDOTA_DAILY_CALL_BUDGET: z.coerce.number().int().positive().default(3000),
   /**
+   * Hard daily cap on Steam Game Coordinator match-details requests
+   * (SPEC-0038). The resource this protects is not a quota — it is a
+   * **bannable account**, which is why the number is deliberately small and
+   * why `api.md`'s "an unknown limit means the cap must be LOW, not absent"
+   * applies at its strongest here.
+   *
+   * 12 sits above the probe's whole need (8: two for the A2 oracle, six for
+   * A3) and above the modelled operator need (~3 replays/day), and far below
+   * the folklore figure of 100/day/account from OpenDota's 2015 architecture
+   * post — which stays **deliberately unmeasured**, because the only way to
+   * measure a ceiling is to spend the asset against it.
+   */
+  STEAM_GC_DAILY_CALL_BUDGET: z.coerce.number().int().positive().default(12),
+  /**
+   * Hard daily cap on Steam Web API calls (SPEC-0038). NOT exempt the way
+   * Valve's `dota2.com/datafeed` is: that exemption states its own two
+   * conditions — needs no key, calls are free — and the Web API fails both,
+   * carrying a revocable key bound to an account and a documented
+   * 100 000/day ToU ceiling (checked 2026-08-04). A documented number is
+   * exactly what this map exists to hold.
+   *
+   * 30 is the probe's budget, not a production figure: Stage B0 deferred
+   * Route B on B-H0b, so nothing ships against this yet. Raising it is a
+   * decision, which is the point of it being here at all.
+   */
+  STEAM_WEB_API_DAILY_CALL_BUDGET: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(30),
+  /**
    * The capture drain's daily timer (SPEC-0036 §c.1). Default `off`: no timer
    * is registered at all, so a parked deploy has zero background vendor
    * activity — the drain then runs only when an operator asks for it.
@@ -93,6 +124,8 @@ export function vendorCaps(env: Env): VendorCaps {
   return {
     stratz: env.STRATZ_DAILY_CALL_BUDGET,
     opendota: env.OPENDOTA_DAILY_CALL_BUDGET,
+    steamgc: env.STEAM_GC_DAILY_CALL_BUDGET,
+    steamapi: env.STEAM_WEB_API_DAILY_CALL_BUDGET,
   };
 }
 

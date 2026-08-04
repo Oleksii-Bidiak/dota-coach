@@ -25,7 +25,30 @@ describe("environment defaults", () => {
   it("caps each vendor at its own documented free tier", () => {
     // One shared scalar was the ADR-0012 defect: it let the budget permit more
     // OpenDota calls than the vendor will serve.
-    expect(vendorCaps(loadEnv({}))).toEqual({ stratz: 8000, opendota: 3000 });
+    expect(vendorCaps(loadEnv({}))).toEqual({
+      stratz: 8000,
+      opendota: 3000,
+      // SPEC-0038. The GC cap is small on purpose: what it protects is a
+      // bannable ACCOUNT, not a quota, and its real ceiling is deliberately
+      // unmeasured because measuring a ceiling means spending the asset.
+      steamgc: 12,
+      steamapi: 30,
+    });
+  });
+
+  it("refuses a vendor with no configured cap instead of treating it as unlimited", () => {
+    // The whole point of assembling caps in one place (ADR-0012). A typo in a
+    // vendor name must be a refusal, never silent unlimited spend — and with
+    // a Steam account now among the resources, "unlimited" would mean an
+    // unbounded number of password logons against a rate-limited service.
+    const caps = vendorCaps(loadEnv({}));
+    expect(Object.keys(caps).sort()).toEqual([
+      "opendota",
+      "steamapi",
+      "steamgc",
+      "stratz",
+    ]);
+    expect(caps).not.toHaveProperty("steam-gc");
   });
 
   it("sizes a drain tick at the corpus run cap", () => {
