@@ -184,15 +184,23 @@ worktree plus `develop`, or two worktrees with `develop` idle. Never three:
 setup is ~20 min + a database clone per tree, and concurrency of one has
 already twice filled the walkthrough queue to its batch threshold.
 
-Two invariants hold the schedule together, and both exist because of one
-specific file:
+Two invariants hold the schedule together, and each exists because of
+specific files that two tracks would otherwise edit at once:
 
-- **One owner per wave for `packages/core/src/i18n/detectors.ts`.** A new
-  detector edits it in three places (interface, `en`, `uk`), and git will
-  happily merge two worktrees into a file where `en` has key X and `uk` has
-  key Y. The `Record<Locale, DetectorMessages>` at the tail usually turns
-  that into a compile error — but a design that relies on a compile error to
-  do its job is how a wrong-language string reaches production.
+- **One owner per wave for `packages/core/src/i18n/detectors.ts` AND
+  `packages/core/src/analysis/detectors.ts`.** A new detector edits the i18n
+  file in three places (interface, `en`, `uk`), and git will happily merge two
+  worktrees into a file where `en` has key X and `uk` has key Y. The
+  `Record<Locale, DetectorMessages>` at the tail usually turns that into a
+  compile error — but a design that relies on a compile error to do its job is
+  how a wrong-language string reaches production. _[2026-08-04: the analysis
+  half was added when the track-v2 plan found the invariant naming the file
+  that is NOT contended. In this queue exactly one line (v2.3) touches
+  `i18n/detectors.ts`, while `analysis/detectors.ts` — ~1300 lines — is edited
+  by v2.3 (insight id, `DetectorContext` field, `DETECTORS`,
+  `CONTEXT_INSIGHT_IDS`) and by v2.5 (three exported id constants replacing
+  five inline literals). An invariant that binds nothing is worse than none:
+  it reads as coverage.]_
 - **One migration-bearing item per wave.** `apps/api/drizzle/meta/_journal.json`
   is an append-only array; two trees both appending `idx: 9` conflict
   textually, and a mis-resolution ships a migration that silently never runs.
@@ -230,14 +238,33 @@ sessions — on weaker models — implement mechanically (see
 never improvisation). Order is riskiest-last on purpose: the small probes
 build the evidence the bigger work consumes. **All four specs were approved
 at the 2026-08-03 sitting (SPEC-0034 branch: ship) — every line below is
-unblocked**; the old-table invariants (one `i18n/detectors.ts` owner per
-wave; one migration-bearing item per wave) carry over.
+unblocked**; the old-table invariants (one owner per wave for BOTH
+`detectors.ts` files; one migration-bearing item per wave) carry over.
+
+**Facts already established, so no session re-derives them** (track-v2
+planning pass, 2026-08-04 — each was verified against this repo, not inferred):
+
+| Question                              | Answer                                                                                                                                                                                                                                           |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Where a committed probe report lives  | The SPEC-0033 form: `## Probe report — … (date)` APPENDED at the end of the spec. `## What the probe measured first` is reserved for pre-spec probes (0028/0029/0030) — do not mint a third heading.                                             |
+| `CatalogId` for the SPEC-0032 block   | `packages/core/src/domain/renderRef.ts:9` is a closed union of four; `CATALOGS` in `analysis/render.ts:44-51` is the single map. Adding `"story"` to both is two mechanical edits — it is the spec-conforming move, not a redesign.              |
+| eval case 8901170402                  | EXISTS. Jakiro pos5, exactly ONE laning death ⇒ `laningDeaths` returns `undefined` (`detectors.ts:213`); `laningLastHits`/`laneCsDiff` are role-gated to cores. So a C1 story with ZERO evidence is a real case, not a hypothetical.             |
+| `networthPerMinute`                   | Cached (`queries.ts:214`), present for 10/10 players in every frozen payload. The TEAM diff is derivable: 0 mismatches against `radiantNetworthLeads[t+1]` across all 55 minutes of 8900951296, max gap 14 521 at minute 54.                     |
+| coaching-rate vs `kind:"observation"` | Structurally excluded — `reportCandidates.ts:110` counts only `i.kind === "coaching"`; no threshold, no reclassification path. But `apps/api/src/scripts/` holds no test file, so the downstream half of that guarantee is structural, unpinned. |
+| 12 stories / 13 cases                 | 13 `.case.json`, exactly one (`8678912769`) carries no `playerStory` — that is the free «no story ⇒ no block» regression case, not a gap.                                                                                                        |
+
+**A founder sitting sits between v2.2 and v2.3, and it is load-bearing.**
+SPEC-0034 §Stage A leaves three things undetermined that Stage B needs, so
+Stage A raises them rather than improvising (§Model capacity). v2.3 is
+startable only once the answers are recorded in SPEC-0034 as
+`_[founder 2026-08-XX: …]_` — Stage A landing is necessary and not sufficient.
 
 | #    | Work                                                                                                                          | Spec      | Sized for                  |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------- |
 | v2.1 | npcId probe (H0 index-or-identity first)                                                                                      | SPEC-0035 | one session                |
 | v2.2 | Mirror Stage A — region-model re-measurement                                                                                  | SPEC-0034 | one session                |
-| v2.3 | Mirror Stage B — `macro.gifted-space` observation (only on the founder's «ship» branch)                                       | SPEC-0034 | one session                |
+| —    | **Founder sitting** — clears the queue and answers Stage A's three; without it v2.3 commits nothing                           | —         | one sitting                |
+| v2.3 | Mirror Stage B — `macro.gifted-space` observation (the founder's «ship» branch, answered at approval)                         | SPEC-0034 | one session                |
 | v2.4 | Story-claim engagement wave E1 (classifier + C7 + C3)                                                                         | SPEC-0032 | one session                |
 | v2.5 | Wave E2 (C1 lane-verdict)                                                                                                     | SPEC-0032 | one session                |
 | v2.6 | Wave E3 (C4 space + C6 closeness)                                                                                             | SPEC-0032 | one session                |
@@ -249,11 +276,25 @@ wave; one migration-bearing item per wave) carry over.
 - [ ] **[wave v2.2–3] Mirror «подарований простір»** (SPEC-0034 approved
       2026-08-03, branch «ship») — Stage A re-measure (the 16.8% is the
       rejected proximity model's number), then Stage B
-      `macro.gifted-space`.
+      `macro.gifted-space`. **Not two back-to-back sessions:** Stage A also
+      raises the three rules §Stage A leaves open — how a hero qualifies
+      toward «≥2 of ours» (any second vs `SPACE_RESPONDER_MIN_SECONDS`), the
+      scope of the interior-death drop (viewer only vs any attender), and
+      whether an unattributed holder death counts as a conversion — plus the
+      farm-loss proxy's denominator. Stage B starts after those are answered.
 - [ ] **[wave v2.4–6] Story-claim engagement (expensive half of
       SPEC-0018)** (SPEC-0032 approved 2026-08-03 incl. the hand-labels) —
       three waves, one claim class per session; C2/C5 mechanisms are
-      separate future specs.
+      separate future specs. **The wave boundary, fixed 2026-08-04 because
+      the spec's §Implementation-waves text underdetermines it: E1 owns the
+      COMPLETE marker table for C1–C7 and all 12 `expect.claimTags`; E2 and
+      E3 add only selector arms and catalog keys and touch neither the
+      marker table nor the case files.** AC1 («the tags equal each case's
+      hand-labeled `expect.claimTags` exactly») is stated unconditionally and
+      the taxonomy is pre-registered for all seven classes, so this is the
+      spec-conforming reading — and the alternative is unsafe: two waves
+      shipping different marker lists for one class both satisfy N=12, so the
+      precision pin stays green while the classifier drifts.
 - [ ] **[not scheduled — needs its own spec] Production `services/replay-parser`
       service** (ADR-0016, 2026-08-04) — the probe returned GO; what is open is
       the SERVICE: invocation boundary (operator CLI, never a request path),
