@@ -305,7 +305,7 @@ STRATZ's ~1.5 s cadence skipped; share is reported, not judged.)
 
 Diagnostics: manta range x 59.3..193.7 / y 59.6..189.7 (inside the band);
 bias dx 0.006 / dy 0.003; Pearson r 0.9998 both axes; clock sweep won at
-Δ=0 (P50: 2.58 ← **0.81** → 2.37).
+Δ=0 (P50: 2.58 ← **0.81** → 2.38).
 
 **Border decomposition** (probe ±1.5 units around the STRATZ point):
 

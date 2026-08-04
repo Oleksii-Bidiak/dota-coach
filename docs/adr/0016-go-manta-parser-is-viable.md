@@ -116,13 +116,21 @@ measure interior agreement separately or state the border tolerance explicitly.
 - **The bridge stays.** `pnpm playback:capture` continues unchanged (ADR-0013
   §1's dual track): playback reaches ~60 days where replays do not, and
   SPEC-0036's entitlement capacity formula is built on its call arithmetic.
+- **What the one match did NOT validate, and must not be assumed:** hero-slot
+  resolution has branches the calibration match never exercised — no
+  illusion-heavy hero, no Meepo/clones, no mid-game hero swap, and no pause
+  (the clock's pause accounting is read straight off the wire but never fired).
+  The 95.567%/99.904% numbers say nothing about those paths. The production
+  spec must gate on them explicitly rather than inheriting this ADR's "viable"
+  as coverage.
 - **Follow-ups, with triggers:** (a) the production `services/replay-parser`
-  service needs its own spec — invocation boundary, storage policy, and the
-  acquisition cadence above are all open; (b) revisit if OpenDota's
-  `POST /request` route disappears the way `/api/replays` did, which would
-  return acquisition to zero known routes; (c) the retention window was bounded
-  to (14, 57) days by three measurements — a ~4-week bisection costs 2 vendor
-  calls whenever the production design needs the exact number.
+  service needs its own spec — invocation boundary, storage policy, the
+  acquisition cadence above, and the unvalidated branches just named; (b)
+  revisit if OpenDota's `POST /request` route disappears the way `/api/replays`
+  did, which would return acquisition to zero known routes; (c) the retention
+  window was bounded to (14, 57) days by three measurements — a ~4-week
+  bisection costs 2 vendor calls whenever the production design needs the exact
+  number.
 
 > Supersedes nothing. Answers the trigger opened in ADR-0013 §8, whose
 > follow-up note points here.

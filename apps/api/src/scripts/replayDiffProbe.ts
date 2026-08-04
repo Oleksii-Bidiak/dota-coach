@@ -130,6 +130,11 @@ const deathTimesOf = (p: PlayerPerformance): number[] =>
  * Dead windows per plan D7: [death, first MANTA sample after it] — manta
  * emits alive-only, so its next sample IS the respawn; STRATZ's next sample
  * is the fallback when the manta stream is broken for that hero.
+ *
+ * Known blind spot, stated rather than hidden: because the window END comes
+ * from manta's own life-state read, a manta bug exactly at a respawn
+ * boundary would be EXCLUDED as death rather than counted as disagreement.
+ * The diff structurally cannot catch that one class of error.
  */
 function deadSeconds(
   deaths: readonly number[],
@@ -321,14 +326,25 @@ const pooled: HeroDiff = {
   my: [],
 };
 
+// One dead-window computation per hero, reused by every section below — the
+// main table, the border decomposition and the clock sweep must exclude the
+// same seconds or they describe different populations.
+const excludedByHero = new Map<number, Set<number>>();
 for (const heroId of heroIds) {
   const player = match.players.find((p) => p.heroId === heroId);
-  const excluded = deadSeconds(
-    player === undefined ? [] : deathTimesOf(player),
-    manta.get(heroId),
-    stratz.get(heroId),
-    playback.durationSeconds,
+  excludedByHero.set(
+    heroId,
+    deadSeconds(
+      player === undefined ? [] : deathTimesOf(player),
+      manta.get(heroId),
+      stratz.get(heroId),
+      playback.durationSeconds,
+    ),
   );
+}
+
+for (const heroId of heroIds) {
+  const excluded = excludedByHero.get(heroId) ?? new Set<number>();
   const diff = diffHero(
     heroId,
     stratz.get(heroId)!,
@@ -396,13 +412,7 @@ const disagreeDistances: number[] = [];
 for (const [heroId, stratzSecs] of stratz) {
   const mantaSecs = manta.get(heroId);
   if (mantaSecs === undefined) continue;
-  const player = match.players.find((p) => p.heroId === heroId);
-  const excluded = deadSeconds(
-    player === undefined ? [] : deathTimesOf(player),
-    mantaSecs,
-    stratzSecs,
-    playback.durationSeconds,
-  );
+  const excluded = excludedByHero.get(heroId) ?? new Set<number>();
   for (const [sec, s] of stratzSecs) {
     if (excluded.has(sec)) continue;
     const m = mantaSecs.get(sec);
@@ -446,7 +456,12 @@ for (const delta of SWEEP_DELTAS) {
   for (const [heroId, stratzSecs] of stratz) {
     const mantaSecs = manta.get(heroId);
     if (mantaSecs === undefined) continue;
+    // Same dead-second exclusion as the headline table: a sweep run over a
+    // different population could crown a different Δ than the metric it
+    // exists to defend.
+    const excluded = excludedByHero.get(heroId) ?? new Set<number>();
     for (const [sec, s] of stratzSecs) {
+      if (excluded.has(sec)) continue;
       const m = mantaSecs.get(sec + delta);
       if (m === undefined) continue;
       distances.push(Math.hypot(s.x - m.x, s.y - m.y));
@@ -479,6 +494,16 @@ function teamObserverTimes(
     .filter((w) => w.kind === "observer")
     .map((w) => w.timeSeconds)
     .sort((a, b) => a - b);
+}
+
+// A hero manta did not parse would keep its STRATZ positions below, making
+// the "manta" variant a silent mix of both sources — which would void this
+// section's premise. Say so instead of letting the table imply otherwise.
+if (missingInManta.length > 0) {
+  console.log(
+    `⚠️  heroes missing from the manta stream (${missingInManta.join(", ")}) keep their STRATZ positions — ` +
+      `the equivalence below is NOT a clean substitution for those heroes.`,
+  );
 }
 
 const mantaPlayback: MatchPlayback = {
