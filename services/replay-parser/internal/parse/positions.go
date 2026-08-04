@@ -182,6 +182,12 @@ func (x *extractor) maybeEmit() error {
 	if x.paused {
 		effectiveTicks = x.pauseStartTick - x.pausedTicks
 	}
+	// Second s is emitted the moment the clock crosses s — START-of-second
+	// sampling. Measured on the probe match against mid-second (s+0.5):
+	// start-of-second P50 0.81 / agreement 95.57%, mid-second P50 1.26 /
+	// 94.65%, and the offset sweep turned asymmetric — STRATZ captures its
+	// sample near the START of the labeled second, so this convention is
+	// the measured match, not a guess.
 	target := int(math.Floor(float64(effectiveTicks)/ticksPerSecond - x.startTime))
 	for x.lastEmitted < target {
 		x.lastEmitted++

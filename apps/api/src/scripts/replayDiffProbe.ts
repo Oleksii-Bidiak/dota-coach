@@ -19,14 +19,20 @@
  * the rule is the recommendation, the founder reads the table.
  */
 import { readFileSync } from "node:fs";
+import { dirname, isAbsolute, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import {
+  findDeadMapDeaths,
+  findRotationDeaths,
+  findSpaceCreationRuns,
   heroName,
   regionAt,
   type Match,
   type MatchPlayback,
   type PlayerPerformance,
+  type PositionSample,
 } from "@dotacoach/core";
 import { mapStratzMatch, mapStratzPlayback } from "@dotacoach/dota-client";
 import { eq } from "drizzle-orm";
@@ -50,7 +56,13 @@ const args = parseArgs({
   },
 });
 const matchId = Number(args.values.match);
-const jsonlPath = args.values.jsonl;
+// A relative --jsonl is repo-root-relative (the CLI runs with cwd=apps/api
+// under pnpm --filter; house pattern: spaceProbe's GOLDEN_DIR).
+const HERE = dirname(fileURLToPath(import.meta.url));
+const jsonlPath =
+  args.values.jsonl === undefined || isAbsolute(args.values.jsonl)
+    ? args.values.jsonl
+    : join(HERE, "../../../..", args.values.jsonl);
 if (!Number.isFinite(matchId) || matchId <= 0 || jsonlPath === undefined) {
   console.error(
     "usage: pnpm probe:replay-diff -- --match <id> --jsonl <positions.jsonl>",
@@ -368,6 +380,64 @@ console.log(
     `y ${fmt(pearson(pooled.sy, pooled.my), 4)} (≈ +1; ≈ −1 ⇒ axis flip, small ⇒ wrong scale)`,
 );
 
+// Border decomposition: a shared second is BORDER-ADJACENT when regionAt
+// flips within ±1.5 grid units of the STRATZ point (probing 4 offsets).
+// If geometry is identical between sources, every disagreement must be
+// border-adjacent (two samples of the same walk, taken at different
+// instants inside the second, straddling a line) — and agreement away
+// from borders must be ~100%. This separates "parser sees a different
+// map" from "the sources sample different instants".
+const BORDER_PROBE_UNITS = 1.5;
+let borderSeconds = 0;
+let borderAgree = 0;
+let interiorSeconds = 0;
+let interiorAgree = 0;
+const disagreeDistances: number[] = [];
+for (const [heroId, stratzSecs] of stratz) {
+  const mantaSecs = manta.get(heroId);
+  if (mantaSecs === undefined) continue;
+  const player = match.players.find((p) => p.heroId === heroId);
+  const excluded = deadSeconds(
+    player === undefined ? [] : deathTimesOf(player),
+    mantaSecs,
+    stratzSecs,
+    playback.durationSeconds,
+  );
+  for (const [sec, s] of stratzSecs) {
+    if (excluded.has(sec)) continue;
+    const m = mantaSecs.get(sec);
+    if (m === undefined) continue;
+    const home = regionAt(s.x, s.y);
+    const nearBorder =
+      regionAt(s.x + BORDER_PROBE_UNITS, s.y) !== home ||
+      regionAt(s.x - BORDER_PROBE_UNITS, s.y) !== home ||
+      regionAt(s.x, s.y + BORDER_PROBE_UNITS) !== home ||
+      regionAt(s.x, s.y - BORDER_PROBE_UNITS) !== home;
+    const agree = home === regionAt(m.x, m.y);
+    if (nearBorder) {
+      borderSeconds += 1;
+      if (agree) borderAgree += 1;
+    } else {
+      interiorSeconds += 1;
+      if (agree) interiorAgree += 1;
+    }
+    if (!agree) disagreeDistances.push(Math.hypot(s.x - m.x, s.y - m.y));
+  }
+}
+disagreeDistances.sort((a, b) => a - b);
+console.log(
+  `\nborder decomposition (probe ±${BORDER_PROBE_UNITS} units around the STRATZ point):`,
+);
+console.log(
+  `- interior seconds: ${interiorSeconds}, agreement ${fmt((interiorAgree / Math.max(1, interiorSeconds)) * 100, 3)}%`,
+);
+console.log(
+  `- border-adjacent seconds: ${borderSeconds} (${fmt((borderSeconds / Math.max(1, borderSeconds + interiorSeconds)) * 100)}% of shared), agreement ${fmt((borderAgree / Math.max(1, borderSeconds)) * 100, 2)}%`,
+);
+console.log(
+  `- disagreeing pairs' distance: P50 ${fmt(percentile(disagreeDistances, 50), 2)}, P95 ${fmt(percentile(disagreeDistances, 95), 2)}, max ${fmt(disagreeDistances[disagreeDistances.length - 1] ?? NaN, 2)}`,
+);
+
 console.log("\nclock-offset sweep (pooled P50 at manta shifted by Δ):\n");
 console.log(`| Δ | ${SWEEP_DELTAS.join(" | ")} |`.replace("Δ |", "Δ →|"));
 const sweepCells: string[] = [];
@@ -389,6 +459,114 @@ console.log(`| P50 | ${sweepCells.join(" | ")} |`);
 console.log(
   "(headline metrics are at Δ=0; a winning Δ≠0 is a clock-alignment bug in the Go parser, not a tolerance change)",
 );
+
+// --- consumer-equivalence test ------------------------------------------------
+// The GO rule's own rationale is "manta can feed the same detectors without
+// recalibration" — so run the three shipped tier-3 finders on BOTH playbacks
+// (original vs manta-substituted positions) for every identifiable viewer and
+// compare findings. This is the consumer-level answer the tolerance stands
+// in for.
+
+/** Copy of analyze.ts's internal teamObserverTimesOf (same strictness). */
+function teamObserverTimes(
+  player: PlayerPerformance,
+  m: Match,
+): number[] | undefined {
+  const team = m.players.filter((p) => p.isRadiant === player.isRadiant);
+  if (team.some((p) => p.wardEvents === undefined)) return undefined;
+  return team
+    .flatMap((p) => p.wardEvents ?? [])
+    .filter((w) => w.kind === "observer")
+    .map((w) => w.timeSeconds)
+    .sort((a, b) => a - b);
+}
+
+const mantaPlayback: MatchPlayback = {
+  ...playback,
+  players: playback.players.map((p) => {
+    const seconds = manta.get(p.heroId);
+    if (seconds === undefined) return p;
+    // Substitute ONLY positions; trim the post-game tail so the variant
+    // covers the same clock span as the original.
+    const positions: PositionSample[] = [...seconds.entries()]
+      .filter(([sec]) => sec <= playback.durationSeconds)
+      .sort((a, b) => a[0] - b[0])
+      .map(([sec, point]) => ({ timeSeconds: sec, x: point.x, y: point.y }));
+    return { ...p, positions };
+  }),
+};
+
+const playerDeaths = match.players.map((p) => {
+  const deathTimes = p.deathTimes ?? p.deathEvents?.map((d) => d.timeSeconds);
+  return {
+    heroId: p.heroId,
+    ...(deathTimes === undefined ? {} : { deathTimes }),
+  };
+});
+
+console.log("\n## Consumer equivalence — shipped finders on both playbacks\n");
+console.log("| viewer | detector | stratz | manta | identical |");
+console.log("| --- | --- | --- | --- | --- |");
+let comparisons = 0;
+let identicalCount = 0;
+const differences: string[] = [];
+for (const player of match.players) {
+  if (player.steamAccountId === undefined || player.steamAccountId === null) {
+    continue;
+  }
+  const viewer = { steamAccountId: player.steamAccountId };
+  const deathEvents = player.deathEvents ?? [];
+  const observers = teamObserverTimes(player, match);
+  const runFinders = (
+    source: MatchPlayback,
+  ): { dead: unknown[]; rotation: unknown[]; space: unknown[] } => {
+    // `?? []`: the finder returns undefined when darkness is unknowable —
+    // both variants get the same observers input, so the collapse is
+    // symmetric and cannot fake an equivalence.
+    const dead =
+      findDeadMapDeaths({
+        playback: source,
+        viewer,
+        deathEvents,
+        teamObserverTimes: observers,
+      }) ?? [];
+    const rotation = findRotationDeaths({
+      playback: source,
+      viewer,
+      deathEvents,
+      excludeTimes: dead.map((d) => d.timeSeconds),
+    });
+    const space = findSpaceCreationRuns({
+      playback: source,
+      viewer,
+      playerDeaths,
+    });
+    return { dead, rotation, space };
+  };
+  const fromStratz = runFinders(playback);
+  const fromManta = runFinders(mantaPlayback);
+  for (const key of ["dead", "rotation", "space"] as const) {
+    const a = JSON.stringify(fromStratz[key]);
+    const b = JSON.stringify(fromManta[key]);
+    comparisons += 1;
+    if (a === b) identicalCount += 1;
+    else {
+      differences.push(
+        `${heroName(player.heroId)} / ${key}:\n  stratz: ${a}\n  manta:  ${b}`,
+      );
+    }
+    console.log(
+      `| ${heroName(player.heroId)} | ${key} | ${fromStratz[key].length} | ${fromManta[key].length} | ${a === b ? "✅" : "❌"} |`,
+    );
+  }
+}
+console.log(
+  `\nidentical: ${identicalCount}/${comparisons} finder runs byte-for-byte`,
+);
+if (differences.length > 0) {
+  console.log("\ndiffering finder outputs:\n");
+  for (const diff of differences) console.log(diff, "\n");
+}
 
 // --- verdict ------------------------------------------------------------------
 
