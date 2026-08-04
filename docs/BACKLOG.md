@@ -70,8 +70,27 @@ pass.
       2026-08-04. The two worth his time: why 95.6% still meant GO without
       that being a fudge, and why replays expiring FASTER than playback
       changes the capture cadence rather than replacing it.
+- [ ] **DECISION ×4 — SPEC-0037 ⚠ Q1–Q4 (blocks the whole parser track)**,
+      added 2026-08-04. **Q1 cadence:** daily unattended cron, daily manual, or
+      twice weekly? The cost driver is disk and bandwidth, not calls —
+      ≈5.2 GB/month at your measured rate. Recommendation: daily MANUAL first,
+      the SPEC-0036 `CAPTURE_SCHEDULER=off` posture, then automate once a
+      month of runs shows the real loss rate. **Q2 derived artifact:** JSONL on
+      disk, a `match_replay_derived` jsonb table, or both? Recommendation: the
+      table — it is the only option where a detector cannot tell which source
+      it is reading, which is what makes the parser a replacement rather than a
+      parallel universe. Needs a measured row-size number before approval.
+      **Q3 OpenDota risk:** `POST /request` is now the ENTIRE acquisition
+      story, and `GET /api/replays` already vanished once. Accept and monitor,
+      or spend 2 calls bisecting the retention window so a fallback has a real
+      deadline? **Q4 disk cap:** what number, and what happens at it — the
+      SPEC-0036 precedent is a hard refusal with the env cap as the only lever.
 - [ ] **DECISION — SPEC-0035 H0: should the agreement test drop its bounty
-      dimensions?** (raised by wave v2.1, 2026-08-04.) The test compares
+      dimensions?** (raised by wave v2.1, 2026-08-04.) _[2026-08-04: partly
+      overtaken — SPEC-0037 §F would decode `npcId` from replay class names,
+      which answers the underlying question with Valve's own data instead of
+      amending the test. If §F ships, this becomes moot; keep it queued only as
+      the fallback if the parser track stalls.]_ The test compares
       per-match median gold/xp, and both track match DURATION (r 0.61–0.85;
       the whole spread on the highest-volume id is five gold) — which is how
       creep bounty works. So it fails ids whose identity is otherwise constant
@@ -270,6 +289,14 @@ planning pass, 2026-08-04 — each was verified against this repo, not inferred)
 | coaching-rate vs `kind:"observation"` | Structurally excluded — `reportCandidates.ts:110` counts only `i.kind === "coaching"`; no threshold, no reclassification path. But `apps/api/src/scripts/` holds no test file, so the downstream half of that guarantee is structural, unpinned. |
 | 12 stories / 13 cases                 | 13 `.case.json`, exactly one (`8678912769`) carries no `playerStory` — that is the free «no story ⇒ no block» regression case, not a gap.                                                                                                        |
 
+**RE-ORDERED 2026-08-04, founder call: the parser track (SPEC-0037) runs
+BEFORE v2.2–v2.6.** Not because v2 got less valuable — because of
+perishability. Every line in this table reads data already banked
+(`match_playback`, eval cases) and will still be readable next month; replays
+expire in under ~57 days and cannot be re-requested, so the acquisition half
+is the only thing here on a clock. The table below keeps its order for when
+the track resumes; v2.1 is done either way.
+
 **A founder sitting sits between v2.2 and v2.3, and it is load-bearing.**
 SPEC-0034 §Stage A leaves three things undetermined that Stage B needs, so
 Stage A raises them rather than improvising (§Model capacity). v2.3 is
@@ -312,12 +339,21 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
-- [ ] **[not scheduled — needs its own spec] Production `services/replay-parser`
-      service** (ADR-0016, 2026-08-04) — the probe returned GO; what is open is
-      the SERVICE: invocation boundary (operator CLI, never a request path),
-      storage policy (the `.dem` is transient, ~56 MB/match — parse and delete),
-      and above all the **acquisition cadence**: replays expire in under ~57
-      days and cannot be re-requested, so weekly-ish is not fast enough.
+- [ ] **[waits on: founder answers to SPEC-0037 ⚠ Q1–Q4] Production
+      `services/replay-parser` service — SPEC-0037 DRAFTED 2026-08-04.**
+      Founder call the same day: this runs **ahead of v2.2–v2.6**, on the
+      perishability argument — v2 reads data already banked and will still be
+      there next month, while replays expire in under ~57 days and cannot be
+      re-requested, so every week without acquisition is permanently lost
+      corpus. Spec covers the acquisition loop, storage policy (the `.dem` is
+      transient, ~56 MB/match — download, parse, delete in a `finally`), the
+      operator-CLI-only boundary, gates on the four branches the calibration
+      match never exercised, the corpus-scale finder fire-rate comparison
+      ADR-0016 deferred here, and — founder decision — the **npcId decode as a
+      side effect** (§F): a `.dem` carries `CDOTA_BaseNPC_Creep_*` class names,
+      which is the trustworthy source SPEC-0035 said the repo does not have.
+      Four ⚠ questions are his: cadence, where the derived artifact lives,
+      the OpenDota single-point dependency, and the disk cap.
 
 ### UI/UX + productization track (founder direction, 2026-08-03 sitting close)
 
