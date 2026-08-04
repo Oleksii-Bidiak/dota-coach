@@ -193,6 +193,75 @@ describe("ingestAccountCohort", () => {
     expect(client.calls.slice(before)).toEqual(["history:0"]);
   });
 
+  it("re-running stops at the first fully cached page instead of walking the whole history", async () => {
+    // SPEC-0038 Stage B0: this loop used to walk every page on every run —
+    // 17 for the founder's 1606-match history — re-fetching summaries already
+    // in the cache. Measured cost: +23% weekly, +161% daily, which moved
+    // MAX_ENTITLED from 70 to 57 or 27. The mutation check for the fix: drop
+    // the fully-cached break in `ingestFullHistory` and this test goes red.
+    const matchIds = Array.from({ length: 250 }, (_, index) => 1000 - index);
+    const client = createFakeClient({ matchIds });
+    const deps = createDeps(client);
+
+    await ingestAccountCohort(deps, { steamAccountId: STEAM_ID });
+    const firstRunPages = client.calls.filter((call) =>
+      call.startsWith("history:"),
+    );
+    expect(firstRunPages).toEqual(["history:0", "history:100", "history:200"]);
+
+    const before = client.calls.length;
+    const summary = await ingestAccountCohort(deps, {
+      steamAccountId: STEAM_ID,
+    });
+
+    // One page proves there is nothing newer; the rest of the walk bought
+    // nothing but vendor calls.
+    expect(client.calls.slice(before)).toEqual(["history:0"]);
+    // And the return value still covers the WHOLE history, so payload backfill
+    // keeps working — that was the one real thing the re-paging bought, and it
+    // now costs a DB read instead of two extra vendor calls.
+    expect(summary.alreadyCached).toBe(250);
+  });
+
+  it("does NOT heal a hole left by a run that died mid-history — that is what full is for", async () => {
+    // A KNOWN GAP, pinned rather than hidden. A run that died after page 0
+    // leaves exactly the newest page cached, which at page 0 is
+    // indistinguishable from a complete history — so the fast path stops and
+    // the hole underneath survives. The old brute-force walk healed this by
+    // accident, at 17 vendor calls per run forever; the repair is now an
+    // explicit operator action rather than a permanent background sweep.
+    const matchIds = Array.from({ length: 250 }, (_, index) => 1000 - index);
+    const interrupted = createDeps(createFakeClient({ matchIds }));
+    await interrupted.cache.putPlayerSummaries(
+      STEAM_ID,
+      matchIds.slice(0, 100).map((matchId) => ({
+        matchId,
+        raw: historyRow(matchId),
+      })),
+    );
+
+    const client = createFakeClient({ matchIds });
+    await ingestAccountCohort(
+      { ...interrupted, dotaClient: client },
+      { steamAccountId: STEAM_ID },
+    );
+    expect(client.calls.filter((call) => call.startsWith("history:"))).toEqual([
+      "history:0",
+    ]);
+
+    // The repair path fills it.
+    const repair = createFakeClient({ matchIds });
+    await ingestAccountCohort(
+      { ...interrupted, dotaClient: repair },
+      { steamAccountId: STEAM_ID, full: true },
+    );
+    expect(repair.calls.filter((call) => call.startsWith("history:"))).toEqual([
+      "history:0",
+      "history:100",
+      "history:200",
+    ]);
+  });
+
   it("costs at most N + ceil(N/100) calls for N uncached matches", async () => {
     const matchIds = Array.from({ length: 120 }, (_, index) => 1000 - index);
     const client = createFakeClient({ matchIds });

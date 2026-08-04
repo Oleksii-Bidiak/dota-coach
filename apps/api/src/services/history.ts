@@ -49,17 +49,51 @@ export async function ingestHistory(
   }
 }
 
+/** How deep the cached-summary scan reads. Same value the dry-run path uses. */
+const CACHED_HISTORY_SCAN = 10_000;
+
 /**
- * Pages the player's WHOLE ranked history into the cache and returns every
- * match id, newest first (SPEC-0004 cohort "account"). Unlike
- * {@link ingestHistory} the size isn't known upfront — paging stops on the
- * first short page. One page = one vendor call, sequential and budgeted.
+ * Pages the player's ranked history into the cache and returns every known
+ * match id, newest first (SPEC-0004 cohort "account").
+ *
+ * **Paging stops at the first fully-cached page** (SPEC-0038 Stage B0). It used
+ * to walk the whole history on every run, stopping only on a short page — 17
+ * pages for a 1606-match account, EVERY drain run, re-fetching summaries
+ * already in `player_match_summaries`. Measured: +23% on the weekly cadence,
+ * +161% on a daily one, moving `MAX_ENTITLED` from 70 to 57 or 27. The
+ * capacity formula never had a term for it.
+ *
+ * The stop is sound for the steady state because both orderings are
+ * newest-first — the vendor's pages and `getPlayerSummaries` (id-descending) —
+ * so a page whose every id is already cached means there is nothing newer left
+ * to find.
+ *
+ * **The gap it leaves, pinned by a test rather than hidden:** a run that DIED
+ * mid-history leaves exactly the newest pages cached, which is indistinguishable
+ * from a complete history at page 0. The fast path stops there and will never
+ * fill the hole underneath. The old brute-force walk healed that by accident,
+ * at 17 calls per run forever. The repair is now explicit — `full: true`, wired
+ * to `--full` on the ingest CLI — because an operator action is a better price
+ * for a rare hole than a permanent background sweep nobody knew they were
+ * paying for.
+ *
+ * The return value is deliberately UNCHANGED in shape: the cached ids are
+ * unioned back in, so callers that use it to backfill missing match PAYLOADS
+ * (`ingestAccountCohort` → `cache.hasMatches`) still see the whole history.
+ * That backfill was the one real thing the re-paging bought, and it is kept
+ * here at zero vendor cost — one DB read instead of 17 vendor calls.
  */
 export async function ingestFullHistory(
   deps: HistoryDeps,
   steamAccountId: number,
+  options: { full?: boolean } = {},
 ): Promise<number[]> {
-  const matchIds: number[] = [];
+  const cachedIds = (
+    await deps.cache.getPlayerSummaries(steamAccountId, CACHED_HISTORY_SCAN)
+  ).map((raw) => mapStratzMatchFacts(raw).matchId);
+  const cached = new Set(cachedIds);
+
+  const discovered: number[] = [];
   for (let skip = 0; ; skip += PAGE_SIZE) {
     const rows = await deps.dotaClient.fetchPlayerMatchHistoryRaw(
       steamAccountId,
@@ -70,9 +104,18 @@ export async function ingestFullHistory(
       raw,
     }));
     await deps.cache.putPlayerSummaries(steamAccountId, summaries);
-    matchIds.push(...summaries.map((summary) => summary.matchId));
-    if (rows.length < PAGE_SIZE) return matchIds;
+    discovered.push(...summaries.map((summary) => summary.matchId));
+    if (rows.length < PAGE_SIZE) break; // end of the player's ranked history
+    if (
+      options.full !== true &&
+      summaries.every((summary) => cached.has(summary.matchId))
+    ) {
+      break;
+    }
   }
+  // Newest first survives the union: `discovered` leads and dedupe keeps the
+  // first occurrence of each id.
+  return [...new Set([...discovered, ...cachedIds])];
 }
 
 /** Cached summary rows → MatchFacts, newest first. */

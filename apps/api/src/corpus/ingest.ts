@@ -34,6 +34,12 @@ export interface AccountIngestRequest {
   steamAccountId: number;
   /** Print the plan, spend nothing. */
   dryRun?: boolean;
+  /**
+   * Walk the WHOLE history instead of stopping at the first fully-cached page.
+   * The repair path for a hole left by a run that died mid-history — see
+   * {@link ingestFullHistory}. Costs one vendor call per page, every page.
+   */
+  full?: boolean;
 }
 
 export interface CorpusRunSummary {
@@ -71,7 +77,9 @@ export async function ingestAccountCohort(
     matchIds =
       request.dryRun === true
         ? await knownMatchIds(deps, steamAccountId)
-        : await ingestFullHistory(deps, steamAccountId);
+        : await ingestFullHistory(deps, steamAccountId, {
+            full: request.full,
+          });
   } catch (error) {
     return stopOrThrow(error, summary, deps.log);
   }

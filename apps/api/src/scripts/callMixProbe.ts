@@ -219,6 +219,18 @@ try {
     "  (entitlements/capacity.ts:48 — no paging term anywhere in it)\n",
   );
   console.log(
+    "The row below is the PRE-FIX cost, kept as the regression watch: since the",
+  );
+  console.log(
+    "SPEC-0038 fix `ingestFullHistory` stops at the first fully-cached page, so",
+  );
+  console.log(
+    "the steady state is 1 page per run and today's reality is the (b) column",
+  );
+  console.log(
+    "further down. If these numbers ever come back, the stop was reverted.\n",
+  );
+  console.log(
     "cadence                     pages/wk   C real   overrun   seats   lost seats",
   );
   const modelled = CADENCES.map((cadence) => {
@@ -330,7 +342,7 @@ try {
     "Route B must beat the FREE alternative, not beat zero (SPEC-0038 B-H0b).\n",
   );
   console.log(
-    "cadence                     shipped  (a) Steam  (b) stop re-paging  (c) both",
+    "cadence                     pre-fix  (a) Steam  (b) SHIPPED NOW     (c) both",
   );
   for (const { cadence, real } of modelled) {
     // (b) short-circuit: the loop stops once a page is fully cached, so a run

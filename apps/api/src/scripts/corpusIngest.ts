@@ -32,6 +32,7 @@ const { values } = parseArgs({
     count: { type: "string" },
     "max-calls": { type: "string" },
     "dry-run": { type: "boolean" },
+    full: { type: "boolean" },
   },
 });
 
@@ -95,7 +96,11 @@ try {
     ? await ingestPublicCohort(context.deps, { count: count!, dryRun })
     : isHighMmr
       ? await ingestHighMmrCohort(context.deps, { count: count!, dryRun })
-      : await ingestAccountCohort(context.deps, { steamAccountId, dryRun });
+      : await ingestAccountCohort(context.deps, {
+          steamAccountId,
+          dryRun,
+          full: values.full === true,
+        });
   log(
     [
       "",

@@ -368,6 +368,33 @@ it is reachable by (b) for free, which is what B-H0b was written to catch.
   defect's SHAPE is structural; its SIZE is history-dependent, and the table
   above is the worst case among accounts we hold.
 
+### The fix, landed after the measurement — and the gap it opened
+
+`ingestFullHistory` now stops at the first fully-cached page. Steady state
+drops from 17 pages per run to 1, so `MAX_ENTITLED` returns to **70 weekly /
+64 daily** — the (b) column, which the tool now labels **SHIPPED NOW** so a
+later run cannot read the pre-fix row as current.
+
+**Writing the test found a defect in the fix, and the honest outcome was to
+pin the limitation rather than claim it away.** The first version's TSDoc said
+an interrupted run would "self-heal" because a page with one unknown id keeps
+the walk going. That is false: a run that dies after page 0 leaves exactly the
+newest page cached, which at page 0 is indistinguishable from a complete
+history — so the fast path stops and the hole underneath survives. The old
+brute-force walk healed it by accident, at 17 calls per run forever.
+
+The repair is explicit: `full: true`, wired to `pnpm corpus:ingest -- --account
+<id> --full`, documented in RUNBOOK §1. An operator action is a better price
+for a rare hole than a permanent background sweep nobody knew they were paying
+for — and the gap is now pinned by a test named for it, not a comment nobody
+re-reads.
+
+**Mutation check:** delete the fully-cached break in
+`services/history.ts::ingestFullHistory` ⇒
+`ingest.test.ts › "re-running stops at the first fully cached page…"` **and**
+`› "does NOT heal a hole left by a run that died mid-history…"` both go red.
+Verified by running it.
+
 ### What this settles, and what it does not
 
 Settled: the paging term exists, its size is measured, and the free fix
