@@ -194,6 +194,47 @@ grep-pinned allowlist: **exactly one outbound GC message type**,
 credential lives under `data/steam/`, gitignored **and** added to the `deny`
 list in `.claude/settings.json` beside `Read(./data/replays/**)`.
 
+### Stage A1 gate — RUN 2026-08-04, before any login code
+
+Verdict: **Green for the diff, Amber correctly escalated and already decided.**
+The dependency diff touches no local game process, no memory, no input, no game
+file — `go-dota2`/`go-steam` speak Valve's **network** GC protocol, a different
+risk class from the Red items entirely. Two findings changed the work:
+
+1. **A pin on wrapper names alone would have been useless.** The named helpers
+   (`SpectateFriendGame`, `SendWatchGame`, `FindTopSourceTVGames`, the lobby /
+   party / chat families) are thin conveniences over two generic primitives —
+   `(*Dota2).write(messageType uint32, msg proto.Message)` and
+   `(*Dota2).MakeRequest(ctx, reqMsgID, req, respMsgID, resp)` — both of which
+   take a raw message id and any protobuf. So the pin blocks **three layers**:
+   wrapper names, protobuf type names, and the `k_EMsg*` id constants.
+2. **The sanctioned symbol is exact and unrenamed:**
+   `(*Dota2).RequestMatchDetails(ctx, matchID) (*protocol.CMsgGCMatchDetailsResponse, error)`
+   maps 1:1 to the spec's `CMsgGCMatchDetailsRequest`/`Response`. Session
+   plumbing (`SetPlaying`, `SayHello`, `k_EMsgGCClientHello`) is allowed
+   alongside it; it carries no match state.
+
+Landed: `services/replay-parser/internal/fairplay/allowlist_test.go`, run by
+`go test ./...`. It has a **positive half as well as a blocklist** — every
+`k_EMsg*` identifier the service names must be on the allowlist — because a
+blocklist alone goes stale the day the dependency adds a capability nobody has
+heard of yet.
+
+**Mutation checks, all three run:** (a) a file naming `SpectateFriendGame`
+fails on the wrapper AND the constant; (b) the same via the hand-rolled
+`k_EMsgGC…` constant alone fails; (c) an invented
+`k_EMsgGCSomeFutureLiveThing`, on no blocklist anywhere, still fails via the
+positive half. That third one is the property worth having.
+
+Also found and fixed: adding the dependency bumped `davecgh/go-spew` without a
+matching `go.sum` entry, which **broke the existing parser build** —
+`go test ./...` caught it, `go mod tidy` settled it. Recorded because it is the
+argument for running the whole suite rather than only the new package.
+
+`go mod tidy` then dropped `go-dota2`/`go-steam` again, correctly: nothing
+imports them yet. They land in the same commit as the client that uses them,
+with the pin already standing guard — which is the right order.
+
 ### Stage A2 — the oracle (2 GC requests)
 
 SPEC-0033's Stage-0 report records a ground truth: match **8925566573** →
