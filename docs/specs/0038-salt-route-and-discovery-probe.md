@@ -139,6 +139,52 @@ key» and «calls here are free». The Steam Web API fails both — it carries a
 revocable key bound to an account, and a documented 100,000/day ToU ceiling.
 A documented number is exactly what `vendorCaps` exists to hold.
 
+### Stage A1 pre-flight — account facts, researched 2026-08-04
+
+Researched before writing any client, because three of these would have been
+discovered as a silent timeout otherwise. Sources are library source and Valve
+support pages; where a claim rests on community evidence it says so.
+
+- **Use `paralin/go-steam`, not `Philipp15b/go-steam`.** The names collide and
+  the behaviour does not: the original is legacy-protocol and its own issue
+  #142 says Steam retired sentry files in 2023. `paralin/go-dota2`'s `go.mod`
+  requires `paralin/go-steam`, which implements the modern
+  `BeginAuthSessionViaCredentials` / `PollAuthSessionStatus` flow.
+- **With Steam Guard off, username+password logs on unattended** — guard type
+  `None` returns immediately. But `paralin/go-steam` **does not expose the
+  obtained token**, so every start performs a full credential auth. Steam
+  rate-limits password logons, so a hello-timeout retry loop becomes a
+  login loop: **relogs must be capped with exponential backoff**, and that is a
+  design constraint on the client, not an afterthought.
+- **Logon sessions are NOT exclusive; the PLAYING slot is.** A GC connection
+  requires reporting app 570 as played, and if another session on the same
+  account holds that slot, `playingState.blocked` is true and the GC simply
+  never answers — indistinguishable on the wire from having no license.
+  OpenDota's retriever passes `force`; ours must too.
+- **The GC failure mode is a SILENT timeout, never a denial.** No error packet,
+  no reason code. So the client must not treat silence as a route verdict —
+  A2's oracle exists precisely so that a silence can be attributed.
+- **Dota 2 (app 570) is believed to sit in Steam's package 0**, i.e. every
+  account already has the license — but this is **community evidence only**
+  (SteamDB now blocks scraping). Cost of removing the variable is ~30 seconds:
+  press Play once on the alt before the first GC attempt, so a timeout can
+  never be ambiguous.
+- **A limited account (no $5 spend) can play free-to-play games, but CANNOT
+  access the Steam Web API** — Valve lists "Accessing the Steam Web API"
+  among limited-account restrictions, and since Dec 2023 creating a key also
+  requires a mobile authenticator. This is a **hard blocker for Route B** and
+  a non-issue for Route A: a GC salt fetcher never touches
+  `api.steampowered.com`. Since Stage B0 already deferred Route B on B-H0b,
+  the blocker is moot — but worth recording, because it means the deferral
+  also avoided a $5 purchase and an authenticator setup for zero measured
+  seats.
+- **⚠ The desktop client can turn Steam Guard back ON.** Valve's Steam Guard
+  page: it is enabled by default once the email is verified and Steam has been
+  restarted twice on that computer. Signing the bot account into the desktop
+  client is exactly that condition. **Guard state must be re-checked
+  immediately before the first GC run**, not assumed from when the account was
+  created.
+
 ### Stage A1 — GC scaffold + the fair-play gate (0 calls, 0 logins)
 
 Lands in the existing `services/replay-parser` module. The gate runs **before
