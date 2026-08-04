@@ -5,8 +5,11 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { desc, eq } from "drizzle-orm";
+
 import { createPostgresCallBudget } from "../budget/callBudget";
 import { createDb } from "../db";
+import { matchPlayback, matches } from "../db/schema";
 import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
 
 /**
@@ -148,10 +151,128 @@ function mintSalts(
 const db = createDb(env.DATABASE_URL);
 const budget = createPostgresCallBudget(db, vendorCaps(env));
 
+/**
+ * Stage A3's population: corpus matches OpenDota reports as having NO GC data.
+ * Chosen oldest-first from what we already hold, because the question is about
+ * the flag's meaning rather than about freshness, and older matches make the
+ * answer stronger — GC data outlives the replay file (ADR-0013), so a salt
+ * returned for an old match is a fact about Valve's retention, not ours.
+ */
+async function selectA3Candidates(limit: number): Promise<number[]> {
+  const rows = await db
+    .select({ matchId: matches.matchId })
+    .from(matches)
+    .innerJoin(matchPlayback, eq(matchPlayback.matchId, matches.matchId))
+    .orderBy(desc(matches.matchId))
+    .limit(limit);
+  return rows.map((row) => row.matchId);
+}
+
+/** Passive OpenDota read — deliberately NOT `POST /request`. The probe must not
+ * mint a salt through the very route it is trying to replace. */
+async function hasGcData(matchId: number): Promise<boolean | undefined> {
+  await budget.consume("opendota");
+  const response = await fetch(
+    `https://api.opendota.com/api/matches/${matchId}`,
+  );
+  if (!response.ok) return undefined;
+  const body = (await response.json()) as {
+    od_data?: { has_gcdata?: boolean };
+  };
+  return body.od_data?.has_gcdata;
+}
+
 try {
-  if (stage !== "a2") {
-    console.error(`unknown stage "${stage}" — only a2 is implemented`);
+  if (stage !== "a2" && stage !== "a3") {
+    console.error(`unknown stage "${stage}" — expected a2 or a3`);
     process.exit(1);
+  }
+
+  if (stage === "a3") {
+    console.log(
+      "==== SPEC-0038 Stage A3: is has_gcdata OpenDota's, or Valve's? ====\n",
+    );
+    console.log(
+      "The hypothesis that decides whether Route A is STRICTLY BETTER than the\n" +
+        "status quo rather than merely different. If GC data exists where OpenDota\n" +
+        "reports has_gcdata:false, we can mint salts OpenDota cannot serve at all.\n" +
+        "If it does not, the GC buys nothing OpenDota does not already sell for 2 calls.\n\n" +
+        "Pre-registered: PASS at >=5/6, FAIL at <=1/6, anything between STOPS and\n" +
+        "goes to the founder.\n",
+    );
+
+    const candidates = await selectA3Candidates(6);
+    if (candidates.length < 6) {
+      console.error(
+        `only ${candidates.length} corpus matches available; A3 needs 6`,
+      );
+      process.exit(1);
+    }
+
+    console.log("-- passive OpenDota check (no POST /request) --");
+    const withoutGcData: number[] = [];
+    for (const matchId of candidates) {
+      const flag = await hasGcData(matchId);
+      console.log(
+        `${matchId}  has_gcdata=${flag === undefined ? "unreadable" : flag}`,
+      );
+      if (flag === false) withoutGcData.push(matchId);
+    }
+    console.log(
+      `\n${withoutGcData.length}/${candidates.length} report has_gcdata:false — those are the ones worth asking our GC about.\n`,
+    );
+    if (withoutGcData.length === 0) {
+      console.log(
+        "Nothing to test: OpenDota already has GC data for all of these, so this\n" +
+          "sample cannot distinguish the two explanations. Not a failure — a sample\n" +
+          "problem. Report it and pick older matches.",
+      );
+      process.exit(0);
+    }
+
+    const username = await ask("Steam username (bot account): ");
+    const password = await askHidden(
+      "Steam password (not echoed, not stored): ",
+    );
+    for (let i = 0; i < withoutGcData.length; i += 1) {
+      await budget.consume("steamgc");
+    }
+    console.log(
+      `\nsteamgc budget: ${await budget.used("steamgc")}/${budget.caps.steamgc} used today\n`,
+    );
+
+    const answers = await mintSalts(username, password, withoutGcData);
+    let minted = 0;
+    for (const answer of answers) {
+      const ok = answer.salt !== undefined && answer.salt !== 0;
+      if (ok) minted += 1;
+      console.log(
+        `${answer.matchId}  ${ok ? `salt ${answer.salt} cluster ${answer.cluster}` : `— ${answer.error ?? "no salt"}`}`,
+      );
+    }
+
+    console.log(`\n-- A-H2: ${minted}/${withoutGcData.length} minted --`);
+    const share = minted / withoutGcData.length;
+    if (share >= 5 / 6) {
+      console.log(
+        "PASS — has_gcdata is a property of OPENDOTA'S PIPELINE, not of Valve's\n" +
+          "data. We can mint salts OpenDota cannot serve, which makes the GC route\n" +
+          "strictly better than the status quo rather than merely different.",
+      );
+    } else if (share <= 1 / 6) {
+      console.log(
+        "FAIL — has_gcdata reflects VALVE. The GC buys nothing OpenDota does not\n" +
+          "already sell for 2 calls, so the route is not worth its costs: a bannable\n" +
+          "account, a credential class, and a general GC client in the tree.",
+      );
+    } else {
+      console.log(
+        "STOP — the result sits between the pre-registered bands. Per\n" +
+          "docs/WORKFLOW.md §Model capacity this is a Founder-queue question, not a\n" +
+          "threshold to pick after seeing the number.",
+      );
+    }
+    process.exit(0);
   }
 
   console.log("==== SPEC-0038 Stage A2: the oracle ====\n");
