@@ -324,13 +324,13 @@ Stated up front, enforced by a probe-local hard cap on top of the daily budget
 (the `replayRetentionProbe.ts` `PROBE_CALL_CAP` pattern), and asserted as an
 acceptance criterion.
 
-| vendor           | cap    | spent on                                         |
-| ---------------- | ------ | ------------------------------------------------ |
-| `stratz`         | **0**  | nothing — all selection is offline               |
-| `opendota`       | **8**  | A3's passive `has_gcdata` on 6 matches + 2 spare |
-| `steamapi`       | **30** | B1 shape (≤10) + B2 recall (≤20)                 |
-| `steamgc`        | **12** | A2 (2) + A3 (6); need is 8                       |
-| Valve replay CDN | **0**  | no downloads — A2 checks the salt by identity    |
+| vendor           | cap    | spent on                                                                                                   |
+| ---------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
+| `stratz`         | **0**  | nothing — all selection is offline                                                                         |
+| `opendota`       | **30** | A3 candidate scan — amended from 8 on 2026-08-04, when the hit rate measured 2/6 (see the Stage A3 report) |
+| `steamapi`       | **30** | B1 shape (≤10) + B2 recall (≤20)                                                                           |
+| `steamgc`        | **12** | A2 (2) + A3 (6); need is 8                                                                                 |
+| Valve replay CDN | **0**  | no downloads — A2 checks the salt by identity                                                              |
 
 ## Acceptance criteria (testable)
 
@@ -481,6 +481,60 @@ re-reads.
 `ingest.test.ts › "re-running stops at the first fully cached page…"` **and**
 `› "does NOT heal a hole left by a run that died mid-history…"` both go red.
 Verified by running it.
+
+## Probe report — Stage A2, the oracle (2026-08-04)
+
+Run: `pnpm --filter @dotacoach/api probe:gc-salt -- --stage a2`. **1 GC call**,
+12.6 s wall clock, no download.
+
+|         | expected (SPEC-0033) | our own GC       |
+| ------- | -------------------- | ---------------- |
+| match   | 8925566573           | 8925566573       |
+| salt    | 1473825276           | **1473825276** ✓ |
+| cluster | 274                  | **274** ✓        |
+
+**A-H1 PASS.** Byte-identical to the salt OpenDota's queue produced. One
+comparison validates login, handshake, protobuf decode, cluster resolution and
+eResult handling at once — and validates the salt itself without a download,
+because SPEC-0033 already proved this exact value fetches HTTP 200.
+
+It also answered two questions the pre-flight could not: the account **has the
+Dota 2 license** and the **playing slot was free** — a GC that answers has
+already cleared both. So skipping the 60 GB install cost nothing, and that is
+now measured rather than hoped.
+
+## Probe report — Stage A3, first attempt: METHOD ERROR (2026-08-04)
+
+**The run is void, and the reason belongs in the record.** The rule was
+pre-registered as **≥5 of 6**, over a sample of six matches carrying
+`has_gcdata: false`. The script instead took six ARBITRARY corpus matches,
+filtered to the two that happened to carry the flag, and graded **2/2** against
+a band written for six — **silently swapping the denominator after seeing the
+data**. That is precisely the defect pre-registration exists to prevent, and it
+was the probe's own code that committed it.
+
+What the void run did show, kept as an observation and not as a verdict:
+
+| match      | OpenDota `has_gcdata` | our GC                      |
+| ---------- | --------------------- | --------------------------- |
+| 8926051339 | false                 | salt 408321535, cluster 274 |
+| 8925928693 | false                 | salt 781047724, cluster 274 |
+
+Directionally strong — if the flag described Valve's data we would expect 0/2 —
+but n=2 cannot meaningfully touch bands of 5/6 and 1/6: the only reachable
+outcomes are 2/2 (PASS), 1/2 (STOP) and 0/2 (below FAIL). The sample is too
+small for the rule to function, so the rule was not run.
+
+**Fixed by changing the sampling, not the rule.** `scanForCandidates` now scans
+until **six** matches report `has_gcdata: false`, grading is against the
+pre-registered denominator of 6 rather than however many answers return, and a
+short sample prints **INCONCLUSIVE** instead of being graded.
+
+**Budget amended in the open:** the `opendota` line rises from **8 to 30**. The
+first run measured the hit rate at 2/6, so finding six candidates needs roughly
+three times as many passive checks. Amended with the number that forced it,
+rather than quietly overrun — the calls are free-tier `GET`s well inside
+OpenDota's 3000/day, and `steamgc` is untouched at 6 of 12.
 
 ### What this settles, and what it does not
 

@@ -158,6 +158,13 @@ const budget = createPostgresCallBudget(db, vendorCaps(env));
  * answer stronger — GC data outlives the replay file (ADR-0013), so a salt
  * returned for an old match is a fact about Valve's retention, not ours.
  */
+const A3_SAMPLE_SIZE = 6;
+/** Cap on the passive scan. Amended from the spec's original opendota budget
+ * of 8 once the first run measured the hit rate at 2/6: finding SIX matches
+ * with has_gcdata:false needs roughly three times that many checks. Amended in
+ * the open, with the number that forced it, rather than quietly overrun. */
+const A3_SCAN_CAP = 30;
+
 async function selectA3Candidates(limit: number): Promise<number[]> {
   const rows = await db
     .select({ matchId: matches.matchId })
@@ -166,6 +173,34 @@ async function selectA3Candidates(limit: number): Promise<number[]> {
     .orderBy(desc(matches.matchId))
     .limit(limit);
   return rows.map((row) => row.matchId);
+}
+
+/**
+ * Scans corpus matches until SIX report has_gcdata:false, or the scan cap is
+ * reached. The first run got this wrong in a way worth recording: it took six
+ * arbitrary matches, filtered to the two that happened to carry the flag, and
+ * graded 2/2 against a band written for 6 — silently swapping the denominator
+ * after seeing the data, which is the exact defect the pre-registration
+ * exists to prevent. The population is now built to the design, and a short
+ * sample reports INCONCLUSIVE rather than being graded.
+ */
+async function scanForCandidates(): Promise<{
+  found: number[];
+  scanned: number;
+}> {
+  const pool = await selectA3Candidates(A3_SCAN_CAP);
+  const found: number[] = [];
+  let scanned = 0;
+  for (const matchId of pool) {
+    if (found.length >= A3_SAMPLE_SIZE) break;
+    scanned += 1;
+    const flag = await hasGcData(matchId);
+    console.log(
+      `${matchId}  has_gcdata=${flag === undefined ? "unreadable" : flag}${flag === false ? "   <- candidate" : ""}`,
+    );
+    if (flag === false) found.push(matchId);
+  }
+  return { found, scanned };
 }
 
 /** Passive OpenDota read — deliberately NOT `POST /request`. The probe must not
@@ -201,31 +236,21 @@ try {
         "goes to the founder.\n",
     );
 
-    const candidates = await selectA3Candidates(6);
-    if (candidates.length < 6) {
-      console.error(
-        `only ${candidates.length} corpus matches available; A3 needs 6`,
-      );
-      process.exit(1);
-    }
-
     console.log("-- passive OpenDota check (no POST /request) --");
-    const withoutGcData: number[] = [];
-    for (const matchId of candidates) {
-      const flag = await hasGcData(matchId);
-      console.log(
-        `${matchId}  has_gcdata=${flag === undefined ? "unreadable" : flag}`,
-      );
-      if (flag === false) withoutGcData.push(matchId);
-    }
+    const { found, scanned } = await scanForCandidates();
     console.log(
-      `\n${withoutGcData.length}/${candidates.length} report has_gcdata:false — those are the ones worth asking our GC about.\n`,
+      `
+scanned ${scanned} matches, found ${found.length}/${A3_SAMPLE_SIZE} with has_gcdata:false
+`,
     );
-    if (withoutGcData.length === 0) {
+
+    if (found.length < A3_SAMPLE_SIZE) {
       console.log(
-        "Nothing to test: OpenDota already has GC data for all of these, so this\n" +
-          "sample cannot distinguish the two explanations. Not a failure — a sample\n" +
-          "problem. Report it and pick older matches.",
+        `INCONCLUSIVE — the pre-registered bands are written for a sample of ${A3_SAMPLE_SIZE}\n` +
+          `and only ${found.length} were found within the ${A3_SCAN_CAP}-match scan cap. Grading a\n` +
+          "smaller sample against them would be swapping the denominator after\n" +
+          "seeing the data, which is the one thing pre-registration exists to stop.\n" +
+          "Report the scan, widen the cap or the corpus, and re-run.",
       );
       process.exit(0);
     }
@@ -234,14 +259,16 @@ try {
     const password = await askHidden(
       "Steam password (not echoed, not stored): ",
     );
-    for (let i = 0; i < withoutGcData.length; i += 1) {
+    for (let i = 0; i < found.length; i += 1) {
       await budget.consume("steamgc");
     }
     console.log(
-      `\nsteamgc budget: ${await budget.used("steamgc")}/${budget.caps.steamgc} used today\n`,
+      `
+steamgc budget: ${await budget.used("steamgc")}/${budget.caps.steamgc} used today
+`,
     );
 
-    const answers = await mintSalts(username, password, withoutGcData);
+    const answers = await mintSalts(username, password, found);
     let minted = 0;
     for (const answer of answers) {
       const ok = answer.salt !== undefined && answer.salt !== 0;
@@ -251,15 +278,16 @@ try {
       );
     }
 
-    console.log(`\n-- A-H2: ${minted}/${withoutGcData.length} minted --`);
-    const share = minted / withoutGcData.length;
-    if (share >= 5 / 6) {
+    // Graded against the PRE-REGISTERED denominator, never against however many
+    // answers came back.
+    console.log(`\n-- A-H2: ${minted}/${A3_SAMPLE_SIZE} minted --`);
+    if (minted >= 5) {
       console.log(
         "PASS — has_gcdata is a property of OPENDOTA'S PIPELINE, not of Valve's\n" +
           "data. We can mint salts OpenDota cannot serve, which makes the GC route\n" +
           "strictly better than the status quo rather than merely different.",
       );
-    } else if (share <= 1 / 6) {
+    } else if (minted <= 1) {
       console.log(
         "FAIL — has_gcdata reflects VALVE. The GC buys nothing OpenDota does not\n" +
           "already sell for 2 calls, so the route is not worth its costs: a bannable\n" +
