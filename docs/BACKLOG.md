@@ -70,6 +70,23 @@ pass.
       2026-08-04. The two worth his time: why 95.6% still meant GO without
       that being a fudge, and why replays expiring FASTER than playback
       changes the capture cadence rather than replacing it.
+- [ ] **DECISION — SPEC-0035 H0: should the agreement test drop its bounty
+      dimensions?** (raised by wave v2.1, 2026-08-04.) The test compares
+      per-match median gold/xp, and both track match DURATION (r 0.61–0.85;
+      the whole spread on the highest-volume id is five gold) — which is how
+      creep bounty works. So it fails ids whose identity is otherwise constant
+      across 145 matches (id 10: 97.8% lane, 100% `isCreep`, every match).
+      Options: **(a)** leave the spec as written — the ban stays and the
+      finding stands; **(b)** amend H0 to geometry + payload-boolean
+      constancy, re-run, classify. **(a) is the recommendation**, because (b)
+      buys nothing today: `isNeutral` already gives the only split geometry
+      can verify, and the split `npcId` would add (siege, ancient tiers,
+      per-camp identity) is exactly the one geometry cannot. Reopen when a
+      consumer exists. Not blocking — no v2 line waits on it.
+- [ ] **SPEC-0035 walkthrough (4 questions, `docs/QUIZZES.md`)** — added
+      2026-08-04. The one worth his time: why a failed gate and a positive
+      identity verdict are both honest at once, and why the cheap fix
+      (drop gold from the test) was refused rather than taken.
 - [ ] **M3 demo-lobby questions (3 queued; custom-game lab trigger is ~5,
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic + the Assassinate LoS claim from the batch-2 Sniper rotation
@@ -270,9 +287,9 @@ startable only once the answers are recorded in SPEC-0034 as
 | v2.6 | Wave E3 (C4 space + C6 closeness)                                                                                             | SPEC-0032 | one session                |
 | —    | Go/manta parser probe — OUTSIDE the queue, trigger-gated (ADR-0013 §8: fires when fields or coverage bite a shipped detector) | SPEC-0033 | two sessions when it fires |
 
-- [ ] **[wave v2.1] npcId probe** (SPEC-0035 approved 2026-08-03) —
-      offline, 0 vendor calls; both outcomes update the ban text in
-      `playback.ts`.
+- [x] **[wave v2.1] npcId probe — SHIPPED 2026-08-04** (`5b129f5`, `a6683ac`),
+      see the Done entry. Branch A: the gate failed, the ban stays and is now
+      probed; the identity question underneath it answered yes.
 - [ ] **[wave v2.2–3] Mirror «подарований простір»** (SPEC-0034 approved
       2026-08-03, branch «ship») — Stage A re-measure (the 16.8% is the
       rejected proximity model's number), then Stage B
@@ -533,6 +550,52 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **npcId probe — wave v2.1 (SPEC-0035)** — 2026-08-04, `5b129f5` probe,
+      `a6683ac` verdict + probed ban (queue corrections that opened the track:
+      `c811e1f`). The last banned playback field answered, over **283,009
+      csEvents** from 145 `match_playback` rows plus the nine golden captures.
+      **0 vendor calls**; no client is constructed.
+      **Two findings, deliberately not collapsed into one.** _The gate fails._
+      Applied as written — agreement ≥95% over an id's ≥10-event matches,
+      admitted only if it clears **every one of 8 swept points** (4 tolerances
+      × 2 median conventions, because the spec fixes neither) — **3 ids
+      qualify, carrying 0.2% of events**, and 0 of them clear the 95%
+      region-share bar. 51 more pass somewhere and fail elsewhere, so their
+      membership would have been a function of a choice the spec never fixed;
+      they stay unclassified by construction rather than by a pick. **The
+      invariance rule earned its keep:** the median convention was not in the
+      sweep at first — it looked like a style nit — and swapping it alone moved
+      the classified count **from 0 to 2**. Picking the other convention up
+      front would have shipped a two-entry `csEventClass` table built on a
+      coin flip, which is the invented meaning ADR-0015 is about. _The identity
+      question under it answers yes._ 154 ids over 145 matches, ~80 per match,
+      150/154 recurring and carrying 100.0% of events — and the decisive row,
+      which needs **no threshold at all**: **150/150 recurring ids carry
+      exactly ONE value of `isCreep`/`isNeutral`/`isAncient` corpus-wide**. An
+      int meaning "entity #N in this match" cannot be a creep in all 145
+      matches and never once a neutral.
+      The two reconcile through a MEASURED mechanism: per-match median gold
+      tracks match **duration** at r 0.61–0.85 — the whole spread on the
+      highest-volume id is five gold — which is how creep bounty works. Split
+      by dimension, gold passes on 73/90 ids and lane-share on 25/90: the
+      bundled gate penalises time-varying stats, not an unstable identity.
+      **The rule was not edited to fit the result** — the amendment question
+      went to the Founder queue instead, with (a) leave-as-written as the
+      recommendation. Outcome = branch A: the ban stays and becomes a PROBED
+      ban, which is stronger than the unprobed one it replaces. Nothing is
+      lost by it — `isNeutral` already gives the lane/neutral split perfectly
+      under no ban, and the split `npcId` would add (siege, ancient tiers,
+      per-camp identity) is exactly the one geometry cannot verify, since
+      siege creeps walk the lane corridors. There is no consumer to serve.
+      Also found, and left for the session that owns the file: `spaceProbe.ts`
+      probes **eight** golden captures, not nine — its list names 8714787112
+      (no `.playback.json`) and omits 8842816425. v2.2 extends that file and
+      must fix it before quoting per-capture verdicts.
+      Gates: lint + typecheck green, 1207 tests (core 589, api 339, web 130,
+      dota-client 98, ui 26, eval 25) — unchanged, the session ships no logic.
+      Coaching-rate re-run as evidence-of-no-change: **23.7% (380/1606), §1
+      mechanism 10.1%** — identical to the standing pair, as it must be when
+      `packages/core/src/analysis` is untouched.
 - [x] **Go/manta parser probe (SPEC-0033, two sessions)** — 2026-08-04,
       `6a1037f`…`5d2d2a1`. Fired by founder decision ahead of the ADR-0013 §8
       bite, closed with **ADR-0016: GO in substance**. Stage 0 replaced

@@ -104,8 +104,10 @@ without exercising judgment. Rules for sessions on a weaker model:
   improvises a threshold, a phrasing rule, or a taxonomy change. Silence
   beats guessing applies to sessions, not only detectors.
 - **Smaller slices.** One v2 line (one probe, one claim class) per session.
-  The wave invariants hold: one `i18n/detectors.ts` owner, one
-  migration-bearing item at a time.
+  The wave invariants hold, and `docs/BACKLOG.md` carries their canonical
+  text: one owner per wave for **both** `i18n/detectors.ts` and
+  `analysis/detectors.ts` (widened 2026-08-04 — the v2 queue contends the
+  second, not the first), one migration-bearing item at a time.
 - **Verification is not optional.** Every new gate/threshold ships with its
   mutation-check (revert the logic → a named test goes red, recorded in the
   commit); `code-reviewer` runs on every non-trivial change as before.

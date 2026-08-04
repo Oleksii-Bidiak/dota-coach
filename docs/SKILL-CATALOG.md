@@ -64,8 +64,13 @@ Two extra conventions:
     vendor (~2 months) — hence the weekly `pnpm playback:capture`.
   - `csEvents.attacker` = the owning player's heroId — settled over 255,537
     corpus events (100.0% match; the event sits ≤10 grid units from the owner
-    in 99.7% — SPEC-0030 probe, 2026-08-01). `npcId` remains unverified and
-    BANNED until its own probe.
+    in 99.7% — SPEC-0030 probe, 2026-08-01). `npcId` was probed and stays
+    **BANNED**: 0 of 90 judged ids cleared classification (3 pass the H0
+    agreement gate at every swept tolerance, carrying 0.2% of events; none
+    clears the ≥95% region-share bar) — SPEC-0035 probe, 2026-08-04, 283,009
+    corpus events. The ints are cross-match identities, but WHICH creep each
+    one is stays unestablished, and `isNeutral` already gives the only split
+    geometry can verify.
 
 ## 1. Лейнінг (0–10 хв) — окрема дисципліна
 

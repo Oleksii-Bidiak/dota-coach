@@ -56,7 +56,14 @@ isNeutral, isAncient, mapLocation }` — farm routing. `gold`/`xp`/positions
   event sits at the owner's own position (≤10 grid units in 99.7%) — the
   stream is "this player's creep kills, where they stood", so cs counts
   and gold are now consumable by detectors. `npcId` (small creep-type
-  ints) remains unverified and remains banned.]_
+  ints) remains unverified and remains banned.]_ _[amended again
+  2026-08-04, SPEC-0035's own probe over 283,009 corpus events: the ints
+  ARE cross-match identities (154 of them; 150/150 recurring ids carry
+  exactly one value of `isCreep`/`isNeutral`/`isAncient` corpus-wide), but
+  the classification gate verified **0 classes** — 3 ids clear H0 agreement
+  at every swept tolerance and carry 0.2% of events, and none clears the
+  ≥95% region-share bar. `npcId` stays banned; the ban is now a PROBED
+  one.]_
 - `RuneEvent { timeSeconds, rune, action, x, y }` — `rune`/`action` are the
   vendor's enum strings, passed through. The vendor's `gold` field is
   **dropped at the edge**: null on every event across all nine fixtures, and
@@ -103,8 +110,9 @@ Post-match data mapping only; no live data, no game-client interaction. Green.
 
 - Verifying `csEvents.attacker`/`npcId` semantics — probe when the farm-
   routing detector (wave 9+) wants them. _[arrived: the `attacker` half was
-  settled by SPEC-0030's probe, 2026-08-01 — see the amendment above;
-  `npcId` still awaits its own probe.]_
+  settled by SPEC-0030's probe, 2026-08-01 — see the amendment above; the
+  `npcId` half by SPEC-0035's probe, 2026-08-04, which verified 0 classes
+  and left the ban standing as a probed ban.]_
 - Mapping the ~20 uncaptured streams — impossible by construction (ADR-0013).
 - Any aggregation (lane inference, distance) — that is detector logic, next
   waves, in core with its own specs.

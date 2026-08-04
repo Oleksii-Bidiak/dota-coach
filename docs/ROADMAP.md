@@ -30,19 +30,19 @@ every phase-level shift instead of growing more update blocks below.
   mechanism 10.0%) — up from the 21.2% pivot baseline via the two assertive
   tier-3 detectors. Only new teaching sources or higher data tiers may move
   it (`.claude/rules/analysis-quality.md`).
-- **The next block is SPECCED and waits on the sitting.** The last
+- **The next block is SPECCED, APPROVED, and running.** The last
   strong-model week (Fable ends ~2026-08-09) was spent authoring the
   **tier-3 track v2** specs — SPEC-0032 (story-claim engagement), SPEC-0033
-  (Go/manta parser probe, armed not fired), SPEC-0034 (gifted-space mirror),
-  SPEC-0035 (npcId probe) — so that weaker-model sessions implement them
-  mechanically (`docs/WORKFLOW.md` §Model capacity). First in line: the
-  Founder-queue sitting, ON FABLE — six spec walkthroughs, four card
-  verdicts, two M3 questions, the ADR-0013 friends-checkpoint decision, the
-  period-enrichment decision, and the v2 spec-batch approval — agenda in
-  `docs/BACKLOG.md`. The live options after it are unchanged: first
-  external contact (friends checkpoint with no deploy, or the deploy +
-  closed beta), the v2 track itself, or the M3 custom-game lab (Phase 5
-  trigger).
+  (Go/manta parser probe), SPEC-0034 (gifted-space mirror), SPEC-0035 (npcId
+  probe) — so that weaker-model sessions implement them mechanically
+  (`docs/WORKFLOW.md` §Model capacity). _[updated 2026-08-04: the sitting
+  RAN on 2026-08-03 and cleared its whole agenda — all four specs approved,
+  SPEC-0034 on the «ship» branch. SPEC-0033 then FIRED by founder decision
+  and closed with **ADR-0016: GO in substance**. Wave **v2.1** (npcId probe)
+  shipped 2026-08-04: the gate failed, the ban stays as a probed ban.]_ The
+  live options are unchanged: first external contact (friends checkpoint
+  with no deploy, or the deploy + closed beta), the rest of the v2 track, or
+  the M3 custom-game lab (Phase 5 trigger).
 - **Standing operator duty:** `pnpm playback:capture` weekly — the vendor
   window is ~2 months and backfill is impossible (ADR-0013).
 

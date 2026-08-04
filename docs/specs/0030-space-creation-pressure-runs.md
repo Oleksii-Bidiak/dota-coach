@@ -55,7 +55,9 @@ captures. Findings that shaped the contract:
   own creep kills, where they stood". `mapLocation` independently
   corroborates the SPEC-0029 geometry (MID_LANE→mid 100.0%, SAFE/OFF lanes
   →the correct side 90–100%). `npcId` (small creep-type ints) stays
-  unverified and stays banned.
+  unverified and stays banned. _[amended 2026-08-04: SPEC-0035 probed it —
+  0 classes verified over 283,009 corpus events, so the ban stays, now as a
+  probed ban. See that spec's report.]_
 - **Responders are mostly already there.** Only 38.1% of named responders
   first appear >10 s after the run begins — so the copy must say «провів
   там же N с», never «прийшов відповідати», unless the per-responder
@@ -223,4 +225,6 @@ an in-match edge — the data does not exist until the match is over.
 - A coaching form of space creation — requires a mechanism (why THIS push
   was wrong/right) that only a fight/objective timeline could give.
 - Tower damage / objective linkage; rune & smoke context.
-- `csEvents.npcId` stays banned until its own probe.
+- `csEvents.npcId` consumption — probed by SPEC-0035 (2026-08-04): the gate
+  verified 0 classes, so the ban stays and this remains out of scope here
+  regardless.
