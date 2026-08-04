@@ -354,16 +354,29 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
-- [ ] **▶ RESUME HERE — SPEC-0038 Stage A3, the only thing left in the probe.**
-      **One command, tomorrow (the `steamgc` counter resets at midnight UTC):**
-      `    cd services/replay-parser && go build -o bin/salt.exe ./cmd/salt
-pnpm --filter @dotacoach/api probe:gc-salt -- --stage a3`
-      Everything else in SPEC-0038 is done — B0, A0, A1, A2. A3's scan already
-      works (19 matches → 6 candidates); the run died because the GC never
-      welcomed us, and the client now reports WHY instead of timing out
-      ambiguously. Needs 6 of the 12 daily `steamgc` calls. On PASS: SPEC-0037
-      §A / §Data / ⚠ Q3 are amended in the same commit and the parser build
-      starts. On FAIL: SPEC-0037 ships on OpenDota, unchanged.
+- [ ] **▶ RESUME HERE — SPEC-0038 Stage A3, the only thing left in the probe.
+      Prepared 2026-08-04; it is ONE command on any fresh UTC day:**
+      `pnpm --filter "@dotacoach/api" probe:gc-salt -- --stage a3`
+      (the binary is already built with the kick fix; rebuild only if
+      `cmd/salt/main.go` changed). Everything else in SPEC-0038 is done — B0,
+      A0, A1, A2. **Before running:** Steam Guard OFF, the desktop client
+      LOGGED OUT of the bot account (the playing slot is exclusive), Dota 2
+      showing Play rather than Install.
+      Costs `opendota` ≤30 for the scan and exactly 6 of the 12 daily
+      `steamgc`. **Not runnable on 2026-08-04** — the counter reads 9/12 and 6
+      of those are phantom from the budget bug; it was left wrong on purpose
+      and resets at midnight UTC.
+      Two things changed after the failed attempt, both in the spec's Stage A3
+      second-attempt report: the sample is now **oldest-first** (the TSDoc had
+      said so since the first commit while the query ordered `desc` — a bug
+      that predates any data, and the drain order SPEC-0037 uses), and the
+      scanned sample is cached to `data/a3-candidates.json`, so a GC leg that
+      dies again costs 6 passive checks to resume instead of a whole new scan.
+      Grading is against the pre-registered denominator of 6: PASS ≥5/6,
+      FAIL ≤1/6, between them STOP to the founder queue, and a short sample
+      prints INCONCLUSIVE rather than being graded. On PASS: SPEC-0037 §A /
+      §Data / ⚠ Q3 are amended in the same commit and the parser build starts.
+      On FAIL: SPEC-0037 ships on OpenDota, unchanged.
 - [ ] **[mostly done] Salt-route + discovery probe — SPEC-0038
       DRAFTED 2026-08-04.** The founder asked whether replays really can only
       come through OpenDota. They cannot: Valve removed replay salts from the

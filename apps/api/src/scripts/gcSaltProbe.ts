@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { desc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { createPostgresCallBudget } from "../budget/callBudget";
 import { createDb } from "../db";
@@ -41,6 +41,11 @@ import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
  * already burned six calls on zero requests, overstating how hard the account
  * had been worked. What this protects is not a quota but a bannable account,
  * so the count has to be true in both directions.
+ *
+ * Stage A3 keeps its sample in `data/a3-candidates.json` and re-checks it
+ * instead of re-scanning, because the GC leg can fail for reasons that have
+ * nothing to do with the sample and a thrown-away scan is the expensive half.
+ * `--rescan` forces a fresh one.
  */
 
 /** SPEC-0033 Stage 0 report — the recorded ground truth this stage checks. */
@@ -55,6 +60,9 @@ const SALT_BINARY = join(
   HERE,
   "../../../../services/replay-parser/bin/salt.exe",
 );
+/** The graded sample, kept across runs. Committed rather than gitignored: WHICH
+ * six matches were graded is part of the evidence, not a scratch file. */
+const CANDIDATE_CACHE = join(HERE, "../../../../data/a3-candidates.json");
 
 interface SaltResult {
   matchId: number;
@@ -66,9 +74,10 @@ interface SaltResult {
 
 const args = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
-  options: { stage: { type: "string" } },
+  options: { stage: { type: "string" }, rescan: { type: "boolean" } },
 });
 const stage = args.values.stage ?? "a2";
+const rescan = args.values.rescan ?? false;
 
 loadEnvFiles();
 const env = loadEnv();
@@ -159,7 +168,16 @@ const budget = createPostgresCallBudget(db, vendorCaps(env));
  * Chosen oldest-first from what we already hold, because the question is about
  * the flag's meaning rather than about freshness, and older matches make the
  * answer stronger — GC data outlives the replay file (ADR-0013), so a salt
- * returned for an old match is a fact about Valve's retention, not ours.
+ * returned for an old match is a fact about Valve's retention, not ours. It is
+ * also the drain order SPEC-0037 fixed («oldest first, because those are the
+ * ones about to 502»), so the sample matches the population the service will
+ * really acquire.
+ *
+ * This comment described the design from the first A3 commit while the query
+ * ordered `desc` — newest-first — through all three of them. The divergence
+ * predates any data, so correcting it fixes a bug rather than moving a goalpost
+ * after seeing a number; it is recorded in the spec's Stage A3 report because
+ * it changes WHICH six matches get graded.
  */
 const A3_SAMPLE_SIZE = 6;
 /** Cap on the passive scan. Amended from the spec's original opendota budget
@@ -173,9 +191,81 @@ async function selectA3Candidates(limit: number): Promise<number[]> {
     .select({ matchId: matches.matchId })
     .from(matches)
     .innerJoin(matchPlayback, eq(matchPlayback.matchId, matches.matchId))
-    .orderBy(desc(matches.matchId))
+    .orderBy(asc(matches.matchId))
     .limit(limit);
   return rows.map((row) => row.matchId);
+}
+
+/**
+ * The sample a previous run already paid for. It exists because a scan is
+ * expensive and a GC leg that dies throws it away: the second A3 attempt spent
+ * 19 passive checks finding six candidates and then never got a GC session, so
+ * the third attempt would have bought the same six again.
+ *
+ * `order` is stored rather than assumed — a cache written under the old
+ * newest-first query must never be graded as if it were the documented
+ * population.
+ */
+interface CandidateCache {
+  order: "oldest-first";
+  scannedAt: string;
+  scanned: number;
+  candidates: number[];
+}
+
+function readCandidateCache(): CandidateCache | undefined {
+  if (!existsSync(CANDIDATE_CACHE)) return undefined;
+  const cache = JSON.parse(
+    readFileSync(CANDIDATE_CACHE, "utf8"),
+  ) as CandidateCache;
+  return cache.order === "oldest-first" ? cache : undefined;
+}
+
+function writeCandidateCache(scanned: number, candidates: number[]): void {
+  const cache: CandidateCache = {
+    order: "oldest-first",
+    scannedAt: new Date().toISOString(),
+    scanned,
+    candidates,
+  };
+  writeFileSync(CANDIDATE_CACHE, `${JSON.stringify(cache, null, 2)}\n`);
+}
+
+/**
+ * Re-reads the flag for a cached sample instead of scanning again — six checks
+ * instead of up to thirty. Re-read rather than trusted: `has_gcdata` can flip
+ * false→true if anyone asks OpenDota to parse that match, and grading a match
+ * whose flag has since flipped would answer a question nobody asked.
+ */
+async function reverifyCandidates(candidates: number[]): Promise<{
+  stillFalse: number[];
+  /** Kept apart from the survivors AND from each other: a match that now
+   * reports GC data has left the population, while one OpenDota would not
+   * answer for is unknown, and reading a failed request as a flipped flag
+   * would invent evidence. Both disqualify the cached sample; only one of them
+   * says anything about the match. */
+  flipped: number[];
+  unreadable: number[];
+}> {
+  const stillFalse: number[] = [];
+  const flipped: number[] = [];
+  const unreadable: number[] = [];
+  for (const matchId of candidates) {
+    const flag = await hasGcData(matchId);
+    const verdict =
+      flag === false
+        ? "still a candidate"
+        : flag === undefined
+          ? "UNREADABLE — OpenDota did not answer"
+          : "NO LONGER a candidate";
+    console.log(
+      `${matchId}  has_gcdata=${flag === undefined ? "unreadable" : flag}   <- ${verdict}`,
+    );
+    if (flag === false) stillFalse.push(matchId);
+    else if (flag === undefined) unreadable.push(matchId);
+    else flipped.push(matchId);
+  }
+  return { stillFalse, flipped, unreadable };
 }
 
 /**
@@ -240,10 +330,46 @@ try {
     );
 
     console.log("-- passive OpenDota check (no POST /request) --");
-    const { found, scanned } = await scanForCandidates();
+    const cached = rescan ? undefined : readCandidateCache();
+    let found: number[];
+    let scanned: number;
+    if (cached === undefined) {
+      ({ found, scanned } = await scanForCandidates());
+      if (found.length >= A3_SAMPLE_SIZE) writeCandidateCache(scanned, found);
+    } else {
+      console.log(
+        `re-checking the sample scanned at ${cached.scannedAt} (${cached.order}, ${cached.scanned} matches read)\n`,
+      );
+      const { stillFalse, flipped, unreadable } = await reverifyCandidates(
+        cached.candidates,
+      );
+      if (flipped.length > 0 || unreadable.length > 0) {
+        if (flipped.length > 0) {
+          console.log(
+            `\n${flipped.length} of the cached sample now report GC data (${flipped.join(", ")}) — they have left the population.`,
+          );
+        }
+        if (unreadable.length > 0) {
+          console.log(
+            `\n${unreadable.length} of the cached sample could not be re-read (${unreadable.join(", ")}). This says nothing about the matches, only about the request.`,
+          );
+        }
+        console.log(
+          "\nStopping rather than topping the sample up mid-flight: replacing members\n" +
+            "after seeing part of the answer is the denominator swap this stage was\n" +
+            "already void for once. Re-run with --rescan for a fresh sample.",
+        );
+        process.exit(1);
+      }
+      found = stillFalse;
+      scanned = cached.scanned;
+    }
+    // Says what THIS run cost, not what the sample cost to find. A reused
+    // sample reads 6 matches; printing the original 19 would report a spend
+    // that did not happen, which is the defect this whole attempt is about.
     console.log(
       `
-scanned ${scanned} matches, found ${found.length}/${A3_SAMPLE_SIZE} with has_gcdata:false
+${cached === undefined ? `scanned ${scanned} matches` : `re-checked ${found.length} matches from a scan of ${scanned}`}, found ${found.length}/${A3_SAMPLE_SIZE} with has_gcdata:false
 `,
     );
 

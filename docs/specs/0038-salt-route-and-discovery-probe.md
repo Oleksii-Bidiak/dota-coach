@@ -324,13 +324,22 @@ Stated up front, enforced by a probe-local hard cap on top of the daily budget
 (the `replayRetentionProbe.ts` `PROBE_CALL_CAP` pattern), and asserted as an
 acceptance criterion.
 
-| vendor           | cap    | spent on                                                                                                   |
-| ---------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
-| `stratz`         | **0**  | nothing — all selection is offline                                                                         |
-| `opendota`       | **30** | A3 candidate scan — amended from 8 on 2026-08-04, when the hit rate measured 2/6 (see the Stage A3 report) |
-| `steamapi`       | **30** | B1 shape (≤10) + B2 recall (≤20)                                                                           |
-| `steamgc`        | **12** | A2 (2) + A3 (6); need is 8                                                                                 |
-| Valve replay CDN | **0**  | no downloads — A2 checks the salt by identity                                                              |
+| vendor           | cap    | spent on                                                                                           |
+| ---------------- | ------ | -------------------------------------------------------------------------------------------------- |
+| `stratz`         | **0**  | nothing — all selection is offline                                                                 |
+| `opendota`       | **70** | A3 candidate scan — amended twice on 2026-08-04, both times in the open (see the Stage A3 reports) |
+| `steamapi`       | **30** | B1 shape (≤10) + B2 recall (≤20)                                                                   |
+| `steamgc`        | **12** | A2 (2) + A3 (6); need is 8                                                                         |
+| Valve replay CDN | **0**  | no downloads — A2 checks the salt by identity                                                      |
+
+**The `opendota` arithmetic, since the line has now moved twice** (8 → 30 → 70):
+**25** spent across the two A3 attempts; **≤30** for the oldest-first re-scan;
+**≤6** per further attempt, which is what the cached sample costs to re-check.
+Two such attempts are budgeted — 25 + 30 + 6 + 6 = **67**. Each aborted GC leg
+re-pays the scan, and that is the cost `data/a3-candidates.json` exists to make
+nearly zero. **There is no cross-day counter for this**: the daily budget and
+`A3_SCAN_CAP` enforce a run, the multi-day total is bookkeeping in this table,
+and saying so is better than implying an automatic control that does not exist.
 
 ## Acceptance criteria (testable)
 
@@ -350,7 +359,13 @@ acceptance criterion.
 - [ ] Each stage's report section is appended to this spec with its numbers,
       and every threshold above is applied as written.
 - [ ] Total vendor spend is within the budget table; the probe refuses to
-      exceed it rather than warning.
+      exceed it rather than warning — **with one disclosed exception**: what
+      the code refuses at is the per-run `A3_SCAN_CAP`, the per-vendor daily
+      cap, and the up-front `steamgc` batch check. The `opendota` line's
+      cross-day total across attempts is bookkeeping in the budget table
+      above, enforced by nobody. Written down rather than quietly relaxed,
+      because an AC that claims an enforcement the code does not perform is
+      worse than no AC.
 - [ ] Coaching-rate unchanged — this spec touches no analysis code.
 
 ## Data & dependencies
@@ -482,6 +497,14 @@ re-reads.
 `› "does NOT heal a hole left by a run that died mid-history…"` both go red.
 Verified by running it.
 
+### What Stage B0 settles, and what it does not
+
+Settled: the paging term exists, its size is measured, and the free fix
+captures the entire available gain. Not settled: anything about the GC route —
+Stages A2/A3 are untouched by this and still answer whether we can mint our own
+salts. Route B is deferred, not refuted: if a future feature needs id discovery
+WITHOUT the tier-1 payload, its case reopens on different arithmetic.
+
 ## Probe report — Stage A2, the oracle (2026-08-04)
 
 Run: `pnpm --filter @dotacoach/api probe:gc-salt -- --stage a2`. **1 GC call**,
@@ -536,13 +559,96 @@ three times as many passive checks. Amended with the number that forced it,
 rather than quietly overrun — the calls are free-tier `GET`s well inside
 OpenDota's 3000/day, and `steamgc` is untouched at 6 of 12.
 
-### What this settles, and what it does not
+## Probe report — Stage A3, second attempt: NO GC SESSION (2026-08-04)
 
-Settled: the paging term exists, its size is measured, and the free fix
-captures the entire available gain. Not settled: anything about the GC route —
-Stages A2/A3 are untouched by this and still answer whether we can mint our own
-salts. Route B is deferred, not refuted: if a future feature needs id discovery
-WITHOUT the tier-1 payload, its case reopens on different arithmetic.
+Run: `pnpm --filter @dotacoach/api probe:gc-salt -- --stage a3`. **19 opendota
+calls, 0 gradeable GC answers.** No verdict on A-H2 — and the reason is on our
+side of the wire, not on Valve's.
+
+**The sampling fix worked.** The re-designed scan read 19 matches and found
+**6** reporting `has_gcdata:false` — exactly the sample the pre-registered bands
+were written for, produced by the design rather than by whatever came back.
+
+Then the GC never welcomed us and the run died on a timeout, ~20 minutes after
+Stage A2 had succeeded on the same account. The tool called that «ambiguous by
+construction», which was true and did not have to be:
+
+- Steam announces the one cause a client CAN observe. The **playing slot is
+  exclusive per account**, and `CMsgClientPlayingSessionState` carries
+  `playing_blocked`. Unread, «another session of my own account holds the slot»,
+  «no license» and «the GC is down» are one silence. The client now names the
+  first of those, and the timeout message states explicitly that Steam did NOT
+  report a block — which rules a suspect out instead of leaving three standing.
+- It also sends `ClientKickPlayingSession` before claiming the slot. Steam holds
+  a session's playing state for a while after it drops, so a run started soon
+  after another can find its own ghost sitting there. This is what
+  node-steam-user's `gamesPlayed(force)` does and it only ever kicks another
+  session of this same account. A Steam-layer session message, not a GC
+  application message, so the A1 allowlist pin is unaffected — and it was re-run
+  to confirm rather than reasoned about.
+
+### The budget bug this failure exposed, and why the counter was left wrong
+
+The probe charged all six `steamgc` calls **before** the session opened. When
+the session never opened it had burned six against zero requests. Charging up
+front felt like the conservative choice and was the opposite: what this cap
+protects is not a quota but a **bannable account**, so a counter that overstates
+is as useless as one that understates — both make the next decision on a false
+number. It now checks the whole batch against the cap before starting, refusing
+outright rather than running a partial sample that cannot be graded, and charges
+per answer that came back.
+
+**The counter was left wrong on purpose.** It reads 9 of 12 for 2026-08-04 and
+six of those are phantom; three real requests have been made. Adjusting a spend
+counter so today's re-run fits is exactly the shape of self-serving correction
+this repo bans elsewhere. It resets at midnight UTC, and A3 waits for that
+(founder decision, 2026-08-04) rather than for a raised cap.
+
+### A defect in WHICH matches get graded, found while preparing the re-run
+
+`selectA3Candidates`'s TSDoc has described the population as **oldest-first**
+since the first A3 commit — «older matches make the answer stronger… a fact
+about Valve's retention, not ours» — while the query has ordered
+`desc(matches.matchId)`, newest-first, in all three commits. Verified against
+each of `8678647`, `3c35d47`, `4501ba0`.
+
+The divergence **predates any data**, so correcting the code to `asc` is fixing
+a bug, not moving a goalpost after seeing a number. It also aligns the sample
+with SPEC-0037's drain order — oldest first, because those are the ones about to
+502 — so the graded matches now belong to the population the service will really
+acquire, and the test is the stricter of the two.
+
+**Consequence, stated so it is not glossed:** the void run's two observations
+(8926051339, 8925928693) were drawn newest-first and **do not carry into the new
+sample**. They remain an observation, never a partial result.
+
+**Second consequence, honestly:** the hit rate for oldest-first is unknown —
+newest-first measured 6/19. If the 30-match scan cap yields fewer than six, the
+run prints INCONCLUSIVE and the answer is to widen the scan or the corpus, never
+to grade what came back.
+
+### The sample is now kept, because a thrown-away scan is the expensive half
+
+This attempt paid 19 passive checks and lost them to a failure that had nothing
+to do with the sample. The scan result is now written to
+`data/a3-candidates.json` (committed — which six matches were graded is
+evidence, not scratch) and a later attempt **re-checks** those six instead of
+scanning again: ≤6 calls instead of ≤30. Re-checked rather than trusted, because
+`has_gcdata` can flip false→true if anyone asks OpenDota to parse that match.
+
+If a member has flipped — or if OpenDota simply would not answer for one, which
+is reported as **unreadable** and never as a flipped flag, because a failed
+request is not evidence about a match — the run **stops** and asks for
+`--rescan`. Topping the sample up mid-flight would replace members after seeing
+part of the answer, which is the same denominator swap this stage was already
+void for once.
+
+### Where A3 stands
+
+The scan is designed correctly and now costs almost nothing to repeat; the GC
+leg has never returned an A3 answer. One run on a fresh UTC day settles it:
+`opendota` ≤30 for the oldest-first scan, `steamgc` exactly 6, graded against
+the pre-registered denominator of 6.
 
 ## Non-goals / future
 
