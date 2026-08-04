@@ -66,6 +66,20 @@ pass.
       verdict. Founder-review caveat recorded in the batch header (his own
       framing: plausibility checks by a learning player, not final
       authority).
+- [ ] **DECISION ×5 — SPEC-0038 (the salt-route probe)**, added 2026-08-04.
+      **(a)** GC-account isolation: same IP/machine as the gaming account? The
+      exposure here is **association**, not throughput. **(b)** Does a Route A
+      GO reopen SPEC-0037's Q3 answer («accept and monitor»)? OpenDota would
+      become the fallback rather than the trunk, and the alarm changes shape.
+      **(c)** A replay term for the SPEC-0036 capacity formula — the probe
+      proves sufficiency at operator scale (~12/day) and deliberately NOT at
+      70-account scale (~180/day). **(d) After Stage B0: recompute
+      `MAX_ENTITLED`.** `ingestFullHistory` re-pages the whole ranked history
+      every drain run and the formula has no term for it — at ~1200 matches
+      that is +16% weekly / +114% daily, moving the ceiling from 70 toward 33.
+      **This number is in the operator console and a subscription is sold
+      against it.** **(e)** Whose Steam account holds the Web API key (it is
+      bound to an account and a registered domain).
 - [ ] **SPEC-0033 walkthrough (5 questions, `docs/QUIZZES.md`)** — added
       2026-08-04. The two worth his time: why 95.6% still meant GO without
       that being a fudge, and why replays expiring FASTER than playback
@@ -340,9 +354,24 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
+- [ ] **[waits on: SPEC-0038 probe] Salt-route + discovery probe — SPEC-0038
+      DRAFTED 2026-08-04.** The founder asked whether replays really can only
+      come through OpenDota. They cannot: Valve removed replay salts from the
+      Steam Web API (9 methods on `IDOTA2Match_570`, none returns one), but the
+      **Game Coordinator** does return them over an authenticated Steam session
+      — which is exactly what OpenDota's `retriever` does on our behalf today.
+      The repo had never evaluated this: `api.steampowered.com`, `IDOTA2Match`,
+      `Steam Web API` have **zero occurrences** anywhere, because SPEC-0033's
+      H2 was scoped to "a VENDOR field" from the outset. Stages, founder-chosen:
+      **B0 → A2 + A3**, with A4/A5 deliberately out (a probe that finds the rate
+      ceiling has spent the account). Budget: stratz 0, opendota 8, steamapi 30,
+      steamgc 12, 0 downloads.
 - [ ] **Production `services/replay-parser` service — SPEC-0037 APPROVED
       2026-08-04** (all four ⚠ questions answered in-chat the same day;
-      answers recorded inline in the spec).
+      answers recorded inline in the spec). **Implementation blocked on
+      SPEC-0038** — nothing of it is built yet, and the GC route would change
+      the acquisition design (no queue, different limits, different budget), so
+      building it twice costs more than measuring once.
       Founder call the same day: this runs **ahead of v2.2–v2.6**, on the
       perishability argument — v2 reads data already banked and will still be
       there next month, while replays expire in under ~57 days and cannot be

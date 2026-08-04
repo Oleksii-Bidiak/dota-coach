@@ -1,0 +1,301 @@
+# Spec: 0038 — Probe: is there a salt route that is not OpenDota, and what does discovery actually cost?
+
+- **Status:** draft — authored 2026-08-04, founder-directed. Blocks SPEC-0037's
+  implementation (nothing of it is built yet, so building acquisition twice is
+  the waste being avoided). **Stage scope was chosen by the founder in-chat:
+  B0 → A2 + A3, with A4/A5 deliberately out** — see §Deferred.
+- **Owner:** founder
+- **Related:** SPEC-0037 (the service this probe informs; its ⚠ Q3 rests on the
+  premise this probe tests), SPEC-0033 (the probe FORM copied here, and the
+  recorded salt that Stage A2 uses as an oracle), ADR-0016 (the single-point
+  dependency named as a Negative), ADR-0012 (per-vendor caps; OpenDota's one
+  remaining job is discovery), ADR-0015 (the Valve-datafeed precedent this
+  spec deliberately does NOT extend), SPEC-0036 (the capacity formula Stage B0
+  re-derives). ROADMAP: Phase 2.
+
+## Problem / why
+
+Two problems, independent, sharing one probe because they share one budget and
+one set of conventions.
+
+**1 — the hypothesis space was too narrow, and nobody noticed.** SPEC-0033's H2
+read: «cluster and salt are exposed by **a vendor field** (STRATZ schema first,
+OpenDota as fallback)». So when both passive routes turned out dead, the
+fallback searched was OpenDota's _active_ job queue — never Valve directly.
+Verified 2026-08-04 by exhaustive grep: `api.steampowered.com`, `IDOTA2Match`,
+`GetMatchHistory`, `Steam Web API` have **zero occurrences** anywhere in this
+repository. That is not "evaluated and rejected"; it is absent.
+
+Established externally the same day, and it corrects the premise in both
+directions:
+
+- Valve **removed replay salts from the Steam Web API** years ago.
+  `IDOTA2Match_570` exposes exactly nine methods and none returns a salt — so
+  "get it straight from Valve's Web API" is dead, and SPEC-0037 was right about
+  that much.
+- The real route is the **Game Coordinator**: `CMsgGCMatchDetailsRequest` →
+  `CMsgGCMatchDetailsResponse`, carrying `replay_salt` and `cluster`, over an
+  authenticated Steam session. This is precisely what OpenDota's `retriever`
+  does. Go clients exist (`paralin/go-dota2` on `go-steam`) — the same language
+  as `services/replay-parser`, whose `go.mod` already pulls protobuf.
+
+**2 — the capacity formula may be understating what a customer costs.**
+`captureDrainService.ts:188` → `ingestAccountCohort` (`corpus/ingest.ts:74`) →
+`ingestFullHistory` (`services/history.ts:58`), which loops
+`for (skip = 0; ; skip += 100)` and stops **only on a short page**. There is no
+"already cached" check, so it re-pages the account's ENTIRE ranked history on
+every drain run. `weeklyCallsPerAccount()` (`entitlements/capacity.ts:48`)
+computes `2·M + f·W` and contains **no paging term at all**. At ~1200 matches
+of history that is 12 calls per account per run — +16% at the weekly cadence
+SPEC-0037 chose, +114% at a daily one, which would move `MAX_ENTITLED` from 70
+to roughly 33. **That number is displayed in the operator console and a
+subscription is sold against it.**
+
+## Scope
+
+- In scope: an offline measurement of the real call mix and capacity (Stage
+  B0); two vendor caps (A0); a GC client scaffold behind a fair-play gate (A1);
+  two GC stages that answer whether the route is _strictly better_ than the
+  status quo (A2, A3); a descriptive read of the Steam Web API for discovery
+  (B1–B2); a founder-run privacy protocol (B3); and the verdict tables.
+- Out of scope: any acquisition loop, any `match_replay_derived` table, any
+  drain wiring, any route, any detector. **This probe produces numbers and a
+  recommendation.** Adoption edits SPEC-0037; it does not happen here.
+
+## Fair-play check
+
+**Green in substance, Amber in process** — the SPEC-0033 posture exactly.
+
+Everything requested concerns **finished** matches: the GC returns details for
+completed games, and the Steam Web API endpoints used return historical match
+lists. No game process is read or injected into, no input is automated, no game
+file is modified. The payload is **identical** to what the repo already obtains
+today via OpenDota; what changes is who holds the Steam session.
+
+Amber applies because of `.claude/rules/fair-play.md`'s catch-all — «new native
+modules… or anything touching the game client» — so §A1's gate runs **before
+the first login**, on the exact dependency diff, the way SPEC-0033 gated three
+times. Amber is escalated, not self-approved: the founder made this call
+in-chat on 2026-08-04 after the reviewer's verdict was put to him.
+
+### Permanently out of scope — live-match endpoints
+
+**No code path in this repository** — request handler, CLI, cron, probe, or the
+GC client this spec scaffolds — may call
+`IDOTA2Match_570/GetTopLiveGame`, `GetTopLiveEventGame`, `GetLiveLeagueGames`,
+`GetTopWeekendTourneyGames`, `IDOTA2MatchStats_570/GetRealtimeStats`, or any
+GC message in the spectate / watch / realtime / party / lobby families
+(`CMsgSpectateFriendGame`, `CMsgWatchGame`,
+`CMsgClientToGCFindTopSourceTVGames`, `CMsgDOTARealtimeGameStats*`).
+
+These are **Red** under fair-play Red item 1 regardless of caller, purpose, or
+whether the consuming account is internal or a paying user: they exist to
+expose in-progress match state, which is the definition of a live edge, and
+there is no capture-for-later reading of them — a match that has not ended has
+no "later". If a future task needs a "this match is finished" check it must
+come from a finished-match feed (STRATZ, OpenDota `/publicMatches`, or the GC
+match-details response itself), never from a live-state endpoint.
+
+Enforced by grep-pin, the way `packages/dota-client` is pinned out of
+`apps/web`, and by `.claude/hooks/fair-play-guard.sh` — which today catches
+only memory APIs and input-automation libraries and would **not** have caught
+any of this. That hole is closed in the same wave, independently of this
+probe's outcome.
+
+## Behaviour (the contract)
+
+### Stage B0 — call mix and real capacity (0 vendor calls) — runs first
+
+Runs first because it costs nothing and can settle Route B outright. Classifies
+every vendor call site into four kinds — the distinction that matters is
+**discovery-dual**: `fetchPlayerMatchHistoryRaw` (`services/history.ts:38,64`)
+returns ids **and** the tier-1 summary payload that feeds period/progress
+analysis, so a Steam id list does not replace it.
+
+Models capacity from real data (`ingest_runs`, `player_match_summaries`,
+`playback_capture_attempts`) three independent ways — modelled, historical,
+counter-derived — printed side by side and **never averaged**; the counters are
+polluted by probe and worktree-local runs (ADR-0012 records that), so they
+bound rather than measure.
+
+- **Outputs:** the call-mix table; `MAX_ENTITLED` re-derived WITH the paging
+  term at both cadences; and three counterfactuals — (a) Steam discovery,
+  (b) short-circuiting the re-paging, (c) both.
+- **The pair rule** (`.claude/rules/analysis-quality.md`): every discovery
+  figure is printed twice — discovery-only and discovery-including-dual.
+  Quoting the dual number alone inflates Route B's case by exactly the amount
+  that matters.
+
+### Stage A0 — two vendor caps (0 calls)
+
+`vendorCaps()` in `apps/api/src/env.ts` gains `steamapi` and `steamgc`.
+`callBudget.ts` is **not modified** — it is already generic over a vendor
+string, and that a third and fourth vendor land with no edit is itself the
+answer to ADR-0012's follow-up trigger.
+
+The ADR-0015 datafeed exemption is **not** extended to the Web API. That
+exemption states its own two conditions (`valve/client.ts:14-17`): «needs no
+key» and «calls here are free». The Steam Web API fails both — it carries a
+revocable key bound to an account, and a documented 100,000/day ToU ceiling.
+A documented number is exactly what `vendorCaps` exists to hold.
+
+### Stage A1 — GC scaffold + the fair-play gate (0 calls, 0 logins)
+
+Lands in the existing `services/replay-parser` module. The gate runs **before
+the first login**, on the exact dependency diff, and its deliverable is a
+grep-pinned allowlist: **exactly one outbound GC message type**,
+`k_EMsgGCMatchDetailsRequest`, plus the login handshake. The Steam session
+credential lives under `data/steam/`, gitignored **and** added to the `deny`
+list in `.claude/settings.json` beside `Read(./data/replays/**)`.
+
+### Stage A2 — the oracle (2 GC requests)
+
+SPEC-0033's Stage-0 report records a ground truth: match **8925566573** →
+salt **1473825276**, cluster **274**, HTTP 200. Requesting that one match
+validates login, protobuf decode, cluster resolution and eResult handling at
+once — with **no download**, because the salt is checked by identity against a
+value already proven to fetch a 200.
+
+### Stage A3 — the decisive hypothesis (6 opendota passive + 6 GC)
+
+Does GC data exist where OpenDota reports `has_gcdata: false`? That is the
+question that separates «strictly better» from «merely different»: if the flag
+is a property of OpenDota's pipeline rather than of Valve's data, we can mint
+salts OpenDota cannot serve at all.
+
+`has_gcdata` is confirmed with a **passive** `GET /api/matches/{id}` — never
+`POST /request`, because the probe must not mint a salt through the route it is
+trying to replace.
+
+### Stages B1–B2 — what the Steam endpoints actually return (≤30 calls)
+
+Descriptive, in the `probeValveFeed.ts` spirit — the shape is read from the
+live feed, not recalled. `GetMatchHistory?account_id=` (page size,
+`results_remaining`, `status`, and whether `players[].account_id` is
+anonymised); `GetMatchHistoryBySequenceNum` ×2, whose load-bearing question is
+**whether any rank proxy exists**; and exactly one `GetMatchDetails` whose only
+job is to convert «Valve removed the salt» from an external claim into a
+repo-owned measurement.
+
+B2 computes recall against `player_match_summaries` over a range already
+banked — **0 STRATZ calls**, because the comparison set is already in Postgres.
+
+Artifact: `packages/dota-client/src/steam/client.ts`, zod-typed at the
+boundary, shaped like `valve/client.ts` (`.claude/rules/api.md`: no inline
+vendor fetch outside the client).
+
+### Stage B3 — the privacy protocol (0 calls, founder homework)
+
+«Expose Public Match Data» cannot be measured by a session — it needs a real
+account toggled by its owner. `docs/protocols/public-match-data.md`, following
+the `tower-aggro.md` precedent. **Pre-registered so the result cannot be
+over-read:** STRATZ has the same dependency (`stratz/client.ts:240` tells the
+user to enable it), so the question is not «does Steam depend on the setting»
+but «is Steam's dependency **stricter** than STRATZ's». Only a delta counts.
+
+## Pre-registered hypotheses and go/no-go rules
+
+Fixed here, before any number exists. Every rule has a third branch — **STOP +
+Founder queue** — because §Model capacity forbids an improvised threshold, and
+this repo has already paid once for a gate decided after the fact (ADR-0016
+took a dated exception rather than editing SPEC-0033's rule; this spec must not
+need that move).
+
+| id        | hypothesis                                                                         | PASS                                                        | FAIL                                   | STOP          |
+| --------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------- | ------------- |
+| **A-H1**  | The GC returns a salt for a finished match to an account that was not in it        | A2 returns salt `1473825276` **and** cluster `274`          | any other non-error value              | error/timeout |
+| **A-H2**  | GC data exists where OpenDota says `has_gcdata: false` (their pipeline, not Valve) | **≥5/6** return a non-zero salt                             | **≤1/6**                               | **2–4/6**     |
+| **A-H5**  | Scope containment                                                                  | exactly one outbound GC message type; no forbidden endpoint | any second type                        | —             |
+| **B-H0**  | Discovery is a large enough share of STRATZ spend that replacing it buys seats     | modelled gain **≥ +40%** seats                              | **≤ +10%**                             | +10…+40%      |
+| **B-H0b** | Steam discovery beats the FREE in-repo fix                                         | gain(a) ≥ **2×** gain(b)                                    | gain(a) < gain(b) ⇒ do (b)             | between       |
+| **B-H1**  | `GetMatchHistory?account_id=` reproduces STRATZ's id set                           | recall **≥95%**                                             | **<90%**                               | 90–95%        |
+| **B-H3**  | `GetMatchHistoryBySequenceNum` can serve the bracket-diverse cohorts               | a usable rank proxy exists                                  | none ⇒ OpenDota stays, by construction | —             |
+
+**A2 is a hard stop for everything downstream.** A mismatch would mean salts
+are per-request nonces rather than stable values, contradicting SPEC-0033's
+«the salt outlives the file» and changing what SPEC-0037 may cache.
+
+**Composite Route A rule:** GO (adopt GC as primary, OpenDota demoted to
+fallback) requires A-H1 **and** A-H2 **and** A-H5 to PASS. A-H2 FAIL is the
+meaningful negative — if `has_gcdata: false` reflects Valve, the GC buys
+nothing OpenDota does not already sell for 2 calls.
+
+**A third outcome is named in advance so it is not misread as failure:** the
+route may work and still be operationally _worse_ than 2 OpenDota calls — a
+login, a Go process, a credential on disk, a bannable asset. Adoption is then
+the founder's call; the probe's product is numbers and a stated default.
+
+**B-H0b is the rule that matters most.** Route B must beat the free
+alternative, not beat zero. If the ceiling is really set by re-paging, the
+cheapest fix is ~10 lines in `services/history.ts` — no new vendor, no key, no
+cap — and a probe that recommends a Steam integration without pricing that
+would be selling the expensive half.
+
+## Vendor-call budget
+
+Stated up front, enforced by a probe-local hard cap on top of the daily budget
+(the `replayRetentionProbe.ts` `PROBE_CALL_CAP` pattern), and asserted as an
+acceptance criterion.
+
+| vendor           | cap    | spent on                                         |
+| ---------------- | ------ | ------------------------------------------------ |
+| `stratz`         | **0**  | nothing — all selection is offline               |
+| `opendota`       | **8**  | A3's passive `has_gcdata` on 6 matches + 2 spare |
+| `steamapi`       | **30** | B1 shape (≤10) + B2 recall (≤20)                 |
+| `steamgc`        | **12** | A2 (2) + A3 (6); need is 8                       |
+| Valve replay CDN | **0**  | no downloads — A2 checks the salt by identity    |
+
+## Acceptance criteria (testable)
+
+- [ ] Stage B0 makes **0 vendor calls** (no client is constructed) and prints
+      the line saying so.
+- [ ] B0 prints `MAX_ENTITLED` re-derived WITH the paging term at both
+      cadences, and all three counterfactuals — never a single blended number.
+- [ ] Every discovery figure appears twice (discovery-only and
+      discovery-including-dual) — the pair rule, grep-checkable in the output.
+- [ ] `vendorCaps()` gains both vendors; a test pins that an unknown vendor is
+      **refused**, not treated as unlimited.
+- [ ] The fair-play gate ran BEFORE the first GC login, recorded in the report
+      with the dependency diff it saw.
+- [ ] `grep -rn` finds no occurrence of any forbidden live endpoint in `apps/`,
+      `packages/`, or `services/`; and exactly one outbound GC message type.
+- [ ] `data/steam/` is gitignored AND in the `deny` list.
+- [ ] Each stage's report section is appended to this spec with its numbers,
+      and every threshold above is applied as written.
+- [ ] Total vendor spend is within the budget table; the probe refuses to
+      exceed it rather than warning.
+- [ ] Coaching-rate unchanged — this spec touches no analysis code.
+
+## Data & dependencies
+
+Existing: `apps/api/src/budget/callBudget.ts` (unmodified — already generic),
+`apps/api/src/env.ts` `vendorCaps()`, `apps/api/src/entitlements/capacity.ts`,
+`apps/api/src/services/history.ts`, `services/replay-parser` (Go). New:
+`packages/dota-client/src/steam/client.ts`, three probe scripts, the GC
+scaffold, `docs/protocols/public-match-data.md`. **No DB migration in any
+stage** — this keeps the probe off the wave's migration slot.
+
+## Deferred — deliberately, and the consequence named
+
+**Stage A4** (age matrix + download verification) and **Stage A5** (three-day
+sufficiency measurement) are OUT, by founder decision 2026-08-04.
+
+The honest consequence: we will learn neither the real request ceiling nor,
+directly, that a minted salt downloads a file. The first is deliberate —
+**a probe that finds the ceiling has spent the account**, and the 100/day and
+500/day/IP figures stay recorded as _folklore, knowingly untested, with the
+reason_. This is the one place this repo's measure-everything instinct must
+yield, because the cost of the measurement is the asset itself. The second is
+covered by A2 through identity: if the GC returns the same salt already proven
+to fetch a 200, validity is established without a download.
+
+Both stages stay written here for the day Route A is adopted.
+
+## Non-goals / future
+
+No acquisition loop, no derived-output table, no drain wiring, no detector —
+all of that is SPEC-0037's, and it resumes the moment this probe reports.
+Multi-account GC pools (OpenDota's design) — not needed at operator scale and
+not designed here. Replacing OpenDota for public-cohort discovery — fenced by
+B-H3: if no rank proxy exists, `/publicMatches` stays by construction, and a
+future session must not read this probe as licence to drop it.

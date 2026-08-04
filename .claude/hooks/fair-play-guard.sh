@@ -28,6 +28,25 @@ if printf '%s' "$CONTENT" | grep -qiE '\b(robotjs|nut-js|@nut-tree|pyautogui|pyn
   reasons+=("input-automation library referenced")
 fi
 
+# 3) LIVE-MATCH endpoints. Red under the rule's first item regardless of caller:
+# they exist to expose the state of a match that has not ended, which is the
+# definition of a live edge, and there is no capture-for-later reading of them.
+# Added 2026-08-04 (SPEC-0038) — the guard caught neither these nor the Steam
+# libraries below, so an entire acquisition route could have landed unflagged.
+if printf '%s' "$CONTENT" | grep -qiE '\b(GetTopLiveGame|GetTopLiveEventGame|GetLiveLeagueGames|GetTopWeekendTourneyGames|GetRealtimeStats|IDOTA2MatchStats_570)\b'; then
+  reasons+=("LIVE-match endpoint referenced — Red, not Amber")
+fi
+if printf '%s' "$CONTENT" | grep -qiE 'CMsgSpectateFriendGame|CMsgWatchGame|CMsgClientToGCFindTopSourceTVGames|CMsgDOTARealtimeGameStats'; then
+  reasons+=("live/spectate Game Coordinator message referenced — Red, not Amber")
+fi
+
+# 4) Steam client / Game Coordinator libraries. Not Red — the payload is
+# finished-match data — but Amber by the rule's "anything touching the game
+# client" clause, and Amber is escalated to the founder, never self-approved.
+if printf '%s' "$CONTENT" | grep -qiE 'go-dota2|node-dota2|go-steam|steam-user|steamcommunity/|SteamClient|k_EMsgGC'; then
+  reasons+=("Steam client / Game Coordinator library referenced — Amber, needs the founder")
+fi
+
 if [ ${#reasons[@]} -gt 0 ]; then
   why="FAIR PLAY GUARD: $(IFS='; '; echo "${reasons[*]}"). This may violate the no-in-match-advantage / no-automation invariant. Confirm this is post-match or custom-game only and not live assistance."
   jq -n --arg why "$why" '{
