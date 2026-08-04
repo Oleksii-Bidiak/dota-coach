@@ -33,8 +33,36 @@ import (
 	dota2 "github.com/paralin/go-dota2"
 	devents "github.com/paralin/go-dota2/events"
 	"github.com/paralin/go-steam"
+	"github.com/paralin/go-steam/protocol"
+	"github.com/paralin/go-steam/protocol/protobuf"
+	"github.com/paralin/go-steam/protocol/steamlang"
 	"github.com/sirupsen/logrus"
 )
+
+// playingStateWatcher turns the GC's silence into a diagnosis.
+//
+// The GC never says why it ignored a hello, so the single most useful thing a
+// client can do is report the ONE cause it can actually observe: the "playing"
+// slot is exclusive per account, and Steam announces its state on
+// CMsgClientPlayingSessionState. Without this, "blocked by another session of
+// my own account" and "no license" and "GC is down" all look identical.
+type playingStateWatcher struct {
+	blocked chan<- uint32
+}
+
+func (w *playingStateWatcher) HandlePacket(packet *protocol.Packet) {
+	if packet.EMsg != steamlang.EMsg_ClientPlayingSessionState {
+		return
+	}
+	state := &protobuf.CMsgClientPlayingSessionState{}
+	packet.ReadProtoMsg(state)
+	if state.GetPlayingBlocked() {
+		select {
+		case w.blocked <- state.GetPlayingApp():
+		default:
+		}
+	}
+}
 
 // How long to wait for the GC session before giving up. The GC's failure mode
 // is SILENCE — no error packet, no reason code — so a timeout is the only
@@ -111,6 +139,8 @@ func run() error {
 
 	welcomed := make(chan struct{})
 	failed := make(chan error, 1)
+	blocked := make(chan uint32, 1)
+	client.RegisterPacketHandler(&playingStateWatcher{blocked: blocked})
 	go handleEvents(client, dota, req, welcomed, failed)
 
 	client.Connect()
@@ -119,13 +149,22 @@ func run() error {
 	case <-welcomed:
 	case err := <-failed:
 		return err
+	case app := <-blocked:
+		return fmt.Errorf(
+			"Steam says this account's 'playing' slot is held by ANOTHER SESSION "+
+				"(app %d), so the GC will ignore us no matter how long we wait. Close "+
+				"the Steam client on this account, or wait a few minutes for a previous "+
+				"run's session to expire. This is a diagnosis, not a verdict on the route",
+			app,
+		)
 	case <-time.After(helloTimeout):
 		return fmt.Errorf(
-			"no GC session within %s. The GC never answers with a reason, so this is "+
-				"ambiguous by construction: the usual causes are the account holding the "+
-				"'playing' slot in another session (log the Steam client out of it), a "+
-				"missing Dota 2 license, or the GC being down. It is NOT by itself a "+
-				"verdict on the route",
+			"no GC session within %s, and Steam did NOT report the playing slot as "+
+				"blocked — so the usual first suspect is ruled out. What remains: the GC "+
+				"is down or throttling us, or the account cannot see Dota 2. The GC never "+
+				"answers with a reason, so this is ambiguous by construction and is NOT a "+
+				"verdict on the route. Do not retry in a loop: every run is a full "+
+				"credential auth and Steam rate-limits those",
 			helloTimeout,
 		)
 	case <-ctx.Done():
@@ -196,9 +235,16 @@ func handleEvents(
 			})
 
 		case *steam.LoggedOnEvent:
-			// Report app 570 as played, then open the GC session. The playing
-			// slot is exclusive per account: if another session holds it, the
-			// GC simply never answers.
+			// Take the playing slot before claiming it. Steam holds a session's
+			// "playing" state for a while after that session drops, so a run
+			// started soon after a previous one can find its own ghost in the
+			// slot — and the GC's answer to that is silence. This is the same
+			// thing node-steam-user's gamesPlayed(force) does, and it only ever
+			// kicks another session of THIS account.
+			client.Write(protocol.NewClientMsgProtobuf(
+				steamlang.EMsg_ClientKickPlayingSession,
+				&protobuf.CMsgClientKickPlayingSession{},
+			))
 			dota.SetPlaying(true)
 			dota.SayHello()
 

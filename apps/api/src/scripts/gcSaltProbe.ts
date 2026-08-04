@@ -35,9 +35,12 @@ import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
  * listings) and never put in the environment. The cadence is manual by founder
  * decision, so there is no automation case for storing them.
  *
- * Budget: every match id is charged to the `steamgc` vendor BEFORE it is sent,
- * so the cap refuses rather than reports. What this protects is not a quota but
- * a bannable account.
+ * Budget: the whole batch is checked against the cap BEFORE the session opens,
+ * and charged per answer that actually came back. Charging up front looked
+ * safer and was worse — when a run died before the GC welcomed us it had
+ * already burned six calls on zero requests, overstating how hard the account
+ * had been worked. What this protects is not a quota but a bannable account,
+ * so the count has to be true in both directions.
  */
 
 /** SPEC-0033 Stage 0 report — the recorded ground truth this stage checks. */
@@ -259,16 +262,34 @@ scanned ${scanned} matches, found ${found.length}/${A3_SAMPLE_SIZE} with has_gcd
     const password = await askHidden(
       "Steam password (not echoed, not stored): ",
     );
-    for (let i = 0; i < found.length; i += 1) {
-      await budget.consume("steamgc");
+    // Refuse UP FRONT if the whole batch will not fit, then charge per answer
+    // that actually came back. The first version charged all six before the
+    // session opened, and when the GC never welcomed us it had burned six
+    // calls on zero requests — a cap that overstates is as useless as one that
+    // understates, and here it wrongly said the account had been worked harder
+    // than it had.
+    const spent = await budget.used("steamgc");
+    const cap = budget.caps.steamgc ?? 0;
+    const remaining = cap - spent;
+    if (remaining < found.length) {
+      console.log(
+        `steamgc budget: ${spent}/${cap} used, ${remaining} left — this stage needs ${found.length}.\n` +
+          "Refusing rather than running a partial sample: a short sample cannot be\n" +
+          "graded against bands written for six. Re-run tomorrow, or raise\n" +
+          "STEAM_GC_DAILY_CALL_BUDGET knowingly.",
+      );
+      process.exit(1);
     }
     console.log(
       `
-steamgc budget: ${await budget.used("steamgc")}/${budget.caps.steamgc} used today
+steamgc budget: ${spent}/${cap} used, ${remaining} left; this stage needs ${found.length}
 `,
     );
 
     const answers = await mintSalts(username, password, found);
+    for (let i = 0; i < answers.length; i += 1) {
+      await budget.consume("steamgc");
+    }
     let minted = 0;
     for (const answer of answers) {
       const ok = answer.salt !== undefined && answer.salt !== 0;
@@ -326,7 +347,7 @@ steamgc budget: ${await budget.used("steamgc")}/${budget.caps.steamgc} used toda
   // not a cap. One id, one call.
   await budget.consume("steamgc");
   console.log(
-    `\nsteamgc budget: ${await budget.used("steamgc")}/${budget.caps.steamgc} used today\n`,
+    `\nsteamgc budget: ${await budget.used("steamgc")}/${budget.caps.steamgc ?? 0} used today\n`,
   );
 
   const started = Date.now();
