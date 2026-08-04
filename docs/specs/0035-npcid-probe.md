@@ -152,8 +152,11 @@ findings, and collapsing them into one would be the dishonesty this probe
 exists to prevent, in either direction.
 
 **The gate, applied exactly as written** (agreement ≥95% over an id's
-≥10-event matches, admitted only if it clears the bar at every swept
-tolerance):
+≥10-event matches, admitted only if it clears the bar at every swept point).
+The spec fixes 95/95/≥10 but leaves the implementation two unavoidable
+choices — the tolerance at which two profiles count as "the same", and the
+median convention for even-length samples — so **both are swept, 4 × 2 = 8
+points**, and neither is picked. Rows below are the lower-median half:
 
 | Tolerance                           | ids judged | pass ≥95%  | events they carry |
 | ----------------------------------- | ---------- | ---------- | ----------------- |
@@ -164,9 +167,19 @@ tolerance):
 
 Admitted at **every** point: **3 ids carrying 0.2% of all events**. 51 ids
 pass somewhere and fail elsewhere — their membership is a function of a
-tolerance the spec never fixed, so they stay UNCLASSIFIED by construction
+choice the spec never fixed, so they stay UNCLASSIFIED by construction
 rather than by a pick. That is not a base to classify from: **the gate
 fails.**
+
+**The invariance rule earned its keep, and this is worth recording.** The
+median convention was not in the sweep at first — it looked like a style nit.
+Swapping it alone (lower-middle vs upper-middle element for even samples)
+moved the sweep to 7/7/8/54 passing ids and the CLASSIFIED count **from 0 to
+2**. A verdict that turns on an arbitrary tie-break is not a verdict, so the
+convention joined the sweep rather than getting picked, and under all 8
+points the classified count is 0 again. Had the probe simply chosen the other
+convention up front, it would have shipped a two-entry `csEventClass` table
+built on a coin flip — precisely the invented meaning ADR-0015 is about.
 
 **The identity question answers the other way, on evidence the gate does not
 read:**

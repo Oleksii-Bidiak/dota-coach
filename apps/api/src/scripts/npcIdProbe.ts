@@ -59,13 +59,18 @@ const MIN_PROFILE_AGREEMENT = 0.95;
 const MIN_REGION_SHARE = 0.95;
 
 /**
- * The spec fixes the 95/95/≥10 bars but NOT the tolerance at which two
- * per-match profiles count as "the same". Picking one would be an improvised
- * threshold (`docs/WORKFLOW.md` §Model capacity); so the probe sweeps it and
- * reports the verdict at every point. An id is admitted to a class only if it
- * clears the bar at EVERY point — a membership that depends on the tolerance
- * is exactly the invented meaning this probe exists to prevent, and it becomes
- * a Founder-queue question instead of a silent pick.
+ * The spec fixes the 95/95/≥10 bars but not two things the implementation
+ * cannot avoid choosing: the TOLERANCE at which two per-match profiles count
+ * as "the same", and the MEDIAN CONVENTION for even-length samples. Picking
+ * either would be an improvised threshold (`docs/WORKFLOW.md` §Model
+ * capacity), so both are swept and the verdict is reported at every point.
+ *
+ * An id is admitted only if it clears the bar at EVERY point. That rule is not
+ * caution for its own sake — it caught a real instability: swapping the median
+ * convention alone moved the classified count from 0 to 2. A membership that
+ * depends on an arbitrary convention is exactly the invented meaning this
+ * probe exists to prevent, so it becomes a Founder-queue question rather than
+ * a silent pick.
  */
 interface Tolerance {
   label: string;
@@ -128,15 +133,32 @@ const db = createDb(env.DATABASE_URL);
 const pct = (part: number, whole: number): string =>
   whole === 0 ? "—" : `${((part / whole) * 100).toFixed(1)}%`;
 
-function median(values: number[]): number | undefined {
-  if (values.length === 0) return undefined;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor((sorted.length - 1) / 2)]!;
-}
-
+/**
+ * Nearest-rank quantile over an ALREADY SORTED sample. Deliberately not the
+ * interpolated median `packages/core` uses: every quantity here is a raw gold
+ * or xp integer straight off the vendor, and an interpolated 38.5 would be a
+ * bounty no creep ever dropped.
+ */
 function quantile(sorted: number[], q: number): number | undefined {
   if (sorted.length === 0) return undefined;
   return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]!;
+}
+
+/**
+ * For an even-length sample there is no single middle element, and which
+ * neighbour you take is an arbitrary convention. It turned out to MATTER here
+ * — swapping it moved the number of classified ids from 0 to 2 — so the
+ * convention is swept alongside the tolerance rather than picked — see the
+ * `sweep` in main, which is TOLERANCES × both rules.
+ */
+type MedianRule = "lower" | "upper";
+
+function median(values: number[], rule: MedianRule): number | undefined {
+  if (values.length === 0) return undefined;
+  const sorted = [...values].sort((a, b) => a - b);
+  return rule === "upper"
+    ? quantile(sorted, 0.5)
+    : sorted[Math.floor((sorted.length - 1) / 2)]!;
 }
 
 /** Pearson correlation, or undefined when either series is constant. */
@@ -179,10 +201,13 @@ interface MatchProfile {
   laneEvents: number;
   jungleEvents: number;
   baseEvents: number;
-  /** Lane share among lane+jungle events — bases excluded (see the twin). */
+  /**
+   * Lane share among lane+jungle events — bases excluded. The base-INCLUDED
+   * reading is not stored: `reportClasses` derives both from the raw counts
+   * above so it can print whether the verdict is invariant to that choice,
+   * and a second stored field would have been the same number twice.
+   */
   laneShare?: number;
-  /** Lane share among ALL positioned events — bases counted as non-lane. */
-  laneShareWithBase?: number;
 }
 
 const regionBucket = (region: MapRegion): "lane" | "jungle" | "base" => {
@@ -196,6 +221,7 @@ function buildProfile(
   matchId: number,
   durationSeconds: number,
   events: CsEvent[],
+  rule: MedianRule,
 ): MatchProfile {
   const gold: number[] = [];
   const xp: number[] = [];
@@ -218,14 +244,13 @@ function buildProfile(
     matchId,
     durationSeconds,
     events: events.length,
-    medianGold: median(gold),
-    medianXp: median(xp),
+    medianGold: median(gold, rule),
+    medianXp: median(xp, rule),
     positioned,
     laneEvents,
     jungleEvents,
     baseEvents,
     laneShare: laneVsJungle === 0 ? undefined : laneEvents / laneVsJungle,
-    laneShareWithBase: positioned === 0 ? undefined : laneEvents / positioned,
   };
 }
 
@@ -237,7 +262,10 @@ const laneSide = (share: number): "lane" | "jungle" =>
   share >= 0.5 ? "lane" : "jungle";
 
 /** The id's central profile: componentwise median over its qualifying matches. */
-function centreOf(profiles: MatchProfile[]): {
+function centreOf(
+  profiles: MatchProfile[],
+  rule: MedianRule,
+): {
   gold?: number;
   xp?: number;
   lane?: number;
@@ -247,12 +275,15 @@ function centreOf(profiles: MatchProfile[]): {
       profiles.flatMap((p) =>
         p.medianGold === undefined ? [] : [p.medianGold],
       ),
+      rule,
     ),
     xp: median(
       profiles.flatMap((p) => (p.medianXp === undefined ? [] : [p.medianXp])),
+      rule,
     ),
     lane: median(
       profiles.flatMap((p) => (p.laneShare === undefined ? [] : [p.laneShare])),
+      rule,
     ),
   };
 }
@@ -262,40 +293,56 @@ const withinBounty = (value: number, centre: number, tol: Tolerance): boolean =>
   Math.max(tol.bountyAbs, tol.bountyRel * Math.abs(centre));
 
 /**
- * Does one match's profile agree with the id's centre? Only the dimensions
- * BOTH sides carry are checked — a match where the id's events all lacked gold
- * cannot disagree about gold, and counting that as a mismatch would
- * manufacture disagreement out of a known 7% gap.
+ * Per-dimension verdict for ONE match against the id's centre. `undefined`
+ * means NOT COMPARABLE, which is not the same as disagreeing: a match where
+ * the id's events all lacked gold cannot disagree about gold, and scoring
+ * that as a mismatch would manufacture disagreement out of the known ~7% gap.
+ *
+ * The coarsest tolerance reads only the lane-vs-jungle side, so it makes the
+ * bounty dimensions not-comparable rather than comparing them at zero
+ * allowance — otherwise `withinBounty` would degenerate into demanding exact
+ * equality with the centre median and the diagnostic would print a near-zero
+ * pass rate that means nothing.
+ *
+ * This is the SINGLE home for "does this profile agree"; both the combined
+ * verdict and the per-dimension diagnostic derive from it, so the two can no
+ * longer drift apart.
  */
+function verdictPerDimension(
+  profile: MatchProfile,
+  centre: ReturnType<typeof centreOf>,
+  tol: Tolerance,
+): { gold?: boolean; xp?: boolean; lane?: boolean } {
+  const bounty = (
+    value: number | undefined,
+    at: number | undefined,
+  ): boolean | undefined =>
+    tol.sideOnly || value === undefined || at === undefined
+      ? undefined
+      : withinBounty(value, at, tol);
+  const lane =
+    profile.laneShare === undefined || centre.lane === undefined
+      ? undefined
+      : tol.sideOnly
+        ? laneSide(profile.laneShare) === laneSide(centre.lane)
+        : Math.abs(profile.laneShare - centre.lane) <= tol.laneAbs;
+  return {
+    gold: bounty(profile.medianGold, centre.gold),
+    xp: bounty(profile.medianXp, centre.xp),
+    lane,
+  };
+}
+
+/** The spec's bundled verdict: every COMPARABLE dimension must agree. */
 function agrees(
   profile: MatchProfile,
   centre: ReturnType<typeof centreOf>,
   tol: Tolerance,
 ): { agreed: boolean; dimensions: number } {
-  if (tol.sideOnly) {
-    if (profile.laneShare === undefined || centre.lane === undefined) {
-      return { agreed: true, dimensions: 0 };
-    }
-    return {
-      agreed: laneSide(profile.laneShare) === laneSide(centre.lane),
-      dimensions: 1,
-    };
-  }
-  let dimensions = 0;
-  let agreed = true;
-  if (profile.medianGold !== undefined && centre.gold !== undefined) {
-    dimensions += 1;
-    if (!withinBounty(profile.medianGold, centre.gold, tol)) agreed = false;
-  }
-  if (profile.medianXp !== undefined && centre.xp !== undefined) {
-    dimensions += 1;
-    if (!withinBounty(profile.medianXp, centre.xp, tol)) agreed = false;
-  }
-  if (profile.laneShare !== undefined && centre.lane !== undefined) {
-    dimensions += 1;
-    if (Math.abs(profile.laneShare - centre.lane) > tol.laneAbs) agreed = false;
-  }
-  return { agreed, dimensions };
+  const per = Object.values(verdictPerDimension(profile, centre, tol)).filter(
+    (v): v is boolean => v !== undefined,
+  );
+  return { agreed: per.every(Boolean), dimensions: per.length };
 }
 
 /**
@@ -332,6 +379,7 @@ const emptyDimension = (): DimensionAgreement => ({
 const share = (d: DimensionAgreement): number | undefined =>
   d.comparable === 0 ? undefined : d.agreeing / d.comparable;
 
+/** Fold one match's per-dimension verdict into the id's running tallies. */
 function scoreDimensions(
   profile: MatchProfile,
   centre: ReturnType<typeof centreOf>,
@@ -342,33 +390,25 @@ function scoreDimensions(
     lane: DimensionAgreement;
   },
 ): void {
-  if (profile.medianGold !== undefined && centre.gold !== undefined) {
-    into.gold.comparable += 1;
-    if (withinBounty(profile.medianGold, centre.gold, tol))
-      into.gold.agreeing += 1;
-  }
-  if (profile.medianXp !== undefined && centre.xp !== undefined) {
-    into.xp.comparable += 1;
-    if (withinBounty(profile.medianXp, centre.xp, tol)) into.xp.agreeing += 1;
-  }
-  if (profile.laneShare !== undefined && centre.lane !== undefined) {
-    into.lane.comparable += 1;
-    const ok = tol.sideOnly
-      ? laneSide(profile.laneShare) === laneSide(centre.lane)
-      : Math.abs(profile.laneShare - centre.lane) <= tol.laneAbs;
-    if (ok) into.lane.agreeing += 1;
+  const per = verdictPerDimension(profile, centre, tol);
+  for (const key of ["gold", "xp", "lane"] as const) {
+    const verdict = per[key];
+    if (verdict === undefined) continue;
+    into[key].comparable += 1;
+    if (verdict) into[key].agreeing += 1;
   }
 }
 
 function agreementAt(
   byId: Map<number, MatchProfile[]>,
   tol: Tolerance,
+  rule: MedianRule,
 ): IdAgreement[] {
   const out: IdAgreement[] = [];
   for (const [npcId, all] of byId) {
     const qualifying = all.filter((p) => p.events >= MIN_EVENTS_PER_MATCH);
     if (qualifying.length < 2) continue;
-    const centre = centreOf(qualifying);
+    const centre = centreOf(qualifying, rule);
     let agreeing = 0;
     let blindMatches = 0;
     const dimensions = {
@@ -410,7 +450,10 @@ function eventsOf(playback: MatchPlayback): CsEvent[] {
   return playback.players.flatMap((player) => player.csEvents ?? []);
 }
 
-function indexById(loaded: Loaded[]): Map<number, MatchProfile[]> {
+function indexById(
+  loaded: Loaded[],
+  rule: MedianRule,
+): Map<number, MatchProfile[]> {
   const byId = new Map<number, MatchProfile[]>();
   for (const entry of loaded) {
     const perId = new Map<number, CsEvent[]>();
@@ -422,7 +465,12 @@ function indexById(loaded: Loaded[]): Map<number, MatchProfile[]> {
     for (const [npcId, events] of perId) {
       const profiles = byId.get(npcId) ?? [];
       profiles.push(
-        buildProfile(entry.matchId, entry.playback.durationSeconds, events),
+        buildProfile(
+          entry.matchId,
+          entry.playback.durationSeconds,
+          events,
+          rule,
+        ),
       );
       byId.set(npcId, profiles);
     }
@@ -501,7 +549,14 @@ try {
   );
 
   const allEvents = corpus.reduce((n, c) => n + eventsOf(c.playback).length, 0);
-  const byId = indexById(corpus);
+  // Profiles are rebuilt per median convention: the convention feeds the
+  // per-match medians themselves, not just their comparison, so it cannot be
+  // applied later. Two passes over 283k events is cheap; a wrong verdict is not.
+  const byIdPerRule = new Map<MedianRule, Map<number, MatchProfile[]>>([
+    ["lower", indexById(corpus, "lower")],
+    ["upper", indexById(corpus, "upper")],
+  ]);
+  const byId = byIdPerRule.get("lower")!;
   const eventsPerId = new Map<number, number>();
   for (const [npcId, profiles] of byId) {
     eventsPerId.set(
@@ -555,20 +610,24 @@ try {
   console.log("");
 
   console.log(
-    "-- profile agreement, swept over the tolerance the spec leaves open --",
+    "-- profile agreement, swept over BOTH choices the spec leaves open --",
   );
-  const sweep = TOLERANCES.map((tol) => {
-    const rowsAt = agreementAt(byId, tol);
-    const passing = rowsAt.filter((r) => r.agreement >= MIN_PROFILE_AGREEMENT);
-    const passingEvents = passing.reduce(
-      (n, r) => n + (eventsPerId.get(r.npcId) ?? 0),
-      0,
-    );
-    return { tol, rowsAt, passing, passingEvents };
-  });
-  for (const { tol, rowsAt, passing, passingEvents } of sweep) {
+  const sweep = (["lower", "upper"] as MedianRule[]).flatMap((rule) =>
+    TOLERANCES.map((tol) => {
+      const rowsAt = agreementAt(byIdPerRule.get(rule)!, tol, rule);
+      const passing = rowsAt.filter(
+        (r) => r.agreement >= MIN_PROFILE_AGREEMENT,
+      );
+      const passingEvents = passing.reduce(
+        (n, r) => n + (eventsPerId.get(r.npcId) ?? 0),
+        0,
+      );
+      return { rule, tol, rowsAt, passing, passingEvents };
+    }),
+  );
+  for (const { rule, tol, rowsAt, passing, passingEvents } of sweep) {
     console.log(
-      `${tol.label.padEnd(44)} ids judged ${String(rowsAt.length).padStart(4)}  pass ≥${(MIN_PROFILE_AGREEMENT * 100).toFixed(0)}%: ${String(passing.length).padStart(4)} (${pct(passing.length, rowsAt.length)})  carrying ${pct(passingEvents, allEvents)} of all events`,
+      `${rule.padEnd(6)}median  ${tol.label.padEnd(44)} judged ${String(rowsAt.length).padStart(4)}  pass ≥${(MIN_PROFILE_AGREEMENT * 100).toFixed(0)}%: ${String(passing.length).padStart(4)} (${pct(passing.length, rowsAt.length)})  carrying ${pct(passingEvents, allEvents)} of all events`,
     );
   }
   console.log("");
@@ -578,9 +637,9 @@ try {
   // decides whether a failure is about identity or about a time-varying stat.
   console.log("-- the same sweep, per dimension (which dimension moves?) --");
   console.log(
-    "tolerance                                    ids passing ≥95% on: gold      xp      lane-share",
+    "median  tolerance                                    ids passing ≥95% on: gold      xp      lane-share",
   );
-  for (const { tol, rowsAt } of sweep) {
+  for (const { rule, tol, rowsAt } of sweep) {
     const passOn = (pick: (r: IdAgreement) => DimensionAgreement): string => {
       const judged = rowsAt.filter((r) => pick(r).comparable > 0);
       const passed = judged.filter(
@@ -589,7 +648,7 @@ try {
       return `${String(passed.length).padStart(4)}/${String(judged.length).padEnd(4)} (${pct(passed.length, judged.length)})`;
     };
     console.log(
-      `${tol.label.padEnd(44)} ${passOn((r) => r.gold)}  ${passOn((r) => r.xp)}  ${passOn((r) => r.lane)}`,
+      `${rule.padEnd(6)}  ${tol.label.padEnd(44)} ${passOn((r) => r.gold)}  ${passOn((r) => r.xp)}  ${passOn((r) => r.lane)}`,
     );
   }
   console.log("");
@@ -632,10 +691,10 @@ try {
     }
   }
   console.log(
-    `ids passing at EVERY swept tolerance:  ${invariantPass.size} — only these may be classified`,
+    `ids passing at EVERY swept point (${sweep.length} = tolerance × median convention): ${invariantPass.size} — only these may be classified`,
   );
   console.log(
-    `ids whose membership FLIPS on the sweep: ${flipping.size} — stay UNCLASSIFIED; a flip on a high-volume id is a Founder-queue question, not a pick`,
+    `ids whose membership FLIPS across the sweep: ${flipping.size} — stay UNCLASSIFIED; a membership that depends on an arbitrary convention is not a membership`,
   );
   console.log("");
 
@@ -650,7 +709,10 @@ try {
   for (const [npcId, events] of ranked) {
     const profiles = byId.get(npcId)!;
     const qualifying = profiles.filter((p) => p.events >= MIN_EVENTS_PER_MATCH);
-    const centre = centreOf(qualifying.length > 0 ? qualifying : profiles);
+    const centre = centreOf(
+      qualifying.length > 0 ? qualifying : profiles,
+      "lower",
+    );
     const lane = profiles.reduce((n, p) => n + p.laneEvents, 0);
     const jungle = profiles.reduce((n, p) => n + p.jungleEvents, 0);
     const base = profiles.reduce((n, p) => n + p.baseEvents, 0);
@@ -743,7 +805,7 @@ try {
     "==== Golden captures: the same questions on the nine frozen ones ====",
   );
   const golden = loadGolden();
-  const goldenById = indexById(golden);
+  const goldenById = indexById(golden, "lower");
   const goldenEvents = golden.reduce(
     (n, g) => n + eventsOf(g.playback).length,
     0,
@@ -757,7 +819,7 @@ try {
     `ids also present in the corpus: ${shared.length}/${goldenIdsSet.size} (${pct(shared.length, goldenIdsSet.size)})`,
   );
   for (const { tol } of sweep) {
-    const rowsAt = agreementAt(goldenById, tol);
+    const rowsAt = agreementAt(goldenById, tol, "lower");
     const passing = rowsAt.filter((r) => r.agreement >= MIN_PROFILE_AGREEMENT);
     console.log(
       `${tol.label.padEnd(44)} ids judged ${String(rowsAt.length).padStart(4)}  pass: ${String(passing.length).padStart(4)} (${pct(passing.length, rowsAt.length)})`,
@@ -961,7 +1023,7 @@ function reportCadence(
       }
     }
     console.log(
-      `${String(npcId).padEnd(10)}${String(events).padStart(7)}${(admissible.has(npcId) ? "yes" : "no").padStart(12)}${(median(gaps)?.toFixed(1) ?? "—").padStart(30)}`,
+      `${String(npcId).padEnd(10)}${String(events).padStart(7)}${(admissible.has(npcId) ? "yes" : "no").padStart(12)}${(median(gaps, "lower")?.toFixed(1) ?? "—").padStart(30)}`,
     );
   }
   console.log("");

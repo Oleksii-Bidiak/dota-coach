@@ -29,7 +29,9 @@ export interface PositionSample {
  * stronger than the unprobed one it replaces (SPEC-0035, 2026-08-04, 283,009
  * corpus events). The classification gate admitted 3 ids carrying 0.2% of
  * events and verified 0 classes, so no meaning is established and none may be
- * assumed.
+ * assumed. Both choices the spec left open — the agreement tolerance and the
+ * median convention — were swept rather than picked, because picking the other
+ * median would have classified two ids off a tie-break.
  *
  * Read the ban correctly, because the probe found the opposite of what a bare
  * "unverified" implies: the ints ARE cross-match identities — 154 of them,
@@ -42,9 +44,9 @@ export interface PositionSample {
  * the ADR-0015 failure.
  *
  * Nothing is lost by obeying it: `isNeutral` already gives the lane/neutral
- * split perfectly on every event, and region geometry already says where. The
- * split npcId would add (siege, ancient tiers, per-camp identity) is the one
- * geometry cannot verify. Lifting the ban needs a consumer first, then either
+ * split perfectly on every event, and region geometry already says where.
+ * What npcId would ADD (siege, ancient tiers, per-camp identity) is exactly
+ * the split geometry cannot verify. Lifting the ban needs a consumer, then
  * an external decode table or the amended H0 in SPEC-0035's queue question.
  */
 export interface CsEvent {
