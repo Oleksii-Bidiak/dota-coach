@@ -1,7 +1,10 @@
 # Spec: 0035 — npcId probe (the last csEvents ban)
 
 - **Status:** approved — founder sitting 2026-08-03, as written (authored
-  2026-08-03). Unblocks v2.1.
+  2026-08-03). Unblocks v2.1. **PROBE COMPLETE 2026-08-04 — the gate FAILS
+  and the ban STAYS (branch A), but the identity question underneath it
+  answers YES on evidence the gate does not read.** Report at the end of this
+  file; one Founder-queue question raised, the rule NOT edited.
 - **Owner:** founder
 - **Related:** SPEC-0027 (the ban's origin — «probe before any detector
   consumes»), SPEC-0030 (settled the `attacker` half over 255,537 events),
@@ -87,18 +90,33 @@ is a bug, same posture as an unresolvable `dependsOn` ref.
 
 ## Acceptance criteria (testable)
 
-- [ ] The probe report exists (committed) with the H0 verdict stated first,
-      with numbers, before any classification is shown.
-- [ ] Every classified id shows its event count, region-share, and
+- [x] The probe report exists (committed) with the H0 verdict stated first,
+      with numbers, before any classification is shown. ✅ 2026-08-04: the
+      report below opens on the gate verdict (3 ids, 0.2% of events) and the
+      identity evidence; Table 1 comes after it.
+- [x] Every classified id shows its event count, region-share, and
       cross-match agreement; every threshold in the rule above is applied
-      as written (95/95/≥10) — no silent loosening.
-- [ ] Region geometry is imported from `regions.ts`; grep proves no
-      re-declared band constants in the probe.
-- [ ] The `playback.ts` ban comment is updated with the probe's date and
-      outcome — in BOTH outcomes.
-- [ ] If unlocked: `csEventClass` ships with fixtures for one id per class + an unclassified-id case, and no detector consumes raw `npcId`
-      directly (grep-pinned, same as today).
-- [ ] 0 vendor calls (offline client refuses; the probe prints the line).
+      as written (95/95/≥10) — no silent loosening. ✅ 2026-08-04: **nothing
+      classified**, so the clause is satisfied vacuously — but the per-id
+      table prints all three figures for the top ids anyway, and the 95/95/≥10
+      bars are in code as `MIN_PROFILE_AGREEMENT` / `MIN_REGION_SHARE` /
+      `MIN_EVENTS_PER_MATCH` with this spec quoted in each TSDoc.
+- [x] Region geometry is imported from `regions.ts`; grep proves no
+      re-declared band constants in the probe. ✅ 2026-08-04: `regionAt` and
+      `isLaneRegion` imported from `@dotacoach/core`;
+      `grep -nE "LANE_CORRIDOR_WIDTH|MID_HALF_WIDTH|BASE_DEPTH|MAP_COORD_" apps/api/src/scripts/npcIdProbe.ts`
+      is empty.
+- [x] The `playback.ts` ban comment is updated with the probe's date and
+      outcome — in BOTH outcomes. ✅ 2026-08-04: branch A taken; the ban now
+      carries the date, the gate numbers and the reason it is not evidence of
+      meaninglessness.
+- [n/a] If unlocked: `csEventClass` ships with fixtures… — **not unlocked**
+  2026-08-04. No id cleared the gate, so no helper ships and no mapping
+  exists to fixture. The grep pin that no detector consumes raw `npcId`
+  is unchanged and still holds.
+- [x] 0 vendor calls (offline client refuses; the probe prints the line).
+      ✅ 2026-08-04: no client is constructed at all; the probe's last line is
+      `0 vendor calls made (no client is constructed).`
 
 ## Fair-play check
 
@@ -118,3 +136,136 @@ deliberately does not trust unverified. Deny events, ward-kill events, any
 new detector — separate specs once a consumer exists. Re-running the probe
 after major patches — only if a consumer ships (an unconsumed mapping that
 drifts harms nobody; the helper's fixtures catch it the day one appears).
+
+## Probe report — npcId (2026-08-04)
+
+Run: `pnpm --filter @dotacoach/api probe:npcid -- --top 22`
+(`apps/api/src/scripts/npcIdProbe.ts`, commit `5b129f5`). Population: 145
+`match_playback` rows joined to the `matches` cache, **283,009 csEvents**
+pooled across all ten players per match, plus the nine golden captures
+(18,121 events). **0 vendor calls** — no client is constructed.
+
+### The H0 verdict, first, with numbers
+
+**The spec's gate FAILS. The question underneath it does not.** Those are two
+findings, and collapsing them into one would be the dishonesty this probe
+exists to prevent, in either direction.
+
+**The gate, applied exactly as written** (agreement ≥95% over an id's
+≥10-event matches, admitted only if it clears the bar at every swept
+tolerance):
+
+| Tolerance                           | ids judged | pass ≥95%  | events they carry |
+| ----------------------------------- | ---------- | ---------- | ----------------- |
+| strict — gold/xp ±5, lane ±10pp     | 90         | 4 (4.4%)   | 0.3%              |
+| medium — gold/xp ±10%, lane ±10pp   | 90         | 3 (3.3%)   | 0.2%              |
+| loose — gold/xp ±20%, lane ±20pp    | 90         | 6 (6.7%)   | 0.9%              |
+| coarsest — lane-vs-jungle side only | 90         | 54 (60.0%) | 68.9%             |
+
+Admitted at **every** point: **3 ids carrying 0.2% of all events**. 51 ids
+pass somewhere and fail elsewhere — their membership is a function of a
+tolerance the spec never fixed, so they stay UNCLASSIFIED by construction
+rather than by a pick. That is not a base to classify from: **the gate
+fails.**
+
+**The identity question answers the other way, on evidence the gate does not
+read:**
+
+| Signature                                                                       | Measured                                           | An entity index would give                                                  |
+| ------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| size of the id space                                                            | **154** ids over 145 matches                       | thousands                                                                   |
+| distinct ids per match                                                          | p25 74 · p50 **80** · p75 85 · max 101             | ~one per creep spawned                                                      |
+| ids seen in ≥2 matches                                                          | **150/154 (97.4%)**, carrying **100.0%** of events | near zero                                                                   |
+| ids carrying exactly ONE value of `isCreep`/`isNeutral`/`isAncient` corpus-wide | **150/150 (100.0%)**, 100.0% of events             | impossible — two matches would eventually disagree about what entity #N was |
+
+The last row is the decisive one and it needs **no threshold at all**: exact
+constancy, 0% or 100%. An int that means "entity #N in this match" cannot be
+a creep in all 145 matches and never once a neutral.
+
+**The two readings reconcile, and the mechanism is measured rather than
+asserted.** Per-match median gold tracks match DURATION:
+
+| npcId | matches | Pearson r (median gold vs duration) | median gold range |
+| ----- | ------- | ----------------------------------- | ----------------- |
+| 10    | 145     | 0.848                               | 37–42             |
+| 13    | 145     | 0.812                               | 37–42             |
+| 4     | 145     | 0.748                               | 49–58             |
+| 7     | 145     | 0.674                               | 48–62             |
+| 75    | 142     | 0.735                               | 9–14              |
+| 97    | 141     | 0.826                               | 13–24             |
+
+That is how Dota creep bounty works — it scales with game time. So the whole
+per-match spread on id 10 is **five gold**, moving with match length at
+r = 0.85. Split by dimension, the bundled verdict's failure localises:
+
+| Tolerance | gold passes   | xp passes     | lane-share passes |
+| --------- | ------------- | ------------- | ----------------- |
+| strict    | 73/90 (81.1%) | 4/89 (4.5%)   | 25/90 (27.8%)     |
+| loose     | 71/90 (78.9%) | 10/89 (11.2%) | 41/90 (45.6%)     |
+
+**The bundled gate is penalising time-varying stats, not an unstable
+identity.**
+
+### Coarse-class verification: nothing classified
+
+Of the 3 admitted ids, **0** clear the ≥95% region-share bar — lane 0,
+neutral 0, unclassified 3. The verdict is invariant to how base-region events
+are read (0 ids change verdict when bases are excluded), so that sub-choice
+never mattered.
+
+Worth recording for whoever revisits this: the region bar would separate the
+classes cleanly **if** the agreement gate let the high-volume ids through.
+Lane-creep ids sit at 96.7–98.4% lane (10, 13, 4, 7, 842, 845, 14, 11, 15) —
+above the 95% bar. Neutral ids sit at 50.0–72.0% jungle — **below** it,
+because `LANE_CORRIDOR_WIDTH = 28` deliberately catches camps adjacent to
+lanes (`regions.ts` says so in as many words). So geometry alone verifies
+lane ids and cannot verify neutral ones. **SIEGE is not separable by geometry
+at all** — siege creeps walk the lane corridors.
+
+Cadence corroborates without verifying: the top-5 ids carry 51.6% of all
+events (the small-dominant-set signature of lane creeps), ids 10/13 fire
+every ~2 s, 4/7 every ~12 s, 842/845 every ~41 s.
+
+Table 3 (`lastHits` cross-check) printed **INAPPLICABLE**, not 0.00 — with no
+verified lane set there is nothing to divide by, and a zero would read as a
+measurement.
+
+### The nine golden captures
+
+All nine readable, 18,121 events, 118 distinct ids — and **118/118 (100.0%)
+are also corpus ids**. The id space is shared across matches, not minted per
+capture: another identity signature, on an independent 17×-smaller sample.
+The gate verdict reproduces (7/49 pass at strict, 30/49 at coarsest).
+
+### What npcId buys over what is already consumable — the honest answer: nothing yet
+
+This was the paragraph the spec asked for, and the measurement is blunt.
+Every lane id is `isNeutral: false` in 100.0% of its events; every neutral id
+is `isNeutral: true` in 100.0% of its events. **`isNeutral` already gives the
+lane/neutral split perfectly, on every event, under no ban.** Region geometry
+already says where. So the split npcId would unlock is one a detector can
+have today without it — and the split it might add (siege, ancient tiers,
+per-camp identity) is exactly the one geometry cannot verify.
+
+That is a legitimate finding, and it is the strongest argument for leaving
+the ban in place: there is no consumer to serve.
+
+### Outcome: branch A — the ban stays, and becomes a probed ban
+
+Per §The unlock, «classes stay unverified ⇒ the ban text gains the probe date
+
+- numbers». Landed in `packages/core/src/domain/playback.ts`. **The
+  classification rule was NOT edited** — a rule rewritten to fit its first
+  result is not a rule (`.claude/rules/analysis-quality.md`).
+
+### Founder-queue question this probe raises
+
+> **SPEC-0035 H0 — should the agreement test drop its bounty dimensions?**
+> Median gold/xp move with match duration (r 0.61–0.85, whole spread ~5 gold
+> on the highest-volume id), which is how creep bounty works. The bundled
+> test therefore fails on ids whose identity is otherwise constant across 145
+> matches (id 10: 97.8% lane, 100% `isCreep`, every match). Options: (a)
+> leave the spec as written — the ban stays and the finding stands; (b) amend
+> H0 to geometry + payload-boolean constancy, re-run, and classify. Note that
+> (b) buys nothing today: `isNeutral` already provides the only split
+> geometry can verify. Recommend (a) unless a consumer appears.

@@ -23,9 +23,29 @@ export interface PositionSample {
  * events): the stream is THE OWNER'S OWN creep kills, where they stood —
  * `attacker` is the owning player's heroId in 100.0% of events and the
  * event position sits at the owner (≤10 grid units in 99.7%), so counts,
- * gold and positions are consumable by detectors. `npcId` (small
- * creep-type ints) REMAINS UNVERIFIED and stays banned until its own
- * probe (SPEC-0027 non-goal).
+ * gold and positions are consumable by detectors.
+ *
+ * `npcId` (small creep-type ints) STAYS BANNED — now a PROBED ban, which is
+ * stronger than the unprobed one it replaces (SPEC-0035, 2026-08-04, 283,009
+ * corpus events). The classification gate admitted 3 ids carrying 0.2% of
+ * events and verified 0 classes, so no meaning is established and none may be
+ * assumed.
+ *
+ * Read the ban correctly, because the probe found the opposite of what a bare
+ * "unverified" implies: the ints ARE cross-match identities — 154 of them,
+ * ~80 per match, 150/150 recurring ids carry exactly ONE value of
+ * `isCreep`/`isNeutral`/`isAncient` corpus-wide. What failed is the gate,
+ * because it compares per-match median gold, which tracks match DURATION
+ * (r 0.61–0.85) the way Dota creep bounty does. The ban stands not because
+ * the ints are meaningless but because nothing here has established WHICH
+ * creep type each int is — and consuming an id whose meaning we inferred is
+ * the ADR-0015 failure.
+ *
+ * Nothing is lost by obeying it: `isNeutral` already gives the lane/neutral
+ * split perfectly on every event, and region geometry already says where. The
+ * split npcId would add (siege, ancient tiers, per-camp identity) is the one
+ * geometry cannot verify. Lifting the ban needs a consumer first, then either
+ * an external decode table or the amended H0 in SPEC-0035's queue question.
  */
 export interface CsEvent {
   timeSeconds: number;
