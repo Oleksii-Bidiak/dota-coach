@@ -136,16 +136,17 @@ raw coordinates. Therefore:
       download ages; window >14d <57d; folklore corrected in the ADR-0013
       follow-up and `probe-opendota.ts` (ADR-0012's body is append-only —
       the follow-up is its correction).
-- [ ] The Stage 1 diff report contains P50/P95/max, shared-second share,
+- [x] The Stage 1 diff report contains P50/P95/max, shared-second share,
       dead-second count, and region-agreement % — per player and pooled —
-      for one named match id present in both sources.
+      for one named match id present in both sources. ✅ 2026-08-04:
+      match 8925566573, tables below.
 - [ ] The go/no-go table row is filled against the fixed rule above, and the
       decision lands as a dated ADR-0013 follow-up note or a new ADR.
 - [x] `fair-play-reviewer` has passed the Go-module addition (Amber
       new-native-dep review) BEFORE any `.dem` is parsed — recorded in the
       probe report. ✅ 2026-08-04: gate #1 (stdlib scaffold) + re-gate
-      (klauspost/compress) both PASS; the manta diff still gets its own
-      gate in Stage 1 before the first parse.
+      (klauspost/compress) + gate #3 (manta v1.5.0, module-cache sources
+      inspected, BEFORE the first parse incl. --dump) — all PASS, Green.
 - [x] Vendor calls across the whole probe ≤ 15 (salt lookups + nothing else),
       all through the budget counter; downloads from Valve's replay hosts are
       not vendor-API calls but are still sequential with ≥1.5 s spacing.
@@ -254,3 +255,85 @@ output), not a stored corpus.
 - Fallback if manta crashes on the candidate: 8925659507 (fresh, has
   playback) needs a salt via the request route = 2 calls → the probe would
   end at 16/15. That breach is the founder's call, not a session's.
+  _(Not needed — manta read the candidate cleanly.)_
+
+## Probe report — Stage 1 diff (2026-08-04)
+
+Match **8925566573** (founder account, 52 min, container zstd). Parse:
+27,186 samples in **7.3 s** wall clock. Stage 1 spent **0 vendor calls** —
+the probe's total stands at **14/15**.
+
+### What --dump / --dump-clock corrected before wiring was trusted
+
+- **`m_fGameTime` no longer exists** on `CDOTAGamerulesProxy` in this build
+  (any spelling — measured, not assumed). The clock is
+  `(NetTick − m_nTotalPausedTicks)/30 − m_flGameStartTime`, pinned to
+  `m_nPauseStartTick` inside a live pause; verified exactly at the horn:
+  NetTick=6804 → 6804/30 = 226.80 = `m_flGameStartTime`.
+- Wire widths moved (`m_lifeState` uint64, `m_iPlayerID` uint32) — the
+  extractor coerces numerics instead of asserting widths.
+- **Grid origin is one cell off the naive derivation**: measured constant
+  bias +1.006/+1.003 on both axes ⇒ `grid = world/128 + 127`
+  (`internal/grid/transform.go`, the single place that constant lives).
+  After the fix: bias 0.006/0.003.
+- **Sampling convention measured**: start-of-second beats mid-second
+  (P50 0.81 vs 1.26; agreement 95.57% vs 94.65%) — STRATZ captures its
+  sample near the START of the labeled second.
+
+### The diff (per player and pooled)
+
+| hero            | stratz s | manta s | shared | share | P50      | P95      | max  | region agree | dead excl | corpse s |
+| --------------- | -------- | ------- | ------ | ----- | -------- | -------- | ---- | ------------ | --------- | -------- |
+| Anti-Mage (1)   | 1765     | 2733    | 1713   | 61.5% | 0.82     | 1.21     | 1.94 | 96.73%       | 532       | 11       |
+| Axe (2)         | 1914     | 2812    | 1874   | 65.7% | 0.83     | 1.23     | 1.52 | 94.50%       | 453       | 17       |
+| Bloodseeker (4) | 1972     | 2652    | 1915   | 70.7% | 0.82     | 1.20     | 1.55 | 96.14%       | 613       | 17       |
+| Mirana (9)      | 2207     | 2748    | 2126   | 75.2% | 0.81     | 1.20     | 1.51 | 94.92%       | 505       | 21       |
+| Lina (25)       | 2106     | 2805    | 2056   | 72.0% | 0.81     | 1.21     | 1.98 | 96.06%       | 455       | 11       |
+| Pugna (45)      | 2048     | 2848    | 2003   | 69.2% | 0.79     | 1.21     | 1.49 | 95.06%       | 417       | 24       |
+| Leshrac (52)    | 1712     | 2205    | 1669   | 74.2% | 0.80     | 1.20     | 2.85 | 96.11%       | 1060      | 39       |
+| Silencer (75)   | 1948     | 2478    | 1906   | 75.6% | 0.80     | 1.18     | 2.35 | 94.86%       | 766       | 32       |
+| Rubick (86)     | 2128     | 2649    | 2055   | 75.5% | 0.80     | 1.21     | 1.40 | 95.96%       | 616       | 9        |
+| Medusa (94)     | 2031     | 3044    | 1991   | 64.6% | 0.81     | 1.21     | 2.77 | 95.53%       | 221       | 11       |
+| **pooled**      | 19831    | 26974   | 19308  | 70.2% | **0.81** | **1.20** | 2.85 | **95.57%**   | 5638      | 192      |
+
+(manta-only seconds are mostly the ~145 s post-game tail plus seconds
+STRATZ's ~1.5 s cadence skipped; share is reported, not judged.)
+
+Diagnostics: manta range x 59.3..193.7 / y 59.6..189.7 (inside the band);
+bias dx 0.006 / dy 0.003; Pearson r 0.9998 both axes; clock sweep won at
+Δ=0 (P50: 2.58 ← **0.81** → 2.37).
+
+**Border decomposition** (probe ±1.5 units around the STRATZ point):
+
+- interior seconds (91.7% of shared): agreement **99.904%**;
+- border-adjacent seconds (8.3%): agreement 47.46% — a coin flip, exactly
+  what two samples of the same walk taken at different instants inside the
+  second produce on a line;
+- **every disagreeing pair sits ≤ 1.44 grid units apart** (P50 0.82) — not
+  one geometric error in 19,308 shared seconds.
+
+### Consumer equivalence — the three shipped finders on both playbacks
+
+30 finder runs (10 viewers × dead-map/rotation/space): **18/30
+byte-for-byte identical**; 9 more found the SAME finding with evidence
+numbers shifted ≤4 s (dwell/absence seconds — STRATZ's coarser cadence);
+**3 existence flips on threshold-marginal cases**: Silencer-rotation
+disappeared, Axe-rotation appeared, Rubick-space gained a second run. The
+recalibration answer: definitions and units transfer as-is; single-match
+findings NEAR a threshold are source-sensitive — the production spec must
+carry that caveat.
+
+### Verdict
+
+| rule                                    | measured | threshold       | pass |
+| --------------------------------------- | -------- | --------------- | ---- |
+| region agreement (shared alive-seconds) | 95.567%  | ≥ 99%           | ❌   |
+| pooled P95 distance                     | 1.20     | ≤ 18 grid units | ✅   |
+
+By the letter of the fixed rule: **NO-GO (for now)**, failing margin
+3.43 п.п. on agreement. **Founder decision 2026-08-04: GO in substance** —
+the rule's own rationale ("feed the same detectors without recalibration")
+is met away from borders (interior 99.904% ≥ 99%), the entire miss is
+measured sampling-phase noise of the ground truth itself (max disagreement
+1.44 units), and P95 carries a 15× margin. Decision artifact: ADR-0016;
+the marginal-findings caveat travels with it.
