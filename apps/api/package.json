@@ -28,6 +28,7 @@
     "refetch:v2": "tsx src/scripts/refetchCorpusV2.ts",
     "probe:valve-feed": "tsx src/scripts/probeValveFeed.ts",
     "probe:npcid": "tsx src/scripts/npcIdProbe.ts",
+    "probe:call-mix": "tsx src/scripts/callMixProbe.ts",
     "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",
     "mechanics:volatility": "tsx src/scripts/mechanicsVolatility.ts"
   },

@@ -291,6 +291,91 @@ to fetch a 200, validity is established without a download.
 
 Both stages stay written here for the day Route A is adopted.
 
+## Probe report — Stage B0 (2026-08-04)
+
+Run: `pnpm --filter @dotacoach/api probe:call-mix`
+(`apps/api/src/scripts/callMixProbe.ts`). **0 vendor calls** — no client is
+constructed. Population: 1 account with cached history (**1606** ranked
+matches), 145 playback rows, 2427 cached matches, **0 entitlement rows**.
+
+### The capacity defect is real, and larger than the estimate that prompted it
+
+`ingestFullHistory` walks **17 pages** for this history (1606 ÷ 100), every
+drain run, because the loop exits only on a short page.
+
+| cadence                     | pages/wk | C shipped | C real  | overrun   | seats | seats lost |
+| --------------------------- | -------- | --------- | ------- | --------- | ----- | ---------- |
+| weekly (SPEC-0037 ⚠ Q1)     | 17       | 74        | **91**  | **+23%**  | 57    | **13**     |
+| daily (`CAPTURE_SCHEDULER`) | 119      | 74        | **193** | **+161%** | 27    | **43**     |
+
+The pre-probe estimate was +16% / +114% against an assumed 1200-match history;
+the real history is 1606, so the defect is bigger than the guess. `MAX_ENTITLED`
+as shipped reads **70**; the true figure is **57 weekly** and **27 daily**.
+
+**Not yet harmful, and the reason is luck, not design:** there are **0
+entitlement rows**, so nothing has been oversold. The defect would bite on the
+first grant — and grant-time refusal is precisely the mechanism SPEC-0036 built
+to prevent overselling, quoting a number this measurement shows to be wrong.
+
+### B-H0b: Route B loses to the free fix — decisively
+
+| cadence | shipped | (a) Steam discovery | (b) stop re-paging | (c) both |
+| ------- | ------- | ------------------- | ------------------ | -------- |
+| weekly  | 57      | **70**              | **70**             | 70       |
+| daily   | 27      | **64**              | **64**             | 64       |
+
+The rule fixed before the measurement: _gain(a) ≥ 2 × gain(b)_ to justify Route
+B. Measured gain(a) = gain(b). **B-H0b FAILS ⇒ do (b), defer Route B.**
+
+**(a) equals (b) by MODEL, not by measurement** — printed as such by the tool
+so it can be argued with. Steam would supply ids cheaply, but the tier-1
+summary payload is discovery-**dual** and Steam does not carry it, so STRATZ is
+still called for every new match. Short-circuiting the loop reaches the same
+place, because the summaries the re-paging re-fetches are **already in
+`player_match_summaries`**. Steam's remaining margin is at most one page per
+run — against a new vendor, a new key and a new cap.
+
+### B-H0: discovery share
+
+Reported twice, per the pair rule, because for subscribers STRATZ discovery is
+**never pure** — `fetchPlayerMatchHistoryRaw` returns ids and the tier-1
+payload in one call:
+
+- discovery-**only** share of a subscriber's weekly cost: **0.0%**, by
+  construction.
+- discovery-**including-dual**: **18.7%** of 91 calls weekly, **61.7%** of 193
+  daily.
+
+Against B-H0's pre-registered bands (PASS ≥ +40% seats, FAIL ≤ +10%), the seat
+gain from replacing discovery is +23% weekly / +137% daily — but every point of
+it is reachable by (b) for free, which is what B-H0b was written to catch.
+
+### Corroboration, and its limits
+
+- **Historical estimate: unavailable.** `ingest_runs` holds no completed rows,
+  so the second of the three estimates could not be computed. Reported as
+  missing, not silently dropped.
+- **Counters (7 days): stratz 3349, opendota 11.** These BOUND rather than
+  measure — polluted by probe runs, dev runs and worktree-local databases
+  (ADR-0012 records that), and they are not per-account.
+- **The formula's own inputs, checked against reality:** `W = 150` assumed
+  against 145 playback rows — close. `f = 0.25` assumed, but
+  `playback_capture_attempts` holds **0 rows**, so the empty-retry term is
+  entirely untested in practice. It is a third of the shipped `C` and nothing
+  has yet exercised it.
+- **Population is n = 1.** Every per-account number here is the founder's own
+  account. A subscriber with a 200-match history costs 2 pages, not 17. The
+  defect's SHAPE is structural; its SIZE is history-dependent, and the table
+  above is the worst case among accounts we hold.
+
+### What this settles, and what it does not
+
+Settled: the paging term exists, its size is measured, and the free fix
+captures the entire available gain. Not settled: anything about the GC route —
+Stages A2/A3 are untouched by this and still answer whether we can mint our own
+salts. Route B is deferred, not refuted: if a future feature needs id discovery
+WITHOUT the tier-1 payload, its case reopens on different arithmetic.
+
 ## Non-goals / future
 
 No acquisition loop, no derived-output table, no drain wiring, no detector —
