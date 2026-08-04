@@ -70,21 +70,22 @@ pass.
       2026-08-04. The two worth his time: why 95.6% still meant GO without
       that being a fudge, and why replays expiring FASTER than playback
       changes the capture cadence rather than replacing it.
-- [ ] **DECISION ×4 — SPEC-0037 ⚠ Q1–Q4 (blocks the whole parser track)**,
-      added 2026-08-04. **Q1 cadence:** daily unattended cron, daily manual, or
-      twice weekly? The cost driver is disk and bandwidth, not calls —
-      ≈5.2 GB/month at your measured rate. Recommendation: daily MANUAL first,
-      the SPEC-0036 `CAPTURE_SCHEDULER=off` posture, then automate once a
-      month of runs shows the real loss rate. **Q2 derived artifact:** JSONL on
-      disk, a `match_replay_derived` jsonb table, or both? Recommendation: the
-      table — it is the only option where a detector cannot tell which source
-      it is reading, which is what makes the parser a replacement rather than a
-      parallel universe. Needs a measured row-size number before approval.
-      **Q3 OpenDota risk:** `POST /request` is now the ENTIRE acquisition
-      story, and `GET /api/replays` already vanished once. Accept and monitor,
-      or spend 2 calls bisecting the retention window so a fallback has a real
-      deadline? **Q4 disk cap:** what number, and what happens at it — the
-      SPEC-0036 precedent is a hard refusal with the env cap as the only lever.
+- [x] **DECISION ×4 — SPEC-0037 ⚠ Q1–Q4 — ANSWERED in-chat 2026-08-04.**
+      Q1 **manual, no scheduler**, weekly floor stated as a calendar duty
+      (RUNBOOK §1c written in detail at his request). Q2 **the
+      `match_replay_derived` table**, mapped at the edge into the same core
+      types as playback so a detector cannot tell the sources apart — his
+      reason: start building real app architecture and a bridgehead for the
+      deploy/alpha. Q3 **accept and monitor** — answered first on a misreading
+      (he read it as "where do we find match ids"; the real risk is that
+      `POST /api/request` is the only surviving route to a `replay_salt`),
+      corrected in chat, and the mitigation is the dual track that already
+      exists: if the route dies, STRATZ playback keeps every shipped detector
+      alive and only the extension is lost. Q4 **80 GB machine ⇒ a 20 GB
+      DotaCoach budget with a hard refusal** — and the analysis moved the
+      target: replays are NOT the disk risk (~155 MB transient), `backups/`
+      is, because `db:backup` writes a full dump every time and prunes
+      nothing. Backup retention became part of the spec.
 - [ ] **DECISION — SPEC-0035 H0: should the agreement test drop its bounty
       dimensions?** (raised by wave v2.1, 2026-08-04.) _[2026-08-04: partly
       overtaken — SPEC-0037 §F would decode `npcId` from replay class names,
@@ -339,8 +340,9 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
-- [ ] **[waits on: founder answers to SPEC-0037 ⚠ Q1–Q4] Production
-      `services/replay-parser` service — SPEC-0037 DRAFTED 2026-08-04.**
+- [ ] **Production `services/replay-parser` service — SPEC-0037 APPROVED
+      2026-08-04** (all four ⚠ questions answered in-chat the same day;
+      answers recorded inline in the spec).
       Founder call the same day: this runs **ahead of v2.2–v2.6**, on the
       perishability argument — v2 reads data already banked and will still be
       there next month, while replays expire in under ~57 days and cannot be

@@ -1,10 +1,11 @@
 # Spec: 0037 — The production replay-parser service
 
-- **Status:** draft — authored 2026-08-04 at the founder's direction (he chose
-  «parser spec now» over continuing v2.2–v2.6, on the perishability argument
-  below). **Four open questions are marked ⚠ and are HIS to answer before this
-  is approved** — they are the ones where a wrong guess costs money, data, or
-  both.
+- **Status:** **approved** — authored 2026-08-04 at the founder's direction (he
+  chose «parser spec now» over continuing v2.2–v2.6, on the perishability
+  argument below), and all four ⚠ questions were answered in-chat the same day.
+  The answers are recorded at each site as `_[founder 2026-08-04: …]_`. One
+  (Q3) was answered on a misreading, which is recorded too, because the
+  correction is the useful part.
 - **Owner:** founder
 - **Related:** ADR-0016 (the GO verdict and every measured number here),
   SPEC-0033 (the probe; its two report sections are the evidence base),
@@ -85,14 +86,19 @@ ADR-0016: «the operator cadence must get FASTER, not slower». The window is
 a ~4-week bisection costs 2 vendor calls.
 
 > **⚠ Q1 — how often does this run, and does it run unattended?**
-> (a) Daily cron, unattended (`CAPTURE_SCHEDULER`-style, default off);
-> (b) daily but manual, like `playback:capture` today;
-> (c) twice weekly, accepting a bounded loss.
-> The cost driver is not calls — it is **disk and bandwidth**: at the founder's
-> measured rate of 87 matches/28 d this is **≈5.2 GB/month downloaded**
-> (≈8.6 GB unpacked, transiently). Recommendation: **(b)** to start — the same
-> posture SPEC-0036 took with `CAPTURE_SCHEDULER=off` — then flip to (a) once a
-> month of runs shows the loss rate. A schedule nobody trusts gets disabled.
+> _[founder 2026-08-04: **manual**, and the RUNBOOK must explain it in detail.]_
+>
+> **Decided: manual, no scheduler.** The command is run by hand, the same
+> posture SPEC-0036 took with `CAPTURE_SCHEDULER=off`, and the operator
+> procedure lives in `docs/RUNBOOK.md` §1c (Ukrainian, like the rest of the
+> operator guide). No cron ships with this spec — automation is revisited only
+> after a month of real runs has produced a measured loss rate, because a
+> schedule nobody trusts gets disabled and then the loss is silent.
+>
+> **The cadence obligation, stated so it is not softened by "manual":** the
+> window is (14, 57) days. Running less often than **weekly** starts losing
+> matches; running daily loses none. The RUNBOOK states this as a calendar
+> duty next to `playback:capture`, not as a backlog item.
 
 ### C. Storage policy — the `.dem` is transient by construction
 
@@ -108,18 +114,23 @@ Measured ≈56 MB compressed / ≈92 MB unpacked per ~30-minute match, ~100× th
    store-once-immutable rule applies to what we DERIVE, not to the replay.
 
 > **⚠ Q2 — what is the derived artifact, and where does it live?**
-> (a) JSONL on disk under `data/parsed/` (what the probe does — simple, but it
-> is not backed up and not queryable);
-> (b) a new `match_replay_derived` jsonb table, same shape as `match_playback`
-> (queryable, backed up by `pnpm db:backup`, and detectors read it exactly the
-> way they read playback today);
-> (c) both — disk as the parse output, DB as the durable copy.
-> Recommendation: **(b)**. It is the only option where a detector cannot tell
-> which source it is reading, which is what makes the parser a real replacement
-> rather than a parallel universe. Sizing must be measured before this is
-> approved: positions alone were 27,186 samples for one match, so the row is
-> materially bigger than playback's ~800 KB and the DB-growth number belongs in
-> this spec before it ships, not after.
+> _[founder 2026-08-04: **the table** — «потрібно вже потроху будувати якісну
+> архітектуру додатків… плацдарм для деплою і альфа-тесту».]_
+>
+> **Decided: a `match_replay_derived` jsonb table**, same shape discipline as
+> `match_playback` (SPEC-0026): raw-ish derived payload in `jsonb`, mapped at
+> the edge into the SAME `packages/core` domain types the playback mapper
+> produces. That last clause is the whole point of the decision — a detector
+> must not be able to tell which source it read, which is what makes the parser
+> a replacement rather than a parallel universe. It is also what makes the
+> §E comparison meaningful: the same finder, same types, two sources.
+>
+> **Sizing, measured before this ships, not after** (an AC): the probe emitted
+> 27,186 position samples for one 52-minute match at 1 s per hero, against
+> STRATZ's ~1.5 s, so the row is expected at **~1–2 MB vs playback's ~800 KB**.
+> At the founder's 87 matches/28 d that is **≈90–175 MB/month** in Postgres.
+> The number goes in the report; if it lands above 3 MB/match the retention
+> policy in Q4 is re-derived before the table ships.
 
 ### D. Gating on what the probe did NOT validate
 
@@ -202,8 +213,22 @@ falls out nearly free:
 - [ ] (§F) `csEventClass` ships only if the unanimity rule is met, with
       fixtures for one id per class plus an unclassified-id case; the table
       states its match coverage; SPEC-0035's ACs are updated in the same commit.
+- [ ] (Q2) The derived row is mapped at the edge into the SAME
+      `packages/core` domain types the playback mapper produces — pinned by a
+      test asserting a finder returns identical output shape from either
+      source, so a detector cannot tell which it read.
+- [ ] (Q2) The measured per-match derived size is stated in the report. If it
+      exceeds 3 MB/match the Q4 retention numbers are re-derived before the
+      table ships.
+- [ ] (Q4) Given the DotaCoach data budget is exceeded, then the run refuses
+      BEFORE downloading anything, names the consumer that broke it, and exits
+      non-zero — pinned; the env cap is the only lever, no per-run override.
+- [ ] (Q4) `pnpm db:backup` prunes to the N most recent dumps and prints what
+      it removed — pinned by a test over a fake backups directory.
 - [ ] Fair-play: no HTTP route can trigger acquisition — grep-pinned, the way
       `packages/dota-client` is pinned out of `apps/web`.
+- [ ] The RUNBOOK §1c procedure exists, in Ukrainian, and states the weekly
+      floor as a calendar duty rather than a backlog item.
 - [ ] Coaching-rate stated in the Done entry. Expected **unchanged**: this
       spec ships no detector.
 
@@ -236,20 +261,51 @@ derived-output table. Reuses `callBudget`, `vendorCaps`, `captureEntitlements`,
 `ingest_runs`.
 
 > **⚠ Q3 — what happens when OpenDota's `POST /request` disappears?**
-> `GET /api/replays` already vanished (404) between ADR-0012 and the probe.
-> Acquisition then returns to **zero known routes** and the corpus stops
-> growing that day. Options: accept the risk and record it; or spend 2 calls
-> now to bisect the retention window (§B) so a fallback plan has a real
-> deadline to work against. Recommendation: accept, and add a monitored
-> failure mode — the run summary already reports `expired`, so a sudden all-
-> `expired` run is the alarm.
+> _[founder 2026-08-04: **answered on a misreading, then corrected in chat.**
+> He read it as "where do we find match/player ids to learn from" — that is
+> not the risk; ids come from STRATZ and are not in question. The risk is that
+> `POST /api/request/{id}` is the ONLY surviving route to a `replay_salt`,
+> the key without which a `.dem` cannot be downloaded at all; `GET /api/replays`
+> already vanished (404) between ADR-0012 and the probe. **Decided after the
+> correction: accept and monitor.**]_
+>
+> **Decided: accept the risk, monitor it, and rely on the fallback that already
+> exists.** The mitigation is not technical, it is ADR-0013's dual track: if
+> the route dies, STRATZ playback keeps every shipped tier-3 detector alive
+> (SPEC-0021/0028/0029/0030 all run on it today). What we would lose is the
+> EXTENSION — creep waves, camp state, vision/fog — not the tier.
+>
+> The alarm is already in the contract: §A makes the run summary report
+> `expired` per match, so a run that suddenly reports nothing but `expired`
+> or `no-salt` is the signal, and it costs nothing to watch. Recorded as a
+> consequence rather than engineered around, because there is no second route
+> to engineer toward — that is exactly what the probe measured.
 
 > **⚠ Q4 — how much disk is this allowed to use, and what happens at the cap?**
-> Transient peak is one `.dem` (≈92 MB unpacked) plus the derived output. But
-> if Q2 answers (b), the DB grows permanently and `pnpm db:backup` grows with
-> it. Needs a number and a refusal behaviour — the SPEC-0036 precedent is a
-> hard 422 with the env cap as the only lever, and a silent overrun is the
-> failure mode that rule was written against.
+> _[founder 2026-08-04: **80 GB total on the machine.**]_
+>
+> **Decided: a 20 GB budget for all DotaCoach data, with a hard refusal — and
+> the thing it protects against is NOT the replays.** Worked through against
+> the 80 GB:
+>
+> | consumer                                                 | size                                                   | verdict            |
+> | -------------------------------------------------------- | ------------------------------------------------------ | ------------------ |
+> | transient `.dem` (one at a time, deleted in a `finally`) | ≈56 MB compressed + ≤99 MB unpacked ⇒ **~155 MB peak** | not the problem    |
+> | `match_replay_derived`                                   | ~1–2 MB/match ⇒ **≈90–175 MB/month**, ~1–2 GB/year     | manageable         |
+> | **`backups/`**                                           | **the real consumer — see below**                      | **needs a policy** |
+>
+> `pnpm db:backup` writes a FULL gzipped dump each time and nothing prunes
+> them. Today that is harmless (59 MB for the whole history, because the DB is
+> small). Once the derived table is in, every dump carries it: at a 2 GB
+> database a single dump is several hundred MB, and twenty of them is more
+> disk than a year of replays. **A backup retention policy is therefore part
+> of this spec, not a follow-up** — keep the N most recent, prune the rest,
+> and print what was pruned.
+>
+> Refusal behaviour follows the SPEC-0036 precedent exactly: the run REFUSES
+> before downloading anything when the budget is exceeded, the env cap is the
+> only lever, and there is no per-run override — a silent overrun on the disk
+> that holds the corpus is the failure mode that rule was written against.
 
 ## Non-goals / future
 
