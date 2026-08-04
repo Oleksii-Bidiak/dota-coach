@@ -134,9 +134,10 @@ raw coordinates. Therefore:
 - [x] The retention matrix has ≥5 age buckets with recorded statuses; the
       measured window replaces the «~2 тижні» folklore wherever quoted.
       ✅ 2026-08-04: 6 buckets recorded (passive `no-salt` ×12) + 3 measured
-      download ages; window >14d <57d; folklore corrected in the ADR-0013
-      follow-up and `probe-opendota.ts` (ADR-0012's body is append-only —
-      the follow-up is its correction).
+      download ages; window >14d <57d. Both ADR bodies that quote the
+      folklore (0012, 0013) are append-only, so the correction lives where
+      an ADR takes one: the dated ADR-0013 follow-up note, plus the code
+      comment in `probe-opendota.ts`.
 - [x] The Stage 1 diff report contains P50/P95/max, shared-second share,
       dead-second count, and region-agreement % — per player and pooled —
       for one named match id present in both sources. ✅ 2026-08-04:

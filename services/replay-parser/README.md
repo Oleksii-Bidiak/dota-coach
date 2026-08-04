@@ -35,11 +35,22 @@ Outside the pnpm workspace on purpose: turbo does not build Go, and the
 probe does not need it to (the Nx question is a recorded trigger for the
 production service, `docs/ARCHITECTURE.md`).
 
-## Grid transform (Stage 1)
+## Grid transform (measured, not derived)
 
 STRATZ playback positions live on a ~0..255 grid whose playable band is
-60..196 (`packages/core/src/analysis/regions.ts` constants). Hypothesis to
-validate via the diff: `grid = world/128 + 128`, with
-`world = cell*128 + vec − 16384` from `CBodyComponent` cell coords. The
-diff script (`pnpm probe:replay-diff`) validates range, per-axis bias and
-correlation before any verdict is read.
+60..196 (`packages/core/src/analysis/regions.ts` constants). From
+`world = cell*128 + vec − 16384` the naive mapping would be
+`world/128 + 128`; the SPEC-0033 Stage 1 diff measured a clean +1.00 bias
+on both axes, so the real one is **`world/128 + 127`** —
+`internal/grid/transform.go`, the single place that constant lives.
+Re-check it with `pnpm probe:replay-diff`, which reports range, per-axis
+bias and correlation next to the verdict.
+
+## Game clock (measured, not derived)
+
+This build does not network `m_fGameTime` in any spelling (verified with
+`--dump-clock`). The clock is
+`(NetTick − m_nTotalPausedTicks)/30 − m_flGameStartTime`, pinned to
+`m_nPauseStartTick` during a live pause. Samples are emitted at the START
+of each second — the convention that matched STRATZ's own sampling phase
+when both were measured.
