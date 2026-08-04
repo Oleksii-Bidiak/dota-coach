@@ -4,9 +4,10 @@
   fired only by the ADR-0013 §8 trigger (missing fields or coverage biting a
   shipped detector). (Authored 2026-08-03; this spec makes the probe
   MECHANICAL for a weaker-model session — every step has a testable exit,
-  nothing is left to invent.) **FIRED 2026-08-04** — founder decision, not a
-  §8 bite; rationale recorded in the ADR-0013 follow-up note. Probe in
-  progress.
+  nothing is left to invent.) FIRED 2026-08-04 — founder decision, not a
+  §8 bite. **PROBE COMPLETE 2026-08-04 — verdict GO in substance
+  (NO-GO by the letter of the rule below); decision artifact:
+  [ADR-0016](../adr/0016-go-manta-parser-is-viable.md).**
 - **Owner:** founder
 - **Related:** ADR-0013 (the trigger and exit criterion this spec expands),
   ADR-0006 (store-once caching), SPEC-0026/0027 (playback capture + mapping —
@@ -140,8 +141,11 @@ raw coordinates. Therefore:
       dead-second count, and region-agreement % — per player and pooled —
       for one named match id present in both sources. ✅ 2026-08-04:
       match 8925566573, tables below.
-- [ ] The go/no-go table row is filled against the fixed rule above, and the
+- [x] The go/no-go table row is filled against the fixed rule above, and the
       decision lands as a dated ADR-0013 follow-up note or a new ADR.
+      ✅ 2026-08-04: table below; ADR-0016 accepted, ADR-0013 follow-up
+      points to it. The rule's text is NOT edited — the departure is dated
+      and argued in the ADR instead.
 - [x] `fair-play-reviewer` has passed the Go-module addition (Amber
       new-native-dep review) BEFORE any `.dem` is parsed — recorded in the
       probe report. ✅ 2026-08-04: gate #1 (stdlib scaffold) + re-gate

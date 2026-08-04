@@ -199,12 +199,15 @@ Prioritised additions (pick by user feedback):
   breaks. (No clinical claims; supportive nudges only.)
 - **Drill generator:** outputs a Training-Polygon / demo-mode routine or
   deep-links to the right existing custom game, tied to detected weaknesses.
-- **Local replay parsing** (`services/replay-parser`, Go/manta) **only if** we
-  need data beyond STRATZ — where "beyond" reads two ways since ADR-0013's
-  ratification (2026-07-30): fields STRATZ lacks, and coverage STRATZ does not
-  guarantee (~75% in-window, 0% outside). Probe-first when the trigger fires:
-  replay-salt/retention probe, one manta parse, exit = position diff against
-  captured playback of the same match.
+- **Local replay parsing** (`services/replay-parser`, Go/manta) — **probed and
+  adopted 2026-08-04 (ADR-0016, SPEC-0033)**. The probe answered the "only if"
+  from ADR-0013 in both readings: manta reproduces STRATZ positions to
+  P95 1.20 grid units (rule ≤18), and a parsed replay covers 100% of what it
+  captured against playback's patchy ~75%. What the probe also inverted: the
+  `.dem` window is **>14 and <57 days** — SHORTER than playback's ~60 — so the
+  parser buys coverage at the price of a much faster capture cadence, and the
+  ~56 MB file is transient by construction. Next: the production service's own
+  spec (invocation boundary, storage policy, cadence).
 - **Local-LLM hosting** (recorded intention, tier-3 pivot 2026-07-30): the
   founder is willing to fund a server able to host the narrative model when
   the time comes. ADR-0002's provider abstraction is already the code-side

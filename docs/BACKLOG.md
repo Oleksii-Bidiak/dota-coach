@@ -66,6 +66,10 @@ pass.
       verdict. Founder-review caveat recorded in the batch header (his own
       framing: plausibility checks by a learning player, not final
       authority).
+- [ ] **SPEC-0033 walkthrough (5 questions, `docs/QUIZZES.md`)** — added
+      2026-08-04. The two worth his time: why 95.6% still meant GO without
+      that being a fudge, and why replays expiring FASTER than playback
+      changes the capture cadence rather than replacing it.
 - [ ] **M3 demo-lobby questions (3 queued; custom-game lab trigger is ~5,
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic + the Assassinate LoS claim from the batch-2 Sniper rotation
@@ -250,10 +254,12 @@ wave; one migration-bearing item per wave) carry over.
       SPEC-0018)** (SPEC-0032 approved 2026-08-03 incl. the hand-labels) —
       three waves, one claim class per session; C2/C5 mechanisms are
       separate future specs.
-- [ ] **[IN PROGRESS 2026-08-04] Go/manta parser probe** (SPEC-0033 —
-      FIRED 2026-08-04 by founder decision, ahead of the §8 bite; see the
-      ADR-0013 follow-up note) — Session A: Stage 0 retention/salt;
-      Session B: manta parse + diff + verdict.
+- [ ] **[not scheduled — needs its own spec] Production `services/replay-parser`
+      service** (ADR-0016, 2026-08-04) — the probe returned GO; what is open is
+      the SERVICE: invocation boundary (operator CLI, never a request path),
+      storage policy (the `.dem` is transient, ~56 MB/match — parse and delete),
+      and above all the **acquisition cadence**: replays expire in under ~57
+      days and cannot be re-requested, so weekly-ish is not fast enough.
 
 ### UI/UX + productization track (founder direction, 2026-08-03 sitting close)
 
@@ -486,6 +492,32 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **Go/manta parser probe (SPEC-0033, two sessions)** — 2026-08-04,
+      `6a1037f`…`5d2d2a1`. Fired by founder decision ahead of the ADR-0013 §8
+      bite, closed with **ADR-0016: GO in substance**. Stage 0 replaced
+      folklore with measurement: every PASSIVE salt route is dead (STRATZ
+      serves `replaySalt: null` even on matches it parsed itself; OpenDota's
+      `/api/replays` is gone, 404), and the only working route is active —
+      `POST /request/{id}` → `GET /matches/{id}`, ~2 calls plus queue. The
+      `.dem` window is **>14 and <57 days** (200 at 1d and 14d, **502** at
+      57d) — the "~2 weeks" guess was wrong in the SHORT direction, and
+      replays now expire FASTER than the playback they were supposed to
+      outlive. Fresh replays arrive **zstd** under a `.dem.bz2` URL; ~56 MB
+      each ⇒ ~5.2 GB/month, so the file is transient by construction.
+      Stage 1: manta reproduced STRATZ positions to **P50 0.81 / P95 1.20**
+      grid units (rule ≤18) after two constants were MEASURED rather than
+      derived — the grid origin (`world/128 + 127`, found as a clean +1.00
+      bias) and the clock (this build no longer networks `m_fGameTime`; it
+      comes from `NetTick`). Region agreement 95.567% missed the ≥99% rule,
+      and the border decomposition is why the founder overrode it: interior
+      agreement **99.904%**, border-adjacent seconds (8.3%) flip at ~47%, and
+      no disagreeing pair exceeds 1.44 units — the ceiling belongs to the
+      reference, not the parser. Consumer check: 18/30 finder runs
+      byte-identical, 9 same-finding-shifted-evidence, **3 existence flips on
+      threshold-marginal cases** — the caveat that travels to the production
+      spec. Vendor spend 14/15; three fair-play gates passed before each new
+      native dependency parsed anything. Coaching-rate untouched (no
+      `packages/core/src/analysis` change).
 - [x] **Freeze-frame map fidelity (UI/UX track)** — 2026-08-04. The minimap now
       draws the **seven regions of `regions.ts`**, so the picture and the
       analysis share one geometry instead of two ideas of where a lane is. New

@@ -215,3 +215,17 @@ still bzip2). Sizing: ≈56 MB compressed per match ⇒ ≈5.2 GB/month at the
 founder's rate — ~100× the playback figure above; the `.dem` is a transient
 artifact, not a stored corpus. Full tables: SPEC-0033 «Probe report —
 Stage 0».
+
+**Stage 1 measured, and the probe is CLOSED (2026-08-04): the verdict is
+GO in substance — see [ADR-0016](0016-go-manta-parser-is-viable.md).** On
+match 8925566573 manta reproduced STRATZ playback to pooled P50 0.81 /
+P95 1.20 grid units (rule: ≤18) with r=0.9998 on both axes. Region
+agreement measured 95.567% against the ≥99% rule — the founder took the
+exception knowingly, because the deficit is a property of the REFERENCE:
+interior agreement is 99.904%, and the 8.3% of seconds next to a region
+border flip at ~47% with every disagreeing pair inside 1.44 units. Two
+constants had to be measured rather than derived (grid origin
+`world/128 + 127`; the clock, since this build no longer networks
+`m_fGameTime` — it comes from `NetTick`). The exit criterion this clause
+demanded is therefore satisfied; the durable path is adopted and the
+production service is the next spec's subject.
