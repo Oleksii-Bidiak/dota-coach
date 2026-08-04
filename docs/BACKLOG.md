@@ -354,7 +354,17 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
-- [ ] **[waits on: SPEC-0038 probe] Salt-route + discovery probe — SPEC-0038
+- [ ] **▶ RESUME HERE — SPEC-0038 Stage A3, the only thing left in the probe.**
+      **One command, tomorrow (the `steamgc` counter resets at midnight UTC):**
+      `    cd services/replay-parser && go build -o bin/salt.exe ./cmd/salt
+pnpm --filter @dotacoach/api probe:gc-salt -- --stage a3`
+      Everything else in SPEC-0038 is done — B0, A0, A1, A2. A3's scan already
+      works (19 matches → 6 candidates); the run died because the GC never
+      welcomed us, and the client now reports WHY instead of timing out
+      ambiguously. Needs 6 of the 12 daily `steamgc` calls. On PASS: SPEC-0037
+      §A / §Data / ⚠ Q3 are amended in the same commit and the parser build
+      starts. On FAIL: SPEC-0037 ships on OpenDota, unchanged.
+- [ ] **[mostly done] Salt-route + discovery probe — SPEC-0038
       DRAFTED 2026-08-04.** The founder asked whether replays really can only
       come through OpenDota. They cannot: Valve removed replay salts from the
       Steam Web API (9 methods on `IDOTA2Match_570`, none returns one), but the
@@ -617,6 +627,52 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **SPEC-0038 stages B0 / A0 / A1 / A2 — 2026-08-04**, `27ee484` spec +
+      fair-play guard, `68c94f8` B0, `2cdacda` the paging fix, `74c2242`
+      secret guards, `a71ea39` pre-flight, `24dbe79` A0 caps, `d601297` the
+      pin, `a3576ab` client + A2, `8678647`/`3c35d47` A3, `4501ba0` diagnosis.
+      **A3 alone remains** (see the resume line in P2).
+      The probe exists because the founder asked whether replays really can
+      only come through OpenDota. They cannot — but not the way anyone
+      guessed: Valve removed replay salts from the Web API years ago
+      (`IDOTA2Match_570` has 9 methods, none returns one), while the **Game
+      Coordinator** does return them over an authenticated Steam session,
+      which is exactly what OpenDota's retriever does on our behalf. The repo
+      had never evaluated this: `api.steampowered.com` had **zero
+      occurrences**, because SPEC-0033's H2 was scoped to "a VENDOR field"
+      from the outset. A hypothesis space narrowed at the start is a defect no
+      rigour inside the space can catch.
+      **B0 found the commercially expensive thing, and it was not about
+      Valve at all:** `ingestFullHistory` re-paged the whole ranked history on
+      every drain run — 17 pages for 1606 matches — while the capacity formula
+      had no term for it. Real cost 91/week not 74 (+23%), or 193 daily
+      (+161%); `MAX_ENTITLED` reads 70 and was truly 57 or 27. Nothing was
+      oversold only because zero entitlements are granted. Measured first,
+      fixed after (`2cdacda`), so the improvement could not be the
+      "number went up because we weakened the gate" defect.
+      **B-H0b did its job and killed Route B:** the rule required Steam
+      discovery to beat the FREE in-repo fix by 2×; measured, they were equal
+      (70 seats either way). Deferring it also dodged a $5 purchase and a
+      mobile authenticator, since a limited account cannot access the Steam
+      Web API at all.
+      **A2 PASS:** our own GC returned salt `1473825276`, cluster `274` for
+      match 8925566573 — byte-identical to SPEC-0033's record, 12.6 s, one
+      call, no download. It incidentally proved the account holds the Dota 2
+      license and the playing slot was free, so skipping the 60 GB install
+      cost nothing.
+      **Three defects were caught by their own guards rather than in
+      production.** The fair-play gate found that pinning wrapper names alone
+      would be useless, because `go-dota2` exposes two generic primitives that
+      can send any message — the pin now blocks three layers and has a
+      positive allowlist that catches capabilities nobody has heard of yet
+      (mutation-checked all three ways). The readiness poll in the first GC
+      client would have sent up to 45 real GC requests per handshake, blowing
+      a 12/day cap on a bannable account before asking about a single match.
+      And A3's first run silently swapped its denominator — grading 2/2
+      against a band written for 6 — which was fixed by changing the sampling,
+      never the rule.
+      Gates: lint + typecheck green, 1210 tests, `go test ./...` green.
+      Coaching-rate untouched — nothing here enters `packages/core/src/analysis`.
 - [x] **npcId probe — wave v2.1 (SPEC-0035)** — 2026-08-04, `5b129f5` probe,
       `a6683ac` verdict + probed ban (queue corrections that opened the track:
       `c811e1f`). The last banned playback field answered, over **283,009
