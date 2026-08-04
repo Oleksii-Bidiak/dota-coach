@@ -19,6 +19,11 @@ data/replays/
 data/parsed/
 # Go build outputs (services/replay-parser)
 services/replay-parser/bin/
+# Steam session material for the GC salt client (SPEC-0038). A live Steam
+# session is a different class of secret from a vendor API token: it is not
+# scoped, not cheaply rotated, and a leak is account takeover rather than
+# someone reading stats. Denied from Claude's reads in settings.json too.
+data/steam/
 
 # Claude Code personal overrides (not shared with the team)
 .claude/settings.local.json

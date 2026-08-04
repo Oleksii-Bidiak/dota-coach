@@ -33,16 +33,13 @@
       "Read(./**/*.key)",
       "Read(./data/replays/**)",
       "Read(./**/*.dem)",
+      "Read(./data/steam/**)",
       "Bash(rm -rf:*)",
       "Bash(git push --force:*)",
       "Bash(curl:*)",
       "Bash(wget:*)"
     ],
-    "ask": [
-      "Bash(git push:*)",
-      "Bash(pnpm add:*)",
-      "Bash(pnpm remove:*)"
-    ]
+    "ask": ["Bash(git push:*)", "Bash(pnpm add:*)", "Bash(pnpm remove:*)"]
   },
   "hooks": {
     "PreToolUse": [
