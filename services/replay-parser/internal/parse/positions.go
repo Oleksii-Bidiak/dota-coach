@@ -173,7 +173,17 @@ func (x *extractor) slotFor(e *manta.Entity) int {
 
 func (x *extractor) maybeEmit() error {
 	if x.startTime <= 0 {
-		return nil // pre-horn: STRATZ playback time starts at the horn too
+		// Pre-horn samples are dropped. The reason first written here — "STRATZ
+		// playback time starts at the horn too" — is FALSE, measured 2026-08-05:
+		// the vendor carries samples from −89 s, the strategy window before the
+		// horn. So this is a real asymmetry, not a matching choice.
+		//
+		// The behaviour stays, because SPEC-0037 §E measured what it costs:
+		// trimming both sources to the shared span moves the finding-flip rate
+		// from 4.66% to 4.58%, and the gap explains 14 of 406 differing rotation
+		// runs. Keeping it is a decision with a number behind it; the old comment
+		// was a decision with a wrong fact behind it.
+		return nil
 	}
 	// Game time freezes during a pause while NetTick keeps running:
 	// subtract accumulated paused ticks, and inside a live pause pin the

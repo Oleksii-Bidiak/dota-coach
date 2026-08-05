@@ -85,11 +85,15 @@ export interface MapReplayDerivedInput {
  * | STRATZ | −89 s (pre-horn strategy window) | exactly `durationSeconds` |
  * | ours   | 0 s (the horn)                   | `durationSeconds + 145` |
  *
- * The tail is a constant 145 s across every match, at durations from 1,342 s
- * to 3,359 s — a constant is a definition, not data. It is genuinely
- * post-game: at t = 600 both sources put the same hero within 0.4 grid units
- * of each other, so the clocks are aligned and the extra seconds are at the
- * end.
+ * The tail is 144–145 s on 147 of 149 corpus matches, at durations spanning
+ * 2.5×, which is a fixed post-game recording period rather than data. Two
+ * matches deviate (141 s, 135 s) and are being investigated under §D, since a
+ * drifting clock offset is what a broken pause accounting would look like.
+ *
+ * It is genuinely post-game, and the check was direct rather than arithmetic
+ * because both readings fit the endpoints: at t = 600 both sources put the
+ * same hero within 0.4 grid units of each other, so the clocks are aligned
+ * and the extra seconds are at the end.
  *
  * **Nothing is trimmed here.** Making two sources look identical by
  * destroying data one of them has is the wrong direction, and §E measured the

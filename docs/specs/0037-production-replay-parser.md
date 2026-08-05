@@ -606,9 +606,18 @@ missed — and that is the argument for §E existing at all.
 
 The founder asked what the "post-game tail" actually was, and guessed it might
 be the pre-horn window instead. Checking rather than answering produced the
-full picture, and the constant offset is what made it checkable at all: the
-tail is **exactly 145 s on every match**, at durations from 1,342 s to
-3,359 s. A constant is a definition, not data.
+full picture.
+
+The tail is **144–145 s on 147 of 149 matches (98.7%)** — 145 on 132, 144 on
+15 — at durations from 1,342 s to 3,359 s. Near-constant across a 2.5× spread
+of durations means a fixed post-game recording period, i.e. a definition
+rather than data.
+
+_[corrected 2026-08-05, same day: this first said "exactly 145 s on every
+match", measured on 8. At corpus scale there are **two outliers — 141 s and
+135 s** — and they are named here rather than smoothed away, because a
+deviation in a clock offset is exactly the signature a broken pause
+accounting would leave. They are §D's business, not this section's.]_
 
 | source |                         first sample |               last sample |
 | ------ | -----------------------------------: | ------------------------: |
