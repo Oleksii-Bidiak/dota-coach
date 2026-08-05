@@ -1,7 +1,12 @@
+import { existsSync, mkdirSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { createOpenDotaClient } from "@dotacoach/dota-client";
+
+import { createPostgresCallBudget } from "../budget/callBudget";
 import {
   assessDataBudget,
   DataBudgetExceededError,
@@ -12,13 +17,19 @@ import {
 import { measureDataUsage } from "../corpus/measureDataUsage";
 import { accountCohort } from "../corpus/ingest";
 import {
+  acquireReplays,
+  type ReplayAcquisitionSummary,
+} from "../corpus/replayAcquire";
+import { createHttpReplayDownloader } from "../corpus/replayDownload";
+import { createGoReplayParser } from "../corpus/replayParse";
+import {
   planReplayAcquisition,
   replayAcquisitionCohorts,
   type ReplayAcquisitionPlan,
-} from "../corpus/replayAcquire";
+} from "../corpus/replayPlan";
 import { createPostgresReplayStore } from "../corpus/postgresReplayStore";
 import { createDb } from "../db";
-import { loadEnv, loadEnvFiles } from "../env";
+import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
 import { createPostgresEntitlementStore } from "../entitlements/postgresEntitlementStore";
 
 /**
@@ -46,6 +57,7 @@ const { values } = parseArgs({
   options: {
     account: { type: "string" },
     entitled: { type: "boolean" },
+    "max-matches": { type: "string" },
     "dry-run": { type: "boolean" },
   },
 });
@@ -75,6 +87,17 @@ if (
   fail("Usage: pnpm replay:acquire -- --account <steam32> [--dry-run]");
 }
 
+const maxMatches =
+  values["max-matches"] === undefined
+    ? undefined
+    : Number(values["max-matches"]);
+if (
+  maxMatches !== undefined &&
+  (!Number.isInteger(maxMatches) || maxMatches <= 0)
+) {
+  fail("--max-matches must be a positive integer");
+}
+
 const dryRun = values["dry-run"] === true;
 
 loadEnvFiles();
@@ -91,39 +114,97 @@ try {
     await measureDataUsage(db, { repoRoot }),
   );
 
-  if (!dryRun) {
-    // The order is the contract: the disk gate comes BEFORE anything that
-    // could download, and it is the first thing a real run meets. A dry run
-    // reaches neither — it only reports, see `printBudget`.
-    guardDataBudget(usage);
-    // Refusing beats pretending. The acquisition loop (request → download →
-    // parse → delete) is the next step of SPEC-0037; shipping a command that
-    // silently did nothing without --dry-run would be worse than one that says
-    // what it cannot do yet.
-    fail(
-      "Only --dry-run is implemented so far (SPEC-0037 §A). The acquisition " +
-        "loop lands next; re-run with --dry-run to see the plan.",
-    );
-  }
-
   const cohorts = isEntitledRun
     ? replayAcquisitionCohorts(
         await createPostgresEntitlementStore(db).list(),
         Date.now(),
       )
     : [accountCohort(steamAccountId)];
+  const replays = createPostgresReplayStore(db);
 
-  const plan = await planReplayAcquisition(
-    { replays: createPostgresReplayStore(db) },
-    { cohorts },
-  );
-  print(plan);
-  printBudget(usage);
+  if (dryRun) {
+    print(await planReplayAcquisition({ replays }, { cohorts }));
+    printBudget(usage);
+  } else {
+    // The order is the contract: the disk gate comes BEFORE anything that
+    // could download. A dry run never reaches it — it reports instead.
+    guardDataBudget(usage);
+    printSummary(await run(replays, cohorts));
+  }
 } catch (error) {
   if (error instanceof DataBudgetExceededError) fail(error.message);
   throw error;
 } finally {
   await db.$client.end();
+}
+
+/** Wires the real ports. Kept out of the `try` above so the file reads as
+ * "decide, then do" rather than as one long block. */
+async function run(
+  replays: ReturnType<typeof createPostgresReplayStore>,
+  cohorts: string[],
+): Promise<ReplayAcquisitionSummary> {
+  const binary = join(
+    repoRoot,
+    "services/replay-parser/bin",
+    `replay-parser${process.platform === "win32" ? ".exe" : ""}`,
+  );
+  if (!existsSync(binary)) {
+    fail(
+      `replay-parser binary not found at ${binary}\n` +
+        "build it first:  cd services/replay-parser && go build -o bin/replay-parser ./cmd/replay-parser",
+    );
+  }
+  const replayDir = join(repoRoot, "data/replays");
+  mkdirSync(replayDir, { recursive: true });
+
+  return acquireReplays(
+    {
+      replays,
+      salts: createOpenDotaClient(),
+      downloader: createHttpReplayDownloader(),
+      parser: createGoReplayParser(binary, (dem) => `${dem}.jsonl`),
+      files: {
+        pathFor: (matchId) => join(replayDir, `${matchId}.dem.bz2`),
+        remove: (path) => rm(path, { force: true }),
+      },
+      budget: createPostgresCallBudget(db, vendorCaps(env)),
+      log,
+    },
+    { cohorts, maxMatches },
+  );
+}
+
+function printSummary(summary: ReplayAcquisitionSummary): void {
+  log(
+    [
+      "",
+      `parsed:        ${summary.parsed}`,
+      `downloaded:    ${summary.downloaded}`,
+      `deleted:       ${summary.deleted}`,
+      `parse requested (no salt yet): ${summary.requested}`,
+      `parse failed:  ${summary.failed}`,
+      `EXPIRED:       ${summary.expired}`,
+    ].join("\n"),
+  );
+  if (summary.downloaded !== summary.deleted) {
+    // Not decoration: these two are equal by construction, so a mismatch means
+    // the `finally` did not run and 56 MB files are piling up in data/replays.
+    log(
+      `\n⚠ downloaded ${summary.downloaded} but deleted ${summary.deleted} — check data/replays for leftovers`,
+    );
+  }
+  if (summary.expired > 0) {
+    log(
+      `\n${summary.expired} replay(s) were already gone (HTTP 502) — permanently lost, never retried. ` +
+        `A number that climbs means the weekly cadence is slipping.`,
+    );
+  }
+  if (summary.stoppedEarly !== undefined) {
+    log(
+      `\nStopped early (${summary.stoppedEarly}). Everything parsed stays parsed — re-run to continue.`,
+    );
+  }
 }
 
 /**

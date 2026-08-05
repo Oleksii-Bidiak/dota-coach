@@ -50,21 +50,46 @@ export interface ReplayStore {
    * permanent loss, which is the one thing this spec exists to surface.
    */
   lastAttempts(matchIds: number[]): Promise<Map<number, ReplayAttemptStatus>>;
+  /**
+   * First write wins, ever — a parse is immutable (ADR-0006). Re-parsing the
+   * same match cannot happen anyway, because the `.dem` is gone by then.
+   */
+  putDerived(matchId: number, raw: unknown): Promise<void>;
+  /**
+   * Records how an attempt ended. Last write wins: only the newest outcome
+   * matters, and a match that recovers from `no-salt` to parsed simply stops
+   * being asked about.
+   */
+  markAttempt(
+    matchId: number,
+    status: ReplayAttemptStatus,
+    detail?: string,
+  ): Promise<void>;
 }
 
 /** In-memory adapter — tests without Postgres. */
 export function createMemoryReplayStore(
   candidates: { matchId: number; cohort: string; startEpochSeconds: number }[],
 ): ReplayStore & {
-  derived: Set<number>;
+  derived: Map<number, unknown>;
   attempts: Map<number, ReplayAttemptStatus>;
 } {
-  const derived = new Set<number>();
+  const derived = new Map<number, unknown>();
   const attempts = new Map<number, ReplayAttemptStatus>();
 
   return {
     derived,
     attempts,
+
+    putDerived(matchId, raw) {
+      if (!derived.has(matchId)) derived.set(matchId, raw);
+      return Promise.resolve();
+    },
+
+    markAttempt(matchId, status) {
+      attempts.set(matchId, status);
+      return Promise.resolve();
+    },
 
     listCandidates(cohort, sinceEpochSeconds) {
       return Promise.resolve(

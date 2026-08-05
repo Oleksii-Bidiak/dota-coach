@@ -26,7 +26,10 @@ import { describe, expect, it } from "vitest";
  */
 const FORBIDDEN_IN_ROUTES = [
   "corpus/replayAcquire",
+  "corpus/replayPlan",
   "corpus/replayStore",
+  "corpus/replayDownload",
+  "corpus/replayParse",
   "corpus/postgresReplayStore",
   "scripts/replayAcquire",
 ];

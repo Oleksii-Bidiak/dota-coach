@@ -123,6 +123,20 @@ acceptance criterion — `--dry-run` across entitled accounts is impossible if
 the run must spend calls to discover its plan — and it matches the RUNBOOK
 order, where `corpus:ingest` is already its own step.]_
 
+_[implemented as: the loop does **request-and-move-on**, not request-and-poll.
+§A says "request → poll → download", and §A's own error clause says queue
+timeouts are `pending` and retried next run — the second is what shipped,
+because polling costs a vendor call per attempt and OpenDota's queue is 2–5
+minutes. A run therefore downloads every match that already has a salt and
+requests the rest; the next run collects them. The operator remedy is in the
+RUNBOOK: run it twice. Revisit only if a measured share of matches never
+arrives.]_
+
+_[implemented as: `--max-matches N`, a ceiling in MATCHES where every other CLI
+here caps CALLS. The scarce resource in this loop is not quota but a 56 MB
+transfer and a parse per match, so matches is the number an operator can reason
+about before starting something that runs for hours.]_
+
 _[implemented as: two tables, mirroring the playback pair.
 `match_replay_derived` (a row ⇒ parsed) and `replay_acquisition_attempts`
 (last outcome; `expired` terminal, `no-salt`/`failed` retryable). Both are
@@ -256,14 +270,34 @@ falls out nearly free:
       `--entitled` currently resolves to the etalon alone because no
       `capture_entitlements` row is active in dev; drain order and etalon-last
       are covered by unit tests instead.]_
-- [ ] Given a match already parsed, when the run selects, then it is skipped
+- [x] Given a match already parsed, when the run selects, then it is skipped
       with no vendor call — pinned by an integration test.
-- [ ] Given a download returning 502, then the match is recorded `expired`,
+      _[2026-08-05: the skip happens in the PLAN, before the loop exists, so
+      the test asserts the budget and the salt source were never touched at
+      all rather than that a call was avoided.]_
+- [x] Given a download returning 502, then the match is recorded `expired`,
       never retried, and the run summary reports it as permanent loss — pinned.
-- [ ] Given a parse that throws, then the `.dem` is still deleted — pinned by a
+      _[2026-08-05: pinned across TWO runs — the second run must not spend a
+      single call on it, which is asserted on the salt source's mock. 502 is
+      also the ONLY status treated as terminal: the downloader throws on
+      anything else, because guessing that some other status is permanent
+      would retire a match whose replay was still there.]_
+- [x] Given a parse that throws, then the `.dem` is still deleted — pinned by a
       test that asserts the file is gone after a forced failure.
-- [ ] Every vendor call passes through `callBudget.consume()` with a per-vendor
+      _[2026-08-05: the file store is a port precisely so this branch is
+      reachable — a real parser that works cannot exercise it. The run summary
+      also carries `deleted` alongside `downloaded`: they are equal by
+      construction, so a mismatch is evidence the `finally` did not run, and
+      the CLI prints a warning when they diverge.]_
+- [x] Every vendor call passes through `callBudget.consume()` with a per-vendor
       cap; a vendor with no cap is refused (ADR-0012) — pinned.
+      _[2026-08-05: the CDN download is deliberately NOT budgeted, same class
+      as the Valve datafeed — no key, free, Valve's own host. What constrains
+      it is bandwidth and disk, covered by ⚠ Q4, which is a better fit than a
+      counter that would read "1" for a 56 MB transfer. Also pinned: a budget
+      refusal ends the RUN and is never recorded against the match, which
+      would otherwise send a healthy match to the back of the queue for a
+      reason that was never its.]_
 - [ ] Each of the four unvalidated branches (§D) has a named corpus match, a
       diff table, and a verdict; any branch without one is printed as
       UNVALIDATED in the tool's own output.
@@ -276,9 +310,18 @@ falls out nearly free:
       `packages/core` domain types the playback mapper produces — pinned by a
       test asserting a finder returns identical output shape from either
       source, so a detector cannot tell which it read.
-- [ ] (Q2) The measured per-match derived size is stated in the report. If it
+- [x] (Q2) The measured per-match derived size is stated in the report. If it
       exceeds 3 MB/match the Q4 retention numbers are re-derived before the
       table ships.
+      _[2026-08-05, match 8845485881: **532 kB stored** (`pg_column_size`,
+      i.e. after TOAST compression) for **25,794 position samples**. The spec
+      predicted 1–2 MB and set 3 MB as the re-derivation trigger, so the
+      estimate was pessimistic by 2–4× and the trigger does not fire. It is
+      also SMALLER than playback's ~800 KB, at a finer cadence — the opposite
+      of what ⚠ Q2 assumed. Consequence for ⚠ Q4: ~46 MB/month at the
+      founder's 87 matches/28 d rather than 90–175 MB/month, and well under
+      1 GB/year. The 20 GB budget is not the binding constraint the table
+      implied; `backups/` still is.]_
 - [x] (Q4) Given the DotaCoach data budget is exceeded, then the run refuses
       BEFORE downloading anything, names the consumer that broke it, and exits
       non-zero — pinned; the env cap is the only lever, no per-run override.

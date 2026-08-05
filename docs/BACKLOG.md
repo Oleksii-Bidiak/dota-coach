@@ -397,6 +397,28 @@ startable only once the answers are recorded in SPEC-0034 as
       `bin/salt.exe` unless `cmd/salt/main.go` changed, and after any rebuild
       warm it once with `echo '{}' | ./bin/salt.exe` (0 calls) or Smart App
       Control will block the first execution mid-run.
+- [ ] **DECISION — should a GDPR export carry the raw ten-player positional
+      trace?** Founder, 2026-08-05: "ну і нехай — я можу завантажити реплей у
+      клієнті доти і подивитись будь-кого, навіть його очима". The fact is
+      right; what follows from it is the open question.
+      **Today's line, which is narrower than it sounds:** the export DOES
+      include facts about opponents via the `matches` projection — their
+      heroes, their last hits, what they did. Excluded is only
+      `match_playback` / `match_replay_derived`, the raw positions-over-time
+      for all ten. So the rule is "not the raw trace", not "nothing about
+      others".
+      **The argument for keeping it excluded** is not that the facts are
+      secret — they are not. It is that a replay in the Dota client expires in
+      under 57 days, needs the client, is not indexed and is not keyed to an
+      identity in anyone's database, while an export is a structured file we
+      compile and hand over under a legal obligation and which then lives
+      forever. Same facts, different processing; GDPR regulates the
+      processing. Art. 20 also says portability must not adversely affect the
+      rights of others.
+      **Nothing about analysis depends on this** — the data stays retained
+      either way, which is what makes opponents-as-teaching-material possible.
+      Whichever way it goes, it lands in `docs/PRIVACY.md` as a stated
+      decision rather than as a default nobody chose.
 - [ ] **[candidate, needs a spec] Learn the player from what the OPPONENTS
       did** (founder, 2026-08-05). His framing: if the enemy played well,
       that skill is teachable material — the data is public and anyone can

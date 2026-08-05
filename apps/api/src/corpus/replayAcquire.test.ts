@@ -1,202 +1,249 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import type { ReplayFacts } from "@dotacoach/dota-client";
+import { describe, expect, it, vi } from "vitest";
 
-import { describe, expect, it } from "vitest";
-
-import type { CaptureEntitlement } from "../entitlements/entitlementStore";
-import { HIGH_MMR_COHORT } from "./highMmrIngest";
+import { BudgetExhaustedError } from "../budget/callBudget";
 import {
-  planReplayAcquisition,
-  replayAcquisitionCohorts,
-  REPLAY_WINDOW_DAYS,
+  acquireReplays,
+  type ReplayAcquireDeps,
+  type ReplayFileStore,
 } from "./replayAcquire";
+import type { DownloadOutcome } from "./replayDownload";
 import { createMemoryReplayStore } from "./replayStore";
 
-const NOW_MS = 1_753_800_000_000; // fixed clock — the window edge is relative
+const NOW_MS = 1_753_800_000_000;
 const NOW_S = NOW_MS / 1000;
 const DAY_S = 24 * 60 * 60;
-
 const COHORT = "account:42";
 
-function candidate(matchId: number, ageDays: number, cohort = COHORT) {
-  return { matchId, cohort, startEpochSeconds: NOW_S - ageDays * DAY_S };
+const candidate = (matchId: number, ageDays = 5) => ({
+  matchId,
+  cohort: COHORT,
+  startEpochSeconds: NOW_S - ageDays * DAY_S,
+});
+
+const SALTED: ReplayFacts = { salt: 111, cluster: 274, hasGcData: true };
+const UNSALTED: ReplayFacts = { hasGcData: false };
+
+interface Overrides {
+  facts?: (matchId: number) => ReplayFacts;
+  download?: (url: string, path: string) => Promise<DownloadOutcome>;
+  parse?: (path: string) => Promise<unknown>;
+  consume?: (vendor: string) => Promise<void>;
 }
 
-function entitlement(
-  steamAccountId: number,
-  plan: CaptureEntitlement["plan"],
-  lastDrainedAt: Date | null,
-): CaptureEntitlement {
-  return {
-    steamAccountId,
-    plan,
-    activeUntil: new Date(NOW_MS + DAY_S * 1000),
-    grantedAt: new Date(NOW_MS),
-    updatedAt: new Date(NOW_MS),
-    lastDrainedAt,
+function makeDeps(
+  store: ReturnType<typeof createMemoryReplayStore>,
+  overrides: Overrides = {},
+) {
+  const removed: string[] = [];
+  const files: ReplayFileStore = {
+    pathFor: (matchId) => `/tmp/${matchId}.dem`,
+    remove: (path) => {
+      removed.push(path);
+      return Promise.resolve();
+    },
   };
+  const deps: ReplayAcquireDeps = {
+    replays: store,
+    salts: {
+      fetchReplayFacts: vi.fn((matchId: number) =>
+        Promise.resolve(overrides.facts?.(matchId) ?? SALTED),
+      ),
+      requestMatchParse: vi.fn(() => Promise.resolve()),
+    },
+    downloader: {
+      download: vi.fn(
+        overrides.download ?? (() => Promise.resolve<DownloadOutcome>("ok")),
+      ),
+    },
+    parser: {
+      parse: vi.fn(
+        overrides.parse ?? (() => Promise.resolve({ positions: [] })),
+      ),
+    },
+    files,
+    budget: { consume: vi.fn(overrides.consume ?? (() => Promise.resolve())) },
+    log: vi.fn(),
+    now: () => NOW_MS,
+  };
+  return { deps, removed };
 }
 
-describe("planReplayAcquisition", () => {
-  it("queues the oldest match first — the one about to 502", async () => {
-    const store = createMemoryReplayStore([
-      candidate(103, 3),
-      candidate(101, 40),
-      candidate(102, 20),
-    ]);
+describe("acquireReplays", () => {
+  it("downloads, parses, stores and then deletes the .dem", async () => {
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps, removed } = makeDeps(store);
 
-    const plan = await planReplayAcquisition(
-      { replays: store, now: () => NOW_MS },
-      { cohorts: [COHORT] },
-    );
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
 
-    expect(plan.cohorts[0]?.queue).toEqual([101, 102, 103]);
-    expect(plan.queued).toBe(3);
-  });
-
-  it("drops matches past the retention window", async () => {
-    const store = createMemoryReplayStore([
-      candidate(101, REPLAY_WINDOW_DAYS + 1),
-      candidate(102, REPLAY_WINDOW_DAYS - 1),
-    ]);
-
-    const plan = await planReplayAcquisition(
-      { replays: store, now: () => NOW_MS },
-      { cohorts: [COHORT] },
-    );
-
-    expect(plan.cohorts[0]?.candidates).toBe(1);
-    expect(plan.cohorts[0]?.queue).toEqual([102]);
-  });
-
-  it("skips a match that is already parsed, without counting it as lost", async () => {
-    const store = createMemoryReplayStore([
-      candidate(101, 10),
-      candidate(102, 5),
-    ]);
-    store.derived.add(101);
-
-    const plan = await planReplayAcquisition(
-      { replays: store, now: () => NOW_MS },
-      { cohorts: [COHORT] },
-    );
-
-    expect(plan.cohorts[0]).toMatchObject({
-      candidates: 2,
-      alreadyParsed: 1,
-      permanentlyLost: 0,
-      queue: [102],
+    expect(summary).toMatchObject({
+      downloaded: 1,
+      parsed: 1,
+      deleted: 1,
+      expired: 0,
+      failed: 0,
     });
+    expect(store.derived.get(101)).toEqual({ positions: [] });
+    expect(removed).toEqual(["/tmp/101.dem"]);
   });
 
-  it("counts an expired match as permanent loss and never queues it again", async () => {
-    const store = createMemoryReplayStore([
-      candidate(101, 50),
-      candidate(102, 5),
-    ]);
-    store.attempts.set(101, "expired");
-
-    const plan = await planReplayAcquisition(
-      { replays: store, now: () => NOW_MS },
-      { cohorts: [COHORT] },
-    );
-
-    expect(plan.cohorts[0]).toMatchObject({
-      permanentlyLost: 1,
-      alreadyParsed: 0,
-      queue: [102],
+  it("deletes the .dem even when the parse throws", async () => {
+    // The branch a working parser can never exercise, and the one the whole
+    // storage policy hangs on: a 56 MB file left behind per failure fills the
+    // disk in a week.
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps, removed } = makeDeps(store, {
+      parse: () => Promise.reject(new Error("corrupt entity stream")),
     });
-  });
 
-  it("keeps a non-terminal attempt queued, and says it is a retry", async () => {
-    // no-salt means the OpenDota queue had not reached it yet — the file may
-    // well still be there, so giving up on it would lose a live replay.
-    const store = createMemoryReplayStore([
-      candidate(101, 10),
-      candidate(102, 5),
-    ]);
-    store.attempts.set(101, "no-salt");
-    store.attempts.set(102, "failed");
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
 
-    const plan = await planReplayAcquisition(
-      { replays: store, now: () => NOW_MS },
-      { cohorts: [COHORT] },
-    );
-
-    expect(plan.cohorts[0]).toMatchObject({
-      retrying: 2,
-      permanentlyLost: 0,
-      queue: [101, 102],
+    expect(removed).toEqual(["/tmp/101.dem"]);
+    expect(summary).toMatchObject({
+      downloaded: 1,
+      parsed: 0,
+      deleted: 1,
+      failed: 1,
     });
+    expect(store.attempts.get(101)).toBe("failed");
+    expect(store.derived.has(101)).toBe(false);
   });
 
-  it("walks every requested cohort and totals what it would acquire", async () => {
+  it("records a 502 as expired and never downloads it again", async () => {
+    const store = createMemoryReplayStore([candidate(101), candidate(102)]);
+    const { deps } = makeDeps(store, {
+      download: (_url, path) =>
+        Promise.resolve<DownloadOutcome>(
+          path.includes("101") ? "expired" : "ok",
+        ),
+    });
+
+    const first = await acquireReplays(deps, { cohorts: [COHORT] });
+    expect(first).toMatchObject({ expired: 1, parsed: 1 });
+    expect(store.attempts.get(101)).toBe("expired");
+
+    // The second run must not spend a single call on it — the plan drops
+    // terminal outcomes before the loop ever sees them.
+    const { deps: second } = makeDeps(store);
+    const again = await acquireReplays(second, { cohorts: [COHORT] });
+
+    expect(again).toMatchObject({ downloaded: 0, expired: 0 });
+    expect(second.salts.fetchReplayFacts).not.toHaveBeenCalled();
+  });
+
+  it("never counts a download it did not delete", async () => {
+    // `deleted` exists to be compared against `downloaded`. An expired match
+    // downloads nothing, so it must not inflate either counter.
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps, removed } = makeDeps(store, {
+      download: () => Promise.resolve<DownloadOutcome>("expired"),
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary).toMatchObject({ downloaded: 0, deleted: 0, expired: 1 });
+    expect(removed).toEqual([]);
+  });
+
+  it("requests a parse when there is no salt, and leaves it for next run", async () => {
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps } = makeDeps(store, { facts: () => UNSALTED });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(deps.salts.requestMatchParse).toHaveBeenCalledWith(101);
+    expect(summary).toMatchObject({ requested: 1, noSalt: 1, downloaded: 0 });
+    expect(store.attempts.get(101)).toBe("no-salt");
+    // no-salt is NOT terminal: the queue may simply not have reached it.
+    expect(deps.downloader.download).not.toHaveBeenCalled();
+  });
+
+  it("treats a salt without a cluster as no salt at all", async () => {
+    // Half an answer would assemble `replayundefined.valve.net` and 404.
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps } = makeDeps(store, { facts: () => ({ salt: 111 }) });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.noSalt).toBe(1);
+    expect(deps.downloader.download).not.toHaveBeenCalled();
+  });
+
+  it("skips a match that is already parsed without spending a call", async () => {
+    const store = createMemoryReplayStore([candidate(101)]);
+    await store.putDerived(101, { positions: [] });
+    const { deps } = makeDeps(store);
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(deps.budget.consume).not.toHaveBeenCalled();
+    expect(deps.salts.fetchReplayFacts).not.toHaveBeenCalled();
+    expect(summary.downloaded).toBe(0);
+  });
+
+  it("puts every vendor call through the budget", async () => {
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps } = makeDeps(store, { facts: () => UNSALTED });
+
+    await acquireReplays(deps, { cohorts: [COHORT] });
+
+    // Two OpenDota calls for an unsalted match: the read and the request.
+    expect(deps.budget.consume).toHaveBeenCalledTimes(2);
+    expect(deps.budget.consume).toHaveBeenCalledWith("opendota");
+  });
+
+  it("stops the whole run when the budget is exhausted, keeping what it parsed", async () => {
+    const store = createMemoryReplayStore([
+      candidate(101, 9),
+      candidate(102, 8),
+    ]);
+    let calls = 0;
+    const { deps } = makeDeps(store, {
+      consume: () => {
+        calls += 1;
+        return calls > 1
+          ? Promise.reject(new BudgetExhaustedError("opendota", 3000))
+          : Promise.resolve();
+      },
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.stoppedEarly).toBe("budget");
+    expect(summary.parsed).toBe(1);
+    expect(store.derived.has(101)).toBe(true);
+  });
+
+  it("does not blame the match for a budget refusal", async () => {
+    // A budget stop is about the RUN. Recording it as an attempt would send a
+    // healthy match to the back of the queue for a reason that was never its.
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps } = makeDeps(store, {
+      consume: () => Promise.reject(new BudgetExhaustedError("opendota", 3000)),
+    });
+
+    await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(store.attempts.size).toBe(0);
+  });
+
+  it("walks the oldest match of each cohort first", async () => {
     const other = "account:7";
     const store = createMemoryReplayStore([
-      candidate(101, 10),
-      candidate(201, 10, other),
-      candidate(202, 3, other),
+      candidate(101, 3),
+      { matchId: 201, cohort: other, startEpochSeconds: NOW_S - 40 * DAY_S },
+      { matchId: 202, cohort: other, startEpochSeconds: NOW_S - 50 * DAY_S },
     ]);
+    const seen: number[] = [];
+    const { deps } = makeDeps(store, {
+      facts: (matchId) => {
+        seen.push(matchId);
+        return SALTED;
+      },
+    });
 
-    const plan = await planReplayAcquisition(
-      { replays: store, now: () => NOW_MS },
-      { cohorts: [other, COHORT] },
-    );
+    await acquireReplays(deps, { cohorts: [other, COHORT] });
 
-    expect(plan.cohorts.map((cohort) => cohort.cohort)).toEqual([
-      other,
-      COHORT,
-    ]);
-    expect(plan.queued).toBe(3);
-  });
-});
-
-describe("replayAcquisitionCohorts", () => {
-  it("puts paying accounts first and the etalon last", () => {
-    const cohorts = replayAcquisitionCohorts(
-      [
-        entitlement(1, "comp", null),
-        entitlement(2, "pro", new Date(NOW_MS - 1000)),
-      ],
-      NOW_MS,
-    );
-
-    expect(cohorts).toEqual(["account:2", "account:1", HIGH_MMR_COHORT]);
-  });
-
-  it("leaves an expired entitlement out entirely", () => {
-    const expired = entitlement(3, "pro", null);
-    expired.activeUntil = new Date(NOW_MS - 1);
-
-    expect(replayAcquisitionCohorts([expired], NOW_MS)).toEqual([
-      HIGH_MMR_COHORT,
-    ]);
-  });
-
-  it("still walks the etalon when nobody is entitled", () => {
-    expect(replayAcquisitionCohorts([], NOW_MS)).toEqual([HIGH_MMR_COHORT]);
-  });
-});
-
-/**
- * The acceptance criterion says the dry run makes ZERO vendor calls. Asserting
- * that by counting calls would only prove it for the paths a test happens to
- * walk; asserting it structurally proves it for every path, including ones
- * nobody has written yet.
- *
- * The planning module depends on a storage port and nothing else. A port that
- * cannot reach a vendor cannot spend one — so the thing to pin is the import
- * list, the same way `packages/dota-client` is pinned out of `apps/web`.
- */
-describe("the acquisition planner's dependencies", () => {
-  it("imports no vendor client, so zero calls is structural", () => {
-    const source = readFileSync(
-      resolve(process.cwd(), "src/corpus/replayAcquire.ts"),
-      "utf8",
-    );
-
-    expect(source).not.toMatch(/@dotacoach\/dota-client/);
-    expect(source).not.toMatch(/from "\.\/run"/);
-    expect(source).not.toMatch(/meteredFetch/);
+    expect(seen).toEqual([202, 201, 101]);
   });
 });

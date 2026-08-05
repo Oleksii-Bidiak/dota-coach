@@ -1,131 +1,163 @@
-import {
-  drainOrder,
-  type CaptureEntitlement,
-} from "../entitlements/entitlementStore";
-import { HIGH_MMR_COHORT } from "./highMmrIngest";
-import { accountCohort } from "./ingest";
-import { isTerminalAttempt, type ReplayStore } from "./replayStore";
+import type { ReplaySource } from "@dotacoach/dota-client";
+
+import { planReplayAcquisition, type ReplayPlanDeps } from "./replayPlan";
+import { replayUrl, type ReplayDownloader } from "./replayDownload";
+import type { ReplayParser } from "./replayParse";
+import type { ReplayStore } from "./replayStore";
+import { stopOrThrow } from "./runStop";
 
 /**
- * Replay acquisition planning (SPEC-0037 §A).
+ * The acquisition loop (SPEC-0037 §A): request → download → parse → delete.
  *
- * **Zero vendor calls here is structural, not a promise:** the only dependency
- * is a storage port, and a port that cannot reach a vendor cannot spend one.
- * That is the same construction SPEC-0036 used to keep the entitlement module
- * call-free, and it is why the dry-run acceptance criterion is testable at all.
+ * Sequential by construction, never parallel: this is a free third-party API
+ * and a 56 MB transfer per match, and the rule against bursting a shared free
+ * tier is not negotiable for a bulk job that runs unattended for hours.
+ *
+ * The disk gate (`dataBudget.ts`) is passed by the CALLER before this is
+ * entered — the brake exists ahead of the engine on purpose, so "refuses
+ * before downloading anything" cannot be undone by reordering two lines here.
  */
 
-/**
- * Measured vendor property, not a game constant, and not a calibrated
- * threshold: SPEC-0033 got HTTP 200 at 1 day and at 14 days, and **502 at 57
- * days**, so a `.dem` lives somewhere in (14, 57) days. The exact edge is
- * unknown and a bisection costs vendor calls.
- *
- * 57 is deliberately the GENEROUS end. The authority on whether a replay still
- * exists is the CDN's own 502, not this filter — and being generous is cheap
- * in exactly one direction: a dead match costs one refused download, recorded
- * `expired` and never retried, while a filter set too tight would silently
- * drop matches that were still there. A window that errs toward asking is the
- * only kind that cannot lose data it could have had.
- */
-export const REPLAY_WINDOW_DAYS = 57;
-
-/**
- * Whose replays a full run walks, in order: every ENTITLED account by the
- * SPEC-0036 §c.3 drain order, then the etalon last.
- *
- * Etalon-last is founder decision D-3 carried over unchanged: our own
- * reference corpus may never take a turn away from someone paying for theirs.
- */
-export function replayAcquisitionCohorts(
-  entitlements: CaptureEntitlement[],
-  nowMs: number,
-): string[] {
-  const accounts = drainOrder(entitlements, nowMs).map((row) =>
-    accountCohort(row.steamAccountId),
-  );
-  return [...accounts, HIGH_MMR_COHORT];
+/** Where a transient `.dem` lives while it is being parsed. */
+export interface ReplayFileStore {
+  pathFor(matchId: number): string;
+  /** Must never throw for a file that is already gone — see the `finally`. */
+  remove(path: string): Promise<void>;
 }
 
-export interface ReplayCohortPlan {
-  cohort: string;
-  /** In-window corpus matches for the cohort. */
-  candidates: number;
-  /** Already parsed — skipped with no vendor call (§A edge cases). */
-  alreadyParsed: number;
-  /**
-   * Recorded `expired`: the CDN answered 502, the file is gone forever, and it
-   * will never be asked about again. Counted separately from every other
-   * skip, because permanent loss is the one number this spec exists to make
-   * visible — folding it into "skipped" is how a run that lost data reads
-   * like a run that had nothing to do.
-   */
-  permanentlyLost: number;
-  /** Attempted before without a terminal outcome — still queued. */
-  retrying: number;
-  /** What the run would acquire, oldest first. */
-  queue: number[];
-}
-
-export interface ReplayAcquisitionPlan {
-  windowDays: number;
-  cohorts: ReplayCohortPlan[];
-  /** Total matches the run would acquire across every cohort. */
-  queued: number;
-}
-
-export interface ReplayAcquireDeps {
+export interface ReplayAcquireDeps extends ReplayPlanDeps {
   replays: ReplayStore;
-  /** Injectable clock so the window edge is testable. */
-  now?: () => number;
+  salts: ReplaySource;
+  downloader: ReplayDownloader;
+  parser: ReplayParser;
+  files: ReplayFileStore;
+  /** Every OpenDota call goes through this (ADR-0012). */
+  budget: { consume(vendor: string): Promise<void> };
+  log: (message: string) => void;
 }
 
-/**
- * What a run WOULD do, without doing any of it. Shared by `--dry-run` and (in
- * the acquisition loop that follows) by the run itself, so the plan an
- * operator reads and the work that happens cannot describe different things.
- */
-export async function planReplayAcquisition(
+export interface ReplayAcquisitionSummary {
+  /** Parse jobs asked for. These carry no salt YET — next run collects them. */
+  requested: number;
+  downloaded: number;
+  parsed: number;
+  /**
+   * Counted separately from `downloaded` even though every download is
+   * deleted: this number IS the evidence that the `finally` ran. If it ever
+   * drifts below `downloaded`, 56 MB files are accumulating somewhere.
+   */
+  deleted: number;
+  /** HTTP 502 — the replay is gone from Valve forever. Permanent loss. */
+  expired: number;
+  /** No salt available this run. Retried next run. */
+  noSalt: number;
+  /** Downloaded but the parse threw. Retryable; the `.dem` was still deleted. */
+  failed: number;
+  stoppedEarly?: "max-calls" | "budget";
+}
+
+const emptySummary = (): ReplayAcquisitionSummary => ({
+  requested: 0,
+  downloaded: 0,
+  parsed: 0,
+  deleted: 0,
+  expired: 0,
+  noSalt: 0,
+  failed: 0,
+});
+
+export async function acquireReplays(
   deps: ReplayAcquireDeps,
-  request: { cohorts: string[] },
-): Promise<ReplayAcquisitionPlan> {
-  const now = deps.now ?? (() => Date.now());
-  const since = Math.floor(now() / 1000) - REPLAY_WINDOW_DAYS * 24 * 60 * 60;
+  request: { cohorts: string[]; maxMatches?: number },
+): Promise<ReplayAcquisitionSummary> {
+  const plan = await planReplayAcquisition(deps, request);
+  const summary = emptySummary();
+  // A ceiling in MATCHES rather than calls, unlike every other CLI here. The
+  // scarce thing in this loop is not quota — it is a 56 MB transfer and a
+  // parse per match, so "how many matches" is the number an operator can
+  // actually reason about before starting something that runs for hours.
+  const ceiling = request.maxMatches ?? Number.POSITIVE_INFINITY;
+  let touched = 0;
 
-  const cohorts: ReplayCohortPlan[] = [];
-  for (const cohort of request.cohorts) {
-    const candidates = await deps.replays.listCandidates(cohort, since);
-    const parsed = await deps.replays.hasDerived(candidates);
-    const attempts = await deps.replays.lastAttempts(candidates);
-
-    const plan: ReplayCohortPlan = {
-      cohort,
-      candidates: candidates.length,
-      alreadyParsed: 0,
-      permanentlyLost: 0,
-      retrying: 0,
-      queue: [],
-    };
-
-    for (const matchId of candidates) {
-      if (parsed.has(matchId)) {
-        plan.alreadyParsed += 1;
-        continue;
-      }
-      const attempt = attempts.get(matchId);
-      if (attempt !== undefined && isTerminalAttempt(attempt)) {
-        plan.permanentlyLost += 1;
-        continue;
-      }
-      if (attempt !== undefined) plan.retrying += 1;
-      plan.queue.push(matchId);
+  for (const cohort of plan.cohorts) {
+    if (cohort.queue.length > 0) {
+      deps.log(`${cohort.cohort}: ${cohort.queue.length} to acquire`);
     }
-    cohorts.push(plan);
+    for (const matchId of cohort.queue) {
+      if (touched >= ceiling) {
+        deps.log(`stopping at --max-matches ${ceiling}`);
+        return { ...summary, stoppedEarly: "max-calls" };
+      }
+      touched += 1;
+      try {
+        await acquireOne(deps, matchId, summary);
+      } catch (error) {
+        // A budget or per-run ceiling stop is clean: everything parsed stays
+        // parsed and the next run resumes from here. Anything else is real.
+        return stopOrThrow(error, summary, deps.log);
+      }
+    }
+  }
+  return summary;
+}
+
+async function acquireOne(
+  deps: ReplayAcquireDeps,
+  matchId: number,
+  summary: ReplayAcquisitionSummary,
+): Promise<void> {
+  // Outside every catch below: a budget refusal must end the RUN, not be
+  // recorded against the match as if the match were at fault.
+  await deps.budget.consume("opendota");
+  const facts = await deps.salts.fetchReplayFacts(matchId);
+
+  if (facts.salt === undefined || facts.cluster === undefined) {
+    await deps.budget.consume("opendota");
+    await deps.salts.requestMatchParse(matchId);
+    await deps.replays.markAttempt(
+      matchId,
+      "no-salt",
+      "parse requested; OpenDota's queue takes 2–5 minutes",
+    );
+    summary.requested += 1;
+    summary.noSalt += 1;
+    return;
   }
 
-  return {
-    windowDays: REPLAY_WINDOW_DAYS,
-    cohorts,
-    queued: cohorts.reduce((sum, plan) => sum + plan.queue.length, 0),
-  };
+  const path = deps.files.pathFor(matchId);
+  let downloaded = false;
+  try {
+    const outcome = await deps.downloader.download(
+      replayUrl(matchId, facts.salt, facts.cluster),
+      path,
+    );
+    if (outcome === "expired") {
+      await deps.replays.markAttempt(
+        matchId,
+        "expired",
+        "HTTP 502 from the replay CDN — the file is gone and cannot be re-requested",
+      );
+      summary.expired += 1;
+      deps.log(`match ${matchId}: EXPIRED — permanently lost`);
+      return;
+    }
+    downloaded = true;
+    summary.downloaded += 1;
+
+    await deps.replays.putDerived(matchId, await deps.parser.parse(path));
+    summary.parsed += 1;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await deps.replays.markAttempt(matchId, "failed", message);
+    summary.failed += 1;
+    deps.log(`match ${matchId}: ${message}`);
+  } finally {
+    // The one line this whole storage policy hangs on. A failed parse that
+    // leaves a 56 MB file behind fills the disk in a week, and the failure
+    // that causes it is exactly the case nobody tests by hand.
+    if (downloaded) {
+      await deps.files.remove(path);
+      summary.deleted += 1;
+    }
+  }
 }

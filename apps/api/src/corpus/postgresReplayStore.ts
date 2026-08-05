@@ -61,5 +61,23 @@ export function createPostgresReplayStore(
         rows.map((row) => [row.matchId, row.status as ReplayAttemptStatus]),
       );
     },
+
+    async putDerived(matchId, raw) {
+      await db
+        .insert(matchReplayDerived)
+        .values({ matchId, raw })
+        .onConflictDoNothing();
+    },
+
+    async markAttempt(matchId, status, detail) {
+      const row = { matchId, status, detail: detail ?? null };
+      await db
+        .insert(replayAcquisitionAttempts)
+        .values(row)
+        .onConflictDoUpdate({
+          target: replayAcquisitionAttempts.matchId,
+          set: { status, detail: row.detail, lastAttemptAt: new Date() },
+        });
+    },
   };
 }
