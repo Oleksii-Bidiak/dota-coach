@@ -71,6 +71,14 @@ Two extra conventions:
     corpus events. The ints are cross-match identities, but WHICH creep each
     one is stays unestablished, and `isNeutral` already gives the only split
     geometry can verify.
+  - **`npcId` DECODED — SPEC-0037 §F, 2026-08-05.** The replay's combat log
+    names the unit that died (`npc_dota_creep_badguys_melee`) for the same
+    event STRATZ gives an int for, so the mapping is read off Valve's own file
+    rather than inferred. Consume via `csEventClass(npcId)` in `packages/core`,
+    which decodes the ids the join agreed on and returns `undefined` for the
+    rest — the ban is lifted per id, not wholesale. This is what makes the 🔴
+    creep-wave rows below reachable: siege, upgraded and mega tiers, flagbearer
+    and per-camp neutral identity are exactly the splits geometry cannot see.
 
 ## 1. Лейнінг (0–10 хв) — окрема дисципліна
 

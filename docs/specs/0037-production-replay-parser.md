@@ -276,6 +276,38 @@ falls out nearly free:
 - An id enters the table only when the mapping is **unanimous across every
   joined event in every match** where it appears ≥10 times. Not a percentage:
   a class name is categorical, and one contradiction means the join is wrong.
+
+  > **AMENDED 2026-08-05 — the unit of agreement is the MATCH, not the event.**
+  > _[founder, asked with the numbers in front of him: «Голосує матч».]_
+  >
+  > Every match carrying ≥10 events for an id casts **one categorical verdict**
+  > (the name its events named most), and an id enters only when **every**
+  > qualifying match agrees. Still not a percentage in the sense this rule
+  > forbade — a match either decodes the id as one creep or it does not — and
+  > the corpus-wide agreement stays absolute.
+  >
+  > **What forced it, measured before it was asked:** across the corpus **no id
+  > was ever decoded differently by two matches — zero.** The per-event
+  > contradictions were never disagreements about identity; they are single
+  > slipped pairs, one event among thousands, produced where one source has an
+  > event the other lacks. Under the literal reading those slips reject the
+  > most-evidenced ids in the game: npcId 10 arrives 10,086/10,128
+  > `creep_badguys_melee` and is thrown out, while a rare id sails through for
+  > having had fewer chances to catch a stray. A rule that punishes evidence
+  > inverts its own purpose.
+  >
+  > **The alternative was tried first and failed**, which is why this is an
+  > amendment rather than a preference: the join was tightened instead of the
+  > rule loosened — a time ceiling swept 5 s → 1 s (contradictions 50 → 49,
+  > then 76 as true pairs start being refused) and a neutrality cross-check
+  > against STRATZ's `isNeutral` (contradictions unchanged at 50, coverage
+  > 96.3% → 88.2%, so the name prefix and the vendor field disagree about a
+  > whole class of units rather than about the strays). Neither removed a
+  > single contradiction. The join is as exact as (owner, order) allows.
+  >
+  > Both readings stay in the tool's report — 38 ids against 95 — so the cost
+  > of the amendment is visible on every run rather than remembered.
+
 - Ships as `csEventClass(npcId)` in `packages/core/src/domain/`, fixture-tested
   per SPEC-0035's §The unlock, which is the unlock path that spec already
   approved. `playback.ts`, SPEC-0027, SPEC-0030 and `docs/SKILL-CATALOG.md`

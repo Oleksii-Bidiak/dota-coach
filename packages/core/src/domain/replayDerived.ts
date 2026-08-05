@@ -38,8 +38,18 @@ export interface DerivedPositionSample {
  * the wire's own name and no consumer may read it as money.
  */
 export interface DerivedCreepDeath {
-  /** Match clock, 0:00 = the horn — the same convention as the samples above. */
+  /**
+   * Match clock, 0:00 = the horn — the same convention as the samples above,
+   * taken from the combat log's own timestamp.
+   */
   timeSeconds: number;
+  /**
+   * The extractor's pause-corrected clock at the same event. Carried NEXT TO
+   * `timeSeconds` because which one is the match clock is a measurement: they
+   * agree to under a second on a match with no pause, and only a corpus with a
+   * paused match can say whether that holds. One of the two goes when it does.
+   */
+  clockSeconds: number;
   target: string;
   attackerHeroId: number;
   attackerIsIllusion: boolean;

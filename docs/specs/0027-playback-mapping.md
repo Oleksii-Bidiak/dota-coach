@@ -63,7 +63,7 @@ isNeutral, isAncient, mapLocation }` — farm routing. `gold`/`xp`/positions
   the classification gate verified **0 classes** — 3 ids clear H0 agreement
   at every swept tolerance and carry 0.2% of events, and none clears the
   ≥95% region-share bar. `npcId` stays banned; the ban is now a PROBED
-  one.]_
+  one.]_ _[amended 2026-08-05, SPEC-0037 §F: the ban is LIFTED for decoded ids. The replay's combat log names the unit that died, so identity is read off Valve's own file instead of inferred from an id's statistics — which is why this spec's gate could not settle it. Consume through `csEventClass(npcId)` in `packages/core`, never the raw int: it decodes the ids the join agreed on and returns `undefined` for the rest, so the ban above still governs everything outside that table.]_
 - `RuneEvent { timeSeconds, rune, action, x, y }` — `rune`/`action` are the
   vendor's enum strings, passed through. The vendor's `gold` field is
   **dropped at the edge**: null on every event across all nine fixtures, and

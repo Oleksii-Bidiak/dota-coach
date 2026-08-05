@@ -48,6 +48,15 @@ export interface PositionSample {
  * What npcId would ADD (siege, ancient tiers, per-camp identity) is exactly
  * the split geometry cannot verify. Lifting the ban needs a consumer, then
  * an external decode table or the amended H0 in SPEC-0035's queue question.
+ *
+ * **BAN LIFTED for decoded ids — 2026-08-05, SPEC-0037 §F.** Neither of the
+ * two routes above is what happened: the replay's own combat log names the
+ * unit that died, so identity is READ from Valve's file rather than inferred
+ * from an id's behaviour. Do not read this field directly even so — call
+ * `csEventClass(npcId)`, which returns Valve's unit key for a decoded id and
+ * `undefined` for every other, because the ban is lifted per id and not
+ * wholesale. An id outside that table is in exactly the state this comment
+ * describes and must still be treated that way.
  */
 export interface CsEvent {
   timeSeconds: number;

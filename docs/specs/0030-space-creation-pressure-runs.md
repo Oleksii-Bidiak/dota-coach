@@ -57,7 +57,7 @@ captures. Findings that shaped the contract:
   →the correct side 90–100%). `npcId` (small creep-type ints) stays
   unverified and stays banned. _[amended 2026-08-04: SPEC-0035 probed it —
   0 classes verified over 283,009 corpus events, so the ban stays, now as a
-  probed ban. See that spec's report.]_
+  probed ban. See that spec's report.]_ _[amended 2026-08-05, SPEC-0037 §F: the ban is LIFTED for decoded ids. The replay's combat log names the unit that died, so identity is read off Valve's own file instead of inferred from an id's statistics — which is why this spec's gate could not settle it. Consume through `csEventClass(npcId)` in `packages/core`, never the raw int: it decodes the ids the join agreed on and returns `undefined` for the rest, so the ban above still governs everything outside that table.]_
 - **Responders are mostly already there.** Only 38.1% of named responders
   first appear >10 s after the run begins — so the copy must say «провів
   там же N с», never «прийшов відповідати», unless the per-responder

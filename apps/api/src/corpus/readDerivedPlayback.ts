@@ -1,5 +1,6 @@
 import {
   mapReplayDerived,
+  type DerivedCreepDeath,
   type Match,
   type MatchPlayback,
 } from "@dotacoach/core";
@@ -27,6 +28,25 @@ const derivedSchema = z.object({
       y: z.number(),
     }),
   ),
+});
+
+const creepDeathsSchema = z.object({
+  creepDeaths: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        target: z.string(),
+        attackerHeroId: z.number(),
+        attackerIsIllusion: z.boolean(),
+        isDeny: z.boolean(),
+        value: z.number(),
+        lastHits: z.number(),
+        eventLocation: z.number(),
+        neutralCampType: z.number(),
+      }),
+    )
+    .optional(),
 });
 
 export class DerivedReplayShapeError extends Error {
@@ -66,4 +86,34 @@ export function readDerivedPlayback(
       isRadiant: player.isRadiant,
     })),
   });
+}
+
+/**
+ * The creep-death stream of a stored row (SPEC-0037 §F).
+ *
+ * Returns `undefined` for a row written before the parser read the combat log —
+ * data, not error, the way an absent playback stream is. The re-acquisition
+ * replaces those rows, and until it has, "this source does not carry it" is the
+ * true thing to say.
+ *
+ * Separate from `readDerivedPlayback` because the two answer different
+ * questions: that one produces the vendor-shaped `MatchPlayback` a detector
+ * reads, while these events are raw parser output that no detector consumes yet
+ * — the decode table is built from them, not a finding.
+ */
+export function readDerivedCreepDeaths(
+  raw: unknown,
+  matchId: number,
+): DerivedCreepDeath[] | undefined {
+  const parsed = creepDeathsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(
+      matchId,
+      parsed.error.issues
+        .slice(0, 3)
+        .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+        .join("; "),
+    );
+  }
+  return parsed.data.creepDeaths;
 }

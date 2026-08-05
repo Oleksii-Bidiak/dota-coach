@@ -9,6 +9,7 @@ export * from "./domain/match";
 export * from "./domain/period";
 export * from "./domain/report";
 export * from "./domain/progress";
+export * from "./domain/csEventClass";
 export * from "./domain/playback";
 export * from "./domain/replayDerived";
 export * from "./domain/heroIcons";

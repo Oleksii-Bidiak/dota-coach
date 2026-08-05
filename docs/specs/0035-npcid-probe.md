@@ -110,10 +110,21 @@ is a bug, same posture as an unresolvable `dependsOn` ref.
       outcome — in BOTH outcomes. ✅ 2026-08-04: branch A taken; the ban now
       carries the date, the gate numbers and the reason it is not evidence of
       meaninglessness.
-- [n/a] If unlocked: `csEventClass` ships with fixtures… — **not unlocked**
-  2026-08-04. No id cleared the gate, so no helper ships and no mapping
-  exists to fixture. The grep pin that no detector consumes raw `npcId`
-  is unchanged and still holds.
+- [x] If unlocked: `csEventClass` ships with fixtures… — **not unlocked
+      2026-08-04, UNLOCKED 2026-08-05 by SPEC-0037 §F.**
+      _[The 2026-08-04 verdict was: no id cleared this spec's gate, so no helper
+      ships. It stands as written — nothing here was re-run and nothing here was
+      wrong. What changed is the SOURCE. This spec could only compare an id's
+      statistics against other ids' statistics, which is why its gate failed on
+      bounty tracking match duration; §F reads the unit's NAME off the replay's
+      own combat log, so identity is no longer inferred from behaviour at all.
+      That is the "external decode table or amended H0" this spec's queue question
+      named as the unlock path — and it arrived as neither, because Valve's own
+      file turned out to be the external source.
+      `csEventClass(npcId)` now ships in `packages/core/src/domain/`, fixture-
+      tested per class, from a generated table that states its own coverage. The
+      ban is lifted ONLY for ids in that table; the rest still return `undefined`,
+      and the grep pin that no detector consumes raw `npcId` is unchanged.]_
 - [x] 0 vendor calls (offline client refuses; the probe prints the line).
       ✅ 2026-08-04: no client is constructed at all; the probe's last line is
       `0 vendor calls made (no client is constructed).`

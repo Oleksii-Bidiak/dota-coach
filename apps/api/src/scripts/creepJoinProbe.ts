@@ -4,6 +4,10 @@ import { heroName, type CsEvent } from "@dotacoach/core";
 import { mapStratzPlayback } from "@dotacoach/dota-client";
 import { eq } from "drizzle-orm";
 
+import {
+  alignByOrder,
+  type AlignedPair,
+} from "../corpus/creepAlignment";
 import { createDb } from "../db";
 import { matchPlayback } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
@@ -73,76 +77,6 @@ interface CreepDeath {
  * aligning by order instead.
  */
 const TOLERANCES = [1, 2, 3];
-
-/** Beyond this the two events are different events, whatever the alignment. */
-const MAX_SHIFT_SECONDS = 5;
-/** Cost of leaving an event unmatched. Above MAX_SHIFT so a far pair is worse. */
-const GAP_COST = 2;
-
-interface AlignedPair {
-  ours: CreepDeath;
-  theirs: CsEvent;
-}
-
-/**
- * Align one hero's two kill streams by ORDER, not by time window.
- *
- * Both streams are the same server's events for the same hero, so they carry
- * the same ORDER — and order is exactly what a time window throws away. When
- * two creeps die to one hero inside the same second, a ±1 s window sees two
- * indistinguishable candidates and gives up; the alignment sees a first and a
- * second on both sides and pairs them.
- *
- * Needleman-Wunsch over |Δt|: matching costs the time gap, skipping either side
- * costs GAP_COST, and pairs further apart than MAX_SHIFT_SECONDS are refused
- * outright so a missing event cannot drag an unrelated one into its place.
- */
-function alignByOrder(ours: CreepDeath[], theirs: CsEvent[]): AlignedPair[] {
-  const n = ours.length;
-  const m = theirs.length;
-  const cost = Array.from({ length: n + 1 }, () => new Float64Array(m + 1));
-  // 0 = matched, 1 = skipped ours, 2 = skipped theirs.
-  const from = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));
-
-  for (let i = 1; i <= n; i++) {
-    cost[i]![0] = i * GAP_COST;
-    from[i]![0] = 1;
-  }
-  for (let j = 1; j <= m; j++) {
-    cost[0]![j] = j * GAP_COST;
-    from[0]![j] = 2;
-  }
-  for (let i = 1; i <= n; i++) {
-    for (let j = 1; j <= m; j++) {
-      const gap = Math.abs(
-        ours[i - 1]!.timeSeconds - theirs[j - 1]!.timeSeconds,
-      );
-      const matched =
-        gap > MAX_SHIFT_SECONDS
-          ? Number.POSITIVE_INFINITY
-          : cost[i - 1]![j - 1]! + gap;
-      const skipOurs = cost[i - 1]![j]! + GAP_COST;
-      const skipTheirs = cost[i]![j - 1]! + GAP_COST;
-      const best = Math.min(matched, skipOurs, skipTheirs);
-      cost[i]![j] = best;
-      from[i]![j] = best === matched ? 0 : best === skipOurs ? 1 : 2;
-    }
-  }
-
-  const pairs: AlignedPair[] = [];
-  let i = n;
-  let j = m;
-  while (i > 0 && j > 0) {
-    const step = from[i]![j]!;
-    if (step === 0) {
-      pairs.push({ ours: ours[i - 1]!, theirs: theirs[j - 1]! });
-      i -= 1;
-      j -= 1;
-    } else if (step === 1) i -= 1;
-    else j -= 1;
-  }
-  return pairs.reverse();
-}
 
 interface JoinOutcome {
   /** STRATZ events with exactly one candidate on our side. */
@@ -333,7 +267,7 @@ try {
   // beyond the join: `findSpaceCreationRuns` sums `event.gold`, so a field we
   // cannot name is a field we must not map into that slot.
   console.log("\n## The combat log's `value` against STRATZ's `gold`\n");
-  const pairs: AlignedPair[] = [];
+  const pairs: AlignedPair<CreepDeath, CsEvent>[] = [];
   for (const player of playback.players) {
     const theirs = player.csEvents ?? [];
     const mine = ours
