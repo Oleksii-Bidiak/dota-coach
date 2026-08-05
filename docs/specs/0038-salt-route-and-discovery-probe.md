@@ -650,6 +650,66 @@ leg has never returned an A3 answer. One run on a fresh UTC day settles it:
 `opendota` ≤30 for the oldest-first scan, `steamgc` exactly 6, graded against
 the pre-registered denominator of 6.
 
+## Probe report — Stage A3, third attempt: THE HANDSHAKE WAS A RACE (2026-08-05)
+
+Two aborted runs, two different causes, **0 gradeable GC answers** and **0
+`steamgc` calls charged** (counter untouched at 0/12). Neither is a verdict on
+the route; one was not even our code.
+
+**First run — the OS refused to start the binary.** `spawn UNKNOWN`, errno
+-4094, with a Windows Smart App Control dialog. The cause was the rebuild
+itself: SAC evaluates an unknown executable on its first execution, and
+`go build` had rewritten the file minutes earlier. The binary it replaced had
+been executed successfully several times, which is why nothing had blocked
+before. Reproducing the spawn afterwards — same path, same `child_process.spawn`
+the probe uses — started the process normally, so the block was first-run only.
+Two operational rules follow, and they cost nothing:
+
+- **Do not rebuild `bin/salt.exe` unless `cmd/salt/main.go` changed.** The
+  advice that prompted this rebuild called it free; it was not.
+- **After any rebuild, warm the binary once**: `echo '{}' | ./bin/salt.exe`.
+  It rejects the empty request immediately — no login, no network, no vendor
+  call — and that is enough for SAC to evaluate it outside an operator run.
+
+**Second run — the GC never welcomed us, and this time the cause was ours.**
+The diagnosis added after the second attempt did exactly its job: it reported
+that Steam had **not** flagged the playing slot, ruling that suspect out by
+observation. What it could not see was the defect one line above it.
+
+`SayHello()` in go-dota2 writes **one** `CMsgClientHello` and the library never
+re-sends it. `main.go` called it in the same instant as `SetPlaying(true)` —
+whose Steam-side registration is asynchronous — and then waited 45 s. The GC
+does not open a session until Steam has finished registering the account as
+playing Dota 2, and a hello that arrives before that is dropped **in silence**.
+So the handshake was a race: won twice (Stage A2, A3's first attempt), lost
+twice, which is precisely what intermittency of that shape means. Reading it as
+"the GC is throttling us" would have been a story told about our own bug.
+
+The fix re-offers the hello every 5 s until welcomed, inside the existing 45 s
+window — at most ten. It is handshake traffic, `CMsgClientHello`, **not**
+`CMsgGCMatchDetailsRequest`: it costs nothing against the 12/day cap, which
+counts match answers. The A1 allowlist already names `k_EMsgGCClientHello` and
+`SayHello` as "session handshake, carries no match state", and `go test ./...`
+was re-run to confirm the pin rather than reasoned about.
+
+**The shape worth naming, because it will recur.** The second attempt's fix
+removed a readiness loop that polled `RequestMatchDetails` — correct, those are
+real requests and would have burned the daily cap on the handshake alone. But it
+removed the _retry_ along with the _wrong thing being retried_, leaving a
+one-shot handshake nobody had chosen. A correct removal can take a necessary
+thing with it, and the failure it causes looks like the remote service's fault.
+
+The timeout message now states both exclusions — slot not blocked, handshake
+re-offered — so the next silence, if there is one, points somewhere new.
+
+### Where A3 stands after the third attempt
+
+Unchanged in substance: the scan is designed correctly, its sample of six is
+committed (`ec71fde`) **before** any answer exists, and the GC leg has still
+never returned an A3 answer. Today cost 6 passive `opendota` reads to re-verify
+that sample. One run settles it — `opendota` 6, `steamgc` exactly 6, graded
+against the pre-registered denominator of 6.
+
 ## Non-goals / future
 
 No acquisition loop, no derived-output table, no drain wiring, no detector —

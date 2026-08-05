@@ -28,6 +28,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sync"
 	"time"
 
 	dota2 "github.com/paralin/go-dota2"
@@ -69,6 +70,23 @@ func (w *playingStateWatcher) HandlePacket(packet *protocol.Packet) {
 // signal we ever get, and it must be attributed by the caller rather than read
 // as "the route does not work" (SPEC-0038 §Stage A1 pre-flight).
 const helloTimeout = 45 * time.Second
+
+// How often to re-send the handshake while waiting.
+//
+// The GC will not open a session until Steam has finished registering us as
+// playing Dota 2, and SetPlaying is an asynchronous Steam message. A hello that
+// lands before that registration completes is dropped in silence, so sending
+// exactly one is a race — this binary won it twice (Stage A2, Stage A3's first
+// attempt) and then lost it twice, which is what intermittency of that shape
+// means.
+//
+// This is handshake traffic, CMsgClientHello, not CMsgGCMatchDetailsRequest: it
+// costs nothing against the daily steamgc cap, which counts match answers. An
+// earlier version made the mirror-image mistake and retried by polling
+// RequestMatchDetails — those ARE real requests and would have burned the cap on
+// the handshake. Removing that was right; removing the retry along with it was
+// the accident being fixed here.
+const helloInterval = 5 * time.Second
 
 // Total budget for one run, so a wedged session cannot hang an operator.
 const runTimeout = 3 * time.Minute
@@ -159,13 +177,15 @@ func run() error {
 		)
 	case <-time.After(helloTimeout):
 		return fmt.Errorf(
-			"no GC session within %s, and Steam did NOT report the playing slot as "+
-				"blocked — so the usual first suspect is ruled out. What remains: the GC "+
-				"is down or throttling us, or the account cannot see Dota 2. The GC never "+
-				"answers with a reason, so this is ambiguous by construction and is NOT a "+
-				"verdict on the route. Do not retry in a loop: every run is a full "+
-				"credential auth and Steam rate-limits those",
-			helloTimeout,
+			"no GC session within %s. Two suspects are ruled out by observation, not by "+
+				"assumption: Steam did NOT report the playing slot as blocked, and the "+
+				"handshake was re-offered every %s rather than sent once, so a dropped "+
+				"first hello is not the cause either. What remains: the GC is down or "+
+				"throttling us, or the account cannot see Dota 2. The GC never answers "+
+				"with a reason, so this is ambiguous by construction and is NOT a verdict "+
+				"on the route. Do not retry in a loop: every run is a full credential auth "+
+				"and Steam rate-limits those",
+			helloTimeout, helloInterval,
 		)
 	case <-ctx.Done():
 		return fmt.Errorf("run budget of %s exhausted before a session", runTimeout)
@@ -204,6 +224,22 @@ func requestOne(ctx context.Context, dota *dota2.Dota2, matchID uint64) result {
 	}
 }
 
+// resendHello re-offers the GC handshake until the session is welcomed or the
+// run ends. It sends only CMsgClientHello, which carries no match state and is
+// on the fair-play allowlist.
+func resendHello(dota *dota2.Dota2, stop <-chan struct{}) {
+	ticker := time.NewTicker(helloInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-ticker.C:
+			dota.SayHello()
+		}
+	}
+}
+
 // handleEvents drives the Steam login and the GC handshake. Both the Steam
 // client's own events and go-dota2's (which are emitted onto the same channel)
 // arrive here.
@@ -214,6 +250,14 @@ func handleEvents(
 	welcomed chan<- struct{},
 	failed chan<- error,
 ) {
+	// Closed once the handshake has an answer, or the run is over. sync.Once
+	// rather than a plain close(): the welcome path and the return paths both
+	// stop it, and a double close would panic 45 seconds into a login.
+	stopHello := make(chan struct{})
+	var stopHelloOnce sync.Once
+	stopResendingHello := func() { stopHelloOnce.Do(func() { close(stopHello) }) }
+	defer stopResendingHello()
+
 	attempts := 0
 	for event := range client.Events() {
 		switch e := event.(type) {
@@ -247,6 +291,7 @@ func handleEvents(
 			))
 			dota.SetPlaying(true)
 			dota.SayHello()
+			go resendHello(dota, stopHello)
 
 		case *steam.LogOnFailedEvent:
 			failed <- fmt.Errorf("Steam refused the logon: %v", e.Result)
@@ -261,12 +306,11 @@ func handleEvents(
 			return
 		}
 
-		// go-dota2 emits its welcome onto this same channel, so readiness costs
-		// no messages. An earlier version polled RequestMatchDetails until it
-		// stopped returning ErrNotReady — those are REAL GC requests, up to one
-		// a second, which would have blown the 12/day cap on the handshake
-		// alone before a single match was asked about.
+		// go-dota2 emits its welcome onto this same channel, so readiness is
+		// observed rather than polled for: nothing here asks the GC whether it
+		// is ready, it only re-offers the handshake until the GC says so itself.
 		if _, ok := event.(*devents.ClientWelcomed); ok {
+			stopResendingHello()
 			select {
 			case welcomed <- struct{}{}:
 			default:
