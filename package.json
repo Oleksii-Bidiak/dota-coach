@@ -25,7 +25,7 @@
     "replay:branches": "pnpm --filter @dotacoach/api replay:branches",
     "db:migrate": "pnpm --filter @dotacoach/api db:migrate",
     "db:studio": "pnpm --filter @dotacoach/api db:studio",
-    "db:backup": "node scripts/db-backup.mjs",
+    "db:backup": "pnpm --filter @dotacoach/api db:backup",
     "eval": "pnpm --filter @dotacoach/eval eval",
     "report:candidates": "pnpm --filter @dotacoach/api report:candidates",
     "period:sweep": "pnpm --filter @dotacoach/api period:sweep",

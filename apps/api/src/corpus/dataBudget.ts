@@ -70,7 +70,12 @@ export function guardDataBudget(report: DataBudgetReport): void {
 export const formatBytes = (bytes: number): string =>
   bytes >= GIGABYTE
     ? `${(bytes / GIGABYTE).toFixed(2)} GB`
-    : `${(bytes / 1024 ** 2).toFixed(0)} MB`;
+    : // A KB tier because MB granularity reports a real 1.1 kB file as "0 MB",
+      // which reads as "nothing happened" in the one place it matters — the
+      // backup prune listing what it deleted.
+      bytes >= 1024 ** 2
+      ? `${(bytes / 1024 ** 2).toFixed(0)} MB`
+      : `${(bytes / 1024).toFixed(1)} KB`;
 
 function formatRefusal(report: DataBudgetReport): string {
   const worst = report.worst;

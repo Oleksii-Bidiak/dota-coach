@@ -32,6 +32,7 @@
     "probe:valve-feed": "tsx src/scripts/probeValveFeed.ts",
     "probe:npcid": "tsx src/scripts/npcIdProbe.ts",
     "probe:creep-join": "tsx src/scripts/creepJoinProbe.ts",
+    "db:backup": "tsx src/scripts/dbBackup.ts",
     "probe:call-mix": "tsx src/scripts/callMixProbe.ts",
     "probe:gc-salt": "tsx src/scripts/gcSaltProbe.ts",
     "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",

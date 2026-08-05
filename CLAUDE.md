@@ -82,7 +82,8 @@ pnpm lint                 # eslint + typecheck across workspace
 pnpm typecheck            # tsc --noEmit across workspace
 pnpm db:migrate           # drizzle migrations
 pnpm db:studio            # drizzle studio
-pnpm db:backup            # gzip pg_dump of the dev DB into backups/
+pnpm db:backup            # gzip pg_dump of the dev DB into backups/, keeping
+                          # the 7 newest dumps (SPEC-0037 ⚠ Q4)
 
 pnpm corpus:ingest -- --account <steam32> [--max-calls N] [--dry-run]
 pnpm corpus:ingest -- --public --count N      # spread across 4 rank bands

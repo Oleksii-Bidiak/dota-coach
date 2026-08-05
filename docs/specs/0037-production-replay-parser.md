@@ -422,8 +422,25 @@ for why making the join exact was the alternative to weakening the rule.]_
       conservative default the spec left open: a dry run downloads nothing, so
       nothing is protected by refusing, while "you are over budget and here is
       what ate the disk" is precisely what a dry run exists to say.]_
-- [ ] (Q4) `pnpm db:backup` prunes to the N most recent dumps and prints what
+- [x] (Q4) `pnpm db:backup` prunes to the N most recent dumps and prints what
       it removed — pinned by a test over a fake backups directory.
+      _[2026-08-05: **N = 7**, the spec left it open. The reason is what the
+      command is FOR: it is taken by hand before a risky operation, so its
+      value is the last few states of the database, not an archive — seven is
+      about a week of daily runs and ~2 GB at the several-hundred-MB dumps Q4
+      projects, a tenth of the budget and bounded. Verified live: the first
+      post-§F dump is **73 MB** against 36 MB on 2026-08-03, so Q4's
+      "every dump now carries the derived table" was not hypothetical.
+      Ordering is by the ISO timestamp in the FILENAME, not mtime, which
+      records when the dump was taken rather than when a copy touched it; files
+      that are not dumps are left alone. Pruning runs AFTER the dump, never
+      before, so a failed dump cannot delete the last good backup and then fail
+      to write its replacement.
+      `scripts/db-backup.mjs` became `apps/api/src/scripts/dbBackup.ts` to make
+      the policy testable at all — a bare `.mjs` at the repo root belongs to no
+      package and is reachable by no test runner here. `formatBytes` gained a
+      KB tier in the same change: it printed a real 1.1 kB deletion as
+      "0 MB".]_
 - [x] Fair-play: no HTTP route can trigger acquisition — grep-pinned, the way
       `packages/dota-client` is pinned out of `apps/web`.
       _[2026-08-05: `routes/replayAcquisitionBoundary.test.ts` pins IMPORTS
@@ -434,8 +451,16 @@ for why making the join exact was the alternative to weakening the rule.]_
       `routes/players.ts`: the pin failed, naming the file and the module. A
       third assertion fails if the route list is ever empty, so renaming the
       directory cannot turn the guard into a vacuous green.]_
-- [ ] The RUNBOOK §1c procedure exists, in Ukrainian, and states the weekly
+- [x] The RUNBOOK §1c procedure exists, in Ukrainian, and states the weekly
       floor as a calendar duty rather than a backlog item.
+      _[2026-08-05: §1c is titled «РУКАМИ, не рідше ніж РАЗ НА ТИЖДЕНЬ» and
+      sits next to §1a's playback duty, which is the calendar framing the
+      founder asked for. Amended in this wave rather than merely ticked: the
+      «зібрати парсер» step became «збирати НЕ треба», because the build it
+      told the operator to run is the exact thing Smart App Control now blocks
+      — a procedure that instructs a step Windows refuses is worse than none.
+      The disk section carries the measured numbers (530 kB/match derived, the
+      73 MB dump) and the prune's behaviour.]_
 - [ ] Coaching-rate stated in the Done entry. Expected **unchanged**: this
       spec ships no detector.
 
