@@ -567,11 +567,13 @@ Read per detector rather than as one average, because they differ:
   sources (179/179) and 4 flips in 1,260 runs. The 14% "shifted evidence" is
   sub-unit geometric drift — `approachDistance` 72.111 vs 71.907 — which
   changes no verdict and no user-visible sentence.
-- **`rotation` drifts at the seams.** 5.8% flips, fire rate 435 → 407. The
-  worked examples show the mechanism: `dwellFromSeconds: -65` on the vendor
-  becomes `0` on ours, and `departedAtSeconds` moves by a second. Both are
-  boundary effects of a finer sampling cadence, not disagreements about what
-  happened.
+- **`rotation` drifts at the seams.** 5.8% flips, fire rate 435 → 407. Two
+  distinct mechanisms, and the split between them was measured rather than
+  assumed (see the clock-span section below): `dwellFromSeconds: -65` on the
+  vendor becoming `0` on ours is the missing pre-horn window and accounts for
+  **3.4%** of the differing runs; `departedAtSeconds` moving by a second is
+  sampling cadence and accounts for the rest. Neither is a disagreement about
+  what happened.
 - **`space` is the one that is NOT ready**, and its number understates the
   problem — see below.
 
@@ -600,13 +602,47 @@ note asserted that all three shipped finders guard on `positions` alone. Two
 do. The corpus measurement found the third, which a reading of the code had
 missed — and that is the argument for §E existing at all.
 
-### What the report deliberately does not do
+### The two sources do not cover the same clock — measured, after the founder asked
 
-It does not trim our post-game tail before comparing, unlike SPEC-0033's
-one-match probe, which substituted positions and trimmed to `durationSeconds`
-to isolate geometry. Trimming here would have answered "does the tail change a
-finding?" by assumption. It does not: no example in any bucket involves a
-timestamp past the horn.
+The founder asked what the "post-game tail" actually was, and guessed it might
+be the pre-horn window instead. Checking rather than answering produced the
+full picture, and the constant offset is what made it checkable at all: the
+tail is **exactly 145 s on every match**, at durations from 1,342 s to
+3,359 s. A constant is a definition, not data.
+
+| source |                         first sample |               last sample |
+| ------ | -----------------------------------: | ------------------------: |
+| STRATZ | **−89 s** (pre-horn strategy window) | exactly `durationSeconds` |
+| ours   |                   **0 s** (the horn) |   `durationSeconds + 145` |
+
+**The tail is genuinely post-game**, and the decisive check was direct rather
+than arithmetic: at t = 600 our hero sits at (127.97, 186.38) and STRATZ's at
+(128, 186) — the same moment. At t = 745 (600 + 145) ours is somewhere else.
+The clocks are aligned; the 145 s is at the end. So the guess was wrong about
+the tail — and right that something was happening before the horn, at the
+other end and with the opposite sign: **STRATZ carries 89 s we do not.**
+
+`pnpm replay:compare -- --aligned` trims both sources to `[0, durationSeconds]`
+so span differences can be told apart from real disagreement:
+
+|                    | as delivered |   aligned |
+| ------------------ | -----------: | --------: |
+| rotation identical |          854 |   **868** |
+| rotation flips     |           73 |        70 |
+| dead-map, space    |            — | unchanged |
+| overall flip rate  |        4.66% | **4.58%** |
+
+**The hypothesis this test was built for was mostly wrong, and that is the
+result.** The report first blamed the rotation differences on sampling
+cadence, then — on finding the pre-horn gap — reattributed them to it. The
+measurement says the gap explains **14 of 406** differing rotation runs, 3.4%.
+The original attribution was right for the other 96%. Recorded because
+proposing a cause, testing it, and finding it small is worth more than either
+guess would have been.
+
+Net: both span asymmetries are real and both are nearly irrelevant to
+findings. Neither is a reason to trim the tail or to chase the missing
+pre-horn seconds.
 
 ## Non-goals / future
 

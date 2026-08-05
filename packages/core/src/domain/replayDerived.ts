@@ -77,17 +77,25 @@ export interface MapReplayDerivedInput {
  * one — an empty array would claim the parser looked and found the hero
  * nowhere, which is a different (and false) statement.
  *
- * **Samples past `durationSeconds` are kept, not trimmed** — and this is the
- * one place the two sources are genuinely distinguishable, so it is stated
- * rather than hidden. A `.dem` carries a post-game tail (measured on match
- * 8845485881: positions to 2918 s against a reported duration of 2773 s — the
- * ~145 s tail SPEC-0033 already characterised), while vendor playback stops at
- * the horn. Trimming would make the sources look identical by destroying data
- * we actually have, which is the wrong direction: the shipped finders all
- * bound their scans by a death time or by `durationSeconds`, so the tail
- * reaches none of them today, and whether it ever changes a finding is a
- * question for the SPEC-0037 §E comparison to MEASURE rather than for this
- * mapper to pre-empt.
+ * **The two sources do not cover the same clock, at either end** (measured
+ * corpus-wide, SPEC-0037 §E):
+ *
+ * | source | first sample | last sample |
+ * | ------ | ------------ | ----------- |
+ * | STRATZ | −89 s (pre-horn strategy window) | exactly `durationSeconds` |
+ * | ours   | 0 s (the horn)                   | `durationSeconds + 145` |
+ *
+ * The tail is a constant 145 s across every match, at durations from 1,342 s
+ * to 3,359 s — a constant is a definition, not data. It is genuinely
+ * post-game: at t = 600 both sources put the same hero within 0.4 grid units
+ * of each other, so the clocks are aligned and the extra seconds are at the
+ * end.
+ *
+ * **Nothing is trimmed here.** Making two sources look identical by
+ * destroying data one of them has is the wrong direction, and §E measured the
+ * cost of leaving it: trimming both to the shared span moves the overall
+ * finding-flip rate from 4.66% to 4.58%. Both asymmetries are real and both
+ * are nearly irrelevant to findings.
  */
 export function mapReplayDerived(input: MapReplayDerivedInput): MatchPlayback {
   const byHero = new Map<number, PositionSample[]>();

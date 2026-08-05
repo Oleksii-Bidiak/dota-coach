@@ -46,6 +46,41 @@ if (env.DATABASE_URL === undefined) {
 const DETECTORS = ["dead-map", "rotation", "space"] as const;
 type Detector = (typeof DETECTORS)[number];
 
+/**
+ * `--aligned` trims BOTH sources to the span they share, `[0, duration]`.
+ *
+ * The two sources do not cover the same clock: STRATZ runs from **−89 s**
+ * (the pre-horn strategy window) to exactly `durationSeconds`, while ours runs
+ * from **0** to `durationSeconds + 145` (a constant post-game tail). So a
+ * disagreement can mean either "the sources describe the game differently" or
+ * merely "one of them was looking at seconds the other never had".
+ *
+ * Running both ways separates those. It exists because the founder asked what
+ * the tail actually was, and checking rather than answering turned up the
+ * pre-horn gap at the other end — which is the real cause of the rotation
+ * differences this report first attributed to sampling cadence.
+ */
+const aligned = process.argv.includes("--aligned");
+
+function clampToSharedSpan(playback: MatchPlayback): MatchPlayback {
+  if (!aligned) return playback;
+  return {
+    ...playback,
+    players: playback.players.map((player) =>
+      player.positions === undefined
+        ? player
+        : {
+            ...player,
+            positions: player.positions.filter(
+              (sample) =>
+                sample.timeSeconds >= 0 &&
+                sample.timeSeconds <= playback.durationSeconds,
+            ),
+          },
+    ),
+  };
+}
+
 /** How many worked examples to print per detector before summarising. */
 const EXAMPLES_PER_DETECTOR = 3;
 
@@ -142,6 +177,14 @@ try {
     `Matches carrying BOTH vendor playback and our own parse: **${rows.length}**. ` +
       `0 vendor calls.\n`,
   );
+  console.log(
+    aligned
+      ? "Mode: **--aligned** — both sources trimmed to `[0, durationSeconds]`, " +
+          "the span they share. Differences that survive are about the GAME.\n"
+      : "Mode: **as delivered** — each source over its own span " +
+          "(STRATZ −89…duration, ours 0…duration+145). Run with `--aligned` " +
+          "to separate span differences from real disagreement.\n",
+  );
 
   const tallies = new Map<Detector, Tally>(
     DETECTORS.map((name) => [name, emptyTally()]),
@@ -158,8 +201,10 @@ try {
     let replayPlayback: MatchPlayback;
     try {
       match = mapStratzMatch(row.match);
-      vendorPlayback = mapStratzPlayback(row.playback);
-      replayPlayback = readDerivedPlayback(row.derived, match);
+      vendorPlayback = clampToSharedSpan(mapStratzPlayback(row.playback));
+      replayPlayback = clampToSharedSpan(
+        readDerivedPlayback(row.derived, match),
+      );
     } catch {
       // Counted, never dropped silently: a match this tool could not read is
       // a hole in the denominator and must be visible in the report.
