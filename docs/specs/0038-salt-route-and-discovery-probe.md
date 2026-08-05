@@ -791,6 +791,9 @@ answer came back 6/6 on the first honest attempt.
 No acquisition loop, no derived-output table, no drain wiring, no detector —
 all of that is SPEC-0037's, and it resumes the moment this probe reports.
 Multi-account GC pools (OpenDota's design) — not needed at operator scale and
-not designed here. Replacing OpenDota for public-cohort discovery — fenced by
+not designed here, but **recorded as a named scaling option with a trigger**
+(founder, 2026-08-05) rather than dismissed: see `docs/BACKLOG.md` P2. The
+reason it is not designed here is that this probe measured capability, not
+throughput, and deliberately never measured the account's ceiling. Replacing OpenDota for public-cohort discovery — fenced by
 B-H3: if no rank proxy exists, `/publicMatches` stays by construction, and a
 future session must not read this probe as licence to drop it.

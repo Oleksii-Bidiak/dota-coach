@@ -68,15 +68,19 @@ pass.
       authority).
 - [ ] **DECISION ×5 — SPEC-0038 (the salt-route probe)**, added 2026-08-04.
       **(a)** GC-account isolation: same IP/machine as the gaming account? The
-      exposure here is **association**, not throughput. **(b) NOW LIVE — the
-      GO happened, A3 came back 6/6 on 2026-08-05.** Q3's answer has been
-      amended in the spec (the premise «`POST /request` is the only route» was
-      wrong), but **adoption is his call and is not assumed**. The stated
-      default the probe recommends: OpenDota stays primary everywhere it works
-      (2 calls, no account risk), the GC is used **only** for matches OpenDota
-      reports as `has_gcdata: false` and therefore cannot serve at all. The
-      thing being spent is a bannable Steam account, not a quota — which is the
-      whole reason this is a decision and not an implementation detail.
+      exposure here is **association**, not throughput. **(b) ANSWERED
+      2026-08-05: the two-source default is ADOPTED** («гаразд, нехай поки
+      буде так, як ти кажеш»). OpenDota stays primary everywhere it works
+      (2 calls, no account risk); the GC is used **only** for matches it
+      reports as `has_gcdata: false` and therefore cannot serve at all.
+      Recorded with the reasoning, because the reasoning is the load-bearing
+      part: OpenDota is not, and never was, our parser — in the replay path it
+      mints the salt and nothing else, since we already assemble the CDN URL
+      ourselves. So no amount of parser maturity displaces it; only the GC
+      does. Keeping it is not a crutch but redundancy — dropping a free,
+      zero-risk fallback to depend solely on a bannable account would trade a
+      recoverable failure for an unrecoverable one (ADR-0013's dual track,
+      applied to acquisition).
       **(c)** A replay term for the SPEC-0036 capacity formula — the probe
       proves sufficiency at operator scale (~12/day) and deliberately NOT at
       70-account scale (~180/day). **(d) After Stage B0: recompute
@@ -378,6 +382,36 @@ startable only once the answers are recorded in SPEC-0034 as
       `bin/salt.exe` unless `cmd/salt/main.go` changed, and after any rebuild
       warm it once with `echo '{}' | ./bin/salt.exe` (0 calls) or Smart App
       Control will block the first execution mid-run.
+- [ ] **[option, not scheduled] Multi-account GC pool — how we would scale
+      replay throughput if one account is not enough** (founder, 2026-08-05:
+      "запиши у можливий план"). Recorded because the honest state is that
+      **we do not know how many replays we can pull**: `steamgc` is capped at
+      12/day, and that 12 is **insurance, not a measurement** — our number,
+      not Valve's, chosen above the probe's need and far below the folklore
+      100/day, with the ceiling deliberately never measured because the price
+      of measuring it is the asset itself.
+      **Do not build this before the two numbers that decide it exist:**
+      (1) measured wall-clock to download + parse one match, and (2) real
+      matches/day across entitled accounts. Today's arithmetic points at the
+      laptop, not the account: ~180 matches/day at 70 subscribers is ~10 GB/day
+      of download and 180–360 MB/day of derived rows against a **20 GB total**
+      budget that also holds the backups ⚠ Q4 named as the real consumer. A
+      pool solves a bottleneck we have not shown we have.
+      **The cheap move that comes first, and is not the same thing as probing
+      the ceiling:** ratchet the cap upward with observed need — 12 → 20 → 30 —
+      stopping at the first refusal or throttle. That approaches demand and
+      retreats on a signal; a ceiling probe _seeks_ the limit and pays for
+      finding it. Only if a single account is provably the binding constraint
+      does the pool question open.
+      **If it ever opens, it is an ADR, not a backlog line** (ADR-0006's
+      Redis-trigger precedent): it is hard to reverse, Valve acts on patterns
+      rather than accounts, association with the founder's own account is a
+      live exposure (founder-queue item (a)), and it sits in tension with the
+      M3 custom-game laboratory, which needs Valve's goodwill. Fair play is
+      NOT the objection — everything here stays post-match.
+      **And it scales quantity, while the thesis is quality:** more accounts
+      buy more of the same replays. Differentiation comes from what one replay
+      yields — SPEC-0037 §E/§F and the 🔴 tier (creep waves, camps, fog).
 - [ ] **Production `services/replay-parser` service — SPEC-0037 APPROVED
       2026-08-04, amended 2026-08-05, UNBLOCKED** (all four ⚠ questions
       answered in-chat; answers recorded inline in the spec). Nothing of it is
