@@ -397,6 +397,26 @@ startable only once the answers are recorded in SPEC-0034 as
       `bin/salt.exe` unless `cmd/salt/main.go` changed, and after any rebuild
       warm it once with `echo '{}' | ./bin/salt.exe` (0 calls) or Smart App
       Control will block the first execution mid-run.
+- [ ] **[candidate, needs a spec] Learn the player from what the OPPONENTS
+      did** (founder, 2026-08-05). His framing: if the enemy played well,
+      that skill is teachable material — the data is public and anyone can
+      watch that game.
+      **Not blocked, and partly already built**: analysis already spans all
+      ten players (`MatchPlayback.players` is the whole payload; detectors
+      read `enemyHeroIds` and the resolved `laneOpponent`), and the `high-mmr`
+      etalon cohort exists precisely as "how stronger players play it"
+      (SPEC-0004). Fair play is green — finished match, public data.
+      **What is actually new** is narrower and worth a spec of its own: today
+      the enemy appears as a COMPARISON (their CS, their hero), never as a
+      CAUSE the player could have read. Tier-3 makes the causal version
+      reachable — the enemy support's ward placement, the rotation that was
+      visible before it landed — which is exactly a §1 mechanism source, the
+      thing the coaching-rate floor is short of.
+      **The one constraint to settle in that spec, and it is not privacy of
+      the match:** a per-match observation about an opponent is one thing; a
+      persistent COACHING PROFILE of a named person who never signed up is
+      another product with another legal shape. The line belongs in the spec,
+      before the first detector, not after.
 - [ ] **[option, not scheduled] Multi-account GC pool — how we would scale
       replay throughput if one account is not enough** (founder, 2026-08-05:
       "запиши у можливий план"). Recorded because the honest state is that
