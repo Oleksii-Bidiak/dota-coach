@@ -101,6 +101,21 @@ const envSchema = z.object({
    */
   CAPTURE_DAILY_CALL_CAP: z.coerce.number().int().positive().default(1500),
   /**
+   * Disk ceiling for ALL DotaCoach data (SPEC-0037 ⚠ Q4), against the
+   * founder's 80 GB machine. A replay acquisition run refuses BEFORE
+   * downloading anything when this is exceeded, names what ate the space, and
+   * exits non-zero.
+   *
+   * This is the only lever, and there is deliberately no per-run override: a
+   * silent overrun on the disk that holds the corpus is the exact failure mode
+   * the SPEC-0036 refusal precedent was written against.
+   *
+   * What it protects against is NOT the replays — a `.dem` is transient and
+   * peaks at ~155 MB. It is `backups/`, where `pnpm db:backup` writes a full
+   * dump every time and nothing prunes them.
+   */
+  DOTACOACH_DATA_BUDGET_GB: z.coerce.number().positive().default(20),
+  /**
    * LLM narrative provider (ADR-0002). "none" = deterministic template
    * narrative only. "local" = OpenAI-compatible server (LM Studio/Ollama).
    * The anthropic adapter is deferred until there is API budget (SPEC-0001).

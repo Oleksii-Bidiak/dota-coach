@@ -279,9 +279,23 @@ falls out nearly free:
 - [ ] (Q2) The measured per-match derived size is stated in the report. If it
       exceeds 3 MB/match the Q4 retention numbers are re-derived before the
       table ships.
-- [ ] (Q4) Given the DotaCoach data budget is exceeded, then the run refuses
+- [x] (Q4) Given the DotaCoach data budget is exceeded, then the run refuses
       BEFORE downloading anything, names the consumer that broke it, and exits
       non-zero — pinned; the env cap is the only lever, no per-run override.
+      _[2026-08-05: built BEFORE the acquisition loop deliberately — the brake
+      goes in before the engine, so there is never a version in which
+      downloads exist and the refusal does not. "Before downloading anything"
+      is therefore structural rather than a promise about call order.
+      `DOTACOACH_DATA_BUDGET_GB` defaults to 20. Verified live at
+      `DOTACOACH_DATA_BUDGET_GB=0.1`: the refusal fired ahead of the
+      not-implemented message, named `data/` with its remedy, and exited 1.
+      Real usage today is 249 MB — data/ 116, postgres 76, backups/ 58.
+      Boundary pinned both ways: exactly at the cap is NOT exceeded, one byte
+      over is._
+      _A dry run REPORTS the budget instead of refusing, which is a
+      conservative default the spec left open: a dry run downloads nothing, so
+      nothing is protected by refusing, while "you are over budget and here is
+      what ate the disk" is precisely what a dry run exists to say.]_
 - [ ] (Q4) `pnpm db:backup` prunes to the N most recent dumps and prints what
       it removed — pinned by a test over a fake backups directory.
 - [x] Fair-play: no HTTP route can trigger acquisition — grep-pinned, the way

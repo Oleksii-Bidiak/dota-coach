@@ -1,5 +1,15 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import {
+  assessDataBudget,
+  DataBudgetExceededError,
+  formatBytes,
+  GIGABYTE,
+  guardDataBudget,
+} from "../corpus/dataBudget";
+import { measureDataUsage } from "../corpus/measureDataUsage";
 import { accountCohort } from "../corpus/ingest";
 import {
   planReplayAcquisition,
@@ -65,17 +75,7 @@ if (
   fail("Usage: pnpm replay:acquire -- --account <steam32> [--dry-run]");
 }
 
-if (values["dry-run"] !== true) {
-  // Refusing beats pretending. The acquisition loop (request → download →
-  // parse → delete) is the next step of SPEC-0037; shipping a command that
-  // silently did nothing without --dry-run would be worse than one that says
-  // what it cannot do yet.
-  fail(
-    "Only --dry-run is implemented so far (SPEC-0037 §A, first acceptance " +
-      "criterion). The acquisition loop lands next; re-run with --dry-run to " +
-      "see the plan.",
-  );
-}
+const dryRun = values["dry-run"] === true;
 
 loadEnvFiles();
 const env = loadEnv();
@@ -83,8 +83,29 @@ if (env.DATABASE_URL === undefined) {
   fail("DATABASE_URL is not set — candidates come from the corpus tables");
 }
 
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const db = createDb(env.DATABASE_URL!);
 try {
+  const usage = assessDataBudget(
+    env.DOTACOACH_DATA_BUDGET_GB * GIGABYTE,
+    await measureDataUsage(db, { repoRoot }),
+  );
+
+  if (!dryRun) {
+    // The order is the contract: the disk gate comes BEFORE anything that
+    // could download, and it is the first thing a real run meets. A dry run
+    // reaches neither — it only reports, see `printBudget`.
+    guardDataBudget(usage);
+    // Refusing beats pretending. The acquisition loop (request → download →
+    // parse → delete) is the next step of SPEC-0037; shipping a command that
+    // silently did nothing without --dry-run would be worse than one that says
+    // what it cannot do yet.
+    fail(
+      "Only --dry-run is implemented so far (SPEC-0037 §A). The acquisition " +
+        "loop lands next; re-run with --dry-run to see the plan.",
+    );
+  }
+
   const cohorts = isEntitledRun
     ? replayAcquisitionCohorts(
         await createPostgresEntitlementStore(db).list(),
@@ -97,8 +118,32 @@ try {
     { cohorts },
   );
   print(plan);
+  printBudget(usage);
+} catch (error) {
+  if (error instanceof DataBudgetExceededError) fail(error.message);
+  throw error;
 } finally {
   await db.$client.end();
+}
+
+/**
+ * A dry run REPORTS the budget where a real run would refuse. Deliberate: the
+ * whole job of a dry run is to say what would happen, and "you are over
+ * budget, here is what ate the disk" is the single most useful thing it can
+ * say. Refusing to print it would hide the diagnosis at the moment it is most
+ * needed.
+ */
+function printBudget(usage: ReturnType<typeof assessDataBudget>): void {
+  log(
+    `\ndisk: ${formatBytes(usage.usedBytes)} of ${formatBytes(usage.capBytes)} used` +
+      (usage.exceeded ? " — OVER BUDGET, a real run would refuse" : ""),
+  );
+  for (const consumer of usage.consumers) {
+    log(`  ${consumer.name.padEnd(20)} ${formatBytes(consumer.bytes)}`);
+  }
+  if (usage.exceeded && usage.worst !== undefined) {
+    log(`  ⚠ ${usage.worst.name}: ${usage.worst.remedy}`);
+  }
 }
 
 function print(plan: ReplayAcquisitionPlan): void {
