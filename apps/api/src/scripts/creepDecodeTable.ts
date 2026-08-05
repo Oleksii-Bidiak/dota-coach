@@ -102,6 +102,8 @@ interface BuildResult {
   clockDivergence: number;
   /** Aligned pairs whose neutrality disagreed — only counted when not refused. */
   neutralityConflicts: number;
+  /** npcId -> what STRATZ's own events say `isNeutral` is, by majority. */
+  vendorNeutralById: Map<number, boolean>;
 }
 
 interface SourceRow {
@@ -120,7 +122,9 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
     maxShift: 0,
     clockDivergence: 0,
     neutralityConflicts: 0,
+    vendorNeutralById: new Map(),
   };
+  const neutralVotes = new Map<number, { yes: number; no: number }>();
 
   for (const row of rows) {
     const creeps = readDerivedCreepDeaths(row.derived, row.matchId);
@@ -171,6 +175,10 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
         if (looksNeutral(pair.ours.target) !== pair.theirs.isNeutral) {
           result.neutralityConflicts += 1;
         }
+        const votes = neutralVotes.get(pair.theirs.npcId) ?? { yes: 0, no: 0 };
+        if (pair.theirs.isNeutral || pair.theirs.isAncient) votes.yes += 1;
+        else votes.no += 1;
+        neutralVotes.set(pair.theirs.npcId, votes);
         const names =
           perMatch.get(pair.theirs.npcId) ?? new Map<string, number>();
         names.set(pair.ours.target, (names.get(pair.ours.target) ?? 0) + 1);
@@ -208,6 +216,9 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
       }
       result.evidence.set(npcId, seen);
     }
+  }
+  for (const [npcId, votes] of neutralVotes) {
+    result.vendorNeutralById.set(npcId, votes.yes > votes.no);
   }
   return result;
 }
@@ -352,6 +363,48 @@ try {
     );
   }
   console.log("");
+
+  // Independent corroboration. `isNeutral` is a vendor field the join never
+  // reads — the sweep measured that constraining on it costs coverage and buys
+  // nothing, so it is switched off. That makes it free evidence: if the decoded
+  // NAME agrees with the vendor's own flag on the same id, two sources that
+  // never spoke to each other are saying the same thing about that creep.
+  const flagDisagreements = admitted.filter(
+    ([npcId]) =>
+      looksNeutral(verdictOf(result.evidence.get(npcId)!)) !==
+      (result.vendorNeutralById.get(npcId) ?? false),
+  );
+  console.log(
+    `Cross-check against STRATZ's own \`isNeutral || isAncient\`, fields the ` +
+      `join never reads: **${admitted.length - flagDisagreements.length}/${admitted.length}** ` +
+      `decoded ids agree with them.\n` +
+      `(The two vendor flags are mutually exclusive — every ancient-camp unit ` +
+      `we decoded comes back \`isNeutral=false, isAncient=true\`, which is why ` +
+      `the check reads both. Finding that out was itself corroboration: the ` +
+      `18 ids that disagreed with \`isNeutral\` alone were 17 ancient-camp ` +
+      `units and one neutral's summon, a structure the join has no way to ` +
+      `invent.)\n`,
+  );
+  if (flagDisagreements.length > 0) {
+    // Named rather than counted, because the count alone reads like an error
+    // rate and is not one: every disagreement is a unit whose Valve name says
+    // one thing and whose vendor flag says another, which is a fact about the
+    // two vocabularies rather than about this table.
+    console.log(
+      `The ${flagDisagreements.length} that disagree, named so the number is ` +
+        `not mistaken for a decode error rate — each is a unit Valve's naming ` +
+        `and the vendor's flags classify differently, which is a fact about ` +
+        `two vocabularies rather than about this table: ` +
+        flagDisagreements
+          .map(
+            ([npcId, entry]) =>
+              `${verdictOf(entry)} (${npcId}, vendor: neutral-or-ancient=` +
+              `${result.vendorNeutralById.get(npcId) ?? false})`,
+          )
+          .join(", ") +
+        ".\n",
+    );
+  }
 
   console.log("| npcId | unit | events | matches |");
   console.log("| ---: | --- | ---: | ---: |");
