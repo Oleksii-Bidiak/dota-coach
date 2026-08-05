@@ -1,0 +1,167 @@
+package parse
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/dotabuff/manta"
+	"github.com/dotabuff/manta/dota"
+)
+
+// The interned name table combat log entries index into. Entry names arrive as
+// uint32 indices, not strings — resolving them is what DumpCombatLog measured
+// before this file existed.
+const combatLogNames = "CombatLogNames"
+
+// CreepDeath is one non-hero, non-building unit death credited to a hero —
+// the last-hit/deny stream, which is what STRATZ serves as `csEvents`.
+//
+// SPEC-0037 §F prescribes joining these to `csEvents` by (time, position,
+// owner). That key is IMPOSSIBLE on current builds: `location_x`/`location_y`
+// are 0.0 on every combat log entry (measured 2026-08-05, commit 241f89a). The
+// fields here are therefore the candidates for the key that replaces it, and
+// which of them survive into the stored payload is decided by the join
+// measurement, not by this struct.
+type CreepDeath struct {
+	// The combat log's own `timestamp`, minus the horn — match clock if that
+	// timestamp is server time. (`timestamp_raw` is not carried: measured
+	// identical to `timestamp` on all 1,527 entries of match 8926607048.)
+	TimeSeconds float64 `json:"timeSeconds"`
+	// The extractor's clock at the moment the entry arrived — the same
+	// pause-corrected formula the position samples use. Carried NEXT TO
+	// TimeSeconds rather than instead of it because which of the two is the
+	// match clock is a measurement: if the log timestamp were already
+	// pause-corrected game time, subtracting the horn would be wrong, and only
+	// comparing them says so.
+	ClockSeconds int `json:"clockSeconds"`
+	// Valve's own unit key, e.g. `npc_dota_creep_badguys_melee` — the decode
+	// target §F exists for.
+	Target string `json:"target"`
+	// Resolved from the replay itself (see heroIDByName), never from an
+	// external table. 0 when the attacker name matched no hero in this match,
+	// which Extract reports rather than hides.
+	AttackerHeroID     int32 `json:"attackerHeroId"`
+	AttackerIsIllusion bool  `json:"attackerIsIllusion"`
+	// Attacker and target shared a team. Measured to be the single most
+	// important field here: STRATZ's `csEvents` exclude denies, and leaving ours
+	// in shifts every later event of that hero by one, which turned 2 npcIds
+	// self-contradictory. Excluding them: 62 unanimous / 0 contradicted.
+	IsDeny bool `json:"isDeny"`
+	// The combat log's `value`, under the wire's own name. NOT gold — see
+	// DerivedCreepDeath in packages/core for the measurement that refused it.
+	Value uint32 `json:"value"`
+	// The attacker's running last-hit counter at this entry. Not a join field:
+	// it is the completeness check, since the final value per hero must equal
+	// the number of events we extracted for that hero.
+	LastHits        uint32 `json:"lastHits"`
+	EventLocation   uint32 `json:"eventLocation"`
+	NeutralCampType uint32 `json:"neutralCampType"`
+
+	// The log's spelling of the attacker, kept only long enough to resolve the
+	// heroId at flush time.
+	attacker string
+}
+
+// creepCollector buffers hero-credited unit deaths during the parse and
+// resolves the attacker's heroId once the parse is over.
+//
+// Buffered rather than emitted inline because the resolution needs a map that
+// is only complete at the end: a death can be logged before PlayerResource has
+// told us which hero entity belongs to which slot. Cost is bounded — ~2,600
+// entries on a 30-minute match.
+type creepCollector struct {
+	parser *manta.Parser
+	clock  *extractor
+	deaths []CreepDeath
+}
+
+func (c *creepCollector) register() {
+	c.parser.Callbacks.OnCMsgDOTACombatLogEntry(
+		func(m *dota.CMsgDOTACombatLogEntry) error {
+			if m.GetType() != dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH {
+				return nil
+			}
+			// A hero killing a non-hero, non-building unit. Illusions are KEPT
+			// and flagged: an illusion's last hit credits its owner in Dota, so
+			// dropping them here would undercount before anything measured
+			// whether STRATZ counts them.
+			if m.GetIsTargetHero() || m.GetIsTargetBuilding() || !m.GetIsAttackerHero() {
+				return nil
+			}
+			c.deaths = append(c.deaths, CreepDeath{
+				TimeSeconds:        float64(m.GetTimestamp()) - c.clock.startTime,
+				ClockSeconds:       c.clock.matchClock(),
+				Target:             c.name(m.GetTargetName()),
+				AttackerIsIllusion: m.GetIsAttackerIllusion(),
+				IsDeny:             m.GetAttackerTeam() == m.GetTargetTeam(),
+				Value:              m.GetValue(),
+				LastHits:           m.GetLastHits(),
+				EventLocation:      m.GetEventLocation(),
+				NeutralCampType:    m.GetNeutralCampType(),
+				attacker:           c.name(m.GetAttackerName()),
+			})
+			return nil
+		})
+}
+
+func (c *creepCollector) name(index uint32) string {
+	if s, ok := c.parser.LookupStringByIndex(combatLogNames, int32(index)); ok {
+		return s
+	}
+	return fmt.Sprintf("<unresolved %d>", index)
+}
+
+// flush resolves attacker heroIds and emits the buffered deaths in log order.
+// Returns how many attackers did not resolve — reported by the caller rather
+// than swallowed, since an unresolved attacker means events attributed to hero
+// 0, which no consumer downstream could distinguish from a real gap.
+func (c *creepCollector) flush(
+	byName map[string]int32,
+	emit func(CreepDeath) error,
+) (int, error) {
+	unresolved := 0
+	for _, death := range c.deaths {
+		death.AttackerHeroID = byName[normalizeUnitName(death.attacker)]
+		if death.AttackerHeroID == 0 {
+			unresolved++
+		}
+		if err := emit(death); err != nil {
+			return unresolved, err
+		}
+	}
+	return unresolved, nil
+}
+
+// heroIDByName maps the combat log's hero unit names onto the heroIds
+// PlayerResource reported, using nothing but this replay: entity class
+// `CDOTA_Unit_Hero_DoomBringer` and log name `npc_dota_hero_doom_bringer` are
+// two spellings of one Valve unit key, so both normalize to `doombringer`.
+//
+// Deriving the map instead of shipping a hero table is the point — §F's whole
+// claim is that the decode comes from Valve's own data, and a hero table
+// bought elsewhere would put an unverified source back in the middle of it.
+func heroIDByName(classes [playerSlots]string, ids [playerSlots]int32) map[string]int32 {
+	byName := make(map[string]int32, playerSlots)
+	for p := 0; p < playerSlots; p++ {
+		if classes[p] == "" || ids[p] <= 0 {
+			continue
+		}
+		byName[normalizeUnitName(classes[p])] = ids[p]
+	}
+	return byName
+}
+
+// normalizeUnitName reduces either spelling of a unit key to its bare letters
+// and digits: the two differ by a prefix, by case and by underscores, and by
+// nothing else.
+func normalizeUnitName(name string) string {
+	name = strings.TrimPrefix(name, "CDOTA_Unit_Hero_")
+	name = strings.TrimPrefix(name, "npc_dota_hero_")
+	var b strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}

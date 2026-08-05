@@ -178,6 +178,33 @@ Measured ≈56 MB compressed / ≈92 MB unpacked per ~30-minute match, ~100× th
 4. Never store a `.dem` in Postgres, and never treat one as cache. ADR-0006's
    store-once-immutable rule applies to what we DERIVE, not to the replay.
 
+_[implemented as: the parser is spawned through **`go run ./cmd/replay-parser`**,
+not as a built binary. Windows 11 **Smart App Control is in enforcement** on the
+operator machine (`VerifiedAndReputablePolicyState = 1`) and refuses every
+freshly built executable of this repo — 13 CodeIntegrity 3077 blocks in one
+afternoon, on both drives, unaffected by renaming (same hash) or by waiting six
+minutes. Signing does not fix it: `go.exe` and the older `salt.exe` are
+themselves unsigned and run, so SAC is judging reputation, and its policy is
+Microsoft's own with no room for our signer. `go run` is not blocked, and costs
+**0.23 s** per match against a 56 MB download. Taken over turning SAC off
+because that switch is ONE-WAY — off is permanent short of reinstalling Windows
+— and a 0.23 s tax is not worth a machine's protection. A container was
+considered and deferred to the deploy, where it earns its place on Linux and SAC
+does not exist.]_
+
+_[implemented as: `putDerived` is **last-write-wins**, and `hasDerived` counts a
+match as parsed only when its row carries every stream today's parser extracts
+(a `creepDeaths` key). Both reverse decisions this spec recorded earlier, and
+the reason is that §F falsified their premise: "re-parsing cannot happen anyway,
+because the `.dem` is gone by then" stopped being true the moment §F
+re-downloaded the corpus. Without the second change the 149 rows banked by the
+positions-only parser would count as done and the decode table could never be
+built from the very matches whose replays are still alive. ADR-0006's
+store-once rule is about VENDOR payloads, which are immutable facts; a derived
+row is a function of a replay and our parser, and it re-derives when the parser
+does. Overwriting happens only after a parse succeeds, so a failed
+re-acquisition leaves the older row intact.]_
+
 > **⚠ Q2 — what is the derived artifact, and where does it live?**
 > _[founder 2026-08-04: **the table** — «потрібно вже потроху будувати якісну
 > архітектуру додатків… плацдарм для деплою і альфа-тесту».]_
@@ -257,6 +284,16 @@ falls out nearly free:
   window, so the table is built on a handful of matches, not the 145-match
   playback corpus. Ids absent from those matches stay banned. The table states
   its own coverage.
+
+_[implemented as: the join key is **(owner, order)**, not (time, position,
+owner). Position does not exist — `location_x`/`location_y` are 0.0 on every
+combat log entry of current builds — and the (time, owner, gold) fallback the
+acquisition notes proposed is dead too: the log's `value` equals STRATZ's gold
+on 1.1% of aligned events. What both sources DO share is the server's event
+ORDER per hero, so the two streams are aligned by sequence
+(Needleman-Wunsch over |Δt|) instead of matched inside a time window. The
+unanimity rule is unchanged — see the pre-flight report for the numbers, and
+for why making the join exact was the alternative to weakening the rule.]_
 
 ## Acceptance criteria (testable)
 
@@ -738,6 +775,78 @@ guess would have been.
 Net: both span asymmetries are real and both are nearly irrelevant to
 findings. Neither is a reason to trim the tail or to chase the missing
 pre-horn seconds.
+
+## Pre-flight report — §F, the join method (2026-08-05)
+
+Run BEFORE re-downloading the corpus, on the one replay deliberately kept on
+disk (`dev-8926607048`), because the download costs ~8 GB and an hour and there
+would be nothing left to ask the question of afterwards.
+`pnpm probe:creep-join`, **0 vendor calls**.
+
+**The extraction.** 1,527 hero-credited unit deaths against STRATZ's 1,466
+`csEvents`. Attacker heroIds are resolved from the replay ALONE: the entity
+class `CDOTA_Unit_Hero_DoomBringer` and the log name `npc_dota_hero_doom_bringer`
+are two spellings of one Valve unit key, so both normalise to `doombringer` and
+no hero table from anywhere else enters the decode. All ten heroes resolved; the
+parser refuses the match outright if any attacker does not, on the same
+reasoning as the §D refusal.
+
+**Two prescribed keys, both refuted by measurement:**
+
+| key                                                   | verdict                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| (time, position, owner) — §F as written               | impossible: `location_x/y` are 0.0 on every entry                                                                                                                                                                                                            |
+| (time, owner, gold) — the acquisition notes' fallback | refuted: the log's `value` equals the vendor's gold on **1.1%** of 1,415 aligned pairs, ranges 4–111 on the same unit whose vendor bounty is a steady 38, and so is not a bounty at all. It keeps the wire's name `value`, and nothing may read it as money. |
+
+**The rejected method, with its numbers** — a ±N s window around (time, owner):
+
+|  ±s | unique | duplicates agreeing | ambiguous | unmatched |
+| --: | -----: | ------------------: | --------: | --------: |
+|   1 |    671 |                 215 |       524 |        56 |
+|   2 |    423 |                 192 |       833 |        18 |
+|   3 |    285 |                 166 |       999 |        16 |
+
+A third of the events are ambiguous at any tolerance, because two creeps dying
+to one hero inside one second is ordinary Dota, not an edge case. Under that
+join §F's unanimity rule **rejects its own best evidence**: npcId 10 arrives
+184/186 `badguys_melee` and is thrown out, while a singleton id sails through.
+
+**The method that shipped: per-hero alignment by ORDER.** Both streams are the
+same server's events for the same hero, so they share an ordering — the thing a
+time window discards. Needleman-Wunsch over |Δt|, gap cost 2 s, pairs beyond 5 s
+refused:
+
+| our stream          |           aligned | mean \|Δt\| | max \|Δt\| | ids contradicted |
+| ------------------- | ----------------: | ----------: | ---------: | ---------------: |
+| as extracted        | 1447/1466 (98.7%) |      0.53 s |     2.00 s |                2 |
+| **denies excluded** | 1446/1466 (98.6%) |      0.53 s | **1.07 s** |            **0** |
+
+**STRATZ does not count denies, and that is the finding, not a filter chosen to
+flatter the number.** It was predicted from arithmetic before it was tested:
+ours 1,527 − 81 denies ≈ their 1,466. A deny sits in our stream where theirs has
+nothing, so everything after it shifts by one — which is exactly the shape of
+the two contradictions the first run left (an id that is 295/300 one creep, with
+three of the OTHER team's creep mixed in). Excluding denies removes both, and
+max |Δt| halving is independent evidence that the alignment got tighter rather
+than more permissive.
+
+Result: **62 unanimous / 0 contradicted** npcIds on one match — 10 =
+`creep_badguys_melee`, 13 = `creep_goodguys_melee`, 55 = `badguys_siege`,
+133 = `roshan`, 110/111 = observer/sentry wards. §F's unanimity rule is applied
+verbatim; the join was made exact rather than the rule made lenient.
+
+**Completeness, checked against Valve's own counter.** Each entry carries the
+attacker's running `last_hits`, so the final value per hero is the game's own
+answer to "how many did we miss": 0 on six heroes of ten, and 15 events short
+across all ten (~1%), the largest gap being 9 on 452. Stated rather than
+explained — the residue is small, real, and not yet attributed.
+
+**The clock.** The log's timestamp is server time; subtracting the horn puts the
+first last-hit at 0:29.8, the first creep clash. It agrees with the extractor's
+own pause-corrected clock to under 1 s on all 1,527 entries. Both are carried
+into the derived row (`timeSeconds`, `clockSeconds`) precisely because that
+agreement has only been shown on a match with no pause; the corpus run measures
+whether they ever diverge, and one of the two is dropped when it does not.
 
 ## Non-goals / future
 

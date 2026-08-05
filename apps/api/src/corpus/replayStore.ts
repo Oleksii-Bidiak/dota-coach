@@ -39,8 +39,13 @@ export interface ReplayStore {
    */
   listCandidates(cohort: string, sinceEpochSeconds: number): Promise<number[]>;
   /**
-   * Of `matchIds`, the ones already parsed. Existence only — never pulls the
-   * ~1–2 MB jsonb to answer "have it?".
+   * Of `matchIds`, the ones already parsed **by a parser that extracted
+   * everything today's one does**. Existence only — never pulls the ~500 kB
+   * jsonb to answer "have it?".
+   *
+   * The qualifier is load-bearing since SPEC-0037 §F: a row holding only
+   * positions is not done, and counting it as done would quietly retire the
+   * matches whose replays are still downloadable.
    */
   hasDerived(matchIds: number[]): Promise<Set<number>>;
   /**
@@ -51,8 +56,11 @@ export interface ReplayStore {
    */
   lastAttempts(matchIds: number[]): Promise<Map<number, ReplayAttemptStatus>>;
   /**
-   * First write wins, ever — a parse is immutable (ADR-0006). Re-parsing the
-   * same match cannot happen anyway, because the `.dem` is gone by then.
+   * Last write wins. This said "first write wins, ever — re-parsing cannot
+   * happen anyway, because the `.dem` is gone by then" until SPEC-0037 §F
+   * re-downloaded the corpus to teach the parser creep deaths. A derived row is
+   * a function of a replay and our parser, so it re-derives when the parser
+   * does; ADR-0006's store-once rule is about vendor payloads, which are facts.
    */
   putDerived(matchId: number, raw: unknown): Promise<void>;
   /**
@@ -98,7 +106,7 @@ export function createMemoryReplayStore(
     attempts,
 
     putDerived(matchId, raw) {
-      if (!derived.has(matchId)) derived.set(matchId, raw);
+      derived.set(matchId, raw);
       return Promise.resolve();
     },
 
@@ -134,7 +142,14 @@ export function createMemoryReplayStore(
     },
 
     hasDerived(matchIds) {
-      return Promise.resolve(new Set(matchIds.filter((id) => derived.has(id))));
+      // Mirrors the Postgres predicate, including its creep-deaths clause —
+      // a memory adapter that answered a different question would let a test
+      // pass on behaviour the real store does not have.
+      const complete = (raw: unknown): boolean =>
+        typeof raw === "object" && raw !== null && "creepDeaths" in raw;
+      return Promise.resolve(
+        new Set(matchIds.filter((id) => complete(derived.get(id)))),
+      );
     },
 
     lastAttempts(matchIds) {

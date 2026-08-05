@@ -74,7 +74,7 @@ describe("planReplayAcquisition", () => {
       candidate(101, 10),
       candidate(102, 5),
     ]);
-    await store.putDerived(101, { positions: [] });
+    await store.putDerived(101, { positions: [], creepDeaths: [] });
 
     const plan = await planReplayAcquisition(
       { replays: store, now: () => NOW_MS },
@@ -87,6 +87,22 @@ describe("planReplayAcquisition", () => {
       permanentlyLost: 0,
       queue: [102],
     });
+  });
+
+  it("re-queues a match parsed before the parser learned creep deaths", async () => {
+    // The behaviour SPEC-0037 §F depends on. 149 matches were banked by a
+    // parser that emitted positions only; if those counted as done, the decode
+    // table could never be built from them — and their replays expire inside
+    // 57 days, so "later" is not available.
+    const store = createMemoryReplayStore([candidate(101, 10)]);
+    await store.putDerived(101, { positions: [] });
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [COHORT] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({ alreadyParsed: 0, queue: [101] });
   });
 
   it("counts an expired match as permanent loss and never queues it again", async () => {

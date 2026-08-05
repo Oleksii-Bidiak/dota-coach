@@ -57,6 +57,7 @@ type extractor struct {
 
 	heroID        [playerSlots]int32
 	selectedIndex [playerSlots]int32 // entity index of m_hSelectedHero; -1 until known
+	heroClass     [playerSlots]string
 	track         [playerSlots]heroTrack
 
 	// Cached gamerules state — the clock inputs. Gamerules updates are no
@@ -77,20 +78,32 @@ type extractor struct {
 	fallbackSamples int
 }
 
-// Extract streams the replay and calls emit once per ALIVE hero per integer
-// second of match clock (0:00 = the horn, matching STRATZ playback time).
-// Samples arrive in ascending time order; within one second, in player-slot
-// order. Dead heroes emit nothing — mirroring STRATZ's pause-on-death, which
-// is what the diff's dead-window rule (SPEC-0033 Stage 1.4) leans on.
-func Extract(r io.Reader, emit func(Sample) error) error {
+// Extract streams the replay and calls emitSample once per ALIVE hero per
+// integer second of match clock (0:00 = the horn, matching STRATZ playback
+// time). Samples arrive in ascending time order; within one second, in
+// player-slot order. Dead heroes emit nothing — mirroring STRATZ's
+// pause-on-death, which is what the diff's dead-window rule (SPEC-0033
+// Stage 1.4) leans on.
+//
+// emitCreepDeath receives the hero-credited unit deaths of the same match,
+// after the samples, in combat-log order. Both streams come out of ONE manta
+// pass on purpose: a second pass would double a per-match cost the acquisition
+// loop pays 149 times.
+func Extract(
+	r io.Reader,
+	emitSample func(Sample) error,
+	emitCreepDeath func(CreepDeath) error,
+) error {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return fmt.Errorf("manta: %w", err)
 	}
-	x := &extractor{parser: parser, emit: emit, lastEmitted: -1}
+	x := &extractor{parser: parser, emit: emitSample, lastEmitted: -1}
 	for i := range x.selectedIndex {
 		x.selectedIndex[i] = -1
 	}
+	creeps := &creepCollector{parser: parser, clock: x}
+	creeps.register()
 	parser.OnEntity(x.onEntity)
 	if err := parser.Start(); err != nil {
 		return err
@@ -107,6 +120,19 @@ func Extract(r io.Reader, emit func(Sample) error) error {
 				"with illusions and clones, so the attribution cannot be trusted",
 			x.fallbackSamples,
 		)
+	}
+	unresolved, err := creeps.flush(
+		heroIDByName(x.heroClass, x.heroID), emitCreepDeath)
+	if err != nil {
+		return err
+	}
+	if unresolved > 0 {
+		// Same posture as the §D refusal above: an event credited to hero 0 is
+		// a wrong attribution nothing downstream can catch, and the decode
+		// table §F builds from these would inherit it.
+		return fmt.Errorf(
+			"refusing to emit: %d creep death(s) name an attacker that matched "+
+				"no hero of this match", unresolved)
 	}
 	return nil
 }
@@ -158,6 +184,10 @@ func (x *extractor) onHero(e *manta.Entity) {
 	if p < 0 {
 		return
 	}
+	// Recorded before the position check, which returns early on updates that
+	// carry no cell: the class name is what ties this slot's heroId to the name
+	// the combat log spells its kills with (heroIDByName).
+	x.heroClass[p] = e.GetClassName()
 	cellX, okX := getUint(e, "CBodyComponent.m_cellX")
 	cellY, okY := getUint(e, "CBodyComponent.m_cellY")
 	if !okX || !okY {
@@ -198,6 +228,18 @@ func (x *extractor) slotFor(e *manta.Entity) int {
 	return -1
 }
 
+// matchClock is the current second of MATCH clock (0:00 = the horn), the one
+// definition both emitted streams use. Game time freezes during a pause while
+// NetTick keeps running: subtract accumulated paused ticks, and inside a live
+// pause pin the clock to the tick the pause began on.
+func (x *extractor) matchClock() int {
+	effectiveTicks := int64(x.parser.NetTick) - x.pausedTicks
+	if x.paused {
+		effectiveTicks = x.pauseStartTick - x.pausedTicks
+	}
+	return int(math.Floor(float64(effectiveTicks)/ticksPerSecond - x.startTime))
+}
+
 func (x *extractor) maybeEmit() error {
 	if x.startTime <= 0 {
 		// Pre-horn samples are dropped. The reason first written here — "STRATZ
@@ -212,20 +254,13 @@ func (x *extractor) maybeEmit() error {
 		// was a decision with a wrong fact behind it.
 		return nil
 	}
-	// Game time freezes during a pause while NetTick keeps running:
-	// subtract accumulated paused ticks, and inside a live pause pin the
-	// clock to the tick the pause began on.
-	effectiveTicks := int64(x.parser.NetTick) - x.pausedTicks
-	if x.paused {
-		effectiveTicks = x.pauseStartTick - x.pausedTicks
-	}
 	// Second s is emitted the moment the clock crosses s — START-of-second
 	// sampling. Measured on the probe match against mid-second (s+0.5):
 	// start-of-second P50 0.81 / agreement 95.57%, mid-second P50 1.26 /
 	// 94.65%, and the offset sweep turned asymmetric — STRATZ captures its
 	// sample near the START of the labeled second, so this convention is
 	// the measured match, not a guess.
-	target := int(math.Floor(float64(effectiveTicks)/ticksPerSecond - x.startTime))
+	target := x.matchClock()
 	for x.lastEmitted < target {
 		x.lastEmitted++
 		for p := 0; p < playerSlots; p++ {

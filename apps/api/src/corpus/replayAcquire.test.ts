@@ -23,6 +23,14 @@ const candidate = (matchId: number, ageDays = 5) => ({
 });
 
 const SALTED: ReplayFacts = { salt: 111, cluster: 274, hasGcData: true };
+
+/**
+ * A complete parse — both streams the parser emits since SPEC-0037 §F. Empty
+ * arrays, but PRESENT: the store's definition of "already parsed" is that the
+ * row carries everything today's parser extracts, so a positions-only payload
+ * is deliberately not one (see "re-queues a match parsed before creep deaths").
+ */
+const PARSED = { positions: [], creepDeaths: [] };
 const UNSALTED: ReplayFacts = { hasGcData: false };
 
 interface Overrides {
@@ -58,9 +66,7 @@ function makeDeps(
       ),
     },
     parser: {
-      parse: vi.fn(
-        overrides.parse ?? (() => Promise.resolve({ positions: [] })),
-      ),
+      parse: vi.fn(overrides.parse ?? (() => Promise.resolve(PARSED))),
     },
     files,
     budget: { consume: vi.fn(overrides.consume ?? (() => Promise.resolve())) },
@@ -84,7 +90,7 @@ describe("acquireReplays", () => {
       expired: 0,
       failed: 0,
     });
-    expect(store.derived.get(101)).toEqual({ positions: [] });
+    expect(store.derived.get(101)).toEqual(PARSED);
     expect(removed).toEqual(["/tmp/101.dem"]);
   });
 
@@ -172,7 +178,7 @@ describe("acquireReplays", () => {
 
   it("skips a match that is already parsed without spending a call", async () => {
     const store = createMemoryReplayStore([candidate(101)]);
-    await store.putDerived(101, { positions: [] });
+    await store.putDerived(101, PARSED);
     const { deps } = makeDeps(store);
 
     const summary = await acquireReplays(deps, { cohorts: [COHORT] });
@@ -254,7 +260,10 @@ describe("acquireReplays — vendor rate limiting", () => {
     // The run this loop exists for is hours long and unattended. A crash would
     // replace the only record of what was parsed and what was permanently lost
     // with a stack trace, and the operator would not know where to resume.
-    const store = createMemoryReplayStore([candidate(101, 9), candidate(102, 8)]);
+    const store = createMemoryReplayStore([
+      candidate(101, 9),
+      candidate(102, 8),
+    ]);
     let seen = 0;
     const { deps } = makeDeps(store, {
       facts: () => {

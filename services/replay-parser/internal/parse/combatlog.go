@@ -9,11 +9,6 @@ import (
 	"github.com/dotabuff/manta/dota"
 )
 
-// The interned name table combat log entries index into. Entry names arrive as
-// uint32 indices, not strings — resolving them is the whole reason this dump
-// exists rather than a guess about field types.
-const combatLogNames = "CombatLogNames"
-
 // DumpCombatLog prints what the combat log actually carries in THIS replay: a
 // census by entry type, and a sample of DEATH entries with names resolved.
 //

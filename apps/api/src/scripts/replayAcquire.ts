@@ -144,16 +144,12 @@ async function run(
   replays: ReturnType<typeof createPostgresReplayStore>,
   cohorts: string[],
 ): Promise<ReplayAcquisitionSummary> {
-  const binary = join(
-    repoRoot,
-    "services/replay-parser/bin",
-    `replay-parser${process.platform === "win32" ? ".exe" : ""}`,
-  );
-  if (!existsSync(binary)) {
-    fail(
-      `replay-parser binary not found at ${binary}\n` +
-        "build it first:  cd services/replay-parser && go build -o bin/replay-parser ./cmd/replay-parser",
-    );
+  // The parser is invoked through `go run` rather than as a built binary —
+  // see createGoReplayParser for the Smart App Control measurement behind that.
+  // So what has to exist is the module, and `go` on PATH.
+  const parserModule = join(repoRoot, "services/replay-parser");
+  if (!existsSync(join(parserModule, "go.mod"))) {
+    fail(`replay-parser module not found at ${parserModule}`);
   }
   const replayDir = join(repoRoot, "data/replays");
   mkdirSync(replayDir, { recursive: true });
@@ -163,7 +159,7 @@ async function run(
       replays,
       salts: createOpenDotaClient(),
       downloader: createHttpReplayDownloader(),
-      parser: createGoReplayParser(binary, (dem) => `${dem}.jsonl`),
+      parser: createGoReplayParser(parserModule, (dem) => `${dem}.jsonl`),
       files: {
         pathFor: (matchId) => join(replayDir, `${matchId}.dem.bz2`),
         remove: (path) => rm(path, { force: true }),

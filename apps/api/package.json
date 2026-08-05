@@ -31,6 +31,7 @@
     "refetch:v2": "tsx src/scripts/refetchCorpusV2.ts",
     "probe:valve-feed": "tsx src/scripts/probeValveFeed.ts",
     "probe:npcid": "tsx src/scripts/npcIdProbe.ts",
+    "probe:creep-join": "tsx src/scripts/creepJoinProbe.ts",
     "probe:call-mix": "tsx src/scripts/callMixProbe.ts",
     "probe:gc-salt": "tsx src/scripts/gcSaltProbe.ts",
     "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",

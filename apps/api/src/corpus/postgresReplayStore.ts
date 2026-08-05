@@ -42,7 +42,19 @@ export function createPostgresReplayStore(
       const rows = await db
         .select({ matchId: matchReplayDerived.matchId })
         .from(matchReplayDerived)
-        .where(inArray(matchReplayDerived.matchId, matchIds));
+        .where(
+          and(
+            inArray(matchReplayDerived.matchId, matchIds),
+            // "Parsed" means parsed by a parser that produced everything today's
+            // one does. The 149 rows banked before SPEC-0037 §F carry positions
+            // and no creep deaths, and treating them as done would make the
+            // decode table impossible to build on the very corpus it needs —
+            // while their replays are still inside the retention window.
+            // The key check, not a version column, because it says the true
+            // thing directly; the next stream added will extend this predicate.
+            sql`${matchReplayDerived.raw} ? 'creepDeaths'`,
+          ),
+        );
       return new Set(rows.map((row) => row.matchId));
     },
 
@@ -66,7 +78,17 @@ export function createPostgresReplayStore(
       await db
         .insert(matchReplayDerived)
         .values({ matchId, raw })
-        .onConflictDoNothing();
+        // Last write wins, changed from first-write-wins by SPEC-0037 §F. The
+        // old rule rested on "re-parsing cannot happen anyway, the .dem is gone
+        // by then", which §F made false by re-downloading. ADR-0006's
+        // store-once rule governs VENDOR payloads, which are immutable facts;
+        // this row is a function of a replay and OUR parser, and the parser
+        // improved. Overwriting only ever happens after a parse succeeded, so a
+        // failed re-acquisition leaves the older row intact.
+        .onConflictDoUpdate({
+          target: matchReplayDerived.matchId,
+          set: { raw },
+        });
     },
 
     async getDerived(matchId) {

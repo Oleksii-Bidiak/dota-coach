@@ -24,9 +24,43 @@ export interface DerivedPositionSample {
   y: number;
 }
 
+/**
+ * One hero-credited unit death from the replay's combat log (SPEC-0037 §F).
+ *
+ * `target` is Valve's own unit key (`npc_dota_creep_badguys_melee`) — the thing
+ * STRATZ's `csEvents.npcId` is an opaque int for, and the reason §F can decode
+ * that int at all.
+ *
+ * **`value` is deliberately NOT called gold.** The spec assumed it was, and the
+ * §F pre-flight measured otherwise: on 1,415 aligned events it equals STRATZ's
+ * gold 1.1% of the time, and it varies from 4 to 111 on the SAME unit whose
+ * vendor bounty is a steady 38. Whatever it is, it is not a bounty, so it keeps
+ * the wire's own name and no consumer may read it as money.
+ */
+export interface DerivedCreepDeath {
+  /** Match clock, 0:00 = the horn — the same convention as the samples above. */
+  timeSeconds: number;
+  target: string;
+  attackerHeroId: number;
+  attackerIsIllusion: boolean;
+  /** True when attacker and target shared a team: a deny. */
+  isDeny: boolean;
+  value: number;
+  /** Valve's running last-hit counter for the attacker at this event. */
+  lastHits: number;
+  eventLocation: number;
+  neutralCampType: number;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
+  /**
+   * Absent on rows written before SPEC-0037 §F taught the parser the combat
+   * log. Optional rather than defaulted to `[]`: an empty array would claim the
+   * parser looked and found no creep died, which is false and unfalsifiable.
+   */
+  creepDeaths?: DerivedCreepDeath[];
 }
 
 /**
