@@ -1,0 +1,72 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+/**
+ * SPEC-0037 §A and §Fair-play: **no HTTP route may trigger replay
+ * acquisition.** This is the closest the project has come to the fair-play
+ * line, and the boundary is a grep pin for the same reason
+ * `packages/dota-client` is pinned out of `apps/web` — a rule that lives only
+ * in a document is a rule that gets refactored away by someone who never read
+ * it.
+ *
+ * Two independent reasons, so removing either one does not make this optional:
+ *
+ * 1. **Cost.** One acquisition is a ~56 MB download plus a third-party queue
+ *    wait. On a request path that is a denial-of-wallet vector against a free
+ *    service we do not own.
+ * 2. **Fair play.** A user-triggered download would still be post-match and
+ *    still legal, but it is the seam through which a future «parse my live
+ *    game» feature would arrive. The operator CLI has no such seam: there is
+ *    nobody to serve in real time.
+ *
+ * The check is on IMPORTS rather than on calls, deliberately. A route that
+ * cannot name the module cannot reach it, however the call is spelled.
+ */
+const FORBIDDEN_IN_ROUTES = [
+  "corpus/replayAcquire",
+  "corpus/replayStore",
+  "corpus/postgresReplayStore",
+  "scripts/replayAcquire",
+];
+
+const routeDir = resolve(process.cwd(), "src/routes");
+
+function routeSources(): { file: string; source: string }[] {
+  return readdirSync(routeDir)
+    .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
+    .map((file) => ({
+      file,
+      source: readFileSync(resolve(routeDir, file), "utf8"),
+    }));
+}
+
+describe("the replay-acquisition boundary", () => {
+  it("is not importable from any HTTP route", () => {
+    const offenders = routeSources().flatMap(({ file, source }) =>
+      FORBIDDEN_IN_ROUTES.filter((module) => source.includes(module)).map(
+        (module) => `${file} imports ${module}`,
+      ),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("is not reachable through the app or server entry points either", () => {
+    // Routes are where a handler would be written, but the wiring files are
+    // where a background task would be started — SPEC-0036's drain is
+    // triggered from exactly there, so this is not a hypothetical shape.
+    for (const entry of ["src/app.ts", "src/server.ts"]) {
+      const source = readFileSync(resolve(process.cwd(), entry), "utf8");
+      for (const module of FORBIDDEN_IN_ROUTES) {
+        expect(`${entry}: ${source.includes(module)}`).toBe(`${entry}: false`);
+      }
+    }
+  });
+
+  it("reads route files at all — a pin over an empty list proves nothing", () => {
+    // Without this, renaming the directory would turn both assertions above
+    // into vacuous truths and the boundary would be unguarded and green.
+    expect(routeSources().length).toBeGreaterThan(5);
+  });
+});

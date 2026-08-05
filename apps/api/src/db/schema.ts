@@ -44,6 +44,61 @@ export const matchPlayback = pgTable("match_playback", {
 });
 
 /**
+ * Derived output of our own `.dem` parse (SPEC-0037 ⚠ Q2). Deliberately the
+ * same shape as `match_playback` — a row means the match has been parsed, and
+ * the `.dem` it came from is already deleted (§C: transient by construction,
+ * never stored, never cached). Store-once immutable like every ADR-0006 cache.
+ *
+ * The parallel to `match_playback` is the point rather than a coincidence: both
+ * are mapped at the edge into the SAME `packages/core` domain types, so a
+ * detector cannot tell which source it read. That is what makes the parser a
+ * replacement for playback rather than a parallel universe, and what makes the
+ * §E fire-rate comparison meaningful.
+ *
+ * Keyed by match only (ten players' public game, no personal-data column), so
+ * the GDPR deletion manifest is untouched — same reasoning as `match_playback`.
+ */
+export const matchReplayDerived = pgTable("match_replay_derived", {
+  matchId: bigint("match_id", { mode: "number" }).primaryKey(),
+  raw: jsonb("raw").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
+ * How a match's last replay-acquisition attempt ended (SPEC-0037 §A).
+ *
+ * Separate from `match_replay_derived` for the same reason
+ * `playback_capture_attempts` is separate from `match_playback`: absence of a
+ * derived row is what keeps a match a candidate, so an outcome marker cannot
+ * live there without ending the retry.
+ *
+ * `status` is the run summary's vocabulary:
+ * - `expired` — the CDN answered 502. **Terminal.** The file is gone forever
+ *   and cannot be re-requested, so re-asking would spend calls on a certainty.
+ * - `no-salt` — neither OpenDota nor the GC would mint one. Retryable: the
+ *   OpenDota queue may simply not have reached it yet.
+ * - `failed` — downloaded but the parse threw. Retryable, and the `.dem` was
+ *   still deleted (§C).
+ *
+ * Keyed by match only, like its two neighbours, for the same GDPR reason.
+ */
+export const replayAcquisitionAttempts = pgTable(
+  "replay_acquisition_attempts",
+  {
+    matchId: bigint("match_id", { mode: "number" }).primaryKey(),
+    /** "expired" | "no-salt" | "failed" — closed set, see the table comment. */
+    status: text("status").notNull(),
+    /** Free-text detail for the operator summary; never parsed by code. */
+    detail: text("detail"),
+    lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+);
+
+/**
  * When a match last answered with EMPTY playback (SPEC-0036 §c.5). Deliberately
  * NOT a row in `match_playback`: absence there is what keeps a match a retry
  * candidate, and writing a marker into it would end the retry forever.

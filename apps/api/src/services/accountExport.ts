@@ -72,6 +72,14 @@ export const EXPORT_EXCLUDED = [
   // "This match id answered empty on this date" (SPEC-0036). Keyed by match,
   // about our vendor rather than about a person — same call as match_playback.
   "playback_capture_attempts",
+  // Our own parse of one public game's replay (SPEC-0037). Same problem as
+  // match_playback and a strictly larger one: it is positions-over-time for
+  // all ten players at a FINER cadence than STRATZ serves, and the nine others
+  // did not consent to being exported.
+  "match_replay_derived",
+  // "This match's replay was already 502 on this date" (SPEC-0037).
+  // Operational, keyed by match, no subject.
+  "replay_acquisition_attempts",
   // A nonce string Steam chose plus when we saw it. No account, by design.
   "openid_nonces",
   // Live single-use sign-in codes. Exporting one would export a credential.

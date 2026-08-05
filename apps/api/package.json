@@ -16,6 +16,7 @@
     "corpus:ingest": "tsx src/scripts/corpusIngest.ts",
     "corpus:stats": "tsx src/scripts/corpusStats.ts",
     "playback:capture": "tsx src/scripts/playbackCapture.ts",
+    "replay:acquire": "tsx src/scripts/replayAcquire.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",

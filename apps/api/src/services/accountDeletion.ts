@@ -88,6 +88,13 @@ export const RETAINED_TABLES = [
   // "This match id answered empty on this date" (SPEC-0036) — a fact about a
   // public match and our vendor, keyed the same way, about nobody.
   "playback_capture_attempts",
+  // Our own parse of one public game's replay (SPEC-0037), keyed by match and
+  // carrying all ten players — the same call as `match_playback`, for the same
+  // reason: erasing it would destroy nine other people's data.
+  "match_replay_derived",
+  // "This match's replay was already 502 on this date" (SPEC-0037). A fact
+  // about a public match and Valve's CDN, about nobody.
+  "replay_acquisition_attempts",
   "benchmarks",
   "vendor_call_counters",
 ] as const;

@@ -20,6 +20,7 @@
     "corpus:ingest": "pnpm --filter @dotacoach/api corpus:ingest",
     "corpus:stats": "pnpm --filter @dotacoach/api corpus:stats",
     "playback:capture": "pnpm --filter @dotacoach/api playback:capture",
+    "replay:acquire": "pnpm --filter @dotacoach/api replay:acquire",
     "db:migrate": "pnpm --filter @dotacoach/api db:migrate",
     "db:studio": "pnpm --filter @dotacoach/api db:studio",
     "db:backup": "node scripts/db-backup.mjs",

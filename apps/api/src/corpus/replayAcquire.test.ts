@@ -1,0 +1,202 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import type { CaptureEntitlement } from "../entitlements/entitlementStore";
+import { HIGH_MMR_COHORT } from "./highMmrIngest";
+import {
+  planReplayAcquisition,
+  replayAcquisitionCohorts,
+  REPLAY_WINDOW_DAYS,
+} from "./replayAcquire";
+import { createMemoryReplayStore } from "./replayStore";
+
+const NOW_MS = 1_753_800_000_000; // fixed clock — the window edge is relative
+const NOW_S = NOW_MS / 1000;
+const DAY_S = 24 * 60 * 60;
+
+const COHORT = "account:42";
+
+function candidate(matchId: number, ageDays: number, cohort = COHORT) {
+  return { matchId, cohort, startEpochSeconds: NOW_S - ageDays * DAY_S };
+}
+
+function entitlement(
+  steamAccountId: number,
+  plan: CaptureEntitlement["plan"],
+  lastDrainedAt: Date | null,
+): CaptureEntitlement {
+  return {
+    steamAccountId,
+    plan,
+    activeUntil: new Date(NOW_MS + DAY_S * 1000),
+    grantedAt: new Date(NOW_MS),
+    updatedAt: new Date(NOW_MS),
+    lastDrainedAt,
+  };
+}
+
+describe("planReplayAcquisition", () => {
+  it("queues the oldest match first — the one about to 502", async () => {
+    const store = createMemoryReplayStore([
+      candidate(103, 3),
+      candidate(101, 40),
+      candidate(102, 20),
+    ]);
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [COHORT] },
+    );
+
+    expect(plan.cohorts[0]?.queue).toEqual([101, 102, 103]);
+    expect(plan.queued).toBe(3);
+  });
+
+  it("drops matches past the retention window", async () => {
+    const store = createMemoryReplayStore([
+      candidate(101, REPLAY_WINDOW_DAYS + 1),
+      candidate(102, REPLAY_WINDOW_DAYS - 1),
+    ]);
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [COHORT] },
+    );
+
+    expect(plan.cohorts[0]?.candidates).toBe(1);
+    expect(plan.cohorts[0]?.queue).toEqual([102]);
+  });
+
+  it("skips a match that is already parsed, without counting it as lost", async () => {
+    const store = createMemoryReplayStore([
+      candidate(101, 10),
+      candidate(102, 5),
+    ]);
+    store.derived.add(101);
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [COHORT] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({
+      candidates: 2,
+      alreadyParsed: 1,
+      permanentlyLost: 0,
+      queue: [102],
+    });
+  });
+
+  it("counts an expired match as permanent loss and never queues it again", async () => {
+    const store = createMemoryReplayStore([
+      candidate(101, 50),
+      candidate(102, 5),
+    ]);
+    store.attempts.set(101, "expired");
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [COHORT] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({
+      permanentlyLost: 1,
+      alreadyParsed: 0,
+      queue: [102],
+    });
+  });
+
+  it("keeps a non-terminal attempt queued, and says it is a retry", async () => {
+    // no-salt means the OpenDota queue had not reached it yet — the file may
+    // well still be there, so giving up on it would lose a live replay.
+    const store = createMemoryReplayStore([
+      candidate(101, 10),
+      candidate(102, 5),
+    ]);
+    store.attempts.set(101, "no-salt");
+    store.attempts.set(102, "failed");
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [COHORT] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({
+      retrying: 2,
+      permanentlyLost: 0,
+      queue: [101, 102],
+    });
+  });
+
+  it("walks every requested cohort and totals what it would acquire", async () => {
+    const other = "account:7";
+    const store = createMemoryReplayStore([
+      candidate(101, 10),
+      candidate(201, 10, other),
+      candidate(202, 3, other),
+    ]);
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [other, COHORT] },
+    );
+
+    expect(plan.cohorts.map((cohort) => cohort.cohort)).toEqual([
+      other,
+      COHORT,
+    ]);
+    expect(plan.queued).toBe(3);
+  });
+});
+
+describe("replayAcquisitionCohorts", () => {
+  it("puts paying accounts first and the etalon last", () => {
+    const cohorts = replayAcquisitionCohorts(
+      [
+        entitlement(1, "comp", null),
+        entitlement(2, "pro", new Date(NOW_MS - 1000)),
+      ],
+      NOW_MS,
+    );
+
+    expect(cohorts).toEqual(["account:2", "account:1", HIGH_MMR_COHORT]);
+  });
+
+  it("leaves an expired entitlement out entirely", () => {
+    const expired = entitlement(3, "pro", null);
+    expired.activeUntil = new Date(NOW_MS - 1);
+
+    expect(replayAcquisitionCohorts([expired], NOW_MS)).toEqual([
+      HIGH_MMR_COHORT,
+    ]);
+  });
+
+  it("still walks the etalon when nobody is entitled", () => {
+    expect(replayAcquisitionCohorts([], NOW_MS)).toEqual([HIGH_MMR_COHORT]);
+  });
+});
+
+/**
+ * The acceptance criterion says the dry run makes ZERO vendor calls. Asserting
+ * that by counting calls would only prove it for the paths a test happens to
+ * walk; asserting it structurally proves it for every path, including ones
+ * nobody has written yet.
+ *
+ * The planning module depends on a storage port and nothing else. A port that
+ * cannot reach a vendor cannot spend one — so the thing to pin is the import
+ * list, the same way `packages/dota-client` is pinned out of `apps/web`.
+ */
+describe("the acquisition planner's dependencies", () => {
+  it("imports no vendor client, so zero calls is structural", () => {
+    const source = readFileSync(
+      resolve(process.cwd(), "src/corpus/replayAcquire.ts"),
+      "utf8",
+    );
+
+    expect(source).not.toMatch(/@dotacoach\/dota-client/);
+    expect(source).not.toMatch(/from "\.\/run"/);
+    expect(source).not.toMatch(/meteredFetch/);
+  });
+});

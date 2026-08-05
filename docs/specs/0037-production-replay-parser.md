@@ -108,6 +108,28 @@ message type, pinned by `internal/fairplay/allowlist_test.go` in `go test`.
 decided here. Manual (⚠ Q1) already governs the whole command, and a credential
 prompt makes that structural rather than a policy anyone has to remember.
 
+_[implemented as: the retention window is `REPLAY_WINDOW_DAYS = 57` — the
+GENEROUS end of the measured (14, 57). The spec left the candidate filter
+open, and the conservative reading is that the authority on whether a replay
+exists is the CDN's own 502, not our filter: a dead match costs one refused
+download, recorded `expired` and never retried, while a filter set too tight
+would silently drop matches that were still there. Same class as
+`PLAYBACK_WINDOW_DAYS` — a measured vendor property, commented with its
+measurement.]_
+
+_[implemented as: `replay:acquire` does NOT ingest first, unlike
+`playback:capture --entitled` which does. Forced by this spec's own first
+acceptance criterion — `--dry-run` across entitled accounts is impossible if
+the run must spend calls to discover its plan — and it matches the RUNBOOK
+order, where `corpus:ingest` is already its own step.]_
+
+_[implemented as: two tables, mirroring the playback pair.
+`match_replay_derived` (a row ⇒ parsed) and `replay_acquisition_attempts`
+(last outcome; `expired` terminal, `no-salt`/`failed` retryable). Both are
+keyed by match and were added to the GDPR **retained** and **export-excluded**
+manifests — the manifest tests failed on the day the tables appeared, which is
+the only reason the decision was made deliberately rather than by omission.]_
+
 ### B. ⚠ Cadence — the first founder question
 
 ADR-0016: «the operator cadence must get FASTER, not slower». The window is
@@ -224,8 +246,16 @@ falls out nearly free:
 
 ## Acceptance criteria (testable)
 
-- [ ] `pnpm replay:acquire -- --dry-run` selects oldest-first across entitled
+- [x] `pnpm replay:acquire -- --dry-run` selects oldest-first across entitled
       accounts, prints the plan, and makes **0 vendor calls**.
+      _[2026-08-05: zero calls is pinned STRUCTURALLY rather than by counting —
+      the planner imports no vendor client, so no path it can take, including
+      ones nobody has written yet, is able to spend one. Live against the dev
+      corpus: 149 in-window matches for the founder's cohort, oldest first,
+      cross-checked against `corpus:stats`'s 155 over its 3-days-wider window.
+      `--entitled` currently resolves to the etalon alone because no
+      `capture_entitlements` row is active in dev; drain order and etalon-last
+      are covered by unit tests instead.]_
 - [ ] Given a match already parsed, when the run selects, then it is skipped
       with no vendor call — pinned by an integration test.
 - [ ] Given a download returning 502, then the match is recorded `expired`,
@@ -254,8 +284,16 @@ falls out nearly free:
       non-zero — pinned; the env cap is the only lever, no per-run override.
 - [ ] (Q4) `pnpm db:backup` prunes to the N most recent dumps and prints what
       it removed — pinned by a test over a fake backups directory.
-- [ ] Fair-play: no HTTP route can trigger acquisition — grep-pinned, the way
+- [x] Fair-play: no HTTP route can trigger acquisition — grep-pinned, the way
       `packages/dota-client` is pinned out of `apps/web`.
+      _[2026-08-05: `routes/replayAcquisitionBoundary.test.ts` pins IMPORTS
+      rather than calls — a route that cannot name the module cannot reach it
+      however the call is spelled — and covers `app.ts`/`server.ts` too, since
+      that is where SPEC-0036's drain is started from, so a background task is
+      not a hypothetical shape. Mutation-checked by importing the planner into
+      `routes/players.ts`: the pin failed, naming the file and the module. A
+      third assertion fails if the route list is ever empty, so renaming the
+      directory cannot turn the guard into a vacuous green.]_
 - [ ] The RUNBOOK §1c procedure exists, in Ukrainian, and states the weekly
       floor as a calendar duty rather than a backlog item.
 - [ ] Coaching-rate stated in the Done entry. Expected **unchanged**: this
