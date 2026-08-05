@@ -388,33 +388,36 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
-- [ ] **▶ RESUME HERE — SPEC-0037, the acquisition loop.** The first slice
-      landed 2026-08-05 (`0d57377`): `pnpm replay:acquire -- --dry-run` plans
-      oldest-first across entitled accounts with 0 vendor calls, the two
-      tables exist and are migrated, and the fair-play import pin is green and
-      mutation-checked. **Next is the loop itself** — request → poll →
-      download → parse → **delete in a `finally`** — against the ACs in order:
-      already-parsed skipped with no vendor call, a 502 recorded `expired` and
-      never retried, a thrown parse still deleting the `.dem`, every call
-      through `callBudget.consume()` with a per-vendor cap. Salt order is
-      fixed: OpenDota first, the GC only for `has_gcdata: false`.
-      A run without `--dry-run` currently refuses with an explanation — that
-      refusal is the thing the next commit replaces.
-      The probe that blocked all of this is finished: SPEC-0038 Stage A3 came
-      back **PASS 6/6 on 2026-08-05**, and SPEC-0037 was amended in the same
-      commit (§A salt acquisition, §Data & dependencies, ⚠ Q3).
-      What the probe changed about the design: salt acquisition is now **two
-      sources in a fixed order** — OpenDota first everywhere it works (2 calls,
-      no account risk), the GC **only** for matches still reporting
-      `has_gcdata: false`, which OpenDota cannot serve at all. `cmd/salt`
-      already mints those; the run shells out to it the way `gcSaltProbe.ts`
-      does, credentials on stdin only.
-      **Founder decision still open before the GC leg ships:** adopting that
-      default is his call, not the probe's — see the founder queue.
-      Operational rules that cost a run each to learn: do not rebuild
-      `bin/salt.exe` unless `cmd/salt/main.go` changed, and after any rebuild
-      warm it once with `echo '{}' | ./bin/salt.exe` (0 calls) or Smart App
-      Control will block the first execution mid-run.
+- [ ] **▶ RESUME HERE — SPEC-0037 §F, and the decision standing in front of it.**
+      **11 of 14 acceptance criteria are done** (2026-08-05, one session): the
+      acquisition loop runs end to end, **149 matches banked with 0 expired and
+      0 parse failures**, §D and §E are measured and reported, and the core
+      mapping means a detector cannot tell the two sources apart.
+      **§F is blocked on a founder decision, not on missing knowledge.** The
+      combat log was read rather than assumed (`--dump-combatlog`, commit
+      `241f89a`) and it settled two things: the legacy `dota_combatlog` game
+      event is dead on current builds — the live channel is
+      `CMsgDOTACombatLogEntry`, with names as indices into the
+      `CombatLogNames` string table — and **`location_x`/`location_y` are 0.0
+      on every entry**, so the join key §F prescribes, (time, position,
+      owner), is impossible. The available key is **(time, owner, gold)**, and
+      whether it resolves uniquely is the next MEASUREMENT, not an assumption.
+      **What §F costs, and why it buys three things at once:** teach the parser
+      creep deaths, then **re-acquire the replays** — ours are deleted by
+      design, so there is nothing to join against. ~8 GB and about an hour. It
+      closes §F, it closes the §E defect (`findSpaceCreationRuns` fabricating
+      `selfCsCount: 0` — this is option (c) of that founder-queue item), and it
+      opens the 🔴 creep-wave rows.
+      **Time-critical:** replays die inside the (14, 57)-day window and the
+      oldest banked matches sit near the edge. Every week of delay is matches
+      for which §F becomes permanently impossible.
+      `data/replays/dev-8926607048.dem.bz2` is kept ON PURPOSE — creep
+      extraction cannot be written, let alone verified, without one replay on
+      disk.
+      **The smaller unblocked criteria, if the answer is "not yet":** backup
+      pruning (⚠ Q4, self-contained, needs no downloads) and the GC leg for
+      `has_gcdata: false` (SPEC-0038 proved the route; the two-source default
+      is already adopted in the founder queue).
 - [ ] **DECISION — should a GDPR export carry the raw ten-player positional
       trace?** Founder, 2026-08-05: "ну і нехай — я можу завантажити реплей у
       клієнті доти і подивитись будь-кого, навіть його очима". The fact is
