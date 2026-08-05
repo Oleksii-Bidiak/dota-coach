@@ -36,22 +36,73 @@ export interface ReplayParser {
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
  *   its package path against the working directory.
  */
+/**
+ * How many times to launch the parser before giving up on a `.dem`.
+ *
+ * Not tuning: Windows Application Control refuses a freshly linked binary
+ * NON-DETERMINISTICALLY, and on 2026-08-06 it did so six times in a row
+ * mid-run — exit `0xC0000142`, "the process could not start". Each refusal
+ * threw away a fully downloaded replay, which on the operator's link is ten
+ * minutes of transfer, while a second launch of the same command succeeds in
+ * seconds.
+ *
+ * Retrying every failure rather than matching that exit code is deliberate:
+ * the parse is deterministic, so a genuinely broken replay fails again the same
+ * way and costs one extra spawn, whereas a table of Windows status codes is
+ * knowledge this repo has no way to verify.
+ */
+const PARSER_ATTEMPTS = 3;
+
+/**
+ * Runs `attempt` up to `attempts` times, returning the first success and
+ * rethrowing the last failure. Exported for its test: the branch that matters
+ * cannot be reached with a real parser, because it only exists for a failure
+ * the machine produces at random.
+ */
+export async function runWithRetries<T>(
+  attempts: number,
+  attempt: (index: number) => Promise<T>,
+  log: (message: string) => void = () => {},
+): Promise<T> {
+  let last: unknown;
+  for (let index = 1; index <= attempts; index += 1) {
+    try {
+      return await attempt(index);
+    } catch (error) {
+      last = error;
+      if (index < attempts) {
+        log(
+          `parser attempt ${index}/${attempts} failed, retrying: ` +
+            `${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+  }
+  throw last;
+}
+
 export function createGoReplayParser(
   moduleDir: string,
   outPathFor: (demPath: string) => string,
+  log: (message: string) => void = () => {},
 ): ReplayParser {
   return {
     async parse(demPath) {
       const positionsPath = outPathFor(demPath);
       const creepsPath = `${positionsPath}.creeps`;
       try {
-        const markers = await runParser(moduleDir, [
-          demPath,
-          "--out",
-          positionsPath,
-          "--creeps-out",
-          creepsPath,
-        ]);
+        const markers = await runWithRetries(
+          PARSER_ATTEMPTS,
+          () =>
+            runParser(moduleDir, [
+              demPath,
+              "--out",
+              positionsPath,
+              "--creeps-out",
+              creepsPath,
+            ]),
+          log,
+        );
         // Named rather than a bare array so the row can grow the 🔴 streams
         // (creep waves, camps, fog) without a migration reshaping what is
         // already stored.

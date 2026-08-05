@@ -159,7 +159,7 @@ async function run(
       replays,
       salts: createOpenDotaClient(),
       downloader: createHttpReplayDownloader(),
-      parser: createGoReplayParser(parserModule, (dem) => `${dem}.jsonl`),
+      parser: createGoReplayParser(parserModule, (dem) => `${dem}.jsonl`, log),
       files: {
         pathFor: (matchId) => join(replayDir, `${matchId}.dem.bz2`),
         remove: (path) => rm(path, { force: true }),

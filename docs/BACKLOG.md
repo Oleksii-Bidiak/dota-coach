@@ -513,9 +513,25 @@ startable only once the answers are recorded in SPEC-0034 as
       FOREVER. Measured 2026-08-05: **2 already gone, 12 with ≤7 days left,
       8 more with ≤14**, 40 within 28, 87 beyond. Waiting a week costs ~14
       matches permanently.
-      **Cost:** ~147 OpenDota calls, ~8 GB of transfer, hours unattended,
-      sequential by construction. Disk is not the constraint — each `.dem` is
-      deleted after its parse.
+      **Cost, and it depends entirely on the LINK, not on the corpus.**
+      ~147 OpenDota calls and ~9.5 GB of transfer, sequential by construction.
+      Disk is not the constraint — each `.dem` is deleted after its parse.
+      Bandwidth is: at the 100 Mbps the operator pays for, the whole backfill
+      is **~1.5 h and parsing dominates**; on the degraded 1.36 Mbps measured
+      2026-08-06 (heat, per the founder) it is **~24 h**. Check speedtest
+      before starting — that one number moves the answer by 16×.
+      **Parallel downloads do not help — measured, do not retry the idea.**
+      Two concurrent streams gave 0.032 + 0.037 = 0.069 MB/s against 0.11 MB/s
+      for one: the link was already saturated and concurrency only added
+      overhead.
+      **Attempted 2026-08-06 and STOPPED, with two lessons paid for.** Six
+      replays downloaded fully and were all discarded, because Application
+      Control refused the parser launch (`0xC0000142`) and the loop deletes the
+      `.dem` on any parse failure. Fixed by launching the parser up to 3 times
+      (`PARSER_ATTEMPTS`); the deeper question — whether a downloaded `.dem`
+      should SURVIVE a failed parse — is the separate decision below. The
+      stripped rows were restored from the backup surgically (RUNBOOK), so the
+      corpus is whole again and nothing needs redoing.
       **Recipe** (RUNBOOK §«Якщо парсер навчився нового»): drop the
       `creepDeaths`/`creepDeathsUnavailable` keys, keep `positions`, then
       `pnpm replay:acquire -- --account <steam32>`. A failed re-download leaves
@@ -526,6 +542,34 @@ startable only once the answers are recorded in SPEC-0034 as
       dropped). So this is buying OPTIONALITY on perishable data, not a
       feature. That is exactly the ADR-0013 argument for playback capture, and
       it was right then.
+- [ ] **DECISION — should a downloaded `.dem` survive a failed parse?** Today
+      the acquisition loop deletes it in a `finally` whatever happened, and
+      SPEC-0037 §C calls that "the one line this whole storage policy hangs
+      on": a failed parse that leaves a 56 MB file fills the disk in a week.
+      **What changed is the price of a download.** On a healthy link a discarded
+      replay costs 5 seconds; on the degraded one it cost ten minutes, and six
+      of them burned an hour of bandwidth for nothing on 2026-08-06. Keeping the
+      file would turn a re-run into a re-parse instead of a re-download — which
+      is exactly what "качати потроху для бази" needs.
+      **The shape that would satisfy both:** keep the `.dem` only when the
+      DOWNLOAD succeeded and the PARSE failed, under the existing data-budget
+      guard, and have the next run reuse a file that is already there. The
+      budget already refuses before downloading anything, so the disk argument
+      is answered by machinery that exists.
+      **Not done unasked** because it reverses a deliberate, documented rule —
+      that is a spec change, not a bug fix.
+- [ ] **The acquisition track is BANDWIDTH-bound, and that is a product fact,
+      not an operational one.** At 65 MB per match: one account's week of play
+      is ~10–25 matches (fine on any healthy link), a full backfill is 9.5 GB,
+      and the SPEC-0036 ceiling of 70 subscribed accounts is ~68 GB/week. On
+      100 Mbps that is ~1.5 h/week of transfer and the constraint becomes
+      PARSING (~30 s × 1000 matches ≈ 8.75 h/week of CPU, which parallelises).
+      On a home link that degrades to 1.36 Mbps it is 175 h/week — more than a
+      week contains. **Nothing about this is fixable in the parser**: it is a
+      question of where acquisition RUNS. ADR-0013's dual track already answers
+      the user-facing half (playback is small JSON and is the bridge), so the
+      open question is narrower than it looks — whether the parser track stays
+      founder+etalon only, or moves to a host with real bandwidth before beta.
 - [ ] **NEW, and it may outrank the summons hole — the parser can name a
       hero's KILLER, including when the killer is not a hero.** Measured
       2026-08-05 (SPEC-0037 «Neutral-creep report»): every DEATH entry whose

@@ -90,6 +90,14 @@ export async function acquireReplays(
       }
       touched += 1;
       try {
+        // One line per match BEFORE the work, not after. A replay is ~65 MB
+        // and the measured link to Valve's CDN runs at 0.11 MB/s, so a single
+        // match occupies this loop for ~10 minutes — and with no line at all a
+        // healthy run is indistinguishable from a hang, which cost an hour of
+        // diagnosis on 2026-08-06 before the throughput was measured.
+        deps.log(
+          `[${touched}/${cohort.queue.length}] match ${matchId}: requesting`,
+        );
         await acquireOne(deps, matchId, summary);
       } catch (error) {
         // A budget or per-run ceiling stop is clean: everything parsed stays
@@ -164,6 +172,7 @@ async function acquireOne(
     }
     downloaded = true;
     summary.downloaded += 1;
+    deps.log(`match ${matchId}: downloaded, parsing`);
 
     await deps.replays.putDerived(matchId, await deps.parser.parse(path));
     // `no-salt` is the NORMAL first outcome — requested on one run, collected
