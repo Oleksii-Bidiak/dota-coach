@@ -12,6 +12,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -70,6 +71,17 @@ func main() {
 	}
 }
 
+// Marker line for "positions are sound, creep deaths could not be attributed".
+//
+// On STDOUT and with exit code 0, which is not a style choice: this binary runs
+// through `go run` (Smart App Control blocks built binaries — see
+// apps/api/src/corpus/replayParse.ts), and `go run` does NOT propagate a child
+// exit code. It exits 1 for any non-zero child and prints "exit status N" to
+// its own stderr, so an exit-code protocol is invisible to the caller —
+// measured 2026-08-05, after trying exactly that. Stdout passes through
+// untouched.
+const creepDeathsUnavailablePrefix = "creep-deaths-unavailable: "
+
 func usage() {
 	fmt.Fprintln(os.Stderr,
 		"usage: replay-parser <file.dem|file.dem.bz2> --out positions.jsonl | --dump")
@@ -127,11 +139,20 @@ func run(path, out, creepsOut string, dump, dumpClock, dumpCombatLog bool) error
 			parseErr = err
 		}
 	}
-	if parseErr != nil {
+	// A withheld creep stream is a PARTIAL success, not a failure: the samples
+	// are complete and are what the acquisition loop exists for.
+	unavailable := errors.Is(parseErr, parse.ErrCreepDeathsUnavailable)
+	if parseErr != nil && !unavailable {
 		return parseErr
 	}
 
 	fmt.Fprintf(os.Stderr, "samples: %d → %s\n", positions.lines, out)
+	if unavailable {
+		fmt.Printf("%s%s\n", creepDeathsUnavailablePrefix,
+			strings.TrimPrefix(parseErr.Error(),
+				parse.ErrCreepDeathsUnavailable.Error()+": "))
+		return nil
+	}
 	if creeps != nil {
 		fmt.Fprintf(os.Stderr, "creep deaths: %d → %s\n", creeps.lines, creepsOut)
 	}

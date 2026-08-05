@@ -1,13 +1,17 @@
 # Spec: 0037 — The production replay-parser service
 
 - **Status:** **implemented 2026-08-05 — all 15 acceptance criteria met.**
-  Acquisition runs end to end (147/149 re-acquired, 0 expired), §D and §E are
+  Acquisition runs end to end (149/149 re-acquired, 0 expired), §D and §E are
   measured and reported, §F ships a 101-id decode table, and the two Q4 items
   (data budget, backup retention) are in. One rule was amended mid-flight by
   the founder with the measurement in front of him — §F's unanimity now counts
   matches rather than events; the reasoning and both readings' numbers are at
-  that site. Two matches refuse to parse (Lone Druid's Spirit Bear) and that
-  refusal is deliberate, recorded in the decode report with its follow-up.
+  that site. Two matches carry no creep stream (Lone Druid's Spirit Bear) and
+  that withholding is deliberate, recorded in the decode report with its
+  follow-up. Reviewed by `code-reviewer` and `docs-sync-reviewer` at the
+  founder's request after the criteria were ticked; the one real defect they
+  found — a withheld creep stream discarding the match's positions with it —
+  is fixed, and the fix is why the count above is 149 rather than 147.
   Authored 2026-08-04 at the founder's direction (he
   chose «parser spec now» over continuing v2.2–v2.6, on the perishability
   argument below), and all four ⚠ questions were answered in-chat the same day.
@@ -932,7 +936,7 @@ whether they ever diverge, and one of the two is dropped when it does not.
 ## Decode report — §F on the re-acquired corpus (2026-08-05)
 
 The corpus was re-downloaded because the `.dem` files were deleted by design
-and there was nothing left to join against. **147 of 149 matches re-acquired,
+and there was nothing left to join against. **149 of 149 matches re-acquired,
 0 expired**, every one re-parsed by a parser that now also reads the combat
 log. `pnpm replay:decode`, **0 vendor calls**.
 
@@ -969,20 +973,38 @@ not the identity.
    camp and a summon) are named in the report rather than counted, because a
    bare 8/101 reads like an error rate and is not one.
 
-**What the parser refuses, and it is not a bug.** Two matches failed to parse,
-both with the same cause and both named by the refusal itself:
-`npc_dota_lone_druid_bear1`, 285 and 447 events. The combat log marks the
-Spirit Bear `is_attacker_hero = true`, but `PlayerResource` never lists it, so
-its name resolves to no heroId. Attributing those kills to "hero 0" would have
-put 732 wrong events into the decode table; refusing costs 2 matches of 149.
-Their older positions-only rows survive untouched, so nothing regressed.
+**What the parser withholds, and it is not a bug — 149/149 parsed.** Two
+matches carry a unit the combat log calls an attacking hero that
+`PlayerResource` never lists: `npc_dota_lone_druid_bear1`, 285 and 447 events.
+Attributing those to "hero 0" would put 732 wrong events into the decode table.
+
+The first version refused the whole match, and **that was wrong for a reason
+the review caught before the next weekly run did**: an unresolvable creep
+ATTACKER says nothing about hero positions, and the positions were already
+written when the refusal fired — so a brand-new Lone Druid match would have
+been stored as nothing at all, on a replay that expires inside 57 days. The
+two known matches only looked harmless because they still had their older
+rows to fall back on.
+
+It now withholds the STREAM and keeps the match: the row carries `positions`
+plus `creepDeathsUnavailable` naming the unit and the count, which
+`hasDerived` accepts as done (otherwise the loop re-downloads 56 MB every week
+for an answer that cannot change). Verified end to end — both matches banked on
+the retry, **149 of 149**.
+
+_[implemented as: the marker travels on **stdout with exit code 0**, not as an
+exit code. An exit code was the obvious protocol and it does not survive
+`go run`, which exits 1 for any non-zero child and prints "exit status N" to
+its own stderr — measured after shipping exactly that and watching the run log
+report a plain failure.]_
+
 Teaching the parser hero-owned units is queued — it needs the owner read off
 the entity rather than guessed from the name, which is another measurement.
 
 **The §D caveat is now closed by construction.** That section had to record
 that "the 149 already-banked parses predate that refusal and cannot be
 re-checked". Every match in the corpus has now been re-parsed WITH the
-`m_iPlayerID` refusal active, and none of the 147 tripped it.
+`m_iPlayerID` refusal active, and none of the 149 tripped it.
 
 ## Non-goals / future
 

@@ -1,8 +1,16 @@
-# replay-parser (SPEC-0033 probe scope)
+# replay-parser (production — SPEC-0037)
 
 Go module for local, **post-match** `.dem` parsing. Born as the SPEC-0033
-probe; the production service — if the probe returns GO — gets its own ADR
-and spec first (ADR-0013 §8, SPEC-0033 non-goals).
+probe, which returned GO (ADR-0016); **shipped as the production service by
+SPEC-0037 on 2026-08-05** and now run weekly through
+`pnpm replay:acquire` (RUNBOOK §1c). It stays outside the pnpm workspace on
+purpose — turbo does not build Go.
+
+**It is never invoked as a built binary.** `apps/api` spawns it with
+`go run ./cmd/replay-parser`, because Windows Smart App Control (enforcement)
+blocks freshly built executables of this repo and signing does not help — see
+the note in `apps/api/src/corpus/replayParse.ts` for the measurement. `go` on
+PATH is the only requirement.
 
 ## Fair play
 
@@ -16,24 +24,37 @@ review, recorded in the SPEC-0033 probe report).
 
 - `cmd/demsize` — Stage 0 sizing helper: streams a `.dem`/`.dem.bz2` and
   prints compressed/unpacked bytes. No parsing.
-- `cmd/replay-parser` — (Stage 1) `replay-parser <file.dem> --out
-positions.jsonl`: per-second hero positions `{timeSeconds, heroId, x, y}`
-  normalized to the STRATZ playback grid. One binary, no server, no network.
+- `cmd/replay-parser` — `replay-parser <file.dem> --out positions.jsonl
+[--creeps-out creeps.jsonl]`: per-second hero positions
+  `{timeSeconds, heroId, x, y}` normalized to the STRATZ playback grid, and —
+  with `--creeps-out` — one line per hero-credited creep death from the combat
+  log (SPEC-0037 §F, the npcId decode). Both streams come out of ONE manta
+  pass. No server, no network.
+  - When a creep attacker cannot be resolved to a hero of the match (measured:
+    Lone Druid's `npc_dota_lone_druid_bear1`), it prints
+    `creep-deaths-unavailable: <reason>` on stdout, exits **0**, and the
+    positions stand. Partial, not failed — the reason lands in the stored row
+    so nobody re-derives it from a replay that has expired.
+- `cmd/salt` — mints a `replay_salt` over an authenticated Steam session for
+  matches OpenDota reports as `has_gcdata: false` (SPEC-0038). Credentials on
+  stdin only; one outbound message type, pinned by `internal/fairplay`.
 - `internal/dem` — file reader that sniffs the container by magic bytes
   (bzip2 / gzip / zstd / raw `PBDEMS2`): measured 2026-08-04, Valve serves
   fresh replays **zstd**-compressed under the `.dem.bz2` URL while
   two-week-old ones are still bzip2 — the extension is decoration.
 
-## Build & run (Windows, from this directory)
+## Run (Windows, from this directory)
 
 ```bash
-"/c/Program Files/Go/bin/go.exe" build -o bin/demsize.exe ./cmd/demsize
-./bin/demsize.exe ../../data/replays/<matchId>_<salt>.dem.bz2
+go run ./cmd/replay-parser ../../data/replays/<matchId>.dem.bz2 \
+  --out /tmp/positions.jsonl --creeps-out /tmp/creeps.jsonl
+go test ./...
 ```
 
-Outside the pnpm workspace on purpose: turbo does not build Go, and the
-probe does not need it to (the Nx question is a recorded trigger for the
-production service, `docs/ARCHITECTURE.md`).
+`go run`, not `go build`, and not by preference — see the Smart App Control
+note above. The `bin/` binaries that predate 2026-08-05 still execute because
+they earned reputation before enforcement turned on; a rebuild of any of them
+will not.
 
 ## Grid transform (measured, not derived)
 

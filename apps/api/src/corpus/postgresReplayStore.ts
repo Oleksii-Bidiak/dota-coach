@@ -52,7 +52,13 @@ export function createPostgresReplayStore(
             // while their replays are still inside the retention window.
             // The key check, not a version column, because it says the true
             // thing directly; the next stream added will extend this predicate.
-            sql`${matchReplayDerived.raw} ? 'creepDeaths'`,
+            //
+            // `creepDeathsUnavailable` counts as done: the parser DID look and
+            // recorded why it withheld the stream. Without this arm such a
+            // match would be re-downloaded every week forever, which is a
+            // 56 MB tax for an answer that will not change until the parser
+            // learns hero-owned units.
+            sql`${matchReplayDerived.raw} ?| array['creepDeaths','creepDeathsUnavailable']`,
           ),
         );
       return new Set(rows.map((row) => row.matchId));

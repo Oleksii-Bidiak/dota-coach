@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   DerivedReplayShapeError,
+  readDerivedCreepDeaths,
   readDerivedPlayback,
 } from "./readDerivedPlayback";
 
@@ -65,6 +66,68 @@ describe("readDerivedPlayback", () => {
     } catch (error) {
       thrown = error;
     }
+    expect((thrown as Error).message).toContain("8845485881");
+  });
+});
+
+describe("readDerivedCreepDeaths", () => {
+  const death = {
+    timeSeconds: 29.8,
+    clockSeconds: 29,
+    target: "npc_dota_creep_badguys_melee",
+    attackerHeroId: 35,
+    attackerIsIllusion: false,
+    isDeny: false,
+    value: 45,
+    lastHits: 1,
+    eventLocation: 2,
+    neutralCampType: 0,
+  };
+
+  it("reads the stream a §F-era parse stored", () => {
+    expect(
+      readDerivedCreepDeaths(
+        { positions: [], creepDeaths: [death] },
+        8845485881,
+      ),
+    ).toEqual([death]);
+  });
+
+  it("returns undefined for a row parsed before the combat log was read", () => {
+    // Data, not error — the same way an absent playback stream is. Those rows
+    // are replaced by re-acquisition, and until then "this source does not
+    // carry it" is the true thing to say.
+    expect(
+      readDerivedCreepDeaths({ positions: [] }, 8845485881),
+    ).toBeUndefined();
+  });
+
+  it("returns undefined when the parse recorded why the stream is missing", () => {
+    // The Spirit Bear case. The consumer's question is "do I have creep
+    // deaths?", and the answer is no in both shapes; the REASON is for the
+    // operator, not for the decode table.
+    expect(
+      readDerivedCreepDeaths(
+        {
+          positions: [],
+          creepDeathsUnavailable: "npc_dota_lone_druid_bear1×285",
+        },
+        8845485881,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("refuses a stream that is not the shape we stored, naming the match", () => {
+    let thrown: unknown;
+    try {
+      readDerivedCreepDeaths(
+        { creepDeaths: [{ ...death, target: 42 }] },
+        8845485881,
+      );
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(DerivedReplayShapeError);
     expect((thrown as Error).message).toContain("8845485881");
   });
 });

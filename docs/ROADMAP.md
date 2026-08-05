@@ -10,7 +10,7 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 
 ---
 
-## Where we are — status 2026-08-03
+## Where we are — status 2026-08-05
 
 The one-screen answer to "what's the current state"; update this section on
 every phase-level shift instead of growing more update blocks below.
@@ -26,10 +26,12 @@ every phase-level shift instead of growing more update blocks below.
   reports rendered at display in the viewer's locale (ADR-0011). Covered
   reports now carry tier-3 «why» mechanisms — the differentiation thesis is
   in the product, not only in the docs.
-- **The floor the founder steers by:** coaching-rate **23.4%** (372/1591; §1
-  mechanism 10.0%) — up from the 21.2% pivot baseline via the two assertive
-  tier-3 detectors. Only new teaching sources or higher data tiers may move
-  it (`.claude/rules/analysis-quality.md`).
+- **The floor the founder steers by:** coaching-rate **23.7%** (380/1606; §1
+  mechanism 10.1%, measured 2026-08-05) — up from the **21.2%** pivot baseline,
+  which stays the fixed reference point, via the two assertive tier-3
+  detectors. The move from 23.4% (372/1591) is the corpus growing, not a new
+  source: SPEC-0037 ships no detector. Only new teaching sources or higher data
+  tiers may move it (`.claude/rules/analysis-quality.md`).
 - **The next block is SPECCED, APPROVED, and running.** The last
   strong-model week (Fable ends ~2026-08-09) was spent authoring the
   **tier-3 track v2** specs — SPEC-0032 (story-claim engagement), SPEC-0033
@@ -39,12 +41,23 @@ every phase-level shift instead of growing more update blocks below.
   RAN on 2026-08-03 and cleared its whole agenda — all four specs approved,
   SPEC-0034 on the «ship» branch. SPEC-0033 then FIRED by founder decision
   and closed with **ADR-0016: GO in substance**. Wave **v2.1** (npcId probe)
-  shipped 2026-08-04: the gate failed, the ban stays as a probed ban.]_ The
+  shipped 2026-08-04: the gate failed, the ban stays as a probed ban.]_
+  _[updated 2026-08-05: the parser track then OVERTOOK v2.2–v2.6 on the
+  perishability argument — replays die in under 57 days while v2 reads data
+  already banked. **SPEC-0038 and SPEC-0037 both closed on 2026-08-05**: a
+  second salt route exists (the Game Coordinator serves matches OpenDota
+  reports as `has_gcdata: false`), and the production parser shipped with
+  149/149 acquired, 0 expired. The npcId ban v2.1 left standing was LIFTED for
+  101 ids — not by re-running that gate, but by reading unit names off the
+  replay's own combat log.]_ The
   live options are unchanged: first external contact (friends checkpoint
   with no deploy, or the deploy + closed beta), the rest of the v2 track, or
   the M3 custom-game lab (Phase 5 trigger).
 - **Standing operator duty:** `pnpm playback:capture` weekly — the vendor
-  window is ~2 months and backfill is impossible (ADR-0013).
+  window is ~2 months and backfill is impossible (ADR-0013). **And since
+  2026-08-05, `pnpm replay:acquire` weekly too** (RUNBOOK §1c) — the same
+  argument, sharper: the replay window is (14, 57) days, shorter than
+  playback's.
 
 ## Phase 0 — Foundation (repo + rails)
 
@@ -206,8 +219,14 @@ Prioritised additions (pick by user feedback):
   captured against playback's patchy ~75%. What the probe also inverted: the
   `.dem` window is **>14 and <57 days** — SHORTER than playback's ~60 — so the
   parser buys coverage at the price of a much faster capture cadence, and the
-  ~56 MB file is transient by construction. Next: the production service's own
-  spec (invocation boundary, storage policy, cadence).
+  ~56 MB file is transient by construction.
+  **SHIPPED 2026-08-05 (SPEC-0037), all 15 acceptance criteria.** `pnpm
+replay:acquire` is a weekly operator duty (RUNBOOK §1c): 149/149 of the first
+  production corpus acquired with 0 expired, positions and creep deaths banked
+  in `match_replay_derived`, and the npcId ban SPEC-0035 could not lift is now
+  lifted for 101 ids by reading unit names off Valve's own combat log. Next is
+  the first detector fed by it — the 🔴 creep-wave rows in
+  `docs/SKILL-CATALOG.md` are what the fields ceiling lifting was for.
 - **Local-LLM hosting** (recorded intention, tier-3 pivot 2026-07-30): the
   founder is willing to fund a server able to host the narrative model when
   the time comes. ADR-0002's provider abstraction is already the code-side

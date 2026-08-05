@@ -41,20 +41,27 @@ export function createGoReplayParser(
       const positionsPath = outPathFor(demPath);
       const creepsPath = `${positionsPath}.creeps`;
       try {
-        await runParser(moduleDir, [
+        const unavailable = await runParser(moduleDir, [
           demPath,
           "--out",
           positionsPath,
           "--creeps-out",
           creepsPath,
         ]);
-        return {
-          // Named rather than a bare array so the row can grow the 🔴 streams
-          // (creep waves, camps, fog) without a migration reshaping what is
-          // already stored.
-          positions: await readJsonl<DerivedPositionSample>(positionsPath),
-          creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
-        };
+        // Named rather than a bare array so the row can grow the 🔴 streams
+        // (creep waves, camps, fog) without a migration reshaping what is
+        // already stored.
+        const positions = await readJsonl<DerivedPositionSample>(positionsPath);
+        // A withheld creep stream is a PARTIAL parse, not a failed one: the
+        // positions are complete and are the reason the acquisition loop
+        // exists, while the reason is stored so nobody has to re-derive it
+        // from a replay that will not be there.
+        return unavailable === undefined
+          ? {
+              positions,
+              creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
+            }
+          : { positions, creepDeathsUnavailable: unavailable };
       } finally {
         // The intermediate JSONL is as transient as the `.dem` — nothing reads
         // either file after this line.
@@ -73,19 +80,41 @@ async function readJsonl<T>(path: string): Promise<T[]> {
     .map((line) => JSON.parse(line) as T);
 }
 
-function runParser(moduleDir: string, parserArgs: string[]): Promise<void> {
+/**
+ * The parser's marker for "positions are sound, creep deaths could not be
+ * attributed", on stdout with exit code 0.
+ *
+ * An exit code would be the obvious protocol and it does not survive: `go run`
+ * does not propagate the child's code, exiting 1 for any non-zero child and
+ * printing "exit status N" to its own stderr (measured 2026-08-05, after
+ * shipping exactly that and watching it read as a plain failure). Stdout passes
+ * through untouched, so the marker lives there.
+ */
+const CREEP_DEATHS_UNAVAILABLE_PREFIX = "creep-deaths-unavailable: ";
+
+/** Resolves with the reason creep deaths are missing, or `undefined`. */
+function runParser(
+  moduleDir: string,
+  parserArgs: string[],
+): Promise<string | undefined> {
   return new Promise((resolve, reject) => {
     const child = spawn("go", ["run", "./cmd/replay-parser", ...parserArgs], {
       cwd: moduleDir,
-      stdio: ["ignore", "ignore", "pipe"],
+      stdio: ["ignore", "pipe", "pipe"],
     });
     let stderr = "";
+    let stdout = "";
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (chunk: string) => (stderr += chunk));
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => (stdout += chunk));
     child.on("error", reject);
     child.on("close", (code) => {
       if (code === 0) {
-        resolve();
+        const marker = stdout
+          .split("\n")
+          .find((line) => line.startsWith(CREEP_DEATHS_UNAVAILABLE_PREFIX));
+        resolve(marker?.slice(CREEP_DEATHS_UNAVAILABLE_PREFIX.length).trim());
         return;
       }
       reject(

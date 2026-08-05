@@ -44,10 +44,19 @@ export interface DerivedCreepDeath {
    */
   timeSeconds: number;
   /**
-   * The extractor's pause-corrected clock at the same event. Carried NEXT TO
-   * `timeSeconds` because which one is the match clock is a measurement: they
-   * agree to under a second on a match with no pause, and only a corpus with a
-   * paused match can say whether that holds. One of the two goes when it does.
+   * The extractor's pause-corrected clock at the same event.
+   *
+   * Carried NEXT TO `timeSeconds` because which one is the match clock is a
+   * measurement. **Corpus result (2026-08-05, 124 matches): max divergence
+   * exactly 1.00 s**, which is flooring — `timeSeconds` is a float and this is
+   * an integer second — so on this corpus the two agree.
+   *
+   * Both stay anyway, and the reason is a gap the measurement cannot close:
+   * the log's timestamp is server time while this one subtracts paused ticks,
+   * so they can only disagree during a PAUSE — and SPEC-0037 §D reports the
+   * pause branch as UNVALIDATED because no corpus match was found to exercise
+   * it. Dropping either field would settle by assumption a question the data
+   * has not been able to ask. Revisit when a paused match is banked.
    */
   clockSeconds: number;
   target: string;
@@ -67,10 +76,26 @@ export interface DerivedReplay {
   positions: DerivedPositionSample[];
   /**
    * Absent on rows written before SPEC-0037 §F taught the parser the combat
-   * log. Optional rather than defaulted to `[]`: an empty array would claim the
-   * parser looked and found no creep died, which is false and unfalsifiable.
+   * log, and on matches where the stream could not be attributed (see
+   * `creepDeathsUnavailable`). Optional rather than defaulted to `[]`: an empty
+   * array would claim the parser looked and found no creep died, which is false
+   * and unfalsifiable.
    */
   creepDeaths?: DerivedCreepDeath[];
+  /**
+   * Why `creepDeaths` is absent although this parser did look — e.g. a
+   * hero-owned unit the combat log calls a hero that `PlayerResource` never
+   * lists (measured: Lone Druid's `npc_dota_lone_druid_bear1`).
+   *
+   * The distinction is load-bearing in two directions. Downstream it separates
+   * "this parser had no creep support" from "it had support and refused",
+   * which is the difference between re-parsing the match and not bothering.
+   * Upstream it is why the positions survive at all: an unresolvable creep
+   * ATTACKER says nothing about hero positions, so failing the whole match
+   * would discard the tier-3 data this spec exists for over a stream that is a
+   * side effect of it — on a match whose replay expires inside 57 days.
+   */
+  creepDeathsUnavailable?: string;
 }
 
 /**

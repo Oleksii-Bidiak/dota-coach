@@ -105,6 +105,25 @@ describe("planReplayAcquisition", () => {
     expect(plan.cohorts[0]).toMatchObject({ alreadyParsed: 0, queue: [101] });
   });
 
+  it("treats a recorded reason for a missing stream as parsed, not as unfinished", async () => {
+    // Lone Druid's Spirit Bear: the parser looked, could not attribute the
+    // creep stream, and said so. Re-queueing that match would re-download
+    // 56 MB every week for an answer that cannot change until the parser
+    // learns hero-owned units — while its positions are already banked.
+    const store = createMemoryReplayStore([candidate(101, 10)]);
+    await store.putDerived(101, {
+      positions: [],
+      creepDeathsUnavailable: "npc_dota_lone_druid_bear1×285",
+    });
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [COHORT] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({ alreadyParsed: 1, queue: [] });
+  });
+
   it("counts an expired match as permanent loss and never queues it again", async () => {
     const store = createMemoryReplayStore([
       candidate(101, 50),

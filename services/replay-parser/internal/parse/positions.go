@@ -121,28 +121,25 @@ func Extract(
 			x.fallbackSamples,
 		)
 	}
-	unresolved, err := creeps.flush(
-		heroIDByName(x.heroClass, x.heroID), emitCreepDeath)
+	unresolved, err := creeps.probe(heroIDByName(x.heroClass, x.heroID))
 	if err != nil {
 		return err
 	}
 	if len(unresolved) > 0 {
-		// Same posture as the §D refusal above: an event credited to hero 0 is
+		// Same posture as the §D refusal above — an event credited to hero 0 is
 		// a wrong attribution nothing downstream can catch, and the decode
-		// table §F builds from these would inherit it.
-		names := make([]string, 0, len(unresolved))
-		total := 0
-		for name, count := range unresolved {
-			names = append(names, fmt.Sprintf("%s×%d", name, count))
-			total += count
-		}
-		sort.Strings(names)
-		return fmt.Errorf(
-			"refusing to emit: %d creep death(s) name an attacker that matched "+
-				"no hero of this match: %s",
-			total, strings.Join(names, ", "))
+		// table §F builds from these would inherit it — but scoped to the
+		// stream it actually concerns.
+		//
+		// The samples are already emitted and correct: an unresolvable creep
+		// ATTACKER says nothing about hero positions. Failing the whole match
+		// here would discard the tier-3 positions this spec exists for, over a
+		// stream that is a side effect of it, and on a match the acquisition
+		// loop cannot get back once the replay expires.
+		return fmt.Errorf("%w: %s", ErrCreepDeathsUnavailable,
+			formatUnresolved(unresolved))
 	}
-	return nil
+	return creeps.flush(emitCreepDeath)
 }
 
 func (x *extractor) onEntity(e *manta.Entity, _ manta.EntityOp) error {

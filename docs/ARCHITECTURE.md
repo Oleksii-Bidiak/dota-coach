@@ -26,6 +26,15 @@ framework-agnostic core, and every client talks to one backend.
   parsing, when we need data beyond STRATZ — which since ADR-0013 (2026-07-30)
   reads two ways: fields STRATZ doesn't expose, and coverage STRATZ doesn't
   guarantee (playback: ~75% inside a ~2-month window, 0% outside).
+  > **Update (2026-08-05): no longer deferred — SHIPPED (SPEC-0037).** It is a
+  > real weekly pipeline: `pnpm replay:acquire` downloads, parses and deletes
+  > `.dem` files (149/149 on its first production corpus), banks positions and
+  > creep deaths in `match_replay_derived`, and produced the npcId decode table
+  > SPEC-0035 could not. Still **outside** the pnpm workspace (turbo does not
+  > build Go) and still operator-CLI-only — no HTTP route may reach it, which
+  > is a fair-play boundary, grep-pinned. The concrete need the note below asks
+  > for is ADR-0016's: STRATZ's five playback streams are frozen, replays are
+  > not, and the 🔴 tier of SKILL-CATALOG lives only in the file.
 - `services/ml-coach` — **Python + FastAPI** for custom models / LLM
   orchestration when heuristics aren't enough.
 - These sit **behind stable interfaces defined in `packages/core`**, so adding
@@ -204,7 +213,13 @@ caching, dependency-aware ordering, and an easy onramp — and the choice is
 reversible because it sits on pnpm and Turbo→Nx migration is well-documented.
 
 **Trigger to reconsider:** when we actually add the Go parser / Python ML / Tauri
-/ Expo and the polyglot graph + native builds become central. Then move to **Nx**
+/ Expo and the polyglot graph + native builds become central.
+_[2026-08-05: **the first half of the trigger has fired** — SPEC-0037 shipped
+the Go parser as a production pipeline. The CONDITION is now true; the
+migration is not taken, because the polyglot graph is still one Go module that
+turbo never touches and that `go run` builds on demand. Recorded so the next
+reader knows this was noticed rather than missed, and so the decision, when it
+comes, is its own ADR.]_ Then move to **Nx**
 (first-party/community plugins for Cargo, Python, Go, .NET; sees the full
 cross-language dependency chain — e.g. Go API → frontend; affected analysis,
 distributed CI, module-boundary guardrails for AI agents, `nx release`). Choose

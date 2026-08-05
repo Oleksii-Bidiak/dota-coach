@@ -96,12 +96,12 @@ interface BuildResult {
   evidence: Map<number, IdEvidence>;
   matchesUsed: number;
   withoutCreeps: number;
+  /** Parses that looked and recorded why the stream is missing. */
+  withheld: number;
   vendorEvents: number;
   alignedEvents: number;
   maxShift: number;
   clockDivergence: number;
-  /** Aligned pairs whose neutrality disagreed — only counted when not refused. */
-  neutralityConflicts: number;
   /** npcId -> what STRATZ's own events say `isNeutral` is, by majority. */
   vendorNeutralById: Map<number, boolean>;
 }
@@ -117,11 +117,11 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
     evidence: new Map(),
     matchesUsed: 0,
     withoutCreeps: 0,
+    withheld: 0,
     vendorEvents: 0,
     alignedEvents: 0,
     maxShift: 0,
     clockDivergence: 0,
-    neutralityConflicts: 0,
     vendorNeutralById: new Map(),
   };
   const neutralVotes = new Map<number, { yes: number; no: number }>();
@@ -129,9 +129,19 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
   for (const row of rows) {
     const creeps = readDerivedCreepDeaths(row.derived, row.matchId);
     if (creeps === undefined) {
-      // A row from before the parser read the combat log. Counted, never
-      // dropped silently: it is a hole in the denominator.
-      result.withoutCreeps += 1;
+      // Two different holes in the denominator, counted apart because the
+      // operator's next move differs: a pre-§F row is fixed by re-acquiring,
+      // while a withheld one will say the same thing every time until the
+      // parser learns hero-owned units.
+      if (
+        typeof row.derived === "object" &&
+        row.derived !== null &&
+        "creepDeathsUnavailable" in row.derived
+      ) {
+        result.withheld += 1;
+      } else {
+        result.withoutCreeps += 1;
+      }
       continue;
     }
     result.matchesUsed += 1;
@@ -172,9 +182,6 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
           result.maxShift,
           Math.abs(pair.ours.timeSeconds - pair.theirs.timeSeconds),
         );
-        if (looksNeutral(pair.ours.target) !== pair.theirs.isNeutral) {
-          result.neutralityConflicts += 1;
-        }
         const votes = neutralVotes.get(pair.theirs.npcId) ?? { yes: 0, no: 0 };
         if (pair.theirs.isNeutral || pair.theirs.isAncient) votes.yes += 1;
         else votes.no += 1;
@@ -315,6 +322,11 @@ try {
         ? ""
         : ` (plus ${result.withoutCreeps} whose parse predates creep ` +
           `extraction — re-acquire them)`) +
+      (result.withheld === 0
+        ? ""
+        : ` (plus ${result.withheld} where the parser looked and withheld the ` +
+          `stream — re-acquiring changes nothing until it learns hero-owned ` +
+          `units)`) +
       `. **${result.alignedEvents}** of ${result.vendorEvents} vendor events ` +
       `aligned (${((100 * result.alignedEvents) / Math.max(result.vendorEvents, 1)).toFixed(1)}%), ` +
       `max |Δt| ${result.maxShift.toFixed(2)} s. 0 vendor calls.\n`,

@@ -1,7 +1,9 @@
 package parse
 
 import (
+	"errors"
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/dotabuff/manta"
@@ -111,28 +113,55 @@ func (c *creepCollector) name(index uint32) string {
 	return fmt.Sprintf("<unresolved %d>", index)
 }
 
-// flush resolves attacker heroIds and emits the buffered deaths in log order.
-// Returns the DISTINCT attacker names that did not resolve, with their counts —
-// reported by the caller rather than swallowed, since an unresolved attacker
-// means events attributed to hero 0, which no consumer downstream could
-// distinguish from a real gap. Named rather than merely counted because the
-// name is the whole diagnosis: it says which unit the log calls an attacking
-// hero that PlayerResource never listed.
-func (c *creepCollector) flush(
-	byName map[string]int32,
-	emit func(CreepDeath) error,
-) (map[string]int, error) {
+// ErrCreepDeathsUnavailable means the positions are sound but the creep-death
+// stream could not be attributed, so the caller must publish the first and
+// withhold the second. Sentinel rather than a plain error because the two
+// outcomes have to be told apart three layers up, where a failed parse and a
+// partial one are handled completely differently.
+var ErrCreepDeathsUnavailable = errors.New("creep deaths unavailable")
+
+// probe resolves attacker heroIds against the replay's own hero map and
+// returns the DISTINCT attacker names that did not resolve, with their counts.
+//
+// Separate from flush so nothing is emitted until the whole stream is known to
+// be attributable: half a stream is worse than none, because the alignment
+// §F builds on it would silently mistake a missing event for a shifted one.
+// Named rather than merely counted because the name is the whole diagnosis —
+// it says which unit the log calls an attacking hero that PlayerResource never
+// listed (measured: `npc_dota_lone_druid_bear1`).
+func (c *creepCollector) probe(byName map[string]int32) (map[string]int, error) {
 	unresolved := map[string]int{}
-	for _, death := range c.deaths {
-		death.AttackerHeroID = byName[normalizeUnitName(death.attacker)]
-		if death.AttackerHeroID == 0 {
-			unresolved[death.attacker]++
-		}
-		if err := emit(death); err != nil {
-			return unresolved, err
+	for i := range c.deaths {
+		c.deaths[i].AttackerHeroID = byName[normalizeUnitName(c.deaths[i].attacker)]
+		if c.deaths[i].AttackerHeroID == 0 {
+			unresolved[c.deaths[i].attacker]++
 		}
 	}
 	return unresolved, nil
+}
+
+// flush emits the resolved deaths in combat-log order.
+func (c *creepCollector) flush(emit func(CreepDeath) error) error {
+	for _, death := range c.deaths {
+		if err := emit(death); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// formatUnresolved renders the diagnosis deterministically: `name×count`,
+// sorted, so two runs of the same replay produce the same message.
+func formatUnresolved(unresolved map[string]int) string {
+	names := make([]string, 0, len(unresolved))
+	total := 0
+	for name, count := range unresolved {
+		names = append(names, fmt.Sprintf("%s×%d", name, count))
+		total += count
+	}
+	sort.Strings(names)
+	return fmt.Sprintf("%d creep death(s) name an attacker that matched no "+
+		"hero of this match: %s", total, strings.Join(names, ", "))
 }
 
 // heroIDByName maps the combat log's hero unit names onto the heroIds

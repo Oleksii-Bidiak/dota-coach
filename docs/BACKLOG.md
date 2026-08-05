@@ -408,26 +408,33 @@ startable only once the answers are recorded in SPEC-0034 as
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
 - [x] **SPEC-0037 COMPLETE 2026-08-05 — all 15 acceptance criteria.** See the
-      Done entry. 147/149 re-acquired with 0 expired, §F ships a 101-id decode
-      table, and the founder amended §F's unanimity rule mid-flight.
+      Done entry. **149/149** re-acquired with 0 expired, §F ships a 101-id
+      decode table, and the founder amended §F's unanimity rule mid-flight.
+      Reviewed by `code-reviewer` and `docs-sync-reviewer` at the founder's
+      request; the one real defect they found (a withheld creep stream
+      discarding the positions with it) is fixed in the same wave.
 - [ ] **▶ RESUME HERE — teach the parser hero-OWNED units (the Spirit Bear).**
-      Two matches of 149 refuse to parse, and the refusal names its own cause:
+      Two matches of 149 have NO creep stream, and the parser names its own
+      cause:
       `npc_dota_lone_druid_bear1`, 285 and 447 creep deaths. The combat log
       marks the bear `is_attacker_hero = true` while `PlayerResource` never
       lists it, so the name resolves to no heroId — and attributing 732 kills
       to "hero 0" would poison the decode table, which is why the parser
-      refuses the whole match instead.
+      withholds the stream instead.
       **The fix is a measurement, not a guess:** read the owner off the ENTITY
       (`CDOTA_Unit_SpiritBear` and whatever it carries — `m_hOwnerEntity` or
       `m_iPlayerID`), the way `slotFor` reads `m_hSelectedHero`, rather than
       mapping `bear1 → lone_druid` by name. Same treatment for any other
       hero-owned unit the log calls a hero. Run `--dump` against one of those
-      two matches first; the parse failure names them in the run log.
-      **Not urgent, and the reason matters:** those two matches keep their
-      older positions-only rows, so nothing regressed, and the retry is
-      self-limiting — the replays 502 inside 57 days and the loop then records
-      them `expired` and stops asking. What it costs meanwhile is one
-      re-download per weekly run.
+      two matches first; `creepDeathsUnavailable` in their stored row names
+      them.
+      **Not urgent, because the review made it not urgent.** The first version
+      refused the whole MATCH, which would have stored a brand-new Lone Druid
+      game as nothing at all — positions included — on a replay that expires
+      inside 57 days. It now withholds only the stream: the row carries
+      `positions` plus `creepDeathsUnavailable`, which `hasDerived` accepts as
+      done, so nothing is re-downloaded weekly for an answer that cannot change.
+      All 149 matches are banked.
       **The unblocked alternative if this looks thin:** the GC leg for
       `has_gcdata: false` (SPEC-0038 proved the route; the two-source default
       is already adopted in the founder queue) — it is the last piece of §A
@@ -521,25 +528,10 @@ startable only once the answers are recorded in SPEC-0034 as
       **And it scales quantity, while the thesis is quality:** more accounts
       buy more of the same replays. Differentiation comes from what one replay
       yields — SPEC-0037 §E/§F and the 🔴 tier (creep waves, camps, fog).
-- [ ] **Production `services/replay-parser` service — SPEC-0037 APPROVED
-      2026-08-04, amended 2026-08-05, UNBLOCKED** (all four ⚠ questions
-      answered in-chat; answers recorded inline in the spec). Nothing of it is
-      built yet. It was blocked on SPEC-0038 because the GC route would change
-      the acquisition design — it did, and the change is now recorded rather
-      than guessed at.
-      Founder call the same day: this runs **ahead of v2.2–v2.6**, on the
-      perishability argument — v2 reads data already banked and will still be
-      there next month, while replays expire in under ~57 days and cannot be
-      re-requested, so every week without acquisition is permanently lost
-      corpus. Spec covers the acquisition loop, storage policy (the `.dem` is
-      transient, ~56 MB/match — download, parse, delete in a `finally`), the
-      operator-CLI-only boundary, gates on the four branches the calibration
-      match never exercised, the corpus-scale finder fire-rate comparison
-      ADR-0016 deferred here, and — founder decision — the **npcId decode as a
-      side effect** (§F): a `.dem` carries `CDOTA_BaseNPC_Creep_*` class names,
-      which is the trustworthy source SPEC-0035 said the repo does not have.
-      Four ⚠ questions are his: cadence, where the derived artifact lives,
-      the OpenDota single-point dependency, and the disk cap.
+- [x] **Production `services/replay-parser` service — SPEC-0037 COMPLETE
+      2026-08-05**, all 15 acceptance criteria. See the Done entry. This line
+      described the spec before any of it existed ("Nothing of it is built
+      yet") and is kept only as the pointer that survived the wave.
 
 ### UI/UX + productization track (founder direction, 2026-08-03 sitting close)
 

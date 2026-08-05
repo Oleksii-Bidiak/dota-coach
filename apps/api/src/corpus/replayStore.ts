@@ -45,7 +45,9 @@ export interface ReplayStore {
    *
    * The qualifier is load-bearing since SPEC-0037 §F: a row holding only
    * positions is not done, and counting it as done would quietly retire the
-   * matches whose replays are still downloadable.
+   * matches whose replays are still downloadable. A row that records WHY a
+   * stream is missing (`creepDeathsUnavailable`) is done — the parser looked,
+   * and asking again next week changes nothing but the bandwidth bill.
    */
   hasDerived(matchIds: number[]): Promise<Set<number>>;
   /**
@@ -146,7 +148,9 @@ export function createMemoryReplayStore(
       // a memory adapter that answered a different question would let a test
       // pass on behaviour the real store does not have.
       const complete = (raw: unknown): boolean =>
-        typeof raw === "object" && raw !== null && "creepDeaths" in raw;
+        typeof raw === "object" &&
+        raw !== null &&
+        ("creepDeaths" in raw || "creepDeathsUnavailable" in raw);
       return Promise.resolve(
         new Set(matchIds.filter((id) => complete(derived.get(id)))),
       );

@@ -33,7 +33,14 @@ export interface AlignedPair<A, B> {
 
 /** Beyond this the two events are different events, whatever the alignment. */
 export const MAX_SHIFT_SECONDS = 5;
-/** Cost of leaving an event unmatched. Above MAX_SHIFT so a far pair is worse. */
+/**
+ * Cost of leaving an event unmatched, on the same scale as |Δt| in seconds.
+ *
+ * The invariant that matters is `2 × GAP_COST < MAX_SHIFT_SECONDS`: pairing two
+ * events costs their time gap, dropping both costs `2 × GAP_COST`, so a pair
+ * further apart than 4 s is worse than admitting neither. Anything the ceiling
+ * still allows above that is refused by the ceiling itself.
+ */
 export const GAP_COST = 2;
 
 /**
