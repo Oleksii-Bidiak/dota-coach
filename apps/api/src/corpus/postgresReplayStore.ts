@@ -69,6 +69,15 @@ export function createPostgresReplayStore(
         .onConflictDoNothing();
     },
 
+    async getDerived(matchId) {
+      const rows = await db
+        .select({ raw: matchReplayDerived.raw })
+        .from(matchReplayDerived)
+        .where(eq(matchReplayDerived.matchId, matchId))
+        .limit(1);
+      return rows[0]?.raw;
+    },
+
     async markAttempt(matchId, status, detail) {
       const row = { matchId, status, detail: detail ?? null };
       await db

@@ -306,10 +306,31 @@ falls out nearly free:
 - [ ] (§F) `csEventClass` ships only if the unanimity rule is met, with
       fixtures for one id per class plus an unclassified-id case; the table
       states its match coverage; SPEC-0035's ACs are updated in the same commit.
-- [ ] (Q2) The derived row is mapped at the edge into the SAME
+- [x] (Q2) The derived row is mapped at the edge into the SAME
       `packages/core` domain types the playback mapper produces — pinned by a
       test asserting a finder returns identical output shape from either
       source, so a detector cannot tell which it read.
+      _[2026-08-05: `mapReplayDerived` in `packages/core`, narrowed at the
+      edge by `readDerivedPlayback` in `apps/api` (core carries no runtime
+      dependencies, so no zod lives there). The parity test runs BOTH mappers
+      end to end and asserts `findDeadMapDeaths` returns identical output —
+      constructing one side by hand would have tested the assertion against
+      itself — and asserts the finding is non-empty, so it cannot pass on two
+      empty arrays. Mutation-checked by reversing the mapper's sort: both
+      parity assertions failed.
+      Verified on the REAL 532 kB row, which synthetic fixtures would not have
+      shown: 10 players, hero→account join correct, 2303–2762 samples each.
+      **Two source asymmetries found and left in place deliberately.** (1) Our
+      source carries `positions` with the other four streams ABSENT — a
+      combination STRATZ never produces, since it serves five streams or none.
+      All three shipped tier-3 finders read `positions` and guard on it alone,
+      so none mistakes it for a match where nothing happened. (2) Positions run
+      **~145 s past `durationSeconds`** (2918 vs 2773 on the measured match) —
+      the post-game tail SPEC-0033 already characterised. NOT trimmed: making
+      the sources look identical by destroying data we have is the wrong
+      direction, the shipped finders all bound their scans by a death time or
+      the duration, and whether the tail ever changes a finding is for §E to
+      measure rather than for the mapper to pre-empt.]_
 - [x] (Q2) The measured per-match derived size is stated in the report. If it
       exceeds 3 MB/match the Q4 retention numbers are re-derived before the
       table ships.

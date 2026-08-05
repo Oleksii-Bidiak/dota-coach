@@ -56,6 +56,11 @@ export interface ReplayStore {
    */
   putDerived(matchId: number, raw: unknown): Promise<void>;
   /**
+   * The stored payload, for `readDerivedPlayback`. Undefined = never parsed —
+   * data, not error, exactly like `PlaybackStore.getPlayback`.
+   */
+  getDerived(matchId: number): Promise<unknown>;
+  /**
    * Records how an attempt ended. Last write wins: only the newest outcome
    * matters, and a match that recovers from `no-salt` to parsed simply stops
    * being asked about.
@@ -84,6 +89,10 @@ export function createMemoryReplayStore(
     putDerived(matchId, raw) {
       if (!derived.has(matchId)) derived.set(matchId, raw);
       return Promise.resolve();
+    },
+
+    getDerived(matchId) {
+      return Promise.resolve(derived.get(matchId));
     },
 
     markAttempt(matchId, status) {

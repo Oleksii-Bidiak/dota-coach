@@ -423,11 +423,28 @@ startable only once the answers are recorded in SPEC-0034 as
       did** (founder, 2026-08-05). His framing: if the enemy played well,
       that skill is teachable material — the data is public and anyone can
       watch that game.
+      **The line, in his words (2026-08-05), and it is sharper than the one
+      this entry originally carried:** what is off-limits is _other users'
+      results from using our service_ — their reports, focuses, insights;
+      those belong to them and no other user sees them. The MATCH is not our
+      product, it is an event, and what ten people did inside it is analysis
+      material. That is exactly how the schema already splits: `reports`,
+      `focus_selections` and `events` are per-account and erased with the
+      account, while `matches`, `match_playback` and `match_replay_derived`
+      are keyed by match and retained.
       **Not blocked, and partly already built**: analysis already spans all
       ten players (`MatchPlayback.players` is the whole payload; detectors
       read `enemyHeroIds` and the resolved `laneOpponent`), and the `high-mmr`
       etalon cohort exists precisely as "how stronger players play it"
       (SPEC-0004). Fair play is green — finished match, public data.
+      **His worked example, kept because it is a mechanism and not a stat:**
+      an enemy position 4 stacking the hard camp. The tell is an absence — the
+      hero repeatedly leaves the lane and does NOT appear on any other lane —
+      and it reads two ways at once: a warning to the player (nobody is
+      rotating at you, they are farming), and a judgement on the enemy's play
+      (either they kept the stacks or we took them). Both halves need camp
+      state plus positions, i.e. the 🔴 tier that SPEC-0037 is the
+      precondition for. Not reachable before the parser; reachable after it.
       **What is actually new** is narrower and worth a spec of its own: today
       the enemy appears as a COMPARISON (their CS, their hero), never as a
       CAUSE the player could have read. Tier-3 makes the causal version
