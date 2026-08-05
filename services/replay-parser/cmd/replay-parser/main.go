@@ -21,7 +21,7 @@ import (
 
 func main() {
 	var file, out string
-	var dump, dumpClock bool
+	var dump, dumpClock, dumpCombatLog bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
 	args := os.Args[1:]
@@ -32,6 +32,9 @@ func main() {
 		case a == "--dump-clock":
 			dump = true
 			dumpClock = true
+		case a == "--dump-combatlog":
+			dump = true
+			dumpCombatLog = true
 		case a == "--out":
 			i++
 			if i >= len(args) {
@@ -51,7 +54,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, dump, dumpClock); err != nil {
+	if err := run(file, out, dump, dumpClock, dumpCombatLog); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -63,7 +66,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out string, dump, dumpClock bool) error {
+func run(path, out string, dump, dumpClock, dumpCombatLog bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -71,6 +74,9 @@ func run(path, out string, dump, dumpClock bool) error {
 	defer reader.Close()
 	fmt.Fprintf(os.Stderr, "container: %s\n", container)
 
+	if dumpCombatLog {
+		return parse.DumpCombatLog(reader, os.Stdout, 8)
+	}
 	if dumpClock {
 		return parse.DumpClock(reader, os.Stdout)
 	}
