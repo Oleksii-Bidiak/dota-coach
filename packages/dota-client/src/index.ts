@@ -40,4 +40,6 @@ export {
   type OpenDotaTransport,
   type PublicMatchQuery,
   type PublicMatchRow,
+  type ReplayFacts,
+  type ReplaySource,
 } from "./opendota/client";

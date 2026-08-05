@@ -140,3 +140,99 @@ describe("isUsableRankedMatch — what deserves a STRATZ call", () => {
     expect(isUsableRankedMatch({ ...base, durationSeconds: 0 })).toBe(false);
   });
 });
+
+describe("createOpenDotaClient — the replay-salt route (SPEC-0037)", () => {
+  it("mints through POST /request and drops the job id", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ job: { jobId: 7 } }));
+    const client = createOpenDotaClient({ fetchImpl });
+
+    await expect(
+      client.requestMatchParse(8_925_566_573),
+    ).resolves.toBeUndefined();
+
+    // The mock is argless for lint's sake; the recorded call still carries
+    // both the URL and the init — same shape as the feed test above.
+    const calls = fetchImpl.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0]?.[0]).toBe(
+      "https://api.opendota.com/api/request/8925566573",
+    );
+    expect(calls[0]?.[1]?.method).toBe("POST");
+  });
+
+  it("reads salt, cluster, url and the has_gcdata flag off a match", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        replay_salt: 1_473_825_276,
+        cluster: 274,
+        replay_url:
+          "http://replay274.valve.net/570/8925566573_1473825276.dem.bz2",
+        od_data: { has_gcdata: true },
+        // The real payload carries the whole match; zod must strip it rather
+        // than make a vendor's schema our problem.
+        players: [{ account_id: 1 }],
+      }),
+    );
+
+    const facts = await createOpenDotaClient({ fetchImpl }).fetchReplayFacts(
+      8_925_566_573,
+    );
+
+    expect(facts).toEqual({
+      hasGcData: true,
+      salt: 1_473_825_276,
+      cluster: 274,
+      replayUrl: "http://replay274.valve.net/570/8925566573_1473825276.dem.bz2",
+    });
+  });
+
+  it("treats a zero salt as no salt at all", async () => {
+    // A zero would build a URL and 404. It must never travel as an answer.
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ replay_salt: 0, cluster: 0 }),
+    );
+
+    const facts = await createOpenDotaClient({ fetchImpl }).fetchReplayFacts(1);
+
+    expect(facts.salt).toBeUndefined();
+    expect(facts.cluster).toBeUndefined();
+  });
+
+  it("reports has_gcdata:false as data, not as a missing field", async () => {
+    // The distinction SPEC-0038 turns on: false means OpenDota cannot serve a
+    // salt, and undefined means it did not say. The GC fallback keys off the
+    // first and must not be triggered by the second.
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ od_data: { has_gcdata: false } }),
+    );
+
+    const facts = await createOpenDotaClient({ fetchImpl }).fetchReplayFacts(1);
+
+    expect(facts.hasGcData).toBe(false);
+  });
+
+  it("retries a 429 on the salt route with the same policy as the feed", async () => {
+    const sleep = vi.fn(async () => undefined);
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response("", { status: 429, headers: { "retry-after": "2" } }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ replay_salt: 5, cluster: 1 }));
+
+    const facts = await createOpenDotaClient({
+      fetchImpl,
+      sleep,
+    }).fetchReplayFacts(1);
+
+    expect(sleep).toHaveBeenCalledWith(2000);
+    expect(facts.salt).toBe(5);
+  });
+
+  it("raises a typed error when a parse request is refused", async () => {
+    const fetchImpl = vi.fn(async () => new Response("", { status: 500 }));
+
+    await expect(
+      createOpenDotaClient({ fetchImpl }).requestMatchParse(1),
+    ).rejects.toBeInstanceOf(DotaClientError);
+  });
+});
