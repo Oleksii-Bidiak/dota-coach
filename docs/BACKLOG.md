@@ -131,6 +131,24 @@ pass.
       2026-08-04. The one worth his time: why a failed gate and a positive
       identity verdict are both honest at once, and why the cheap fix
       (drop gold from the test) was refused rather than taken.
+- [ ] **DECISION — `findSpaceCreationRuns` fabricates zeros on a source with
+      no `csEvents`** (found by the SPEC-0037 §E corpus run, 2026-08-05).
+      It reads `csEvents` through `?? []`, so on parser data it fires 288
+      times in 1,260 runs reporting `selfCsCount: 0`, `alliedCsCount: 0`,
+      `alliedCsGold: 0` — numbers nothing downstream can distinguish from real
+      zeros. `analysis-quality.md` forbids exactly this.
+      **Nothing user-facing is affected today**: no production path points that
+      finder at parser output, and SPEC-0037 deliberately wired none. This is
+      a **precondition** for the first spec that does.
+      Three options, and the choice is a judgement about honesty vs coverage:
+      (a) the finder stays SILENT when `csEvents` is absent — safest, loses the
+      run entirely on parser-only matches; (b) it fires but OMITS the
+      cs-derived fields rather than zeroing them — keeps the spatial half,
+      needs the evidence type to make them optional; (c) the parser starts
+      emitting creep kills, which §F needs anyway — most work, best outcome.
+      Not fixed inside SPEC-0037 because it changes detector behaviour, which
+      is SPEC-0030's territory, and a measurement spec that quietly patches
+      what it measures is the defect this repo keeps catching.
 - [ ] **SPEC-0037 walkthrough (5 questions, `docs/QUIZZES.md`)** — added
       2026-08-05, first slice of the parser. The two worth his time: why the
       GENEROUS end of the retention window is the safe end (a filter set too

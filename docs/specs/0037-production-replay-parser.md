@@ -301,8 +301,17 @@ falls out nearly free:
 - [ ] Each of the four unvalidated branches (§D) has a named corpus match, a
       diff table, and a verdict; any branch without one is printed as
       UNVALIDATED in the tool's own output.
-- [ ] The §E comparison is committed as a report section with per-detector
+- [x] The §E comparison is committed as a report section with per-detector
       fire-rate, agreement and flip rate, examples named case by case.
+      _[2026-08-05, `pnpm replay:compare`: 126 matches with both sources,
+      3,780 comparisons, overall flip rate **4.66%** against SPEC-0033's
+      one-match 10% — below the trigger, so no blocking finding. The
+      per-detector split is what matters: `dead-map` interchangeable (0.3%
+      flips, identical fire rate), `rotation` drifting at boundaries (5.8%),
+      and `space` **not ready** — it reads `csEvents`, which our source lacks,
+      and reports fabricated zeros rather than staying silent. Queued for the
+      founder as a precondition for any spec that wires that finder to parser
+      output.]_
 - [ ] (§F) `csEventClass` ships only if the unanimity rule is met, with
       fixtures for one id per class plus an unclassified-id case; the table
       states its match coverage; SPEC-0035's ACs are updated in the same commit.
@@ -323,8 +332,11 @@ falls out nearly free:
       **Two source asymmetries found and left in place deliberately.** (1) Our
       source carries `positions` with the other four streams ABSENT — a
       combination STRATZ never produces, since it serves five streams or none.
-      All three shipped tier-3 finders read `positions` and guard on it alone,
-      so none mistakes it for a match where nothing happened. (2) Positions run
+      *[corrected 2026-08-05 by the §E run: this note first claimed all three
+      shipped finders guard on `positions` alone. Two do.
+      `findSpaceCreationRuns` also reads `csEvents` through `?? []`, so on our
+      source it reports fabricated zeros instead of staying silent — see the
+      §E report.]* (2) Positions run
       **~145 s past `durationSeconds`** (2918 vs 2773 on the measured match) —
       the post-game tail SPEC-0033 already characterised. NOT trimmed: making
       the sources look identical by destroying data we have is the wrong
@@ -531,6 +543,70 @@ failure), and the 85 stale rows were deleted.
 
 Worth recording as a shape: the bug was invisible in every unit test because
 each test does one run, and it only exists because the real loop takes two.
+
+## Probe report — §E, finder agreement across both sources (2026-08-05)
+
+`pnpm replay:compare`, **0 vendor calls**, over the **126 matches that carry
+both** vendor playback and our own parse. 1,260 viewer-runs per detector,
+3,780 comparisons.
+
+| detector | runs | fired (vendor) | fired (replay) |    identical | shifted evidence | **existence flips** |
+| -------- | ---: | -------------: | -------------: | -----------: | ---------------: | ------------------: |
+| dead-map | 1260 |    179 (14.2%) |    179 (14.2%) | 1079 (85.6%) |      177 (14.0%) |            4 (0.3%) |
+| rotation | 1260 |    435 (34.5%) |    407 (32.3%) |  854 (67.8%) |      333 (26.4%) |           73 (5.8%) |
+| space    | 1260 |    312 (24.8%) |    288 (22.9%) |  928 (73.7%) |      233 (18.5%) |           99 (7.9%) |
+
+**Overall existence-flip rate: 176/3,780 = 4.66%**, against SPEC-0033's
+one-match 3/30 = 10%. Below the trigger — so by §E's own pre-registered rule
+this does not become a blocking finding. It is also the stronger number: 3,780
+comparisons against 30.
+
+Read per detector rather than as one average, because they differ:
+
+- **`dead-map` is effectively interchangeable.** Identical fire rate on both
+  sources (179/179) and 4 flips in 1,260 runs. The 14% "shifted evidence" is
+  sub-unit geometric drift — `approachDistance` 72.111 vs 71.907 — which
+  changes no verdict and no user-visible sentence.
+- **`rotation` drifts at the seams.** 5.8% flips, fire rate 435 → 407. The
+  worked examples show the mechanism: `dwellFromSeconds: -65` on the vendor
+  becomes `0` on ours, and `departedAtSeconds` moves by a second. Both are
+  boundary effects of a finer sampling cadence, not disagreements about what
+  happened.
+- **`space` is the one that is NOT ready**, and its number understates the
+  problem — see below.
+
+### The finding that matters, and the flip rate is not it
+
+`findSpaceCreationRuns` reads `csEvents`, through `?? []`. Our source carries
+no `csEvents`. So on parser data it does **not** stay silent — it fires 288
+times reporting `selfCsCount: 0`, `alliedCsCount: 0`, `alliedCsGold: 0`.
+
+Those zeros are **fabricated**. `.claude/rules/analysis-quality.md` forbids
+exactly this ("missing data ⇒ the detector stays silent and the gap is
+reported via the data-coverage note. Numbers are never fabricated"), and
+nothing downstream can tell a fabricated zero from a real one.
+
+Two things follow, and they point in opposite directions on purpose:
+
+1. **Nothing user-facing is broken today.** No production path points that
+   finder at this source, and SPEC-0037 deliberately did not wire one.
+2. **This is a precondition, not a nice-to-have**, for whichever spec first
+   does wire it. The fix is not in this spec's scope — it changes detector
+   behaviour, which belongs to SPEC-0030's territory — so it goes to the
+   founder queue rather than being quietly patched here.
+
+It also corrects a claim this spec made earlier in the same week: the ⚠ Q2
+note asserted that all three shipped finders guard on `positions` alone. Two
+do. The corpus measurement found the third, which a reading of the code had
+missed — and that is the argument for §E existing at all.
+
+### What the report deliberately does not do
+
+It does not trim our post-game tail before comparing, unlike SPEC-0033's
+one-match probe, which substituted positions and trimmed to `durationSeconds`
+to isolate geometry. Trimming here would have answered "does the tail change a
+finding?" by assumption. It does not: no example in any bucket involves a
+timestamp past the horn.
 
 ## Non-goals / future
 

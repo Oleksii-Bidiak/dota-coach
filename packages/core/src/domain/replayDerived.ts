@@ -59,9 +59,19 @@ export interface MapReplayDerivedInput {
  * stay silent (`.claude/rules/analysis-quality.md`: missing data ⇒ the
  * detector is silent and the gap is reported, never estimated).
  *
- * Checked against the three shipped tier-3 finders when this was written: all
- * of them read `positions` and guard on it alone, so none mistakes a
- * positions-only source for a match where nothing happened.
+ * **Two of the three shipped finders tolerate that; the third does not, and
+ * the corpus measurement is what found it.** `findDeadMapDeaths` and
+ * `findRotationDeaths` read `positions` and guard on it alone.
+ * `findSpaceCreationRuns` also reads `csEvents`, through `?? []` — so on a
+ * positions-only source it does not stay silent, it reports
+ * `selfCsCount: 0 / alliedCsCount: 0 / alliedCsGold: 0`. Those zeros are
+ * FABRICATED, which is the one thing `.claude/rules/analysis-quality.md`
+ * forbids outright, and no caller can tell them from a real zero.
+ *
+ * Nothing user-facing is affected today — no production path points that
+ * finder at this source — and the fix belongs to whichever spec first does
+ * (SPEC-0037 §E report, founder queue). Recorded here because the next person
+ * to wire a detector to parser output will read this file first.
  *
  * A roster hero with no samples gets NO `positions` array rather than an empty
  * one — an empty array would claim the parser looked and found the hero
