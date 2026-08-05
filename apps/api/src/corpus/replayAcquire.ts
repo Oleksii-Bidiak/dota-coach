@@ -166,6 +166,10 @@ async function acquireOne(
     summary.downloaded += 1;
 
     await deps.replays.putDerived(matchId, await deps.parser.parse(path));
+    // `no-salt` is the NORMAL first outcome — requested on one run, collected
+    // on the next — so leaving the row behind would make the attempts table
+    // claim a parsed match had failed.
+    await deps.replays.clearAttempt(matchId);
     summary.parsed += 1;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

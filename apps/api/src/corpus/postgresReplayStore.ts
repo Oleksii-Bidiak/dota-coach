@@ -78,6 +78,12 @@ export function createPostgresReplayStore(
       return rows[0]?.raw;
     },
 
+    async clearAttempt(matchId) {
+      await db
+        .delete(replayAcquisitionAttempts)
+        .where(eq(replayAcquisitionAttempts.matchId, matchId));
+    },
+
     async markAttempt(matchId, status, detail) {
       const row = { matchId, status, detail: detail ?? null };
       await db

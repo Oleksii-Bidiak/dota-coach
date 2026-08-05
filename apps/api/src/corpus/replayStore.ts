@@ -70,6 +70,17 @@ export interface ReplayStore {
     status: ReplayAttemptStatus,
     detail?: string,
   ): Promise<void>;
+  /**
+   * Drops a match's attempt row once it has parsed successfully.
+   *
+   * Not tidiness. Measured on the first bulk run (2026-08-05): 85 rows still
+   * said `no-salt` for matches that were parsed on the next pass, because
+   * `no-salt` is the NORMAL first outcome — a match is requested on one run
+   * and collected on the next. The planner reads `hasDerived` first so nothing
+   * behaved wrongly, but the table itself was stating something false, and a
+   * diagnostic table nobody can trust is worse than none.
+   */
+  clearAttempt(matchId: number): Promise<void>;
 }
 
 /** In-memory adapter — tests without Postgres. */
@@ -97,6 +108,11 @@ export function createMemoryReplayStore(
 
     markAttempt(matchId, status) {
       attempts.set(matchId, status);
+      return Promise.resolve();
+    },
+
+    clearAttempt(matchId) {
+      attempts.delete(matchId);
       return Promise.resolve();
     },
 

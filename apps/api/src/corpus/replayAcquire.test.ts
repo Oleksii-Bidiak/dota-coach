@@ -277,3 +277,31 @@ describe("acquireReplays — vendor rate limiting", () => {
     expect(store.attempts.has(102)).toBe(false);
   });
 });
+
+describe("acquireReplays — attempt bookkeeping", () => {
+  it("clears the no-salt marker once the match actually parses", async () => {
+    // The two-run shape makes `no-salt` the normal first outcome, so without
+    // this the attempts table ends a healthy run full of rows claiming
+    // failures that did not happen — measured at 85 of them on the first bulk
+    // run before the fix.
+    const store = createMemoryReplayStore([candidate(101)]);
+    store.attempts.set(101, "no-salt");
+    const { deps } = makeDeps(store);
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.parsed).toBe(1);
+    expect(store.attempts.has(101)).toBe(false);
+  });
+
+  it("keeps the marker when the parse fails", async () => {
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps } = makeDeps(store, {
+      parse: () => Promise.reject(new Error("corrupt entity stream")),
+    });
+
+    await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(store.attempts.get(101)).toBe("failed");
+  });
+});

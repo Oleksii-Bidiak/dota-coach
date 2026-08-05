@@ -484,6 +484,54 @@ measured.
 > only lever, and there is no per-run override — a silent overrun on the disk
 > that holds the corpus is the failure mode that rule was written against.
 
+## Acquisition report — first bulk run (2026-08-05)
+
+The founder's cohort, end to end, in two passes: **149 matches acquired, 0
+expired, 0 parse failures.**
+
+| pass | parsed | downloaded | deleted | requested | expired | failed |
+| ---- | ------ | ---------- | ------- | --------- | ------- | ------ |
+| 1    | 64     | 64         | 64      | 84        | 0       | 0      |
+| 2    | 84     | 84         | 84      | 0         | 0       | 0      |
+
+**Nothing was lost, and that vindicates the generous window.** All 149 matches
+inside 57 days were still on Valve's CDN. A 14-day filter — the cautious end of
+the measured (14, 57) — would have skipped most of these and they would have
+expired unnoticed. The 502 branch remains untested against a live response,
+which is the honest state: it is pinned by unit tests and has never fired.
+
+**The `finally` was verified on the production path 148 times, not argued for.**
+`data/` was sampled every 45 s throughout: it rises to 158–192 MB while a
+`.dem` is in flight and returns to **exactly 116 MB** after each match. Final
+`downloaded = deleted` on both passes.
+
+**Size, at corpus scale rather than from one match:** 149 rows, **68 MB total,
+470 kB average** — below the 532 kB the single measured match suggested and far
+below ⚠ Q2's predicted 1–2 MB. Postgres grew 76 → 147 MB. Consequence for ⚠ Q4
+confirmed: ~41 MB/month at the founder's rate, so replays are not the disk
+risk and `backups/` still is.
+
+Throughput: ~33 s/match at first, ~13 s/match once warm; ~3.6 GB of CDN traffic
+for pass 1. Two passes are needed by construction — `no-salt` is the normal
+first outcome, not a failure.
+
+**§E is unblocked and its population is now known: 126 matches carry BOTH
+sources**, plus **23 that only our parser has**. Those 23 are the coverage
+argument made concrete — matches where STRATZ never served playback at all, so
+the parser is not only a finer source but a wider one.
+
+### A defect this run created, found by looking at the data it left
+
+The attempts table ended the run holding **85 rows saying `no-salt` for matches
+that were parsed on the very next pass**. Nothing behaved wrongly — the planner
+checks `hasDerived` first — but the table was stating something false, and a
+diagnostic table nobody can trust is worse than not having one. `clearAttempt`
+now runs on a successful parse, pinned both ways (cleared on success, KEPT on
+failure), and the 85 stale rows were deleted.
+
+Worth recording as a shape: the bug was invisible in every unit test because
+each test does one run, and it only exists because the real loop takes two.
+
 ## Non-goals / future
 
 Detectors consuming parser output — each is its own spec once §E says the
