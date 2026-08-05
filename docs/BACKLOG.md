@@ -68,9 +68,15 @@ pass.
       authority).
 - [ ] **DECISION ×5 — SPEC-0038 (the salt-route probe)**, added 2026-08-04.
       **(a)** GC-account isolation: same IP/machine as the gaming account? The
-      exposure here is **association**, not throughput. **(b)** Does a Route A
-      GO reopen SPEC-0037's Q3 answer («accept and monitor»)? OpenDota would
-      become the fallback rather than the trunk, and the alarm changes shape.
+      exposure here is **association**, not throughput. **(b) NOW LIVE — the
+      GO happened, A3 came back 6/6 on 2026-08-05.** Q3's answer has been
+      amended in the spec (the premise «`POST /request` is the only route» was
+      wrong), but **adoption is his call and is not assumed**. The stated
+      default the probe recommends: OpenDota stays primary everywhere it works
+      (2 calls, no account risk), the GC is used **only** for matches OpenDota
+      reports as `has_gcdata: false` and therefore cannot serve at all. The
+      thing being spent is a bannable Steam account, not a quota — which is the
+      whole reason this is a decision and not an implementation detail.
       **(c)** A replay term for the SPEC-0036 capacity formula — the probe
       proves sufficiency at operator scale (~12/day) and deliberately NOT at
       70-account scale (~180/day). **(d) After Stage B0: recompute
@@ -354,50 +360,30 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
-- [ ] **▶ RESUME HERE — SPEC-0038 Stage A3, the only thing left in the probe.
-      It is ONE command, and the binary is built and warmed:**
-      `pnpm --filter "@dotacoach/api" probe:gc-salt -- --stage a3`
-      Everything else in SPEC-0038 is done — B0, A0, A1, A2.
-      **Before running:** Steam Guard OFF, the desktop client LOGGED OUT of the
-      bot account (the playing slot is exclusive), Dota 2 showing Play rather
-      than Install.
-      Costs `opendota` **6** — the sample is already scanned and committed in
-      `data/a3-candidates.json`, so the run re-verifies it instead of scanning
-      thirty — plus exactly 6 of the 12 daily `steamgc`.
-      Three attempts have failed before reaching a gradeable answer, each for a
-      different reason, all recorded in the spec's Stage A3 reports: a swapped
-      denominator (method), a one-shot GC handshake that raced Steam's
-      playing-state registration (ours, fixed 2026-08-05 — the hello is now
-      re-offered every 5 s, which costs nothing against the cap), and Smart App
-      Control blocking a freshly rebuilt `salt.exe` on its first execution.
-      Hence: **do not rebuild `bin/salt.exe` unless `cmd/salt/main.go`
-      changed**, and after any rebuild warm it once with
-      `echo '{}' | ./bin/salt.exe` (0 calls) before an operator run.
-      Grading is against the pre-registered denominator of 6: PASS ≥5/6,
-      FAIL ≤1/6, between them STOP to the founder queue, and a short sample
-      prints INCONCLUSIVE rather than being graded. If cached candidates have
-      flipped, the run stops rather than topping the sample up — `--rescan` is
-      a founder decision, not a retry. On PASS: SPEC-0037 §A / §Data / ⚠ Q3 are
-      amended in the same commit and the parser build starts. On FAIL:
-      SPEC-0037 ships on OpenDota, unchanged.
-- [ ] **[mostly done] Salt-route + discovery probe — SPEC-0038
-      DRAFTED 2026-08-04.** The founder asked whether replays really can only
-      come through OpenDota. They cannot: Valve removed replay salts from the
-      Steam Web API (9 methods on `IDOTA2Match_570`, none returns one), but the
-      **Game Coordinator** does return them over an authenticated Steam session
-      — which is exactly what OpenDota's `retriever` does on our behalf today.
-      The repo had never evaluated this: `api.steampowered.com`, `IDOTA2Match`,
-      `Steam Web API` have **zero occurrences** anywhere, because SPEC-0033's
-      H2 was scoped to "a VENDOR field" from the outset. Stages, founder-chosen:
-      **B0 → A2 + A3**, with A4/A5 deliberately out (a probe that finds the rate
-      ceiling has spent the account). Budget: stratz 0, opendota 8, steamapi 30,
-      steamgc 12, 0 downloads.
+- [ ] **▶ RESUME HERE — build the production replay-parser, SPEC-0037.**
+      The probe that blocked it is finished: SPEC-0038 Stage A3 came back
+      **PASS 6/6 on 2026-08-05**, and the spec was amended in the same commit
+      (§A salt acquisition, §Data & dependencies, ⚠ Q3). Nothing of SPEC-0037
+      is built yet — start at its acceptance criteria, in order, first
+      deliverable `pnpm replay:acquire -- --dry-run` making **0 vendor calls**.
+      What the probe changed about the design: salt acquisition is now **two
+      sources in a fixed order** — OpenDota first everywhere it works (2 calls,
+      no account risk), the GC **only** for matches still reporting
+      `has_gcdata: false`, which OpenDota cannot serve at all. `cmd/salt`
+      already mints those; the run shells out to it the way `gcSaltProbe.ts`
+      does, credentials on stdin only.
+      **Founder decision still open before the GC leg ships:** adopting that
+      default is his call, not the probe's — see the founder queue.
+      Operational rules that cost a run each to learn: do not rebuild
+      `bin/salt.exe` unless `cmd/salt/main.go` changed, and after any rebuild
+      warm it once with `echo '{}' | ./bin/salt.exe` (0 calls) or Smart App
+      Control will block the first execution mid-run.
 - [ ] **Production `services/replay-parser` service — SPEC-0037 APPROVED
-      2026-08-04** (all four ⚠ questions answered in-chat the same day;
-      answers recorded inline in the spec). **Implementation blocked on
-      SPEC-0038** — nothing of it is built yet, and the GC route would change
-      the acquisition design (no queue, different limits, different budget), so
-      building it twice costs more than measuring once.
+      2026-08-04, amended 2026-08-05, UNBLOCKED** (all four ⚠ questions
+      answered in-chat; answers recorded inline in the spec). Nothing of it is
+      built yet. It was blocked on SPEC-0038 because the GC route would change
+      the acquisition design — it did, and the change is now recorded rather
+      than guessed at.
       Founder call the same day: this runs **ahead of v2.2–v2.6**, on the
       perishability argument — v2 reads data already banked and will still be
       there next month, while replays expire in under ~57 days and cannot be
@@ -643,11 +629,40 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **SPEC-0038 COMPLETE — Stage A3 PASS 6/6, Route A is GO — 2026-08-05**,
+      `ec71fde` the sample fixed in git before the answer existed, `7d48619`
+      the handshake fix, plus this commit for the verdict and the SPEC-0037
+      amendments. **All six matches OpenDota reports as `has_gcdata: false`
+      returned a non-zero replay salt from the Game Coordinator, first ask,
+      one session** — so that flag describes OpenDota's retriever, not Valve's
+      data, and the GC mints salts OpenDota cannot serve **at all**. A-H1,
+      A-H2 and A-H5 all PASS, which is the pre-registered composite GO.
+      **The stated default is narrower than the GO, on purpose:** OpenDota
+      stays primary everywhere it works (2 calls, no account risk); the GC is
+      spent only where it is the only thing that works. What it spends is a
+      bannable account, not a quota. Adoption is queued for the founder.
+      **It took four runs to get one answer, and the three failures were the
+      stage refusing to grade on bad footing** — a swapped denominator
+      (method), a one-shot GC handshake racing Steam's async playing-state
+      registration (ours: `SayHello` sends one `CMsgClientHello` and go-dota2
+      never retries it, so the handshake was a coin-flip won twice and lost
+      twice), and Smart App Control blocking a freshly rebuilt binary on its
+      first execution. Worth keeping: the handshake bug was created by a
+      _correct_ removal — the previous fix deleted a readiness loop that
+      polled `RequestMatchDetails` (real requests, would have burned the daily
+      cap) and deleted the retry along with the wrong thing being retried.
+      A correct removal can take a necessary thing with it, and the failure it
+      causes looks like the remote service's fault.
+      Cost of the whole stage: `opendota` 6 passive re-reads, `steamgc` 6 of
+      12, **0 downloads**. Consequence for SPEC-0037: ⚠ Q3 was answered on the
+      premise that `POST /request` is the only route to a salt — amended, the
+      risk is now "the cheap route dies and the remaining one costs an
+      account" rather than "the extension dies".
 - [x] **SPEC-0038 stages B0 / A0 / A1 / A2 — 2026-08-04**, `27ee484` spec +
       fair-play guard, `68c94f8` B0, `2cdacda` the paging fix, `74c2242`
       secret guards, `a71ea39` pre-flight, `24dbe79` A0 caps, `d601297` the
       pin, `a3576ab` client + A2, `8678647`/`3c35d47` A3, `4501ba0` diagnosis.
-      **A3 alone remains** (see the resume line in P2).
+      A3 followed on 2026-08-05 — see the entry above.
       The probe exists because the founder asked whether replays really can
       only come through OpenDota. They cannot — but not the way anyone
       guessed: Valve removed replay salts from the Web API years ago

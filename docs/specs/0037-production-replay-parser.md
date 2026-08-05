@@ -79,6 +79,35 @@ wallet vector on a free third-party service.
   match with no `match_playback` row is still parsed (the parser is the point,
   not the diff); disk full aborts the run before download, not during.
 
+**Salt acquisition — two sources, in this order (amended 2026-08-05, SPEC-0038
+Stage A3 PASS 6/6).** This spec was approved on the premise that OpenDota's
+`POST /api/request/{id}` is the only surviving route to a `replay_salt`. It is
+not. The Game Coordinator returns salts for finished matches over an
+authenticated Steam session, and it returns them for matches OpenDota reports
+as `has_gcdata: false` — six of six, first ask. `has_gcdata` describes
+OpenDota's retriever, not Valve's data.
+
+1. **OpenDota first, where it works.** 2 calls, no account risk, no login. It
+   remains the primary and nothing about it changes.
+2. **The GC only for what OpenDota cannot serve** — a match still reporting
+   `has_gcdata: false` after its parse request, i.e. the matches that would
+   otherwise be recorded `no-salt` and lost. `services/replay-parser/cmd/salt`
+   already mints these; the acquisition run shells out to it exactly as
+   `gcSaltProbe.ts` does, credentials on stdin only.
+
+The ordering is not caution for its own sake: what the GC spends is a
+**bannable Steam account**, not a quota, so it is spent only where it is the
+only thing that works. `steamgc` is capped at 12/day (`vendorCaps`), which
+bounds a run's GC leg long before it bounds the run.
+
+**This is a permitted extension of §A, not a new capability**: the GC leg is
+still operator-CLI-only, still post-match, still one outbound application
+message type, pinned by `internal/fairplay/allowlist_test.go` in `go test`.
+
+**Deferred with it, deliberately:** whether GC minting runs unattended is not
+decided here. Manual (⚠ Q1) already governs the whole command, and a credential
+prompt makes that structural rather than a policy anyone has to remember.
+
 ### B. ⚠ Cadence — the first founder question
 
 ADR-0016: «the operator cadence must get FASTER, not slower». The window is
@@ -254,11 +283,19 @@ arrive. §A forbids it and an AC grep-pins it.
 question is a recorded trigger in `docs/ARCHITECTURE.md` and this spec is what
 fires it); manta + `klauspost/compress` (zstd — Valve serves zstd under
 `.dem.bz2` URLs, so container sniffing by magic bytes stays). OpenDota
-`POST /api/request/{id}` + `GET /api/matches/{id}` — **now load-bearing**, a
-free third-party dependency for a resource with a hard expiry (ADR-0012 warned
-about exactly this). New: an acquisition-state table and, pending ⚠ Q2, a
-derived-output table. Reuses `callBudget`, `vendorCaps`, `captureEntitlements`,
-`ingest_runs`.
+`POST /api/request/{id}` + `GET /api/matches/{id}` — **load-bearing, but no
+longer sole** (see below), a free third-party dependency for a resource with a
+hard expiry (ADR-0012 warned about exactly this). New: an acquisition-state
+table and, pending ⚠ Q2, a derived-output table. Reuses `callBudget`,
+`vendorCaps`, `captureEntitlements`, `ingest_runs`.
+
+**Second salt source, added 2026-08-05:** `services/replay-parser/cmd/salt` —
+the Dota 2 Game Coordinator over `paralin/go-dota2` on `paralin/go-steam`,
+invoked as a child process with credentials on stdin, never `.env`, never argv,
+never the environment. New vendor `steamgc` in `vendorCaps(env)`, capped at 12
+calls/day by default. The currency it spends is a bannable Steam account rather
+than a quota, which is why the cap is low and the ceiling is deliberately never
+measured.
 
 > **⚠ Q3 — what happens when OpenDota's `POST /request` disappears?**
 > _[founder 2026-08-04: **answered on a misreading, then corrected in chat.**
@@ -280,6 +317,30 @@ derived-output table. Reuses `callBudget`, `vendorCaps`, `captureEntitlements`,
 > or `no-salt` is the signal, and it costs nothing to watch. Recorded as a
 > consequence rather than engineered around, because there is no second route
 > to engineer toward — that is exactly what the probe measured.
+>
+> **Amended 2026-08-05 — the last sentence was wrong, and SPEC-0038 was
+> written because the founder doubted it.** There IS a second route. The Game
+> Coordinator returns `replay_salt` for finished matches over an authenticated
+> Steam session, and Stage A3 measured it minting salts for 6/6 matches
+> OpenDota reports as `has_gcdata: false`. The answer above stands as a
+> decision — accept and monitor — but its premise does not: the risk is no
+> longer "the only route disappears", it is "the cheap route disappears and
+> the remaining one costs an account".
+>
+> What actually changes: nothing about the monitoring, everything about the
+> consequence. If `POST /request` dies, the extension survives on the GC leg
+> at a cap of 12 matches/day instead of dying with it — degraded, not lost.
+> That is a materially better position than the one this answer accepted, and
+> it was bought by one question that took the premise seriously.
+>
+> **The generalisable defect, recorded because it is the reason this was ever
+> in doubt:** SPEC-0033's hypothesis H2 was phrased as "the salt is served by a
+> **vendor** field". So when both passive vendor paths died, the fallback was
+> hunted in OpenDota's queue rather than at Valve. A hypothesis phrased in
+> terms of the sources you already use cannot discover a source you do not.
+> Grep confirmed it: `api.steampowered.com`, `IDOTA2Match` and `Steam Web API`
+> had zero occurrences anywhere in the repo — not evaluated and rejected, never
+> considered.
 
 > **⚠ Q4 — how much disk is this allowed to use, and what happens at the cap?**
 > _[founder 2026-08-04: **80 GB total on the machine.**]_

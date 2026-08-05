@@ -710,6 +710,82 @@ never returned an A3 answer. Today cost 6 passive `opendota` reads to re-verify
 that sample. One run settles it — `opendota` 6, `steamgc` exactly 6, graded
 against the pre-registered denominator of 6.
 
+That run followed immediately, on the same day, once the handshake was fixed.
+Its verdict is the next section.
+
+## Probe report — Stage A3: PASS, 6/6 (2026-08-05)
+
+**A-H2 PASSES at the top of its band.** All six matches that OpenDota reports
+as `has_gcdata: false` returned a non-zero replay salt from the Game
+Coordinator, first ask, one session.
+
+| match      | OpenDota `has_gcdata` | GC salt | cluster |
+| ---------- | --------------------- | ------- | ------- |
+| 8833629579 | `false`               | minted  | 272     |
+| 8836089364 | `false`               | minted  | 272     |
+| 8837251553 | `false`               | minted  | 193     |
+| 8838569893 | `false`               | minted  | 193     |
+| 8838625092 | `false`               | minted  | 272     |
+| 8839765007 | `false`               | minted  | 271     |
+
+Six distinct non-zero salts across three clusters. **One is recorded in full as
+a second oracle, the way SPEC-0033 recorded the first** — match `8833629579` →
+salt `132775143`, cluster `272` — so a future session can re-mint and compare
+without re-running the whole stage. The other five are deliberately not
+committed: a salt is a capability, not a measurement. It is the key that
+downloads someone's replay, these are the founder's own matches, and OpenDota
+demonstrably cannot serve them, so writing all six into a file would publish
+access that does not otherwise exist. One is enough to reproduce the route;
+six would only publish more.
+
+**What this settles.** `has_gcdata` is a property of **OpenDota's pipeline**,
+not of Valve's data. Their flag means "our retriever has not banked this
+match", not "Valve has no replay". The GC therefore mints salts OpenDota
+cannot serve **at all** — not faster, not cheaper: at all. That is the
+difference between «strictly better» and «merely different», and it is the
+question this stage existed to answer.
+
+Cost of the run: `opendota` **6** (passive re-verification of the committed
+sample, no `POST /request`), `steamgc` **6** of 12. No download, no CDN traffic
+— the stage proves salt availability, and SPEC-0033 already proved a GC-shaped
+salt fetches HTTP 200.
+
+### Composite Route A rule: GO on the technical question
+
+| id       | hypothesis                                   | result                                                                |
+| -------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| **A-H1** | GC returns a salt for a match we were not in | **PASS** — A2 matched salt `1473825276` + cluster `274` byte-for-byte |
+| **A-H2** | GC data exists where OpenDota says `false`   | **PASS 6/6**, band was ≥5/6                                           |
+| **A-H5** | Scope containment                            | **PASS** — one outbound application message type, pinned by `go test` |
+
+All three PASS, so the pre-registered composite rule reads **GO**.
+
+**But the rule is not the whole decision, and the spec said so in advance.**
+The third outcome named before any number existed: the route may work and still
+be operationally worse than 2 OpenDota calls — a login, a Go process, a
+credential that exists only in RAM, and above all a **bannable Steam account**
+rather than a quota. Nothing measured here changes that; A3 measured
+capability, not cost.
+
+**Stated default, which is the probe's product:** adopt the GC as the salt
+source **for matches OpenDota cannot serve**, and keep `POST /api/request/{id}`
+as the primary for matches it can. That is not a compromise for its own sake —
+it follows from what was measured. OpenDota costs 2 calls and no account risk
+where it works; the GC is the only thing that works where it does not. Making
+the GC primary everywhere would spend the bannable asset on matches that did
+not need it.
+
+Adoption of that default is the founder's call and is queued, not assumed.
+
+### What the three failed attempts bought
+
+Worth stating because the cost was four runs for one answer: the failures were
+not noise, they were the stage refusing to grade on bad footing. A swapped
+denominator (method), a one-shot handshake (ours), and an OS reputation check
+(the machine's) each produced no verdict rather than a cheap one. The sample
+that finally got graded was fixed in git before the answer existed, and the
+answer came back 6/6 on the first honest attempt.
+
 ## Non-goals / future
 
 No acquisition loop, no derived-output table, no drain wiring, no detector —
