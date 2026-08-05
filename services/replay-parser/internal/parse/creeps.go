@@ -112,18 +112,21 @@ func (c *creepCollector) name(index uint32) string {
 }
 
 // flush resolves attacker heroIds and emits the buffered deaths in log order.
-// Returns how many attackers did not resolve — reported by the caller rather
-// than swallowed, since an unresolved attacker means events attributed to hero
-// 0, which no consumer downstream could distinguish from a real gap.
+// Returns the DISTINCT attacker names that did not resolve, with their counts —
+// reported by the caller rather than swallowed, since an unresolved attacker
+// means events attributed to hero 0, which no consumer downstream could
+// distinguish from a real gap. Named rather than merely counted because the
+// name is the whole diagnosis: it says which unit the log calls an attacking
+// hero that PlayerResource never listed.
 func (c *creepCollector) flush(
 	byName map[string]int32,
 	emit func(CreepDeath) error,
-) (int, error) {
-	unresolved := 0
+) (map[string]int, error) {
+	unresolved := map[string]int{}
 	for _, death := range c.deaths {
 		death.AttackerHeroID = byName[normalizeUnitName(death.attacker)]
 		if death.AttackerHeroID == 0 {
-			unresolved++
+			unresolved[death.attacker]++
 		}
 		if err := emit(death); err != nil {
 			return unresolved, err

@@ -126,13 +126,21 @@ func Extract(
 	if err != nil {
 		return err
 	}
-	if unresolved > 0 {
+	if len(unresolved) > 0 {
 		// Same posture as the §D refusal above: an event credited to hero 0 is
 		// a wrong attribution nothing downstream can catch, and the decode
 		// table §F builds from these would inherit it.
+		names := make([]string, 0, len(unresolved))
+		total := 0
+		for name, count := range unresolved {
+			names = append(names, fmt.Sprintf("%s×%d", name, count))
+			total += count
+		}
+		sort.Strings(names)
 		return fmt.Errorf(
 			"refusing to emit: %d creep death(s) name an attacker that matched "+
-				"no hero of this match", unresolved)
+				"no hero of this match: %s",
+			total, strings.Join(names, ", "))
 	}
 	return nil
 }

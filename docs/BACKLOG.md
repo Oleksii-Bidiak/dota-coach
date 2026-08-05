@@ -407,36 +407,31 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
-- [ ] **▶ RESUME HERE — SPEC-0037 §F, and the decision standing in front of it.**
-      **11 of 14 acceptance criteria are done** (2026-08-05, one session): the
-      acquisition loop runs end to end, **149 matches banked with 0 expired and
-      0 parse failures**, §D and §E are measured and reported, and the core
-      mapping means a detector cannot tell the two sources apart.
-      **§F is blocked on a founder decision, not on missing knowledge.** The
-      combat log was read rather than assumed (`--dump-combatlog`, commit
-      `241f89a`) and it settled two things: the legacy `dota_combatlog` game
-      event is dead on current builds — the live channel is
-      `CMsgDOTACombatLogEntry`, with names as indices into the
-      `CombatLogNames` string table — and **`location_x`/`location_y` are 0.0
-      on every entry**, so the join key §F prescribes, (time, position,
-      owner), is impossible. The available key is **(time, owner, gold)**, and
-      whether it resolves uniquely is the next MEASUREMENT, not an assumption.
-      **What §F costs, and why it buys three things at once:** teach the parser
-      creep deaths, then **re-acquire the replays** — ours are deleted by
-      design, so there is nothing to join against. ~8 GB and about an hour. It
-      closes §F, it closes the §E defect (`findSpaceCreationRuns` fabricating
-      `selfCsCount: 0` — this is option (c) of that founder-queue item), and it
-      opens the 🔴 creep-wave rows.
-      **Time-critical:** replays die inside the (14, 57)-day window and the
-      oldest banked matches sit near the edge. Every week of delay is matches
-      for which §F becomes permanently impossible.
-      `data/replays/dev-8926607048.dem.bz2` is kept ON PURPOSE — creep
-      extraction cannot be written, let alone verified, without one replay on
-      disk.
-      **The smaller unblocked criteria, if the answer is "not yet":** backup
-      pruning (⚠ Q4, self-contained, needs no downloads) and the GC leg for
+- [x] **SPEC-0037 COMPLETE 2026-08-05 — all 15 acceptance criteria.** See the
+      Done entry. 147/149 re-acquired with 0 expired, §F ships a 101-id decode
+      table, and the founder amended §F's unanimity rule mid-flight.
+- [ ] **▶ RESUME HERE — teach the parser hero-OWNED units (the Spirit Bear).**
+      Two matches of 149 refuse to parse, and the refusal names its own cause:
+      `npc_dota_lone_druid_bear1`, 285 and 447 creep deaths. The combat log
+      marks the bear `is_attacker_hero = true` while `PlayerResource` never
+      lists it, so the name resolves to no heroId — and attributing 732 kills
+      to "hero 0" would poison the decode table, which is why the parser
+      refuses the whole match instead.
+      **The fix is a measurement, not a guess:** read the owner off the ENTITY
+      (`CDOTA_Unit_SpiritBear` and whatever it carries — `m_hOwnerEntity` or
+      `m_iPlayerID`), the way `slotFor` reads `m_hSelectedHero`, rather than
+      mapping `bear1 → lone_druid` by name. Same treatment for any other
+      hero-owned unit the log calls a hero. Run `--dump` against one of those
+      two matches first; the parse failure names them in the run log.
+      **Not urgent, and the reason matters:** those two matches keep their
+      older positions-only rows, so nothing regressed, and the retry is
+      self-limiting — the replays 502 inside 57 days and the loop then records
+      them `expired` and stops asking. What it costs meanwhile is one
+      re-download per weekly run.
+      **The unblocked alternative if this looks thin:** the GC leg for
       `has_gcdata: false` (SPEC-0038 proved the route; the two-source default
-      is already adopted in the founder queue).
+      is already adopted in the founder queue) — it is the last piece of §A
+      that has never run against a real refusal.
 - [ ] **DECISION — should a GDPR export carry the raw ten-player positional
       trace?** Founder, 2026-08-05: "ну і нехай — я можу завантажити реплей у
       клієнті доти і подивитись будь-кого, навіть його очима". The fact is
@@ -777,6 +772,67 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **SPEC-0037 COMPLETE — the production replay parser, all 15 criteria —
+      2026-08-05.** Commits `14a2d82` (§F pre-flight + the SAC workaround),
+      `9e644b6` (Q4 backup retention + RUNBOOK), `ad1f9b8` (the decode table
+      and the amended rule), `22bffc4` (the vendor cross-check), plus this one
+      for the reports and the status flip.
+      **Coaching-rate: 380/1606 (23.7%), §1 mechanism 162 (10.1%)** — against
+      the 23.4% / 10.0% floor. Unchanged in substance, as the spec predicted:
+      it ships no detector. The denominator moved because the corpus gained 15
+      matches.
+      **The corpus was re-downloaded on purpose** — `.dem` files are deleted by
+      design, so there was nothing to join creep deaths against.
+      **147 of 149 re-acquired, 0 expired**, every match re-parsed by a parser
+      that now also reads the combat log.
+      **What the session was actually about: three prescribed keys died and the
+      fourth was found by asking what both sources share.** §F's
+      (time, position, owner) was already impossible (`location_x/y` are 0.0);
+      (time, owner, gold) died here — the log's `value` matches the vendor's
+      gold on 1.1% of 1,415 aligned events and ranges 4–111 on the unit whose
+      vendor bounty is a steady 38; a ±N s window around (time, owner) leaves a
+      third of events ambiguous at any tolerance, because two creeps dying to
+      one hero inside one second is ordinary Dota. What survived is ORDER: both
+      streams are the same server's events for the same hero, so they align by
+      sequence rather than by clock.
+      **The denies finding came from arithmetic before it came from a test:**
+      ours 1,527 − 81 denies ≈ their 1,466. STRATZ does not count denies, and a
+      deny shifts every later event of that hero by one. Excluding them turned
+      2 self-contradictory ids into 0 and halved max |Δt|.
+      **The rule was amended by the founder, not by the tool.** §F said "one
+      contradiction means the join is wrong, not a percentage". At corpus scale
+      that inverts its purpose — the per-event reading admitted 38 ids at 66
+      matches, 32 at 103 and **27 at 124**, getting worse as evidence
+      accumulates, and it rejected npcId 10 at 10,086/10,128 `badguys_melee`
+      while rare ids sailed through. Loosening was the SECOND attempt: the join
+      was tightened first and measured to do nothing (time ceiling 5 s → 1 s
+      moves contradictions 50 → 49 → 76; a neutrality cross-check leaves them
+      at 50 and costs 8 points of coverage). The unit of agreement is now the
+      MATCH: **101 ids admitted, 0 ids decoded differently by two matches.**
+      **Two corroborations the join could not fabricate:** the table came out
+      in Valve's own layout (4/5/6 and 7/8/9 as base/upgraded/mega, both siege
+      sets consecutive), and 93 of 101 ids agree with STRATZ's own
+      `isNeutral || isAncient` — fields the join is measured not to use. The
+      first cross-check scored 81/99 against `isNeutral` alone, and the 18
+      disagreements were 17 ancient-camp units plus one summon, which is how we
+      learned the vendor's flags are mutually exclusive.
+      **Windows blocked the parser mid-session and that changed the build.**
+      Smart App Control is in enforcement on the operator machine and refuses
+      every freshly built binary of this repo (13 CodeIntegrity 3077 events in
+      one afternoon; renaming, another drive and waiting all fail; signing is
+      no fix, since unsigned `go.exe` runs). The parser is spawned via
+      `go run` at 0.23 s/match rather than turning SAC off, which is a one-way
+      switch. RUNBOOK §1c no longer tells the operator to build it.
+      **Two matches refuse to parse and that is the design working:**
+      `npc_dota_lone_druid_bear1` — the combat log calls the Spirit Bear an
+      attacking hero, `PlayerResource` never lists it, and attributing 732
+      kills to "hero 0" would have poisoned the table. Queued as the next item.
+      **Also in:** Q4 backup retention (7 dumps, ordered by the timestamp in
+      the filename, pruned after the dump so a failed dump cannot delete the
+      last good one — the first post-§F dump is 73 MB against 36 MB last week),
+      `hasDerived` now meaning "parsed by a parser that extracted everything
+      today's one does", and `putDerived` becoming last-write-wins because §F
+      falsified the premise that a re-parse cannot happen.
 - [x] **SPEC-0038 COMPLETE — Stage A3 PASS 6/6, Route A is GO — 2026-08-05**,
       `ec71fde` the sample fixed in git before the answer existed, `7d48619`
       the handshake fix, plus this commit for the verdict and the SPEC-0037
