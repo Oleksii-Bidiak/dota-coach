@@ -131,6 +131,12 @@ pass.
       2026-08-04. The one worth his time: why a failed gate and a positive
       identity verdict are both honest at once, and why the cheap fix
       (drop gold from the test) was refused rather than taken.
+- [ ] **SPEC-0037 walkthrough (5 questions, `docs/QUIZZES.md`)** — added
+      2026-08-05, first slice of the parser. The two worth his time: why the
+      GENEROUS end of the retention window is the safe end (a filter set too
+      tight loses data silently, while a dead match costs one refused
+      download), and why "zero vendor calls" is asserted by reading the
+      module's imports rather than by counting calls.
 - [ ] **M3 demo-lobby questions (3 queued; custom-game lab trigger is ~5,
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic + the Assassinate LoS claim from the batch-2 Sniper rotation
@@ -364,12 +370,21 @@ startable only once the answers are recorded in SPEC-0034 as
       spec-conforming reading — and the alternative is unsafe: two waves
       shipping different marker lists for one class both satisfy N=12, so the
       precision pin stays green while the classifier drifts.
-- [ ] **▶ RESUME HERE — build the production replay-parser, SPEC-0037.**
-      The probe that blocked it is finished: SPEC-0038 Stage A3 came back
-      **PASS 6/6 on 2026-08-05**, and the spec was amended in the same commit
-      (§A salt acquisition, §Data & dependencies, ⚠ Q3). Nothing of SPEC-0037
-      is built yet — start at its acceptance criteria, in order, first
-      deliverable `pnpm replay:acquire -- --dry-run` making **0 vendor calls**.
+- [ ] **▶ RESUME HERE — SPEC-0037, the acquisition loop.** The first slice
+      landed 2026-08-05 (`0d57377`): `pnpm replay:acquire -- --dry-run` plans
+      oldest-first across entitled accounts with 0 vendor calls, the two
+      tables exist and are migrated, and the fair-play import pin is green and
+      mutation-checked. **Next is the loop itself** — request → poll →
+      download → parse → **delete in a `finally`** — against the ACs in order:
+      already-parsed skipped with no vendor call, a 502 recorded `expired` and
+      never retried, a thrown parse still deleting the `.dem`, every call
+      through `callBudget.consume()` with a per-vendor cap. Salt order is
+      fixed: OpenDota first, the GC only for `has_gcdata: false`.
+      A run without `--dry-run` currently refuses with an explanation — that
+      refusal is the thing the next commit replaces.
+      The probe that blocked all of this is finished: SPEC-0038 Stage A3 came
+      back **PASS 6/6 on 2026-08-05**, and SPEC-0037 was amended in the same
+      commit (§A salt acquisition, §Data & dependencies, ⚠ Q3).
       What the probe changed about the design: salt acquisition is now **two
       sources in a fixed order** — OpenDota first everywhere it works (2 calls,
       no account risk), the GC **only** for matches still reporting
