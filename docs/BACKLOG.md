@@ -149,6 +149,25 @@ pass.
       Not fixed inside SPEC-0037 because it changes detector behaviour, which
       is SPEC-0030's territory, and a measurement spec that quietly patches
       what it measures is the defect this repo keeps catching.
+      **[sharpened 2026-08-05 by §F, and the answer is now (c) AND (b), not
+      (c) alone.]** The parser does emit creep kills now, and they are banked —
+      so counts and times are real and (c) is done as data. But the third
+      fabricated field cannot be fixed that way: the combat log's `value` is
+      **not gold**, measured — it equals STRATZ's gold on 1.1% of 1,415
+      aligned events and ranges 4–111 on the same unit whose vendor bounty is a
+      steady 38. So mapping it into `CsEvent.gold` would replace a fabricated
+      zero with a fabricated number, which is worse. `alliedCsGold` therefore
+      needs (b): the evidence type makes it optional and the finding omits it,
+      rather than summing `?? 0`.
+      Until that lands, `mapReplayDerived` deliberately does NOT map creep
+      deaths into `csEvents` — the data sits in the row unread, which keeps the
+      defect exactly where §E found it instead of spreading it into a mapper.
+- [ ] **SPEC-0037 §F walkthrough (5 questions, `docs/QUIZZES.md`)** — added
+      2026-08-05, the decode wave. The two worth his time: why substituting the
+      combat log's `value` for gold would be WORSE than the fabricated zero it
+      would replace, and why "the match votes" is not the same concession as
+      "we allowed a percentage" — with the number that makes it safe rather
+      than convenient (zero ids decoded differently by two matches).
 - [ ] **SPEC-0037 walkthrough (5 questions, `docs/QUIZZES.md`)** — added
       2026-08-05, first slice of the parser. The two worth his time: why the
       GENEROUS end of the retention window is the safe end (a filter set too
