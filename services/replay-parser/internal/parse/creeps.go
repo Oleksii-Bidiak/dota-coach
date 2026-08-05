@@ -172,12 +172,20 @@ func (c *creepCollector) probe(byName map[string]int32) (map[string]int, error) 
 // one. **Exactly one survivor or nothing** — two heroes whose counters both
 // admit the events is an ambiguity, and the stream is withheld exactly as
 // before rather than attributed on a coin flip.
+//
+// DECIDE, THEN APPLY, over names in sorted order. Neither is decoration: the
+// candidate test reads `AttackerHeroID`, so resolving one name before testing
+// the next would fold the first unit's events into its owner's sequence and
+// make the outcome a function of Go's randomized map order. One replay must
+// parse to the same bytes twice. Inert while the bear is the only unit the log
+// flags as a hero — and exactly the shape the next summon type creates.
 func (c *creepCollector) attributeOwned(
 	unresolved map[string]int,
 	owned []OwnedUnit,
 	teamOf map[int32]uint32,
 ) {
-	for name := range unresolved {
+	resolved := map[string]int32{}
+	for _, name := range sortedNames(unresolved) {
 		team, single := c.teamOf(name)
 		if !single {
 			continue
@@ -188,17 +196,33 @@ func (c *creepCollector) attributeOwned(
 				survivors = append(survivors, heroID)
 			}
 		}
-		if len(survivors) != 1 {
+		if len(survivors) == 1 {
+			resolved[name] = survivors[0]
+		}
+	}
+	for i := range c.deaths {
+		if c.deaths[i].AttackerHeroID != 0 {
 			continue
 		}
-		for i := range c.deaths {
-			if c.deaths[i].AttackerHeroID == 0 && c.deaths[i].attacker == name {
-				c.deaths[i].AttackerHeroID = survivors[0]
-				c.deaths[i].AttackerUnit = name
-			}
+		if hero, ok := resolved[c.deaths[i].attacker]; ok {
+			c.deaths[i].AttackerHeroID = hero
+			c.deaths[i].AttackerUnit = c.deaths[i].attacker
 		}
+	}
+	for name := range resolved {
 		delete(unresolved, name)
 	}
+}
+
+// sortedNames gives map keys a fixed order, so a decision never depends on
+// which key Go happened to visit first.
+func sortedNames(unresolved map[string]int) []string {
+	names := make([]string, 0, len(unresolved))
+	for name := range unresolved {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
 }
 
 // teamOf reports the team every event of `name` was credited to. A name seen on
@@ -228,6 +252,16 @@ func (c *creepCollector) teamOf(name string) (uint32, bool) {
 // 8849297323), because kills our filters drop still advance it. A test that
 // demanded equality would fail on every hero; a test that forbids going
 // BACKWARDS is what distinguishes one counter from two interleaved ones.
+//
+// **What this proves is "these CAN be one counter", not "these ARE".** A
+// candidate whose own events all fall before the unit's and stay below its
+// first value is admitted vacuously — nothing contradicts it. Pinned by a test
+// rather than fixed, and the reasoning is worth keeping: the only failure it
+// can produce is an extra survivor, which makes the stream WITHHELD. Bounding
+// the gap would turn that into a calibrated threshold with no corpus behind it,
+// and a bound tight enough to reject the vacuous candidate could also reject
+// the true owner — trading a visible gap for a wrong attribution nothing
+// downstream could catch. The refusal direction is the one to keep.
 func (c *creepCollector) counterAdmits(hero int32, name string) bool {
 	var previous uint32
 	started := false

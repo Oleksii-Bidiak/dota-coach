@@ -444,6 +444,49 @@ startable only once the answers are recorded in SPEC-0034 as
       deaths whose ATTACKER is a unit `ownershipCollector` resolves to a hero,
       instead of trusting `is_attacker_hero`. That widens what "creep stream"
       means, so it is a founder call, not a cleanup.
+      **Founder question, 2026-08-05 — «а що з нейтральними кріпами?» —
+      answered by measurement (0 vendor calls, corpus-wide).** Three roles,
+      three answers. (a) As TARGETS they are already the stream's bulk:
+      93,113 of 296,302 events (31.4%), and most decoded ids are
+      `npc_dota_neutral_*`. (b) As UNOWNED attackers they are excluded **by
+      construction** under an owner-based rule — `m_hOwnerNPC` is INVALID on a
+      wild neutral — which is strictly safer than today's `is_attacker_hero`.
+      (c) As DOMINATED units they leak exactly like summons, and the corpus
+      says so: aggregating the deficit per hero puts **Enchantress at a median
+      of 15 missing per game** (4 games) among Clinkz 58, Wraith King 58,
+      Enigma 48, Venomancer 39, Invoker 36, Nature's Prophet 28, Shadow Shaman
+      24, Undying 22, Warlock 14 — then a clean break to ≤4, which is the
+      residue and independently justifies the 8 used above. Enchant dominates
+      a NEUTRAL rather than summoning, so Valve does credit a dominated
+      creep's last hits to the player.
+      **Two things make role (c) harder than the bear, and they are the reason
+      this is not a mechanical extension.** The log names the attacker, and a
+      dominated `npc_dota_neutral_centaur_outrunner` is spelled **identically
+      to a wild one** — so one name may cover events of two different units and
+      no single attribution is right for all of them. And domination is
+      ownership that CHANGES: attribution must read the owner AT THE EVENT's
+      time, while `ownershipCollector` currently collapses ownership into
+      (class, owner) pairs with no clock (correct for a bear, wrong for a Helm).
+      **The measurement that decides both** has not been run: a census of ALL
+      DEATH attackers, not just the hero-flagged ones, to see whether a wild
+      neutral ever appears as a creep-killer at all. If it never does, the name
+      collision is theoretical and role (c) ships like the bear. One
+      `--dump-units`-style run against a fresh replay.
+      **One known limit of `counterAdmits` starts to bite here**, found by
+      `code-reviewer` 2026-08-05 and pinned by
+      `TestCounterAdmitsAVacuousCandidateAndTheStreamIsWithheld`: a candidate
+      whose own events all precede the unit's and stay below its first value is
+      admitted vacuously, because nothing contradicts them. Today that costs
+      nothing — the bear is the only unit the log flags as a hero, so there is
+      never a second unresolved name — and the failure direction is a WITHHELD
+      stream, never a wrong hero. It stops being free the moment several owned
+      units on one team are attributed in the same match, which is exactly what
+      this item does. Bounding the gap is the obvious fix and is the wrong one
+      (a calibrated threshold with no corpus behind it, and a bound tight enough
+      to reject the vacuous candidate can reject the true owner); the shape that
+      would actually settle it is requiring the candidate's own events to
+      BRACKET the unit's in time — which needs checking against a Lone Druid who
+      personally last-hits nothing.
       **The unblocked alternative:** the GC leg for `has_gcdata: false`
       (SPEC-0038 proved the route; the two-source default is already adopted in
       the founder queue) — it is the last piece of §A that has never run

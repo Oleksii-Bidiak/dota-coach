@@ -188,6 +188,90 @@ func TestAttributeOwnedIgnoresOwnersOnTheOtherTeam(t *testing.T) {
 	}
 }
 
+// The rule's KNOWN limit, pinned rather than papered over: a candidate whose
+// own events all fall before the unit's and stay below its first value is
+// admitted vacuously — nothing about the merge contradicts them. The
+// consequence is an extra survivor, so the stream is WITHHELD; it is never a
+// wrong attribution. This test exists so that anyone who "fixes" it by
+// bounding the gap sees what they are trading away first (see counterAdmits).
+func TestCounterAdmitsAVacuousCandidateAndTheStreamIsWithheld(t *testing.T) {
+	collector := &creepCollector{deaths: []CreepDeath{
+		// A support who last-hit twice early and never again.
+		kill(shaman, 2, 1),
+		kill(shaman, 2, 2),
+		// The true owner, farming with its unit for the rest of the game.
+		kill(druid, 2, 3),
+		kill(bear, 2, 4),
+		kill(druid, 2, 5),
+		kill(bear, 2, 6),
+	}}
+	unresolved, err := collector.probe(map[string]int32{
+		"lonedruid": 80, "shadowshaman": 27,
+	})
+	if err != nil {
+		t.Fatalf("probe: %v", err)
+	}
+
+	// Both admit: the shaman's 1,2 never contradict the bear's 4,6.
+	if !collector.counterAdmits(27, bear) || !collector.counterAdmits(80, bear) {
+		t.Fatal("expected BOTH to be admitted — that is the limit being pinned")
+	}
+
+	collector.attributeOwned(unresolved,
+		[]OwnedUnit{
+			{Class: "CDOTA_Unit_SpiritBear", OwnerHeroID: 80},
+			{Class: "CDOTA_BaseNPC_ShadowShaman_SerpentWard", OwnerHeroID: 27},
+		},
+		map[int32]uint32{80: 2, 27: 2})
+
+	if unresolved[bear] != 2 {
+		t.Errorf("unresolved = %v, want the stream withheld rather than guessed",
+			unresolved)
+	}
+}
+
+// Two owned units resolved in ONE call must not depend on which map key Go
+// visited first: resolving the bear to the druid would otherwise fold its
+// events into the druid's sequence before the second name is tested.
+func TestAttributeOwnedIsIndependentOfMapOrder(t *testing.T) {
+	const wards = "npc_dota_shadow_shaman_ward"
+	build := func() *creepCollector {
+		return &creepCollector{deaths: []CreepDeath{
+			kill(druid, 2, 1),
+			kill(bear, 2, 2),
+			kill(shaman, 3, 1),
+			kill(wards, 3, 2),
+			kill(druid, 2, 3),
+			kill(shaman, 3, 3),
+		}}
+	}
+	owned := []OwnedUnit{
+		{Class: "CDOTA_Unit_SpiritBear", OwnerHeroID: 80},
+		{Class: "CDOTA_BaseNPC_ShadowShaman_SerpentWard", OwnerHeroID: 27},
+	}
+	teams := map[int32]uint32{80: 2, 27: 3}
+
+	// Repeated because the defect this guards is a randomized map order: one
+	// run proves nothing, and Go reseeds per range.
+	for run := 0; run < 20; run++ {
+		collector := build()
+		unresolved, err := collector.probe(map[string]int32{
+			"lonedruid": 80, "shadowshaman": 27,
+		})
+		if err != nil {
+			t.Fatalf("probe: %v", err)
+		}
+		collector.attributeOwned(unresolved, owned, teams)
+
+		if collector.deaths[1].AttackerHeroID != 80 ||
+			collector.deaths[3].AttackerHeroID != 27 {
+			t.Fatalf("run %d: bear -> %d, wards -> %d; want 80 and 27",
+				run, collector.deaths[1].AttackerHeroID,
+				collector.deaths[3].AttackerHeroID)
+		}
+	}
+}
+
 // Denies leave the counter alone, so they must not be read as a repeat that
 // proves two sequences are different. Without this the real corpus refuses:
 // the bear denied 3 times in the match this rule was measured on.

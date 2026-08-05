@@ -6,9 +6,14 @@
   (data budget, backup retention) are in. One rule was amended mid-flight by
   the founder with the measurement in front of him — §F's unanimity now counts
   matches rather than events; the reasoning and both readings' numbers are at
-  that site. Two matches carry no creep stream (Lone Druid's Spirit Bear) and
-  that withholding is deliberate, recorded in the decode report with its
-  follow-up. Reviewed by `code-reviewer` and `docs-sync-reviewer` at the
+  that site. **All 149 matches carry a creep stream, 0 withheld** — the two
+  Lone Druid games were resolved on 2026-08-05 by attributing a hero-OWNED
+  unit's kills through two sources at once (entity ownership proposes the
+  candidates, Valve's own last-hit counter picks one, ambiguity still
+  withholds). That work also found the more consequential open item: 76
+  hero-matches are missing 25+ last hits because a hero's SUMMONS last-hit for
+  them without the combat log flagging a hero. Both are in the «Hero-owned
+  units report». Reviewed by `code-reviewer` and `docs-sync-reviewer` at the
   founder's request after the criteria were ticked; the one real defect they
   found — a withheld creep stream discarding the match's positions with it —
   is fixed, and the fix is why the count above is 149 rather than 147.
@@ -1092,6 +1097,56 @@ unit kinds is needed, and none is possible: the unit KEY is not on the wire, so
 
 The first run already produced something no roster or draft field states:
 **Rubick owned 20 Serpent Wards** in that match, having stolen the ultimate.
+
+### Reviewed, and what the review changed
+
+`code-reviewer` and `docs-sync-reviewer` were run on the commit at the founder's
+request. Four of the six findings were acted on; one was declined with reasons,
+and that one is the most useful thing in this subsection.
+
+**Fixed — two were real defects.** (1) `attributeOwned` iterated a Go map and
+wrote into `c.deaths` mid-iteration, while the candidate test reads
+`AttackerHeroID` — so resolving one name folded its events into a hero's
+sequence before the next name was tested, making the outcome a function of map
+order. Inert today (the bear is the only unit the log flags as a hero) and
+exactly the shape the summons work above will create. Now decide-then-apply over
+sorted names, with a test that runs 20 times because one run cannot see a
+randomized order. (2) The ownership census counted distinct entities by
+`GetIndex()` alone, and Source 2 RECYCLES indices — the normal life of a ward
+recast through a match. Now keyed by (index, serial), and re-parsing both
+matches showed the undercount was real and material: Serpent Wards **186 → 208**,
+Clinkz skeletons **361 → 417**, eidolons **165 → 176**. Rubick's 20 was already
+exact.
+
+**Measured rather than asserted.** `observe` runs on every non-hero entity
+update and its doc said "cheap by construction", which is an assertion in a
+document made of numbers. A/B on one replay: **26.6 / 26.9 / 29.2 s with it
+against 28.3 / 29.3 / 29.8 s without**. Below the run-to-run spread, and the
+version WITHOUT the call came out slower — which is how one can tell this is
+noise and not a saving.
+
+**Bounded rather than fixed.** `measureCreepStreamCoverage` goes silent for a
+hero with no event at all, which is a bad direction for a completeness measure
+to fail in. Its size is measurable and small: 126 matches hold 1,260
+hero-matches and 1,259 are measured. Documented with that number instead of
+taking a roster parameter for one case in 1,259.
+
+**Declined: bounding `counterAdmits`'s gap tolerance.** The review demonstrated,
+with a fixture, that a candidate whose own events all precede the unit's and stay
+below its first value is admitted vacuously — nothing contradicts it — and could
+not construct a case where the TRUE owner is rejected. The proposed fix is a gap
+bound, and it is refused on the spec's own terms: it would be a calibrated
+threshold with no corpus behind it (the residue measured above is a per-hero
+TOTAL, not a per-step gap — different quantities), and a bound tight enough to
+reject the vacuous candidate can also reject the true owner. The only failure the
+current rule can produce is an extra survivor, which WITHHOLDS the stream — a
+visible gap. Trading a visible gap for an invisible misattribution is the wrong
+direction, and misattribution is the one thing nothing downstream could catch.
+Pinned by `TestCounterAdmitsAVacuousCandidateAndTheStreamIsWithheld` so the next
+person to "fix" it sees the trade first; the shape that would actually settle it
+(requiring the candidate's own events to BRACKET the unit's in time) is recorded
+in the BACKLOG, together with the case that must be checked against it — a Lone
+Druid who personally last-hits nothing.
 
 _[not implemented: a reader for `ownedUnits`. Nothing consumes it yet, and a
 port with no adapter is the speculative abstraction the house rules ban. The

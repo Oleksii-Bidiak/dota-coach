@@ -22,14 +22,16 @@ func selectedHeroes(pairs map[int]struct {
 
 func TestResolveNamesTheOwningHeroAndCountsInstances(t *testing.T) {
 	collector := newOwnershipCollector()
-	// One hero re-summoning its unit: two entities, one class, one owner.
+	// One hero re-summoning its unit. Note the two identities share entity
+	// index 886 and differ only in serial — the recycling case that counting
+	// by index alone would collapse into one.
 	collector.units[ownerClass{owner: 1355, class: "CDOTA_Unit_SpiritBear"}] =
-		map[int32]bool{886: true, 1204: true}
+		map[int64]bool{886<<32 | 1: true, 886<<32 | 2: true}
 	collector.labels["CDOTA_Unit_SpiritBear"] = "spirit_bear"
 	// An owner that is not one of this match's heroes — a creep whose summon
 	// belongs to another creep — must not become a unit anybody owns.
 	collector.units[ownerClass{owner: 4242, class: "CDOTA_BaseNPC_Additive"}] =
-		map[int32]bool{99: true}
+		map[int64]bool{99 << 32: true}
 
 	selected, heroes := selectedHeroes(map[int]struct {
 		entity int32

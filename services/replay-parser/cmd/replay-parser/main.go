@@ -44,7 +44,10 @@ func main() {
 			// `--dump-units` alone censuses every non-hero unit class;
 			// `--dump-units=SpiritBear` also dumps that class in full.
 			dumpUnits = "all"
-			if value, found := strings.CutPrefix(a, "--dump-units="); found {
+			// An empty value (`--dump-units=`) stays "all" rather than
+			// becoming "", which would fall through to the generic --dump.
+			if value, found := strings.CutPrefix(a, "--dump-units="); found &&
+				value != "" {
 				dumpUnits = value
 			}
 		case a == "--out":

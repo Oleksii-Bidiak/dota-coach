@@ -44,6 +44,16 @@ export interface CreepStreamCoverage {
  * Valve's counter. It is the large deficits — 109 on the Shadow Shaman of the
  * match this was measured on — that mean a whole source of last hits is
  * missing.
+ *
+ * **Known blind spot, with its size measured.** A hero with NO event in the
+ * stream is absent from the output rather than reported as complete: the
+ * counter travels on events, so a hero who never appears leaves no reading
+ * behind, and this cannot tell "landed none" from "every one was delegated to
+ * a unit we dropped". Taking the roster as a second input would fix it, and is
+ * deliberately not done, because the gap is one hero-match in the whole
+ * corpus: 126 banked matches hold 1,260 hero-matches and 1,259 are measured
+ * (2026-08-05). Revisit if a source ever appears that can take ALL of a hero's
+ * last hits, since that is the case this would go quiet on.
  */
 export function measureCreepStreamCoverage(
   deaths: readonly DerivedCreepDeath[],
