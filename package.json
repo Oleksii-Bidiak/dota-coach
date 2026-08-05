@@ -22,6 +22,7 @@
     "playback:capture": "pnpm --filter @dotacoach/api playback:capture",
     "replay:acquire": "pnpm --filter @dotacoach/api replay:acquire",
     "replay:compare": "pnpm --filter @dotacoach/api replay:compare",
+    "replay:branches": "pnpm --filter @dotacoach/api replay:branches",
     "db:migrate": "pnpm --filter @dotacoach/api db:migrate",
     "db:studio": "pnpm --filter @dotacoach/api db:studio",
     "db:backup": "node scripts/db-backup.mjs",

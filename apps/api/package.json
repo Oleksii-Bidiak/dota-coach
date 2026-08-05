@@ -18,6 +18,7 @@
     "playback:capture": "tsx src/scripts/playbackCapture.ts",
     "replay:acquire": "tsx src/scripts/replayAcquire.ts",
     "replay:compare": "tsx src/scripts/replaySourceComparison.ts",
+    "replay:branches": "tsx src/scripts/replayBranchValidation.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",

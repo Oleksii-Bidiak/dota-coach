@@ -68,6 +68,13 @@ type extractor struct {
 	paused         bool    // m_bGamePaused
 
 	lastEmitted int
+
+	// Seconds attributed to a hero through the UNVALIDATED fallback in
+	// slotFor. SPEC-0037 §D requires the parser to refuse rather than emit for
+	// such a match: the fallback reads m_iPlayerID, which illusions and clones
+	// also carry, so a sample resolved that way may belong to the wrong unit
+	// and nothing downstream could tell.
+	fallbackSamples int
 }
 
 // Extract streams the replay and calls emit once per ALIVE hero per integer
@@ -85,7 +92,23 @@ func Extract(r io.Reader, emit func(Sample) error) error {
 		x.selectedIndex[i] = -1
 	}
 	parser.OnEntity(x.onEntity)
-	return parser.Start()
+	if err := parser.Start(); err != nil {
+		return err
+	}
+	// SPEC-0037 §D: refuse the match rather than ship samples whose hero
+	// attribution rests on a branch nothing has validated. Failing here is
+	// deliberately worse for coverage and better for trust — a wrong position
+	// silently attributed to the wrong unit is unfalsifiable downstream, while
+	// a refused match is a visible gap the operator can act on.
+	if x.fallbackSamples > 0 {
+		return fmt.Errorf(
+			"refusing to emit: %d sample(s) resolved a hero through the unvalidated "+
+				"m_iPlayerID fallback (PlayerResource not yet seen). That field is shared "+
+				"with illusions and clones, so the attribution cannot be trusted",
+			x.fallbackSamples,
+		)
+	}
+	return nil
 }
 
 func (x *extractor) onEntity(e *manta.Entity, _ manta.EntityOp) error {
@@ -166,6 +189,10 @@ func (x *extractor) slotFor(e *manta.Entity) int {
 		return -1 // an illusion
 	}
 	if p, ok := getInt(e, "m_iPlayerID"); ok && p >= 0 && p < playerSlots && x.selectedIndex[p] < 0 {
+		// UNVALIDATED path — counted so Extract can refuse the whole match.
+		// ADR-0016 never exercised it, and it cannot distinguish a hero from
+		// its own illusions or clones, which share m_iPlayerID.
+		x.fallbackSamples++
 		return int(p)
 	}
 	return -1

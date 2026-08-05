@@ -298,9 +298,22 @@ falls out nearly free:
       refusal ends the RUN and is never recorded against the match, which
       would otherwise send a healthy match to the back of the queue for a
       reason that was never its.]_
-- [ ] Each of the four unvalidated branches (§D) has a named corpus match, a
+- [x] Each of the four unvalidated branches (§D) has a named corpus match, a
       diff table, and a verdict; any branch without one is printed as
       UNVALIDATED in the tool's own output.
+      _[2026-08-05, `pnpm replay:branches`: illusions and clones **PASS** —
+      every hero of both branches tested against its WORST corpus match, all
+      interior agreements 99.716–100.000% against a ≥99% floor, all P95 under
+      1.3 against an 18-unit ceiling. Meepo, the case ADR-0016 worried about
+      most, is 100.000%. Three distance outliers exist and are reported with
+      the discriminator that matters — all are isolated single seconds, not
+      contiguous runs, so none is the parser following an illusion.
+      `mid-game hero swap` and `pause` print as UNVALIDATED: neither is
+      identifiable from banked data. The parser now REFUSES to emit for any
+      match touching the unvalidated `m_iPlayerID` fallback, so the branch is
+      enforced rather than assumed. The 149 already-banked parses predate that
+      refusal and cannot be re-checked — their `.dem` files are deleted by
+      design — and the illusion table is the evidence they are sound.]_
 - [x] The §E comparison is committed as a report section with per-detector
       fire-rate, agreement and flip rate, examples named case by case.
       _[2026-08-05, `pnpm replay:compare`: 126 matches with both sources,
@@ -543,6 +556,79 @@ failure), and the 85 stale rows were deleted.
 
 Worth recording as a shape: the bug was invisible in every unit test because
 each test does one run, and it only exists because the real loop takes two.
+
+## Probe report — §D, the four unvalidated branches (2026-08-05)
+
+`pnpm replay:branches`, **0 vendor calls**, over the 126 dual-source matches.
+Tolerance is SPEC-0033's, not re-invented: region agreement **≥99%** and P95
+distance **≤18** grid units, with ADR-0016's reading that pooled agreement is
+capped by the REFERENCE's coarser cadence, so **interior** carries the verdict.
+
+Every hero of a branch is tested, and the row shown is the **worst** match for
+that hero, not the first one found — a gate that reports whichever case it met
+first is not a gate.
+
+| branch    | worst match  |              hero | cases | shared s |  P50 |  P95 |   max |  pooled | **interior** |  border |
+| --------- | ------------ | ----------------: | ----: | -------: | ---: | ---: | ----: | ------: | -----------: | ------: |
+| illusions | `8888736958` | 12 Phantom Lancer |    11 |     1313 | 0.80 | 1.29 | 50.93 | 95.202% |  **99.834%** | 41.905% |
+| illusions | `8897002300` |   81 Chaos Knight |     4 |     1114 | 0.80 | 1.27 | 95.35 | 97.307% |  **99.716%** | 52.632% |
+| illusions | `8898134580` |     89 Naga Siren |     2 |     2306 | 0.81 | 1.25 |  1.77 | 96.444% |  **99.906%** | 52.663% |
+| illusions | `8902908109` |   109 Terrorblade |     1 |     1236 | 0.80 | 1.22 |  2.55 | 96.117% | **100.000%** | 46.067% |
+| clones    | `8926051339` |          82 Meepo |     2 |      892 | 0.81 | 1.23 |  1.59 | 96.973% | **100.000%** | 51.786% |
+| clones    | `8881453131` |    113 Arc Warden |     2 |      830 | 0.79 | 1.25 |  2.00 | 96.145% | **100.000%** | 54.930% |
+
+**Both sourceable branches PASS.** Every interior figure clears 99%, every P95
+is under 1.3 against a ceiling of 18. The strongest single result is the one
+ADR-0016 worried about most: **Meepo, five clones sharing one `m_iPlayerID`,
+interior agreement 100.000%** — `m_hSelectedHero` does the job it was chosen
+for.
+
+### The outliers, and why a P95 inside tolerance is not enough on its own
+
+Three samples across all six cases exceed 18 units (max 95.35). A P95 of 1.27
+hides them completely, so they are reported separately with the discriminator
+that matters: **contiguity**. A mis-attributed illusion means the parser
+follows the wrong unit for a stretch of seconds; a single isolated second is a
+sampling artefact — a blink or teleport caught at slightly different sub-second
+offsets by two sources.
+
+All three are **isolated single seconds**, in runs of length 1. That is the
+evidence the illusion branch actually rests on; the agreement percentage alone
+could not tell the two failure modes apart.
+
+### Pause — indirect evidence, and it is labelled as that
+
+No banked field says which matches were paused, so the branch stays
+UNVALIDATED. But a broken pause accounting has a signature — the clock offset
+drifts — and the corpus offers a proxy: **147 of 149 matches have a post-game
+tail of 144–145 s, and two do not** (135 s and 141 s).
+
+The 135 s match, `8908806174`, also has vendor playback. Diffed across all ten
+heroes over **16,017 shared seconds**: P50 0.81, P95 1.25, **interior agreement
+99.940%** — indistinguishable from any other match. A drifted clock would show
+distances growing with time.
+
+This does not identify a pause and does not validate the branch. It is
+evidence that whatever shortened that match's tail did not desynchronise the
+clock.
+
+### UNVALIDATED, and now enforced rather than assumed
+
+- **mid-game hero swap** — `m_hSelectedHero` changing mid-match.
+- **pause** — the clock's pause accounting.
+
+Neither can be sourced from banked data. Per §D the parser now **refuses to
+emit** for any match whose hero attribution touched the unvalidated
+`m_iPlayerID` fallback — the field illusions and clones also carry — and names
+the sample count in the error. Failing is deliberately worse for coverage and
+better for trust: a refused match is a visible gap an operator can act on,
+while a position silently attributed to the wrong unit is unfalsifiable
+downstream.
+
+**Honest limit:** the 149 already-banked parses predate that refusal and cannot
+be re-checked, because their `.dem` files are deleted by design. The evidence
+that they are sound is the illusion table above — 99.716%–100% interior on the
+heroes where the fallback would have done damage.
 
 ## Probe report — §E, finder agreement across both sources (2026-08-05)
 
