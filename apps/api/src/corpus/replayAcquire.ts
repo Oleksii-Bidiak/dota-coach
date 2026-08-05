@@ -1,4 +1,4 @@
-import type { ReplaySource } from "@dotacoach/dota-client";
+import { DotaClientError, type ReplaySource } from "@dotacoach/dota-client";
 
 import { planReplayAcquisition, type ReplayPlanDeps } from "./replayPlan";
 import { replayUrl, type ReplayDownloader } from "./replayDownload";
@@ -53,7 +53,7 @@ export interface ReplayAcquisitionSummary {
   noSalt: number;
   /** Downloaded but the parse threw. Retryable; the `.dem` was still deleted. */
   failed: number;
-  stoppedEarly?: "max-calls" | "budget";
+  stoppedEarly?: "max-calls" | "budget" | "rate-limit";
 }
 
 const emptySummary = (): ReplayAcquisitionSummary => ({
@@ -94,11 +94,32 @@ export async function acquireReplays(
       } catch (error) {
         // A budget or per-run ceiling stop is clean: everything parsed stays
         // parsed and the next run resumes from here. Anything else is real.
-        return stopOrThrow(error, summary, deps.log);
+        return stopReplayRun(error, summary, deps.log);
       }
     }
   }
   return summary;
+}
+
+/**
+ * Vendor rate limiting is a clean stop, not a crash — checked here BEFORE
+ * delegating to the shared helper, exactly as `publicIngest` does.
+ *
+ * It matters most for the run this loop is built for: hours, unattended, over
+ * hundreds of matches. Letting a 429 escape would replace the summary — which
+ * is the only record of what was parsed and what was permanently lost — with a
+ * stack trace, and the operator would not know where to resume.
+ */
+function stopReplayRun(
+  error: unknown,
+  summary: ReplayAcquisitionSummary,
+  log: (message: string) => void,
+): ReplayAcquisitionSummary {
+  if (error instanceof DotaClientError && error.code === "RATE_LIMITED") {
+    log(`${error.message} — stopping; everything parsed stays parsed.`);
+    return { ...summary, stoppedEarly: "rate-limit" };
+  }
+  return stopOrThrow(error, summary, log);
 }
 
 async function acquireOne(

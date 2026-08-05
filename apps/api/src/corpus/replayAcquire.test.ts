@@ -1,4 +1,5 @@
 import type { ReplayFacts } from "@dotacoach/dota-client";
+import { DotaClientError } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { BudgetExhaustedError } from "../budget/callBudget";
@@ -245,5 +246,34 @@ describe("acquireReplays", () => {
     await acquireReplays(deps, { cohorts: [other, COHORT] });
 
     expect(seen).toEqual([202, 201, 101]);
+  });
+});
+
+describe("acquireReplays — vendor rate limiting", () => {
+  it("stops cleanly on a 429 instead of losing the summary to a stack trace", async () => {
+    // The run this loop exists for is hours long and unattended. A crash would
+    // replace the only record of what was parsed and what was permanently lost
+    // with a stack trace, and the operator would not know where to resume.
+    const store = createMemoryReplayStore([candidate(101, 9), candidate(102, 8)]);
+    let seen = 0;
+    const { deps } = makeDeps(store, {
+      facts: () => {
+        seen += 1;
+        if (seen > 1) {
+          throw new DotaClientError(
+            "RATE_LIMITED",
+            "OpenDota rate limit reached",
+          );
+        }
+        return SALTED;
+      },
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.stoppedEarly).toBe("rate-limit");
+    expect(summary.parsed).toBe(1);
+    // Not recorded against the match: the vendor said no, the match is fine.
+    expect(store.attempts.has(102)).toBe(false);
   });
 });
