@@ -162,11 +162,17 @@ func DumpUnits(r io.Reader, w io.Writer, focus string) error {
 			} else if !m.GetIsTargetBuilding() {
 				killsOfOthers[key]++
 			}
-			if m.GetIsTargetHero() || m.GetIsTargetBuilding() ||
-				!m.GetIsAttackerHero() {
+			if m.GetIsTargetHero() || m.GetIsTargetBuilding() {
 				return nil
 			}
-			name := logName(m.GetAttackerName())
+			// EVERY attacker now, not just the hero-flagged ones. The question
+			// this answers decides whether the summons hole is cheap or hard:
+			// does a SUMMON's own entry carry the owner's last-hit counter, the
+			// way the bear's did? If it does, the two-source rule already in
+			// creeps.go extends to it unchanged. If the field is 0 or absent,
+			// the counter cannot be the link and something else must be.
+			name := fmt.Sprintf("%-44s hero=%t", logName(m.GetAttackerName()),
+				m.GetIsAttackerHero())
 			stats, seen := byAttacker[name]
 			if !seen {
 				stats = &attackerStats{

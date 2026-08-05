@@ -52,40 +52,53 @@ func TestHeroIDByNameSkipsSlotsItDoesNotKnow(t *testing.T) {
 	}
 }
 
-func TestProbeReportsUnresolvedAttackersByName(t *testing.T) {
+// unitKill is one combat-log DEATH entry by a killer the log does NOT flag as a
+// hero — a summon, a dominated creep, or an ordinary lane creep.
+func unitKill(attacker string, team uint32, lastHits uint32) CreepDeath {
+	return CreepDeath{attacker: attacker, attackerTeam: team, LastHits: lastHits}
+}
+
+// heroKill is the same entry with `is_attacker_hero` set — true for heroes and,
+// measured, for Lone Druid's bear.
+func heroKill(attacker string, team uint32, lastHits uint32) CreepDeath {
+	death := unitKill(attacker, team, lastHits)
+	death.attackerIsHero = true
+	return death
+}
+
+const (
+	bear      = "npc_dota_lone_druid_bear1"
+	druid     = "npc_dota_hero_lone_druid"
+	shaman    = "npc_dota_hero_shadow_shaman"
+	skeleton  = "npc_dota_wraith_king_skeleton_warrior"
+	laneCreep = "npc_dota_creep_goodguys_melee"
+)
+
+// Only a killer the LOG CALLS A HERO can withhold the stream. A lane creep that
+// killed a lane creep is expected, silent and dropped — reading it as an
+// unresolved attacker would refuse every match now that the collector buffers
+// every death rather than only the hero-flagged ones.
+func TestProbeReportsOnlyTheAttackersTheLogCallsHeroes(t *testing.T) {
 	collector := &creepCollector{deaths: []CreepDeath{
-		{attacker: "npc_dota_hero_lone_druid"},
-		{attacker: "npc_dota_lone_druid_bear1"},
-		{attacker: "npc_dota_lone_druid_bear1"},
+		heroKill(druid, 2, 1),
+		heroKill(bear, 2, 2),
+		heroKill(bear, 2, 3),
+		unitKill(laneCreep, 2, 0),
 	}}
 
-	unresolved, err := collector.probe(map[string]int32{"lonedruid": 80})
-	if err != nil {
-		t.Fatalf("probe: %v", err)
-	}
+	unresolved := collector.probe(map[string]int32{"lonedruid": 80})
 
-	if len(unresolved) != 1 || unresolved["npc_dota_lone_druid_bear1"] != 2 {
-		t.Fatalf("unresolved = %v, want the bear twice and nothing else", unresolved)
+	if len(unresolved) != 1 || unresolved[bear] != 2 {
+		t.Fatalf("unresolved = %v, want the bear twice and the creep never",
+			unresolved)
 	}
 	// The resolvable one is resolved in place, so a later flush emits it with
 	// the owner already attached.
 	if collector.deaths[0].AttackerHeroID != 80 {
-		t.Errorf("hero death resolved to %d, want 80", collector.deaths[0].AttackerHeroID)
+		t.Errorf("hero death resolved to %d, want 80",
+			collector.deaths[0].AttackerHeroID)
 	}
 }
-
-// kill is one combat-log DEATH entry in the only shape these tests care about:
-// who the log says did it, on which team, and what Valve's last-hit counter
-// read at that moment.
-func kill(attacker string, team uint32, lastHits uint32) CreepDeath {
-	return CreepDeath{attacker: attacker, attackerTeam: team, LastHits: lastHits}
-}
-
-const (
-	bear   = "npc_dota_lone_druid_bear1"
-	druid  = "npc_dota_hero_lone_druid"
-	shaman = "npc_dota_hero_shadow_shaman"
-)
 
 // The shape of the real match (8849297323): two heroes of ONE team own
 // non-hero units, so the entity stream alone cannot say whose the bear is —
@@ -93,30 +106,25 @@ const (
 // sequence and would send the shaman's backwards.
 func TestAttributeOwnedPicksTheOwnerWhoseCounterAdmitsTheUnit(t *testing.T) {
 	collector := &creepCollector{deaths: []CreepDeath{
-		kill(druid, 2, 1),
-		kill(bear, 2, 2),
-		kill(bear, 2, 3),
-		kill(shaman, 2, 1),
-		kill(druid, 2, 4),
-		kill(bear, 2, 5),
-		kill(shaman, 2, 2),
+		heroKill(druid, 2, 1),
+		heroKill(bear, 2, 2),
+		heroKill(bear, 2, 3),
+		heroKill(shaman, 2, 1),
+		heroKill(druid, 2, 4),
+		heroKill(bear, 2, 5),
+		heroKill(shaman, 2, 2),
 	}}
-	unresolved, err := collector.probe(map[string]int32{
-		"lonedruid": 80, "shadowshaman": 27,
-	})
-	if err != nil {
-		t.Fatalf("probe: %v", err)
-	}
+	collector.probe(map[string]int32{"lonedruid": 80, "shadowshaman": 27})
 
-	collector.attributeOwned(unresolved,
+	collector.attributeOwned(
 		[]OwnedUnit{
 			{Class: "CDOTA_Unit_SpiritBear", OwnerHeroID: 80},
 			{Class: "CDOTA_BaseNPC_ShadowShaman_SerpentWard", OwnerHeroID: 27},
 		},
 		map[int32]uint32{80: 2, 27: 2})
 
-	if len(unresolved) != 0 {
-		t.Fatalf("unresolved = %v, want the bear attributed", unresolved)
+	if left := collector.unattributedHeroes(); len(left) != 0 {
+		t.Fatalf("unattributed = %v, want the bear attributed", left)
 	}
 	for i, death := range collector.deaths {
 		if death.attacker != bear {
@@ -135,29 +143,75 @@ func TestAttributeOwnedPicksTheOwnerWhoseCounterAdmitsTheUnit(t *testing.T) {
 	}
 }
 
+// One NAME, two owners, one match — measured on 8919981737, where the Wraith
+// King's skeletons and Rubick's (he stole the ability) share a spelling and
+// differ only by team. Attributing by name would merge two units into one.
+func TestAttributeOwnedSeparatesOneNameOnTwoTeams(t *testing.T) {
+	collector := &creepCollector{deaths: []CreepDeath{
+		heroKill("npc_dota_hero_skeleton_king", 3, 1),
+		unitKill(skeleton, 3, 2),
+		heroKill("npc_dota_hero_rubick", 2, 1),
+		unitKill(skeleton, 2, 2),
+		heroKill("npc_dota_hero_skeleton_king", 3, 3),
+		heroKill("npc_dota_hero_rubick", 2, 3),
+	}}
+	collector.probe(map[string]int32{"skeletonking": 42, "rubick": 86})
+
+	collector.attributeOwned(
+		[]OwnedUnit{
+			{Class: "CDOTA_BaseNPC_WraithKing_SkeletonWarrior", OwnerHeroID: 42},
+			{Class: "CDOTA_BaseNPC_WraithKing_SkeletonWarrior", OwnerHeroID: 86},
+		},
+		map[int32]uint32{42: 3, 86: 2})
+
+	if collector.deaths[1].AttackerHeroID != 42 {
+		t.Errorf("team-3 skeleton credited to %d, want the Wraith King (42)",
+			collector.deaths[1].AttackerHeroID)
+	}
+	if collector.deaths[3].AttackerHeroID != 86 {
+		t.Errorf("team-2 skeleton credited to %d, want Rubick (86)",
+			collector.deaths[3].AttackerHeroID)
+	}
+}
+
+// A killer that never reports a counter cannot be reading one. Measured: every
+// lane creep, tower, siege unit and WILD neutral carries last_hits = 0 on every
+// entry, while an owned unit carries its owner's running count. Without this
+// gate a lane creep whose kills all precede a hero's would be admitted
+// vacuously and credited with them.
+func TestUnresolvedUnitsSkipsKillersThatReportNoCounter(t *testing.T) {
+	collector := &creepCollector{deaths: []CreepDeath{
+		unitKill(laneCreep, 2, 0),
+		unitKill(laneCreep, 2, 0),
+		unitKill(skeleton, 2, 4),
+	}}
+
+	units := collector.unresolvedUnits()
+
+	if len(units) != 1 || units[0].name != skeleton {
+		t.Fatalf("unresolvedUnits = %v, want only the killer that reports a counter",
+			units)
+	}
+}
+
 // Ambiguity is withheld, never split. Both owners have no last hits of their
 // own here, so both counters admit the unit and neither is the answer.
 func TestAttributeOwnedRefusesWhenTwoOwnersBothAdmit(t *testing.T) {
 	collector := &creepCollector{deaths: []CreepDeath{
-		kill(bear, 2, 1),
-		kill(bear, 2, 2),
+		heroKill(bear, 2, 1),
+		heroKill(bear, 2, 2),
 	}}
-	unresolved, err := collector.probe(map[string]int32{
-		"lonedruid": 80, "shadowshaman": 27,
-	})
-	if err != nil {
-		t.Fatalf("probe: %v", err)
-	}
+	collector.probe(map[string]int32{"lonedruid": 80, "shadowshaman": 27})
 
-	collector.attributeOwned(unresolved,
+	collector.attributeOwned(
 		[]OwnedUnit{
 			{Class: "CDOTA_Unit_SpiritBear", OwnerHeroID: 80},
 			{Class: "CDOTA_BaseNPC_ShadowShaman_SerpentWard", OwnerHeroID: 27},
 		},
 		map[int32]uint32{80: 2, 27: 2})
 
-	if unresolved[bear] != 2 {
-		t.Fatalf("unresolved = %v, want the bear still withheld", unresolved)
+	if left := collector.unattributedHeroes(); left[bear] != 2 {
+		t.Fatalf("unattributed = %v, want the bear still withheld", left)
 	}
 	if collector.deaths[0].AttackerHeroID != 0 {
 		t.Errorf("credited to %d, want nobody", collector.deaths[0].AttackerHeroID)
@@ -167,15 +221,12 @@ func TestAttributeOwnedRefusesWhenTwoOwnersBothAdmit(t *testing.T) {
 // A hero of the OTHER team is not a candidate however well their counter fits.
 func TestAttributeOwnedIgnoresOwnersOnTheOtherTeam(t *testing.T) {
 	collector := &creepCollector{deaths: []CreepDeath{
-		kill(bear, 2, 1),
-		kill(bear, 2, 2),
+		heroKill(bear, 2, 1),
+		heroKill(bear, 2, 2),
 	}}
-	unresolved, err := collector.probe(map[string]int32{"lonedruid": 80})
-	if err != nil {
-		t.Fatalf("probe: %v", err)
-	}
+	collector.probe(map[string]int32{"lonedruid": 80})
 
-	collector.attributeOwned(unresolved,
+	collector.attributeOwned(
 		[]OwnedUnit{
 			{Class: "CDOTA_Unit_SpiritBear", OwnerHeroID: 80},
 			{Class: "CDOTA_Unit_SpiritBear", OwnerHeroID: 93},
@@ -197,52 +248,48 @@ func TestAttributeOwnedIgnoresOwnersOnTheOtherTeam(t *testing.T) {
 func TestCounterAdmitsAVacuousCandidateAndTheStreamIsWithheld(t *testing.T) {
 	collector := &creepCollector{deaths: []CreepDeath{
 		// A support who last-hit twice early and never again.
-		kill(shaman, 2, 1),
-		kill(shaman, 2, 2),
+		heroKill(shaman, 2, 1),
+		heroKill(shaman, 2, 2),
 		// The true owner, farming with its unit for the rest of the game.
-		kill(druid, 2, 3),
-		kill(bear, 2, 4),
-		kill(druid, 2, 5),
-		kill(bear, 2, 6),
+		heroKill(druid, 2, 3),
+		heroKill(bear, 2, 4),
+		heroKill(druid, 2, 5),
+		heroKill(bear, 2, 6),
 	}}
-	unresolved, err := collector.probe(map[string]int32{
-		"lonedruid": 80, "shadowshaman": 27,
-	})
-	if err != nil {
-		t.Fatalf("probe: %v", err)
-	}
+	collector.probe(map[string]int32{"lonedruid": 80, "shadowshaman": 27})
+	key := unitKey{bear, 2}
 
 	// Both admit: the shaman's 1,2 never contradict the bear's 4,6.
-	if !collector.counterAdmits(27, bear) || !collector.counterAdmits(80, bear) {
+	if !collector.counterAdmits(27, key) || !collector.counterAdmits(80, key) {
 		t.Fatal("expected BOTH to be admitted — that is the limit being pinned")
 	}
 
-	collector.attributeOwned(unresolved,
+	collector.attributeOwned(
 		[]OwnedUnit{
 			{Class: "CDOTA_Unit_SpiritBear", OwnerHeroID: 80},
 			{Class: "CDOTA_BaseNPC_ShadowShaman_SerpentWard", OwnerHeroID: 27},
 		},
 		map[int32]uint32{80: 2, 27: 2})
 
-	if unresolved[bear] != 2 {
-		t.Errorf("unresolved = %v, want the stream withheld rather than guessed",
-			unresolved)
+	if left := collector.unattributedHeroes(); left[bear] != 2 {
+		t.Errorf("unattributed = %v, want the stream withheld rather than guessed",
+			left)
 	}
 }
 
-// Two owned units resolved in ONE call must not depend on which map key Go
-// visited first: resolving the bear to the druid would otherwise fold its
-// events into the druid's sequence before the second name is tested.
+// Two owned units resolved in ONE call must not depend on which key Go visited
+// first: resolving the bear to the druid would otherwise fold its events into
+// the druid's sequence before the second unit is tested.
 func TestAttributeOwnedIsIndependentOfMapOrder(t *testing.T) {
 	const wards = "npc_dota_shadow_shaman_ward"
 	build := func() *creepCollector {
 		return &creepCollector{deaths: []CreepDeath{
-			kill(druid, 2, 1),
-			kill(bear, 2, 2),
-			kill(shaman, 3, 1),
-			kill(wards, 3, 2),
-			kill(druid, 2, 3),
-			kill(shaman, 3, 3),
+			heroKill(druid, 2, 1),
+			heroKill(bear, 2, 2),
+			heroKill(shaman, 3, 1),
+			unitKill(wards, 3, 2),
+			heroKill(druid, 2, 3),
+			heroKill(shaman, 3, 3),
 		}}
 	}
 	owned := []OwnedUnit{
@@ -255,13 +302,8 @@ func TestAttributeOwnedIsIndependentOfMapOrder(t *testing.T) {
 	// run proves nothing, and Go reseeds per range.
 	for run := 0; run < 20; run++ {
 		collector := build()
-		unresolved, err := collector.probe(map[string]int32{
-			"lonedruid": 80, "shadowshaman": 27,
-		})
-		if err != nil {
-			t.Fatalf("probe: %v", err)
-		}
-		collector.attributeOwned(unresolved, owned, teams)
+		collector.probe(map[string]int32{"lonedruid": 80, "shadowshaman": 27})
+		collector.attributeOwned(owned, teams)
 
 		if collector.deaths[1].AttackerHeroID != 80 ||
 			collector.deaths[3].AttackerHeroID != 27 {
@@ -276,7 +318,7 @@ func TestAttributeOwnedIsIndependentOfMapOrder(t *testing.T) {
 // proves two sequences are different. Without this the real corpus refuses:
 // the bear denied 3 times in the match this rule was measured on.
 func TestCounterAdmitsToleratesDeniesAndGaps(t *testing.T) {
-	deny := kill(bear, 2, 7)
+	deny := heroKill(bear, 2, 7)
 	deny.IsDeny = true
 	collector := &creepCollector{deaths: []CreepDeath{
 		{attacker: druid, attackerTeam: 2, LastHits: 7, AttackerHeroID: 80},
@@ -285,8 +327,31 @@ func TestCounterAdmitsToleratesDeniesAndGaps(t *testing.T) {
 		{attacker: druid, attackerTeam: 2, LastHits: 12, AttackerHeroID: 80},
 	}}
 
-	if !collector.counterAdmits(80, bear) {
+	if !collector.counterAdmits(80, unitKey{bear, 2}) {
 		t.Error("counterAdmits = false, want a deny and a gap to be admitted")
+	}
+}
+
+// The buffer holds every non-hero death of the match; only the attributed ones
+// are anybody's last hits. Emitting the rest would swamp the stream with the
+// creeps that killed each other.
+func TestFlushEmitsOnlyAttributedKillers(t *testing.T) {
+	collector := &creepCollector{deaths: []CreepDeath{
+		{attacker: druid, AttackerHeroID: 80},
+		unitKill(laneCreep, 2, 0),
+		{attacker: bear, AttackerHeroID: 80, AttackerUnit: bear},
+	}}
+
+	emitted := 0
+	if err := collector.flush(func(CreepDeath) error {
+		emitted++
+		return nil
+	}); err != nil {
+		t.Fatalf("flush: %v", err)
+	}
+
+	if emitted != 2 {
+		t.Errorf("emitted %d, want only the two attributed deaths", emitted)
 	}
 }
 

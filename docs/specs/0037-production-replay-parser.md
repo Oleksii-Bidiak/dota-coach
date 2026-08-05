@@ -1202,6 +1202,67 @@ with the death that precedes it. Recorded as an open question because it changes
 what a finding may SAY: «you fed the enemy» and «you died to the jungle and paid
 for it alone» are different lessons.
 
+## Summons report — the hole is closed in the parser (2026-08-05)
+
+The founder chose this over the hero-killer stream: «давай по порядку». The
+stream no longer trusts `is_attacker_hero`; it buffers EVERY non-hero,
+non-building death and lets ownership decide what survives.
+
+**The gating measurement first, because it decided the design.** Does a
+summon's own log entry carry the owner's last-hit counter, the way the bear's
+did? On match 8919981737:
+
+| killer                                   | `last_hits` |
+| ---------------------------------------- | ----------- |
+| lane creeps, towers, siege, fountain     | **0..0**    |
+| WILD neutrals (team 4)                   | **0..0**    |
+| `npc_dota_invoker_forged_spirit`         | 27..56      |
+| `npc_dota_neutral_mud_golem` (dominated) | 140..142    |
+| `npc_dota_wraith_king_skeleton_warrior`  | 25..239     |
+
+So the two-source rule extends unchanged, and «reports a non-zero counter at
+all» is a free, measured gate that keeps every unowned killer out before the
+counter test ever runs.
+
+**Two things the measurement forced that the plan did not have:**
+
+1. **The unit is (name, TEAM), not the name.** `wraith_king_skeleton_warrior`
+   appears on team 3 (the Wraith King's) and team 2 (Rubick's, after stealing
+   the ability) in ONE match; `neutral_enraged_wildkin` appears wild (4) and
+   dominated (2). Attributing by name would merge two units.
+2. **Both owner handles, not one.** Invoker's forged spirits carry
+   `m_hOwnerNPC` INVALID and name their hero through `m_hOwnerEntity`. Reading
+   only the first left Invoker out of the candidate set entirely. Widening is
+   safe because only owners that resolve to a HERO entity are kept — a
+   courier's `m_hOwnerEntity` is the player's controller and still falls out.
+
+**Result, both matches verified against a source the rule never reads** (STRATZ
+`csEvents`, which equals Valve's counter):
+
+| match      | hero          | before | after | Valve | gap                   |
+| ---------- | ------------- | -----: | ----: | ----: | --------------------- |
+| 8849297323 | Shadow Shaman |    100 |   205 |   209 | 109 → **4**           |
+| 8849297323 | Rubick        |    231 |   235 |   239 | 8 → **4**             |
+| 8849297323 | Lone Druid    |    392 |   392 |   396 | 4 → 4 (no regression) |
+| 8919981737 | Wraith King   |    229 |   267 |   267 | 38 → **0**            |
+| 8919981737 | Enchantress   |    159 |   177 |   182 | 23 → **5**            |
+| 8919981737 | Invoker       |     53 |    56 |    57 | 4 → **1**             |
+
+Total missing per match: **135 → 27** and **77 → 18**. The bear stays resolved
+even though the wider owner rule makes all five teammates candidates, which was
+the regression worth checking.
+
+_[found while measuring: the ownership census labelled units per CLASS, and
+Valve reuses generic classes for summons — one match had
+`CDOTA_BaseNPC_Creep_Neutral` covering both Enchantress's dominated creeps and
+the Wraith King's 121 skeletons, so the per-class label handed his units her
+word for them. Labels are keyed by (class, owner) now.]_
+
+**None of this reaches the corpus without a re-parse, and that has a deadline.**
+The 149 banked rows carry the short stream. Of their replays, **2 are already
+gone, 12 have ≤7 days left and 8 more ≤14** — after which no parser improvement
+can ever be applied to them. The decision and its cost are in the BACKLOG.
+
 ## Non-goals / future
 
 Detectors consuming parser output — each is its own spec once §E says the

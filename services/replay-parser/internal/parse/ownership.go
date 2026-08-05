@@ -61,15 +61,34 @@ type ownerClass struct {
 type ownershipCollector struct {
 	// (owner entity, class) -> the distinct unit entities seen
 	units map[ownerClass]map[int64]bool
-	// class -> its first non-empty m_szUnitLabel
-	labels map[string]string
+	// (owner entity, class) -> its first non-empty m_szUnitLabel.
+	//
+	// Keyed by the PAIR and not by the class, which is not a detail: Valve
+	// reuses generic classes for summons, so one match had
+	// `CDOTA_BaseNPC_Creep_Neutral` covering both Enchantress's dominated
+	// creeps ("enchanted_creep") and the Wraith King's skeletons. A per-class
+	// label handed the Wraith King's 121 units the enchantress's word for them.
+	labels map[ownerClass]string
 }
 
 func newOwnershipCollector() *ownershipCollector {
 	return &ownershipCollector{
 		units:  map[ownerClass]map[int64]bool{},
-		labels: map[string]string{},
+		labels: map[ownerClass]string{},
 	}
+}
+
+// ownerHandle returns the entity index this unit points at as its owner, from
+// whichever of the two handles carries one. `m_hOwnerNPC` is preferred: where
+// both are set it is the NPC, while `m_hOwnerEntity` can be the player's
+// controller.
+func ownerHandle(e *manta.Entity) (int32, bool) {
+	for _, path := range [...]string{"m_hOwnerNPC", "m_hOwnerEntity"} {
+		if handle, ok := getUint(e, path); ok && handle != invalidHandle {
+			return int32(handle & handleIndexMask), true
+		}
+	}
+	return 0, false
 }
 
 // identity pairs an entity's index with its serial. The index ALONE is not an
@@ -89,21 +108,30 @@ func identity(e *manta.Entity) int64 {
 // how one can tell this is noise rather than a saving. Two property reads and a
 // map write on a callback that already fires is not where the time goes.
 func (o *ownershipCollector) observe(e *manta.Entity) {
-	handle, ok := getUint(e, "m_hOwnerNPC")
-	if !ok || handle == invalidHandle {
+	// BOTH handles, because neither covers the field alone (measured
+	// 2026-08-05): the Spirit Bear and Serpent Wards carry `m_hOwnerNPC`, while
+	// Invoker's forged spirits carry `m_hOwnerNPC` INVALID and name their hero
+	// through `m_hOwnerEntity` instead. Reading only the first left Invoker out
+	// of the candidate set and his forged spirits' last hits unattributed.
+	//
+	// Widening is safe because `resolve` keeps only owners that are HERO
+	// entities PlayerResource named: a courier's `m_hOwnerEntity` points at the
+	// player's controller, which is not one, so it still falls out.
+	owner, ok := ownerHandle(e)
+	if !ok {
 		return
 	}
 	class := e.GetClassName()
-	key := ownerClass{owner: int32(handle & handleIndexMask), class: class}
+	key := ownerClass{owner: owner, class: class}
 	entities, seen := o.units[key]
 	if !seen {
 		entities = map[int64]bool{}
 		o.units[key] = entities
 	}
 	entities[identity(e)] = true
-	if _, known := o.labels[class]; !known {
+	if _, known := o.labels[key]; !known {
 		if label, ok := e.GetString("m_szUnitLabel"); ok && label != "" {
-			o.labels[class] = label
+			o.labels[key] = label
 		}
 	}
 }
@@ -123,7 +151,7 @@ func (o *ownershipCollector) resolve(
 			}
 			owned = append(owned, OwnedUnit{
 				Class:       key.class,
-				Label:       o.labels[key.class],
+				Label:       o.labels[key],
 				OwnerHeroID: heroID[p],
 				Instances:   len(entities),
 			})

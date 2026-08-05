@@ -425,8 +425,17 @@ startable only once the answers are recorded in SPEC-0034 as
       stays withheld. Also measured: `m_iPlayerID` is not a slot on this build
       (heroes carry 0, 2, 4 … 18), so the obvious field would have credited 285
       last hits to the Shadow Shaman.
-- [ ] **▶ RESUME HERE — DECISION: the summons hole. 76 hero-matches (6%) are
-      missing 25+ last hits, and until today nothing said so.** A hero's
+- [x] **The summons hole — CLOSED IN THE PARSER 2026-08-05** (founder: «давай
+      по порядку»). The stream no longer trusts `is_attacker_hero`: it buffers
+      every non-hero, non-building death and lets ownership decide. Verified
+      against STRATZ `csEvents` on two matches — Shadow Shaman's gap 109 → 4,
+      Wraith King 38 → 0, Enchantress 23 → 5, Invoker 4 → 1, and the bear stays
+      resolved. Per-match missing: 135 → 27 and 77 → 18. See SPEC-0037
+      «Summons report». **The corpus still carries the short stream** — that is
+      the re-parse decision below, and it now has a deadline.
+      **What the item asked for, kept because the numbers are the argument:**
+      76 hero-matches (6%) were missing 25+ last hits and nothing said so. A
+      hero's
       summons last-hit for them — Nature's Prophet's treants (−223 in one
       match), Wraith King's skeletons (−151), Enigma's eidolons, Venomancer's
       wards, Shadow Shaman's Serpent Wards, Invoker's forged spirits — and the
@@ -440,10 +449,12 @@ startable only once the answers are recorded in SPEC-0034 as
       **It becomes urgent the moment a detector reads per-hero last hits from
       the parser**, because "your CS" would be wrong by a third for six
       summoner heroes and the report would carry a confident number.
-      **The fix is bounded and the mechanism is already in place:** collect
-      deaths whose ATTACKER is a unit `ownershipCollector` resolves to a hero,
-      instead of trusting `is_attacker_hero`. That widens what "creep stream"
-      means, so it is a founder call, not a cleanup.
+      **The fix, as shipped:** collect every non-hero, non-building death and
+      let ownership decide, instead of trusting `is_attacker_hero`. Two things
+      the measurement forced that this plan did not have — the unit is
+      (name, TEAM) rather than the name, and BOTH owner handles must be read
+      (`m_hOwnerNPC` is INVALID on Invoker's forged spirits, which name their
+      hero through `m_hOwnerEntity`).
       **Founder question, 2026-08-05 — «а що з нейтральними кріпами?» —
       answered by measurement (0 vendor calls, corpus-wide).** Three roles,
       three answers. (a) As TARGETS they are already the stream's bulk:
@@ -491,13 +502,30 @@ startable only once the answers are recorded in SPEC-0034 as
       (SPEC-0038 proved the route; the two-source default is already adopted in
       the founder queue) — it is the last piece of §A that has never run
       against a real refusal.
-- [ ] **DECISION — re-parse the corpus to bank `ownedUnits` for the other 147?**
-      The census (class, label, owner, instances) lands only on matches parsed
-      from now on, so the corpus is two-tier. It is the durable answer to the
-      Chen / Enchantress / Helm-of-the-Dominator / Doom questions already
-      queued, and a replay is gone inside 57 days — so «later» has a deadline.
-      Cost: 147 downloads, ~8 GB, hours, 147 OpenDota calls. **Not started
-      without a decision**, because nothing consumes the field yet.
+- [ ] **▶ RESUME HERE — DECISION: re-parse the corpus, and the clock is
+      running.** Every one of the 149 banked rows carries the SHORT creep
+      stream, plus no ownership census. What a re-parse buys is now measured
+      rather than argued: on the two matches checked against STRATZ `csEvents`,
+      total missing last hits fell **135 → 27** and **77 → 18**, with Shadow
+      Shaman's gap going 109 → 4 and the Wraith King's 38 → 0.
+      **The deadline is the point.** A replay dies at 57 days and cannot be
+      re-requested, so a row not re-parsed before then keeps the short stream
+      FOREVER. Measured 2026-08-05: **2 already gone, 12 with ≤7 days left,
+      8 more with ≤14**, 40 within 28, 87 beyond. Waiting a week costs ~14
+      matches permanently.
+      **Cost:** ~147 OpenDota calls, ~8 GB of transfer, hours unattended,
+      sequential by construction. Disk is not the constraint — each `.dem` is
+      deleted after its parse.
+      **Recipe** (RUNBOOK §«Якщо парсер навчився нового»): drop the
+      `creepDeaths`/`creepDeathsUnavailable` keys, keep `positions`, then
+      `pnpm replay:acquire -- --account <steam32>`. A failed re-download leaves
+      the row exactly as good as it was.
+      **The honest counter-argument:** nothing consumes the widened stream yet,
+      and §F's decode does not improve from it (the per-match vote already
+      absorbed the distortion — 93 ids vs 101 when incomplete heroes are
+      dropped). So this is buying OPTIONALITY on perishable data, not a
+      feature. That is exactly the ADR-0013 argument for playback capture, and
+      it was right then.
 - [ ] **NEW, and it may outrank the summons hole — the parser can name a
       hero's KILLER, including when the killer is not a hero.** Measured
       2026-08-05 (SPEC-0037 «Neutral-creep report»): every DEATH entry whose

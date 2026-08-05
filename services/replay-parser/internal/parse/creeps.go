@@ -69,9 +69,19 @@ type CreepDeath struct {
 	// The log's spelling of the attacker, kept only long enough to resolve the
 	// heroId at flush time.
 	attacker string
-	// The log's `attacker_team`, kept for the same span: it is what narrows an
-	// unresolved attacker to one team's owners.
+	// The log's `attacker_team`, kept for the same span. It carries more than
+	// it looks: a unit's NAME is not unique — `npc_dota_wraith_king_skeleton_warrior`
+	// appears on both teams of one match (the Wraith King's, and Rubick's after
+	// he stole the ability) and `npc_dota_neutral_enraged_wildkin` appears as
+	// both wild (team 4) and dominated (team 2). The pair (name, team) is the
+	// unit; the name alone is not.
 	attackerTeam uint32
+	// Whether the log flagged the killer a hero. Load-bearing for the REFUSAL,
+	// not for the attribution: an attacker the log calls a hero and nothing can
+	// place is the Spirit Bear defect and withholds the stream, while an
+	// unplaceable non-hero killer is just a creep that killed a creep and is
+	// dropped in silence.
+	attackerIsHero bool
 }
 
 // creepCollector buffers hero-credited unit deaths during the parse and
@@ -93,11 +103,21 @@ func (c *creepCollector) register() {
 			if m.GetType() != dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH {
 				return nil
 			}
-			// A hero killing a non-hero, non-building unit. Illusions are KEPT
-			// and flagged: an illusion's last hit credits its owner in Dota, so
+			// ANY killer of a non-hero, non-building unit — the attacker filter
+			// used to be `is_attacker_hero` and that flag is measured to be the
+			// wrong question. A hero's summons last-hit for them and Valve
+			// credits the player, but the log does NOT flag those entries: on
+			// match 8919981737 the Wraith King's skeletons take 82 kills and
+			// Invoker's forged spirits 5, none of them hero-flagged, and the
+			// corpus-wide cost was 76 hero-matches missing 25+ last hits.
+			//
+			// Everything is buffered and the OWNER decides what survives
+			// (attributeOwned); a lane creep killing a lane creep resolves to
+			// nobody and never reaches the output. Illusions are KEPT and
+			// flagged: an illusion's last hit credits its owner in Dota, so
 			// dropping them here would undercount before anything measured
 			// whether STRATZ counts them.
-			if m.GetIsTargetHero() || m.GetIsTargetBuilding() || !m.GetIsAttackerHero() {
+			if m.GetIsTargetHero() || m.GetIsTargetBuilding() {
 				return nil
 			}
 			c.deaths = append(c.deaths, CreepDeath{
@@ -112,6 +132,7 @@ func (c *creepCollector) register() {
 				NeutralCampType:    m.GetNeutralCampType(),
 				attacker:           c.name(m.GetAttackerName()),
 				attackerTeam:       m.GetAttackerTeam(),
+				attackerIsHero:     m.GetIsAttackerHero(),
 			})
 			return nil
 		})
@@ -141,20 +162,38 @@ var ErrCreepDeathsUnavailable = errors.New("creep deaths unavailable")
 // it says which unit the log calls an attacking hero that PlayerResource never
 // listed (measured: `npc_dota_lone_druid_bear1`). What is left after
 // attributeOwned has had its turn is what stays unresolved.
-func (c *creepCollector) probe(byName map[string]int32) (map[string]int, error) {
-	unresolved := map[string]int{}
+func (c *creepCollector) probe(byName map[string]int32) map[string]int {
 	for i := range c.deaths {
 		c.deaths[i].AttackerHeroID = byName[normalizeUnitName(c.deaths[i].attacker)]
-		if c.deaths[i].AttackerHeroID == 0 {
-			unresolved[c.deaths[i].attacker]++
-		}
 	}
-	return unresolved, nil
+	return c.unattributedHeroes()
 }
 
-// attributeOwned resolves attacker names that matched no hero by combining the
-// TWO sources that each hold half the answer, and deletes what it resolved from
-// `unresolved`.
+// unattributedHeroes lists the attackers the LOG calls heroes that nothing has
+// been able to place, with their counts — the only kind of leftover that
+// withholds the stream.
+func (c *creepCollector) unattributedHeroes() map[string]int {
+	unresolved := map[string]int{}
+	for _, death := range c.deaths {
+		if death.AttackerHeroID == 0 && death.attackerIsHero {
+			unresolved[death.attacker]++
+		}
+	}
+	return unresolved
+}
+
+// unitKey is the unit that made a kill: a NAME IS NOT ENOUGH. Measured on match
+// 8919981737 — `npc_dota_wraith_king_skeleton_warrior` appears on team 3 (the
+// Wraith King's) and team 2 (Rubick's, after stealing the ability) in the same
+// game, and `npc_dota_neutral_enraged_wildkin` appears as both wild (team 4)
+// and dominated (team 2). Attributing by name would merge two different units.
+type unitKey struct {
+	name string
+	team uint32
+}
+
+// attributeOwned assigns every unresolved killer to the hero who owns it, by
+// combining the TWO sources that each hold half the answer.
 //
 // Neither half is enough, which is why both are here (measured 2026-08-05 on
 // match 8849297323):
@@ -170,76 +209,72 @@ func (c *creepCollector) probe(byName map[string]int32) (map[string]int, error) 
 //
 // So the entity stream proposes the candidates and Valve's own counter picks
 // one. **Exactly one survivor or nothing** — two heroes whose counters both
-// admit the events is an ambiguity, and the stream is withheld exactly as
-// before rather than attributed on a coin flip.
+// admit the events is an ambiguity, and those events are left unattributed.
 //
-// DECIDE, THEN APPLY, over names in sorted order. Neither is decoration: the
-// candidate test reads `AttackerHeroID`, so resolving one name before testing
-// the next would fold the first unit's events into its owner's sequence and
-// make the outcome a function of Go's randomized map order. One replay must
-// parse to the same bytes twice. Inert while the bear is the only unit the log
-// flags as a hero — and exactly the shape the next summon type creates.
+// DECIDE, THEN APPLY, over keys in sorted order. Neither is decoration: the
+// candidate test reads `AttackerHeroID`, so resolving one unit before testing
+// the next would fold its events into its owner's sequence and make the outcome
+// a function of Go's randomized map order. One replay must parse to the same
+// bytes twice.
 func (c *creepCollector) attributeOwned(
-	unresolved map[string]int,
 	owned []OwnedUnit,
 	teamOf map[int32]uint32,
 ) {
-	resolved := map[string]int32{}
-	for _, name := range sortedNames(unresolved) {
-		team, single := c.teamOf(name)
-		if !single {
-			continue
-		}
+	resolved := map[unitKey]int32{}
+	for _, key := range c.unresolvedUnits() {
 		survivors := make([]int32, 0, 2)
-		for _, heroID := range ownersOnTeam(owned, team, teamOf) {
-			if c.counterAdmits(heroID, name) {
+		for _, heroID := range ownersOnTeam(owned, key.team, teamOf) {
+			if c.counterAdmits(heroID, key) {
 				survivors = append(survivors, heroID)
 			}
 		}
 		if len(survivors) == 1 {
-			resolved[name] = survivors[0]
+			resolved[key] = survivors[0]
 		}
 	}
 	for i := range c.deaths {
 		if c.deaths[i].AttackerHeroID != 0 {
 			continue
 		}
-		if hero, ok := resolved[c.deaths[i].attacker]; ok {
+		key := unitKey{c.deaths[i].attacker, c.deaths[i].attackerTeam}
+		if hero, ok := resolved[key]; ok {
 			c.deaths[i].AttackerHeroID = hero
-			c.deaths[i].AttackerUnit = c.deaths[i].attacker
+			c.deaths[i].AttackerUnit = key.name
 		}
 	}
-	for name := range resolved {
-		delete(unresolved, name)
-	}
 }
 
-// sortedNames gives map keys a fixed order, so a decision never depends on
-// which key Go happened to visit first.
-func sortedNames(unresolved map[string]int) []string {
-	names := make([]string, 0, len(unresolved))
-	for name := range unresolved {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	return names
-}
-
-// teamOf reports the team every event of `name` was credited to. A name seen on
-// two teams is not one unit and is left unresolved.
-func (c *creepCollector) teamOf(name string) (uint32, bool) {
-	var team uint32
-	found := false
+// unresolvedUnits lists the (name, team) pairs worth testing, in a fixed order.
+//
+// **A pair qualifies only if some event of it reports a non-zero last-hit
+// counter**, and that is a measurement rather than an optimisation: on match
+// 8919981737 every lane creep, tower, siege unit, the fountain and every WILD
+// neutral carry `last_hits = 0` on every entry, while an owned unit carries its
+// owner's running count — forged spirits 27..56, a dominated mud golem 140..142,
+// Wraith King skeletons 25..239. A unit that never reports a counter cannot be
+// reading one, so testing it could only ever admit it vacuously.
+func (c *creepCollector) unresolvedUnits() []unitKey {
+	reportsCounter := map[unitKey]bool{}
 	for _, death := range c.deaths {
-		if death.AttackerHeroID != 0 || death.attacker != name {
+		if death.AttackerHeroID != 0 {
 			continue
 		}
-		if found && death.attackerTeam != team {
-			return 0, false
-		}
-		team, found = death.attackerTeam, true
+		key := unitKey{death.attacker, death.attackerTeam}
+		reportsCounter[key] = reportsCounter[key] || death.LastHits > 0
 	}
-	return team, found
+	keys := make([]unitKey, 0, len(reportsCounter))
+	for key, reports := range reportsCounter {
+		if reports {
+			keys = append(keys, key)
+		}
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].name != keys[j].name {
+			return keys[i].name < keys[j].name
+		}
+		return keys[i].team < keys[j].team
+	})
+	return keys
 }
 
 // counterAdmits asks whether `hero` and `name` can be reading ONE last-hit
@@ -262,12 +297,13 @@ func (c *creepCollector) teamOf(name string) (uint32, bool) {
 // and a bound tight enough to reject the vacuous candidate could also reject
 // the true owner — trading a visible gap for a wrong attribution nothing
 // downstream could catch. The refusal direction is the one to keep.
-func (c *creepCollector) counterAdmits(hero int32, name string) bool {
+func (c *creepCollector) counterAdmits(hero int32, key unitKey) bool {
 	var previous uint32
 	started := false
 	for _, death := range c.deaths {
 		mine := death.AttackerHeroID == hero ||
-			(death.AttackerHeroID == 0 && death.attacker == name)
+			(death.AttackerHeroID == 0 && death.attacker == key.name &&
+				death.attackerTeam == key.team)
 		if !mine {
 			continue
 		}
@@ -284,9 +320,17 @@ func (c *creepCollector) counterAdmits(hero int32, name string) bool {
 	return true
 }
 
-// flush emits the resolved deaths in combat-log order.
+// flush emits the ATTRIBUTED deaths in combat-log order.
+//
+// The buffer holds every non-hero, non-building death of the match, most of
+// which are creeps killing creeps and belong to nobody. Dropping them here
+// rather than at collection time is what lets ownership decide: which killers
+// are a player's is not knowable until the entity stream is complete.
 func (c *creepCollector) flush(emit func(CreepDeath) error) error {
 	for _, death := range c.deaths {
+		if death.AttackerHeroID == 0 {
+			continue
+		}
 		if err := emit(death); err != nil {
 			return err
 		}

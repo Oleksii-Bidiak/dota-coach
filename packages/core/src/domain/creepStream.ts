@@ -3,14 +3,18 @@ import type { DerivedCreepDeath } from "./replayDerived";
 /**
  * How complete our creep-death stream is for one hero, per Valve's own count.
  *
- * The stream has always been able to be silently short, and nothing said so.
- * A hero's summons last-hit on their behalf — Shadow Shaman's Serpent Wards,
- * Broodmother's spiderlings, a creep somebody dominated — and the combat log
- * does NOT mark those entries `is_attacker_hero`, so the collector drops them
- * while Valve still credits the player. The result is a hero whose event
- * sequence is missing a third of itself, which is exactly what SPEC-0037 §F's
- * order-based alignment cannot see: a missing event and a shifted one look the
- * same to it.
+ * The stream could be silently short and nothing said so. A hero's summons
+ * last-hit on their behalf — Shadow Shaman's Serpent Wards, Wraith King's
+ * skeletons, a creep somebody dominated — and the combat log does NOT mark
+ * those entries `is_attacker_hero`, so the collector dropped them while Valve
+ * still credited the player. The result was a hero whose event sequence was
+ * missing a third of itself, which is exactly what SPEC-0037 §F's order-based
+ * alignment cannot see: a missing event and a shifted one look the same to it.
+ *
+ * **The parser attributes owned units since 2026-08-05**, which is why this
+ * still matters rather than becoming obsolete: rows banked before that carry
+ * the short stream, so this is how one tells the two vintages apart, and it
+ * stays the guard for the next source of last hits nobody has thought of.
  */
 export interface CreepStreamCoverage {
   heroId: number;

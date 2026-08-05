@@ -139,17 +139,17 @@ func Extract(
 			x.fallbackSamples,
 		)
 	}
-	unresolved, err := creeps.probe(heroIDByName(x.heroClass, x.heroID))
-	if err != nil {
-		return result, err
-	}
-	// An attacker the hero map cannot place may still be a unit one of them
-	// owns — the bear that made 285 last hits under a name PlayerResource never
-	// lists. Tried only for what is left over, so the ordinary path is untouched.
-	if len(unresolved) > 0 {
-		creeps.attributeOwned(unresolved, result.OwnedUnits, x.teamByHeroID())
-	}
-	if len(unresolved) > 0 {
+	creeps.probe(heroIDByName(x.heroClass, x.heroID))
+	// Every killer the hero map could not place gets one more chance: it may be
+	// a unit one of them owns — the bear that made 285 last hits under a name
+	// PlayerResource never lists, or the summons that make up the 76
+	// hero-matches measured to be missing 25+ last hits.
+	creeps.attributeOwned(result.OwnedUnits, x.teamByHeroID())
+	// Only a killer the LOG CALLS A HERO can withhold the stream. Everything
+	// else left over is a creep that killed a creep — expected, silent, dropped
+	// by flush. Reading this the other way is what would break now that the
+	// collector buffers the whole match.
+	if unresolved := creeps.unattributedHeroes(); len(unresolved) > 0 {
 		// Same posture as the §D refusal above — an event credited to hero 0 is
 		// a wrong attribution nothing downstream can catch, and the decode
 		// table §F builds from these would inherit it — but scoped to the

@@ -27,7 +27,8 @@ func TestResolveNamesTheOwningHeroAndCountsInstances(t *testing.T) {
 	// by index alone would collapse into one.
 	collector.units[ownerClass{owner: 1355, class: "CDOTA_Unit_SpiritBear"}] =
 		map[int64]bool{886<<32 | 1: true, 886<<32 | 2: true}
-	collector.labels["CDOTA_Unit_SpiritBear"] = "spirit_bear"
+	collector.labels[ownerClass{owner: 1355, class: "CDOTA_Unit_SpiritBear"}] =
+		"spirit_bear"
 	// An owner that is not one of this match's heroes — a creep whose summon
 	// belongs to another creep — must not become a unit anybody owns.
 	collector.units[ownerClass{owner: 4242, class: "CDOTA_BaseNPC_Additive"}] =

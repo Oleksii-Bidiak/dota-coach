@@ -71,13 +71,15 @@ export interface DerivedCreepDeath {
   neutralCampType: number;
   /**
    * The combat log's name for the killer when it was NOT the hero but a unit
-   * they own — `npc_dota_lone_druid_bear1`. Absent on the ordinary case.
+   * they own — `npc_dota_lone_druid_bear1`, `npc_dota_wraith_king_skeleton_warrior`,
+   * or a dominated `npc_dota_neutral_*`. Absent on the ordinary case.
    *
    * Kept rather than flattened away because "hero 80 last-hit this creep" and
    * "hero 80's bear last-hit this creep while hero 80 was elsewhere" are
    * different facts, and the second one is the interesting one: a positional
    * finder that reads this stream would otherwise place a hero at a kill they
-   * never attended.
+   * never attended. On the two matches measured it is 22% and 6% of the
+   * stream, so it is not a rare footnote.
    */
   attackerUnit?: string;
 }
