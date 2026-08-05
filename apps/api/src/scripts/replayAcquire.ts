@@ -163,6 +163,9 @@ async function run(
       files: {
         pathFor: (matchId) => join(replayDir, `${matchId}.dem.bz2`),
         remove: (path) => rm(path, { force: true }),
+        // Only a renamed (complete) download is ever at this name — the
+        // downloader writes `.part` and renames — so existence means usable.
+        exists: (path) => Promise.resolve(existsSync(path)),
       },
       budget: createPostgresCallBudget(db, vendorCaps(env)),
       log,
@@ -177,17 +180,27 @@ function printSummary(summary: ReplayAcquisitionSummary): void {
       "",
       `parsed:        ${summary.parsed}`,
       `downloaded:    ${summary.downloaded}`,
+      `reused:        ${summary.reused} (already on disk, 0 calls, 0 transfer)`,
       `deleted:       ${summary.deleted}`,
+      `kept on disk:  ${summary.retained} (parse failed — next run skips the download)`,
       `parse requested (no salt yet): ${summary.requested}`,
       `parse failed:  ${summary.failed}`,
       `EXPIRED:       ${summary.expired}`,
     ].join("\n"),
   );
-  if (summary.downloaded !== summary.deleted) {
-    // Not decoration: these two are equal by construction, so a mismatch means
-    // the `finally` did not run and 56 MB files are piling up in data/replays.
+  if (summary.deleted !== summary.parsed) {
+    // Equal by construction since 2026-08-06: a `.dem` is removed only after
+    // its row is stored. A mismatch means files are piling up in data/replays
+    // for a reason nothing here accounts for.
     log(
-      `\n⚠ downloaded ${summary.downloaded} but deleted ${summary.deleted} — check data/replays for leftovers`,
+      `\n⚠ parsed ${summary.parsed} but deleted ${summary.deleted} — check data/replays for leftovers`,
+    );
+  }
+  if (summary.retained > 0) {
+    log(
+      `\n${summary.retained} replay(s) kept on disk after a failed parse — re-run to retry them ` +
+        `without spending the download again. A number that climbs across runs is a real parser ` +
+        `failure, not a flaky launch, and the disk gate will eventually refuse the run.`,
     );
   }
   if (summary.expired > 0) {

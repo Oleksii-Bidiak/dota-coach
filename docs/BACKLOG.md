@@ -542,34 +542,23 @@ startable only once the answers are recorded in SPEC-0034 as
       dropped). So this is buying OPTIONALITY on perishable data, not a
       feature. That is exactly the ADR-0013 argument for playback capture, and
       it was right then.
-- [ ] **DECISION — should a downloaded `.dem` survive a failed parse?** Today
-      the acquisition loop deletes it in a `finally` whatever happened, and
-      SPEC-0037 §C calls that "the one line this whole storage policy hangs
-      on": a failed parse that leaves a 56 MB file fills the disk in a week.
-      **What changed is the price of a download.** On a healthy link a discarded
-      replay costs 5 seconds; on the degraded one it cost ten minutes, and six
-      of them burned an hour of bandwidth for nothing on 2026-08-06. Keeping the
-      file would turn a re-run into a re-parse instead of a re-download — which
-      is exactly what "качати потроху для бази" needs.
-      **The shape that would satisfy both:** keep the `.dem` only when the
-      DOWNLOAD succeeded and the PARSE failed, under the existing data-budget
-      guard, and have the next run reuse a file that is already there. The
-      budget already refuses before downloading anything, so the disk argument
-      is answered by machinery that exists.
-      **Not done unasked** because it reverses a deliberate, documented rule —
-      that is a spec change, not a bug fix.
-- [ ] **The acquisition track is BANDWIDTH-bound, and that is a product fact,
-      not an operational one.** At 65 MB per match: one account's week of play
-      is ~10–25 matches (fine on any healthy link), a full backfill is 9.5 GB,
-      and the SPEC-0036 ceiling of 70 subscribed accounts is ~68 GB/week. On
-      100 Mbps that is ~1.5 h/week of transfer and the constraint becomes
-      PARSING (~30 s × 1000 matches ≈ 8.75 h/week of CPU, which parallelises).
-      On a home link that degrades to 1.36 Mbps it is 175 h/week — more than a
-      week contains. **Nothing about this is fixable in the parser**: it is a
-      question of where acquisition RUNS. ADR-0013's dual track already answers
-      the user-facing half (playback is small JSON and is the bridge), so the
-      open question is narrower than it looks — whether the parser track stays
-      founder+etalon only, or moves to a host with real bandwidth before beta.
+- [x] **A downloaded `.dem` now survives a failed parse — founder decision
+      2026-08-06** («звісно. видаляти тільки після успішного парсу»). Deleted
+      only after `putDerived` succeeds; a kept replay is REUSED by the next run
+      with no vendor call and no transfer; downloads are written `.part` and
+      renamed so existence means completeness; the disk is guarded by the
+      data-budget gate, which now refuses the NEXT run instead of losing THIS
+      one. Summary gained `reused` and `kept on disk`; the invariant moved from
+      `downloaded === deleted` to `deleted === parsed`. SPEC-0037 §C amended
+      with the measurement that overturned it.
+- [x] **Where acquisition RUNS — answered 2026-08-06.** The bandwidth
+      arithmetic (65 MB/match, 9.5 GB per backfill, ~68 GB/week at the
+      SPEC-0036 ceiling of 70 accounts) is a development constraint, not a
+      product one: «для першого користувача, очевидно, все буде на сервері.
+      зараз ми шліфуємо продукт.» So a degraded home link makes a backfill an
+      overnight job, never a blocker, and no parser-side optimisation is worth
+      buying to fix it. What IS worth keeping is everything that makes a slow,
+      interrupted run cheap to resume — the storage amendment above.
 - [ ] **NEW, and it may outrank the summons hole — the parser can name a
       hero's KILLER, including when the killer is not a hero.** Measured
       2026-08-05 (SPEC-0037 «Neutral-creep report»): every DEATH entry whose

@@ -38,6 +38,8 @@ interface Overrides {
   download?: (url: string, path: string) => Promise<DownloadOutcome>;
   parse?: (path: string) => Promise<unknown>;
   consume?: (vendor: string) => Promise<void>;
+  /** Replays a previous run downloaded and could not parse. */
+  onDisk?: string[];
 }
 
 function makeDeps(
@@ -45,12 +47,15 @@ function makeDeps(
   overrides: Overrides = {},
 ) {
   const removed: string[] = [];
+  const onDisk = new Set(overrides.onDisk ?? []);
   const files: ReplayFileStore = {
     pathFor: (matchId) => `/tmp/${matchId}.dem`,
     remove: (path) => {
       removed.push(path);
+      onDisk.delete(path);
       return Promise.resolve();
     },
+    exists: (path) => Promise.resolve(onDisk.has(path)),
   };
   const deps: ReplayAcquireDeps = {
     replays: store,
@@ -94,10 +99,12 @@ describe("acquireReplays", () => {
     expect(removed).toEqual(["/tmp/101.dem"]);
   });
 
-  it("deletes the .dem even when the parse throws", async () => {
-    // The branch a working parser can never exercise, and the one the whole
-    // storage policy hangs on: a 56 MB file left behind per failure fills the
-    // disk in a week.
+  it("KEEPS the .dem when the parse throws, so the transfer is not paid twice", async () => {
+    // Reversed on 2026-08-06 by founder decision. The old rule deleted here to
+    // protect the disk; it cost six fully downloaded replays in one run when
+    // Application Control refused the parser launch, which on the operator's
+    // link was an hour of transfer. The disk is protected by the data-budget
+    // gate instead, which refuses the NEXT run rather than losing this one.
     const store = createMemoryReplayStore([candidate(101)]);
     const { deps, removed } = makeDeps(store, {
       parse: () => Promise.reject(new Error("corrupt entity stream")),
@@ -105,15 +112,66 @@ describe("acquireReplays", () => {
 
     const summary = await acquireReplays(deps, { cohorts: [COHORT] });
 
-    expect(removed).toEqual(["/tmp/101.dem"]);
+    expect(removed).toEqual([]);
     expect(summary).toMatchObject({
       downloaded: 1,
       parsed: 0,
-      deleted: 1,
+      deleted: 0,
+      retained: 1,
       failed: 1,
     });
     expect(store.attempts.get(101)).toBe("failed");
     expect(store.derived.has(101)).toBe(false);
+  });
+
+  it("reuses a replay already on disk — no vendor call, no transfer", async () => {
+    // The payoff of keeping it: the retry costs a parse, not ten minutes.
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps, removed } = makeDeps(store, { onDisk: ["/tmp/101.dem"] });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary).toMatchObject({
+      reused: 1,
+      downloaded: 0,
+      parsed: 1,
+      deleted: 1,
+    });
+    expect(deps.salts.fetchReplayFacts).not.toHaveBeenCalled();
+    expect(deps.budget.consume).not.toHaveBeenCalled();
+    expect(deps.downloader.download).not.toHaveBeenCalled();
+    expect(removed).toEqual(["/tmp/101.dem"]);
+    expect(store.derived.get(101)).toEqual(PARSED);
+  });
+
+  it("deletes only AFTER the row is stored", async () => {
+    // Order matters: deleting first would turn a failed write into a lost
+    // replay, which is the exact failure this policy exists to prevent.
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps, removed } = makeDeps(store);
+    const originalPut = store.putDerived.bind(store);
+    store.putDerived = (matchId, raw) => {
+      expect(removed).toEqual([]);
+      return originalPut(matchId, raw);
+    };
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary).toMatchObject({ parsed: 1, deleted: 1 });
+    expect(removed).toEqual(["/tmp/101.dem"]);
+  });
+
+  it("keeps the replay when the row write itself fails", async () => {
+    // A parse can succeed and the database still refuse. Losing the replay
+    // there would be the same mistake with a different cause.
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps, removed } = makeDeps(store);
+    store.putDerived = () => Promise.reject(new Error("db is down"));
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(removed).toEqual([]);
+    expect(summary).toMatchObject({ parsed: 0, retained: 1, failed: 1 });
   });
 
   it("records a 502 as expired and never downloads it again", async () => {

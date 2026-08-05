@@ -190,8 +190,11 @@ Measured ≈56 MB compressed / ≈92 MB unpacked per ~30-minute match, ~100× th
 1. Download to `data/replays/<matchId>.dem` (gitignored; also denied from agent
    reads in `.claude/settings.json` — keep both).
 2. Parse to derived output.
-3. **Delete the `.dem` in a `finally`**, whether the parse succeeded or not.
-   A failed parse that leaves a 56 MB file behind fills the disk in a week.
+3. ~~**Delete the `.dem` in a `finally`**, whether the parse succeeded or not.
+   A failed parse that leaves a 56 MB file behind fills the disk in a week.~~
+   **AMENDED 2026-08-06 by the founder: delete only after a SUCCESSFUL parse.**
+   See «Storage policy amended» below — the original rule was measured to cost
+   more than it saved.
 4. Never store a `.dem` in Postgres, and never treat one as cache. ADR-0006's
    store-once-immutable rule applies to what we DERIVE, not to the replay.
 
@@ -1262,6 +1265,55 @@ word for them. Labels are keyed by (class, owner) now.]_
 The 149 banked rows carry the short stream. Of their replays, **2 are already
 gone, 12 have ≤7 days left and 8 more ≤14** — after which no parser improvement
 can ever be applied to them. The decision and its cost are in the BACKLOG.
+
+## Storage policy amended — delete after a successful parse (founder, 2026-08-06)
+
+> «чи має завантажений .dem переживати невдалий парс — звісно. видаляти
+> тільки після успішного парсу»
+
+§C step 3 said to delete the `.dem` in a `finally` whatever happened, and called
+that the line the whole storage policy hangs on. **The rule was right about the
+danger and wrong about the price**, and the corpus re-parse is what measured it:
+Application Control refused the parser launch six times in one run
+(`0xC0000142`, non-deterministic), and each refusal discarded a fully downloaded
+replay — an hour of the operator's link for nothing.
+
+**The new rule, and why the disk objection is answered rather than ignored:**
+
+1. The `.dem` is deleted **only after `putDerived` succeeds** — after the row,
+   never before, so a failed write cannot turn into a lost replay either.
+2. A replay left on disk is **reused** by the next run: no vendor call, no
+   transfer, straight to the parser. That is the whole payoff — a retry costs a
+   parse instead of ten minutes.
+3. Downloads are written under a `.part` name and **renamed at the end**, so
+   "the file exists" means "the file is COMPLETE". Without that a run killed
+   mid-transfer would leave a truncated replay that looks finished and parses as
+   a corrupt one every run, forever.
+4. The disk is protected by machinery that already existed: `guardDataBudget`
+   measures `data/` and refuses to START a run that is over the cap. Retained
+   replays therefore stop the NEXT run with a message naming them, instead of
+   silently filling a disk — the failure mode the original rule feared, made
+   loud and non-destructive.
+5. The run summary gained `reused` and `kept on disk`, and its invariant moved
+   from `downloaded === deleted` to **`deleted === parsed`**.
+
+**A number that climbs across runs is the real signal**: retained replays are a
+paid-for transfer waiting, but if the same ones survive several runs the parser
+is failing on real data rather than on a flaky launch.
+
+## Where acquisition RUNS — answered (founder, 2026-08-06)
+
+The bandwidth arithmetic above (9.5 GB per backfill, ~68 GB/week at the
+SPEC-0036 ceiling of 70 accounts) raised whether this track can serve users at
+all from a home connection. **It does not have to: «для першого користувача,
+очевидно, все буде на сервері. зараз ми шліфуємо продукт.»**
+
+So the local link is a development constraint, not a product one, and the two
+things that follow are worth stating because they change what «slow» means here:
+a degraded home link makes a backfill an overnight job rather than a blocker,
+and no parser-side optimisation is worth buying to fix it. What IS worth keeping
+is everything that makes a slow, interrupted run cheap to resume — which is
+exactly the storage amendment above.
 
 ## Non-goals / future
 

@@ -18,11 +18,20 @@ import { stopOrThrow } from "./runStop";
  * before downloading anything" cannot be undone by reordering two lines here.
  */
 
-/** Where a transient `.dem` lives while it is being parsed. */
+/** Where a `.dem` lives between its download and a successful parse. */
 export interface ReplayFileStore {
   pathFor(matchId: number): string;
-  /** Must never throw for a file that is already gone — see the `finally`. */
+  /** Must never throw for a file that is already gone. */
   remove(path: string): Promise<void>;
+  /**
+   * Is a COMPLETE replay already on disk for this match?
+   *
+   * Only complete ones are visible: the downloader writes under a `.part` name
+   * and renames at the end, so an interrupted transfer leaves nothing this can
+   * see. Without that guarantee a truncated file would be reused as if it were
+   * finished and would parse as a corrupt replay every run, forever.
+   */
+  exists(path: string): Promise<boolean>;
 }
 
 export interface ReplayAcquireDeps extends ReplayPlanDeps {
@@ -42,11 +51,25 @@ export interface ReplayAcquisitionSummary {
   downloaded: number;
   parsed: number;
   /**
-   * Counted separately from `downloaded` even though every download is
-   * deleted: this number IS the evidence that the `finally` ran. If it ever
-   * drifts below `downloaded`, 56 MB files are accumulating somewhere.
+   * Replays already on disk from an earlier run whose parse failed — taken
+   * straight to the parser, no transfer. On the operator's link a replay is
+   * ten minutes, so this number is the whole point of keeping them.
+   */
+  reused: number;
+  /**
+   * Deletions. The invariant is now `deleted === parsed`: a `.dem` is removed
+   * only once its row is stored, so every parsed match gives its file back and
+   * nothing else does.
    */
   deleted: number;
+  /**
+   * Downloads kept on disk because the parse failed. These are NOT a leak —
+   * they are a paid-for transfer waiting for the next run — but they are the
+   * number to watch: one that climbs run after run means the parser is failing
+   * on real replays rather than on a flaky launch, and the disk gate will
+   * eventually refuse the whole run.
+   */
+  retained: number;
   /** HTTP 502 — the replay is gone from Valve forever. Permanent loss. */
   expired: number;
   /** No salt available this run. Retried next run. */
@@ -60,7 +83,9 @@ const emptySummary = (): ReplayAcquisitionSummary => ({
   requested: 0,
   downloaded: 0,
   parsed: 0,
+  reused: 0,
   deleted: 0,
+  retained: 0,
   expired: 0,
   noSalt: 0,
   failed: 0,
@@ -135,6 +160,18 @@ async function acquireOne(
   matchId: number,
   summary: ReplayAcquisitionSummary,
 ): Promise<void> {
+  const path = deps.files.pathFor(matchId);
+  // A replay an earlier run downloaded and could not parse is worth more than
+  // a vendor call: it skips the transfer AND the salt lookup, since the only
+  // thing the salt is for is building the download URL.
+  if (await deps.files.exists(path)) {
+    deps.log(
+      `match ${matchId}: replay already on disk, parsing without a call`,
+    );
+    summary.reused += 1;
+    await parseAndStore(deps, matchId, path, summary);
+    return;
+  }
   // Outside every catch below: a budget refusal must end the RUN, not be
   // recorded against the match as if the match were at fault.
   await deps.budget.consume("opendota");
@@ -153,45 +190,65 @@ async function acquireOne(
     return;
   }
 
-  const path = deps.files.pathFor(matchId);
-  let downloaded = false;
-  try {
-    const outcome = await deps.downloader.download(
-      replayUrl(matchId, facts.salt, facts.cluster),
-      path,
+  const outcome = await deps.downloader.download(
+    replayUrl(matchId, facts.salt, facts.cluster),
+    path,
+  );
+  if (outcome === "expired") {
+    await deps.replays.markAttempt(
+      matchId,
+      "expired",
+      "HTTP 502 from the replay CDN — the file is gone and cannot be re-requested",
     );
-    if (outcome === "expired") {
-      await deps.replays.markAttempt(
-        matchId,
-        "expired",
-        "HTTP 502 from the replay CDN — the file is gone and cannot be re-requested",
-      );
-      summary.expired += 1;
-      deps.log(`match ${matchId}: EXPIRED — permanently lost`);
-      return;
-    }
-    downloaded = true;
-    summary.downloaded += 1;
-    deps.log(`match ${matchId}: downloaded, parsing`);
+    summary.expired += 1;
+    deps.log(`match ${matchId}: EXPIRED — permanently lost`);
+    return;
+  }
+  summary.downloaded += 1;
+  deps.log(`match ${matchId}: downloaded, parsing`);
+  await parseAndStore(deps, matchId, path, summary);
+}
 
+/**
+ * Parses a replay that is ON DISK and deletes it **only once its row is
+ * stored** (founder decision, 2026-08-06).
+ *
+ * This reverses the rule SPEC-0037 §C called the line the whole storage policy
+ * hangs on — "a failed parse that leaves a 56 MB file behind fills the disk in
+ * a week". What changed is the measured price of the alternative: deleting on
+ * failure threw away six fully downloaded replays in one run when Application
+ * Control refused the parser launch, and on the operator's link that was an
+ * hour of transfer for nothing.
+ *
+ * The disk argument is answered by machinery that already exists rather than by
+ * hoping: `guardDataBudget` refuses to start a run whose `data/` directory is
+ * over the cap, so retained replays cannot silently fill a disk — they stop the
+ * next run instead, with a message naming them.
+ */
+async function parseAndStore(
+  deps: ReplayAcquireDeps,
+  matchId: number,
+  path: string,
+  summary: ReplayAcquisitionSummary,
+): Promise<void> {
+  try {
     await deps.replays.putDerived(matchId, await deps.parser.parse(path));
-    // `no-salt` is the NORMAL first outcome — requested on one run, collected
-    // on the next — so leaving the row behind would make the attempts table
-    // claim a parsed match had failed.
-    await deps.replays.clearAttempt(matchId);
-    summary.parsed += 1;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await deps.replays.markAttempt(matchId, "failed", message);
     summary.failed += 1;
-    deps.log(`match ${matchId}: ${message}`);
-  } finally {
-    // The one line this whole storage policy hangs on. A failed parse that
-    // leaves a 56 MB file behind fills the disk in a week, and the failure
-    // that causes it is exactly the case nobody tests by hand.
-    if (downloaded) {
-      await deps.files.remove(path);
-      summary.deleted += 1;
-    }
+    summary.retained += 1;
+    deps.log(`match ${matchId}: ${message} — replay kept for the next run`);
+    return;
   }
+  // `no-salt` is the NORMAL first outcome — requested on one run, collected
+  // on the next — so leaving the row behind would make the attempts table
+  // claim a parsed match had failed.
+  await deps.replays.clearAttempt(matchId);
+  summary.parsed += 1;
+  // After the row, never before: a delete that ran first would turn a failed
+  // write into a lost replay, which is the whole failure this change exists to
+  // stop.
+  await deps.files.remove(path);
+  summary.deleted += 1;
 }

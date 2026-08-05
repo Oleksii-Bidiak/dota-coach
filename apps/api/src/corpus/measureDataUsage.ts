@@ -70,8 +70,11 @@ export async function measureDataUsage(
       name: "data/",
       bytes: directoryBytes(join(paths.repoRoot, "data")),
       remedy:
-        "transient `.dem` files live here and are deleted after each parse; " +
-        "anything large and old is a run that died mid-flight.",
+        "`.dem` files live here and are deleted after a SUCCESSFUL parse — a " +
+        "failed one keeps its replay on purpose, so the next run retries it " +
+        "without paying for the transfer again. A large `data/` therefore means " +
+        "replays the parser keeps refusing: read the run summary's `kept on " +
+        "disk` line, fix the parse, and they clear themselves.",
     },
   ];
 }

@@ -1,5 +1,5 @@
 import { createWriteStream } from "node:fs";
-import { rm } from "node:fs/promises";
+import { rename, rm } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
@@ -46,17 +46,24 @@ export function createHttpReplayDownloader(
           `replay CDN responded with HTTP ${response.status} — not the 502 that means expired, so this match keeps its retry`,
         );
       }
+      // Written under a `.part` name and renamed only once the last byte has
+      // landed. The rename is what makes "the file exists" mean "the file is
+      // COMPLETE" — which a caller now relies on to skip a download it already
+      // paid for. Without it, a run killed mid-transfer would leave a truncated
+      // replay that looks finished and parses as a corrupt one forever.
+      const partPath = `${destPath}.part`;
       try {
         await pipeline(
           Readable.fromWeb(
             response.body as Parameters<typeof Readable.fromWeb>[0],
           ),
-          createWriteStream(destPath),
+          createWriteStream(partPath),
         );
+        await rename(partPath, destPath);
       } catch (error) {
         // A half-written 56 MB file would be parsed as a corrupt replay and
         // recorded as a parse failure, blaming the wrong step.
-        await rm(destPath, { force: true });
+        await rm(partPath, { force: true });
         throw error;
       }
       return "ok";
