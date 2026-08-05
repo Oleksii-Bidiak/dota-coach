@@ -69,6 +69,42 @@ export interface DerivedCreepDeath {
   lastHits: number;
   eventLocation: number;
   neutralCampType: number;
+  /**
+   * The combat log's name for the killer when it was NOT the hero but a unit
+   * they own — `npc_dota_lone_druid_bear1`. Absent on the ordinary case.
+   *
+   * Kept rather than flattened away because "hero 80 last-hit this creep" and
+   * "hero 80's bear last-hit this creep while hero 80 was elsewhere" are
+   * different facts, and the second one is the interesting one: a positional
+   * finder that reads this stream would otherwise place a hero at a kill they
+   * never attended.
+   */
+  attackerUnit?: string;
+}
+
+/**
+ * One class of non-hero unit a hero controlled during the match, as the ENTITY
+ * stream saw it (SPEC-0037, hero-owned units).
+ *
+ * Banked because a replay expires inside 57 days and this is the cheapest
+ * durable answer to a family of questions already queued: who dominated what
+ * (Chen, Enchantress, Helm of the Dominator), whose summons were on the map,
+ * and — measured on the first match this ran against — that Rubick had 20
+ * Serpent Wards of his own after stealing the ultimate, which no roster or
+ * draft field anywhere says.
+ *
+ * **The unit's `npc_dota_*` key is deliberately absent**: it is on no entity
+ * property and in no string table of the replay (all 20 checked, 2026-08-05).
+ * `class` and `label` are what the wire actually states a unit is.
+ */
+export interface DerivedOwnedUnit {
+  /** Source 2 entity class, e.g. `CDOTA_Unit_SpiritBear`. */
+  class: string;
+  /** The wire's own word — `spirit_bear`, `courier`. Often empty. */
+  label?: string;
+  ownerHeroId: number;
+  /** Distinct entities of this class the hero owned across the match. */
+  instances: number;
 }
 
 /** The `match_replay_derived` payload as our parser writes it. */
@@ -83,9 +119,11 @@ export interface DerivedReplay {
    */
   creepDeaths?: DerivedCreepDeath[];
   /**
-   * Why `creepDeaths` is absent although this parser did look — e.g. a
-   * hero-owned unit the combat log calls a hero that `PlayerResource` never
-   * lists (measured: Lone Druid's `npc_dota_lone_druid_bear1`).
+   * Why `creepDeaths` is absent although this parser did look — an attacker
+   * the combat log calls a hero that `PlayerResource` never lists, and that
+   * the owner rules could not pin to exactly one hero either (see
+   * `DerivedOwnedUnit`). The Lone Druid bear was the first such case and is no
+   * longer one; what remains here is genuine ambiguity.
    *
    * The distinction is load-bearing in two directions. Downstream it separates
    * "this parser had no creep support" from "it had support and refused",
@@ -96,6 +134,13 @@ export interface DerivedReplay {
    * side effect of it — on a match whose replay expires inside 57 days.
    */
   creepDeathsUnavailable?: string;
+  /**
+   * Absent on rows written before the parser learned hero-owned units. An
+   * EMPTY array is a real answer — no hero controlled a non-hero unit — and is
+   * why this is not defaulted: the two states differ, and only one of them
+   * means "nobody looked".
+   */
+  ownedUnits?: DerivedOwnedUnit[];
 }
 
 /**

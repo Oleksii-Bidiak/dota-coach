@@ -1,7 +1,11 @@
 import { spawn } from "node:child_process";
 import { readFile, rm } from "node:fs/promises";
 
-import type { DerivedCreepDeath, DerivedPositionSample } from "@dotacoach/core";
+import type {
+  DerivedCreepDeath,
+  DerivedOwnedUnit,
+  DerivedPositionSample,
+} from "@dotacoach/core";
 
 /**
  * Running the Go/manta parser over one `.dem` (SPEC-0037 §C, ADR-0016).
@@ -41,7 +45,7 @@ export function createGoReplayParser(
       const positionsPath = outPathFor(demPath);
       const creepsPath = `${positionsPath}.creeps`;
       try {
-        const unavailable = await runParser(moduleDir, [
+        const markers = await runParser(moduleDir, [
           demPath,
           "--out",
           positionsPath,
@@ -52,16 +56,28 @@ export function createGoReplayParser(
         // (creep waves, camps, fog) without a migration reshaping what is
         // already stored.
         const positions = await readJsonl<DerivedPositionSample>(positionsPath);
+        // Spread rather than assigned so a parser that predates the census
+        // stores no key at all, which is the difference between "nobody
+        // looked" and "nobody owned anything".
+        const owned =
+          markers.ownedUnits === undefined
+            ? {}
+            : { ownedUnits: markers.ownedUnits };
         // A withheld creep stream is a PARTIAL parse, not a failed one: the
         // positions are complete and are the reason the acquisition loop
         // exists, while the reason is stored so nobody has to re-derive it
         // from a replay that will not be there.
-        return unavailable === undefined
+        return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
+              ...owned,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
-          : { positions, creepDeathsUnavailable: unavailable };
+          : {
+              positions,
+              ...owned,
+              creepDeathsUnavailable: markers.creepDeathsUnavailable,
+            };
       } finally {
         // The intermediate JSONL is as transient as the `.dem` — nothing reads
         // either file after this line.
@@ -70,6 +86,30 @@ export function createGoReplayParser(
       }
     },
   };
+}
+
+/**
+ * Reads the parser's stdout markers.
+ *
+ * A malformed census THROWS rather than being dropped: the acquisition loop
+ * records a failed parse and deletes the `.dem`, which is the honest outcome —
+ * silently storing a match without a census would be indistinguishable from a
+ * match parsed before the census existed.
+ */
+function readMarkers(stdout: string): ParserMarkers {
+  const markers: ParserMarkers = {};
+  for (const line of stdout.split("\n")) {
+    if (line.startsWith(CREEP_DEATHS_UNAVAILABLE_PREFIX)) {
+      markers.creepDeathsUnavailable = line
+        .slice(CREEP_DEATHS_UNAVAILABLE_PREFIX.length)
+        .trim();
+    } else if (line.startsWith(OWNED_UNITS_PREFIX)) {
+      markers.ownedUnits = JSON.parse(
+        line.slice(OWNED_UNITS_PREFIX.length),
+      ) as DerivedOwnedUnit[];
+    }
+  }
+  return markers;
 }
 
 async function readJsonl<T>(path: string): Promise<T[]> {
@@ -92,11 +132,25 @@ async function readJsonl<T>(path: string): Promise<T[]> {
  */
 const CREEP_DEATHS_UNAVAILABLE_PREFIX = "creep-deaths-unavailable: ";
 
-/** Resolves with the reason creep deaths are missing, or `undefined`. */
+/**
+ * The ownership census, on the same channel and for the same reason — one JSON
+ * array on one line. It is emitted even when the creep stream is withheld,
+ * because that is the case where it explains the most.
+ */
+const OWNED_UNITS_PREFIX = "owned-units: ";
+
+interface ParserMarkers {
+  /** Present only when the parser withheld the creep stream, and says why. */
+  creepDeathsUnavailable?: string;
+  /** Absent when the parser predates the census; `[]` when nobody owned one. */
+  ownedUnits?: DerivedOwnedUnit[];
+}
+
+/** Resolves with whatever the parser said on stdout beyond its two files. */
 function runParser(
   moduleDir: string,
   parserArgs: string[],
-): Promise<string | undefined> {
+): Promise<ParserMarkers> {
   return new Promise((resolve, reject) => {
     const child = spawn("go", ["run", "./cmd/replay-parser", ...parserArgs], {
       cwd: moduleDir,
@@ -111,10 +165,11 @@ function runParser(
     child.on("error", reject);
     child.on("close", (code) => {
       if (code === 0) {
-        const marker = stdout
-          .split("\n")
-          .find((line) => line.startsWith(CREEP_DEATHS_UNAVAILABLE_PREFIX));
-        resolve(marker?.slice(CREEP_DEATHS_UNAVAILABLE_PREFIX.length).trim());
+        try {
+          resolve(readMarkers(stdout));
+        } catch (error) {
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
         return;
       }
       reject(

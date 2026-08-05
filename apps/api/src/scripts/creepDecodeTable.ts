@@ -2,7 +2,13 @@ import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { CsEvent, DerivedCreepDeath } from "@dotacoach/core";
+import {
+  heroName,
+  measureCreepStreamCoverage,
+  type CreepStreamCoverage,
+  type CsEvent,
+  type DerivedCreepDeath,
+} from "@dotacoach/core";
 import { mapStratzPlayback } from "@dotacoach/dota-client";
 import { eq, isNotNull } from "drizzle-orm";
 
@@ -90,7 +96,26 @@ interface JoinSettings {
   maxShiftSeconds: number;
   /** Refuse pairs whose neutrality disagrees. */
   requireNeutralityMatch: boolean;
+  /**
+   * Skip heroes whose stream falls further than the residue behind Valve's own
+   * last-hit counter — a summoner whose Serpent Wards or treants last-hit for
+   * them without the log flagging a hero.
+   *
+   * Only ever true for the comparison line: the alignment matches by ORDER, so
+   * such a hero aligns confidently and wrongly, and this is how much that costs
+   * the table. Which of the two readings ships is the founder's to decide, so
+   * both are printed and neither is applied quietly.
+   */
+  dropIncompleteHeroes: boolean;
 }
+
+/**
+ * The completeness residue, taken from the corpus rather than picked: across
+ * 1,259 hero-matches the misses pile up at 0 (555) and 1–8 (541) and thin out
+ * sharply after (87 at 9–24), because kills our filters drop still advance
+ * Valve's counter. Above it is a hero missing a whole SOURCE of last hits.
+ */
+const MAX_RESIDUE_LAST_HITS = 8;
 
 interface BuildResult {
   evidence: Map<number, IdEvidence>;
@@ -104,6 +129,13 @@ interface BuildResult {
   clockDivergence: number;
   /** npcId -> what STRATZ's own events say `isNeutral` is, by majority. */
   vendorNeutralById: Map<number, boolean>;
+  /**
+   * Per hero per match, how far our stream falls short of Valve's own last-hit
+   * counter. This is the alignment's blind spot made visible: §F matches events
+   * by ORDER, so a hero missing a third of their last hits aligns confidently
+   * and wrongly, and nothing in the table would say so.
+   */
+  coverage: (CreepStreamCoverage & { matchId: number })[];
 }
 
 interface SourceRow {
@@ -123,6 +155,7 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
     maxShift: 0,
     clockDivergence: 0,
     vendorNeutralById: new Map(),
+    coverage: [],
   };
   const neutralVotes = new Map<number, { yes: number; no: number }>();
 
@@ -145,6 +178,11 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
       continue;
     }
     result.matchesUsed += 1;
+    const missingByHero = new Map<number, number>();
+    for (const hero of measureCreepStreamCoverage(creeps)) {
+      result.coverage.push({ matchId: row.matchId, ...hero });
+      missingByHero.set(hero.heroId, hero.missing);
+    }
     for (const death of creeps) {
       result.clockDivergence = Math.max(
         result.clockDivergence,
@@ -158,6 +196,12 @@ function build(rows: SourceRow[], settings: JoinSettings): BuildResult {
     const perMatch = new Map<number, Map<string, number>>();
 
     for (const player of playback.players) {
+      if (
+        settings.dropIncompleteHeroes &&
+        (missingByHero.get(player.heroId) ?? 0) > MAX_RESIDUE_LAST_HITS
+      ) {
+        continue;
+      }
       const theirs = player.csEvents ?? [];
       // Denies excluded: measured, STRATZ does not carry them, and leaving
       // them in shifts every later event of that hero by one.
@@ -280,7 +324,11 @@ try {
     console.log("| ---: | --- | ---: | ---: | ---: |");
     for (const requireNeutralityMatch of [false, true]) {
       for (const maxShiftSeconds of [5, 3, 2.5, 2, 1.5, 1]) {
-        const result = build(rows, { maxShiftSeconds, requireNeutralityMatch });
+        const result = build(rows, {
+          maxShiftSeconds,
+          requireNeutralityMatch,
+          dropIncompleteHeroes: false,
+        });
         const contradicted = [...result.evidence].filter(
           ([, entry]) => !unanimous(entry),
         ).length;
@@ -303,6 +351,7 @@ try {
   const result = build(rows, {
     maxShiftSeconds: MAX_SHIFT_SECONDS,
     requireNeutralityMatch: false,
+    dropIncompleteHeroes: false,
   });
   const admitted = admittedOf(result);
   const looserOnly = [...result.evidence].filter(
@@ -325,8 +374,8 @@ try {
       (result.withheld === 0
         ? ""
         : ` (plus ${result.withheld} where the parser looked and withheld the ` +
-          `stream — re-acquiring changes nothing until it learns hero-owned ` +
-          `units)`) +
+          `stream because two owners could equally have made the kills — ` +
+          `re-acquiring changes nothing until the parser can tell them apart)`) +
       `. **${result.alignedEvents}** of ${result.vendorEvents} vendor events ` +
       `aligned (${((100 * result.alignedEvents) / Math.max(result.vendorEvents, 1)).toFixed(1)}%), ` +
       `max |Δt| ${result.maxShift.toFixed(2)} s. 0 vendor calls.\n`,
@@ -335,10 +384,29 @@ try {
     `Log clock vs the parser's own clock: max divergence ` +
       `**${result.clockDivergence.toFixed(2)} s** across every extracted event.\n`,
   );
+  printCoverage(result.coverage);
   console.log(
     `**${admitted.length} ids admitted**, ${contradicted.length} contradicted, ` +
       `${looserOnly.length} unanimous but never reaching ${MIN_EVENTS_PER_MATCH} ` +
       `events inside one match.\n`,
+  );
+
+  // What the incomplete heroes cost the table. A second full build rather than
+  // an estimate: the alignment is order-based, so removing a hero does not
+  // remove "their" pairs, it re-pairs everything after them.
+  const complete = build(rows, {
+    maxShiftSeconds: MAX_SHIFT_SECONDS,
+    requireNeutralityMatch: false,
+    dropIncompleteHeroes: true,
+  });
+  const completeAdmitted = admittedOf(complete);
+  console.log(
+    `Dropping the heroes whose stream is more than ${MAX_RESIDUE_LAST_HITS} ` +
+      `last hits behind Valve's counter — the ones the alignment cannot know ` +
+      `it is misreading — gives **${completeAdmitted.length} ids** from ` +
+      `${complete.alignedEvents} aligned events, against ${admitted.length} ` +
+      `from ${result.alignedEvents}. The shipped table is the first reading; ` +
+      `changing that is a founder decision, so both are printed.\n`,
   );
 
   // The three readings of §F's rule, side by side, because the difference
@@ -465,6 +533,60 @@ try {
   }
 } finally {
   await db.$client.end();
+}
+
+/**
+ * What §F's order-based alignment cannot see by itself.
+ *
+ * Buckets rather than a pass/fail line, because the edge that matters is a
+ * MEASURED residue and not a judgement: on match 8849297323 every one of the
+ * ten heroes came up 0–8 short of Valve's counter even where nothing was owned
+ * (kills our filters drop still advance it), while the Shadow Shaman came up
+ * 109 short because his Serpent Wards last-hit for him without the log ever
+ * flagging a hero. So «≤8» is the noise floor the data drew, and everything
+ * above it is a hero whose event sequence is missing a source.
+ */
+function printCoverage(
+  coverage: (CreepStreamCoverage & { matchId: number })[],
+): void {
+  if (coverage.length === 0) return;
+  const buckets = [
+    { label: "0 — complete", hit: (n: number) => n === 0 },
+    { label: "1–8 — the measured residue", hit: (n: number) => n <= 8 },
+    { label: "9–24", hit: (n: number) => n <= 24 },
+    { label: "25+ — a whole source is missing", hit: () => true },
+  ];
+  const counts = new Map<string, number>();
+  for (const hero of coverage) {
+    // The last bucket matches everything, so findIndex always lands.
+    const bucket = buckets.find((candidate) => candidate.hit(hero.missing))!;
+    counts.set(bucket.label, (counts.get(bucket.label) ?? 0) + 1);
+  }
+
+  console.log("## Creep-stream completeness, per hero per match\n");
+  console.log(
+    `Valve's own last-hit counter says how many last hits a player really had; ` +
+      `these are the ones our stream does not carry. **0 vendor calls** — the ` +
+      `counter travels on every event we already store.\n`,
+  );
+  console.log("| missing last hits | hero-matches |");
+  console.log("| --- | ---: |");
+  for (const bucket of buckets) {
+    console.log(`| ${bucket.label} | ${counts.get(bucket.label) ?? 0} |`);
+  }
+
+  const worst = [...coverage]
+    .sort((a, b) => b.missing - a.missing)
+    .slice(0, 10);
+  console.log("\n| match | hero | ours | Valve | missing |");
+  console.log("| ---: | --- | ---: | ---: | ---: |");
+  for (const hero of worst) {
+    console.log(
+      `| ${hero.matchId} | ${heroName(hero.heroId)} | ${hero.observed} | ` +
+        `${hero.reported} | ${hero.missing} |`,
+    );
+  }
+  console.log("");
 }
 
 function renderTable(

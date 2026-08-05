@@ -413,32 +413,48 @@ startable only once the answers are recorded in SPEC-0034 as
       Reviewed by `code-reviewer` and `docs-sync-reviewer` at the founder's
       request; the one real defect they found (a withheld creep stream
       discarding the positions with it) is fixed in the same wave.
-- [ ] **▶ RESUME HERE — teach the parser hero-OWNED units (the Spirit Bear).**
-      Two matches of 149 have NO creep stream, and the parser names its own
-      cause:
-      `npc_dota_lone_druid_bear1`, 285 and 447 creep deaths. The combat log
-      marks the bear `is_attacker_hero = true` while `PlayerResource` never
-      lists it, so the name resolves to no heroId — and attributing 732 kills
-      to "hero 0" would poison the decode table, which is why the parser
-      withholds the stream instead.
-      **The fix is a measurement, not a guess:** read the owner off the ENTITY
-      (`CDOTA_Unit_SpiritBear` and whatever it carries — `m_hOwnerEntity` or
-      `m_iPlayerID`), the way `slotFor` reads `m_hSelectedHero`, rather than
-      mapping `bear1 → lone_druid` by name. Same treatment for any other
-      hero-owned unit the log calls a hero. Run `--dump` against one of those
-      two matches first; `creepDeathsUnavailable` in their stored row names
-      them.
-      **Not urgent, because the review made it not urgent.** The first version
-      refused the whole MATCH, which would have stored a brand-new Lone Druid
-      game as nothing at all — positions included — on a replay that expires
-      inside 57 days. It now withholds only the stream: the row carries
-      `positions` plus `creepDeathsUnavailable`, which `hasDerived` accepts as
-      done, so nothing is re-downloaded weekly for an answer that cannot change.
-      All 149 matches are banked.
-      **The unblocked alternative if this looks thin:** the GC leg for
-      `has_gcdata: false` (SPEC-0038 proved the route; the two-source default
-      is already adopted in the founder queue) — it is the last piece of §A
-      that has never run against a real refusal.
+- [x] **Hero-OWNED units (the Spirit Bear) — DONE 2026-08-05. 149/149 matches
+      now carry a creep stream, 0 withheld.** See SPEC-0037 «Hero-owned units
+      report». The prescribed fix was half impossible and the measurement said
+      so: the entity DOES carry its owner (`m_hOwnerNPC` → the hero entity
+      `m_hSelectedHero` names), but it does NOT carry its own `npc_dota_*` key
+      — that resolves in none of the replay's 20 string tables — and Valve
+      emits zero `UNIT_SUMMONED` entries. The missing edge came from a third
+      fact: the log's `last_hits` counter is the OWNER's, so the entity census
+      proposes candidates and Valve's counter picks exactly one, or the stream
+      stays withheld. Also measured: `m_iPlayerID` is not a slot on this build
+      (heroes carry 0, 2, 4 … 18), so the obvious field would have credited 285
+      last hits to the Shadow Shaman.
+- [ ] **▶ RESUME HERE — DECISION: the summons hole. 76 hero-matches (6%) are
+      missing 25+ last hits, and until today nothing said so.** A hero's
+      summons last-hit for them — Nature's Prophet's treants (−223 in one
+      match), Wraith King's skeletons (−151), Enigma's eidolons, Venomancer's
+      wards, Shadow Shaman's Serpent Wards, Invoker's forged spirits — and the
+      combat log does not flag those entries `is_attacker_hero`, so the
+      collector drops them while Valve credits the player. `pnpm replay:decode`
+      now prints the full distribution (555 complete / 541 within the measured
+      0–8 residue / 87 at 9–24 / 76 at 25+).
+      **What it costs today: nothing measurable.** Dropping every incomplete
+      hero from the join gives 93 ids against 101 — the per-match vote already
+      absorbs the distortion. So this is NOT urgent for §F.
+      **It becomes urgent the moment a detector reads per-hero last hits from
+      the parser**, because "your CS" would be wrong by a third for six
+      summoner heroes and the report would carry a confident number.
+      **The fix is bounded and the mechanism is already in place:** collect
+      deaths whose ATTACKER is a unit `ownershipCollector` resolves to a hero,
+      instead of trusting `is_attacker_hero`. That widens what "creep stream"
+      means, so it is a founder call, not a cleanup.
+      **The unblocked alternative:** the GC leg for `has_gcdata: false`
+      (SPEC-0038 proved the route; the two-source default is already adopted in
+      the founder queue) — it is the last piece of §A that has never run
+      against a real refusal.
+- [ ] **DECISION — re-parse the corpus to bank `ownedUnits` for the other 147?**
+      The census (class, label, owner, instances) lands only on matches parsed
+      from now on, so the corpus is two-tier. It is the durable answer to the
+      Chen / Enchantress / Helm-of-the-Dominator / Doom questions already
+      queued, and a replay is gone inside 57 days — so «later» has a deadline.
+      Cost: 147 downloads, ~8 GB, hours, 147 OpenDota calls. **Not started
+      without a decision**, because nothing consumes the field yet.
 - [ ] **DECISION — should a GDPR export carry the raw ten-player positional
       trace?** Founder, 2026-08-05: "ну і нехай — я можу завантажити реплей у
       клієнті доти і подивитись будь-кого, навіть його очима". The fact is

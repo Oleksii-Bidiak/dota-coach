@@ -12,6 +12,7 @@ export * from "./domain/progress";
 export * from "./domain/csEventClass";
 export * from "./domain/playback";
 export * from "./domain/replayDerived";
+export * from "./domain/creepStream";
 export * from "./domain/heroIcons";
 export * from "./domain/heroNames";
 export * from "./analysis/phases";

@@ -44,6 +44,11 @@ const creepDeathsSchema = z.object({
         lastHits: z.number(),
         eventLocation: z.number(),
         neutralCampType: z.number(),
+        // Optional, and listed rather than left out: a zod object STRIPS keys
+        // it does not name, so omitting this would silently discard the one
+        // field that says a hero's own unit made the kill while the hero was
+        // somewhere else.
+        attackerUnit: z.string().optional(),
       }),
     )
     .optional(),

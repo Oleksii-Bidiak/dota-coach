@@ -117,6 +117,16 @@ describe("readDerivedCreepDeaths", () => {
     ).toBeUndefined();
   });
 
+  it("keeps the owned-unit attacker, which a zod object would otherwise strip", () => {
+    // The bear's 285 kills belong to the Lone Druid AND were not made by him.
+    // A reader that dropped this field would put a hero at every one of them.
+    const byBear = { ...death, attackerUnit: "npc_dota_lone_druid_bear1" };
+
+    expect(
+      readDerivedCreepDeaths({ creepDeaths: [byBear] }, 8849297323),
+    ).toEqual([byBear]);
+  });
+
   it("refuses a stream that is not the shape we stored, naming the match", () => {
     let thrown: unknown;
     try {

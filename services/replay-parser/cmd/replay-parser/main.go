@@ -3,6 +3,7 @@
 //	replay-parser <file.dem|file.dem.bz2> --out positions.jsonl
 //	      [--creeps-out creeps.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
+//	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //
 // Emits one JSON line per alive hero per second of match clock,
 // {timeSeconds, heroId, x, y}, normalized to the STRATZ playback grid, and —
@@ -12,8 +13,8 @@ package main
 
 import (
 	"bufio"
-	"errors"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -23,7 +24,7 @@ import (
 )
 
 func main() {
-	var file, out, creepsOut string
+	var file, out, creepsOut, dumpUnits string
 	var dump, dumpClock, dumpCombatLog bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
@@ -38,6 +39,14 @@ func main() {
 		case a == "--dump-combatlog":
 			dump = true
 			dumpCombatLog = true
+		case strings.HasPrefix(a, "--dump-units"):
+			dump = true
+			// `--dump-units` alone censuses every non-hero unit class;
+			// `--dump-units=SpiritBear` also dumps that class in full.
+			dumpUnits = "all"
+			if value, found := strings.CutPrefix(a, "--dump-units="); found {
+				dumpUnits = value
+			}
 		case a == "--out":
 			i++
 			if i >= len(args) {
@@ -65,7 +74,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, dump, dumpClock, dumpCombatLog); err != nil {
+	if err := run(file, out, creepsOut, dumpUnits, dump, dumpClock, dumpCombatLog); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -82,13 +91,33 @@ func main() {
 // untouched.
 const creepDeathsUnavailablePrefix = "creep-deaths-unavailable: "
 
+// Marker line for the ownership census — same stdout channel and for the same
+// reason, one JSON array on one line.
+const ownedUnitsPrefix = "owned-units: "
+
+func printOwnedUnits(result parse.Result) error {
+	// Emitted even when empty (`[]`), which is a true statement — no hero owned
+	// a non-hero unit — and distinguishable from an older parser that never
+	// looked, which prints no line at all.
+	owned := result.OwnedUnits
+	if owned == nil {
+		owned = []parse.OwnedUnit{}
+	}
+	encoded, err := json.Marshal(owned)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s%s\n", ownedUnitsPrefix, encoded)
+	return nil
+}
+
 func usage() {
 	fmt.Fprintln(os.Stderr,
 		"usage: replay-parser <file.dem|file.dem.bz2> --out positions.jsonl | --dump")
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut string, dump, dumpClock, dumpCombatLog bool) error {
+func run(path, out, creepsOut, dumpUnits string, dump, dumpClock, dumpCombatLog bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -96,6 +125,13 @@ func run(path, out, creepsOut string, dump, dumpClock, dumpCombatLog bool) error
 	defer reader.Close()
 	fmt.Fprintf(os.Stderr, "container: %s\n", container)
 
+	if dumpUnits != "" {
+		focus := dumpUnits
+		if focus == "all" {
+			focus = ""
+		}
+		return parse.DumpUnits(reader, os.Stdout, focus)
+	}
 	if dumpCombatLog {
 		return parse.DumpCombatLog(reader, os.Stdout, 8)
 	}
@@ -124,7 +160,7 @@ func run(path, out, creepsOut string, dump, dumpClock, dumpCombatLog bool) error
 		emitCreep = func(d parse.CreepDeath) error { return creeps.encode(d) }
 	}
 
-	parseErr := parse.Extract(
+	result, parseErr := parse.Extract(
 		reader,
 		func(s parse.Sample) error { return positions.encode(s) },
 		emitCreep,
@@ -144,6 +180,13 @@ func run(path, out, creepsOut string, dump, dumpClock, dumpCombatLog bool) error
 	unavailable := errors.Is(parseErr, parse.ErrCreepDeathsUnavailable)
 	if parseErr != nil && !unavailable {
 		return parseErr
+	}
+
+	// Printed before the withheld-stream branch returns, because the census is
+	// most useful precisely on the match whose stream was withheld: it names
+	// the units that made the attribution ambiguous.
+	if err := printOwnedUnits(result); err != nil {
+		return err
 	}
 
 	fmt.Fprintf(os.Stderr, "samples: %d → %s\n", positions.lines, out)

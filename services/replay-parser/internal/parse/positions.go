@@ -38,6 +38,12 @@ const (
 	handleIndexMask = 0x3fff
 )
 
+// Result carries what one parse learned that is neither a position sample nor
+// a creep death — facts ABOUT the match rather than events in it.
+type Result struct {
+	OwnedUnits []OwnedUnit `json:"ownedUnits"`
+}
+
 type heroTrack struct {
 	x, y  float64
 	alive bool
@@ -58,7 +64,9 @@ type extractor struct {
 	heroID        [playerSlots]int32
 	selectedIndex [playerSlots]int32 // entity index of m_hSelectedHero; -1 until known
 	heroClass     [playerSlots]string
+	heroTeam      [playerSlots]uint32
 	track         [playerSlots]heroTrack
+	ownership     *ownershipCollector
 
 	// Cached gamerules state — the clock inputs. Gamerules updates are no
 	// longer guaranteed every tick (m_fGameTime is gone), so emission is
@@ -89,16 +97,25 @@ type extractor struct {
 // after the samples, in combat-log order. Both streams come out of ONE manta
 // pass on purpose: a second pass would double a per-match cost the acquisition
 // loop pays 149 times.
+//
+// The Result is returned even when the error is non-nil: a withheld creep
+// stream still leaves the ownership census true, and it is the evidence for
+// WHY the stream was withheld.
 func Extract(
 	r io.Reader,
 	emitSample func(Sample) error,
 	emitCreepDeath func(CreepDeath) error,
-) error {
+) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
-		return fmt.Errorf("manta: %w", err)
+		return Result{}, fmt.Errorf("manta: %w", err)
 	}
-	x := &extractor{parser: parser, emit: emitSample, lastEmitted: -1}
+	x := &extractor{
+		parser:      parser,
+		emit:        emitSample,
+		lastEmitted: -1,
+		ownership:   newOwnershipCollector(),
+	}
 	for i := range x.selectedIndex {
 		x.selectedIndex[i] = -1
 	}
@@ -106,15 +123,16 @@ func Extract(
 	creeps.register()
 	parser.OnEntity(x.onEntity)
 	if err := parser.Start(); err != nil {
-		return err
+		return Result{}, err
 	}
+	result := Result{OwnedUnits: x.ownership.resolve(x.selectedIndex, x.heroID)}
 	// SPEC-0037 §D: refuse the match rather than ship samples whose hero
 	// attribution rests on a branch nothing has validated. Failing here is
 	// deliberately worse for coverage and better for trust — a wrong position
 	// silently attributed to the wrong unit is unfalsifiable downstream, while
 	// a refused match is a visible gap the operator can act on.
 	if x.fallbackSamples > 0 {
-		return fmt.Errorf(
+		return result, fmt.Errorf(
 			"refusing to emit: %d sample(s) resolved a hero through the unvalidated "+
 				"m_iPlayerID fallback (PlayerResource not yet seen). That field is shared "+
 				"with illusions and clones, so the attribution cannot be trusted",
@@ -123,7 +141,13 @@ func Extract(
 	}
 	unresolved, err := creeps.probe(heroIDByName(x.heroClass, x.heroID))
 	if err != nil {
-		return err
+		return result, err
+	}
+	// An attacker the hero map cannot place may still be a unit one of them
+	// owns — the bear that made 285 last hits under a name PlayerResource never
+	// lists. Tried only for what is left over, so the ordinary path is untouched.
+	if len(unresolved) > 0 {
+		creeps.attributeOwned(unresolved, result.OwnedUnits, x.teamByHeroID())
 	}
 	if len(unresolved) > 0 {
 		// Same posture as the §D refusal above — an event credited to hero 0 is
@@ -136,10 +160,22 @@ func Extract(
 		// here would discard the tier-3 positions this spec exists for, over a
 		// stream that is a side effect of it, and on a match the acquisition
 		// loop cannot get back once the replay expires.
-		return fmt.Errorf("%w: %s", ErrCreepDeathsUnavailable,
+		return result, fmt.Errorf("%w: %s", ErrCreepDeathsUnavailable,
 			formatUnresolved(unresolved))
 	}
-	return creeps.flush(emitCreepDeath)
+	return result, creeps.flush(emitCreepDeath)
+}
+
+// teamByHeroID inverts the slot arrays for the owner lookup, skipping slots
+// whose hero or team never arrived.
+func (x *extractor) teamByHeroID() map[int32]uint32 {
+	teams := make(map[int32]uint32, playerSlots)
+	for p := 0; p < playerSlots; p++ {
+		if x.heroID[p] > 0 && x.heroTeam[p] > 0 {
+			teams[x.heroID[p]] = x.heroTeam[p]
+		}
+	}
+	return teams
 }
 
 func (x *extractor) onEntity(e *manta.Entity, _ manta.EntityOp) error {
@@ -151,6 +187,12 @@ func (x *extractor) onEntity(e *manta.Entity, _ manta.EntityOp) error {
 		x.onPlayerResource(e)
 	case strings.HasPrefix(class, "CDOTA_Unit_Hero_"):
 		x.onHero(e)
+	default:
+		// Every other entity is a candidate hero-owned unit. The collector
+		// answers that in two property reads, so no class filter is needed —
+		// and none is wanted: naming the classes that may be owned is exactly
+		// the hardcoded knowledge `m_hOwnerNPC` makes unnecessary.
+		x.ownership.observe(e)
 	}
 	// Every entity update advances the clock check: hero entities update
 	// near-continuously, so per-second emission never stalls even when
@@ -191,8 +233,12 @@ func (x *extractor) onHero(e *manta.Entity) {
 	}
 	// Recorded before the position check, which returns early on updates that
 	// carry no cell: the class name is what ties this slot's heroId to the name
-	// the combat log spells its kills with (heroIDByName).
+	// the combat log spells its kills with (heroIDByName), and the team is what
+	// narrows an owned unit's attacker to one side's owners.
 	x.heroClass[p] = e.GetClassName()
+	if team, ok := getUint(e, "m_iTeamNum"); ok {
+		x.heroTeam[p] = uint32(team)
+	}
 	cellX, okX := getUint(e, "CBodyComponent.m_cellX")
 	cellY, okY := getUint(e, "CBodyComponent.m_cellY")
 	if !okX || !okY {

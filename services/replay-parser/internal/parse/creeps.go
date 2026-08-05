@@ -59,9 +59,19 @@ type CreepDeath struct {
 	EventLocation   uint32 `json:"eventLocation"`
 	NeutralCampType uint32 `json:"neutralCampType"`
 
+	// The log's spelling of the attacker when the killer was NOT the hero
+	// itself but a unit the hero owns (`npc_dota_lone_druid_bear1`). Absent on
+	// the ordinary case, so a consumer that never asks the question is not made
+	// to carry it — but present where §F's join needs to know that an event
+	// belongs to a hero without the hero having been there.
+	AttackerUnit string `json:"attackerUnit,omitempty"`
+
 	// The log's spelling of the attacker, kept only long enough to resolve the
 	// heroId at flush time.
 	attacker string
+	// The log's `attacker_team`, kept for the same span: it is what narrows an
+	// unresolved attacker to one team's owners.
+	attackerTeam uint32
 }
 
 // creepCollector buffers hero-credited unit deaths during the parse and
@@ -101,6 +111,7 @@ func (c *creepCollector) register() {
 				EventLocation:      m.GetEventLocation(),
 				NeutralCampType:    m.GetNeutralCampType(),
 				attacker:           c.name(m.GetAttackerName()),
+				attackerTeam:       m.GetAttackerTeam(),
 			})
 			return nil
 		})
@@ -128,7 +139,8 @@ var ErrCreepDeathsUnavailable = errors.New("creep deaths unavailable")
 // §F builds on it would silently mistake a missing event for a shifted one.
 // Named rather than merely counted because the name is the whole diagnosis —
 // it says which unit the log calls an attacking hero that PlayerResource never
-// listed (measured: `npc_dota_lone_druid_bear1`).
+// listed (measured: `npc_dota_lone_druid_bear1`). What is left after
+// attributeOwned has had its turn is what stays unresolved.
 func (c *creepCollector) probe(byName map[string]int32) (map[string]int, error) {
 	unresolved := map[string]int{}
 	for i := range c.deaths {
@@ -138,6 +150,104 @@ func (c *creepCollector) probe(byName map[string]int32) (map[string]int, error) 
 		}
 	}
 	return unresolved, nil
+}
+
+// attributeOwned resolves attacker names that matched no hero by combining the
+// TWO sources that each hold half the answer, and deletes what it resolved from
+// `unresolved`.
+//
+// Neither half is enough, which is why both are here (measured 2026-08-05 on
+// match 8849297323):
+//
+//   - The ENTITY stream knows who owns non-hero units, but NOT what the combat
+//     log calls them: a unit's `npc_dota_*` key is on no entity property and in
+//     no string table. And it is not unique on its own — that match has TWO
+//     Radiant heroes owning units (Lone Druid's bear, Shadow Shaman's wards).
+//   - The COMBAT LOG knows the name, and its `last_hits` counter is the
+//     OWNER's, not the unit's: `npc_dota_hero_lone_druid` has 111 events but a
+//     counter reaching 396, and `npc_dota_lone_druid_bear1` supplies exactly the
+//     285 in between. No other hero has a deficit of that shape.
+//
+// So the entity stream proposes the candidates and Valve's own counter picks
+// one. **Exactly one survivor or nothing** — two heroes whose counters both
+// admit the events is an ambiguity, and the stream is withheld exactly as
+// before rather than attributed on a coin flip.
+func (c *creepCollector) attributeOwned(
+	unresolved map[string]int,
+	owned []OwnedUnit,
+	teamOf map[int32]uint32,
+) {
+	for name := range unresolved {
+		team, single := c.teamOf(name)
+		if !single {
+			continue
+		}
+		survivors := make([]int32, 0, 2)
+		for _, heroID := range ownersOnTeam(owned, team, teamOf) {
+			if c.counterAdmits(heroID, name) {
+				survivors = append(survivors, heroID)
+			}
+		}
+		if len(survivors) != 1 {
+			continue
+		}
+		for i := range c.deaths {
+			if c.deaths[i].AttackerHeroID == 0 && c.deaths[i].attacker == name {
+				c.deaths[i].AttackerHeroID = survivors[0]
+				c.deaths[i].AttackerUnit = name
+			}
+		}
+		delete(unresolved, name)
+	}
+}
+
+// teamOf reports the team every event of `name` was credited to. A name seen on
+// two teams is not one unit and is left unresolved.
+func (c *creepCollector) teamOf(name string) (uint32, bool) {
+	var team uint32
+	found := false
+	for _, death := range c.deaths {
+		if death.AttackerHeroID != 0 || death.attacker != name {
+			continue
+		}
+		if found && death.attackerTeam != team {
+			return 0, false
+		}
+		team, found = death.attackerTeam, true
+	}
+	return team, found
+}
+
+// counterAdmits asks whether `hero` and `name` can be reading ONE last-hit
+// counter: merged in combat-log order the values may never fall, and two
+// non-denies may never report the same value, because each last hit advances
+// the counter by one and a deny leaves it alone.
+//
+// Gaps are allowed on purpose. The counter runs ahead of our stream by 2–8 on
+// most heroes even with nothing owned (measured across the ten of match
+// 8849297323), because kills our filters drop still advance it. A test that
+// demanded equality would fail on every hero; a test that forbids going
+// BACKWARDS is what distinguishes one counter from two interleaved ones.
+func (c *creepCollector) counterAdmits(hero int32, name string) bool {
+	var previous uint32
+	started := false
+	for _, death := range c.deaths {
+		mine := death.AttackerHeroID == hero ||
+			(death.AttackerHeroID == 0 && death.attacker == name)
+		if !mine {
+			continue
+		}
+		if started {
+			if death.LastHits < previous {
+				return false
+			}
+			if !death.IsDeny && death.LastHits == previous {
+				return false
+			}
+		}
+		previous, started = death.LastHits, true
+	}
+	return true
 }
 
 // flush emits the resolved deaths in combat-log order.

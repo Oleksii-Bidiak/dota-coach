@@ -57,7 +57,12 @@ export function createPostgresReplayStore(
             // recorded why it withheld the stream. Without this arm such a
             // match would be re-downloaded every week forever, which is a
             // 56 MB tax for an answer that will not change until the parser
-            // learns hero-owned units.
+            // itself does.
+            //
+            // Which is exactly what happened once already: the parser learned
+            // hero-owned units and the two withheld matches had to be
+            // re-queued by hand. The recipe is in the RUNBOOK — drop the key,
+            // keep the positions, let the planner see an unfinished row.
             sql`${matchReplayDerived.raw} ?| array['creepDeaths','creepDeathsUnavailable']`,
           ),
         );

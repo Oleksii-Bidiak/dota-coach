@@ -1000,11 +1000,103 @@ report a plain failure.]_
 
 Teaching the parser hero-owned units is queued — it needs the owner read off
 the entity rather than guessed from the name, which is another measurement.
+**Done 2026-08-05; the measurement falsified half of that sentence — see the
+next section.**
 
 **The §D caveat is now closed by construction.** That section had to record
 that "the 149 already-banked parses predate that refusal and cannot be
 re-checked". Every match in the corpus has now been re-parsed WITH the
 `m_iPlayerID` refusal active, and none of the 149 tripped it.
+
+## Hero-owned units report — the Spirit Bear (2026-08-05)
+
+The queued fix was stated as "read the owner off the ENTITY rather than mapping
+`bear1 → lone_druid` by name". **Half of that turned out to be impossible**, and
+one `--dump-units` run against match 8849297323 is what said so. The four
+findings, each checkable against a unit whose answer is known by eye:
+
+| question                                    | answer from the wire                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| does the entity carry its owner?            | **yes** — `m_hOwnerNPC` → entity 1355 = `CDOTA_Unit_Hero_LoneDruid`, the same entity `m_hSelectedHero[1]` names                      |
+| is `m_iPlayerID` the slot?                  | **no** — hero entities carry 0, 2, 4 … 18 (twice the slot). The bear's `2` read as a slot names the **Shadow Shaman**, same team     |
+| does the entity carry its `npc_dota_*` key? | **no** — `m_iUnitNameIndex` resolves in **none** of the replay's 20 string tables (a lane creep's 138 → `EntityNames`: a pathcorner) |
+| does Valve state ownership in the log?      | **no** — `UNIT_SUMMONED` entries: **0**                                                                                              |
+
+So the entity knows the owner but not the name, and there is no entity→log-name
+edge anywhere on the wire. A third fact supplies it: **the combat log's
+`last_hits` counter is the OWNER's, not the unit's.** In that match
+`npc_dota_hero_lone_druid` has 111 events while its counter reaches **396**, and
+`npc_dota_lone_druid_bear1` supplies exactly the 285 in between.
+
+**The shipped rule therefore takes two sources, because neither is sufficient
+and the insufficiency is measured, not assumed.** That match has **two** Radiant
+heroes owning non-hero units (the bear, and Shadow Shaman's Serpent Wards), so
+the entity census alone cannot say whose the unresolved attacker is:
+
+1. the ENTITY stream proposes candidates — the heroes of the attacker's team
+   that own a non-hero unit;
+2. Valve's counter picks one — merged in log order the values may never fall,
+   and two non-denies may never repeat a value;
+3. **exactly one survivor or nothing.** Ambiguity keeps withholding the stream,
+   exactly as before. Gaps are tolerated on purpose: the counter runs 0–8 ahead
+   of our stream on most heroes anyway, so a test demanding equality would
+   refuse every match, while a test forbidding a counter from going BACKWARDS is
+   what separates one counter from two interleaved ones.
+
+**Result: 149/149 matches now carry a creep stream, 0 withheld.** Hero 80 in
+that match: 111 own events + 285 bear events = **396**, and the bear's events
+keep `attackerUnit` so nothing later mistakes them for the hero being present.
+Cross-checked against a source the rule never reads — **STRATZ's `csEvents` for
+that player: 396**, the same residue (0–8) every other hero shows.
+
+The decode table is unchanged at **101 ids**, now from **126** matches.
+
+### The bigger hole the same measurement found
+
+Shadow Shaman in that match: 106 events, counter reaching **208**. His Serpent
+Wards last-hit for him and the log does **not** flag those entries
+`is_attacker_hero`, so our stream silently drops them — and §F aligns by ORDER,
+which cannot tell a missing event from a shifted one. STRATZ agrees: 209.
+
+`measureCreepStreamCoverage` (in `packages/core`, pure, **0 downloads** — every
+input is already in the stored row) now measures this for every hero of every
+banked match, and `pnpm replay:decode` prints it:
+
+| missing last hits               | hero-matches |
+| ------------------------------- | -----------: |
+| 0 — complete                    |          555 |
+| 1–8 — the measured residue      |          541 |
+| 9–24                            |           87 |
+| 25+ — a whole source is missing |       **76** |
+
+The worst are all summoners — Nature's Prophet (−223), Wraith King (−151),
+Enigma (−141), Venomancer (−129), Shadow Shaman, Invoker. **6% of hero-matches
+are missing a whole source of last hits, and nothing said so before.**
+
+**What it costs the decode: nothing measurable — and that is a real answer, not
+a shrug.** Dropping every hero more than 8 behind their counter gives **93 ids**
+against 101, purely from lost coverage. The per-match vote already absorbs the
+distortion, so the shipped table stays the first reading and both numbers are
+printed on every run.
+
+### Ownership is banked, not just used
+
+`ownedUnits` (class, label, owner, instances) is stored per match, because a
+replay is gone inside 57 days and the founder has already named the questions
+that will need it — Chen, Enchantress, Helm of the Dominator, Doom. One field
+answers all of them: `m_hOwnerNPC` is set for the bear and the wards, INVALID
+for couriers (a player owns those, not an NPC) and for lane/neutral creeps, and
+a dominated creep is that same field changing value mid-match. No taxonomy of
+unit kinds is needed, and none is possible: the unit KEY is not on the wire, so
+`class` + `m_szUnitLabel` is what "which unit is this" can mean here.
+
+The first run already produced something no roster or draft field states:
+**Rubick owned 20 Serpent Wards** in that match, having stolen the ultimate.
+
+_[not implemented: a reader for `ownedUnits`. Nothing consumes it yet, and a
+port with no adapter is the speculative abstraction the house rules ban. The
+data is banked so the question is answerable later; the accessor arrives with
+its first consumer.]_
 
 ## Non-goals / future
 
