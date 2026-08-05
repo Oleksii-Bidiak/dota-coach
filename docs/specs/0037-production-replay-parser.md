@@ -1153,6 +1153,55 @@ port with no adapter is the speculative abstraction the house rules ban. The
 data is banked so the question is answerable later; the accessor arrives with
 its first consumer.]_
 
+## Neutral-creep report — the founder's question, and what it unblocked (2026-08-05)
+
+> «нейтральні кріпи: їх варто розрізняти… навіть просто знати, що саме
+> НЕЙТРАЛЬНІ кріпи, а не приручені кріпи вбили героя… є важливим»
+
+Measured on match 8919981737 (an Enchantress game — she dominates a NEUTRAL
+rather than summoning, so wild and dominated creeps of the same name appear in
+one replay). One download, one `--dump-units` run.
+
+**1. `attacker_team` separates a wild neutral from a dominated one, and the
+collision is real rather than theoretical.** The previous section listed the
+identical spelling of a dominated and a wild creep as the thing that made
+dominated units harder than the bear. It is not: neutral team is **4**, and a
+dominated creep joins its owner's team. The same names appear on both sides
+inside this one match —
+
+| log name                                      | team 4 (wild) | team 2 (dominated) |
+| --------------------------------------------- | ------------: | -----------------: |
+| `npc_dota_neutral_enraged_wildkin`            |             1 |                  8 |
+| `npc_dota_neutral_mud_golem_split`            |             2 |                  1 |
+| `npc_dota_neutral_polar_furbolg_ursa_warrior` |             3 |                  2 |
+
+— so the ambiguity exists and one field settles it. The collector **already
+reads that field** (it is what `IsDeny` is computed from).
+
+**2. Wild neutrals DO kill non-hero units**, which is why the collision had to
+be settled rather than assumed away: `neutral_ancient_frog` ×3,
+`neutral_centaur_khan`, `neutral_dark_troll`, and a wild Dark Troll Warlord's
+own skeleton, all on team 4.
+
+**3. Hero deaths NAME their killer, and nothing in the corpus knows this.**
+This replay has a hero killed by a **team-2 `npc_dota_neutral_mud_golem`** —
+Enchantress's dominated creep — and two by team-3 Wraith King skeletons. Today
+`DeathEvent.killerHeroId` is simply ABSENT for such a death (SPEC-0005 §1), so
+«killed by a neutral» is indistinguishable from «killer unknown», and the vendor
+cannot fix it: STRATZ playback carries `deathTimeRemainingSeconds` on position
+samples and no death events at all. This is tier-3 data only the replay has.
+
+**4. NOT answered, and it must not be guessed: does a kill by a neutral pay
+anybody?** `gold_reason`/`xp_reason` are **0 on every death entry**, hero kills
+included — gold and XP travel as their own combat-log entry types, whose reason
+codes are opaque ints (this match: GOLD reasons 0,1,6,11–17,20–22; XP reasons
+0,1,2,4,7,8). The enum is not in manta's vendored protos, so naming the codes
+from memory would be exactly the unverified community table SPEC-0035's ban
+exists against. Settling it needs the §F treatment — correlate a payout entry
+with the death that precedes it. Recorded as an open question because it changes
+what a finding may SAY: «you fed the enemy» and «you died to the jungle and paid
+for it alone» are different lessons.
+
 ## Non-goals / future
 
 Detectors consuming parser output — each is its own spec once §E says the

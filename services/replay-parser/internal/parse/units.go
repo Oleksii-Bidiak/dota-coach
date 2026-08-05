@@ -34,6 +34,27 @@ import (
 // its second source (creeps.go, attributeOwned): the census here is the only
 // half of the answer the entity stream can give.
 //
+// A second run (match 8919981737, an Enchantress game) settled three more:
+//
+//  5. `attacker_team` SEPARATES a wild neutral from a dominated one, and the
+//     collision it resolves is real rather than theoretical — the same names
+//     appear on both sides inside one match: `neutral_enraged_wildkin` team 4
+//     ×1 and team 2 ×8, `neutral_mud_golem_split` 4×2 / 2×1,
+//     `neutral_polar_furbolg_ursa_warrior` 4×3 / 2×2. Neutral team is 4; a
+//     dominated creep joins its owner's. This is a field the collector already
+//     reads for `IsDeny`.
+//  6. Hero deaths NAME their killer, including non-heroes — this replay has a
+//     hero killed by a team-2 `npc_dota_neutral_mud_golem` (Enchantress's
+//     dominated creep) and two by team-3 Wraith King skeletons. Nothing in the
+//     corpus knows this today: `killerHeroId` is simply ABSENT for such a
+//     death, indistinguishable from "unknown".
+//  7. `gold_reason`/`xp_reason` are 0 on EVERY death entry, hero kills
+//     included — gold and XP travel as their own entry types. Their reason
+//     codes are opaque ints (the enum is not in manta's vendored protos), so
+//     «does a neutral's kill pay anybody» is NOT answered here and must not be
+//     guessed: that is the npcId situation again, and it needs the same kind of
+//     correlated decode.
+//
 // Cheap by the same rule DumpClock records: a full e.Map() on every update runs
 // for tens of minutes on a 100 MB demo. Full maps are printed only on the FIRST
 // sighting of each distinct non-hero unit class, and once more for the class
@@ -78,6 +99,22 @@ func DumpUnits(r io.Reader, w io.Writer, focus string) error {
 		teams                    map[uint32]int
 	}
 	byAttacker := map[string]*attackerStats{}
+	// Every DEATH entry, hero-flagged attacker or not, split by what died and
+	// which TEAM the killer was on. Two questions ride on this census:
+	//
+	//  1. Can we say WHICH neutral killed a hero? Today `killerHeroId` is simply
+	//     absent for such a death and it is indistinguishable from "unknown".
+	//  2. Is a wild neutral separable from a DOMINATED one? Their log names are
+	//     identical, but a dominated creep joins its owner's team — so if the
+	//     entry's `attacker_team` is 4 for one and 2/3 for the other, a field we
+	//     already read settles a collision that looked unsolvable.
+	killsOfHeroes := map[string]int{}
+	killsOfOthers := map[string]int{}
+	payouts := map[string]int{}
+	heroDeaths := 0
+	logKey := func(name string, team uint32, isHero bool) string {
+		return fmt.Sprintf("%-44s team %d hero=%t", name, team, isHero)
+	}
 	logName := func(index uint32) string {
 		if s, ok := parser.LookupStringByIndex(combatLogNames, int32(index)); ok {
 			return s
@@ -96,8 +133,37 @@ func DumpUnits(r io.Reader, w io.Writer, focus string) error {
 					logName(m.GetAttackerName()), m.GetIsAttackerHero(),
 					logName(m.GetTargetName()))]++
 			}
-			if m.GetType() != dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH ||
-				m.GetIsTargetHero() || m.GetIsTargetBuilding() || !m.GetIsAttackerHero() {
+			// Gold and XP are their OWN entry types, not fields on a death —
+			// measured after `gold_reason`/`xp_reason` came back 0 on every
+			// hero death, including kills by heroes. Counted by reason so the
+			// «does a neutral's kill pay anyone» question has a denominator.
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_GOLD {
+				payouts[fmt.Sprintf("GOLD reason=%d", m.GetGoldReason())]++
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_XP {
+				payouts[fmt.Sprintf("XP   reason=%d", m.GetXpReason())]++
+				return nil
+			}
+			if m.GetType() != dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH {
+				return nil
+			}
+			if m.GetIsTargetHero() && !m.GetIsTargetIllusion() {
+				heroDeaths++
+			}
+			key := logKey(logName(m.GetAttackerName()), m.GetAttackerTeam(),
+				m.GetIsAttackerHero())
+			if m.GetIsTargetHero() {
+				// gold/xp reasons carried on the hero-death entry itself: the
+				// founder's open question is whether a kill by a NEUTRAL pays
+				// anybody, and this is where the wire would say so.
+				killsOfHeroes[fmt.Sprintf("%s gold=%d xp=%d value=%d",
+					key, m.GetGoldReason(), m.GetXpReason(), m.GetValue())]++
+			} else if !m.GetIsTargetBuilding() {
+				killsOfOthers[key]++
+			}
+			if m.GetIsTargetHero() || m.GetIsTargetBuilding() ||
+				!m.GetIsAttackerHero() {
 				return nil
 			}
 			name := logName(m.GetAttackerName())
@@ -222,6 +288,21 @@ func DumpUnits(r io.Reader, w io.Writer, focus string) error {
 		fmt.Fprintf(w, "  slot %d: heroId %-4d entity %-6d m_iPlayerID %-3d %s\n",
 			p, heroID[p], selected[p], heroPlayerIDAt[selected[p]],
 			heroClassAt[selected[p]])
+	}
+
+	fmt.Fprintf(w, "\n## gold/XP payouts by reason (%d real hero deaths)\n", heroDeaths)
+	for _, key := range sortedKeys(payouts) {
+		fmt.Fprintf(w, "  %s  ×%d\n", key, payouts[key])
+	}
+
+	fmt.Fprintln(w, "\n## who killed HEROES (every DEATH entry, by attacker team)")
+	for _, key := range sortedKeys(killsOfHeroes) {
+		fmt.Fprintf(w, "  %s  ×%d\n", key, killsOfHeroes[key])
+	}
+
+	fmt.Fprintln(w, "\n## who killed NON-hero units (every attacker, not just heroes)")
+	for _, key := range sortedKeys(killsOfOthers) {
+		fmt.Fprintf(w, "  %s  ×%d\n", key, killsOfOthers[key])
 	}
 
 	fmt.Fprintln(w, "\n## combat-log UNIT_SUMMONED entries")

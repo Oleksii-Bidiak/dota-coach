@@ -459,19 +459,19 @@ startable only once the answers are recorded in SPEC-0034 as
       residue and independently justifies the 8 used above. Enchant dominates
       a NEUTRAL rather than summoning, so Valve does credit a dominated
       creep's last hits to the player.
-      **Two things make role (c) harder than the bear, and they are the reason
-      this is not a mechanical extension.** The log names the attacker, and a
-      dominated `npc_dota_neutral_centaur_outrunner` is spelled **identically
-      to a wild one** — so one name may cover events of two different units and
-      no single attribution is right for all of them. And domination is
-      ownership that CHANGES: attribution must read the owner AT THE EVENT's
-      time, while `ownershipCollector` currently collapses ownership into
-      (class, owner) pairs with no clock (correct for a bear, wrong for a Helm).
-      **The measurement that decides both** has not been run: a census of ALL
-      DEATH attackers, not just the hero-flagged ones, to see whether a wild
-      neutral ever appears as a creep-killer at all. If it never does, the name
-      collision is theoretical and role (c) ships like the bear. One
-      `--dump-units`-style run against a fresh replay.
+      **The name collision I flagged as role (c)'s blocker is SOLVED, measured
+      2026-08-05 on match 8919981737** (see SPEC-0037 «Neutral-creep report»).
+      It is real — the same name appears as both wild and dominated inside one
+      match (`neutral_enraged_wildkin` team 4 ×1 / team 2 ×8,
+      `neutral_mud_golem_split` 2/1, `neutral_polar_furbolg_ursa_warrior` 3/2)
+      — and `attacker_team` settles it: neutral team is **4**, a dominated
+      creep joins its owner's. The collector already reads that field for
+      `IsDeny`. Wild neutrals do kill non-hero units (ancient frogs, centaur
+      khan, dark troll), so the check is load-bearing, not decorative.
+      **What remains for role (c):** domination is ownership that CHANGES, so
+      attribution must read the owner AT THE EVENT's time, while
+      `ownershipCollector` collapses ownership into (class, owner) pairs with no
+      clock — correct for a bear, wrong for a Helm.
       **One known limit of `counterAdmits` starts to bite here**, found by
       `code-reviewer` 2026-08-05 and pinned by
       `TestCounterAdmitsAVacuousCandidateAndTheStreamIsWithheld`: a candidate
@@ -498,6 +498,36 @@ startable only once the answers are recorded in SPEC-0034 as
       queued, and a replay is gone inside 57 days — so «later» has a deadline.
       Cost: 147 downloads, ~8 GB, hours, 147 OpenDota calls. **Not started
       without a decision**, because nothing consumes the field yet.
+- [ ] **NEW, and it may outrank the summons hole — the parser can name a
+      hero's KILLER, including when the killer is not a hero.** Measured
+      2026-08-05 (SPEC-0037 «Neutral-creep report»): every DEATH entry whose
+      target is a hero names its attacker, with `is_attacker_hero` and
+      `attacker_team`. One match had a hero killed by a **team-2
+      `npc_dota_neutral_mud_golem`** (Enchantress's dominated creep) and two by
+      team-3 Wraith King skeletons.
+      **Why this is not just another stream.** `DeathEvent.killerHeroId`
+      (SPEC-0005 §1) is ABSENT for such a death, so `attributeDeaths` cannot
+      tell «killed by the jungle» from «killer unknown» and stays silent — and
+      no vendor can fix it: STRATZ playback carries
+      `deathTimeRemainingSeconds` on position samples and no death events at
+      all. The founder's own framing is the product argument: a neutral creep
+      has actives and auras, and dying to one is a different lesson from dying
+      to a hero. It also feeds SPEC-0005 §4's modal-killer-role patterns, which
+      today drop every non-hero death on the floor.
+      **Needs a spec** (new stream + a new coaching input), not an amendment.
+      Cheap in the parser — same combat-log pass, the `IsTargetHero` branch the
+      collector already skips.
+- [ ] **OPEN QUESTION — does a kill by a WILD neutral pay anybody?** Founder,
+      2026-08-05: «не знаю за досвід, але золото не дається». It changes what a
+      finding may say, so it cannot be left as folklore. **Not answerable from
+      the death entry:** `gold_reason`/`xp_reason` are 0 on every one, hero
+      kills included (measured) — gold and XP travel as their own combat-log
+      entry types, whose reason codes are opaque ints (this match: GOLD reasons
+      0,1,6,11–17,20–22; XP 0,1,2,4,7,8) and whose enum is **not** in manta's
+      vendored protos. Naming them from memory is the unverified community
+      table SPEC-0035's ban exists against. Settling it needs the §F treatment:
+      correlate a payout entry with the death that precedes it, over enough
+      matches for the mapping to be unanimous.
 - [ ] **DECISION — should a GDPR export carry the raw ten-player positional
       trace?** Founder, 2026-08-05: "ну і нехай — я можу завантажити реплей у
       клієнті доти і подивитись будь-кого, навіть його очима". The fact is
