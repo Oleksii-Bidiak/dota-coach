@@ -580,7 +580,7 @@ startable only once the answers are recorded in SPEC-0034 as
       never grows one.
 - [x] **SPEC-0040 / ADR-0017 — the corpus becomes a benchmark source, and the
       duel's constant becomes a bracket (2026-08-06).** `pnpm replay:acquire
-  -- --cohort` reaches the public rank-band samples, 504 matches are
+-- --cohort` reaches the public rank-band samples, 504 matches are
       parsed, and `pnpm duel:benchmarks` builds a per-bracket-pair
       distribution from **2,464 core duels** — 868 / 702 / 586 / 308, all four
       pairs above the 100-duel minimum.
@@ -625,6 +625,29 @@ startable only once the answers are recorded in SPEC-0034 as
       Replica fits, and so does the 13-second window they land in.
       The audit names its own false-positive class (a neutral creep whose key
       contains a hero's name) rather than hiding it.
+- [x] **Neutral identification is NOT an open question — founder correction,
+      2026-08-06.** The open items read as though we could not tell which
+      creep a neutral was. We can, and always could: the combat log carries
+      Valve's own key on every event (**46 distinct neutral species** in this
+      corpus), which is the same field §F decoded 101 STRATZ npcIds from. His
+      framing is the one to keep — knowing WHICH creeps, not where each was
+      every second, is what the knowledge and the situations need.
+      **The one thing the name does not settle is normal vs ancient**, so
+      `pnpm probe:neutral-species` measures it against STRATZ's `isAncient`,
+      joined event-by-event through §F's alignment: **40 of 45 species get a
+      unanimous verdict**, 7 ancient strictly and **10** allowing the
+      slipped-pair rate §F already measured (black_drake 3 stray of 824,
+      rock_golem 1 of 819, prowler_shaman 1 of 430). Both readings printed,
+      neither applied quietly.
+      **The finding that justifies measuring instead of reading the string:**
+      `ancient_frog` and `ancient_frog_mage` are **NOT ancient-camp creeps** —
+      0 of 1373 and 0 of 957 aligned events. "Ancient" there is the frog's
+      MATURITY (tadpole → froglet → grown_frog → ancient_frog), not the camp
+      tier. Classifying from the key would have been exactly the ADR-0015
+      failure, and the probe now reports any name whose string and measurement
+      disagree.
+      **`neutralCampType` stays unusable** as a species label: only 15 of 46
+      keys always carry the same value.
 - [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
       backfill made it point one way.**
       _[2026-08-06: the four non-helm rows were checked as this item asks.
