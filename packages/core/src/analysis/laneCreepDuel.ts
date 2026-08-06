@@ -240,8 +240,8 @@ export function findLaneCreepDuel(
   // above rather than passing for a neutral default.
   //
   // **p10, and the choice was swept like any other threshold** (SPEC-0040,
-  // `pnpm duel:benchmarks` over 483 parsed matches and 2,432 judged core
-  // duels): p10 fires on **19.6%**, p25 on **35.3%** — more than a third of
+  // `pnpm duel:benchmarks` over 504 parsed matches and 2,464 judged core
+  // duels): p10 fires on **19.9%**, p25 on **35.3%** — more than a third of
   // all core laners, the same objection that rejected the looser constants.
   // 19.6% also sits just under the 22.2% the constants produce, so adopting a
   // bracket reference tightened the finding slightly rather than loosening it.
@@ -249,9 +249,29 @@ export function findLaneCreepDuel(
   // Both halves read the SAME percentile on purpose: a rule that said "p10 on
   // last hits, p25 on denies" would be two calibrations wearing one name.
   const bench = input.benchmark;
+  const gapFromBench = bench !== undefined;
+  const denyFromBench = bench?.denyRateP10 !== undefined;
   const gapBar = bench === undefined ? DUEL_LOST_GAP : bench.gapP10;
   const denyBar =
     bench?.denyRateP10 === undefined ? DUEL_LOST_DENY_RATE : bench.denyRateP10;
+
+  const lostOnLastHits = gap <= gapBar;
+  const lostOnDenies = denyRate !== undefined && denyRate <= denyBar;
+
+  // The reference is attached only when the bracket supplied the bar for
+  // EVERY half that actually fired. The halves fall back independently — a
+  // pair can carry a gap percentile and no deny one — so without this a
+  // verdict reached on a plain constant could still be rendered as «judged
+  // against Legend+Ancient, 702 duels at your rank». That is the precise
+  // failure this file's own comment says the copy must never commit, and it
+  // is latent rather than theoretical: it appears the first time a pair ships
+  // with too few deny-answerable duels.
+  const referenceApplies =
+    bench !== undefined &&
+    input.benchmarkBracket !== undefined &&
+    (lostOnLastHits || lostOnDenies) &&
+    (!lostOnLastHits || gapFromBench) &&
+    (!lostOnDenies || denyFromBench);
 
   return {
     contested,
@@ -264,15 +284,15 @@ export function findLaneCreepDuel(
     stoodThere,
     located,
     opponentTimes: opponentTimes.sort((a, b) => a - b),
-    lostOnLastHits: gap <= gapBar,
-    lostOnDenies: denyRate !== undefined && denyRate <= denyBar,
-    ...(bench === undefined || input.benchmarkBracket === undefined
-      ? {}
-      : {
+    lostOnLastHits,
+    lostOnDenies,
+    ...(referenceApplies
+      ? {
           reference: {
-            bracket: input.benchmarkBracket,
-            sampleSize: bench.sampleSize,
+            bracket: input.benchmarkBracket!,
+            sampleSize: bench!.sampleSize,
           },
-        }),
+        }
+      : {}),
   };
 }

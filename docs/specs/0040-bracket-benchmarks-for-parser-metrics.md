@@ -82,13 +82,21 @@ The data was there under different fields the query has fetched since
 `role` (CORE/…) fill **89.5%** of public slots and **86.1%** of the founder's,
 against `position`'s 82.8%.
 
-**Founder decision (2026-08-06): adopt the vendor lane everywhere**, with the
+**Founder decision (2026-08-06): adopt the vendor lane**, with the
 role-derived one as fallback — reversing SPEC-0029's deliberate deferral of
 exactly this field. What made it safe rather than a gamble is the agreement
 measurement: where both exist they agree on **99.8% of 4,970 player-slots**,
 so the change moves almost nothing that already worked. It lives behind one
 seam, `laneOf` / `isLaneCore`, because SPEC-0029's reason for the deferral —
 two rules silently disagreeing about who was in which lane — is still right.
+
+**What it covers, and what it does not.** The seam feeds lane PAIRING:
+`laneOpponentOf`, and through it `laning.lane-cs-diff` and the duel.
+`attributeDeaths` (SPEC-0005 §1) and `rotationKills` (SPEC-0019) still read
+`assignedLane` directly and deliberately — their thresholds were calibrated
+against that rule, and a field agreeing 99.8% of the time is not a reason to
+silently re-base a shipped calibration. Moving them is its own wave with its
+own measurement.
 
 Result: **504 parsed matches, 2,464 core duels, all four bracket pairs
 admitted** (868 / 702 / 586 / 308) against 686 duels and two pairs before.
@@ -160,20 +168,20 @@ and the sample size, which is the half a threshold could never state.
 
 ## Acceptance criteria (testable)
 
-- [ ] Given a match whose bracket pair is in the table and a player at or
+- [x] Given a match whose bracket pair is in the table and a player at or
       below its p25 gap, the insight fires; given a player above it, nothing.
-- [ ] Given a bracket pair absent from the table, the detector uses the
+- [x] Given a bracket pair absent from the table, the detector uses the
       SPEC-0039 constants and the copy does not claim a bracket comparison.
-- [ ] Given an unknown `ctx.bracket`, same fallback, no throw.
-- [ ] The generated table omits any pair below the minimum sample size, and
+- [x] Given an unknown `ctx.bracket`, same fallback, no throw.
+- [x] The generated table omits any pair below the minimum sample size, and
       the script prints what it omitted and why.
-- [ ] The table's every row carries `sampleSize`, and the rendered copy states
+- [x] The table's every row carries `sampleSize`, and the rendered copy states
       it — a comparison without its `n` fails review.
-- [ ] `pnpm duel:benchmarks` is deterministic: two runs over one corpus
+- [x] `pnpm duel:benchmarks` is deterministic: two runs over one corpus
       produce byte-identical output.
-- [ ] Every emitted insight passes `validateReportLessonGate` and carries a
+- [x] Every emitted insight passes `validateReportLessonGate` and carries a
       digit in its action, in both locales (the SPEC-0039 regression).
-- [ ] `pnpm probe:lane-duel` and `pnpm report:candidates` are re-run and the
+- [x] `pnpm probe:lane-duel` and `pnpm report:candidates` are re-run and the
       new fire rate and coaching-rate delta are stated.
 
 ## Fair-play check

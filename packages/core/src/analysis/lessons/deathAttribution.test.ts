@@ -6,8 +6,11 @@ import type { Match, PlayerPerformance } from "../../domain/match";
 import type { Role } from "../../domain/player";
 import { validateReportLessonGate } from "../lessonGate";
 import {
+  assignedLane,
   attributeDeaths,
   deathAttributionLesson as renderedDeathAttributionLesson,
+  isLaneCore,
+  laneOf,
   laningKillersSummary,
   VISION_VS_ROAMER_ACTION,
 } from "./deathAttribution";
@@ -255,5 +258,83 @@ describe("SPEC-0007 — Ukrainian locale for §1 texts", () => {
         "uk",
       )?.text,
     ).toBe("Вбивали: Ember Spirit ×2, Juggernaut.");
+  });
+});
+
+describe("laneOf — the vendor lane, with the role table as fallback", () => {
+  const at = (
+    lane: PlayerPerformance["lane"],
+    isRadiant: boolean,
+    role?: Role,
+  ): Pick<PlayerPerformance, "lane" | "role" | "isRadiant"> => ({
+    isRadiant,
+    ...(lane === undefined ? {} : { lane }),
+    ...(role === undefined ? {} : { role }),
+  });
+
+  it("maps mid to mid on both sides", () => {
+    expect(laneOf(at("mid", true))).toBe("mid");
+    expect(laneOf(at("mid", false))).toBe("mid");
+  });
+
+  it("mirrors safe and off across the sides", () => {
+    // Radiant safe lane is bottom, Dire safe lane is top — the same rule
+    // `assignedLane` states, now applied to an observed lane instead of a
+    // derived one.
+    expect(laneOf(at("safe", true))).toBe("bottom");
+    expect(laneOf(at("safe", false))).toBe("top");
+    expect(laneOf(at("off", true))).toBe("top");
+    expect(laneOf(at("off", false))).toBe("bottom");
+  });
+
+  it("agrees with the role table wherever both are present", () => {
+    // The 99.8%-agreement measurement that made adopting the vendor field
+    // safe, pinned for the four role/side combinations it covers.
+    for (const isRadiant of [true, false]) {
+      expect(laneOf(at("safe", isRadiant, "pos1"))).toBe(
+        assignedLane("pos1", isRadiant),
+      );
+      expect(laneOf(at("mid", isRadiant, "pos2"))).toBe(
+        assignedLane("pos2", isRadiant),
+      );
+      expect(laneOf(at("off", isRadiant, "pos3"))).toBe(
+        assignedLane("pos3", isRadiant),
+      );
+    }
+  });
+
+  it("falls back to the role when the vendor resolved no lane", () => {
+    expect(laneOf(at(undefined, true, "pos3"))).toBe("top");
+    expect(laneOf(at(undefined, false, "pos3"))).toBe("bottom");
+  });
+
+  it("knows nothing when neither source resolved", () => {
+    expect(laneOf(at(undefined, true))).toBeUndefined();
+  });
+
+  it("prefers the vendor lane over the role when they disagree", () => {
+    // 12 of 4,970 slots disagreed. The observed field wins — that is the
+    // whole point of preferring it.
+    expect(laneOf(at("mid", true, "pos1"))).toBe("mid");
+  });
+});
+
+describe("isLaneCore", () => {
+  it("reads the vendor role when it is there", () => {
+    expect(isLaneCore({ laneRole: "core" })).toBe(true);
+    expect(isLaneCore({ laneRole: "hard-support" })).toBe(false);
+    expect(isLaneCore({ laneRole: "light-support" })).toBe(false);
+  });
+
+  it("prefers it over the position, which is coarser here on purpose", () => {
+    // A pos1 the vendor calls a support is a support: the observed field wins
+    // for the same reason `laneOf` prefers the observed lane.
+    expect(isLaneCore({ laneRole: "hard-support", role: "pos1" })).toBe(false);
+  });
+
+  it("falls back to the position table", () => {
+    expect(isLaneCore({ role: "pos2" })).toBe(true);
+    expect(isLaneCore({ role: "pos5" })).toBe(false);
+    expect(isLaneCore({})).toBe(false);
   });
 });

@@ -88,9 +88,16 @@ export class ReplayStatusError extends Error {
  *    cause and must still end the run.
  *  - an unexpected HTTP status, above.
  *
- * Both were found the same way and a day apart in the same run: one connect
+ * Both were found the same way and an hour apart in the same run: one connect
  * timeout and one 403 each ended a multi-hour acquisition and took the summary
  * with them.
+ *
+ * **The transport branch is deliberately not scoped to the download.** The
+ * acquisition loop applies this to the whole per-match unit of work, so a
+ * transport failure in the SALT lookup is absorbed the same way — which is
+ * the point: it is the same class of problem and the same right answer (this
+ * match retries next run). Nothing else in that unit throws with a
+ * `cause.code`, so the widening costs no coverage of real bugs.
  */
 export function isMatchScopedFailure(error: unknown): boolean {
   if (error instanceof ReplayDownloadError) return true;

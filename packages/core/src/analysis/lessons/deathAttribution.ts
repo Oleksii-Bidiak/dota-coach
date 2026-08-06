@@ -51,6 +51,13 @@ export const ROTATION_CUTOFF_SECONDS = 900;
  * Exported for SPEC-0024's lane-opponent comparison, which must pair players by
  * the SAME rule the rotation flag uses. A second copy of this table is how the
  * two silently disagree about who was in which lane.
+ *
+ * **Still the direct source for `attributeDeaths` and `rotationKills`, and
+ * that is deliberate** (SPEC-0040 / ADR-0017). Lane PAIRING moved to `laneOf`,
+ * which prefers the vendor's observed lane; those two did not, because their
+ * thresholds were calibrated against this rule and a field that agrees 99.8%
+ * of the time is not a reason to silently re-base a shipped calibration.
+ * Moving them is its own wave, with its own measurement.
  */
 export function assignedLane(
   role: Role | undefined,

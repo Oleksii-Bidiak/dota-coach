@@ -582,7 +582,10 @@ describe("the bracket reference (SPEC-0040)", () => {
     const duel = withBench({ mine: 8, theirs: 12, denies: 0 }, thin);
     expect(duel?.denyRate).toBe(0);
     expect(duel?.lostOnDenies).toBe(true);
-    expect(duel?.reference?.sampleSize).toBe(374);
+    // …and because one of the two fired halves was judged by a constant, the
+    // reference is withheld: the copy may not name a bracket that did not
+    // reach this verdict. See the dedicated block below.
+    expect(duel?.reference).toBeUndefined();
   });
 
   it("names the bracket and its sample in the evidence, and only then", () => {
@@ -598,5 +601,93 @@ describe("the bracket reference (SPEC-0040)", () => {
       ctxWith(duelOf({ mine: 4, theirs: 12, denies: 0 })),
     );
     expect(withoutRef?.insight.evidence).not.toContain("Legend+Ancient");
+  });
+});
+
+describe("the vendor lane is what unlocks a roleless opponent", () => {
+  /** The opponent STRATZ never assigned a position to, which on the public
+   * rank-band cohorts is 99% of them. */
+  function matchWithRolelessOpponent(): Match {
+    const viewer = makePlayer({ role: "pos1", heroId: VIEWER_HERO });
+    const match = makeMatch(viewer);
+    return {
+      ...match,
+      players: match.players.map((p) =>
+        p.isRadiant === viewer.isRadiant || p.heroId !== 15
+          ? p
+          : {
+              ...p,
+              heroId: OPPONENT_HERO,
+              role: undefined,
+              // Dire off lane is the Radiant safe lane — the viewer's.
+              lane: "off" as const,
+              laneRole: "core" as const,
+            },
+      ),
+    };
+  }
+
+  const idsFor = (match: Match): string[] =>
+    analyzeMatch({
+      match,
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+      parsedReplay: parsedReplay(),
+    }).insights.map((i) => i.id);
+
+  it("resolves the duel with no position on the opponent at all", () => {
+    expect(idsFor(matchWithRolelessOpponent())).toContain(
+      LANE_CREEP_DUEL_INSIGHT_ID,
+    );
+  });
+
+  it("would find nobody on the old role-only rule", () => {
+    // The same match with the vendor fields stripped: `assignedLane` needs a
+    // position and there is none, so the pairing fails and the duel is silent.
+    const stripped = matchWithRolelessOpponent();
+    expect(
+      idsFor({
+        ...stripped,
+        players: stripped.players.map((p) =>
+          p.heroId === OPPONENT_HERO
+            ? { ...p, lane: undefined, laneRole: undefined }
+            : p,
+        ),
+      }),
+    ).not.toContain(LANE_CREEP_DUEL_INSIGHT_ID);
+  });
+});
+
+describe("the reference never claims a bracket the verdict did not use", () => {
+  const noDenyBench: DuelBenchmark = {
+    gapP10: BENCH.gapP10,
+    gapP25: BENCH.gapP25,
+    gapP50: BENCH.gapP50,
+    sampleSize: BENCH.sampleSize,
+  };
+
+  it("drops the reference when only the deny half fired, off a constant", () => {
+    // A level gap, so the gap half cannot fire; the bracket carries no deny
+    // percentile, so that half is judged by DUEL_LOST_DENY_RATE. The verdict
+    // is real and the bracket had nothing to do with it.
+    const duel = withBench({ mine: 10, theirs: 10, denies: 0 }, noDenyBench);
+    expect(duel?.lostOnLastHits).toBe(false);
+    expect(duel?.lostOnDenies).toBe(true);
+    expect(duel?.reference).toBeUndefined();
+  });
+
+  it("keeps it when the half that fired did use the bracket", () => {
+    const duel = withBench({ mine: 6, theirs: 10, denies: 8 }, BENCH);
+    expect(duel?.lostOnLastHits).toBe(true);
+    expect(duel?.reference?.bracket).toBe("legend");
+  });
+
+  it("has no reference on a duel that was not lost at all", () => {
+    const duel = withBench({ mine: 10, theirs: 10, denies: 8 }, BENCH);
+    expect(duel?.lostOnLastHits).toBe(false);
+    expect(duel?.lostOnDenies).toBe(false);
+    expect(duel?.reference).toBeUndefined();
   });
 });

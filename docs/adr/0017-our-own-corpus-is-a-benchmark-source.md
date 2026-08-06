@@ -59,6 +59,16 @@ Concretely:
    also spans patches and cannot be patch-scoped, so a regenerated table
    states when it was built.
 
+**What "adopt the vendor lane" actually covers, stated precisely because the
+first draft of this ADR said "everywhere" and shipped something narrower.**
+The seam is `laneOf` / `isLaneCore`, and the consumers switched to it are lane
+PAIRING — `laneOpponentOf`, and through it `laning.lane-cs-diff` and the
+duel. `attributeDeaths` (SPEC-0005 §1) and `rotationKills` (SPEC-0019) still
+read `assignedLane` directly, deliberately: their thresholds were calibrated
+against the role-derived lane on a corpus that no longer exists to re-measure,
+and a 99.8%-agreement field is not a reason to silently re-base a shipped
+calibration. Switching them is a separate, measurable wave.
+
 ## Alternatives considered
 
 - **Keep the calibrated threshold.** Cheapest, and honest as far as it goes —

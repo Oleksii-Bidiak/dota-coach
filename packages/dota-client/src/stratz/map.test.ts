@@ -427,3 +427,48 @@ describe("mapStratzHeroBenchmark", () => {
     ).toThrow(DotaClientError);
   });
 });
+
+describe("the vendor's observed lane and role (SPEC-0040)", () => {
+  const mapOne = (over: Record<string, unknown>) =>
+    mapStratzMatch(rawMatch({ players: [rawPlayer(over)] })).players[0]!;
+
+  it("maps all three lanes and all three roles", () => {
+    expect(mapOne({ lane: "SAFE_LANE", role: "CORE" })).toMatchObject({
+      lane: "safe",
+      laneRole: "core",
+    });
+    expect(mapOne({ lane: "MID_LANE", role: "LIGHT_SUPPORT" })).toMatchObject({
+      lane: "mid",
+      laneRole: "light-support",
+    });
+    expect(mapOne({ lane: "OFF_LANE", role: "HARD_SUPPORT" })).toMatchObject({
+      lane: "off",
+      laneRole: "hard-support",
+    });
+  });
+
+  it("omits rather than guesses when the vendor sent nothing", () => {
+    // The whole reason these fields matter is that they survive where
+    // `position` does not — so an absent one must stay absent, never become a
+    // default that a detector would read as observed fact.
+    const player = mapOne({ lane: null, role: null });
+    expect(player.lane).toBeUndefined();
+    expect(player.laneRole).toBeUndefined();
+  });
+
+  it("omits an unrecognised value instead of passing it through", () => {
+    const player = mapOne({ lane: "JUNGLE", role: "WHATEVER" });
+    expect(player.lane).toBeUndefined();
+    expect(player.laneRole).toBeUndefined();
+  });
+
+  it("carries them even when position is null — the public-cohort case", () => {
+    // Measured 2026-08-06: STRATZ resolves `position` for 1% of public
+    // rank-band player-slots and `lane`/`role` for 89.5%. Without this the
+    // bracket table could only ever describe the founder's own brackets.
+    const player = mapOne({ position: null, lane: "OFF_LANE", role: "CORE" });
+    expect(player.role).toBeUndefined();
+    expect(player.lane).toBe("off");
+    expect(player.laneRole).toBe("core");
+  });
+});

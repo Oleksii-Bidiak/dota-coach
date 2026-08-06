@@ -123,6 +123,12 @@ pnpm period:sweep         # does the period report need its history depth? runs
 pnpm cards:coverage       # which enemy hero earns the next matchup card —
                           # trigger table read off the shipped attachment rule
                           # over the corpus, 0 vendor calls
+pnpm duel:benchmarks [-- --write]
+                          # rebuild the per-bracket-pair duel distribution from
+                          # our OWN parsed corpus (SPEC-0040/ADR-0017), 0 vendor
+                          # calls. Re-run after an acquisition wave: the table
+                          # is a snapshot and nothing forces it. A pair below
+                          # the sample minimum is absent, and the run names it
 pnpm benchmarks:warm -- --account <steam32>
                           # fill the benchmarks cache for a corpus (budgeted,
                           # sequential) — required after a benchmark-query
