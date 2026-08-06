@@ -1261,26 +1261,31 @@ Valve reuses generic classes for summons — one match had
 the Wraith King's 121 skeletons, so the per-class label handed his units her
 word for them. Labels are keyed by (class, owner) now.]_
 
-**Corpus backfilled 2026-08-06 — 145 of 147 in-window matches, 0 expired.**
-~9.4 GB and 56 minutes of wall clock, oldest first so the matches nearest the
-retention edge were safe within the first ten minutes. The two that did not land
-are the truncated pre-`.part` files described under the storage policy, not a
-parser or vendor failure.
+**Corpus backfilled 2026-08-06 — 147 of 147 in-window matches, 0 expired.**
+~9.5 GB and under an hour of wall clock, oldest first so the matches nearest the
+retention edge were safe within the first ten minutes. Two of them arrived on a
+second pass, after the truncated pre-`.part` files described under the storage
+policy were deleted by hand. The 2 corpus rows still carrying the short stream
+are outside the 57-day window: their replays are gone, and no parser improvement
+will ever reach them.
 
 What it bought, on the same measurement that argued for it — `pnpm replay:decode`,
 0 vendor calls, per hero per match against Valve's own last-hit counter:
 
 | missing last hits            | before |  after |
 | ---------------------------- | -----: | -----: |
-| 0 — complete                 |    555 |    621 |
-| 1–8 — the measured residue   |    541 |    582 |
-| 9–24                         |     87 |     36 |
+| 0 — complete                 |    555 |    624 |
+| 1–8 — the measured residue   |    541 |    588 |
+| 9–24                         |     87 |     37 |
 | 25+ — a whole source missing |     76 | **10** |
+
+Same 1259 hero-matches on both sides, so the columns compare directly.
 
 Corroboration from a number nobody was steering: dropping the heroes whose
 stream is more than 8 behind Valve used to cost the decode 8 ids (101 → 93) and
 now costs 3 (101 → 98). The shipped table is unchanged at **101 ids**, from
-238287 aligned events across 125 matches.
+239785 aligned events across **126** matches — every match that has both
+sources, with none left pending.
 
 **The 10 that remain name the next question precisely.** They are Vengeful
 Spirit (26 vs 321), Spirit Breaker (267 vs 470), Jakiro (33 vs 218), Bane (10 vs

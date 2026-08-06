@@ -502,43 +502,38 @@ startable only once the answers are recorded in SPEC-0034 as
       (SPEC-0038 proved the route; the two-source default is already adopted in
       the founder queue) — it is the last piece of §A that has never run
       against a real refusal.
-- [x] **Corpus re-parsed — 145 of 147 in-window matches, 0 expired
-      (2026-08-06).** ~9.4 GB, **56 minutes** of wall clock in three batches,
-      oldest first, so the matches nearest the retention edge were safe inside
-      the first ten minutes.
+- [x] **Corpus re-parsed — 147 of 147 in-window matches, 0 expired
+      (2026-08-06).** ~9.5 GB, under an hour of wall clock in three batches plus
+      a two-match tail, oldest first, so the matches nearest the retention edge
+      were safe inside the first ten minutes. The 2 rows still on the short
+      stream are OUTSIDE the window: their replays are gone for good.
       **The link, not the design, was yesterday's problem.** Measured from the
       run itself rather than a speedtest: **27–30 s per match**, download and
       parse together, against ~10 minutes per download the night before. Same
       code, same corpus. Before a long run, take the measurement from the first
       two matches of the log — it moves the answer by 20×.
-      **The result, on the measurement that argued for it** (`pnpm replay:decode`,
-      0 vendor calls, per hero per match against Valve's own last-hit counter):
-
-      | missing last hits | before | after |
-          | --- | ---: | ---: |
-          | 0 — complete | 555 | 621 |
-          | 1–8 — measured residue | 541 | 582 |
-          | 9–24 | 87 | 36 |
-          | 25+ — a whole source missing | 76 | **10** |
-
-          The decode table is unchanged at **101 ids** (238287 aligned events, 125
-          matches), but the distortion it was absorbing shrank: dropping heroes more
-          than 8 behind Valve used to cost 8 ids (101 → 93) and now costs 3
-          (101 → 98).
-          **The counter-argument stood and was paid anyway:** nothing consumes the
-          widened stream yet. What the wave actually bought is the NEXT question,
-          now visible — see the dominated-creep item below.
-          **Recipe changed while doing it** (RUNBOOK §«Якщо парсер навчився
-          нового»): the key is now **renamed, not deleted** —
-          `creepDeaths` → `creepDeathsPrev` — so a stopped run leaves the corpus
-          exactly as it was and rolls back with one symmetric statement, no backup.
-          Deleting the key was what forced the 2026-08-06 restore. Batches of ~15–50,
-          because a stashed row reads as a row without a stream to every consumer.
-          **Parallel downloads still do not help** — measured 2026-08-06 on the
-          degraded link, 0.069 MB/s against 0.11 MB/s for one stream. Not retried.
+      **The result** (`pnpm replay:decode`, 0 vendor calls, per hero per match
+      against Valve's own last-hit counter, same 1259 hero-matches both sides):
+      complete **555 → 624**, the 1–8 residue 541 → 588, 9–24 **87 → 37**, and
+      25+ — a whole source missing — **76 → 10**.
+      The decode table is unchanged at **101 ids** (239785 aligned events, 126
+      matches), but the distortion it was absorbing shrank: dropping heroes more
+      than 8 behind Valve used to cost 8 ids (101 → 93) and now costs 3
+      (101 → 98) — a number nobody was steering.
+      **The counter-argument stood and was paid anyway:** nothing consumes the
+      widened stream yet. What the wave actually bought is the NEXT question,
+      now visible — see the dominated-creep item below.
+      **Recipe changed while doing it** (RUNBOOK §«Якщо парсер навчився
+      нового»): the key is now **renamed, not deleted** —
+      `creepDeaths` → `creepDeathsPrev` — so a stopped run leaves the corpus
+      exactly as it was and rolls back with one symmetric statement, no backup.
+      Deleting the key was what forced the 2026-08-06 restore. Batches of ~15–50,
+      because a stashed row reads as a row without a stream to every consumer.
+      **Parallel downloads still do not help** — measured 2026-08-06 on the
+      degraded link, 0.069 MB/s against 0.11 MB/s for one stream. Not retried.
 
 - [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
-      backfill made it point one way.** Of 1249 hero-matches, **10** are still
+      backfill made it point one way.** Of 1259 hero-matches, **10** are still
       25+ last hits behind Valve's counter (was 76). Six of the ten heroes
       **have no summons at all**: Vengeful Spirit 26 vs 321, Spirit Breaker 267
       vs 470, Jakiro 33 vs 218, Bane 10 vs 129, Snapfire 11 vs 128, Witch Doctor
@@ -555,15 +550,18 @@ startable only once the answers are recorded in SPEC-0034 as
       **Cheap to check first:** the two Wraith Kings, Axe and Grimstroke in that
       list of ten are NOT the helm hypothesis and may be a second cause. Four
       rows, already banked, 0 vendor calls.
-- [ ] **Two truncated replays are stuck on disk and need one `rm`.**
-      `data/replays/8852182992.dem.bz2` (10.9 MB) and `8852240655.dem.bz2`
-      (46.7 MB) against a full 55–75 MB — partial downloads from the run killed
-      on 2026-08-06, written before the `.part` rule and therefore sitting at
-      their final names. `exists()` trusts them, the parse dies on
-      `container: bzip2 — unexpected EOF`, and retention then keeps them
-      forever: a permanent stall that costs 5 s per run and holds two in-window
-      matches out of the corpus. Delete them and the next run re-downloads. New
-      downloads cannot enter this state.
+- [x] **Two truncated replays were stuck on disk — deleted, re-acquired
+      2026-08-06.** `8852182992.dem.bz2` (10.9 MB) and `8852240655.dem.bz2`
+      (46.7 MB) against a full 55–75 MB: partial downloads from the run killed
+      that morning, written before the `.part` rule and therefore sitting at
+      their final names. `exists()` trusted them, the parse died on
+      `container: bzip2 — unexpected EOF`, and retention then kept them —
+      a permanent stall, since three launch attempts cannot fix missing bytes.
+      **Retention makes a corrupt file sticky, and that is the one case where
+      the operator has to step in**; the RUNBOOK now carries the symptom, the
+      size check and the `rm`. Both matches re-downloaded and parsed on the next
+      run. No new download can enter this state — an interrupted transfer never
+      reaches the rename.
 - [x] **A downloaded `.dem` now survives a failed parse — founder decision
       2026-08-06** («звісно. видаляти тільки після успішного парсу»). Deleted
       only after `putDerived` succeeds; a kept replay is REUSED by the next run
