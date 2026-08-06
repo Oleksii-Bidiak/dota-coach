@@ -39,6 +39,7 @@
     "probe:lane-duel": "tsx src/scripts/laneDuelProbe.ts",
     "duel:benchmarks": "tsx src/scripts/duelBenchmarks.ts",
     "probe:attribution": "tsx src/scripts/attributionAudit.ts",
+    "probe:neutral-camps": "tsx src/scripts/neutralCampProbe.ts",
     "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",
     "mechanics:volatility": "tsx src/scripts/mechanicsVolatility.ts"
   },
