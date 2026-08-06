@@ -1261,10 +1261,38 @@ Valve reuses generic classes for summons — one match had
 the Wraith King's 121 skeletons, so the per-class label handed his units her
 word for them. Labels are keyed by (class, owner) now.]_
 
-**None of this reaches the corpus without a re-parse, and that has a deadline.**
-The 149 banked rows carry the short stream. Of their replays, **2 are already
-gone, 12 have ≤7 days left and 8 more ≤14** — after which no parser improvement
-can ever be applied to them. The decision and its cost are in the BACKLOG.
+**Corpus backfilled 2026-08-06 — 145 of 147 in-window matches, 0 expired.**
+~9.4 GB and 56 minutes of wall clock, oldest first so the matches nearest the
+retention edge were safe within the first ten minutes. The two that did not land
+are the truncated pre-`.part` files described under the storage policy, not a
+parser or vendor failure.
+
+What it bought, on the same measurement that argued for it — `pnpm replay:decode`,
+0 vendor calls, per hero per match against Valve's own last-hit counter:
+
+| missing last hits            | before |  after |
+| ---------------------------- | -----: | -----: |
+| 0 — complete                 |    555 |    621 |
+| 1–8 — the measured residue   |    541 |    582 |
+| 9–24                         |     87 |     36 |
+| 25+ — a whole source missing |     76 | **10** |
+
+Corroboration from a number nobody was steering: dropping the heroes whose
+stream is more than 8 behind Valve used to cost the decode 8 ids (101 → 93) and
+now costs 3 (101 → 98). The shipped table is unchanged at **101 ids**, from
+238287 aligned events across 125 matches.
+
+**The 10 that remain name the next question precisely.** They are Vengeful
+Spirit (26 vs 321), Spirit Breaker (267 vs 470), Jakiro (33 vs 218), Bane (10 vs
+129), Snapfire (11 vs 128), Witch Doctor (25 vs 109), two Wraith Kings, Axe and
+Grimstroke. Six of those heroes have no summons at all, and a support with 321
+last hits is not farming with their own hands — this is the **dominated creep**
+(Helm of the Overlord), which is role (c) of the neutral-creep answer and the
+one the census still cannot follow: a dominated `npc_dota_neutral_*` is written
+in the log exactly like a wild one, and its ownership CHANGES during the match
+while `ownershipCollector` collapses ownership without a clock. Before the
+backfill this hypothesis was buried in 76 rows of mixed causes; it is now 10
+rows pointing one way.
 
 ## Storage policy amended — delete after a successful parse (founder, 2026-08-06)
 
@@ -1289,6 +1317,16 @@ replay — an hour of the operator's link for nothing.
    "the file exists" means "the file is COMPLETE". Without that a run killed
    mid-transfer would leave a truncated replay that looks finished and parses as
    a corrupt one every run, forever.
+   _[measured the next day, on the corpus backfill: that "forever" is not
+   hypothetical, and the two rules meet badly on files written BEFORE this one.
+   Two `.dem` left at their final names by the run killed on 2026-08-06 (10.9 MB
+   and 46.7 MB against a full 55–75 MB) were trusted by `exists()`, failed with
+   `container: bzip2 — unexpected EOF` on all three launch attempts, and were
+   then dutifully KEPT by rule 1 — a permanent stall, retried every run at no
+   cost but never resolving. Retention makes a corrupt file sticky, so the
+   remedy is the operator's: read the size, delete the file, let the next run
+   re-download. In the RUNBOOK. No new downloads can enter this state, which is
+   why this stays a note rather than a code change.]_
 4. The disk is protected by machinery that already existed: `guardDataBudget`
    measures `data/` and refuses to START a run that is over the cap. Retained
    replays therefore stop the NEXT run with a message naming them, instead of

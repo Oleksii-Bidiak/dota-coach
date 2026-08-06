@@ -502,46 +502,68 @@ startable only once the answers are recorded in SPEC-0034 as
       (SPEC-0038 proved the route; the two-source default is already adopted in
       the founder queue) — it is the last piece of §A that has never run
       against a real refusal.
-- [ ] **▶ RESUME HERE — DECISION: re-parse the corpus, and the clock is
-      running.** Every one of the 149 banked rows carries the SHORT creep
-      stream, plus no ownership census. What a re-parse buys is now measured
-      rather than argued: on the two matches checked against STRATZ `csEvents`,
-      total missing last hits fell **135 → 27** and **77 → 18**, with Shadow
-      Shaman's gap going 109 → 4 and the Wraith King's 38 → 0.
-      **The deadline is the point.** A replay dies at 57 days and cannot be
-      re-requested, so a row not re-parsed before then keeps the short stream
-      FOREVER. Measured 2026-08-05: **2 already gone, 12 with ≤7 days left,
-      8 more with ≤14**, 40 within 28, 87 beyond. Waiting a week costs ~14
-      matches permanently.
-      **Cost, and it depends entirely on the LINK, not on the corpus.**
-      ~147 OpenDota calls and ~9.5 GB of transfer, sequential by construction.
-      Disk is not the constraint — each `.dem` is deleted after its parse.
-      Bandwidth is: at the 100 Mbps the operator pays for, the whole backfill
-      is **~1.5 h and parsing dominates**; on the degraded 1.36 Mbps measured
-      2026-08-06 (heat, per the founder) it is **~24 h**. Check speedtest
-      before starting — that one number moves the answer by 16×.
-      **Parallel downloads do not help — measured, do not retry the idea.**
-      Two concurrent streams gave 0.032 + 0.037 = 0.069 MB/s against 0.11 MB/s
-      for one: the link was already saturated and concurrency only added
-      overhead.
-      **Attempted 2026-08-06 and STOPPED, with two lessons paid for.** Six
-      replays downloaded fully and were all discarded, because Application
-      Control refused the parser launch (`0xC0000142`) and the loop deletes the
-      `.dem` on any parse failure. Fixed by launching the parser up to 3 times
-      (`PARSER_ATTEMPTS`); the deeper question — whether a downloaded `.dem`
-      should SURVIVE a failed parse — is the separate decision below. The
-      stripped rows were restored from the backup surgically (RUNBOOK), so the
-      corpus is whole again and nothing needs redoing.
-      **Recipe** (RUNBOOK §«Якщо парсер навчився нового»): drop the
-      `creepDeaths`/`creepDeathsUnavailable` keys, keep `positions`, then
-      `pnpm replay:acquire -- --account <steam32>`. A failed re-download leaves
-      the row exactly as good as it was.
-      **The honest counter-argument:** nothing consumes the widened stream yet,
-      and §F's decode does not improve from it (the per-match vote already
-      absorbed the distortion — 93 ids vs 101 when incomplete heroes are
-      dropped). So this is buying OPTIONALITY on perishable data, not a
-      feature. That is exactly the ADR-0013 argument for playback capture, and
-      it was right then.
+- [x] **Corpus re-parsed — 145 of 147 in-window matches, 0 expired
+      (2026-08-06).** ~9.4 GB, **56 minutes** of wall clock in three batches,
+      oldest first, so the matches nearest the retention edge were safe inside
+      the first ten minutes.
+      **The link, not the design, was yesterday's problem.** Measured from the
+      run itself rather than a speedtest: **27–30 s per match**, download and
+      parse together, against ~10 minutes per download the night before. Same
+      code, same corpus. Before a long run, take the measurement from the first
+      two matches of the log — it moves the answer by 20×.
+      **The result, on the measurement that argued for it** (`pnpm replay:decode`,
+      0 vendor calls, per hero per match against Valve's own last-hit counter):
+
+      | missing last hits | before | after |
+          | --- | ---: | ---: |
+          | 0 — complete | 555 | 621 |
+          | 1–8 — measured residue | 541 | 582 |
+          | 9–24 | 87 | 36 |
+          | 25+ — a whole source missing | 76 | **10** |
+
+          The decode table is unchanged at **101 ids** (238287 aligned events, 125
+          matches), but the distortion it was absorbing shrank: dropping heroes more
+          than 8 behind Valve used to cost 8 ids (101 → 93) and now costs 3
+          (101 → 98).
+          **The counter-argument stood and was paid anyway:** nothing consumes the
+          widened stream yet. What the wave actually bought is the NEXT question,
+          now visible — see the dominated-creep item below.
+          **Recipe changed while doing it** (RUNBOOK §«Якщо парсер навчився
+          нового»): the key is now **renamed, not deleted** —
+          `creepDeaths` → `creepDeathsPrev` — so a stopped run leaves the corpus
+          exactly as it was and rolls back with one symmetric statement, no backup.
+          Deleting the key was what forced the 2026-08-06 restore. Batches of ~15–50,
+          because a stashed row reads as a row without a stream to every consumer.
+          **Parallel downloads still do not help** — measured 2026-08-06 on the
+          degraded link, 0.069 MB/s against 0.11 MB/s for one stream. Not retried.
+
+- [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
+      backfill made it point one way.** Of 1249 hero-matches, **10** are still
+      25+ last hits behind Valve's counter (was 76). Six of the ten heroes
+      **have no summons at all**: Vengeful Spirit 26 vs 321, Spirit Breaker 267
+      vs 470, Jakiro 33 vs 218, Bane 10 vs 129, Snapfire 11 vs 128, Witch Doctor
+      25 vs 109. A support with 321 last hits is not farming with their own
+      hands — that is Helm of the Overlord, i.e. role (c) of the neutral-creep
+      answer.
+      **Why the census cannot follow it today, stated so the fix is not
+      guessed at:** a dominated `npc_dota_neutral_*` is written in the combat
+      log exactly like a wild one, and its ownership CHANGES mid-match while
+      `ownershipCollector` collapses ownership with no clock. So the fix is a
+      TIME-AWARE owner, not another name table — and the decisive measurement
+      (a census of every DEATH attacker, not just hero-flagged ones) is still
+      not done.
+      **Cheap to check first:** the two Wraith Kings, Axe and Grimstroke in that
+      list of ten are NOT the helm hypothesis and may be a second cause. Four
+      rows, already banked, 0 vendor calls.
+- [ ] **Two truncated replays are stuck on disk and need one `rm`.**
+      `data/replays/8852182992.dem.bz2` (10.9 MB) and `8852240655.dem.bz2`
+      (46.7 MB) against a full 55–75 MB — partial downloads from the run killed
+      on 2026-08-06, written before the `.part` rule and therefore sitting at
+      their final names. `exists()` trusts them, the parse dies on
+      `container: bzip2 — unexpected EOF`, and retention then keeps them
+      forever: a permanent stall that costs 5 s per run and holds two in-window
+      matches out of the corpus. Delete them and the next run re-downloads. New
+      downloads cannot enter this state.
 - [x] **A downloaded `.dem` now survives a failed parse — founder decision
       2026-08-06** («звісно. видаляти тільки після успішного парсу»). Deleted
       only after `putDerived` succeeds; a kept replay is REUSED by the next run

@@ -74,7 +74,10 @@ export interface ReplayAcquisitionSummary {
   expired: number;
   /** No salt available this run. Retried next run. */
   noSalt: number;
-  /** Downloaded but the parse threw. Retryable; the `.dem` was still deleted. */
+  /**
+   * Downloaded but the parse threw. Always paired with `retained`: the `.dem`
+   * stays on disk, so a retry costs a parse and not a transfer.
+   */
   failed: number;
   stoppedEarly?: "max-calls" | "budget" | "rate-limit";
 }

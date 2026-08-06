@@ -143,9 +143,9 @@ export function createGoReplayParser(
  * Reads the parser's stdout markers.
  *
  * A malformed census THROWS rather than being dropped: the acquisition loop
- * records a failed parse and deletes the `.dem`, which is the honest outcome —
- * silently storing a match without a census would be indistinguishable from a
- * match parsed before the census existed.
+ * records a failed parse and keeps the `.dem` for the next run, which is the
+ * honest outcome — silently storing a match without a census would be
+ * indistinguishable from a match parsed before the census existed.
  */
 function readMarkers(stdout: string): ParserMarkers {
   const markers: ParserMarkers = {};
