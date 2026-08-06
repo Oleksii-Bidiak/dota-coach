@@ -23,6 +23,38 @@ import {
 } from "./schemas";
 import type { z } from "zod";
 
+/** `SAFE_LANE` → "safe"; anything unrecognised → undefined (never guess). */
+function laneFromVendor(
+  lane: string | null | undefined,
+): PlayerPerformance["lane"] {
+  switch (lane) {
+    case "SAFE_LANE":
+      return "safe";
+    case "MID_LANE":
+      return "mid";
+    case "OFF_LANE":
+      return "off";
+    default:
+      return undefined;
+  }
+}
+
+/** `CORE`/`LIGHT_SUPPORT`/`HARD_SUPPORT` → our own coarse word. */
+function laneRoleFromVendor(
+  role: string | null | undefined,
+): PlayerPerformance["laneRole"] {
+  switch (role) {
+    case "CORE":
+      return "core";
+    case "LIGHT_SUPPORT":
+      return "light-support";
+    case "HARD_SUPPORT":
+      return "hard-support";
+    default:
+      return undefined;
+  }
+}
+
 /** "POSITION_1" → "pos1"; anything unrecognised → undefined (never guess a role). */
 function roleFromPosition(
   position: string | null | undefined,
@@ -141,6 +173,12 @@ function mapPlayer(
     isRadiant: raw.isRadiant,
     won: raw.isVictory,
     role: roleFromPosition(raw.position),
+    ...(laneFromVendor(raw.lane) === undefined
+      ? {}
+      : { lane: laneFromVendor(raw.lane) }),
+    ...(laneRoleFromVendor(raw.role) === undefined
+      ? {}
+      : { laneRole: laneRoleFromVendor(raw.role) }),
     kills: raw.kills,
     deaths: raw.deaths,
     assists: raw.assists,

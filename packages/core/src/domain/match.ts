@@ -52,6 +52,23 @@ export interface PlayerPerformance {
   won: boolean;
   /** Position resolved by the vendor; absent when the match is too shallowly parsed. */
   role?: Role;
+  /**
+   * The vendor's OBSERVED lane, team-relative. Preferred over deriving one
+   * from `role` (see `laneOf`), because it is observed rather than inferred
+   * AND because it survives where `position` does not — measured 2026-08-06:
+   * 86.1% of the founder's player-slots against `position`'s 82.8%, and
+   * 89.5% against 1% on the public rank-band cohorts.
+   *
+   * Where both exist they agree on 99.8% of 4,970 slots, which is what makes
+   * adopting it safe for detectors that were built on the derived lane.
+   */
+  lane?: "safe" | "mid" | "off";
+  /**
+   * The vendor's coarse role, from the same source as `lane`. Coarser than
+   * `role` (no pos4/pos5 split) and available more often — enough to answer
+   * "is this a core", which is the only question lane pairing asks.
+   */
+  laneRole?: "core" | "light-support" | "hard-support";
   kills: number;
   deaths: number;
   assists: number;

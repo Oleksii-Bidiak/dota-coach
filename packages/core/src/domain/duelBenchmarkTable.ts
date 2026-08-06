@@ -3,7 +3,7 @@
 // replays, and a hand-written one would be exactly the unverified reference
 // ADR-0017 exists to keep out.
 //
-// Built from 173 parsed matches and 658 core duels.
+// Built from 504 parsed matches and 2464 core duels.
 // **Not patch-scoped, and it cannot be** (ADR-0014): our corpus spans patches
 // the same way a vendor aggregate does. Rebuild after a wave of acquisition.
 
@@ -16,6 +16,7 @@ export interface DuelBenchmark {
   gapP25: number;
   gapP50: number;
   /** Absent when too few duels in this pair reached the deny-chance minimum. */
+  denyRateP10?: number;
   denyRateP25?: number;
   denyRateP50?: number;
   /** Duels behind these numbers — shipped, because a comparison without its
@@ -34,16 +35,36 @@ export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
     gapP10: -7,
     gapP25: -4,
     gapP50: 0,
+    denyRateP10: 0.0000,
     denyRateP25: 0.0833,
     denyRateP50: 0.2000,
-    sampleSize: 374,
+    sampleSize: 868,
+  }],
+  ["divine", {
+    gapP10: -7,
+    gapP25: -4,
+    gapP50: 0,
+    denyRateP10: 0.0000,
+    denyRateP25: 0.0833,
+    denyRateP50: 0.2000,
+    sampleSize: 586,
+  }],
+  ["herald", {
+    gapP10: -7,
+    gapP25: -4,
+    gapP50: 0,
+    denyRateP10: 0.0000,
+    denyRateP25: 0.0667,
+    denyRateP50: 0.1667,
+    sampleSize: 308,
   }],
   ["legend", {
-    gapP10: -6,
-    gapP25: -3,
+    gapP10: -7,
+    gapP25: -4,
     gapP50: 0,
-    denyRateP25: 0.1000,
+    denyRateP10: 0.0000,
+    denyRateP25: 0.0909,
     denyRateP50: 0.2000,
-    sampleSize: 284,
+    sampleSize: 702,
   }],
 ]);

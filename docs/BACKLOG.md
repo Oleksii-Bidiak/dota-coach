@@ -578,6 +578,34 @@ startable only once the answers are recorded in SPEC-0034 as
       The right answer was a separate read-only reader with no writer verbs,
       and the pin now covers that file too — including an assertion that it
       never grows one.
+- [x] **SPEC-0040 / ADR-0017 — the corpus becomes a benchmark source, and the
+      duel's constant becomes a bracket (2026-08-06).** `pnpm replay:acquire
+    -- --cohort` reaches the public rank-band samples, 504 matches are
+      parsed, and `pnpm duel:benchmarks` builds a per-bracket-pair
+      distribution from **2,464 core duels** — 868 / 702 / 586 / 308, all four
+      pairs above the 100-duel minimum.
+      **The result, first: coaching-rate 381/1606 (23.7%) — UNCHANGED**, and
+      the duel now fires on 4 of the founder's 149 parsed reports where the
+      constants fired on 8. The wave bought patch-resilience and bracket
+      coverage, not reach. p10 fires on 19.9% of judged duels against 35.3% at
+      p25 and 22.2% for the old constants.
+      **The premise broke halfway and the fix was a founder decision.** The
+      521 public replays produced almost nothing: STRATZ resolves `position`
+      for **1%** of public player-slots against 82.8% of the founder's, so no
+      pairing resolved. The data was under `lane`/`role`, which the query had
+      fetched since 2026-07-29 and the zod schema silently dropped — 89.5% and
+      86.1% fill. Adopting the vendor lane reverses SPEC-0029's deliberate
+      deferral; what made it safe was measuring agreement first: **99.8% of
+      4,970 slots** where both exist. It lives behind one seam (`laneOf` /
+      `isLaneCore`) because SPEC-0029's reason still holds.
+      **Two findings worth more than the delta:** the gap distribution is
+      IDENTICAL across all four brackets (p10 −7, p25 −4, p50 0), so a bracket
+      comparison here buys patch-resilience and not rank-discrimination; and
+      region 2 replays do not download at all (43 of 43 failures, HTTP
+      403/418), which is 91 of the 521 and is now in the RUNBOOK.
+      Two run-killing defects were found and fixed on the way: a CDN connect
+      timeout and an unexpected HTTP status each ended a multi-hour
+      acquisition and took the summary with it.
 - [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
       backfill made it point one way.** Of 1259 hero-matches, **10** are still
       25+ last hits behind Valve's counter (was 76). Six of the ten heroes

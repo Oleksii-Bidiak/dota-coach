@@ -27,7 +27,11 @@ import { findLaneCreepDuel, type LaneCreepDuel } from "./laneCreepDuel";
 import { concatRendered, refRenderer, type Rendered } from "./render";
 import { findRotationDeaths } from "./rotationDeath";
 import { findSpaceCreationRuns } from "./spaceCreation";
-import { assignedLane, attributeDeaths } from "./lessons/deathAttribution";
+import {
+  attributeDeaths,
+  isLaneCore,
+  laneOf,
+} from "./lessons/deathAttribution";
 import { rotationKills } from "./rotations";
 import { formatMatchClock } from "./phases";
 
@@ -158,7 +162,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
       .filter((p) => p.isRadiant !== player.isRadiant)
       .map((p) => p.heroId),
     higherBenchmark,
-    laneOpponent: laneOpponentOf(player, match, role),
+    laneOpponent: laneOpponentOf(player, match),
     teamObserverTimes,
     deadMapDeaths,
     rotationDeaths:
@@ -277,8 +281,8 @@ function laneCreepDuelOf(
   if (input.parsedReplay === undefined || !CORE_ROLES.includes(role)) {
     return undefined;
   }
-  const lane = assignedLane(role, player.isRadiant);
-  const opponent = laneOpponentOf(player, match, role);
+  const lane = laneOf(player);
+  const opponent = laneOpponentOf(player, match);
   if (lane === undefined || opponent === undefined) return undefined;
   // The player's own bracket pair, when the corpus has enough duels for it
   // (SPEC-0040). A pair below the sample minimum is simply absent, which is
@@ -295,20 +299,27 @@ function laneCreepDuelOf(
   });
 }
 
+/**
+ * Reads the lane through `laneOf` and coreness through `isLaneCore`
+ * (SPEC-0040), so the pairing survives the ~17% of player-slots where the
+ * vendor resolved a lane but not a position — which on the public rank-band
+ * cohorts is almost every slot.
+ *
+ * The `role` parameter is gone: the lane question no longer passes through the
+ * position table at all.
+ */
 function laneOpponentOf(
   player: PlayerPerformance,
   match: Match,
-  role: Role,
 ): PlayerPerformance | undefined {
-  const lane = assignedLane(role, player.isRadiant);
+  const lane = laneOf(player);
   if (lane === undefined) return undefined;
 
   const candidates = match.players.filter(
     (other) =>
       other.isRadiant !== player.isRadiant &&
-      other.role !== undefined &&
-      CORE_ROLES.includes(other.role) &&
-      assignedLane(other.role, other.isRadiant) === lane,
+      isLaneCore(other) &&
+      laneOf(other) === lane,
   );
   return candidates.length === 1 ? candidates[0] : undefined;
 }

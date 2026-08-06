@@ -27,7 +27,8 @@ every phase-level shift instead of growing more update blocks below.
   reports now carry tier-3 «why» mechanisms — the differentiation thesis is
   in the product, not only in the docs.
 - **The floor the founder steers by:** coaching-rate **23.7%** (381/1606,
-  measured 2026-08-06 after SPEC-0039; §1 mechanism 10.1%) — up from the **21.2%** pivot baseline,
+  measured 2026-08-06 after SPEC-0039 and unchanged by SPEC-0040; §1
+  mechanism 10.1%) — up from the **21.2%** pivot baseline,
   which stays the fixed reference point, via the two assertive tier-3
   detectors. The move from 23.4% (372/1591) is the corpus growing, not a new
   source: SPEC-0037 ships no detector. Only new teaching sources or higher data

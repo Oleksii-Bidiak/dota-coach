@@ -13,6 +13,19 @@ export const stratzMatchPlayerSchema = z.object({
   isVictory: z.boolean(),
   /** e.g. "POSITION_1" .. "POSITION_5"; null when STRATZ couldn't resolve it. */
   position: z.string().nullish(),
+  /**
+   * The vendor's OBSERVED lane and role — `SAFE_LANE`/`MID_LANE`/`OFF_LANE`
+   * and `CORE`/`LIGHT_SUPPORT`/`HARD_SUPPORT`. The query has fetched both
+   * since 2026-07-29; they were dropped here, which is why they never reached
+   * a detector.
+   *
+   * They matter because they survive where `position` does not. Measured
+   * 2026-08-06: on the founder's corpus `position` fills 82.8% of player-slots
+   * and these fill 86.1%, and on the PUBLIC rank-band cohorts the gap is the
+   * whole story — `position` fills 1% while these fill 89.5%.
+   */
+  lane: z.string().nullish(),
+  role: z.string().nullish(),
   kills: z.number(),
   deaths: z.number(),
   assists: z.number(),

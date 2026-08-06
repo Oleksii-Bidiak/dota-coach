@@ -1,6 +1,13 @@
 # Spec: Bracket benchmarks for parser-only metrics — the duel becomes a comparison
 
-- **Status:** draft (2026-08-06)
+- **Status:** implemented 2026-08-06. **Read the result before the design:
+  the coaching-rate did NOT move — 381/1606 (23.7%), the same number
+  SPEC-0039 left** — and the duel now fires on **4** of the founder's 149
+  parsed reports where the constants fired on 8. This wave bought
+  patch-resilience and bracket coverage, not reach: the trigger is now
+  grounded in 2,464 duels across four bracket pairs instead of a hardcoded
+  −6, and p10 is stricter than that constant was. Anyone reading this spec
+  for "what did it gain" should read that sentence and not the tables.
 - **Owner:** Oleksii
 - **Related:** **ADR-0017** (our own corpus becomes a benchmark source — the
   decision this spec implements), SPEC-0039 (the duel this re-bases),
@@ -62,6 +69,39 @@ of leaving them is one OpenDota salt call each per run (~91 against a
 3000/day cap) — small, visible, and preferable to a guess. Revisit if the
 same 403 is still there after the next window rolls, which would make it a
 property of the region rather than of the moment.
+
+## The premise broke, and what replaced it (2026-08-06)
+
+The 521 public replays were acquired — and produced **almost no duels**. STRATZ
+resolves `position` for **1%** of public-cohort player-slots against 82.8% of
+the founder's, so `laneOpponentOf` could not pair anybody: 448 parsed matches
+yielded 686 duels, of which 658 were already the founder's own 149.
+
+The data was there under different fields the query has fetched since
+2026-07-29 and the zod schema silently dropped: `lane` (SAFE/MID/OFF) and
+`role` (CORE/…) fill **89.5%** of public slots and **86.1%** of the founder's,
+against `position`'s 82.8%.
+
+**Founder decision (2026-08-06): adopt the vendor lane everywhere**, with the
+role-derived one as fallback — reversing SPEC-0029's deliberate deferral of
+exactly this field. What made it safe rather than a gamble is the agreement
+measurement: where both exist they agree on **99.8% of 4,970 player-slots**,
+so the change moves almost nothing that already worked. It lives behind one
+seam, `laneOf` / `isLaneCore`, because SPEC-0029's reason for the deferral —
+two rules silently disagreeing about who was in which lane — is still right.
+
+Result: **504 parsed matches, 2,464 core duels, all four bracket pairs
+admitted** (868 / 702 / 586 / 308) against 686 duels and two pairs before.
+
+### Two findings that change how the result should be read
+
+- **The gap distribution does not vary by bracket at all** — p10 −7, p25 −4,
+  p50 0 in every one of the four pairs. So the bracket comparison buys
+  patch-resilience, which is what the rule asked for, and **not**
+  rank-discrimination. Only the deny half varies, and mildly (median 16.7% at
+  Herald+Guardian against 20.0% elsewhere).
+- **The trigger got tighter, not wider.** p10 fires on **19.9%** of the 2,464
+  judged duels against **35.3%** at p25 and 22.2% for the old constants.
 
 ## Scope
 

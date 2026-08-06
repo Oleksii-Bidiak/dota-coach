@@ -503,10 +503,16 @@ describe("the lesson gate, which this copy failed once", () => {
   });
 });
 
+/**
+ * A bracket STRICTER than the constants on both halves, chosen so each test
+ * below distinguishes the two references instead of agreeing with both: a duel
+ * at gap −4 clears the constant's −6 bar and fails this bracket's p10 of −3.
+ */
 const BENCH: DuelBenchmark = {
-  gapP10: -6,
-  gapP25: -3,
+  gapP10: -3,
+  gapP25: -1,
   gapP50: 0,
+  denyRateP10: 0.05,
   denyRateP25: 0.1,
   denyRateP50: 0.2,
   sampleSize: 374,
@@ -550,7 +556,7 @@ const withBench = (
 
 describe("the bracket reference (SPEC-0040)", () => {
   it("judges against the bracket when one exists, and says which", () => {
-    // gap −4: inside the constant's −6 bar, BELOW this bracket's p25 of −3.
+    // gap −4: inside the constant's −6 bar, BELOW this bracket's p10 of −3.
     const duel = withBench({ mine: 6, theirs: 10, denies: 8 }, BENCH);
     expect(duel?.gap).toBe(-4);
     expect(duel?.lostOnLastHits).toBe(true);

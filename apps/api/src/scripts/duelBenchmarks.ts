@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import {
-  assignedLane,
+  isLaneCore,
+  laneOf,
   bracketPairKey,
   bracketPairLabel,
   DUEL_MIN_SAMPLE,
@@ -13,7 +14,6 @@ import {
   type LaneCreepDuel,
   type Match,
   type PlayerPerformance,
-  type Role,
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
 import { eq } from "drizzle-orm";
@@ -55,14 +55,23 @@ if (env.DATABASE_URL === undefined) {
   process.exit(1);
 }
 
-const CORE_LANE_ROLES: readonly Role[] = ["pos1", "pos2", "pos3"];
-
-/** Duels of one bracket pair, before they become percentiles. */
+/** Duels of one bracket pair, before they become percentiles.
+ *
+ * Kept as whole duels rather than two parallel arrays, because the trigger
+ * sweep below has to ask "did THIS duel fire" — which needs the gap and the
+ * deny rate of the same duel, not two independent distributions. */
 interface PairSamples {
-  gaps: number[];
-  denyRates: number[];
+  duels: { gap: number; denyRate?: number }[];
   matches: Set<number>;
 }
+
+const gapsOf = (s: PairSamples): number[] =>
+  s.duels.map((d) => d.gap).sort((a, b) => a - b);
+const denyRatesOf = (s: PairSamples): number[] =>
+  s.duels
+    .map((d) => d.denyRate)
+    .filter((r): r is number => r !== undefined)
+    .sort((a, b) => a - b);
 
 function percentile(sorted: readonly number[], p: number): number {
   const index = Math.min(
@@ -82,15 +91,13 @@ function laneOpponentOf(
   player: PlayerPerformance,
   match: Match,
 ): PlayerPerformance | undefined {
-  if (player.role === undefined) return undefined;
-  const lane = assignedLane(player.role, player.isRadiant);
+  const lane = laneOf(player);
   if (lane === undefined) return undefined;
   const candidates = match.players.filter(
     (other) =>
       other.isRadiant !== player.isRadiant &&
-      other.role !== undefined &&
-      CORE_LANE_ROLES.includes(other.role) &&
-      assignedLane(other.role, other.isRadiant) === lane,
+      isLaneCore(other) &&
+      laneOf(other) === lane,
   );
   return candidates.length === 1 ? candidates[0] : undefined;
 }
@@ -136,10 +143,8 @@ try {
     const pair = bracketPairKey(match.bracket);
 
     for (const player of match.players) {
-      if (player.role === undefined || !CORE_LANE_ROLES.includes(player.role)) {
-        continue;
-      }
-      const lane = assignedLane(player.role, player.isRadiant);
+      if (!isLaneCore(player)) continue;
+      const lane = laneOf(player);
       const opponent = laneOpponentOf(player, match);
       if (lane === undefined || opponent === undefined) continue;
       const duel: LaneCreepDuel | undefined = findLaneCreepDuel({
@@ -152,12 +157,13 @@ try {
       if (duel === undefined) continue;
       duels += 1;
       const samples = byPair.get(pair) ?? {
-        gaps: [],
-        denyRates: [],
+        duels: [],
         matches: new Set<number>(),
       };
-      samples.gaps.push(duel.gap);
-      if (duel.denyRate !== undefined) samples.denyRates.push(duel.denyRate);
+      samples.duels.push({
+        gap: duel.gap,
+        ...(duel.denyRate === undefined ? {} : { denyRate: duel.denyRate }),
+      });
       samples.matches.add(Number(row.matchId));
       byPair.set(pair, samples);
     }
@@ -181,8 +187,8 @@ try {
   for (const [pair, samples] of [...byPair].sort((a, b) =>
     a[0].localeCompare(b[0]),
   )) {
-    const gaps = [...samples.gaps].sort((a, b) => a - b);
-    const denies = [...samples.denyRates].sort((a, b) => a - b);
+    const gaps = gapsOf(samples);
+    const denies = denyRatesOf(samples);
     console.log(
       `| ${bracketPairLabel(pair)} | ${gaps.length} | ${samples.matches.size} | ` +
         `${percentile(gaps, 10)} | ${percentile(gaps, 25)} | ${percentile(gaps, 50)} | ` +
@@ -205,7 +211,7 @@ try {
       `Below it and therefore ABSENT from the shipped table (the detector ` +
         `falls back to the SPEC-0039 constants for these): ` +
         thin
-          .map(([pair, s]) => `${bracketPairLabel(pair)} (${s.gaps.length})`)
+          .map(([pair, s]) => `${bracketPairLabel(pair)} (${s.duels.length})`)
           .join(", ") +
         ".",
     );
@@ -214,6 +220,54 @@ try {
     `\nThe median gap is ~0 by construction — the duel is zero-sum within a ` +
       `match, so both sides of every pair are in this pool. That is why the ` +
       `trigger reads a PERCENTILE and not a distance from the median.\n`,
+  );
+
+  // Which percentile the trigger should read. That the bar now comes from the
+  // corpus does not exempt the CHOICE of bar — it is a category-3 decision
+  // like any other, so both candidates are printed with their fire rates next
+  // to what the SPEC-0039 constants produce. Swept here rather than in
+  // `probe:lane-duel` because this script already builds the duels the SHIPPED
+  // rule builds; the probe's population predates the vendor-lane switch and
+  // its tables are the SPEC-0039 record.
+  console.log("## Which percentile the trigger reads\n");
+  console.log(
+    "| percentile | judged | fires | rate | gap-only | deny-only | both |",
+  );
+  console.log("| ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+  for (const which of ["p10", "p25"] as const) {
+    let judged = 0;
+    let gapOnly = 0;
+    let denyOnly = 0;
+    let both = 0;
+    for (const [, samples] of admitted) {
+      const gaps = gapsOf(samples);
+      const denies = denyRatesOf(samples);
+      const gapBar = percentile(gaps, which === "p10" ? 10 : 25);
+      const denyBar =
+        denies.length === 0
+          ? undefined
+          : percentile(denies, which === "p10" ? 10 : 25);
+      for (const duel of samples.duels) {
+        judged += 1;
+        const gapHit = duel.gap <= gapBar;
+        const denyHit =
+          denyBar !== undefined &&
+          duel.denyRate !== undefined &&
+          duel.denyRate <= denyBar;
+        if (gapHit && denyHit) both += 1;
+        else if (gapHit) gapOnly += 1;
+        else if (denyHit) denyOnly += 1;
+      }
+    }
+    const fires = gapOnly + denyOnly + both;
+    console.log(
+      `| ${which} | ${judged} | ${fires} | ${((100 * fires) / Math.max(judged, 1)).toFixed(1)}% | ` +
+        `${gapOnly} | ${denyOnly} | ${both} |`,
+    );
+  }
+  console.log(
+    `\nThe SPEC-0039 constants fire on 22.2% of judged core duels, measured ` +
+      `over the founder's corpus alone.\n`,
   );
 
   if (write) {
@@ -235,13 +289,14 @@ function render(
 ): string {
   const rows = admitted
     .map(([pair, samples]) => {
-      const gaps = [...samples.gaps].sort((a, b) => a - b);
-      const denies = [...samples.denyRates].sort((a, b) => a - b);
+      const gaps = gapsOf(samples);
+      const denies = denyRatesOf(samples);
       return (
         `  ["${pair}", {\n` +
         `    gapP10: ${percentile(gaps, 10)},\n` +
         `    gapP25: ${percentile(gaps, 25)},\n` +
         `    gapP50: ${percentile(gaps, 50)},\n` +
+        `    denyRateP10: ${denies.length === 0 ? "undefined" : percentile(denies, 10).toFixed(4)},\n` +
         `    denyRateP25: ${denies.length === 0 ? "undefined" : percentile(denies, 25).toFixed(4)},\n` +
         `    denyRateP50: ${denies.length === 0 ? "undefined" : percentile(denies, 50).toFixed(4)},\n` +
         `    sampleSize: ${gaps.length},\n` +
@@ -267,6 +322,7 @@ export interface DuelBenchmark {
   gapP25: number;
   gapP50: number;
   /** Absent when too few duels in this pair reached the deny-chance minimum. */
+  denyRateP10?: number;
   denyRateP25?: number;
   denyRateP50?: number;
   /** Duels behind these numbers — shipped, because a comparison without its

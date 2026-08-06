@@ -238,10 +238,20 @@ export function findLaneCreepDuel(
   // as one. A fallback ladder is «category 3 in disguise»
   // (`.claude/rules/analysis-quality.md`), so it keeps its own calibration
   // above rather than passing for a neutral default.
+  //
+  // **p10, and the choice was swept like any other threshold** (SPEC-0040,
+  // `pnpm duel:benchmarks` over 483 parsed matches and 2,432 judged core
+  // duels): p10 fires on **19.6%**, p25 on **35.3%** — more than a third of
+  // all core laners, the same objection that rejected the looser constants.
+  // 19.6% also sits just under the 22.2% the constants produce, so adopting a
+  // bracket reference tightened the finding slightly rather than loosening it.
+  //
+  // Both halves read the SAME percentile on purpose: a rule that said "p10 on
+  // last hits, p25 on denies" would be two calibrations wearing one name.
   const bench = input.benchmark;
-  const gapBar = bench === undefined ? DUEL_LOST_GAP : bench.gapP25;
+  const gapBar = bench === undefined ? DUEL_LOST_GAP : bench.gapP10;
   const denyBar =
-    bench?.denyRateP25 === undefined ? DUEL_LOST_DENY_RATE : bench.denyRateP25;
+    bench?.denyRateP10 === undefined ? DUEL_LOST_DENY_RATE : bench.denyRateP10;
 
   return {
     contested,

@@ -71,6 +71,54 @@ export function assignedLane(
 }
 
 /**
+ * The lane a player was actually in, preferring the vendor's OBSERVED field
+ * and falling back to the role-derived one (SPEC-0040, founder decision
+ * 2026-08-06).
+ *
+ * This reverses SPEC-0029's deliberate deferral of the vendor `lane` field —
+ * it kept `assignedLane` the single source so two rules could not silently
+ * disagree about who was in which lane. That reason still stands, which is why
+ * this function exists: it is the ONE seam, and nobody reads `player.lane`
+ * directly.
+ *
+ * What changed is the measurement. `position`, which `assignedLane` needs,
+ * fills 82.8% of the founder's player-slots and **1%** of the public rank-band
+ * cohorts' — so a bracket benchmark built on it can only ever describe the
+ * founder's own brackets. The vendor's lane fills 86.1% and **89.5%**. And
+ * where both exist they agree on **99.8% of 4,970 slots**, so adopting it
+ * moves almost nothing that already worked while unlocking everything that
+ * did not.
+ */
+export function laneOf(
+  player: Pick<PlayerPerformance, "lane" | "role" | "isRadiant">,
+): "top" | "mid" | "bottom" | undefined {
+  switch (player.lane) {
+    case "mid":
+      return "mid";
+    case "safe":
+      return player.isRadiant ? "bottom" : "top";
+    case "off":
+      return player.isRadiant ? "top" : "bottom";
+    default:
+      return assignedLane(player.role, player.isRadiant);
+  }
+}
+
+/**
+ * Whether this player held a lane as a CORE — the only question lane pairing
+ * asks. Prefers the vendor's coarse role for the same reason `laneOf` prefers
+ * its lane: it survives where `position` does not.
+ */
+export function isLaneCore(
+  player: Pick<PlayerPerformance, "laneRole" | "role">,
+): boolean {
+  if (player.laneRole !== undefined) return player.laneRole === "core";
+  return (
+    player.role === "pos1" || player.role === "pos2" || player.role === "pos3"
+  );
+}
+
+/**
  * The roles the §1 rule accepts as rotators. pos4 qualifies per spec only when
  * the data marks them roaming — match payloads carry no roaming marker, so pos4
  * never qualifies for now.
