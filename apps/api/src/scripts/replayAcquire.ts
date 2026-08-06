@@ -29,6 +29,7 @@ import {
 } from "../corpus/replayPlan";
 import { createPostgresReplayStore } from "../corpus/postgresReplayStore";
 import { createDb } from "../db";
+import { corpusLabels } from "../db/schema";
 import { loadEnv, loadEnvFiles, vendorCaps } from "../env";
 import { createPostgresEntitlementStore } from "../entitlements/postgresEntitlementStore";
 
@@ -36,7 +37,20 @@ import { createPostgresEntitlementStore } from "../entitlements/postgresEntitlem
  * ```
  * pnpm replay:acquire -- --entitled --dry-run
  * pnpm replay:acquire -- --account <steam32> --dry-run
+ * pnpm replay:acquire -- --cohort public:DIVINE --dry-run
  * ```
+ *
+ * **`--entitled` covers only SUBSCRIBED accounts** (SPEC-0036) plus the
+ * high-MMR etalon. With an empty `capture_entitlements` table it is a no-op —
+ * measured 2026-08-06, when the founder's own corpus had been acquired with
+ * `--account` all along. Do not read a zero-queue `--entitled` run as "the
+ * corpus is covered".
+ *
+ * `--cohort` reaches the cohorts neither of the other two can: the public
+ * rank-band samples `corpus:ingest --public` creates. Those are other
+ * people's finished matches, which is the same read-only post-match activity
+ * as our own (fair play green), and they are what makes a bracket comparison
+ * possible instead of a hardcoded threshold.
  *
  * Operator CLI (SPEC-0037 §A) — **never an endpoint**, and that is a fair-play
  * boundary rather than a layering preference: a request-path download would be
@@ -57,6 +71,7 @@ const { values } = parseArgs({
   options: {
     account: { type: "string" },
     entitled: { type: "boolean" },
+    cohort: { type: "string" },
     "max-matches": { type: "string" },
     "dry-run": { type: "boolean" },
   },
@@ -72,11 +87,15 @@ const fail = (message: string): never => {
 };
 
 const isEntitledRun = values.entitled === true;
-const modes = [values.account !== undefined, isEntitledRun].filter(
-  Boolean,
-).length;
+const modes = [
+  values.account !== undefined,
+  isEntitledRun,
+  values.cohort !== undefined,
+].filter(Boolean).length;
 if (modes !== 1) {
-  fail("Pick exactly one mode: --account <steam32> | --entitled");
+  fail(
+    "Pick exactly one mode: --account <steam32> | --entitled | --cohort <name>",
+  );
 }
 
 const steamAccountId = Number(values.account);
@@ -108,6 +127,29 @@ if (env.DATABASE_URL === undefined) {
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const db = createDb(env.DATABASE_URL!);
+
+/**
+ * Rejects a cohort the corpus has never labelled, and NAMES the ones it has.
+ *
+ * A typo would otherwise plan zero matches and print a perfectly calm report
+ * — the one failure mode this CLI cannot afford, because "0 queued" is also
+ * what a fully-acquired cohort prints, and the operator has no way to tell
+ * the two apart.
+ */
+async function requireKnownCohort(cohort: string): Promise<string> {
+  const known = (
+    await db.selectDistinct({ cohort: corpusLabels.cohort }).from(corpusLabels)
+  )
+    .map((row) => row.cohort)
+    .sort();
+  if (!known.includes(cohort)) {
+    fail(
+      `Unknown cohort "${cohort}". The corpus has: ${known.join(", ")}\n` +
+        `(A cohort is created by \`pnpm corpus:ingest\`, never by this command.)`,
+    );
+  }
+  return cohort;
+}
 try {
   const usage = assessDataBudget(
     env.DOTACOACH_DATA_BUDGET_GB * GIGABYTE,
@@ -119,7 +161,9 @@ try {
         await createPostgresEntitlementStore(db).list(),
         Date.now(),
       )
-    : [accountCohort(steamAccountId)];
+    : values.cohort === undefined
+      ? [accountCohort(steamAccountId)]
+      : [await requireKnownCohort(values.cohort)];
   const replays = createPostgresReplayStore(db);
 
   if (dryRun) {

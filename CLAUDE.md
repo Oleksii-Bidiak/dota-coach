@@ -100,12 +100,17 @@ pnpm playback:capture -- --account <steam32> | --high-mmr [--max-calls N] [--dry
                           # account in drain order, etalon last; oldest matches
                           # first, because those are the ones a stopped run
                           # loses forever
-pnpm replay:acquire -- --entitled | --account <steam32> [--max-matches N]
+pnpm replay:acquire -- --account <steam32> | --cohort <name> | --entitled
                           # replay acquisition (SPEC-0037) — operator CLI,
                           # never a route (grep-pinned). Run WEEKLY: replays
                           # die in <57 days and cannot be re-requested. Run it
                           # TWICE — the salt queue is 2-5 min. --dry-run plans
-                          # with 0 vendor calls
+                          # with 0 vendor calls. ⚠ --entitled reads the
+                          # SUBSCRIPTIONS table, which is empty — it is a no-op
+                          # today and its "0 queued" is indistinguishable from
+                          # a covered cohort (measured 2026-08-06). --cohort
+                          # reaches the public rank-band samples, which is what
+                          # a bracket comparison needs
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —
