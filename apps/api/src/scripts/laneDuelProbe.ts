@@ -2,6 +2,9 @@ import { parseArgs } from "node:util";
 
 import {
   assignedLane,
+  bracketPairKey,
+  DUEL_BENCHMARKS as BENCHMARKS,
+  type Bracket,
   lastKnownAt,
   LANING_END_SECONDS,
   regionAt,
@@ -146,6 +149,8 @@ interface Duel {
   lane: Lane;
   role: Role;
   steamAccountId: number;
+  /** The match's own bracket pair, for the SPEC-0040 percentile sweep. */
+  pair?: Bracket;
   events: DuelEvent[];
   /** viewer − opponent total last hits at 10:00, for the banality check.
    * Absent when either side's vendor series could not be reconciled. */
@@ -271,6 +276,9 @@ try {
         lane,
         role: player.role,
         steamAccountId: player.steamAccountId,
+        ...(match.bracket === undefined
+          ? {}
+          : { pair: bracketPairKey(match.bracket) }),
         events,
         ...(player.lastHitsAtTen === undefined ||
         opponent.lastHitsAtTen === undefined
@@ -756,6 +764,66 @@ try {
       `construction — a single account below it is winning its own ranged ` +
       `creeps more often than losing them. That is a fact about the player, ` +
       `not a defect in the detector.\n`,
+  );
+
+  // ---- Table 13: which PERCENTILE the bracket trigger reads ---------------
+  //
+  // SPEC-0040 replaces the constants with "below your bracket's pNN". Which NN
+  // is a category-3 choice like any other, so it is swept and its fire rate
+  // stated next to the rejected one — the fact that the bar now comes from the
+  // corpus does not exempt the choice of bar.
+  console.log("## 13. The bracket trigger — which percentile\n");
+  console.log(
+    `Only duels whose bracket pair is in the shipped table can be judged this ` +
+      `way; the rest fall back to the constants and are excluded from the ` +
+      `denominator here.\n`,
+  );
+  console.log(
+    "| percentile | judged | fires | rate | gap-only | deny-only | both |",
+  );
+  console.log("| ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+  for (const which of ["p10", "p25"] as const) {
+    let judged = 0;
+    let gapOnly = 0;
+    let denyOnly = 0;
+    let both = 0;
+    for (const duel of coreDuels) {
+      const bench =
+        duel.pair === undefined ? undefined : BENCHMARKS.get(duel.pair);
+      if (bench === undefined) continue;
+      const inLane = duel.events.filter((e) => e.inLane && !e.byOwnedUnit);
+      const lastHits = inLane.filter((e) => !e.isDeny);
+      if (lastHits.length < 12) continue;
+      judged += 1;
+      const mineLh = lastHits.filter((e) => e.byViewer).length;
+      const gap = mineLh - (lastHits.length - mineLh);
+      const own = inLane.filter(
+        (e) => (e.isDeny && e.byViewer) || (!e.isDeny && !e.byViewer),
+      );
+      const gapBar = which === "p10" ? bench.gapP10 : bench.gapP25;
+      // Only the GAP percentile is swept: the table stores one deny
+      // percentile below the median (p25), so there is no second candidate to
+      // compare against and pretending otherwise would print the same column
+      // twice.
+      const denyBar = bench.denyRateP25;
+      const gapHit = gap <= gapBar;
+      const denyHit =
+        denyBar !== undefined &&
+        own.length >= 8 &&
+        own.filter((e) => e.isDeny).length / own.length <= denyBar;
+      if (gapHit && denyHit) both += 1;
+      else if (gapHit) gapOnly += 1;
+      else if (denyHit) denyOnly += 1;
+    }
+    const fires = gapOnly + denyOnly + both;
+    console.log(
+      `| ${which} | ${judged} | ${fires} | ${pct(fires, judged)} | ` +
+        `${gapOnly} | ${denyOnly} | ${both} |`,
+    );
+  }
+  console.log(
+    `\nFor comparison, the SPEC-0039 constants fire on 22.2% of judged core ` +
+      `duels corpus-wide.\n`,
   );
 
   if (verbose) {
