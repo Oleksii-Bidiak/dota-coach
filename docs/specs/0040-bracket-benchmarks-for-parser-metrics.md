@@ -42,6 +42,27 @@ was a documented weekly duty that did nothing, and a single CDN connect timeout
 killed a four-hour run because `TypeError: fetch failed` travelled through
 `stopOrThrow`.
 
+## What the acquisition measured (2026-08-06) — region 2 is not downloadable
+
+The first public-cohort run found a class of matches our URL scheme cannot
+fetch, and the finding is clean enough to state as a fact rather than a
+suspicion: **43 of 43 failures were region 2**, with 403 (31) and 418 (7)
+from the CDN, while every other region downloaded normally alongside them —
+79 China, 54, 26, 10, 3, 2, 1, 1. The first five samples suggested a
+throttle; the larger sample refuted that, because a throttle would not sort
+itself by region.
+
+Region 2 is **91 of the 521** public-cohort matches (17.5%), so the usable
+sample is **~430** — comfortably above what four bracket pairs need.
+
+**Those 91 are NOT retired.** `.claude/rules` and SPEC-0037 hold 502 as the
+only status measured to be permanent, and retiring a match on an unmeasured
+one would throw away replays that may simply need a different host. The cost
+of leaving them is one OpenDota salt call each per run (~91 against a
+3000/day cap) — small, visible, and preferable to a guess. Revisit if the
+same 403 is still there after the next window rolls, which would make it a
+property of the region rather than of the moment.
+
 ## Scope
 
 - In scope: a generated per-bracket-pair table of the duel's distribution; the
