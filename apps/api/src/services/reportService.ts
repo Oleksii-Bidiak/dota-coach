@@ -17,6 +17,7 @@ import {
   type Match,
   type MatchPlayback,
   type NarrativeRequest,
+  type ParsedReplay,
   type Report,
   type Role,
 } from "@dotacoach/core";
@@ -27,6 +28,10 @@ import {
   mapStratzPlayback,
 } from "@dotacoach/dota-client";
 
+import {
+  readDerivedCreepDeaths,
+  readDerivedPlayback,
+} from "../corpus/readDerivedPlayback";
 import type { ReportDeps } from "./deps";
 import { trackLatestFocus } from "./progressService";
 
@@ -183,6 +188,7 @@ export async function generateReport(
     warn: deps.warn,
     locale: options.locale,
     playback: await loadPlayback(deps, matchId),
+    parsedReplay: await loadParsedReplay(deps, match),
     playerStory: options.playerStory,
   });
 
@@ -270,6 +276,13 @@ export interface ComposeReportInput {
    */
   playback?: MatchPlayback;
   /**
+   * Our own parse of the replay (SPEC-0039), read from
+   * `match_replay_derived` only — never parsed here. Absent (the eval
+   * harness, every match without a replay) ⇒ the report is byte-identical to
+   * the pre-parser pipeline.
+   */
+  parsedReplay?: ParsedReplay;
+  /**
    * The player's story (SPEC-0018): presentation context only. The analyzer
    * and the narrator never see it — it is attached AFTER the narrative is
    * resolved (acknowledgment + `report.playerStory`). Absent ⇒
@@ -328,6 +341,7 @@ export async function composeReport(
     higherBenchmark,
     locale,
     playback: input.playback,
+    parsedReplay: input.parsedReplay,
   });
   // «Урок або мовчання» in production (SPEC-0003, founder decision
   // 2026-07-12): a gate violation is a code bug — degrade the insight to a
@@ -406,6 +420,43 @@ async function loadPlayback(
   } catch (error) {
     deps.warn?.(
       `playback unavailable for match ${matchId} (${(error as Error).message}) — report ships without tier-3 findings`,
+    );
+    return undefined;
+  }
+}
+
+/**
+ * Our own parse of this replay (SPEC-0039), for the streams no vendor
+ * carries — denies, and the unit Valve's own combat log names.
+ *
+ * Same best-effort contract as `loadPlayback` and for the same reason: no
+ * row, no store, or an unreadable payload all mean `undefined`, the report
+ * then ships without the duel finding, never fails, and spends no vendor
+ * call. A row whose parse WITHHELD the creep stream
+ * (`creepDeathsUnavailable`) reads as absent here — which is exactly true:
+ * this source does not carry it for that match.
+ *
+ * Deliberately NOT wired into `loadPlayback`: which source wins where a match
+ * has both is an ADR-sized question worth 23 matches, and pointing a
+ * production path at `mapReplayDerived` would walk into the fabricated-zeros
+ * hazard `replayDerived.ts` documents for `findSpaceCreationRuns`. The parse
+ * enters as its own input instead.
+ */
+async function loadParsedReplay(
+  deps: ReportDeps,
+  match: Match,
+): Promise<ParsedReplay | undefined> {
+  if (deps.replays === undefined) return undefined;
+  try {
+    const raw = await deps.replays.getDerived(match.matchId);
+    if (raw === undefined) return undefined;
+    const creepDeaths = readDerivedCreepDeaths(raw, match.matchId);
+    if (creepDeaths === undefined) return undefined;
+    return { creepDeaths, playback: readDerivedPlayback(raw, match) };
+  } catch (error) {
+    deps.warn?.(
+      `parsed replay unavailable for match ${match.matchId} ` +
+        `(${(error as Error).message}) — report ships without it`,
     );
     return undefined;
   }

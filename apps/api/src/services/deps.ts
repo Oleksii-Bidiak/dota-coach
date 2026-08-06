@@ -3,6 +3,7 @@ import type { DotaClient } from "@dotacoach/dota-client";
 
 import type { VendorCache } from "../cache/vendorCache";
 import type { PlaybackStore } from "../corpus/playbackStore";
+import type { DerivedReplayReader } from "../corpus/derivedReplayReader";
 import type { FocusStore } from "../focuses/focusStore";
 import type { ReportStore } from "../reports/reportStore";
 
@@ -25,6 +26,13 @@ export interface ReportDeps {
    * a missing row silences the tier-3 detectors, it never triggers a fetch.
    */
   playback?: PlaybackStore;
+  /**
+   * Our own parse of the replay (SPEC-0037, consumed by SPEC-0039). READ-ONLY
+   * by construction: the type is narrowed to the single getter, so nothing on
+   * a request path can start a parse, write a derived row, or touch the
+   * attempt table — acquisition is an operator CLI and stays one.
+   */
+  replays?: DerivedReplayReader;
   /** For degradation warnings; fastify's request.log fits. */
   warn?: (message: string) => void;
 }

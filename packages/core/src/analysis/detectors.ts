@@ -16,6 +16,7 @@ import {
   type AttributedDeath,
 } from "./lessons/deathAttribution";
 import type { DeadMapDeath } from "./deadMapDeath";
+import type { LaneCreepDuel } from "./laneCreepDuel";
 import { formatMatchClock, phaseOf } from "./phases";
 import {
   ROTATION_DWELL_MIN_SECONDS,
@@ -27,11 +28,7 @@ import {
   SPACE_PUSHING_MIN_ENEMY_HALF_SHARE,
   type SpaceCreationRun,
 } from "./spaceCreation";
-import {
-  concatRendered,
-  refRenderer,
-  type Rendered,
-} from "./render";
+import { concatRendered, refRenderer, type Rendered } from "./render";
 import type { LessonSource } from "../domain/report";
 
 /**
@@ -146,6 +143,13 @@ export interface DetectorContext {
    * silences into the empty array — a strength needs no unknowable case).
    */
   spaceCreationRuns?: readonly SpaceCreationRun[];
+  /**
+   * The lane ranged-creep duel (SPEC-0039), resolved by the analyzer from our
+   * own parse. Absent when there is no parse, when the viewer is not a core,
+   * when the lane opponent is ambiguous, or when the lane was too short to
+   * judge — all four are «this cannot be answered», never «it was fine».
+   */
+  laneCreepDuel?: LaneCreepDuel;
 }
 
 /**
@@ -553,6 +557,8 @@ export const farmFlatline: Detector = (player, ctx) => {
   };
 };
 
+export const LANE_CS_DIFF_INSIGHT_ID = "laning.lane-cs-diff";
+
 /** Below this a lane difference is noise; both directions use the same bar. */
 const MIN_LANE_CS_GAP = 15;
 const MAJOR_LANE_CS_GAP = 30;
@@ -585,7 +591,7 @@ export const laneCsDiff: Detector = (player, ctx) => {
   return {
     insight: insightWith(
       {
-        id: "laning.lane-cs-diff",
+        id: LANE_CS_DIFF_INSIGHT_ID,
         phase: "laning",
         severity,
         kind: "observation",
@@ -1209,6 +1215,114 @@ export const rotations: Detector = (_player, ctx) => {
 };
 
 /** All detectors, in report priority order (earlier ⇒ preferred when trimming). */
+export const LANE_CREEP_DUEL_INSIGHT_ID = "laning.ranged-creep-duel";
+
+/** Evidence lists at most this many of the opponent's ranged last hits. */
+export const LANE_DUEL_MAX_TIMESTAMPS = 4;
+
+/**
+ * The lane ranged-creep duel (SPEC-0039) — the first finding fed by our own
+ * replay parser instead of a vendor.
+ *
+ * `coaching` is licensed by a mechanism that is fully in the data: of the
+ * ranged creeps the lane opponent took, we know how many the player was
+ * STANDING in that lane for. That splits «you were not there» from «you were
+ * there and did not take it», which is the difference between a positioning
+ * lesson and a mechanical one — and neither is «farm better».
+ *
+ * When no such event can be placed (`located === 0`) the mechanism is
+ * missing, so the insight degrades to a fact-only `observation` rather than
+ * prescribing without a why («урок або мовчання»).
+ *
+ * Severity: `major` when BOTH halves were lost — measured over the corpus
+ * that is 6.7% of judged core duels, against 22.2% for either half, so the
+ * stronger slot stays rare enough to mean something.
+ */
+export const laneCreepDuel: Detector = (player, ctx) => {
+  const duel = ctx.laneCreepDuel;
+  if (duel === undefined) return undefined;
+  if (!duel.lostOnLastHits && !duel.lostOnDenies) return undefined;
+  const opponent = ctx.laneOpponent;
+  if (opponent === undefined) return undefined;
+  const r = refRenderer("detector", ctx.locale ?? "en");
+
+  const evidence = r(
+    "laneDuelEvidence",
+    duel.contested,
+    duel.viewerLastHits,
+    duel.opponentLastHits,
+    heroName(opponent.heroId),
+    duel.denyChances,
+    duel.viewerDenies,
+  );
+  const both = duel.lostOnLastHits && duel.lostOnDenies;
+  const meta = {
+    id: LANE_CREEP_DUEL_INSIGHT_ID,
+    phase: "laning" as const,
+    severity: (both ? "major" : "minor") as CoachInsight["severity"],
+    timestamps: duel.opponentTimes.slice(0, LANE_DUEL_MAX_TIMESTAMPS),
+  };
+
+  // No placeable event ⇒ no mechanism ⇒ no prescription. The counts are still
+  // true and still worth stating, so this reports them and stops.
+  if (duel.located === 0) {
+    return {
+      insight: insightWith(
+        { ...meta, kind: "observation" },
+        r("laneDuelTitle", both),
+        evidence,
+      ),
+    };
+  }
+
+  return {
+    insight: insightWith(
+      { ...meta, kind: "coaching" },
+      r("laneDuelTitle", both),
+      evidence,
+      {
+        why: r("laneDuelWhy", duel.stoodThere, duel.located),
+        action: r(
+          "laneDuelAction",
+          duel.stoodThere * 2 >= duel.located,
+          duel.stoodThere,
+          duel.located - duel.stoodThere,
+          // Every ranged creep the opponent last-hit was one of the viewer's
+          // own that nobody denied — the same number under the name that says
+          // what it means. (`denyChances - viewerDenies` is algebraically
+          // identical and reads as if it were a third measurement.)
+          duel.opponentLastHits,
+        ),
+        source: "explicit-rule",
+      },
+    ),
+  };
+};
+
+/**
+ * One lane pair, one lesson.
+ *
+ * `laning.lane-cs-diff` (SPEC-0024 §B) compares the same two players over the
+ * same ten minutes and says strictly less: it is an `observation` about
+ * totals, while the duel names the contested creep, the denies and where the
+ * player stood. Measured, the two are not independent — the duel's last-hit
+ * gap tracks the cs@10 gap at r = 0.801 over 732 corpus core duels — so
+ * shipping both would spend two of the report's slots on one fact.
+ *
+ * The ahead case survives: the duel only ever fires on a loss, so a
+ * `strength` cs-diff is saying something the duel never says.
+ */
+export function dropRedundantLaneCsFinding(findings: Finding[]): Finding[] {
+  if (!findings.some((f) => f.insight.id === LANE_CREEP_DUEL_INSIGHT_ID)) {
+    return findings;
+  }
+  return findings.filter(
+    (f) =>
+      f.insight.id !== LANE_CS_DIFF_INSIGHT_ID ||
+      f.insight.severity === "strength",
+  );
+}
+
 export const DETECTORS: readonly Detector[] = [
   // First on purpose (founder decision 2026-08-01): order only matters when
   // the strength budget trims, and the positional strength must survive the
@@ -1219,6 +1333,7 @@ export const DETECTORS: readonly Detector[] = [
   laningDeaths,
   laningLastHits,
   laneCsDiff,
+  laneCreepDuel,
   farmSpeed,
   farmFlatline,
   deathsTotal,

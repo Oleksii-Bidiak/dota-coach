@@ -67,6 +67,34 @@ describe("the replay-acquisition boundary", () => {
     }
   });
 
+  it("is not re-opened by the read-only reader the report path uses", () => {
+    // SPEC-0039 needed a banked parse on a request path and the first attempt
+    // wired `ReplayStore` straight into `server.ts` — the types were happy and
+    // this pin is what caught it. The reader exists so the boundary did not
+    // have to move: it must stay a SELECT and nothing else, or the exemption
+    // it enjoys above becomes the hole.
+    const source = readFileSync(
+      resolve(process.cwd(), "src/corpus/derivedReplayReader.ts"),
+      "utf8",
+    );
+    for (const module of FORBIDDEN_IN_ROUTES) {
+      expect(`reader imports ${module}: ${source.includes(module)}`).toBe(
+        `reader imports ${module}: false`,
+      );
+    }
+    for (const writer of [
+      "putDerived",
+      "markAttempt",
+      "clearAttempt",
+      "insert",
+      "delete",
+    ]) {
+      expect(`reader can ${writer}: ${source.includes(writer)}`).toBe(
+        `reader can ${writer}: false`,
+      );
+    }
+  });
+
   it("reads route files at all — a pin over an empty list proves nothing", () => {
     // Without this, renaming the directory would turn both assertions above
     // into vacuous truths and the boundary would be unguarded and green.

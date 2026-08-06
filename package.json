@@ -35,6 +35,7 @@
     "probe:replay-retention": "pnpm --filter @dotacoach/api probe:replay-retention",
     "probe:replay-diff": "pnpm --filter @dotacoach/api probe:replay-diff",
     "probe:creep-join": "pnpm --filter @dotacoach/api probe:creep-join",
+    "probe:lane-duel": "pnpm --filter @dotacoach/api probe:lane-duel",
     "refetch:v2": "pnpm --filter @dotacoach/api refetch:v2",
     "mechanics:snapshot": "pnpm --filter @dotacoach/api mechanics:snapshot",
     "probe:valve-feed": "pnpm --filter @dotacoach/api probe:valve-feed",

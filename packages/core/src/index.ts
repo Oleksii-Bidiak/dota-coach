@@ -28,6 +28,7 @@ export * from "./analysis/period";
 export * from "./analysis/periodNull";
 export * from "./analysis/freezeFrames";
 export * from "./analysis/deadMapDeath";
+export * from "./analysis/laneCreepDuel";
 export * from "./analysis/regions";
 export * from "./analysis/rotationDeath";
 export * from "./analysis/spaceCreation";

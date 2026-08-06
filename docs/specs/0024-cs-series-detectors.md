@@ -163,6 +163,11 @@ fill a hole** (SPEC-0009 §B).
       `mid.farm-flatline` appears in `report.insights`.
 - [x] Given a pos1 with 30 cs@10 and a single enemy pos3 with 52, then
       `laning.lane-cs-diff` fires with both numbers in the evidence.
+      _[narrowed 2026-08-06 by SPEC-0039: the detector still fires, but on a
+      match WITH a parsed replay the report drops this insight when the lane
+      ranged-creep duel fired and this one is not a `strength`. The two
+      compare the same pair over the same minutes, and the duel's last-hit
+      half tracks this one at r = 0.801 — one lane pair, one lesson.]_
 - [x] Given two enemy cores assigned to the same lane, then it does **not** fire.
 - [x] Given either side missing `lastHitsAtTen`, then it does **not** fire.
 - [x] Both detectors pass `validateReportLessonGate` in **both locales**.

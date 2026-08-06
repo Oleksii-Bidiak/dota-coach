@@ -72,6 +72,44 @@ export interface DetectorMessages {
   laneCsDiffTitleBehind: string;
   /** Both numbers plus the opponent's hero — the reference is a real player. */
   laneCsDiffEvidence: (mine: number, theirs: number, hero: string) => string;
+  /**
+   * The lane ranged-creep duel (SPEC-0039), the first copy written on our own
+   * parse. Two obligations that are not stylistic:
+   *
+   * 1. **It must not restate cs@10.** The duel's last-hit half tracks the
+   *    cs@10 gap at r = 0.801, so the copy earns its place only by saying
+   *    what that line cannot — the contested denominator against a named
+   *    opponent, the denies, and where the player stood.
+   * 2. **No patch-volatile numbers in the prose** (SPEC-0016 §D): what a deny
+   *    costs the enemy and what a ranged creep pays are Valve's to move, and
+   *    prose cannot be re-derived the way a constant can. The copy names
+   *    behaviour and counts, never bounties.
+   */
+  laneDuelTitle: (lostBothHalves: boolean) => string;
+  laneDuelEvidence: (
+    contested: number,
+    mine: number,
+    theirs: number,
+    hero: string,
+    denyChances: number,
+    denies: number,
+  ) => string;
+  /** `stood` of `located` — the mechanism, never a share of the raw count:
+   * an event we could not place is unknown, not "you were away". */
+  laneDuelWhy: (stood: number, located: number) => string;
+  /**
+   * `stood`/`away` are threaded so the action carries a NUMBER — SPEC-0003
+   * rule 2 refuses a prescription without one, and the trigger-phrase registry
+   * is deliberately empty. That is the rule doing its job: the first draft of
+   * this copy read well, carried no digit, and was silently degraded to an
+   * observation on every report it fired for.
+   */
+  laneDuelAction: (
+    mostlyPresent: boolean,
+    stood: number,
+    away: number,
+    missedDenies: number,
+  ) => string;
   deathsTitleStrength: string;
   deathsTitleDeficit: string;
   /**
@@ -319,6 +357,28 @@ const en: DetectorMessages = {
   laneCsDiffTitleBehind: "You lost the lane on creeps",
   laneCsDiffEvidence: (mine, theirs, hero) =>
     `${mine} cs@10 against ${theirs} for ${hero}, your lane opponent.`,
+  laneDuelTitle: (lostBothHalves) =>
+    lostBothHalves
+      ? "The ranged creep went to your lane opponent"
+      : "You came second on the ranged creep",
+  laneDuelEvidence: (contested, mine, theirs, hero, denyChances, denies) =>
+    `Before 10:00 in your lane, ${contested} ranged creeps fell to the two of ` +
+    `you: ${mine} to you, ${theirs} to ${hero}. ` +
+    `Of your own side's ${denyChances} that a hero killed, you denied ${denies}.`,
+  laneDuelWhy: (stood, located) =>
+    stood === 0
+      ? `You were out of the lane for every one of the ${located} we could place you for.`
+      : `You were standing in that lane for ${stood} of the ${located} we could place you for` +
+        (stood === located
+          ? " — every one of them."
+          : `, and away for ${located - stood}.`),
+  laneDuelAction: (mostlyPresent, stood, away, missedDenies) =>
+    (mostlyPresent
+      ? `You were standing there for ${stood} of them, so it is the swing itself: the ranged creep dies later than the melee ones — decide before it is in range whether you take it or deny it`
+      : `You were away for ${away} of them: the ranged creep is the one you cannot pick up late, so be back in the lane before it drops`) +
+    (missedDenies > 0
+      ? ` — and ${missedDenies} of your own went to him uncontested, which is the same input as a last hit.`
+      : "."),
   deathsTitleStrength: "You gave the enemy very little",
   deathsTitleDeficit: "Deaths fed the enemy's tempo",
   deathsEvidence: (deaths, bench, bracket, clock, total) =>
@@ -545,6 +605,28 @@ const uk: DetectorMessages = {
   laneCsDiffTitleBehind: "Ти програв лінію по крипах",
   laneCsDiffEvidence: (mine, theirs, hero) =>
     `${mine} cs@10 проти ${theirs} у ${hero} — твого опонента по лінії.`,
+  laneDuelTitle: (lostBothHalves) =>
+    lostBothHalves
+      ? "Рейндж-кріп діставався опоненту лінії"
+      : "На рейндж-кріпі ти був другим",
+  laneDuelEvidence: (contested, mine, theirs, hero, denyChances, denies) =>
+    `До 10:00 у твоїй лінії ${contested} рейндж-кріпів дісталися вам двом: ` +
+    `${mine} тобі, ${theirs} — ${hero}. ` +
+    `Із ${denyChances} своїх, що їх убив герой, ти заденаїв ${denies}.`,
+  laneDuelWhy: (stood, located) =>
+    stood === 0
+      ? `Тебе не було в лінії на жодному з ${located}, де ми змогли тебе розмістити.`
+      : `Ти стояв у тій лінії на ${stood} із ${located}, де ми змогли тебе розмістити` +
+        (stood === located
+          ? " — на всіх до одного."
+          : `, і був відсутній на ${located - stood}.`),
+  laneDuelAction: (mostlyPresent, stood, away, missedDenies) =>
+    (mostlyPresent
+      ? `Ти стояв поруч на ${stood} із них, отже річ у самому розміні: рейндж-кріп помирає пізніше за мілі — вирішуй ДО того, як він у радіусі: добиваєш чи денаїш`
+      : `Тебе не було на ${away} із них: рейндж-кріпа не підбереш пізніше, тож повертайся в лінію до того, як він падає`) +
+    (missedDenies > 0
+      ? ` — а ще ${missedDenies} твоїх пішли до нього без бою, і це той самий клік, що й добив.`
+      : "."),
   deathsTitleStrength: "Ти віддав ворогу дуже мало",
   deathsTitleDeficit: "Смерті годували темп ворога",
   deathsEvidence: (deaths, bench, bracket, clock, total) =>

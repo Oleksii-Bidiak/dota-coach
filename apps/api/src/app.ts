@@ -32,6 +32,7 @@ import {
   createMemoryPlaybackStore,
   type PlaybackStore,
 } from "./corpus/playbackStore";
+import type { DerivedReplayReader } from "./corpus/derivedReplayReader";
 import {
   createMemoryEntitlementStore,
   type EntitlementStore,
@@ -86,6 +87,14 @@ export interface BuildAppOptions {
    * data, never an error.
    */
   playback?: PlaybackStore;
+  /**
+   * Our own parse of the replay (SPEC-0039). Narrowed to the single GETTER on
+   * purpose: a request path may read a banked parse and must never be able to
+   * start one, write a derived row, or touch the attempt table — acquisition
+   * is an operator CLI and stays one. Omit and reports simply carry no duel
+   * finding, exactly as they do for a match nobody parsed.
+   */
+  replays?: DerivedReplayReader;
   /** Closed-beta event log (SPEC-0008). Omit to skip event writes (no DB). */
   events?: EventStore;
   /**
@@ -184,6 +193,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       // The same store the freeze-frame route reads: reports gain tier-3
       // findings exactly where playback was captured (SPEC-0028).
       playback: options.playback,
+      // …and the duel finding exactly where the replay was parsed
+      // (SPEC-0039). Without this line the seam is unreachable from a real
+      // request and the detector only ever runs in the offline harness.
+      replays: options.replays,
     };
     registerPlayerRoutes(app, deps, requireSession);
     registerReportRoutes(app, deps, requireSession, events);

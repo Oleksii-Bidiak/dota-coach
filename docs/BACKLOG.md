@@ -532,6 +532,52 @@ startable only once the answers are recorded in SPEC-0034 as
       **Parallel downloads still do not help** — measured 2026-08-06 on the
       degraded link, 0.069 MB/s against 0.11 MB/s for one stream. Not retried.
 
+- [x] **SPEC-0039 — the first detector fed by the parser (2026-08-06).** The
+      lane ranged-creep duel: you against your lane opponent over the creep
+      both of you walk toward, with denies and with where you were standing.
+      Denies are material **no vendor carries** (`csEvents` exclude them) and
+      the position at each event is what makes it a §1 mechanism.
+      **Three measurements overturned the plan before a line was written:**
+      the vendor's playback is NOT patchy on the banked corpus (145 matches,
+      1450/1450 players), so the parser's value is the streams the vendor
+      lacks and not wider coverage — it adds 23 matches; the pairing is not
+      symmetric (`laneOpponentOf` requires a core OPPONENT but any viewer, so
+      supports were being measured against enemy cores — median share 6.7%
+      against a core's 50.0%), which forced the core-only rule; and the
+      last-hit half correlates with the cs@10 gap at **r = 0.801**, i.e. it
+      largely restates a line the reports have carried since v1a. The founder
+      took both halves anyway, knowing the number.
+      **Result, stated plainly: coaching-rate 380/1606 → 381/1606 (23.7%).**
+      One report. Coverage is why — 149 of 1606 reports (9.3%) have a parse —
+      plus the corpus account fires on 8 of 78 judgeable duels (10.3%)
+      against 22.2% across all ten players, because the duel is zero-sum and
+      that account wins its own ranged creeps more often than it loses them.
+      7 of the 8 already carried a coaching insight. **Nothing is trimmed**:
+      `probe:lane-duel` table 12 and the harness agree exactly (8 and 8).
+      **The bug the run found, worth more than the delta:** the first draft of
+      the copy carried no digit, and SPEC-0003 rule 2 ships with an EMPTY
+      trigger registry — so every insight it fired was silently degraded to an
+      observation while the detector's own output looked correct. Pinned by a
+      test now, and `report:candidates` prints the offending insight id
+      instead of a bare «rule 2».
+      **The lever is parse coverage and more parser-only detectors**, never a
+      looser threshold.
+      **What the review caught, and it is the lesson of the wave:** the seam,
+      the finder, the detector, 24 unit tests and the whole corpus
+      measurement were green while `deps.replays` was `undefined` on every
+      real request — `buildApp` had no way to accept a store, so the feature
+      existed only in the offline harness. The spec's own opening sentence
+      («nothing reads its output on any path to a user») was still true after
+      the wave that was supposed to fix it. A route test now posts to
+      `/api/reports` and is pinned to fail without the wiring, verified by
+      removing the line. **Nothing below the route can prove a feature is
+      connected.**
+      **And the fix's first attempt broke a boundary**: wiring `ReplayStore`
+      into `server.ts` tripped the grep pin that keeps replay ACQUISITION off
+      every request path (denial-of-wallet + the «parse my live game» seam).
+      The right answer was a separate read-only reader with no writer verbs,
+      and the pin now covers that file too — including an assertion that it
+      never grows one.
 - [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
       backfill made it point one way.** Of 1259 hero-matches, **10** are still
       25+ last hits behind Valve's counter (was 76). Six of the ten heroes

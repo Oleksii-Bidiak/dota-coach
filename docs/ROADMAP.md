@@ -26,8 +26,8 @@ every phase-level shift instead of growing more update blocks below.
   reports rendered at display in the viewer's locale (ADR-0011). Covered
   reports now carry tier-3 «why» mechanisms — the differentiation thesis is
   in the product, not only in the docs.
-- **The floor the founder steers by:** coaching-rate **23.7%** (380/1606; §1
-  mechanism 10.1%, measured 2026-08-05) — up from the **21.2%** pivot baseline,
+- **The floor the founder steers by:** coaching-rate **23.7%** (381/1606,
+  measured 2026-08-06 after SPEC-0039; §1 mechanism 10.1%) — up from the **21.2%** pivot baseline,
   which stays the fixed reference point, via the two assertive tier-3
   detectors. The move from 23.4% (372/1591) is the corpus growing, not a new
   source: SPEC-0037 ships no detector. Only new teaching sources or higher data
@@ -49,7 +49,15 @@ every phase-level shift instead of growing more update blocks below.
   reports as `has_gcdata: false`), and the production parser shipped with
   149/149 acquired, 0 expired. The npcId ban v2.1 left standing was LIFTED for
   101 ids — not by re-running that gate, but by reading unit names off the
-  replay's own combat log.]_ The
+  replay's own combat log.]_
+  _[updated 2026-08-06: **SPEC-0039 shipped the first detector fed by the
+  parser** — the lane ranged-creep duel, built on denies and unit identity no
+  vendor carries. Coaching-rate 380/1606 → **381/1606 (23.7%)**: one report,
+  because only 9.3% of corpus reports have a parse at all. The wave's real
+  finding is that the parser's value is NOT wider coverage of the vendor's
+  streams (playback is complete on the banked corpus — 145 matches,
+  1450/1450 players) but the streams the vendor lacks. The lever on the floor
+  is therefore parse coverage and more parser-only detectors.]_ The
   live options are unchanged: first external contact (friends checkpoint
   with no deploy, or the deploy + closed beta), the rest of the v2 track, or
   the M3 custom-game lab (Phase 5 trigger).
@@ -224,9 +232,12 @@ Prioritised additions (pick by user feedback):
 replay:acquire` is a weekly operator duty (RUNBOOK §1c): 149/149 of the first
   production corpus acquired with 0 expired, positions and creep deaths banked
   in `match_replay_derived`, and the npcId ban SPEC-0035 could not lift is now
-  lifted for 101 ids by reading unit names off Valve's own combat log. Next is
-  the first detector fed by it — the 🔴 creep-wave rows in
-  `docs/SKILL-CATALOG.md` are what the fields ceiling lifting was for.
+  lifted for 101 ids by reading unit names off Valve's own combat log.
+  **The first detector fed by it shipped 2026-08-06 (SPEC-0039)** — the lane
+  ranged-creep duel, on denies and unit identity STRATZ does not carry. The
+  remaining 🔴 creep-wave rows in `docs/SKILL-CATALOG.md` need creep
+  POSITIONS, which the parser does not bank today (hero samples only), so
+  they cost another extraction and another re-parse.
 - **Local-LLM hosting** (recorded intention, tier-3 pivot 2026-07-30): the
   founder is willing to fund a server able to host the narrative model when
   the time comes. ADR-0002's provider abstraction is already the code-side

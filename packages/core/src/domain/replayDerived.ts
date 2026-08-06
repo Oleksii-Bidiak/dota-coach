@@ -146,6 +146,23 @@ export interface DerivedReplay {
 }
 
 /**
+ * The two streams of one parse, together — what a detector needs when it
+ * reads material only our parser has (SPEC-0039).
+ *
+ * They travel as a pair because neither answers alone: the combat log says
+ * WHAT died and to whom, and its own `location_x/y` are 0.0 on current
+ * builds, so the only thing that can place an event on the map is the hero
+ * position stream from the SAME parse. Splitting them across two inputs would
+ * let a caller pass a vendor playback next to our combat log, which is two
+ * clocks and two coverages pretending to be one source.
+ */
+export interface ParsedReplay {
+  creepDeaths: readonly DerivedCreepDeath[];
+  /** Hero positions from this same parse, in the vendor's vocabulary. */
+  playback: MatchPlayback;
+}
+
+/**
  * Who played which hero. The replay identifies heroes; only the cached match
  * payload knows the people behind them, and detectors address players by
  * `steamAccountId`.

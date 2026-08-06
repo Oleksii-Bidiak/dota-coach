@@ -2,6 +2,7 @@ import type { Match, PlayerPerformance } from "../domain/match";
 import type { MatchPlayback } from "../domain/playback";
 import { bracketPairUp, type Bracket, type Role } from "../domain/player";
 import type { CoachInsight, GameFocus, Report } from "../domain/report";
+import type { ParsedReplay } from "../domain/replayDerived";
 import { analyzeMessages } from "../i18n/analyze";
 import type { Locale } from "../i18n/locale";
 import type { HeroBenchmark } from "./benchmark";
@@ -9,12 +10,14 @@ import {
   CONTEXT_INSIGHT_IDS,
   DETECTORS,
   dropRedundantFarmFinding,
+  dropRedundantLaneCsFinding,
   dropRedundantRotationFinding,
   IMP_INSIGHT_ID,
   type DetectorContext,
   type Finding,
 } from "./detectors";
 import { findDeadMapDeaths } from "./deadMapDeath";
+import { findLaneCreepDuel, type LaneCreepDuel } from "./laneCreepDuel";
 import { concatRendered, refRenderer, type Rendered } from "./render";
 import { findRotationDeaths } from "./rotationDeath";
 import { findSpaceCreationRuns } from "./spaceCreation";
@@ -48,6 +51,17 @@ export interface AnalyzeMatchInput {
    * silent, nothing degrades.
    */
   playback?: MatchPlayback;
+  /**
+   * Our own parse of the replay (SPEC-0039) — the streams the vendor has no
+   * equivalent of, chiefly denies and Valve's own name for the unit that
+   * died. Absent for every match without a `match_replay_derived` row, and
+   * the report is then byte-identical to the pre-parser pipeline.
+   *
+   * Separate from `playback` on purpose: that one is the vendor's capture,
+   * this one is ours, and nothing here silently substitutes one for the
+   * other.
+   */
+  parsedReplay?: ParsedReplay;
 }
 
 /** Typed failure the API maps to its error envelope. */
@@ -166,12 +180,15 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
               };
             }),
           }),
+    laneCreepDuel: laneCreepDuelOf(input, player, match, role),
   };
 
   const findings = dropRedundantRotationFinding(
-    dropRedundantFarmFinding(
-      DETECTORS.map((detect) => detect(player, ctx)).filter(
-        (f): f is Finding => f !== undefined,
+    dropRedundantLaneCsFinding(
+      dropRedundantFarmFinding(
+        DETECTORS.map((detect) => detect(player, ctx)).filter(
+          (f): f is Finding => f !== undefined,
+        ),
       ),
     ),
     ctx.rotationKills,
@@ -233,6 +250,39 @@ const CORE_ROLES: readonly Role[] = ["pos1", "pos2", "pos3"];
  * answer is nothing: zero means an unresolved role somewhere, two means a swap,
  * and both are the ambiguity SPEC-0005 chose silence over.
  */
+/**
+ * The lane ranged-creep duel (SPEC-0039), or undefined when there is nothing
+ * judgeable — no parse, no resolvable opponent, or too short a lane.
+ *
+ * **Core viewers only, and that is a correctness rule rather than a
+ * preference.** `laneOpponentOf` pairs the viewer with an enemy CORE, so a
+ * support viewer would be measured against a role whose job is to farm:
+ * measured over the corpus, the median support takes 6.7% of the pair's
+ * ranged last hits where the median core takes 50.0%. That is two
+ * populations, and comparing them is what SPEC-0009 §E already refused for
+ * benchmarks.
+ */
+function laneCreepDuelOf(
+  input: AnalyzeMatchInput,
+  player: PlayerPerformance,
+  match: Match,
+  role: Role,
+): LaneCreepDuel | undefined {
+  if (input.parsedReplay === undefined || !CORE_ROLES.includes(role)) {
+    return undefined;
+  }
+  const lane = assignedLane(role, player.isRadiant);
+  const opponent = laneOpponentOf(player, match, role);
+  if (lane === undefined || opponent === undefined) return undefined;
+  return findLaneCreepDuel({
+    creepDeaths: input.parsedReplay.creepDeaths,
+    playback: input.parsedReplay.playback,
+    viewerHeroId: player.heroId,
+    opponentHeroId: opponent.heroId,
+    lane,
+  });
+}
+
 function laneOpponentOf(
   player: PlayerPerformance,
   match: Match,

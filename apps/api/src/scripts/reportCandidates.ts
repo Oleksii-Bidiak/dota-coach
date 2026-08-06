@@ -6,6 +6,7 @@ import {
   heroName,
   type HeroBenchmark,
   type MatchPlayback,
+  type ParsedReplay,
   type Report,
   type Role,
 } from "@dotacoach/core";
@@ -18,8 +19,17 @@ import {
 import { eq } from "drizzle-orm";
 
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
+import {
+  readDerivedCreepDeaths,
+  readDerivedPlayback,
+} from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
-import { corpusLabels, matches, matchPlayback } from "../db/schema";
+import {
+  corpusLabels,
+  matches,
+  matchPlayback,
+  matchReplayDerived,
+} from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 import { composeReport, ReportRequestError } from "../services/reportService";
 
@@ -78,6 +88,10 @@ interface CandidateRow {
   rotDeath: boolean;
   /** SPEC-0030: the positional strength — counted OUTSIDE the coaching-rate. */
   space: boolean;
+  /** SPEC-0039: the first detector on our own parse. */
+  duel: boolean;
+  /** Whether this match has a parse at all — the duel's denominator. */
+  hasParse: boolean;
   /** SPEC-0021: would this report carry ≥1 freeze-frame? Separate metric. */
   hasFrames: boolean;
   /** Displacement can only happen at the 7-insight cap, so count it directly. */
@@ -101,6 +115,7 @@ function describeReport(
   | "support"
   | "wardData"
   | "hasPlayback"
+  | "hasParse"
   | "hasFrames"
 > {
   const laning = report.insights.find((i) => i.id === "laning.deaths");
@@ -122,6 +137,7 @@ function describeReport(
     deadMap: has("macro.dead-map-death"),
     rotDeath: has("macro.rotation-death"),
     space: has("macro.space-creation"),
+    duel: has("laning.ranged-creep-duel"),
     visionGap: has("macro.vision-gap"),
     visionGapSeverity:
       report.insights.find((i) => i.id === "macro.vision-gap")?.severity ?? "—",
@@ -163,12 +179,21 @@ try {
       matchId: corpusLabels.matchId,
       raw: matches.raw,
       playbackRaw: matchPlayback.raw,
+      derivedRaw: matchReplayDerived.raw,
     })
     .from(corpusLabels)
     .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))
     // Left: tier-3 coverage is partial by nature (SPEC-0026 window) and a
     // match without playback still produces its tier-1/2 report.
     .leftJoin(matchPlayback, eq(matchPlayback.matchId, corpusLabels.matchId))
+    // Left, and much sparser: 149 of 2427 labels have a parsed replay
+    // (SPEC-0039). That 6.1% is what bounds any coaching-rate movement this
+    // source can produce, so it is stated rather than left to be inferred
+    // from a small delta.
+    .leftJoin(
+      matchReplayDerived,
+      eq(matchReplayDerived.matchId, corpusLabels.matchId),
+    )
     .where(eq(corpusLabels.cohort, cohort));
   console.log(`${rows.length} corpus matches in cohort ${cohort}\n`);
 
@@ -230,6 +255,7 @@ try {
       | "support"
       | "wardData"
       | "hasPlayback"
+      | "hasParse"
       | "hasFrames"
     > = {
       matchId: row.matchId,
@@ -241,6 +267,7 @@ try {
       support: false,
       wardData: false,
       hasPlayback: playback !== undefined,
+      hasParse: row.derivedRaw !== null,
       hasFrames: false,
     };
     try {
@@ -279,6 +306,7 @@ try {
           .filter((p) => p.isRadiant === player.isRadiant)
           .every((p) => p.wardEvents !== undefined),
         hasPlayback: playback !== undefined,
+        hasParse: row.derivedRaw !== null,
         // SPEC-0021 coverage: would this report carry ≥1 freeze-frame?
         hasFrames:
           playback !== undefined &&
@@ -294,6 +322,26 @@ try {
       };
 
       const gate: string[] = [];
+      // Our own parse (SPEC-0039). Same degradation rule as playback above: a
+      // row the current reader cannot narrow counts as no parse, never a
+      // crash, and a row whose parse withheld the creep stream is honestly
+      // absent — this source does not carry it for that match.
+      let parsedReplay: ParsedReplay | undefined;
+      try {
+        const creepDeaths =
+          row.derivedRaw === null
+            ? undefined
+            : readDerivedCreepDeaths(row.derivedRaw, row.matchId);
+        parsedReplay =
+          creepDeaths === undefined
+            ? undefined
+            : {
+                creepDeaths,
+                playback: readDerivedPlayback(row.derivedRaw, match),
+              };
+      } catch {
+        parsedReplay = undefined;
+      }
       const report = await composeReport({
         match,
         steamAccountId: account,
@@ -302,8 +350,17 @@ try {
         llm: undefined,
         locale: "uk",
         playback,
+        parsedReplay,
         onLessonGateViolations: (violations) => {
-          gate.push(...violations.map((v) => `rule ${v.rule}`));
+          // Name the insight, not just the rule: «GATE: rule 2» says a lesson
+          // was degraded but not by whom, which is one grep away from being
+          // actionable and was worth closing the moment it cost a diagnosis.
+          gate.push(
+            ...violations.map(
+              (v) =>
+                `rule ${v.rule}${v.insightId === undefined ? "" : ` @${v.insightId}`}`,
+            ),
+          );
         },
       });
       candidates.push({
@@ -328,6 +385,7 @@ try {
           deadMap: false,
           rotDeath: false,
           space: false,
+          duel: false,
           insightCount: 0,
           focus: "—",
           kinds: "—",
@@ -409,6 +467,16 @@ try {
         candidates.filter((c) => c.space).length,
         candidates.filter((c) => c.hasPlayback).length,
       )} of the ${candidates.filter((c) => c.hasPlayback).length} playback-covered reports (SPEC-0030, a strength — never merged into the coaching-rate)`,
+      // Read against the PARSED denominator for the same reason the tier-3
+      // lines use the playback one — and it is much smaller, which is the
+      // whole story of this detector's corpus-wide contribution (SPEC-0039).
+      `lane-duel:   ${candidates.filter((c) => c.duel).length} — ${pct(
+        candidates.filter((c) => c.duel).length,
+        candidates.filter((c) => c.hasParse).length,
+      )} of the ${candidates.filter((c) => c.hasParse).length} reports with a parsed replay (SPEC-0039), which is ${pct(
+        candidates.filter((c) => c.hasParse).length,
+        candidates.length,
+      )} of the corpus`,
       `freeze-frames: ${candidates.filter((c) => c.hasFrames).length}/${candidates.filter((c) => c.hasPlayback).length} (${pct(
         candidates.filter((c) => c.hasFrames).length,
         candidates.filter((c) => c.hasPlayback).length,
