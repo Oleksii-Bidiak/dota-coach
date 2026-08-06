@@ -16,6 +16,65 @@ import { pipeline } from "node:stream/promises";
 
 export type DownloadOutcome = "ok" | "expired";
 
+/**
+ * The transfer failed for a transport reason and every attempt was spent.
+ *
+ * Typed so the acquisition loop can tell it apart from a programming error:
+ * this one is recorded against the MATCH and the run continues, while an
+ * untyped throw still ends the run loudly. Without the distinction one
+ * connect timeout to a CDN host ends a four-hour run and takes the summary —
+ * the only record of what was parsed and what was permanently lost — with it.
+ */
+export class ReplayDownloadError extends Error {
+  constructor(
+    readonly attempts: number,
+    override readonly cause: unknown,
+  ) {
+    super(
+      `replay download failed after ${attempts} attempts: ${describe(cause)}`,
+    );
+    this.name = "ReplayDownloadError";
+  }
+}
+
+/**
+ * Three, the same count and the same reasoning as the parser's launch retry
+ * (`PARSER_ATTEMPTS`, 2026-08-06): the failure is environmental rather than
+ * about this particular replay, so repeating the identical request is exactly
+ * the right response. Measured 2026-08-06 on the public-cohort run — Valve's
+ * CDN resolves to eight hosts and a connect timeout to one of them killed two
+ * runs inside seven matches.
+ */
+const DOWNLOAD_ATTEMPTS = 3;
+
+/** Backoff between attempts. Short: this is a dropped connection, not a quota. */
+const RETRY_DELAY_MS = 2000;
+
+const describe = (error: unknown): string => {
+  const cause = (error as { cause?: { code?: string } } | undefined)?.cause;
+  const code = cause?.code;
+  const message = error instanceof Error ? error.message : String(error);
+  return code === undefined ? message : `${message} (${code})`;
+};
+
+/**
+ * Whether an error is the network giving up rather than our code being wrong.
+ *
+ * Node's `fetch` reports every transport failure as a bare
+ * `TypeError: fetch failed` and puts the real reason in `cause.code`
+ * (`UND_ERR_CONNECT_TIMEOUT`, `ECONNRESET`, …). Matching on the CAUSE rather
+ * than on the message is what keeps a genuine `TypeError` from our own code
+ * out of the retry path — it has no such cause and must still end the run.
+ */
+export function isTransientTransportError(error: unknown): boolean {
+  if (error instanceof ReplayDownloadError) return true;
+  const cause = (error as { cause?: { code?: unknown } } | undefined)?.cause;
+  return typeof cause?.code === "string";
+}
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
 export interface ReplayDownloader {
   /**
    * Writes the replay to `destPath`.
@@ -36,39 +95,62 @@ const EXPIRED_STATUS = 502;
 
 export function createHttpReplayDownloader(
   fetchImpl: typeof fetch = fetch,
+  { log }: { log?: (message: string) => void } = {},
 ): ReplayDownloader {
   return {
     async download(url, destPath) {
-      const response = await fetchImpl(url);
-      if (response.status === EXPIRED_STATUS) return "expired";
-      if (!response.ok || response.body === null) {
-        throw new Error(
-          `replay CDN responded with HTTP ${response.status} — not the 502 that means expired, so this match keeps its retry`,
-        );
+      let lastError: unknown;
+      for (let attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; attempt += 1) {
+        try {
+          return await attemptDownload(fetchImpl, url, destPath);
+        } catch (error) {
+          // Only the transport is retried. An HTTP status we decided is not
+          // "expired" is a verdict about this replay, and repeating it would
+          // just spend the same minutes to hear the same answer.
+          if (!isTransientTransportError(error)) throw error;
+          lastError = error;
+          log?.(
+            `download attempt ${attempt}/${DOWNLOAD_ATTEMPTS} failed: ${describe(error)}`,
+          );
+          if (attempt < DOWNLOAD_ATTEMPTS) await sleep(RETRY_DELAY_MS);
+        }
       }
-      // Written under a `.part` name and renamed only once the last byte has
-      // landed. The rename is what makes "the file exists" mean "the file is
-      // COMPLETE" — which a caller now relies on to skip a download it already
-      // paid for. Without it, a run killed mid-transfer would leave a truncated
-      // replay that looks finished and parses as a corrupt one forever.
-      const partPath = `${destPath}.part`;
-      try {
-        await pipeline(
-          Readable.fromWeb(
-            response.body as Parameters<typeof Readable.fromWeb>[0],
-          ),
-          createWriteStream(partPath),
-        );
-        await rename(partPath, destPath);
-      } catch (error) {
-        // A half-written 56 MB file would be parsed as a corrupt replay and
-        // recorded as a parse failure, blaming the wrong step.
-        await rm(partPath, { force: true });
-        throw error;
-      }
-      return "ok";
+      throw new ReplayDownloadError(DOWNLOAD_ATTEMPTS, lastError);
     },
   };
+}
+
+async function attemptDownload(
+  fetchImpl: typeof fetch,
+  url: string,
+  destPath: string,
+): Promise<DownloadOutcome> {
+  const response = await fetchImpl(url);
+  if (response.status === EXPIRED_STATUS) return "expired";
+  if (!response.ok || response.body === null) {
+    throw new Error(
+      `replay CDN responded with HTTP ${response.status} — not the 502 that means expired, so this match keeps its retry`,
+    );
+  }
+  // Written under a `.part` name and renamed only once the last byte has
+  // landed. The rename is what makes "the file exists" mean "the file is
+  // COMPLETE" — which a caller now relies on to skip a download it already
+  // paid for. Without it, a run killed mid-transfer would leave a truncated
+  // replay that looks finished and parses as a corrupt one forever.
+  const partPath = `${destPath}.part`;
+  try {
+    await pipeline(
+      Readable.fromWeb(response.body as Parameters<typeof Readable.fromWeb>[0]),
+      createWriteStream(partPath),
+    );
+    await rename(partPath, destPath);
+  } catch (error) {
+    // A half-written 56 MB file would be parsed as a corrupt replay and
+    // recorded as a parse failure, blaming the wrong step.
+    await rm(partPath, { force: true });
+    throw error;
+  }
+  return "ok";
 }
 
 /**

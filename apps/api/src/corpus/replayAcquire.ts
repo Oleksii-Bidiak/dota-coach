@@ -1,7 +1,11 @@
 import { DotaClientError, type ReplaySource } from "@dotacoach/dota-client";
 
 import { planReplayAcquisition, type ReplayPlanDeps } from "./replayPlan";
-import { replayUrl, type ReplayDownloader } from "./replayDownload";
+import {
+  isTransientTransportError,
+  replayUrl,
+  type ReplayDownloader,
+} from "./replayDownload";
 import type { ReplayParser } from "./replayParse";
 import type { ReplayStore } from "./replayStore";
 import { stopOrThrow } from "./runStop";
@@ -128,6 +132,21 @@ export async function acquireReplays(
         );
         await acquireOne(deps, matchId, summary);
       } catch (error) {
+        // The network giving up on ONE match is that match's problem, not the
+        // run's. Measured 2026-08-06 on the first public-cohort run: a connect
+        // timeout to one of Valve's eight CDN hosts ended two runs inside
+        // seven matches, and took the summary with it — the very outcome the
+        // rate-limit branch below exists to prevent, for the same reason.
+        // Recorded against the match, exactly like a parse failure, so the
+        // next run retries it.
+        if (isTransientTransportError(error)) {
+          const message =
+            error instanceof Error ? error.message : String(error);
+          await deps.replays.markAttempt(matchId, "failed", message);
+          summary.failed += 1;
+          deps.log(`match ${matchId}: ${message} — skipped, will retry`);
+          continue;
+        }
         // A budget or per-run ceiling stop is clean: everything parsed stays
         // parsed and the next run resumes from here. Anything else is real.
         return stopReplayRun(error, summary, deps.log);

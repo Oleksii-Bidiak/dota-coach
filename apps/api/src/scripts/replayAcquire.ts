@@ -202,7 +202,10 @@ async function run(
     {
       replays,
       salts: createOpenDotaClient(),
-      downloader: createHttpReplayDownloader(),
+      // The log matters on a run that lasts hours: a silent retry looks
+      // exactly like a slow transfer, and telling those apart is what the
+      // per-match line exists for.
+      downloader: createHttpReplayDownloader(fetch, { log }),
       parser: createGoReplayParser(parserModule, (dem) => `${dem}.jsonl`, log),
       files: {
         pathFor: (matchId) => join(replayDir, `${matchId}.dem.bz2`),

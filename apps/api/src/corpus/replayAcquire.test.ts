@@ -372,3 +372,64 @@ describe("acquireReplays — attempt bookkeeping", () => {
     expect(store.attempts.get(101)).toBe("failed");
   });
 });
+
+/**
+ * A transport failure Node reports the way `fetch` really does: a bare
+ * `TypeError` whose `cause` carries the actual code. Matching the shape
+ * matters — the run must tell this apart from a `TypeError` in our own code.
+ */
+const connectTimeout = (): Error =>
+  Object.assign(new TypeError("fetch failed"), {
+    cause: { code: "UND_ERR_CONNECT_TIMEOUT" },
+  });
+
+describe("a transport failure is the match's problem, not the run's", () => {
+  it("records the match, keeps going, and still returns a summary", async () => {
+    const store = createMemoryReplayStore([
+      candidate(1),
+      candidate(2),
+      candidate(3),
+    ]);
+    const { deps } = makeDeps(store, {
+      download: (_url, path) =>
+        path.includes("/2.dem")
+          ? Promise.reject(connectTimeout())
+          : Promise.resolve("ok"),
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    // The run did NOT end at match 2 — this is the whole point.
+    expect(summary.parsed).toBe(2);
+    expect(summary.failed).toBe(1);
+    expect(summary.stoppedEarly).toBeUndefined();
+    expect(await store.getDerived(3)).toBeDefined();
+  });
+
+  it("leaves the failed match retryable rather than expired", async () => {
+    const store = createMemoryReplayStore([candidate(1)]);
+    const { deps } = makeDeps(store, {
+      download: () => Promise.reject(connectTimeout()),
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.failed).toBe(1);
+    // `expired` is the one terminal verdict and a timeout is not it: the
+    // replay may well still be on the CDN.
+    expect(summary.expired).toBe(0);
+    expect(await store.getDerived(1)).toBeUndefined();
+  });
+
+  it("still ends the run on an error that is not the network", async () => {
+    const store = createMemoryReplayStore([candidate(1)]);
+    const { deps } = makeDeps(store, {
+      // No `cause.code` — this is our own bug and must stay loud.
+      download: () => Promise.reject(new TypeError("bad argument")),
+    });
+
+    await expect(acquireReplays(deps, { cohorts: [COHORT] })).rejects.toThrow(
+      "bad argument",
+    );
+  });
+});
