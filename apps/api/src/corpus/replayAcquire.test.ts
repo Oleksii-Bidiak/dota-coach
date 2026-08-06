@@ -8,7 +8,7 @@ import {
   type ReplayAcquireDeps,
   type ReplayFileStore,
 } from "./replayAcquire";
-import type { DownloadOutcome } from "./replayDownload";
+import { ReplayStatusError, type DownloadOutcome } from "./replayDownload";
 import { createMemoryReplayStore } from "./replayStore";
 
 const NOW_MS = 1_753_800_000_000;
@@ -431,5 +431,26 @@ describe("a transport failure is the match's problem, not the run's", () => {
     await expect(acquireReplays(deps, { cohorts: [COHORT] })).rejects.toThrow(
       "bad argument",
     );
+  });
+});
+
+describe("an unexpected CDN status is also the match's problem", () => {
+  it("records a 403 and keeps going", async () => {
+    const store = createMemoryReplayStore([candidate(1), candidate(2)]);
+    const { deps } = makeDeps(store, {
+      download: (_url, path) =>
+        path.includes("/1.dem")
+          ? Promise.reject(new ReplayStatusError(403))
+          : Promise.resolve("ok"),
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.failed).toBe(1);
+    expect(summary.parsed).toBe(1);
+    expect(summary.stoppedEarly).toBeUndefined();
+    // Not expired: 502 is the only status measured to be permanent, and
+    // retiring a match on any other one would throw away a live replay.
+    expect(summary.expired).toBe(0);
   });
 });

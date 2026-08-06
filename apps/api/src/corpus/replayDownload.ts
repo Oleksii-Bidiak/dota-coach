@@ -58,16 +58,50 @@ const describe = (error: unknown): string => {
 };
 
 /**
- * Whether an error is the network giving up rather than our code being wrong.
+ * The CDN answered with a status that is neither 200 nor the 502 that means
+ * expired — measured in the wild: **HTTP 403** on a public-cohort replay.
  *
- * Node's `fetch` reports every transport failure as a bare
- * `TypeError: fetch failed` and puts the real reason in `cause.code`
- * (`UND_ERR_CONNECT_TIMEOUT`, `ECONNRESET`, …). Matching on the CAUSE rather
- * than on the message is what keeps a genuine `TypeError` from our own code
- * out of the retry path — it has no such cause and must still end the run.
+ * Typed for the same reason as the transport error, and NOT retried inside
+ * the run: a status is the CDN's verdict on this URL, so repeating the
+ * request spends the same seconds to hear the same answer. The next run asks
+ * again, which is what the original comment here always intended by "this
+ * match keeps its retry" — the code just used to end the run instead.
  */
-export function isTransientTransportError(error: unknown): boolean {
+export class ReplayStatusError extends Error {
+  constructor(readonly status: number) {
+    super(
+      `replay CDN responded with HTTP ${status} — not the 502 that means expired, so this match keeps its retry`,
+    );
+    this.name = "ReplayStatusError";
+  }
+}
+
+/**
+ * Whether an error belongs to the MATCH rather than to the run.
+ *
+ * Two classes, both recorded against the match so the loop continues:
+ *
+ *  - transport: Node's `fetch` reports every one as a bare
+ *    `TypeError: fetch failed` and puts the real reason in `cause.code`
+ *    (`UND_ERR_CONNECT_TIMEOUT`, `ECONNRESET`, …). Matching the CAUSE keeps a
+ *    genuine `TypeError` from our own code out of this path — it has no such
+ *    cause and must still end the run.
+ *  - an unexpected HTTP status, above.
+ *
+ * Both were found the same way and a day apart in the same run: one connect
+ * timeout and one 403 each ended a multi-hour acquisition and took the summary
+ * with them.
+ */
+export function isMatchScopedFailure(error: unknown): boolean {
   if (error instanceof ReplayDownloadError) return true;
+  if (error instanceof ReplayStatusError) return true;
+  const cause = (error as { cause?: { code?: unknown } } | undefined)?.cause;
+  return typeof cause?.code === "string";
+}
+
+/** Only the transport is worth repeating inside one run. */
+function isTransientTransportError(error: unknown): boolean {
+  if (error instanceof ReplayStatusError) return false;
   const cause = (error as { cause?: { code?: unknown } } | undefined)?.cause;
   return typeof cause?.code === "string";
 }
@@ -128,9 +162,7 @@ async function attemptDownload(
   const response = await fetchImpl(url);
   if (response.status === EXPIRED_STATUS) return "expired";
   if (!response.ok || response.body === null) {
-    throw new Error(
-      `replay CDN responded with HTTP ${response.status} — not the 502 that means expired, so this match keeps its retry`,
-    );
+    throw new ReplayStatusError(response.status);
   }
   // Written under a `.part` name and renamed only once the last byte has
   // landed. The rename is what makes "the file exists" mean "the file is

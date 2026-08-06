@@ -94,6 +94,14 @@ export interface DetectorMessages {
     denyChances: number,
     denies: number,
   ) => string;
+  /**
+   * The bracket clause (SPEC-0040), appended to the evidence ONLY when the
+   * verdict was actually measured against a bracket pair. `sampleSize` is not
+   * decoration — ADR-0017 makes our own corpus a benchmark authority, and a
+   * comparison that hides how many duels are behind it is the failure that
+   * decision is most exposed to.
+   */
+  laneDuelBracket: (pairLabel: string, sampleSize: number) => string;
   /** `stood` of `located` — the mechanism, never a share of the raw count:
    * an event we could not place is unknown, not "you were away". */
   laneDuelWhy: (stood: number, located: number) => string;
@@ -365,6 +373,8 @@ const en: DetectorMessages = {
     `Before 10:00 in your lane, ${contested} ranged creeps fell to the two of ` +
     `you: ${mine} to you, ${theirs} to ${hero}. ` +
     `Of your own side's ${denyChances} that a hero killed, you denied ${denies}.`,
+  laneDuelBracket: (pairLabel, sampleSize) =>
+    `Judged against ${pairLabel} lanes, not a fixed number: ${sampleSize} duels at your rank.`,
   laneDuelWhy: (stood, located) =>
     stood === 0
       ? `You were out of the lane for every one of the ${located} we could place you for.`
@@ -613,6 +623,8 @@ const uk: DetectorMessages = {
     `До 10:00 у твоїй лінії ${contested} рейндж-кріпів дісталися вам двом: ` +
     `${mine} тобі, ${theirs} — ${hero}. ` +
     `Із ${denyChances} своїх, що їх убив герой, ти заденаїв ${denies}.`,
+  laneDuelBracket: (pairLabel, sampleSize) =>
+    `Міряно проти ліній ${pairLabel}, а не проти сталого числа: ${sampleSize} дуелей на твоєму ранзі.`,
   laneDuelWhy: (stood, located) =>
     stood === 0
       ? `Тебе не було в лінії на жодному з ${located}, де ми змогли тебе розмістити.`

@@ -1,6 +1,12 @@
 import type { Match, PlayerPerformance } from "../domain/match";
 import type { MatchPlayback } from "../domain/playback";
-import { bracketPairUp, type Bracket, type Role } from "../domain/player";
+import { DUEL_BENCHMARKS } from "../domain/duelBenchmarkTable";
+import {
+  bracketPairKey,
+  bracketPairUp,
+  type Bracket,
+  type Role,
+} from "../domain/player";
 import type { CoachInsight, GameFocus, Report } from "../domain/report";
 import type { ParsedReplay } from "../domain/replayDerived";
 import { analyzeMessages } from "../i18n/analyze";
@@ -274,12 +280,18 @@ function laneCreepDuelOf(
   const lane = assignedLane(role, player.isRadiant);
   const opponent = laneOpponentOf(player, match, role);
   if (lane === undefined || opponent === undefined) return undefined;
+  // The player's own bracket pair, when the corpus has enough duels for it
+  // (SPEC-0040). A pair below the sample minimum is simply absent, which is
+  // what makes the fallback happen rather than a thin comparison ship.
+  const pair = bracketPairKey(input.bracket);
+  const benchmark = DUEL_BENCHMARKS.get(pair);
   return findLaneCreepDuel({
     creepDeaths: input.parsedReplay.creepDeaths,
     playback: input.parsedReplay.playback,
     viewerHeroId: player.heroId,
     opponentHeroId: opponent.heroId,
     lane,
+    ...(benchmark === undefined ? {} : { benchmark, benchmarkBracket: pair }),
   });
 }
 

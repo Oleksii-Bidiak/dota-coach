@@ -1246,7 +1246,7 @@ export const laneCreepDuel: Detector = (player, ctx) => {
   if (opponent === undefined) return undefined;
   const r = refRenderer("detector", ctx.locale ?? "en");
 
-  const evidence = r(
+  const counts = r(
     "laneDuelEvidence",
     duel.contested,
     duel.viewerLastHits,
@@ -1255,6 +1255,20 @@ export const laneCreepDuel: Detector = (player, ctx) => {
     duel.denyChances,
     duel.viewerDenies,
   );
+  // The bracket clause is appended only when the verdict really used one. A
+  // report that claimed a rank comparison it fell back out of would be worse
+  // than the constant it replaced.
+  const evidence =
+    duel.reference === undefined
+      ? counts
+      : concatRendered(" ", [
+          counts,
+          r(
+            "laneDuelBracket",
+            bracketPairLabel(duel.reference.bracket),
+            duel.reference.sampleSize,
+          ),
+        ]);
   const both = duel.lostOnLastHits && duel.lostOnDenies;
   const meta = {
     id: LANE_CREEP_DUEL_INSIGHT_ID,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Match, PlayerPerformance } from "../domain/match";
+import type { DuelBenchmark } from "../domain/duelBenchmarkTable";
 import type { MatchPlayback } from "../domain/playback";
 import type { Role } from "../domain/player";
 import type { DerivedCreepDeath } from "../domain/replayDerived";
@@ -413,7 +414,10 @@ function matchWithLaneOpponent(viewerRole: Role): Match {
 }
 
 /** The stream `duelOf` builds, as the analyzer would receive it. */
-function parsedReplay(): { creepDeaths: DerivedCreepDeath[]; playback: MatchPlayback } {
+function parsedReplay(): {
+  creepDeaths: DerivedCreepDeath[];
+  playback: MatchPlayback;
+} {
   const deaths: DerivedCreepDeath[] = [];
   let clock = 60;
   for (let i = 0; i < 4; i += 1) {
@@ -496,5 +500,97 @@ describe("the lesson gate, which this copy failed once", () => {
         (v) => v.insightId === LANE_CREEP_DUEL_INSIGHT_ID,
       ),
     ).toEqual([]);
+  });
+});
+
+const BENCH: DuelBenchmark = {
+  gapP10: -6,
+  gapP25: -3,
+  gapP50: 0,
+  denyRateP25: 0.1,
+  denyRateP50: 0.2,
+  sampleSize: 374,
+};
+
+/** The same duel, judged with and without a bracket to stand next to. */
+const withBench = (
+  counts: { mine: number; theirs: number; denies?: number },
+  benchmark?: DuelBenchmark,
+): LaneCreepDuel | undefined => {
+  const deaths: DerivedCreepDeath[] = [];
+  let clock = 60;
+  for (let i = 0; i < counts.mine; i += 1) {
+    deaths.push(
+      death({ timeSeconds: (clock += 1), attackerHeroId: VIEWER_HERO }),
+    );
+  }
+  for (let i = 0; i < counts.theirs; i += 1) {
+    deaths.push(death({ timeSeconds: (clock += 1) }));
+  }
+  for (let i = 0; i < (counts.denies ?? 0); i += 1) {
+    deaths.push(
+      death({
+        timeSeconds: (clock += 1),
+        attackerHeroId: VIEWER_HERO,
+        isDeny: true,
+      }),
+    );
+  }
+  return findLaneCreepDuel({
+    creepDeaths: deaths,
+    playback: playback(),
+    viewerHeroId: VIEWER_HERO,
+    opponentHeroId: OPPONENT_HERO,
+    lane: "bottom",
+    ...(benchmark === undefined
+      ? {}
+      : { benchmark, benchmarkBracket: "legend" as const }),
+  });
+};
+
+describe("the bracket reference (SPEC-0040)", () => {
+  it("judges against the bracket when one exists, and says which", () => {
+    // gap −4: inside the constant's −6 bar, BELOW this bracket's p25 of −3.
+    const duel = withBench({ mine: 6, theirs: 10, denies: 8 }, BENCH);
+    expect(duel?.gap).toBe(-4);
+    expect(duel?.lostOnLastHits).toBe(true);
+    expect(duel?.reference).toEqual({ bracket: "legend", sampleSize: 374 });
+  });
+
+  it("would NOT have fired on the same duel against the constants", () => {
+    const duel = withBench({ mine: 6, theirs: 10, denies: 8 });
+    expect(duel?.gap).toBe(-4);
+    expect(duel?.lostOnLastHits).toBe(false);
+    // No reference ⇒ the copy may not claim a rank comparison.
+    expect(duel?.reference).toBeUndefined();
+  });
+
+  it("falls back per HALF when the bracket has no deny percentile", () => {
+    const thin: DuelBenchmark = {
+      gapP10: BENCH.gapP10,
+      gapP25: BENCH.gapP25,
+      gapP50: BENCH.gapP50,
+      sampleSize: BENCH.sampleSize,
+    };
+    // 12 chances, 0 denied — below the 0.05 constant, so the half still fires.
+    const duel = withBench({ mine: 8, theirs: 12, denies: 0 }, thin);
+    expect(duel?.denyRate).toBe(0);
+    expect(duel?.lostOnDenies).toBe(true);
+    expect(duel?.reference?.sampleSize).toBe(374);
+  });
+
+  it("names the bracket and its sample in the evidence, and only then", () => {
+    const withRef = laneCreepDuel(
+      VIEWER_PLAYER,
+      ctxWith(withBench({ mine: 6, theirs: 10, denies: 8 }, BENCH)),
+    );
+    expect(withRef?.insight.evidence).toContain("374");
+    expect(withRef?.insight.evidence).toContain("Legend+Ancient");
+
+    const withoutRef = laneCreepDuel(
+      VIEWER_PLAYER,
+      ctxWith(duelOf({ mine: 4, theirs: 12, denies: 0 })),
+    );
+    expect(withoutRef?.insight.evidence).not.toContain("Legend+Ancient");
   });
 });

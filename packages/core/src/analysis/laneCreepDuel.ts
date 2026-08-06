@@ -1,4 +1,6 @@
+import type { DuelBenchmark } from "../domain/duelBenchmarkTable";
 import type { MatchPlayback } from "../domain/playback";
+import type { Bracket } from "../domain/player";
 import type { DerivedCreepDeath } from "../domain/replayDerived";
 import { lastKnownAt } from "./freezeFrames";
 import { LANING_END_SECONDS } from "./phases";
@@ -105,6 +107,16 @@ export interface LaneCreepDuelInput {
   opponentHeroId: number;
   /** The corridor both of them are assigned to. */
   lane: LaneRegion;
+  /**
+   * This player's bracket-pair distribution (SPEC-0040 / ADR-0017), when the
+   * corpus carries enough duels for it. Present ⇒ the verdict is a COMPARISON
+   * against players at their own rank right now, which is the category the
+   * analysis rules prefer because it does not rot across patches. Absent ⇒ the
+   * calibrated constants below, which is a worse reference and an honest one.
+   */
+  benchmark?: DuelBenchmark;
+  /** The pair the benchmark belongs to — carried so the copy can name it. */
+  benchmarkBracket?: Bracket;
 }
 
 /** The duel, measured. Judgement (severity, copy) belongs to the detector. */
@@ -135,6 +147,13 @@ export interface LaneCreepDuel {
   opponentTimes: number[];
   lostOnLastHits: boolean;
   lostOnDenies: boolean;
+  /**
+   * What the verdict was measured against. Absent means the calibrated
+   * constants — and that difference is user-visible, because copy that claims
+   * a bracket comparison it did not make is the exact failure ADR-0017's
+   * sample-size rule exists to prevent.
+   */
+  reference?: { bracket: Bracket; sampleSize: number };
 }
 
 /**
@@ -215,6 +234,15 @@ export function findLaneCreepDuel(
       : undefined;
   const gap = viewerLastHits - opponentLastHits;
 
+  // The bracket wins where it exists; the constants are the fallback, named
+  // as one. A fallback ladder is «category 3 in disguise»
+  // (`.claude/rules/analysis-quality.md`), so it keeps its own calibration
+  // above rather than passing for a neutral default.
+  const bench = input.benchmark;
+  const gapBar = bench === undefined ? DUEL_LOST_GAP : bench.gapP25;
+  const denyBar =
+    bench?.denyRateP25 === undefined ? DUEL_LOST_DENY_RATE : bench.denyRateP25;
+
   return {
     contested,
     viewerLastHits,
@@ -226,7 +254,15 @@ export function findLaneCreepDuel(
     stoodThere,
     located,
     opponentTimes: opponentTimes.sort((a, b) => a - b),
-    lostOnLastHits: gap <= DUEL_LOST_GAP,
-    lostOnDenies: denyRate !== undefined && denyRate <= DUEL_LOST_DENY_RATE,
+    lostOnLastHits: gap <= gapBar,
+    lostOnDenies: denyRate !== undefined && denyRate <= denyBar,
+    ...(bench === undefined || input.benchmarkBracket === undefined
+      ? {}
+      : {
+          reference: {
+            bracket: input.benchmarkBracket,
+            sampleSize: bench.sampleSize,
+          },
+        }),
   };
 }
