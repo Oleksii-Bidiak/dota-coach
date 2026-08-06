@@ -37,6 +37,7 @@
     "probe:creep-join": "pnpm --filter @dotacoach/api probe:creep-join",
     "probe:lane-duel": "pnpm --filter @dotacoach/api probe:lane-duel",
     "duel:benchmarks": "pnpm --filter @dotacoach/api duel:benchmarks",
+    "probe:attribution": "pnpm --filter @dotacoach/api probe:attribution",
     "refetch:v2": "pnpm --filter @dotacoach/api refetch:v2",
     "mechanics:snapshot": "pnpm --filter @dotacoach/api mechanics:snapshot",
     "probe:valve-feed": "pnpm --filter @dotacoach/api probe:valve-feed",

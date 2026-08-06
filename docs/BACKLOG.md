@@ -580,7 +580,7 @@ startable only once the answers are recorded in SPEC-0034 as
       never grows one.
 - [x] **SPEC-0040 / ADR-0017 — the corpus becomes a benchmark source, and the
       duel's constant becomes a bracket (2026-08-06).** `pnpm replay:acquire
-    -- --cohort` reaches the public rank-band samples, 504 matches are
+  -- --cohort` reaches the public rank-band samples, 504 matches are
       parsed, and `pnpm duel:benchmarks` builds a per-bracket-pair
       distribution from **2,464 core duels** — 868 / 702 / 586 / 308, all four
       pairs above the 100-duel minimum.
@@ -606,8 +606,35 @@ startable only once the answers are recorded in SPEC-0034 as
       Two run-killing defects were found and fixed on the way: a CDN connect
       timeout and an unexpected HTTP status each ended a multi-hour
       acquisition and took the summary with it.
+- [x] **The owned-unit attribution was audited against a source it never
+      reads — 99.054% agreement (2026-08-06).** `pnpm probe:attribution`, 0
+      vendor calls. SPEC-0037's rule assigns a summon's last hits by combining
+      the entity stream with Valve's `last_hits` counter; many of Valve's unit
+      keys carry the owning hero INSIDE them, which makes the name a third
+      source and the same cross-check shape §F used on the npcId decode.
+      Over 504 parsed matches: 95,347 kills by a unit rather than a hero,
+      82,154 of them name-judgeable, **81,377 agree**.
+      **Both disagreements chased to the bottom came back legitimate.**
+      Rubick dominates the table by design — a stolen ability really does put
+      another hero's unit under his control. And
+      `npc_dota_lone_druid_bear1 → Dark Seer` (8 events, match 8916185118),
+      which looked like the worst possible defect since the bear is the case
+      the whole rule was built for, is not one: those events carry counters
+      293–302 against Dark Seer's own 360 while Rubick's tops out at 103, so
+      **Valve itself credits them to Dark Seer and the rule agreed**. Wall of
+      Replica fits, and so does the 13-second window they land in.
+      The audit names its own false-positive class (a neutral creep whose key
+      contains a hero's name) rather than hiding it.
 - [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
-      backfill made it point one way.** Of 1259 hero-matches, **10** are still
+      backfill made it point one way.**
+      _[2026-08-06: the four non-helm rows were checked as this item asks.
+      Two Wraith Kings, Axe and Grimstroke are NOT one cause. Match
+      8845485881's Wraith King has an EMPTY `ownedUnits` and is still 75
+      behind with every kill by the hero — no summon explains it. Match
+      8871324711's Wraith King owns **183 dominated neutral creeps**, which
+      IS the helm on a hero the item assumed was not one. Axe carries 24
+      `necrowarrior` entities. So the helm hypothesis is wider than the item
+      states, and at least one row needs a different explanation entirely.]_ Of 1259 hero-matches, **10** are still
       25+ last hits behind Valve's counter (was 76). Six of the ten heroes
       **have no summons at all**: Vengeful Spirit 26 vs 321, Spirit Breaker 267
       vs 470, Jakiro 33 vs 218, Bane 10 vs 129, Snapfire 11 vs 128, Witch Doctor
