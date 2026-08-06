@@ -1,0 +1,150 @@
+# Spec: Bracket benchmarks for parser-only metrics — the duel becomes a comparison
+
+- **Status:** draft (2026-08-06)
+- **Owner:** Oleksii
+- **Related:** **ADR-0017** (our own corpus becomes a benchmark source — the
+  decision this spec implements), SPEC-0039 (the duel this re-bases),
+  SPEC-0037 (the parser), SPEC-0004 (the public rank-band cohorts this reads),
+  ADR-0005 (benchmarks aggregate by bracket PAIR), ADR-0014 (benchmarks cannot
+  be patch-scoped, so they are dated), ADR-0006 (caching),
+  `.claude/rules/analysis-quality.md` (threshold categories — the whole reason
+  this exists)
+
+## Problem / why
+
+SPEC-0039's trigger is a **calibrated threshold**: `DUEL_LOST_GAP = -6`,
+`DUEL_LOST_DENY_RATE = 0.05`. Both carry their measured fire rates, so they are
+honest — but `.claude/rules/analysis-quality.md` is explicit that a comparison
+beats a threshold _"not because it is more accurate, but because it does not
+rot"_: when a patch moves the game, both sides of a comparison move together
+and the verdict stays true with nobody editing anything. A constant does not.
+
+Until now there was nothing to compare against, because no vendor computes
+this metric — it needs denies and per-second positions, and STRATZ `csEvents`
+carry neither. The corpus does: **521 public-cohort matches are inside the
+57-day replay window and unparsed**, sampled per rank band, with cohort names
+that already match the bracket pairs vendor benchmarks use.
+
+## What was measured before this spec (2026-08-06)
+
+| fact                                                   | number                                           |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| founder corpus / parsed                                | 1606 / 149                                       |
+| his matches inside the window — **all already parsed** | 147 → nothing to acquire                         |
+| older than 57 days: replays gone **forever**           | 1459                                             |
+| **public cohorts in window and unparsed**              | **521**                                          |
+| storage per parsed match                               | **923 kB** → 521 ≈ 481 MB against a 20 GB budget |
+| OpenDota calls                                         | ~2/match ≈ 1042 against a 3000/day cap           |
+
+Two operational facts the same measurement produced, both already fixed
+(`719a5a2`, `5896062`): `--entitled` reads an **empty** subscriptions table and
+was a documented weekly duty that did nothing, and a single CDN connect timeout
+killed a four-hour run because `TypeError: fetch failed` travelled through
+`stopOrThrow`.
+
+## Scope
+
+- In scope: a generated per-bracket-pair table of the duel's distribution; the
+  script that builds it; the duel's trigger becoming a comparison; the
+  absolute constants demoted to a named fallback; en/uk copy that states the
+  bracket and the sample size.
+- Out of scope: any metric a vendor already serves (ADR-0017 rule 1); a
+  per-account historical reference (a future addition, not a replacement);
+  automatic regeneration of the table; patch-scoping, which ADR-0014 already
+  settled as impossible.
+
+## Behaviour (the contract)
+
+### The table
+
+`pnpm duel:benchmarks` recomputes, from **every** parsed match — not only the
+public ones, since the founder's 149 are the same kind of evidence — the duel
+for every core player with a resolvable lane opponent, grouped by the bracket
+pair of **the match itself** (`match.bracket`), never by the cohort label. A
+match's own bracket is the fact; how it entered the corpus is an accident of
+sampling.
+
+Per bracket pair it emits: gap percentiles (p10/p25/p50), deny-rate
+percentiles (p25/p50/p75), and `sampleSize`. Written to a generated file in
+`packages/core`, marked "GENERATED — do not edit by hand", with the build date
+in the header (ADR-0014: our corpus spans patches too).
+
+**A pair below the minimum sample is ABSENT from the table, never present with
+zeros.** Absent means "we cannot answer this", which is true; zeros would be a
+fabricated comparison, which `.claude/rules/analysis-quality.md` forbids
+outright.
+
+### The trigger
+
+The duel is lost when the player sits **at or below their bracket's p25** on
+either half. `ctx.bracket` already exists on `DetectorContext`.
+
+**The zero-sum trap, stated so it cannot be implemented wrongly:** the
+last-hit gap is zero-sum _within a match_ — both sides of every pair are in
+the pool — so the bracket MEDIAN gap is 0 by construction and comparing
+against it would say nothing. The informative statistic for that half is the
+player's **position in the distribution**. The deny rate is not zero-sum (both
+players may deny), so its median is a real reference.
+
+When the bracket is unknown, or its pair is missing from the table, the
+detector falls back to the SPEC-0039 constants, which keep their calibration
+comments. The rules call a fallback ladder "category 3 in disguise", so it is
+named as one in the code rather than treated as a neutral default.
+
+### Output
+
+Unchanged in shape from SPEC-0039 — same insight id, same `Lesson`, same
+mechanism split. What changes is what the copy may say: it names the bracket
+and the sample size, which is the half a threshold could never state.
+
+## Acceptance criteria (testable)
+
+- [ ] Given a match whose bracket pair is in the table and a player at or
+      below its p25 gap, the insight fires; given a player above it, nothing.
+- [ ] Given a bracket pair absent from the table, the detector uses the
+      SPEC-0039 constants and the copy does not claim a bracket comparison.
+- [ ] Given an unknown `ctx.bracket`, same fallback, no throw.
+- [ ] The generated table omits any pair below the minimum sample size, and
+      the script prints what it omitted and why.
+- [ ] The table's every row carries `sampleSize`, and the rendered copy states
+      it — a comparison without its `n` fails review.
+- [ ] `pnpm duel:benchmarks` is deterministic: two runs over one corpus
+      produce byte-identical output.
+- [ ] Every emitted insight passes `validateReportLessonGate` and carries a
+      digit in its action, in both locales (the SPEC-0039 regression).
+- [ ] `pnpm probe:lane-duel` and `pnpm report:candidates` are re-run and the
+      new fire rate and coaching-rate delta are stated.
+
+## Fair-play check
+
+**Green, and worth stating because the data is other people's.** Every input
+is a FINISHED public match, downloaded from Valve's own replay service after
+the game ended and parsed locally — the same read-only post-match activity as
+our own replays. No game memory, no injection, no input automation, no game
+files. Nothing here runs during a live match; a bracket aggregate cannot even
+be about a match in progress.
+
+**Privacy contract unchanged.** These rows land in `match_replay_derived`,
+which is keyed by match and retained (matches are events, not user data —
+BACKLOG 2026-08-05), and which the GDPR export already excludes. Nothing
+per-account is stored, and the shipped artefact is an aggregate of hundreds of
+duels, not a record about any person.
+
+## Data & dependencies
+
+- Reads: `match_replay_derived`, `matches`, `corpus_labels`. Writes: one
+  generated file in `packages/core`. **0 vendor calls.**
+- Reused: `findLaneCreepDuel`, `laneOpponentOf`/`assignedLane`, `regionAt`,
+  `bracketPairUp`, `readDerivedCreepDeaths`/`readDerivedPlayback`, and the
+  generate-with-`--write` shape of `creepDecodeTable.ts`.
+- Acquisition uses `pnpm replay:acquire -- --cohort <name>` (`719a5a2`).
+
+## Non-goals / future
+
+- A per-account historical reference ("you, last month") — allowed by the
+  rules and genuinely useful, but it answers a different question and does not
+  replace a bracket.
+- Automatic regeneration. The table is a snapshot; the trigger to rebuild it
+  is an operator's, and the header's date is what makes staleness visible.
+- Extending the same treatment to melee/siege creeps or neutral camps, which
+  need either more streams or a decode the ADR-0015 ban still blocks.

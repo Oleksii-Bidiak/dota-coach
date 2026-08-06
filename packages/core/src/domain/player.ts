@@ -37,12 +37,21 @@ export function bracketPairUp(bracket: Bracket): Bracket | undefined {
   return PAIR_UP[bracket];
 }
 
+/**
+ * The LOWER medal of a bracket's pair — the canonical key for anything stored
+ * per pair, so `guardian` and `herald` cannot end up in two different rows of
+ * the same table (ADR-0017).
+ */
+export function bracketPairKey(bracket: Bracket): Bracket {
+  const index = BRACKETS.indexOf(bracket);
+  return BRACKETS[index - (index % 2)]!;
+}
+
 /** Human label of a bracket's PAIR, e.g. "Legend+Ancient" — for lesson text. */
 export function bracketPairLabel(bracket: Bracket): string {
   const capitalize = (b: Bracket): string => b[0]!.toUpperCase() + b.slice(1);
-  const index = BRACKETS.indexOf(bracket);
-  const low = BRACKETS[index - (index % 2)]!;
-  const high = BRACKETS[index - (index % 2) + 1]!;
+  const low = bracketPairKey(bracket);
+  const high = BRACKETS[BRACKETS.indexOf(low) + 1]!;
   return `${capitalize(low)}+${capitalize(high)}`;
 }
 

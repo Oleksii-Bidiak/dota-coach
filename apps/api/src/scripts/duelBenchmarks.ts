@@ -1,0 +1,287 @@
+import { writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+import {
+  assignedLane,
+  bracketPairKey,
+  bracketPairLabel,
+  DUEL_MIN_SAMPLE,
+  findLaneCreepDuel,
+  type Bracket,
+  type LaneCreepDuel,
+  type Match,
+  type PlayerPerformance,
+  type Role,
+} from "@dotacoach/core";
+import { mapStratzMatch } from "@dotacoach/dota-client";
+import { eq } from "drizzle-orm";
+
+import {
+  readDerivedCreepDeaths,
+  readDerivedPlayback,
+} from "../corpus/readDerivedPlayback";
+import { createDb } from "../db";
+import { matchReplayDerived, matches } from "../db/schema";
+import { loadEnv, loadEnvFiles } from "../env";
+
+/**
+ * `pnpm duel:benchmarks` — the bracket table SPEC-0040 / ADR-0017 ship.
+ *
+ * **0 vendor calls.** Reads our own parses and the cached match payloads only.
+ *
+ *   pnpm duel:benchmarks            # report
+ *   pnpm duel:benchmarks -- --write # also regenerate the shipped table
+ *
+ * Why this exists at all: the lane duel is a metric no vendor computes — it
+ * needs denies and per-second positions — so SPEC-0039 had to trigger on a
+ * calibrated CONSTANT. `.claude/rules/analysis-quality.md` prefers a
+ * comparison for a reason that has nothing to do with accuracy: a comparison
+ * does not rot when a patch moves the game. This turns the constant into
+ * "against your own bracket, right now".
+ */
+
+const args = parseArgs({
+  args: process.argv.slice(2).filter((arg) => arg !== "--"),
+  options: { write: { type: "boolean" } },
+});
+const write = args.values.write === true;
+
+loadEnvFiles();
+const env = loadEnv();
+if (env.DATABASE_URL === undefined) {
+  console.error("DATABASE_URL is not set");
+  process.exit(1);
+}
+
+const CORE_LANE_ROLES: readonly Role[] = ["pos1", "pos2", "pos3"];
+
+/** Duels of one bracket pair, before they become percentiles. */
+interface PairSamples {
+  gaps: number[];
+  denyRates: number[];
+  matches: Set<number>;
+}
+
+function percentile(sorted: readonly number[], p: number): number {
+  const index = Math.min(
+    sorted.length - 1,
+    Math.floor((p / 100) * sorted.length),
+  );
+  return sorted[index]!;
+}
+
+/**
+ * The lane opponent, the same rule the analyzer applies (`laneOpponentOf`):
+ * exactly one enemy CORE in the same assigned lane, or nobody. An ambiguous
+ * lane has no duel, and guessing one here would put a made-up pairing into
+ * the numbers every report is later compared against.
+ */
+function laneOpponentOf(
+  player: PlayerPerformance,
+  match: Match,
+): PlayerPerformance | undefined {
+  if (player.role === undefined) return undefined;
+  const lane = assignedLane(player.role, player.isRadiant);
+  if (lane === undefined) return undefined;
+  const candidates = match.players.filter(
+    (other) =>
+      other.isRadiant !== player.isRadiant &&
+      other.role !== undefined &&
+      CORE_LANE_ROLES.includes(other.role) &&
+      assignedLane(other.role, other.isRadiant) === lane,
+  );
+  return candidates.length === 1 ? candidates[0] : undefined;
+}
+
+const db = createDb(env.DATABASE_URL);
+
+try {
+  const rows = await db
+    .select({
+      matchId: matchReplayDerived.matchId,
+      derived: matchReplayDerived.raw,
+      matchRaw: matches.raw,
+    })
+    .from(matchReplayDerived)
+    .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId));
+
+  const byPair = new Map<Bracket, PairSamples>();
+  let parsedMatches = 0;
+  let noBracket = 0;
+  let unreadable = 0;
+  let duels = 0;
+
+  for (const row of rows) {
+    let match: Match;
+    let creeps;
+    let ours;
+    try {
+      match = mapStratzMatch(row.matchRaw);
+      creeps = readDerivedCreepDeaths(row.derived, Number(row.matchId));
+      ours = readDerivedPlayback(row.derived, match);
+    } catch {
+      unreadable += 1;
+      continue;
+    }
+    if (creeps === undefined) continue;
+    parsedMatches += 1;
+    // A match whose bracket the vendor never resolved cannot be filed under
+    // one, and filing it under a guess is how a benchmark starts lying.
+    if (match.bracket === undefined) {
+      noBracket += 1;
+      continue;
+    }
+    const pair = bracketPairKey(match.bracket);
+
+    for (const player of match.players) {
+      if (player.role === undefined || !CORE_LANE_ROLES.includes(player.role)) {
+        continue;
+      }
+      const lane = assignedLane(player.role, player.isRadiant);
+      const opponent = laneOpponentOf(player, match);
+      if (lane === undefined || opponent === undefined) continue;
+      const duel: LaneCreepDuel | undefined = findLaneCreepDuel({
+        creepDeaths: creeps,
+        playback: ours,
+        viewerHeroId: player.heroId,
+        opponentHeroId: opponent.heroId,
+        lane,
+      });
+      if (duel === undefined) continue;
+      duels += 1;
+      const samples = byPair.get(pair) ?? {
+        gaps: [],
+        denyRates: [],
+        matches: new Set<number>(),
+      };
+      samples.gaps.push(duel.gap);
+      if (duel.denyRate !== undefined) samples.denyRates.push(duel.denyRate);
+      samples.matches.add(Number(row.matchId));
+      byPair.set(pair, samples);
+    }
+  }
+
+  console.log("# SPEC-0040 — the lane duel, by bracket pair\n");
+  console.log(
+    `${parsedMatches} parsed matches read (${unreadable} unreadable, ` +
+      `${noBracket} with no resolved bracket), **${duels}** core duels. ` +
+      `0 vendor calls.\n`,
+  );
+
+  console.log(
+    "| bracket pair | duels | matches | gap p10 | p25 | p50 | deny p25 | p50 | p75 |",
+  );
+  console.log(
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  );
+  const admitted: [Bracket, PairSamples][] = [];
+  const thin: [Bracket, PairSamples][] = [];
+  for (const [pair, samples] of [...byPair].sort((a, b) =>
+    a[0].localeCompare(b[0]),
+  )) {
+    const gaps = [...samples.gaps].sort((a, b) => a - b);
+    const denies = [...samples.denyRates].sort((a, b) => a - b);
+    console.log(
+      `| ${bracketPairLabel(pair)} | ${gaps.length} | ${samples.matches.size} | ` +
+        `${percentile(gaps, 10)} | ${percentile(gaps, 25)} | ${percentile(gaps, 50)} | ` +
+        `${denies.length === 0 ? "—" : (100 * percentile(denies, 25)).toFixed(1) + "%"} | ` +
+        `${denies.length === 0 ? "—" : (100 * percentile(denies, 50)).toFixed(1) + "%"} | ` +
+        `${denies.length === 0 ? "—" : (100 * percentile(denies, 75)).toFixed(1) + "%"} |`,
+    );
+    (gaps.length >= DUEL_MIN_SAMPLE ? admitted : thin).push([pair, samples]);
+  }
+
+  console.log(
+    `\n**${admitted.length} pairs admitted** at the ${DUEL_MIN_SAMPLE}-duel ` +
+      `minimum.`,
+  );
+  if (thin.length > 0) {
+    // Named, never silently dropped: a pair missing from the table makes the
+    // detector fall back to a constant, and an operator who cannot see WHICH
+    // pair is thin has no way to know a whole bracket is uncovered.
+    console.log(
+      `Below it and therefore ABSENT from the shipped table (the detector ` +
+        `falls back to the SPEC-0039 constants for these): ` +
+        thin
+          .map(([pair, s]) => `${bracketPairLabel(pair)} (${s.gaps.length})`)
+          .join(", ") +
+        ".",
+    );
+  }
+  console.log(
+    `\nThe median gap is ~0 by construction — the duel is zero-sum within a ` +
+      `match, so both sides of every pair are in this pool. That is why the ` +
+      `trigger reads a PERCENTILE and not a distance from the median.\n`,
+  );
+
+  if (write) {
+    const target = join(
+      dirname(fileURLToPath(import.meta.url)),
+      "../../../../packages/core/src/domain/duelBenchmarkTable.ts",
+    );
+    await writeFile(target, render(admitted, parsedMatches, duels), "utf8");
+    console.log(`wrote ${admitted.length} bracket pairs to ${target}`);
+  }
+} finally {
+  await db.$client.end();
+}
+
+function render(
+  admitted: [Bracket, PairSamples][],
+  parsedMatches: number,
+  duels: number,
+): string {
+  const rows = admitted
+    .map(([pair, samples]) => {
+      const gaps = [...samples.gaps].sort((a, b) => a - b);
+      const denies = [...samples.denyRates].sort((a, b) => a - b);
+      return (
+        `  ["${pair}", {\n` +
+        `    gapP10: ${percentile(gaps, 10)},\n` +
+        `    gapP25: ${percentile(gaps, 25)},\n` +
+        `    gapP50: ${percentile(gaps, 50)},\n` +
+        `    denyRateP25: ${denies.length === 0 ? "undefined" : percentile(denies, 25).toFixed(4)},\n` +
+        `    denyRateP50: ${denies.length === 0 ? "undefined" : percentile(denies, 50).toFixed(4)},\n` +
+        `    sampleSize: ${gaps.length},\n` +
+        `  }],`
+      );
+    })
+    .join("\n");
+  return `// GENERATED by \`pnpm duel:benchmarks -- --write\` (SPEC-0040, ADR-0017).
+// Do not edit by hand: every number is an aggregate over our own parsed
+// replays, and a hand-written one would be exactly the unverified reference
+// ADR-0017 exists to keep out.
+//
+// Built from ${parsedMatches} parsed matches and ${duels} core duels.
+// **Not patch-scoped, and it cannot be** (ADR-0014): our corpus spans patches
+// the same way a vendor aggregate does. Rebuild after a wave of acquisition.
+
+import type { Bracket } from "./player";
+
+/** One bracket pair's duel distribution. Percentiles, never a mean: the gap
+ * is zero-sum within a match, so its mean is 0 and says nothing. */
+export interface DuelBenchmark {
+  gapP10: number;
+  gapP25: number;
+  gapP50: number;
+  /** Absent when too few duels in this pair reached the deny-chance minimum. */
+  denyRateP25?: number;
+  denyRateP50?: number;
+  /** Duels behind these numbers — shipped, because a comparison without its
+   * sample size is not one (ADR-0017). */
+  sampleSize: number;
+}
+
+/**
+ * Bracket PAIR (the lower medal, via \`bracketPairKey\`) → its duel
+ * distribution. A pair below the minimum sample is ABSENT rather than present
+ * with zeros: absent means "we cannot answer this", which is true, while
+ * zeros would be a fabricated comparison.
+ */
+export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
+${rows}
+]);
+`;
+}

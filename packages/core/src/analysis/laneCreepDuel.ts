@@ -80,6 +80,21 @@ export const DUEL_MIN_DENY_CHANCES = 8;
  */
 export const DUEL_LOST_DENY_RATE = 0.05;
 
+/**
+ * Fewest duels a bracket pair may carry and still enter the shipped table
+ * (SPEC-0040 / ADR-0017).
+ *
+ * Not a trigger threshold, so it does not owe a fire rate — it is a
+ * statistical-hygiene floor of the kind
+ * `.claude/rules/analysis-quality.md` already imposes on period windows
+ * ("≥15 games; always surface sample sizes"). A quartile is the statistic
+ * being shipped, and below ~100 samples a single duel can move p25 by a whole
+ * creep, which is the size of the effect the detector is trying to judge. A
+ * pair under this stays ABSENT and its players fall back to the constants,
+ * which is a worse comparison but an honest one.
+ */
+export const DUEL_MIN_SAMPLE = 100;
+
 export interface LaneCreepDuelInput {
   /** The parser's combat-log stream for this match. */
   creepDeaths: readonly DerivedCreepDeath[];
