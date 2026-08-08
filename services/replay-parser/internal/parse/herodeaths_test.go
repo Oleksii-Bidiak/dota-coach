@@ -62,6 +62,13 @@ func TestClassifyKiller(t *testing.T) {
 			want: killerWildNeutral,
 		},
 		{
+			// Measured: the first re-parse put this in `other`. It carries none
+			// of the building suffixes and does not start with `npc_dota_`.
+			name:   "the fountain is a structure too",
+			killer: "dota_fountain", team: 3,
+			want: killerTower,
+		},
+		{
 			name:   "an unplaceable killer lands in other",
 			killer: "npc_dota_something_new", team: 2,
 			want: killerOther,

@@ -88,8 +88,17 @@ func classify(killerName string, killerTeam uint32, isHero bool, owner int32) st
 	}
 }
 
+// isStructure covers every immovable thing that can kill a hero, not only
+// towers — the `tower` class name is the label for the whole group, because
+// "you dove a building" is one lesson and not four.
+//
+// `fountain` was added 2026-08-08 after the first re-parse put `dota_fountain`
+// in `other`: it matches none of the building suffixes and does not even start
+// with `npc_dota_`. Behaviourally this changes nothing (both buckets are
+// silent) — it stops the classification being wrong about a name a reader
+// would otherwise assume was deliberate.
 func isStructure(name string) bool {
-	for _, part := range [...]string{"_tower", "_fort", "_rax", "_barracks"} {
+	for _, part := range [...]string{"_tower", "_fort", "_rax", "_barracks", "fountain"} {
 		if strings.Contains(name, part) {
 			return true
 		}
