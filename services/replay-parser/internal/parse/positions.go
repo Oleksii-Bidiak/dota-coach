@@ -154,6 +154,7 @@ func Extract(
 	r io.Reader,
 	emitSample func(Sample) error,
 	emitCreepDeath func(CreepDeath) error,
+	emitHeroDeath func(HeroDeath) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
@@ -207,12 +208,21 @@ func Extract(
 			x.fallbackSamples,
 		)
 	}
-	creeps.probe(heroIDByName(x.heroClass, x.heroID))
+	byName := heroIDByName(x.heroClass, x.heroID)
+	creeps.probe(byName)
 	// Every killer the hero map could not place gets one more chance: it may be
 	// a unit one of them owns — the bear that made 285 last hits under a name
 	// PlayerResource never lists, or the summons that make up the 76
 	// hero-matches measured to be missing 25+ last hits.
 	creeps.attributeOwned(result.OwnedUnits, x.teamByHeroID())
+	// SPEC-0041, and it runs BEFORE the creep-stream verdict below on purpose:
+	// an unresolvable creep ATTACKER says nothing about who killed a hero, so
+	// withholding the creep stream must not take this one with it. Same
+	// reasoning that kept the positions when the creep stream was withheld.
+	creeps.attributeHeroDeaths(byName)
+	if err := creeps.flushHeroDeaths(emitHeroDeath); err != nil {
+		return result, err
+	}
 	// Only a killer the LOG CALLS A HERO can withhold the stream. Everything
 	// else left over is a creep that killed a creep — expected, silent, dropped
 	// by flush. Reading this the other way is what would break now that the

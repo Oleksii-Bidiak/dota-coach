@@ -1,6 +1,7 @@
 import {
   mapReplayDerived,
   type DerivedCreepDeath,
+  type DerivedHeroDeath,
   type Match,
   type MatchPlayback,
 } from "@dotacoach/core";
@@ -54,6 +55,36 @@ const creepDeathsSchema = z.object({
     .optional(),
 });
 
+const heroDeathsSchema = z.object({
+  heroDeaths: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        victimHeroId: z.number(),
+        // The closed set, enforced here rather than trusted: an unrecognised
+        // kind means the parser learned a class the reader does not know, and
+        // banking it silently is how a corpus that cannot be re-acquired ends
+        // up holding a value nothing can interpret.
+        killerKind: z.enum([
+          "hero",
+          "dominated-neutral",
+          "summon",
+          "wild-neutral",
+          "lane-creep",
+          "tower",
+          "other",
+        ]),
+        killerTeam: z.number(),
+        killerUnit: z.string(),
+        // Optional, and listed rather than left out — a zod object STRIPS keys
+        // it does not name, and this is the field the whole spec is for.
+        killerHeroId: z.number().optional(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -97,6 +128,31 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
       describe(creepDeaths.error.issues),
     );
   }
+  const heroDeaths = heroDeathsSchema.safeParse(raw);
+  if (!heroDeaths.success) {
+    throw new DerivedReplayShapeError(
+      matchId,
+      describe(heroDeaths.error.issues),
+    );
+  }
+}
+
+/**
+ * The hero-death stream of a stored row (SPEC-0041).
+ *
+ * `undefined` for a row written before the parser read hero targets — data,
+ * not error, exactly as an absent creep stream is. 90.7% of the corpus has no
+ * parse at all, so every consumer handles absence anyway.
+ */
+export function readDerivedHeroDeaths(
+  raw: unknown,
+  matchId: number,
+): DerivedHeroDeath[] | undefined {
+  const parsed = heroDeathsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.heroDeaths;
 }
 
 /**

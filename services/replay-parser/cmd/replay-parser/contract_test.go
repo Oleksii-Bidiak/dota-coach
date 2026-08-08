@@ -72,6 +72,7 @@ func TestJSONTagsMatchTheContract(t *testing.T) {
 		"positionSample": reflect.TypeOf(parse.Sample{}),
 		"creepDeath":     reflect.TypeOf(parse.CreepDeath{}),
 		"ownedUnit":      reflect.TypeOf(parse.OwnedUnit{}),
+		"heroDeath":      reflect.TypeOf(parse.HeroDeath{}),
 	}
 	if len(types) != len(c.Streams) {
 		t.Fatalf("contract names %d streams, this test covers %d", len(c.Streams), len(types))

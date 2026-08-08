@@ -67,6 +67,13 @@ const sampleValues: Record<string, unknown> = {
   eventLocation: 0,
   neutralCampType: 0,
   attackerUnit: "npc_dota_lone_druid_bear1",
+  // The measured SPEC-0041 case: a hero killed by a team-2 mud golem, which is
+  // Enchantress's dominated creep, so the killer resolves to HER.
+  victimHeroId: 26,
+  killerKind: "dominated-neutral",
+  killerTeam: 2,
+  killerUnit: "npc_dota_neutral_mud_golem",
+  killerHeroId: 58,
 };
 
 function build(stream: StreamContract, fields: string[]): Record<string, unknown> {
@@ -120,6 +127,40 @@ describe("the parser contract", () => {
     for (const field of fields) {
       expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
     }
+  });
+
+  it("carries every hero-death field through the read path", async () => {
+    // `killerHeroId` is the field the whole spec exists for, and it is optional
+    // — so it is exactly the one a zod object would strip without a word.
+    const { readDerivedHeroDeaths } = await import("./readDerivedPlayback");
+    const stream = contract.streams.heroDeath!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const deaths = readDerivedHeroDeaths(
+      { positions: [], heroDeaths: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(deaths).toHaveLength(1);
+    for (const field of fields) {
+      expect(deaths?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("refuses a killer kind outside the closed set", async () => {
+    // An unrecognised kind means the parser learned a class this reader does
+    // not know. Banking it silently is how a corpus that cannot be re-acquired
+    // ends up holding a value nothing can interpret.
+    const { readDerivedHeroDeaths } = await import("./readDerivedPlayback");
+    const stream = contract.streams.heroDeath!;
+    const row = build(stream, stream.required);
+
+    expect(() =>
+      readDerivedHeroDeaths(
+        { positions: [], heroDeaths: [{ ...row, killerKind: "roshan" }] },
+        match.matchId,
+      ),
+    ).toThrow(/unexpected shape/);
   });
 
   it("refuses a creep death missing a required field", () => {
@@ -177,7 +218,7 @@ describe("the parser contract", () => {
       ...stream.required,
       ...stream.optional,
     ]);
-    expect(Object.keys(contract.streams).length).toBe(3);
+    expect(Object.keys(contract.streams).length).toBe(4);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

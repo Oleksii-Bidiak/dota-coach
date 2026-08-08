@@ -123,10 +123,11 @@ describe("createGoReplayParser", () => {
     );
   }
 
-  /** Writes the two JSONL files a successful parse leaves behind. */
-  async function writeStreams(positions: string, creeps: string) {
+  /** Writes the three JSONL files a successful parse leaves behind. */
+  async function writeStreams(positions: string, creeps: string, deaths = "") {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
+    await writeFile(join(outDir, "positions.jsonl.deaths"), deaths, "utf8");
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -141,7 +142,9 @@ describe("createGoReplayParser", () => {
     });
 
     const parsed = parser.parse("/data/replays/8925566573.dem.bz2");
-    const failure = expect(parsed).rejects.toThrow(/exceeded .* and was killed/);
+    const failure = expect(parsed).rejects.toThrow(
+      /exceeded .* and was killed/,
+    );
 
     await vi.advanceTimersByTimeAsync(PARSE_TIMEOUT_MS);
     expect(children[0]?.signals).toEqual([undefined]);
@@ -175,6 +178,7 @@ describe("createGoReplayParser", () => {
     expect(derived).toEqual({
       positions: [{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }],
       ownedUnits: [],
+      heroDeaths: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -183,7 +187,13 @@ describe("createGoReplayParser", () => {
   });
 
   it("reads a withheld creep stream as a PARTIAL parse, not a failure", async () => {
-    await writeStreams('{"timeSeconds":0,"heroId":8,"x":1,"y":2}\n', "");
+    await writeStreams(
+      '{"timeSeconds":0,"heroId":8,"x":1,"y":2}\n',
+      "",
+      '{"timeSeconds":840,"clockSeconds":840,"victimHeroId":8,' +
+        '"killerKind":"wild-neutral","killerTeam":4,' +
+        '"killerUnit":"npc_dota_neutral_black_dragon"}\n',
+    );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
       queueMicrotask(() =>
@@ -196,9 +206,22 @@ describe("createGoReplayParser", () => {
 
     const derived = await parser.parse("/data/replays/8925566573.dem.bz2");
 
+    // The hero deaths survive a WITHHELD creep stream: an unresolvable creep
+    // attacker says nothing about who killed a hero, and the parser emits this
+    // stream before it reaches that verdict (SPEC-0041).
     expect(derived).toEqual({
       positions: [{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }],
       ownedUnits: [],
+      heroDeaths: [
+        {
+          timeSeconds: 840,
+          clockSeconds: 840,
+          victimHeroId: 8,
+          killerKind: "wild-neutral",
+          killerTeam: 4,
+          killerUnit: "npc_dota_neutral_black_dragon",
+        },
+      ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });
   });

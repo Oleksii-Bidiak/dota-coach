@@ -1,0 +1,203 @@
+package parse
+
+import "testing"
+
+// The classification is the whole of SPEC-0041's Q1, and the answer there was
+// "two classes, and neither discriminator is a hardcoded unit list". These
+// tests are what makes that claim checkable: every case below is decided by
+// `attacker_team` or by Valve's own name prefix, and a list of unit names
+// would fail the Enchantress case outright — the SAME unit name appears wild
+// and dominated inside one replay (measured, match 8919981737:
+// `neutral_enraged_wildkin` team 4 ×1 and team 2 ×8).
+func TestClassifyKiller(t *testing.T) {
+	cases := []struct {
+		name       string
+		killer     string
+		team       uint32
+		isHero     bool
+		owner      int32
+		want       string
+	}{
+		{
+			name:   "a hero is a hero, whatever else is true",
+			killer: "npc_dota_hero_pudge", team: 2, isHero: true, owner: 14,
+			want: killerHero,
+		},
+		{
+			// Team 4 is what says "nobody owns this". Without it a wild wildkin
+			// and Enchantress's wildkin are the same string.
+			name:   "a wild neutral belongs to nobody",
+			killer: "npc_dota_neutral_enraged_wildkin", team: 4,
+			want: killerWildNeutral,
+		},
+		{
+			// The measured case this spec was written for: a hero killed by a
+			// team-2 mud golem, which is Enchantress's dominated creep.
+			name:   "a dominated neutral joins its owner's team",
+			killer: "npc_dota_neutral_mud_golem", team: 2, owner: 58,
+			want: killerDominatedNeutral,
+		},
+		{
+			// Valve's own prefix separates a camp creep from a summon, so a
+			// skeleton is not a dominated neutral even on the same team.
+			name:   "a summon is not a dominated neutral",
+			killer: "npc_dota_wraith_king_skeleton_warrior", team: 3, owner: 42,
+			want: killerSummon,
+		},
+		{
+			name:   "a lane creep is named as one",
+			killer: "npc_dota_creep_badguys_melee", team: 3,
+			want: killerLaneCreep,
+		},
+		{
+			name:   "a tower is a structure",
+			killer: "npc_dota_badguys_tower2_mid", team: 3,
+			want: killerTower,
+		},
+		{
+			// Kept with its name rather than dropped: the silence this spec
+			// exists to end is exactly what dropping it would recreate.
+			name:   "anything else stays visible",
+			killer: "npc_dota_roshan", team: 4,
+			want: killerWildNeutral,
+		},
+		{
+			name:   "an unplaceable killer lands in other",
+			killer: "npc_dota_something_new", team: 2,
+			want: killerOther,
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			got := classify(test.killer, test.team, test.isHero, test.owner)
+			if got != test.want {
+				t.Errorf("classify(%q, team %d, hero=%t, owner %d) = %q, want %q",
+					test.killer, test.team, test.isHero, test.owner, got, test.want)
+			}
+		})
+	}
+}
+
+// A dominated neutral and a wild one share a NAME, so the team is the only
+// thing that separates them. Stated as its own test because a refactor that
+// reordered the switch would still pass every single-case assertion above.
+func TestOneNameSplitsOnTeamAlone(t *testing.T) {
+	const name = "npc_dota_neutral_enraged_wildkin"
+	wild := classify(name, neutralTeam, false, 0)
+	dominated := classify(name, 2, false, 58)
+	if wild == dominated {
+		t.Fatalf("the same unit classified %q on both teams — team 4 stopped "+
+			"separating wild from dominated", wild)
+	}
+	if wild != killerWildNeutral || dominated != killerDominatedNeutral {
+		t.Errorf("wild = %q, dominated = %q", wild, dominated)
+	}
+}
+
+func newHeroDeathCollector(deaths []HeroDeath, owned map[unitKey]int32) *creepCollector {
+	return &creepCollector{heroDeaths: deaths, ownedBy: owned}
+}
+
+// The owner comes from the map `attributeOwned` already built — audited at
+// 99.054% over 504 matches — rather than from a second join of this stream's
+// own. This pins that reuse.
+func TestHeroDeathTakesItsOwnerFromTheAuditedJoin(t *testing.T) {
+	collector := newHeroDeathCollector(
+		[]HeroDeath{{
+			victimName: "npc_dota_hero_lion",
+			KillerUnit: "npc_dota_neutral_mud_golem",
+			KillerTeam: 2,
+		}},
+		map[unitKey]int32{{"npc_dota_neutral_mud_golem", 2}: 58},
+	)
+
+	collector.attributeHeroDeaths(map[string]int32{"lion": 26})
+
+	death := collector.heroDeaths[0]
+	if death.VictimHeroID != 26 {
+		t.Errorf("victim = %d, want 26", death.VictimHeroID)
+	}
+	if death.KillerKind != killerDominatedNeutral {
+		t.Errorf("kind = %q, want %q", death.KillerKind, killerDominatedNeutral)
+	}
+	if death.KillerHeroID != 58 {
+		t.Errorf("killer owner = %d, want the Enchantress (58)", death.KillerHeroID)
+	}
+}
+
+// A wild neutral belongs to nobody, and the owner field's ABSENCE is the claim
+// — reporting hero 0 would be a fabricated attribution of exactly the kind the
+// creep stream refuses.
+func TestAWildNeutralClaimsNoOwner(t *testing.T) {
+	collector := newHeroDeathCollector(
+		[]HeroDeath{{
+			victimName: "npc_dota_hero_lion",
+			KillerUnit: "npc_dota_neutral_enraged_wildkin",
+			KillerTeam: neutralTeam,
+		}},
+		map[unitKey]int32{},
+	)
+
+	collector.attributeHeroDeaths(map[string]int32{"lion": 26})
+
+	if got := collector.heroDeaths[0].KillerHeroID; got != 0 {
+		t.Errorf("wild neutral claimed owner %d", got)
+	}
+	if collector.heroDeaths[0].KillerKind != killerWildNeutral {
+		t.Errorf("kind = %q", collector.heroDeaths[0].KillerKind)
+	}
+}
+
+// A killer nothing could name still produces a row: "something killed you at
+// 14:20" is true, useful, and is precisely the population `killerHeroId`'s
+// absence has been hiding. Only an unresolvable VICTIM drops the row.
+func TestAnUnnameableKillerStillEmitsAndAnUnknownVictimDoesNot(t *testing.T) {
+	collector := newHeroDeathCollector(
+		[]HeroDeath{
+			{victimName: "npc_dota_hero_lion", KillerUnit: "npc_dota_mystery", KillerTeam: 3},
+			{victimName: "npc_dota_hero_absent", KillerUnit: "npc_dota_hero_pudge", KillerTeam: 2},
+		},
+		map[unitKey]int32{},
+	)
+	collector.attributeHeroDeaths(map[string]int32{"lion": 26})
+
+	var emitted []HeroDeath
+	if err := collector.flushHeroDeaths(func(d HeroDeath) error {
+		emitted = append(emitted, d)
+		return nil
+	}); err != nil {
+		t.Fatalf("flush: %v", err)
+	}
+
+	if len(emitted) != 1 {
+		t.Fatalf("emitted %d rows, want 1: %+v", len(emitted), emitted)
+	}
+	if emitted[0].KillerKind != killerOther {
+		t.Errorf("kind = %q, want %q", emitted[0].KillerKind, killerOther)
+	}
+	if emitted[0].KillerUnit != "npc_dota_mystery" {
+		t.Errorf("the killer's name was dropped: %q", emitted[0].KillerUnit)
+	}
+}
+
+// A hero killer resolves through the hero map, not the owner map.
+func TestAHeroKillerResolvesToItself(t *testing.T) {
+	collector := newHeroDeathCollector(
+		[]HeroDeath{{
+			victimName:   "npc_dota_hero_lion",
+			KillerUnit:   "npc_dota_hero_pudge",
+			KillerTeam:   2,
+			killerIsHero: true,
+		}},
+		map[unitKey]int32{},
+	)
+
+	collector.attributeHeroDeaths(map[string]int32{
+		"lion": 26, "pudge": 14,
+	})
+
+	death := collector.heroDeaths[0]
+	if death.KillerKind != killerHero || death.KillerHeroID != 14 {
+		t.Errorf("kind %q, killer %d — want hero 14", death.KillerKind, death.KillerHeroID)
+	}
+}

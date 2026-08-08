@@ -1,13 +1,16 @@
 // replay-parser — the SPEC-0033 Stage 1 CLI, shape pinned by the spec:
 //
 //	replay-parser <file.dem|file.dem.bz2> --out positions.jsonl
-//	      [--creeps-out creeps.jsonl]
+//	      [--creeps-out creeps.jsonl] [--deaths-out deaths.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //
 // Emits one JSON line per alive hero per second of match clock,
 // {timeSeconds, heroId, x, y}, normalized to the STRATZ playback grid, and —
-// with --creeps-out — one line per hero-credited creep death (SPEC-0037 §F).
+// with --creeps-out — one line per hero-credited creep death (SPEC-0037 §F),
+// and with --deaths-out one line per HERO death with its killer named, even
+// when the killer is not a hero (SPEC-0041). All three streams come out of ONE
+// manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
 
@@ -24,7 +27,7 @@ import (
 )
 
 func main() {
-	var file, out, creepsOut, dumpUnits string
+	var file, out, creepsOut, deathsOut, dumpUnits string
 	var dump, dumpClock, dumpCombatLog bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
@@ -66,6 +69,14 @@ func main() {
 			creepsOut = args[i]
 		case strings.HasPrefix(a, "--creeps-out="):
 			creepsOut = strings.TrimPrefix(a, "--creeps-out=")
+		case a == "--deaths-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			deathsOut = args[i]
+		case strings.HasPrefix(a, "--deaths-out="):
+			deathsOut = strings.TrimPrefix(a, "--deaths-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -77,7 +88,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, dumpUnits, dump, dumpClock, dumpCombatLog); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, dumpUnits, dump, dumpClock, dumpCombatLog); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -120,7 +131,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, dumpUnits string, dump, dumpClock, dumpCombatLog bool) error {
+func run(path, out, creepsOut, deathsOut, dumpUnits string, dump, dumpClock, dumpCombatLog bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -162,11 +173,28 @@ func run(path, out, creepsOut, dumpUnits string, dump, dumpClock, dumpCombatLog 
 		}
 		emitCreep = func(d parse.CreepDeath) error { return creeps.encode(d) }
 	}
+	// Same discard-by-default posture as the creep sink: the hero deaths are
+	// collected either way in the one manta pass, and a caller that did not ask
+	// for them pays a nil write rather than a file.
+	emitHeroDeath := func(parse.HeroDeath) error { return nil }
+	var deaths *jsonlSink
+	if deathsOut != "" {
+		deaths, err = createJSONL(deathsOut)
+		if err != nil {
+			_ = positions.close()
+			if creeps != nil {
+				_ = creeps.close()
+			}
+			return err
+		}
+		emitHeroDeath = func(d parse.HeroDeath) error { return deaths.encode(d) }
+	}
 
 	result, parseErr := parse.Extract(
 		reader,
 		func(s parse.Sample) error { return positions.encode(s) },
 		emitCreep,
+		emitHeroDeath,
 	)
 	// Both files close whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -175,6 +203,11 @@ func run(path, out, creepsOut, dumpUnits string, dump, dumpClock, dumpCombatLog 
 	}
 	if creeps != nil {
 		if err := creeps.close(); err != nil && parseErr == nil {
+			parseErr = err
+		}
+	}
+	if deaths != nil {
+		if err := deaths.close(); err != nil && parseErr == nil {
 			parseErr = err
 		}
 	}
@@ -201,6 +234,9 @@ func run(path, out, creepsOut, dumpUnits string, dump, dumpClock, dumpCombatLog 
 	}
 	if creeps != nil {
 		fmt.Fprintf(os.Stderr, "creep deaths: %d → %s\n", creeps.lines, creepsOut)
+	}
+	if deaths != nil {
+		fmt.Fprintf(os.Stderr, "hero deaths: %d → %s\n", deaths.lines, deathsOut)
 	}
 	return nil
 }

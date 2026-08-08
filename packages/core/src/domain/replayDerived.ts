@@ -37,6 +37,52 @@ export interface DerivedPositionSample {
  * vendor bounty is a steady 38. Whatever it is, it is not a bounty, so it keeps
  * the wire's own name and no consumer may read it as money.
  */
+/**
+ * What killed a hero. A closed set, and every member is decided by a field
+ * Valve already sends — `attacker_team` separates a WILD neutral (team 4) from
+ * a dominated one carrying the identical name, and Valve's own
+ * `npc_dota_neutral_` prefix separates a dominated camp creep from a hero's
+ * summon. No hardcoded list of unit names anywhere (SPEC-0041 Q1).
+ */
+export type KillerKind =
+  | "hero"
+  | "dominated-neutral"
+  | "summon"
+  | "wild-neutral"
+  | "lane-creep"
+  | "tower"
+  | "other";
+
+/**
+ * One hero death with its killer, from our own parse (SPEC-0041).
+ *
+ * The gap it fills: `DeathEvent.killerHeroId` is simply ABSENT whenever a hero
+ * was not killed by a hero, so `attributeDeaths` cannot tell "killed by the
+ * jungle" from "killer unknown" and stays silent for both. Measured over the
+ * banked corpus: **3,532 of 121,087 deaths (2.92%)** carry no killer, and 245
+ * of the founder's 1,119 matches with deaths hold at least one of his own.
+ */
+export interface DerivedHeroDeath {
+  /** Match clock, 0:00 = the horn — same convention as every other stream. */
+  timeSeconds: number;
+  clockSeconds: number;
+  victimHeroId: number;
+  killerKind: KillerKind;
+  killerTeam: number;
+  /** Valve's own key for the killing unit, as the combat log spells it. */
+  killerUnit: string;
+  /**
+   * The hero when the killer IS one, and the OWNER when the killer is a unit a
+   * hero controls — resolved through the same audited join the creep stream
+   * uses (99.054% over 504 matches).
+   *
+   * **Absent is a claim, not a gap**: a wild neutral and a lane creep belong to
+   * nobody, and reporting hero 0 would be the fabricated attribution the creep
+   * stream already refuses to make.
+   */
+  killerHeroId?: number;
+}
+
 export interface DerivedCreepDeath {
   /**
    * Match clock, 0:00 = the horn — the same convention as the samples above,
@@ -120,6 +166,12 @@ export interface DerivedReplay {
    * and unfalsifiable.
    */
   creepDeaths?: DerivedCreepDeath[];
+  /**
+   * Hero deaths with their killer NAMED, including when the killer is not a
+   * hero (SPEC-0041). Absent on every row parsed before that spec — data, not
+   * error, the way `creepDeaths` is absent on pre-§F rows.
+   */
+  heroDeaths?: DerivedHeroDeath[];
   /**
    * Why `creepDeaths` is absent although this parser did look — an attacker
    * the combat log calls a hero that `PlayerResource` never lists, and that

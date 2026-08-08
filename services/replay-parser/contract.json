@@ -50,6 +50,25 @@
       "goType": "parse.OwnedUnit",
       "required": ["class", "ownerHeroId", "instances"],
       "optional": ["label"]
+    },
+    "heroDeath": {
+      "$comment": [
+        "SPEC-0041. `killerHeroId` is optional and that absence is a CLAIM:",
+        "a wild neutral and a lane creep belong to nobody, and reporting hero 0",
+        "would be the fabricated attribution the creep stream already refuses.",
+        "`killerKind` is one of: hero, dominated-neutral, summon, wild-neutral,",
+        "lane-creep, tower, other."
+      ],
+      "goType": "parse.HeroDeath",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "victimHeroId",
+        "killerKind",
+        "killerTeam",
+        "killerUnit"
+      ],
+      "optional": ["killerHeroId"]
     }
   }
 }

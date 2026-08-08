@@ -95,6 +95,11 @@ type creepCollector struct {
 	parser *manta.Parser
 	clock  *extractor
 	deaths []CreepDeath
+	/** Hero deaths from the same pass (SPEC-0041) — the branch below skips. */
+	heroDeaths []HeroDeath
+	/** (unit name, team) → owner, as `attributeOwned` resolved it. Kept so the
+	 * hero-death stream reuses that audited join instead of deriving a second. */
+	ownedBy map[unitKey]int32
 }
 
 func (c *creepCollector) register() {
@@ -117,7 +122,21 @@ func (c *creepCollector) register() {
 			// flagged: an illusion's last hit credits its owner in Dota, so
 			// dropping them here would undercount before anything measured
 			// whether STRATZ counts them.
-			if m.GetIsTargetHero() || m.GetIsTargetBuilding() {
+			// A hero target is the OTHER stream, not a discard (SPEC-0041).
+			// Same pass, same clock: a second manta pass would double a
+			// per-match cost the acquisition loop pays once per replay.
+			if m.GetIsTargetHero() {
+				c.heroDeaths = append(c.heroDeaths, HeroDeath{
+					TimeSeconds:  float64(m.GetTimestamp()) - c.clock.startTime,
+					ClockSeconds: c.clock.matchClock(),
+					KillerTeam:   m.GetAttackerTeam(),
+					KillerUnit:   c.name(m.GetAttackerName()),
+					victimName:   c.name(m.GetTargetName()),
+					killerIsHero: m.GetIsAttackerHero(),
+				})
+				return nil
+			}
+			if m.GetIsTargetBuilding() {
 				return nil
 			}
 			c.deaths = append(c.deaths, CreepDeath{
@@ -247,6 +266,9 @@ func (c *creepCollector) attributeOwned(
 			resolved[key] = survivors[0]
 		}
 	}
+	// Kept for the hero-death stream, which reuses this audited join rather
+	// than deriving a second owner map of its own (SPEC-0041).
+	c.ownedBy = resolved
 	for i := range c.deaths {
 		if c.deaths[i].AttackerHeroID != 0 {
 			continue

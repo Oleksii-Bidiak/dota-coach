@@ -4,6 +4,7 @@ import type { Readable } from "node:stream";
 
 import type {
   DerivedCreepDeath,
+  DerivedHeroDeath,
   DerivedOwnedUnit,
   DerivedPositionSample,
 } from "@dotacoach/core";
@@ -46,13 +47,15 @@ export interface ReplayParser {
  * VALUES. The clock fix below is exactly the second kind — no field moved, and
  * every sample's phase did.
  *
+ * - `2026-08-08.hero-deaths` — the hero-death stream (SPEC-0041): who killed
+ *   each hero, including when the killer is not one.
  * - `2026-08-08.clock-ticks` — match clock computed in whole ticks. The float
  *   form lost a second at exact boundaries, which the position stream absorbed
  *   and the creep stream did not.
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-08.clock-ticks";
+export const PARSER_VERSION = "2026-08-08.hero-deaths";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -113,13 +116,22 @@ export function createGoReplayParser(
     async parse(demPath) {
       const positionsPath = outPathFor(demPath);
       const creepsPath = `${positionsPath}.creeps`;
+      const deathsPath = `${positionsPath}.deaths`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
           () =>
             runParser(
               moduleDir,
-              [demPath, "--out", positionsPath, "--creeps-out", creepsPath],
+              [
+                demPath,
+                "--out",
+                positionsPath,
+                "--creeps-out",
+                creepsPath,
+                "--deaths-out",
+                deathsPath,
+              ],
               spawnParser,
             ),
           log,
@@ -139,15 +151,22 @@ export function createGoReplayParser(
         // positions are complete and are the reason the acquisition loop
         // exists, while the reason is stored so nobody has to re-derive it
         // from a replay that will not be there.
+        // Read unconditionally: a WITHHELD creep stream says nothing about who
+        // killed a hero, and the parser emits this one before it reaches that
+        // verdict (SPEC-0041). Tying the two together would lose the deaths on
+        // exactly the matches whose ownership was ambiguous.
+        const heroDeaths = await readJsonl<DerivedHeroDeath>(deathsPath);
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
               ...owned,
+              heroDeaths,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
               positions,
               ...owned,
+              heroDeaths,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -155,6 +174,7 @@ export function createGoReplayParser(
         // either file after this line.
         await rm(positionsPath, { force: true });
         await rm(creepsPath, { force: true });
+        await rm(deathsPath, { force: true });
       }
     },
   };
