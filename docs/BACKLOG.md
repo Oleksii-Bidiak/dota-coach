@@ -674,6 +674,45 @@ startable only once the answers are recorded in SPEC-0034 as
       the detector did not narrow. Measured after everything: `non-hero: 21`
       (14.1% of parsed reports), `lane-duel: 4`, coaching-rate **381/1606
       (23.7%) unchanged** — the new insight is an observation by design.
+- [x] **Lane equilibrium measured, and the 🔴 creep-wave family splits cleanly
+      in two (2026-08-08).** `9e1b129` + `7ec2c9a` · `pnpm probe:lane-equilibrium`,
+      0 vendor calls, 480 parsed matches. Taken instead of the dominated creep
+      because that would have been a third consecutive correctness wave with no
+      effect on any report, and the floor rule admits only a new teaching source
+      or a higher tier.
+      **The ROADMAP claim was half wrong, and the halves matter separately.**
+      It says every remaining 🔴 creep-wave row needs creep POSITIONS, i.e.
+      another extraction and another re-parse. For where the WAVE STANDS that is
+      false — a lane creep's death is a position of the wave and the killer's
+      own hero sample places it, filling **14,313 of 14,400 (lane × minute)
+      cells, 99.4%**, at a median of 10 events each. Depth needs no new constant
+      either: `regionAt` already grows `u`/`v` from the Radiant corner.
+      **The signal is real and not a restatement**: r(push, cs@10) = **0.044**
+      across 1,350 laners, against the duel's 0.801.
+      **But no teachable consequence was found, in either direction.** Deaths
+      sit on the base rate when the lane is pushed into the enemy half (16.0%
+      of in-lane deaths in windows that are 16.2% of lane-minutes) and 1.25×
+      above it pushed onto one's own tower — a correlate whose causality runs at
+      least as plausibly backwards, since a player who dies is not there to hold
+      the wave. Reach would have been the widest of the three parser findings
+      (170 reports, 12.6%, against the duel's 4 and non-hero's 22) and short of
+      exactly the thing that matters.
+      **The pull was the founder's redirect and it does register** — 3,228 camp
+      clears by a laner, mean Δpush **−0.0074** at +1 min and −0.0089 at +2,
+      against a no-camp baseline of exactly **0.0000**. Negative is the pull
+      WORKING (feeding your own creeps to the camp brings the lane back to your
+      tower); the probe's first guess had the sign backwards and the correction
+      is kept, because the sign is the finding.
+      **Why it stops there, stated so the next session does not re-derive it:**
+      the effect is ~11% of the p90 push spread and is a LOWER BOUND by
+      construction — a pull's signature event is the lane creeps dying to the
+      NEUTRALS in the camp, and the stream is hero-credited (SPEC-0037 §F), so
+      nobody last-hits those and they are absent. Placing them is what genuinely
+      needs creep positions: there is no hero whose sample could locate them.
+      So the family divides — **wave POSITION is banked and free; the pull's own
+      event, camp occupancy and "could they have pulled" need the extraction and
+      a re-parse.** The prescription «you should have pulled» is not reachable
+      today, because nothing says the camp was there and unblocked.
 - [x] **The `other` bucket, measured — and the prescribed fix was refuted while
       a bigger defect was found inside it (2026-08-08).** `0ee2715` ·
       `pnpm probe:killer-join`,
