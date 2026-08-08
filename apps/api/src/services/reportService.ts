@@ -30,6 +30,7 @@ import {
 
 import {
   readDerivedCreepDeaths,
+  readDerivedHeroDeaths,
   readDerivedPlayback,
 } from "../corpus/readDerivedPlayback";
 import type { ReportDeps } from "./deps";
@@ -452,7 +453,17 @@ async function loadParsedReplay(
     if (raw === undefined) return undefined;
     const creepDeaths = readDerivedCreepDeaths(raw, match.matchId);
     if (creepDeaths === undefined) return undefined;
-    return { creepDeaths, playback: readDerivedPlayback(raw, match) };
+    return {
+      creepDeaths,
+      playback: readDerivedPlayback(raw, match),
+      // Spread rather than assigned: a row banked before SPEC-0041 carries no
+      // stream at all, and "this parse never looked" must not read as "nobody
+      // died to a neutral".
+      ...(() => {
+        const heroDeaths = readDerivedHeroDeaths(raw, match.matchId);
+        return heroDeaths === undefined ? {} : { heroDeaths };
+      })(),
+    };
   } catch (error) {
     deps.warn?.(
       `parsed replay unavailable for match ${match.matchId} ` +

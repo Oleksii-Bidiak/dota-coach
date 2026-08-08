@@ -24,6 +24,7 @@ import {
 } from "./detectors";
 import { findDeadMapDeaths } from "./deadMapDeath";
 import { findLaneCreepDuel, type LaneCreepDuel } from "./laneCreepDuel";
+import { findNonHeroDeaths } from "./nonHeroDeaths";
 import { concatRendered, refRenderer, type Rendered } from "./render";
 import { findRotationDeaths } from "./rotationDeath";
 import { findSpaceCreationRuns } from "./spaceCreation";
@@ -191,6 +192,13 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
             }),
           }),
     laneCreepDuel: laneCreepDuelOf(input, player, match, role),
+    // Every role, unlike the duel: dying to a dominated ancient is not a core's
+    // problem, and the support who walked into one is exactly the player the
+    // existing silence failed.
+    nonHeroDeaths: findNonHeroDeaths(
+      input.parsedReplay?.heroDeaths,
+      player.heroId,
+    ),
   };
 
   const findings = dropRedundantRotationFinding(

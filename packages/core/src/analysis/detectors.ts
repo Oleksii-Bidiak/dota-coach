@@ -17,6 +17,7 @@ import {
 } from "./lessons/deathAttribution";
 import type { DeadMapDeath } from "./deadMapDeath";
 import type { LaneCreepDuel } from "./laneCreepDuel";
+import type { NonHeroDeath } from "./nonHeroDeaths";
 import { formatMatchClock, phaseOf } from "./phases";
 import {
   ROTATION_DWELL_MIN_SECONDS,
@@ -150,6 +151,14 @@ export interface DetectorContext {
    * judge — all four are «this cannot be answered», never «it was fine».
    */
   laneCreepDuel?: LaneCreepDuel;
+  /**
+   * The viewer's deaths to something that was not an enemy hero (SPEC-0041).
+   * Empty when the parse carries none; ABSENT is impossible — the finder
+   * returns `[]` for a match with no parse, so a detector cannot mistake
+   * "no parse" for "no such death". That distinction is made by the finder,
+   * which has the stream, not by the detector, which does not.
+   */
+  nonHeroDeaths?: NonHeroDeath[];
 }
 
 /**
@@ -1338,6 +1347,48 @@ export function dropRedundantLaneCsFinding(findings: Finding[]): Finding[] {
   );
 }
 
+/**
+ * Deaths to something that was not an enemy hero (SPEC-0041).
+ *
+ * An `observation`, deliberately and for now. Per «урок або мовчання» a
+ * prescription must carry its mechanism, and knowing THAT a dominated ancient
+ * killed you is a fact — the lesson needs where you were standing and what
+ * else was on the map, which is the follow-up this spec named as out of scope.
+ * Stating the fact is still the whole point: today the report says nothing at
+ * all, because `killerHeroId` is absent and «killed by the jungle» is
+ * indistinguishable from «killer unknown».
+ */
+export const nonHeroDeath: Detector = (_player, ctx) => {
+  const deaths = ctx.nonHeroDeaths;
+  if (deaths === undefined || deaths.length === 0) return undefined;
+  const r = refRenderer("detector", ctx.locale ?? "en");
+  const first = deaths[0]!;
+  return {
+    insight: insightWith(
+      {
+        id: "deaths.non-hero-killer",
+        phase: phaseOf(first.timeSeconds),
+        severity: "minor",
+        kind: "observation",
+        timestamps: deaths.map((death) => death.timeSeconds),
+      },
+      r("nonHeroDeathTitle", deaths.length),
+      r(
+        "nonHeroDeathEvidence",
+        deaths.map((death) => ({
+          clock: formatMatchClock(death.timeSeconds),
+          unit: death.unit,
+          kind: death.kind,
+          owner:
+            death.ownerHeroId === undefined
+              ? undefined
+              : heroName(death.ownerHeroId),
+        })),
+      ),
+    ),
+  };
+};
+
 export const DETECTORS: readonly Detector[] = [
   // First on purpose (founder decision 2026-08-01): order only matters when
   // the strength budget trims, and the positional strength must survive the
@@ -1349,6 +1400,7 @@ export const DETECTORS: readonly Detector[] = [
   laningLastHits,
   laneCsDiff,
   laneCreepDuel,
+  nonHeroDeath,
   farmSpeed,
   farmFlatline,
   deathsTotal,

@@ -212,6 +212,12 @@ export interface ParsedReplay {
   creepDeaths: readonly DerivedCreepDeath[];
   /** Hero positions from this same parse, in the vendor's vocabulary. */
   playback: MatchPlayback;
+  /**
+   * Hero deaths with their killer named (SPEC-0041). Optional because rows
+   * banked before that spec do not carry the stream, and their replays are
+   * mostly past the 57-day window — an absence no re-parse can fill.
+   */
+  heroDeaths?: readonly DerivedHeroDeath[];
 }
 
 /**
