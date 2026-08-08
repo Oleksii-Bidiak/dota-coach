@@ -43,6 +43,7 @@
     "probe:neutral-species": "tsx src/scripts/neutralSpeciesProbe.ts",
     "probe:killer-join": "tsx src/scripts/killerJoinProbe.ts",
     "probe:lane-equilibrium": "tsx src/scripts/laneEquilibriumProbe.ts",
+    "probe:enemy-absence": "tsx src/scripts/enemyAbsenceProbe.ts",
     "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",
     "mechanics:volatility": "tsx src/scripts/mechanicsVolatility.ts"
   },

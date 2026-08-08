@@ -674,6 +674,35 @@ startable only once the answers are recorded in SPEC-0034 as
       the detector did not narrow. Measured after everything: `non-hero: 21`
       (14.1% of parsed reports), `lane-duel: 4`, coaching-rate **381/1606
       (23.7%) unchanged** — the new insight is an observation by design.
+- [x] **«You misread their absence» measured — no cost, no reach (2026-08-08).**
+      `pnpm probe:enemy-absence`, 0 vendor calls, 480 parsed matches, 1,002
+      laning slots. The founder's own candidate below, the half that warns the
+      PLAYER: their laner vanished from every lane, nobody was coming, and you
+      played as though somebody was. Written as a gate, and it did not pass.
+      **The signal is plentiful**: 2,355 absences of ≥25 s, 2.4 per slot, median
+      34 s, and the median slot spends 13.2% of the laning phase with an enemy
+      laner missing. Prevalence was never the problem.
+      **The cost is not there, and it is the wrong SIGN where the hypothesis is
+      strongest.** In the lesson's own population — the enemy returned to the
+      same lane and demonstrably killed neutrals, deaths excluded — the player's
+      last hits per minute inside those windows run **median +0.13 against their
+      own rate outside**, with only 42.1% of slots worse. They farm slightly
+      BETTER, which is what a safer lane mechanically does. Longer absences do
+      not rescue it (≥45 s and ≥60 s both sit at −0.12), and the rotated control
+      sits at 0.00.
+      **Both sharpenings ran in the direction that could only help the
+      hypothesis, and it weakened.** Deaths were excluded (20.8% of absences — a
+      death is not a read; the player watched the kill and knows the hero is in
+      the fountain), and absence length was swept.
+      **Reach: 9 slots of 1,002 (0.9%)** at the loosest threshold, against the
+      duel's 4 reports, non-hero's 22 and rotation deaths' 52.
+      **The generalisation worth carrying, because this is the second
+      consecutive null of the same shape:** every tier-3 finding that WORKS
+      anchors on a discrete costly event — a death (SPEC-0028, SPEC-0029) or a
+      contested creep (SPEC-0039). Both this and lane equilibrium tried to
+      anchor on a continuous STATE (wave depth, enemy absence) and find a
+      diffuse cost, and neither is in the data. Aim the next attempt at an
+      event, not at a state.
 - [x] **Lane equilibrium measured, and the 🔴 creep-wave family splits cleanly
       in two (2026-08-08).** `9e1b129` + `7ec2c9a` · `pnpm probe:lane-equilibrium`,
       0 vendor calls, 480 parsed matches. Taken instead of the dominated creep
