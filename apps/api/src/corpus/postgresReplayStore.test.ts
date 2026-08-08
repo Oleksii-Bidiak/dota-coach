@@ -1,0 +1,126 @@
+import { eq, inArray } from "drizzle-orm";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+
+import { createDb } from "../db";
+import { matchReplayDerived } from "../db/schema";
+import { loadEnvFiles } from "../env";
+import { createPostgresReplayStore } from "./postgresReplayStore";
+import { PARSER_VERSION } from "./replayParse";
+
+loadEnvFiles();
+const databaseUrl = process.env["DATABASE_URL"];
+
+/**
+ * The SQL a typechecker is blind to, and the first DB-backed test this store
+ * has ever had — `postgresCorpusStore`, `postgresPlaybackStore` and
+ * `postgresReportStore` all carry one, and `match_replay_derived` did not.
+ *
+ * It exists for a defect that shipped and was caught by accident: `putDerived`
+ * is last-write-wins and updated `raw` and `parser_version` but not
+ * `fetched_at`, so a rewritten row kept the timestamp of its FIRST insert. That
+ * surfaced during the 2026-08-08 re-parse as rows rewritten seconds earlier
+ * still reading two days old — the run looked stalled when it was not. The same
+ * defect had already been made and fixed once in `refetchCorpusV2`, on
+ * `matches`, which is why it is pinned here rather than just patched.
+ *
+ * Skipped without a database; run it with
+ * `docker compose up -d && pnpm db:migrate`.
+ */
+describe.skipIf(databaseUrl === undefined)("createPostgresReplayStore", () => {
+  const db = createDb(databaseUrl!);
+  const store = createPostgresReplayStore(db);
+  // Far outside the real Dota id range, same collision avoidance as the
+  // sibling store tests.
+  const MATCH_ID = 999_200_001;
+  const ALL_IDS = [MATCH_ID];
+
+  const row = (x: number) => ({
+    positions: [{ timeSeconds: 0, heroId: 8, x, y: 2 }],
+    creepDeaths: [],
+  });
+
+  const stored = async () => {
+    const rows = await db
+      .select()
+      .from(matchReplayDerived)
+      .where(eq(matchReplayDerived.matchId, MATCH_ID));
+    return rows[0];
+  };
+
+  const clean = async (): Promise<void> => {
+    await db
+      .delete(matchReplayDerived)
+      .where(inArray(matchReplayDerived.matchId, ALL_IDS));
+  };
+
+  beforeEach(clean);
+  afterAll(clean);
+
+  it("stamps the parser version and a fetch time on first write", async () => {
+    await store.putDerived(MATCH_ID, row(1));
+
+    const first = await stored();
+    expect(first?.parserVersion).toBe(PARSER_VERSION);
+    expect(first?.fetchedAt).toBeInstanceOf(Date);
+  });
+
+  it("moves fetched_at forward when the row is overwritten", async () => {
+    await store.putDerived(MATCH_ID, row(1));
+    const first = await stored();
+
+    // Backdate the stored row rather than sleeping: the assertion is about the
+    // conflict clause writing a NEW timestamp, and a test that waited on the
+    // wall clock would be slow and still only prove milliseconds.
+    const backdated = new Date(Date.now() - 48 * 60 * 60 * 1000);
+    await db
+      .update(matchReplayDerived)
+      .set({ fetchedAt: backdated })
+      .where(eq(matchReplayDerived.matchId, MATCH_ID));
+
+    await store.putDerived(MATCH_ID, row(2));
+
+    const second = await stored();
+    expect(second?.fetchedAt.getTime()).toBeGreaterThan(backdated.getTime());
+    // The payload really was replaced — otherwise a passing timestamp would be
+    // measuring nothing.
+    expect(
+      (second?.raw as { positions: { x: number }[] }).positions[0]?.x,
+    ).toBe(2);
+    expect(first?.matchId).toBe(second?.matchId);
+  });
+
+  it("refuses a malformed payload before it reaches the table", async () => {
+    // Write-time validation, not read-time: a parser regression must not bank
+    // silently into a corpus whose replays expire.
+    await expect(
+      store.putDerived(MATCH_ID, { positions: [{ timeSeconds: "0:00" }] }),
+    ).rejects.toThrow(/unexpected shape/);
+
+    expect(await stored()).toBeUndefined();
+  });
+
+  it("counts a row as parsed only once it carries a creep stream", async () => {
+    // The jsonb key predicate `hasDerived` runs, which a typechecker cannot
+    // see. A positions-only row is what a RESET leaves behind, and it must
+    // read as unfinished or the planner retires a match it never re-parsed.
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: { positions: [] },
+    });
+    expect(await store.hasDerived(ALL_IDS)).toEqual(new Set());
+
+    await store.putDerived(MATCH_ID, row(1));
+    expect(await store.hasDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+  });
+
+  it("counts a WITHHELD creep stream as parsed — the parser did look", async () => {
+    // Without this arm the match is re-downloaded every week forever, which is
+    // a 56 MB tax for an answer that cannot change until the parser does.
+    await store.putDerived(MATCH_ID, {
+      positions: [],
+      creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
+    });
+
+    expect(await store.hasDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+  });
+});
