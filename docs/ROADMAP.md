@@ -239,6 +239,22 @@ replay:acquire` is a weekly operator duty (RUNBOOK §1c): 149/149 of the first
   remaining 🔴 creep-wave rows in `docs/SKILL-CATALOG.md` need creep
   POSITIONS, which the parser does not bank today (hero samples only), so
   they cost another extraction and another re-parse.
+  **That last sentence is too strong, and `pnpm probe:lane-equilibrium`
+  measured how much (2026-08-08, 0 vendor calls).** Where the WAVE stands does
+  not need creep positions: a lane creep's death is a position of the wave, and
+  the killer's own hero sample places it — the join `laneCreepDuel` already
+  ships. Over 480 parsed matches that fills **14,313 of 14,400 possible
+  (lane × minute) cells, 99.4%**, at a median of 10 events per cell. So the
+  wave's POSITION is banked already; what still needs an extraction is creep
+  STATE the wave's position cannot stand in for (aggro, individual creep HP,
+  camp occupancy).
+  The same run priced the signal honestly: equilibrium is **not** a retelling
+  of cs@10 (r = 0.044 across 1,350 laners, against the duel's 0.801), and it
+  does **not** predict dying in either direction — deaths sit on the base rate
+  when the lane is pushed into the enemy half (16.0% against 16.2%) and 1.25×
+  above it when pushed onto one's own tower, which is a correlate whose
+  causality runs at least as plausibly backwards (a player who dies is not
+  there to hold the wave).
 - **Local-LLM hosting** (recorded intention, tier-3 pivot 2026-07-30): the
   founder is willing to fund a server able to host the narrative model when
   the time comes. ADR-0002's provider abstraction is already the code-side
