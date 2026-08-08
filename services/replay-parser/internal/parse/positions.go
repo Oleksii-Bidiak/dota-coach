@@ -284,12 +284,30 @@ func (x *extractor) cacheGameRules(e entity) {
 }
 
 func (x *extractor) onPlayerResource(e entity) {
+	readPlayerResource(e, &x.heroID, &x.selectedIndex)
+}
+
+// readPlayerResource fills the two slot arrays from one PlayerResource update.
+//
+// One copy, because it existed twice — here and in the `--dump-units` harness
+// — carrying the `%04d` path format and BOTH unmeasured constants
+// (`invalidHandle`, `handleIndexMask`) in each. A decode that drifts is a
+// silent empty positions file (see verifyHandleDecoding), and having the
+// diagnostic tool decode it a second, independent way is the one thing that
+// would stop the dump from diagnosing the very failure it exists for.
+func readPlayerResource(
+	e entity,
+	heroID *[playerSlots]int32,
+	selectedIndex *[playerSlots]int32,
+) {
 	for p := 0; p < playerSlots; p++ {
-		if id, ok := getInt(e, fmt.Sprintf("m_vecPlayerTeamData.%04d.m_nSelectedHeroID", p)); ok && id > 0 {
-			x.heroID[p] = int32(id)
+		if id, ok := getInt(e, fmt.Sprintf(
+			"m_vecPlayerTeamData.%04d.m_nSelectedHeroID", p)); ok && id > 0 {
+			heroID[p] = int32(id)
 		}
-		if h, ok := getUint(e, fmt.Sprintf("m_vecPlayerTeamData.%04d.m_hSelectedHero", p)); ok && h != invalidHandle {
-			x.selectedIndex[p] = int32(h & handleIndexMask)
+		if h, ok := getUint(e, fmt.Sprintf(
+			"m_vecPlayerTeamData.%04d.m_hSelectedHero", p)); ok && h != invalidHandle {
+			selectedIndex[p] = int32(h & handleIndexMask)
 		}
 	}
 }

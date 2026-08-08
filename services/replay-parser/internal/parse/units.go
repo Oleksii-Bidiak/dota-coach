@@ -115,12 +115,7 @@ func DumpUnits(r io.Reader, w io.Writer, focus string) error {
 	logKey := func(name string, team uint32, isHero bool) string {
 		return fmt.Sprintf("%-44s team %d hero=%t", name, team, isHero)
 	}
-	logName := func(index uint32) string {
-		if s, ok := parser.LookupStringByIndex(combatLogNames, int32(index)); ok {
-			return s
-		}
-		return fmt.Sprintf("<unresolved %d>", index)
-	}
+	logName := func(index uint32) string { return combatLogName(parser, index) }
 	// Valve's own statement of who owns what, if it is on the wire: a
 	// UNIT_SUMMONED entry names the summoner and the summoned unit in the SAME
 	// spelling the death entries use. That would be a link needing neither a
@@ -205,14 +200,10 @@ func DumpUnits(r io.Reader, w io.Writer, focus string) error {
 			return nil
 		}
 		if class == "CDOTA_PlayerResource" {
-			for p := 0; p < playerSlots; p++ {
-				if id, ok := getInt(e, fmt.Sprintf("m_vecPlayerTeamData.%04d.m_nSelectedHeroID", p)); ok && id > 0 {
-					heroID[p] = int32(id)
-				}
-				if h, ok := getUint(e, fmt.Sprintf("m_vecPlayerTeamData.%04d.m_hSelectedHero", p)); ok && h != invalidHandle {
-					selected[p] = int32(h & handleIndexMask)
-				}
-			}
+			// The SAME decode the extractor uses, deliberately shared: a dump
+			// that resolved slots its own way could not diagnose a decode that
+			// had drifted, which is the failure it would be run for.
+			readPlayerResource(e, &heroID, &selected)
 			return nil
 		}
 		if !strings.HasPrefix(class, "CDOTA_") {

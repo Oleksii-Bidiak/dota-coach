@@ -139,7 +139,22 @@ func (c *creepCollector) register() {
 }
 
 func (c *creepCollector) name(index uint32) string {
-	if s, ok := c.parser.LookupStringByIndex(combatLogNames, int32(index)); ok {
+	return combatLogName(c.parser, index)
+}
+
+// combatLogName resolves a combat-log name index against the replay's own
+// string table.
+//
+// One copy, because there were three character-for-character identical ones —
+// here, in combatlog.go and in units.go — and the two diagnostic copies are
+// exactly the ones that would go stale unnoticed: nothing runs them, so a
+// changed table name would be discovered in production and not in a dump.
+//
+// The `<unresolved N>` form is deliberate and is not an error: it reaches
+// `formatUnresolved`, whose output lands in a run log an operator reads, so
+// the index has to survive into the message it is diagnosed from.
+func combatLogName(parser *manta.Parser, index uint32) string {
+	if s, ok := parser.LookupStringByIndex(combatLogNames, int32(index)); ok {
 		return s
 	}
 	return fmt.Sprintf("<unresolved %d>", index)

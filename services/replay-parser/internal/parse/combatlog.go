@@ -29,12 +29,7 @@ func DumpCombatLog(r io.Reader, w io.Writer, sample int) error {
 	deaths := 0
 	byType := map[string]int{}
 
-	name := func(index uint32) string {
-		if s, ok := parser.LookupStringByIndex(combatLogNames, int32(index)); ok {
-			return s
-		}
-		return fmt.Sprintf("<unresolved %d>", index)
-	}
+	name := func(index uint32) string { return combatLogName(parser, index) }
 
 	parser.Callbacks.OnCMsgDOTACombatLogEntry(
 		func(m *dota.CMsgDOTACombatLogEntry) error {
