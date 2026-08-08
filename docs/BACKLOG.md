@@ -648,7 +648,38 @@ startable only once the answers are recorded in SPEC-0034 as
       disagree.
       **`neutralCampType` stays unusable** as a species label: only 15 of 46
       keys always carry the same value.
-- [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
+- [ ] **▶ RESUME HERE — finish the SPEC-0041 re-parse: two cohorts left.**
+      _[2026-08-08. The corpus was re-acquired the day the hero-death stream
+      shipped, because a derived row can only gain a new stream by being
+      parsed again — and a replay dies in under 57 days, so waiting costs
+      matches permanently.]_
+      **Run these ONE AT A TIME, in the foreground.** Each takes ~70 minutes
+      and is fully resumable — every match is stored as it completes, so an
+      interrupted run loses nothing but time:
+      `     pnpm replay:acquire -- --cohort public:HERALD_GUARDIAN   # 91 left
+    pnpm replay:acquire -- --cohort public:LEGEND_ANCIENT    # 126 left
+    `
+      **Then, and only then:** `pnpm duel:benchmarks -- --write`, followed by
+      `pnpm report:candidates`. Both are 0 vendor calls.
+      **⚠ Do NOT regenerate the benchmarks before those cohorts finish.** The
+      shipped table was built on 504 parsed matches; the corpus currently holds
+      **391 complete of 532 rows**. A pair that falls below
+      `DUEL_MIN_SAMPLE = 100` is DROPPED from the table, and the duel silently
+      falls back to the SPEC-0039 constants for that bracket — a narrowing
+      nothing would announce.
+      **State, so nobody re-derives it:** account:1088267496 143/143 ·
+      CRUSADER_ARCHON ~95 · DIVINE 107 (25 failed — region 2, the 403/418 hosts
+      SPEC-0040 already measured as undownloadable) · HERALD_GUARDIAN 40 of 131. `high-mmr` is **0 in window** — the etalon sample is old and its
+      replays are gone; that is not a fault and will not fix.
+      **Six rows are past the window and were deliberately left untouched**:
+      resetting them would have destroyed positions no re-acquisition can
+      restore.
+      _[Attempts to run this in a background task were killed by the
+      environment twice — once after 75 minutes, once immediately. The cause
+      was NOT diagnosed, and is recorded as undiagnosed rather than guessed at:
+      an earlier stop in the same session was wrongly attributed to an OpenDota
+      rate limit, and no 429 appears in any log.]_
+- [ ] **▶ THEN — the dominated creep is the last big hole, and the
       backfill made it point one way.**
       _[2026-08-06: the four non-helm rows were checked as this item asks.
       Two Wraith Kings, Axe and Grimstroke are NOT one cause. Match
