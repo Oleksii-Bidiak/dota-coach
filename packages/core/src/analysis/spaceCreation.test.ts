@@ -109,6 +109,45 @@ const find = (input: {
   });
 
 describe("findSpaceCreationRuns", () => {
+  it("stays silent on a source that carries no CS stream at all", () => {
+    // The trap this disarms: every farm number here — selfCsCount,
+    // alliedCsCount, alliedCsGold — used to be read through `?? []`, so a
+    // playback WITHOUT csEvents produced a confident "your allies farmed 0
+    // gold while you made space" rather than silence. Measured over the corpus
+    // at the time: 288 runs, every number fabricated.
+    //
+    // Our own parser's playback is exactly such a source. It does not reach
+    // this detector today — analyze.ts feeds it the vendor playback — but the
+    // source-precedence question SPEC-0039 left open is the one that would
+    // change that, and a fabricated zero must not be waiting for the answer.
+    const withoutCs = playback({
+      players: playback().players.map((p) =>
+        p.steamAccountId === VIEWER
+          ? Object.fromEntries(
+              Object.entries(p).filter(([key]) => key !== "csEvents"),
+            )
+          : p,
+      ) as MatchPlayback["players"],
+    });
+
+    expect(find({ playback: withoutCs })).toEqual([]);
+  });
+
+  it("still fires when the source carries an EMPTY CS stream", () => {
+    // Absent and empty are different facts: absent means the source does not
+    // carry CS, empty means it does and there was none. Only the first is
+    // unanswerable — collapsing them would silence real vendor matches.
+    const emptyCs = playback({
+      players: playback().players.map((p) =>
+        p.steamAccountId === VIEWER ? { ...p, csEvents: [] } : p,
+      ),
+    });
+
+    const runs = find({ playback: emptyCs });
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.selfCsCount).toBe(0);
+  });
+
   it("fires on a post-laning solo lane hold with real enemy time", () => {
     expect(find({})).toEqual([
       {

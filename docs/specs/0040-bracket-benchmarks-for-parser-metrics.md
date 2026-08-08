@@ -145,8 +145,18 @@ outright.
 
 ### The trigger
 
-The duel is lost when the player sits **at or below their bracket's p25** on
+The duel is lost when the player sits **at or below their bracket's p10** on
 either half. `ctx.bracket` already exists on `DetectorContext`.
+
+_[corrected 2026-08-08: this paragraph and AC 1 below said **p25** while the
+status header, the findings and the shipped code all said p10
+(`laneCreepDuel.ts` reads `bench.gapP10`). The percentile was swept like any
+other threshold and p10 won — it fires on 19.9% of 2,464 judged duels against
+35.3% at p25, i.e. p25 would have been LOOSER than the constant it replaced.
+The spec text was never updated from the draft. Recorded rather than silently
+edited, because `.claude/rules/documentation.md` makes the doc the source of
+truth: a contract that disagreed with the code for two days is the failure
+mode that rule exists to prevent, and the code was the correct half here.]_
 
 **The zero-sum trap, stated so it cannot be implemented wrongly:** the
 last-hit gap is zero-sum _within a match_ — both sides of every pair are in
@@ -169,7 +179,7 @@ and the sample size, which is the half a threshold could never state.
 ## Acceptance criteria (testable)
 
 - [x] Given a match whose bracket pair is in the table and a player at or
-      below its p25 gap, the insight fires; given a player above it, nothing.
+      below its p10 gap, the insight fires; given a player above it, nothing.
 - [x] Given a bracket pair absent from the table, the detector uses the
       SPEC-0039 constants and the copy does not claim a bracket comparison.
 - [x] Given an unknown `ctx.bracket`, same fallback, no throw.

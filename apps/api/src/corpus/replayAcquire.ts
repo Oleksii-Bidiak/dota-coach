@@ -110,6 +110,10 @@ export async function acquireReplays(
   // actually reason about before starting something that runs for hours.
   const ceiling = request.maxMatches ?? Number.POSITIVE_INFINITY;
   let touched = 0;
+  const totalQueued = plan.cohorts.reduce(
+    (total, cohort) => total + cohort.queue.length,
+    0,
+  );
 
   for (const cohort of plan.cohorts) {
     if (cohort.queue.length > 0) {
@@ -127,9 +131,13 @@ export async function acquireReplays(
         // match occupies this loop for ~10 minutes — and with no line at all a
         // healthy run is indistinguishable from a hang, which cost an hour of
         // diagnosis on 2026-08-06 before the throughput was measured.
-        deps.log(
-          `[${touched}/${cohort.queue.length}] match ${matchId}: requesting`,
-        );
+        //
+        // `touched` counts across ALL cohorts because the ceiling does, so the
+        // denominator has to as well: pairing it with this cohort's queue
+        // length printed `[57/12]` on a multi-cohort `--entitled` run — a
+        // progress line that reads as a bug in the very output that exists to
+        // prove the run is healthy.
+        deps.log(`[${touched}/${totalQueued}] match ${matchId}: requesting`);
         await acquireOne(deps, matchId, summary);
       } catch (error) {
         // ONE match failing is that match's problem, not the run's. Measured

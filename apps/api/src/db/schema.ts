@@ -64,6 +64,27 @@ export const matchReplayDerived = pgTable("match_replay_derived", {
   fetchedAt: timestamp("fetched_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
+  /**
+   * Which build of our parser produced this row (SPEC-0037, added 2026-08-08).
+   *
+   * NULL means "banked before this column existed", which is a true and useful
+   * statement rather than missing data — it names the rows whose provenance
+   * cannot be recovered.
+   *
+   * It exists because the question arrived: the match clock was fixed on
+   * 2026-08-08 (whole ticks instead of float seconds, see the parser README),
+   * which moves sample phase by up to one tick and could move a creep death's
+   * `clockSeconds` by a whole second. Rows banked before and after that fix
+   * differ, most of their replays are past the 57-day window, and nothing in
+   * the row said which was which. Provenance can only be recorded at write
+   * time; it cannot be reconstructed afterwards.
+   *
+   * Deliberately NOT a re-parse trigger. Re-queueing every row below the
+   * current version would put the whole corpus back in the download queue,
+   * which is an operator's decision about weeks of transfer, not a side effect
+   * of bumping a constant.
+   */
+  parserVersion: text("parser_version"),
 });
 
 /**

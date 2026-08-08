@@ -1,9 +1,24 @@
 # Spec: 0038 — Probe: is there a salt route that is not OpenDota, and what does discovery actually cost?
 
-- **Status:** draft — authored 2026-08-04, founder-directed. Blocks SPEC-0037's
-  implementation (nothing of it is built yet, so building acquisition twice is
-  the waste being avoided). **Stage scope was chosen by the founder in-chat:
-  B0 → A2 + A3, with A4/A5 deliberately out** — see §Deferred.
+- **Status:** **probe complete for the stages it was scoped to (2026-08-05)** —
+  B0, A2 and A3 ran and their reports are appended below; **A-H1 PASS**
+  (`8833629579` → salt `132775143`, cluster `272`), **A3 PASS 6/6**, Route A is
+  **GO**; **B-H0b FAILS ⇒ do (b), defer Route B**. A4/A5 were deliberately
+  never run — see §Deferred. Authored 2026-08-04, founder-directed; it blocked
+  SPEC-0037's implementation, which has since shipped.
+  - _[status corrected 2026-08-08: this line still read `draft` while
+    `docs/BACKLOG.md` recorded **SPEC-0038 COMPLETE — Stage A3 PASS 6/6, Route
+    A is GO — 2026-08-05**. Two documents disagreeing about whether a probe
+    ran is exactly the drift `.claude/rules/documentation.md` forbids, and the
+    reports appended below settle it.]_
+  - **⚠ The acceptance boxes below are still unticked and are NOT reconciled
+    here.** Ticking a box asserts a verification happened, and doing that from
+    the outside would be worth less than the gap it hides. They are the
+    founder's to close against the recorded report sections — most read
+    directly off numbers already in this file, and the two structural ones
+    (`data/steam/` gitignored **and** in the settings `deny` list; no forbidden
+    live endpoint anywhere in `apps/`) are the ones a reader should re-check
+    rather than assume.
 - **Owner:** founder
 - **Related:** SPEC-0037 (the service this probe informs; its ⚠ Q3 rests on the
   premise this probe tests), SPEC-0033 (the probe FORM copied here, and the

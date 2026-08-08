@@ -1,0 +1,154 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sort"
+	"strings"
+	"testing"
+
+	"dotacoach/replay-parser/internal/parse"
+)
+
+// The Go half of the cross-language contract (../../contract.json). The
+// TypeScript half is apps/api/src/corpus/parserContract.test.ts, and neither
+// half is worth much alone: the point is that both read the SAME file, so a
+// rename that satisfies one language still fails in the other.
+//
+// This is the only test in `cmd`, and it is here rather than in `internal`
+// because the two stdout marker prefixes live in package main.
+
+type streamContract struct {
+	GoType   string   `json:"goType"`
+	Required []string `json:"required"`
+	Optional []string `json:"optional"`
+}
+
+type contract struct {
+	Markers struct {
+		CreepDeathsUnavailable string `json:"creepDeathsUnavailable"`
+		OwnedUnits             string `json:"ownedUnits"`
+	} `json:"markers"`
+	Streams map[string]streamContract `json:"streams"`
+}
+
+func loadContract(t *testing.T) contract {
+	t.Helper()
+	path := filepath.Join("..", "..", "contract.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("reading %s: %v", path, err)
+	}
+	var loaded contract
+	if err := json.Unmarshal(raw, &loaded); err != nil {
+		t.Fatalf("parsing %s: %v", path, err)
+	}
+	return loaded
+}
+
+// The prefixes are the whole status protocol. A stray character on either side
+// turns "positions are sound, the creep stream is withheld" into a line the
+// caller ignores, and the row is then banked as a complete parse.
+func TestMarkerPrefixesMatchTheContract(t *testing.T) {
+	c := loadContract(t)
+	if creepDeathsUnavailablePrefix != c.Markers.CreepDeathsUnavailable {
+		t.Errorf("creep-deaths marker = %q, contract says %q",
+			creepDeathsUnavailablePrefix, c.Markers.CreepDeathsUnavailable)
+	}
+	if ownedUnitsPrefix != c.Markers.OwnedUnits {
+		t.Errorf("owned-units marker = %q, contract says %q",
+			ownedUnitsPrefix, c.Markers.OwnedUnits)
+	}
+}
+
+// Every field the parser emits, and no field it does not. A tag added here
+// without the contract would reach the store and be stripped by zod on read;
+// a tag removed would leave the TypeScript side reading undefined.
+func TestJSONTagsMatchTheContract(t *testing.T) {
+	c := loadContract(t)
+	types := map[string]reflect.Type{
+		"positionSample": reflect.TypeOf(parse.Sample{}),
+		"creepDeath":     reflect.TypeOf(parse.CreepDeath{}),
+		"ownedUnit":      reflect.TypeOf(parse.OwnedUnit{}),
+	}
+	if len(types) != len(c.Streams) {
+		t.Fatalf("contract names %d streams, this test covers %d", len(c.Streams), len(types))
+	}
+	for name, goType := range types {
+		t.Run(name, func(t *testing.T) {
+			stream, named := c.Streams[name]
+			if !named {
+				t.Fatalf("contract has no stream %q", name)
+			}
+			if got := "parse." + goType.Name(); got != stream.GoType {
+				t.Errorf("stream %q maps to %s, contract says %s", name, got, stream.GoType)
+			}
+			required, optional := tagsOf(goType)
+			assertSameFields(t, "required", required, stream.Required)
+			assertSameFields(t, "optional", optional, stream.Optional)
+		})
+	}
+}
+
+// tagsOf splits a struct's json tags by whether they carry `omitempty` —
+// which IS the optionality, since that is what decides whether the key reaches
+// the TypeScript side at all.
+func tagsOf(goType reflect.Type) (required, optional []string) {
+	for i := 0; i < goType.NumField(); i++ {
+		tag, tagged := goType.Field(i).Tag.Lookup("json")
+		if !tagged || tag == "-" {
+			continue // unexported working state, deliberately not on the wire
+		}
+		parts := strings.Split(tag, ",")
+		name := parts[0]
+		if name == "" {
+			continue
+		}
+		if slicesContain(parts[1:], "omitempty") {
+			optional = append(optional, name)
+			continue
+		}
+		required = append(required, name)
+	}
+	return required, optional
+}
+
+func slicesContain(values []string, needle string) bool {
+	for _, value := range values {
+		if value == needle {
+			return true
+		}
+	}
+	return false
+}
+
+func assertSameFields(t *testing.T, kind string, got, want []string) {
+	t.Helper()
+	sortedGot := append([]string(nil), got...)
+	sortedWant := append([]string(nil), want...)
+	sort.Strings(sortedGot)
+	sort.Strings(sortedWant)
+	if !reflect.DeepEqual(sortedGot, sortedWant) {
+		t.Errorf("%s fields = %v, contract says %v", kind, sortedGot, sortedWant)
+	}
+}
+
+// A contract that named nothing would pass every assertion above. This is the
+// same anti-vacuity guard replayAcquisitionBoundary.test.ts carries, and for
+// the same reason: a pin that can go green by reading an empty file is not one.
+func TestTheContractIsNotEmpty(t *testing.T) {
+	c := loadContract(t)
+	if c.Markers.CreepDeathsUnavailable == "" || c.Markers.OwnedUnits == "" {
+		t.Fatal("contract.json names no markers")
+	}
+	total := 0
+	for _, stream := range c.Streams {
+		total += len(stream.Required) + len(stream.Optional)
+	}
+	if total < 15 {
+		t.Fatalf("contract.json names %d fields across %d streams — too few to be "+
+			"the real wire", total, len(c.Streams))
+	}
+}

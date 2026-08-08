@@ -7,6 +7,8 @@ import {
   matches,
   replayAcquisitionAttempts,
 } from "../db/schema";
+import { assertDerivedShape } from "./readDerivedPlayback";
+import { PARSER_VERSION } from "./replayParse";
 import type { ReplayAttemptStatus, ReplayStore } from "./replayStore";
 
 /** Postgres adapter for the replay acquisition store (SPEC-0037). */
@@ -86,9 +88,15 @@ export function createPostgresReplayStore(
     },
 
     async putDerived(matchId, raw) {
+      // Checked BEFORE the insert, not on read. `ReplayParser.parse` returns
+      // `unknown` and this port takes `unknown`, so until now a parser
+      // regression banked silently into a corpus whose replays expire — and
+      // surfaced one report at a time, long after re-acquisition stopped being
+      // possible. A throw here becomes a failed attempt that KEEPS the `.dem`.
+      assertDerivedShape(raw, matchId);
       await db
         .insert(matchReplayDerived)
-        .values({ matchId, raw })
+        .values({ matchId, raw, parserVersion: PARSER_VERSION })
         // Last write wins, changed from first-write-wins by SPEC-0037 §F. The
         // old rule rested on "re-parsing cannot happen anyway, the .dem is gone
         // by then", which §F made false by re-downloading. ADR-0006's
@@ -98,7 +106,7 @@ export function createPostgresReplayStore(
         // failed re-acquisition leaves the older row intact.
         .onConflictDoUpdate({
           target: matchReplayDerived.matchId,
-          set: { raw },
+          set: { raw, parserVersion: PARSER_VERSION },
         });
     },
 

@@ -2,8 +2,6 @@ package parse
 
 import (
 	"sort"
-
-	"github.com/dotabuff/manta"
 )
 
 // OwnedUnit is one CLASS of non-hero unit observed under a hero's ownership —
@@ -82,7 +80,7 @@ func newOwnershipCollector() *ownershipCollector {
 // whichever of the two handles carries one. `m_hOwnerNPC` is preferred: where
 // both are set it is the NPC, while `m_hOwnerEntity` can be the player's
 // controller.
-func ownerHandle(e *manta.Entity) (int32, bool) {
+func ownerHandle(e entity) (int32, bool) {
 	for _, path := range [...]string{"m_hOwnerNPC", "m_hOwnerEntity"} {
 		if handle, ok := getUint(e, path); ok && handle != invalidHandle {
 			return int32(handle & handleIndexMask), true
@@ -96,7 +94,7 @@ func ownerHandle(e *manta.Entity) (int32, bool) {
 // normal life of exactly the units this counts — a ward recast twenty times
 // through one match can reuse one index, and counting by index would report
 // one instance for twenty.
-func identity(e *manta.Entity) int64 {
+func identity(e entity) int64 {
 	return int64(e.GetIndex())<<32 | int64(uint32(e.GetSerial()))
 }
 
@@ -107,7 +105,7 @@ func identity(e *manta.Entity) int64 {
 // run-to-run spread, and the version WITHOUT the call came out slower, which is
 // how one can tell this is noise rather than a saving. Two property reads and a
 // map write on a callback that already fires is not where the time goes.
-func (o *ownershipCollector) observe(e *manta.Entity) {
+func (o *ownershipCollector) observe(e entity) {
 	// BOTH handles, because neither covers the field alone (measured
 	// 2026-08-05): the Spirit Bear and Serpent Wards carry `m_hOwnerNPC`, while
 	// Invoker's forged spirits carry `m_hOwnerNPC` INVALID and name their hero

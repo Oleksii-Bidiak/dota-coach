@@ -1,0 +1,55 @@
+{
+  "$comment": [
+    "The wire between the Go parser and apps/api, in one place because it used",
+    "to be in four: the Go structs' json tags, the TypeScript interfaces in",
+    "packages/core/src/domain/replayDerived.ts, the zod schemas in",
+    "apps/api/src/corpus/readDerivedPlayback.ts, and two string literals",
+    "duplicated verbatim across the two languages.",
+    "",
+    "Nothing held those four in sync. A renamed field would have compiled on",
+    "both sides, parsed 149 replays, and banked them with the field silently",
+    "dropped by zod — into a corpus whose replays expire in under 57 days and",
+    "cannot be re-acquired (ADR-0013).",
+    "",
+    "Read by cmd/replay-parser/contract_test.go and by",
+    "apps/api/src/corpus/parserContract.test.ts. Changing a name here is the",
+    "deliberate act; changing one on either side alone now fails."
+  ],
+  "markers": {
+    "$comment": [
+      "Status on STDOUT with exit code 0, not in the exit code, because the",
+      "parser runs through `go run` and that does not propagate a child's code",
+      "(measured 2026-08-05, after shipping exactly that)."
+    ],
+    "creepDeathsUnavailable": "creep-deaths-unavailable: ",
+    "ownedUnits": "owned-units: "
+  },
+  "streams": {
+    "positionSample": {
+      "goType": "parse.Sample",
+      "required": ["timeSeconds", "heroId", "x", "y"],
+      "optional": []
+    },
+    "creepDeath": {
+      "goType": "parse.CreepDeath",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "target",
+        "attackerHeroId",
+        "attackerIsIllusion",
+        "isDeny",
+        "value",
+        "lastHits",
+        "eventLocation",
+        "neutralCampType"
+      ],
+      "optional": ["attackerUnit"]
+    },
+    "ownedUnit": {
+      "goType": "parse.OwnedUnit",
+      "required": ["class", "ownerHeroId", "instances"],
+      "optional": ["label"]
+    }
+  }
+}

@@ -1,6 +1,16 @@
-import { describe, expect, it, vi } from "vitest";
+import { EventEmitter } from "node:events";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { mkdtemp, writeFile } from "node:fs/promises";
 
-import { runWithRetries } from "./replayParse";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  createGoReplayParser,
+  PARSE_TIMEOUT_MS,
+  runWithRetries,
+  type SpawnParser,
+} from "./replayParse";
 
 /**
  * The retry exists for a failure the machine produces at random — Windows
@@ -50,5 +60,161 @@ describe("runWithRetries", () => {
       runWithRetries(2, () => Promise.reject(new Error("boom")), log),
     ).rejects.toThrow("boom");
     expect(log).toHaveBeenCalledTimes(1);
+  });
+});
+
+/**
+ * A fake `go run`, which is what makes the branches below reachable at all.
+ * The real spawn needs the Go toolchain, a 56 MB replay, and — for the case
+ * that matters most — a parse that never finishes.
+ */
+class FakeParserProcess extends EventEmitter {
+  readonly stdout = Object.assign(new EventEmitter(), {
+    setEncoding: () => {},
+  });
+  readonly stderr = Object.assign(new EventEmitter(), {
+    setEncoding: () => {},
+  });
+  readonly signals: (string | undefined)[] = [];
+
+  /**
+   * When true, SIGTERM is ignored and only SIGKILL ends it — which is the
+   * whole reason the escalation exists. `go run` is a wrapper around the real
+   * parser, and a wrapper busy waiting on a grandchild is exactly the process
+   * that does not take a polite signal.
+   */
+  constructor(private readonly ignoresSigterm = false) {
+    super();
+  }
+
+  kill(signal?: string): boolean {
+    this.signals.push(signal);
+    if (!this.ignoresSigterm || signal === "SIGKILL") {
+      queueMicrotask(() => this.emit("close", null));
+    }
+    return true;
+  }
+
+  /** What a healthy run does: print its markers, then exit 0. */
+  succeed(stdout = ""): void {
+    if (stdout !== "") this.stdout.emit("data", stdout);
+    this.emit("close", 0);
+  }
+}
+
+describe("createGoReplayParser", () => {
+  let outDir: string;
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    outDir = await mkdtemp(join(tmpdir(), "replay-parse-"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function parserWith(spawnParser: SpawnParser) {
+    return createGoReplayParser(
+      "/services/replay-parser",
+      () => join(outDir, "positions.jsonl"),
+      () => {},
+      spawnParser,
+    );
+  }
+
+  /** Writes the two JSONL files a successful parse leaves behind. */
+  async function writeStreams(positions: string, creeps: string) {
+    await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
+    await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
+  }
+
+  it("kills a parse that never finishes, and says so", async () => {
+    // The defect: nothing bounded this wait. Everything else that leaves the
+    // process has a deadline, so an unattended weekly run could sit on one
+    // wedged replay forever — not failing, just never returning.
+    const children: FakeParserProcess[] = [];
+    const parser = parserWith(() => {
+      const child = new FakeParserProcess(true);
+      children.push(child);
+      return child as unknown as ReturnType<SpawnParser>;
+    });
+
+    const parsed = parser.parse("/data/replays/8925566573.dem.bz2");
+    const failure = expect(parsed).rejects.toThrow(/exceeded .* and was killed/);
+
+    await vi.advanceTimersByTimeAsync(PARSE_TIMEOUT_MS);
+    expect(children[0]?.signals).toEqual([undefined]);
+    // The wrapper is `go run` and the parser is its grandchild, so SIGKILL
+    // follows: a wrapper that ignores SIGTERM must still free the loop.
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(children[0]?.signals).toEqual([undefined, "SIGKILL"]);
+
+    // A timeout is retried like any other launch failure, so every attempt is
+    // spent before the failure surfaces.
+    for (let attempt = 1; attempt < 3; attempt += 1) {
+      await vi.advanceTimersByTimeAsync(PARSE_TIMEOUT_MS + 5_000);
+    }
+    await failure;
+    expect(children).toHaveLength(3);
+  });
+
+  it("does not kill a parse that finishes in time", async () => {
+    await writeStreams('{"timeSeconds":0,"heroId":8,"x":1,"y":2}\n', "");
+    const children: FakeParserProcess[] = [];
+    const parser = parserWith(() => {
+      const child = new FakeParserProcess();
+      children.push(child);
+      queueMicrotask(() => child.succeed("owned-units: []\n"));
+      return child as unknown as ReturnType<SpawnParser>;
+    });
+
+    const derived = await parser.parse("/data/replays/8925566573.dem.bz2");
+
+    expect(children[0]?.signals).toEqual([]);
+    expect(derived).toEqual({
+      positions: [{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }],
+      ownedUnits: [],
+      creepDeaths: [],
+    });
+    // A timer left armed would keep the process alive past the run; clearing
+    // it is why this assertion is here rather than implied.
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("reads a withheld creep stream as a PARTIAL parse, not a failure", async () => {
+    await writeStreams('{"timeSeconds":0,"heroId":8,"x":1,"y":2}\n', "");
+    const parser = parserWith(() => {
+      const child = new FakeParserProcess();
+      queueMicrotask(() =>
+        child.succeed(
+          "creep-deaths-unavailable: npc_dota_lone_druid_bear1\nowned-units: []\n",
+        ),
+      );
+      return child as unknown as ReturnType<SpawnParser>;
+    });
+
+    const derived = await parser.parse("/data/replays/8925566573.dem.bz2");
+
+    expect(derived).toEqual({
+      positions: [{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }],
+      ownedUnits: [],
+      creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
+    });
+  });
+
+  it("reports a non-zero exit with the parser's own stderr", async () => {
+    const parser = parserWith(() => {
+      const child = new FakeParserProcess();
+      queueMicrotask(() => {
+        child.stderr.emit("data", "replay-parser: manta: not a demo file");
+        child.emit("close", 1);
+      });
+      return child as unknown as ReturnType<SpawnParser>;
+    });
+
+    await expect(
+      parser.parse("/data/replays/8925566573.dem.bz2"),
+    ).rejects.toThrow("not a demo file");
   });
 });

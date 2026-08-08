@@ -6,6 +6,43 @@ on:
   pull_request:
 
 jobs:
+  # `services/replay-parser` sits outside the pnpm workspace (turbo does not
+  # build Go), so `pnpm test` never touched it: 2247 lines of production Go
+  # shipped a corpus with no automated gate at all. The operator machine cannot
+  # supply one either — Windows Smart App Control blocks `go test` there
+  # non-deterministically (RUNBOOK §1c), which is exactly why the gate has to
+  # live on a Linux runner that has no such policy.
+  #
+  # A separate job on purpose: it needs no Postgres and no Node, so it fails on
+  # its own evidence instead of queueing behind a migration.
+  go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/replay-parser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          # Read from go.mod rather than pinned here: two places to bump is how
+          # CI ends up testing a toolchain the module does not build on.
+          go-version-file: services/replay-parser/go.mod
+          cache-dependency-path: services/replay-parser/go.sum
+      # `go build` before `go test` so a compile break is reported as one,
+      # rather than as a wall of failing packages.
+      - run: go build ./...
+      - run: go vet ./...
+      # Formatting is gated here and nowhere else: the operator machine's
+      # Application Control refuses to run the gofmt binary at all, so this is
+      # the only place the check can actually happen.
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "gofmt would change:"; echo "$unformatted"; exit 1
+          fi
+      - run: go test ./...
+
   ci:
     runs-on: ubuntu-latest
 

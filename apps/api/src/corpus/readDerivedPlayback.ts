@@ -63,6 +63,42 @@ export class DerivedReplayShapeError extends Error {
   }
 }
 
+function describe(issues: { path: PropertyKey[]; message: string }[]): string {
+  return issues
+    .slice(0, 3)
+    .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+    .join("; ");
+}
+
+/**
+ * The same shape check, run BEFORE the row is stored (added 2026-08-08).
+ *
+ * Validation used to happen only on read, which put the failure in the wrong
+ * place: `ReplayParser.parse` returns `unknown` and `putDerived` took
+ * `unknown`, so a parser regression banked silently across the corpus and
+ * surfaced one report at a time, months later, on rows whose replays had
+ * expired and could not be re-acquired.
+ *
+ * Throwing here costs nothing that matters: `parseAndStore` records a failed
+ * attempt and KEEPS the `.dem`, so the next run retries the same replay while
+ * it still exists. A refused write is a visible gap; a banked bad row is not.
+ */
+export function assertDerivedShape(raw: unknown, matchId: number): void {
+  const positions = derivedSchema.safeParse(raw);
+  if (!positions.success) {
+    throw new DerivedReplayShapeError(matchId, describe(positions.error.issues));
+  }
+  // Only the creep stream is optional, and only its ABSENCE — a present stream
+  // of the wrong shape is the regression this exists to catch.
+  const creepDeaths = creepDeathsSchema.safeParse(raw);
+  if (!creepDeaths.success) {
+    throw new DerivedReplayShapeError(
+      matchId,
+      describe(creepDeaths.error.issues),
+    );
+  }
+}
+
 /**
  * Maps a stored `match_replay_derived` row into the same `MatchPlayback` the
  * playback mapper produces, so a detector cannot tell the sources apart.

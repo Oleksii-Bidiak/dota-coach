@@ -75,3 +75,29 @@ This build does not network `m_fGameTime` in any spelling (verified with
 `m_nPauseStartTick` during a live pause. Samples are emitted at the START
 of each second — the convention that matched STRATZ's own sampling phase
 when both were measured.
+
+**Computed in whole ticks, not in seconds (fixed 2026-08-08).** The formula
+above is the definition; evaluating it in `float64` seconds is not the same
+thing. Two rounded decimals do not subtract exactly — at the 300 s mark of the
+probe match `15804/30` is `526.79999999999995` against a `startTime` of
+`226.80000000000001`, so the difference is `299.99999999999994` and the floor
+returned **299**. The horn itself (6804 → 0) landed exactly, which is why the
+one measurement anybody checked agreed. The positions stream absorbed the error
+— its catch-up loop emits the second one tick later — but the creep stream
+reads this clock once per event with nothing to correct it, so a death on an
+exact second boundary was stamped a second early. SPEC-0037 §F recorded "log
+clock vs the parser's own clock max divergence 1.00 s" without an explanation;
+this is the most likely one. Rows banked before this date carry the old phase
+and nothing re-parses them — most of those replays are past the 57-day window.
+Pinned by `TestMatchClockIsExactOnSecondBoundaries` over 3600 seconds.
+
+## Tests
+
+`go test ./...` in CI (`.github/workflows/ci.yml`, job `go`) — the module sits
+outside the pnpm workspace, so `pnpm test` never reaches it and the Linux
+runner is the only place the gate can live: Smart App Control blocks `go test`
+and `gofmt` on the operator machine non-deterministically.
+
+Everything here runs without a `.dem`, which is the point — the replay that
+proved the parser works expires in under 57 days and cannot be re-acquired,
+while this arithmetic does not.

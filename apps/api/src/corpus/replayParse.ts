@@ -1,5 +1,6 @@
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessByStdio } from "node:child_process";
 import { readFile, rm } from "node:fs/promises";
+import type { Readable } from "node:stream";
 
 import type {
   DerivedCreepDeath,
@@ -31,6 +32,27 @@ export interface ReplayParser {
   /** Derived output for one replay. Throws when the parse fails. */
   parse(demPath: string): Promise<unknown>;
 }
+
+/**
+ * Which build of the parser produced a row, stamped onto
+ * `match_replay_derived.parser_version`.
+ *
+ * **Bump this whenever the parser's OUTPUT changes** — a new stream, a renamed
+ * field, or a different value for the same input. A refactor that cannot change
+ * a byte does not need one.
+ *
+ * Nothing enforces the bump, and saying so is better than implying a control
+ * that does not exist: the contract test catches renamed FIELDS, not changed
+ * VALUES. The clock fix below is exactly the second kind — no field moved, and
+ * every sample's phase did.
+ *
+ * - `2026-08-08.clock-ticks` — match clock computed in whole ticks. The float
+ *   form lost a second at exact boundaries, which the position stream absorbed
+ *   and the creep stream did not.
+ * - (rows with NULL) — everything banked before this column existed, i.e. the
+ *   149-match §F corpus and the SPEC-0040 public-cohort wave.
+ */
+export const PARSER_VERSION = "2026-08-08.clock-ticks";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -85,6 +107,7 @@ export function createGoReplayParser(
   moduleDir: string,
   outPathFor: (demPath: string) => string,
   log: (message: string) => void = () => {},
+  spawnParser?: SpawnParser,
 ): ReplayParser {
   return {
     async parse(demPath) {
@@ -94,13 +117,11 @@ export function createGoReplayParser(
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
           () =>
-            runParser(moduleDir, [
-              demPath,
-              "--out",
-              positionsPath,
-              "--creeps-out",
-              creepsPath,
-            ]),
+            runParser(
+              moduleDir,
+              [demPath, "--out", positionsPath, "--creeps-out", creepsPath],
+              spawnParser,
+            ),
           log,
         );
         // Named rather than a bare array so the row can grow the 🔴 streams
@@ -180,15 +201,22 @@ async function readJsonl<T>(path: string): Promise<T[]> {
  * printing "exit status N" to its own stderr (measured 2026-08-05, after
  * shipping exactly that and watching it read as a plain failure). Stdout passes
  * through untouched, so the marker lives there.
+ *
+ * Exported for `parserContract.test.ts`, which checks it against
+ * `services/replay-parser/contract.json` — the same file the Go side reads.
+ * The literal used to exist twice in two languages with nothing holding the
+ * copies together.
  */
-const CREEP_DEATHS_UNAVAILABLE_PREFIX = "creep-deaths-unavailable: ";
+export const CREEP_DEATHS_UNAVAILABLE_PREFIX = "creep-deaths-unavailable: ";
 
 /**
  * The ownership census, on the same channel and for the same reason — one JSON
  * array on one line. It is emitted even when the creep stream is withheld,
  * because that is the case where it explains the most.
+ *
+ * Exported for the same contract test as the prefix above.
  */
-const OWNED_UNITS_PREFIX = "owned-units: ";
+export const OWNED_UNITS_PREFIX = "owned-units: ";
 
 interface ParserMarkers {
   /** Present only when the parser withheld the creep stream, and says why. */
@@ -197,24 +225,86 @@ interface ParserMarkers {
   ownedUnits?: DerivedOwnedUnit[];
 }
 
+/**
+ * How long one replay may take before the parse is treated as wedged.
+ *
+ * Not a calibrated threshold and it owes no fire rate: it is an upper bound on
+ * a measured quantity rather than a judgement about when to speak. SPEC-0037's
+ * first bulk run measured ~33 s/match cold and ~13 s/match warm over 149
+ * replays, so five minutes is roughly ten times the worst observed. A parse
+ * that reaches it is not slow, it is stuck.
+ */
+export const PARSE_TIMEOUT_MS = 5 * 60_000;
+
+/** How long the `go run` wrapper gets to exit on SIGTERM before SIGKILL. */
+const KILL_GRACE_MS = 5_000;
+
+/**
+ * How the parser process is started. Injected so the timeout and the marker
+ * protocol can be tested at all: the real one needs the Go toolchain, a 56 MB
+ * replay, and — for the branch that matters most — a parse that never ends.
+ */
+export type SpawnParser = (
+  moduleDir: string,
+  parserArgs: string[],
+  // stdin is `ignore`d — the parser takes a path and reads a file, and giving
+  // it a pipe nobody writes to is a handle waiting to be forgotten.
+) => ChildProcessByStdio<null, Readable, Readable>;
+
+const spawnGoParser: SpawnParser = (moduleDir, parserArgs) =>
+  spawn("go", ["run", "./cmd/replay-parser", ...parserArgs], {
+    cwd: moduleDir,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
 /** Resolves with whatever the parser said on stdout beyond its two files. */
 function runParser(
   moduleDir: string,
   parserArgs: string[],
+  spawnParser: SpawnParser = spawnGoParser,
 ): Promise<ParserMarkers> {
   return new Promise((resolve, reject) => {
-    const child = spawn("go", ["run", "./cmd/replay-parser", ...parserArgs], {
-      cwd: moduleDir,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    const child = spawnParser(moduleDir, parserArgs);
     let stderr = "";
     let stdout = "";
+    let timedOut = false;
+    // The one unbounded wait this loop had. Everything else that leaves the
+    // process — the LLM call, OpenDota, the CDN download — carries a deadline,
+    // and an unattended weekly run is where a wedged child costs the most: it
+    // does not fail, it just never returns, so the run stops making progress
+    // without ever stopping.
+    const deadline = setTimeout(() => {
+      timedOut = true;
+      // SIGTERM, then SIGKILL, because the child is `go run` and the parser it
+      // launches is a GRANDchild. Killing the wrapper is what frees the loop;
+      // a grandchild that outlives it is a leak taken over a stall, and it is
+      // bounded by the run ending.
+      child.kill();
+      setTimeout(() => child.kill("SIGKILL"), KILL_GRACE_MS).unref();
+    }, PARSE_TIMEOUT_MS);
+
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (chunk: string) => (stderr += chunk));
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk: string) => (stdout += chunk));
-    child.on("error", reject);
+    child.on("error", (error) => {
+      clearTimeout(deadline);
+      reject(error);
+    });
     child.on("close", (code) => {
+      clearTimeout(deadline);
+      if (timedOut) {
+        // Named as a timeout rather than as "exited null": the operator's next
+        // move differs entirely, and a killed parse must not read as a corrupt
+        // replay when the `.dem` is still good.
+        reject(
+          new Error(
+            `replay-parser exceeded ${PARSE_TIMEOUT_MS}ms and was killed` +
+              `${stderr.trim() === "" ? "" : `: ${stderr.trim()}`}`,
+          ),
+        );
+        return;
+      }
       if (code === 0) {
         try {
           resolve(readMarkers(stdout));

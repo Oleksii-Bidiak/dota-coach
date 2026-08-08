@@ -192,6 +192,27 @@ export function findSpaceCreationRuns(
     (p) => p.steamAccountId === viewer.steamAccountId,
   );
   if (self?.positions === undefined) return [];
+  // A source with no CS stream cannot answer this finding, and saying nothing
+  // is the only honest alternative to inventing a zero.
+  //
+  // The trap, disarmed rather than discovered later (2026-08-08): every number
+  // this detector reports about farm — `selfCsCount`, `alliedCsCount`,
+  // `alliedCsGold` — used to come through `?? []`, so a playback WITHOUT
+  // `csEvents` produced a confident "your allies farmed 0 gold while you made
+  // space" instead of silence. Measured over the corpus at the time: 288 such
+  // runs, every one of them a fabricated zero, which
+  // `.claude/rules/analysis-quality.md` forbids outright.
+  //
+  // It is not reachable today — `analyze.ts` feeds this the VENDOR playback,
+  // where `mapStratzPlayback` always sets `csEvents` (`[]` at worst), while our
+  // parser's rows arrive on the separate `parsedReplay` field. That separation
+  // is a wiring decision, and SPEC-0039 deliberately left the source-precedence
+  // question open. Whoever answers it should find this guard already here
+  // rather than find the zeros in a report.
+  //
+  // `undefined` and `[]` mean different things and that is the whole mechanism:
+  // absent = this source does not carry CS, empty = it does and there was none.
+  if (self.csEvents === undefined) return [];
 
   const deathsByHero = new Map<number, readonly number[]>();
   for (const entry of playerDeaths) {

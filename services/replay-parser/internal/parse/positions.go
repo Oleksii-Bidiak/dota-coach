@@ -57,6 +57,11 @@ type heroTrack struct {
 // is NetTick minus the pause accounting gamerules keeps in ticks.
 const ticksPerSecond = 30
 
+// The furthest a match clock may run before the tick stream is judged corrupt
+// rather than long. Six hours: the longest professional Dota game on record is
+// under four, and our own corpus tops out near one.
+const maxMatchSeconds = 6 * 60 * 60
+
 type extractor struct {
 	parser *manta.Parser
 	emit   func(Sample) error
@@ -84,6 +89,50 @@ type extractor struct {
 	// also carry, so a sample resolved that way may belong to the wrong unit
 	// and nothing downstream could tell.
 	fallbackSamples int
+
+	// Hero updates resolved through the PRIMARY path — the entity index
+	// decoded out of m_hSelectedHero. It exists to make `handleIndexMask` and
+	// `invalidHandle` falsifiable; see verifyHandleDecoding.
+	primaryMatches int
+}
+
+// verifyHandleDecoding turns the two least-evidenced constants in this module
+// into a measured invariant.
+//
+// `invalidHandle` and `handleIndexMask` are asserted Source 2 facts with no
+// measurement behind them, and everything rests on them: hero identity, the
+// ownership census, and therefore the whole creep attribution. Every other
+// constant here names the match and the date it was measured on; these two
+// name nothing.
+//
+// What makes them dangerous is the SHAPE of their failure. A wrong mask puts a
+// wrong-but-non-negative index in selectedIndex, so slotFor's primary loop
+// never matches — and the m_iPlayerID fallback does not fire either, because
+// its guard is `selectedIndex[p] < 0`. slotFor returns -1, every hero is
+// silently dropped, and the parse ends with exit 0 and an EMPTY positions
+// file. Zero positions is a valid shape: the store banks it, zod accepts it,
+// and the detectors read it as a match where nobody moved.
+//
+// So the check is the one thing the failure cannot fake: if PlayerResource
+// named any hero at all, at least one hero entity must have been found through
+// the handle. Global rather than per-slot on purpose — it catches the
+// catastrophic case with no risk of refusing a real match over one odd slot.
+func (x *extractor) verifyHandleDecoding() error {
+	named := 0
+	for p := 0; p < playerSlots; p++ {
+		if x.selectedIndex[p] >= 0 {
+			named++
+		}
+	}
+	if named == 0 || x.primaryMatches > 0 {
+		return nil
+	}
+	return fmt.Errorf(
+		"refusing to emit: PlayerResource named %d hero entities and not one was "+
+			"found in the entity stream — invalidHandle (%d) or handleIndexMask "+
+			"(%#x) no longer decodes this build's m_hSelectedHero, and the samples "+
+			"would be empty rather than wrong",
+		named, invalidHandle, handleIndexMask)
 }
 
 // Extract streams the replay and calls emitSample once per ALIVE hero per
@@ -121,8 +170,21 @@ func Extract(
 	}
 	creeps := &creepCollector{parser: parser, clock: x}
 	creeps.register()
-	parser.OnEntity(x.onEntity)
+	// The bridge from manta's concrete callback to the `entity` seam. One line,
+	// and it is what lets every function below be driven by a test fixture.
+	parser.OnEntity(func(e *manta.Entity, _ manta.EntityOp) error { return x.onEntity(e) })
 	if err := parser.Start(); err != nil {
+		// An EMPTY Result here, unlike every other error path in this function,
+		// and deliberately so (reviewed 2026-08-08). The census could be
+		// returned — it is true for whatever the parse reached — but nothing
+		// would read it: `run` in cmd/replay-parser returns immediately on any
+		// error that is not ErrCreepDeathsUnavailable, so the Result never
+		// reaches printOwnedUnits. Populating it would be a value with no
+		// consumer, which is the speculative abstraction the house rules ban.
+		//
+		// The partial-success posture below is not inconsistent with this: a
+		// withheld creep stream leaves the POSITIONS complete, while a failed
+		// Start leaves a truncated position stream that must not be banked.
 		return Result{}, err
 	}
 	result := Result{OwnedUnits: x.ownership.resolve(x.selectedIndex, x.heroID)}
@@ -131,6 +193,12 @@ func Extract(
 	// deliberately worse for coverage and better for trust — a wrong position
 	// silently attributed to the wrong unit is unfalsifiable downstream, while
 	// a refused match is a visible gap the operator can act on.
+	// Before the §D check, because a wrong handle decode makes §D's counter
+	// read zero: the fallback it guards is never reached when selectedIndex
+	// holds a wrong-but-non-negative index.
+	if err := x.verifyHandleDecoding(); err != nil {
+		return result, err
+	}
 	if x.fallbackSamples > 0 {
 		return result, fmt.Errorf(
 			"refusing to emit: %d sample(s) resolved a hero through the unvalidated "+
@@ -178,7 +246,7 @@ func (x *extractor) teamByHeroID() map[int32]uint32 {
 	return teams
 }
 
-func (x *extractor) onEntity(e *manta.Entity, _ manta.EntityOp) error {
+func (x *extractor) onEntity(e entity) error {
 	class := e.GetClassName()
 	switch {
 	case class == "CDOTAGamerulesProxy":
@@ -200,7 +268,7 @@ func (x *extractor) onEntity(e *manta.Entity, _ manta.EntityOp) error {
 	return x.maybeEmit()
 }
 
-func (x *extractor) cacheGameRules(e *manta.Entity) {
+func (x *extractor) cacheGameRules(e entity) {
 	if v, ok := getFloat(e, "m_pGameRules.m_flGameStartTime"); ok {
 		x.startTime = v
 	}
@@ -215,7 +283,7 @@ func (x *extractor) cacheGameRules(e *manta.Entity) {
 	}
 }
 
-func (x *extractor) onPlayerResource(e *manta.Entity) {
+func (x *extractor) onPlayerResource(e entity) {
 	for p := 0; p < playerSlots; p++ {
 		if id, ok := getInt(e, fmt.Sprintf("m_vecPlayerTeamData.%04d.m_nSelectedHeroID", p)); ok && id > 0 {
 			x.heroID[p] = int32(id)
@@ -226,7 +294,7 @@ func (x *extractor) onPlayerResource(e *manta.Entity) {
 	}
 }
 
-func (x *extractor) onHero(e *manta.Entity) {
+func (x *extractor) onHero(e entity) {
 	p := x.slotFor(e)
 	if p < 0 {
 		return
@@ -259,10 +327,11 @@ func (x *extractor) onHero(e *manta.Entity) {
 // PlayerResource says the player selected (m_hSelectedHero) — immune to
 // illusions AND to clones sharing m_iPlayerID. Fallback (before
 // PlayerResource is seen): m_iPlayerID on a non-illusion.
-func (x *extractor) slotFor(e *manta.Entity) int {
+func (x *extractor) slotFor(e entity) int {
 	idx := e.GetIndex()
 	for p := 0; p < playerSlots; p++ {
 		if x.selectedIndex[p] == idx {
+			x.primaryMatches++
 			return p
 		}
 	}
@@ -283,12 +352,48 @@ func (x *extractor) slotFor(e *manta.Entity) int {
 // definition both emitted streams use. Game time freezes during a pause while
 // NetTick keeps running: subtract accumulated paused ticks, and inside a live
 // pause pin the clock to the tick the pause began on.
+// Done in whole ticks, not in seconds, and that is a FIX rather than a style
+// choice (2026-08-08). The old form was
+// `math.Floor(float64(effectiveTicks)/ticksPerSecond - x.startTime)`, and two
+// rounded decimals do not subtract exactly: at the 300-second mark of the
+// measured match, 15804/30 is 526.79999999999995 against a startTime of
+// 226.80000000000001, so the difference is 299.99999999999994 and the floor
+// reported 299. The horn itself (6804) happened to land on 0 exactly, which is
+// why the one measurement anybody checked agreed.
+//
+// The positions stream absorbed this — its catch-up loop emits the second on
+// the next tick, 1/30 s late — but the creep stream reads this clock ONCE per
+// event with nothing to correct it, so a death on an exact second boundary was
+// stamped a second early. SPEC-0037 §F measured "log clock vs the parser's own
+// clock max divergence 1.00 s" and recorded it without an explanation; this is
+// the most likely one.
+//
+// Rounding startTime to a tick is safe because the horn IS a tick event: the
+// measurement that fixed ticksPerSecond is m_flGameStartTime 226.80 against
+// NetTick 6804, i.e. exactly 6804 ticks.
+//
+// Rows banked before this date carry the old phase. Nothing re-parses them —
+// most of their replays are past the 57-day window — so a mixed corpus is the
+// price, and it is below the 0.81 grid-unit P50 the diff already measures.
 func (x *extractor) matchClock() int {
 	effectiveTicks := int64(x.parser.NetTick) - x.pausedTicks
 	if x.paused {
 		effectiveTicks = x.pauseStartTick - x.pausedTicks
 	}
-	return int(math.Floor(float64(effectiveTicks)/ticksPerSecond - x.startTime))
+	return int(floorDiv(effectiveTicks-int64(math.Round(x.startTime*ticksPerSecond)),
+		ticksPerSecond))
+}
+
+// floorDiv divides towards negative infinity, where Go's `/` truncates towards
+// zero. Only pre-horn ticks are negative, and they reach the dump modes rather
+// than the sample stream — but a clock that counts -10, -9 going forwards and
+// -10, -11 going backwards is not one thing.
+func floorDiv(a, b int64) int64 {
+	quotient := a / b
+	if a%b != 0 && (a < 0) != (b < 0) {
+		quotient--
+	}
+	return quotient
 }
 
 func (x *extractor) maybeEmit() error {
@@ -312,6 +417,23 @@ func (x *extractor) maybeEmit() error {
 	// sample near the START of the labeled second, so this convention is
 	// the measured match, not a guess.
 	target := x.matchClock()
+	// A bound on a physical quantity, not a calibrated threshold: it owes no
+	// fire rate, because no Dota match reaches it. The loop below writes one
+	// line per hero per second between lastEmitted and target, and `target`
+	// comes from NetTick — a uint32 nothing sanity-checks. A corrupt tick near
+	// 2^32 asks for roughly 143 million seconds, which is 1.4 BILLION JSON
+	// lines onto a disk whose budget is checked before the download and never
+	// during the parse.
+	//
+	// Refusing is the same posture as the §D fallback: a visible gap the
+	// operator can act on, against an invisible one that fills the disk. Six
+	// hours is about twice the longest professional game ever recorded.
+	if target > maxMatchSeconds {
+		return fmt.Errorf(
+			"refusing to emit: match clock reached %d s (NetTick %d), past the %d s "+
+				"ceiling — the tick stream is not sane and the samples would not be either",
+			target, x.parser.NetTick, maxMatchSeconds)
+	}
 	for x.lastEmitted < target {
 		x.lastEmitted++
 		for p := 0; p < playerSlots; p++ {
@@ -339,8 +461,18 @@ func (x *extractor) maybeEmit() error {
 // presence (ok=false only when the property is truly absent) without
 // caring about representation.
 
-func getUint(e *manta.Entity, name string) (uint64, bool) {
-	switch v := e.Get(name).(type) {
+// The type switches live apart from the entity lookup so they can be tested:
+// manta.Entity has only unexported fields and Get dereferences an unexported
+// class pointer, so no test can build one. Splitting here is what puts the
+// module's ONE interface{} boundary under test instead of under a replay.
+
+func getUint(e entity, name string) (uint64, bool)   { return coerceUint(e.Get(name)) }
+func getInt(e entity, name string) (int64, bool)     { return coerceInt(e.Get(name)) }
+func getFloat(e entity, name string) (float64, bool) { return coerceFloat(e.Get(name)) }
+func getBool(e entity, name string) (bool, bool)     { return coerceBool(e.Get(name)) }
+
+func coerceUint(value any) (uint64, bool) {
+	switch v := value.(type) {
 	case uint64:
 		return v, true
 	case uint32:
@@ -357,8 +489,8 @@ func getUint(e *manta.Entity, name string) (uint64, bool) {
 	return 0, false
 }
 
-func getInt(e *manta.Entity, name string) (int64, bool) {
-	switch v := e.Get(name).(type) {
+func coerceInt(value any) (int64, bool) {
+	switch v := value.(type) {
 	case int64:
 		return v, true
 	case int32:
@@ -373,8 +505,8 @@ func getInt(e *manta.Entity, name string) (int64, bool) {
 	return 0, false
 }
 
-func getFloat(e *manta.Entity, name string) (float64, bool) {
-	switch v := e.Get(name).(type) {
+func coerceFloat(value any) (float64, bool) {
+	switch v := value.(type) {
 	case float32:
 		return float64(v), true
 	case float64:
@@ -383,8 +515,8 @@ func getFloat(e *manta.Entity, name string) (float64, bool) {
 	return 0, false
 }
 
-func getBool(e *manta.Entity, name string) (bool, bool) {
-	if v, ok := e.Get(name).(bool); ok {
+func coerceBool(value any) (bool, bool) {
+	if v, ok := value.(bool); ok {
 		return v, true
 	}
 	return false, false

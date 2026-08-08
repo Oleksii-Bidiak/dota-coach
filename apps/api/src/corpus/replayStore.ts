@@ -8,6 +8,8 @@
  * table rather than as a sentinel in the output.
  */
 
+import { assertDerivedShape } from "./readDerivedPlayback";
+
 /**
  * How the last acquisition attempt ended. `expired` is TERMINAL: the CDN
  * answered 502, the `.dem` is gone forever, and a replay cannot be
@@ -107,9 +109,17 @@ export function createMemoryReplayStore(
     derived,
     attempts,
 
-    putDerived(matchId, raw) {
+    // `async` so a refusal is a REJECTED promise, not a synchronous throw:
+    // the Postgres adapter is async and would reject, and two adapters that
+    // fail in different shapes is how a caller's try/catch ends up correct
+    // against one of them.
+    async putDerived(matchId, raw) {
+      // Mirrors the Postgres adapter's write-time shape check for the same
+      // reason its `hasDerived` mirrors the jsonb predicate: a memory adapter
+      // that accepted payloads the real store refuses would let the
+      // acquisition tests pass on behaviour production does not have.
+      assertDerivedShape(raw, matchId);
       derived.set(matchId, raw);
-      return Promise.resolve();
     },
 
     getDerived(matchId) {

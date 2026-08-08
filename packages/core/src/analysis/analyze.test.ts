@@ -356,6 +356,15 @@ describe("analyzeMatch — space creation is a real strength (SPEC-0030)", () =>
       heroId,
       isRadiant,
       positions: samples.map(([timeSeconds, x, y]) => ({ timeSeconds, x, y })),
+      // Present and empty, because this fixture stands for a VENDOR playback
+      // and `mapStratzPlayback` always sets the array — `[]` at worst. It was
+      // absent until 2026-08-08, and that made this test assert a strength
+      // whose three farm numbers (selfCsCount, alliedCsCount, alliedCsGold)
+      // were all fabricated zeros produced by a `?? []` in the detector. The
+      // detector now stays silent on a source with no CS stream, so a fixture
+      // that omits the field is claiming to be our parser's output rather than
+      // the vendor's.
+      csEvents: [],
     });
     const hold: [number, number, number][] = Array.from(
       { length: 26 },
