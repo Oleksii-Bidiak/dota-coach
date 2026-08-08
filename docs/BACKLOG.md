@@ -648,38 +648,45 @@ startable only once the answers are recorded in SPEC-0034 as
       disagree.
       **`neutralCampType` stays unusable** as a species label: only 15 of 46
       keys always carry the same value.
-- [ ] **▶ RESUME HERE — finish the SPEC-0041 re-parse: two cohorts left.**
-      _[2026-08-08. The corpus was re-acquired the day the hero-death stream
-      shipped, because a derived row can only gain a new stream by being
-      parsed again — and a replay dies in under 57 days, so waiting costs
-      matches permanently.]_
-      **Run these ONE AT A TIME, in the foreground.** Each takes ~70 minutes
-      and is fully resumable — every match is stored as it completes, so an
-      interrupted run loses nothing but time:
-      `     pnpm replay:acquire -- --cohort public:HERALD_GUARDIAN   # 91 left
-    pnpm replay:acquire -- --cohort public:LEGEND_ANCIENT    # 126 left
-    `
-      **Then, and only then:** `pnpm duel:benchmarks -- --write`, followed by
-      `pnpm report:candidates`. Both are 0 vendor calls.
-      **⚠ Do NOT regenerate the benchmarks before those cohorts finish.** The
-      shipped table was built on 504 parsed matches; the corpus currently holds
-      **391 complete of 532 rows**. A pair that falls below
-      `DUEL_MIN_SAMPLE = 100` is DROPPED from the table, and the duel silently
-      falls back to the SPEC-0039 constants for that bracket — a narrowing
-      nothing would announce.
-      **State, so nobody re-derives it:** account:1088267496 143/143 ·
-      CRUSADER_ARCHON ~95 · DIVINE 107 (25 failed — region 2, the 403/418 hosts
-      SPEC-0040 already measured as undownloadable) · HERALD_GUARDIAN 40 of 131. `high-mmr` is **0 in window** — the etalon sample is old and its
-      replays are gone; that is not a fault and will not fix.
-      **Six rows are past the window and were deliberately left untouched**:
-      resetting them would have destroyed positions no re-acquisition can
-      restore.
-      _[Attempts to run this in a background task were killed by the
-      environment twice — once after 75 minutes, once immediately. The cause
-      was NOT diagnosed, and is recorded as undiagnosed rather than guessed at:
-      an earlier stop in the same session was wrongly attributed to an OpenDota
-      rate limit, and no 429 appears in any log.]_
-- [ ] **▶ THEN — the dominated creep is the last big hole, and the
+- [x] **SPEC-0041 re-parse — DONE 2026-08-08, and it cost 78 rows their creep
+      stream.** `9ce8cc5`
+      **Corpus: 471 complete of 549 rows** (was 504 of 504). Cohorts finished at
+      their ceiling, not incomplete: account 143/143 · CRUSADER_ARCHON ~95 ·
+      DIVINE 107 · HERALD_GUARDIAN 82/131 · LEGEND_ANCIENT 38/126. Every match
+      still queued answers **HTTP 403** — sampled directly, not assumed.
+      `high-mmr` is 0 in window; its replays expired and it will not fix.
+      **The mistake worth carrying forward: "inside the 57-day window" is NOT
+      "downloadable".** The reset stripped `creepDeaths` from every in-window
+      row so the planner would re-queue it, and 78 of those turned out to sit on
+      region 2's hosts, which SPEC-0040 had ALREADY measured as answering
+      403/418 forever. They cannot be re-acquired: 78 rows now hold positions
+      and nothing else. The dry run printed "(42 a retry)" and that line was
+      read as a throughput note rather than as the list of rows about to be
+      stripped irreversibly. **Before any future reset, exclude matches with a
+      `failed` attempt row.**
+      **The 45 rows that appeared are not new games.** Nothing was ingested
+      during this work and `replay:acquire` only reads `corpus_labels`; the
+      newest parsed match was played 2026-08-02. They are matches that had
+      carried a label for weeks and had never been parsed at all — coverage
+      closing, not the corpus growing.
+      Benchmarks rebuilt on the new corpus: 2,280 duels, all four pairs still
+      clear the 100-duel minimum (868 / 582 / 314 / 516), so no pair dropped and
+      the detector did not narrow. Measured after everything: `non-hero: 21`
+      (14.1% of parsed reports), `lane-duel: 4`, coaching-rate **381/1606
+      (23.7%) unchanged** — the new insight is an observation by design.
+- [ ] **▶ RESUME HERE — the Witch Doctor death ward classifies as `other` when
+      it is plainly a summon.** Measured on the re-parse: 2 of 16 teachable
+      deaths lost, 12.5%. The cause is structural rather than a missing name —
+      the owner map comes from `attributeOwned`, which resolves a unit through
+      Valve's last-hit counter, and a death ward never last-hits anything, so it
+      is absent from that map and falls past the `owner != 0` arm.
+      **The fix worth measuring is the join §F already demonstrated:** the
+      combat-log name and the entity class share a tail once their prefixes are
+      stripped (`npc_dota_witch_doctor_death_ward` ↔
+      `CDOTA_BaseNPC_Witch_Doctor_Death_Ward` → `witchdoctordeathward`).
+      Prove it over the corpus before shipping it — a name added to a list is
+      exactly the unverified table ADR-0015 bans.
+- [ ] **The dominated creep is the last big hole, and the
       backfill made it point one way.**
       _[2026-08-06: the four non-helm rows were checked as this item asks.
       Two Wraith Kings, Axe and Grimstroke are NOT one cause. Match
