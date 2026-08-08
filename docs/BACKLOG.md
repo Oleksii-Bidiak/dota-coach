@@ -674,19 +674,45 @@ startable only once the answers are recorded in SPEC-0034 as
       the detector did not narrow. Measured after everything: `non-hero: 21`
       (14.1% of parsed reports), `lane-duel: 4`, coaching-rate **381/1606
       (23.7%) unchanged** — the new insight is an observation by design.
-- [ ] **▶ RESUME HERE — the Witch Doctor death ward classifies as `other` when
-      it is plainly a summon.** Measured on the re-parse: 2 of 16 teachable
-      deaths lost, 12.5%. The cause is structural rather than a missing name —
-      the owner map comes from `attributeOwned`, which resolves a unit through
-      Valve's last-hit counter, and a death ward never last-hits anything, so it
-      is absent from that map and falls past the `owner != 0` arm.
-      **The fix worth measuring is the join §F already demonstrated:** the
-      combat-log name and the entity class share a tail once their prefixes are
-      stripped (`npc_dota_witch_doctor_death_ward` ↔
-      `CDOTA_BaseNPC_Witch_Doctor_Death_Ward` → `witchdoctordeathward`).
-      Prove it over the corpus before shipping it — a name added to a list is
-      exactly the unverified table ADR-0015 bans.
-- [ ] **The dominated creep is the last big hole, and the
+- [x] **The `other` bucket, measured — and the prescribed fix was refuted while
+      a bigger defect was found inside it (2026-08-08).** `0ee2715` ·
+      `pnpm probe:killer-join`,
+      0 vendor calls, 474 rows, 41,083 hero deaths. This line used to read
+      "▶ RESUME HERE — the Witch Doctor death ward classifies as `other`", with
+      the class-tail join prescribed as the fix. The probe was written as a GATE
+      rather than as preparation, and it did its job.
+      **The join is correct and does not reach the death ward.** Control against
+      Valve's own last-hit counter on 871 already-`summon` deaths: exact tail
+      105/105 agree, contains 345/345 agree, **0 disagreements** — it never
+      lies. But the class this backlog line named does not exist: the death
+      ward's entity class is `CDOTA_NPC_WitchDoctor_Ward` with an EMPTY
+      `m_szUnitLabel`, so the tails are `witchdoctordeathward` against
+      `witchdoctorward`. Valve writes "death ward" in the log and "Ward" on the
+      entity. Across all 68 `other` deaths the join would have moved **3**.
+      Founder decision: **not shipped** — three deaths in 41,083 does not buy a
+      rule that holds by name coincidence and rots silently on a rename. The
+      death ward's `other` is now pinned by a Go test as a measured limit.
+      **The real defect was five times bigger and nobody had seen it: the siege
+      catapult.** Valve spells the lane wave in two families and only one
+      carries the `creep_` infix, so `npc_dota_goodguys_siege` and its three
+      siblings put **25** hero deaths in `other` while the melee creep beside
+      them classified correctly. Measured, not assumed — in the creep stream the
+      siege unit dies alongside the lane creeps it walks with.
+      **And a version defect that made the corpus unreadable:** `5e5ddd4`
+      changed the fountain's classification without bumping `PARSER_VERSION`, so
+      one name sat under BOTH classifications (83 `tower`, 28 `other`) with a
+      single version string over them. `PARSER_VERSION` is now
+      `2026-08-08.lane-siege` and `repairKillerKind` cleans banked rows **on
+      read** — a re-parse is the wrong price for a silent correction when the
+      last one cost 78 rows their creep stream.
+      Bucket 68 → 15, `tower` 650 → 678, `lane-creep` 379 → 404 — exactly the 53
+      named. **Report effect: none, by construction and by test** (all three
+      kinds are outside `TEACHABLE_KILLERS`); coaching-rate 383/1615 (23.7%),
+      whose denominator moved for an unrelated reason, which is why the silence
+      is pinned by a test rather than read off the metric.
+      The rule now lives in Go and TypeScript both, so `contract.json` gained a
+      `nameClassification` fixture that both test suites read.
+- [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
       backfill made it point one way.**
       _[2026-08-06: the four non-helm rows were checked as this item asks.
       Two Wraith Kings, Axe and Grimstroke are NOT one cause. Match
