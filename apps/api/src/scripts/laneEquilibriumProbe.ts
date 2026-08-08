@@ -153,6 +153,28 @@ const LANING_MINUTES = Math.floor(LANING_END_SECONDS / 60);
 /** One lane of one match: the wave's absolute progress per laning minute. */
 type LaneSeries = Map<number, number>;
 
+/**
+ * One hero-credited neutral-camp kill during laning — a PULL candidate.
+ *
+ * The lane comes from the KILLER, not from the camp's position: a camp sits in
+ * the jungle and belongs to no corridor, while `assignedLane` already answers
+ * "whose lane is this player holding" for supports as well as cores. So no camp
+ * geometry is introduced, and nothing here is a hardcoded coordinate.
+ *
+ * "Candidate" is the honest word — an offlaner farming a camp produces the same
+ * event. What separates a pull from farming is not a name but the WAVE's
+ * response, which is the whole measurement.
+ */
+interface PullCandidate {
+  matchId: number;
+  lane: LaneRegion;
+  minute: number;
+  isRadiant: boolean;
+  /** Where the puller stood. A camp is never inside a corridor, so this tells
+   * a pull beside the lane from a hero farming the far jungle. */
+  region: string;
+}
+
 /** One (match, player) — the unit tables 2, 4 and 5 count. */
 interface LaningPlayer {
   matchId: number;
@@ -193,6 +215,10 @@ try {
   /** Events per (match, lane, minute) — table 1, the density gate. */
   const cellSizes: number[] = [];
   const players: LaningPlayer[] = [];
+  /** Absolute wave progress per match per lane per minute — section 6 reads it
+   * as a before/after, which is why it outlives the per-match loop. */
+  const seriesByMatch = new Map<number, Map<LaneRegion, LaneSeries>>();
+  const pulls: PullCandidate[] = [];
 
   for (const row of rows) {
     const matchId = Number(row.matchId);
@@ -217,23 +243,48 @@ try {
       ours.players.map((p) => [p.heroId, p.positions]),
     );
 
+    const laneOf = new Map<number, LaneRegion>();
+    const radiantOf = new Map<number, boolean>();
+    for (const player of match.players) {
+      const lane = assignedLane(player.role, player.isRadiant);
+      if (lane !== undefined) laneOf.set(player.heroId, lane);
+      radiantOf.set(player.heroId, player.isRadiant);
+    }
+
     // (lane, minute) -> every placed wave position in that cell.
     const cells = new Map<string, number[]>();
     for (const death of creeps) {
-      if (
-        !isLaneCreepName(death.target) ||
-        death.timeSeconds > LANING_END_SECONDS ||
-        death.attackerHeroId <= 0
-      ) {
+      if (death.timeSeconds > LANING_END_SECONDS || death.attackerHeroId <= 0) {
         continue;
       }
       // A kill by a unit the hero owns cannot be placed by the HERO's position
       // — that is the case where the hero was somewhere else entirely, which is
       // the whole reason `attackerUnit` is kept on the stream.
       if (death.attackerUnit !== undefined) {
-        byOwnedUnit += 1;
+        if (isLaneCreepName(death.target)) byOwnedUnit += 1;
         continue;
       }
+      // A neutral killed by a laner is a PULL CANDIDATE — collected in the same
+      // pass because it needs the same placement the wave does.
+      if (death.target.startsWith("npc_dota_neutral_")) {
+        const lane = laneOf.get(death.attackerHeroId);
+        const isRadiant = radiantOf.get(death.attackerHeroId);
+        const at = lastKnownAt(
+          positionsOf.get(death.attackerHeroId),
+          death.timeSeconds,
+        );
+        if (lane !== undefined && isRadiant !== undefined && at !== undefined) {
+          pulls.push({
+            matchId,
+            lane,
+            minute: Math.floor(death.timeSeconds / 60),
+            isRadiant,
+            region: regionAt(at.x, at.y),
+          });
+        }
+        continue;
+      }
+      if (!isLaneCreepName(death.target)) continue;
       const killerAt = lastKnownAt(
         positionsOf.get(death.attackerHeroId),
         death.timeSeconds,
@@ -263,6 +314,7 @@ try {
       existing.set(Number(minute), median(values));
       series.set(lane, existing);
     }
+    seriesByMatch.set(matchId, series);
 
     for (const player of match.players) {
       if (player.role === undefined) {
@@ -470,6 +522,128 @@ try {
       `4 reports and the non-hero death 22. Denominator here: ` +
       `**${players.length}** (match, player) laning slots across ` +
       `${matchesRead} parsed matches.\n`,
+  );
+
+  console.log("## 6. The pull — does the wave answer it?\n");
+  console.log(
+    "Section 4 died on causality: at minute granularity a player dying and " +
+      "the wave rolling onto them cannot be told apart. A PULL does not have " +
+      "that problem, because it is an ACT with a timestamp — so the question " +
+      "becomes directional: after a laner clears a camp, where does their " +
+      "lane's wave go in the NEXT minute?\n",
+  );
+  console.log(
+    "**Expect the wave to come back toward the PULLER**, which is the opposite " +
+      "of this probe's first guess and is what pulling is for: the pull feeds " +
+      "your own creeps to the camp, so the enemy wave then pushes at you and " +
+      "the lane sits near your tower where it is safe to farm. A negative mean " +
+      "is the pull working.\n",
+  );
+  console.log(
+    "**The honest control is the quiet baseline, not the enemy arm.** Reading " +
+      "the same event from the other side is the same number negated — " +
+      "arithmetic, not evidence. It is printed only to make that visible. What " +
+      "the effect must beat is lane-minutes where NEITHER team cleared a camp.\n",
+  );
+
+  /** Push delta for `lane` between `minute` and `minute + span`, from the
+   * perspective of the team that acted. */
+  const pushDelta = (
+    matchId: number,
+    lane: LaneRegion,
+    minute: number,
+    isRadiant: boolean,
+    span: number,
+  ): number | undefined => {
+    const laneSeries = seriesByMatch.get(matchId)?.get(lane);
+    const before = laneSeries?.get(minute);
+    const after = laneSeries?.get(minute + span);
+    if (before === undefined || after === undefined) return undefined;
+    return (
+      pushTowardEnemy(after, isRadiant) - pushTowardEnemy(before, isRadiant)
+    );
+  };
+
+  /** Every (match, lane, minute, team) with no camp cleared by EITHER team —
+   * the base rate a pull has to beat. */
+  const pulledCells = new Set(
+    pulls.map((pull) => `${pull.matchId}:${pull.lane}:${pull.minute}`),
+  );
+  const quietDeltas: number[] = [];
+  for (const [matchId, series] of seriesByMatch) {
+    for (const [lane, laneSeries] of series) {
+      for (const minute of laneSeries.keys()) {
+        if (pulledCells.has(`${matchId}:${lane}:${minute}`)) continue;
+        for (const isRadiant of [true, false]) {
+          const delta = pushDelta(matchId, lane, minute, isRadiant, 1);
+          if (delta !== undefined) quietDeltas.push(delta);
+        }
+      }
+    }
+  }
+
+  console.log("| event | n | mean Δpush (+1 min) | median | mean (+2 min) |");
+  console.log("| --- | ---: | ---: | ---: | ---: |");
+  const mean = (values: readonly number[]): number =>
+    values.length === 0
+      ? NaN
+      : values.reduce((sum, value) => sum + value, 0) / values.length;
+
+  const arms: [string, (pull: PullCandidate) => boolean][] = [
+    ["the puller's own team", () => true],
+    ["…puller stood in own jungle", (pull) => pull.region.endsWith("_jungle")],
+    [
+      "…puller stood in the corridor",
+      (pull) => isLaneRegion(pull.region as never),
+    ],
+  ];
+  for (const [label, keep] of arms) {
+    const kept = pulls.filter(keep);
+    const own1 = kept
+      .map((p) => pushDelta(p.matchId, p.lane, p.minute, p.isRadiant, 1))
+      .filter((d): d is number => d !== undefined);
+    const own2 = kept
+      .map((p) => pushDelta(p.matchId, p.lane, p.minute, p.isRadiant, 2))
+      .filter((d): d is number => d !== undefined);
+    console.log(
+      `| ${label} | ${own1.length} | ${mean(own1).toFixed(4)} | ` +
+        `${median(own1).toFixed(4)} | ${mean(own2).toFixed(4)} |`,
+    );
+  }
+  // The control arm: the SAME events read from the other team's side.
+  const enemy1 = pulls
+    .map((p) => pushDelta(p.matchId, p.lane, p.minute, !p.isRadiant, 1))
+    .filter((d): d is number => d !== undefined);
+  console.log(
+    `| CONTROL — same events, enemy's side | ${enemy1.length} | ` +
+      `${mean(enemy1).toFixed(4)} | ${median(enemy1).toFixed(4)} | — |`,
+  );
+  console.log(
+    `| CONTROL — lane-minutes with no camp cleared | ${quietDeltas.length} | ` +
+      `${mean(quietDeltas).toFixed(4)} | ${median(quietDeltas).toFixed(4)} | — |\n`,
+  );
+
+  const byRegion = new Map<string, number>();
+  for (const pull of pulls) {
+    byRegion.set(pull.region, (byRegion.get(pull.region) ?? 0) + 1);
+  }
+  console.log(
+    `**${pulls.length} camp clears by a laner** inside the laning phase, by ` +
+      `where the puller stood: ` +
+      [...byRegion]
+        .sort((a, b) => b[1] - a[1])
+        .map(([region, count]) => `${region} ${count}`)
+        .join(", ") +
+      ".\n",
+  );
+  console.log(
+    "**A ceiling this measurement cannot pass, and it is structural rather " +
+      "than a tuning problem.** A pull's own signature event — the lane creeps " +
+      "dying to the neutrals inside the camp — is INVISIBLE here: the stream " +
+      "is hero-credited by construction (SPEC-0037 §F), and nobody last-hits " +
+      "those creeps. So the wave is only ever seen through hero last hits, and " +
+      "a pull is observed as its shadow rather than as itself. Whatever the " +
+      "effect below, it is a lower bound.\n",
   );
 } finally {
   await db.$client.end();
