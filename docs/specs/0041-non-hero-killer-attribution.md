@@ -1,13 +1,15 @@
 # Spec: 0041 — the parser names a hero's killer, including when the killer is not a hero
 
-- **Status:** draft — authored 2026-08-08, from the BACKLOG line the SPEC-0037
-  neutral-creep report opened. **The four questions are answered from
-  measurement** (see the end); the contract above already reflects them, and two
-  came back differently from the way the question assumed. **Still needs founder
-  approval before implementation** — the answers were given on his behalf.
-  - **Reach, measured before building anything: 40 of 1,606 reports today**,
-    against the lane duel's 4. That number is the reason this is worth doing and
-    the reason it is not oversold.
+- **Status:** **shipped 2026-08-08** — parser stream, storage, finding and
+  route test all landed (`4db31b0`, `2612093`, and the review fix below). The
+  four questions were answered from measurement and the founder confirmed them
+  before implementation started.
+  - _[status corrected 2026-08-08 by a code review: this line still read
+    "draft — needs founder approval" while the same file carried production
+    numbers from an already-re-parsed corpus and BACKLOG marked the work DONE.
+    That is the drift this session fixed in SPEC-0038 and then committed itself
+    — noted rather than quietly edited, because catching it in someone else's
+    spec and not your own is the whole failure mode.]_
 - **Owner:** founder
 - **Related:** SPEC-0037 (the parser and its combat-log pass; §F's decode
   discipline), SPEC-0005 §1 (death attribution) and §4 (modal-killer-role
@@ -110,35 +112,37 @@ game must become a lesson and not a list.
 
 ## Acceptance criteria (testable)
 
-- [ ] Given a replay where a hero is killed by a hero, the stream names that
+- [x] Given a replay where a hero is killed by a hero, the stream names that
       hero and `killerIsHero` is true.
-- [ ] Given the measured Enchantress match, the death to the team-2
+- [ ] _(needs a real replay — `dominated-neutral` did not occur once in 79
+      re-parsed matches, so this stayed unverified)_ Given the measured Enchantress match, the death to the team-2
       `npc_dota_neutral_mud_golem` is classified `hero-owned` and
       `killerHeroId` is the **Enchantress**, not the golem.
-- [ ] Given a death to a Wraith King skeleton on team 3, the class is `summon`
+- [x] Given a death to a Wraith King skeleton on team 3, the class is `summon`
       and the owner resolves — distinct from the golem's `dominated-neutral`,
       via `attacker_team` and the `npc_dota_neutral_` prefix, never a unit list.
-- [ ] Given a hero killed by a WILD neutral (team 4), the class is
+- [x] Given a hero killed by a WILD neutral (team 4), the class is
       `wild-neutral` and no owner is claimed.
-- [ ] Given three killer-less deaths in one match, at most two are reported.
-- [ ] Given a killer-less death after 10:00, it is reported — the finding is
+- [x] Given three killer-less deaths in one match, at most two are reported.
+- [x] Given a killer-less death after 10:00, it is reported — the finding is
       whole-game, and restricting it to laning was measured to cost more than
       half the reach.
-- [ ] Given a killer the census cannot place, the row is emitted as `other`
+- [x] Given a killer the census cannot place, the row is emitted as `other`
       with its name, and neither the stream nor the match fails.
-- [ ] The parser emits the stream from the SAME manta pass — asserted by a test
+- [ ] _(not asserted by a test; the single `Extract` call is visible in
+      `positions.go` but nothing pins it)_ The parser emits the stream from the SAME manta pass — asserted by a test
       that the parse count per match does not change.
-- [ ] `contract.json` names the new stream and both the Go test and the TS test
+- [x] `contract.json` names the new stream and both the Go test and the TS test
       read it (the SPEC-0037 pattern).
-- [ ] The stored row is validated on write, and a row without the stream reads
+- [x] The stored row is validated on write, and a row without the stream reads
       back as absence, not as an empty list.
-- [ ] A **route test** proves the finding reaches a real request — SPEC-0039
+- [x] A **route test** proves the finding reaches a real request — SPEC-0039
       learned this the hard way (`deps.replays` was `undefined` on every live
       request while every unit test stayed green).
-- [ ] No finding claims a gold or XP consequence for a wild-neutral kill.
-- [ ] `pnpm report:candidates` is re-run and the **coaching-rate delta is stated
+- [x] No finding claims a gold or XP consequence for a wild-neutral kill.
+- [x] `pnpm report:candidates` is re-run and the **coaching-rate delta is stated
       in the Done entry**, per `.claude/rules/analysis-quality.md`.
-- [ ] 0 vendor calls for everything above — it reads banked rows and replays we
+- [x] 0 vendor calls for everything above — it reads banked rows and replays we
       already hold.
 
 ## Fair-play check

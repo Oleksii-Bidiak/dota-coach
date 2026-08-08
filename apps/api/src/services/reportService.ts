@@ -452,17 +452,23 @@ async function loadParsedReplay(
     const raw = await deps.replays.getDerived(match.matchId);
     if (raw === undefined) return undefined;
     const creepDeaths = readDerivedCreepDeaths(raw, match.matchId);
-    if (creepDeaths === undefined) return undefined;
+    const heroDeaths = readDerivedHeroDeaths(raw, match.matchId);
+    // A WITHHELD creep stream must not take the hero deaths with it. The
+    // parser emits them before it reaches that verdict precisely so they
+    // survive it (SPEC-0041), and bailing here threw that away — on exactly
+    // the matches whose unit ownership was ambiguous.
+    //
+    // `[]` for the creep stream is not a fabrication downstream: the duel
+    // needs 12 contested creeps to judge anything, so an empty stream leaves
+    // it silent, which is the same answer "no stream" produces.
+    if (creepDeaths === undefined && heroDeaths === undefined) return undefined;
     return {
-      creepDeaths,
+      creepDeaths: creepDeaths ?? [],
       playback: readDerivedPlayback(raw, match),
       // Spread rather than assigned: a row banked before SPEC-0041 carries no
       // stream at all, and "this parse never looked" must not read as "nobody
       // died to a neutral".
-      ...(() => {
-        const heroDeaths = readDerivedHeroDeaths(raw, match.matchId);
-        return heroDeaths === undefined ? {} : { heroDeaths };
-      })(),
+      ...(heroDeaths === undefined ? {} : { heroDeaths }),
     };
   } catch (error) {
     deps.warn?.(

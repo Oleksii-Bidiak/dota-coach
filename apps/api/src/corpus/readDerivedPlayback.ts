@@ -167,10 +167,7 @@ export function readDerivedPlayback(
   if (!parsed.success) {
     throw new DerivedReplayShapeError(
       match.matchId,
-      parsed.error.issues
-        .slice(0, 3)
-        .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-        .join("; "),
+      describe(parsed.error.issues),
     );
   }
   return mapReplayDerived({
@@ -206,10 +203,7 @@ export function readDerivedCreepDeaths(
   if (!parsed.success) {
     throw new DerivedReplayShapeError(
       matchId,
-      parsed.error.issues
-        .slice(0, 3)
-        .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-        .join("; "),
+      describe(parsed.error.issues),
     );
   }
   return parsed.data.creepDeaths;

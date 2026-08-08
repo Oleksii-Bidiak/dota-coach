@@ -217,6 +217,12 @@ pair that is 15–43 samples below the bar, which is thin but real; p02 would be
   the bracket pair is still named — as the POOL the standing is measured in,
   which is what it honestly is.
 
+**⚠ Superseded by `9ce8cc5` the same day** — the corpus was re-parsed for
+SPEC-0041 and the table rebuilt on 471 matches / 2,280 duels
+(868 / 582 / 314 / 516). All four pairs still clear the 100-duel minimum, so
+nothing dropped, but the sample sizes below are a dated snapshot and must not
+be quoted as current.
+
 **Measured after implementing (2026-08-08, `pnpm duel:benchmarks`,
 `pnpm report:candidates`, 0 vendor calls both):**
 

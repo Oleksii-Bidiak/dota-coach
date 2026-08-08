@@ -71,6 +71,11 @@ func classify(killerName string, killerTeam uint32, isHero bool, owner int32) st
 	case isHero:
 		return killerHero
 	case killerTeam == neutralTeam:
+		// Roshan lands here too, and it is left that way deliberately: he IS
+		// unowned team 4, dying to him IS teachable, and an explicit bucket
+		// would be a hardcoded unit name — the thing Q1's answer refuses. The
+		// cost is cosmetic and real: the copy renders "a wild npc_dota_roshan".
+		// Worth a nicer noun if anyone touches the wording; not worth a list.
 		return killerWildNeutral
 	case strings.HasPrefix(killerName, neutralUnitPrefix):
 		return killerDominatedNeutral
