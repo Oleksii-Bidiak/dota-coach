@@ -106,7 +106,13 @@ export function createPostgresReplayStore(
         // failed re-acquisition leaves the older row intact.
         .onConflictDoUpdate({
           target: matchReplayDerived.matchId,
-          set: { raw, parserVersion: PARSER_VERSION },
+          // `fetchedAt` too, and it was forgotten here exactly as
+          // `refetchCorpusV2` once forgot it on `matches`: a column named "when
+          // this was fetched" that silently keeps the FIRST insert's timestamp
+          // through every overwrite is not a stale value, it is a false one.
+          // Caught on the 2026-08-08 re-parse, where freshly rewritten rows
+          // still read two days old and the run looked stalled.
+          set: { raw, parserVersion: PARSER_VERSION, fetchedAt: new Date() },
         });
     },
 
