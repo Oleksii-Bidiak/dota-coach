@@ -40,6 +40,7 @@
     "probe:attribution": "pnpm --filter @dotacoach/api probe:attribution",
     "probe:neutral-camps": "pnpm --filter @dotacoach/api probe:neutral-camps",
     "probe:neutral-species": "pnpm --filter @dotacoach/api probe:neutral-species",
+    "probe:killer-join": "pnpm --filter @dotacoach/api probe:killer-join",
     "refetch:v2": "pnpm --filter @dotacoach/api refetch:v2",
     "mechanics:snapshot": "pnpm --filter @dotacoach/api mechanics:snapshot",
     "probe:valve-feed": "pnpm --filter @dotacoach/api probe:valve-feed",

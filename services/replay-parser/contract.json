@@ -24,6 +24,47 @@
     "creepDeathsUnavailable": "creep-deaths-unavailable: ",
     "ownedUnits": "owned-units: "
   },
+  "nameClassification": {
+    "$comment": [
+      "The two killer classes decided by the unit NAME alone, listed here",
+      "because they are now implemented TWICE: in the parser (classify, Go) and",
+      "at the read edge (repairKillerKind, TypeScript), which repairs rows that",
+      "were banked before the parser learned a name and cannot be re-parsed.",
+      "",
+      "Two implementations of one rule is the drift this file exists to stop, so",
+      "both read these lists: internal/parse/herodeaths_test.go and",
+      "apps/api/src/corpus/parserContract.test.ts.",
+      "",
+      "Every name below was MEASURED in the corpus, not imagined. The siege",
+      "family is the reason this section exists: Valve spells the lane wave in",
+      "two families and only one carries the `creep_` infix, so 25 hero deaths",
+      "to a catapult sat in `other` while the melee creep beside it classified",
+      "correctly. The fountain is here for the same reason one commit earlier."
+    ],
+    "laneCreep": [
+      "npc_dota_creep_goodguys_melee",
+      "npc_dota_creep_badguys_ranged",
+      "npc_dota_creep_badguys_flagbearer",
+      "npc_dota_creep_goodguys_melee_upgraded_mega",
+      "npc_dota_goodguys_siege",
+      "npc_dota_badguys_siege",
+      "npc_dota_badguys_siege_upgraded",
+      "npc_dota_goodguys_siege_upgraded_mega"
+    ],
+    "structure": [
+      "npc_dota_badguys_tower2_mid",
+      "npc_dota_goodguys_fort",
+      "npc_dota_badguys_melee_rax_top",
+      "dota_fountain"
+    ],
+    "neither": [
+      "npc_dota_witch_doctor_death_ward",
+      "npc_dota_wraith_king_skeleton_warrior",
+      "npc_dota_neutral_mud_golem",
+      "npc_dota_hero_pudge",
+      "npc_dota_something_new"
+    ]
+  },
   "streams": {
     "positionSample": {
       "goType": "parse.Sample",

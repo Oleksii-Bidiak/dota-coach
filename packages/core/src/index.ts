@@ -13,6 +13,7 @@ export * from "./domain/csEventClass";
 export * from "./domain/duelBenchmarkTable";
 export * from "./domain/playback";
 export * from "./domain/replayDerived";
+export * from "./domain/killerKindRepair";
 export * from "./domain/creepStream";
 export * from "./domain/heroIcons";
 export * from "./domain/heroNames";

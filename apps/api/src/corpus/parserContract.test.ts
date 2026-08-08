@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { Match } from "@dotacoach/core";
+import {
+  isLaneCreepName,
+  isStructureName,
+  repairKillerKind,
+  type DerivedHeroDeath,
+  type Match,
+} from "@dotacoach/core";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -36,6 +42,11 @@ interface StreamContract {
 
 interface ParserContract {
   markers: { creepDeathsUnavailable: string; ownedUnits: string };
+  nameClassification: {
+    laneCreep: string[];
+    structure: string[];
+    neither: string[];
+  };
   streams: Record<string, StreamContract>;
 }
 
@@ -76,7 +87,20 @@ const sampleValues: Record<string, unknown> = {
   killerHeroId: 58,
 };
 
-function build(stream: StreamContract, fields: string[]): Record<string, unknown> {
+/** A death the parser could not place — the only input the repair reads. */
+const otherDeath = (killerUnit: string): DerivedHeroDeath => ({
+  timeSeconds: 900,
+  clockSeconds: 900,
+  victimHeroId: 26,
+  killerKind: "other",
+  killerTeam: 3,
+  killerUnit,
+});
+
+function build(
+  stream: StreamContract,
+  fields: string[],
+): Record<string, unknown> {
   return Object.fromEntries(
     fields.map((field) => {
       expect(
@@ -209,6 +233,56 @@ describe("the parser contract", () => {
     });
 
     expect(store.derived.size).toBe(1);
+  });
+
+  it("classifies killer names the way the parser does", () => {
+    // The name-only half of the classification is implemented TWICE — in
+    // `classify` (Go) and in `repairKillerKind` (here), because rows banked
+    // before the parser learned a name cannot be re-parsed: their replays are
+    // past the 57-day window or on hosts that answer 403 forever. Two
+    // implementations of one rule is exactly the drift contract.json exists to
+    // stop, so the Go test reads these same three lists.
+    const names = contract.nameClassification;
+
+    for (const unit of names.laneCreep) {
+      expect(isLaneCreepName(unit), `${unit} should be a lane creep`).toBe(
+        true,
+      );
+      expect(repairKillerKind(otherDeath(unit)).killerKind).toBe("lane-creep");
+    }
+    for (const unit of names.structure) {
+      expect(isStructureName(unit), `${unit} should be a structure`).toBe(true);
+      expect(repairKillerKind(otherDeath(unit)).killerKind).toBe("tower");
+    }
+    for (const unit of names.neither) {
+      expect(isLaneCreepName(unit), `${unit} matched the lane rule`).toBe(
+        false,
+      );
+      expect(isStructureName(unit), `${unit} matched the structure rule`).toBe(
+        false,
+      );
+      expect(repairKillerKind(otherDeath(unit)).killerKind).toBe("other");
+    }
+  });
+
+  it("repairs nothing the parser already classified", () => {
+    // The repair reads `other` and nothing else. Without that it would be a
+    // second classifier racing the first, and a name rule that is too broad
+    // could overwrite a `summon` the audited owner join resolved.
+    for (const kind of [
+      "hero",
+      "summon",
+      "dominated-neutral",
+      "wild-neutral",
+      "lane-creep",
+      "tower",
+    ] as const) {
+      const death = {
+        ...otherDeath("npc_dota_goodguys_siege"),
+        killerKind: kind,
+      };
+      expect(repairKillerKind(death)).toBe(death);
+    }
   });
 
   it("describes a wire big enough to be the real one", () => {

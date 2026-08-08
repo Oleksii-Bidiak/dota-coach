@@ -1,6 +1,61 @@
 package parse
 
-import "testing"
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// The name-only half of the classification is implemented TWICE — here, and at
+// the TypeScript read edge, which repairs rows banked before the parser learned
+// a name and whose replays can no longer be re-parsed. Two implementations of
+// one rule is drift waiting to happen, so both read the same fixture.
+//
+// The TypeScript half is apps/api/src/corpus/parserContract.test.ts, which
+// asserts the same lists against packages/core's `killerKindRepair`.
+func TestNameClassificationMatchesTheContract(t *testing.T) {
+	path := filepath.Join("..", "..", "contract.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("reading %s: %v", path, err)
+	}
+	var loaded struct {
+		NameClassification struct {
+			LaneCreep []string `json:"laneCreep"`
+			Structure []string `json:"structure"`
+			Neither   []string `json:"neither"`
+		} `json:"nameClassification"`
+	}
+	if err := json.Unmarshal(raw, &loaded); err != nil {
+		t.Fatalf("parsing %s: %v", path, err)
+	}
+	names := loaded.NameClassification
+
+	// The anti-vacuity guard the rest of the contract carries: every assertion
+	// below passes trivially against empty lists.
+	if len(names.LaneCreep) < 6 || len(names.Structure) < 3 || len(names.Neither) < 4 {
+		t.Fatalf("the contract's name lists are too small to be the real ones: "+
+			"%d lane / %d structure / %d neither",
+			len(names.LaneCreep), len(names.Structure), len(names.Neither))
+	}
+
+	for _, name := range names.LaneCreep {
+		if !isLaneCreep(name) {
+			t.Errorf("isLaneCreep(%q) = false, contract says it is one", name)
+		}
+	}
+	for _, name := range names.Structure {
+		if !isStructure(name) {
+			t.Errorf("isStructure(%q) = false, contract says it is one", name)
+		}
+	}
+	for _, name := range names.Neither {
+		if isLaneCreep(name) || isStructure(name) {
+			t.Errorf("%q matched a name rule the contract says it must not", name)
+		}
+	}
+}
 
 // The classification is the whole of SPEC-0041's Q1, and the answer there was
 // "two classes, and neither discriminator is a hardcoded unit list". These
@@ -69,8 +124,39 @@ func TestClassifyKiller(t *testing.T) {
 			want: killerTower,
 		},
 		{
+			// Measured 2026-08-08: 25 hero deaths to a catapult sat in `other`
+			// because Valve spells the siege unit outside the `creep_` infix.
+			name:   "the siege catapult is a lane creep",
+			killer: "npc_dota_goodguys_siege", team: 2,
+			want: killerLaneCreep,
+		},
+		{
+			name:   "so is its upgraded form",
+			killer: "npc_dota_badguys_siege_upgraded", team: 3,
+			want: killerLaneCreep,
+		},
+		{
 			name:   "an unplaceable killer lands in other",
 			killer: "npc_dota_something_new", team: 2,
+			want: killerOther,
+		},
+		{
+			// PINNED AS A LIMIT, not as correct behaviour. The Witch Doctor's
+			// death ward is plainly a summon and lands in `other` because it
+			// never last-hits a creep, so `attributeOwned` never sees it.
+			//
+			// The fix BACKLOG and SPEC-0041 both prescribed — join the log name
+			// to the entity class by their shared tail — was measured on
+			// 2026-08-08 and does NOT reach it: the class is
+			// `CDOTA_NPC_WitchDoctor_Ward` with an empty `m_szUnitLabel`, so the
+			// tails are `witchdoctordeathward` against `witchdoctorward`. Valve
+			// writes "death ward" in the log and "Ward" on the entity. Two
+			// independent naming systems that coincide only by luck.
+			//
+			// Left here so the next reader learns that from a test instead of
+			// re-deriving it: 4 deaths in the corpus, and the silence is honest.
+			name:   "the death ward stays other — measured, not overlooked",
+			killer: "npc_dota_witch_doctor_death_ward", team: 3,
 			want: killerOther,
 		},
 	}

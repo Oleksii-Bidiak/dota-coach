@@ -33,6 +33,20 @@ describe("findNonHeroDeaths", () => {
     ]);
   });
 
+  it("stays silent for every kind the killer-kind repair can produce", () => {
+    // The claim this pins is the one the 2026-08-08 wave rests on: repairing
+    // 53 banked `other` killers into `lane-creep` and `tower` cannot change a
+    // single report. Asserting it here is better than reading it off the
+    // coaching-rate, which moves for unrelated reasons (the corpus grows) and
+    // therefore cannot prove a silence.
+    for (const killerKind of ["lane-creep", "tower", "other"] as const) {
+      expect(
+        findNonHeroDeaths([death({ killerKind })], VIEWER_HERO),
+        `${killerKind} reached the report`,
+      ).toEqual([]);
+    }
+  });
+
   it("says nothing for a match with no parse", () => {
     // `undefined` is "this match has no stream", and it must not be reported
     // as "nobody died to a neutral" — 90.7% of the corpus has no parse.
@@ -50,9 +64,9 @@ describe("findNonHeroDeaths", () => {
     // death nobody needs explained. Reporting them would be the banal filler
     // the analysis rules call a defect.
     for (const kind of ["hero", "lane-creep", "tower", "other"] as const) {
-      expect(findNonHeroDeaths([death({ killerKind: kind })], VIEWER_HERO)).toEqual(
-        [],
-      );
+      expect(
+        findNonHeroDeaths([death({ killerKind: kind })], VIEWER_HERO),
+      ).toEqual([]);
     }
   });
 
@@ -77,7 +91,10 @@ describe("findNonHeroDeaths", () => {
   it("reports whole-game, not laning only", () => {
     // Measured (SPEC-0041 Q3): restricting to the laning phase costs more than
     // half the reach — 19 parsed matches against 40.
-    const found = findNonHeroDeaths([death({ timeSeconds: 2400 })], VIEWER_HERO);
+    const found = findNonHeroDeaths(
+      [death({ timeSeconds: 2400 })],
+      VIEWER_HERO,
+    );
     expect(found).toHaveLength(1);
   });
 

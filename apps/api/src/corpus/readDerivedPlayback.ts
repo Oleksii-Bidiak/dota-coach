@@ -1,7 +1,9 @@
 import {
   mapReplayDerived,
+  repairKillerKind,
   type DerivedCreepDeath,
   type DerivedHeroDeath,
+  type DerivedOwnedUnit,
   type Match,
   type MatchPlayback,
 } from "@dotacoach/core";
@@ -85,6 +87,21 @@ const heroDeathsSchema = z.object({
     .optional(),
 });
 
+const ownedUnitsSchema = z.object({
+  ownedUnits: z
+    .array(
+      z.object({
+        class: z.string(),
+        // Optional AND listed, for the reason the two schemas above carry the
+        // same note: a zod object strips keys it does not name.
+        label: z.string().optional(),
+        ownerHeroId: z.number(),
+        instances: z.number(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -117,7 +134,10 @@ function describe(issues: { path: PropertyKey[]; message: string }[]): string {
 export function assertDerivedShape(raw: unknown, matchId: number): void {
   const positions = derivedSchema.safeParse(raw);
   if (!positions.success) {
-    throw new DerivedReplayShapeError(matchId, describe(positions.error.issues));
+    throw new DerivedReplayShapeError(
+      matchId,
+      describe(positions.error.issues),
+    );
   }
   // Only the creep stream is optional, and only its ABSENCE — a present stream
   // of the wrong shape is the regression this exists to catch.
@@ -152,7 +172,36 @@ export function readDerivedHeroDeaths(
   if (!parsed.success) {
     throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
   }
-  return parsed.data.heroDeaths;
+  // Rows banked by an older parser get their `other` killers re-read against
+  // names it has since learned — the corpus holds `dota_fountain` as BOTH
+  // `tower` (83 deaths) and `other` (28) under one `parser_version` string,
+  // which is the state this repairs. Strictly narrowing, and silent either way:
+  // see `repairKillerKind` for why a re-parse is the wrong price to pay here.
+  return parsed.data.heroDeaths?.map(repairKillerKind);
+}
+
+/**
+ * The hero-owned unit census of a stored row (SPEC-0037).
+ *
+ * Written on every parse since that spec and, until now, never read back — the
+ * census was banked for the questions a 57-day-old replay can no longer answer.
+ * The first of those questions is here: which hero owned the thing that killed
+ * you, when Valve's last-hit counter cannot say because the thing never
+ * last-hit anything.
+ *
+ * `undefined` = a row parsed before the census existed. An EMPTY array is a
+ * real answer — no hero controlled a non-hero unit — and the two must not
+ * collapse into one.
+ */
+export function readDerivedOwnedUnits(
+  raw: unknown,
+  matchId: number,
+): DerivedOwnedUnit[] | undefined {
+  const parsed = ownedUnitsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.ownedUnits;
 }
 
 /**
@@ -201,10 +250,7 @@ export function readDerivedCreepDeaths(
 ): DerivedCreepDeath[] | undefined {
   const parsed = creepDeathsSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new DerivedReplayShapeError(
-      matchId,
-      describe(parsed.error.issues),
-    );
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
   }
   return parsed.data.creepDeaths;
 }

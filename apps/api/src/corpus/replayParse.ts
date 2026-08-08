@@ -47,6 +47,17 @@ export interface ReplayParser {
  * VALUES. The clock fix below is exactly the second kind — no field moved, and
  * every sample's phase did.
  *
+ * **The warning above is not hypothetical — it was missed once, and the corpus
+ * shows it.** The fountain fix changed `dota_fountain` from `other` to `tower`
+ * without touching this constant, so the corpus now holds that name under BOTH
+ * classifications (83 `tower`, 28 `other`) with one version string over them,
+ * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
+ * that up on read; this bump is what stops the next one happening silently.
+ *
+ * - `2026-08-08.lane-siege` — the siege catapult classifies as `lane-creep`
+ *   (Valve spells it outside the `creep_` infix, so 25 hero deaths sat in
+ *   `other`), and the fountain classifies as `tower` — the change that shipped
+ *   without this bump.
  * - `2026-08-08.hero-deaths` — the hero-death stream (SPEC-0041): who killed
  *   each hero, including when the killer is not one.
  * - `2026-08-08.clock-ticks` — match clock computed in whole ticks. The float
@@ -55,7 +66,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-08.hero-deaths";
+export const PARSER_VERSION = "2026-08-08.lane-siege";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves

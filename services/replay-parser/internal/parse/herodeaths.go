@@ -81,7 +81,7 @@ func classify(killerName string, killerTeam uint32, isHero bool, owner int32) st
 		return killerDominatedNeutral
 	case owner != 0:
 		return killerSummon
-	case strings.HasPrefix(killerName, "npc_dota_creep_"):
+	case isLaneCreep(killerName):
 		return killerLaneCreep
 	case isStructure(killerName):
 		return killerTower
@@ -91,6 +91,31 @@ func classify(killerName string, killerTeam uint32, isHero bool, owner int32) st
 		// to end.
 		return killerOther
 	}
+}
+
+// isLaneCreep covers the whole lane wave, which Valve spells in TWO families.
+//
+// The second family is why this is a function rather than the one prefix test
+// it used to be. Measured over the corpus (2026-08-08, `pnpm probe:killer-join`,
+// 0 vendor calls): the siege catapult's key omits the `creep_` infix —
+// `npc_dota_goodguys_siege`, `npc_dota_badguys_siege`, and their `_upgraded` /
+// `_upgraded_mega` forms — so **25 hero deaths to a catapult sat in `other`**
+// while the melee creep walking beside it classified correctly.
+//
+// That it belongs to the wave is not an assumption either: in the creep stream
+// the siege unit dies alongside the lane creeps (`npc_dota_goodguys_siege` 20
+// deaths against `npc_dota_creep_goodguys_melee` 552 in the same two matches),
+// which is the wave being cleared.
+//
+// The four spellings are matched by prefix rather than listed, so an
+// `_upgraded` form Valve adds next patch is covered without an edit. A bare
+// `Contains(name, "siege")` would be shorter and would also claim any future
+// unit with "siege" in its name; the team prefix is what makes it the LANE's
+// catapult and not a word.
+func isLaneCreep(name string) bool {
+	return strings.HasPrefix(name, "npc_dota_creep_") ||
+		strings.HasPrefix(name, "npc_dota_goodguys_siege") ||
+		strings.HasPrefix(name, "npc_dota_badguys_siege")
 }
 
 // isStructure covers every immovable thing that can kill a hero, not only

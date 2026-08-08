@@ -217,11 +217,93 @@ working.
      (`npc_dota_witch_doctor_death_ward` ↔
      `CDOTA_BaseNPC_Witch_Doctor_Death_Ward` → `witchdoctordeathward`). That is
      a measurement, not an assumption, and it belongs in its own wave.
+   - **MEASURED 2026-08-08, and the join does NOT reach it — see the section
+     below.** The class named above is not the class in the replay.
 2. **`dota_fountain` lands in `other`** — `isStructure` looks for `_tower`,
    `_fort`, `_rax`, `_barracks`, and the fountain carries none of them and does
    not even start with `npc_dota_`. Behaviourally harmless today (both `other`
    and `tower` are silent) but wrong, and a name nobody will recognise as
    deliberate later.
+   - **Fixed** (`5e5ddd4`) — and it changed parser OUTPUT without bumping
+     `PARSER_VERSION`, which the section below had to clean up.
+
+## The `other` bucket, measured across the whole corpus (2026-08-08)
+
+`pnpm probe:killer-join`, 0 vendor calls, 474 rows carrying the stream, 41,083
+hero deaths. The bucket was designed to be the instrument that finds the next
+defect; this is the run that read it, and it refuted defect 1's prescribed fix
+while finding a larger defect the spec had not seen.
+
+### The join is correct and nearly useless, and it cannot reach the death ward
+
+The control is the half that matters: run the same join on deaths ALREADY
+classified `summon`, where Valve's last-hit counter has named the owner. Two
+sources that never speak to each other.
+
+| rule       |    agree | disagree | join silent |
+| ---------- | -------: | -------: | ----------: |
+| exact tail | 105 100% |    **0** |         766 |
+| contains   | 345 100% |    **0** |         526 |
+
+So the join never lies. It also never fires where it is needed. **The class
+this spec named does not exist**: the death ward's entity class is
+`CDOTA_NPC_WitchDoctor_Ward` with an EMPTY `m_szUnitLabel`, so the tails are
+`witchdoctordeathward` against `witchdoctorward`. Valve writes "death ward" in
+the combat log and "Ward" on the entity — two independent naming systems that
+coincide only by luck, which is the ADR-0015 failure wearing a join.
+
+The rest of the bucket says the same. The Wraith King's skeletons carry the
+generic class `CDOTA_BaseNPC_Creep_Neutral`; the necronomicon warrior carries
+`CDOTA_BaseNPC_Creep` with label `necrowarrior` **and two owners in one match**;
+Shadow Shaman's `ward_2` is `ShadowShaman_SerpentWard`. Across all 68 `other`
+deaths the join would have moved **3** (`invoker_forged_spirit`, exact) or 4
+(adding `unit_undying_zombie`, contains only).
+
+**Founder decision, 2026-08-08: the join is NOT shipped.** Three deaths in
+41,083 does not buy a rule that holds by name coincidence and would rot silently
+on a patch that renames a class. The probe stays as the evidence, and
+`herodeaths_test.go` pins the death ward's `other` as a measured limit rather
+than an oversight.
+
+### What the bucket actually held — and the defect that was hiding in it
+
+| what it is                    | deaths | reachable by a name join? |
+| ----------------------------- | -----: | ------------------------- |
+| `dota_fountain`               |     28 | already fixed, stale rows |
+| siege catapult, 4 spellings   | **25** | it is a LANE CREEP        |
+| real summons the join reaches |      4 | not shipped               |
+| real summons it cannot reach  |     11 | no                        |
+
+**The siege catapult was the real defect, and it is five times the death ward.**
+Valve spells the lane wave in two families and only one carries the `creep_`
+infix, so `npc_dota_goodguys_siege` and its three siblings fell past the
+lane-creep arm. That they belong to the wave is measured, not assumed: in the
+creep stream the siege unit dies alongside the lane creeps it walks with.
+
+**And one version defect that made all of this unverifiable.** `5e5ddd4`
+changed `dota_fountain` from `other` to `tower` without bumping
+`PARSER_VERSION`, so the corpus held that one name under BOTH classifications —
+83 `tower` and 28 `other` — with a single version string over them and nothing
+in a row saying which parser wrote it.
+
+### The fix, and why it is a read-time repair rather than a re-parse
+
+- The parser learns the siege family (`isLaneCreep`), and `PARSER_VERSION`
+  becomes `2026-08-08.lane-siege`, covering the fountain change that shipped
+  without one.
+- Rows already banked are repaired **on read** by `repairKillerKind`
+  (`packages/core`), which touches `other` and nothing else. A re-parse is the
+  wrong price: replays die inside 57 days, the last corpus re-parse cost 78 rows
+  their creep stream outright, and every correction here is silent.
+- The rule is now implemented twice, in Go and TypeScript, so
+  `contract.json` gained a `nameClassification` fixture that both test suites
+  read — the same anti-drift seam the field names already use.
+
+**Measured effect on reports: none, by construction and by test.** `other`,
+`lane-creep` and `tower` are all outside `TEACHABLE_KILLERS`, pinned by
+`nonHeroDeaths.test.ts`. The bucket fell 68 → 15, `tower` 650 → 678 and
+`lane-creep` 379 → 404 — exactly the 53 the measurement named, and nothing else
+moved.
 
 ## The four questions, answered (2026-08-08)
 

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   DerivedReplayShapeError,
   readDerivedCreepDeaths,
+  readDerivedHeroDeaths,
+  readDerivedOwnedUnits,
   readDerivedPlayback,
 } from "./readDerivedPlayback";
 
@@ -139,5 +141,71 @@ describe("readDerivedCreepDeaths", () => {
     }
     expect(thrown).toBeInstanceOf(DerivedReplayShapeError);
     expect((thrown as Error).message).toContain("8845485881");
+  });
+});
+
+describe("readDerivedHeroDeaths", () => {
+  const death = {
+    timeSeconds: 900,
+    clockSeconds: 900,
+    victimHeroId: 26,
+    killerKind: "other" as const,
+    killerTeam: 3,
+    killerUnit: "npc_dota_goodguys_siege",
+  };
+
+  it("repairs an older parser's `other` on the way out", () => {
+    // The point of the repair is that it happens HERE, on every consumer's
+    // read, rather than in a re-parse nobody can afford: these rows' replays
+    // are past the 57-day window or on hosts that answer 403 forever. Testing
+    // `repairKillerKind` alone would leave the wiring unproven, which is the
+    // failure mode SPEC-0039 shipped and had to fix afterwards.
+    expect(readDerivedHeroDeaths({ heroDeaths: [death] }, 8845485881)).toEqual([
+      { ...death, killerKind: "lane-creep" },
+    ]);
+  });
+
+  it("leaves a killer the parser DID place exactly as banked", () => {
+    const summon = {
+      ...death,
+      killerKind: "summon" as const,
+      killerUnit: "npc_dota_lone_druid_bear1",
+      killerHeroId: 80,
+    };
+
+    expect(readDerivedHeroDeaths({ heroDeaths: [summon] }, 8845485881)).toEqual(
+      [summon],
+    );
+  });
+
+  it("separates a row with no stream from a row with an empty one", () => {
+    // Absent means "this parser never wrote the stream" and empty means "it
+    // wrote one and nobody died to a non-hero". Collapsing them would make a
+    // pre-SPEC-0041 row indistinguishable from a quiet game.
+    expect(
+      readDerivedHeroDeaths({ positions: [] }, 8845485881),
+    ).toBeUndefined();
+    expect(readDerivedHeroDeaths({ heroDeaths: [] }, 8845485881)).toEqual([]);
+  });
+});
+
+describe("readDerivedOwnedUnits", () => {
+  it("carries the census back, label included", () => {
+    // The census has been written on every parse since SPEC-0037 and read by
+    // nobody. `label` is optional, which makes it precisely the field a zod
+    // object would strip without a word.
+    const unit = {
+      class: "CDOTA_BaseNPC_Creep",
+      label: "necrowarrior",
+      ownerHeroId: 2,
+      instances: 24,
+    };
+
+    expect(readDerivedOwnedUnits({ ownedUnits: [unit] }, 8862503705)).toEqual([
+      unit,
+    ]);
+    expect(
+      readDerivedOwnedUnits({ positions: [] }, 8862503705),
+    ).toBeUndefined();
   });
 });
