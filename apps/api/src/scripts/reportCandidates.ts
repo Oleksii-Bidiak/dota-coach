@@ -21,6 +21,7 @@ import { eq } from "drizzle-orm";
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import {
   readDerivedCreepDeaths,
+  readDerivedHeroDeaths,
   readDerivedPlayback,
 } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
@@ -90,6 +91,7 @@ interface CandidateRow {
   space: boolean;
   /** SPEC-0039: the first detector on our own parse. */
   duel: boolean;
+  nonHeroDeath: boolean;
   /** Whether this match has a parse at all — the duel's denominator. */
   hasParse: boolean;
   /** SPEC-0021: would this report carry ≥1 freeze-frame? Separate metric. */
@@ -138,6 +140,7 @@ function describeReport(
     rotDeath: has("macro.rotation-death"),
     space: has("macro.space-creation"),
     duel: has("laning.ranged-creep-duel"),
+    nonHeroDeath: has("deaths.non-hero-killer"),
     visionGap: has("macro.vision-gap"),
     visionGapSeverity:
       report.insights.find((i) => i.id === "macro.vision-gap")?.severity ?? "—",
@@ -332,12 +335,24 @@ try {
           row.derivedRaw === null
             ? undefined
             : readDerivedCreepDeaths(row.derivedRaw, row.matchId);
+        // The hero-death stream travels with it (SPEC-0041). Reading only
+        // `creepDeaths` here is how a finding ships, works on the live route,
+        // and still reports "no change" from the tool that measures the floor
+        // metric — the SPEC-0039 defect wearing a different hat: a seam wired
+        // in production and missing from the harness that judges it.
         parsedReplay =
           creepDeaths === undefined
             ? undefined
             : {
                 creepDeaths,
                 playback: readDerivedPlayback(row.derivedRaw, match),
+                ...(() => {
+                  const heroDeaths = readDerivedHeroDeaths(
+                    row.derivedRaw,
+                    row.matchId,
+                  );
+                  return heroDeaths === undefined ? {} : { heroDeaths };
+                })(),
               };
       } catch {
         parsedReplay = undefined;
@@ -386,6 +401,7 @@ try {
           rotDeath: false,
           space: false,
           duel: false,
+          nonHeroDeath: false,
           insightCount: 0,
           focus: "—",
           kinds: "—",
@@ -477,6 +493,13 @@ try {
         candidates.filter((c) => c.hasParse).length,
         candidates.length,
       )} of the corpus`,
+      // Against the PARSED denominator, like the duel above. An OBSERVATION,
+      // so it never reaches the coaching-rate — printed anyway, because the
+      // alternative is a finding whose reach nothing measures (SPEC-0041).
+      `non-hero:    ${candidates.filter((c) => c.nonHeroDeath).length} — ${pct(
+        candidates.filter((c) => c.nonHeroDeath).length,
+        candidates.filter((c) => c.hasParse).length,
+      )} of the ${candidates.filter((c) => c.hasParse).length} reports with a parsed replay (SPEC-0041, an observation — never merged into the coaching-rate)`,
       `freeze-frames: ${candidates.filter((c) => c.hasFrames).length}/${candidates.filter((c) => c.hasPlayback).length} (${pct(
         candidates.filter((c) => c.hasFrames).length,
         candidates.filter((c) => c.hasPlayback).length,
