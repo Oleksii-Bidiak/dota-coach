@@ -74,7 +74,7 @@ sink.
   `npc_dota_neutral_mud_golem` on team 2 to its owner.
 - **Classification** is derived at the edge, never in `core`, into a closed set:
   `hero | dominated-neutral | summon | wild-neutral | lane-creep | tower |
-  other` (see Q1 — `hero-owned` splits in two, on two discriminators the parser
+other` (see Q1 — `hero-owned` splits in two, on two discriminators the parser
   already reads). Anything the parser cannot place lands in `other` **with its
   name kept**, so an unhandled case is a visible row rather than a silent one.
 - **Errors:** the same partial-vs-failed posture as the creep stream. A death
@@ -165,10 +165,59 @@ stays an operator CLI that no HTTP route may reach — pinned by
 - The gold/XP payout question (its own decode, its own spec).
 - SPEC-0005 §4's modal-killer-role patterns learning the new classes — a
   follow-up, because it is a cross-match aggregate and this is a per-match fact.
-- Anything about the *enemy's* decisions. A per-match observation about an
+- Anything about the _enemy's_ decisions. A per-match observation about an
   opponent is one thing; a persistent profile of a named person who never
   signed up is another product with another legal shape (BACKLOG says so
   already, and it applies here too).
+
+## Measured on the first re-parse (2026-08-08), including two defects
+
+The corpus was re-acquired the same day the stream shipped. What the first 79
+re-parsed founder matches say, over the founder's own deaths:
+
+| killer kind           | deaths | matches |
+| --------------------- | -----: | ------: |
+| hero                  |    782 |      78 |
+| **summon**            |     12 |       9 |
+| tower                 |      9 |       8 |
+| lane-creep            |      7 |       7 |
+| **wild-neutral**      |      4 |       4 |
+| other                 |      3 |       2 |
+| **dominated-neutral** |  **0** |       0 |
+
+**Q2's "40 reports" was an upper bound and is corrected here to ~24.** That
+figure counted every death the VENDOR left without a killer, which includes
+towers and lane creeps — deaths this finding deliberately stays silent about.
+The finding itself would fire on **13 of 79 (16.5%)**, i.e. roughly 24 of the
+143-match cohort. Recorded rather than quietly restated, because the estimate
+was used to justify the work.
+
+**`dominated-neutral` did not occur once.** The class is real — measured on
+match 8919981737 — but rare, and the case the spec was written from is not the
+case the corpus mostly holds. The summon is.
+
+### Two classification defects the `other` bucket surfaced
+
+Keeping an unplaceable killer visible with its name was the design; this is it
+working.
+
+1. **`npc_dota_witch_doctor_death_ward` lands in `other` and is plainly a
+   summon** — 2 of the 16 teachable deaths, 12.5%, lost. The cause is the one
+   this spec's own code comment predicted: the owner comes from
+   `attributeOwned`, which resolves a unit through Valve's last-hit counter,
+   and a death ward never last-hits anything. So it is absent from the owner
+   map and falls past the `owner != 0` arm.
+   - **Not fixed by guessing.** The fix worth measuring is a join the §F decode
+     already demonstrated: the combat-log name and the entity class share a
+     tail once their prefixes are stripped
+     (`npc_dota_witch_doctor_death_ward` ↔
+     `CDOTA_BaseNPC_Witch_Doctor_Death_Ward` → `witchdoctordeathward`). That is
+     a measurement, not an assumption, and it belongs in its own wave.
+2. **`dota_fountain` lands in `other`** — `isStructure` looks for `_tower`,
+   `_fort`, `_rax`, `_barracks`, and the fountain carries none of them and does
+   not even start with `npc_dota_`. Behaviourally harmless today (both `other`
+   and `tower` are silent) but wrong, and a name nobody will recognise as
+   deliberate later.
 
 ## The four questions, answered (2026-08-08)
 
@@ -199,13 +248,13 @@ parser reads today.
 
 ### Q2 — Does this outrank the dominated-creep hole? → **Yes, by about an order of magnitude**
 
-| | |
-| --- | ---: |
-| Corpus deaths with **no killer** | **3,532 / 121,087 (2.92%)** |
-| Founder matches carrying ≥1 killer-less death **of his own** | **245 / 1,119 (21.9%)** |
-| …of those, already parsed ⇒ **today's reach** | **40 reports** |
-| For comparison: the lane duel's reach | 4 reports |
-| The dominated-creep hole | 10 / 1,259 hero-matches (0.8%) |
+|                                                              |                                |
+| ------------------------------------------------------------ | -----------------------------: |
+| Corpus deaths with **no killer**                             |    **3,532 / 121,087 (2.92%)** |
+| Founder matches carrying ≥1 killer-less death **of his own** |        **245 / 1,119 (21.9%)** |
+| …of those, already parsed ⇒ **today's reach**                |                 **40 reports** |
+| For comparison: the lane duel's reach                        |                      4 reports |
+| The dominated-creep hole                                     | 10 / 1,259 hero-matches (0.8%) |
 
 And the two are not the same kind of thing: the dominated-creep hole is
 last-hit **correctness**, which moves no coaching-rate at all, while this is a
@@ -218,12 +267,12 @@ The question assumed `attributeDeaths` has a cap. It does not — it groups
 laning deaths by killer and reports the modal killer with **≥2** deaths. Applied
 to non-hero killers that rule is dead on arrival:
 
-| | matches |
-| --- | ---: |
-| ≥1 killer-less death **in laning** | 84 / 1,119 |
-| **≥2** killer-less deaths in laning | **4** |
-| …≥1 in laning **and parsed** | 19 |
-| …**≥2** in laning and parsed | **1** |
+|                                     |    matches |
+| ----------------------------------- | ---------: |
+| ≥1 killer-less death **in laning**  | 84 / 1,119 |
+| **≥2** killer-less deaths in laning |      **4** |
+| …≥1 in laning **and parsed**        |         19 |
+| …**≥2** in laning and parsed        |      **1** |
 
 One report. The same nothing SPEC-0039 delivered. Two consequences, both
 binding on the contract above:
