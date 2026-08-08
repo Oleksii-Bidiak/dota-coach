@@ -44,6 +44,7 @@
     "probe:killer-join": "tsx src/scripts/killerJoinProbe.ts",
     "probe:lane-equilibrium": "tsx src/scripts/laneEquilibriumProbe.ts",
     "probe:enemy-absence": "tsx src/scripts/enemyAbsenceProbe.ts",
+    "probe:item-decisions": "tsx src/scripts/itemDecisionProbe.ts",
     "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",
     "mechanics:volatility": "tsx src/scripts/mechanicsVolatility.ts"
   },

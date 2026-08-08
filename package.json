@@ -43,6 +43,7 @@
     "probe:killer-join": "pnpm --filter @dotacoach/api probe:killer-join",
     "probe:lane-equilibrium": "pnpm --filter @dotacoach/api probe:lane-equilibrium",
     "probe:enemy-absence": "pnpm --filter @dotacoach/api probe:enemy-absence",
+    "probe:item-decisions": "pnpm --filter @dotacoach/api probe:item-decisions",
     "refetch:v2": "pnpm --filter @dotacoach/api refetch:v2",
     "mechanics:snapshot": "pnpm --filter @dotacoach/api mechanics:snapshot",
     "probe:valve-feed": "pnpm --filter @dotacoach/api probe:valve-feed",

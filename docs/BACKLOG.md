@@ -674,6 +674,40 @@ startable only once the answers are recorded in SPEC-0034 as
       the detector did not narrow. Measured after everything: `non-hero: 21`
       (14.1% of parsed reports), `lane-duel: 4`, coaching-rate **381/1606
       (23.7%) unchanged** — the new insight is an observation by design.
+- [ ] **▶ RESUME HERE — item purchases PASSED the banality gate, and the
+      comparison axis is the open half (2026-08-08).** `pnpm probe:item-decisions`,
+      0 vendor calls, 2,436 matches, 14,408 covered player-slots, 510,097 events.
+      The first gate this week that a hypothesis survived.
+      **The method was proved before it was believed.** A uniformly small r is
+      what a broken pairing looks like as much as a real null, so the probe runs
+      known pairs first: net worth vs GPM **r = 0.841**, last hits vs GPM
+      **0.799**. It detects correlation when there is one. The raw-to-mapped zip
+      is also asserted per slot on `steamAccountId` — 0 misaligned.
+      **So the banality answer is real: purchases are NOT farm restated.** 161
+      of 178 frequent ids sit below |r| 0.3 against GPM; the strongest consumable
+      is −0.35 and the strongest one-off TIMING is −0.24, against SPEC-0039's
+      0.801. Items are the first candidate mechanism this week that does not
+      retell a tier-1 row.
+      **Two corrections the run forced on itself**, both kept in the probe: a
+      rate per 10 min is meaningless for an item bought ONCE (it is `10/duration`
+      — the check column read −0.7…−0.9 on those ids), so consumables and
+      one-offs are judged separately; and the bracket table needs a median-game-
+      length row, because **Immortal games run 29.7 min against 40.8** and
+      without it a shorter game reads as an itemisation lesson.
+      **What is NOT settled, and it is the half a spec needs: the comparison.**
+      After the duration control only one consumable of nine shows a bracket
+      difference. Splitting by role opens a second question rather than closing
+      it — item 43's hard-support median is 4.09 at Legend+Ancient and **0.43 at
+      Divine+Immortal**, a 9× gap that is not skill and not data volume
+      (Immortal slots carry MORE purchases, 41.2 against 31–36). **The etalon
+      cohort may not be comparable to the rank-band cohorts**, which would touch
+      more than items — SPEC-0040's benchmarks read the same corpus.
+      **Reach: 59.1% of slots** (1,439 matches fully covered, 995 with none, 2
+      mixed) — the shortfall is rows never refetched after SPEC-0022, so unlike
+      the tier-3 ceiling it is closable. Still ~6× every shipped tier-3 finding.
+      **Next**: settle the cohort question, then the own-history axis (never
+      measured), then a spec — which also owes the edge mapping
+      (`PlayerPerformance` has no item field) and a VERIFIED id→name source.
 - [x] **«You misread their absence» measured — no cost, no reach (2026-08-08).**
       `pnpm probe:enemy-absence`, 0 vendor calls, 480 parsed matches, 1,002
       laning slots. The founder's own candidate below, the half that warns the

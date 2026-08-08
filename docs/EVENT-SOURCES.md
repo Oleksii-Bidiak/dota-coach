@@ -62,6 +62,15 @@ That makes it the **only** unused discrete event stream that is not gated on
 capture coverage. A finding built on it reaches essentially every report, where
 every tier-3 finding we have ships to ~9%.
 
+> **Corrected 2026-08-08 by `pnpm probe:item-decisions`.** "Every one of the
+> cached matches" is true of the KEY and not of the DATA. At the slot level only
+> **14,408 of 24,360 (59.1%)** player-slots carry a non-empty array; the rest
+> carry `null`. The split is all-or-nothing per match — **1,439 matches with
+> every slot covered, 995 with none, 2 mixed** — which points at WHEN a match
+> was cached rather than at the player, i.e. rows never refetched after
+> SPEC-0022. So reach today is 59.1%, and unlike the tier-3 ceiling it is
+> closable by a refetch rather than by a capture that can no longer be made.
+
 `docs/SKILL-CATALOG.md` still marks its rows 🟡 blocked — starting items,
 item-timing discipline, TP/smoke discipline. Their blocker is gone. What remains
 is exactly what the catalog's own note says: **edge mapping plus a detector
