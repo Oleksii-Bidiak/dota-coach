@@ -1,8 +1,13 @@
 # Spec: 0041 — the parser names a hero's killer, including when the killer is not a hero
 
 - **Status:** draft — authored 2026-08-08, from the BACKLOG line the SPEC-0037
-  neutral-creep report opened. **Needs founder approval before implementation**
-  (four ⚠ questions at the end).
+  neutral-creep report opened. **The four questions are answered from
+  measurement** (see the end); the contract above already reflects them, and two
+  came back differently from the way the question assumed. **Still needs founder
+  approval before implementation** — the answers were given on his behalf.
+  - **Reach, measured before building anything: 40 of 1,606 reports today**,
+    against the lane duel's 4. That number is the reason this is worth doing and
+    the reason it is not oversold.
 - **Owner:** founder
 - **Related:** SPEC-0037 (the parser and its combat-log pass; §F's decode
   discipline), SPEC-0005 §1 (death attribution) and §4 (modal-killer-role
@@ -68,9 +73,10 @@ sink.
   Enchantress case is only attributable because the census already resolves
   `npc_dota_neutral_mud_golem` on team 2 to its owner.
 - **Classification** is derived at the edge, never in `core`, into a closed set:
-  `hero | hero-owned | wild-neutral | lane-creep | tower | other`. Anything the
-  parser cannot place lands in `other` **with its name kept**, so an unhandled
-  case is a visible row rather than a silent one.
+  `hero | dominated-neutral | summon | wild-neutral | lane-creep | tower |
+  other` (see Q1 — `hero-owned` splits in two, on two discriminators the parser
+  already reads). Anything the parser cannot place lands in `other` **with its
+  name kept**, so an unhandled case is a visible row rather than a silent one.
 - **Errors:** the same partial-vs-failed posture as the creep stream. A death
   whose killer cannot be resolved does **not** fail the match and does **not**
   fail the stream — it is emitted as `other`. Withholding is reserved for the
@@ -96,6 +102,12 @@ parse also places the victim.** Per «урок або мовчання», the pr
 its mechanism — knowing THAT a mud golem killed you is a fact; the lesson needs
 where you were and what else was on the map.
 
+**Whole-game, and a single death is the unit** (see Q3, which measured this
+rather than assumed it). The existing modal-killer rule requires ≥2 deaths from
+one killer in laning; on this population that fires on **1** parsed report, so
+it cannot be reused. At most **2** such deaths are reported per report — a bad
+game must become a lesson and not a list.
+
 ## Acceptance criteria (testable)
 
 - [ ] Given a replay where a hero is killed by a hero, the stream names that
@@ -103,8 +115,15 @@ where you were and what else was on the map.
 - [ ] Given the measured Enchantress match, the death to the team-2
       `npc_dota_neutral_mud_golem` is classified `hero-owned` and
       `killerHeroId` is the **Enchantress**, not the golem.
-- [ ] Given a death to a Wraith King skeleton on team 3, same: `hero-owned`,
-      owner resolved.
+- [ ] Given a death to a Wraith King skeleton on team 3, the class is `summon`
+      and the owner resolves — distinct from the golem's `dominated-neutral`,
+      via `attacker_team` and the `npc_dota_neutral_` prefix, never a unit list.
+- [ ] Given a hero killed by a WILD neutral (team 4), the class is
+      `wild-neutral` and no owner is claimed.
+- [ ] Given three killer-less deaths in one match, at most two are reported.
+- [ ] Given a killer-less death after 10:00, it is reported — the finding is
+      whole-game, and restricting it to laning was measured to cost more than
+      half the reach.
 - [ ] Given a killer the census cannot place, the row is emitted as `other`
       with its name, and neither the stream nor the match fails.
 - [ ] The parser emits the stream from the SAME manta pass — asserted by a test
@@ -151,17 +170,82 @@ stays an operator CLI that no HTTP route may reach — pinned by
   signed up is another product with another legal shape (BACKLOG says so
   already, and it applies here too).
 
-## ⚠ Questions for the founder
+## The four questions, answered (2026-08-08)
 
-1. **Is `hero-owned` one class or two?** Dying to Enchantress's dominated
-   ancient and dying to a Wraith King skeleton are arguably different lessons
-   (the first is an item/hero you let get value, the second is a summon in a
-   fight). One class is cheaper and less to explain; two needs a rule for
-   telling them apart that is not a hardcoded unit list.
-2. **Does this outrank the dominated-creep hole?** That one is 10 of 1259
-   hero-matches (0.8%) of last-hit correctness; this is a new mechanism on a
-   source no vendor has. The BACKLOG line already suspects it does.
-3. **How many deaths per report may speak?** `attributeDeaths` has a cap today;
-   a non-hero killer is rarer and arguably always worth a line.
-4. **Coverage is 9.3%.** This finding can only ever reach reports with a parse.
-   Is that acceptable for a first cut, or should acquisition widen first?
+_[The founder delegated these. They are answered from measurement, not
+preference — every number below is 0 vendor calls against the banked corpus,
+and the queries are reproducible. Two of the four came back differently from
+the way the question assumed, which is why they were worth measuring.]_
+
+### Q1 — Is `hero-owned` one class or two? → **Two, and the rule already exists twice over**
+
+Neither form is a hardcoded unit list, which was the objection in the question.
+
+- **Wild vs dominated is `attacker_team`.** Neutral team is 4; a dominated
+  creep joins its owner's. Measured on match `8919981737`, where the collision
+  is real rather than theoretical — the same names appear on both sides inside
+  one replay: `neutral_enraged_wildkin` team 4 ×1 / team 2 ×8,
+  `neutral_mud_golem_split` 2/1, `polar_furbolg_ursa_warrior` 3/2. **The
+  collector already reads this field** — it is what `IsDeny` is computed from.
+- **Dominated-neutral vs summon is Valve's own name prefix**,
+  `npc_dota_neutral_`. Already in the codebase as `looksNeutral`
+  (`creepDecodeTable.ts`), and already cross-checked against STRATZ's own
+  `isNeutral` during the §F decode.
+
+So the closed set becomes
+`hero | dominated-neutral | summon | wild-neutral | lane-creep | tower | other`
+and costs nothing beyond the split, because both discriminators are fields the
+parser reads today.
+
+### Q2 — Does this outrank the dominated-creep hole? → **Yes, by about an order of magnitude**
+
+| | |
+| --- | ---: |
+| Corpus deaths with **no killer** | **3,532 / 121,087 (2.92%)** |
+| Founder matches carrying ≥1 killer-less death **of his own** | **245 / 1,119 (21.9%)** |
+| …of those, already parsed ⇒ **today's reach** | **40 reports** |
+| For comparison: the lane duel's reach | 4 reports |
+| The dominated-creep hole | 10 / 1,259 hero-matches (0.8%) |
+
+And the two are not the same kind of thing: the dominated-creep hole is
+last-hit **correctness**, which moves no coaching-rate at all, while this is a
+mechanism. 40 reports is ten times the duel and the first parser finding that
+could plausibly move the floor metric rather than round to it.
+
+### Q3 — How many deaths per report may speak? → **The repeat rule cannot be reused; ONE death must speak, and the finding must be whole-game**
+
+The question assumed `attributeDeaths` has a cap. It does not — it groups
+laning deaths by killer and reports the modal killer with **≥2** deaths. Applied
+to non-hero killers that rule is dead on arrival:
+
+| | matches |
+| --- | ---: |
+| ≥1 killer-less death **in laning** | 84 / 1,119 |
+| **≥2** killer-less deaths in laning | **4** |
+| …≥1 in laning **and parsed** | 19 |
+| …**≥2** in laning and parsed | **1** |
+
+One report. The same nothing SPEC-0039 delivered. Two consequences, both
+binding on the contract above:
+
+- **Whole-game, not laning-only.** Restricting to the laning phase costs more
+  than half the reach: 19 parsed matches against 40.
+- **A single death is the unit.** Dying once to a dominated ancient is the
+  event; requiring a repeat is requiring a pattern this population does not
+  contain. The cap is on the OUTPUT instead — at most **2** such deaths per
+  report, so a bad game becomes a lesson and not a list.
+
+### Q4 — Coverage is 9.3%: ship, or widen acquisition first? → **Ship. Widening is not an available option for the past**
+
+- **1,459 of the founder's replays are past the 57-day window and are gone
+  forever** (SPEC-0040). No acquisition run can ever reach them, so no amount
+  of widening improves a single existing report.
+- **Coverage on NEW matches is ~100%** while the weekly run keeps up. 9.3% is a
+  whole-history figure that decays on its own as the corpus turns over.
+
+So the choice is not "now vs after widening" — it is "at 9.3%-and-rising, or
+not at all". Ship it, and state the reach in the Done entry the way the duel
+did, so the number is honest on the day it lands.
+
+**Still the founder's to confirm**, since these were answered on his behalf: the
+implementation should not start until he says the four above read right.
