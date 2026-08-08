@@ -101,7 +101,21 @@ export interface DetectorMessages {
    * comparison that hides how many duels are behind it is the failure that
    * decision is most exposed to.
    */
-  laneDuelBracket: (pairLabel: string, sampleSize: number) => string;
+  /**
+   * The player's STANDING in the pool, not a bar they failed (SPEC-0040,
+   * amended 2026-08-08).
+   *
+   * Two rules this copy must keep. It never says "at your rank": the trigger
+   * bar is −7 in all four bracket pairs, so a rank-specific standard is a
+   * claim the measurement denies — the pair is the POOL, which is true. And it
+   * never says "percentile": the founder, who is the target reader, asked what
+   * one is, and a term the copy has to teach is a term it cannot use.
+   */
+  laneDuelBracket: (
+    pairLabel: string,
+    sampleSize: number,
+    deepest: boolean,
+  ) => string;
   /** `stood` of `located` — the mechanism, never a share of the raw count:
    * an event we could not place is unknown, not "you were away". */
   laneDuelWhy: (stood: number, located: number) => string;
@@ -373,8 +387,12 @@ const en: DetectorMessages = {
     `Before 10:00 in your lane, ${contested} ranged creeps fell to the two of ` +
     `you: ${mine} to you, ${theirs} to ${hero}. ` +
     `Of your own side's ${denyChances} that a hero killed, you denied ${denies}.`,
-  laneDuelBracket: (pairLabel, sampleSize) =>
-    `Judged against ${pairLabel} lanes, not a fixed number: ${sampleSize} duels at your rank.`,
+  laneDuelBracket: (pairLabel, sampleSize, deepest) =>
+    deepest
+      ? `Out of twenty lanes like this among ${pairLabel} players, you came out ` +
+        `behind in nineteen — measured over ${sampleSize} of them, not against a fixed number.`
+      : `Out of ten lanes like this among ${pairLabel} players, you came out ` +
+        `behind in nine — measured over ${sampleSize} of them, not against a fixed number.`,
   laneDuelWhy: (stood, located) =>
     stood === 0
       ? `You were out of the lane for every one of the ${located} we could place you for.`
@@ -623,8 +641,12 @@ const uk: DetectorMessages = {
     `До 10:00 у твоїй лінії ${contested} рейндж-кріпів дісталися вам двом: ` +
     `${mine} тобі, ${theirs} — ${hero}. ` +
     `Із ${denyChances} своїх, що їх убив герой, ти заденаїв ${denies}.`,
-  laneDuelBracket: (pairLabel, sampleSize) =>
-    `Міряно проти ліній ${pairLabel}, а не проти сталого числа: ${sampleSize} дуелей на твоєму ранзі.`,
+  laneDuelBracket: (pairLabel, sampleSize, deepest) =>
+    deepest
+      ? `З двадцяти таких ліній у гравців ${pairLabel} ти відіграв гірше за ` +
+        `дев'ятнадцять — міряно на ${sampleSize} із них, а не проти сталого числа.`
+      : `З десяти таких ліній у гравців ${pairLabel} ти відіграв гірше за ` +
+        `дев'ять — міряно на ${sampleSize} із них, а не проти сталого числа.`,
   laneDuelWhy: (stood, located) =>
     stood === 0
       ? `Тебе не було в лінії на жодному з ${located}, де ми змогли тебе розмістити.`

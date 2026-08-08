@@ -1267,6 +1267,7 @@ export const laneCreepDuel: Detector = (player, ctx) => {
             "laneDuelBracket",
             bracketPairLabel(duel.reference.bracket),
             duel.reference.sampleSize,
+            duel.reference.standing === "twentieth",
           ),
         ]);
   const both = duel.lostOnLastHits && duel.lostOnDenies;

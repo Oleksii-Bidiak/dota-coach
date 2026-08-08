@@ -293,9 +293,11 @@ function render(
       const denies = denyRatesOf(samples);
       return (
         `  ["${pair}", {\n` +
+        `    gapP05: ${percentile(gaps, 5)},\n` +
         `    gapP10: ${percentile(gaps, 10)},\n` +
         `    gapP25: ${percentile(gaps, 25)},\n` +
         `    gapP50: ${percentile(gaps, 50)},\n` +
+        `    denyRateP05: ${denies.length === 0 ? "undefined" : percentile(denies, 5).toFixed(4)},\n` +
         `    denyRateP10: ${denies.length === 0 ? "undefined" : percentile(denies, 10).toFixed(4)},\n` +
         `    denyRateP25: ${denies.length === 0 ? "undefined" : percentile(denies, 25).toFixed(4)},\n` +
         `    denyRateP50: ${denies.length === 0 ? "undefined" : percentile(denies, 50).toFixed(4)},\n` +
@@ -313,22 +315,8 @@ function render(
 // **Not patch-scoped, and it cannot be** (ADR-0014): our corpus spans patches
 // the same way a vendor aggregate does. Rebuild after a wave of acquisition.
 
+import type { DuelBenchmark } from "./duelBenchmark";
 import type { Bracket } from "./player";
-
-/** One bracket pair's duel distribution. Percentiles, never a mean: the gap
- * is zero-sum within a match, so its mean is 0 and says nothing. */
-export interface DuelBenchmark {
-  gapP10: number;
-  gapP25: number;
-  gapP50: number;
-  /** Absent when too few duels in this pair reached the deny-chance minimum. */
-  denyRateP10?: number;
-  denyRateP25?: number;
-  denyRateP50?: number;
-  /** Duels behind these numbers — shipped, because a comparison without its
-   * sample size is not one (ADR-0017). */
-  sampleSize: number;
-}
 
 /**
  * Bracket PAIR (the lower medal, via \`bracketPairKey\`) → its duel

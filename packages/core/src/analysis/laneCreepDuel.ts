@@ -1,4 +1,4 @@
-import type { DuelBenchmark } from "../domain/duelBenchmarkTable";
+import type { DuelBenchmark, DuelStanding } from "../domain/duelBenchmark";
 import type { MatchPlayback } from "../domain/playback";
 import type { Bracket } from "../domain/player";
 import type { DerivedCreepDeath } from "../domain/replayDerived";
@@ -153,7 +153,39 @@ export interface LaneCreepDuel {
    * a bracket comparison it did not make is the exact failure ADR-0017's
    * sample-size rule exists to prevent.
    */
-  reference?: { bracket: Bracket; sampleSize: number };
+  reference?: {
+    bracket: Bracket;
+    sampleSize: number;
+    /**
+     * How deep in the pool's tail the player sits (SPEC-0040, amended
+     * 2026-08-08). The copy reports THIS rather than "judged at your rank":
+     * the bar is −7 in all four bracket pairs, so naming the bracket as a
+     * STANDARD claimed a rank-specific number the measurement denies. Naming
+     * it as the POOL a standing was measured in is the true version.
+     *
+     * `"twentieth"` only when the deeper bar is genuinely a different number —
+     * the deny half's p05 and p10 are both 0.0000 in every pair, so on that
+     * half there is nothing finer to say and it stays `"tenth"`.
+     */
+    standing: DuelStanding;
+  };
+}
+
+/**
+ * Which band a firing half lands in.
+ *
+ * `deeper` is only honoured when it differs from `bar`: equal bars mean the
+ * distribution has no resolution left there, and reporting "worse than
+ * nineteen in twenty" off a bar identical to the tenth would be precision the
+ * sample does not contain.
+ */
+function standingOf(
+  value: number,
+  bar: number,
+  deeper: number | undefined,
+): DuelStanding {
+  if (deeper === undefined || deeper === bar) return "tenth";
+  return value <= deeper ? "twentieth" : "tenth";
 }
 
 /**
@@ -291,6 +323,25 @@ export function findLaneCreepDuel(
           reference: {
             bracket: input.benchmarkBracket!,
             sampleSize: bench!.sampleSize,
+            // The WORSE of the firing halves, so a player deep in the tail on
+            // either one is described by that one. Both halves are computed
+            // rather than only the first, because "lost on last hits" and
+            // "lost on denies" are different failures and the deeper of them
+            // is the one worth stating.
+            standing:
+              (lostOnLastHits &&
+                standingOf(gap, bench!.gapP10, bench!.gapP05) ===
+                  "twentieth") ||
+              (lostOnDenies &&
+                denyRate !== undefined &&
+                bench!.denyRateP10 !== undefined &&
+                standingOf(
+                  denyRate,
+                  bench!.denyRateP10,
+                  bench!.denyRateP05,
+                ) === "twentieth")
+                ? "twentieth"
+                : "tenth",
           },
         }
       : {}),

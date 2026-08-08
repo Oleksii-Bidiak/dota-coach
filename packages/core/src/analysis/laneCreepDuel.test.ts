@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Match, PlayerPerformance } from "../domain/match";
-import type { DuelBenchmark } from "../domain/duelBenchmarkTable";
+import type { DuelBenchmark } from "../domain/duelBenchmark";
 import type { MatchPlayback } from "../domain/playback";
 import type { Role } from "../domain/player";
 import type { DerivedCreepDeath } from "../domain/replayDerived";
@@ -509,6 +509,10 @@ describe("the lesson gate, which this copy failed once", () => {
  * at gap −4 clears the constant's −6 bar and fails this bracket's p10 of −3.
  */
 const BENCH: DuelBenchmark = {
+  // One creep deeper than p10, so the two standing bands are distinguishable
+  // at all. Where they are EQUAL the finding must say "tenth" — which is what
+  // the deny half does in every shipped pair (denyRateP05 === denyRateP10 === 0).
+  gapP05: -4,
   gapP10: -3,
   gapP25: -1,
   gapP50: 0,
@@ -560,7 +564,36 @@ describe("the bracket reference (SPEC-0040)", () => {
     const duel = withBench({ mine: 6, theirs: 10, denies: 8 }, BENCH);
     expect(duel?.gap).toBe(-4);
     expect(duel?.lostOnLastHits).toBe(true);
-    expect(duel?.reference).toEqual({ bracket: "legend", sampleSize: 374 });
+    // gap −4 is exactly p05 here, so this duel sits in the deeper band.
+    expect(duel?.reference).toEqual({
+      bracket: "legend",
+      sampleSize: 374,
+      standing: "twentieth",
+    });
+  });
+
+  it("reports the shallower band for a duel that only just failed the bar", () => {
+    // gap −3 is p10 but not p05: the standing must say "nine in ten", never
+    // "nineteen in twenty". The band is the whole reason p05 was measured —
+    // without it every firing duel would report the same fixed position.
+    const duel = withBench({ mine: 7, theirs: 10, denies: 8 }, BENCH);
+    expect(duel?.gap).toBe(-3);
+    expect(duel?.reference?.standing).toBe("tenth");
+  });
+
+  it("refuses the deeper band when the two bars are the same number", () => {
+    // Every shipped pair has denyRateP05 === denyRateP10 === 0.0000, so the
+    // deny half has no resolution left in its tail. Claiming "nineteen in
+    // twenty" off a bar identical to the tenth would be precision the sample
+    // does not contain.
+    const flatTail: DuelBenchmark = {
+      ...BENCH,
+      gapP05: BENCH.gapP10,
+      denyRateP05: BENCH.denyRateP10,
+    };
+    const duel = withBench({ mine: 4, theirs: 12, denies: 0 }, flatTail);
+    expect(duel?.lostOnLastHits).toBe(true);
+    expect(duel?.reference?.standing).toBe("tenth");
   });
 
   it("would NOT have fired on the same duel against the constants", () => {
@@ -573,6 +606,7 @@ describe("the bracket reference (SPEC-0040)", () => {
 
   it("falls back per HALF when the bracket has no deny percentile", () => {
     const thin: DuelBenchmark = {
+      gapP05: BENCH.gapP05,
       gapP10: BENCH.gapP10,
       gapP25: BENCH.gapP25,
       gapP50: BENCH.gapP50,
@@ -662,6 +696,7 @@ describe("the vendor lane is what unlocks a roleless opponent", () => {
 
 describe("the reference never claims a bracket the verdict did not use", () => {
   const noDenyBench: DuelBenchmark = {
+    gapP05: BENCH.gapP05,
     gapP10: BENCH.gapP10,
     gapP25: BENCH.gapP25,
     gapP50: BENCH.gapP50,

@@ -7,22 +7,8 @@
 // **Not patch-scoped, and it cannot be** (ADR-0014): our corpus spans patches
 // the same way a vendor aggregate does. Rebuild after a wave of acquisition.
 
+import type { DuelBenchmark } from "./duelBenchmark";
 import type { Bracket } from "./player";
-
-/** One bracket pair's duel distribution. Percentiles, never a mean: the gap
- * is zero-sum within a match, so its mean is 0 and says nothing. */
-export interface DuelBenchmark {
-  gapP10: number;
-  gapP25: number;
-  gapP50: number;
-  /** Absent when too few duels in this pair reached the deny-chance minimum. */
-  denyRateP10?: number;
-  denyRateP25?: number;
-  denyRateP50?: number;
-  /** Duels behind these numbers — shipped, because a comparison without its
-   * sample size is not one (ADR-0017). */
-  sampleSize: number;
-}
 
 /**
  * Bracket PAIR (the lower medal, via `bracketPairKey`) → its duel
@@ -32,36 +18,44 @@ export interface DuelBenchmark {
  */
 export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
   ["crusader", {
+    gapP05: -9,
     gapP10: -7,
     gapP25: -4,
     gapP50: 0,
+    denyRateP05: 0.0000,
     denyRateP10: 0.0000,
     denyRateP25: 0.0833,
     denyRateP50: 0.2000,
     sampleSize: 868,
   }],
   ["divine", {
+    gapP05: -10,
     gapP10: -7,
     gapP25: -4,
     gapP50: 0,
+    denyRateP05: 0.0000,
     denyRateP10: 0.0000,
     denyRateP25: 0.0833,
     denyRateP50: 0.2000,
     sampleSize: 586,
   }],
   ["herald", {
+    gapP05: -9,
     gapP10: -7,
     gapP25: -4,
     gapP50: 0,
+    denyRateP05: 0.0000,
     denyRateP10: 0.0000,
     denyRateP25: 0.0667,
     denyRateP50: 0.1667,
     sampleSize: 308,
   }],
   ["legend", {
+    gapP05: -9,
     gapP10: -7,
     gapP25: -4,
     gapP50: 0,
+    denyRateP05: 0.0000,
     denyRateP10: 0.0000,
     denyRateP25: 0.0909,
     denyRateP50: 0.2000,

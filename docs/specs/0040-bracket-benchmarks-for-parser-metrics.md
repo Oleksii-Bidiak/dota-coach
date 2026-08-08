@@ -176,6 +176,68 @@ Unchanged in shape from SPEC-0039 — same insight id, same `Lesson`, same
 mechanism split. What changes is what the copy may say: it names the bracket
 and the sample size, which is the half a threshold could never state.
 
+### AMENDED 2026-08-08 — the copy reports a STANDING, and never says "at your rank"
+
+_[founder decision, asked with the flat table in front of him: report the
+player's own position in the distribution rather than a pass/fail against a
+bar.]_
+
+**What forced it.** The shipped table says `gapP10 −7, gapP25 −4, gapP50 0` in
+**all four** bracket pairs, and `denyRateP10 0.0000` in all four. The mechanism
+is right and stays (ADR-0014: a comparison does not rot), but the sentence it
+produces — _"Міряно проти ліній Legend+Ancient… 702 дуелей на **твоєму
+ранзі**"_ — implies a rank-specific standard that this measurement says does
+not exist. Naming the bracket is accurate; implying the bar moved with it is
+not.
+
+**The trap in "just report the percentile".** The trigger fires only at or
+below p10, so for every insight that fires the standing is *by definition* the
+bottom tenth — a number that never varies is not a report of position. The tail
+therefore needs one more point, and exactly one: **p05**. At 308–868 duels per
+pair that is 15–43 samples below the bar, which is thin but real; p02 would be
+6–17 and is refused for the same reason `DUEL_MIN_SAMPLE = 100` exists.
+
+**The contract:**
+
+- The table gains `gapP05` and `denyRateP05`. Percentiles only — never a mean,
+  for the zero-sum reason above.
+- The finding gains a `standing` of `"tenth"` (at or below p10) or
+  `"twentieth"` (at or below p05), computed per firing half and reported for
+  the worse of the two.
+- **The trigger does NOT move.** It still reads p10, so the fire rate stays
+  19.9% of judged duels. `.claude/rules/analysis-quality.md` forbids buying a
+  higher coaching-rate with a weaker gate; this wave changes the FORM of the
+  evidence, not the bar, and the before/after rate is stated in the Done entry.
+- **The word "percentile" never reaches the player, in either locale.** The
+  founder — the target user — asked what one is. A term the reader has to be
+  taught is a term the copy cannot use: it says _"з десяти таких ліній у твоєму
+  бракеті ти відіграв гірше за дев'ять"_, and for the deeper band _"гірше за
+  дев'ятнадцять із двадцяти"_.
+- The sample size stays (ADR-0017: a comparison without one is not one), and
+  the bracket pair is still named — as the POOL the standing is measured in,
+  which is what it honestly is.
+
+**Measured after implementing (2026-08-08, `pnpm duel:benchmarks`,
+`pnpm report:candidates`, 0 vendor calls both):**
+
+| pair | duels | gap p05 | p10 | deny p05 | p10 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Crusader+Archon | 868 | **−9** | −7 | 0.0000 | 0.0000 |
+| Divine+Immortal | 586 | **−10** | −7 | 0.0000 | 0.0000 |
+| Herald+Guardian | 308 | **−9** | −7 | 0.0000 | 0.0000 |
+| Legend+Ancient | 702 | **−9** | −7 | 0.0000 | 0.0000 |
+
+- **p05 is the first number in this table that varies by bracket at all** —
+  Divine+Immortal's deep tail is one creep worse than everyone else's. One
+  creep on 586 duels is not a finding to build copy on, and it is recorded
+  because the flatness of every other row is what this amendment exists for.
+- **The deny half has no tail resolution**: p05 and p10 are both 0.0000 in
+  every pair, so `standingOf` refuses the deeper band whenever the two bars are
+  equal rather than reporting a precision the sample does not contain.
+- **Fire rate unchanged, as required**: `lane-duel: 4` of the 149 parsed
+  reports, coaching-rate **381/1606 (23.7%)** — identical before and after.
+  The gate did not move; only the sentence did.
+
 ## Acceptance criteria (testable)
 
 - [x] Given a match whose bracket pair is in the table and a player at or
