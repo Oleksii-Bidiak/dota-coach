@@ -1,0 +1,96 @@
+# Which banked events have a detector — and which have none
+
+_Written 2026-08-08, after three consecutive probes returned no mechanism. It
+is an inventory, not a plan: what discrete events we already hold, how far each
+reaches, and which are read by nobody. Every number here is measured against the
+live corpus at 0 vendor calls; re-measure before quoting._
+
+## Why this note exists
+
+Three waves in a row failed to add a §1 mechanism, and they failed the same way.
+Lane equilibrium (`probe:lane-equilibrium`) and the enemy's absence
+(`probe:enemy-absence`) both anchored a finding on a **continuous state** — how
+deep the wave sat, how long an enemy was missing — and then looked for a diffuse
+cost. Neither cost exists in the data: deaths track the base rate exactly, and
+the player's farm during an enemy absence runs slightly _better_.
+
+Every tier-3 finding that **works** anchors on a **discrete event that already
+cost something**:
+
+| shipped finding             | anchored on       |
+| --------------------------- | ----------------- |
+| dead-map death (SPEC-0028)  | a death           |
+| rotation death (SPEC-0029)  | a death           |
+| non-hero killer (SPEC-0041) | a death           |
+| lane creep duel (SPEC-0039) | a contested creep |
+| ward telemetry (SPEC-0025)  | a ward placed     |
+
+So the question this note answers is narrow: **which discrete events do we
+already bank, and which of them has nobody built on?**
+
+## The inventory
+
+Coverage is what decides value here, and the three tiers are very far apart:
+**2,436 cached matches** carry the durable payload, **480** carry a parse, and
+**145** carry a vendor playback capture (~9% of the 1,615 reports).
+
+| event stream              | where                  | coverage        | events   | detector                                       |
+| ------------------------- | ---------------------- | --------------- | -------- | ---------------------------------------------- |
+| **`stats.itemPurchases`** | durable `matches`      | **2,436 (all)** | ~420,400 | **NONE — not even mapped into `core`**         |
+| deaths (`deathEvents`)    | durable `matches`      | all             | —        | ✅ deathAttribution, laningDeaths, deathsTotal |
+| wards (`stats.wards`)     | durable `matches`      | all             | —        | ✅ supportVision, visionGap (SPEC-0025)        |
+| last hits/min             | durable `matches`      | all             | —        | ✅ farmFlatline, laneCsDiff (SPEC-0024)        |
+| **`runeEvents`**          | `match_playback`       | 145             | 8,060    | **NONE**                                       |
+| **`buyBackEvents`**       | `match_playback`       | 145             | 677      | **NONE**                                       |
+| `purchaseEvents`          | `match_playback`       | 145             | 42,411   | NONE — but see the durable row above           |
+| positions                 | playback + parse       | 145 / 480       | —        | ✅ dead-map, rotation, space, duel             |
+| `csEvents`                | `match_playback`       | 145             | —        | ✅ spaceCreation                               |
+| creep deaths              | `match_replay_derived` | 480             | —        | ✅ laneCreepDuel                               |
+| hero deaths + killer      | `match_replay_derived` | 480             | —        | ✅ nonHeroDeath (SPEC-0041)                    |
+| **`ownedUnits`**          | `match_replay_derived` | 480             | —        | **NONE** — banked since SPEC-0037, read back   |
+|                           |                        |                 |          | for the first time on 2026-08-08               |
+
+## The finding: item purchases are the one high-coverage gap
+
+**SPEC-0023 (withdrawn) said item timings had "no STRATZ equivalent that anyone
+has confirmed" and left it as an open question. SPEC-0022's refetch answered it
+on 2026-07-29 and nobody noticed.** Measured today: `stats.itemPurchases` is
+present on **every one of the 2,436 cached matches**, ~420,400 events, 275
+distinct items, timestamps from −89 s (the pre-horn strategy window) to 7,070 s.
+
+That makes it the **only** unused discrete event stream that is not gated on
+capture coverage. A finding built on it reaches essentially every report, where
+every tier-3 finding we have ships to ~9%.
+
+`docs/SKILL-CATALOG.md` still marks its rows 🟡 blocked — starting items,
+item-timing discipline, TP/smoke discipline. Their blocker is gone. What remains
+is exactly what the catalog's own note says: **edge mapping plus a detector
+spec**. `PlayerPerformance` (`packages/core/src/domain/match.ts`) has no item
+field at all today, so nothing downstream can see them.
+
+## Two traps measured, so the next spec does not step in them
+
+1. **`buyBackEvents.cost` is dead.** All 677 events across 145 matches carry
+   `cost = 0` (max 0). `time` and `deathTimeRemaining` are real
+   (`deathTimeRemaining` reaches 100). This is the SPEC-0037 `value` situation
+   again: a field whose name promises money and whose contents are not it. Any
+   buyback finding may use the timing and must never render the cost.
+2. **An item timestamp on its own is the banal defect.** Dotabuff shows item
+   timings; `.claude/rules/analysis-quality.md` opens by calling stat recitation
+   a product with no future. The teachable thing is not _when_ the item landed
+   but the **decision** — what was bought against what the game needed, measured
+   as a comparison to the player's own bracket or their own history, never to a
+   hardcoded "correct" timing that a patch would rot. The catalog's own note
+   that "no bracket percentile exists upstream" means we would compute that
+   percentile from the corpus ourselves, the way SPEC-0040 did for the duel.
+
+## What this implies for the next attempt
+
+Aim at an **event**, not a state, and prefer the one whose coverage is not 9%.
+On today's inventory that is item purchases, and the first honest step is the
+same one that has now paid off three times: a probe that measures whether a
+teachable decision is separable in the data **before** a spec is written —
+including the banality check against the tier-1 rows the reports already carry.
+
+`ownedUnits` and `runeEvents` are the two smaller gaps, both real, both capped
+at their tier's coverage.

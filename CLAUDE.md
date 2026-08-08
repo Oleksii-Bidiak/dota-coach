@@ -203,6 +203,7 @@ reading them inline. `/clear` between unrelated tasks.
 - Architecture & portability seams → `docs/ARCHITECTURE.md`
 - Phased build plan → `docs/ROADMAP.md`
 - Coachable skills ↔ data tiers → `docs/SKILL-CATALOG.md`
+- Banked events ↔ detectors (what nobody reads yet) → `docs/EVENT-SOURCES.md`
 - How we work (branching, commits, gates, AI sessions) → `docs/WORKFLOW.md`
 - **Running things by hand** (corpus ingest, eval, beta stats, vendor limits,
   troubleshooting) → `docs/RUNBOOK.md` — operator-facing, in Ukrainian
