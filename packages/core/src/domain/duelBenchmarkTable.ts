@@ -3,7 +3,7 @@
 // replays, and a hand-written one would be exactly the unverified reference
 // ADR-0017 exists to keep out.
 //
-// Built from 504 parsed matches and 2464 core duels.
+// Built from 471 parsed matches and 2280 core duels.
 // **Not patch-scoped, and it cannot be** (ADR-0014): our corpus spans patches
 // the same way a vendor aggregate does. Rebuild after a wave of acquisition.
 
@@ -37,7 +37,7 @@ export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
     denyRateP10: 0.0000,
     denyRateP25: 0.0833,
     denyRateP50: 0.2000,
-    sampleSize: 586,
+    sampleSize: 582,
   }],
   ["herald", {
     gapP05: -9,
@@ -46,9 +46,9 @@ export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
     gapP50: 0,
     denyRateP05: 0.0000,
     denyRateP10: 0.0000,
-    denyRateP25: 0.0667,
-    denyRateP50: 0.1667,
-    sampleSize: 308,
+    denyRateP25: 0.0769,
+    denyRateP50: 0.1818,
+    sampleSize: 314,
   }],
   ["legend", {
     gapP05: -9,
@@ -59,6 +59,6 @@ export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
     denyRateP10: 0.0000,
     denyRateP25: 0.0909,
     denyRateP50: 0.2000,
-    sampleSize: 702,
+    sampleSize: 516,
   }],
 ]);
