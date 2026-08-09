@@ -47,6 +47,7 @@ Coverage is what decides value here, and the three tiers are very far apart:
 | `csEvents`                | `match_playback`       | 145             | —        | ✅ spaceCreation                               |
 | creep deaths              | `match_replay_derived` | 480             | —        | ✅ laneCreepDuel                               |
 | hero deaths + killer      | `match_replay_derived` | 480             | —        | ✅ nonHeroDeath (SPEC-0041)                    |
+| item purchases            | `match_replay_derived` | 427             | 208,165  | ✅ tpDiscipline (SPEC-0043) — observation      |
 | **`ownedUnits`**          | `match_replay_derived` | 480             | —        | **NONE** — banked since SPEC-0037, read back   |
 |                           |                        |                 |          | for the first time on 2026-08-08               |
 
@@ -131,11 +132,17 @@ every tier-3 finding we have ships to ~9%.
 > purchase entry even though the target is a hero — the `is_attacker_hero` trap
 > of SPEC-0037 repeating, so nothing may filter on it.
 
-`docs/SKILL-CATALOG.md` still marks its rows 🟡 blocked — starting items,
-item-timing discipline, TP/smoke discipline. Their blocker is gone. What remains
-is exactly what the catalog's own note says: **edge mapping plus a detector
-spec**. `PlayerPerformance` (`packages/core/src/domain/match.ts`) has no item
-field at all today, so nothing downstream can see them.
+`docs/SKILL-CATALOG.md` marked its item rows 🟡 blocked — starting items,
+item-timing discipline, TP/smoke discipline. _[updated 2026-08-09, SPEC-0043:
+the TP half SHIPPED — `items.tp-discipline`, an observation over the PARSER's
+stream (replay-only on both sides, §A.1), with no `PlayerPerformance` mapping
+at all: that edge was deliberately ruled out of scope, and the finder reads
+`ParsedReplay.itemPurchases` directly. What remains 🟡: starting items
+(BLOCKED from any source until the strategy-window omission is explained —
+the founder's §A.3 decision), smoke discipline (measured by the SPEC-0043
+probe, factor 9; not shipped — a team act needing its own denominator), and
+key-item timing (needs a banked cost/components source plus a pooling design
+that survives ~50–60 samples per band).]_
 
 ## Two traps measured, so the next spec does not step in them
 

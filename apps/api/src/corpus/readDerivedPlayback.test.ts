@@ -8,6 +8,7 @@ import {
   readDerivedItemPurchases,
   readDerivedOwnedUnits,
   readDerivedPlayback,
+  readParsedReplay,
 } from "./readDerivedPlayback";
 
 const match = {
@@ -253,5 +254,61 @@ describe("readDerivedItemPurchases", () => {
         8934399513,
       ),
     ).toThrow(/unexpected shape/);
+  });
+});
+
+describe("readParsedReplay — the ONE absence rule for both consumers", () => {
+  // These pins are what makes "the live path and the harness cannot
+  // disagree" a tested claim rather than a hope (SPEC-0043 §D): both call
+  // this function, and this suite is the contract of what a row becomes.
+  const purchase = {
+    timeSeconds: 500.25,
+    clockSeconds: 410,
+    item: "item_tpscroll",
+    buyerHeroId: 8,
+  };
+  const heroDeath = {
+    timeSeconds: 700,
+    clockSeconds: 610,
+    victimHeroId: 8,
+    killerKind: "tower",
+    killerTeam: 2,
+    killerUnit: "npc_dota_goodguys_tower1_mid",
+  };
+
+  it("returns undefined only when ALL THREE streams are absent", () => {
+    expect(readParsedReplay({ positions: [] }, match)).toBeUndefined();
+  });
+
+  it("keeps a purchases-only row — the case the old harness rule dropped", () => {
+    const parsed = readParsedReplay(
+      { positions: [], itemPurchases: [purchase] },
+      match,
+    );
+    expect(parsed).toBeDefined();
+    // The duel needs 12 contested creeps, so [] is as silent as no stream —
+    // while the purchases survive to reach their detector.
+    expect(parsed!.creepDeaths).toEqual([]);
+    expect(parsed!.itemPurchases).toEqual([purchase]);
+    expect(parsed!.heroDeaths).toBeUndefined();
+  });
+
+  it("never fabricates an absent stream into an empty one", () => {
+    const parsed = readParsedReplay(
+      { positions: [], heroDeaths: [heroDeath] },
+      match,
+    );
+    expect(parsed).toBeDefined();
+    // "this parse never looked" must stay distinct from "nobody bought".
+    expect("itemPurchases" in parsed!).toBe(false);
+  });
+
+  it("throws on a malformed row — degradation policy belongs to the caller", () => {
+    expect(() =>
+      readParsedReplay(
+        { positions: [], itemPurchases: [{ ...purchase, item: 43 }] },
+        match,
+      ),
+    ).toThrow(DerivedReplayShapeError);
   });
 });

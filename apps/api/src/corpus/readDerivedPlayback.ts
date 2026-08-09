@@ -7,6 +7,7 @@ import {
   type DerivedOwnedUnit,
   type Match,
   type MatchPlayback,
+  type ParsedReplay,
 } from "@dotacoach/core";
 import { z } from "zod";
 
@@ -299,4 +300,42 @@ export function readDerivedItemPurchases(
     throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
   }
   return parsed.data.itemPurchases;
+}
+
+/**
+ * The ONE absence rule for turning a stored row into the analyzer's
+ * `ParsedReplay` — shared by the live path (`reportService.loadParsedReplay`)
+ * and the measurement harness (`reportCandidates`), because the two diverged
+ * once: the harness dropped every stream whenever `creepDeaths` was absent,
+ * so a finding could ship, work on the route, and still read as "no change"
+ * in the tool that measures the floor — the SPEC-0039 defect wearing a
+ * different hat, caught by SPEC-0043 §D.
+ *
+ * The rule: any one stream present ⇒ a `ParsedReplay`. `creepDeaths` degrades
+ * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
+ * silent as none), while `heroDeaths` and `itemPurchases` stay ABSENT when
+ * never written — "this parse never looked" must not read as "nothing
+ * happened". All three absent ⇒ `undefined`. Throws `DerivedReplayShapeError`
+ * on a malformed row: the degradation policy belongs to the caller.
+ */
+export function readParsedReplay(
+  raw: unknown,
+  match: Pick<Match, "matchId" | "durationSeconds" | "players">,
+): ParsedReplay | undefined {
+  const creepDeaths = readDerivedCreepDeaths(raw, match.matchId);
+  const heroDeaths = readDerivedHeroDeaths(raw, match.matchId);
+  const itemPurchases = readDerivedItemPurchases(raw, match.matchId);
+  if (
+    creepDeaths === undefined &&
+    heroDeaths === undefined &&
+    itemPurchases === undefined
+  ) {
+    return undefined;
+  }
+  return {
+    creepDeaths: creepDeaths ?? [],
+    playback: readDerivedPlayback(raw, match),
+    ...(heroDeaths === undefined ? {} : { heroDeaths }),
+    ...(itemPurchases === undefined ? {} : { itemPurchases }),
+  };
 }

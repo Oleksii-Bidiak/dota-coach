@@ -944,8 +944,25 @@ unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
       which is a true and unsellable sentence. It is an addition to a bracket
       comparison, exactly as ADR-0017 said — not a replacement for one. The
       bracket half needs the parser (see the entry above).
-- [ ] **▶ RESUME HERE — implement SPEC-0043 §D (the probe RAN and §B FROZE
-      2026-08-09, founder in-chat; what remains is the mechanical wave).**
+- [x] **SPEC-0043 COMPLETE 2026-08-09 — probe, §B freeze and the §D wave in
+      one day** (`4fb7267`, `441fbc8`, `+ this wave`). The detector ships:
+      `items.tp-discipline`, observation, fires only in the three admitted
+      cells. **The result, stated plainly: coaching-rate 383/1615 (23.7%)
+      UNCHANGED and `tp-zero: 0` on the founder's cohort — 0 thrice over, by
+      design** (observation never counts; his rows predate the stream; his
+      own pool Crusader+Archon is an OMITTED cell at 27.1% > the 25% cap, so
+      on his reports this detector is silent until his pool changes — the
+      reach is Legend+Ancient cores and Divine+Immortal cores/supports).
+      The wave's structural fix: `readParsedReplay` is now the ONE door for
+      both the live path and `report:candidates` (the harness used to drop
+      every stream when `creepDeaths` was absent), pinned by a contract
+      suite and mutation-verified at the route. RUNBOOK «Після хвилі
+      добору» now rebuilds BOTH tables in one commit. The stale
+      `itemDecisionProbe` comment is corrected. **The walkthrough queue is
+      well over its batch threshold — per the 2026-07-30 rule, the next
+      founder session OPENS with a combined walkthrough** (SPEC-0043's block + SPEC-0033/0035/0036/0037/§F + freeze-frame fidelity).
+      _The paragraphs below are the probe-outcome record and the original
+      scoping note, kept as history:_
       **Probe outcome, so no session re-derives it:** the registered
       percentile bar died on the zero mass (p10 = 0 in all eight cells,
       zero-buyers 19.5–44.1%); the founder froze the discrete trigger — zero

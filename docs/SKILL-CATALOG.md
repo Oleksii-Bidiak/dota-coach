@@ -101,15 +101,16 @@ to deserve its own table rather than a couple of rows under "mechanics".
 
 ## 2. Механіка поза лінією (micro)
 
-| Skill                                      | How we measure                                                                           | Tier | Status                    |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------- | ---- | ------------------------- |
-| Farm-pattern efficiency                    | CS flatline windows from STRATZ `lastHitsPerMinute` — cached, per-minute                 | 2    | ✅ SPEC-0024 (2026-07-28) |
-| Item-timing discipline                     | STRATZ `itemPurchases` key-item timestamps (no bracket percentile exists upstream)       | 2    | 🟡 SPEC-0022              |
-| Camp stacking                              | STRATZ `campStack` — a per-minute SERIES on the player, not the `campsStacked` aggregate | 1    | 🟡 SPEC-0022              |
-| Ability usage efficiency                   | STRATZ `actionsPerMinute` + `abilityCastReport`; no `stunDuration` field exists          | 1–2  | 🟡 SPEC-0022              |
-| Skill-build adaptation                     | ability-upgrade order (verify `ability_upgrades_arr`) vs matchup norm                    | 2    | 🟡                        |
-| Gold management (смерть з повним карманом) | unspent gold at death moments (verify granularity)                                       | 2    | 🟡                        |
-| TP/smoke discipline                        | STRATZ `itemPurchases`: TPs/smokes bought and when (e.g. 2 TPs in a 40-min game)         | 2    | 🟡 SPEC-0022              |
+| Skill                                      | How we measure                                                                                                     | Tier | Status                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ---- | --------------------------------------------------------- |
+| Farm-pattern efficiency                    | CS flatline windows from STRATZ `lastHitsPerMinute` — cached, per-minute                                           | 2    | ✅ SPEC-0024 (2026-07-28)                                 |
+| Item-timing discipline                     | STRATZ `itemPurchases` key-item timestamps (no bracket percentile exists upstream)                                 | 2    | 🟡 SPEC-0022                                              |
+| Camp stacking                              | STRATZ `campStack` — a per-minute SERIES on the player, not the `campsStacked` aggregate                           | 1    | 🟡 SPEC-0022                                              |
+| Ability usage efficiency                   | STRATZ `actionsPerMinute` + `abilityCastReport`; no `stunDuration` field exists                                    | 1–2  | 🟡 SPEC-0022                                              |
+| Skill-build adaptation                     | ability-upgrade order (verify `ability_upgrades_arr`) vs matchup norm                                              | 2    | 🟡                                                        |
+| Gold management (смерть з повним карманом) | unspent gold at death moments (verify granularity)                                                                 | 2    | 🟡                                                        |
+| TP discipline                              | OUR parser's purchase stream (replay-only, SPEC-0043 §A.1): zero TPs across a ≥30:00 game vs the pool's zero share | 2    | ✅ SPEC-0043 (2026-08-09) — observation, 3 admitted cells |
+| Smoke discipline                           | measured by the SPEC-0043 probe (factor 9); a team act — needs its own denominator design                          | 2    | 🟡                                                        |
 
 ## 3. Рішення (macro / особистий скіл)
 

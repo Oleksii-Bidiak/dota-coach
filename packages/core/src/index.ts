@@ -12,6 +12,7 @@ export * from "./domain/progress";
 export * from "./domain/csEventClass";
 export * from "./domain/duelBenchmarkTable";
 export * from "./domain/itemBenchmark";
+export * from "./domain/itemBenchmarkTable";
 export * from "./domain/playback";
 export * from "./domain/replayDerived";
 export * from "./domain/killerKindRepair";

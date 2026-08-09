@@ -215,7 +215,12 @@ Prioritised additions (pick by user feedback):
   arrived early: SPEC-0025 (2026-07-30, wave 3) ships ward timings + sentries
   in the vision line and `macro.vision-gap` (longest team-wide darkness).
   Heatmaps and per-ward uptime remain here._
-- **Item-timing benchmarking:** key item timings vs bracket.
+- **Item-timing benchmarking:** key item timings vs bracket. _A narrower
+  slice arrived early: SPEC-0043 (2026-08-09) ships TP-scroll discipline as a
+  replay-only observation against the pool's zero share (three admitted
+  cells). Key-ITEM timing stays here — it needs a banked cost/components
+  source and a pooling design that survives ~50–60 samples per band; probe
+  factor 8 already banked the assembled-entry answer for it._
 - **"Shadow a pro":** compare the user's match to a pro on the same hero.
 - **Mental game:** detect tilt patterns from match _cadence_ (post-hoc), suggest
   breaks. (No clinical claims; supportive nudges only.)

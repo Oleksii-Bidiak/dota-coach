@@ -19,11 +19,7 @@ import {
 import { eq } from "drizzle-orm";
 
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
-import {
-  readDerivedCreepDeaths,
-  readDerivedHeroDeaths,
-  readDerivedPlayback,
-} from "../corpus/readDerivedPlayback";
+import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
 import {
   corpusLabels,
@@ -92,6 +88,8 @@ interface CandidateRow {
   /** SPEC-0039: the first detector on our own parse. */
   duel: boolean;
   nonHeroDeath: boolean;
+  /** SPEC-0043: an observation — counted OUTSIDE the coaching-rate. */
+  tpZero: boolean;
   /** Whether this match has a parse at all — the duel's denominator. */
   hasParse: boolean;
   /** SPEC-0021: would this report carry ≥1 freeze-frame? Separate metric. */
@@ -141,6 +139,7 @@ function describeReport(
     space: has("macro.space-creation"),
     duel: has("laning.ranged-creep-duel"),
     nonHeroDeath: has("deaths.non-hero-killer"),
+    tpZero: has("items.tp-discipline"),
     visionGap: has("macro.vision-gap"),
     visionGapSeverity:
       report.insights.find((i) => i.id === "macro.vision-gap")?.severity ?? "—",
@@ -325,35 +324,20 @@ try {
       };
 
       const gate: string[] = [];
-      // Our own parse (SPEC-0039). Same degradation rule as playback above: a
-      // row the current reader cannot narrow counts as no parse, never a
-      // crash, and a row whose parse withheld the creep stream is honestly
-      // absent — this source does not carry it for that match.
+      // Our own parse, through the SAME door the live path uses
+      // (`readParsedReplay`, SPEC-0043 §D). This harness once re-implemented
+      // the narrowing and dropped every stream whenever `creepDeaths` was
+      // absent — a finding could ship, work on the route, and still read as
+      // "no change" from the tool that measures the floor. One shared
+      // function is what makes that divergence impossible now; the only
+      // policy kept here is degradation (a row the reader cannot narrow
+      // counts as no parse, never a crash).
       let parsedReplay: ParsedReplay | undefined;
       try {
-        const creepDeaths =
+        parsedReplay =
           row.derivedRaw === null
             ? undefined
-            : readDerivedCreepDeaths(row.derivedRaw, row.matchId);
-        // The hero-death stream travels with it (SPEC-0041). Reading only
-        // `creepDeaths` here is how a finding ships, works on the live route,
-        // and still reports "no change" from the tool that measures the floor
-        // metric — the SPEC-0039 defect wearing a different hat: a seam wired
-        // in production and missing from the harness that judges it.
-        parsedReplay =
-          creepDeaths === undefined
-            ? undefined
-            : {
-                creepDeaths,
-                playback: readDerivedPlayback(row.derivedRaw, match),
-                ...(() => {
-                  const heroDeaths = readDerivedHeroDeaths(
-                    row.derivedRaw,
-                    row.matchId,
-                  );
-                  return heroDeaths === undefined ? {} : { heroDeaths };
-                })(),
-              };
+            : readParsedReplay(row.derivedRaw, match);
       } catch {
         parsedReplay = undefined;
       }
@@ -402,6 +386,7 @@ try {
           space: false,
           duel: false,
           nonHeroDeath: false,
+          tpZero: false,
           insightCount: 0,
           focus: "—",
           kinds: "—",
@@ -500,6 +485,13 @@ try {
         candidates.filter((c) => c.nonHeroDeath).length,
         candidates.filter((c) => c.hasParse).length,
       )} of the ${candidates.filter((c) => c.hasParse).length} reports with a parsed replay (SPEC-0041, an observation — never merged into the coaching-rate)`,
+      // Same parsed denominator; the stream is younger than the parse itself
+      // (only rows banked after SPEC-0042 carry purchases), so this line is
+      // expected near 0 on the founder's cohort until new matches are parsed.
+      `tp-zero:     ${candidates.filter((c) => c.tpZero).length} — ${pct(
+        candidates.filter((c) => c.tpZero).length,
+        candidates.filter((c) => c.hasParse).length,
+      )} of the ${candidates.filter((c) => c.hasParse).length} reports with a parsed replay (SPEC-0043, an observation — never merged into the coaching-rate)`,
       `freeze-frames: ${candidates.filter((c) => c.hasFrames).length}/${candidates.filter((c) => c.hasPlayback).length} (${pct(
         candidates.filter((c) => c.hasFrames).length,
         candidates.filter((c) => c.hasPlayback).length,

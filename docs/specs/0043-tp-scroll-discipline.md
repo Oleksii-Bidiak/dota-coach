@@ -1,10 +1,10 @@
 # Spec: TP-scroll discipline — the first item detector
 
-- **Status:** probe run, §B frozen (2026-08-09, founder in-chat) — awaiting
-  the implementation wave (§D). The founder's three constraints from the
-  SPEC-0042 walkthrough are discharged in §A; his in-chat decisions of
-  2026-08-09 — four at drafting, the trigger form after the probe — are
-  recorded inline where they bind.
+- **Status:** implemented (2026-08-09) — probe, §B freeze and the §D wave all
+  landed the same day; walkthrough pending (`docs/QUIZZES.md`). The founder's
+  three constraints from the SPEC-0042 walkthrough are discharged in §A; his
+  in-chat decisions of 2026-08-09 — four at drafting, the trigger form after
+  the probe — are recorded inline where they bind.
 - **Owner:** Oleksii
 - **Related:** SPEC-0042 (the purchase stream; §D's cross-source rules),
   SPEC-0039 (the finder→detector→wiring shape and the digit-rule failure story),
@@ -302,6 +302,16 @@ file before §B's bars freeze. The factors, numbered and closed:
   Herald). **Deficit side only** — no strength case (buying many TPs is not a
   virtue this data can defend) and no `focus` (no next-match metric source
   exists: parse coverage is not guaranteed on any future match).
+  _[implemented as: plus a one-sided honesty guard — ANY TP purchase by the
+  viewer at any clock, including the 5-in-8,355 pre-horn edge, silences the
+  finder, because «жодного купленого» must be literally true. The table's
+  zero share stays window-only, so the guard can only make the finder
+  QUIETER than the pool it is compared against, never louder.]_
+  _[measured consequence, stated plainly: the founder's own pool is
+  Crusader+Archon, an OMITTED cell (zero share 27.1% > the 25% cap) — so on
+  his own reports this detector stays silent BY DESIGN until his pool
+  changes or its zero share drops. The reach today is Legend+Ancient cores
+  and Divine+Immortal cores/supports.]_
 - **Insight:** id `items.tp-discipline`, `kind: "observation"`,
   `severity: "minor"`, `phase: "macro"`. Evidence carries the zero, the game
   length, the pool label, the cell's zero share as the standing («без жодного
@@ -336,6 +346,10 @@ file before §B's bars freeze. The factors, numbered and closed:
   `ITEM_BENCHMARKS: ReadonlyMap<Bracket, ItemBenchmark>` keyed by
   `bracketPairKey`, header stamped with the build date and frame description,
   «GENERATED — do not edit» (the `duelBenchmarkTable.ts` shape).
+  _[implemented as: the header stamps the FRAME (380 long-game matches,
+  3,765 role-resolved slots), not a calendar date — the duel table's
+  convention, and what keeps two same-corpus runs byte-identical; the frame
+  counts say more than a date would.]_
 - **Generator:** `apps/api/src/scripts/itemBenchmarks.ts` = `pnpm
 item:benchmarks [-- --write]`. Deterministic; groups by the **match's own
   bracket, never the cohort label** (the SPEC-0040 rule); prints per-pair
@@ -389,11 +403,19 @@ consumer that lies if forgotten.
 6. Live path: `reportService.loadParsedReplay` reads
    `readDerivedItemPurchases` and spreads it the way `heroDeaths` is spread —
    "never looked" stays distinct from "nothing bought".
+   _[implemented as: `loadParsedReplay` no longer assembles streams itself —
+   it delegates to the shared `readParsedReplay` of item 7, which carries the
+   spread-if-present rule for both `heroDeaths` and `itemPurchases`.]_
 7. **The harness, both places:** `reportCandidates.ts` builds its own
    `parsedReplay` — the stream is added there too, AND the existing divergence
    is fixed in this wave: today the harness drops every stream when
    `creepDeaths` is undefined, where `reportService` keeps them. Both readers
    follow identical absence rules, pinned by test.
+   _[implemented as: STRUCTURALLY — both consumers now call one shared
+   `readParsedReplay` in `readDerivedPlayback.ts` (any one stream present ⇒ a
+   `ParsedReplay`; `creepDeaths` degrades to `[]`; `heroDeaths`/`itemPurchases`
+   stay absent when never written; all three absent ⇒ `undefined`), so the
+   rules cannot diverge again; its contract suite is the pin.]_
 8. Route test `apps/api/src/routes/reportItemDiscipline.test.ts` (the
    `reportLaneDuel.test.ts` model): a memory replay reader carries a purchase
    stream through `buildApp`, POST `/api/reports`, and the test fails if any
@@ -405,44 +427,57 @@ consumer that lies if forgotten.
 
 ## Acceptance criteria (testable)
 
-- [ ] Given a derived row carrying `itemPurchases` and a player of a resolved
+- [x] Given a derived row carrying `itemPurchases` and a player of a resolved
       role in an admitted cell, whose game ran ≥ 30:00 and whose deduped TP
       count is exactly 0, when the report is composed, then exactly one
       `items.tp-discipline` insight fires: `kind: "observation"`,
       `severity: "minor"`, no `lesson`, no `focus`; evidence carries the zero,
       the game length, the pool label, the cell's zero share and its sample
-      size.
-- [ ] Given the same player with ≥1 deduped TP purchase, or a game under
+      size — `tpDiscipline.test.ts` + the route test, which asserts against
+      the LIVE table cell so regenerations move the assertions with them.
+- [x] Given the same player with ≥1 deduped TP purchase, or a game under
       30:00, or a cell absent from the table (thin or too common), when the
-      report is composed, then nothing is emitted.
-- [ ] Given a bracket pair absent from `ITEM_BENCHMARKS`, when the detector
-      runs, then nothing is emitted — pinned by a test proving no fallback
-      constant exists on this path.
-- [ ] Given a row banked before SPEC-0042 (no `itemPurchases` key), when the
+      report is composed, then nothing is emitted — finder tests, incl. the
+      pre-horn-only edge where «жодного» would be false.
+- [x] Given a bracket pair absent from `ITEM_BENCHMARKS`, when the detector
+      runs, then nothing is emitted — pinned by the «no admitted cell» finder
+      test proving no fallback constant exists on this path.
+- [x] Given a row banked before SPEC-0042 (no `itemPurchases` key), when the
       report is composed, then it is byte-identical to today's, at 0 vendor
-      calls, with no throw.
-- [ ] Given a row whose creep stream was withheld but which carries purchases,
+      calls, with no throw — the eval harness's structured-equality gate over
+      all 13 frozen cases stayed green, and none of them carries the stream.
+- [x] Given a row whose creep stream was withheld but which carries purchases,
       when both `composeReport` and `pnpm report:candidates` run, then the
-      finding fires in BOTH — the harness divergence fix, pinned by a test
-      that fails if the two readers' absence rules differ.
-- [ ] The route test POSTs to `/api/reports` against a memory replay reader
+      finding fires in BOTH — structurally, via the shared `readParsedReplay`
+      (§D.7), whose contract suite pins the purchases-only-row case the old
+      harness rule dropped.
+- [x] The route test POSTs to `/api/reports` against a memory replay reader
       and fails if `loadParsedReplay` (or any layer above it) drops the
-      stream — verified by removing the wiring line.
-- [ ] Every emitted string passes `OBSERVATION_ADVICE_BLACKLIST` in en and uk
-      and contains neither "percentile" nor any "at your rank" phrasing.
-- [ ] `pnpm item:benchmarks` run twice produces byte-identical output; omitted
-      cells are printed with reasons; every shipped cell carries `sampleSize`.
+      stream — mutation-verified this wave: with the `itemPurchases` spread
+      removed the test goes red, restored it is green.
+- [x] Every emitted string passes `OBSERVATION_ADVICE_BLACKLIST` in en and uk
+      and contains neither "percentile" nor any "at your rank" phrasing —
+      swept in both locales, plus «використ»/" used " as the purchase-only
+      framing guard.
+- [x] `pnpm item:benchmarks` run twice produces byte-identical output (the
+      no-`--write` drift mode reports «IN SYNC» against the shipped file);
+      omitted cells are printed with WHICH reason; every shipped cell carries
+      `sampleSize`.
 - [x] `pnpm probe:item-discipline` reproduces the fire rate this spec states
       (the capped-pool line: 3 of 8 cells, 19.5% of 1,376), and the spec
       quotes the chosen and rejected bars with both rates.
 - [x] The probe's factor-3 abort criterion is evaluated and its verdict stated
       in the probe report before any detector code lands (|r(deaths)| = 0.354,
       below the 0.5 bar — and the sign is opposite the registered risk).
-- [ ] `pnpm report:candidates` is re-run and the coaching-rate delta stated —
-      **expected 0 twice over** (an observation never counts, and the
-      founder's cohort carries the stream on at most one row today), with the
-      ceiling stated BEFORE the delta, SPEC-0039-style.
-- [ ] `pnpm lint && pnpm test && pnpm eval` green.
+- [x] `pnpm report:candidates` is re-run and the coaching-rate delta stated —
+      **0, thrice over, and the ceiling was stated first**: an observation
+      never counts; the founder's cohort carries the stream on at most one
+      row; and his own pool is an omitted cell. Measured: coaching-rate
+      383/1615 (23.7%) unchanged, `tp-zero: 0 — 0.0% of the 158 reports with
+  a parsed replay`.
+- [x] `pnpm lint && pnpm test && pnpm eval` green (eval: 13/13 hard checks,
+      deterministic gate PASS; the judge signal dipped >0.3 on one case —
+      signal, not gate, per the eval harness's own policy).
 
 ## Fair-play check
 

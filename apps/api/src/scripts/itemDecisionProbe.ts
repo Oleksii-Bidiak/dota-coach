@@ -36,12 +36,14 @@ import { loadEnv, loadEnvFiles } from "../env";
  * **Two deliberate refusals, both of which make the output harder to read and
  * the measurement honest.**
  *
- *  1. **Nothing is named.** There is no item id→name table in the repo, the
- *     client has no constants query, and writing one from memory is exactly the
- *     unverified table ADR-0015 bans and §F refused for npcIds. Everything is
- *     measured BY ID; the ids that matter identify themselves by their own
- *     statistics (a consumable is the thing bought eight times a game starting
- *     at 0 s). Naming the handful that survive is a separate, verified step.
+ *  1. **Nothing is named.** When this probe was written no VERIFIED id→name
+ *     table existed and writing one from memory is exactly the unverified
+ *     table ADR-0015 bans and §F refused for npcIds. That premise expired on
+ *     2026-08-09: `data/mechanics-snapshot.json` (Valve's datafeed) was
+ *     joined 6/6 against STRATZ ids on match 8934399513, so the repo DOES
+ *     hold a verified table now — `itemHistoryProbe.ts` uses it. This probe
+ *     stays id-only anyway: its tables are the SPEC-0042/0043 record and
+ *     renaming their rows would orphan every number quoted from them.
  *  2. **The raw payload is read directly**, because `itemPurchases` is not on
  *     `PlayerPerformance` — nothing downstream can see it yet. Mapping it at
  *     the edge is the spec's job, and doing that before the measurement says
@@ -274,9 +276,10 @@ try {
       `0 vendor calls.\n`,
   );
   console.log(
-    "**Nothing below is named.** There is no verified item id→name table in " +
-      "this repo, and writing one from memory is the table ADR-0015 bans. The " +
-      "ids that matter identify themselves by their own statistics.\n",
+    "**Nothing below is named — by record-stability, not necessity.** A " +
+      "verified id→name table exists since 2026-08-09 " +
+      "(`data/mechanics-snapshot.json`, joined 6/6 against STRATZ ids); these " +
+      "tables stay id-keyed because they are the SPEC-0042/0043 record.\n",
   );
 
   if (misaligned > 0) {
