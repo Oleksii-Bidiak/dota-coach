@@ -47,7 +47,8 @@
     "refetch:v2": "pnpm --filter @dotacoach/api refetch:v2",
     "mechanics:snapshot": "pnpm --filter @dotacoach/api mechanics:snapshot",
     "probe:valve-feed": "pnpm --filter @dotacoach/api probe:valve-feed",
-    "mechanics:volatility": "pnpm --filter @dotacoach/api mechanics:volatility"
+    "mechanics:volatility": "pnpm --filter @dotacoach/api mechanics:volatility",
+    "probe:item-field": "pnpm --filter @dotacoach/api probe:item-field"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

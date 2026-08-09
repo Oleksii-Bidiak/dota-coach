@@ -71,6 +71,66 @@ every tier-3 finding we have ships to ~9%.
 > SPEC-0022. So reach today is 59.1%, and unlike the tier-3 ceiling it is
 > closable by a refetch rather than by a capture that can no longer be made.
 
+> **Corrected AGAIN 2026-08-09, and this one reverses the last sentence: it is
+> NOT closable by a refetch.** The split is not about when a match was cached.
+> `itemPurchases` is present exactly when STRATZ's whole deep payload is
+> present — `laneReport`, `towerDeaths`, `pickBans` and
+> `radiantNetworthLeads` all move as ONE block, with identical counts per
+> cohort:
+>
+> | cohort               | matches | deep payload | slots with items |
+> | -------------------- | ------: | -----------: | ---------------: |
+> | `account:1088267496` |    1615 |         1137 |            70.3% |
+> | `high-mmr`           |     300 |          300 |             100% |
+> | `public:` × 4        |     521 |        **5** |          **~1%** |
+>
+> 11,359 + 2,999 + 50 = 14,408, i.e. exactly the probe's number. So STRATZ
+> serves this data **only for matches it has itself parsed**, and it parses
+> essentially none of a random public sample — the public rows are the NEWEST
+> in the corpus (all 2026-07-27) and the emptiest, which is what rules out
+> vendor-side retention as the explanation. A refetch cannot help: every one of
+> the 2,436 cached matches already carries `gameVersionId`, so `refetch:v2` has
+> an empty pending set and would re-request the same nulls.
+>
+> **The consequence for a spec is the comparison axis, not the reach.** The
+> bracket columns a corpus percentile would be built from are cohorts wearing
+> bracket labels: `crusader+archon` is 1230/1373 the founder's own 2021-2026
+> history across 19 patches, while `divine+immortal` is 300/433 a 2024-09…
+> 2025-02 leaderboard sample with ZERO account matches in it — which is the
+> whole of the 32.0-vs-40.8-minute median gap that `probe:item-decisions`
+> flagged, and it is era, not skill. **SPEC-0040's route is not available
+> here**: the duel's benchmark works on any match because OUR parser reads OUR
+> replay, whereas items depend on a vendor's parse.
+> The duel benchmarks themselves are **unaffected** — `duelBenchmarks` joins
+> `match_replay_derived`, and `high-mmr` has 0 parsed rows, so the stale etalon
+> cannot reach the ADR-0017 table. Checked, not assumed.
+>
+> What remains reachable: the **own-history axis** (1137 of the founder's
+> matches, 21 patches — ADR-0017 §81-86 keeps it as an addition and names its
+> limit), and `DOTA_COMBATLOG_PURCHASE` in the replay.
+>
+> **The replay route was probed the same day and it works** —
+> `pnpm probe:item-field -- --match 8934399513`, ~2 vendor calls. The item is
+> carried by **`value`, resolved through the combat-log name table**, and the
+> buyer by `target_name`. It yields a NAME (`item_quelling_blade`) rather than
+> an id, so no decode table is needed at all — which also means the replay's
+> numbers are a string-table index and are NOT STRATZ's item ids (replay 43 is
+> `item_branches`; STRATZ 43 is the sentry ward). Reading them as the same
+> number would be the SPEC-0037 `value`-as-gold mistake a second time.
+> **Verified across three independent sources, not by inspection**: Juggernaut's
+> first six purchases decode from the replay as slippers, circlet, quelling
+> blade, tango, branches, branches, and STRATZ's `itemPurchases` for the same
+> slot reads `14, 20, 11, 44, 16, 16` — which `data/mechanics-snapshot.json`
+> (Valve's own datafeed, patch 7.41d) names identically, **6 of 6**. That
+> incidentally discharges the "VERIFIED id→name source" debt: the snapshot is
+> that source, and this is its behavioural check for the purchase stream, the
+> way `verify-ward-encoding.ts` did it for ids 42/43.
+> **Two things measured and NOT yet explained, which a spec owes before it
+> ships**: the replay carries **327** PURCHASE entries where STRATZ reports
+> **210** for the same match, and `is_target_hero` is **false** on every
+> purchase entry even though the target is a hero — the `is_attacker_hero` trap
+> of SPEC-0037 repeating, so nothing may filter on it.
+
 `docs/SKILL-CATALOG.md` still marks its rows 🟡 blocked — starting items,
 item-timing discipline, TP/smoke discipline. Their blocker is gone. What remains
 is exactly what the catalog's own note says: **edge mapping plus a detector
