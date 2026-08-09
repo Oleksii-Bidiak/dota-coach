@@ -42,6 +42,13 @@ const (
 // a creep death — facts ABOUT the match rather than events in it.
 type Result struct {
 	OwnedUnits []OwnedUnit `json:"ownedUnits"`
+	/**
+	 * Buyer names no hero of this match matched, so their purchases were
+	 * dropped (SPEC-0042 §A). Reported rather than counted silently: an empty
+	 * list is the claim "every purchase found its player", and a non-empty one
+	 * names what to go look at.
+	 */
+	UnresolvedItemBuyers []string `json:"unresolvedItemBuyers,omitempty"`
 }
 
 type heroTrack struct {
@@ -155,6 +162,7 @@ func Extract(
 	emitSample func(Sample) error,
 	emitCreepDeath func(CreepDeath) error,
 	emitHeroDeath func(HeroDeath) error,
+	emitItem func(ItemPurchase) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
@@ -221,6 +229,16 @@ func Extract(
 	// reasoning that kept the positions when the creep stream was withheld.
 	creeps.attributeHeroDeaths(byName)
 	if err := creeps.flushHeroDeaths(emitHeroDeath); err != nil {
+		return result, err
+	}
+	// SPEC-0042 §A, and it sits beside the hero deaths for the same reason:
+	// neither has anything to do with whether a CREEP killer resolved, so the
+	// creep stream's verdict below must not take them with it. An unresolvable
+	// buyer costs one dropped record and never the stream.
+	result.UnresolvedItemBuyers = unresolvedItemBuyers(
+		resolveItemPurchases(creeps.itemPurchases, byName, x.clockFromTicks, x.startTime),
+	)
+	if err := flushItemPurchases(creeps.itemPurchases, emitItem); err != nil {
 		return result, err
 	}
 	// Only a killer the LOG CALLS A HERO can withhold the stream. Everything
@@ -404,10 +422,30 @@ func (x *extractor) slotFor(e entity) int {
 // most of their replays are past the 57-day window — so a mixed corpus is the
 // price, and it is below the 0.81 grid-unit P50 the diff already measures.
 func (x *extractor) matchClock() int {
-	effectiveTicks := int64(x.parser.NetTick) - x.pausedTicks
+	return x.clockFromTicks(x.effectiveTicks())
+}
+
+// effectiveTicks is the paused-adjusted tick count RIGHT NOW, split out so a
+// stream can bank it and convert later (SPEC-0042 §A).
+//
+// Item purchases need that split and the death streams do not: `startTime`
+// comes from `m_flGameStartTime`, which the gamerules proxy does not publish
+// until the horn — and the strategy-window purchases happen BEFORE it. Reading
+// the clock inline there silently subtracts zero, which is why the first
+// implementation emitted 0 pre-horn buys and put the Juggernaut's slippers at
+// clock 124 where STRATZ says -85. Creeps never exposed it because nothing
+// dies before the horn.
+func (x *extractor) effectiveTicks() int64 {
 	if x.paused {
-		effectiveTicks = x.pauseStartTick - x.pausedTicks
+		return x.pauseStartTick - x.pausedTicks
 	}
+	return int64(x.parser.NetTick) - x.pausedTicks
+}
+
+// clockFromTicks applies the horn offset. Kept separate from the reading of
+// the ticks so a banked tick count converts with the FINAL `startTime`, and
+// stays pause-aware either way.
+func (x *extractor) clockFromTicks(effectiveTicks int64) int {
 	return int(floorDiv(effectiveTicks-int64(math.Round(x.startTime*ticksPerSecond)),
 		ticksPerSecond))
 }

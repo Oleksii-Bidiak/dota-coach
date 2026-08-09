@@ -110,6 +110,26 @@
         "killerUnit"
       ],
       "optional": ["killerHeroId"]
+    },
+    "itemPurchase": {
+      "$comment": [
+        "SPEC-0042. `item` is Valve's own key (`item_quelling_blade`) and NOT a",
+        "number, because the log's `value` is an index into THIS replay's name",
+        "table and is not STRATZ's item id — replay 43 is `item_branches` where",
+        "STRATZ 43 is the sentry ward. Emitting the integer would repeat",
+        "SPEC-0037's `value`-as-gold mistake; a name also needs no decode table.",
+        "",
+        "`clockSeconds` is NEGATIVE before the horn and those records are KEPT:",
+        "the strategy-window buy is the starting-item decision, which is a whole",
+        "SKILL-CATALOG row. STRATZ records them at -89 s and so do we.",
+        "",
+        "Nothing may filter these on `is_target_hero` — it is FALSE on every",
+        "purchase entry even though the target IS the buying hero (measured on",
+        "match 8934399513). Pinned by TestPurchasesSurviveTheTargetHeroFlag."
+      ],
+      "goType": "parse.ItemPurchase",
+      "required": ["timeSeconds", "clockSeconds", "item", "buyerHeroId"],
+      "optional": []
     }
   }
 }

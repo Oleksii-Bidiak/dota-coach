@@ -27,7 +27,7 @@ import (
 )
 
 func main() {
-	var file, out, creepsOut, deathsOut, dumpUnits string
+	var file, out, creepsOut, deathsOut, itemsOut, dumpUnits string
 	var dump, dumpClock, dumpCombatLog bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
@@ -77,6 +77,14 @@ func main() {
 			deathsOut = args[i]
 		case strings.HasPrefix(a, "--deaths-out="):
 			deathsOut = strings.TrimPrefix(a, "--deaths-out=")
+		case a == "--items-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			itemsOut = args[i]
+		case strings.HasPrefix(a, "--items-out="):
+			itemsOut = strings.TrimPrefix(a, "--items-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -88,7 +96,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, dumpUnits, dump, dumpClock, dumpCombatLog); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, dumpUnits, dump, dumpClock, dumpCombatLog); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -131,7 +139,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, dumpUnits string, dump, dumpClock, dumpCombatLog bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, dumpUnits string, dump, dumpClock, dumpCombatLog bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -190,11 +198,31 @@ func run(path, out, creepsOut, deathsOut, dumpUnits string, dump, dumpClock, dum
 		emitHeroDeath = func(d parse.HeroDeath) error { return deaths.encode(d) }
 	}
 
+	// Third sink, same discard-by-default posture (SPEC-0042 §A): the purchases
+	// ride the one combat-log pass either way.
+	emitItem := func(parse.ItemPurchase) error { return nil }
+	var items *jsonlSink
+	if itemsOut != "" {
+		items, err = createJSONL(itemsOut)
+		if err != nil {
+			_ = positions.close()
+			if creeps != nil {
+				_ = creeps.close()
+			}
+			if deaths != nil {
+				_ = deaths.close()
+			}
+			return err
+		}
+		emitItem = func(p parse.ItemPurchase) error { return items.encode(p) }
+	}
+
 	result, parseErr := parse.Extract(
 		reader,
 		func(s parse.Sample) error { return positions.encode(s) },
 		emitCreep,
 		emitHeroDeath,
+		emitItem,
 	)
 	// Both files close whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -208,6 +236,11 @@ func run(path, out, creepsOut, deathsOut, dumpUnits string, dump, dumpClock, dum
 	}
 	if deaths != nil {
 		if err := deaths.close(); err != nil && parseErr == nil {
+			parseErr = err
+		}
+	}
+	if items != nil {
+		if err := items.close(); err != nil && parseErr == nil {
 			parseErr = err
 		}
 	}
@@ -237,6 +270,14 @@ func run(path, out, creepsOut, deathsOut, dumpUnits string, dump, dumpClock, dum
 	}
 	if deaths != nil {
 		fmt.Fprintf(os.Stderr, "hero deaths: %d → %s\n", deaths.lines, deathsOut)
+	}
+	if items != nil {
+		fmt.Fprintf(os.Stderr, "item purchases: %d → %s\n", items.lines, itemsOut)
+	}
+	if len(result.UnresolvedItemBuyers) > 0 {
+		fmt.Fprintf(os.Stderr,
+			"item purchases: dropped, buyer matched no hero of this match: %s\n",
+			strings.Join(result.UnresolvedItemBuyers, ", "))
 	}
 	return nil
 }

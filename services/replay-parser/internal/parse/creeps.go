@@ -100,11 +100,33 @@ type creepCollector struct {
 	/** (unit name, team) → owner, as `attributeOwned` resolved it. Kept so the
 	 * hero-death stream reuses that audited join instead of deriving a second. */
 	ownedBy map[unitKey]int32
+	/** Item purchases from the same pass (SPEC-0042 §A). */
+	itemPurchases []ItemPurchase
 }
 
 func (c *creepCollector) register() {
 	c.parser.Callbacks.OnCMsgDOTACombatLogEntry(
 		func(m *dota.CMsgDOTACombatLogEntry) error {
+			// SPEC-0042 §A. Deliberately does NOT test `is_target_hero`: that
+			// flag is FALSE on every purchase entry even though the target IS
+			// the buying hero (measured on match 8934399513). Filtering on it
+			// would silently produce an empty stream — the same shape as the
+			// `is_attacker_hero` mistake that cost 76 hero-matches their
+			// summon last-hits, which is why the ban is a test and not a note.
+			if m.GetType() ==
+				dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_PURCHASE {
+				c.itemPurchases = append(c.itemPurchases, ItemPurchase{
+					// Times stay RAW here and are converted once the horn is
+					// known — see ItemPurchase.effectiveTicks.
+					// The ITEM is `value`, resolved through the same name table
+					// the unit names come from. See ItemPurchase.Item.
+					Item:           c.name(m.GetValue()),
+					buyerName:      c.name(m.GetTargetName()),
+					effectiveTicks: c.clock.effectiveTicks(),
+					rawTimestamp:   float64(m.GetTimestamp()),
+				})
+				return nil
+			}
 			if m.GetType() != dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH {
 				return nil
 			}

@@ -1,6 +1,6 @@
 # Spec: item purchases from the replay
 
-- **Status:** draft
+- **Status:** approved (2026-08-09) · §A implemented, §B–§D open
 - **Owner:** Oleksii
 - **Related:** SPEC-0037 (production replay parser), SPEC-0039 (the first
   parser-fed detector), SPEC-0040 / ADR-0017 (our corpus as a benchmark
@@ -197,6 +197,52 @@ our own, and the basis SPEC-0040 already established.
   the id→name source whose id space was shown to be STRATZ's, 6 of 6, on
   2026-08-09. Needed only to JOIN to vendor data; the replay itself needs no
   table.
+
+## Probe report — §A implemented, and what the clock cost (2026-08-09)
+
+Run on match 8934399513, whose replay was on disk from `probe:item-field`, so
+this cost **0 additional vendor calls**.
+
+**327 purchases emitted, 10 of 10 buyers resolved, 0 dropped.** The acceptance
+sequence holds exactly: Juggernaut's first six decode as slippers, circlet,
+quelling blade, tango, branches, branches.
+
+**The clock was wrong in the first implementation and the spec's own pre-horn
+requirement is what caught it.** `matchClock()` subtracts `m_flGameStartTime`,
+which the gamerules proxy does not publish until the horn — so an inline read
+during the strategy window subtracts **zero**, and the first run emitted **0
+pre-horn purchases** with the Juggernaut's slippers at clock **124** where
+STRATZ says −85. No existing stream could have exposed this: nothing dies
+before the horn, so the death streams never read the clock while it was unset.
+_[implemented as: the entry banks its paused-adjusted TICK COUNT and raw
+timestamp, and both times are computed at resolution with the final
+`startTime` — the same two-phase shape the buyer resolution already needed.
+`matchClock()` was split into `effectiveTicks()` + `clockFromTicks()` so the
+existing callers are unchanged.]_ After the fix: **22 pre-horn purchases,
+earliest clock −90**, and the Juggernaut reads −85, −85, −83, −80, −78, −77
+against STRATZ's −85, −84, −82, −79, −77, −76 — **agreement within 1 second on
+every one**, the residue being `floorDiv` truncating toward −∞ where the vendor
+appears to round.
+
+**327 against 210 is NARROWED, not settled — the criterion is not met.** The
+difference is two-way, which already rules out "the replay logs everything and
+STRATZ filters":
+
+- the replay has MORE components: `item_ward_dispenser` +30, `item_boots` +8,
+  `item_void_stone` +6, `item_broadsword` +5, `item_ogre_axe` +5,
+  `item_staff_of_wizardry` +5 …, 144 extra events in total;
+- STRATZ has MORE consumables: `item_tango` +7, `item_magic_stick` +4,
+  `item_branches` +3, `item_blood_grenade` +3, `item_ward_observer` +3,
+  `item_ward_sentry` +3 …
+
+Two named components of the gap, both measured: **`item_ward_dispenser` is a
+replay-only pseudo-item** — 30 entries across 5 heroes, while observer (23) and
+sentry (36) are logged separately in the same stream and STRATZ carries neither
+a dispenser nor those 30; and **26 entries are exact `(hero, item, clock)`
+duplicates**, so some double-logging is real. Together they are ~56 of the 117,
+and the remainder is unexplained. Recorded rather than rounded off, because
+until it is closed "how many times you bought X" means two different things
+depending on the source.
 
 ## Non-goals / future
 
