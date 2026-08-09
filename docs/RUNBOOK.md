@@ -719,6 +719,15 @@ Control встиг його оцінити й не заблокував посе
 видима заздалегідь: dry-run друкує `(N a retry)`, і саме ці N мають рядок
 `failed` у `replay_acquisition_attempts`.
 
+**Два запобіжники, і потрібні обидва.** Виключення `failed`-рядків з'явилось
+саме після цієї втрати — але сам скид тоді ще й **видаляв** ключ, тобто мав ту
+форму, від якої §1c відмовився ще 2026-08-06. Тепер крок 2 нижче
+**перейменовує** так само, як §1c: `failed`-фільтр не пускає в скид те, що не
+завантажиться, а перейменування робить будь-який скид відкотним одним запитом.
+Виключення захищає від відомої відмови, перейменування — від невідомої.
+`creepDeathsUnavailable` не перейменовують: він не несе даних, лише каже, що
+парсер відпрацював і потік не видав.
+
 ### Порядок
 
 ```bash
@@ -735,12 +744,16 @@ SELECT count(*) AS rows,
        count(*) FILTER (WHERE age >= interval '57 days') AS gone_forever
 FROM d;"
 
-# 2. СКИД — знімає ключі, ПОЗИЦІЇ ЛИШАЄ. Не DELETE: якщо придбання впаде,
-#    рядок усе ще має tier-3 позиції для dead-map / rotation / space.
+# 2. СКИД — ПЕРЕЙМЕНОВУЄ потік, позиції лишає. Форма та сама, що в §1c:
+#    дані лежать поруч під 'creepDeathsPrev' і повертаються одним запитом,
+#    тож зупинений прогін лишає корпус таким, яким був.
 #    Виключає прострочені І ті, що вже падали (регіон 2).
 docker compose exec -T postgres psql -U dotacoach -d dotacoach -c "
 UPDATE match_replay_derived r
 SET raw = (r.raw - 'creepDeaths' - 'creepDeathsUnavailable')
+          || CASE WHEN r.raw ? 'creepDeaths'
+                  THEN jsonb_build_object('creepDeathsPrev', r.raw->'creepDeaths')
+                  ELSE '{}'::jsonb END
 FROM matches m
 WHERE m.match_id = r.match_id
   AND now() - to_timestamp((m.raw->>'startDateTime')::bigint) < interval '57 days'
@@ -748,6 +761,12 @@ WHERE m.match_id = r.match_id
   AND NOT EXISTS (
     SELECT 1 FROM replay_acquisition_attempts a
     WHERE a.match_id = r.match_id AND a.status = 'failed');"
+
+# 2b. ВІДКІТ — якщо прогін зупинився або передумав. Без бекапу.
+docker compose exec -T postgres psql -U dotacoach -d dotacoach -c "
+UPDATE match_replay_derived
+SET raw = (raw - 'creepDeathsPrev') || jsonb_build_object('creepDeaths', raw->'creepDeathsPrev')
+WHERE raw ? 'creepDeathsPrev';"
 
 # 3. Придбання — ПО ОДНІЙ когорті, кожна ~70 хв
 pnpm replay:acquire -- --account 1088267496        # двічі, salt-черга

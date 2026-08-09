@@ -674,6 +674,62 @@ startable only once the answers are recorded in SPEC-0034 as
       the detector did not narrow. Measured after everything: `non-hero: 21`
       (14.1% of parsed reports), `lane-duel: 4`, coaching-rate **381/1606
       (23.7%) unchanged** — the new insight is an observation by design.
+- [x] **The 78 rows came back, and the replay clock turned out to be a CLIFF
+      rather than a slope (2026-08-09).** 0 vendor calls throughout.
+      **The recovery.** SPEC-0041's reset deleted rather than renamed
+      (`creepDeathsPrev` = 0 in the live DB, checked), so the streams were gone
+      from the rows — but `backups/dotacoach-2026-08-08T08-43-19.sql.gz` was
+      written before the reset and read as `rows=504 creepDeaths=504
+    unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
+      hero-death stream not yet existing. That last zero is what made the restore
+      provably lossless rather than merely probably: there was no newer stream for
+      a wholesale `raw` restore to clobber. `parser_version` and `fetched_at` were
+      identical on all 78, so restoring `raw` alone left no timestamp lying.
+      The guarded UPDATE from RUNBOOK §«Відкотити потоки кріпів із бекапу»
+      touched **exactly 78** rows. Corpus **558 of 558 complete** (was 480 of 558).
+      Of the 78, 63 carried a `failed` attempt (region 2, never downloadable) and
+      15 had simply never been re-reached — so ~15 were recoverable by
+      re-acquisition and 63 by nothing but this backup.
+      **Benchmarks: 2,280 → 2,712 duels**, all four pairs far above the 100
+      minimum (1004 / 586 / 362 / 760, against 868 / 582 / 314 / 516). That is
+      past the pre-loss high of 2,464, because the 45 later-parsed rows now join.
+      **coaching-rate 383/1615 (23.7%) — unchanged, and that is the honest
+      result**: the 78 were public-cohort matches, never the founder's account
+      (143/143 complete throughout), so the wave bought bracket coverage and
+      patch-resilience, not reach — the same thing SPEC-0040 bought.
+      **The clock, measured instead of assumed.** A uniform-arrival estimate said
+      ~37% of the corpus would remain in window a month out. Wrong, and the shape
+      is the point. Joining all 558 derived rows to their `startDateTime`:
+
+      | через   | у вікні | з них перепарсовних |
+          | ------- | ------: | ------------------: |
+          | сьогодні |     548 |             **485** |
+          | 28 днів |     433 |                 424 |
+          | 42 дні  |     381 |                 372 |
+          | 49 днів |      19 |              **19** |
+
+          **400 of 558 rows (72%) are 12.8–12.9 days old — a 2.4-hour slice**, which
+          is exactly how `publicIngest` samples, and they expire together around
+          **2026-09-22**. Only `account:1088267496` has a real spread (1.5–60.6 days,
+          148 in window). Caveat against ourselves: 57 is the GENEROUS end of the
+          window (`replayPlan.ts:23-35` — 200 at 1 and 14 days, 502 at 57), so the
+          cliff may arrive earlier than the arithmetic says.
+          **What that changes, and it is the finding rather than the recovery:** the
+          public bands are a **replaceable** sample. Nothing about them is the
+          founder's history — a fresh `corpus:ingest --public` plus an acquisition
+          draws a new one at any time, and a newer one is better patch-aligned. So the
+          parser is NOT on a deadline for bracket/benchmark data. It is on a deadline
+          only for `account:1088267496`, whose 148 in-window matches are irreplaceable
+          and decay continuously, and which is the only cohort that feeds his reports.
+          Banked rows never expire either way — what expires is the right to extract
+          anything NEW from a given match.
+          **Also fixed:** RUNBOOK §1d step 2 hard-deleted both keys while §1c renamed
+          them — two sections of one runbook prescribing opposite reset semantics, and
+          the deleting one is what cost the 78 rows. §1d now renames like §1c and
+          gained a step 2b rollback. Both safeguards are needed and they cover
+          different failures: the `failed`-exclusion added after the loss guards the
+          KNOWN refusal, the rename guards the unknown one.
+
 - [ ] **▶ RESUME HERE — item purchases PASSED the banality gate, and the
       comparison axis is the open half (2026-08-08).** `pnpm probe:item-decisions`,
       0 vendor calls, 2,436 matches, 14,408 covered player-slots, 510,097 events.
