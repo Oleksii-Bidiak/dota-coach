@@ -147,7 +147,7 @@ export async function acquireReplays(
         // took the summary with it — the very outcome the rate-limit branch
         // below exists to prevent, for the same reason. Recorded against the
         // match, exactly like a parse failure, so the next run retries it.
-        if (isMatchScopedFailure(error)) {
+        if (isMatchScopedFailure(error) || isVendorErrorOnOneMatch(error)) {
           const message =
             error instanceof Error ? error.message : String(error);
           await deps.replays.markAttempt(matchId, "failed", message);
@@ -162,6 +162,30 @@ export async function acquireReplays(
     }
   }
   return summary;
+}
+
+/**
+ * A vendor HTTP error while looking up ONE match's salt belongs to that MATCH.
+ *
+ * The third instance of a shape this loop has now been bitten by three times.
+ * SPEC-0040 fixed the first two — a CDN connect timeout and an unexpected HTTP
+ * status — but only on the DOWNLOAD, and `isMatchScopedFailure` classifies by
+ * our own error types plus a transport `cause.code`. A `DotaClientError` from
+ * `fetchReplayFacts` has neither, so it walked straight out of the loop: on
+ * 2026-08-09 OpenDota answered **HTTP 521** on the first salt call of a
+ * 637-match run and killed the whole thing before a single row landed.
+ *
+ * `RATE_LIMITED` is deliberately NOT here. It is a statement about the RUN
+ * rather than about one match — continuing would hammer an API that has just
+ * asked us to stop — and `stopReplayRun` below already turns it into a clean
+ * early stop that keeps the summary. Widening this to every `DotaClientError`
+ * would silently convert that stop into 600 more requests.
+ */
+function isVendorErrorOnOneMatch(error: unknown): boolean {
+  return (
+    error instanceof DotaClientError &&
+    (error.code === "VENDOR_ERROR" || error.code === "NOT_FOUND")
+  );
 }
 
 /**

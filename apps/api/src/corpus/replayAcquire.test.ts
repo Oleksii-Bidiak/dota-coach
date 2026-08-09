@@ -434,6 +434,62 @@ describe("a transport failure is the match's problem, not the run's", () => {
   });
 });
 
+describe("a vendor error on the SALT lookup is the match's problem", () => {
+  it("records an OpenDota outage against the match and keeps going", async () => {
+    // Measured 2026-08-09: OpenDota answered HTTP 521 on the first salt call
+    // of a 637-match run and killed it before one row landed. The download
+    // path had been hardened twice by SPEC-0040; this call never was, because
+    // a DotaClientError carries neither of our error types nor a transport
+    // `cause.code`.
+    const store = createMemoryReplayStore([candidate(1), candidate(2)]);
+    let seen = 0;
+    const { deps } = makeDeps(store, {
+      facts: () => {
+        seen += 1;
+        if (seen === 1) {
+          throw new DotaClientError(
+            "VENDOR_ERROR",
+            "OpenDota responded with HTTP 521",
+          );
+        }
+        return SALTED;
+      },
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.failed).toBe(1);
+    expect(summary.parsed).toBe(1);
+    expect(summary.stoppedEarly).toBeUndefined();
+    // Retryable, not expired: the outage says nothing about the replay. Which
+    // of the two got it is not asserted — the planner orders by age, and this
+    // test is about the classification rather than the order.
+    expect(store.attempts.size).toBe(1);
+  });
+
+  it("still STOPS on a rate limit, which is about the run and not a match", async () => {
+    // The line the widening must not cross. If `isVendorErrorOnOneMatch` ever
+    // grows to cover every DotaClientError, this run would keep going and
+    // hammer an API that just asked us to stop — so the guard is pinned from
+    // both sides.
+    const store = createMemoryReplayStore([candidate(1), candidate(2)]);
+    const { deps } = makeDeps(store, {
+      facts: () => {
+        throw new DotaClientError(
+          "RATE_LIMITED",
+          "OpenDota rate limit reached",
+        );
+      },
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.stoppedEarly).toBe("rate-limit");
+    expect(summary.failed).toBe(0);
+    expect(store.attempts.has(1)).toBe(false);
+  });
+});
+
 describe("an unexpected CDN status is also the match's problem", () => {
   it("records a 403 and keeps going", async () => {
     const store = createMemoryReplayStore([candidate(1), candidate(2)]);
