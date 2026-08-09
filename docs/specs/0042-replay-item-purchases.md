@@ -1,6 +1,6 @@
 # Spec: item purchases from the replay
 
-- **Status:** approved (2026-08-09) · §A + §B + §D done, §C open
+- **Status:** implemented (2026-08-09) — §A §B §C §D all done
 - **Owner:** Oleksii
 - **Related:** SPEC-0037 (production replay parser), SPEC-0039 (the first
   parser-fed detector), SPEC-0040 / ADR-0017 (our corpus as a benchmark
@@ -141,6 +141,27 @@ Two things the draw must record, both measured facts rather than fears:
 region 2 answers 403/418 forever and is ~17.5% of a public sample
 (SPEC-0040), and the current public rows all expire together around
 2026-09-22 (measured 2026-08-09), so a redraw is routine rather than a rescue.
+
+**§C report — done 2026-08-09.** `corpus:ingest --public --count 520` fetched
+**516** matches for 520 STRATZ calls (4 skipped — the vendor had not parsed them
+yet), roughly doubling the four bands. Acquisition then ran **twice**, as the
+RUNBOOK requires, because OpenDota's salt queue takes 2–5 minutes and the first
+pass leaves ~40% of a band waiting on it — that is cadence, not failure, and
+the second pass closed `no-salt` to **0**.
+
+The frame, per band: **116 / 107 / 106 / 97 matches carrying purchases —
+426 in all, 207,838 purchase events**, balanced enough that no band is the
+weak one. What still fails is the 274 region-2 rows, exactly as SPEC-0040
+measured; each pass spends ~2 calls on them and always will.
+
+**The side effect is larger than the feature.** The corpus grew by 339 parsed
+matches, so the SPEC-0040 duel benchmarks were rebuilt on it: **2,712 → 4,977
+core duels** over 982 matches, all four pairs far above the 100-duel minimum
+(1618 / 1113 / 852 / 1394). A detector nobody wrote got a near-doubled sample.
+
+**The floor metric did not move — 383/1615 (23.7%) — and must not have.** This
+spec ships no detector by design, and the public bands are not the founder's
+reports. A moved number here would have meant something leaked.
 
 ### §D The two measurements that gate everything after
 
