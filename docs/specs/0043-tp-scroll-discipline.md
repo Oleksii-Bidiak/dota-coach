@@ -1,9 +1,10 @@
 # Spec: TP-scroll discipline — the first item detector
 
-- **Status:** draft (2026-08-09) — probe pre-registered; §B's bars freeze only
-  when the probe report lands at the top of this file. The founder's three
-  constraints from the SPEC-0042 walkthrough are discharged in §A, and his four
-  in-chat decisions of 2026-08-09 are recorded inline where they bind.
+- **Status:** probe run, §B frozen (2026-08-09, founder in-chat) — awaiting
+  the implementation wave (§D). The founder's three constraints from the
+  SPEC-0042 walkthrough are discharged in §A; his in-chat decisions of
+  2026-08-09 — four at drafting, the trigger form after the probe — are
+  recorded inline where they bind.
 - **Owner:** Oleksii
 - **Related:** SPEC-0042 (the purchase stream; §D's cross-source rules),
   SPEC-0039 (the finder→detector→wiring shape and the digit-rule failure story),
@@ -13,11 +14,91 @@
   `docs/SKILL-CATALOG.md` §2 «TP/smoke discipline», the «THREE CONSTRAINTS ON
   THE ITEM DETECTOR SPEC» entry in `docs/BACKLOG.md`
 
-## Probe report — (lands here before §B freezes)
+## Probe report — run 2026-08-09 (`pnpm probe:item-discipline`, 0 vendor calls)
 
-_Not yet run. `pnpm probe:item-discipline` (§Probe below) writes its report into
-this section, the SPEC-0039 way: the numbers come first, the contract freezes
-after them. Until then every bar in §B is a named placeholder, not a value._
+**Frame:** 427 matches carry the purchase stream (the §C draw plus the one
+re-parsed account match; 557 banked rows predate the stream), every one with a
+resolved bracket. 4,270 roster slots → **4,185 in the role×pair frame**; 85
+(2.0%) had neither `laneRole` nor `role` and were excluded, never defaulted —
+far fewer than the ~10.5% the §C estimate assumed, so every cell came out
+thicker than planned. Method control: r(net worth, GPM) = 0.872,
+r(last hits, GPM) = 0.821 — the join detects known correlations.
+`item_tpscroll` exists in the frame: 8,355 events, 5 of them pre-horn.
+
+**Three findings overturned the plan, and §B froze only after them.**
+
+**1. The registered percentile bar died on the zero mass.** Zero-buyers are
+19.5–44.1% of a cell, so the p10 bar is 0 in ALL eight cells and the p25 bar
+is 0 in six — "at or below the bar" IS the zero share, firing on 19.5–44.1%
+(pooled 28.4%). The amendment swept the discrete alternative — **zero TPs
+bought across a whole ≥ 30:00 game**:
+
+| pair            | role    | n (≥30:00) | zero share |
+| --------------- | ------- | ---------: | ---------: |
+| Herald+Guardian | core    |        561 |      32.1% |
+| Herald+Guardian | support |        374 |      42.5% |
+| Crusader+Archon | core    |        630 |      27.1% |
+| Crusader+Archon | support |        420 |      31.0% |
+| Legend+Ancient  | core    |        606 |      19.6% |
+| Legend+Ancient  | support |        404 |      27.5% |
+| Divine+Immortal | core    |        462 |      16.7% |
+| Divine+Immortal | support |        308 |      23.7% |
+
+_[founder 2026-08-09, in-chat, after these numbers: the frozen trigger is the
+discrete form WITH a commonness cap — a cell exists only where zero-buying is
+MINORITY behaviour (zero share ≤ 25%). Today that admits Legend+Ancient cores,
+Divine+Immortal cores and Divine+Immortal supports: **269 of 1,376 admitted
+long-game slots, 19.5% pooled fire rate**, and the probe prints that line
+verbatim. In Herald the detector is deliberately silent: there the absence is
+the norm, and the standing copy would refute itself («42.5% твого пулу теж не
+купили жодного»). Rejected, with their rates: the p10 bar (19.5–44.1%,
+degenerate at 0), the p25 bar (25.0–44.1%), the uncapped zero trigger (27.1%
+pooled).]_
+
+**2. The §D "duplicates" were honest double-buys, not double-logging.** At the
+clock key: TP 819 of 8,355 (9.80%), all items 16,911 of 208,165 (8.12%). At
+the exact float `timeSeconds`: **3 (0.04%)** and 307 (0.15%). A second-coarse
+dedup would have wrongly deleted about one TP purchase in ten. Frozen for
+finder AND generator: **one purchase per (hero, item, exact `timeSeconds`)** —
+it drops what cannot be two clicks and keeps a same-second double-buy.
+(SPEC-0042 §D's 26 duplicates were measured at the clock key.)
+
+**3. The band spread is MONOTONE — the opposite of the duel result.** Core
+per-30 medians 0.86 / 1.24 / 1.55 / 1.66 across the four pairs; supports
+0.65 / 0.81 / 0.95 / 1.03. Higher pools buy more TPs. As factor 10
+pre-registered: a finding for the report, never a licence to change the copy
+rules — the copy still claims a pool standing, not a rank standard.
+
+**The rest, factor by factor.**
+
+- **3+4 (banality, normalization):** the per-30 rate wins the sweep
+  (|r(duration)| = 0.014 against 0.246 raw and 0.026 by-30:00); on it
+  r(GPM) = 0.267 and **r(deaths) = −0.354 — below the 0.5 abort bar, and the
+  SIGN is opposite the registered risk**: few TPs travels with MORE deaths,
+  not fewer, so the finding does not restate "you died little" (per-role:
+  cores −0.324, supports −0.353). WHY it is negative is not asserted — a
+  TP-economy mediation is plausible and unverified (ADR-0015), which is one
+  more reason the copy says «купив», never «використав».
+- **6 (upper edge):** 0 TP events beyond `durationSeconds` (45 of 208,165
+  all-item events, 0.02%) — the `[0, durationSeconds]` window costs nothing.
+- **8 (banked for the key-item spec):** **95.9%** (25,358 of 26,430) of
+  final-inventory items have a same-name purchase entry for the same hero.
+  The misses name their own classes: the Roshan-drop family (`item_famango`
+  199, `item_aegis` 46, `item_roshans_banner` 45, `item_great_famango` 44,
+  `item_gem` 20) and — the §D strategy-window hole seen from a third,
+  independent angle — the classic starting items, bought pre-horn where the
+  log is missing for 7 of 10 players and still in the bag at the end:
+  `item_quelling_blade` 131, `item_branches` 112, `item_magic_stick` 108,
+  `item_circlet` 38, `item_wind_lace` 33, `item_tango` 12. Recipe signature:
+  **41.4%** of 51,909 recipe-carrying entries are preceded (≤ same clock) by
+  their recipe entry — the assembled-entry semantics stay OPEN, which is what
+  the factor was registered to establish for the future spec. _[the first run
+  printed 32.0%: an index-into-sorted-array check was dropping same-clock
+  recipes on sort-tie order — caught by `code-reviewer`, recomputed with an
+  explicit clock comparison.]_
+- **9 (smokes, recorded):** zero-buyers run 21.8% (Divine+Immortal supports)
+  to 93.4% (Herald+Guardian cores); the median support in the two upper pairs
+  buys 1–2 a game, cores ~0. Recorded, not shipped.
 
 ## Problem / why
 
@@ -161,15 +242,23 @@ file before §B's bars freeze. The factors, numbered and closed:
 4. **Normalization sweep:** raw post-horn count vs per-30-minute rate vs
    count-by-30:00 (games ≥ 30:00 only) — chosen by lowest duration confound,
    with r against duration printed for each candidate; the choice lands in
-   finder AND generator identically.
+   finder AND generator identically. _[run outcome: the per-30 rate wins and
+   becomes the TABLE's context language (`ratePer30P50`, factor 10); the
+   trigger itself froze on the discrete zero form — see the report.]_
 5. **Duplicate rate:** exact `(hero, item_tpscroll, clock)` duplicates across
    the frame (the §D 26-duplicates fact, measured at scale) → the dedup rule,
-   applied symmetrically on both sides.
+   applied symmetrically on both sides. _[amended at the run, same commit:
+   measured at BOTH granularities — the second-coarse clock cannot tell a
+   double-log from two honest same-second buys; the exact float `timeSeconds`
+   can, and the rule landed there.]_
 6. **Post-game share:** purchases with `clockSeconds > durationSeconds`, so the
    window's upper edge is a measured choice.
 7. **Trigger sweep:** fire rate at the p10 bar vs the p25 bar, per role, over
    the frame — both printed; the spec quotes the chosen AND the rejected bar
-   with their rates (the `MIN_DARK_SECONDS` standard).
+   with their rates (the `MIN_DARK_SECONDS` standard). _[amended at the run,
+   same commit: the sweep also measures the discrete alternative — zero TPs
+   across a ≥ 30:00 game, per cell, plus the commonness-capped pool — because
+   both registered bars collapsed onto the zero mass.]_
 8. **Assembled-entry semantics** (banked now for the FUTURE key-item spec,
    while the frame is fresh): per match, final inventories from the cached
    vendor payload (`item0Id..item5Id`, backpack) joined to Valve names through
@@ -191,25 +280,36 @@ file before §B's bars freeze. The factors, numbered and closed:
 
 ### §B The finding
 
-- **Metric:** count of `item === "item_tpscroll"` purchases by the viewer's
-  hero with `clockSeconds` in `[0, upper]` (upper edge from factor 6), deduped
-  per factor 5, normalized per factor 4 — one rule, shipped identically in the
+- **Metric (frozen):** deduped count of `item === "item_tpscroll"` purchases
+  by the viewer's hero — one purchase per (hero, item, exact `timeSeconds`),
+  the factor-5 rule — with `clockSeconds` in `[0, durationSeconds]` (factor 6
+  measured zero TP events beyond it). One rule, shipped identically in the
   finder and the benchmark generator.
 - **Population:** role-gated, core vs support, through the one lane/role seam
   (`isLaneCore`) — the same rule on the detector side and the table side, so
   the population cannot drift the way a re-implementation would.
-- **Trigger:** metric at or below the player's bracket-pair bar (p10 or p25,
-  frozen by factor 7 with both fire rates quoted here). **Deficit side only** —
-  no strength case (buying many TPs is not a virtue this data can defend) and
-  no `focus` (no next-match metric source exists: parse coverage is not
-  guaranteed on any future match).
+- **Trigger (frozen 2026-08-09, founder in-chat, after the probe):** fires iff
+  the game ran ≥ `TP_MIN_GAME_SECONDS` (1800 s — the by-30:00 gate; 3,765 of
+  4,185 frame slots qualify), the metric is **exactly 0**, and the viewer's
+  role×pair cell is present in `ITEM_BENCHMARKS` — where a cell is admitted
+  only at `sampleSize ≥ ITEM_MIN_SAMPLE` AND
+  `zeroShare ≤ TP_ZERO_COMMONNESS_CAP` (0.25): the finding exists only where
+  not buying is minority behaviour. Measured on the frame: admitted cells
+  Legend+Ancient core (fires 19.6%), Divine+Immortal core (16.7%) and
+  Divine+Immortal support (23.7%) — **pooled 19.5%, 269 of 1,376**. Rejected,
+  with their rates: the p10 bar (19.5–44.1%, degenerate at 0), the p25 bar
+  (25.0–44.1%), the uncapped zero trigger (27.1% pooled, self-refuting copy at
+  Herald). **Deficit side only** — no strength case (buying many TPs is not a
+  virtue this data can defend) and no `focus` (no next-match metric source
+  exists: parse coverage is not guaranteed on any future match).
 - **Insight:** id `items.tp-discipline`, `kind: "observation"`,
-  `severity: "minor"`, `phase: "macro"`. Evidence carries the count, the match
-  length, the pool label, the sample size, and quartile language for the
-  standing («з чотирьох таких гравців у цьому пулі троє купили більше») —
-  **never "percentile", never "at your rank"** (the SPEC-0040 copy rules and
-  their reasons). As an observation it carries no lesson and its copy must
-  clear `OBSERVATION_ADVICE_BLACKLIST` in both locales.
+  `severity: "minor"`, `phase: "macro"`. Evidence carries the zero, the game
+  length, the pool label, the cell's zero share as the standing («без жодного
+  телепорту в цьому пулі грає лише кожен шостий») and its sample size; the
+  pool's per-30 median (`ratePer30P50`) may add context — every clause carries
+  a number. **Never "percentile", never "at your rank"** (the SPEC-0040 copy
+  rules and their reasons). As an observation it carries no lesson and its
+  copy must clear `OBSERVATION_ADVICE_BLACKLIST` in both locales.
 - **Patch resilience (ADR-0014):** the metric is a comparison against the same
   patch's pool on both sides. If Valve changes TP economics (a free scroll on
   spawn, a cost change), both sides move together and no constant here needs
@@ -226,8 +326,12 @@ file before §B's bars freeze. The factors, numbered and closed:
 ### §C The benchmark table
 
 - **Interface (hand-written):** `packages/core/src/domain/itemBenchmark.ts` —
-  `ConsumableQuartiles { p10; p25; p50; p75; sampleSize }`, `ItemBenchmark`
-  with `tpPostHorn: { core?; support? }`.
+  `TpZeroCell { sampleSize; zeroShare; ratePer30P50 }` (long-game slots, the
+  share of them that bought no TP, and the pool's per-30 median for copy
+  context), `ItemBenchmark` with `tpZero: { core?; support? }`.
+  _[was `ConsumableQuartiles` until the probe: a quartile table over a
+  zero-heavy integer distribution stores bars that are all 0 — see the
+  report.]_
 - **Table (generated):** `packages/core/src/domain/itemBenchmarkTable.ts` —
   `ITEM_BENCHMARKS: ReadonlyMap<Bracket, ItemBenchmark>` keyed by
   `bracketPairKey`, header stamped with the build date and frame description,
@@ -235,17 +339,24 @@ file before §B's bars freeze. The factors, numbered and closed:
 - **Generator:** `apps/api/src/scripts/itemBenchmarks.ts` = `pnpm
 item:benchmarks [-- --write]`. Deterministic; groups by the **match's own
   bracket, never the cohort label** (the SPEC-0040 rule); prints per-pair
-  counts and every omitted cell with its reason; without `--write` it diffs
-  computed vs shipped and prints the drift.
-- **Sample floor:** `ITEM_MIN_SAMPLE = 100` (named export beside the finder's
-  constants). A role×pair cell below it is **ABSENT, never zeros**.
+  counts and every omitted cell with WHICH reason (thin, or zero-buying too
+  common); without `--write` it diffs computed vs shipped and prints the
+  drift.
+- **Sample floor and the commonness cap:** `ITEM_MIN_SAMPLE = 100` and
+  `TP_ZERO_COMMONNESS_CAP = 0.25` (named exports beside the finder's
+  constants, each with the measured rates in its comment). A role×pair cell
+  failing either is **ABSENT, never zeros** — thin means "cannot answer";
+  too-common means "the absence is the pool's norm and saying it teaches
+  nothing".
 - **The viability arithmetic** (estimates; probe factor 2 replaces them with
   measured cells): 426 matches → 4,260 player-slots; ~89.5% resolve a coarse
   role (SPEC-0040's fill measurement) → cores ≈ 623/574/569/521 and supports ≈
   415/383/379/347 per pair. All eight cells clear 100, worst 347; the p10 tail
   rests on 35–62 samples — thicker than the duel table's accepted p05.
   Zero-buyers of the role are IN the denominator (a support who bought no TP
-  is the distribution's left edge, not missing data).
+  is the distribution's left edge, not missing data). _[measured 2026-08-09:
+  role resolves on 98.0% of slots, the cells came out 371–678 — all eight
+  above the floor; the probe report above is the record.]_
 - **Not zero-sum, and the spec says so:** unlike the duel gap (whose mean is 0
   by construction), a TP count's median is a real reference — the duel table's
   zero-sum caveat inverts here.
@@ -295,13 +406,15 @@ consumer that lies if forgotten.
 ## Acceptance criteria (testable)
 
 - [ ] Given a derived row carrying `itemPurchases` and a player of a resolved
-      role whose post-horn TP metric sits at or below their pair's bar, when
-      the report is composed, then exactly one `items.tp-discipline` insight
-      fires: `kind: "observation"`, `severity: "minor"`, no `lesson`, no
-      `focus`; evidence carries the count, the pool label, the sample size and
-      quartile-language standing.
-- [ ] Given the same player above the bar, when the report is composed, then
-      nothing is emitted.
+      role in an admitted cell, whose game ran ≥ 30:00 and whose deduped TP
+      count is exactly 0, when the report is composed, then exactly one
+      `items.tp-discipline` insight fires: `kind: "observation"`,
+      `severity: "minor"`, no `lesson`, no `focus`; evidence carries the zero,
+      the game length, the pool label, the cell's zero share and its sample
+      size.
+- [ ] Given the same player with ≥1 deduped TP purchase, or a game under
+      30:00, or a cell absent from the table (thin or too common), when the
+      report is composed, then nothing is emitted.
 - [ ] Given a bracket pair absent from `ITEM_BENCHMARKS`, when the detector
       runs, then nothing is emitted — pinned by a test proving no fallback
       constant exists on this path.
@@ -319,10 +432,12 @@ consumer that lies if forgotten.
       and contains neither "percentile" nor any "at your rank" phrasing.
 - [ ] `pnpm item:benchmarks` run twice produces byte-identical output; omitted
       cells are printed with reasons; every shipped cell carries `sampleSize`.
-- [ ] `pnpm probe:item-discipline` reproduces the fire rate this spec states,
-      and the spec quotes the chosen and rejected bars with both rates.
-- [ ] The probe's factor-3 abort criterion is evaluated and its verdict stated
-      in the probe report before any detector code lands.
+- [x] `pnpm probe:item-discipline` reproduces the fire rate this spec states
+      (the capped-pool line: 3 of 8 cells, 19.5% of 1,376), and the spec
+      quotes the chosen and rejected bars with both rates.
+- [x] The probe's factor-3 abort criterion is evaluated and its verdict stated
+      in the probe report before any detector code lands (|r(deaths)| = 0.354,
+      below the 0.5 bar — and the sign is opposite the registered risk).
 - [ ] `pnpm report:candidates` is re-run and the coaching-rate delta stated —
       **expected 0 twice over** (an observation never counts, and the
       founder's cohort carries the stream on at most one row today), with the

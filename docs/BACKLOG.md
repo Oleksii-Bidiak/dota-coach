@@ -105,7 +105,8 @@ pass.
       must state how it knows the intent, or downgrade to an observation and say
       so.
       **DISCHARGED INTO SPEC-0043 §A (draft, 2026-08-09) — all three, in
-      writing, plus four in-chat founder decisions taken the same day:**
+      writing, plus four in-chat founder decisions taken the same day, and a
+      fifth after the probe:**
       ① the v1 finding (TP-scroll discipline) ships as a plain
       `kind: "observation"` — the honest (c) downgrade, named in the spec, no
       conditional coaching branch; ② starting items stay **BLOCKED from any
@@ -118,7 +119,15 @@ pass.
       when the first batch is authored it comes back to this queue for review,
       batch-2 cadence; ④ benchmark regeneration is a RUNBOOK duty (both
       tables, duel + item, rebuilt in one commit after every acquisition
-      wave), not a CI gate.
+      wave), not a CI gate. **⑤ (same day, after the probe): the §B trigger
+      froze on «zero TPs in a ≥ 30:00 game» with a commonness cap of 25%** —
+      the percentile bars the spec had planned collapsed onto the zero mass
+      and were rejected with their measured rates.
+- [ ] **Walkthrough queue: SPEC-0043 probe** (`docs/QUIZZES.md`, 4 questions —
+      float-time dedup, the death of the percentile bar, the negative
+      r(deaths) sign and why the copy still says «купив», factor 8's
+      legality under the §D count ban). Queued 2026-08-09; not blocking; the
+      block grows when the implementation wave closes.
 - [ ] **DECISION — does the parser get another extraction, and which?
       Priced 2026-08-09, and the price is lower than the track assumed.**
       The question used to be framed as «spend the LAST re-parse», because every
@@ -935,8 +944,23 @@ unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
       which is a true and unsellable sentence. It is an addition to a bracket
       comparison, exactly as ADR-0017 said — not a replacement for one. The
       bracket half needs the parser (see the entry above).
-- [ ] **▶ RESUME HERE — implement SPEC-0043 (the spec is DRAFTED 2026-08-09;
-      the probe runs FIRST and §B's bars freeze only on its report).**
+- [ ] **▶ RESUME HERE — implement SPEC-0043 §D (the probe RAN and §B FROZE
+      2026-08-09, founder in-chat; what remains is the mechanical wave).**
+      **Probe outcome, so no session re-derives it:** the registered
+      percentile bar died on the zero mass (p10 = 0 in all eight cells,
+      zero-buyers 19.5–44.1%); the founder froze the discrete trigger — zero
+      TPs across a ≥ 30:00 game, in cells where zero-buying is minority
+      behaviour (`TP_ZERO_COMMONNESS_CAP = 0.25`): 3 of 8 cells admitted
+      today, pooled fire 19.5% (269 of 1,376). Dedup froze on exact
+      `timeSeconds` — the clock-key «dupes» were 9.8% of TP events and almost
+      entirely honest same-second double-buys (0.04% at the float key). Band
+      spread is MONOTONE (core per-30 medians 0.86→1.66) — the opposite of
+      the duel. The §C table shape changed with the trigger:
+      `TpZeroCell {sampleSize; zeroShare; ratePer30P50}`, not quartiles.
+      Factor 8 banked 95.9% inventory↔stream presence for the future
+      key-item spec; the misses name Roshan drops and the §D strategy-window
+      hole from a third independent angle. Quiz queued (`docs/QUIZZES.md`,
+      4 questions, awaiting walkthrough — will grow when the wave closes).
       `docs/specs/0043-tp-scroll-discipline.md`: one finding
       (`items.tp-discipline`, observation by design), a replay-only benchmark
       table over the §C frame, a 10-factor pre-registered probe
