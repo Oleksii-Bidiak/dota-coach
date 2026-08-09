@@ -47,7 +47,8 @@
     "probe:item-decisions": "tsx src/scripts/itemDecisionProbe.ts",
     "mechanics:snapshot": "tsx src/scripts/mechanicsSnapshot.ts",
     "mechanics:volatility": "tsx src/scripts/mechanicsVolatility.ts",
-    "probe:item-field": "tsx src/scripts/itemPurchaseFieldProbe.ts"
+    "probe:item-field": "tsx src/scripts/itemPurchaseFieldProbe.ts",
+    "probe:item-history": "tsx src/scripts/itemHistoryProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",
