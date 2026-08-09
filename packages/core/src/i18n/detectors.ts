@@ -131,6 +131,24 @@ export interface DetectorMessages {
     }[],
   ) => string;
 
+  /**
+   * SPEC-0043. An observation about an ABSENCE: the copy quotes the pool's
+   * standing («одна така гра з N») with its sample size, never "percentile"
+   * and never "at your rank" (the SPEC-0040 rules). It says «купив», never
+   * «використав» or «тебе не було» — purchases are all the stream knows, and
+   * the probe's negative r(deaths) stays unexplained by design (ADR-0015).
+   */
+  tpZeroTitle: string;
+  tpZeroEvidence: (
+    minutes: number,
+    poolLabel: string,
+    role: "core" | "support",
+    oneInN: number,
+    zeroSharePct: string,
+    sampleSize: number,
+    per30Median: string,
+  ) => string;
+
   /** `stood` of `located` — the mechanism, never a share of the raw count:
    * an event we could not place is unknown, not "you were away". */
   laneDuelWhy: (stood: number, located: number) => string;
@@ -418,6 +436,20 @@ const en: DetectorMessages = {
         return `${d.clock} — ${what}.`;
       })
       .join(" "),
+  tpZeroTitle: "A full game with no TP scrolls bought",
+  tpZeroEvidence: (
+    minutes,
+    poolLabel,
+    role,
+    oneInN,
+    zeroSharePct,
+    sampleSize,
+    per30Median,
+  ) =>
+    `${minutes} minutes, zero TP scrolls bought. Among ${poolLabel} ` +
+    `${role === "core" ? "cores" : "supports"} only one game in ${oneInN} ` +
+    `this long ends that way (${zeroSharePct}% of ${sampleSize}); the pool's ` +
+    `median is ${per30Median} TPs per 30 minutes.`,
   laneDuelBracket: (pairLabel, sampleSize, deepest) =>
     deepest
       ? `Out of twenty lanes like this among ${pairLabel} players, you came out ` +
@@ -673,9 +705,7 @@ const uk: DetectorMessages = {
     `${mine} тобі, ${theirs} — ${hero}. ` +
     `Із ${denyChances} своїх, що їх убив герой, ти заденаїв ${denies}.`,
   nonHeroDeathTitle: (count) =>
-    count === 1
-      ? "Тебе вбив не герой"
-      : `Тебе ${count} рази вбив не герой`,
+    count === 1 ? "Тебе вбив не герой" : `Тебе ${count} рази вбив не герой`,
   nonHeroDeathEvidence: (deaths) =>
     deaths
       .map((d) => {
@@ -688,6 +718,20 @@ const uk: DetectorMessages = {
         return `${d.clock} — ${what}.`;
       })
       .join(" "),
+  tpZeroTitle: "Ціла гра без жодного купленого телепорту",
+  tpZeroEvidence: (
+    minutes,
+    poolLabel,
+    role,
+    oneInN,
+    zeroSharePct,
+    sampleSize,
+    per30Median,
+  ) =>
+    `${minutes} хвилин — і жодного купленого TP. У ` +
+    `${role === "core" ? "корів" : "саппортів"} пулу ${poolLabel} так ` +
+    `закінчується лише одна така гра з ${oneInN} (${zeroSharePct}% із ` +
+    `${sampleSize}); медіана пулу — ${per30Median} TP за 30 хвилин.`,
   laneDuelBracket: (pairLabel, sampleSize, deepest) =>
     deepest
       ? `З двадцяти таких ліній у гравців ${pairLabel} ти відіграв гірше за ` +

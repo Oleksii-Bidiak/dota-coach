@@ -18,6 +18,7 @@ import {
 import type { DeadMapDeath } from "./deadMapDeath";
 import type { LaneCreepDuel } from "./laneCreepDuel";
 import type { NonHeroDeath } from "./nonHeroDeaths";
+import type { TpZeroFinding } from "./tpDiscipline";
 import { formatMatchClock, phaseOf } from "./phases";
 import {
   ROTATION_DWELL_MIN_SECONDS,
@@ -159,6 +160,15 @@ export interface DetectorContext {
    * which has the stream, not by the detector, which does not.
    */
   nonHeroDeaths?: NonHeroDeath[];
+  /**
+   * TP-scroll discipline (SPEC-0043): present ONLY when it fired. Every
+   * silence — no purchase stream, unresolved coarse role, a game under
+   * 30:00, any TP bought, or the role×pair cell absent from the generated
+   * table (thin, or zero-buying too common there) — is one `undefined`,
+   * resolved by the analyzer. The cell inside carries the standing the copy
+   * quotes; no fallback constant exists on this path.
+   */
+  tpDiscipline?: TpZeroFinding;
 }
 
 /**
@@ -1389,6 +1399,49 @@ export const nonHeroDeath: Detector = (_player, ctx) => {
   };
 };
 
+export const TP_DISCIPLINE_INSIGHT_ID = "items.tp-discipline";
+
+/**
+ * SPEC-0043 — the first item detector, and an OBSERVATION by design: no
+ * intent source for purchases exists (§A.4), so the finding states the fact
+ * with the pool's standing and prescribes nothing. Copy rules it must keep:
+ * never "percentile", never "at your rank" (SPEC-0040); and «купив», never
+ * «використав» — purchases are all the stream knows, and the probe's
+ * negative r(deaths) is deliberately unexplained (ADR-0015 keeps unverified
+ * mechanics out of copy). Timestamps are empty because an absence has no
+ * clock to point at; the evidence carries the game length instead.
+ */
+export const tpDiscipline: Detector = (_player, ctx) => {
+  const finding = ctx.tpDiscipline;
+  if (finding === undefined) return undefined;
+  const r = refRenderer("detector", ctx.locale ?? "en");
+  // «один із N» — the reciprocal the copy quotes; the cap (≤ 0.25) keeps it
+  // at 4 or more, so the standing can never degenerate into «one in two».
+  const oneInN = Math.round(1 / finding.cell.zeroShare);
+  return {
+    insight: insightWith(
+      {
+        id: TP_DISCIPLINE_INSIGHT_ID,
+        phase: "macro",
+        severity: "minor",
+        kind: "observation",
+        timestamps: [],
+      },
+      r("tpZeroTitle"),
+      r(
+        "tpZeroEvidence",
+        Math.round(finding.durationSeconds / 60),
+        bracketPairLabel(finding.bracketPair),
+        finding.role,
+        oneInN,
+        (100 * finding.cell.zeroShare).toFixed(1),
+        finding.cell.sampleSize,
+        finding.cell.ratePer30P50.toFixed(1),
+      ),
+    ),
+  };
+};
+
 export const DETECTORS: readonly Detector[] = [
   // First on purpose (founder decision 2026-08-01): order only matters when
   // the strength budget trims, and the positional strength must survive the
@@ -1409,6 +1462,9 @@ export const DETECTORS: readonly Detector[] = [
   killParticipation,
   supportVision,
   visionGap,
+  // Late on purpose (SPEC-0043): a minor observation about an absence must
+  // not displace a strength or an assertive finding when the report trims.
+  tpDiscipline,
   impHeadline,
   // Last, though the ordering is not what protects the report — see
   // CONTEXT_INSIGHT_IDS and `selectInsights`.

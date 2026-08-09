@@ -253,6 +253,13 @@ export interface ParsedReplay {
    * mostly past the 57-day window — an absence no re-parse can fill.
    */
   heroDeaths?: readonly DerivedHeroDeath[];
+  /**
+   * Item purchases (SPEC-0042/0043), mirroring `heroDeaths`: absent on rows
+   * banked before the stream existed, and absence must stay distinct from
+   * "the parser looked and nobody bought" — an empty array is that second,
+   * real answer.
+   */
+  itemPurchases?: readonly DerivedItemPurchase[];
 }
 
 /**

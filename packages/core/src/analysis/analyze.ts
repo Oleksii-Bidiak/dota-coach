@@ -1,6 +1,7 @@
 import type { Match, PlayerPerformance } from "../domain/match";
 import type { MatchPlayback } from "../domain/playback";
 import { DUEL_BENCHMARKS } from "../domain/duelBenchmarkTable";
+import { ITEM_BENCHMARKS } from "../domain/itemBenchmarkTable";
 import {
   bracketPairKey,
   bracketPairUp,
@@ -25,6 +26,7 @@ import {
 import { findDeadMapDeaths } from "./deadMapDeath";
 import { findLaneCreepDuel, type LaneCreepDuel } from "./laneCreepDuel";
 import { findNonHeroDeaths } from "./nonHeroDeaths";
+import { coarseRoleOf, findTpZero, type TpZeroFinding } from "./tpDiscipline";
 import { concatRendered, refRenderer, type Rendered } from "./render";
 import { findRotationDeaths } from "./rotationDeath";
 import { findSpaceCreationRuns } from "./spaceCreation";
@@ -192,6 +194,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
             }),
           }),
     laneCreepDuel: laneCreepDuelOf(input, player, match, role),
+    tpDiscipline: tpDisciplineOf(input, player, match),
     // Every role, unlike the duel: dying to a dominated ancient is not a core's
     // problem, and the support who walked into one is exactly the player the
     // existing silence failed.
@@ -304,6 +307,34 @@ function laneCreepDuelOf(
     opponentHeroId: opponent.heroId,
     lane,
     ...(benchmark === undefined ? {} : { benchmark, benchmarkBracket: pair }),
+  });
+}
+
+/**
+ * TP discipline (SPEC-0043), any role — but only where the purchase stream
+ * exists (a row banked before SPEC-0042 has none, and absence must not read
+ * as «nothing bought»), the coarse role resolves through the one seam
+ * (`coarseRoleOf` — unresolved is EXCLUDED, never defaulted), and the
+ * player's role×pair cell is in the generated table. There is deliberately
+ * no fallback constant when the cell is absent (SPEC-0043 §B).
+ */
+function tpDisciplineOf(
+  input: AnalyzeMatchInput,
+  player: PlayerPerformance,
+  match: Match,
+): TpZeroFinding | undefined {
+  const purchases = input.parsedReplay?.itemPurchases;
+  if (purchases === undefined) return undefined;
+  const role = coarseRoleOf(player);
+  if (role === undefined) return undefined;
+  const pair = bracketPairKey(input.bracket);
+  return findTpZero({
+    itemPurchases: purchases,
+    viewerHeroId: player.heroId,
+    durationSeconds: match.durationSeconds,
+    role,
+    bracketPair: pair,
+    cell: ITEM_BENCHMARKS.get(pair)?.tpZero[role],
   });
 }
 

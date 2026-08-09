@@ -37,6 +37,7 @@
     "probe:creep-join": "pnpm --filter @dotacoach/api probe:creep-join",
     "probe:lane-duel": "pnpm --filter @dotacoach/api probe:lane-duel",
     "duel:benchmarks": "pnpm --filter @dotacoach/api duel:benchmarks",
+    "item:benchmarks": "pnpm --filter @dotacoach/api item:benchmarks",
     "probe:attribution": "pnpm --filter @dotacoach/api probe:attribution",
     "probe:neutral-camps": "pnpm --filter @dotacoach/api probe:neutral-camps",
     "probe:neutral-species": "pnpm --filter @dotacoach/api probe:neutral-species",
