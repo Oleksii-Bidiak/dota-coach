@@ -155,6 +155,28 @@ export interface DerivedOwnedUnit {
   instances: number;
 }
 
+/**
+ * One `DOTA_COMBATLOG_PURCHASE` entry (SPEC-0042 §A).
+ *
+ * `item` is Valve's own key and never a number, because the log's `value` is
+ * an index into THAT replay's name table and is not STRATZ's item id — replay
+ * 43 is `item_branches` where STRATZ 43 is the sentry ward. Joining the two
+ * therefore goes through the NAME (`data/mechanics-snapshot.json`, Valve's
+ * datafeed), which was verified 6 of 6 on match 8934399513.
+ */
+export interface DerivedItemPurchase {
+  timeSeconds: number;
+  /**
+   * NEGATIVE before the horn, and those records are kept: the strategy-window
+   * buy IS the starting-item decision. Measured against STRATZ on 8934399513 —
+   * agreement within one second on every purchase of the checked slot.
+   */
+  clockSeconds: number;
+  /** e.g. `item_quelling_blade`. */
+  item: string;
+  buyerHeroId: number;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -195,6 +217,19 @@ export interface DerivedReplay {
    * means "nobody looked".
    */
   ownedUnits?: DerivedOwnedUnit[];
+  /**
+   * Item purchases read from the replay's own combat log (SPEC-0042). Absent
+   * on every row parsed before it, the way `heroDeaths` is absent on pre-0041
+   * rows — and NOT backfilled, deliberately: `hasDerived` was left unextended
+   * so no banked row is re-queued for a re-download it does not need.
+   *
+   * The stream exists because the vendor route is closed, not because the
+   * replay is a nicer source. STRATZ serves `stats.itemPurchases` only for
+   * matches it has itself parsed — 5 of 521 public-cohort matches, measured
+   * 2026-08-09 — and a rank-stratified sample is the only thing a bracket
+   * comparison can be built on.
+   */
+  itemPurchases?: DerivedItemPurchase[];
 }
 
 /**

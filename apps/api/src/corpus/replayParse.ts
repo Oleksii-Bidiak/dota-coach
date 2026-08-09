@@ -4,6 +4,7 @@ import type { Readable } from "node:stream";
 
 import type {
   DerivedCreepDeath,
+  DerivedItemPurchase,
   DerivedHeroDeath,
   DerivedOwnedUnit,
   DerivedPositionSample,
@@ -54,6 +55,12 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-09.item-purchases` — the item-purchase stream (SPEC-0042 §A), and
+ *   with it a clock fix that touches nothing else: `matchClock()` subtracts
+ *   `m_flGameStartTime`, which is not published until the horn, so times read
+ *   during the strategy window were short by the whole pre-horn offset. Only
+ *   this stream is affected — nothing else is logged before the horn — but the
+ *   bump is what says so.
  * - `2026-08-08.lane-siege` — the siege catapult classifies as `lane-creep`
  *   (Valve spells it outside the `creep_` infix, so 25 hero deaths sat in
  *   `other`), and the fountain classifies as `tower` — the change that shipped
@@ -66,7 +73,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-08.lane-siege";
+export const PARSER_VERSION = "2026-08-09.item-purchases";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -128,6 +135,7 @@ export function createGoReplayParser(
       const positionsPath = outPathFor(demPath);
       const creepsPath = `${positionsPath}.creeps`;
       const deathsPath = `${positionsPath}.deaths`;
+      const itemsPath = `${positionsPath}.items`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
@@ -142,6 +150,8 @@ export function createGoReplayParser(
                 creepsPath,
                 "--deaths-out",
                 deathsPath,
+                "--items-out",
+                itemsPath,
               ],
               spawnParser,
             ),
@@ -167,17 +177,25 @@ export function createGoReplayParser(
         // verdict (SPEC-0041). Tying the two together would lose the deaths on
         // exactly the matches whose ownership was ambiguous.
         const heroDeaths = await readJsonl<DerivedHeroDeath>(deathsPath);
+        // Read on the same terms as the hero deaths, and for the same reason:
+        // a WITHHELD creep stream is a statement about creep ATTACKERS and says
+        // nothing about who bought what. Tying purchases to that verdict would
+        // lose them on exactly the matches whose ownership was ambiguous
+        // (SPEC-0042 §A).
+        const itemPurchases = await readJsonl<DerivedItemPurchase>(itemsPath);
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
               ...owned,
               heroDeaths,
+              itemPurchases,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
               positions,
               ...owned,
               heroDeaths,
+              itemPurchases,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -186,6 +204,7 @@ export function createGoReplayParser(
         await rm(positionsPath, { force: true });
         await rm(creepsPath, { force: true });
         await rm(deathsPath, { force: true });
+        await rm(itemsPath, { force: true });
       }
     },
   };

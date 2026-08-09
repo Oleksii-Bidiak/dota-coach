@@ -5,6 +5,7 @@ import {
   DerivedReplayShapeError,
   readDerivedCreepDeaths,
   readDerivedHeroDeaths,
+  readDerivedItemPurchases,
   readDerivedOwnedUnits,
   readDerivedPlayback,
 } from "./readDerivedPlayback";
@@ -207,5 +208,50 @@ describe("readDerivedOwnedUnits", () => {
     expect(
       readDerivedOwnedUnits({ positions: [] }, 8862503705),
     ).toBeUndefined();
+  });
+});
+
+describe("readDerivedItemPurchases", () => {
+  const purchase = {
+    timeSeconds: -85.2,
+    clockSeconds: -85,
+    item: "item_slippers",
+    buyerHeroId: 8,
+  };
+
+  it("carries a PRE-HORN buy back with its sign intact", () => {
+    // The whole reason the stream exists reaches the edge through a negative
+    // number, so this is the field most worth pinning: a bound or a
+    // `nonnegative()` anywhere on the way would drop the strategy-window
+    // purchases, which ARE the starting-item decision — and the row would
+    // still look well-formed.
+    expect(
+      readDerivedItemPurchases({ itemPurchases: [purchase] }, 8934399513),
+    ).toEqual([purchase]);
+  });
+
+  it("separates a row parsed before SPEC-0042 from one where nobody bought", () => {
+    // Absent means "this parser never wrote the stream"; empty would claim it
+    // looked and found no purchases, which cannot happen in a real match. The
+    // distinction is what keeps `hasDerived` honest while it stays unextended.
+    expect(
+      readDerivedItemPurchases({ positions: [] }, 8934399513),
+    ).toBeUndefined();
+    expect(readDerivedItemPurchases({ itemPurchases: [] }, 8934399513)).toEqual(
+      [],
+    );
+  });
+
+  it("refuses a stream whose item arrives as a number", () => {
+    // The replay's `value` is an index into THAT replay's name table and is
+    // not STRATZ's id — replay 43 is `item_branches`, STRATZ 43 is the sentry
+    // ward. A numeric `item` reaching the row would silently invite the join
+    // that mixes the two id spaces.
+    expect(() =>
+      readDerivedItemPurchases(
+        { itemPurchases: [{ ...purchase, item: 43 }] },
+        8934399513,
+      ),
+    ).toThrow(/unexpected shape/);
   });
 });

@@ -1,6 +1,6 @@
 # Spec: item purchases from the replay
 
-- **Status:** approved (2026-08-09) · §A implemented, §B–§D open
+- **Status:** approved (2026-08-09) · §A + §B implemented, §C–§D open
 - **Owner:** Oleksii
 - **Related:** SPEC-0037 (production replay parser), SPEC-0039 (the first
   parser-fed detector), SPEC-0040 / ADR-0017 (our corpus as a benchmark
@@ -151,26 +151,26 @@ starts. Neither blocks §A/§B.
 
 ## Acceptance criteria (testable)
 
-- [ ] Given a replay, when parsed, then `itemPurchases` carries one record per
+- [x] Given a replay, when parsed, then `itemPurchases` carries one record per
       `DOTA_COMBATLOG_PURCHASE` entry whose buyer resolves, with `item` as a
       Valve key and `clockSeconds` negative for pre-horn buys.
-- [ ] Given a purchase entry with `is_target_hero == false` (i.e. all of them),
+- [x] Given a purchase entry with `is_target_hero == false` (i.e. all of them),
       when parsed, then the record is still emitted — pinned by a Go test that
       fails if a filter on that field is reintroduced.
-- [ ] Given match 8934399513, when parsed, then the decoded first six purchases
+- [x] Given match 8934399513, when parsed, then the decoded first six purchases
       of the Juggernaut slot are slippers, circlet, quelling blade, tango,
       branches, branches — the sequence already verified 6/6 against STRATZ's
       `14, 20, 11, 44, 16, 16` through `data/mechanics-snapshot.json`.
-- [ ] Given a banked row written before this spec, when read, then it validates
+- [x] Given a banked row written before this spec, when read, then it validates
       and reports `itemPurchases` as absent — never as an empty array.
-- [ ] `contract.json` gains `itemPurchase`, and both `contract_test.go` and
+- [x] `contract.json` gains `itemPurchase`, and both `contract_test.go` and
       `parserContract.test.ts` fail if either side renames a field.
-- [ ] `PARSER_VERSION` differs from `2026-08-08.lane-siege`.
+- [x] `PARSER_VERSION` differs from `2026-08-08.lane-siege`.
 - [ ] The 327-vs-210 gap is explained in a §Probe report appended to this spec,
       with the measurement that settles it.
-- [ ] The clock mapping is verified against STRATZ times on a covered match and
+- [x] The clock mapping is verified against STRATZ times on a covered match and
       the agreement rate is stated.
-- [ ] `pnpm lint && pnpm test` green; `go vet` clean.
+- [x] `pnpm lint && pnpm test` green; `go vet` clean.
 
 ## Fair-play check
 
@@ -243,6 +243,28 @@ duplicates**, so some double-logging is real. Together they are ~56 of the 117,
 and the remainder is unexplained. Recorded rather than rounded off, because
 until it is closed "how many times you bought X" means two different things
 depending on the source.
+
+## §B report — the row, proved in Postgres rather than in a unit test
+
+Re-parsed match 8934399513 end to end at **0 vendor calls and 0 transfer**: its
+`.dem` was still on disk from the field probe, so `acquireOne` reused it
+(`reused: 1`, `downloaded: 0`). The banked row now reads
+`parser_version = 2026-08-09.item-purchases`, **327 purchases, 22 of them
+pre-horn, earliest clock −90**.
+
+Proving it against the database and not only against a fixture is deliberate:
+SPEC-0039 shipped a feature whose 24 unit tests were green while nothing was
+wired on the real path, and §B is precisely a claim about what a row contains.
+
+_[implemented as: the re-queue used the §1c RENAME reset (`creepDeathsPrev`),
+which incidentally confirms the RUNBOOK's claim that a successful parse
+overwrites the row wholesale — the rollback key is gone without anyone deleting
+it.]_
+
+_[implemented as: `replayParse.test.ts`'s fake parser now writes an empty items
+file rather than `readJsonl` tolerating a missing one. A tolerant reader would
+turn "this parser never wrote the stream" into "nobody bought anything", which
+is the fabricated empty the key's optionality exists to prevent.]_
 
 ## Non-goals / future
 

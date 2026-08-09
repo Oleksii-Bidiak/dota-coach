@@ -124,10 +124,21 @@ describe("createGoReplayParser", () => {
   }
 
   /** Writes the three JSONL files a successful parse leaves behind. */
-  async function writeStreams(positions: string, creeps: string, deaths = "") {
+  async function writeStreams(
+    positions: string,
+    creeps: string,
+    deaths = "",
+    items = "",
+  ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
     await writeFile(join(outDir, "positions.jsonl.deaths"), deaths, "utf8");
+    // Written even when empty, because the real parser always writes the file
+    // once `--items-out` is passed. Letting `readJsonl` tolerate a missing one
+    // instead would turn "the parser never wrote this stream" into "nobody
+    // bought anything" — the fabricated empty the row's optionality exists to
+    // prevent (SPEC-0042 §B).
+    await writeFile(join(outDir, "positions.jsonl.items"), items, "utf8");
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -179,6 +190,7 @@ describe("createGoReplayParser", () => {
       positions: [{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }],
       ownedUnits: [],
       heroDeaths: [],
+      itemPurchases: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -222,6 +234,10 @@ describe("createGoReplayParser", () => {
           killerUnit: "npc_dota_neutral_black_dragon",
         },
       ],
+      // Purchases survive a withheld creep stream for the same reason the hero
+      // deaths do: the verdict is about creep ATTACKERS and says nothing about
+      // who bought what (SPEC-0042 §B).
+      itemPurchases: [],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });
   });

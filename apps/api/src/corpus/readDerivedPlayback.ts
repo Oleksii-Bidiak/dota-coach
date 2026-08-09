@@ -3,6 +3,7 @@ import {
   repairKillerKind,
   type DerivedCreepDeath,
   type DerivedHeroDeath,
+  type DerivedItemPurchase,
   type DerivedOwnedUnit,
   type Match,
   type MatchPlayback,
@@ -102,6 +103,24 @@ const ownedUnitsSchema = z.object({
     .optional(),
 });
 
+const itemPurchasesSchema = z.object({
+  itemPurchases: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        // Not `.nonnegative()` — a pre-horn buy is NEGATIVE by design and is
+        // the starting-item decision (SPEC-0042 §A). A bound here would drop
+        // exactly the records the stream exists for.
+        clockSeconds: z.number(),
+        // Valve's key, never a number: the replay's own id space is not
+        // STRATZ's (replay 43 is `item_branches`, STRATZ 43 is the sentry).
+        item: z.string(),
+        buyerHeroId: z.number(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -153,6 +172,13 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     throw new DerivedReplayShapeError(
       matchId,
       describe(heroDeaths.error.issues),
+    );
+  }
+  const itemPurchases = itemPurchasesSchema.safeParse(raw);
+  if (!itemPurchases.success) {
+    throw new DerivedReplayShapeError(
+      matchId,
+      describe(itemPurchases.error.issues),
     );
   }
 }
@@ -253,4 +279,24 @@ export function readDerivedCreepDeaths(
     throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
   }
   return parsed.data.creepDeaths;
+}
+
+/**
+ * Item purchases as the parser banked them (SPEC-0042 §A).
+ *
+ * `undefined` on every row parsed before that spec, and it stays that way:
+ * `hasDerived` was deliberately NOT extended to require this key, so no banked
+ * row is re-queued for a re-download it does not need. "This row predates the
+ * stream" is the true thing to say, and an empty array would instead claim the
+ * parser looked and found nobody bought anything.
+ */
+export function readDerivedItemPurchases(
+  raw: unknown,
+  matchId: number,
+): DerivedItemPurchase[] | undefined {
+  const parsed = itemPurchasesSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.itemPurchases;
 }

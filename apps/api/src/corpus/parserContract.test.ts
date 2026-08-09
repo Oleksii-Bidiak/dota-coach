@@ -292,7 +292,7 @@ describe("the parser contract", () => {
       ...stream.required,
       ...stream.optional,
     ]);
-    expect(Object.keys(contract.streams).length).toBe(4);
+    expect(Object.keys(contract.streams).length).toBe(5);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });
