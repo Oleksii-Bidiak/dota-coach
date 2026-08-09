@@ -83,47 +83,47 @@ pass.
       **The four candidates, with what is measured about each:**
 
       | extraction | cost in the parser | what is measured about its VALUE |
-                                      | --- | --- | --- |
-                                      | the pull's own event (lane creep ← wild neutral) | narrowing one drop, `creeps.go:367`; the events are already buffered every parse | `probe:lane-equilibrium` found the signal real (r(push,cs@10)=0.044, not a tier-1 restatement) and **no teachable consequence in either direction** |
-                                      | `NEUTRAL_CAMP_STACK` (log type 20) | same combat-log pass, one more case; unread anywhere today | nothing — never measured |
-                                      | neutral entity positions | a new stream at a different order of volume; the entity routing already exists (`positions.go:268-274`) | the camp cannot be named: `neutralCampType` is an opaque int under the ADR-0015 ban, constant on only 15 of 46 keys |
-                                      | time-aware ownership (Helm / dominated creep) | 6 Go files, 4 TS, `contract.json`; inverts `attributeOwned`/`counterAdmits`, which resolve `(name, team)` once per match | **0 reports affected**; corrects 10 hero-matches still 25+ behind Valve's counter |
+                                          | --- | --- | --- |
+                                          | the pull's own event (lane creep ← wild neutral) | narrowing one drop, `creeps.go:367`; the events are already buffered every parse | `probe:lane-equilibrium` found the signal real (r(push,cs@10)=0.044, not a tier-1 restatement) and **no teachable consequence in either direction** |
+                                          | `NEUTRAL_CAMP_STACK` (log type 20) | same combat-log pass, one more case; unread anywhere today | nothing — never measured |
+                                          | neutral entity positions | a new stream at a different order of volume; the entity routing already exists (`positions.go:268-274`) | the camp cannot be named: `neutralCampType` is an opaque int under the ADR-0015 ban, constant on only 15 of 46 keys |
+                                          | time-aware ownership (Helm / dominated creep) | 6 Go files, 4 TS, `contract.json`; inverts `attributeOwned`/`counterAdmits`, which resolve `(name, team)` once per match | **0 reports affected**; corrects 10 hero-matches still 25+ behind Valve's counter |
 
-                                      **Recommendation, against both parser lines.** The dominated creep has not
-                                      earned a wave: it is correctness with no report effect, and this file
-                                      already deferred it once for exactly that reason. The pull/camp family is
-                                      the only one that could teach something, and the probe that would justify
-                                      it has already run and come back empty on the consequence — the missing
-                                      piece it named (camp state) is the expensive half, and its value is
-                                      therefore a hypothesis, not a finding. Nothing in the four rows above is a
-                                      measured mechanism, while `probe:item-decisions` is.
-                                      **ANSWERED 2026-08-09, in-chat: NO — the parser stops widening for
-                                      now, deliberately.** The founder took the recommendation as written.
-                                      This is a decision, not an omission: the four candidates stay listed
-                                      above with their prices, and any of them reopens on evidence — a
-                                      measured mechanism that needs one of those fields, not the bare fact
-                                      that a hole exists. The dominated creep is closed as «priced, 0 report
-                                      effect», not as «the last big hole». Session work moves to item
-                                      purchases (the live ▶ RESUME HERE).
-                                      What keeps the option alive at no cost: banked rows never expire, the
-                                      public bands are redrawable, and `account:1088267496` loses only a few
-                                      in-window rows per week. **Re-price before acting — do not quote these
-                                      numbers later as current.**
-                                      **REOPENED AND REVERSED THE SAME DAY, on evidence — and the reversal
-                                      is the point rather than an embarrassment.** The NO was decided against
-                                      four candidates, none of which had a measured mechanism behind it.
-                                      Going to item purchases immediately produced a fifth that does:
-                                      `DOTA_COMBATLOG_PURCHASE`. The clause above — «any of them reopens on
-                                      evidence — a measured mechanism that needs one of those fields» — is
-                                      exactly what fired, one step later.
-                                      Why this one is not the other four: item purchases already cleared the
-                                      banality gate; the vendor route to their comparison axis was then
-                                      measured CLOSED (STRATZ parses 5 of 521 public matches, and no refetch
-                                      can change it); and the own-history alternative was built and came back
-                                      at chance. So the parser is not a preference here, it is the only
-                                      remaining route. It also spends none of the scarce resource: **no
-                                      re-parse of banked rows**, because the frame is a fresh public draw.
-                                      Now specced as **SPEC-0042** (draft).
+                                          **Recommendation, against both parser lines.** The dominated creep has not
+                                          earned a wave: it is correctness with no report effect, and this file
+                                          already deferred it once for exactly that reason. The pull/camp family is
+                                          the only one that could teach something, and the probe that would justify
+                                          it has already run and come back empty on the consequence — the missing
+                                          piece it named (camp state) is the expensive half, and its value is
+                                          therefore a hypothesis, not a finding. Nothing in the four rows above is a
+                                          measured mechanism, while `probe:item-decisions` is.
+                                          **ANSWERED 2026-08-09, in-chat: NO — the parser stops widening for
+                                          now, deliberately.** The founder took the recommendation as written.
+                                          This is a decision, not an omission: the four candidates stay listed
+                                          above with their prices, and any of them reopens on evidence — a
+                                          measured mechanism that needs one of those fields, not the bare fact
+                                          that a hole exists. The dominated creep is closed as «priced, 0 report
+                                          effect», not as «the last big hole». Session work moves to item
+                                          purchases (the live ▶ RESUME HERE).
+                                          What keeps the option alive at no cost: banked rows never expire, the
+                                          public bands are redrawable, and `account:1088267496` loses only a few
+                                          in-window rows per week. **Re-price before acting — do not quote these
+                                          numbers later as current.**
+                                          **REOPENED AND REVERSED THE SAME DAY, on evidence — and the reversal
+                                          is the point rather than an embarrassment.** The NO was decided against
+                                          four candidates, none of which had a measured mechanism behind it.
+                                          Going to item purchases immediately produced a fifth that does:
+                                          `DOTA_COMBATLOG_PURCHASE`. The clause above — «any of them reopens on
+                                          evidence — a measured mechanism that needs one of those fields» — is
+                                          exactly what fired, one step later.
+                                          Why this one is not the other four: item purchases already cleared the
+                                          banality gate; the vendor route to their comparison axis was then
+                                          measured CLOSED (STRATZ parses 5 of 521 public matches, and no refetch
+                                          can change it); and the own-history alternative was built and came back
+                                          at chance. So the parser is not a preference here, it is the only
+                                          remaining route. It also spends none of the scarce resource: **no
+                                          re-parse of banked rows**, because the frame is a fresh public draw.
+                                          Now specced as **SPEC-0042** (draft).
 
 - [ ] **DECISION ×5 — SPEC-0038 (the salt-route probe)**, added 2026-08-04.
       **(a)** GC-account isolation: same IP/machine as the gaming account? The
@@ -761,33 +761,33 @@ unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
       is the point. Joining all 558 derived rows to their `startDateTime`:
 
       | через   | у вікні | з них перепарсовних |
-                                          | ------- | ------: | ------------------: |
-                                          | сьогодні |     548 |             **485** |
-                                          | 28 днів |     433 |                 424 |
-                                          | 42 дні  |     381 |                 372 |
-                                          | 49 днів |      19 |              **19** |
+                                              | ------- | ------: | ------------------: |
+                                              | сьогодні |     548 |             **485** |
+                                              | 28 днів |     433 |                 424 |
+                                              | 42 дні  |     381 |                 372 |
+                                              | 49 днів |      19 |              **19** |
 
-                                          **400 of 558 rows (72%) are 12.8–12.9 days old — a 2.4-hour slice**, which
-                                          is exactly how `publicIngest` samples, and they expire together around
-                                          **2026-09-22**. Only `account:1088267496` has a real spread (1.5–60.6 days,
-                                          148 in window). Caveat against ourselves: 57 is the GENEROUS end of the
-                                          window (`replayPlan.ts:23-35` — 200 at 1 and 14 days, 502 at 57), so the
-                                          cliff may arrive earlier than the arithmetic says.
-                                          **What that changes, and it is the finding rather than the recovery:** the
-                                          public bands are a **replaceable** sample. Nothing about them is the
-                                          founder's history — a fresh `corpus:ingest --public` plus an acquisition
-                                          draws a new one at any time, and a newer one is better patch-aligned. So the
-                                          parser is NOT on a deadline for bracket/benchmark data. It is on a deadline
-                                          only for `account:1088267496`, whose 148 in-window matches are irreplaceable
-                                          and decay continuously, and which is the only cohort that feeds his reports.
-                                          Banked rows never expire either way — what expires is the right to extract
-                                          anything NEW from a given match.
-                                          **Also fixed:** RUNBOOK §1d step 2 hard-deleted both keys while §1c renamed
-                                          them — two sections of one runbook prescribing opposite reset semantics, and
-                                          the deleting one is what cost the 78 rows. §1d now renames like §1c and
-                                          gained a step 2b rollback. Both safeguards are needed and they cover
-                                          different failures: the `failed`-exclusion added after the loss guards the
-                                          KNOWN refusal, the rename guards the unknown one.
+                                              **400 of 558 rows (72%) are 12.8–12.9 days old — a 2.4-hour slice**, which
+                                              is exactly how `publicIngest` samples, and they expire together around
+                                              **2026-09-22**. Only `account:1088267496` has a real spread (1.5–60.6 days,
+                                              148 in window). Caveat against ourselves: 57 is the GENEROUS end of the
+                                              window (`replayPlan.ts:23-35` — 200 at 1 and 14 days, 502 at 57), so the
+                                              cliff may arrive earlier than the arithmetic says.
+                                              **What that changes, and it is the finding rather than the recovery:** the
+                                              public bands are a **replaceable** sample. Nothing about them is the
+                                              founder's history — a fresh `corpus:ingest --public` plus an acquisition
+                                              draws a new one at any time, and a newer one is better patch-aligned. So the
+                                              parser is NOT on a deadline for bracket/benchmark data. It is on a deadline
+                                              only for `account:1088267496`, whose 148 in-window matches are irreplaceable
+                                              and decay continuously, and which is the only cohort that feeds his reports.
+                                              Banked rows never expire either way — what expires is the right to extract
+                                              anything NEW from a given match.
+                                              **Also fixed:** RUNBOOK §1d step 2 hard-deleted both keys while §1c renamed
+                                              them — two sections of one runbook prescribing opposite reset semantics, and
+                                              the deleting one is what cost the 78 rows. §1d now renames like §1c and
+                                              gained a step 2b rollback. Both safeguards are needed and they cover
+                                              different failures: the `failed`-exclusion added after the loss guards the
+                                              KNOWN refusal, the rename guards the unknown one.
 
 - [x] **The item comparison axis is BLOCKED in the vendor and OPEN in the
       replay — both measured 2026-08-09.** This is the answer to «settle the
@@ -911,9 +911,29 @@ unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
       clock 124 where STRATZ says −85. No existing stream could expose it —
       nothing dies before the horn. After the fix the checked slot agrees with
       the vendor **within one second on every purchase**.
-      **Still open: §C** (a fresh public draw as the comparison frame) and
-      **§D** (327 against 210 — narrowed to a replay-only `item_ward_dispenser`
-      ×30 and 26 exact duplicate entries, ~56 of the 117, remainder unexplained).
+      **§D SETTLED 2026-08-09, 0 vendor calls** — from the banked row against
+      the cached payload, aligned by `(hero, item, ±2 s)`.
+      **176 of 210 (83.8%) agree, and the sources are NOT nested — each holds
+      what the other lacks.** The replay adds **151**: 98 components, 23
+      recipes, 30 `item_ward_dispenser` (a container STRATZ does not model).
+      STRATZ records the assembled item; the replay records every purchase that
+      became it. STRATZ adds **34**, all in the strategy window, all stamped
+      exactly −89, across **7 of 10 players** — and the replay lacks them
+      outright, since matching by `(hero, item)` with time ignored still leaves
+      all 34 unmatched. The other 3 players' pre-horn buys carry spread times
+      and DO match, so it is missing data rather than a clamp.
+      **The finding contradicts this spec's own §A and the spec now says so.**
+      §A keeps pre-horn purchases because the strategy-window buy IS the
+      starting-item decision. True — but the replay is the WEAKER source exactly
+      there, so a starting-item finding must read STRATZ. The stream earns its
+      place after the horn, where it is strictly richer and exists on matches
+      the vendor never parsed.
+      **The rule a detector spec inherits:** never compare a purchase COUNT
+      across the two sources — one includes components and the other does not,
+      so a replay-derived rate and a vendor-derived rate are different
+      quantities. A bracket comparison must be replay-only on both sides, which
+      the §C draw satisfies by construction.
+      **Still open: §C** — a fresh public draw as the comparison frame.
 - [x] **The banality gate that started this — item purchases (2026-08-08).**
       `pnpm probe:item-decisions`,
       0 vendor calls, 2,436 matches, 14,408 covered player-slots, 510,097 events.

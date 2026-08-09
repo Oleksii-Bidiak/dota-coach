@@ -1,6 +1,6 @@
 # Spec: item purchases from the replay
 
-- **Status:** approved (2026-08-09) · §A + §B implemented, §C–§D open
+- **Status:** approved (2026-08-09) · §A + §B + §D done, §C open
 - **Owner:** Oleksii
 - **Related:** SPEC-0037 (production replay parser), SPEC-0039 (the first
   parser-fed detector), SPEC-0040 / ADR-0017 (our corpus as a benchmark
@@ -104,6 +104,14 @@ this one must not, because the strategy-window buy IS the starting-item
 decision — one of the `SKILL-CATALOG` rows this whole spec exists to unblock.
 STRATZ records them at −89 s and so must we.
 
+_[corrected by §D, 2026-08-09: the requirement stands and its JUSTIFICATION
+does not. Keeping pre-horn records is right — the parser now emits 22 of them
+where it emitted 0 — but the replay turns out to be the WEAKER source here,
+missing the strategy window entirely for 7 of 10 players while STRATZ has all
+of them. So a starting-item finding should read the vendor, not this stream.
+The stream's value is everything AFTER the horn, where it is strictly richer
+and exists on matches the vendor never parsed.]_
+
 **Failure mode:** if the buyer does not resolve to one of the match's ten
 heroes, the record is dropped and counted, and the count is printed. A
 purchase nobody can attribute is not attached to a guess.
@@ -166,7 +174,7 @@ starts. Neither blocks §A/§B.
 - [x] `contract.json` gains `itemPurchase`, and both `contract_test.go` and
       `parserContract.test.ts` fail if either side renames a field.
 - [x] `PARSER_VERSION` differs from `2026-08-08.lane-siege`.
-- [ ] The 327-vs-210 gap is explained in a §Probe report appended to this spec,
+- [x] The 327-vs-210 gap is explained in a §Probe report appended to this spec,
       with the measurement that settles it.
 - [x] The clock mapping is verified against STRATZ times on a covered match and
       the agreement rate is stated.
@@ -265,6 +273,48 @@ _[implemented as: `replayParse.test.ts`'s fake parser now writes an empty items
 file rather than `readJsonl` tolerating a missing one. A tolerant reader would
 turn "this parser never wrote the stream" into "nobody bought anything", which
 is the fabricated empty the key's optionality exists to prevent.]_
+
+## §D report — 327 against 210, settled (2026-08-09)
+
+Measured from the banked row against the cached vendor payload for match
+8934399513, **0 vendor calls**. Aligned by `(hero, item, time ±2 s)`, the
+tolerance chosen because the clock agreement was already measured at ≤1 s.
+
+**176 of 210 STRATZ events (83.8%) have a replay counterpart. The two sources
+are NOT nested — each holds events the other lacks**, and the arithmetic
+closes: 210 − 34 = 176, 327 − 176 = 151.
+
+**The replay adds 151 events, and they are one thing: intermediate purchases.**
+98 components, 23 recipes, and 30 `item_ward_dispenser` — a container the
+replay logs and STRATZ does not model at all. STRATZ records the assembled
+item; the replay records every purchase that went into it. Hero 8 is the clean
+illustration: both carry `item_bfury` at 1050, only the replay carries the
+`broadsword` ×2, `ring_of_health`, `void_stone`, `pers` and `recipe_bfury`
+that became it.
+
+**STRATZ adds 34 events, all in the strategy window, all stamped exactly −89,
+belonging to 7 of the 10 players — and the replay lacks them entirely**, not
+merely at a different time: matching by `(hero, item)` with time ignored still
+leaves all 34 unmatched. The other 3 players' pre-horn buys carry spread
+timestamps (−85 … −58) and DO match. So this is missing data, not a clamp: for
+most players the strategy-window purchases never reach the combat log, and
+STRATZ sources them elsewhere.
+
+**The uncomfortable consequence, stated plainly because §A claims the
+opposite.** §A keeps pre-horn purchases on the grounds that the
+strategy-window buy IS the starting-item decision. It is — but **the replay is
+the WEAKER source for exactly that**, missing it for 7 of 10 players, while the
+vendor has it for all of them and only at a flattened timestamp. The stream
+still earns its place for everything after the horn, where it is strictly
+richer and available on matches the vendor never parsed. A starting-item
+finding, though, should read STRATZ and not this stream — the reverse of what
+this spec assumed.
+
+**What a detector spec must therefore not do:** compare a purchase COUNT across
+the two sources. "How many times you bought X" includes components in one and
+not the other, so a replay-derived rate and a STRATZ-derived rate are different
+quantities. A bracket comparison built from the replay must be replay-only on
+both sides — which the §C draw satisfies by construction.
 
 ## Non-goals / future
 
