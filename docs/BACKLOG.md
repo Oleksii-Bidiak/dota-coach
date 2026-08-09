@@ -66,6 +66,41 @@ pass.
       verdict. Founder-review caveat recorded in the batch header (his own
       framing: plausibility checks by a learning player, not final
       authority).
+- [ ] **DECISION — does the parser get another extraction, and which?
+      Priced 2026-08-09, and the price is lower than the track assumed.**
+      The question used to be framed as «spend the LAST re-parse», because every
+      new parser field costs a re-download (`.dem` is deleted after a successful
+      parse) and replays expire. Measuring the corpus changed that framing twice
+      over, so decide against these numbers rather than the old ones.
+      **What is actually on a clock.** 485 of 558 rows are re-parseable today.
+      400 of them are the public bands, all 12.8–12.9 days old, expiring together
+      ~2026-09-22 — but a public band is a **sample, not a history**: a fresh
+      `corpus:ingest --public` plus an acquisition redraws it at any time, and a
+      newer draw is better patch-aligned. Only `account:1088267496` is
+      irreplaceable, and it has no cliff at all — 148 in window, spread 1.5–60.6
+      days, losing a few rows a week forever. **So there is no deadline to beat,
+      only a standing cost per week of delay on one cohort.**
+      **The four candidates, with what is measured about each:**
+
+      | extraction | cost in the parser | what is measured about its VALUE |
+              | --- | --- | --- |
+              | the pull's own event (lane creep ← wild neutral) | narrowing one drop, `creeps.go:367`; the events are already buffered every parse | `probe:lane-equilibrium` found the signal real (r(push,cs@10)=0.044, not a tier-1 restatement) and **no teachable consequence in either direction** |
+              | `NEUTRAL_CAMP_STACK` (log type 20) | same combat-log pass, one more case; unread anywhere today | nothing — never measured |
+              | neutral entity positions | a new stream at a different order of volume; the entity routing already exists (`positions.go:268-274`) | the camp cannot be named: `neutralCampType` is an opaque int under the ADR-0015 ban, constant on only 15 of 46 keys |
+              | time-aware ownership (Helm / dominated creep) | 6 Go files, 4 TS, `contract.json`; inverts `attributeOwned`/`counterAdmits`, which resolve `(name, team)` once per match | **0 reports affected**; corrects 10 hero-matches still 25+ behind Valve's counter |
+
+              **Recommendation, against both parser lines.** The dominated creep has not
+              earned a wave: it is correctness with no report effect, and this file
+              already deferred it once for exactly that reason. The pull/camp family is
+              the only one that could teach something, and the probe that would justify
+              it has already run and come back empty on the consequence — the missing
+              piece it named (camp state) is the expensive half, and its value is
+              therefore a hypothesis, not a finding. Nothing in the four rows above is a
+              measured mechanism, while `probe:item-decisions` is.
+              **If the answer is «not now», say so in this file explicitly** — «the
+              parser stops widening for now, deliberately» is a decision; leaving the
+              dominated creep sitting as «the last big hole» forever is not.
+
 - [ ] **DECISION ×5 — SPEC-0038 (the salt-route probe)**, added 2026-08-04.
       **(a)** GC-account isolation: same IP/machine as the gaming account? The
       exposure here is **association**, not throughput. **(b) ANSWERED
@@ -680,7 +715,7 @@ startable only once the answers are recorded in SPEC-0034 as
       (`creepDeathsPrev` = 0 in the live DB, checked), so the streams were gone
       from the rows — but `backups/dotacoach-2026-08-08T08-43-19.sql.gz` was
       written before the reset and read as `rows=504 creepDeaths=504
-    unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
+unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
       hero-death stream not yet existing. That last zero is what made the restore
       provably lossless rather than merely probably: there was no newer stream for
       a wholesale `raw` restore to clobber. `parser_version` and `fetched_at` were
@@ -702,33 +737,33 @@ startable only once the answers are recorded in SPEC-0034 as
       is the point. Joining all 558 derived rows to their `startDateTime`:
 
       | через   | у вікні | з них перепарсовних |
-          | ------- | ------: | ------------------: |
-          | сьогодні |     548 |             **485** |
-          | 28 днів |     433 |                 424 |
-          | 42 дні  |     381 |                 372 |
-          | 49 днів |      19 |              **19** |
+                  | ------- | ------: | ------------------: |
+                  | сьогодні |     548 |             **485** |
+                  | 28 днів |     433 |                 424 |
+                  | 42 дні  |     381 |                 372 |
+                  | 49 днів |      19 |              **19** |
 
-          **400 of 558 rows (72%) are 12.8–12.9 days old — a 2.4-hour slice**, which
-          is exactly how `publicIngest` samples, and they expire together around
-          **2026-09-22**. Only `account:1088267496` has a real spread (1.5–60.6 days,
-          148 in window). Caveat against ourselves: 57 is the GENEROUS end of the
-          window (`replayPlan.ts:23-35` — 200 at 1 and 14 days, 502 at 57), so the
-          cliff may arrive earlier than the arithmetic says.
-          **What that changes, and it is the finding rather than the recovery:** the
-          public bands are a **replaceable** sample. Nothing about them is the
-          founder's history — a fresh `corpus:ingest --public` plus an acquisition
-          draws a new one at any time, and a newer one is better patch-aligned. So the
-          parser is NOT on a deadline for bracket/benchmark data. It is on a deadline
-          only for `account:1088267496`, whose 148 in-window matches are irreplaceable
-          and decay continuously, and which is the only cohort that feeds his reports.
-          Banked rows never expire either way — what expires is the right to extract
-          anything NEW from a given match.
-          **Also fixed:** RUNBOOK §1d step 2 hard-deleted both keys while §1c renamed
-          them — two sections of one runbook prescribing opposite reset semantics, and
-          the deleting one is what cost the 78 rows. §1d now renames like §1c and
-          gained a step 2b rollback. Both safeguards are needed and they cover
-          different failures: the `failed`-exclusion added after the loss guards the
-          KNOWN refusal, the rename guards the unknown one.
+                  **400 of 558 rows (72%) are 12.8–12.9 days old — a 2.4-hour slice**, which
+                  is exactly how `publicIngest` samples, and they expire together around
+                  **2026-09-22**. Only `account:1088267496` has a real spread (1.5–60.6 days,
+                  148 in window). Caveat against ourselves: 57 is the GENEROUS end of the
+                  window (`replayPlan.ts:23-35` — 200 at 1 and 14 days, 502 at 57), so the
+                  cliff may arrive earlier than the arithmetic says.
+                  **What that changes, and it is the finding rather than the recovery:** the
+                  public bands are a **replaceable** sample. Nothing about them is the
+                  founder's history — a fresh `corpus:ingest --public` plus an acquisition
+                  draws a new one at any time, and a newer one is better patch-aligned. So the
+                  parser is NOT on a deadline for bracket/benchmark data. It is on a deadline
+                  only for `account:1088267496`, whose 148 in-window matches are irreplaceable
+                  and decay continuously, and which is the only cohort that feeds his reports.
+                  Banked rows never expire either way — what expires is the right to extract
+                  anything NEW from a given match.
+                  **Also fixed:** RUNBOOK §1d step 2 hard-deleted both keys while §1c renamed
+                  them — two sections of one runbook prescribing opposite reset semantics, and
+                  the deleting one is what cost the 78 rows. §1d now renames like §1c and
+                  gained a step 2b rollback. Both safeguards are needed and they cover
+                  different failures: the `failed`-exclusion added after the loss guards the
+                  KNOWN refusal, the rename guards the unknown one.
 
 - [ ] **▶ RESUME HERE — item purchases PASSED the banality gate, and the
       comparison axis is the open half (2026-08-08).** `pnpm probe:item-decisions`,
@@ -870,8 +905,13 @@ startable only once the answers are recorded in SPEC-0034 as
       is pinned by a test rather than read off the metric.
       The rule now lives in Go and TypeScript both, so `contract.json` gained a
       `nameClassification` fixture that both test suites read.
-- [ ] **▶ RESUME HERE — the dominated creep is the last big hole, and the
-      backfill made it point one way.**
+- [ ] **The dominated creep — PRICED AND NOT RECOMMENDED, 2026-08-09.** It is
+      one of the four rows in the Founder-queue decision «does the parser get
+      another extraction, and which?»; take the answer there rather than here,
+      and note the two numbers that item adds: the change is 6 Go files + 4 TS +
+      `contract.json`, and it affects **0 reports**. The stale «▶ RESUME HERE»
+      marker this line used to carry was removed — the live pointer is item
+      purchases.
       _[2026-08-06: the four non-helm rows were checked as this item asks.
       Two Wraith Kings, Axe and Grimstroke are NOT one cause. Match
       8845485881's Wraith King has an EMPTY `ownedUnits` and is still 75
