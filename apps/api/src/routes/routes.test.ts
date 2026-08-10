@@ -397,6 +397,52 @@ describe("POST /api/reports", () => {
     expect(enClaim.text).not.toBe(firstClaim.text);
   });
 
+  it("answers a C6 closeness claim from the net-worth curve (E3)", async () => {
+    // Wave E3's wiring pin. The fixture match carries a lead series, so the
+    // block states both halves — and C6 links no insight, because no detector
+    // reads that curve.
+    const { app } = makeApp(
+      fakeClient({
+        fetchMatchRaw: vi.fn(async () =>
+          rawStratzMatch({ radiantNetworthLeads: [0, 400, 900, 300, -2500] }),
+        ),
+      }),
+    );
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Була близька гра — не змогли дотиснути.",
+    });
+    expect(response.statusCode).toBe(200);
+    const claim = response.json().report.storyEngagement.claims[0];
+    expect(claim.tag).toBe("C6");
+    expect(claim.fact).toEqual({
+      kind: "networth-swing",
+      peakLead: 900,
+      peakLeadMinute: 2,
+      finalLead: -2500,
+    });
+    expect(claim.insightId).toBeUndefined();
+    expect(claim.text).toContain("2:00");
+  });
+
+  it("says the curve is missing rather than reporting a level game", async () => {
+    // The default fixture has no `radiantNetworthLeads` — the ~39% of matches
+    // STRATZ never parsed. A zero swing there would be a fabricated «close
+    // game», which is the exact shape this seam exists against.
+    const { app } = makeApp();
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Була близька гра — не змогли дотиснути.",
+    });
+    const claim = response.json().report.storyEngagement.claims[0];
+    expect(claim.tag).toBe("C6");
+    expect(claim.fact).toBeUndefined();
+    expect(claim.note).toBe("not-covered");
+    expect(claim.text).toContain("нетворту");
+  });
+
   it("keeps the cap-independent facts off the wire", async () => {
     // `measuredFacts` carries numbers that did NOT survive the 7-insight cap,
     // and the cap is a product decision about what a reader is shown. The

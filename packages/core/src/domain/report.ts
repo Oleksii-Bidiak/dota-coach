@@ -1,3 +1,4 @@
+import type { NetworthSwing } from "../analysis/networthSwing";
 import type { StoryEngagement } from "../analysis/storyClaims";
 import type { Locale } from "../i18n/locale";
 import type { Bracket, Role } from "./player";
@@ -225,9 +226,29 @@ export interface MeasuredLaneCs {
   bracket?: number;
 }
 
+/**
+ * Solo-lane pressure the viewer applied (SPEC-0030), aggregated (wave E3).
+ *
+ * A group, because a count with no attention behind it does not distinguish a
+ * walk-through from two minutes of real pressure. `runCount: 0` is a MEASURED
+ * zero — the finder ran and nothing qualified; the whole field absent means
+ * there was no playback to run it on.
+ */
+export interface MeasuredSpacePressure {
+  runCount: number;
+  /** Total living-enemy seconds drawn into those lanes across all runs. */
+  enemySeconds: number;
+}
+
 /** @see Report.measuredFacts */
 export interface MeasuredFacts {
   rotationDeaths?: number;
+  spacePressure?: MeasuredSpacePressure;
+  /**
+   * The shape of the game's net worth from the viewer's side (wave E3).
+   * Absent on the ~39% of matches STRATZ did not parse itself.
+   */
+  networthSwing?: NetworthSwing;
   /**
    * Deaths inside the laning phase. Read from `deathTimes` exactly as the
    * `laning.deaths` detector reads them, so the block can never state a count

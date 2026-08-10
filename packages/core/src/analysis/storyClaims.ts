@@ -8,6 +8,7 @@ import {
   LANING_DEATHS_INSIGHT_ID,
   LANING_LAST_HITS_INSIGHT_ID,
   ROTATION_DEATH_INSIGHT_ID,
+  SPACE_CREATION_INSIGHT_ID,
 } from "./detectors";
 
 /**
@@ -127,7 +128,14 @@ export type ClaimFact =
       opponentHeroId: number;
     }
   | { kind: "lane-cs-vs-bracket"; mine: number; bracket: number }
-  | { kind: "laning-deaths"; count: number };
+  | { kind: "laning-deaths"; count: number }
+  | { kind: "space-pressure"; runCount: number; enemySeconds: number }
+  | {
+      kind: "networth-swing";
+      peakLead: number;
+      peakLeadMinute: number;
+      finalLead: number;
+    };
 
 /** What the report can say about one claim. */
 export interface EngagedClaim {
@@ -229,6 +237,8 @@ function engage(tag: ClaimTag, input: SelectClaimEvidenceInput): EngagedClaim {
   // permanently so, until a mechanism spec exists for them at all.
   if (tag === "C3") return engageRotation(input);
   if (tag === "C1") return engageLaneVerdict(input);
+  if (tag === "C4") return engageSpace(input);
+  if (tag === "C6") return engageCloseness(input);
   return { tag, note: "not-measured" };
 }
 
@@ -305,6 +315,60 @@ function engageLaneVerdict(input: SelectClaimEvidenceInput): EngagedClaim {
   return { tag: "C1", note: "not-covered" };
 }
 
+/**
+ * C4 — «спліт-пушив», «відтягував увагу», «нав'язував гру».
+ *
+ * The flagship confirmable claim of this spec: the only class where positional
+ * data can back a player's account of their own plan. The run COUNT answers
+ * «нав'язував гру» and the enemy-seconds are «відтягував увагу» measured
+ * directly — attention drawn, not intent inferred (SPEC-0030's honesty rule).
+ *
+ * The per-run line already exists in the `macro.space-creation` insight; the
+ * block aggregates rather than repeating it.
+ */
+function engageSpace(input: SelectClaimEvidenceInput): EngagedClaim {
+  const pressure = input.measuredFacts?.spacePressure;
+  // No playback ⇒ the finder never ran. A zero would claim the player did not
+  // create space, which is a different sentence from «we could not look».
+  if (pressure === undefined) return { tag: "C4", note: "not-covered" };
+  return claim(
+    "C4",
+    {
+      kind: "space-pressure",
+      runCount: pressure.runCount,
+      enemySeconds: pressure.enemySeconds,
+    },
+    input,
+    [SPACE_CREATION_INSIGHT_ID],
+  );
+}
+
+/**
+ * C6 — «була близька гра», «не змогли дотиснути».
+ *
+ * The one class whose number no detector computes, so it comes from
+ * `findNetworthSwing` via `measuredFacts`. Both halves are stated together on
+ * purpose: the peak alone does not say whether the game was close, and the
+ * finish alone does not say whether it ever was.
+ *
+ * There is no insight to link — no detector reads the net-worth curve — so this
+ * claim never carries an `insightId`. That is the honest state, not a gap: the
+ * block is the only place this number is said.
+ */
+function engageCloseness(input: SelectClaimEvidenceInput): EngagedClaim {
+  const swing = input.measuredFacts?.networthSwing;
+  if (swing === undefined) return { tag: "C6", note: "not-covered" };
+  return {
+    tag: "C6",
+    fact: {
+      kind: "networth-swing",
+      peakLead: swing.peakLead,
+      peakLeadMinute: swing.peakLeadMinute,
+      finalLead: swing.finalLead,
+    },
+  };
+}
+
 /** A stated number, linked to the insight that also carries it when it survived. */
 function claim(
   tag: ClaimTag,
@@ -366,21 +430,55 @@ function claimText(
         return copy.laneCsVsBracket(claim.fact.mine, claim.fact.bracket);
       case "laning-deaths":
         return copy.laningDeathCount(claim.fact.count);
+      case "space-pressure":
+        return copy.spacePressure(claim.fact.runCount, claim.fact.enemySeconds);
+      case "networth-swing":
+        return copy.networthSwing(
+          claim.fact.peakLead,
+          claim.fact.peakLeadMinute,
+          claim.fact.finalLead,
+        );
     }
   }
-  // The gap sentences. `not-covered` names WHAT is missing, so it is per-class:
-  // C3's gap is captured playback, C1's is the match's own lane numbers, and
-  // one sentence covering both would be wrong about one of them.
-  if (claim.note === "not-measured") return copy.notMeasured();
-  if (claim.note === "not-applicable" && claim.tag === "C1") {
-    return copy.laneNotApplicable();
-  }
-  if (claim.note === "not-covered") {
-    if (claim.tag === "C3") return copy.playbackNotCovered();
-    if (claim.tag === "C1") return copy.laneNotCovered();
-  }
-  return undefined;
+  const note = claim.note;
+  return note === undefined ? undefined : NOTE_SENTENCE[note]?.(claim, copy);
 }
+
+/**
+ * Which sentence a «no number» claim gets.
+ *
+ * A TABLE rather than the if-chain this grew out of, because `not-covered`
+ * names WHAT is missing and is therefore per-class — C3 lacks captured
+ * playback, C1 lacks the match's own lane numbers, C4 lacks playback again and
+ * C6 lacks the vendor's net-worth series. Four classes was the point the chain
+ * became the third copy of «resolve a sentence by tag».
+ *
+ * An unmapped pair returns undefined and the claim is DROPPED (see
+ * `renderStoryEngagement`), which is what keeps a stored row written by a
+ * different version from being given a sentence that does not fit it.
+ */
+const NOTE_SENTENCE: Record<
+  NonNullable<EngagedClaim["note"]>,
+  (claim: EngagedClaim, copy: StoryMessages) => string | undefined
+> = {
+  // Class-independent: nothing in the report measures this claim at all.
+  "not-measured": (_claim, copy) => copy.notMeasured(),
+  "not-applicable": (claim, copy) =>
+    claim.tag === "C1" ? copy.laneNotApplicable() : undefined,
+  "not-covered": (claim, copy) => {
+    switch (claim.tag) {
+      case "C3":
+      case "C4":
+        return copy.playbackNotCovered();
+      case "C1":
+        return copy.laneNotCovered();
+      case "C6":
+        return copy.networthNotCovered();
+      default:
+        return undefined;
+    }
+  },
+};
 
 /** The stored shape: structure only, every rendered string dropped. */
 export function stripStoryEngagementText(

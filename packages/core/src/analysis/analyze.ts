@@ -48,6 +48,7 @@ import { concatRendered, refRenderer, type Rendered } from "./render";
 import { findRotationDeaths } from "./rotationDeath";
 import { findSpaceCreationRuns } from "./spaceCreation";
 import { findGiftedSpaceWindows, toGiftedSpaceDeaths } from "./giftedSpace";
+import { findNetworthSwing, type NetworthSwing } from "./networthSwing";
 import {
   attributeDeaths,
   isLaneCore,
@@ -272,7 +273,11 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     insights = selectInsights(findings);
   }
   const focus = pickFocus(findings, insights);
-  const measured = measuredFactsOf(player, ctx);
+  const measured = measuredFactsOf(
+    player,
+    ctx,
+    findNetworthSwing({ match, viewer: { steamAccountId } }),
+  );
 
   return {
     matchId: match.matchId,
@@ -306,6 +311,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
 function measuredFactsOf(
   player: PlayerPerformance,
   ctx: DetectorContext,
+  networthSwing: NetworthSwing | undefined,
 ): MeasuredFacts | undefined {
   // `deathTimes` exactly, because that is what the `laning.deaths` detector
   // reads: a wider source here would let the block state a count the detector
@@ -341,10 +347,26 @@ function measuredFactsOf(
           ...(bracket === undefined ? {} : { bracket }),
         };
 
+  // `undefined` (no playback, the finder never ran) and `[]` (it ran and
+  // nothing qualified) are different facts and stay different here — the same
+  // distinction the C3 count rests on.
+  const spacePressure =
+    ctx.spaceCreationRuns === undefined
+      ? undefined
+      : {
+          runCount: ctx.spaceCreationRuns.length,
+          enemySeconds: ctx.spaceCreationRuns.reduce(
+            (total, run) => total + run.enemySeconds,
+            0,
+          ),
+        };
+
   const facts: MeasuredFacts = {
     ...(ctx.rotationDeaths === undefined
       ? {}
       : { rotationDeaths: ctx.rotationDeaths.length }),
+    ...(spacePressure === undefined ? {} : { spacePressure }),
+    ...(networthSwing === undefined ? {} : { networthSwing }),
     ...(laningDeaths === undefined ? {} : { laningDeaths }),
     ...(laneCs === undefined ? {} : { laneCs }),
   };

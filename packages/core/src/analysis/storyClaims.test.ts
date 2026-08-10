@@ -211,9 +211,93 @@ describe("selectClaimEvidence — C1 lane verdict (wave E2)", () => {
   });
 });
 
+describe("selectClaimEvidence — C4 space and C6 closeness (wave E3)", () => {
+  it("states the runs and the enemy attention they drew", () => {
+    expect(
+      selectClaimEvidence({
+        tags: ["C4"],
+        role: "pos3",
+        insights: [insight("macro.space-creation")],
+        measuredFacts: { spacePressure: { runCount: 2, enemySeconds: 153 } },
+      }).claims,
+    ).toEqual([
+      {
+        tag: "C4",
+        fact: { kind: "space-pressure", runCount: 2, enemySeconds: 153 },
+        insightId: "macro.space-creation",
+      },
+    ]);
+  });
+
+  it("states a measured ZERO for a match the finder judged and rejected", () => {
+    // `[]` from the finder means «judged, none qualified» and reaches here as
+    // runCount 0. Saying nothing would lose the only honest answer available.
+    expect(
+      selectClaimEvidence({
+        tags: ["C4"],
+        role: "pos3",
+        insights: [],
+        measuredFacts: { spacePressure: { runCount: 0, enemySeconds: 0 } },
+      }).claims[0],
+    ).toEqual({
+      tag: "C4",
+      fact: { kind: "space-pressure", runCount: 0, enemySeconds: 0 },
+    });
+  });
+
+  it("says «not covered» for C4 when there was no playback to judge", () => {
+    expect(
+      selectClaimEvidence({
+        tags: ["C4"],
+        role: "pos3",
+        insights: [],
+        measuredFacts: {},
+      }).claims[0],
+    ).toEqual({ tag: "C4", note: "not-covered" });
+  });
+
+  it("states the peak lead, its minute, and the finish", () => {
+    // No `insightId`: no detector reads the net-worth curve, so this block is
+    // the only place the number is said. That is the honest state, not a gap.
+    expect(
+      selectClaimEvidence({
+        tags: ["C6"],
+        role: "pos5",
+        insights: [],
+        measuredFacts: {
+          networthSwing: {
+            peakLead: 11241,
+            peakLeadMinute: 43,
+            finalLead: -14521,
+          },
+        },
+      }).claims[0],
+    ).toEqual({
+      tag: "C6",
+      fact: {
+        kind: "networth-swing",
+        peakLead: 11241,
+        peakLeadMinute: 43,
+        finalLead: -14521,
+      },
+    });
+  });
+
+  it("says «not covered» for C6 when the vendor served no curve", () => {
+    expect(
+      selectClaimEvidence({
+        tags: ["C6"],
+        role: "pos5",
+        insights: [],
+        measuredFacts: {},
+      }).claims[0],
+    ).toEqual({ tag: "C6", note: "not-covered" });
+  });
+});
+
 describe("selectClaimEvidence — the classes no wave serves yet", () => {
   it("says «not measured» for every unserved class", () => {
-    for (const tag of ["C2", "C4", "C5", "C6", "C7"] as const) {
+    for (const tag of ["C2", "C5", "C7"] as const) {
       expect(
         selectClaimEvidence({
           tags: [tag],
@@ -323,14 +407,63 @@ describe("the stored round-trip", () => {
   });
 
   it("names WHAT is missing, per class", () => {
-    // One «no data» sentence for both classes would be wrong about one of
-    // them: C3 lacks captured playback, C1 lacks the match's own lane numbers.
-    const rendered = (tag: "C1" | "C3") =>
+    // One «no data» sentence for every class would be wrong about most of
+    // them: C3 and C4 lack captured playback, C1 lacks the match's own lane
+    // numbers, C6 lacks the vendor's net-worth curve.
+    const rendered = (tag: "C1" | "C3" | "C4" | "C6") =>
       renderStoryEngagement({ claims: [{ tag, note: "not-covered" }] }, "uk")
         ?.claims[0]?.text;
     expect(rendered("C3")).toContain("playback");
+    expect(rendered("C4")).toContain("playback");
     expect(rendered("C1")).toContain("лінії");
     expect(rendered("C1")).not.toContain("playback");
+    expect(rendered("C6")).toContain("нетворту");
+    expect(rendered("C6")).not.toContain("playback");
+  });
+
+  it("drops a note this version has no sentence for", () => {
+    // The table's own guarantee: `not-applicable` belongs to C1 alone, so the
+    // same note on another class is an unmapped pair and the claim is dropped
+    // rather than given a sentence about the wrong thing.
+    expect(
+      renderStoryEngagement(
+        { claims: [{ tag: "C6", note: "not-applicable" }] },
+        "uk",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("phrases both sides of the swing, and never invents a lead", () => {
+    const text = (
+      peakLead: number,
+      peakLeadMinute: number,
+      finalLead: number,
+    ) =>
+      renderStoryEngagement(
+        {
+          claims: [
+            {
+              tag: "C6",
+              fact: {
+                kind: "networth-swing",
+                peakLead,
+                peakLeadMinute,
+                finalLead,
+              },
+            },
+          ],
+        },
+        "uk",
+      )?.claims[0]?.text;
+
+    // The frozen case: ahead, then lost — gold rounded to the hundred, because
+    // a minute-resolution series does not justify the last two digits.
+    expect(text(11241, 43, -14521)).toBe(
+      "Найбільша перевага твоєї команди — 11200 голди на 43:00, а гра завершилась із 14500 на користь суперника.",
+    );
+    // Never led: the sentence says so rather than reporting a lead of 0.
+    expect(text(-200, 0, -9000)).toContain("не вела жодного разу");
+    expect(text(-200, 0, -9000)).not.toContain("Найбільша перевага");
   });
 });
 

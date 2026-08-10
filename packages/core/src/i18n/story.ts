@@ -1,4 +1,5 @@
 import type { Locale } from "./locale";
+import { ukPlural } from "./plural";
 
 /**
  * Story-engagement copy (SPEC-0032). One rule governs every string here and
@@ -33,6 +34,9 @@ export interface StoryMessages {
   playbackNotCovered: () => string;
   /** C1's data gap: the match carries no lane numbers at all. */
   laneNotCovered: () => string;
+  /** C6's data gap: the vendor served no net-worth curve for this match. */
+  networthNotCovered: () => string;
+  /** C4 on a match nobody captured — same gap as C3's, same sentence. */
   /** C1 on a support: mechanism and data both exist, the role excludes them. */
   laneNotApplicable: () => string;
   /** The measured count, zero included — the founder call closing AC4. */
@@ -47,7 +51,30 @@ export interface StoryMessages {
   laneCsVsBracket: (mine: number, bracket: number) => string;
   /** C1 rung 3 — the weakest of the three sources, and still one of them. */
   laningDeathCount: (count: number) => string;
+  /** C4 — runs held alone, and the enemy seconds they drew in. */
+  spacePressure: (runCount: number, enemySeconds: number) => string;
+  /** C6 — the peak lead with its minute, and the finish. */
+  networthSwing: (
+    peakLead: number,
+    peakLeadMinute: number,
+    finalLead: number,
+  ) => string;
 }
+
+/**
+ * Gold to the nearest hundred, because the block is a juxtaposition and not a
+ * ledger: nobody reads «11 241» differently from «11 200», and the extra digits
+ * suggest a precision the minute-resolution series does not have.
+ */
+const roundGold = (gold: number): number => Math.round(gold / 100) * 100;
+
+/**
+ * A match minute as a clock, «43:00». Not an ordinal: Ukrainian ordinals for
+ * «хвилина» decline (1-ша, 2-га, 3-тя …) and a generated «43-й» would be wrong
+ * as often as right. The clock form is also what every other evidence string
+ * prints, so a reader can find the moment in their own replay.
+ */
+const clock = (minute: number): string => `${minute}:00`;
 
 const en: StoryMessages = {
   engagementHeading: () => "What the numbers say about that",
@@ -57,6 +84,8 @@ const en: StoryMessages = {
     "This match has no captured playback, so nothing was judged here.",
   laneNotCovered: () =>
     "This match carries no lane numbers — neither last hits at 10:00 nor death times.",
+  networthNotCovered: () =>
+    "This match has no net-worth curve from the vendor, so the shape of the game was not measured.",
   laneNotApplicable: () =>
     "Lane creep score is compared for carry, mid and offlane only — on a support it is not a measure of the lane.",
   rotationDeathCount: (count) => `Rotation deaths in this match: ${count}.`,
@@ -65,6 +94,17 @@ const en: StoryMessages = {
   laneCsVsBracket: (mine, bracket) =>
     `Last hits at 10:00: ${mine} for you, ${Math.round(bracket)} on average in your bracket.`,
   laningDeathCount: (count) => `Deaths before 10:00: ${count}.`,
+  spacePressure: (runCount, enemySeconds) =>
+    runCount === 0
+      ? "No stretch of this match had you holding a lane alone with enemies in it."
+      : `You held a lane alone ${runCount} ${runCount === 1 ? "time" : "times"}; enemies spent ${enemySeconds} seconds there.`,
+  networthSwing: (peakLead, peakLeadMinute, finalLead) =>
+    (peakLead > 0
+      ? `Your team's largest lead was ${roundGold(peakLead)} gold at ${clock(peakLeadMinute)}`
+      : `Your team never led — the closest was ${roundGold(-peakLead)} gold behind at ${clock(peakLeadMinute)}`) +
+    (finalLead >= 0
+      ? `, and the game ended ${roundGold(finalLead)} ahead.`
+      : `, and the game ended ${roundGold(-finalLead)} behind.`),
 };
 
 const uk: StoryMessages = {
@@ -75,6 +115,8 @@ const uk: StoryMessages = {
     "Для цього матчу немає захопленого playback, тож тут нічого не судили.",
   laneNotCovered: () =>
     "У цьому матчі немає чисел по лінії — ні ластхітів на 10:00, ні часу смертей.",
+  networthNotCovered: () =>
+    "Для цього матчу вендор не дав кривої нетворту, тож форму гри не виміряно.",
   laneNotApplicable: () =>
     "Ластхіти на лінії ми порівнюємо лише для керрі, міда й офлейнера — на підтримці це не міра лінії.",
   rotationDeathCount: (count) => `Ротаційних смертей у цій грі: ${count}.`,
@@ -83,6 +125,17 @@ const uk: StoryMessages = {
   laneCsVsBracket: (mine, bracket) =>
     `Ластхіти на 10:00: ${mine} у тебе, ${Math.round(bracket)} — середнє у твоєму бракеті.`,
   laningDeathCount: (count) => `Смертей до 10:00: ${count}.`,
+  spacePressure: (runCount, enemySeconds) =>
+    runCount === 0
+      ? "У цій грі не було відрізків, де ти сам тримав лінію, а вороги були на ній."
+      : `Ти сам тримав лінію ${runCount} ${ukPlural(runCount, "раз", "рази", "разів")}; вороги провели там ${enemySeconds} ${ukPlural(enemySeconds, "секунду", "секунди", "секунд")}.`,
+  networthSwing: (peakLead, peakLeadMinute, finalLead) =>
+    (peakLead > 0
+      ? `Найбільша перевага твоєї команди — ${roundGold(peakLead)} голди на ${clock(peakLeadMinute)}`
+      : `Твоя команда не вела жодного разу — найближче було ${roundGold(-peakLead)} голди позаду на ${clock(peakLeadMinute)}`) +
+    (finalLead >= 0
+      ? `, а гра завершилась із ${roundGold(finalLead)} на вашу користь.`
+      : `, а гра завершилась із ${roundGold(-finalLead)} на користь суперника.`),
 };
 
 export const storyMessages: Record<Locale, StoryMessages> = { en, uk };
