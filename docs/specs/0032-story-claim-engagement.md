@@ -248,6 +248,18 @@ _[implemented as, and each of these is a departure worth naming:_
   promise that silently stops covering the thing it names the moment someone
   adds a fifth, and this AC has already been caught being prose once._]_
 
+**A named gap rather than a hidden one: rung 2's sentence does not frame its
+pool.** The block says «63 — середнє у твоєму бракеті», while the detector's own
+evidence says «vs ~63 for the Legend+Ancient pool on this hero (all roles,
+n=4000, −49%)» — the pool, whether it is role-filtered, and the sample. Both
+numbers are the same number and neither sentence is false, but the block's is
+thinner, and it stands alone exactly when the insight lost its slot to the
+display cap. Kept as shipped for the reason §Behaviour gives — the block
+restates the selected numbers «then nothing», and a claim line that grows a
+methods clause stops being a juxtaposition — and recorded here so the choice is
+visible if a reader ever mistakes the thin sentence for the whole comparison.
+Rung 1 does not have this problem: a lane opponent needs no pool.
+
 ## Acceptance criteria (testable)
 
 - [x] Given the 12 frozen stories, when the classifier runs, then the tags
