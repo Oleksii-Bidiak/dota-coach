@@ -9,14 +9,25 @@ import {
   type Bracket,
   type Role,
 } from "../domain/player";
-import type { CoachInsight, GameFocus, Report } from "../domain/report";
+import type {
+  CoachInsight,
+  GameFocus,
+  MeasuredFacts,
+  MeasuredLaneCs,
+  Report,
+} from "../domain/report";
 import type { ParsedReplay } from "../domain/replayDerived";
 import { analyzeMessages } from "../i18n/analyze";
 import type { Locale } from "../i18n/locale";
-import type { HeroBenchmark } from "./benchmark";
+import {
+  benchmarkAtMinute,
+  compareToBenchmark,
+  type HeroBenchmark,
+} from "./benchmark";
 import {
   CONTEXT_INSIGHT_IDS,
   DETECTORS,
+  LANING_MINUTE,
   dropRedundantFarmFinding,
   dropRedundantLaneCsFinding,
   dropRedundantRotationFinding,
@@ -43,7 +54,7 @@ import {
   laneOf,
 } from "./lessons/deathAttribution";
 import { rotationKills } from "./rotations";
-import { formatMatchClock } from "./phases";
+import { formatMatchClock, phaseOf } from "./phases";
 
 export interface AnalyzeMatchInput {
   match: Match;
@@ -261,6 +272,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     insights = selectInsights(findings);
   }
   const focus = pickFocus(findings, insights);
+  const measured = measuredFactsOf(player, ctx);
 
   return {
     matchId: match.matchId,
@@ -272,18 +284,71 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     narrativeSource: "template",
     insights,
     focus,
-    // Cap-independent facts (SPEC-0032). `insights` is a DISPLAY list — it is
-    // trimmed to MAX_INSIGHTS and a `minor` is cut first — so reading a count
-    // off it answers «did this survive the cut», not «what did we measure».
-    // The story block needs the second question, and asking the first is how
-    // it came to render a zero that was not true.
-    //
-    // Story-independent by construction, so the analyzer still never sees the
-    // story: this is a fact about the match, published for whoever needs it.
+    ...(measured === undefined ? {} : { measuredFacts: measured }),
+  };
+}
+
+/**
+ * Cap-independent facts (SPEC-0032). `insights` is a DISPLAY list — it is
+ * trimmed to MAX_INSIGHTS and a `minor` is cut first — so reading a count off
+ * it answers «did this survive the cut», not «what did we measure». The story
+ * block needs the second question, and asking the first is how it came to
+ * render a zero that was not true.
+ *
+ * Story-independent by construction, so the analyzer still never sees the
+ * story: these are facts about the match, published for whoever needs them.
+ *
+ * Every field is what was MEASURED, never what was worth SAYING — the display
+ * thresholds live in the detectors (`laningDeaths` stays silent at exactly one
+ * death, `laneCsDiff` under a 15-creep gap, `laningLastHits` inside the
+ * benchmark band). None of those silences is a fact about the match.
+ */
+function measuredFactsOf(
+  player: PlayerPerformance,
+  ctx: DetectorContext,
+): MeasuredFacts | undefined {
+  // `deathTimes` exactly, because that is what the `laning.deaths` detector
+  // reads: a wider source here would let the block state a count the detector
+  // never saw.
+  const laningDeaths = player.deathTimes?.filter(
+    (t) => phaseOf(t) === "laning",
+  ).length;
+
+  const mine = player.lastHitsAtTen;
+  const opponentLastHits = ctx.laneOpponent?.lastHitsAtTen;
+  // Through `compareToBenchmark` rather than off the bucket, so a degenerate
+  // benchmark is absent instead of becoming a zero the block would state.
+  const bracket =
+    mine === undefined
+      ? undefined
+      : compareToBenchmark(
+          mine,
+          benchmarkAtMinute(ctx.benchmark, LANING_MINUTE)?.lastHits,
+        )?.benchmark;
+  const laneCs: MeasuredLaneCs | undefined =
+    mine === undefined
+      ? undefined
+      : {
+          mine,
+          ...(ctx.laneOpponent === undefined || opponentLastHits === undefined
+            ? {}
+            : {
+                opponent: {
+                  lastHits: opponentLastHits,
+                  heroId: ctx.laneOpponent.heroId,
+                },
+              }),
+          ...(bracket === undefined ? {} : { bracket }),
+        };
+
+  const facts: MeasuredFacts = {
     ...(ctx.rotationDeaths === undefined
       ? {}
-      : { measuredFacts: { rotationDeaths: ctx.rotationDeaths.length } }),
+      : { rotationDeaths: ctx.rotationDeaths.length }),
+    ...(laningDeaths === undefined ? {} : { laningDeaths }),
+    ...(laneCs === undefined ? {} : { laneCs }),
   };
+  return Object.keys(facts).length === 0 ? undefined : facts;
 }
 
 /**

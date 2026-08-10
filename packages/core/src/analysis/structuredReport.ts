@@ -7,6 +7,7 @@ import type {
   InsightSeverity,
   Lesson,
   LessonSource,
+  MeasuredFacts,
   MetricComparison,
   Phase,
   Report,
@@ -55,6 +56,13 @@ export interface StructuredReport {
   /** SPEC-0032, structure only — every rendered string dropped, so a locale
    * switch re-renders the block instead of replaying it. */
   storyEngagement?: StoryEngagement;
+  /**
+   * SPEC-0032, wave E2. Stored because it is a fact about the MATCH and part
+   * of the served report: a re-view that dropped it would answer differently
+   * from the first view, which is the same inconsistency SPEC-0031 removed for
+   * language. Locale-neutral numbers only, so it needs no rendering.
+   */
+  measuredFacts?: MeasuredFacts;
   insights: StructuredInsight[];
   focus?: {
     metricId: string;
@@ -188,6 +196,9 @@ export function structureReport(report: Report): StructuredReport {
       : {
           storyEngagement: stripStoryEngagementText(report.storyEngagement),
         }),
+    ...(report.measuredFacts === undefined
+      ? {}
+      : { measuredFacts: report.measuredFacts }),
     insights,
     ...(focus === undefined ? {} : { focus }),
     ...(report.focusProgress === undefined
@@ -243,6 +254,15 @@ export function renderStructuredReport(
     structured.llmNarrative !== undefined &&
     locale === structured.generatedLocale;
 
+  // SPEC-0032 renders here and only here, which is what lets a stored report
+  // switch language without a regenerate: the row keeps tags and facts, the
+  // sentences are built per request. `undefined` back means no claim in the row
+  // could be phrased — the block is then omitted rather than rendered empty.
+  const storyEngagement =
+    structured.storyEngagement === undefined
+      ? undefined
+      : renderStoryEngagement(structured.storyEngagement, locale);
+
   const base: Report = {
     matchId: structured.matchId,
     role: structured.role,
@@ -257,17 +277,10 @@ export function renderStructuredReport(
     ...(structured.focusProgress === undefined
       ? {}
       : { focusProgress: structured.focusProgress }),
-    // SPEC-0032 renders here and only here, which is what lets a stored report
-    // switch language without a regenerate: the row keeps tags and notes, the
-    // sentences are built per request.
-    ...(structured.storyEngagement === undefined
+    ...(storyEngagement === undefined ? {} : { storyEngagement }),
+    ...(structured.measuredFacts === undefined
       ? {}
-      : {
-          storyEngagement: renderStoryEngagement(
-            structured.storyEngagement,
-            locale,
-          ),
-        }),
+      : { measuredFacts: structured.measuredFacts }),
   };
   return attachPlayerStory(base, structured.playerStory);
 }

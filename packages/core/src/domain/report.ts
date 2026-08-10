@@ -195,5 +195,44 @@ export interface Report {
    * Absent per field means NOT measured (no tier-3 data for it), which is a
    * different fact from a measured zero and stays different here.
    */
-  measuredFacts?: { rotationDeaths?: number };
+  measuredFacts?: MeasuredFacts;
+}
+
+/**
+ * The player's creep score at the laning benchmark minute, with whichever
+ * references exist for it (SPEC-0032 wave E2).
+ *
+ * A group rather than three flat fields because the references are only
+ * meaningful beside `mine` — a bracket average with no player number to compare
+ * it to is not a fact about this match.
+ *
+ * Carries NO role judgment: whether a creep score is a verdict on a lane is a
+ * product rule, and it lives in the consumer (`isCoreRole`) so that «support»
+ * and «core whose opponent was ambiguous» stay distinguishable here.
+ */
+export interface MeasuredLaneCs {
+  /** The player's own last hits at the benchmark minute. */
+  mine: number;
+  /**
+   * The lane opponent's, when the analyzer resolved the pairing — the same
+   * game, the same patch, the strongest reference we have (ADR-0014).
+   */
+  opponent?: { lastHits: number; heroId: number };
+  /**
+   * The bracket's average at the same minute, unrounded. Passed through
+   * `compareToBenchmark`, so a degenerate bucket is absent rather than zero.
+   */
+  bracket?: number;
+}
+
+/** @see Report.measuredFacts */
+export interface MeasuredFacts {
+  rotationDeaths?: number;
+  /**
+   * Deaths inside the laning phase. Read from `deathTimes` exactly as the
+   * `laning.deaths` detector reads them, so the block can never state a count
+   * the detector was not looking at.
+   */
+  laningDeaths?: number;
+  laneCs?: MeasuredLaneCs;
 }

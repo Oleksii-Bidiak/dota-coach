@@ -1,7 +1,14 @@
-import type { CoachInsight } from "../domain/report";
+import { heroName } from "../domain/heroNames";
+import { isCoreRole, type Role } from "../domain/player";
+import type { CoachInsight, MeasuredFacts } from "../domain/report";
 import type { Locale } from "../i18n/locale";
-import { storyMessages } from "../i18n/story";
-import { ROTATION_DEATH_INSIGHT_ID } from "./detectors";
+import { storyMessages, type StoryMessages } from "../i18n/story";
+import {
+  LANE_CS_DIFF_INSIGHT_ID,
+  LANING_DEATHS_INSIGHT_ID,
+  LANING_LAST_HITS_INSIGHT_ID,
+  ROTATION_DEATH_INSIGHT_ID,
+} from "./detectors";
 
 /**
  * Player-story claim engagement (SPEC-0032) — the expensive half of SPEC-0018.
@@ -105,12 +112,31 @@ export function classifyStoryClaims(story: string | undefined): ClaimTag[] {
   );
 }
 
+/**
+ * The measured number a claim answers with, discriminated because each one is
+ * a different sentence. Every variant carries the locale-neutral ARGUMENTS of
+ * that sentence and no prose (SPEC-0031): the row stores this, and the text is
+ * rebuilt per request.
+ */
+export type ClaimFact =
+  | { kind: "rotation-deaths"; count: number }
+  | {
+      kind: "lane-cs-vs-opponent";
+      mine: number;
+      opponent: number;
+      opponentHeroId: number;
+    }
+  | { kind: "lane-cs-vs-bracket"; mine: number; bracket: number }
+  | { kind: "laning-deaths"; count: number };
+
 /** What the report can say about one claim. */
 export interface EngagedClaim {
   tag: ClaimTag;
   /**
    * The insight whose numbers speak to this claim, when one fired. Absent
-   * means the block says what it does NOT measure — see `note`.
+   * means the insight did not survive the display cap, or never fired at all —
+   * neither of which changes what was MEASURED, which is why `fact` is
+   * separate.
    */
   insightId?: string;
   /**
@@ -119,7 +145,7 @@ export interface EngagedClaim {
    * the founder call of 2026-08-10 (AC4): two copies of one number are
    * accepted because both read the same computed array and cannot drift.
    */
-  count?: number;
+  fact?: ClaimFact;
   /**
    * The line a reader sees, filled at DISPLAY by `renderStoryEngagement`.
    * Absent on the stored structure for the SPEC-0031 reason: prose is
@@ -127,19 +153,25 @@ export interface EngagedClaim {
    */
   text?: string;
   /**
-   * Why there is no insight, and the three values are different FACTS the
-   * spec requires to stay distinguishable:
+   * Why there is no number, and the three values are different FACTS the spec
+   * requires to stay distinguishable:
    *
    * - `not-measured` — no mechanism exists for this class at all (C2/C5 by
-   *   design, C1/C4/C6 until their waves land);
-   * - `not-covered` — a mechanism exists and THIS match lacks the tier-3 data
-   *   it needs, so nothing was judged;
-   * There is deliberately NO «measured zero» value, though the spec asks for
-   * one by name («ротаційних смертей у цій грі: 0»). At this seam it cannot be
-   * told from «fired and was trimmed by the 7-insight cap», so claiming it
-   * would be a false, specific zero — see `engage`.
+   *   design, C4/C6 until their waves land);
+   * - `not-covered` — a mechanism exists and THIS match lacks the data it
+   *   needs, so nothing was judged;
+   * - `not-applicable` — a mechanism exists, the data exists, and the player's
+   *   ROLE excludes the comparison (C1 on a support). Added in wave E2 rather
+   *   than folded into `not-measured`, because «this report does not measure
+   *   that» would be false about a thing three detectors measure: a sentence
+   *   that stays literally true inside a wrong frame is the defect class that
+   *   cost this repo the TP-discipline finding.
+   *
+   * A measured zero is NOT a note — it is a `fact` with `count: 0`, which is
+   * the only way «we measured none» and «we did not measure» stay different
+   * sentences.
    */
-  note?: "not-measured" | "not-covered";
+  note?: "not-measured" | "not-covered" | "not-applicable";
 }
 
 export interface StoryEngagement {
@@ -156,18 +188,23 @@ export interface SelectClaimEvidenceInput {
   tags: readonly ClaimTag[];
   insights: readonly CoachInsight[];
   /**
-   * The analyzer's cap-independent counts (`Report.measuredFacts`).
+   * The viewer's role. Required rather than optional: C1's answer depends on
+   * it, and a default would be this seam guessing — the one thing the module
+   * exists not to do.
+   */
+  role: Role;
+  /**
+   * The analyzer's cap-independent facts (`Report.measuredFacts`).
    *
    * NOT read off `insights`, and that is the whole point: the insight list is
    * trimmed to seven with minors cut first, so it answers «did this survive
    * the cut» rather than «what did we measure». Reading it from there is what
    * once made this block report a zero that was false.
    *
-   * A field absent here means the mechanism did not run (no tier-3 data); a
-   * zero means it ran and found none. Both are sayable, and they say different
-   * things.
+   * A field absent here means the mechanism did not run; a zero means it ran
+   * and found none. Both are sayable, and they say different things.
    */
-  measuredFacts?: { rotationDeaths?: number };
+  measuredFacts?: MeasuredFacts;
 }
 
 /**
@@ -187,26 +224,98 @@ export function selectClaimEvidence(
 }
 
 function engage(tag: ClaimTag, input: SelectClaimEvidenceInput): EngagedClaim {
-  // Wave E1 serves C3 and C7. Every other class is TAGGED from day one and
-  // renders as an honest gap until its own wave — C2 and C5 permanently so,
-  // until a mechanism spec exists for them at all.
-  if (tag !== "C3") return { tag, note: "not-measured" };
+  // Waves E1 and E2 serve C3, C1 and C7. Every other class is TAGGED from day
+  // one and renders as an honest gap until its own wave — C2 and C5
+  // permanently so, until a mechanism spec exists for them at all.
+  if (tag === "C3") return engageRotation(input);
+  if (tag === "C1") return engageLaneVerdict(input);
+  return { tag, note: "not-measured" };
+}
 
+function engageRotation(input: SelectClaimEvidenceInput): EngagedClaim {
   const count = input.measuredFacts?.rotationDeaths;
   // The mechanism never ran on this match — no playback, nothing judged.
-  if (count === undefined) return { tag, note: "not-covered" };
+  if (count === undefined) return { tag: "C3", note: "not-covered" };
 
   // It ran, so the COUNT is stated, zero included (founder decision
   // 2026-08-10, closing AC4). The number is repeated here even when the
   // insight also carries it, and the duplication is safe for a specific
   // reason rather than by hope: both come from the same `ctx.rotationDeaths`
   // array, so they cannot drift apart — unlike a restatement that re-derives.
-  const insight = input.insights.find(
-    (i) => i.id === ROTATION_DEATH_INSIGHT_ID,
-  );
+  return claim("C3", { kind: "rotation-deaths", count }, input, [
+    ROTATION_DEATH_INSIGHT_ID,
+  ]);
+}
+
+/**
+ * C1 — «лінія неграбельна», «слабше стояли лінію», «задомінував мід».
+ *
+ * A ladder, one number, in the order ADR-0014 argues for: the lane opponent is
+ * the same game and the same patch, the bracket average is weaker, and the
+ * laning-death count is the weakest answer to «who won the lane» — but it is
+ * still one of the three sources this class is pre-registered against.
+ *
+ * The ladder reads MEASURED facts, never the insights: `laneCsDiff` is silent
+ * under a 15-creep gap, `laningLastHits` inside the benchmark band and
+ * `laningDeaths` at exactly one death. Three display thresholds, none of which
+ * is a fact about the lane.
+ */
+function engageLaneVerdict(input: SelectClaimEvidenceInput): EngagedClaim {
+  // Founder decision 2026-08-11: the role gate stops the WHOLE class, not just
+  // the two creep-score rungs. C1 is a verdict about who won the lane, and a
+  // support's death count answers a different question — putting it beside
+  // «вороги слабше стояли лінію» is the wrong juxtaposition this module's
+  // header exists against. Precision over recall, applied to a whole rung.
+  if (!isCoreRole(input.role)) return { tag: "C1", note: "not-applicable" };
+
+  const laneCs = input.measuredFacts?.laneCs;
+  if (laneCs?.opponent !== undefined) {
+    return claim(
+      "C1",
+      {
+        kind: "lane-cs-vs-opponent",
+        mine: laneCs.mine,
+        opponent: laneCs.opponent.lastHits,
+        opponentHeroId: laneCs.opponent.heroId,
+      },
+      input,
+      [LANE_CS_DIFF_INSIGHT_ID],
+    );
+  }
+  if (laneCs?.bracket !== undefined) {
+    return claim(
+      "C1",
+      {
+        kind: "lane-cs-vs-bracket",
+        mine: laneCs.mine,
+        bracket: laneCs.bracket,
+      },
+      input,
+      [LANING_LAST_HITS_INSIGHT_ID],
+    );
+  }
+  const laningDeaths = input.measuredFacts?.laningDeaths;
+  if (laningDeaths !== undefined) {
+    return claim("C1", { kind: "laning-deaths", count: laningDeaths }, input, [
+      LANING_DEATHS_INSIGHT_ID,
+    ]);
+  }
+  // A core whose match carries no lane numbers at all — a different fact from
+  // a support, and it gets a different sentence.
+  return { tag: "C1", note: "not-covered" };
+}
+
+/** A stated number, linked to the insight that also carries it when it survived. */
+function claim(
+  tag: ClaimTag,
+  fact: ClaimFact,
+  input: SelectClaimEvidenceInput,
+  insightIds: readonly string[],
+): EngagedClaim {
+  const insight = input.insights.find((i) => insightIds.includes(i.id));
   return {
     tag,
-    count,
+    fact,
     ...(insight === undefined ? {} : { insightId: insight.id }),
   };
 }
@@ -216,27 +325,61 @@ function engage(tag: ClaimTag, input: SelectClaimEvidenceInput): EngagedClaim {
  * the ONLY place the block becomes prose — so a locale switch re-renders it
  * (SPEC-0031) instead of replaying whatever language it was generated in.
  *
- * A claim carrying a `count` states the number, zero included: that is the
+ * A claim carrying a `fact` states the number, zero included: that is the
  * founder call closing AC4, taken over the alternative of pointing at the
  * insight and saying nothing.
+ *
+ * Returns `undefined` when nothing can be phrased. A claim this function cannot
+ * interpret is DROPPED rather than given a default sentence — a stored row is a
+ * shape from whenever it was written, and rendering an unreadable one as «this
+ * report does not measure that» would be a lie about a match we did measure.
  */
 export function renderStoryEngagement(
   engagement: StoryEngagement,
   locale: Locale,
-): StoryEngagement {
+): StoryEngagement | undefined {
   const copy = storyMessages[locale];
-  return {
-    heading: copy.engagementHeading(),
-    claims: engagement.claims.map((claim) => ({
-      ...claim,
-      text:
-        claim.count !== undefined
-          ? copy.rotationDeathCount(claim.count)
-          : claim.note === "not-covered"
-            ? copy.notCovered()
-            : copy.notMeasured(),
-    })),
-  };
+  const claims = engagement.claims.flatMap((claim) => {
+    const text = claimText(claim, copy);
+    return text === undefined ? [] : [{ ...claim, text }];
+  });
+  if (claims.length === 0) return undefined;
+  return { heading: copy.engagementHeading(), claims };
+}
+
+/** One claim's sentence, or undefined when this claim cannot be phrased. */
+function claimText(
+  claim: EngagedClaim,
+  copy: StoryMessages,
+): string | undefined {
+  if (claim.fact !== undefined) {
+    switch (claim.fact.kind) {
+      case "rotation-deaths":
+        return copy.rotationDeathCount(claim.fact.count);
+      case "lane-cs-vs-opponent":
+        return copy.laneCsVsOpponent(
+          claim.fact.mine,
+          claim.fact.opponent,
+          heroName(claim.fact.opponentHeroId),
+        );
+      case "lane-cs-vs-bracket":
+        return copy.laneCsVsBracket(claim.fact.mine, claim.fact.bracket);
+      case "laning-deaths":
+        return copy.laningDeathCount(claim.fact.count);
+    }
+  }
+  // The gap sentences. `not-covered` names WHAT is missing, so it is per-class:
+  // C3's gap is captured playback, C1's is the match's own lane numbers, and
+  // one sentence covering both would be wrong about one of them.
+  if (claim.note === "not-measured") return copy.notMeasured();
+  if (claim.note === "not-applicable" && claim.tag === "C1") {
+    return copy.laneNotApplicable();
+  }
+  if (claim.note === "not-covered") {
+    if (claim.tag === "C3") return copy.playbackNotCovered();
+    if (claim.tag === "C1") return copy.laneNotCovered();
+  }
+  return undefined;
 }
 
 /** The stored shape: structure only, every rendered string dropped. */
@@ -244,11 +387,11 @@ export function stripStoryEngagementText(
   engagement: StoryEngagement,
 ): StoryEngagement {
   return {
-    claims: engagement.claims.map(({ tag, insightId, note, count }) => ({
+    claims: engagement.claims.map(({ tag, insightId, note, fact }) => ({
       tag,
       ...(insightId === undefined ? {} : { insightId }),
       ...(note === undefined ? {} : { note }),
-      ...(count === undefined ? {} : { count }),
+      ...(fact === undefined ? {} : { fact }),
     })),
   };
 }

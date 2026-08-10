@@ -208,6 +208,10 @@ export async function generateReport(
       : selectClaimEvidence({
           tags: claimTags,
           insights: report.insights,
+          // C1's answer depends on the role: a support's creep score is not a
+          // verdict on their lane, so the selector says which fact is missing
+          // rather than reaching for the weakest number it can find.
+          role: report.role,
           // Cap-independent counts from the analyzer, NOT the display list:
           // `report.insights` is trimmed to seven and would answer «did this
           // survive» instead of «what did we measure».

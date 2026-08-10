@@ -102,6 +102,17 @@ a fabricated number.
   computed (e.g. «ротаційних смертей у цій грі: 0») when the detector ran and
   was silent, or the C7 sentence when data coverage excluded it — the two are
   distinguished, because «0» and «не виміряно» are different facts.
+  _[wave E2 — the vocabulary of «no number» grew from two values to THREE, and
+  that is a contract change rather than an implementation detail. `not-measured`
+  = no mechanism exists for the class at all; `not-covered` = a mechanism exists
+  and this match lacks its data, and the sentence NAMES which data (playback for
+  C3, the match's own lane numbers for C1 — one sentence covering both would be
+  wrong about one of them); `not-applicable` = mechanism and data both exist and
+  the player's ROLE excludes the comparison. The third value was added rather
+  than folded into `not-measured`, because «this report does not measure that»
+  is false about a thing three detectors measure: a sentence that stays
+  literally true inside a wrong frame is the defect class that cost this repo
+  the TP-discipline finding two days earlier.]_
 - **Edge cases:** multiple tags render in taxonomy order, capped at
   `MAX_ENGAGED_CLAIMS = 2` (the story is ≤500 chars; more than two
   juxtapositions turns engagement into a lecture — cap pre-registered here);
@@ -113,7 +124,8 @@ a fabricated number.
 
 1. **Wave E1:** classifier + taxonomy + `storyEngagement` structure + C7 +
    C3 (single existing number). Eval: `expect.claimTags` added to case.json.
-2. **Wave E2:** C1 lane-verdict (three existing evidence sources).
+2. **Wave E2:** C1 lane-verdict (three existing evidence sources). **SHIPPED
+   2026-08-11** — see the wave section below.
 3. **Wave E3:** C4 space + C6 closeness (closeness = the one new pure
    computation: max |team networth diff| over minutes, from cached series).
 4. C2 and C5 wait for their own mechanism specs — listed in non-goals.
@@ -174,11 +186,76 @@ _[implemented as, and each of these is a gap rather than a decision:_
   two claims and no class selects more than one insight; `heading` is rendered
   copy rather than structure, and is stripped from the stored row._]_
 
+## Wave E2 — SHIPPED 2026-08-11: C1 answers with a number
+
+`engageLaneVerdict` in `storyClaims.ts`, four templates in `i18n/story.ts`, and
+the three lane facts in `Report.measuredFacts`. No new detector, no new
+threshold, no vendor call — the wave is entirely about SAYING what three
+detectors already measured.
+
+**The ladder — one number, in the order ADR-0014 argues for.** Last hits
+against the LANE OPPONENT (same game, same patch) → else last hits against the
+BRACKET average → else the LANING-DEATH count. Each rung reads
+`measuredFacts`, never `insights`, which is the point: `laneCsDiff` is silent
+under a 15-creep gap, `laningLastHits` inside the benchmark band and
+`laningDeaths` at exactly one death, and not one of those three silences is a
+fact about the lane. The insight is still LINKED when it survived the display
+cap, so the reader can find the fuller version.
+
+Only ONE number is stated. The block caps at two CLAIMS precisely so it does
+not become a lecture, and three numbers on one line would restore what the cap
+removes.
+
+**Founder decisions taken at planning, 2026-08-11, all three as recommended:**
+
+1. **The role gate stops the WHOLE class, not just the two creep-score rungs.**
+   C1 is a verdict about who won the lane; a support's death count answers a
+   different question, and putting it beside «вороги слабше стояли лінію» is
+   the wrong juxtaposition design invariant 3 exists against. Consequence, named
+   rather than discovered later: golden case **8901170402** (Jakiro pos5) renders
+   the `not-applicable` sentence instead of «смертей на лінії: 1». The other two
+   C1 stories are pos1 (8714787112) and pos3 (8898385147) and are untouched.
+2. **A third note value** — see the `_[wave E2]_` note in §Behaviour.
+3. **The SPEC-0039 ranged-creep duel does NOT join as a fourth source.** It is
+   the strongest lane comparison this repo has, and it is still out: the
+   evidence table above is pre-registered, adding a source is a spec change, it
+   reaches 9.3% of reports, and it is core-vs-core too — so it would not close
+   the case that motivated the question. Recorded as a non-goal with its reason,
+   not left as a silent omission.
+
+_[implemented as, and each of these is a departure worth naming:_
+
+- _`EngagedClaim.count` became a DISCRIMINATED `fact`. With C1 and C3 both
+  carrying numbers, a bare `count` cannot say which sentence to render, and the
+  render dispatched on exactly that. Each variant carries the locale-neutral
+  arguments of its own sentence — the opponent as a `heroId`, because a hero
+  NAME is already a rendering;_
+- _`renderStoryEngagement` now returns `undefined` when nothing can be phrased,
+  and DROPS a claim it cannot interpret instead of defaulting it. A stored row
+  is a shape from whenever it was written, and rendering an unreadable one as
+  «this report does not measure that» would be a lie about a match we did
+  measure. This also covers the E1 rows written hours earlier, whose `count`
+  field this wave replaced;_
+- _`selectClaimEvidence` takes `role` as a REQUIRED input. Optional-with-a-default
+  would be this seam guessing, which is the one thing the module exists not to
+  do;_
+- _`measuredFacts` is now PERSISTED in the v2 structure (jsonb, no migration).
+  Not planned, and the round-trip test found it: without it a re-viewed report
+  answered differently from the first view — the same inconsistency SPEC-0031
+  removed for language. It is locale-neutral numbers, so it needs no rendering;_
+- _the verdict-vocabulary sweep became EXHAUSTIVE over `StoryMessages` instead
+  of a hand-list of three keys. This wave added four templates; a hand-list is a
+  promise that silently stops covering the thing it names the moment someone
+  adds a fifth, and this AC has already been caught being prose once._]_
+
 ## Acceptance criteria (testable)
 
-- [ ] Given the 12 frozen stories, when the classifier runs, then the tags
+- [x] Given the 12 frozen stories, when the classifier runs, then the tags
       equal each case's hand-labeled `expect.claimTags` exactly (precision
       pin; labels authored with this spec, founder-reviewed at approval).
+      _Closed by wave E1 (`eval/claimTags.test.ts` reads the case files); the
+      box was left unticked by mistake and is ticked here rather than in a
+      commit of its own._
 - [ ] Given a story with no unambiguous marker, when classified, then zero
       tags and the served report is byte-identical to pre-0032 output.
 - [ ] Given the WK case 8879735392, when served, then `storyEngagement`
@@ -194,9 +271,11 @@ _[implemented as, and each of these is a gap rather than a decision:_
 - [ ] Given any served report, when the narrator prompt is built, then the
       story and the engagement block are absent from it (existing D1 pin
       extended).
-- [ ] Given a mutation that adds a verdict word to any engagement template,
+- [x] Given a mutation that adds a verdict word to any engagement template,
       then a test fails (banned-vocabulary sweep over the catalog keys this
-      spec adds).
+      spec adds). _Wave E2 made the sweep exhaustive over `StoryMessages`
+      rather than a hand-list, so the criterion now holds for templates nobody
+      has written yet._
 - [ ] `pnpm report:candidates` coaching-rate unchanged — presentation
       context, not a teaching source (stated delta in the Done entry).
 

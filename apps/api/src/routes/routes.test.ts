@@ -346,6 +346,55 @@ describe("POST /api/reports", () => {
     expect(claim.text).toContain("playback");
   });
 
+  it("answers a C1 lane claim with a number on the SERVED report (E2)", async () => {
+    // Wave E2's wiring pin. The fixture is a pos1 with 32 cs@10 and a bracket
+    // benchmark, and no resolvable lane opponent — so the ladder lands on its
+    // second rung, which is the one a real report reaches most often.
+    const { app } = makeApp();
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Лінія була неграбельна.",
+    });
+    expect(response.statusCode).toBe(200);
+    const claim = response.json().report.storyEngagement.claims[0];
+    expect(claim.tag).toBe("C1");
+    expect(claim.fact.kind).toBe("lane-cs-vs-bracket");
+    expect(claim.fact.mine).toBe(32);
+    expect(claim.note).toBeUndefined();
+    expect(claim.text).toContain("32");
+  });
+
+  it("says why it cannot judge a support's lane, rather than reaching lower", async () => {
+    // The founder decision of 2026-08-11: the role gate stops the whole class.
+    // This player has laning deaths measured — the ladder's third rung — and
+    // the block still declines, because a death count answers «did you die»
+    // and the claim is about who won the lane.
+    const { app } = makeApp(
+      fakeClient({
+        fetchMatchRaw: vi.fn(async () =>
+          rawStratzMatch({
+            players: [
+              rawStratzPlayer({ position: "POSITION_5" }),
+              ...rawStratzMatch().players.slice(1),
+            ],
+          }),
+        ),
+      }),
+    );
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Вороги відверто слабше стояли лінію.",
+    });
+    expect(response.statusCode).toBe(200);
+    const claim = response.json().report.storyEngagement.claims[0];
+    expect(claim.tag).toBe("C1");
+    expect(claim.note).toBe("not-applicable");
+    expect(claim.fact).toBeUndefined();
+    expect(claim.text).toContain("підтримц");
+  });
+
   it("leaves an unmarked story with no engagement block at all", async () => {
     // The zero-loss guarantee: a story the classifier cannot read degrades to
     // exactly today's behaviour — acknowledgment, and nothing invented.

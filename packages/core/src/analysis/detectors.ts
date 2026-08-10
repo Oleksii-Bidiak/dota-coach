@@ -210,6 +210,9 @@ export type Detector = (
   ctx: DetectorContext,
 ) => Finding | undefined;
 
+export const LANING_DEATHS_INSIGHT_ID = "laning.deaths";
+export const LANING_LAST_HITS_INSIGHT_ID = "laning.last-hits";
+
 /** Deaths before 10:00, with timestamps — the classic "lane died to rotations". */
 export const laningDeaths: Detector = (player, ctx) => {
   const r = refRenderer("detector", ctx.locale ?? "en");
@@ -221,7 +224,7 @@ export const laningDeaths: Detector = (player, ctx) => {
     return {
       insight: insightWith(
         {
-          id: "laning.deaths",
+          id: LANING_DEATHS_INSIGHT_ID,
           phase: "laning",
           severity: "strength",
           kind: "observation",
@@ -264,7 +267,7 @@ export const laningDeaths: Detector = (player, ctx) => {
   return {
     insight: insightWith(
       {
-        id: "laning.deaths",
+        id: LANING_DEATHS_INSIGHT_ID,
         phase: "laning",
         severity: laning.length >= 3 ? "major" : "minor",
         kind: lesson === undefined ? "observation" : "coaching",
@@ -302,7 +305,7 @@ const CS_AT_TEN = {
 } as const;
 
 /** The minute cs@10 is, by definition, measured at. */
-const LANING_MINUTE = 10;
+export const LANING_MINUTE = 10;
 
 export const laningLastHits: Detector = (player, ctx) => {
   const r = refRenderer("detector", ctx.locale ?? "en");
@@ -362,7 +365,7 @@ export const laningLastHits: Detector = (player, ctx) => {
   return {
     insight: insightWith(
       {
-        id: "laning.last-hits",
+        id: LANING_LAST_HITS_INSIGHT_ID,
         phase: "laning",
         severity,
         kind: "observation",
@@ -1624,7 +1627,9 @@ export function dropRedundantRotationFinding(
   const intoMyLane = kills.filter((k) => !k.byPlayerTeam && k.inPlayerLane);
 
   const laningTaught = findings.some(
-    (f) => f.insight.id === "laning.deaths" && f.insight.kind === "coaching",
+    (f) =>
+      f.insight.id === LANING_DEATHS_INSIGHT_ID &&
+      f.insight.kind === "coaching",
   );
   const laningRedundant =
     laningTaught &&

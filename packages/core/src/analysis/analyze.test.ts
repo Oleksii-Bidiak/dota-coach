@@ -656,3 +656,99 @@ describe("analyzeMatch — SPEC-0024 CS-series detectors", () => {
     }
   });
 });
+
+describe("measuredFacts — what was measured, not what survived the cut", () => {
+  /**
+   * The half of SPEC-0032 that makes the story block's numbers true. The
+   * selector's side is pinned in `storyClaims.test.ts`; this pins the
+   * publisher, because a fact that is never published cannot be read
+   * cap-independently no matter how careful the reader is.
+   */
+
+  it("publishes the laning-death count and the lane creep score", () => {
+    // The fixture is pos1 with three laning deaths (250, 380, 545 — all under
+    // LANING_END_SECONDS) and 32 last hits at 10:00 against a benchmark of
+    // 220 * 10/35.
+    expect(analyzeFixture().measuredFacts).toEqual({
+      laningDeaths: 3,
+      laneCs: { mine: 32, bracket: 62.86 },
+    });
+  });
+
+  it("counts a laning death the DETECTOR is silent about", () => {
+    // `laning.deaths` returns undefined at exactly one death («one early death
+    // is unremarkable»). That is a display threshold, not a fact about the
+    // match, so the count is published anyway — and this is precisely the case
+    // the C1 ladder needs to tell from «we never measured it».
+    const player = makePlayer({ deaths: 1, deathTimes: [250] });
+    const report = analyzeMatch({
+      match: makeMatch(player),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+    expect(report.insights.map((i) => i.id)).not.toContain("laning.deaths");
+    expect(report.measuredFacts?.laningDeaths).toBe(1);
+  });
+
+  it("publishes a measured ZERO for a deathless lane", () => {
+    const player = makePlayer({ deaths: 2, deathTimes: [1200, 1500] });
+    const report = analyzeMatch({
+      match: makeMatch(player),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+    expect(report.measuredFacts?.laningDeaths).toBe(0);
+  });
+
+  it("omits what it cannot know rather than defaulting it", () => {
+    // No deathTimes and no cs@10: absent fields, not zeros. A zero here would
+    // be the fabricated number this whole seam exists against.
+    const player = makePlayer({});
+    delete player.deathTimes;
+    delete player.lastHitsAtTen;
+    const report = analyzeMatch({
+      match: makeMatch(player),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+    expect(report.measuredFacts).toBeUndefined();
+  });
+
+  it("carries the lane opponent when the analyzer resolved the pairing", () => {
+    const match = makeMatch();
+    // pos3 on the dire side stands in the radiant safe lane, which is where
+    // the fixture's pos1 is — `laneOpponentOf` pairs by lane, never by role.
+    const enemy = match.players.find((p) => !p.isRadiant);
+    Object.assign(enemy!, { role: "pos3", lastHitsAtTen: 61 });
+    const report = analyzeMatch({
+      match,
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+    });
+    expect(report.measuredFacts?.laneCs?.opponent).toEqual({
+      lastHits: 61,
+      heroId: enemy!.heroId,
+    });
+  });
+
+  it("omits a degenerate benchmark instead of stating a zero", () => {
+    const report = analyzeMatch({
+      match: makeMatch(),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark({
+        minutes: makeBenchmarkMinutes({ lastHitsAt35: 0 }),
+      }),
+    });
+    expect(report.measuredFacts?.laneCs).toEqual({ mine: 32 });
+  });
+});
