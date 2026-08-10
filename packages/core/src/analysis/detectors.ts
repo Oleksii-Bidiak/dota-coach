@@ -1,6 +1,11 @@
 import { heroName } from "../domain/heroNames";
 import type { PlayerPerformance } from "../domain/match";
-import { bracketPairLabel, type Bracket, type Role } from "../domain/player";
+import {
+  bracketPairLabel,
+  isCoreRole,
+  type Bracket,
+  type Role,
+} from "../domain/player";
 import type { CoachInsight, GameFocus } from "../domain/report";
 import type { Locale } from "../i18n/locale";
 import {
@@ -205,9 +210,6 @@ export type Detector = (
   ctx: DetectorContext,
 ) => Finding | undefined;
 
-const isCore = (role: Role): role is "pos1" | "pos2" | "pos3" =>
-  role === "pos1" || role === "pos2" || role === "pos3";
-
 /** Deaths before 10:00, with timestamps — the classic "lane died to rotations". */
 export const laningDeaths: Detector = (player, ctx) => {
   const r = refRenderer("detector", ctx.locale ?? "en");
@@ -304,7 +306,7 @@ const LANING_MINUTE = 10;
 
 export const laningLastHits: Detector = (player, ctx) => {
   const r = refRenderer("detector", ctx.locale ?? "en");
-  if (!isCore(ctx.role)) return undefined;
+  if (!isCoreRole(ctx.role)) return undefined;
   const cs = player.lastHitsAtTen;
   if (cs === undefined) return undefined;
 
@@ -394,7 +396,7 @@ const MIN_FARM_MINUTE = 15;
  * a fair goal to hold a player to. The cs@10 focus stays the trackable one.
  */
 export const farmSpeed: Detector = (player, ctx) => {
-  if (!isCore(ctx.role)) return undefined;
+  if (!isCoreRole(ctx.role)) return undefined;
   const minute = comparisonMinute(ctx.durationSeconds);
   if (minute < MIN_FARM_MINUTE) return undefined;
   const playerLastHits = player.lastHitsByMinute?.[minute];
@@ -528,7 +530,7 @@ function worstFlatline(
  * not a prescription.
  */
 export const farmFlatline: Detector = (player, ctx) => {
-  if (!isCore(ctx.role)) return undefined;
+  if (!isCoreRole(ctx.role)) return undefined;
   const series = player.lastHitsByMinute;
   if (series === undefined) return undefined;
 
@@ -596,7 +598,7 @@ const MAJOR_LANE_CS_GAP = 30;
  * when ambiguous; this detector never guesses who was in the lane.
  */
 export const laneCsDiff: Detector = (player, ctx) => {
-  if (!isCore(ctx.role)) return undefined;
+  if (!isCoreRole(ctx.role)) return undefined;
   const opponent = ctx.laneOpponent;
   const mine = player.lastHitsAtTen;
   const theirs = opponent?.lastHitsAtTen;
@@ -809,7 +811,7 @@ export const impHeadline: Detector = (player, ctx) => {
  */
 export const supportVision: Detector = (player, ctx) => {
   const r = refRenderer("detector", ctx.locale ?? "en");
-  if (isCore(ctx.role)) return undefined;
+  if (isCoreRole(ctx.role)) return undefined;
   if (player.wardEvents === undefined || ctx.durationSeconds <= 0) {
     return undefined;
   }
@@ -934,7 +936,7 @@ function darkestVisionWindow(
  * accusation.
  */
 export const visionGap: Detector = (player, ctx) => {
-  if (isCore(ctx.role)) return undefined;
+  if (isCoreRole(ctx.role)) return undefined;
   const observerTimes = ctx.teamObserverTimes;
   if (observerTimes === undefined || ctx.durationSeconds <= 0) return undefined;
   const window = darkestVisionWindow(observerTimes, ctx.durationSeconds);

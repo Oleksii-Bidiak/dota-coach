@@ -64,6 +64,21 @@ export const ROLES = ["pos1", "pos2", "pos3", "pos4", "pos5"] as const;
 
 export type Role = (typeof ROLES)[number];
 
+/** The roles whose creep score is the measure of a lane — supports are not. */
+export type CoreRole = "pos1" | "pos2" | "pos3";
+
+/**
+ * One home for the core/support split, because it is a PRODUCT rule and not a
+ * local convenience: a support's last hits are not a verdict on their lane, so
+ * every consumer that compares farm must gate on the same predicate.
+ *
+ * Extracted when the third caller appeared (the SPEC-0032 C1 selector); before
+ * that `detectors.ts` and `analyze.ts` each carried their own copy, which is
+ * two places for the rule to drift.
+ */
+export const isCoreRole = (role: Role): role is CoreRole =>
+  role === "pos1" || role === "pos2" || role === "pos3";
+
 /**
  * Maps a vendor rank tier (OpenDota `rank_tier` / STRATZ `seasonRank`; two
  * digits — tens = medal 1–8, ones = stars, e.g. 54 = Legend ★4) to the bracket

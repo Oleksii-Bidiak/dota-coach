@@ -5,6 +5,7 @@ import { ITEM_BENCHMARKS } from "../domain/itemBenchmarkTable";
 import {
   bracketPairKey,
   bracketPairUp,
+  isCoreRole,
   type Bracket,
   type Role,
 } from "../domain/player";
@@ -285,9 +286,6 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
   };
 }
 
-/** Roles whose creep score is the measure of a lane — supports are not. */
-const CORE_ROLES: readonly Role[] = ["pos1", "pos2", "pos3"];
-
 /**
  * The enemy core sharing this player's lane (SPEC-0024 §B).
  *
@@ -314,7 +312,7 @@ function laneCreepDuelOf(
   match: Match,
   role: Role,
 ): LaneCreepDuel | undefined {
-  if (input.parsedReplay === undefined || !CORE_ROLES.includes(role)) {
+  if (input.parsedReplay === undefined || !isCoreRole(role)) {
     return undefined;
   }
   const lane = laneOf(player);
@@ -535,7 +533,7 @@ function coverageNote(
   // Supports only: for a core, absent ward data costs their report nothing, and
   // listing a gap that changed no finding is noise dressed as honesty. 104 of
   // the founder's 373 support games are in this state, so it is not theoretical.
-  if (!CORE_ROLES.includes(role) && player.wardEvents === undefined) {
+  if (!isCoreRole(role) && player.wardEvents === undefined) {
     gaps.push(a("gapWardEvents"));
   }
   if (benchmark === undefined) gaps.push(a("gapBracketBenchmarks"));
