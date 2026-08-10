@@ -48,13 +48,16 @@ and that 0 was already 0 before the withdrawal (the founder's rows sit in
 omitted cells), so the harness does not demonstrate the change; the flipped
 route test does.
 
-**The clean support cell is withheld too, deliberately.** A second mechanic — a
-free scroll on respawn — would hit supports hardest, since they die most. The
-founder states it from play with high confidence, and ADR-0015 rule 5 is
-explicit that the existence of a SYSTEM is settled by the patch notes' general
-section or a demo lobby, never by the datafeed and never from memory. Shipping
-one cell that is one lobby visit away from being falsified a second way buys
-nothing. Both questions are queued in `docs/BACKLOG.md`.
+**The clean support cell is withheld too** — decided as a precaution, and
+**vindicated hours later by measurement**. The precaution was that a second
+mechanic, a free scroll on respawn, would hit supports hardest since they die
+most; the founder stated it from play, and ADR-0015 rule 5 says a SYSTEM's
+existence is settled by patch notes or a demo lobby, never by the datafeed and
+never from memory. Checking `DOTA_COMBATLOG_ITEM` on banked replays then showed
+scrolls DO arrive unbought, everywhere — see the second probe report at the end
+of this file. **So the support cell was never clean; the boots probe simply
+could not see the mechanic that dirties it.** Had the cell shipped on «0 of 73»,
+it would have shipped on a control that was blind to the real cause.
 
 **Why this spec's own machinery did not catch it, which is the part worth
 carrying to the next item spec.** §B's copy rule polices _what may be said_ —
@@ -262,14 +265,20 @@ They are this spec's hardest requirements, and each gets its answer in writing.
      is FOR, since "always carry a TP" is banal and the teachable version is
      "you had none when the team actually needed you". That version is this
      rung, and the refusal above rests on one clause — «no consumption
-     events». It is a claim about **our collector**, not verified against
-     Dota's combat log, which may carry an item-use entry type we simply do
-     not collect. For a CONSUMABLE that would make inventory `bought − used`
-     and this "permanently" premature. Queued as a measurement in
-     `docs/BACKLOG.md`; a documented permanent refusal reopens on evidence,
-     not on an argument. Note what would still be missing even then: whether
-     joining the fight was correct is a ladder-rung-4 counterfactual, and his
-     own caveat — «а не просто нафідити разом» — is why.]_
+     events». **MEASURED THE SAME DAY, and the clause is false**: the combat
+     log carries ~700 `DOTA_COMBATLOG_ITEM` entries per match, item in
+     `inflictor_name` as a NAME and user in `attacker_name` (see the second
+     probe report). The claim was about our collector, not the data.
+     **But the correction does not reach as far as it first appears.** For a
+     consumable the inventory is `bought + GRANTED − used`, not `bought −
+used`, and the same measurement proved the middle term is real and large
+     (411 teleports on zero purchases across 56 slots). A surplus is a lower
+     bound on grants, never a description of them — so this rung moves from
+     "refused on a false premise" to **"blocked on one measurable unknown",
+     the grant rule**, and stays refused until that rule is known exactly.
+     Note what would still be missing even then: whether joining the fight was
+     correct is a ladder-rung-4 counterfactual, and his own caveat — «а не
+     просто нафідити разом» — is why.]_
    - **Rung 3 — a purchase-decision freeze-frame** (SPEC-0021 format): honest
      low-certainty coaching, counted on its own line, never merged into the
      coaching-rate. A future spec; needs its own moment selector.
@@ -660,3 +669,50 @@ Read this as the limit of the excuse: before that moment the player had no charg
 - **Ownership is not the only exemption.** A player who never bought a scroll may also have died a lot (if the game grants one on respawn — unconfirmed, and in the demo-lobby queue), so a small travel-boots share does NOT clear the finding.
 - **The inventory side is blind to selling and to timing**; the stream side is blind to a build path whose assembled entry is never logged. Neither is quoted alone above, which is why all three signals are printed.
 - **Nothing here decides the verdict.** The rule was fixed before the number existed (BACKLOG, 2026-08-10): a large share withdraws the finding rather than filtering it, because «zero scrolls» would then not mean a deficit at all.
+
+## Probe report — item USES exist, and they finish the case (2026-08-10)
+
+Run after the withdrawal, on the founder's instruction to check
+`DOTA_COMBATLOG_ITEM`. `--dump-combatlog` over the **16 replays already on
+disk**: 0 vendor calls, 0 transfer, no `PARSER_VERSION` bump and no re-parse —
+the dump is diagnostic and the production path is untouched.
+
+**§A.4 rung 2 rests on a sentence that is false.** It refuses "died without a
+TP" permanently because "the stream logs components (double-count) and **no
+consumption events**". The combat log carries ~700 `DOTA_COMBATLOG_ITEM`
+entries per match. The claim was about our collector, not about the data.
+
+The fields, read off the dump rather than assumed: the item is
+`inflictor_name` **as a name** — no decode table, unlike a purchase — and the
+user is `attacker_name`, the OPPOSITE field from a purchase entry, where the
+buyer is `target_name`.
+
+**The measurement, per hero per match, scrolls bought against scrolls used:**
+
+- 137 of 160 hero-slots own no Boots of Travel (the confound already measured).
+- **56 of those 137 (40.9%) bought ZERO scrolls — and all 56 used at least
+  one.** Median 7 uses, max 17, **411 teleports on zero purchases**.
+- Surplus (`used − bought`): median 6 across no-boots slots, **129 of 137 at 2
+  or more**. A surplus of 1 is the starting scroll (four slots sit exactly
+  there); 2 or more needs a repeating grant.
+
+**This retires the finding for a second, larger reason than travel boots.** The
+boots made the premise wrong for a third of two cells; this makes the premise
+wrong in general — a purchase COUNT does not measure TP availability for
+anybody, in any cell, at any bracket. The support cell the boots left clean is
+not clean here: supports carry the largest surpluses, because they die most.
+
+**The cost, had it shipped further:** in match 8916184747 Pudge bought zero
+scrolls and teleported **17 times**. The copy — «жодного купленого телепорту» —
+would have been literally true and would have destroyed the report's
+credibility in one line. That is the §A(c) risk the founder named at the
+SPEC-0042 walkthrough, arriving exactly where he said it would.
+
+**What it does NOT settle, stated because the surplus is tempting to
+over-read:** the grant RULE. A surplus is a lower bound on grants, not a
+description of them (on death? on respawn? only when holding none? does the
+free scroll occupy a dedicated slot?). So inventory-at-time-t is
+`bought + granted − used`, and the middle term is still unobserved. Rung 2 is
+therefore **not** re-opened as reachable — it moves from "refused on a false
+premise" to "blocked on one measurable unknown", and the demo-lobby question
+survives with a new purpose: the exact rule, not the existence.

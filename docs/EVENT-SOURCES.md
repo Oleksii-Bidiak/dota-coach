@@ -34,22 +34,54 @@ Coverage is what decides value here, and the three tiers are very far apart:
 **2,436 cached matches** carry the durable payload, **480** carry a parse, and
 **145** carry a vendor playback capture (~9% of the 1,615 reports).
 
-| event stream              | where                  | coverage        | events   | detector                                       |
-| ------------------------- | ---------------------- | --------------- | -------- | ---------------------------------------------- |
-| **`stats.itemPurchases`** | durable `matches`      | **2,436 (all)** | ~420,400 | **NONE — not even mapped into `core`**         |
-| deaths (`deathEvents`)    | durable `matches`      | all             | —        | ✅ deathAttribution, laningDeaths, deathsTotal |
-| wards (`stats.wards`)     | durable `matches`      | all             | —        | ✅ supportVision, visionGap (SPEC-0025)        |
-| last hits/min             | durable `matches`      | all             | —        | ✅ farmFlatline, laneCsDiff (SPEC-0024)        |
-| **`runeEvents`**          | `match_playback`       | 145             | 8,060    | **NONE**                                       |
-| **`buyBackEvents`**       | `match_playback`       | 145             | 677      | **NONE**                                       |
-| `purchaseEvents`          | `match_playback`       | 145             | 42,411   | NONE — but see the durable row above           |
-| positions                 | playback + parse       | 145 / 480       | —        | ✅ dead-map, rotation, space, duel             |
-| `csEvents`                | `match_playback`       | 145             | —        | ✅ spaceCreation                               |
-| creep deaths              | `match_replay_derived` | 480             | —        | ✅ laneCreepDuel                               |
-| hero deaths + killer      | `match_replay_derived` | 480             | —        | ✅ nonHeroDeath (SPEC-0041)                    |
-| item purchases            | `match_replay_derived` | 427             | 208,165  | ✅ tpDiscipline (SPEC-0043) — observation      |
-| **`ownedUnits`**          | `match_replay_derived` | 480             | —        | **NONE** — banked since SPEC-0037, read back   |
-|                           |                        |                 |          | for the first time on 2026-08-08               |
+| event stream                          | where                         | coverage        | events     | detector                                       |
+| ------------------------------------- | ----------------------------- | --------------- | ---------- | ---------------------------------------------- |
+| **`stats.itemPurchases`**             | durable `matches`             | **2,436 (all)** | ~420,400   | **NONE — not even mapped into `core`**         |
+| deaths (`deathEvents`)                | durable `matches`             | all             | —          | ✅ deathAttribution, laningDeaths, deathsTotal |
+| wards (`stats.wards`)                 | durable `matches`             | all             | —          | ✅ supportVision, visionGap (SPEC-0025)        |
+| last hits/min                         | durable `matches`             | all             | —          | ✅ farmFlatline, laneCsDiff (SPEC-0024)        |
+| **`runeEvents`**                      | `match_playback`              | 145             | 8,060      | **NONE**                                       |
+| **`buyBackEvents`**                   | `match_playback`              | 145             | 677        | **NONE**                                       |
+| `purchaseEvents`                      | `match_playback`              | 145             | 42,411     | NONE — but see the durable row above           |
+| positions                             | playback + parse              | 145 / 480       | —          | ✅ dead-map, rotation, space, duel             |
+| `csEvents`                            | `match_playback`              | 145             | —          | ✅ spaceCreation                               |
+| creep deaths                          | `match_replay_derived`        | 480             | —          | ✅ laneCreepDuel                               |
+| hero deaths + killer                  | `match_replay_derived`        | 480             | —          | ✅ nonHeroDeath (SPEC-0041)                    |
+| item purchases                        | `match_replay_derived`        | 427             | 208,165    | ⛔ tpDiscipline WITHDRAWN 2026-08-10           |
+| **item USES (`DOTA_COMBATLOG_ITEM`)** | in the `.dem`, **not banked** | 0               | ~700/match | **NONE — and it invalidated the row above**    |
+| **`ownedUnits`**                      | `match_replay_derived`        | 480             | —          | **NONE** — banked since SPEC-0037, read back   |
+|                                       |                               |                 |            | for the first time on 2026-08-08               |
+
+## The stream that invalidated a shipped finding (2026-08-10)
+
+`DOTA_COMBATLOG_ITEM` was never collected, and SPEC-0043 §A.4 stated as fact
+that the log carries "no consumption events". It carries ~700 per match. The
+item is in `inflictor_name` **as a name** (no decode table, unlike purchases)
+and the user is in `attacker_name` — the OPPOSITE field from a purchase entry,
+where the buyer is `target_name`, which is why it was read off a dump instead
+of assumed by analogy.
+
+Measured with `--dump-combatlog` over the **16 replays already on disk** (0
+vendor calls, 0 transfer), per hero per match, scrolls bought against scrolls
+used:
+
+- 137 of 160 hero-slots own no Boots of Travel (the known charge-free confound).
+- **56 of those 137 (40.9%) bought ZERO TP scrolls — and all 56 used at least
+  one.** Median 7 uses, max 17, **411 teleports on zero purchases**.
+- Surplus (`used − bought`) across no-boots slots: median 6, and **129 of 137
+  are at 2 or more**. A surplus of 1 is the starting scroll; four slots sit
+  there. Two or more needs a repeating grant.
+
+**What it proves and what it does not.** It proves scrolls arrive without being
+bought, repeatedly, for every role — so a purchase COUNT does not measure TP
+availability, which was the entire premise of `items.tp-discipline`. It does
+not reveal the rule (on death? on respawn? only when holding none?), because a
+surplus is a lower bound on grants, not a description of them.
+
+**The concrete cost, had it shipped further:** in match 8916184747, Pudge bought
+zero scrolls and teleported **17 times**. The finding would have told him he
+bought none — literally true, and the report a player would rightly stop
+trusting.
 
 ## The finding: item purchases are the one high-coverage gap
 

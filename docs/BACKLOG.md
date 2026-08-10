@@ -393,7 +393,20 @@ pass.
       holding none? does the free one occupy the dedicated slot?), which the
       notes may state loosely. **Nothing waits on this to STOP shipping** — the
       finding is already withdrawn — it is needed to decide whether the clean
-      support cell may ever return. (The Reaper's Scythe dispute
+      support cell may ever return.
+      **[REFRAMED the same day, and the EXISTENCE half is now answered from our
+      own data.]** `DOTA_COMBATLOG_ITEM` shows 56 of 56 zero-buyers teleporting
+      anyway — 411 teleports on zero purchases — so scrolls demonstrably arrive
+      unbought, repeatedly. The founder was right, and 160 hero-slots is a
+      stronger warrant than one lobby observation would have been. **What
+      survives is the RULE, and it now has a consumer:** on death or on
+      respawn? only when holding none? one at a time, or does the free scroll
+      sit in a dedicated slot? Rung 2 («died without a TP») is blocked on
+      exactly that, because inventory is `bought + granted − used` and the
+      surplus only bounds the middle term from below. Patch notes first,
+      general section; the lobby second, for what the notes state loosely.
+      This is no longer a question about whether to trust a claim — it is
+      calibration of a mechanic we have already observed. (The Reaper's Scythe dispute
       is NOT here — `6eeefb7` closed it from Valve's own datafeed, M2, in
       the founder's favour.) _Both procedures are WRITTEN —
       `docs/protocols/tower-aggro.md` (disputed А/Б) and
@@ -1091,7 +1104,37 @@ unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
       about a purchase) and says nothing about «what the number MEANS». Every
       sentence in the finding is literally true while the frame around them can
       be false. The ten-factor probe, the spec and the review all passed it.
-- [ ] **Does the combat log carry item USE? If it does, a permanent refusal was
+- [x] **ANSWERED 2026-08-10 — YES, and it finished the TP case rather than
+      reopening it.** `--dump-combatlog` over the 16 replays already on disk:
+      0 vendor calls, 0 transfer, no `PARSER_VERSION` bump, production path
+      untouched (the dump is diagnostic). **~700 `DOTA_COMBATLOG_ITEM` entries
+      per match**; the item is `inflictor_name` **as a NAME** (no decode table,
+      unlike purchases) and the user is `attacker_name` — the OPPOSITE field
+      from a purchase, where the buyer is `target_name`, which is why it was
+      read off a dump instead of assumed by analogy.
+      **The measurement that matters, per hero per match:** 137 of 160
+      hero-slots own no Boots of Travel; **56 of them (40.9%) bought ZERO
+      scrolls and all 56 used at least one** — median 7, max 17, **411
+      teleports on zero purchases**. Surplus (`used − bought`) median 6, and
+      **129 of 137 slots at 2 or more**; a surplus of 1 is the starting scroll
+      and exactly four slots sit there.
+      **So the founder's «це точно» is confirmed from banked data, and the
+      withdrawal has a second, larger reason than travel boots**: a purchase
+      COUNT does not measure TP availability for anybody, in any cell, at any
+      bracket. The support cell the boots probe called clean is not clean —
+      supports carry the largest surpluses, because they die most. Had it
+      shipped on «0 of 73», it would have shipped on a control blind to the
+      real cause.
+      **The cost, had it shipped further:** match 8916184747, Pudge bought zero
+      and teleported **17 times**. «Жодного купленого телепорту» — literally
+      true, and the last line that report would ever be trusted for.
+      **Rung 2 is NOT reopened as reachable.** Inventory for a consumable is
+      `bought + GRANTED − used`, and the grant term is real and large; a
+      surplus is a lower bound on grants, not a description of them. The rung
+      moves from «refused on a false premise» to «blocked on one measurable
+      unknown — the grant rule», which is what the lobby question now exists
+      for. _(The original entry, kept for its reasoning:)_
+      **Does the combat log carry item USE? If it does, a permanent refusal was
       premature** (raised by the founder's question «для чого конкретно ця
       дисципліна?», 2026-08-10). SPEC-0043 §A.4 refuses rung 2 («died without a
       TP») **permanently**, on the grounds that inventory-at-time-t cannot be

@@ -28,7 +28,22 @@ func DumpCombatLog(r io.Reader, w io.Writer, sample int) error {
 	}
 	deaths := 0
 	purchases := 0
+	items := 0
 	byType := map[string]int{}
+	// Which item names appear as USES, and how often — the census that answers
+	// «is a consumable's inventory reconstructible» rather than a sample that
+	// merely suggests it (SPEC-0043 §A.4 rung 2, reopened 2026-08-10).
+	itemUses := map[string]int{}
+
+	// Per hero: TP scrolls bought, TP scrolls used, and whether the hero owns
+	// Boots of Travel. A hero who USED more than they BOUGHT got scrolls from
+	// somewhere else, which is a test of the free-grant claim from banked data
+	// instead of from a demo lobby. Travel-boots owners are tracked because
+	// their charge-free teleports are the confound that would fake the same
+	// surplus.
+	tpBought := map[string]int{}
+	tpUsed := map[string]int{}
+	hasBoT := map[string]bool{}
 
 	name := func(index uint32) string { return combatLogName(parser, index) }
 
@@ -36,10 +51,35 @@ func DumpCombatLog(r io.Reader, w io.Writer, sample int) error {
 		func(m *dota.CMsgDOTACombatLogEntry) error {
 			byType[m.GetType().String()]++
 			if m.GetType() ==
-				dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_PURCHASE &&
-				purchases < sample {
-				purchases++
-				dumpPurchase(w, m, name)
+				dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_PURCHASE {
+				// The buyer is `target_name` and the item is `value` resolved
+				// through the name table — SPEC-0042 §A, not a guess.
+				switch name(m.GetValue()) {
+				case "item_tpscroll":
+					tpBought[name(m.GetTargetName())]++
+				case "item_travel_boots", "item_travel_boots_2":
+					hasBoT[name(m.GetTargetName())] = true
+				}
+				if purchases < sample {
+					purchases++
+					dumpPurchase(w, m, name)
+				}
+				return nil
+			}
+			if m.GetType() ==
+				dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_ITEM {
+				used := name(m.GetInflictorName())
+				itemUses[used]++
+				// The USER is `attacker_name` here, not `target_name` — the
+				// opposite of a PURCHASE entry, which is why it is read from
+				// the dump rather than assumed to match.
+				if used == "item_tpscroll" && m.GetIsAttackerHero() {
+					tpUsed[name(m.GetAttackerName())]++
+				}
+				if items < sample {
+					items++
+					dumpItemUse(w, m, name)
+				}
 				return nil
 			}
 			if m.GetType() != dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH ||
@@ -81,7 +121,69 @@ func DumpCombatLog(r io.Reader, w io.Writer, sample int) error {
 	for _, n := range names {
 		fmt.Fprintf(w, "  %-48s %d\n", n, byType[n])
 	}
+
+	fmt.Fprintln(w, "\n## DOTA_COMBATLOG_ITEM by item name (uses, not purchases)")
+	used := make([]string, 0, len(itemUses))
+	for n := range itemUses {
+		used = append(used, n)
+	}
+	sort.Slice(used, func(i, j int) bool {
+		if itemUses[used[i]] != itemUses[used[j]] {
+			return itemUses[used[i]] > itemUses[used[j]]
+		}
+		return used[i] < used[j]
+	})
+	for _, n := range used {
+		fmt.Fprintf(w, "  %-40s %d\n", n, itemUses[n])
+	}
+
+	fmt.Fprintln(w,
+		"\n## item_tpscroll per hero: bought vs used (surplus = came from elsewhere)")
+	fmt.Fprintln(w,
+		"   A hero with NO travel boots and used > bought received scrolls the")
+	fmt.Fprintln(w,
+		"   log never sold them. Surplus 1 is explained by the starting scroll;")
+	fmt.Fprintln(w,
+		"   surplus ≥ 2 needs a repeating grant, which is the respawn claim.")
+	heroes := map[string]bool{}
+	for h := range tpBought {
+		heroes[h] = true
+	}
+	for h := range tpUsed {
+		heroes[h] = true
+	}
+	list := make([]string, 0, len(heroes))
+	for h := range heroes {
+		list = append(list, h)
+	}
+	sort.Strings(list)
+	fmt.Fprintf(w, "  %-34s %7s %6s %8s  %s\n",
+		"hero", "bought", "used", "surplus", "travel boots")
+	for _, h := range list {
+		fmt.Fprintf(w, "  %-34s %7d %6d %8d  %t\n",
+			h, tpBought[h], tpUsed[h], tpUsed[h]-tpBought[h], hasBoT[h])
+	}
 	return nil
+}
+
+// dumpItemUse prints every field that could carry the used item and its user,
+// for the same reason dumpPurchase does: the message has no item field, so
+// which one holds it is a fact about this build. Nothing here commits — the
+// verdict comes from a join, and for a consumable the check that matters is
+// whether `uses ≤ purchases` holds per (hero, item) across a whole match.
+func dumpItemUse(
+	w io.Writer,
+	m *dota.CMsgDOTACombatLogEntry,
+	name func(uint32) string,
+) {
+	fmt.Fprintf(w,
+		"  ITEM t=%.2f target=%s (hero=%t) attacker=%s (hero=%t)\n"+
+			"       inflictor=%s value=%d value_as_name=%q damage_source=%s\n",
+		m.GetTimestamp(), name(m.GetTargetName()), m.GetIsTargetHero(),
+		name(m.GetAttackerName()), m.GetIsAttackerHero(),
+		name(m.GetInflictorName()),
+		m.GetValue(), name(m.GetValue()), name(m.GetDamageSourceName()),
+	)
 }
 
 // dumpPurchase prints EVERY field that could plausibly carry the purchased
