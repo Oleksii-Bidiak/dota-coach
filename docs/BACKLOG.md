@@ -418,7 +418,7 @@ pass.
       is the spec's text; any-attender additionally drops 39 of the 124
       surviving windows (−31%).
       **(3) Unattributed holder death = conversion?** **Moot on this corpus**:
-      67 holder deaths land inside a window+grace, **0 unattributed**. Either
+      59 holder deaths land inside a window+grace, **0 unattributed**. Either
       answer moves zero numbers today; it becomes real only on a source with
       weaker attribution.
       **(4) The farm-loss denominator.** Stage A ships ingredients only (our cs
@@ -1946,7 +1946,7 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       model, 2026-08-10, and the premise did not survive it.** `pnpm
 probe:space`, 0 vendor calls, 145 covered matches / **141 complete by the
       FINDER's rule** (the strict denominator, because Stage B ships on the
-      finder), 262 windows before any cut.
+      finder), 259 windows before any cut.
       **The rate: 41.8% (a hero counts at ≥15 s) to 51.8% (any second) of
       covered matches — against the 16.8% the deferral note assumed.** That
       16.8% was the PROXIMITY artifact's number, which the direct detector had
@@ -1960,9 +1960,21 @@ probe:space`, 0 vendor calls, 145 covered matches / **141 complete by the
       and decided none:** the ≥2-attender qualification (51.8 vs 41.8; without
       the clause 59.6%), the interior-death scope (any-attender drops 39 of 124
       further windows), and the unattributed holder death — which is **moot**,
-      0 of 67 in-window holder deaths lack a killer. The farm-loss proxy ships
+      0 of 59 in-window holder deaths lack a killer. The farm-loss proxy ships
       INGREDIENTS, not a normalised number, because its denominator is the
       fourth open rule.
+      **A defect `code-reviewer` caught before the number was used, and the
+      absence of consequence is the finding:** the first run did not end a
+      window at the HOLDER's own death, and `regionRuns` has no time-continuity
+      check while the position stream pauses during death — so a holder who
+      died mid-lane and respawned into the same lane gave ONE window across the
+      gap, counting our presence against an enemy who was not on the map. Fixed
+      by truncating at the holder's first interior death, the treatment
+      `findPressureRuns` already gives the viewer and the shape D1 already has.
+      **36 of 259 windows are cut short by it and 3 fell below the dwell
+      minimum (262 → 259) — and the headline did not move by a tenth of a
+      point.** Both halves belong in the record: the defect was real, and it
+      was not what produced the rate.
       **Golden captures, all nine** (the list is now one module-level constant
       shared by both tables in the file): the WK case 8879735392 fires twice
       unconverted with the viewer actually in the lane, 8890274107 and

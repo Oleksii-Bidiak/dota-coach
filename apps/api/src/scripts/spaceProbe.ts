@@ -692,6 +692,8 @@ interface MirrorRun {
   /** Farm-loss ingredients. Absent when a viewer-team cs stream is missing. */
   ourCsElsewhere?: number;
   ourCsInRegion?: number;
+  /** The window was cut short by the holder's own death — see the truncation. */
+  truncatedByHolderDeath: boolean;
 }
 
 /** The spec's conversion grace, which is NOT the shipped run-end grace (5 s). */
@@ -707,8 +709,12 @@ function findMirrorRuns(c: Covered): MirrorRun[] {
   // Farm-loss denominator ingredients, computed once per match. A viewer-team
   // player whose source carries no cs stream makes the team total UNKNOWN —
   // absent, not zero (the finder's rule, same reason).
+  // Both halves are needed and both are checked: the cs stream says WHAT was
+  // taken, the position track says WHERE the taker stood. Missing either makes
+  // the number unknown rather than smaller — the finder's rule, same reason.
   const ourCsKnown = ours.every(
-    (p) => byHero.get(p.heroId)?.csEvents !== undefined,
+    (p) =>
+      byHero.get(p.heroId)?.csEvents !== undefined && c.tracks.has(p.heroId),
   );
 
   const found: MirrorRun[] = [];
@@ -727,10 +733,29 @@ function findMirrorRuns(c: Covered): MirrorRun[] {
       attributed: d.killerHeroId !== undefined,
     }));
 
+    const holderDeathTimes = deathTimesOf(holder);
+
     for (const run of regionRuns(holderPlayback.positions, c.duration)) {
       if (!isLaneRegion(run.region)) continue;
       const t0 = Math.max(run.startSeconds, LANING_END_SECONDS);
-      const t1 = Math.min(run.endSeconds, c.duration);
+      const rawEnd = Math.min(run.endSeconds, c.duration);
+      // The holder stops holding the moment they die, and the window has to
+      // end there. `regionRuns` has NO time-continuity check (`regions.ts`:
+      // consecutive samples in one region merge across any gap) while the
+      // position stream PAUSES during death — so a holder who dies mid-lane
+      // and respawns back into the same lane yields ONE run spanning the gap,
+      // and every second of it would count our presence as attention denied
+      // to an enemy who was not there.
+      //
+      // Same treatment `findPressureRuns` gives the viewer 250 lines up, for
+      // the measured reason stated there (25% of deaths keep sampling at the
+      // corpse), and the same shape as the shipped D1. Unlike D1 the
+      // truncation is REACHABLE here: a holder death by US is the conversion
+      // cut and drops the window anyway, but a death to anything else —
+      // neutrals, a tower, a teammate's deny — is not a conversion and must
+      // still end the window rather than extend it.
+      const deathInRun = holderDeathTimes.find((d) => d >= t0 && d <= rawEnd);
+      const t1 = Math.min(deathInRun ?? Infinity, rawEnd);
       const dwellSeconds = t1 - t0;
       if (dwellSeconds < SPACE_DWELL_MIN_SECONDS) continue;
 
@@ -791,9 +816,12 @@ function findMirrorRuns(c: Covered): MirrorRun[] {
           const track = c.tracks.get(oneOfOurs.heroId);
           for (const event of byHero.get(oneOfOurs.heroId)?.csEvents ?? []) {
             if (event.timeSeconds < t0 || event.timeSeconds > t1) continue;
-            // Where the KILLER stood, not where the creep did: `CsEvent.x/y`
-            // are optional, the position track is not.
-            const at = track?.pos[Math.round(event.timeSeconds)];
+            // Where the KILLER stood, not where the creep did — and it is the
+            // same place: Table 1 of this probe measures dist(event, owner@t)
+            // at ≤5 units on 99.0% of 283 009 events (≤10 on 99.7%, >20 on
+            // 0.1%). The track is preferred over `CsEvent.x/y` because those
+            // are absent on 4.6% of events while the track is not.
+            const at = track?.pos[Math.floor(event.timeSeconds)];
             if (at === undefined) continue;
             if (regionAt(at.x, at.y) === run.region) ourCsInRegion += 1;
             else ourCsElsewhere += 1;
@@ -826,6 +854,7 @@ function findMirrorRuns(c: Covered): MirrorRun[] {
         ).length,
         viewerDiedInside: diedInside(c.self.heroId),
         attenderDiedInside: attenders.some(([heroId]) => diedInside(heroId)),
+        truncatedByHolderDeath: deathInRun !== undefined,
         ...(ourCsKnown ? { ourCsElsewhere, ourCsInRegion } : {}),
       });
     }
@@ -929,6 +958,10 @@ function reportStageA(covered: Covered[]): void {
   const gifted = runs.filter((r) => isGifted(r, "any-second"));
 
   console.log("\nthe cuts, each counted on its own:");
+  console.log(
+    `  windows CUT SHORT by the holder's own death (before any cut below): ${runs.filter((r) => r.truncatedByHolderDeath).length}/${runs.length}` +
+      ` — without this truncation the window would run through the death and respawn, counting our presence against an enemy who was not there`,
+  );
   console.log(
     `  converted (holder died to us ≤${MIRROR_CONVERSION_GRACE_SECONDS}s): ${runs.filter((r) => r.holderDiedWithin15).length}/${runs.length}` +
       `  — at the shipped ${SPACE_DEATH_AFTER_RUN_SECONDS}s grace it would be ${runs.filter((r) => r.holderDiedWithinShippedGrace).length}`,

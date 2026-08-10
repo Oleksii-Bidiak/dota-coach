@@ -173,8 +173,21 @@ nothing licenses it yet.
 banked corpus. **145 playback-covered matches**, of which **141 are complete
 by the FINDER's rule** (positions AND death data for all ten) — that strict
 denominator is the headline's, because Stage B ships on the finder; the loose
-one is printed beside every rate. 262 windows pass the imported trigger before
+one is printed beside every rate. 259 windows pass the imported trigger before
 any cut.
+
+_[corrected before the report was used, by `code-reviewer`: the first run of
+this measurement did not end a window at the HOLDER's own death. `regionRuns`
+has no time-continuity check and the position stream pauses while a hero is
+dead, so a holder who died mid-lane and respawned into the same lane produced
+ONE window spanning the gap — counting our presence as attention denied to an
+enemy who was not on the map. The window is now truncated at the holder's first
+death inside it, the same treatment `findPressureRuns` gives the viewer and the
+same shape as the shipped D1. **36 of 259 windows are cut short by it** and 3
+fell below the dwell minimum entirely (262 → 259). Every per-window number
+below is the corrected one — and the headline did not move at all, which is
+worth stating plainly: the defect was real, and it was not what produced the
+rate.]_
 
 ### The number the spec was waiting for, and it is not the one it assumed
 
@@ -201,12 +214,13 @@ the Stage-B constant's comment the spec asked for — the pair to carry there is
 
 ### The cuts, each measured on its own
 
-- **Converted** (holder died to us ≤15 s): 61 of 262 windows. At the shipped
-  `SPACE_DEATH_AFTER_RUN_SECONDS` (5) it would be 53 — so this spec's own 15 s
+- **Cut short by the holder's own death** (before any cut below): 36 of 259.
+- **Converted** (holder died to us ≤15 s): 58 of 259 windows. At the shipped
+  `SPACE_DEATH_AFTER_RUN_SECONDS` (5) it would be 50 — so this spec's own 15 s
   grace is worth 8 windows, and it is a second local constant with no corpus
   behind it (flagged, not resolved).
-- **Interior VIEWER death** (the spec's rule): 76 of 262.
-- **Interior ANY-ATTENDER death** (the wider reading, OPEN RULE 2): 106 of 262
+- **Interior VIEWER death** (the spec's rule): 77 of 259.
+- **Interior ANY-ATTENDER death** (the wider reading, OPEN RULE 2): 100 of 259
   — it would additionally drop **39 of the 124** windows that survive today.
 
 ### The three rules Stage A was required to RAISE — measured, not decided
@@ -219,7 +233,7 @@ the Stage-B constant's comment the spec asked for — the pair to carry there is
 2. **Scope of the interior-death drop.** Viewer-only is the spec's text and
    the number above; any-attender costs 39 further windows (−31%).
 3. **Does an unattributed holder death count as a conversion?** **Moot on this
-   corpus**: 67 holder deaths fall inside a window + grace and **0 of them are
+   corpus**: 59 holder deaths fall inside a window + grace and **0 of them are
    unattributed**. The rule can be written either way today without moving a
    single number; it becomes real only on a source with weaker attribution.
 4. **The farm-loss denominator** (raised by the queue alongside the three).
@@ -260,7 +274,7 @@ product decision from the strength it mirrors, and it is queued with the rest.
 | 8865035960     | 2       | 1           | Snapfire bot 42:46–44:34                                                             |
 | **8879735392** | 2       | **2**       | **the WK case** — Ember Spirit mid 17:38, Ursa bot 41:16, viewer present 36 s / 34 s |
 | 8890274107     | 0       | 0           | —                                                                                    |
-| 8898385147     | 4       | 2           | Dawnbreaker twice                                                                    |
+| 8898385147     | 5       | 2           | Dawnbreaker twice                                                                    |
 | 8900814909     | 3       | 2           | viewer 0 s in both                                                                   |
 | 8900951296     | 2       | 2           | Lina top, Rubick bot                                                                 |
 | 8901170402     | 0       | 0           | —                                                                                    |

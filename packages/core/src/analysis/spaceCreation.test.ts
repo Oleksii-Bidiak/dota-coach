@@ -386,6 +386,23 @@ describe("spaceCreation detector", () => {
     expect(finding!.insight.evidence).toContain("46 кріпів (≥1400 голди)");
   });
 
+  it("phrases the lower bound as «≥» in English too", () => {
+    // The uk case above is the one that reads in review, so this exists to
+    // stop an en-only refactor from silently turning «≥» back into «~».
+    const finding = spaceCreation(
+      basePlayer,
+      ctx(
+        [
+          run({
+            alliedFarm: { csCount: 46, gold: 1490, goldIsLowerBound: true },
+          }),
+        ],
+        "en",
+      ),
+    );
+    expect(finding!.insight.evidence).toContain("46 creeps (≥1400 gold)");
+  });
+
   it("drops the gold half when the lower bound is under one rounding step", () => {
     // «≥0 голди» is a sentence that says nothing; the creep count still does.
     const finding = spaceCreation(
