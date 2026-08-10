@@ -395,8 +395,37 @@ pass.
       wrong and he found it. Third sitting running where unprompted critique
       outperforms the whole rest of the format — this time it moved the
       parser's ceiling (see the `DOTA_COMBATLOG_GOLD` item below).
-- [ ] **`DOTA_COMBATLOG_GOLD` — is per-event gold on the wire after all?
-      Raised by the founder 2026-08-10, and the repo already half knew.** His
+- [ ] **`DOTA_COMBATLOG_GOLD` — MEASURED 2026-08-11, and the answer is YES:
+      per-event gold is on the wire. What is NOT yet settled is which reason
+      code, and that needs a per-EVENT join rather than the aggregate below.**
+      `pnpm probe:gold-entry` (new), 1 OpenDota call + one ~56 MB transfer,
+      match 8937870897, replay deleted after the run.
+      **The census, and the shapes speak without decoding the enum:**
+      `reason=13` — 2 360 entries, 51 distinct values, range **20..73**, sum
+      86 923: exactly lane-creep-bounty shaped. `reason=14` — 1 014 entries,
+      5..90, sum 32 599. `reason=12` — 610 entries, 40..681, sum 104 934.
+      `reason=1` — 138 entries whose values sit near 4 294 967 295, i.e.
+      NEGATIVE through an unsigned field: gold LOST (death/buyback). So the
+      field carries recipient (`target_name`), amount (`value`), clock
+      (`timestamp`) and a reason — everything a join needs.
+      **The referee did not close it, and that is stated rather than rounded
+      away.** The vendor's own `csEvents` for the same match: **3 333 events,
+      113 615 gold** (159 events carry no gold). Our `13 + 14` gives
+      **3 374 / 119 522** — 1.2% off on count and 5.2% on sum. Suggestive, not
+      a match. Denies (STRATZ does not count them), neutrals, couriers and
+      buildings can each move it in either direction, so the code cannot be
+      named from totals.
+      **The remaining step, small and specified:** make the dump emit one line
+      per GOLD entry (t, target, value, reason) and join to the vendor's
+      `csEvents` on (recipient, time) for one match. Agreement per reason code
+      names the creep bounty outright. Same replay cost.
+      **Consequence for the queue item below:** «чи несе мапер золото» now
+      leans YES, but must not be promised until the join lands — mapping a
+      reason code chosen on a 5% aggregate mismatch would be the fabricated
+      number this repo keeps catching.
+      _(The original entry, kept because it is the reasoning that earned the
+      measurement:)_
+      **Raised by the founder 2026-08-10, and the repo already half knew.** His
       argument was not a hunch: «GPM же якось рахується; не вірю, що
       винагорода за конкретного кріпа ніде не записана». Checked against the
       wire, and he is right that the search was too narrow — `units.go:126-142`

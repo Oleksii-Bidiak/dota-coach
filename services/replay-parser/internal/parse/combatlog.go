@@ -45,6 +45,23 @@ func DumpCombatLog(r io.Reader, w io.Writer, sample int) error {
 	tpUsed := map[string]int{}
 	hasBoT := map[string]bool{}
 
+	// GOLD entries, added 2026-08-11 after the founder refused the claim that
+	// per-event gold is unreachable from a replay: «GPM же якось рахується; не
+	// вірю, що винагорода за конкретного кріпа ніде не записана». He was right,
+	// and this file's sibling already half knew it — `units.go` records that
+	// `gold_reason`/`xp_reason` are 0 on EVERY death entry, because gold and XP
+	// travel as their own entry TYPES. Nobody pulled the thread, because the
+	// measured fact about `value` on a DEATH entry was being carried as if it
+	// settled the whole question.
+	//
+	// Decoding the reason enum is NOT required and is not attempted (it is not
+	// in manta's vendored protos — the npcId situation again). A join needs
+	// only the recipient, the amount and the clock, all three of which the
+	// entry carries: `target_name`, `value`, `timestamp`.
+	goldByReason := map[uint32]int{}
+	goldValuesByReason := map[uint32]map[uint32]int{}
+	goldSample := 0
+
 	name := func(index uint32) string { return combatLogName(parser, index) }
 
 	parser.Callbacks.OnCMsgDOTACombatLogEntry(
@@ -79,6 +96,23 @@ func DumpCombatLog(r io.Reader, w io.Writer, sample int) error {
 				if items < sample {
 					items++
 					dumpItemUse(w, m, name)
+				}
+				return nil
+			}
+			if m.GetType() ==
+				dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_GOLD {
+				reason := m.GetGoldReason()
+				goldByReason[reason]++
+				if goldValuesByReason[reason] == nil {
+					goldValuesByReason[reason] = map[uint32]int{}
+				}
+				goldValuesByReason[reason][m.GetValue()]++
+				if goldSample < sample {
+					goldSample++
+					fmt.Fprintf(w,
+						"  GOLD t=%.2f target=%s (hero=%t) value=%d reason=%d\n",
+						m.GetTimestamp(), name(m.GetTargetName()),
+						m.GetIsTargetHero(), m.GetValue(), reason)
 				}
 				return nil
 			}
@@ -120,6 +154,36 @@ func DumpCombatLog(r io.Reader, w io.Writer, sample int) error {
 	sort.Strings(names)
 	for _, n := range names {
 		fmt.Fprintf(w, "  %-48s %d\n", n, byType[n])
+	}
+
+	// Per reason code: how many payouts, and the value spread. A creep bounty
+	// is a small number with many distinct values; a hero kill is large; a
+	// passive tick is one constant. So the shape of the value histogram names
+	// the candidate reason WITHOUT the enum — which is the whole point of
+	// printing it rather than guessing which int means what.
+	fmt.Fprintln(w, "\n## DOTA_COMBATLOG_GOLD by reason code (the enum is NOT decoded)")
+	reasons := make([]int, 0, len(goldByReason))
+	for r := range goldByReason {
+		reasons = append(reasons, int(r))
+	}
+	sort.Ints(reasons)
+	for _, r := range reasons {
+		values := goldValuesByReason[uint32(r)]
+		min, max, total, distinct := uint32(0), uint32(0), 0, len(values)
+		first := true
+		for v, count := range values {
+			if first || v < min {
+				min = v
+			}
+			if first || v > max {
+				max = v
+			}
+			first = false
+			total += int(v) * count
+		}
+		fmt.Fprintf(w,
+			"  reason=%-4d entries=%-6d distinct values=%-5d range=%d..%d  sum=%d\n",
+			r, goldByReason[uint32(r)], distinct, min, max, total)
 	}
 
 	fmt.Fprintln(w, "\n## DOTA_COMBATLOG_ITEM by item name (uses, not purchases)")
