@@ -389,6 +389,11 @@ pass.
       one gap worth returning to**, because SPEC-0036 №3 asks the same thing
       and was also not put — the principle currently has no protocol anywhere.
       №5 not asked.
+- [ ] **Walkthrough queue: wave v2.2** (fabricated zeros + SPEC-0034 Stage A) —
+      6 questions in `docs/QUIZZES.md`, `awaiting walkthrough`. Two of them
+      (Q3, Q5) are the «ось шипнута заява — знайди діру» type the 2026-08-10
+      amendment added, and both point at the Stage B decision below, so this
+      block and that decision are one sitting, not two.
 - [ ] **DECISION ×5 — SPEC-0034 Stage B, and the first one is new** (raised by
       wave v2.2, 2026-08-10; every number is in the Stage A probe report at the
       end of SPEC-0034, 0 vendor calls).
@@ -1939,7 +1944,7 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 - [x] **[wave v2.2] SPEC-0034 Stage A — the mirror re-measured on the region
       model, 2026-08-10, and the premise did not survive it.** `pnpm
-  probe:space`, 0 vendor calls, 145 covered matches / **141 complete by the
+probe:space`, 0 vendor calls, 145 covered matches / **141 complete by the
       FINDER's rule** (the strict denominator, because Stage B ships on the
       finder), 262 windows before any cut.
       **The rate: 41.8% (a hero counts at ≥15 s) to 51.8% (any second) of
