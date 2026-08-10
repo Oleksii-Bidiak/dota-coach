@@ -38,6 +38,7 @@ export * from "./analysis/regions";
 export * from "./analysis/rotationDeath";
 export * from "./analysis/spaceCreation";
 export * from "./analysis/giftedSpace";
+export * from "./analysis/networthSwing";
 export * from "./analysis/playerStory";
 export * from "./analysis/storyClaims";
 export * from "./analysis/render";

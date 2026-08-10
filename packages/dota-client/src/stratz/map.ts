@@ -226,6 +226,18 @@ export function mapStratzMatch(raw: unknown): Match {
     isRanked:
       match.lobbyType == null ? undefined : match.lobbyType === "RANKED",
     bracket: bracketFromRankTier(match.rank),
+    // No reconciliation guard here, unlike `lastHitsByMinute` above, and that
+    // is a measured decision rather than an omission: this series was checked
+    // against the vendor's OWN second view of the same number (the per-player
+    // `networthPerMinute` sums) and they agree bit for bit on 1 792 of 1 793
+    // cached matches — where the last-hit series reconciles on only 75 of 120.
+    // An empty array is treated as absent, which is a shape check and not a
+    // threshold. See the probe report at the end of SPEC-0032.
+    radiantNetworthLeads:
+      match.radiantNetworthLeads == null ||
+      match.radiantNetworthLeads.length === 0
+        ? undefined
+        : match.radiantNetworthLeads,
     players: match.players.map((p) => mapPlayer(p, match.durationSeconds)),
   };
 }

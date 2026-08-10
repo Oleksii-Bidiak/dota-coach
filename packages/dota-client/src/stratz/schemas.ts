@@ -66,6 +66,12 @@ export const stratzMatchSchema = z.object({
   lobbyType: z.string().nullish(),
   /** Average rank tier of the lobby (two digits, e.g. 54 = Legend ★4). */
   rank: z.number().nullish(),
+  /**
+   * Radiant net worth minus dire, one entry per match minute, index = minute.
+   * Absent on ~39% of cached matches (`pnpm probe:networth`, 2026-08-11) — it
+   * belongs to the payload STRATZ only fills for matches it parsed itself.
+   */
+  radiantNetworthLeads: z.array(z.number()).nullish(),
   players: z.array(stratzMatchPlayerSchema).min(1),
 });
 

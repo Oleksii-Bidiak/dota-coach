@@ -116,5 +116,21 @@ export interface Match {
   isRanked?: boolean;
   /** Bracket derived from the match's average rank; absent for uncalibrated lobbies. */
   bracket?: Bracket;
+  /**
+   * Radiant net worth minus dire at each match minute, **index = minute**
+   * (SPEC-0032 wave E3). Signed and already a comparison, so it needs no
+   * normalisation: both sides move together with a patch (ADR-0014 category 1).
+   *
+   * Absent on the ~39% of matches STRATZ did not parse itself — measured, not
+   * assumed (`pnpm probe:networth`, 2026-08-11: 70.5% of the founder's own
+   * cohort, 100% of the etalon, 33.8% of the public draw). A consumer treats
+   * absence as «not measured», never as «level».
+   *
+   * The per-player `networthPerMinute` series is a SECOND view of the same
+   * number and is deliberately not mapped: the two agree bit for bit on 1 792
+   * of 1 793 matches and cover the same rows, so mapping both would be two
+   * sources for one feature (SPEC-0042 constraint (a)).
+   */
+  radiantNetworthLeads?: number[];
   players: PlayerPerformance[];
 }
