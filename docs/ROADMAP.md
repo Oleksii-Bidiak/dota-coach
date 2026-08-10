@@ -78,7 +78,17 @@ every phase-level shift instead of growing more update blocks below.
   The sitting also produced the thing worth carrying forward: a founder
   question re-opened the parser's ceiling — `DOTA_COMBATLOG_GOLD` is its own
   entry type, so per-event gold may be on the wire after all, queued with a
-  method and a referee (347 matches carry both sources).]_ The
+  method and a referee (347 matches carry both sources).]_
+  _[updated 2026-08-10, later the same day: **an acquisition wave ran** — 6 new
+  matches, playback captured on 15 of 37 attempted (22 came back empty), 6
+  replays parsed, all three generated tables rebuilt — and **SPEC-0032 wave E1
+  shipped PARTIALLY**: the story-claim classifier over all seven classes,
+  serving C3 and C7, rendered through a new `story` catalog. coaching-rate
+  383/1615 → **389/1621 (24.0%)**, and the movement is playback coverage
+  reaching 15 more games rather than a new teaching source — neither wave
+  shipped one. **The gold thread closed NEGATIVE**: a payout cannot be tied to
+  a creep kill by clock and amount, and no offset rescues it (swept ±150 s, the
+  landscape is flat), so §F's order-based alignment is the route left.]_ The
   live options are unchanged: first external contact (friends checkpoint
   with no deploy, or the deploy + closed beta), the rest of the v2 track, or
   the M3 custom-game lab (Phase 5 trigger).

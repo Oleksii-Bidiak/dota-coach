@@ -38,7 +38,7 @@ the disease (store structure, render at display) rather than patch it.
 type RenderArg = JsonPrimitive | JsonArray | JsonObject | { $ref: RenderRef };
 type RenderRef =
   | {
-      msg: "detector" | "analyze" | "lesson" | "progress";
+      msg: "detector" | "analyze" | "lesson" | "progress" | "story";
       key: string;
       args?: RenderArg[];
     } // catalog call (string props allowed, args then empty)

@@ -45,7 +45,7 @@ func DumpCombatLog(r io.Reader, w io.Writer, sample int) error {
 	tpUsed := map[string]int{}
 	hasBoT := map[string]bool{}
 
-	// GOLD entries, added 2026-08-11 after the founder refused the claim that
+	// GOLD entries, added 2026-08-10 after the founder refused the claim that
 	// per-event gold is unreachable from a replay: «GPM же якось рахується; не
 	// вірю, що винагорода за конкретного кріпа ніде не записана». He was right,
 	// and this file's sibling already half knew it — `units.go` records that

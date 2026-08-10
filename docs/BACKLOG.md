@@ -395,7 +395,7 @@ pass.
       wrong and he found it. Third sitting running where unprompted critique
       outperforms the whole rest of the format — this time it moved the
       parser's ceiling (see the `DOTA_COMBATLOG_GOLD` item below).
-- [ ] **`DOTA_COMBATLOG_GOLD` — MEASURED 2026-08-11, and the answer is YES:
+- [ ] **`DOTA_COMBATLOG_GOLD` — MEASURED 2026-08-10, and the answer is YES:
       per-event gold is on the wire. What is NOT yet settled is which reason
       code, and that needs a per-EVENT join rather than the aggregate below.**
       `pnpm probe:gold-entry` (new), 1 OpenDota call + one ~56 MB transfer,
@@ -415,7 +415,7 @@ pass.
       a match. Denies (STRATZ does not count them), neutrals, couriers and
       buildings can each move it in either direction, so the code cannot be
       named from totals.
-      **The per-event join RAN 2026-08-11 and FAILED — a real negative, and it
+      **The per-event join RAN 2026-08-10 and FAILED — a real negative, and it
       repeats a failure this repo has already met once.** `--dump-gold` now
       prints one row per GOLD entry; the probe matches them against the
       vendor's 3 174 gold-carrying `csEvents` for the same match. Recipient
@@ -836,7 +836,7 @@ startable only once the answers are recorded in SPEC-0034 as
       again. Blocked on the founder queue — four open rules plus that
       question; without them v2.3 would be improvising, which
       `docs/WORKFLOW.md` §Model capacity forbids.
-- [ ] **[wave v2.4 PARTIALLY SHIPPED 2026-08-11 — the classifier and the seam
+- [ ] **[wave v2.4 PARTIALLY SHIPPED 2026-08-10 — the classifier and the seam
       are in, the DISPLAY is not.]** `storyClaims.ts` carries the complete
       C1–C7 marker table and reproduces all 12 hand-labels exactly; the `story`
       catalog is registered with en/uk copy; `Report.storyEngagement` is
@@ -849,6 +849,21 @@ startable only once the answers are recorded in SPEC-0034 as
       (pinned both ways). **The label debt too**: `expect.claimTags` now lives in all 12
       story-carrying case files and `eval/claimTags.test.ts` reads them, which
       is what AC1 asked for; the core test dropped its duplicate table.
+      **A DECISION for the founder, found by `docs-sync-reviewer` rather than
+      by me:** AC4 says the C3 line «restates the rotation-death count from THIS
+      match», and the display deliberately does NOT — a claim carrying an
+      `insightId` renders no text of its own, so one number never appears twice
+      in a report and cannot come to disagree with itself. I predicted in the
+      previous commit that the display call would make it literal; it landed
+      and did the opposite, by design. Two honest options and no third: the
+      block repeats the number and accepts two copies, or AC4 is reworded to
+      «points at the insight that carries it». **Recommendation: reword** — the
+      duplicated-number failure is one this repo has already paid for.
+      **The block also carries NO per-claim quote**, and the spec asks for one.
+      SPEC-0018's acknowledgment quotes the whole story right above it, so
+      nothing is lost while a story carries ONE claim; with two, a reader
+      cannot tell which sentence each line answers. The unused `claimQuote`
+      template was deleted rather than left looking like the gap was covered.
       **One debt remains**: C3's arm references the rotation-death
       insight rather than restating its count, which becomes literal with the
       display call. Details as `_[implemented as]_` in SPEC-0032.

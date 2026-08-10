@@ -118,7 +118,7 @@ a fabricated number.
    computation: max |team networth diff| over minutes, from cached series).
 4. C2 and C5 wait for their own mechanism specs — listed in non-goals.
 
-## Wave E1 — SHIPPED 2026-08-11, and what it does NOT yet close
+## Wave E1 — SHIPPED 2026-08-10, and what it does NOT yet close
 
 `packages/core/src/analysis/storyClaims.ts` (classifier + selector + the
 COMPLETE C1–C7 marker table, per the wave boundary the BACKLOG fixed),
@@ -146,9 +146,25 @@ _[implemented as, and each of these is a gap rather than a decision:_
   — coverage lives in a note INSIGHT — and this spec requires «0» and
   «не виміряно» to stay different sentences, so the caller passes the fact it
   already has. A third value, `none-found`, carries the measured zero;_
-- _C3's arm points at the rotation-death insight when it fired. AC4's «restates
-  the count from THIS match» is therefore satisfied structurally, by reference,
-  and will be literal once the display call lands._]_
+- _C3's arm points at the rotation-death insight when it fired, and the
+  display call did NOT make that literal: `renderStoryEngagement` renders no
+  text for a claim carrying an `insightId`, deliberately, so one number never
+  appears twice in one report and cannot come to disagree with itself. **So
+  AC4 as worded («restates the rotation-death count») is not reachable without
+  changing that rule, and this is a founder call rather than a doc edit:**
+  either the block repeats the number and accepts two copies, or AC4 is
+  reworded to «points at the insight that carries it». Queued;_
+- _the block carries NO per-claim quote. The spec asks for the claim quoted
+  verbatim; SPEC-0018's acknowledgment already quotes the whole story above
+  it, so nothing is lost while a story carries one claim — with two, the
+  reader cannot tell which sentence each line answers. The unused
+  `claimQuote` template was deleted rather than left looking like the gap was
+  covered;_
+- _the shipped shape is `{ heading?, claims: [{ tag, insightId?, note?, text? }] }`
+  while §Behaviour above still describes `{ tag, quote, evidenceRefs, note? }`.
+  `evidenceRefs` collapsed to a single `insightId` because the block caps at
+  two claims and no class selects more than one insight; `heading` is rendered
+  copy rather than structure, and is stripped from the stored row._]_
 
 ## Acceptance criteria (testable)
 

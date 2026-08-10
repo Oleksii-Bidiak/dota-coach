@@ -12,12 +12,19 @@ import type { Locale } from "./locale";
  * The three "no number" sentences are deliberately different, because the
  * facts behind them are: nothing measures this class at all, nothing measured
  * it in THIS match, or it was measured and the answer is none.
+ *
+ * **There is no per-claim quote here, and that is a gap rather than a
+ * decision.** The spec asks the block to quote the claim verbatim; SPEC-0018's
+ * acknowledgment already quotes the WHOLE story directly above it, so nothing
+ * is lost while a story carries ONE claim. With two, a reader cannot tell
+ * which sentence each line answers — and splitting a free-text story into
+ * per-claim sentences is work E1 did not do. A `claimQuote` template was
+ * written and never called; it is deleted rather than left as dead code that
+ * looks like the gap is covered.
  */
 export interface StoryMessages {
   /** Heading above the block, under the acknowledgment SPEC-0018 renders. */
   engagementHeading: () => string;
-  /** The claim, quoted verbatim — never paraphrased. */
-  claimQuote: (quote: string) => string;
   /** A class no mechanism exists for (C2/C5 by design; C1/C4/C6 until their waves). */
   notMeasured: () => string;
   /** A mechanism exists; this match lacks the data it needs. */
@@ -28,7 +35,6 @@ export interface StoryMessages {
 
 const en: StoryMessages = {
   engagementHeading: () => "What the numbers say about that",
-  claimQuote: (quote) => `You wrote: «${quote}»`,
   notMeasured: () =>
     "This match report does not measure that — no source in it speaks to the claim.",
   notCovered: () =>
@@ -38,7 +44,6 @@ const en: StoryMessages = {
 
 const uk: StoryMessages = {
   engagementHeading: () => "Що про це кажуть числа",
-  claimQuote: (quote) => `Ти написав: «${quote}»`,
   notMeasured: () =>
     "Цей звіт такого не міряє — жодне його джерело не говорить про це твердження.",
   notCovered: () =>
