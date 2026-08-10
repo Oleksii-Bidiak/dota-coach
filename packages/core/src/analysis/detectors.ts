@@ -28,8 +28,10 @@ import {
 import type { RotationKill } from "./rotations";
 import {
   SPACE_PUSHING_MIN_ENEMY_HALF_SHARE,
+  type SpaceCreationAlliedFarm,
   type SpaceCreationRun,
 } from "./spaceCreation";
+import type { AlliedFarmCopy } from "../i18n/detectors";
 import { concatRendered, refRenderer, type Rendered } from "./render";
 import type { LessonSource } from "../domain/report";
 
@@ -1107,6 +1109,35 @@ export const SPACE_CREATION_INSIGHT_ID = "macro.space-creation";
 /** Evidence lists at most this many pressure runs; the title counts them all. */
 export const SPACE_CREATION_MAX_LISTED = 2;
 
+/** Gold is stated to the nearest hundred — the run's exact sum is false precision. */
+const ALLIED_GOLD_ROUNDING = 100;
+
+/**
+ * Shapes the allied-farm group for the copy, and it is where the two absence
+ * rules become visible text (founder decision 2026-08-10):
+ *
+ * - no group at all ⇒ an ally's source carries no CS stream, so the clause is
+ *   dropped rather than printed as a zero;
+ * - a lower-bound sum rounds DOWN and is phrased «≥», because rounding a lower
+ *   bound to the NEAREST hundred can state more than we know;
+ * - a lower bound under one rounding step has no honest rounded form («≥0»
+ *   says nothing), so the gold half is dropped and the creep count stays.
+ */
+const alliedFarmCopy = (
+  farm: SpaceCreationAlliedFarm | undefined,
+): AlliedFarmCopy | undefined => {
+  if (farm === undefined) return undefined;
+  const rounded = farm.goldIsLowerBound
+    ? Math.floor(farm.gold / ALLIED_GOLD_ROUNDING) * ALLIED_GOLD_ROUNDING
+    : Math.round(farm.gold / ALLIED_GOLD_ROUNDING) * ALLIED_GOLD_ROUNDING;
+  return {
+    creeps: farm.csCount,
+    ...(farm.goldIsLowerBound && rounded === 0
+      ? {}
+      : { gold: { rounded, atLeast: farm.goldIsLowerBound } }),
+  };
+};
+
 /**
  * Space creation (SPEC-0030) — the first positional STRENGTH source: after
  * the laning stage the player alone occupied a lane while living enemies
@@ -1146,8 +1177,7 @@ export const spaceCreation: Detector = (player, ctx) => {
         arrived: responder.arrived,
       })),
       run.selfCsCount,
-      run.alliedCsCount,
-      Math.round(run.alliedCsGold / 100) * 100,
+      alliedFarmCopy(run.alliedFarm),
       run.alliesInOtherLanes,
     ),
   );

@@ -87,7 +87,9 @@ no rush to act on an unmeasured suspicion; if the share is large the finding is
 a deficit at all. ② **SPEC-0035 H0 = (a)** — the agreement test keeps its
 bounty dimensions, the gate stays failed in the record, reopen when a consumer
 exists. ③ **`findSpaceCreationRuns` = (b)** — `alliedCsGold` becomes optional
-and the finding **omits** it, instead of summing `?? 0`.
+and the finding **omits** it, instead of summing `?? 0`. _[shipped 2026-08-10 —
+see the Done entry; the per-event half of the same `?? 0` was measured before
+it was decided and became a lower bound rather than a deletion.]_
 
 **THE SITTING RAN 2026-08-03, ON FABLE — agenda ①–⑥ all cleared.**
 Outcomes, item by item: ① all six walkthroughs accepted (protocols in
@@ -317,7 +319,18 @@ pass.
       version below already recommended.** (c) is done as data — the parser
       emits creep kills and they are banked — and (b) is the part that still
       needs building: `alliedCsGold` becomes **optional** on the evidence type
-      and the finding **omits** it, rather than summing `?? 0`. The reason was
+      and the finding **omits** it, rather than summing `?? 0`.
+      **SHIPPED 2026-08-10 — and the measurement that preceded it split the
+      remainder in two, which the decision had treated as one.** The two `?? 0`
+      paths are not the same defect: an absent ALLY STREAM is a fact nobody
+      measured (0 of 72 runs on today's vendor source, but it is exactly what
+      our parser produces) and the group is omitted; an absent `gold` FIELD is
+      a hole inside a stream that exists (54 of 2 029 counted events, 2.7%,
+      touching 37 of 72 runs) and there the sum became an honest **lower
+      bound** — «≥», rounded DOWN — instead of disappearing. Deleting it on
+      any hole was the strict reading and was rejected on its own number:
+      it would have removed the clause from half the runs to repair a median
+      41-gold error under a rounding step of 100. See the Done entry. The reason was
       walked through in the same sitting under a different name: the combat
       log's `value` is not gold, so mapping it in would replace a fabricated
       zero with a fabricated NUMBER — and a plausible wrong number is worse
@@ -1888,6 +1901,36 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **The fabricated-zero remainder — CLOSED 2026-08-10, and the measurement
+      changed the answer before the code was written.** The founder queue had
+      one instruction (`alliedCsGold` becomes optional and is omitted) and the
+      code had two `?? 0` paths. Measuring them separately — `pnpm probe:space`
+      extension, 0 vendor calls, 72 pressure runs over 145 covered matches —
+      showed they are different defects and deserve different fixes.
+      **Absent ally STREAM: 0 of 72 runs today**, because the vendor always
+      serves `csEvents`; it is our own parser that produces the case. The
+      `alliedFarm` group is now omitted whole, so the spatial half of the
+      finding survives where the farm half cannot be known.
+      **Absent `gold` FIELD: 54 of 2 029 counted events (2.7%), touching 37 of
+      72 runs (51.4%)**, median 1 event per affected run, estimated
+      understatement median 41 gold / p90 143. Omitting the number on any hole
+      was the strict reading — and it would have deleted the clause from half
+      the runs to repair an error the copy's own 100-gold rounding already
+      hides. The founder took the third option instead: the sum stays and
+      becomes a LOWER BOUND, «≥1400 голди», rounded DOWN so the bound cannot
+      claim gold nobody measured. Below one rounding step the gold half drops
+      and the creep count stays.
+      **Shape:** `SpaceCreationRun.alliedFarm?: { csCount; gold;
+    goldIsLowerBound }` — one optional GROUP, because both numbers fail
+      together and a type that can express «count known, gold unknown» invites
+      exactly the half-truth this item exists against.
+      **`report:candidates`: 383/1615 (23.7%), §1 mechanism 163 (10.1%) —
+      unchanged**, as it must be: `macro.space-creation` is an observation and
+      never counted. `space` still fires on 47 of 145 covered reports; the
+      change is what the sentence says, not how often it says it.
+      This was the precondition SPEC-0037 §E named for «whichever spec first
+      points a finder at parser output», so the v2.2 wave below now starts on
+      an honest finder.
 - [x] **SPEC-0037 COMPLETE — the production replay parser, all 15 criteria —
       2026-08-05.** Commits `14a2d82` (§F pre-flight + the SAC workaround),
       `9e644b6` (Q4 backup retention + RUNBOOK), `ad1f9b8` (the decode table

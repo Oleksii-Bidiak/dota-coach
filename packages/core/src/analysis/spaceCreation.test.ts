@@ -57,6 +57,10 @@ const range = (
  * the same lane at (168,88) from 10:00 on; Pudge (hero 14) first appears
  * there at 10:50 (arrived). The four allies sit in mid at (128,128), ≈57
  * units away; the remaining enemies idle at the Dire base.
+ *
+ * Allies 3–5 carry an EMPTY cs stream rather than none: on the vendor source
+ * every player has the stream, and «took nothing during the run» is the fact
+ * being fixtured. The absent-stream case is its own test.
  */
 function playback(over: Partial<MatchPlayback> = {}): MatchPlayback {
   return {
@@ -69,9 +73,9 @@ function playback(over: Partial<MatchPlayback> = {}): MatchPlayback {
       player(2, true, [[0, 128, 128]], {
         csEvents: [cs(620, 40), cs(640, 50), cs(650), cs(300, 99)],
       }),
-      player(3, true, [[0, 128, 128]]),
-      player(4, true, [[0, 128, 128]]),
-      player(5, true, [[0, 128, 128]]),
+      player(3, true, [[0, 128, 128]], { csEvents: [] }),
+      player(4, true, [[0, 128, 128]], { csEvents: [] }),
+      player(5, true, [[0, 128, 128]], { csEvents: [] }),
       player(6, false, range(600, 700, 10, 168, 88)),
       player(14, false, [
         [650, 168, 90],
@@ -164,11 +168,50 @@ describe("findSpaceCreationRuns", () => {
         ],
         enemyHalfShare: 0,
         selfCsCount: 2,
-        alliedCsCount: 3,
-        alliedCsGold: 90,
+        // Three allied events inside the run; the 650 s one carries no `gold`,
+        // so 90 is what we know and the flag says the truth is higher.
+        alliedFarm: { csCount: 3, gold: 90, goldIsLowerBound: true },
         alliesInOtherLanes: 4,
       },
     ] satisfies SpaceCreationRun[]);
+  });
+
+  it("omits the allied farm entirely when an ally carries no CS stream", () => {
+    // The mixed case the 2026-08-08 viewer guard does NOT cover: the viewer has
+    // the stream, an ally does not. Summing `?? []` reported that ally's farm
+    // as zero — a number nothing downstream could tell from a real zero.
+    const allyWithoutCs = playback({
+      players: playback().players.map((p) =>
+        p.heroId === 3
+          ? (Object.fromEntries(
+              Object.entries(p).filter(([key]) => key !== "csEvents"),
+            ) as PlayerPlayback)
+          : p,
+      ),
+    });
+
+    const runs = find({ playback: allyWithoutCs });
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.alliedFarm).toBeUndefined();
+    // The spatial half survives — that is what option (b) buys over silence.
+    expect(runs[0]?.dwellSeconds).toBe(120);
+    expect(runs[0]?.selfCsCount).toBe(2);
+  });
+
+  it("reports an exact sum when every counted allied event carries gold", () => {
+    const everyGold = playback({
+      players: playback().players.map((p) =>
+        p.heroId === 2
+          ? { ...p, csEvents: [cs(620, 40), cs(640, 50), cs(650, 33)] }
+          : p,
+      ),
+    });
+
+    expect(find({ playback: everyGold })[0]?.alliedFarm).toEqual({
+      csCount: 3,
+      gold: 123,
+      goldIsLowerBound: false,
+    });
   });
 
   it("marks pushing-in when the hold sits on the enemy half", () => {
@@ -299,8 +342,7 @@ describe("spaceCreation detector", () => {
     ],
     enemyHalfShare: 0.36,
     selfCsCount: 22,
-    alliedCsCount: 46,
-    alliedCsGold: 1490,
+    alliedFarm: { csCount: 46, gold: 1490, goldIsLowerBound: false },
     alliesInOtherLanes: 4,
     ...over,
   });
@@ -328,6 +370,51 @@ describe("spaceCreation detector", () => {
     expect(insight.evidence).toContain("4 із 4 союзників на інших лініях");
     expect(insight.evidence).toContain("ти сам — 22");
     expect(insight.timestamps).toEqual([1736]);
+  });
+
+  it("phrases a lower-bound gold sum as «≥», rounded DOWN", () => {
+    // Rounding a lower bound to the NEAREST hundred would state more than we
+    // know (1490 → «≥1500» claims 10 gold nobody measured), so it floors.
+    const finding = spaceCreation(
+      basePlayer,
+      ctx([
+        run({
+          alliedFarm: { csCount: 46, gold: 1490, goldIsLowerBound: true },
+        }),
+      ]),
+    );
+    expect(finding!.insight.evidence).toContain("46 кріпів (≥1400 голди)");
+  });
+
+  it("drops the gold half when the lower bound is under one rounding step", () => {
+    // «≥0 голди» is a sentence that says nothing; the creep count still does.
+    const finding = spaceCreation(
+      basePlayer,
+      ctx([
+        run({ alliedFarm: { csCount: 2, gold: 60, goldIsLowerBound: true } }),
+      ]),
+    );
+    expect(finding!.insight.evidence).toContain(
+      "команда тим часом зняла 2 кріпи,",
+    );
+    expect(finding!.insight.evidence).not.toContain("голди");
+  });
+
+  it("drops the whole allied-farm clause when the farm is unknown", () => {
+    const withoutFarm = run();
+    delete withoutFarm.alliedFarm;
+    for (const [locale, expected] of [
+      ["uk", "; тим часом 4 із 4 союзників на інших лініях, ти сам — 22."],
+      [
+        "en",
+        "; meanwhile 4 of 4 allies in other lanes, and you took 22 yourself.",
+      ],
+    ] as const) {
+      const finding = spaceCreation(basePlayer, ctx([withoutFarm], locale));
+      expect(finding!.insight.evidence).toContain(expected);
+      expect(finding!.insight.evidence).not.toContain("creeps");
+      expect(finding!.insight.evidence).not.toContain("кріп");
+    }
   });
 
   it("phrases an enemy-half hold as pushing in (D3)", () => {

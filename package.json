@@ -53,7 +53,8 @@
     "probe:item-history": "pnpm --filter @dotacoach/api probe:item-history",
     "probe:item-discipline": "pnpm --filter @dotacoach/api probe:item-discipline",
     "probe:travel-boots": "pnpm --filter @dotacoach/api probe:travel-boots",
-    "probe:tp-source": "pnpm --filter @dotacoach/api probe:tp-source"
+    "probe:tp-source": "pnpm --filter @dotacoach/api probe:tp-source",
+    "probe:space": "pnpm --filter @dotacoach/api probe:space"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

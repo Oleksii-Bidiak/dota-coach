@@ -292,19 +292,20 @@ export interface MapReplayDerivedInput {
  * stay silent (`.claude/rules/analysis-quality.md`: missing data ⇒ the
  * detector is silent and the gap is reported, never estimated).
  *
- * **Two of the three shipped finders tolerate that; the third does not, and
- * the corpus measurement is what found it.** `findDeadMapDeaths` and
+ * **All three shipped finders now tolerate that, and the corpus measurement
+ * is what forced the third one to.** `findDeadMapDeaths` and
  * `findRotationDeaths` read `positions` and guard on it alone.
- * `findSpaceCreationRuns` also reads `csEvents`, through `?? []` — so on a
- * positions-only source it does not stay silent, it reports
- * `selfCsCount: 0 / alliedCsCount: 0 / alliedCsGold: 0`. Those zeros are
+ * `findSpaceCreationRuns` also reads `csEvents`, and used to do so through
+ * `?? []` — so on a positions-only source it did not stay silent, it reported
+ * `selfCsCount: 0 / alliedCsCount: 0 / alliedCsGold: 0`. Those zeros were
  * FABRICATED, which is the one thing `.claude/rules/analysis-quality.md`
- * forbids outright, and no caller can tell them from a real zero.
+ * forbids outright, and no caller could tell them from a real zero.
  *
- * Nothing user-facing is affected today — no production path points that
- * finder at this source — and the fix belongs to whichever spec first does
- * (SPEC-0037 §E report, founder queue). Recorded here because the next person
- * to wire a detector to parser output will read this file first.
+ * **Closed 2026-08-10** (founder decision, branch (b)): an absent viewer
+ * stream returns `[]`, and an absent ALLY stream omits the `alliedFarm` group
+ * instead of summing zeros — so pointing a detector at this source now costs
+ * the farm clause, not the truth. Recorded here because the next person to
+ * wire a detector to parser output will read this file first.
  *
  * A roster hero with no samples gets NO `positions` array rather than an empty
  * one — an empty array would claim the parser looked and found the hero

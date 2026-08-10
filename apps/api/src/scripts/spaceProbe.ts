@@ -395,6 +395,10 @@ interface PressureRun {
   selfCs: number;
   alliedCs: number;
   alliedCsGold: number;
+  /** Allies (of 4) carrying NO `csEvents` stream at all — their farm is unknown. */
+  alliesWithoutCsStream: number;
+  /** Counted allied events whose `gold` field is absent (`?? 0` today). */
+  alliedEventsWithoutGold: number;
   /** Allies whose majority region during the run is a lane ≠ this run's. */
   alliesInOtherLanes: number;
   died: boolean;
@@ -477,11 +481,15 @@ function findPressureRuns(c: Covered, opts: PressureOptions): PressureRun[] {
     let alliedCs = 0;
     let alliedCsGold = 0;
     let alliesInOtherLanes = 0;
+    let alliesWithoutCsStream = 0;
+    let alliedEventsWithoutGold = 0;
     for (const ally of allies) {
+      if (ally.csEvents === undefined) alliesWithoutCsStream += 1;
       for (const e of ally.csEvents ?? []) {
         if (e.timeSeconds >= t0 && e.timeSeconds <= t1) {
           alliedCs += 1;
           alliedCsGold += e.gold ?? 0;
+          if (e.gold === undefined) alliedEventsWithoutGold += 1;
         }
       }
       const track = c.tracks.get(ally.heroId);
@@ -517,6 +525,8 @@ function findPressureRuns(c: Covered, opts: PressureOptions): PressureRun[] {
       selfCs,
       alliedCs,
       alliedCsGold,
+      alliesWithoutCsStream,
+      alliedEventsWithoutGold,
       alliesInOtherLanes,
       died: deathT !== undefined,
       ...(deathT === undefined ? {} : { deathT }),
@@ -899,6 +909,49 @@ try {
   );
   console.log(
     `  allied cs gold during run: ${summarize(pressRuns.map((r) => r.alliedCsGold))}`,
+  );
+  // How much of that gold number is honest. Two independent holes, and the
+  // fix for the finder (founder decision 2026-08-10, option (b)) needs both
+  // sized: an ally with NO csEvents stream at all, and — on a source that DOES
+  // carry the stream — an event whose `gold` field is simply absent
+  // (`playback.ts` says ~7% of real events). Today both go through `?? 0`.
+  const runsMissingStream = pressRuns.filter(
+    (r) => r.alliesWithoutCsStream > 0,
+  ).length;
+  const runsMissingGold = pressRuns.filter(
+    (r) => r.alliedEventsWithoutGold > 0,
+  ).length;
+  const alliedEvents = pressRuns.reduce((sum, r) => sum + r.alliedCs, 0);
+  const alliedEventsNoGold = pressRuns.reduce(
+    (sum, r) => sum + r.alliedEventsWithoutGold,
+    0,
+  );
+  console.log(
+    `  runs with an ally carrying NO cs stream: ${runsMissingStream}/${pressRuns.length} (${pct(runsMissingStream, pressRuns.length)})`,
+  );
+  console.log(
+    `  runs with ≥1 counted allied event lacking gold: ${runsMissingGold}/${pressRuns.length} (${pct(runsMissingGold, pressRuns.length)})`,
+  );
+  console.log(
+    `  counted allied events lacking gold: ${alliedEventsNoGold}/${alliedEvents} (${pct(alliedEventsNoGold, alliedEvents)})`,
+  );
+  const affected = pressRuns.filter((r) => r.alliedEventsWithoutGold > 0);
+  console.log(
+    `  per AFFECTED run, events lacking gold: ${summarize(affected.map((r) => r.alliedEventsWithoutGold))}`,
+  );
+  // The understatement, sized against the copy's own rounding step (100 gold).
+  // An ESTIMATE and labelled one — it never leaves this probe; it exists only
+  // to say whether omitting the number costs more honesty than keeping it.
+  console.log(
+    `  est. understatement per affected run (missing × run mean gold/event): ${summarize(
+      affected.map((r) =>
+        Math.round(
+          (r.alliedCsGold /
+            Math.max(1, r.alliedCs - r.alliedEventsWithoutGold)) *
+            r.alliedEventsWithoutGold,
+        ),
+      ),
+    )}`,
   );
   console.log(
     `  allies majority-in-OTHER-lane: ${summarize(pressRuns.map((r) => r.alliesInOtherLanes))}`,

@@ -134,6 +134,26 @@ an `arrived` flag (first seen >10 s after start), enemy-half share of the
 viewer's seconds, the viewer's own cs count, allied cs count + summed
 gold, count of allies whose majority region is a DIFFERENT lane.
 
+_[amended 2026-08-10, founder decision (the fabricated-zero queue item,
+branch (b)): the allied numbers are ONE optional group, `alliedFarm`, and
+both absences are facts rather than zeros._
+
+- _the group is **omitted** when any ally's source carries no `csEvents`
+  stream — a farm nobody measured is not a farm of zero, and the run still
+  ships its spatial half (the alternative, silencing the whole run, was
+  rejected as paying more than the defect costs);_
+- _`gold` **excludes** events whose `gold` field is absent and flags
+  `goldIsLowerBound`; the copy then reads «≥» and rounds DOWN. Measured in
+  the runs themselves (`spaceProbe`, 2026-08-10, 72 runs on 145 covered
+  matches): 0 runs miss an ally stream on today's vendor source, 54 of
+  2 029 counted events (2.7%) carry no gold, touching 37 of 72 runs
+  (51.4%), median understatement ~41 gold against a rounding step of 100.
+  Dropping the number on any hole was rejected on exactly those numbers —
+  it would delete the clause from half the runs to repair an error the
+  rounding already hides._
+- _a lower bound below one rounding step drops the gold half only («≥0»
+  states nothing) and keeps the creep count.]_
+
 ### Insight: `macro.space-creation`
 
 - `kind: "observation"`, `severity: "strength"`, phase `macro` — counted
@@ -151,7 +171,8 @@ gold, count of allies whose majority region is a DIFFERENT lane.
 - Copy carries: the clock range, the lane (viewer-relative SPEC-0029
   helpers), who spent how long there («Pudge провів там же 40 с» — or
   «прийшов і провів», only when `arrived`), what the team did meanwhile
-  (allied cs + gold, allies-in-other-lanes count), and the viewer's own cs.
+  (allied cs + gold **when known**, allies-in-other-lanes count), and the
+  viewer's own cs.
   Honesty rules inherited verbatim: positions are omniscient, vision is
   not in the data — never «вони злякалися», never intent, only presence
   and numbers. No banned generic phrases; bilingual blacklist sweep in

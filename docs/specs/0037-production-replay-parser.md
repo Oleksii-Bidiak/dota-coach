@@ -450,7 +450,9 @@ for why making the join exact was the alternative to weakening the rule.]_
       shipped finders guard on `positions` alone. Two do.
       `findSpaceCreationRuns` also reads `csEvents` through `?? []`, so on our
       source it reports fabricated zeros instead of staying silent — see the
-      §E report.]* (2) Positions run
+      §E report. Closed 2026-08-10: all three now guard, the third by
+      returning `[]` on an absent viewer stream and omitting `alliedFarm` on
+      an absent ally stream.]* (2) Positions run
       **~145 s past `durationSeconds`** (2918 vs 2773 on the measured match) —
       the post-game tail SPEC-0033 already characterised. NOT trimmed: making
       the sources look identical by destroying data we have is the wrong
@@ -812,6 +814,13 @@ Two things follow, and they point in opposite directions on purpose:
    does wire it. The fix is not in this spec's scope — it changes detector
    behaviour, which belongs to SPEC-0030's territory — so it goes to the
    founder queue rather than being quietly patched here.
+
+_[CLOSED 2026-08-10, in SPEC-0030's territory as this paragraph asked. The
+founder took branch (b): the finder returns `[]` when the VIEWER's stream is
+absent (shipped 2026-08-08) and omits the `alliedFarm` group when an ALLY's
+is (shipped now), so a positions-only source costs the farm clause instead of
+inventing zeros. The 288 fabricating runs are the measurement that bought the
+fix; the number is history, not a live count.]_
 
 It also corrects a claim this spec made earlier in the same week: the ⚠ Q2
 note asserted that all three shipped finders guard on `positions` alone. Two

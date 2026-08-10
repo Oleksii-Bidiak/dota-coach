@@ -52,7 +52,8 @@
     "probe:item-history": "tsx src/scripts/itemHistoryProbe.ts",
     "probe:item-discipline": "tsx src/scripts/itemDisciplineProbe.ts",
     "probe:travel-boots": "tsx src/scripts/travelBootsConfoundProbe.ts",
-    "probe:tp-source": "tsx src/scripts/tpSourceCheckProbe.ts"
+    "probe:tp-source": "tsx src/scripts/tpSourceCheckProbe.ts",
+    "probe:space": "tsx src/scripts/spaceProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",

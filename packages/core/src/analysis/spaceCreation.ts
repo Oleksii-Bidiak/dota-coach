@@ -92,6 +92,30 @@ export interface SpaceCreationResponder {
   arrived: boolean;
 }
 
+/**
+ * What the four allies farmed during the run — the «поки ти тримав, вони
+ * фармили» half of the finding.
+ *
+ * It is a GROUP and it is optional together, because both numbers depend on
+ * the same thing: an ally whose source carries no `csEvents` stream has a farm
+ * nobody knows, and a zero there is a fact we made up (the defect measured at
+ * 288 runs, `.claude/rules/analysis-quality.md`).
+ */
+export interface SpaceCreationAlliedFarm {
+  /** Allied cs events inside the run. */
+  csCount: number;
+  /**
+   * Summed gold of those events — a LOWER BOUND when `goldIsLowerBound`.
+   * `CsEvent.gold` is absent on some real events even in the vendor stream
+   * (measured inside these very runs, 2026-08-10: 54 of 2 029 events, 2.7%,
+   * touching 51.4% of runs; median understatement ~41 gold per affected run).
+   * An absent field is not a zero, so it is excluded from the sum and the
+   * copy says «≥» instead of «~» rather than dropping the number entirely.
+   */
+  gold: number;
+  goldIsLowerBound: boolean;
+}
+
 export interface SpaceCreationRun {
   region: LaneRegion;
   startSeconds: number;
@@ -105,9 +129,8 @@ export interface SpaceCreationRun {
   enemyHalfShare: number;
   /** The viewer's own cs events during the run. */
   selfCsCount: number;
-  /** The four allies' cs events during the run, and their summed gold. */
-  alliedCsCount: number;
-  alliedCsGold: number;
+  /** Absent when ANY ally carries no `csEvents` stream — see the type. */
+  alliedFarm?: SpaceCreationAlliedFarm;
   /** Allies whose majority region during the run is a lane ≠ this run's. */
   alliesInOtherLanes: number;
 }
@@ -196,12 +219,12 @@ export function findSpaceCreationRuns(
   // is the only honest alternative to inventing a zero.
   //
   // The trap, disarmed rather than discovered later (2026-08-08): every number
-  // this detector reports about farm — `selfCsCount`, `alliedCsCount`,
-  // `alliedCsGold` — used to come through `?? []`, so a playback WITHOUT
-  // `csEvents` produced a confident "your allies farmed 0 gold while you made
-  // space" instead of silence. Measured over the corpus at the time: 288 such
-  // runs, every one of them a fabricated zero, which
-  // `.claude/rules/analysis-quality.md` forbids outright.
+  // this detector reports about farm — `selfCsCount`, and the allied farm —
+  // used to come through `?? []`, so a playback WITHOUT `csEvents` produced a
+  // confident "your allies farmed 0 gold while you made space" instead of
+  // silence. Measured over the corpus at the time: 288 such runs, every one of
+  // them a fabricated zero, which `.claude/rules/analysis-quality.md` forbids
+  // outright.
   //
   // It is not reachable today — `analyze.ts` feeds this the VENDOR playback,
   // where `mapStratzPlayback` always sets `csEvents` (`[]` at worst), while our
@@ -212,6 +235,11 @@ export function findSpaceCreationRuns(
   //
   // `undefined` and `[]` mean different things and that is the whole mechanism:
   // absent = this source does not carry CS, empty = it does and there was none.
+  //
+  // This guard covers the VIEWER only. The mixed case — a viewer WITH the
+  // stream beside an ally without it — is handled per run by `alliedFarm`,
+  // which is omitted rather than zeroed (founder decision 2026-08-10, the (b)
+  // branch of the fabricated-zero queue item).
   if (self.csEvents === undefined) return [];
 
   const deathsByHero = new Map<number, readonly number[]>();
@@ -312,12 +340,18 @@ export function findSpaceCreationRuns(
     ).length;
     let alliedCsCount = 0;
     let alliedCsGold = 0;
+    let goldIsLowerBound = false;
+    let everyAllyStreamPresent = true;
     let alliesInOtherLanes = 0;
     for (const ally of allies) {
+      if (ally.csEvents === undefined) everyAllyStreamPresent = false;
       for (const event of ally.csEvents ?? []) {
         if (!inRun(event.timeSeconds)) continue;
         alliedCsCount += 1;
-        alliedCsGold += event.gold ?? 0;
+        // An omitted `gold` is excluded rather than added as 0 — that is what
+        // turns the sum into an honest lower bound instead of a wrong total.
+        if (event.gold === undefined) goldIsLowerBound = true;
+        else alliedCsGold += event.gold;
       }
       const track = tracks.get(ally.heroId)!;
       const regionSeconds = new Map<MapRegion, number>();
@@ -351,8 +385,15 @@ export function findSpaceCreationRuns(
         .sort((a, b) => b.seconds - a.seconds),
       enemyHalfShare: enemyHalfSeconds / totalSeconds,
       selfCsCount,
-      alliedCsCount,
-      alliedCsGold,
+      ...(everyAllyStreamPresent
+        ? {
+            alliedFarm: {
+              csCount: alliedCsCount,
+              gold: alliedCsGold,
+              goldIsLowerBound,
+            },
+          }
+        : {}),
       alliesInOtherLanes,
     });
   }

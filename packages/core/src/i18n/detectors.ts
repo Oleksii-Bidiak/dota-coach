@@ -295,7 +295,9 @@ export interface DetectorMessages {
    * held the lane); everyone else just «провів там же N с». D3: `pushingIn`
    * switches the verb (пушив … на ворожій половині / сам тримав …).
    * `enemySeconds` backs the no-named-responder fallback so the attention
-   * fact never disappears from the line.
+   * fact never disappears from the line. The allied-farm clause is DROPPED
+   * when the group is absent (no ally CS stream — never printed as a zero),
+   * and its gold reads «≥» when the sum is a lower bound.
    */
   spaceCreationTitle: (count: number) => string;
   spaceCreationLine: (
@@ -311,10 +313,21 @@ export interface DetectorMessages {
       arrived: boolean;
     }[],
     selfCs: number,
-    alliedCs: number,
-    alliedGoldRounded: number,
+    alliedFarm: AlliedFarmCopy | undefined,
     alliesElsewhere: number,
   ) => string;
+}
+
+/**
+ * The allied-farm clause of `spaceCreationLine`, already rounded by the
+ * detector. Both levels are optional on purpose and both absences are facts:
+ * no object = an ally's source carries no CS stream at all; no `gold` = the
+ * known sum is a lower bound below one rounding step. `atLeast` switches «~»
+ * to «≥» — see `alliedFarmCopy` in `analysis/detectors.ts`.
+ */
+export interface AlliedFarmCopy {
+  creeps: number;
+  gold?: { rounded: number; atLeast: boolean };
 }
 
 const signed = (deltaPct: number): string =>
@@ -569,8 +582,7 @@ const en: DetectorMessages = {
     enemySeconds,
     responders,
     selfCs,
-    alliedCs,
-    alliedGoldRounded,
+    alliedFarm,
     alliesElsewhere,
   ) =>
     `${startClock}–${endClock}: you ` +
@@ -586,8 +598,20 @@ const en: DetectorMessages = {
               `${r.name} ${r.arrived ? "came and spent" : "spent"} ${r.seconds} s there`,
           )
           .join(", ")) +
-    `; meanwhile your team took ${alliedCs} creeps (~${alliedGoldRounded} gold), ` +
-    `${alliesElsewhere} of 4 allies in other lanes, and you took ${selfCs} yourself.`,
+    "; meanwhile " +
+    [
+      ...(alliedFarm === undefined
+        ? []
+        : [
+            `your team took ${alliedFarm.creeps} creeps` +
+              (alliedFarm.gold === undefined
+                ? ""
+                : ` (${alliedFarm.gold.atLeast ? "≥" : "~"}${alliedFarm.gold.rounded} gold)`),
+          ]),
+      `${alliesElsewhere} of 4 allies in other lanes`,
+      `and you took ${selfCs} yourself`,
+    ].join(", ") +
+    ".",
 };
 
 const deathsUk = (n: number): string =>
@@ -852,8 +876,7 @@ const uk: DetectorMessages = {
     enemySeconds,
     responders,
     selfCs,
-    alliedCs,
-    alliedGoldRounded,
+    alliedFarm,
     alliesElsewhere,
   ) =>
     `${startClock}–${endClock}: ти ${dwellSeconds} ${secondsUk(dwellSeconds)} сам ` +
@@ -869,8 +892,22 @@ const uk: DetectorMessages = {
               `${r.name} ${r.arrived ? "прийшов і провів там" : "провів там же"} ${r.seconds} ${secondsUk(r.seconds)}`,
           )
           .join(", ")) +
-    `; команда тим часом зняла ${alliedCs} ${creepsUk(alliedCs)} (~${alliedGoldRounded} голди), ` +
-    `${alliesElsewhere} із 4 союзників на інших лініях, ти сам — ${selfCs}.`,
+    "; " +
+    [
+      ...(alliedFarm === undefined
+        ? []
+        : [
+            `команда тим часом зняла ${alliedFarm.creeps} ${creepsUk(alliedFarm.creeps)}` +
+              (alliedFarm.gold === undefined
+                ? ""
+                : ` (${alliedFarm.gold.atLeast ? "≥" : "~"}${alliedFarm.gold.rounded} голди)`),
+          ]),
+      // «тим часом» rides the farm clause when it exists and moves to the
+      // allies clause when it does not, so the sentence never loses its hinge.
+      `${alliedFarm === undefined ? "тим часом " : ""}${alliesElsewhere} із 4 союзників на інших лініях`,
+      `ти сам — ${selfCs}`,
+    ].join(", ") +
+    ".",
 };
 
 export const detectorMessages: Record<Locale, DetectorMessages> = { en, uk };
