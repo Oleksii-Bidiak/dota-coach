@@ -843,11 +843,12 @@ startable only once the answers are recorded in SPEC-0034 as
       computed at the presentation seam and a route test proves it reaches the
       served report. coaching-rate 389/1621 (24.0%) unchanged, as a
       presentation feature must leave it.
-      **Three things E1 owes and did not pay**, listed so nobody reads the
-      wave as closed: the labels live in a core test with verbatim stories
-      rather than as `expect.claimTags` in the 13 `eval/cases/*.case.json`
-      (AC1 names the case files); nothing RENDERS the block to text yet, so a
-      user still sees no change; and C3's arm references the rotation-death
+      **The display debt was paid the same day** — the block renders through the
+      `story` catalog, the stored row keeps structure with every sentence
+      stripped, and a locale switch rebuilds the text without a regenerate
+      (pinned both ways). **Two debts remain**: the labels live in a core test
+      with verbatim stories rather than as `expect.claimTags` in the 13
+      `eval/cases/*.case.json` (AC1 names the case files); and C3's arm references the rotation-death
       insight rather than restating its count, which becomes literal with the
       display call. Details as `_[implemented as]_` in SPEC-0032.
       **One marker-table fact worth keeping:** several markers are longer than

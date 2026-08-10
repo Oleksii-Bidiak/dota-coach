@@ -314,9 +314,16 @@ describe("POST /api/reports", () => {
     });
     expect(response.statusCode).toBe(200);
     const { report } = response.json();
-    expect(report.storyEngagement).toEqual({
-      claims: [{ tag: "C7", note: "not-measured" }],
-    });
+    // The TEXT a reader sees, not just the tag — the block is useless as
+    // structure nobody renders, which was this wave's own first debt.
+    expect(report.storyEngagement.heading).toBe("Що про це кажуть числа");
+    expect(report.storyEngagement.claims).toEqual([
+      {
+        tag: "C7",
+        note: "not-measured",
+        text: "Цей звіт такого не міряє — жодне його джерело не говорить про це твердження.",
+      },
+    ]);
   });
 
   it("leaves an unmarked story with no engagement block at all", async () => {

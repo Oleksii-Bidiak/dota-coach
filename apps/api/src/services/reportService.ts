@@ -2,6 +2,7 @@ import {
   analyzeMatch,
   attachPlayerStory,
   classifyStoryClaims,
+  renderStoryEngagement,
   selectClaimEvidence,
   bracketPairUp,
   isStructuredReport,
@@ -201,7 +202,7 @@ export async function generateReport(
   // Classification is deterministic, selection points at insights the report
   // already carries, and an untagged story yields no block at all.
   const claimTags = classifyStoryClaims(report.playerStory);
-  const engagement =
+  const selected =
     claimTags.length === 0
       ? undefined
       : selectClaimEvidence({
@@ -212,6 +213,12 @@ export async function generateReport(
           // «не виміряно» to stay different sentences.
           playbackCovered: playback !== undefined,
         });
+  // Rendered for THIS request; `structureReport` strips the text again before
+  // the row is stored, so the stored shape stays locale-free.
+  const engagement =
+    selected === undefined
+      ? undefined
+      : renderStoryEngagement(selected, options.locale ?? "en");
 
   const served: Report = {
     ...report,

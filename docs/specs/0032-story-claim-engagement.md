@@ -135,9 +135,10 @@ _[implemented as, and each of these is a gap rather than a decision:_
   VERBATIM, not as `expect.claimTags` in the 13 `eval/cases/*.case.json`. Same
   labels, same source (the taxonomy table below), but AC1 names the case files
   and they are untouched;_
-- _the block is computed and SERVED as structure; nothing renders it to text
-  yet. The `story` catalog carries the en/uk copy and is registered, so the
-  remaining work is a display call, not a design question;_
+- _CLOSED same day: the block renders. `renderStoryEngagement` is the only
+  place it becomes prose, the stored row keeps tags and notes with every
+  sentence stripped, and `renderStructuredReport` rebuilds the text per
+  locale — so a language switch needs no regenerate, pinned both ways;_
 - _`selectClaimEvidence` takes `playbackCovered` as an explicit input rather
   than deriving it from the report. The served `Report` has no coverage field
   — coverage lives in a note INSIGHT — and this spec requires «0» and

@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import type { CoachInsight } from "../domain/report";
+import type { CoachInsight, Report } from "../domain/report";
+import {
+  renderStructuredReport,
+  structureReport,
+} from "./structuredReport";
 import {
   classifyStoryClaims,
+  renderStoryEngagement,
   selectClaimEvidence,
   type ClaimTag,
 } from "./storyClaims";
@@ -177,5 +182,52 @@ describe("selectClaimEvidence", () => {
       playbackCovered: true,
     });
     expect(engagement.claims.map((c) => c.tag)).toEqual(["C1", "C3"]);
+  });
+});
+
+describe("the stored round-trip", () => {
+  const report = (): Report => ({
+    matchId: 1,
+    role: "pos3",
+    bracket: "legend",
+    locale: "uk",
+    narrative: "n",
+    narrativeSource: "template",
+    insights: [],
+    playerStory: "Певно, слабший суперник.",
+    storyEngagement: renderStoryEngagement(
+      selectClaimEvidence({
+        tags: ["C7"],
+        insights: [],
+        playbackCovered: true,
+      }),
+      "uk",
+    ),
+  });
+
+  it("stores structure without prose, and re-renders it per locale", () => {
+    const stored = structureReport(report());
+    // The row keeps the FACT and drops the sentence — otherwise a language
+    // switch would replay Ukrainian text to an English reader, which is the
+    // wrong-language edge SPEC-0031 exists to remove.
+    expect(stored.storyEngagement).toEqual({
+      claims: [{ tag: "C7", note: "not-measured" }],
+    });
+
+    const uk = renderStructuredReport(stored, "uk");
+    const en = renderStructuredReport(stored, "en");
+    expect(uk.storyEngagement?.heading).toBe("Що про це кажуть числа");
+    expect(en.storyEngagement?.heading).toBe("What the numbers say about that");
+    expect(uk.storyEngagement?.claims[0]?.text).toContain("не міряє");
+    expect(en.storyEngagement?.claims[0]?.text).toContain("does not measure");
+  });
+
+  it("carries no block when the report has none", () => {
+    const bare = { ...report() };
+    delete bare.storyEngagement;
+    expect(structureReport(bare).storyEngagement).toBeUndefined();
+    expect(
+      renderStructuredReport(structureReport(bare), "uk").storyEngagement,
+    ).toBeUndefined();
   });
 });

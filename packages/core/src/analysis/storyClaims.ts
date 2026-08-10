@@ -1,4 +1,6 @@
 import type { CoachInsight } from "../domain/report";
+import type { Locale } from "../i18n/locale";
+import { storyMessages } from "../i18n/story";
 import { ROTATION_DEATH_INSIGHT_ID } from "./detectors";
 
 /**
@@ -112,6 +114,12 @@ export interface EngagedClaim {
    */
   insightId?: string;
   /**
+   * The line a reader sees, filled at DISPLAY by `renderStoryEngagement`.
+   * Absent on the stored structure for the SPEC-0031 reason: prose is
+   * re-rendered per locale rather than frozen.
+   */
+  text?: string;
+  /**
    * Why there is no insight, and the three values are different FACTS the
    * spec requires to stay distinguishable:
    *
@@ -129,6 +137,12 @@ export interface EngagedClaim {
 
 export interface StoryEngagement {
   claims: EngagedClaim[];
+  /**
+   * Rendered heading, filled by `renderStoryEngagement` at DISPLAY. Absent on
+   * the stored structure: text is re-rendered per locale (SPEC-0031), never
+   * replayed, so a language switch does not need a regenerate.
+   */
+  heading?: string;
 }
 
 export interface SelectClaimEvidenceInput {
@@ -177,4 +191,47 @@ function engage(tag: ClaimTag, input: SelectClaimEvidenceInput): EngagedClaim {
   // The detector ran and stayed silent, or it never had the data — and those
   // are different sentences, which is why the coverage fact is an input.
   return { tag, note: input.playbackCovered ? "none-found" : "not-covered" };
+}
+
+/**
+ * Fills the reader-facing text through the `story` catalog. Pure, and it is
+ * the ONLY place the block becomes prose — so a locale switch re-renders it
+ * (SPEC-0031) instead of replaying whatever language it was generated in.
+ *
+ * `insightId` claims render nothing of their own on purpose: the numbers are
+ * already in that insight, and restating them here would be a second copy of
+ * a number, which is how two lines in one report come to disagree.
+ */
+export function renderStoryEngagement(
+  engagement: StoryEngagement,
+  locale: Locale,
+): StoryEngagement {
+  const copy = storyMessages[locale];
+  return {
+    heading: copy.engagementHeading(),
+    claims: engagement.claims.map((claim) => {
+      const text =
+        claim.insightId !== undefined
+          ? undefined
+          : claim.note === "not-covered"
+            ? copy.notCovered()
+            : claim.note === "none-found"
+              ? copy.noneFound()
+              : copy.notMeasured();
+      return { ...claim, ...(text === undefined ? {} : { text }) };
+    }),
+  };
+}
+
+/** The stored shape: structure only, every rendered string dropped. */
+export function stripStoryEngagementText(
+  engagement: StoryEngagement,
+): StoryEngagement {
+  return {
+    claims: engagement.claims.map(({ tag, insightId, note }) => ({
+      tag,
+      ...(insightId === undefined ? {} : { insightId }),
+      ...(note === undefined ? {} : { note }),
+    })),
+  };
 }

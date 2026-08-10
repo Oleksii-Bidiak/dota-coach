@@ -16,6 +16,11 @@ import { analyzeMessages } from "../i18n/analyze";
 import type { Locale } from "../i18n/locale";
 import { buildNarrative } from "./analyze";
 import { attachPlayerStory } from "./playerStory";
+import {
+  renderStoryEngagement,
+  stripStoryEngagementText,
+  type StoryEngagement,
+} from "./storyClaims";
 import { renderRef } from "./render";
 
 /**
@@ -47,6 +52,9 @@ export interface StructuredReport {
   /** Post-gate LLM prose, frozen, WITHOUT the story acknowledgment. */
   llmNarrative?: string;
   playerStory?: string;
+  /** SPEC-0032, structure only — every rendered string dropped, so a locale
+   * switch re-renders the block instead of replaying it. */
+  storyEngagement?: StoryEngagement;
   insights: StructuredInsight[];
   focus?: {
     metricId: string;
@@ -175,6 +183,11 @@ export function structureReport(report: Report): StructuredReport {
     ...(report.playerStory === undefined
       ? {}
       : { playerStory: report.playerStory }),
+    ...(report.storyEngagement === undefined
+      ? {}
+      : {
+          storyEngagement: stripStoryEngagementText(report.storyEngagement),
+        }),
     insights,
     ...(focus === undefined ? {} : { focus }),
     ...(report.focusProgress === undefined
@@ -244,6 +257,17 @@ export function renderStructuredReport(
     ...(structured.focusProgress === undefined
       ? {}
       : { focusProgress: structured.focusProgress }),
+    // SPEC-0032 renders here and only here, which is what lets a stored report
+    // switch language without a regenerate: the row keeps tags and notes, the
+    // sentences are built per request.
+    ...(structured.storyEngagement === undefined
+      ? {}
+      : {
+          storyEngagement: renderStoryEngagement(
+            structured.storyEngagement,
+            locale,
+          ),
+        }),
   };
   return attachPlayerStory(base, structured.playerStory);
 }
