@@ -131,10 +131,12 @@ failed to prove wiring.
 
 _[implemented as, and each of these is a gap rather than a decision:_
 
-- _the hand-labels are pinned in `storyClaims.test.ts` with each story
-  VERBATIM, not as `expect.claimTags` in the 13 `eval/cases/*.case.json`. Same
-  labels, same source (the taxonomy table below), but AC1 names the case files
-  and they are untouched;_
+- _CLOSED same day: `expect.claimTags` is written into all 12 story-carrying
+  case files and `eval/claimTags.test.ts` reads THEM — AC1 named the case
+  files, so the pin now lives where it can only be satisfied by the
+  classifier. It sits in `eval` rather than `core` because core may not touch
+  `node:fs`, and the core test dropped its duplicate table so there are not
+  two places to "fix" a failing classifier;_
 - _CLOSED same day: the block renders. `renderStoryEngagement` is the only
   place it becomes prose, the stored row keeps tags and notes with every
   sentence stripped, and `renderStructuredReport` rebuilds the text per

@@ -21,6 +21,10 @@
       "comparator": "<=",
       "target": 7,
       "insightId": "macro.deaths"
-    }
+    },
+    "claimTags": [
+      "C1",
+      "C7"
+    ]
   }
 }

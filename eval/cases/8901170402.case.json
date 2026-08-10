@@ -14,6 +14,9 @@
     "insightKinds": {
       "macro.vision": "observation",
       "macro.imp": "observation"
-    }
+    },
+    "claimTags": [
+      "C1"
+    ]
   }
 }

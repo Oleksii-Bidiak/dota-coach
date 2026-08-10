@@ -21,6 +21,9 @@
       "comparator": "<=",
       "target": 1,
       "insightId": "laning.deaths"
-    }
+    },
+    "claimTags": [
+      "C7"
+    ]
   }
 }

@@ -9,97 +9,16 @@ import {
   classifyStoryClaims,
   renderStoryEngagement,
   selectClaimEvidence,
-  type ClaimTag,
 } from "./storyClaims";
 
 /**
- * The precision pin (SPEC-0032 AC1). Every story is the VERBATIM
- * `playerStory` of a frozen eval case, and every tag list is the spec's own
- * hand-label from its taxonomy table — founder-reviewed at approval
- * 2026-08-03. This is the one test that must never be "fixed" by editing the
- * expectation: a classifier that needs the labels moved is a classifier that
- * is wrong.
+ * The behavioural traps only. The 12 hand-labels are pinned in
+ * `eval/claimTags.test.ts`, which reads the case FILES the acceptance
+ * criterion names — core may not touch `node:fs`. Two copies of the same
+ * table would be two places to "fix" a failing classifier.
  */
-const HAND_LABELLED: readonly {
-  matchId: string;
-  story: string;
-  tags: ClaimTag[];
-}[] = [
-  {
-    matchId: "8215687652",
-    story:
-      "У моєму плейстайлі таке часто: якщо потрібно — я розмінююсь, особливо на сапорт-позиціях. Можливо, звісно, й помилки в пересуваннях по карті.",
-    tags: ["C2"],
-  },
-  {
-    matchId: "8576582862",
-    story: "Певно, слабший суперник.",
-    tags: ["C7"],
-  },
-  {
-    matchId: "8714787112",
-    story:
-      "Певно, лінія була неграбельна. Таке буває, коли розумієш: підходиш до кріпів — ти мертвий; лишається фармити досвід і чекати помилки суперника.",
-    tags: ["C1"],
-  },
-  {
-    matchId: "8842816425",
-    story: "Важко пригадати. Певно, в моменті не знав, що робити.",
-    tags: ["C7"],
-  },
-  {
-    matchId: "8865035960",
-    story: "Сильні супротивники і слабкий інтернет у момент лайнінгу.",
-    tags: ["C7"],
-  },
-  {
-    matchId: "8879735392",
-    story:
-      "Зрозумів, що герой може фармити і спліт-пушити скелетами, що я й робив, але за домінації противників ми не могли файтитись. Коли вифармив потрібні слоти, зрозумів: тягнути далі не можна — просто програємо, треба нав'язувати свою гру. Як pos3 я завжди намагався бути в центрі бійки, відтягував увагу на себе й використовував перевагу ульти (реінкарнацію).",
-    tags: ["C4"],
-  },
-  {
-    matchId: "8890274107",
-    story: "Проблема була не в ґанках, а в сильніших противниках і драфті.",
-    tags: ["C3", "C7"],
-  },
-  {
-    matchId: "8898385147",
-    story:
-      "Дуже сильний гравець на Dragon Knight задомінував центральну лінію, взяв рівень і предмети й ходив разом із командою. Не змогли з ним впоратись — це дало його команді розкачатись і виграти.",
-    tags: ["C1", "C7"],
-  },
-  {
-    matchId: "8900814909",
-    story:
-      "Вмирали при заході на хайграунд; в останньому файті лишились без байбека.",
-    tags: ["C5"],
-  },
-  {
-    matchId: "8900951296",
-    story: "Була близька гра — не змогли дотиснути.",
-    tags: ["C6"],
-  },
-  {
-    matchId: "8901170402",
-    story: "Вороги відверто слабше стояли лінію — вийшло задомінувати карту.",
-    tags: ["C1"],
-  },
-  {
-    matchId: "8901261840",
-    story:
-      "Jakiro дуже повільний герой — з ним важливіше, ніж із більшістю, наперед думати, куди пересуватись і з якою метою. У мене виходило тільки розмінюватись — так було на лінії, і в мід-грі так само: зловили — вбили.",
-    tags: ["C2"],
-  },
-];
 
 describe("classifyStoryClaims", () => {
-  it("reproduces every hand-label exactly (the precision pin)", () => {
-    for (const { matchId, story, tags } of HAND_LABELLED) {
-      expect(classifyStoryClaims(story), `case ${matchId}`).toEqual(tags);
-    }
-  });
-
   it("tags nothing when there is no story", () => {
     // The free regression case: 8678912769 carries no `playerStory`, so «no
     // story ⇒ no block» costs nothing to pin.

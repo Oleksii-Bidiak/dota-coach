@@ -846,9 +846,10 @@ startable only once the answers are recorded in SPEC-0034 as
       **The display debt was paid the same day** — the block renders through the
       `story` catalog, the stored row keeps structure with every sentence
       stripped, and a locale switch rebuilds the text without a regenerate
-      (pinned both ways). **Two debts remain**: the labels live in a core test
-      with verbatim stories rather than as `expect.claimTags` in the 13
-      `eval/cases/*.case.json` (AC1 names the case files); and C3's arm references the rotation-death
+      (pinned both ways). **The label debt too**: `expect.claimTags` now lives in all 12
+      story-carrying case files and `eval/claimTags.test.ts` reads them, which
+      is what AC1 asked for; the core test dropped its duplicate table.
+      **One debt remains**: C3's arm references the rotation-death
       insight rather than restating its count, which becomes literal with the
       display call. Details as `_[implemented as]_` in SPEC-0032.
       **One marker-table fact worth keeping:** several markers are longer than
