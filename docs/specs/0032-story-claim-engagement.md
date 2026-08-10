@@ -145,7 +145,13 @@ _[implemented as, and each of these is a gap rather than a decision:_
   than deriving it from the report. The served `Report` has no coverage field
   — coverage lives in a note INSIGHT — and this spec requires «0» and
   «не виміряно» to stay different sentences, so the caller passes the fact it
-  already has. A third value, `none-found`, carries the measured zero;_
+  already has. **The measured zero the spec names («ротаційних смертей у цій
+  грі: 0») is NOT shipped, and code-reviewer is why**: `report.insights` is
+  already capped at seven and a single rotation death is a `minor`, the first
+  thing trimmed — so «covered, no insight» cannot be told from «fired and did
+  not fit», and saying «таких не було» would be a false, specific zero. The
+  claim is DROPPED instead (silence beats guessing), and the zero returns when
+  the pre-cap fact is threaded to this seam;_
 - _C3's arm points at the rotation-death insight when it fired, and the
   display call did NOT make that literal: `renderStoryEngagement` renders no
   text for a claim carrying an `insightId`, deliberately, so one number never

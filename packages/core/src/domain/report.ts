@@ -176,9 +176,9 @@ export interface Report {
   playerStory?: string;
   /**
    * The story's claims placed next to numbers this report already computed
-   * (SPEC-0032). Structured rather than prose: it renders at display through
-   * the `story` catalog, so a locale switch re-renders it instead of
-   * replaying stored text. Absent when there is no story, or when the story
+   * (SPEC-0032). Structured rather than prose: `renderStoryEngagement` builds
+   * the sentences at display from the `story` catalog, so a locale switch
+   * re-renders instead of replaying stored text. Absent when there is no story, or when the story
    * carries no unambiguous marker — which is today's behaviour exactly, and
    * costs nothing.
    */

@@ -11,8 +11,12 @@ export type CatalogId =
   | "analyze"
   | "lesson"
   | "progress"
-  // SPEC-0032: the story-engagement block renders from refs like everything
-  // else, so a locale switch re-renders it instead of replaying stored prose.
+  // SPEC-0032. Registered for completeness of the catalog set, and NOT used
+  // through a ref today: the block's strings take no locale-neutral args, so
+  // a ref would carry a catalog key and nothing else. `renderStoryEngagement`
+  // looks the catalog up directly — same re-render-per-locale guarantee, one
+  // indirection less. Named here because three comments once claimed the ref
+  // path was in use and it never was.
   | "story";
 
 /** Ref-valued argument, wrapped so it can never be confused with a plain

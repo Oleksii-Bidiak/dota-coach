@@ -843,8 +843,9 @@ startable only once the answers are recorded in SPEC-0034 as
       computed at the presentation seam and a route test proves it reaches the
       served report. coaching-rate 389/1621 (24.0%) unchanged, as a
       presentation feature must leave it.
-      **The display debt was paid the same day** — the block renders through the
-      `story` catalog, the stored row keeps structure with every sentence
+      **The display debt was paid the same day** — the block renders from the
+      `story` catalog (a direct lookup, not through a render ref — the strings
+      take no locale-neutral args, so a ref would carry a key and nothing else), the stored row keeps structure with every sentence
       stripped, and a locale switch rebuilds the text without a regenerate
       (pinned both ways). **The label debt too**: `expect.claimTags` now lives in all 12
       story-carrying case files and `eval/claimTags.test.ts` reads them, which

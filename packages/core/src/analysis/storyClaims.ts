@@ -127,12 +127,12 @@ export interface EngagedClaim {
    *   design, C1/C4/C6 until their waves land);
    * - `not-covered` — a mechanism exists and THIS match lacks the tier-3 data
    *   it needs, so nothing was judged;
-   * - `none-found` — the mechanism ran on covered data and found none. That
-   *   is the measured ZERO the spec asks for by name («ротаційних смертей у
-   *   цій грі: 0»), and collapsing it into `not-covered` would turn a real
-   *   answer into a shrug.
+   * There is deliberately NO «measured zero» value, though the spec asks for
+   * one by name («ротаційних смертей у цій грі: 0»). At this seam it cannot be
+   * told from «fired and was trimmed by the 7-insight cap», so claiming it
+   * would be a false, specific zero — see `engage`.
    */
-  note?: "not-measured" | "not-covered" | "none-found";
+  note?: "not-measured" | "not-covered";
 }
 
 export interface StoryEngagement {
@@ -172,12 +172,18 @@ export function selectClaimEvidence(
   const claims: EngagedClaim[] = [];
   for (const tag of input.tags) {
     if (claims.length >= MAX_ENGAGED_CLAIMS) break;
-    claims.push(engage(tag, input));
+    // A claim the seam cannot speak to honestly is dropped, not filled with a
+    // hedge — and the cap counts what is SAID, so a dropped one leaves room.
+    const claim = engage(tag, input);
+    if (claim !== undefined) claims.push(claim);
   }
   return { claims };
 }
 
-function engage(tag: ClaimTag, input: SelectClaimEvidenceInput): EngagedClaim {
+function engage(
+  tag: ClaimTag,
+  input: SelectClaimEvidenceInput,
+): EngagedClaim | undefined {
   // Wave E1 serves C3 and C7. Every other class is TAGGED from day one and
   // renders as an honest gap until its own wave — C2 and C5 permanently so,
   // until a mechanism spec exists for them at all.
@@ -188,9 +194,20 @@ function engage(tag: ClaimTag, input: SelectClaimEvidenceInput): EngagedClaim {
   if (rotationDeath !== undefined) {
     return { tag, insightId: rotationDeath.id };
   }
-  // The detector ran and stayed silent, or it never had the data — and those
-  // are different sentences, which is why the coverage fact is an input.
-  return { tag, note: input.playbackCovered ? "none-found" : "not-covered" };
+  // No playback ⇒ nothing was judged, and that we DO know.
+  if (!input.playbackCovered) return { tag, note: "not-covered" };
+  // Playback exists and the insight is not in the report — and at this seam
+  // those are two different worlds we cannot tell apart: the detector may have
+  // found nothing, or it may have fired and been TRIMMED, because
+  // `report.insights` is already capped at MAX_INSIGHTS and a single rotation
+  // death is a `minor`, which `selectInsights` cuts first.
+  //
+  // Saying «таких не було» here would be a false, specific zero — the failure
+  // `analysis-quality.md` calls worse than silence, and the one this whole
+  // module exists to avoid. So the claim is DROPPED: silence beats guessing.
+  // The measured zero the spec asks for returns when the pre-cap fact is
+  // threaded to this seam, which is a change to what `composeReport` returns.
+  return undefined;
 }
 
 /**
@@ -215,9 +232,7 @@ export function renderStoryEngagement(
           ? undefined
           : claim.note === "not-covered"
             ? copy.notCovered()
-            : claim.note === "none-found"
-              ? copy.noneFound()
-              : copy.notMeasured();
+            : copy.notMeasured();
       return { ...claim, ...(text === undefined ? {} : { text }) };
     }),
   };

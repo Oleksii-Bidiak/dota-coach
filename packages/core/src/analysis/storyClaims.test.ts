@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CoachInsight, Report } from "../domain/report";
+import { storyMessages } from "../i18n/story";
 import {
   renderStructuredReport,
   structureReport,
@@ -63,16 +64,20 @@ describe("selectClaimEvidence", () => {
     });
   });
 
-  it("distinguishes a measured zero from an unmeasured match", () => {
-    // The distinction the spec calls load-bearing: «0» is an answer and
-    // «не виміряно» is not, and a reader cannot tell them apart afterwards.
+  it("never claims a zero it cannot tell from a trimmed insight", () => {
+    // The bug code-reviewer caught: `report.insights` is ALREADY capped at 7,
+    // and a single rotation death is a `minor` — the first thing trimmed. So
+    // «playback covered, no insight» is two worlds (found nothing / found
+    // something that did not fit) and saying «таких не було» would be a false,
+    // specific zero. The claim is dropped instead: silence beats guessing.
     expect(
       selectClaimEvidence({
         tags: ["C3"],
         insights: [],
         playbackCovered: true,
-      }).claims[0],
-    ).toEqual({ tag: "C3", note: "none-found" });
+      }).claims,
+    ).toEqual([]);
+    // No playback IS knowable, and still said.
     expect(
       selectClaimEvidence({
         tags: ["C3"],
@@ -80,6 +85,17 @@ describe("selectClaimEvidence", () => {
         playbackCovered: false,
       }).claims[0],
     ).toEqual({ tag: "C3", note: "not-covered" });
+  });
+
+  it("lets a dropped claim leave room for the next one under the cap", () => {
+    // The cap counts what is SAID. A C3 that cannot be spoken to must not
+    // silently consume one of the two slots.
+    const engagement = selectClaimEvidence({
+      tags: ["C3", "C7"],
+      insights: [],
+      playbackCovered: true,
+    });
+    expect(engagement.claims.map((c) => c.tag)).toEqual(["C7"]);
   });
 
   it("says «not measured» for every class this wave does not serve", () => {
@@ -100,7 +116,9 @@ describe("selectClaimEvidence", () => {
       insights: [],
       playbackCovered: true,
     });
-    expect(engagement.claims.map((c) => c.tag)).toEqual(["C1", "C3"]);
+    // C3 is DROPPED here (playback covered, no insight — unknowable), so the
+    // second slot goes to C7. The cap counts what is said, not what was tagged.
+    expect(engagement.claims.map((c) => c.tag)).toEqual(["C1", "C7"]);
   });
 });
 
@@ -148,5 +166,48 @@ describe("the stored round-trip", () => {
     expect(
       renderStructuredReport(structureReport(bare), "uk").storyEngagement,
     ).toBeUndefined();
+  });
+});
+
+describe("the verdict-vocabulary gate", () => {
+  /**
+   * SPEC-0032 design invariant 2 calls this "machine-enforced" and the AC
+   * demands that a mutation adding a verdict word fails a test. It did not
+   * exist until `code-reviewer` pointed out that the promise was prose.
+   *
+   * The banned words are the spec's own list plus the obvious synonyms: the
+   * block places numbers next to the claim and stops, because a prose verdict
+   * is the measured V1 failure (6 of 12 narratives).
+   */
+  const BANNED = [
+    "підтверджує",
+    "спростов",
+    "насправді",
+    "помиляєш",
+    "неправ",
+    "confirm",
+    "refut",
+    "disprov",
+    "actually",
+    "you are wrong",
+    "wrong about",
+  ];
+
+  it("carries no verdict word in either locale", () => {
+    for (const locale of ["en", "uk"] as const) {
+      const copy = storyMessages[locale];
+      const strings = [
+        copy.engagementHeading(),
+        copy.notMeasured(),
+        copy.notCovered(),
+      ];
+      for (const text of strings) {
+        for (const banned of BANNED) {
+          expect(text.toLowerCase(), `${locale}: "${text}"`).not.toContain(
+            banned,
+          );
+        }
+      }
+    }
   });
 });

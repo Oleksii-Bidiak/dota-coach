@@ -29,8 +29,6 @@ export interface StoryMessages {
   notMeasured: () => string;
   /** A mechanism exists; this match lacks the data it needs. */
   notCovered: () => string;
-  /** It was measured on this match and found none. */
-  noneFound: () => string;
 }
 
 const en: StoryMessages = {
@@ -39,7 +37,6 @@ const en: StoryMessages = {
     "This match report does not measure that — no source in it speaks to the claim.",
   notCovered: () =>
     "This match has no captured playback, so nothing was judged here.",
-  noneFound: () => "Measured on this match, and there were none.",
 };
 
 const uk: StoryMessages = {
@@ -48,7 +45,6 @@ const uk: StoryMessages = {
     "Цей звіт такого не міряє — жодне його джерело не говорить про це твердження.",
   notCovered: () =>
     "Для цього матчу немає захопленого playback, тож тут нічого не судили.",
-  noneFound: () => "Виміряно на цьому матчі — таких не було.",
 };
 
 export const storyMessages: Record<Locale, StoryMessages> = { en, uk };
