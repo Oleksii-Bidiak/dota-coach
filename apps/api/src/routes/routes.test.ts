@@ -443,6 +443,33 @@ describe("POST /api/reports", () => {
     expect(claim.text).toContain("нетворту");
   });
 
+  it("never hands the narrator the story OR the block it produced (AC6)", async () => {
+    // SPEC-0018 D1 extended to SPEC-0032. The `prompt.test.ts` pin proves the
+    // builder ignores `playerStory`; this proves the ORDER that makes the
+    // block unreachable too — the narrator is phrased before the block exists,
+    // so there is nothing to leak rather than a rule asking it not to.
+    let sent: NarrativeRequest | undefined;
+    const llm: LlmCoach = {
+      phraseNarrative: vi.fn(async (request) => {
+        sent = request;
+        throw new LlmError("UNAVAILABLE", "degrade to the template");
+      }),
+    };
+    const { app } = makeApp(fakeClient(), llm);
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Лінія була неграбельна.",
+    });
+    expect(response.statusCode).toBe(200);
+    // The block DID render, so this is not a vacuous pass.
+    expect(response.json().report.storyEngagement.claims).not.toHaveLength(0);
+    expect(sent).toBeDefined();
+    expect(sent).not.toHaveProperty("storyEngagement");
+    expect(JSON.stringify(sent)).not.toContain("неграбельн");
+    expect(JSON.stringify(sent)).not.toContain("Ластхіти на 10:00");
+  });
+
   it("keeps the cap-independent facts off the wire", async () => {
     // `measuredFacts` carries numbers that did NOT survive the 7-insight cap,
     // and the cap is a product decision about what a reader is shown. The

@@ -293,21 +293,35 @@ Rung 1 does not have this problem: a lane opponent needs no pool.
       _Closed by wave E1 (`eval/claimTags.test.ts` reads the case files); the
       box was left unticked by mistake and is ticked here rather than in a
       commit of its own._
-- [ ] Given a story with no unambiguous marker, when classified, then zero
+- [x] Given a story with no unambiguous marker, when classified, then zero
       tags and the served report is byte-identical to pre-0032 output.
-- [ ] Given the WK case 8879735392, when served, then `storyEngagement`
+      _Closed by wave E3 in `eval/storyEngagement.test.ts`: the unmarked story
+      adds no block, and the report equals the story-less one field for field._
+- [x] Given the WK case 8879735392, when served, then `storyEngagement`
       carries C4 with the space-creation run numbers already in the report —
       and no verdict word (the banned list asserted the way fair-play wording
-      tests assert).
+      tests assert). _Closed by wave E3. The assertion is on the REAL frozen
+      payload plus its captured playback, which the previous eval harness never
+      loaded — without it every tier-3 finder is silent and the flagship claim
+      cannot be tested at all. The run numbers are asserted as present and
+      non-zero rather than pinned to values, because a re-capture may
+      legitimately move them and the criterion is about engagement, not about
+      a frozen count._
 - [x] Given case 8890274107 («не в ґанках»), when served, then the C3 line
       restates the rotation-death count from THIS match, and the C7 sentence
       covers «сильніші противники і драфт».
-- [ ] Given case 8900814909 (buyback claim), when served, then the block
+- [x] Given case 8900814909 (buyback claim), when served, then the block
       contains the C5 «не міряємо» sentence and NO buyback judgment — the
-      exact V1 failure, now a pinned regression.
-- [ ] Given any served report, when the narrator prompt is built, then the
+      exact V1 failure, now a pinned regression. _Closed by wave E3; the sweep
+      covers the narrative as well as the block, since the measured V1 failure
+      happened in the narrative._
+- [x] Given any served report, when the narrator prompt is built, then the
       story and the engagement block are absent from it (existing D1 pin
-      extended).
+      extended). _Closed by wave E3 with a route test that captures the
+      request the narrator actually received. It pins the ORDER rather than a
+      rule: `composeReport` phrases the narrative BEFORE the block exists, so
+      there is nothing to leak — and the test is non-vacuous because it also
+      asserts the block did render on that same report._
 - [x] Given a mutation that adds a verdict word to any engagement template,
       then a test fails (banned-vocabulary sweep over the catalog keys this
       spec adds). _Wave E2 made the sweep exhaustive over `StoryMessages`

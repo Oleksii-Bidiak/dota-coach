@@ -198,37 +198,10 @@ export async function generateReport(
     playerStory: options.playerStory,
   });
 
-  // SPEC-0032: the story is engaged HERE, at the presentation seam, and never
-  // earlier — the analyzer must not see it (SPEC-0018 §Scope, and the reason
-  // is measured: a model handed the story authored verdicts on 6 of 12).
-  // Classification is deterministic, selection points at insights the report
-  // already carries, and an untagged story yields no block at all.
-  const claimTags = classifyStoryClaims(report.playerStory);
-  const selected =
-    claimTags.length === 0
-      ? undefined
-      : selectClaimEvidence({
-          tags: claimTags,
-          insights: report.insights,
-          // C1's answer depends on the role: a support's creep score is not a
-          // verdict on their lane, so the selector says which fact is missing
-          // rather than reaching for the weakest number it can find.
-          role: report.role,
-          // Cap-independent counts from the analyzer, NOT the display list:
-          // `report.insights` is trimmed to seven and would answer «did this
-          // survive» instead of «what did we measure».
-          measuredFacts: report.measuredFacts ?? {},
-        });
-  // Rendered for THIS request; `structureReport` strips the text again before
-  // the row is stored, so the stored shape stays locale-free.
-  const engagement =
-    selected === undefined
-      ? undefined
-      : renderStoryEngagement(selected, options.locale ?? "en");
-
+  // The SPEC-0032 block is already on `report`: `composeReport` engages the
+  // story, so this path and every offline harness share one implementation.
   const served: Report = {
     ...report,
-    ...(engagement === undefined ? {} : { storyEngagement: engagement }),
     focusProgress: await loadFocusProgress(
       deps,
       steamAccountId,
@@ -415,10 +388,48 @@ export async function composeReport(
   // Story LAST (SPEC-0018 D1/D2): the narrator phrased a story-free request,
   // so the story can neither be adopted nor verdicted; the acknowledgment
   // lands on whichever narrative (LLM or template) survived.
-  return attachPlayerStory(
+  const served = attachPlayerStory(
     await applyLlmNarrative(report, llm, warn),
     input.playerStory,
   );
+  return engageStory(served, locale);
+}
+
+/**
+ * SPEC-0032: the story is engaged HERE, at the presentation seam, and never
+ * earlier — the analyzer must not see it (SPEC-0018 §Scope, and the reason is
+ * measured: a model handed the story authored verdicts on 6 of 12 narratives).
+ * Classification is deterministic, selection points at numbers the report
+ * already computed, and an untagged story yields no block at all.
+ *
+ * It lives inside `composeReport` rather than in `generateReport` so the LIVE
+ * path and every offline harness go through one implementation — the rule
+ * SPEC-0043 §D settled after a divergence of exactly this shape. It was in
+ * `generateReport` until wave E3, which made the eval acceptance for this spec
+ * unwritable: the harness composes reports directly and would have had to
+ * re-derive the seam to assert anything about it.
+ */
+function engageStory(report: Report, locale: Locale): Report {
+  const claimTags = classifyStoryClaims(report.playerStory);
+  if (claimTags.length === 0) return report;
+  const selected = selectClaimEvidence({
+    tags: claimTags,
+    insights: report.insights,
+    // C1's answer depends on the role: a support's creep score is not a
+    // verdict on their lane, so the selector says which fact is missing rather
+    // than reaching for the weakest number it can find.
+    role: report.role,
+    // Cap-independent facts from the analyzer, NOT the display list:
+    // `report.insights` is trimmed to seven and would answer «did this
+    // survive» instead of «what did we measure».
+    measuredFacts: report.measuredFacts ?? {},
+  });
+  // Rendered for THIS request; `structureReport` strips the text again before
+  // the row is stored, so the stored shape stays locale-free.
+  const engagement = renderStoryEngagement(selected, locale);
+  return engagement === undefined
+    ? report
+    : { ...report, storyEngagement: engagement };
 }
 
 /**
