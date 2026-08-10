@@ -1,6 +1,10 @@
 # Spec: 0032 — Player-story claim engagement (the expensive half of SPEC-0018)
 
-- **Status:** approved — founder sitting 2026-08-03, as written, INCLUDING
+- **Status:** **CLOSED 2026-08-11** — all three waves shipped (E1 2026-08-10,
+  E2 and E3 2026-08-11) and every acceptance criterion is ticked. C2 and C5
+  remain TAGGED and unmeasured by design, each waiting on its own mechanism
+  spec; that is the recorded non-goal below, not an open end.
+  Originally approved — founder sitting 2026-08-03, as written, INCLUDING
   the story→class table for the 12 golden cases (the hand-labels the eval
   pin rests on). (Authored 2026-08-03, the Fable→Sonnet handoff week; every
   judgment is fixed in this text so implementation needs none.) Unblocks
@@ -144,7 +148,12 @@ a fabricated number.
 2. **Wave E2:** C1 lane-verdict (three existing evidence sources). **SHIPPED
    2026-08-11** — see the wave section below.
 3. **Wave E3:** C4 space + C6 closeness (closeness = the one new pure
-   computation: max |team networth diff| over minutes, from cached series).
+   computation). **SHIPPED 2026-08-11** — see the wave section below.
+   _[The parenthesis above said «max |team networth diff| over minutes». That
+   is not what shipped: the absolute maximum conflates «we led» with «they
+   led», so it cannot answer «не дотиснули» at all. The founder chose the
+   viewer team's PEAK LEAD with its minute plus the FINAL lead — two numbers
+   that define the claim together.]_
 4. C2 and C5 wait for their own mechanism specs — listed in non-goals.
 
 ## Wave E1 — SHIPPED 2026-08-10, and what it does NOT yet close
@@ -284,6 +293,67 @@ restates the selected numbers «then nothing», and a claim line that grows a
 methods clause stops being a juxtaposition — and recorded here so the choice is
 visible if a reader ever mistakes the thin sentence for the whole comparison.
 Rung 1 does not have this problem: a lane opponent needs no pool.
+
+## Wave E3 — SHIPPED 2026-08-11: C4, C6, and the spec closes
+
+`engageSpace` and `engageCloseness` in `storyClaims.ts`, four templates in
+`i18n/story.ts`, `Match.radiantNetworthLeads` mapped in `dota-client`, and one
+new pure finder `packages/core/src/analysis/networthSwing.ts`. C6 is the only
+class in the taxonomy whose number no detector computes, which is why it is the
+only wave that added a computation rather than only a selection.
+
+**The probe rewrote this wave's design before it was written** — full report
+appended at the end of this spec. The plan mapped `networthPerMinute` onto ten
+players and summed the teams; the two vendor fields cover the same rows, so the
+source is `radiantNetworthLeads` (one match-level field, already the signed
+lead) and the per-player series stays a cross-check that does not ship. That is
+SPEC-0042 constraint (a) — two sources for one feature is a defect — applied
+before it could be violated rather than after.
+
+**C4** states the run count and the total enemy-attention seconds. The count
+answers «нав'язував гру»; the seconds are «відтягував увагу» measured directly
+rather than intent inferred, which is SPEC-0030's own honesty rule. The
+per-run line already exists in the insight beside it, so the block aggregates
+instead of repeating. On the flagship case 8879735392 it renders «Ти сам тримав
+лінію 2 рази; вороги провели там 109 секунд.»
+
+**C6** states the viewer team's peak lead with its minute AND the final lead.
+Both, because the peak alone does not say whether the game was close and the
+finish alone does not say whether it ever was. A team that never led gets a
+sentence saying so instead of a lead of zero, and the peak reports the FIRST
+minute of a plateau — a lead held for ten minutes turned at its start.
+
+**Absence rules, which is where this class of feature lies if it is going to.**
+C4: no playback ⇒ the finder never ran ⇒ `not-covered`; an empty result ⇒ it
+ran and nothing qualified ⇒ a measured zero. Collapsing those would tell a
+player they created no space in a match nobody looked at. C6: no series ⇒
+`not-covered` on ~39% of matches, never a level game.
+
+_[implemented as:_
+
+- _**the seam MOVED from `generateReport` into `composeReport`.** It was found
+  by writing AC3, not by running it: every offline harness composes reports
+  directly, so none of them ever saw the block, and the acceptance test would
+  have had to re-derive the seam by hand — the SPEC-0043 §D divergence exactly.
+  Both paths now share one implementation;_
+- _the eval harness had never loaded the captured `*.playback.json` fixtures,
+  so every tier-3 finder was silent in eval and this spec's flagship claim had
+  never been exercised end to end. `eval/storyEngagement.test.ts` loads them;_
+- _**C6 carries no `insightId`** — no detector reads the net-worth curve, so
+  the block is the only place the number is said. Honest state, not a gap;_
+- _gold is rounded to the hundred and the minute prints as a clock. A
+  minute-resolution series does not justify the last two digits, and Ukrainian
+  ordinals for «хвилина» decline (1-ша, 2-га, 3-тя) so a generated «43-й» would
+  be wrong as often as right;_
+- _the note dispatch became a TABLE keyed by (tag, note). `not-covered` names
+  WHAT is missing and is therefore per-class — playback for C3 and C4, lane
+  numbers for C1, the vendor's curve for C6 — and four classes was the point
+  the if-chain became the third copy of «resolve a sentence by tag». An
+  unmapped pair still drops the claim;_
+- _**the stored row shape did NOT change.** E2 changed it the day before, and
+  E2's own rule drops a claim this version cannot read — so two shape changes
+  in two days would have quietly emptied the block in every report stored in
+  between._]_
 
 ## Acceptance criteria (testable)
 

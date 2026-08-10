@@ -98,7 +98,19 @@ every phase-level shift instead of growing more update blocks below.
   leave it; the prediction was recorded before the run. Founder call worth
   carrying: the core/support gate stops the WHOLE class rather than only its
   creep-score rungs, so a support gets a sentence naming the limit instead of a
-  death count that answers a different question.]_ The
+  death count that answers a different question.]_
+  _[updated 2026-08-11, later the same day: **wave E3 shipped and SPEC-0032 is
+  CLOSED.** C4 restates the space-creation runs and C6 states the net-worth
+  swing (peak lead with its minute, and the finish) — every claim class with a
+  mechanism now answers with a number, and C2/C5 stay honestly «не міряємо»
+  until their own specs. **coaching-rate 389/1621 (24.0%), §1 mechanism 164
+  (10.1%) — unchanged**, the third presentation wave in a row to leave it
+  alone. Two things worth carrying: a pre-flight probe replaced the planned
+  ten-series sum with one match-level field (the two vendor sources cover the
+  same rows and agree bit for bit on 1 792 of 1 793), and the story block turned
+  out to be computed OUTSIDE `composeReport`, so no offline harness had ever
+  seen it — the flagship claim of the spec had never been exercised end to end
+  in eval since approval.]_ The
   live options are unchanged: first external contact (friends checkpoint
   with no deploy, or the deploy + closed beta), the rest of the v2 track, or
   the M3 custom-game lab (Phase 5 trigger).

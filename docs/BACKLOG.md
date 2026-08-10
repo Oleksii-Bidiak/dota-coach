@@ -797,9 +797,65 @@ startable only once the answers are recorded in SPEC-0034 as
 | v2.3 | Mirror Stage B — `macro.gifted-space` observation (the founder's «ship» branch, answered at approval)                         | SPEC-0034 | one session                |
 | v2.4 | Story-claim engagement wave E1 (classifier + C7 + C3)                                                                         | SPEC-0032 | one session                |
 | v2.5 | Wave E2 (C1 lane-verdict) — **SHIPPED 2026-08-11**                                                                            | SPEC-0032 | one session                |
-| v2.6 | Wave E3 (C4 space + C6 closeness)                                                                                             | SPEC-0032 | one session                |
+| v2.6 | Wave E3 (C4 space + C6 closeness) — **SHIPPED 2026-08-11, SPEC-0032 CLOSED**                                                  | SPEC-0032 | one session                |
 | —    | Go/manta parser probe — OUTSIDE the queue, trigger-gated (ADR-0013 §8: fires when fields or coverage bite a shipped detector) | SPEC-0033 | two sessions when it fires |
 
+- [x] **[wave v2.6] Story-claim engagement E3 — C4 and C6, and SPEC-0032 is
+      CLOSED — 2026-08-11** (`661daa3`, `ee8bcb5`, `44fe2a6`, `ca2e2d7`).
+      Every claim class that has a mechanism now answers with a number; C2 and
+      C5 stay honestly «не міряємо» until their own specs exist.
+      **`report:candidates`: 389/1621 (24.0%), §1 mechanism 164 (10.1%) —
+      unchanged**, the third presentation wave in a row to leave it alone. The
+      prediction was recorded before the run.
+      **The probe ran first and rewrote the design** (`pnpm probe:networth`,
+      0 vendor calls, 2 958 matches — full report appended to SPEC-0032). The
+      plan was to map `networthPerMinute` onto ten players and sum the teams;
+      the two vendor fields turned out to cover the SAME rows, so the sum buys
+      nothing and costs an all-ten rule plus a derived offset. Source is
+      `radiantNetworthLeads`, one match-level field. `networthPerMinute` stays
+      a cross-check and does NOT ship — SPEC-0042 constraint (a) honoured
+      before it could be broken.
+      **Reach: 60.6% of cached matches** — 70.5% of the founder's own cohort,
+      100% etalon, 33.8% public. C6 is silent on the rest and says so.
+      **The shape assumption that would have been a silent disaster:** the
+      series carries LEVELS, not increments (1 793 pass, **0** look like
+      increments). The tempting analogy is `lastHitsPerMinute`, which IS
+      increments and gets cumulated in `map.ts` — following it would have turned
+      every net-worth curve into a running total no fixture could falsify. The
+      +1 offset is universal too (1 793 of 1 793).
+      **No reconciliation guard on the mapping, and that is measured:** the two
+      vendor views agree bit for bit on 1 792 of 1 793, where `lastHitsByMinute`
+      earned its guard by reconciling on only 75 of 120. The one outlier
+      (`6470079088`, 7 067 gold) is structurally ordinary — the vendor
+      disagreeing with itself, not a shape we misread.
+      **C6 states both halves**: the peak lead with its minute AND the finish,
+      because the peak alone does not say whether the game was close and the
+      finish alone does not say whether it ever was. A team that never led gets
+      a sentence saying so rather than a lead of zero. It carries no
+      `insightId` — no detector reads that curve, so the block is the only place
+      the number is said, and that is the honest state rather than a gap.
+      **C4 on the flagship case is exactly what the spec predicted**: 8879735392
+      renders «Ти сам тримав лінію 2 рази; вороги провели там 109 секунд.»
+      **The wave found a structural defect while writing the tests, not while
+      running them.** The story block was computed in `generateReport`, so every
+      offline harness went straight past it and AC3 was unwritable without the
+      harness re-deriving the seam. That is the SPEC-0043 §D divergence again;
+      `engageStory` now lives in `composeReport` and both paths share one
+      implementation. Relatedly, the eval harness had never loaded the captured
+      playback fixtures — so the flagship claim of this spec had never once been
+      exercised end to end, in eval, since the spec was approved.
+      **Four acceptance criteria closed** (AC2 byte-identical, AC3 the WK case,
+      AC5 the buyback regression that was the measured V1 failure and had gone
+      ten days unpinned, AC6 the narrator). AC6 pins the ORDER rather than a
+      rule — the narrator is phrased before the block exists — and is
+      non-vacuous by construction, asserting the block did render on the same
+      report.
+      **One refactor, named:** the note dispatch became a table, because
+      `not-covered` names WHAT is missing and four classes was the point the
+      if-chain became the third copy of «resolve a sentence by tag». The stored
+      row shape did NOT change — E2 changed it the day before, and an
+      unreadable claim is dropped, so two shape changes in two days would have
+      silently emptied blocks in stored reports.
 - [x] **[wave v2.5] Story-claim engagement E2 — C1 answers with a number,
       SHIPPED 2026-08-11** (`eccdfdd`, `14987fe`, `eb8837d`, `5335dde`).
       C1 is the largest class in the frozen set — 3 of 12 stories are lane
