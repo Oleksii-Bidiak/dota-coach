@@ -45,6 +45,50 @@ Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
 
+**THE COMBINED WALKTHROUGH RAN 2026-08-10 — all seven queued blocks accepted
+(SPEC-0033 / 0035 / 0036 / 0037 / 0037 §F / freeze-frame fidelity / 0043),
+protocols per question in `docs/QUIZZES.md`.** 19 of 35 questions were asked;
+the un-asked ones are named by number in each block rather than hidden behind
+the word «accepted». The two least-covered blocks are SPEC-0036 (2 of 6) and
+SPEC-0035 (1 of 4), and one specific pair is worth a short return next sitting:
+window-edge-first ordering, which SPEC-0036 №3 and SPEC-0037 №2 ask twice and
+neither was put.
+
+**The sitting's real output was not the acceptance — it was two defects the
+founder found in work shipped the day before, neither of which was on the
+question list.** ① **Boots of Travel**, confirmed from Valve's own datafeed
+(patch 7.41d): `item_travel_boots` and `item_travel_boots_2` teleport **without
+consuming a charge**, so a core who owns them legitimately stops buying TP
+scrolls — and `items.tp-discipline` fires precisely on «zero TP purchases in a
+≥30:00 game», in cells that are core-heavy. This is now a defect with a named
+mechanism, not an open question; the measurement decides its SIZE. ② **A free
+scroll on respawn** — suspected, and our verified source **cannot** settle it:
+the datafeed carries the item's KV, while a respawn rule is game logic that is
+not in that file. Routed to the demo lobby, where this repo settles «does the
+game do X» claims. Both were reached from one explanation (why the detector is
+silent on his own reports), which is the argument for the format amendment
+recorded in `docs/QUIZZES.md`.
+
+**Honest score, because the pattern matters more than the number:** open recall
+of implementation reasoning **0 of 13**; recognition with three options
+**3 of 3**; one half-self answer (weekly replay cadence, «з великим запасом
+перед 57 днями»). Unprompted critique of a product claim is his strongest mode
+by a wide margin and the format was not testing it. The SPEC-0027 sort-guarantee
+re-explain reached its **third** check and did not reproduce — closed as
+«lives in the file» knowledge per the protocol agreed 2026-08-03, and not
+re-asked again.
+
+**Three decisions taken, all as recommended:** ① the travel-boots share gets
+measured first (0 vendor calls, the purchase stream already carries
+`item_travel_boots`) and `items.tp-discipline` is **not touched** until then —
+it is an observation and it is silent on every report we look at, so there is
+no rush to act on an unmeasured suspicion; if the share is large the finding is
+**withdrawn rather than filtered**, because «zero scrolls» would then not mean
+a deficit at all. ② **SPEC-0035 H0 = (a)** — the agreement test keeps its
+bounty dimensions, the gate stays failed in the record, reopen when a consumer
+exists. ③ **`findSpaceCreationRuns` = (b)** — `alliedCsGold` becomes optional
+and the finding **omits** it, instead of summing `?? 0`.
+
 **THE SITTING RAN 2026-08-03, ON FABLE — agenda ①–⑥ all cleared.**
 Outcomes, item by item: ① all six walkthroughs accepted (protocols in
 `docs/QUIZZES.md`; honest score 9/30 unaided; the 0027 sort-guarantee
@@ -123,11 +167,11 @@ pass.
       froze on «zero TPs in a ≥ 30:00 game» with a commonness cap of 25%** —
       the percentile bars the spec had planned collapsed onto the zero mass
       and were rejected with their measured rates.
-- [ ] **Walkthrough queue: SPEC-0043 probe** (`docs/QUIZZES.md`, 4 questions —
-      float-time dedup, the death of the percentile bar, the negative
-      r(deaths) sign and why the copy still says «купив», factor 8's
-      legality under the §D count ban). Queued 2026-08-09; not blocking; the
-      block grows when the implementation wave closes.
+- [x] **Walkthrough queue: SPEC-0043 — ACCEPTED 2026-08-10**, 5 of 6 asked
+      (Q6 merged into the sitting's «construction over discipline» round). The
+      control on the correlation sign passed with options. This is the block
+      that produced both travel-boots and the free-scroll suspicion — see the
+      sitting header above.
 - [ ] **DECISION — does the parser get another extraction, and which?
       Priced 2026-08-09, and the price is lower than the track assumed.**
       The question used to be framed as «spend the LAST re-parse», because every
@@ -221,10 +265,10 @@ pass.
       **This number is in the operator console and a subscription is sold
       against it.** **(e)** Whose Steam account holds the Web API key (it is
       bound to an account and a registered domain).
-- [ ] **SPEC-0033 walkthrough (5 questions, `docs/QUIZZES.md`)** — added
-      2026-08-04. The two worth his time: why 95.6% still meant GO without
-      that being a fudge, and why replays expiring FASTER than playback
-      changes the capture cadence rather than replacing it.
+- [x] **SPEC-0033 walkthrough — ACCEPTED 2026-08-10.** Both questions the entry
+      named as worth his time were asked; the cadence half came back **half
+      self-answered** (weekly, with margin against 57 days). №4 and №5 were not
+      asked and carry no protocol.
 - [x] **DECISION ×4 — SPEC-0037 ⚠ Q1–Q4 — ANSWERED in-chat 2026-08-04.**
       Q1 **manual, no scheduler**, weekly floor stated as a calendar duty
       (RUNBOOK §1c written in detail at his request). Q2 **the
@@ -241,8 +285,14 @@ pass.
       target: replays are NOT the disk risk (~155 MB transient), `backups/`
       is, because `db:backup` writes a full dump every time and prunes
       nothing. Backup retention became part of the spec.
-- [ ] **DECISION — SPEC-0035 H0: should the agreement test drop its bounty
-      dimensions?** (raised by wave v2.1, 2026-08-04.) _[2026-08-04: partly
+- [x] **DECISION — SPEC-0035 H0 — ANSWERED 2026-08-10 at the combined
+      walkthrough: (a), leave the spec as written.** The ban stays, the finding
+      stands, the gate stays failed in the record, and the test keeps its
+      bounty dimensions. Taken right after he was walked through why the cheap
+      fix was refused in the first place, so it is a decision made on the
+      reasoning rather than on the recommendation alone. Reopen when a consumer
+      exists — SPEC-0037 §F may still make it moot, as the note below says.
+      _(Original entry, kept for its reasoning:)_ _[2026-08-04: partly
       overtaken — SPEC-0037 §F would decode `npcId` from replay class names,
       which answers the underlying question with Valve's own data instead of
       amending the test. If §F ships, this becomes moot; keep it queued only as
@@ -258,12 +308,23 @@ pass.
       can verify, and the split `npcId` would add (siege, ancient tiers,
       per-camp identity) is exactly the one geometry cannot. Reopen when a
       consumer exists. Not blocking — no v2 line waits on it.
-- [ ] **SPEC-0035 walkthrough (4 questions, `docs/QUIZZES.md`)** — added
-      2026-08-04. The one worth his time: why a failed gate and a positive
-      identity verdict are both honest at once, and why the cheap fix
-      (drop gold from the test) was refused rather than taken.
-- [ ] **DECISION — `findSpaceCreationRuns` fabricates zeros on a source with
-      no `csEvents`** (found by the SPEC-0037 §E corpus run, 2026-08-05).
+- [x] **SPEC-0035 walkthrough — ACCEPTED 2026-08-10**, but the thinnest block
+      of the sitting: 1 of 4 asked (the cheap-fix refusal, which carried the
+      failed-gate half inside its explanation). №4 was not asked. The H0
+      decision this block hands over was taken the same day — variant (a).
+- [x] **DECISION — `findSpaceCreationRuns` fabricated zeros — ANSWERED
+      2026-08-10 at the combined walkthrough: (b) AND (c), as the sharpened
+      version below already recommended.** (c) is done as data — the parser
+      emits creep kills and they are banked — and (b) is the part that still
+      needs building: `alliedCsGold` becomes **optional** on the evidence type
+      and the finding **omits** it, rather than summing `?? 0`. The reason was
+      walked through in the same sitting under a different name: the combat
+      log's `value` is not gold, so mapping it in would replace a fabricated
+      zero with a fabricated NUMBER — and a plausible wrong number is worse
+      than a visible wrong zero, because nothing downstream can spot it.
+      **This is a precondition for the first spec that points a finder at
+      parser output**, so it lands before that spec, not inside it.
+      _(Original entry, kept for the measurement:)_
       It reads `csEvents` through `?? []`, so on parser data it fires 288
       times in 1,260 runs reporting `selfCsCount: 0`, `alliedCsCount: 0`,
       `alliedCsGold: 0` — numbers nothing downstream can distinguish from real
@@ -293,22 +354,30 @@ pass.
       Until that lands, `mapReplayDerived` deliberately does NOT map creep
       deaths into `csEvents` — the data sits in the row unread, which keeps the
       defect exactly where §E found it instead of spreading it into a mapper.
-- [ ] **SPEC-0037 §F walkthrough (5 questions, `docs/QUIZZES.md`)** — added
-      2026-08-05, the decode wave. The two worth his time: why substituting the
-      combat log's `value` for gold would be WORSE than the fabricated zero it
-      would replace, and why "the match votes" is not the same concession as
-      "we allowed a percentage" — with the number that makes it safe rather
-      than convenient (zero ids decoded differently by two matches).
-- [ ] **SPEC-0037 walkthrough (5 questions, `docs/QUIZZES.md`)** — added
-      2026-08-05, first slice of the parser. The two worth his time: why the
-      GENEROUS end of the retention window is the safe end (a filter set too
-      tight loses data silently, while a dead match costs one refused
-      download), and why "zero vendor calls" is asserted by reading the
-      module's imports rather than by counting calls.
-- [ ] **M3 demo-lobby questions (3 queued; custom-game lab trigger is ~5,
+- [x] **SPEC-0037 §F walkthrough — ACCEPTED 2026-08-10.** Both worth-his-time
+      questions asked; the `value`-for-gold answer became the sitting's
+      load-bearing rule («a plausible wrong number is worse than a visible
+      wrong zero») and was reused two rounds later. №4 and №5 not asked.
+- [x] **SPEC-0037 walkthrough — ACCEPTED 2026-08-10.** Both worth-his-time
+      questions asked. **№2 (oldest-first ordering) was NOT asked and is the
+      one gap worth returning to**, because SPEC-0036 №3 asks the same thing
+      and was also not put — the principle currently has no protocol anywhere.
+      №5 not asked.
+- [ ] **M3 demo-lobby questions (4 queued; custom-game lab trigger is ~5,
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic + the Assassinate LoS claim from the batch-2 Sniper rotation
-      card (added at the 2026-08-03 sitting). (The Reaper's Scythe dispute
+      card (added at the 2026-08-03 sitting) + **the TP-scroll grant, added
+      2026-08-10**: does the game hand a player a Town Portal Scroll on
+      respawn (and does everyone hold one by default)? Raised by the founder
+      at the combined walkthrough, and it is a lobby question precisely
+      because our verified source cannot answer it — the datafeed carries the
+      item's KV, while a respawn rule is game logic that is not in that file,
+      and answering from memory is the unverified-community-table failure the
+      SPEC-0035 ban exists against. Cheapest of the four: enter, die, look.
+      It gates the same finding as the travel-boots defect, from a second
+      angle — if scrolls arrive free, «bought zero» stops meaning a deficit
+      no matter what the travel-boots share turns out to be. One more question
+      and the custom-game lab trigger fires. (The Reaper's Scythe dispute
       is NOT here — `6eeefb7` closed it from Valve's own datafeed, M2, in
       the founder's favour.) _Both procedures are WRITTEN —
       `docs/protocols/tower-aggro.md` (disputed А/Б) and
@@ -339,22 +408,24 @@ pass.
       in the mapper) did NOT stick — explained a second time from a
       different angle; third check at the next sitting decides whether it
       is «lives in the file» knowledge.
-- [ ] **Walkthrough queue: SPEC-0036** (`docs/QUIZZES.md`, 6 questions —
-      capacity refusal, the only sanctioned lever, window-edge-first ordering,
-      the weekly empty-retry cadence, rights-cannot-spend-by-construction, and
-      the honest 0/0 coverage line). Queued 2026-08-03; not blocking.
+- [x] **Walkthrough queue: SPEC-0036 — ACCEPTED 2026-08-10**, 2 of 6 asked
+      (the 0/0 coverage line, answered wrong and corrected — he named replay
+      loss where the mechanism is an empty denominator; and
+      rights-cannot-spend-by-construction). **№1–№4 were not asked**, which
+      makes this the least-covered block; the capacity trio is the natural
+      opener for the next sitting.
 - [ ] **`/design consent` — two minutes, unblocks the whole design track**
       (found 2026-08-04). The MCP bridge refuses every call until it is run:
       "The user hasn't granted this yet." Nothing about the Design pipeline
       probe can start before it — not creating the project, not seeding it,
       not reading a comment back. The session-side half is already written
       (`docs/WORKFLOW.md` § Claude Design → `packages/ui`).
-- [ ] **Walkthrough queue: freeze-frame map fidelity** (`docs/QUIZZES.md`,
-      4 questions — why the drawing still needs a rail when it shares the
-      classifier's constants, why a real-map underlay is gated and not
-      next, why the no-deaths note is disjunctive, and what breaks if
-      `packages/ui` imports `packages/core`). Queued 2026-08-04; not
-      blocking. Two now wait — one under the batch threshold of three.
+- [x] **Walkthrough queue: freeze-frame map fidelity — ACCEPTED 2026-08-10**,
+      2 of 4 asked (the disjunctive note, the gated map underlay); №1 and №4
+      not asked. **The disjunctive note came back with a founder objection that
+      is now its own item below** — «АБО бракує позицій» confuses the reader,
+      and he is right that the server knows which branch fired and simply does
+      not say.
 - [ ] **`.env.example` — four SPEC-0036 vars, by hand** (the implementing
       session's tooling cannot write that path):
       `OPENDOTA_DAILY_CALL_BUDGET=3000`, `CAPTURE_DAILY_CALL_CAP=1500`,
@@ -944,6 +1015,62 @@ unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
       which is a true and unsellable sentence. It is an addition to a bracket
       comparison, exactly as ADR-0017 said — not a replacement for one. The
       bracket half needs the parser (see the entry above).
+- [ ] **▶ RESUME HERE — `items.tp-discipline` has a confirmed confound and the
+      measurement decides its fate (founder, combined walkthrough 2026-08-10).**
+      Valve's own datafeed (`data/mechanics-snapshot.json`, patch 7.41d) says
+      `item_travel_boots` and `item_travel_boots_2` upgrade the Town Portal
+      Scroll so that it **does not consume a charge on usage**. A core who owns
+      them therefore has no reason to keep buying scrolls — and the finding
+      fires on «zero TP purchases in a ≥ 30:00 game» in cells that are
+      core-heavy (Legend+Ancient cores, Divine+Immortal cores/supports). The
+      premise «zero purchases = a deficit» has a documented legitimate cause,
+      so this is a defect with a named mechanism; only its SIZE is unknown.
+      **The measurement, 0 vendor calls:** in the §C frame, among the
+      player-slots that bought zero TP scrolls in a ≥ 30:00 game (269 of
+      1,376 pooled), what share bought `item_travel_boots` or `_2`? The
+      purchase stream already carries it — same rows, same population, no
+      re-parse and no vendor call.
+      **The verdict rule, fixed before the number is known so it cannot be
+      argued backwards:** a large share means the finding is **withdrawn**, not
+      filtered — «zero scrolls» would then not mean a deficit at all, and a
+      filter would preserve a claim whose meaning has changed. A small share
+      means the trigger gains an explicit exclusion, stated in the copy's
+      standing rather than hidden in the finder.
+      **Until it is measured the detector is NOT touched** (founder decision,
+      same sitting): it is an observation, it counts toward nothing, and it is
+      silent on every report we currently look at — so acting on an unmeasured
+      suspicion would cost more certainty than it buys.
+      **Why the spec missed it, which is the transferable part:** SPEC-0043's
+      copy rule protects «what we may SAY» (we saw a purchase, so we write
+      about a purchase) and says nothing about «what the number MEANS». Every
+      sentence in the finding is literally true while the frame around them can
+      be false. The ten-factor probe, the spec and the review all passed it.
+- [ ] **Does the combat log carry item USE? If it does, a permanent refusal was
+      premature** (raised by the founder's question «для чого конкретно ця
+      дисципліна?», 2026-08-10). SPEC-0043 §A.4 refuses rung 2 («died without a
+      TP») **permanently**, on the grounds that inventory-at-time-t cannot be
+      reconstructed: purchases are logged, consumption is not. If Dota's combat
+      log carries an item-use entry type that we simply do not collect, then
+      for a **consumable** the inventory is `bought − used`, and the refusal
+      was about our collector rather than about the data. That would move the
+      whole item family from observation toward the mechanism the coaching-rate
+      floor is short of. **Measure before claiming**: this is one pass over an
+      already-downloaded `.dem`, 0 vendor calls, and it either reopens a
+      documented «permanently» — which needs evidence, not an argument — or
+      closes it with a number. Note what it still would NOT give: whether
+      joining the fight was correct is a ladder-rung-4 counterfactual, and the
+      founder's own caveat («а не просто нафідити разом») is the reason.
+- [ ] **Split `no-deaths` into distinguishable coverage values** (founder
+      objection at the 2026-08-10 walkthrough: «АБО бракує позицій» заплутує).
+      The note is disjunctive because ONE value reaches the UI, but the server
+      knows which branch fired — they are different lines of code
+      (`freezeFrameService.ts:59` empty `deathTimes` vs `:68` no frames built,
+      and inside the builder: fewer than ten players, viewer absent, a missing
+      position sample at frame time). So today's honesty is bought with COPY
+      where it should be bought with a TYPE. Splitting lets the common case say
+      something plain and leaves the disjunction only where it is true. Already
+      listed in SPEC-0021 §Non-goals as deferred — it now has a reason and a
+      requester.
 - [x] **SPEC-0043 COMPLETE 2026-08-09 — probe, §B freeze and the §D wave in
       one day** (`4fb7267`, `441fbc8`, `+ this wave`). The detector ships:
       `items.tp-discipline`, observation, fires only in the three admitted

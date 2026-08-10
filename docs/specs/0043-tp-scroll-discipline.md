@@ -1,10 +1,55 @@
 # Spec: TP-scroll discipline — the first item detector
 
-- **Status:** implemented (2026-08-09) — probe, §B freeze and the §D wave all
-  landed the same day; walkthrough pending (`docs/QUIZZES.md`). The founder's
-  three constraints from the SPEC-0042 walkthrough are discharged in §A; his
-  in-chat decisions of 2026-08-09 — four at drafting, the trigger form after
-  the probe — are recorded inline where they bind.
+- **Status:** implemented (2026-08-09), **accepted via walkthrough 2026-08-10 —
+  and the same walkthrough found a confound the spec missed. See «Post-ship
+  defect» below before quoting anything in §B as settled.** Probe, §B freeze
+  and the §D wave all landed on 2026-08-09. The founder's three constraints
+  from the SPEC-0042 walkthrough are discharged in §A; his in-chat decisions of
+  2026-08-09 — four at drafting, the trigger form after the probe — are
+  recorded inline where they bind.
+
+## Post-ship defect — Boots of Travel (found at the walkthrough, 2026-08-10)
+
+**The premise «zero TP purchases in a long game = a discipline deficit» has a
+documented legitimate cause, and the spec did not consider it.** Valve's own
+datafeed (`data/mechanics-snapshot.json`, patch 7.41d — the same file §A
+already trusts for names) states it plainly:
+
+> `item_travel_boots` (48) / `item_travel_boots_2` (220): «Upgrade: Town Portal
+> Scroll — Upgrades your Town Portal Scroll … and **does not consume a charge
+> on usage**»
+
+A core who buys Boots of Travel therefore stops needing scrolls, and the
+finding's admitted cells are core-heavy by construction (Legend+Ancient cores,
+Divine+Immortal cores/supports). The size is unmeasured; the existence is not
+in question.
+
+**A second, unconfirmed suspicion from the same conversation:** that the game
+grants a scroll on respawn. This file **cannot** settle it — the datafeed
+carries the item's KV, while a respawn rule is game logic that is not in it,
+and answering from memory is exactly the unverified-community-table failure the
+ADR-0015 / SPEC-0035 ban exists against. Routed to the demo lobby (M3 queue).
+If it holds, the deficit reading fails a second way, independently.
+
+**Why this spec's own machinery did not catch it, which is the part worth
+carrying to the next item spec.** §B's copy rule polices _what may be said_ —
+we observed a purchase, so we write about a purchase, never about use or
+position (that is why the finding is an observation at all). It says nothing
+about _what the number means_. Every sentence the finding emits is literally
+true while the frame around them can be false, so a ten-factor pre-registered
+probe, this spec and its review all passed it. **Factor 3's abort criterion has
+the same blind spot**: |r| ≥ 0.5 against deaths thresholds the size of a
+correlation, not whether a mechanical explanation exists for it — and both
+candidate mechanics here (free scrolls on death, charge-free travel boots)
+would produce exactly the measured negative sign.
+
+**Status of the finding meanwhile: unchanged and untouched** (founder decision,
+same sitting). It is an observation, it counts toward no metric, and it is
+silent on every report currently inspected — so acting before the measurement
+would spend certainty rather than buy it. The measurement and its
+decided-in-advance verdict rule (large share ⇒ **withdraw**, not filter) are
+the live item at the top of `docs/BACKLOG.md`.
+
 - **Owner:** Oleksii
 - **Related:** SPEC-0042 (the purchase stream; §D's cross-source rules),
   SPEC-0039 (the finder→detector→wiring shape and the digit-rule failure story),
@@ -201,6 +246,18 @@ They are this spec's hardest requirements, and each gets its answer in writing.
      "while dead" is unreadable (a dead hero is stationary in `lastKnownAt`;
      respawn duration is in no field). A confident wrong inventory is the
      `value`-as-gold class of error.
+     _[2026-08-10, founder at the walkthrough: he asked what this discipline
+     is FOR, since "always carry a TP" is banal and the teachable version is
+     "you had none when the team actually needed you". That version is this
+     rung, and the refusal above rests on one clause — «no consumption
+     events». It is a claim about **our collector**, not verified against
+     Dota's combat log, which may carry an item-use entry type we simply do
+     not collect. For a CONSUMABLE that would make inventory `bought − used`
+     and this "permanently" premature. Queued as a measurement in
+     `docs/BACKLOG.md`; a documented permanent refusal reopens on evidence,
+     not on an argument. Note what would still be missing even then: whether
+     joining the fight was correct is a ladder-rung-4 counterfactual, and his
+     own caveat — «а не просто нафідити разом» — is why.]_
    - **Rung 3 — a purchase-decision freeze-frame** (SPEC-0021 format): honest
      low-certainty coaching, counted on its own line, never merged into the
      coaching-rate. A future spec; needs its own moment selector.
@@ -324,6 +381,15 @@ file before §B's bars freeze. The factors, numbered and closed:
   patch's pool on both sides. If Valve changes TP economics (a free scroll on
   spawn, a cost change), both sides move together and no constant here needs
   editing — the spec hardcodes no TP rule of the game.
+  _[2026-08-10: this bullet is right about resilience and wrong about
+  tense — it names «a free scroll on spawn» as a future change Valve might
+  make, and the walkthrough raised it as a mechanic that may already exist.
+  The distinction the bullet blurs is the lesson: a comparison survives a
+  RULE CHANGE because both sides move together, and it does NOT survive a
+  rule we never knew about, because then both sides move together into a
+  finding that means something other than what its copy says. Patch
+  resilience is not a substitute for knowing the mechanic. See «Post-ship
+  defect».]_
 - **Silence rules:** no parse, or a banked row without the `itemPurchases` key
   (pre-SPEC-0042 rows) → silent; absence is a claim and never becomes `[]`
   (the `findSpaceCreationRuns` fabricated-zero defect is the named
@@ -474,7 +540,7 @@ consumer that lies if forgotten.
       never counts; the founder's cohort carries the stream on at most one
       row; and his own pool is an omitted cell. Measured: coaching-rate
       383/1615 (23.7%) unchanged, `tp-zero: 0 — 0.0% of the 158 reports with
-  a parsed replay`.
+a parsed replay`.
 - [x] `pnpm lint && pnpm test && pnpm eval` green (eval: 13/13 hard checks,
       deterministic gate PASS; the judge signal dipped >0.3 on one case —
       signal, not gate, per the eval harness's own policy).

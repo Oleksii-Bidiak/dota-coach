@@ -236,6 +236,15 @@ freezeFrames.ts` + service; `packages/ui/src/FreezeFrameMap.tsx`;
   actual cause instead of disjoining both, but it is an API contract change
   across the route, its tests and this spec — out of scope for a web-only
   wave. Until then the disjunction is the honest wording, not a placeholder.
+  _[2026-08-10, founder at the walkthrough: «фраза „АБО бракує позицій“
+  заплутує» — the deferral now has a requester and a sharper argument than
+  «it would be nicer». The disjunction is honest but it buys that honesty
+  with COPY where the type could buy it: the service already knows which
+  branch fired (`freezeFrameService.ts:59` empty `deathTimes` vs `:68` no
+  frames built, plus the builder's own three exits), and collapsing them is
+  our choice, not a limit of the data. Deferred still — but as a known debt
+  with a named cost (a confusing line for every player who simply did not die
+  in lane), not as a nicety.]_
 - Region LABELS on the map (added 2026-08-04). The names live in
   `i18n/detectors.ts` and are viewer-relative («свій ліс»), so drawing them
   means threading the viewer's side into a presentational component. Revisit

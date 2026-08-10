@@ -293,3 +293,15 @@ Per §The unlock, «classes stay unverified ⇒ the ban text gains the probe dat
 > H0 to geometry + payload-boolean constancy, re-run, and classify. Note that
 > (b) buys nothing today: `isNeutral` already provides the only split
 > geometry can verify. Recommend (a) unless a consumer appears.
+
+**ANSWERED 2026-08-10, at the combined walkthrough: (a) — leave the spec as
+written.** The ban stays, the finding stands, the gate stays FAILED in the
+record, and the test keeps its bounty dimensions. Taken immediately after the
+founder was walked through why the cheap fix was refused in the first place, so
+it rests on the reasoning rather than on the recommendation: choosing a test's
+terms after seeing which terms give the wanted answer destroys the evidence
+value of both the old number and the new one, and a test that measures
+something real but not the intended thing should have its conclusions narrowed,
+not its dimensions deleted. Reopens when a consumer exists — or becomes moot if
+SPEC-0037 §F's class-name decode answers the underlying question from Valve's
+own data, as the backlog note already anticipated.
