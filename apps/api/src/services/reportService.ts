@@ -1,6 +1,8 @@
 import {
   analyzeMatch,
   attachPlayerStory,
+  classifyStoryClaims,
+  selectClaimEvidence,
   bracketPairUp,
   isStructuredReport,
   narratableInsights,
@@ -176,6 +178,10 @@ export async function generateReport(
     match,
     steamAccountId,
   );
+  // Hoisted out of the compose call: the story-engagement selector needs to
+  // know whether this match HAS playback, and «0 rotation deaths» versus
+  // «nothing was judged» are different sentences (SPEC-0032 §Errors).
+  const playback = await loadPlayback(deps, matchId);
   const report = await composeReport({
     match,
     steamAccountId,
@@ -184,13 +190,32 @@ export async function generateReport(
     llm: deps.llm,
     warn: deps.warn,
     locale: options.locale,
-    playback: await loadPlayback(deps, matchId),
+    playback,
     parsedReplay: await loadParsedReplay(deps, match),
     playerStory: options.playerStory,
   });
 
+  // SPEC-0032: the story is engaged HERE, at the presentation seam, and never
+  // earlier — the analyzer must not see it (SPEC-0018 §Scope, and the reason
+  // is measured: a model handed the story authored verdicts on 6 of 12).
+  // Classification is deterministic, selection points at insights the report
+  // already carries, and an untagged story yields no block at all.
+  const claimTags = classifyStoryClaims(report.playerStory);
+  const engagement =
+    claimTags.length === 0
+      ? undefined
+      : selectClaimEvidence({
+          tags: claimTags,
+          insights: report.insights,
+          // The one fact the report itself cannot state — coverage lives in a
+          // note insight, not in a field — and the spec needs «0» and
+          // «не виміряно» to stay different sentences.
+          playbackCovered: playback !== undefined,
+        });
+
   const served: Report = {
     ...report,
+    ...(engagement === undefined ? {} : { storyEngagement: engagement }),
     focusProgress: await loadFocusProgress(
       deps,
       steamAccountId,

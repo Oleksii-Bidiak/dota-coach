@@ -4,6 +4,7 @@ import { detectorMessages, type DetectorMessages } from "../i18n/detectors";
 import { lessonMessages, type LessonMessages } from "../i18n/lessons";
 import type { Locale } from "../i18n/locale";
 import { progressMessages, type ProgressMessages } from "../i18n/progress";
+import { storyMessages, type StoryMessages } from "../i18n/story";
 import {
   MATCHUP_CARDS,
   matchupCardId,
@@ -39,6 +40,7 @@ type Catalogs = {
   analyze: AnalyzeMessages;
   lesson: LessonMessages;
   progress: ProgressMessages;
+  story: StoryMessages;
 };
 
 const CATALOGS: {
@@ -48,6 +50,7 @@ const CATALOGS: {
   analyze: analyzeMessages,
   lesson: lessonMessages,
   progress: progressMessages,
+  story: storyMessages,
 };
 
 /** A rendered string that carries the ref it was rendered from. */

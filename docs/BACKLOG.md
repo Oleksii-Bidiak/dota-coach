@@ -836,6 +836,27 @@ startable only once the answers are recorded in SPEC-0034 as
       again. Blocked on the founder queue — four open rules plus that
       question; without them v2.3 would be improvising, which
       `docs/WORKFLOW.md` §Model capacity forbids.
+- [ ] **[wave v2.4 PARTIALLY SHIPPED 2026-08-11 — the classifier and the seam
+      are in, the DISPLAY is not.]** `storyClaims.ts` carries the complete
+      C1–C7 marker table and reproduces all 12 hand-labels exactly; the `story`
+      catalog is registered with en/uk copy; `Report.storyEngagement` is
+      computed at the presentation seam and a route test proves it reaches the
+      served report. coaching-rate 389/1621 (24.0%) unchanged, as a
+      presentation feature must leave it.
+      **Three things E1 owes and did not pay**, listed so nobody reads the
+      wave as closed: the labels live in a core test with verbatim stories
+      rather than as `expect.claimTags` in the 13 `eval/cases/*.case.json`
+      (AC1 names the case files); nothing RENDERS the block to text yet, so a
+      user still sees no change; and C3's arm references the rotation-death
+      insight rather than restating its count, which becomes literal with the
+      display call. Details as `_[implemented as]_` in SPEC-0032.
+      **One marker-table fact worth keeping:** several markers are longer than
+      they look necessary and each length is load-bearing against a frozen
+      story — C7 uses noun phrases («слабший суперник») because 8901170402
+      says «вороги відверто СЛАБШЕ стояли лінію», which is a lane verdict; C3
+      matches ганк/ротація only because two stories mention the player's own
+      «пересування», which is not a rotation claim.
+      _(The original entry:)_
 - [ ] **[wave v2.4–6] Story-claim engagement (expensive half of
       SPEC-0018)** (SPEC-0032 approved 2026-08-03 incl. the hand-labels) —
       three waves, one claim class per session; C2/C5 mechanisms are

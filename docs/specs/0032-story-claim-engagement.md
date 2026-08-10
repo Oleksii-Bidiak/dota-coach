@@ -118,6 +118,35 @@ a fabricated number.
    computation: max |team networth diff| over minutes, from cached series).
 4. C2 and C5 wait for their own mechanism specs — listed in non-goals.
 
+## Wave E1 — SHIPPED 2026-08-11, and what it does NOT yet close
+
+`packages/core/src/analysis/storyClaims.ts` (classifier + selector + the
+COMPLETE C1–C7 marker table, per the wave boundary the BACKLOG fixed),
+`packages/core/src/i18n/story.ts` + the `story` catalog registered in
+`domain/renderRef.ts` and `analysis/render.ts`, `Report.storyEngagement`, and
+computation at the presentation seam in `apps/api/src/services/reportService.ts`.
+The classifier reproduces all 12 hand-labels exactly; a route test proves the
+block reaches the served report, because in this repo a unit test has twice
+failed to prove wiring.
+
+_[implemented as, and each of these is a gap rather than a decision:_
+
+- _the hand-labels are pinned in `storyClaims.test.ts` with each story
+  VERBATIM, not as `expect.claimTags` in the 13 `eval/cases/*.case.json`. Same
+  labels, same source (the taxonomy table below), but AC1 names the case files
+  and they are untouched;_
+- _the block is computed and SERVED as structure; nothing renders it to text
+  yet. The `story` catalog carries the en/uk copy and is registered, so the
+  remaining work is a display call, not a design question;_
+- _`selectClaimEvidence` takes `playbackCovered` as an explicit input rather
+  than deriving it from the report. The served `Report` has no coverage field
+  — coverage lives in a note INSIGHT — and this spec requires «0» and
+  «не виміряно» to stay different sentences, so the caller passes the fact it
+  already has. A third value, `none-found`, carries the measured zero;_
+- _C3's arm points at the rotation-death insight when it fired. AC4's «restates
+  the count from THIS match» is therefore satisfied structurally, by reference,
+  and will be literal once the display call lands._]_
+
 ## Acceptance criteria (testable)
 
 - [ ] Given the 12 frozen stories, when the classifier runs, then the tags

@@ -1,3 +1,4 @@
+import type { StoryEngagement } from "../analysis/storyClaims";
 import type { Locale } from "../i18n/locale";
 import type { Bracket, Role } from "./player";
 import type { FocusProgress } from "./progress";
@@ -173,4 +174,13 @@ export interface Report {
    * GDPR export/erasure inherit it with the row.
    */
   playerStory?: string;
+  /**
+   * The story's claims placed next to numbers this report already computed
+   * (SPEC-0032). Structured rather than prose: it renders at display through
+   * the `story` catalog, so a locale switch re-renders it instead of
+   * replaying stored text. Absent when there is no story, or when the story
+   * carries no unambiguous marker — which is today's behaviour exactly, and
+   * costs nothing.
+   */
+  storyEngagement?: StoryEngagement;
 }

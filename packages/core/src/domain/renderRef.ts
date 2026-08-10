@@ -6,7 +6,14 @@
  * `analysis/render.ts` owns turning one into text.
  */
 
-export type CatalogId = "detector" | "analyze" | "lesson" | "progress";
+export type CatalogId =
+  | "detector"
+  | "analyze"
+  | "lesson"
+  | "progress"
+  // SPEC-0032: the story-engagement block renders from refs like everything
+  // else, so a locale switch re-renders it instead of replaying stored prose.
+  | "story";
 
 /** Ref-valued argument, wrapped so it can never be confused with a plain
  * object argument (e.g. a responders list). */

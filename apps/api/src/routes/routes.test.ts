@@ -300,6 +300,41 @@ describe("POST /api/reports", () => {
     expect(second.json().storyAttached).toBeUndefined();
   });
 
+  it("engages the story's claims on the SERVED report (SPEC-0032 E1)", async () => {
+    // A unit test proves the classifier; only this proves the wiring, and
+    // this repo has been bitten twice by exactly that gap (a rule that
+    // degraded silently, and `deps.replays` undefined on the live path).
+    const { app } = makeApp();
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      // «слабший суперник» is C7 — a claim no source in a match report can
+      // measure, which is the class E1 exists to answer honestly.
+      playerStory: "Певно, слабший суперник.",
+    });
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    expect(report.storyEngagement).toEqual({
+      claims: [{ tag: "C7", note: "not-measured" }],
+    });
+  });
+
+  it("leaves an unmarked story with no engagement block at all", async () => {
+    // The zero-loss guarantee: a story the classifier cannot read degrades to
+    // exactly today's behaviour — acknowledgment, and nothing invented.
+    const { app } = makeApp();
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Просто невдала гра, буває.",
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json().report.playerStory).toBe(
+      "Просто невдала гра, буває.",
+    );
+    expect(response.json().report.storyEngagement).toBeUndefined();
+  });
+
   it("drops a late story but says so: stored report wins, storyAttached: false", async () => {
     // The SPEC-0006 direction is unchanged — the stored report is what the
     // user saw, so the late story is still NOT in it. What the 2026-08-03
