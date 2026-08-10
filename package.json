@@ -51,7 +51,8 @@
     "mechanics:volatility": "pnpm --filter @dotacoach/api mechanics:volatility",
     "probe:item-field": "pnpm --filter @dotacoach/api probe:item-field",
     "probe:item-history": "pnpm --filter @dotacoach/api probe:item-history",
-    "probe:item-discipline": "pnpm --filter @dotacoach/api probe:item-discipline"
+    "probe:item-discipline": "pnpm --filter @dotacoach/api probe:item-discipline",
+    "probe:travel-boots": "pnpm --filter @dotacoach/api probe:travel-boots"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

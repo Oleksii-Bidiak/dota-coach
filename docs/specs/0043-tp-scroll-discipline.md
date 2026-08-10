@@ -1,35 +1,60 @@
 # Spec: TP-scroll discipline — the first item detector
 
-- **Status:** implemented (2026-08-09), **accepted via walkthrough 2026-08-10 —
-  and the same walkthrough found a confound the spec missed. See «Post-ship
-  defect» below before quoting anything in §B as settled.** Probe, §B freeze
-  and the §D wave all landed on 2026-08-09. The founder's three constraints
-  from the SPEC-0042 walkthrough are discharged in §A; his in-chat decisions of
-  2026-08-09 — four at drafting, the trigger form after the probe — are
-  recorded inline where they bind.
+- **Status:** implemented (2026-08-09), accepted via walkthrough 2026-08-10 —
+  **and WITHDRAWN the same day, on a measurement the walkthrough provoked. The
+  detector ships silent; nothing in §B is a live claim.** Read «Post-ship
+  defect» before quoting any number here. The machinery (finder, table,
+  generator, wiring) stands and is correct; the premise does not. Probe, §B
+  freeze and the §D wave all landed on 2026-08-09. The founder's three
+  constraints from the SPEC-0042 walkthrough are discharged in §A; his in-chat
+  decisions of 2026-08-09 — four at drafting, the trigger form after the probe
+  — are recorded inline where they bind.
 
-## Post-ship defect — Boots of Travel (found at the walkthrough, 2026-08-10)
+- **Owner:** Oleksii
+- **Related:** SPEC-0042 (the purchase stream; §D's cross-source rules),
+  SPEC-0039 (the finder→detector→wiring shape and the digit-rule failure story),
+  SPEC-0040 / ADR-0017 (our corpus as a benchmark source), SPEC-0041
+  (observation-by-design precedent), ADR-0014 (relative beats absolute),
+  ADR-0015 (mechanic knowledge tiers), `.claude/rules/analysis-quality.md`,
+  `docs/SKILL-CATALOG.md` §2 «TP/smoke discipline», the «THREE CONSTRAINTS ON
+  THE ITEM DETECTOR SPEC» entry in `docs/BACKLOG.md`
+
+## Post-ship defect — the finding is WITHDRAWN (2026-08-10)
 
 **The premise «zero TP purchases in a long game = a discipline deficit» has a
-documented legitimate cause, and the spec did not consider it.** Valve's own
-datafeed (`data/mechanics-snapshot.json`, patch 7.41d — the same file §A
-already trusts for names) states it plainly:
+documented legitimate cause, this spec did not consider it, and the measurement
+that followed withdrew the finding.** Valve's own datafeed
+(`data/mechanics-snapshot.json`, patch 7.41d — the same file §A already trusts
+for names) states the mechanic plainly:
 
 > `item_travel_boots` (48) / `item_travel_boots_2` (220): «Upgrade: Town Portal
 > Scroll — Upgrades your Town Portal Scroll … and **does not consume a charge
 > on usage**»
 
-A core who buys Boots of Travel therefore stops needing scrolls, and the
-finding's admitted cells are core-heavy by construction (Legend+Ancient cores,
-Divine+Immortal cores/supports). The size is unmeasured; the existence is not
-in question.
+`pnpm probe:travel-boots` then measured the size, each cell against its OWN
+role-matched control (full report at the end of this file): Legend+Ancient
+cores **34.7% against 8.4%**, Divine+Immortal cores **51.3% against 10.4%** —
+the majority of that cell's firings — and Divine+Immortal supports **0 of 73**,
+clean. The boots also arrive early (median 13.4 min, 33.2% into the game), so
+timing does not narrow the excuse to a tail.
 
-**A second, unconfirmed suspicion from the same conversation:** that the game
-grants a scroll on respawn. This file **cannot** settle it — the datafeed
-carries the item's KV, while a respawn rule is game logic that is not in it,
-and answering from memory is exactly the unverified-community-table failure the
-ADR-0015 / SPEC-0035 ban exists against. Routed to the demo lobby (M3 queue).
-If it holds, the deficit reading fails a second way, independently.
+**Implementation:** `TP_ZERO_WITHDRAWN` in `analysis/tpDiscipline.ts`, read at
+the single point where the finding enters a report (`tpDisciplineOf` in
+`analyze.ts`) — nothing is computed, nothing reaches the context, nothing
+renders. The finder, its unit tests and the benchmark table are untouched and
+still correct; what was measured false is the premise, not the arithmetic.
+`report:candidates` is unchanged at **383/1615 (23.7%)** with `tp-zero: 0` —
+and that 0 was already 0 before the withdrawal (the founder's rows sit in
+omitted cells), so the harness does not demonstrate the change; the flipped
+route test does.
+
+**The clean support cell is withheld too, deliberately.** A second mechanic — a
+free scroll on respawn — would hit supports hardest, since they die most. The
+founder states it from play with high confidence, and ADR-0015 rule 5 is
+explicit that the existence of a SYSTEM is settled by the patch notes' general
+section or a demo lobby, never by the datafeed and never from memory. Shipping
+one cell that is one lobby visit away from being falsified a second way buys
+nothing. Both questions are queued in `docs/BACKLOG.md`.
 
 **Why this spec's own machinery did not catch it, which is the part worth
 carrying to the next item spec.** §B's copy rule polices _what may be said_ —
@@ -40,24 +65,11 @@ true while the frame around them can be false, so a ten-factor pre-registered
 probe, this spec and its review all passed it. **Factor 3's abort criterion has
 the same blind spot**: |r| ≥ 0.5 against deaths thresholds the size of a
 correlation, not whether a mechanical explanation exists for it — and both
-candidate mechanics here (free scrolls on death, charge-free travel boots)
-would produce exactly the measured negative sign.
-
-**Status of the finding meanwhile: unchanged and untouched** (founder decision,
-same sitting). It is an observation, it counts toward no metric, and it is
-silent on every report currently inspected — so acting before the measurement
-would spend certainty rather than buy it. The measurement and its
-decided-in-advance verdict rule (large share ⇒ **withdraw**, not filter) are
-the live item at the top of `docs/BACKLOG.md`.
-
-- **Owner:** Oleksii
-- **Related:** SPEC-0042 (the purchase stream; §D's cross-source rules),
-  SPEC-0039 (the finder→detector→wiring shape and the digit-rule failure story),
-  SPEC-0040 / ADR-0017 (our corpus as a benchmark source), SPEC-0041
-  (observation-by-design precedent), ADR-0014 (relative beats absolute),
-  ADR-0015 (mechanic knowledge tiers), `.claude/rules/analysis-quality.md`,
-  `docs/SKILL-CATALOG.md` §2 «TP/smoke discipline», the «THREE CONSTRAINTS ON
-  THE ITEM DETECTOR SPEC» entry in `docs/BACKLOG.md`
+candidate mechanics here (a free scroll on death, charge-free travel boots)
+would produce exactly the measured negative sign. A future item spec needs a
+pre-registered question of the form «which game mechanics could produce this
+number without the behaviour we intend to name», answered from the datafeed and
+the patch notes before the trigger freezes.
 
 ## Probe report — run 2026-08-09 (`pnpm probe:item-discipline`, 0 vendor calls)
 
@@ -585,3 +597,66 @@ could — the detector reads a database row written post-match.
 - **Buyback/rune streams** — separate gaps; buyback `cost` must never render.
 - **A purchase freeze-frame** — rung 3, its own spec, separate metric line.
 - **Inventory-at-time-t — refused permanently**, not deferred (§A.4 rung 2).
+
+## Probe report — Boots of Travel (run 2026-08-10, `pnpm probe:travel-boots`, 0 vendor calls)
+
+**Verdict, first: the finding is WITHDRAWN** (founder, same day). The
+measurement below is what withdrew it, and the rule it was judged against was
+fixed before the number existed — a large share withdraws rather than filters,
+because «zero scrolls» then does not mean a deficit at all.
+
+The populations are imported from the shipped code, not re-derived: the probe
+calls `dedupedTpCount`, `coarseRoleOf` and `ITEM_BENCHMARKS`, so «what the
+probe measured» and «what the product printed» cannot drift.
+
+**Keys verified against Valve's datafeed, patch 7.41d:** all four present (`item_travel_boots`, `item_travel_boots_2` and both recipes).
+
+**Frame:** 380 long-game matches carry the purchase stream (47 shorter than 30:00 and 557 without the stream were excluded before any slot was built; 0 rows failed to map). 3765 role- and bracket-resolved slots; 35 slots excluded for an unresolved role or bracket, never defaulted. 0 roster misalignments skipped the inventory read only.
+
+### The population the detector actually fires in (admitted cells only)
+
+Slots 1376 · TP-zero 267 (19.4%) · other 1109
+
+| Signal              | TP-zero slots | Other slots | The gap |
+| ------------------- | ------------- | ----------- | ------- |
+| Assembled in stream | 80 (30.0%)    | 86 (7.8%)   | 22.2 pp |
+| Recipe in stream    | 80 (30.0%)    | 87 (7.8%)   | 22.1 pp |
+| In final inventory  | 80 (30.0%)    | 85 (7.7%)   | 22.3 pp |
+| ANY of the three    | 80 (30.0%)    | 87 (7.8%)   | 22.1 pp |
+
+### Pooled — every long-game slot, admitted cell or not
+
+Slots 3765 · TP-zero 1017 (27.0%) · other 2748
+
+| Signal              | TP-zero slots | Other slots | The gap |
+| ------------------- | ------------- | ----------- | ------- |
+| Assembled in stream | 154 (15.1%)   | 207 (7.5%)  | 7.6 pp  |
+| Recipe in stream    | 154 (15.1%)   | 209 (7.6%)  | 7.5 pp  |
+| In final inventory  | 154 (15.1%)   | 204 (7.4%)  | 7.7 pp  |
+| ANY of the three    | 154 (15.1%)   | 209 (7.6%)  | 7.5 pp  |
+
+### Per admitted cell — each with its OWN control
+
+The pooled control above mixes roles, and supports never buy travel boots at all, so it understates the rate a core should be compared against. Within one cell the role is held fixed and the gap is the honest one.
+
+| Cell                    | TP-zero | with boots | other slots | with boots | gap     |
+| ----------------------- | ------- | ---------- | ----------- | ---------- | ------- |
+| Legend+Ancient core     | 118     | 41 (34.7%) | 488         | 41 (8.4%)  | 26.3 pp |
+| Divine+Immortal core    | 76      | 39 (51.3%) | 386         | 40 (10.4%) | 41.0 pp |
+| Divine+Immortal support | 73      | 0 (0.0%)   | 235         | 6 (2.6%)   | -2.6 pp |
+
+### When the boots arrive — the window they cannot explain
+
+80 TP-zero slots have a timed purchase. Median first travel-boots clock **13.4 min**, median share of the game elapsed before it **33.2%**.
+
+Read this as the limit of the excuse: before that moment the player had no charge-free teleport, so the boots explain the tail of the game and not its head. A finding that survives here would have to be about the head — which is NOT what the shipped copy says.
+
+### Stream ↔ inventory agreement (SPEC-0043 blocker 1, for this item)
+
+358 slots end the game with travel boots in a slot. Of those, 358 (100.0%) have the ASSEMBLED entry in our stream and 358 (100.0%) have the recipe. A low assembled share would mean the stream cannot see finished items for this build path — which is the unmeasured semantics SPEC-0043 named, answered here for one item.
+
+### Limits this probe states about itself
+
+- **Ownership is not the only exemption.** A player who never bought a scroll may also have died a lot (if the game grants one on respawn — unconfirmed, and in the demo-lobby queue), so a small travel-boots share does NOT clear the finding.
+- **The inventory side is blind to selling and to timing**; the stream side is blind to a build path whose assembled entry is never logged. Neither is quoted alone above, which is why all three signals are printed.
+- **Nothing here decides the verdict.** The rule was fixed before the number existed (BACKLOG, 2026-08-10): a large share withdraws the finding rather than filtering it, because «zero scrolls» would then not mean a deficit at all.

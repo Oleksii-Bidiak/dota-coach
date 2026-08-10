@@ -377,7 +377,23 @@ pass.
       It gates the same finding as the travel-boots defect, from a second
       angle — if scrolls arrive free, «bought zero» stops meaning a deficit
       no matter what the travel-boots share turns out to be. One more question
-      and the custom-game lab trigger fires. (The Reaper's Scythe dispute
+      and the custom-game lab trigger fires.
+      **The founder states it as certain from play («це точно», 2026-08-10),
+      and that is recorded as what it is: a strong prior, not the source of
+      record.** ADR-0015 rule 5 assigns the existence of a SYSTEM to the patch
+      notes' general section or a demo lobby, never to the datafeed and never
+      to memory — and the precedent for insisting is his own: the tower-aggro
+      claim he checked is stated WRONGLY by a resource that sounds
+      authoritative, which is the evidence that rejected community sources in
+      the first place. **So try the cheaper sanctioned route first:** Valve's
+      official patch notes, general section, for the patch that introduced it.
+      That is minutes at a keyboard against a lobby session, and it produces a
+      citable predicate rather than a memory. The lobby stays as the fallback
+      and as the way to learn the exact rule (on death or on respawn? only when
+      holding none? does the free one occupy the dedicated slot?), which the
+      notes may state loosely. **Nothing waits on this to STOP shipping** — the
+      finding is already withdrawn — it is needed to decide whether the clean
+      support cell may ever return. (The Reaper's Scythe dispute
       is NOT here — `6eeefb7` closed it from Valve's own datafeed, M2, in
       the founder's favour.) _Both procedures are WRITTEN —
       `docs/protocols/tower-aggro.md` (disputed А/Б) and
@@ -1015,7 +1031,37 @@ unavailable=0 prev=0 heroDeaths=0`, i.e. every stream intact and SPEC-0041's
       which is a true and unsellable sentence. It is an addition to a bracket
       comparison, exactly as ADR-0017 said — not a replacement for one. The
       bracket half needs the parser (see the entry above).
-- [ ] **▶ RESUME HERE — `items.tp-discipline` has a confirmed confound and the
+- [x] **MEASURED AND WITHDRAWN 2026-08-10, the same day it was found.**
+      `pnpm probe:travel-boots`, 0 vendor calls, report appended to SPEC-0043.
+      Each cell judged against its OWN role-matched control, because the pooled
+      one mixes roles and supports never buy the item at all: **Legend+Ancient
+      cores 34.7% of zero-buyers own travel boots against 8.4% of the same
+      cell's other slots (+26.3 pp); Divine+Immortal cores 51.3% against 10.4%
+      (+41.0 pp) — the majority of that cell's firings; Divine+Immortal
+      supports 0 of 73, clean.** Timing does not narrow it to a tail: median
+      first purchase 13.4 min, 33.2% into the game.
+      **Verdict, by the rule fixed before the number existed: withdrawn, not
+      filtered.** `TP_ZERO_WITHDRAWN` sits at the single point the finding
+      enters a report, so nothing computes and nothing renders; the finder, its
+      tests and the table are untouched and still correct.
+      **The clean support cell is withheld too** (founder, same day): the free
+      scroll on respawn would hit supports hardest, and shipping one cell that
+      is one lobby visit from being falsified a second way buys nothing.
+      **`report:candidates` unchanged — 383/1615 (23.7%), `tp-zero: 0`** — and
+      that 0 was already 0 before the withdrawal, so the harness proves nothing
+      here; the flipped route test does. The route test now asserts silence on
+      a fixture that WOULD fire, which also records what the withdrawal cost:
+      the route no longer proves `itemPurchases` survives the trip.
+      **The method note worth reusing:** the probe imports `dedupedTpCount`,
+      `coarseRoleOf` and `ITEM_BENCHMARKS` from the shipped code instead of
+      re-deriving them, so «what the probe measured» and «what the product
+      printed» cannot drift. Side result: 358 of 358 slots ending with travel
+      boots have BOTH the assembled entry and the recipe in our stream, which
+      answers SPEC-0043's blocker 1 (assembled-entry semantics) at scale for
+      one item.
+      _(The original entry, kept because it states the reasoning the verdict
+      rested on:)_
+      **`items.tp-discipline` has a confirmed confound and the
       measurement decides its fate (founder, combined walkthrough 2026-08-10).**
       Valve's own datafeed (`data/mechanics-snapshot.json`, patch 7.41d) says
       `item_travel_boots` and `item_travel_boots_2` upgrade the Town Portal

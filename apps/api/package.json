@@ -50,7 +50,8 @@
     "mechanics:volatility": "tsx src/scripts/mechanicsVolatility.ts",
     "probe:item-field": "tsx src/scripts/itemPurchaseFieldProbe.ts",
     "probe:item-history": "tsx src/scripts/itemHistoryProbe.ts",
-    "probe:item-discipline": "tsx src/scripts/itemDisciplineProbe.ts"
+    "probe:item-discipline": "tsx src/scripts/itemDisciplineProbe.ts",
+    "probe:travel-boots": "tsx src/scripts/travelBootsConfoundProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",

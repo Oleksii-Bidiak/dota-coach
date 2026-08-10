@@ -26,7 +26,12 @@ import {
 import { findDeadMapDeaths } from "./deadMapDeath";
 import { findLaneCreepDuel, type LaneCreepDuel } from "./laneCreepDuel";
 import { findNonHeroDeaths } from "./nonHeroDeaths";
-import { coarseRoleOf, findTpZero, type TpZeroFinding } from "./tpDiscipline";
+import {
+  coarseRoleOf,
+  findTpZero,
+  TP_ZERO_WITHDRAWN,
+  type TpZeroFinding,
+} from "./tpDiscipline";
 import { concatRendered, refRenderer, type Rendered } from "./render";
 import { findRotationDeaths } from "./rotationDeath";
 import { findSpaceCreationRuns } from "./spaceCreation";
@@ -323,6 +328,11 @@ function tpDisciplineOf(
   player: PlayerPerformance,
   match: Match,
 ): TpZeroFinding | undefined {
+  // Withdrawn 2026-08-10 — the premise was measured and does not hold. The
+  // gate sits HERE, at the one place the finding enters a report, so nothing
+  // is computed, nothing reaches the context and nothing renders; the full
+  // reasoning and the numbers live with `TP_ZERO_WITHDRAWN`.
+  if (TP_ZERO_WITHDRAWN) return undefined;
   const purchases = input.parsedReplay?.itemPurchases;
   if (purchases === undefined) return undefined;
   const role = coarseRoleOf(player);

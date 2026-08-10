@@ -13,6 +13,40 @@ import { isLaneCore } from "./lessons/deathAttribution";
  * rejected alternatives recorded in the spec's probe report.
  */
 
+/**
+ * **The finding is WITHDRAWN (founder, 2026-08-10) — the composer does not ask
+ * this finder at all while this is true.** Everything below still computes
+ * correctly; what changed is that its premise was measured and does not hold.
+ *
+ * Valve's datafeed (patch 7.41d) states that `item_travel_boots` /
+ * `item_travel_boots_2` upgrade the Town Portal Scroll so it "does not consume
+ * a charge on usage", so an owner has no reason to keep buying scrolls.
+ * `pnpm probe:travel-boots` measured how much of this finding rests on that,
+ * with each cell's OWN role-matched control:
+ *
+ *  - Legend+Ancient core — 34.7% of the zero-buyers own them against 8.4% of
+ *    the same cell's other slots (+26.3 pp);
+ *  - Divine+Immortal core — **51.3% against 10.4% (+41.0 pp)**, i.e. the
+ *    majority of that cell's firings;
+ *  - Divine+Immortal support — 0 of 73, clean (supports do not buy them).
+ *
+ * Timing does not rescue the core cells: the median first purchase lands at
+ * 13.4 min, 33.2% into the game, so the owner has a charge-free teleport for
+ * most of it. The verdict rule was fixed BEFORE the number existed: a large
+ * share **withdraws** the finding rather than filtering it, because "zero
+ * scrolls" then does not mean a deficit at all.
+ *
+ * The clean support cell is withheld too, and deliberately: a second mechanic
+ * — a free scroll on respawn, which the founder states from play and which
+ * ADR-0015 rule 5 says is settled by patch notes or a demo lobby, never by the
+ * datafeed — would hit supports hardest, since they die most. Shipping one
+ * cell that is one lobby visit from being falsified a second way buys nothing.
+ *
+ * To re-enable: answer the respawn question, decide the boots rule with the
+ * numbers above, then delete this flag — not before.
+ */
+export const TP_ZERO_WITHDRAWN: boolean = true;
+
 /** The Valve key the stream carries; its existence in the frame is verified
  * by probe factor 2 on every run (8,355 events, 2026-08-09). */
 export const TP_SCROLL_KEY = "item_tpscroll";

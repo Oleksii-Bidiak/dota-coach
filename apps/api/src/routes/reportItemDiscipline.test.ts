@@ -184,25 +184,34 @@ const tpZeroOf = (report: Report) =>
   report.insights.find((i) => i.id === "items.tp-discipline");
 
 describe("POST /api/reports with a purchase stream (SPEC-0043)", () => {
-  it("carries the TP-zero observation with the live cell's numbers", async () => {
+  /**
+   * WITHDRAWN 2026-08-10 (`TP_ZERO_WITHDRAWN`) — this case used to assert the
+   * observation and its live-cell numbers. It now asserts the opposite, on the
+   * SAME fixture: a slot that would fire (Legend core, 38-minute game, no TP
+   * purchase, an admitted cell in the live table) produces no insight.
+   *
+   * Kept rather than deleted so re-enabling is one flag and one flipped
+   * expectation, with the firing fixture already built.
+   *
+   * **What this withdrawal costs, stated because nothing else records it:** the
+   * route no longer proves that `itemPurchases` survives the trip to the
+   * composer — the very thing SPEC-0039's lesson said only a route test can do.
+   * What still holds is the §D absence rule below it (a purchases-only derived
+   * row, carrying NO creep stream, must not be dropped), which is why the
+   * status assertion stays. When the finding returns, so does its numbers pin.
+   */
+  it("stays silent while the finding is withdrawn, on a fixture that would otherwise fire", async () => {
     const { app, ready } = makeApp({ derivedRow: true });
     await ready;
 
     const response = await postReport(app);
 
+    // The report still builds on a purchases-only row — the §D absence rule.
     expect(response.statusCode).toBe(200);
-    const insight = tpZeroOf(response.json().report as Report);
-    expect(insight).toBeDefined();
-    expect(insight!.kind).toBe("observation");
-    expect(insight!.severity).toBe("minor");
-    expect(insight!.lesson).toBeUndefined();
-    // The standing is the LIVE table's cell — regenerations move this with
-    // the corpus instead of leaving a stale literal behind.
-    const cell = ITEM_BENCHMARKS.get("legend")?.tpZero.core;
-    expect(cell).toBeDefined();
-    expect(insight!.evidence).toContain(String(cell!.sampleSize));
-    // 2300 s → 38 хвилин, the game length the player can verify.
-    expect(insight!.evidence).toContain("38");
+    expect(tpZeroOf(response.json().report as Report)).toBeUndefined();
+    // The fixture's cell is still admitted in the live table, so this case
+    // fails for the RIGHT reason if someone drops the flag without re-pinning.
+    expect(ITEM_BENCHMARKS.get("legend")?.tpZero.core).toBeDefined();
   });
 
   it("stays silent when the viewer bought a TP", async () => {
