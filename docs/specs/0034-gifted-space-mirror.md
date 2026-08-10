@@ -3,6 +3,11 @@
 - **Status:** approved — founder sitting 2026-08-03, as written; the open
   question below was answered **«ship»** at approval, so Stage B is
   unconditional. Unblocks v2.2 and v2.3. (Authored 2026-08-03.)
+  **Stage A COMPLETE 2026-08-10** (wave v2.2, probe report at the end).
+  **Stage B is NOT started and its «ship» answer now has a fact it did not
+  have**: the rate came back 2.5–3× the deferral note's, so the four open
+  rules AND the ship-or-tighten question go to the founder before v2.3 —
+  `docs/WORKFLOW.md` §Model capacity, not improvisation.
 - **Owner:** founder
 - **Related:** SPEC-0030 (the direct detector this mirrors; §D4 recorded the
   deferral), SPEC-0029 (regions), SPEC-0021 (honesty rules inherited),
@@ -29,6 +34,13 @@ region-level phenomenon (SPEC-0030 probe findings). The mirror inherits that
 rejection argument in full, so **the 16.8% may not be quoted as the mirror's
 rate** — it is the proximity artifact's rate. Stage A re-measures on the
 region model before any detector is written.
+
+_[ANSWERED 2026-08-10 — see «Probe report — Stage A» at the end of this file.
+The region model puts the mirror at **41.8–51.8%** of covered matches, 2.5–3×
+the number above, which revises the «a sixth of covered games» framing in
+§Problem rather than confirming it. Read that paragraph as history from here
+on, and quote 41.8/51.8 anywhere the spec asks for the chosen-and-rejected
+pair.]_
 
 ## Scope
 
@@ -104,14 +116,22 @@ the right play was, only that numbers went one way and nothing came back.
 
 ## Acceptance criteria (testable)
 
-- [ ] Stage A report exists (committed, spaceProbe extension) with the
+- [x] Stage A report exists (committed, spaceProbe extension) with the
       region-model rate, the conversion-cut count, and per-golden-capture
       verdicts; the proximity 16.8% is quoted next to it as the rejected
       model's number.
-- [ ] Every constant in Stage A is IMPORTED from `spaceCreation.ts` /
+- [x] Every constant in Stage A is IMPORTED from `spaceCreation.ts` /
       `regions.ts` / `rotationDeath.ts` (`ISOLATION_MIN_DISTANCE` lives in
       the last one — `spaceCreation.ts` imports it without re-exporting) —
-      a re-declared threshold fails review by rule.
+      a re-declared threshold fails review by rule. _[implemented as: the
+      MIRROR imports all five; the pre-existing candidate-B sweep in the same
+      file keeps its parameterised copy, which the file's own header explains
+      is the harness those constants' calibration comments cite — it must be
+      able to run values the shipped code refuses. Two constants Stage A
+      needed and the shipped finder does not have are declared locally and
+      named as open: `MIRROR_CONVERSION_GRACE_SECONDS` (15, this spec's own
+      number, measured beside the shipped 5) and `MIRROR_MIN_ATTENDERS` (2,
+      this spec's own number).]_
 - [ ] (Stage B) Given a covered match with an unconverted mirror window, when
       the report is composed, then `macro.gifted-space` appears as
       observation/minor with both timestamps and all three numbers, in both
@@ -146,3 +166,106 @@ not designed around. Multi-window listing (one longest window only — the
 SPEC-0030 `MAX_LISTED` restraint precedent). Cross-match «ти часто дариш
 простір» aggregation — cross-match rules (SPEC-0002 hygiene) would apply and
 nothing licenses it yet.
+
+## Probe report — Stage A, the region-model re-measurement (2026-08-10)
+
+`pnpm probe:space -- --account 1088267496`, 0 vendor calls, offline over the
+banked corpus. **145 playback-covered matches**, of which **141 are complete
+by the FINDER's rule** (positions AND death data for all ten) — that strict
+denominator is the headline's, because Stage B ships on the finder; the loose
+one is printed beside every rate. 262 windows pass the imported trigger before
+any cut.
+
+### The number the spec was waiting for, and it is not the one it assumed
+
+| model                                           | rate                            |
+| ----------------------------------------------- | ------------------------------- |
+| region model, a hero counts with any second     | **73/141 — 51.8%**              |
+| region model, a hero counts with ≥15 s          | **59/141 — 41.8%**              |
+| region model with no ≥2-attender clause (bound) | 84/141 — 59.6%                  |
+| REJECTED proximity model (`findMirrorWindows`)  | 16.8% — never the mirror's rate |
+
+**The mirror is 2.5–3× more common than the deferral note assumed**, and that
+changes the premise of this spec rather than confirming it. The problem
+statement reads «a sixth of covered games where the team paid attention and got
+nothing for it». On the model this spec itself mandates it is **two in five at
+best, one in two at worst** — and SPEC-0030's own calibration comments treat
+that band as the place a finding stops being a fact (47.3% was rejected there
+as «a wave and a half — starts to outrun the fact»).
+
+Nothing here decides what follows: whether Stage B still ships as written,
+ships on a tightened trigger, or parks, is a founder call and is queued. What
+Stage A does settle is that **16.8% may not be quoted anywhere**, including in
+the Stage-B constant's comment the spec asked for — the pair to carry there is
+41.8/51.8 against the rejected 16.8.
+
+### The cuts, each measured on its own
+
+- **Converted** (holder died to us ≤15 s): 61 of 262 windows. At the shipped
+  `SPACE_DEATH_AFTER_RUN_SECONDS` (5) it would be 53 — so this spec's own 15 s
+  grace is worth 8 windows, and it is a second local constant with no corpus
+  behind it (flagged, not resolved).
+- **Interior VIEWER death** (the spec's rule): 76 of 262.
+- **Interior ANY-ATTENDER death** (the wider reading, OPEN RULE 2): 106 of 262
+  — it would additionally drop **39 of the 124** windows that survive today.
+
+### The three rules Stage A was required to RAISE — measured, not decided
+
+1. **How a hero qualifies toward «≥2 of ours».** Any second → 51.8% of
+   matches; ≥ `SPACE_RESPONDER_MIN_SECONDS` (15 s) → 41.8%. The clause is
+   load-bearing either way: without it the rate is 59.6%, and the golden
+   captures show why — several surviving windows had a single one of our
+   heroes in the lane, which is not a mirror of anything.
+2. **Scope of the interior-death drop.** Viewer-only is the spec's text and
+   the number above; any-attender costs 39 further windows (−31%).
+3. **Does an unattributed holder death count as a conversion?** **Moot on this
+   corpus**: 67 holder deaths fall inside a window + grace and **0 of them are
+   unattributed**. The rule can be written either way today without moving a
+   single number; it becomes real only on a source with weaker attribution.
+4. **The farm-loss denominator** (raised by the queue alongside the three).
+   Stage A ships INGREDIENTS, not a normalised proxy — see below.
+
+### The farm-loss proxy: ingredients only, deliberately
+
+Per unconverted window (any-second reading, n=124; the viewer-team cs stream
+is complete on **124 of 124**, so nothing is omitted here today):
+
+| ingredient                    | p25 | p50 | p75 | p90 |
+| ----------------------------- | --- | --- | --- | --- |
+| our cs in OTHER regions       | 20  | 29  | 44  | 58  |
+| our cs INSIDE the held region | 7   | 12  | 19  | 26  |
+| window length (s)             | 67  | 79  | 99  | 130 |
+
+Normalising these against «the match's own per-minute baseline» is the
+denominator question above, and picking one here would be the same defect the
+wave immediately before this one spent a commit removing: a number that looks
+measured and is chosen.
+
+### Anatomy, and one fact Stage B has to answer for
+
+Dwell p50 79 s (p90 130); our seconds in the region p50 87 (p90 185); our
+attenders p50 3. By lane: bottom 54, top 38, mid 32.
+
+**The viewer personally spent 0 s in the region in more than a quarter of these
+windows** (viewer seconds p25 = 0, p50 = 10). The copy this spec drafted is
+already team-shaped («{A} і {B} з вашої команди провели там {M} с»), so it does
+not lie — but a finding shown to a player who was not there is a different
+product decision from the strength it mirrors, and it is queued with the rest.
+
+### The golden captures, case by case (any-second reading)
+
+| match          | windows | unconverted | note                                                                                 |
+| -------------- | ------- | ----------- | ------------------------------------------------------------------------------------ |
+| 8842816425     | 2       | 1           | Night Stalker mid 17:15–18:20, 4 attenders                                           |
+| 8865035960     | 2       | 1           | Snapfire bot 42:46–44:34                                                             |
+| **8879735392** | 2       | **2**       | **the WK case** — Ember Spirit mid 17:38, Ursa bot 41:16, viewer present 36 s / 34 s |
+| 8890274107     | 0       | 0           | —                                                                                    |
+| 8898385147     | 4       | 2           | Dawnbreaker twice                                                                    |
+| 8900814909     | 3       | 2           | viewer 0 s in both                                                                   |
+| 8900951296     | 2       | 2           | Lina top, Rubick bot                                                                 |
+| 8901170402     | 0       | 0           | —                                                                                    |
+| 8901261840     | 1       | 0           | converted                                                                            |
+
+The WK case fires twice with the viewer actually in the lane, which is the one
+capture where the mirror reads as the founder's own experience rather than as a
+team statistic.

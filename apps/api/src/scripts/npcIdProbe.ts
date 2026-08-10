@@ -480,9 +480,14 @@ function indexById(
 
 /**
  * The nine captures that actually carry `.playback.json` (ADR-0013: three of
- * the twelve golden matches aged out before capture existed). NOT copied from
- * `spaceProbe.ts` — that list names 8714787112, which has no playback, and
- * omits 8842816425, so it silently probes eight.
+ * the twelve golden matches aged out before capture existed).
+ *
+ * _[corrected 2026-08-10, wave v2.2: this comment used to justify the copy by
+ * claiming `spaceProbe.ts` names 8714787112 and omits 8842816425, so it
+ * "silently probes eight". It never did — its list is these same nine and has
+ * been since `bdd8c3f`, the commit that created the file. The duplication is
+ * therefore just duplication, kept only because these two probes are
+ * independently runnable scripts.]_
  */
 const GOLDEN_IDS = [
   "8842816425",

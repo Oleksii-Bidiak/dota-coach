@@ -389,6 +389,43 @@ pass.
       one gap worth returning to**, because SPEC-0036 №3 asks the same thing
       and was also not put — the principle currently has no protocol anywhere.
       №5 not asked.
+- [ ] **DECISION ×5 — SPEC-0034 Stage B, and the first one is new** (raised by
+      wave v2.2, 2026-08-10; every number is in the Stage A probe report at the
+      end of SPEC-0034, 0 vendor calls).
+      **(0) Does Stage B still ship as approved?** The «ship» branch was chosen
+      on 2026-08-03 against «16.8% — a sixth of covered games». Measured on the
+      model this spec itself mandates, the mirror is **41.8% (a hero counts at
+      ≥15 s) to 51.8% (any second)** of covered matches — 2.5–3× that. Nothing
+      was loosened to get there; the proximity model was simply wrong about the
+      size. SPEC-0030's own calibration comments treat this band as where a
+      finding stops being a fact (47.3% was rejected as «a wave and a half»),
+      so the honest options are: ship as approved and accept a finding that
+      fires on ~half of covered games; tighten the trigger first (and Stage A
+      says which knobs move it); or park Stage B at «measured, too common to be
+      worth saying». **Recommendation: tighten before shipping** — the
+      strength this mirrors fires on 32.4% and reads as an event; at 51.8% the
+      mirror reads as a description of Dota.
+      **(1) How does a hero qualify toward «≥2 of ours»?** Any second → 51.8%;
+      ≥ `SPACE_RESPONDER_MIN_SECONDS` (15 s) → 41.8%. The clause itself is
+      load-bearing: dropping it gives 59.6% and admits windows where ONE of our
+      heroes was in the lane, which is not a mirror of anything.
+      **(2) Interior-death drop — viewer only, or any attender?** Viewer-only
+      is the spec's text; any-attender additionally drops 39 of the 124
+      surviving windows (−31%).
+      **(3) Unattributed holder death = conversion?** **Moot on this corpus**:
+      67 holder deaths land inside a window+grace, **0 unattributed**. Either
+      answer moves zero numbers today; it becomes real only on a source with
+      weaker attribution.
+      **(4) The farm-loss denominator.** Stage A ships ingredients only (our cs
+      in other regions p50 29, inside the held region p50 12, window p50 79 s).
+      Normalising them against «the match's own per-minute baseline» needs a
+      choice, and choosing it inside a measurement is the defect the wave
+      before this one removed.
+      **One more fact that belongs to (0) rather than to any rule:** the viewer
+      personally spent **0 seconds** in the held region in more than a quarter
+      of these windows (p25 = 0, p50 = 10 s). The drafted copy is team-shaped
+      and so does not lie — but a finding about a fight the player was not near
+      is a different product than the strength it mirrors.
 - [ ] **M3 demo-lobby questions (4 queued; custom-game lab trigger is ~5,
       ADR-0015 addendum):** the two tower-aggro claims from the curriculum
       topic + the Assassinate LoS claim from the batch-2 Sniper rotation
@@ -655,15 +692,14 @@ startable only once the answers are recorded in SPEC-0034 as
 - [x] **[wave v2.1] npcId probe — SHIPPED 2026-08-04** (`5b129f5`, `a6683ac`),
       see the Done entry. Branch A: the gate failed, the ban stays and is now
       probed; the identity question underneath it answered yes.
-- [ ] **[wave v2.2–3] Mirror «подарований простір»** (SPEC-0034 approved
-      2026-08-03, branch «ship») — Stage A re-measure (the 16.8% is the
-      rejected proximity model's number), then Stage B
-      `macro.gifted-space`. **Not two back-to-back sessions:** Stage A also
-      raises the three rules §Stage A leaves open — how a hero qualifies
-      toward «≥2 of ours» (any second vs `SPACE_RESPONDER_MIN_SECONDS`), the
-      scope of the interior-death drop (viewer only vs any attender), and
-      whether an unattributed holder death counts as a conversion — plus the
-      farm-loss proxy's denominator. Stage B starts after those are answered.
+- [ ] **[wave v2.3] Mirror Stage B — `macro.gifted-space`.** **Stage A is
+      DONE (2026-08-10, see Done), and it did not come back the way the spec
+      expected**: the region model puts the mirror at **41.8–51.8%** of covered
+      matches against the 16.8% the deferral note assumed, so the «a sixth of
+      covered games» premise is gone and the ship-or-tighten question is live
+      again. Blocked on the founder queue — four open rules plus that
+      question; without them v2.3 would be improvising, which
+      `docs/WORKFLOW.md` §Model capacity forbids.
 - [ ] **[wave v2.4–6] Story-claim engagement (expensive half of
       SPEC-0018)** (SPEC-0032 approved 2026-08-03 incl. the hand-labels) —
       three waves, one claim class per session; C2/C5 mechanisms are
@@ -1901,6 +1937,36 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
 
 ## Done
 
+- [x] **[wave v2.2] SPEC-0034 Stage A — the mirror re-measured on the region
+      model, 2026-08-10, and the premise did not survive it.** `pnpm
+  probe:space`, 0 vendor calls, 145 covered matches / **141 complete by the
+      FINDER's rule** (the strict denominator, because Stage B ships on the
+      finder), 262 windows before any cut.
+      **The rate: 41.8% (a hero counts at ≥15 s) to 51.8% (any second) of
+      covered matches — against the 16.8% the deferral note assumed.** That
+      16.8% was the PROXIMITY artifact's number, which the direct detector had
+      already rejected with numbers; the spec knew that and asked for exactly
+      this measurement. What it did not anticipate is the direction: the mirror
+      is 2.5–3× more common than «a sixth of covered games», which puts it in
+      the band SPEC-0030's own comments call too common to be a fact. Stage B's
+      «ship» answer therefore goes back to the founder with a fact it did not
+      have — queued as decision (0), recommendation «tighten first».
+      **The three rules Stage A was required to RAISE are measured both ways
+      and decided none:** the ≥2-attender qualification (51.8 vs 41.8; without
+      the clause 59.6%), the interior-death scope (any-attender drops 39 of 124
+      further windows), and the unattributed holder death — which is **moot**,
+      0 of 67 in-window holder deaths lack a killer. The farm-loss proxy ships
+      INGREDIENTS, not a normalised number, because its denominator is the
+      fourth open rule.
+      **Golden captures, all nine** (the list is now one module-level constant
+      shared by both tables in the file): the WK case 8879735392 fires twice
+      unconverted with the viewer actually in the lane, 8890274107 and
+      8901170402 fire zero, 8901261840's single window converted.
+      **A stale claim removed on the way past:** `npcIdProbe.ts` justified its
+      own copy of the golden list by asserting `spaceProbe.ts` «silently probes
+      eight» and names a capture with no playback. It never did — the list has
+      been the correct nine since `bdd8c3f`, the commit that created the file.
+      The v2.1 Done entry repeated the claim; both are corrected.
 - [x] **The fabricated-zero remainder — CLOSED 2026-08-10, and the measurement
       changed the answer before the code was written.** The founder queue had
       one instruction (`alliedCsGold` becomes optional and is omitted) and the
@@ -1921,7 +1987,7 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       claim gold nobody measured. Below one rounding step the gold half drops
       and the creep count stays.
       **Shape:** `SpaceCreationRun.alliedFarm?: { csCount; gold;
-    goldIsLowerBound }` — one optional GROUP, because both numbers fail
+goldIsLowerBound }` — one optional GROUP, because both numbers fail
       together and a type that can express «count known, gold unknown» invites
       exactly the half-truth this item exists against.
       **`report:candidates`: 383/1615 (23.7%), §1 mechanism 163 (10.1%) —
@@ -2107,7 +2173,12 @@ period:sweep` — it runs the real `generatePeriodReport` offline.
       Also found, and left for the session that owns the file: `spaceProbe.ts`
       probes **eight** golden captures, not nine — its list names 8714787112
       (no `.playback.json`) and omits 8842816425. v2.2 extends that file and
-      must fix it before quoting per-capture verdicts.
+      must fix it before quoting per-capture verdicts. _[WRONG, corrected by
+      v2.2 on 2026-08-10: `spaceProbe.ts` has named the correct nine since
+      `bdd8c3f`, the commit that created it, and has never mentioned 8714787112. The claim came from a comment in `npcIdProbe.ts` and was
+      copied here unverified — which is the transferable part: a defect note
+      about ANOTHER file is a claim, and this file records claims as if they
+      were findings.]_
       Gates: lint + typecheck green, 1207 tests (core 589, api 339, web 130,
       dota-client 98, ui 26, eval 25) — unchanged, the session ships no logic.
       Coaching-rate re-run as evidence-of-no-change: **23.7% (380/1606), §1

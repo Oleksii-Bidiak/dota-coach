@@ -14,6 +14,14 @@ import {
   MAP_COORD_MIN,
   regionAt,
   regionRuns,
+  // Stage A (SPEC-0034) imports its trigger rather than re-declaring it — the
+  // sweep harness below keeps its parameterised copy, which is a different job.
+  ISOLATION_MIN_DISTANCE,
+  SPACE_ATTENTION_MIN_ENEMY_SECONDS,
+  SPACE_DEATH_AFTER_RUN_SECONDS,
+  SPACE_DWELL_MIN_SECONDS,
+  SPACE_RESPONDER_MIN_SECONDS,
+  SPACE_SOLO_MIN_SHARE,
   type LaneRegion,
   type MapRegion,
   type Match,
@@ -60,6 +68,24 @@ const FOUNDER_STEAM32 = 1_088_267_496;
 const W = MAP_COORD_MAX - MAP_COORD_MIN; // 136 — occupied band (SPEC-0021)
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GOLDEN_DIR = join(HERE, "../../../../eval/cases/data");
+
+/**
+ * The eval cases that HAVE a `.playback.json` — nine of the thirteen. One list
+ * for every table in this file, because two lists is how one of them ends up
+ * naming a capture that does not exist (a claim `npcIdProbe.ts` made about
+ * this file, and it was never true).
+ */
+const GOLDEN_IDS = [
+  "8842816425",
+  "8865035960",
+  "8879735392",
+  "8890274107",
+  "8898385147",
+  "8900814909",
+  "8900951296",
+  "8901170402",
+  "8901261840",
+] as const;
 
 // Reference combo used by every non-sweep table; update after reading the
 // sweep and re-run — spec numbers must come from a run where REF equals the
@@ -619,6 +645,392 @@ function findMirrorWindows(c: Covered, opts: WindowOptions): MirrorWindow[] {
 }
 
 // ---------------------------------------------------------------------------
+// Stage A (SPEC-0034) — the mirror on the REGION model
+// ---------------------------------------------------------------------------
+
+/**
+ * «Подарований простір»: an ENEMY holds a lane region alone while ≥2 of OUR
+ * heroes spend real time in it and nobody converts the numbers advantage.
+ *
+ * Mirror of `findPressureRuns` with the sides swapped, and the reason it has
+ * to be re-measured at all: the 16.8% in SPEC-0034's problem statement is the
+ * PROXIMITY artifact's rate (`findMirrorWindows` above), and the direct
+ * detector rejected that model with numbers — 57.7% of its windows were the
+ * laning assignment. The mirror inherits the rejection, so the spec forbids
+ * quoting 16.8% as the mirror's rate until this function has answered.
+ *
+ * Unlike the sweep harness above, the trigger constants are IMPORTED from the
+ * shipped finder (SPEC-0034 acceptance: a re-declared threshold fails review).
+ * What stays parameterised here is only what the spec leaves OPEN — the three
+ * rules Stage A must raise rather than decide, so each is measured both ways
+ * instead of being picked by the implementer.
+ */
+interface MirrorRun {
+  holderHeroId: number;
+  region: LaneRegion;
+  t0: number;
+  t1: number;
+  dwellSeconds: number;
+  /** Holder's solo share, measured against the holder's OWN teammates. */
+  soloShare: number;
+  /** Total living viewer-team seconds inside the region during the window. */
+  ourSeconds: number;
+  /** OPEN RULE 1: our heroes with ≥1 s vs with ≥ SPACE_RESPONDER_MIN_SECONDS. */
+  attendersAny: number;
+  attendersNamed: number;
+  /** Seconds the viewer personally spent in the region. */
+  viewerSeconds: number;
+  /** The conversion cut, at the shipped grace and at the spec's 15 s. */
+  holderDiedWithinShippedGrace: boolean;
+  holderDiedWithin15: boolean;
+  /** OPEN RULE 3: holder deaths in the same span, split by who gets the credit. */
+  holderDeathsInSpan: number;
+  holderDeathsUnattributed: number;
+  /** OPEN RULE 2: interior death — the viewer only, or any attender. */
+  viewerDiedInside: boolean;
+  attenderDiedInside: boolean;
+  /** Farm-loss ingredients. Absent when a viewer-team cs stream is missing. */
+  ourCsElsewhere?: number;
+  ourCsInRegion?: number;
+}
+
+/** The spec's conversion grace, which is NOT the shipped run-end grace (5 s). */
+const MIRROR_CONVERSION_GRACE_SECONDS = 15;
+
+function findMirrorRuns(c: Covered): MirrorRun[] {
+  const ours = c.match.players.filter((p) => p.isRadiant === c.self.isRadiant);
+  const theirs = c.match.players.filter(
+    (p) => p.isRadiant !== c.self.isRadiant,
+  );
+  const byHero = new Map(c.playback.players.map((p) => [p.heroId, p]));
+
+  // Farm-loss denominator ingredients, computed once per match. A viewer-team
+  // player whose source carries no cs stream makes the team total UNKNOWN —
+  // absent, not zero (the finder's rule, same reason).
+  const ourCsKnown = ours.every(
+    (p) => byHero.get(p.heroId)?.csEvents !== undefined,
+  );
+
+  const found: MirrorRun[] = [];
+  for (const holder of theirs) {
+    const holderPlayback = byHero.get(holder.heroId);
+    const holderTrack = c.tracks.get(holder.heroId);
+    if (holderPlayback?.positions === undefined || holderTrack === undefined) {
+      continue;
+    }
+    const holderMates = theirs.filter((p) => p.heroId !== holder.heroId);
+    const holderDeaths = (holder.deathEvents ?? []).map((d) => ({
+      timeSeconds: d.timeSeconds,
+      byUs:
+        d.killerHeroId !== undefined &&
+        ours.some((p) => p.heroId === d.killerHeroId),
+      attributed: d.killerHeroId !== undefined,
+    }));
+
+    for (const run of regionRuns(holderPlayback.positions, c.duration)) {
+      if (!isLaneRegion(run.region)) continue;
+      const t0 = Math.max(run.startSeconds, LANING_END_SECONDS);
+      const t1 = Math.min(run.endSeconds, c.duration);
+      const dwellSeconds = t1 - t0;
+      if (dwellSeconds < SPACE_DWELL_MIN_SECONDS) continue;
+
+      let soloSeconds = 0;
+      let ourSeconds = 0;
+      const perHero = new Map<number, number>();
+      for (let t = t0; t <= t1; t += 1) {
+        const at = holderTrack.pos[t];
+        if (at !== undefined && holderTrack.dead[t] !== true) {
+          let nearestMate = Infinity;
+          for (const mate of holderMates) {
+            const track = c.tracks.get(mate.heroId);
+            const p = track?.pos[t];
+            if (
+              track === undefined ||
+              p === undefined ||
+              track.dead[t] === true
+            )
+              continue;
+            nearestMate = Math.min(nearestMate, dist(at, p));
+          }
+          if (nearestMate >= ISOLATION_MIN_DISTANCE) soloSeconds += 1;
+        }
+        for (const oneOfOurs of ours) {
+          const track = c.tracks.get(oneOfOurs.heroId);
+          const p = track?.pos[t];
+          if (track === undefined || p === undefined || track.dead[t] === true)
+            continue;
+          if (regionAt(p.x, p.y) !== run.region) continue;
+          ourSeconds += 1;
+          perHero.set(
+            oneOfOurs.heroId,
+            (perHero.get(oneOfOurs.heroId) ?? 0) + 1,
+          );
+        }
+      }
+      const totalSeconds = t1 - t0 + 1;
+      if (soloSeconds / totalSeconds < SPACE_SOLO_MIN_SHARE) continue;
+      if (ourSeconds < SPACE_ATTENTION_MIN_ENEMY_SECONDS) continue;
+
+      const attenders = [...perHero.entries()];
+      const inWindow = (time: number, grace: number): boolean =>
+        time >= t0 && time <= t1 + grace;
+      const died = (grace: number): boolean =>
+        holderDeaths.some((d) => d.byUs && inWindow(d.timeSeconds, grace));
+
+      const diedInside = (heroId: number): boolean => {
+        const player = ours.find((p) => p.heroId === heroId);
+        return player === undefined
+          ? false
+          : deathTimesOf(player).some((d) => d >= t0 && d <= t1);
+      };
+
+      let ourCsElsewhere = 0;
+      let ourCsInRegion = 0;
+      if (ourCsKnown) {
+        for (const oneOfOurs of ours) {
+          const track = c.tracks.get(oneOfOurs.heroId);
+          for (const event of byHero.get(oneOfOurs.heroId)?.csEvents ?? []) {
+            if (event.timeSeconds < t0 || event.timeSeconds > t1) continue;
+            // Where the KILLER stood, not where the creep did: `CsEvent.x/y`
+            // are optional, the position track is not.
+            const at = track?.pos[Math.round(event.timeSeconds)];
+            if (at === undefined) continue;
+            if (regionAt(at.x, at.y) === run.region) ourCsInRegion += 1;
+            else ourCsElsewhere += 1;
+          }
+        }
+      }
+
+      found.push({
+        holderHeroId: holder.heroId,
+        region: run.region,
+        t0,
+        t1,
+        dwellSeconds,
+        soloShare: soloSeconds / totalSeconds,
+        ourSeconds,
+        attendersAny: attenders.length,
+        attendersNamed: attenders.filter(
+          ([, seconds]) => seconds >= SPACE_RESPONDER_MIN_SECONDS,
+        ).length,
+        viewerSeconds: perHero.get(c.self.heroId) ?? 0,
+        holderDiedWithinShippedGrace: died(SPACE_DEATH_AFTER_RUN_SECONDS),
+        holderDiedWithin15: died(MIRROR_CONVERSION_GRACE_SECONDS),
+        holderDeathsInSpan: holderDeaths.filter((d) =>
+          inWindow(d.timeSeconds, MIRROR_CONVERSION_GRACE_SECONDS),
+        ).length,
+        holderDeathsUnattributed: holderDeaths.filter(
+          (d) =>
+            !d.attributed &&
+            inWindow(d.timeSeconds, MIRROR_CONVERSION_GRACE_SECONDS),
+        ).length,
+        viewerDiedInside: diedInside(c.self.heroId),
+        attenderDiedInside: attenders.some(([heroId]) => diedInside(heroId)),
+        ...(ourCsKnown ? { ourCsElsewhere, ourCsInRegion } : {}),
+      });
+    }
+  }
+  return found.sort((a, b) => a.t0 - b.t0);
+}
+
+/**
+ * Whether the match is complete by the FINDER's rule rather than the probe's.
+ * The shipped finder demands positions AND death data for all ten (45/131 vs
+ * the probe's optimistic 46/131 on the direct detector), and Stage B will ship
+ * on the finder — so Stage A's headline rate uses the strict denominator and
+ * names the loose one beside it.
+ */
+function isCompleteByFinderRule(c: Covered): boolean {
+  const byHero = new Map(c.playback.players.map((p) => [p.heroId, p]));
+  if (c.playback.players.length !== 10) return false;
+  return c.match.players.every(
+    (p) =>
+      byHero.get(p.heroId)?.positions !== undefined &&
+      (p.deathTimes !== undefined || p.deathEvents !== undefined),
+  );
+}
+
+/**
+ * SPEC-0034 §Stage A: the attention must come from ≥2 of our heroes. WHICH
+ * heroes count toward the two is the rule Stage A raises rather than settles,
+ * so every rate below is printed under both readings.
+ */
+const MIRROR_MIN_ATTENDERS = 2;
+
+type AttenderRule = "any-second" | "named";
+
+const attenders = (r: MirrorRun, rule: AttenderRule): number =>
+  rule === "named" ? r.attendersNamed : r.attendersAny;
+
+/** A window nobody converted — the thing the spec is about. */
+const isGifted = (r: MirrorRun, rule: AttenderRule): boolean =>
+  attenders(r, rule) >= MIRROR_MIN_ATTENDERS &&
+  !r.holderDiedWithin15 &&
+  !r.viewerDiedInside;
+
+function reportStageA(covered: Covered[]): void {
+  console.log(
+    "\n==== Stage A (SPEC-0034): the mirror on the REGION model ====",
+  );
+  console.log(
+    `trigger, imported from spaceCreation.ts: holder dwell ≥${SPACE_DWELL_MIN_SECONDS}s in a lane region (post-${LANING_END_SECONDS}s), ` +
+      `holder solo (nearest own teammate ≥${ISOLATION_MIN_DISTANCE}) for ≥${SPACE_SOLO_MIN_SHARE * 100}% of it, ` +
+      `our living seconds in that region ≥${SPACE_ATTENTION_MIN_ENEMY_SECONDS}`,
+  );
+
+  const strict = covered.filter(isCompleteByFinderRule);
+  const all = covered.map((c) => ({ c, runs: findMirrorRuns(c) }));
+  const strictSet = new Set(strict.map((c) => c.matchId));
+  const scored = all.filter((a) => strictSet.has(a.c.matchId));
+  const n = scored.length;
+  console.log(
+    `denominator: ${n} matches complete by the FINDER rule, of ${covered.length} covered (the probe-optimistic rate is quoted beside every headline)`,
+  );
+
+  const runs = scored.flatMap((a) => a.runs);
+  const looseRuns = all.flatMap((a) => a.runs);
+  console.log(
+    `windows before any cut: ${runs.length} (loose ${looseRuns.length})`,
+  );
+
+  // THE HEADLINE, under both readings of «≥2 of ours» — the rule Stage A
+  // raises. A window attended by ONE of our heroes is not a mirror at all, so
+  // the ≥2 clause belongs to the trigger, not to the reporting.
+  console.log(
+    "\nTHE HEADLINE — matches with ≥1 UNCONVERTED mirror window, by OPEN RULE 1:",
+  );
+  for (const rule of ["any-second", "named"] as const) {
+    const label =
+      rule === "named"
+        ? `a hero counts with ≥${SPACE_RESPONDER_MIN_SECONDS}s there`
+        : "a hero counts with any second there";
+    const windows = runs.filter((r) => isGifted(r, rule)).length;
+    const matches = scored.filter((a) =>
+      a.runs.some((r) => isGifted(r, rule)),
+    ).length;
+    const loose = all.filter((a) =>
+      a.runs.some((r) => isGifted(r, rule)),
+    ).length;
+    console.log(
+      `  ${label}: ${matches}/${n} matches (${pct(matches, n)}), ${windows} windows` +
+        `  [loose denominator: ${loose}/${covered.length} (${pct(loose, covered.length)})]`,
+    );
+  }
+  console.log(
+    `  without the ≥${MIRROR_MIN_ATTENDERS}-attender clause at all (an upper bound, not a candidate): ` +
+      `${scored.filter((a) => a.runs.some((r) => !r.holderDiedWithin15 && !r.viewerDiedInside)).length}/${n}`,
+  );
+  console.log(
+    `the REJECTED proximity model's number, for contrast: 16.8% (findMirrorWindows, radius/iso around the holder) — not the mirror's rate, and never to be quoted as one`,
+  );
+
+  // Everything below reads the ANY-SECOND set, which is the superset of both
+  // readings; the named subset is named wherever it differs.
+  const gifted = runs.filter((r) => isGifted(r, "any-second"));
+
+  console.log("\nthe cuts, each counted on its own:");
+  console.log(
+    `  converted (holder died to us ≤${MIRROR_CONVERSION_GRACE_SECONDS}s): ${runs.filter((r) => r.holderDiedWithin15).length}/${runs.length}` +
+      `  — at the shipped ${SPACE_DEATH_AFTER_RUN_SECONDS}s grace it would be ${runs.filter((r) => r.holderDiedWithinShippedGrace).length}`,
+  );
+  console.log(
+    `  interior VIEWER death (the spec's rule): ${runs.filter((r) => r.viewerDiedInside).length}/${runs.length}`,
+  );
+  console.log(
+    `  interior ANY-ATTENDER death (OPEN RULE 2, the wider reading): ${runs.filter((r) => r.attenderDiedInside).length}/${runs.length}` +
+      ` — it would additionally drop ${gifted.filter((r) => r.attenderDiedInside).length} of the ${gifted.length} surviving windows`,
+  );
+  const spanDeaths = runs.reduce((sum, r) => sum + r.holderDeathsInSpan, 0);
+  const unattributed = runs.reduce(
+    (sum, r) => sum + r.holderDeathsUnattributed,
+    0,
+  );
+  console.log(
+    `  OPEN RULE 3 — holder deaths inside the window+grace: ${spanDeaths}, of which UNATTRIBUTED ${unattributed}` +
+      ` (today an unattributed holder death is NOT a conversion; ${unattributed === 0 ? "the corpus has no case, so the rule is moot on this data" : "the rule decides those windows"})`,
+  );
+
+  console.log("\nanatomy of the UNCONVERTED windows (any-second reading):");
+  console.log(`  dwell: ${summarize(gifted.map((r) => r.dwellSeconds))}`);
+  console.log(
+    `  our seconds in the region: ${summarize(gifted.map((r) => r.ourSeconds))}`,
+  );
+  console.log(
+    `  our attenders (any second): ${summarize(gifted.map((r) => r.attendersAny))}`,
+  );
+  console.log(
+    `  viewer's own seconds there: ${summarize(gifted.map((r) => r.viewerSeconds))}`,
+  );
+  const byLane = new Map<LaneRegion, number>();
+  for (const r of gifted) byLane.set(r.region, (byLane.get(r.region) ?? 0) + 1);
+  console.log(
+    `  by lane: ${[...byLane.entries()].map(([lane, count]) => `${lane} ${count}`).join(", ")}`,
+  );
+
+  // The farm-loss proxy ships its INGREDIENTS, not a verdict: the denominator
+  // is one of the rules Stage A raises, and normalising by a guessed baseline
+  // is exactly the fabricated number this wave just spent a commit removing.
+  const withCs = gifted.filter((r) => r.ourCsElsewhere !== undefined);
+  console.log(
+    `\nfarm-loss INGREDIENTS (denominator is OPEN — not normalised here):`,
+  );
+  console.log(
+    `  windows with a complete viewer-team cs stream: ${withCs.length}/${gifted.length}`,
+  );
+  console.log(
+    `  our cs in OTHER regions during the window: ${summarize(withCs.map((r) => r.ourCsElsewhere!))}`,
+  );
+  console.log(
+    `  our cs INSIDE the held region during the window: ${summarize(withCs.map((r) => r.ourCsInRegion!))}`,
+  );
+  console.log(
+    `  window length (s), same rows: ${summarize(withCs.map((r) => r.dwellSeconds))}`,
+  );
+}
+
+/** Per-golden verdicts — the «say which» rule, case by case. */
+function reportStageAGolden(goldenIds: readonly string[]): void {
+  console.log("\n==== Stage A: the golden captures, case by case ====");
+  for (const id of goldenIds) {
+    let c: Covered | undefined;
+    try {
+      c = prepare(
+        mapStratzMatch(
+          JSON.parse(readFileSync(join(GOLDEN_DIR, `${id}.json`), "utf8")),
+        ),
+        mapStratzPlayback(
+          JSON.parse(
+            readFileSync(join(GOLDEN_DIR, `${id}.playback.json`), "utf8"),
+          ),
+        ),
+      );
+    } catch {
+      console.log(`${id}: unreadable fixture`);
+      continue;
+    }
+    if (c === undefined) {
+      console.log(`${id}: viewer stream missing`);
+      continue;
+    }
+    const runs = findMirrorRuns(c);
+    const gifted = runs.filter((r) => isGifted(r, "any-second"));
+    const complete = isCompleteByFinderRule(c)
+      ? ""
+      : "  [finder-rule INCOMPLETE]";
+    console.log(
+      `${id}: ${runs.length} windows, ${gifted.length} unconverted${complete}${id === "8879735392" ? "  ← the WK case" : ""}`,
+    );
+    for (const r of gifted) {
+      console.log(
+        `    ${clock(r.t0)}–${clock(r.t1)}  ${r.region}  ${heroName(r.holderHeroId)} solo=${(r.soloShare * 100).toFixed(0)}%` +
+          `  ourSec=${r.ourSeconds}  attenders=${r.attendersAny}/${r.attendersNamed}  viewerSec=${r.viewerSeconds}` +
+          `  csElsewhere=${r.ourCsElsewhere ?? "unknown"}`,
+      );
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
@@ -1131,18 +1543,7 @@ try {
 
   // ---- Table 6: golden captures ------------------------------------------
   console.log("==== Table 6: golden captures at REF (viewer = founder) ====");
-  const goldenIds = [
-    "8842816425",
-    "8865035960",
-    "8879735392",
-    "8890274107",
-    "8898385147",
-    "8900814909",
-    "8900951296",
-    "8901170402",
-    "8901261840",
-  ];
-  for (const id of goldenIds) {
+  for (const id of GOLDEN_IDS) {
     let c: Covered | undefined;
     try {
       const match = mapStratzMatch(
@@ -1219,6 +1620,9 @@ try {
       );
     }
   }
+
+  reportStageA(covered);
+  reportStageAGolden(GOLDEN_IDS);
 } finally {
   await db.$client.end();
 }
