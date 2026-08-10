@@ -58,7 +58,17 @@ every phase-level shift instead of growing more update blocks below.
   finding is that the parser's value is NOT wider coverage of the vendor's
   streams (playback is complete on the banked corpus — 145 matches,
   1450/1450 players) but the streams the vendor lacks. The lever on the floor
-  is therefore parse coverage and more parser-only detectors.]_ The
+  is therefore parse coverage and more parser-only detectors.]_
+  _[updated 2026-08-10: **wave v2.2 landed SPEC-0034 Stage A, and it reopened
+  the «ship» answer recorded above.** Re-measured on the region model the spec
+  itself mandates, «подарований простір» is **41.8–51.8%** of covered matches,
+  not the 16.8% the deferral note assumed — 2.5–3× — which puts it in the band
+  SPEC-0030's own calibration comments call too common to be a fact. Nothing
+  was loosened: 16.8% was the rejected proximity model's number. So Stage B is
+  **blocked on the founder**, ship-or-tighten plus four rules, and it is the
+  `DECISION ×5` item in `docs/BACKLOG.md`. The same wave closed the
+  fabricated-zero precondition SPEC-0037 §E named; coaching-rate 383/1615
+  (23.7%) unchanged, as an observation must leave it.]_ The
   live options are unchanged: first external contact (friends checkpoint
   with no deploy, or the deploy + closed beta), the rest of the v2 track, or
   the M3 custom-game lab (Phase 5 trigger).

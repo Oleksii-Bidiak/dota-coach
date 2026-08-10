@@ -73,6 +73,12 @@ captures. Findings that shaped the contract:
   two other captures).
 - The mirror («подарований простір» — one enemy holding ≥2 of our team,
   nobody killed) exists in 16.8% of covered matches — measured, deferred.
+  _[SUPERSEDED 2026-08-10 by SPEC-0034 §Probe report — Stage A. This 16.8% is
+  the PROXIMITY model's number, and this spec is the document that rejected
+  that model; re-measured on the region model the mirror is **41.8–51.8%**.
+  Do not quote 16.8% as the mirror's rate anywhere. (The other two 16.8%s in
+  this file — the enemy-seconds sweep and D2's rejected 60/90 combo — are
+  unrelated coincidences and stand.)]_
 
 ## Scope
 
@@ -202,6 +208,8 @@ both absences are facts rather than zeros._
   свою лінію, threshold ≥50% of run seconds).
 - **D4 — mirror: DEFERRED.** «Подарований простір» (16.8% of matches)
   needs its own no-kill honesty work and has no coaching mechanism yet.
+  _[the rate is superseded — 41.8–51.8% on the region model, SPEC-0034
+  Stage A, 2026-08-10.]_
 
 ## Acceptance criteria (testable)
 
@@ -242,7 +250,8 @@ an in-match edge — the data does not exist until the match is over.
 ## Non-goals / future
 
 - The mirror («подарований простір») — rates measured (16.8%), deferred
-  per D4.
+  per D4. _[re-measured 41.8–51.8% on the region model this spec mandates —
+  SPEC-0034 Stage A, 2026-08-10.]_
 - A coaching form of space creation — requires a mechanism (why THIS push
   was wrong/right) that only a fight/objective timeline could give.
 - Tower damage / objective linkage; rune & smoke context.
