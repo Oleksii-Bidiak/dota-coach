@@ -415,14 +415,37 @@ pass.
       a match. Denies (STRATZ does not count them), neutrals, couriers and
       buildings can each move it in either direction, so the code cannot be
       named from totals.
-      **The remaining step, small and specified:** make the dump emit one line
-      per GOLD entry (t, target, value, reason) and join to the vendor's
-      `csEvents` on (recipient, time) for one match. Agreement per reason code
-      names the creep bounty outright. Same replay cost.
-      **Consequence for the queue item below:** «чи несе мапер золото» now
-      leans YES, but must not be promised until the join lands — mapping a
-      reason code chosen on a 5% aggregate mismatch would be the fabricated
-      number this repo keeps catching.
+      **The per-event join RAN 2026-08-11 and FAILED — a real negative, and it
+      repeats a failure this repo has already met once.** `--dump-gold` now
+      prints one row per GOLD entry; the probe matches them against the
+      vendor's 3 174 gold-carrying `csEvents` for the same match. Recipient
+      deliberately blind (the log names heroes `npc_dota_hero_*`, the vendor by
+      id, and this repo has no committed translation — writing one by hand is
+      the table ADR-0015 bans). Results, swept rather than picked:
+      **reason=13 reproduces the vendor's exact amount on 1.9% of events at
+      ±0.5 s, 3.9% at ±1 s, 8.8% at ±2 s** — with 918–1 855 payouts landing
+      inside those windows, which is chance.
+      **A clock offset does not rescue it.** SPEC-0037 §E measured that the two
+      sources do not share a zero, so the offset was SWEPT over ±150 s: the
+      landscape is **flat** — best 4.3% at +113 s against 4.1% at +92 s and
+      4.0% at +150 s. A real offset produces a spike, not a plateau.
+      **What this is, precisely:** gold is on the wire per event, and a payout
+      still cannot be attributed to a specific creep kill by clock and amount.
+      That is the SAME wall §F hit, and §F's answer is the one left here too —
+      align by **ORDER per hero**, not by clock. That needs the recipient
+      resolved, which the parser can already do off the replay's own entity
+      classes (`heroIDByName`, `creeps.go:422`) and which the dump does not yet
+      emit. Cheap in code, one more replay in cost.
+      **An earlier instrument was thrown away rather than trusted**, and it is
+      worth recording: the first attempt DERIVED the hero pairing by clock
+      coincidence and mapped nearly every hero onto `drow_ranger`, because
+      unnormalised «hits» reward whichever name has the most payouts. It was
+      producing an answer, and the answer was noise.
+      **Consequence for the queue item below, now decided rather than leaning:**
+      `mapReplayDerived` maps creep COUNTS with `gold` OMITTED. The
+      `alliedFarm` lower-bound machinery already handles that shape, and
+      carrying a gold number this join cannot justify would be the fabricated
+      number the wave before last spent a commit removing.
       _(The original entry, kept because it is the reasoning that earned the
       measurement:)_
       **Raised by the founder 2026-08-10, and the repo already half knew.** His

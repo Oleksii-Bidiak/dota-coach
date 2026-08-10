@@ -4,6 +4,7 @@
 //	      [--creeps-out creeps.jsonl] [--deaths-out deaths.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
+//	replay-parser <file> --dump-gold                     # one line per GOLD entry
 //
 // Emits one JSON line per alive hero per second of match clock,
 // {timeSeconds, heroId, x, y}, normalized to the STRATZ playback grid, and —
@@ -28,7 +29,7 @@ import (
 
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, dumpUnits string
-	var dump, dumpClock, dumpCombatLog bool
+	var dump, dumpClock, dumpCombatLog, dumpGold bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
 	args := os.Args[1:]
@@ -42,6 +43,9 @@ func main() {
 		case a == "--dump-combatlog":
 			dump = true
 			dumpCombatLog = true
+		case a == "--dump-gold":
+			dump = true
+			dumpGold = true
 		case strings.HasPrefix(a, "--dump-units"):
 			dump = true
 			// `--dump-units` alone censuses every non-hero unit class;
@@ -96,7 +100,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, dumpUnits, dump, dumpClock, dumpCombatLog); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, dumpUnits, dump, dumpClock, dumpCombatLog, dumpGold); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -139,7 +143,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, dumpUnits string, dump, dumpClock, dumpCombatLog bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, dumpUnits string, dump, dumpClock, dumpCombatLog, dumpGold bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -153,6 +157,9 @@ func run(path, out, creepsOut, deathsOut, itemsOut, dumpUnits string, dump, dump
 			focus = ""
 		}
 		return parse.DumpUnits(reader, os.Stdout, focus)
+	}
+	if dumpGold {
+		return parse.DumpGold(reader, os.Stdout)
 	}
 	if dumpCombatLog {
 		return parse.DumpCombatLog(reader, os.Stdout, 8)

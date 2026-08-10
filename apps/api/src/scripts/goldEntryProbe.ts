@@ -157,9 +157,145 @@ try {
       console.log(
         `## the vendor's own csEvents for the same match (the referee)\n` +
           `  events: ${events} (${withoutGold} carry no gold)\n` +
-          `  summed gold: ${goldSum}\n` +
-          `  → the reason code whose entry COUNT and SUM land here is the creep bounty.`,
+          `  summed gold: ${goldSum}`,
       );
+
+      // THE PER-EVENT JOIN. Totals could only ever say «suggestive» — 13+14
+      // landed 1.2% off the count and 5.2% off the sum, and denies, neutrals,
+      // couriers and buildings each move that either way. So the reason code
+      // is named by matching individual payouts to individual creep kills, or
+      // it is not named at all.
+      const goldDump = spawnSync(
+        `go run ./cmd/replay-parser "${dest}" --dump-gold`,
+        {
+          cwd: join(
+            dirname(fileURLToPath(import.meta.url)),
+            "../../../../services/replay-parser",
+          ),
+          encoding: "utf8",
+          maxBuffer: 256 << 20,
+          shell: true,
+        },
+      );
+      if (goldDump.error !== undefined) throw goldDump.error;
+      const payouts: {
+        t: number;
+        hero: string;
+        value: number;
+        reason: number;
+      }[] = [];
+      for (const line of goldDump.stdout.split("\n")) {
+        if (line === "" || line.startsWith("#")) continue;
+        const [t, hero, value, reason] = line.split("\t");
+        if (reason === undefined) continue;
+        payouts.push({
+          t: Number(t),
+          hero: hero!,
+          value: Number(value),
+          reason: Number(reason),
+        });
+      }
+
+      const logHeroes = [...new Set(payouts.map((p) => p.hero))];
+      console.log(
+        `\n## GOLD recipients in the log (${logHeroes.length}): ${logHeroes.slice(0, 12).join(", ")}`,
+      );
+
+      // The recipient is deliberately NOT part of the key, and that is the
+      // point rather than a shortcut.
+      //
+      // The log names heroes by Valve's unit key (`npc_dota_hero_*`) while the
+      // vendor names them by id, and this repo has no committed translation —
+      // writing one by hand is exactly the unverified table ADR-0015 bans. An
+      // earlier attempt here DERIVED the pairing by clock coincidence and it
+      // failed honestly: every hero mapped onto whichever name had the most
+      // payouts, because unnormalised "hits" reward volume, not agreement.
+      //
+      // So the question is asked without identity: for each vendor csEvent,
+      // does SOME payout of reason R exist within the tolerance carrying the
+      // SAME amount? Identification does not need the recipient — if one
+      // reason code reproduces the vendor's per-event gold at near-100%, that
+      // code is the creep bounty, and the recipient can be resolved later by
+      // the parser's own `heroIDByName` (creeps.go), which reads the pairing
+      // off the replay's entity classes instead of guessing it.
+      const vendorEvents = playback.players.flatMap((p) =>
+        (p.csEvents ?? [])
+          .filter((e) => e.gold !== undefined)
+          .map((e) => ({ t: e.timeSeconds, gold: e.gold! })),
+      );
+      const byReason = new Map<number, typeof payouts>();
+      for (const payout of payouts) {
+        const bucket = byReason.get(payout.reason) ?? [];
+        bucket.push(payout);
+        byReason.set(payout.reason, bucket);
+      }
+
+      // Tolerance is swept rather than picked, so «±1 s» cannot be a number
+      // chosen after seeing which one flattered the answer (the §F precedent:
+      // its time ceiling was moved 5 s → 1 s and the result was printed both
+      // ways).
+      // FIRST the clock, then the join. SPEC-0037 §E measured that the two
+      // sources do not share a zero — STRATZ's first sample is at −89 s (the
+      // pre-horn strategy window) while ours starts at the horn — and §F gave
+      // up on clock-keyed joining for exactly this reason, aligning by ORDER
+      // instead. So a failed (time, value) join proves nothing until the
+      // offset has been looked for. Swept, not assumed.
+      const bounty = byReason.get(13) ?? [];
+      const offsets: { offset: number; exact: number }[] = [];
+      for (let offset = -150; offset <= 150; offset += 1) {
+        let exact = 0;
+        for (const event of vendorEvents) {
+          const target = event.t + offset;
+          if (
+            bounty.some(
+              (p) => Math.abs(p.t - target) <= 0.5 && p.value === event.gold,
+            )
+          ) {
+            exact += 1;
+          }
+        }
+        offsets.push({ offset, exact });
+      }
+      const bestOffsets = [...offsets]
+        .sort((a, b) => b.exact - a.exact)
+        .slice(0, 3);
+      console.log(
+        `\n## clock offset sweep (reason=13, ±0.5 s, exact amount), best three:\n` +
+          bestOffsets
+            .map(
+              (o) =>
+                `  offset ${o.offset >= 0 ? "+" : ""}${o.offset}s: ${o.exact}/${vendorEvents.length} (${((o.exact / vendorEvents.length) * 100).toFixed(1)}%)`,
+            )
+            .join("\n"),
+      );
+
+      console.log(
+        `\n## per-event join, recipient-blind: does reason R reproduce the vendor's gold?`,
+      );
+      for (const tolerance of [0.5, 1, 2]) {
+        const rows = [...byReason.entries()]
+          .map(([reason, bucket]) => {
+            let sameAmount = 0;
+            let anyAmount = 0;
+            for (const event of vendorEvents) {
+              const near = bucket.filter(
+                (p) => Math.abs(p.t - event.t) <= tolerance,
+              );
+              if (near.length === 0) continue;
+              anyAmount += 1;
+              if (near.some((p) => p.value === event.gold)) sameAmount += 1;
+            }
+            return { reason, sameAmount, anyAmount };
+          })
+          .filter((r) => r.anyAmount > 0)
+          .sort((a, b) => b.sameAmount - a.sameAmount)
+          .slice(0, 4)
+          .map(
+            (r) =>
+              `reason=${r.reason} ${r.sameAmount}/${vendorEvents.length} exact (${((r.sameAmount / vendorEvents.length) * 100).toFixed(1)}%, ${r.anyAmount} in window)`,
+          );
+        console.log(`  ±${tolerance}s: ${rows.join("; ")}`);
+      }
     }
   } finally {
     // The disk budget guards the corpus, not this probe — clean up regardless.

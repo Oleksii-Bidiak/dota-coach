@@ -278,3 +278,35 @@ func dumpPurchase(
 		name(m.GetInflictorName()), name(m.GetDamageSourceName()),
 	)
 }
+
+// DumpGold prints ONE LINE per `DOTA_COMBATLOG_GOLD` entry, machine-readable,
+// so a caller can join them against the vendor's own per-event gold.
+//
+// The census in DumpCombatLog answered the first half — gold IS on the wire,
+// and `reason=13` carries lane-creep-shaped values. It could not answer the
+// second half, and said so: our `13+14` totals sit 1.2% off the vendor's event
+// COUNT and 5.2% off its SUM for the same match, which is suggestive and not
+// an identification. Denies, neutrals, couriers and buildings each move that
+// either way. Only a per-event join names the code.
+//
+// Deliberately not a census and not a sample: the whole point is that the
+// caller does the matching, so this prints raw rows and nothing else.
+func DumpGold(r io.Reader, w io.Writer) error {
+	parser, err := manta.NewStreamParser(r)
+	if err != nil {
+		return fmt.Errorf("manta: %w", err)
+	}
+	name := func(index uint32) string { return combatLogName(parser, index) }
+	fmt.Fprintln(w, "# t\ttarget\tvalue\treason\tisTargetHero")
+	parser.Callbacks.OnCMsgDOTACombatLogEntry(
+		func(m *dota.CMsgDOTACombatLogEntry) error {
+			if m.GetType() != dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_GOLD {
+				return nil
+			}
+			fmt.Fprintf(w, "%.3f\t%s\t%d\t%d\t%t\n",
+				m.GetTimestamp(), name(m.GetTargetName()), m.GetValue(),
+				m.GetGoldReason(), m.GetIsTargetHero())
+			return nil
+		})
+	return parser.Start()
+}
