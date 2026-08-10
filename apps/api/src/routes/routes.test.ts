@@ -326,6 +326,26 @@ describe("POST /api/reports", () => {
     ]);
   });
 
+  it("answers a C3 claim from the measured count, not the insight list", async () => {
+    // The founder call of 2026-08-10 closing AC4: the block states the number
+    // rather than pointing at the insight that carries it. This fixture has no
+    // playback, so the honest answer is that nothing was judged — the same
+    // branch the count comes from, one step over, and the case that proves the
+    // count is read from `measuredFacts` rather than from the capped list.
+    const { app } = makeApp();
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Проблема була не в ґанках.",
+    });
+    expect(response.statusCode).toBe(200);
+    const claim = response.json().report.storyEngagement.claims[0];
+    expect(claim.tag).toBe("C3");
+    expect(claim.count).toBeUndefined();
+    expect(claim.note).toBe("not-covered");
+    expect(claim.text).toContain("playback");
+  });
+
   it("leaves an unmarked story with no engagement block at all", async () => {
     // The zero-loss guarantee: a story the classifier cannot read degrades to
     // exactly today's behaviour — acknowledgment, and nothing invented.

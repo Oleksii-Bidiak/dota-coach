@@ -152,14 +152,16 @@ _[implemented as, and each of these is a gap rather than a decision:_
   not fit», and saying «таких не було» would be a false, specific zero. The
   claim is DROPPED instead (silence beats guessing), and the zero returns when
   the pre-cap fact is threaded to this seam;_
-- _C3's arm points at the rotation-death insight when it fired, and the
-  display call did NOT make that literal: `renderStoryEngagement` renders no
-  text for a claim carrying an `insightId`, deliberately, so one number never
-  appears twice in one report and cannot come to disagree with itself. **So
-  AC4 as worded («restates the rotation-death count») is not reachable without
-  changing that rule, and this is a founder call rather than a doc edit:**
-  either the block repeats the number and accepts two copies, or AC4 is
-  reworded to «points at the insight that carries it». Queued;_
+- _**AC4 CLOSED 2026-08-10 by founder decision: the block STATES the count.**
+  The alternative was to point at the insight and say nothing, which is what
+  shipped first; he chose repetition. Two copies of one number are accepted
+  because both read the same computed `ctx.rotationDeaths` array and therefore
+  cannot drift — unlike a restatement that re-derives._
+  _This forced the honest fix underneath it: the count comes from a new
+  `Report.measuredFacts`, published by the analyzer and independent of the
+  display cap. Reading it off `insights` — which is trimmed to seven, minors
+  first — is what once made the block report a zero that was false. So the
+  measured zero the spec named IS shipped, and it is a real zero;_
 - _the block carries NO per-claim quote. The spec asks for the claim quoted
   verbatim; SPEC-0018's acknowledgment already quotes the whole story above
   it, so nothing is lost while a story carries one claim — with two, the
@@ -183,7 +185,7 @@ _[implemented as, and each of these is a gap rather than a decision:_
       carries C4 with the space-creation run numbers already in the report —
       and no verdict word (the banned list asserted the way fair-play wording
       tests assert).
-- [ ] Given case 8890274107 («не в ґанках»), when served, then the C3 line
+- [x] Given case 8890274107 («не в ґанках»), when served, then the C3 line
       restates the rotation-death count from THIS match, and the C7 sentence
       covers «сильніші противники і драфт».
 - [ ] Given case 8900814909 (buyback claim), when served, then the block

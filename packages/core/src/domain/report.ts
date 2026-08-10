@@ -183,4 +183,17 @@ export interface Report {
    * costs nothing.
    */
   storyEngagement?: StoryEngagement;
+  /**
+   * Facts the analyzer measured, independent of which insights survived the
+   * display cap (SPEC-0032).
+   *
+   * `insights` is a DISPLAY list — trimmed to seven, minors cut first — so a
+   * consumer that needs «what was measured» must not read it from there. That
+   * mistake is on record: the story block once told a player «rotation deaths:
+   * none» about a match where the detector had found some and lost its slot.
+   *
+   * Absent per field means NOT measured (no tier-3 data for it), which is a
+   * different fact from a measured zero and stays different here.
+   */
+  measuredFacts?: { rotationDeaths?: number };
 }

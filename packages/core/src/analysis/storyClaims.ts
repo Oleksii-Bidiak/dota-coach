@@ -114,6 +114,13 @@ export interface EngagedClaim {
    */
   insightId?: string;
   /**
+   * The measured number this claim answers — cap-independent, so a zero here
+   * is a real zero. Restating it beside the insight that also carries it is
+   * the founder call of 2026-08-10 (AC4): two copies of one number are
+   * accepted because both read the same computed array and cannot drift.
+   */
+  count?: number;
+  /**
    * The line a reader sees, filled at DISPLAY by `renderStoryEngagement`.
    * Absent on the stored structure for the SPEC-0031 reason: prose is
    * re-rendered per locale rather than frozen.
@@ -149,16 +156,18 @@ export interface SelectClaimEvidenceInput {
   tags: readonly ClaimTag[];
   insights: readonly CoachInsight[];
   /**
-   * Whether this match has captured playback.
+   * The analyzer's cap-independent counts (`Report.measuredFacts`).
    *
-   * _[implemented as: the spec says `selectClaimEvidence(tags, report)` and
-   * ALSO requires «0» and «не виміряно» to be distinguishable. The served
-   * `Report` carries no coverage field — coverage lives in a note INSIGHT —
-   * so the seam cannot tell them apart from the report alone. Rather than
-   * collapse the distinction the spec calls load-bearing, the caller passes
-   * the fact it already has (`reportService` knows whether playback loaded).]_
+   * NOT read off `insights`, and that is the whole point: the insight list is
+   * trimmed to seven with minors cut first, so it answers «did this survive
+   * the cut» rather than «what did we measure». Reading it from there is what
+   * once made this block report a zero that was false.
+   *
+   * A field absent here means the mechanism did not run (no tier-3 data); a
+   * zero means it ran and found none. Both are sayable, and they say different
+   * things.
    */
-  playbackCovered: boolean;
+  measuredFacts?: { rotationDeaths?: number };
 }
 
 /**
@@ -172,42 +181,34 @@ export function selectClaimEvidence(
   const claims: EngagedClaim[] = [];
   for (const tag of input.tags) {
     if (claims.length >= MAX_ENGAGED_CLAIMS) break;
-    // A claim the seam cannot speak to honestly is dropped, not filled with a
-    // hedge — and the cap counts what is SAID, so a dropped one leaves room.
-    const claim = engage(tag, input);
-    if (claim !== undefined) claims.push(claim);
+    claims.push(engage(tag, input));
   }
   return { claims };
 }
 
-function engage(
-  tag: ClaimTag,
-  input: SelectClaimEvidenceInput,
-): EngagedClaim | undefined {
+function engage(tag: ClaimTag, input: SelectClaimEvidenceInput): EngagedClaim {
   // Wave E1 serves C3 and C7. Every other class is TAGGED from day one and
   // renders as an honest gap until its own wave — C2 and C5 permanently so,
   // until a mechanism spec exists for them at all.
   if (tag !== "C3") return { tag, note: "not-measured" };
-  const rotationDeath = input.insights.find(
-    (insight) => insight.id === ROTATION_DEATH_INSIGHT_ID,
+
+  const count = input.measuredFacts?.rotationDeaths;
+  // The mechanism never ran on this match — no playback, nothing judged.
+  if (count === undefined) return { tag, note: "not-covered" };
+
+  // It ran, so the COUNT is stated, zero included (founder decision
+  // 2026-08-10, closing AC4). The number is repeated here even when the
+  // insight also carries it, and the duplication is safe for a specific
+  // reason rather than by hope: both come from the same `ctx.rotationDeaths`
+  // array, so they cannot drift apart — unlike a restatement that re-derives.
+  const insight = input.insights.find(
+    (i) => i.id === ROTATION_DEATH_INSIGHT_ID,
   );
-  if (rotationDeath !== undefined) {
-    return { tag, insightId: rotationDeath.id };
-  }
-  // No playback ⇒ nothing was judged, and that we DO know.
-  if (!input.playbackCovered) return { tag, note: "not-covered" };
-  // Playback exists and the insight is not in the report — and at this seam
-  // those are two different worlds we cannot tell apart: the detector may have
-  // found nothing, or it may have fired and been TRIMMED, because
-  // `report.insights` is already capped at MAX_INSIGHTS and a single rotation
-  // death is a `minor`, which `selectInsights` cuts first.
-  //
-  // Saying «таких не було» here would be a false, specific zero — the failure
-  // `analysis-quality.md` calls worse than silence, and the one this whole
-  // module exists to avoid. So the claim is DROPPED: silence beats guessing.
-  // The measured zero the spec asks for returns when the pre-cap fact is
-  // threaded to this seam, which is a change to what `composeReport` returns.
-  return undefined;
+  return {
+    tag,
+    count,
+    ...(insight === undefined ? {} : { insightId: insight.id }),
+  };
 }
 
 /**
@@ -215,9 +216,9 @@ function engage(
  * the ONLY place the block becomes prose — so a locale switch re-renders it
  * (SPEC-0031) instead of replaying whatever language it was generated in.
  *
- * `insightId` claims render nothing of their own on purpose: the numbers are
- * already in that insight, and restating them here would be a second copy of
- * a number, which is how two lines in one report come to disagree.
+ * A claim carrying a `count` states the number, zero included: that is the
+ * founder call closing AC4, taken over the alternative of pointing at the
+ * insight and saying nothing.
  */
 export function renderStoryEngagement(
   engagement: StoryEngagement,
@@ -226,15 +227,15 @@ export function renderStoryEngagement(
   const copy = storyMessages[locale];
   return {
     heading: copy.engagementHeading(),
-    claims: engagement.claims.map((claim) => {
-      const text =
-        claim.insightId !== undefined
-          ? undefined
+    claims: engagement.claims.map((claim) => ({
+      ...claim,
+      text:
+        claim.count !== undefined
+          ? copy.rotationDeathCount(claim.count)
           : claim.note === "not-covered"
             ? copy.notCovered()
-            : copy.notMeasured();
-      return { ...claim, ...(text === undefined ? {} : { text }) };
-    }),
+            : copy.notMeasured(),
+    })),
   };
 }
 
@@ -243,10 +244,11 @@ export function stripStoryEngagementText(
   engagement: StoryEngagement,
 ): StoryEngagement {
   return {
-    claims: engagement.claims.map(({ tag, insightId, note }) => ({
+    claims: engagement.claims.map(({ tag, insightId, note, count }) => ({
       tag,
       ...(insightId === undefined ? {} : { insightId }),
       ...(note === undefined ? {} : { note }),
+      ...(count === undefined ? {} : { count }),
     })),
   };
 }

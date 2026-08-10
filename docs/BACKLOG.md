@@ -850,22 +850,22 @@ startable only once the answers are recorded in SPEC-0034 as
       (pinned both ways). **The label debt too**: `expect.claimTags` now lives in all 12
       story-carrying case files and `eval/claimTags.test.ts` reads them, which
       is what AC1 asked for; the core test dropped its duplicate table.
-      **A DECISION for the founder, found by `docs-sync-reviewer` rather than
-      by me:** AC4 says the C3 line «restates the rotation-death count from THIS
-      match», and the display deliberately does NOT — a claim carrying an
-      `insightId` renders no text of its own, so one number never appears twice
-      in a report and cannot come to disagree with itself. I predicted in the
-      previous commit that the display call would make it literal; it landed
-      and did the opposite, by design. Two honest options and no third: the
-      block repeats the number and accepts two copies, or AC4 is reworded to
-      «points at the insight that carries it». **Recommendation: reword** — the
-      duplicated-number failure is one this repo has already paid for.
+      **AC4 ANSWERED 2026-08-10 by the founder: the block STATES the count**,
+      not a pointer to the insight that carries it. Two copies of one number,
+      accepted knowingly — and safe for a stated reason rather than a hope:
+      both read the same computed array, so they cannot drift apart.
+      **It forced the better fix underneath.** The count now comes from a new
+      `Report.measuredFacts`, which the analyzer publishes independently of the
+      7-insight display cap. Reading it off `insights` is what made the block
+      capable of a false zero in the first place, so the measured zero the spec
+      asked for is now shipped AND real. Pinned three ways: count with the
+      insight present, count with the insight trimmed away, and a measured zero.
       **The block also carries NO per-claim quote**, and the spec asks for one.
       SPEC-0018's acknowledgment quotes the whole story right above it, so
       nothing is lost while a story carries ONE claim; with two, a reader
       cannot tell which sentence each line answers. The unused `claimQuote`
       template was deleted rather than left looking like the gap was covered.
-      **One debt remains**: C3's arm references the rotation-death
+      **The last debt is paid**: C3's arm references the rotation-death
       insight rather than restating its count, which becomes literal with the
       display call. Details as `_[implemented as]_` in SPEC-0032.
       **One marker-table fact worth keeping:** several markers are longer than

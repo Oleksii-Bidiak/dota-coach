@@ -208,10 +208,10 @@ export async function generateReport(
       : selectClaimEvidence({
           tags: claimTags,
           insights: report.insights,
-          // The one fact the report itself cannot state — coverage lives in a
-          // note insight, not in a field — and the spec needs «0» and
-          // «не виміряно» to stay different sentences.
-          playbackCovered: playback !== undefined,
+          // Cap-independent counts from the analyzer, NOT the display list:
+          // `report.insights` is trimmed to seven and would answer «did this
+          // survive» instead of «what did we measure».
+          measuredFacts: report.measuredFacts ?? {},
         });
   // Rendered for THIS request; `structureReport` strips the text again before
   // the row is stored, so the stored shape stays locale-free.

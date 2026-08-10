@@ -271,6 +271,17 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     narrativeSource: "template",
     insights,
     focus,
+    // Cap-independent facts (SPEC-0032). `insights` is a DISPLAY list — it is
+    // trimmed to MAX_INSIGHTS and a `minor` is cut first — so reading a count
+    // off it answers «did this survive the cut», not «what did we measure».
+    // The story block needs the second question, and asking the first is how
+    // it came to render a zero that was not true.
+    //
+    // Story-independent by construction, so the analyzer still never sees the
+    // story: this is a fact about the match, published for whoever needs it.
+    ...(ctx.rotationDeaths === undefined
+      ? {}
+      : { measuredFacts: { rotationDeaths: ctx.rotationDeaths.length } }),
   };
 }
 

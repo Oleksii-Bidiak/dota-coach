@@ -29,6 +29,8 @@ export interface StoryMessages {
   notMeasured: () => string;
   /** A mechanism exists; this match lacks the data it needs. */
   notCovered: () => string;
+  /** The measured count, zero included — the founder call closing AC4. */
+  rotationDeathCount: (count: number) => string;
 }
 
 const en: StoryMessages = {
@@ -37,6 +39,7 @@ const en: StoryMessages = {
     "This match report does not measure that — no source in it speaks to the claim.",
   notCovered: () =>
     "This match has no captured playback, so nothing was judged here.",
+  rotationDeathCount: (count) => `Rotation deaths in this match: ${count}.`,
 };
 
 const uk: StoryMessages = {
@@ -45,6 +48,7 @@ const uk: StoryMessages = {
     "Цей звіт такого не міряє — жодне його джерело не говорить про це твердження.",
   notCovered: () =>
     "Для цього матчу немає захопленого playback, тож тут нічого не судили.",
+  rotationDeathCount: (count) => `Ротаційних смертей у цій грі: ${count}.`,
 };
 
 export const storyMessages: Record<Locale, StoryMessages> = { en, uk };

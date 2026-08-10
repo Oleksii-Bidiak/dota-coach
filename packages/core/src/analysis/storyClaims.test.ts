@@ -52,50 +52,52 @@ describe("selectClaimEvidence", () => {
   const insight = (id: string): CoachInsight =>
     ({ id, kind: "observation", severity: "minor" }) as CoachInsight;
 
-  it("points C3 at the rotation-death insight when it fired", () => {
+  it("states the measured count, and links the insight when it survived", () => {
     expect(
       selectClaimEvidence({
         tags: ["C3"],
         insights: [insight("macro.rotation-death")],
-        playbackCovered: true,
-      }),
-    ).toEqual({
-      claims: [{ tag: "C3", insightId: "macro.rotation-death" }],
-    });
+        measuredFacts: { rotationDeaths: 3 },
+      }).claims,
+    ).toEqual([
+      { tag: "C3", count: 3, insightId: "macro.rotation-death" },
+    ]);
   });
 
-  it("never claims a zero it cannot tell from a trimmed insight", () => {
-    // The bug code-reviewer caught: `report.insights` is ALREADY capped at 7,
-    // and a single rotation death is a `minor` — the first thing trimmed. So
-    // «playback covered, no insight» is two worlds (found nothing / found
-    // something that did not fit) and saying «таких не було» would be a false,
-    // specific zero. The claim is dropped instead: silence beats guessing.
+  it("states a measured ZERO, because the count does not come from the cap", () => {
+    // This is the case that was wrong before: the count is read from
+    // , not from the display-capped insight list, so «0» here
+    // means the detector ran and found none — never «it fired and was
+    // trimmed».
     expect(
       selectClaimEvidence({
         tags: ["C3"],
         insights: [],
-        playbackCovered: true,
+        measuredFacts: { rotationDeaths: 0 },
       }).claims,
-    ).toEqual([]);
-    // No playback IS knowable, and still said.
+    ).toEqual([{ tag: "C3", count: 0 }]);
+  });
+
+  it("states the count even when the insight lost its slot to the cap", () => {
+    // The regression the review caught: three rotation deaths measured, the
+    // insight trimmed away, and the block must still say three.
     expect(
       selectClaimEvidence({
         tags: ["C3"],
         insights: [],
-        playbackCovered: false,
+        measuredFacts: { rotationDeaths: 3 },
+      }).claims,
+    ).toEqual([{ tag: "C3", count: 3 }]);
+  });
+
+  it("says «not covered» when the mechanism never ran", () => {
+    expect(
+      selectClaimEvidence({
+        tags: ["C3"],
+        insights: [],
+        measuredFacts: {},
       }).claims[0],
     ).toEqual({ tag: "C3", note: "not-covered" });
-  });
-
-  it("lets a dropped claim leave room for the next one under the cap", () => {
-    // The cap counts what is SAID. A C3 that cannot be spoken to must not
-    // silently consume one of the two slots.
-    const engagement = selectClaimEvidence({
-      tags: ["C3", "C7"],
-      insights: [],
-      playbackCovered: true,
-    });
-    expect(engagement.claims.map((c) => c.tag)).toEqual(["C7"]);
   });
 
   it("says «not measured» for every class this wave does not serve", () => {
@@ -104,7 +106,7 @@ describe("selectClaimEvidence", () => {
         selectClaimEvidence({
           tags: [tag],
           insights: [],
-          playbackCovered: true,
+          measuredFacts: { rotationDeaths: 0 },
         }).claims[0],
       ).toEqual({ tag, note: "not-measured" });
     }
@@ -114,11 +116,9 @@ describe("selectClaimEvidence", () => {
     const engagement = selectClaimEvidence({
       tags: ["C1", "C3", "C7"],
       insights: [],
-      playbackCovered: true,
+      measuredFacts: { rotationDeaths: 0 },
     });
-    // C3 is DROPPED here (playback covered, no insight — unknowable), so the
-    // second slot goes to C7. The cap counts what is said, not what was tagged.
-    expect(engagement.claims.map((c) => c.tag)).toEqual(["C1", "C7"]);
+    expect(engagement.claims.map((c) => c.tag)).toEqual(["C1", "C3"]);
   });
 });
 
@@ -136,7 +136,7 @@ describe("the stored round-trip", () => {
       selectClaimEvidence({
         tags: ["C7"],
         insights: [],
-        playbackCovered: true,
+        measuredFacts: { rotationDeaths: 0 },
       }),
       "uk",
     ),
