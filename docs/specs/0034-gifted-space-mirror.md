@@ -4,10 +4,13 @@
   question below was answered **«ship»** at approval, so Stage B is
   unconditional. Unblocks v2.2 and v2.3. (Authored 2026-08-03.)
   **Stage A COMPLETE 2026-08-10** (wave v2.2, probe report at the end).
-  **Stage B UNBLOCKED at the 2026-08-10 sitting with a TIGHTENED trigger** —
-  the rate came back 2.5–3× the deferral note's, the founder chose to tighten
-  rather than ship or park, and the chosen rung fires on **24.1%** of covered
-  matches. All five queued decisions are answered inline in §Stage B.
+  **Stage B SHIPPED 2026-08-10 with a TIGHTENED trigger** — Stage A's rate came
+  back 2.5–3× the deferral note's, the founder chose to tighten rather than ship
+  or park, and the chosen rung fires on **34 of 141 matches (24.1%)**. All five
+  queued decisions are answered inline in §Stage B. **The spec is COMPLETE.**
+  Reach is smaller than rate and both are printed: the finding is trimmed by the
+  7-insight cap on 8 reports, so it reaches the reader on 26 of 145 covered
+  (17.9%).
 - **Owner:** founder
 - **Related:** SPEC-0030 (the direct detector this mirrors; §D4 recorded the
   deferral), SPEC-0029 (regions), SPEC-0021 (honesty rules inherited),
@@ -173,17 +176,17 @@ the right play was, only that numbers went one way and nothing came back.
       named as open: `MIRROR_CONVERSION_GRACE_SECONDS` (15, this spec's own
       number, measured beside the shipped 5) and `MIRROR_MIN_ATTENDERS` (2,
       this spec's own number).]_
-- [ ] (Stage B) Given a covered match with an unconverted mirror window, when
+- [x] (Stage B) Given a covered match with an unconverted mirror window, when
       the report is composed, then `macro.gifted-space` appears as
       observation/minor with both timestamps and all three numbers, in both
       locales, and the narrator prompt does not contain it.
-- [ ] (Stage B) Given the window's holder died to our side inside/≤15 s after
+- [x] (Stage B) Given the window's holder died to our side inside/≤15 s after
       it, then the detector is silent — pinned by fixture both ways.
-- [ ] (Stage B) Given an uncovered match, then silence + the data-coverage
+- [x] (Stage B) Given an uncovered match, then silence + the data-coverage
       note — pinned.
-- [ ] `pnpm report:candidates` gains a `gifted` column; coaching-rate
+- [x] `pnpm report:candidates` gains a `gifted` column; coaching-rate
       unchanged (stated in the Done entry with the printed pair).
-- [ ] Fair-play wording sweep covers the new templates (no intent verbs).
+- [x] Fair-play wording sweep covers the new templates (no intent verbs).
 
 ## Fair-play check
 

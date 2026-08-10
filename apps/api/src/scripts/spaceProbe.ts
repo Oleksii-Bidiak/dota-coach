@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import {
   findDeadMapDeaths,
   findRotationDeaths,
+  findGiftedSpaceWindows,
   formatMatchClock,
   heroName,
   isLaneRegion,
@@ -1048,6 +1049,31 @@ function reportStageA(covered: Covered[]): void {
   }
   console.log(
     `  for scale, the strength this mirrors (macro.space-creation) fires on 32.4% of covered reports`,
+  );
+
+  // The ladder above is the DECISION instrument and it predates the shipped
+  // finder. Once the trigger froze, the two must not drift — the travel-boots
+  // probe's rule, applied here: import what shipped instead of re-deriving it,
+  // so «what the probe measured» and «what the product prints» cannot disagree.
+  const shipped = (c: Covered): boolean =>
+    findGiftedSpaceWindows({
+      playback: c.playback,
+      viewer: { steamAccountId: account },
+      playerDeaths: c.match.players.map((p) => {
+        const deaths =
+          p.deathEvents ??
+          p.deathTimes?.map((timeSeconds) => ({ timeSeconds }));
+        return {
+          heroId: p.heroId,
+          ...(deaths === undefined ? {} : { deaths }),
+        };
+      }),
+    }).length > 0;
+  const shippedStrict = scored.filter((a) => shipped(a.c)).length;
+  const shippedLoose = all.filter((a) => shipped(a.c)).length;
+  console.log(
+    `  CROSS-CHECK, the SHIPPED finder on the same rows: ${shippedStrict}/${n} strict, ${shippedLoose}/${covered.length} loose` +
+      ` — rung 3b and this line must agree on the strict denominator`,
   );
 
   console.log("\nanatomy of the UNCONVERTED windows (any-second reading):");

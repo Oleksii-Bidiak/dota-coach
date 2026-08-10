@@ -3,6 +3,7 @@ import { parseArgs } from "node:util";
 import {
   bracketPairUp,
   buildDeathFreezeFrames,
+  findGiftedSpaceWindows,
   heroName,
   type HeroBenchmark,
   type MatchPlayback,
@@ -85,6 +86,10 @@ interface CandidateRow {
   rotDeath: boolean;
   /** SPEC-0030: the positional strength — counted OUTSIDE the coaching-rate. */
   space: boolean;
+  /** SPEC-0034 Stage B: the mirror — an observation, also outside the rate. */
+  gifted: boolean;
+  /** The mirror FIRED, whether or not the 7-insight cap let it through. */
+  giftedFired: boolean;
   /** SPEC-0039: the first detector on our own parse. */
   duel: boolean;
   nonHeroDeath: boolean;
@@ -117,6 +122,7 @@ function describeReport(
   | "hasPlayback"
   | "hasParse"
   | "hasFrames"
+  | "giftedFired"
 > {
   const laning = report.insights.find((i) => i.id === "laning.deaths");
   const deaths = report.insights.find((i) => i.id === "macro.deaths");
@@ -137,6 +143,7 @@ function describeReport(
     deadMap: has("macro.dead-map-death"),
     rotDeath: has("macro.rotation-death"),
     space: has("macro.space-creation"),
+    gifted: has("macro.gifted-space"),
     duel: has("laning.ranged-creep-duel"),
     nonHeroDeath: has("deaths.non-hero-killer"),
     tpZero: has("items.tp-discipline"),
@@ -259,6 +266,7 @@ try {
       | "hasPlayback"
       | "hasParse"
       | "hasFrames"
+      | "giftedFired"
     > = {
       matchId: row.matchId,
       hero: "?",
@@ -271,6 +279,7 @@ try {
       hasPlayback: playback !== undefined,
       hasParse: row.derivedRaw !== null,
       hasFrames: false,
+      giftedFired: false,
     };
     try {
       const match = mapStratzMatch(row.raw);
@@ -309,6 +318,26 @@ try {
           .every((p) => p.wardEvents !== undefined),
         hasPlayback: playback !== undefined,
         hasParse: row.derivedRaw !== null,
+        // Whether the mirror FIRED, which is not the same question as whether
+        // it reached the reader: `macro.gifted-space` is a context insight, so
+        // `selectInsights` appends it last and the 7-insight cap can trim it.
+        // Printing both numbers is the point — a detector's rate and its reach
+        // are different facts, and only the second one a user ever sees.
+        giftedFired:
+          playback !== undefined &&
+          findGiftedSpaceWindows({
+            playback,
+            viewer: { steamAccountId: account },
+            playerDeaths: match.players.map((p) => {
+              const deaths =
+                p.deathEvents ??
+                p.deathTimes?.map((timeSeconds) => ({ timeSeconds }));
+              return {
+                heroId: p.heroId,
+                ...(deaths === undefined ? {} : { deaths }),
+              };
+            }),
+          }).length > 0,
         // SPEC-0021 coverage: would this report carry ≥1 freeze-frame?
         hasFrames:
           playback !== undefined &&
@@ -384,6 +413,8 @@ try {
           deadMap: false,
           rotDeath: false,
           space: false,
+          gifted: false,
+          giftedFired: false,
           duel: false,
           nonHeroDeath: false,
           tpZero: false,
@@ -468,6 +499,12 @@ try {
         candidates.filter((c) => c.space).length,
         candidates.filter((c) => c.hasPlayback).length,
       )} of the ${candidates.filter((c) => c.hasPlayback).length} playback-covered reports (SPEC-0030, a strength — never merged into the coaching-rate)`,
+      `gifted:      ${candidates.filter((c) => c.gifted).length} — ${pct(
+        candidates.filter((c) => c.gifted).length,
+        candidates.filter((c) => c.hasPlayback).length,
+      )} of the ${candidates.filter((c) => c.hasPlayback).length} playback-covered reports (SPEC-0034 Stage B, an observation — never merged into the coaching-rate)` +
+        `, FIRED on ${candidates.filter((c) => c.giftedFired).length}` +
+        ` — the gap is the 7-insight cap trimming a context insight, which is reach vs rate and both are facts`,
       // Read against the PARSED denominator for the same reason the tier-3
       // lines use the playback one — and it is much smaller, which is the
       // whole story of this detector's corpus-wide contribution (SPEC-0039).

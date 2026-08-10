@@ -31,6 +31,7 @@ import {
   type SpaceCreationAlliedFarm,
   type SpaceCreationRun,
 } from "./spaceCreation";
+import type { GiftedSpaceWindow } from "./giftedSpace";
 import type { AlliedFarmCopy } from "../i18n/detectors";
 import { concatRendered, refRenderer, type Rendered } from "./render";
 import type { LessonSource } from "../domain/report";
@@ -147,6 +148,8 @@ export interface DetectorContext {
    * silences into the empty array — a strength needs no unknowable case).
    */
   spaceCreationRuns?: readonly SpaceCreationRun[];
+  /** Unconverted mirror windows (SPEC-0034 Stage B); absent without playback. */
+  giftedSpaceWindows?: readonly GiftedSpaceWindow[];
   /**
    * The lane ranged-creep duel (SPEC-0039), resolved by the analyzer from our
    * own parse. Absent when there is no parse, when the viewer is not a core,
@@ -1197,6 +1200,55 @@ export const spaceCreation: Detector = (player, ctx) => {
   };
 };
 
+export const GIFTED_SPACE_INSIGHT_ID = "macro.gifted-space";
+
+/**
+ * «Подарований простір» (SPEC-0034 Stage B) — the mirror of the strength
+ * above: an enemy held a lane alone, two or more of ours (including the
+ * player) spent real time there, and no exchange happened.
+ *
+ * `severity: "minor"` always and `kind: "observation"` always — a pattern to
+ * notice, never a verdict, and it counts toward nothing. The spec forbids a
+ * coaching form outright: saying what the right play WAS needs a
+ * fight/objective timeline this product does not have, and a confident
+ * counterfactual is the failure `analysis-quality.md` calls worse than
+ * silence. Only the single longest window is reported (the SPEC-0030
+ * `MAX_LISTED` restraint, at one).
+ */
+export const giftedSpace: Detector = (player, ctx) => {
+  const windows = ctx.giftedSpaceWindows;
+  if (windows === undefined || windows.length === 0) return undefined;
+  const r = refRenderer("detector", ctx.locale ?? "en");
+  const longest = [...windows].sort(
+    (a, b) => b.dwellSeconds - a.dwellSeconds,
+  )[0]!;
+
+  return {
+    insight: insightWith(
+      {
+        id: GIFTED_SPACE_INSIGHT_ID,
+        phase: "macro",
+        severity: "minor",
+        kind: "observation",
+        timestamps: [longest.startSeconds],
+      },
+      r("giftedSpaceTitle"),
+      r(
+        "giftedSpaceLine",
+        formatMatchClock(longest.startSeconds),
+        formatMatchClock(longest.endSeconds),
+        heroName(longest.holderHeroId),
+        longest.region,
+        longest.dwellSeconds,
+        longest.attenders.map((attender) => ({
+          name: heroName(attender.heroId),
+          seconds: attender.seconds,
+        })),
+      ),
+    ),
+  };
+};
+
 export const ROTATIONS_INSIGHT_ID = "macro.rotations";
 
 /**
@@ -1499,6 +1551,7 @@ export const DETECTORS: readonly Detector[] = [
   // Last, though the ordering is not what protects the report — see
   // CONTEXT_INSIGHT_IDS and `selectInsights`.
   rotations,
+  giftedSpace,
 ];
 
 /**
@@ -1511,7 +1564,13 @@ export const DETECTORS: readonly Detector[] = [
  * kill participation" strength, and the corpus fire-rate counters did not see
  * it because they track only some detectors. The golden set did (SPEC-0019).
  */
-export const CONTEXT_INSIGHT_IDS: readonly string[] = [ROTATIONS_INSIGHT_ID];
+export const CONTEXT_INSIGHT_IDS: readonly string[] = [
+  ROTATIONS_INSIGHT_ID,
+  // SPEC-0034 names this precedent by hand: handing a model the enemy's
+  // holding pattern invites the causal excuse the ladder bans, and the finding
+  // is about a fight that did not happen rather than about the player.
+  GIFTED_SPACE_INSIGHT_ID,
+];
 
 /**
  * `farmSpeed` and `farmFlatline` describe the same DEFICIT; the flatline just

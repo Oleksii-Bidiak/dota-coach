@@ -1,4 +1,4 @@
-import type { MatchPlayback, PositionSample } from "../domain/playback";
+import type { MatchPlayback } from "../domain/playback";
 import { MAP_COORD_MAX, MAP_COORD_MIN } from "./freezeFrames";
 import { LANING_END_SECONDS } from "./phases";
 import {
@@ -10,6 +10,7 @@ import {
   type MapRegion,
 } from "./regions";
 import { ISOLATION_MIN_DISTANCE } from "./rotationDeath";
+import { buildTrack, trackDistance as distance, type Track } from "./tracks";
 
 /**
  * Space-creation pressure runs (SPEC-0030): stretches AFTER the laning stage
@@ -148,50 +149,6 @@ export interface FindSpaceCreationRunsInput {
     heroId: number;
     deathTimes?: readonly number[];
   }[];
-}
-
-const distance = (
-  a: { x: number; y: number },
-  b: { x: number; y: number },
-): number => Math.hypot(a.x - b.x, a.y - b.y);
-
-interface Track {
-  /** Fill-forward position per match second; undefined before first sample. */
-  pos: ({ x: number; y: number } | undefined)[];
-  /**
-   * Dead-mask: from each death until the player's next position sample —
-   * the stream pauses while dead and resumes at respawn for most deaths
-   * (median gap 29 s ending ~62 units away), so the next sample IS the
-   * return to the map.
-   */
-  dead: boolean[];
-}
-
-function buildTrack(
-  positions: readonly PositionSample[],
-  deathTimes: readonly number[],
-  duration: number,
-): Track {
-  const pos = new Array<{ x: number; y: number } | undefined>(duration + 1);
-  let cursor = 0;
-  let last: { x: number; y: number } | undefined;
-  for (let t = 0; t <= duration; t += 1) {
-    while (cursor < positions.length && positions[cursor]!.timeSeconds <= t) {
-      const sample = positions[cursor]!;
-      last = { x: sample.x, y: sample.y };
-      cursor += 1;
-    }
-    pos[t] = last;
-  }
-  const dead = new Array<boolean>(duration + 1).fill(false);
-  for (const d of deathTimes) {
-    const next = positions.find((s) => s.timeSeconds > d);
-    const until = Math.min(next?.timeSeconds ?? duration, duration);
-    for (let t = Math.max(0, Math.floor(d)); t <= until; t += 1) {
-      dead[t] = true;
-    }
-  }
-  return { pos, dead };
 }
 
 /** Grid units from the SW corner of the occupied band, clamped. */

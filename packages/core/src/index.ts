@@ -37,6 +37,7 @@ export * from "./analysis/tpDiscipline";
 export * from "./analysis/regions";
 export * from "./analysis/rotationDeath";
 export * from "./analysis/spaceCreation";
+export * from "./analysis/giftedSpace";
 export * from "./analysis/playerStory";
 export * from "./analysis/render";
 export * from "./analysis/structuredReport";

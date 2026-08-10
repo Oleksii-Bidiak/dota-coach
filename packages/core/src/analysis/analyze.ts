@@ -35,6 +35,7 @@ import {
 import { concatRendered, refRenderer, type Rendered } from "./render";
 import { findRotationDeaths } from "./rotationDeath";
 import { findSpaceCreationRuns } from "./spaceCreation";
+import { findGiftedSpaceWindows } from "./giftedSpace";
 import {
   attributeDeaths,
   isLaneCore,
@@ -195,6 +196,27 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
               return {
                 heroId: p.heroId,
                 ...(deathTimes === undefined ? {} : { deathTimes }),
+              };
+            }),
+          }),
+    giftedSpaceWindows:
+      input.playback === undefined
+        ? undefined
+        : findGiftedSpaceWindows({
+            playback: input.playback,
+            viewer: { steamAccountId },
+            // `deathEvents` FIRST, unlike every other caller: this finder needs
+            // the killer's identity for the conversion cut, and `deathTimes`
+            // does not carry one. A player with only `deathTimes` yields
+            // unattributed deaths, which are not conversions — the rule the
+            // founder closed as moot (0 of 59 on the corpus).
+            playerDeaths: match.players.map((p) => {
+              const deaths =
+                p.deathEvents ??
+                p.deathTimes?.map((timeSeconds) => ({ timeSeconds }));
+              return {
+                heroId: p.heroId,
+                ...(deaths === undefined ? {} : { deaths }),
               };
             }),
           }),

@@ -751,7 +751,32 @@ startable only once the answers are recorded in SPEC-0034 as
 - [x] **[wave v2.1] npcId probe — SHIPPED 2026-08-04** (`5b129f5`, `a6683ac`),
       see the Done entry. Branch A: the gate failed, the ban stays and is now
       probed; the identity question underneath it answered yes.
-- [ ] **[wave v2.3] Mirror Stage B — `macro.gifted-space`.** **Stage A is
+- [x] **[wave v2.3] Mirror Stage B — `macro.gifted-space` SHIPPED 2026-08-10,
+      same day as the sitting that unblocked it.** New pure finder
+      `packages/core/src/analysis/giftedSpace.ts` on the tightened trigger, the
+      detector as a CONTEXT insight (so the narrator never receives it — the
+      spec named that precedent by hand), en/uk copy that states presence and
+      «розміну не сталося» and nothing else, 17 fixtures.
+      **Fires on 34 of 141 (24.1%), reaches the reader on 26 of 145 (17.9%)** —
+      the gap is the 7-insight cap trimming a context insight, and
+      `report:candidates` now prints BOTH because a detector's rate and its
+      reach are different facts and only the second one a user ever sees.
+      **coaching-rate 383/1615 (23.7%), §1 mechanism 163 (10.1%) — unchanged**,
+      as an observation must leave it.
+      **The cross-check earned its keep on the first run.** The probe and the
+      shipped finder disagreed by 3 matches (37 vs 34) on identical rows, and
+      the cause was mine: the founder's «скидати за смертю будь-кого
+      присутнього» means anyone with a second in the region, and I had applied
+      the ≥15 s NAMING floor to the death check too. He took the decision
+      against the probe's numbers, so the probe's semantics is the contract —
+      fixed, pinned by a fixture, and the two now agree at 34/141 by
+      construction, because the probe calls the shipped finder for that line.
+      **One refactor rode along and is named rather than hidden:** the
+      per-second track builder moved to `packages/core/src/analysis/tracks.ts`,
+      because a second copy of a loop with a dead-mask is how two finders come
+      to disagree about when a hero was dead — `regions.ts` already makes that
+      argument about `regionRuns`.
+- [ ] **[superseded, kept for the reasoning] Mirror Stage B —** **Stage A is
       DONE (2026-08-10, see Done), and it did not come back the way the spec
       expected**: the region model puts the mirror at **41.8–51.8%** of covered
       matches against the 16.8% the deferral note assumed, so the «a sixth of

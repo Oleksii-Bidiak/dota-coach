@@ -316,6 +316,27 @@ export interface DetectorMessages {
     alliedFarm: AlliedFarmCopy | undefined,
     alliesElsewhere: number,
   ) => string;
+  giftedSpaceTitle: GiftedSpaceMessages["giftedSpaceTitle"];
+  giftedSpaceLine: GiftedSpaceMessages["giftedSpaceLine"];
+}
+
+/**
+ * «Подарований простір» (SPEC-0034 Stage B) — the mirror, and the copy the
+ * spec fixed word for word: presence with durations and «розміну не сталося»,
+ * then nothing. No «злякалися», no «мали вбити», no counterfactual — there is
+ * no mechanism behind this finding and inventing prose for one is the failure
+ * `analysis-quality.md` calls worse than silence.
+ */
+export interface GiftedSpaceMessages {
+  giftedSpaceTitle: () => string;
+  giftedSpaceLine: (
+    startClock: string,
+    endClock: string,
+    holder: string,
+    lane: LaneRegion,
+    dwellSeconds: number,
+    attenders: readonly { name: string; seconds: number }[],
+  ) => string;
 }
 
 /**
@@ -612,6 +633,18 @@ const en: DetectorMessages = {
       `and you took ${selfCs} yourself`,
     ].join(", ") +
     ".",
+  giftedSpaceTitle: () => "An enemy held a lane while several of you answered",
+  giftedSpaceLine: (
+    startClock,
+    endClock,
+    holder,
+    lane,
+    dwellSeconds,
+    attenders,
+  ) =>
+    `${startClock}–${endClock}: ${holder} held ${enLaneName(lane)} alone for ${dwellSeconds} s; ` +
+    attenders.map((a) => `${a.name} spent ${a.seconds} s there`).join(", ") +
+    " — no exchange happened.",
 };
 
 const deathsUk = (n: number): string =>
@@ -908,6 +941,21 @@ const uk: DetectorMessages = {
       `ти сам — ${selfCs}`,
     ].join(", ") +
     ".",
+  giftedSpaceTitle: () => "Ворог тримав лінію, а вас там було кілька",
+  giftedSpaceLine: (
+    startClock,
+    endClock,
+    holder,
+    lane,
+    dwellSeconds,
+    attenders,
+  ) =>
+    `${startClock}–${endClock}: ${holder} сам тримав ${ukLaneAccusative(lane)} ` +
+    `${dwellSeconds} ${secondsUk(dwellSeconds)}; ` +
+    attenders
+      .map((a) => `${a.name} провів там ${a.seconds} ${secondsUk(a.seconds)}`)
+      .join(", ") +
+    " — розміну не сталося.",
 };
 
 export const detectorMessages: Record<Locale, DetectorMessages> = { en, uk };
