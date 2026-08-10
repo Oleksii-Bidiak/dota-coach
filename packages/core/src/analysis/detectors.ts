@@ -1564,6 +1564,10 @@ export const DETECTORS: readonly Detector[] = [
  * kill participation" strength, and the corpus fire-rate counters did not see
  * it because they track only some detectors. The golden set did (SPEC-0019).
  */
+// Order matters when the 7-insight cap leaves room for only ONE of them:
+// `selectInsights` appends context findings in DETECTORS order, so `rotations`
+// wins. Deterministic, and stated here because a reader would otherwise have
+// to trace `selectInsights` to discover it.
 export const CONTEXT_INSIGHT_IDS: readonly string[] = [
   ROTATIONS_INSIGHT_ID,
   // SPEC-0034 names this precedent by hand: handing a model the enemy's

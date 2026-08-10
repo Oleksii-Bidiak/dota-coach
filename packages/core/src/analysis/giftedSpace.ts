@@ -75,13 +75,40 @@ export interface GiftedSpaceDeath {
   killerHeroId?: number;
 }
 
+/**
+ * Death lists for this finder, from a match's players.
+ *
+ * It exists because the precedence is a RULE and an easy one to get backwards:
+ * `deathEvents` FIRST, unlike every other caller in this codebase, because the
+ * killer's identity is load-bearing for the conversion cut and `deathTimes`
+ * does not carry one. Three call sites needed it on day one (the analyzer, the
+ * candidate harness, the probe's cross-check) — and this wave already paid once
+ * for letting death semantics exist in two places, when the probe and the
+ * finder disagreed by 3 matches on identical rows.
+ */
+export function toGiftedSpaceDeaths(
+  players: readonly {
+    heroId: number;
+    deathTimes?: readonly number[];
+    deathEvents?: readonly GiftedSpaceDeath[];
+  }[],
+): { heroId: number; deaths?: readonly GiftedSpaceDeath[] }[] {
+  return players.map((p) => {
+    const deaths =
+      p.deathEvents ?? p.deathTimes?.map((timeSeconds) => ({ timeSeconds }));
+    return { heroId: p.heroId, ...(deaths === undefined ? {} : { deaths }) };
+  });
+}
+
 export interface FindGiftedSpaceWindowsInput {
   playback: MatchPlayback;
   viewer: { steamAccountId: number };
   /**
-   * Deaths for the match's players. `deaths: undefined` means the data is
-   * MISSING for that player and the finder returns `[]` — a maybe-dead hero
-   * would be counted as attending, or as still holding.
+   * Deaths for the match's players — build it with `toGiftedSpaceDeaths`.
+   * `deaths: undefined` means the data is MISSING for that player and the
+   * finder returns `[]` — a maybe-dead hero would be counted as attending, or
+   * as still holding. Order is not assumed: the truncation takes the EARLIEST
+   * in-range death rather than the first in array order.
    */
   playerDeaths: readonly {
     heroId: number;
@@ -150,10 +177,17 @@ export function findGiftedSpaceWindows(
       // so a holder who dies mid-lane and respawns into the SAME lane would
       // otherwise yield one window across the gap, counting our presence
       // against an enemy who was not on the map.
-      const deathInRun = holderDeaths.find(
-        (d) => d.timeSeconds >= startSeconds && d.timeSeconds <= rawEnd,
+      //
+      // The EARLIEST in-range death, not the first in array order: every
+      // current caller passes an ascending list, but a finder that silently
+      // depends on its input being sorted is a trap for the next one.
+      const endSeconds = holderDeaths.reduce(
+        (earliest, d) =>
+          d.timeSeconds >= startSeconds && d.timeSeconds < earliest
+            ? d.timeSeconds
+            : earliest,
+        rawEnd,
       );
-      const endSeconds = Math.min(deathInRun?.timeSeconds ?? Infinity, rawEnd);
       const dwellSeconds = endSeconds - startSeconds;
       if (dwellSeconds < SPACE_DWELL_MIN_SECONDS) continue;
 

@@ -633,7 +633,11 @@ const en: DetectorMessages = {
       `and you took ${selfCs} yourself`,
     ].join(", ") +
     ".",
-  giftedSpaceTitle: () => "An enemy held a lane while several of you answered",
+  // «were there», not «answered»: the finder knows presence, never intent, and
+  // this file's own rule bans the second. The uk title never said it, so the
+  // two locales were also making different claims about the same window.
+  giftedSpaceTitle: () =>
+    "An enemy held a lane while several of you were there",
   giftedSpaceLine: (
     startClock,
     endClock,

@@ -273,7 +273,9 @@ describe("giftedSpace detector", () => {
         expect(text).not.toContain(phrase.toLowerCase());
       }
       // The spec bans the verdict/intent vocabulary by name.
-      for (const banned of ["злякал", "мали вбити", "should have", "afraid"]) {
+      // «answered» included after code-reviewer found it in the EN title: it
+      // claims a conscious reaction the finder cannot see.
+      for (const banned of ["злякал", "мали вбити", "should have", "afraid", "answer"]) {
         expect(text).not.toContain(banned);
       }
     }

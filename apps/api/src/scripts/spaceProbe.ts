@@ -7,6 +7,7 @@ import {
   findDeadMapDeaths,
   findRotationDeaths,
   findGiftedSpaceWindows,
+  toGiftedSpaceDeaths,
   formatMatchClock,
   heroName,
   isLaneRegion,
@@ -1059,15 +1060,7 @@ function reportStageA(covered: Covered[]): void {
     findGiftedSpaceWindows({
       playback: c.playback,
       viewer: { steamAccountId: account },
-      playerDeaths: c.match.players.map((p) => {
-        const deaths =
-          p.deathEvents ??
-          p.deathTimes?.map((timeSeconds) => ({ timeSeconds }));
-        return {
-          heroId: p.heroId,
-          ...(deaths === undefined ? {} : { deaths }),
-        };
-      }),
+      playerDeaths: toGiftedSpaceDeaths(c.match.players),
     }).length > 0;
   const shippedStrict = scored.filter((a) => shipped(a.c)).length;
   const shippedLoose = all.filter((a) => shipped(a.c)).length;

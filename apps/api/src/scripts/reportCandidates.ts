@@ -4,6 +4,7 @@ import {
   bracketPairUp,
   buildDeathFreezeFrames,
   findGiftedSpaceWindows,
+  toGiftedSpaceDeaths,
   heroName,
   type HeroBenchmark,
   type MatchPlayback,
@@ -328,15 +329,7 @@ try {
           findGiftedSpaceWindows({
             playback,
             viewer: { steamAccountId: account },
-            playerDeaths: match.players.map((p) => {
-              const deaths =
-                p.deathEvents ??
-                p.deathTimes?.map((timeSeconds) => ({ timeSeconds }));
-              return {
-                heroId: p.heroId,
-                ...(deaths === undefined ? {} : { deaths }),
-              };
-            }),
+            playerDeaths: toGiftedSpaceDeaths(match.players),
           }).length > 0,
         // SPEC-0021 coverage: would this report carry ≥1 freeze-frame?
         hasFrames:
