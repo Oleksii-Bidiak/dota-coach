@@ -796,10 +796,63 @@ startable only once the answers are recorded in SPEC-0034 as
 | —    | **Founder sitting** — clears the queue and answers Stage A's three; without it v2.3 commits nothing                           | —         | one sitting                |
 | v2.3 | Mirror Stage B — `macro.gifted-space` observation (the founder's «ship» branch, answered at approval)                         | SPEC-0034 | one session                |
 | v2.4 | Story-claim engagement wave E1 (classifier + C7 + C3)                                                                         | SPEC-0032 | one session                |
-| v2.5 | Wave E2 (C1 lane-verdict)                                                                                                     | SPEC-0032 | one session                |
+| v2.5 | Wave E2 (C1 lane-verdict) — **SHIPPED 2026-08-11**                                                                            | SPEC-0032 | one session                |
 | v2.6 | Wave E3 (C4 space + C6 closeness)                                                                                             | SPEC-0032 | one session                |
 | —    | Go/manta parser probe — OUTSIDE the queue, trigger-gated (ADR-0013 §8: fires when fields or coverage bite a shipped detector) | SPEC-0033 | two sessions when it fires |
 
+- [x] **[wave v2.5] Story-claim engagement E2 — C1 answers with a number,
+      SHIPPED 2026-08-11** (`eccdfdd`, `14987fe`, `eb8837d`, `5335dde`).
+      C1 is the largest class in the frozen set — 3 of 12 stories are lane
+      verdicts — and until this wave all three were told «цей звіт такого не
+      міряє» about a thing three detectors measure.
+      **The ladder states ONE number, in the order ADR-0014 argues for**: last
+      hits against the lane OPPONENT (same game, same patch), else against the
+      BRACKET average, else the laning-death count. Every rung reads
+      `measuredFacts`, never `insights` — `laneCsDiff` is silent under a
+      15-creep gap, `laningLastHits` inside the benchmark band and
+      `laningDeaths` at exactly one death, and **not one of those three
+      silences is a fact about the lane**. The insight is still linked when it
+      survived the cap.
+      **`report:candidates`: 389/1621 (24.0%), §1 mechanism 164 (10.1%) —
+      unchanged**, as a presentation feature must leave it. A move here would
+      have been a bug, not a win; the prediction was recorded before the run.
+      **Three founder decisions, taken at planning against the numbers.** ① The
+      role gate stops the WHOLE class, not just the two creep-score rungs: C1
+      is a verdict about who won the lane, and a support's death count answers
+      a different question. Named consequence rather than a discovered one —
+      golden case 8901170402 (Jakiro pos5) renders the role sentence instead of
+      «смертей на лінії: 1»; the other two C1 stories are pos1 and pos3. ② A
+      THIRD note value, `not-applicable`, rather than reusing `not-measured`,
+      which would have been literally true inside a wrong frame — the defect
+      class that cost the TP-discipline finding two days earlier. `not-covered`
+      also became per-class, because it names WHAT is missing and C3's gap
+      (playback) is not C1's. ③ The SPEC-0039 duel does NOT join as a fourth
+      source: the evidence table is pre-registered, it reaches 9.3% of reports,
+      and it is core-vs-core too, so it would not close the case that raised
+      the question.
+      **Two things the tests forced that the plan did not have.** The stored row
+      lost `measuredFacts`, so a re-viewed report answered differently from the
+      first view — the same inconsistency SPEC-0031 removed for language; it is
+      persisted now. And `count` became a discriminated `fact`, because with two
+      classes carrying numbers a bare count cannot say which sentence to render
+      — which is exactly what the render dispatched on.
+      **`code-reviewer` found no defect in the ladder, the note trichotomy or
+      the role gate, and it found one thing I missed**: `measuredFacts` reached
+      the API response by accident of spreading. Those are numbers that
+      deliberately did not survive the display cap, and the cap is a product
+      decision about what a reader is shown — so the pre-cap set is not
+      something to hand a renderer. Stripped at the API boundary and NOT inside
+      `stripRenderRefs`, which doubles as the normaliser the core round-trip
+      test compares against; removing a field there would have broken an
+      invariant instead of narrowing a contract. It stays in the stored row and
+      in the GDPR export, which ships what we HOLD rather than what we showed.
+      **The wave boundary held, and that is checkable**: `eval/claimTags.test.ts`
+      is green WITHOUT edits, so E2 touched no marker and no case file.
+      **A gap named rather than shipped quietly**: rung 2 says «63 — середнє у
+      твоєму бракеті» while the insight beside it says «all roles, n=4000,
+      −49%». Same number, thinner sentence, and it stands alone precisely when
+      the insight lost its slot. Kept — the block restates numbers «then
+      nothing» — and written into SPEC-0032 plus the walkthrough as Q6.
 - [x] **[wave v2.1] npcId probe — SHIPPED 2026-08-04** (`5b129f5`, `a6683ac`),
       see the Done entry. Branch A: the gate failed, the ban stays and is now
       probed; the identity question underneath it answered yes.

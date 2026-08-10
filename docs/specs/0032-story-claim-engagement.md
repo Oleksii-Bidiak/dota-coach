@@ -296,8 +296,12 @@ Rung 1 does not have this problem: a lane opponent needs no pool.
       spec adds). _Wave E2 made the sweep exhaustive over `StoryMessages`
       rather than a hand-list, so the criterion now holds for templates nobody
       has written yet._
-- [ ] `pnpm report:candidates` coaching-rate unchanged — presentation
+- [x] `pnpm report:candidates` coaching-rate unchanged — presentation
       context, not a teaching source (stated delta in the Done entry).
+      _Measured after wave E2, 0 vendor calls: **389/1621 (24.0%), §1 mechanism
+      164 (10.1%)** — identical to the E1 run. The prediction was recorded
+      before the run, because a metric that moves on a presentation wave is a
+      bug and «unchanged» has to be falsifiable to mean anything._
 
 ## Fair-play check
 
