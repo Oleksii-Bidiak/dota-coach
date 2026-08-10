@@ -4,10 +4,10 @@
   question below was answered **«ship»** at approval, so Stage B is
   unconditional. Unblocks v2.2 and v2.3. (Authored 2026-08-03.)
   **Stage A COMPLETE 2026-08-10** (wave v2.2, probe report at the end).
-  **Stage B is NOT started and its «ship» answer now has a fact it did not
-  have**: the rate came back 2.5–3× the deferral note's, so the four open
-  rules AND the ship-or-tighten question go to the founder before v2.3 —
-  `docs/WORKFLOW.md` §Model capacity, not improvisation.
+  **Stage B UNBLOCKED at the 2026-08-10 sitting with a TIGHTENED trigger** —
+  the rate came back 2.5–3× the deferral note's, the founder chose to tighten
+  rather than ship or park, and the chosen rung fires on **24.1%** of covered
+  matches. All five queued decisions are answered inline in §Stage B.
 - **Owner:** founder
 - **Related:** SPEC-0030 (the direct detector this mirrors; §D4 recorded the
   deferral), SPEC-0029 (regions), SPEC-0021 (honesty rules inherited),
@@ -80,6 +80,47 @@ that same region during the window, qualifying at
   the rejected value, measured).
 
 ### Stage B — the `macro.gifted-space` observation (conditional)
+
+_[TRIGGER AMENDED 2026-08-10 by the founder, at the Stage A sitting — this is a
+spec change, not an implementation detail, so it is written here before any code.
+Stage A measured the trigger this section assumed at **51.8%** of covered
+matches, and the «ship» answer of 2026-08-03 had been given against 16.8%. The
+founder chose to TIGHTEN, then chose the rung, against a measured ladder where
+each rung adds exactly one clause:_
+
+| rung                                          | matches (of 141) |
+| --------------------------------------------- | ---------------- |
+| any second counts, drop on the viewer's death | 73 — 51.8%       |
+| + a hero counts only at ≥15 s                 | 59 — 41.8%       |
+| + drop on ANY attender's interior death       | 45 — 31.9%       |
+| **+ the viewer was actually THERE (≥1 s)**    | **34 — 24.1%**   |
+| + holder dwell ≥90 s                          | 13 — 9.2%        |
+| + our seconds ≥90                             | 12 — 8.5%        |
+
+_**Chosen: 24.1%, 43 windows.** The two rungs below it were rejected for a
+stated reason rather than for their size: 90 and 90 are fresh constants with no
+corpus behind them, which `.claude/rules/analysis-quality.md` calls a guess
+wearing a number. Every clause in the chosen rung was argued in the sitting —
+and «the viewer was there» is a category (0 vs not-0), not a calibrated
+threshold, so it spends none of the patch-resilience budget._
+
+_So the trigger below gains three clauses: **(1)** a hero counts toward «≥2 of
+ours» only with ≥ `SPACE_RESPONDER_MIN_SECONDS` in the region; **(2)** a window
+with an interior death of ANY attender is dropped, not only the viewer's;
+**(3)** the viewer must have spent ≥1 s in the region — a finding about an
+episode the player was not in is a different product from the strength it
+mirrors, which is what Q5 of the walkthrough established._
+
+_**Founder decision (3), same sitting: the unattributed holder death is CLOSED
+as moot, not answered.** The code keeps today's behaviour (no attribution ⇒ not
+a conversion) and this is recorded as an absence of cases rather than a
+judgement: 59 holder deaths land inside a window + grace and **0** of them lack
+a killer. It reopens by itself on a source with weaker attribution._
+
+_**Founder decision (4): the farm-loss denominator does not block Stage B**, and
+the reason is that the evidence copy drafted below never carried a farm number —
+it states presence and seconds. The denominator stays open for whoever wants to
+add one; Stage A's ingredients are in the probe report.]_
 
 - Fires on playback-covered matches with ≥1 unconverted mirror window;
   reports at most the single longest window.

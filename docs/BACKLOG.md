@@ -389,11 +389,65 @@ pass.
       one gap worth returning to**, because SPEC-0036 №3 asks the same thing
       and was also not put — the principle currently has no protocol anywhere.
       №5 not asked.
-- [ ] **Walkthrough queue: wave v2.2** (fabricated zeros + SPEC-0034 Stage A) —
-      6 questions in `docs/QUIZZES.md`, `awaiting walkthrough`. Two of them
-      (Q3, Q5) are the «ось шипнута заява — знайди діру» type the 2026-08-10
-      amendment added, and both point at the Stage B decision below, so this
-      block and that decision are one sitting, not two.
+- [x] **Walkthrough queue: wave v2.2 — ACCEPTED 2026-08-10, all six asked**
+      (the first block with nothing hidden behind «accepted»). Score: 2 of 3
+      with options, 0 of 2 open; Q1 credited to nobody because MY option was
+      wrong and he found it. Third sitting running where unprompted critique
+      outperforms the whole rest of the format — this time it moved the
+      parser's ceiling (see the `DOTA_COMBATLOG_GOLD` item below).
+- [ ] **`DOTA_COMBATLOG_GOLD` — is per-event gold on the wire after all?
+      Raised by the founder 2026-08-10, and the repo already half knew.** His
+      argument was not a hunch: «GPM же якось рахується; не вірю, що
+      винагорода за конкретного кріпа ніде не записана». Checked against the
+      wire, and he is right that the search was too narrow — `units.go:126-142`
+      already records it: `gold_reason`/`xp_reason` are 0 on EVERY death entry,
+      because **gold and XP travel as their own entry types**. The thread was
+      never pulled, because the measured fact about `value` on a DEATH entry
+      (equals the vendor's gold on 1.1% of 1,415 events) was being carried as
+      if it settled the whole question. That is SPEC-0033's H2 mistake again: a
+      hypothesis space narrowed at the start.
+      **The measurement, with its method already fixed:** a `DOTA_COMBATLOG_GOLD`
+      entry carries `target_name` (who), `value` (how much), `timestamp` (when)
+      and `gold_reason` (an opaque int — the enum is NOT in manta's vendored
+      protos). Decoding the reason is NOT required: align payouts with the creep
+      deaths we already collect on (time, recipient) and check the amount.
+      **And unlike npcId this one has a referee** — 347 matches carry BOTH our
+      stream and the vendor's `csEvents` with gold, so a candidate join is
+      validated against tens of thousands of events instead of argued.
+      **Cost: 0 if it rides the next acquisition wave** (founder decision
+      2026-08-10: queue it, do not spend a download now — `data/replays/` is
+      empty, so measuring today costs 2 OpenDota calls + ~56 MB for one match).
+      **What it would unlock:** `alliedFarm.gold` stops being vendor-only, and
+      any future item/economy finding gets a payer rather than a count.
+- [ ] **Map the parser's creep stream into `csEvents` — UNBLOCKED as of
+      2026-08-10, and the founder asked explicitly that it not get lost.**
+      `mapReplayDerived` (`replayDerived.ts:338-369`) emits ONLY `positions`;
+      the banked `creepDeaths` sit in the row unread. That was deliberate — until
+      the fabricated-zero fix landed, feeding them into `csEvents` would have
+      produced exactly the 288 fabricated zeros. **The fix landed (`eb8df8d`),
+      so the hold is spent**: the stream can now be mapped with `gold` omitted
+      per event, and `findSpaceCreationRuns` will report creep COUNTS with no
+      gold clause instead of staying silent.
+      Do not do it in the same wave as the `DOTA_COMBATLOG_GOLD` measurement
+      above without deciding the order: if gold turns out to be joinable, the
+      mapper should carry gold from the start rather than ship an omission and
+      then remove it.
+- [x] **DECISION ×5 — SPEC-0034 Stage B — ALL ANSWERED 2026-08-10 at the
+      sitting; the trigger amendment is written into SPEC-0034 §Stage B.**
+      **(0) TIGHTEN**, neither ship-as-approved nor park. Chosen against a
+      measured ladder where each rung adds one clause: 51.8% → 41.8% (≥15 s per
+      hero) → 31.9% (drop on ANY attender's interior death) → **24.1%, the
+      chosen rung** (+ the viewer was actually there) → 9.2% / 8.5% (dwell ≥90,
+      our seconds ≥90). The last two were rejected **for a stated reason, not
+      for their size**: 90 and 90 are fresh constants with nothing behind them.
+      **(1)** a hero counts toward «≥2 of ours» only at ≥15 s. **(2)** the
+      interior-death drop covers any attender. **(3) CLOSED as moot** rather
+      than decided — 0 of 59 in-window holder deaths lack a killer, so the code
+      keeps today's behaviour and the spec says why. **(4)** the farm-loss
+      denominator does not block Stage B: the drafted copy never carried a farm
+      number.
+      _(The original entry, kept because it is the argument the answers were
+      given against:)_
 - [ ] **DECISION ×5 — SPEC-0034 Stage B, and the first one is new** (raised by
       wave v2.2, 2026-08-10; every number is in the Stage A probe report at the
       end of SPEC-0034, 0 vendor calls).

@@ -986,6 +986,70 @@ function reportStageA(covered: Covered[]): void {
       ` (today an unattributed holder death is NOT a conversion; ${unattributed === 0 ? "the corpus has no case, so the rule is moot on this data" : "the rule decides those windows"})`,
   );
 
+  // The tightening ladder (founder decision 2026-08-10, Stage A sitting): the
+  // «ship» branch was answered against 16.8% and the region model says
+  // 41.8–51.8%, so Stage B ships only once a trigger reads as an EVENT rather
+  // than as a description of Dota. Each rung ADDS one clause to the one above
+  // it, so the reader can see what each clause costs rather than being handed
+  // a chosen combination. The first two rungs are the readings above; rungs 3+
+  // are new and were never measured together before.
+  console.log("\nTHE TIGHTENING LADDER (each rung adds one clause):");
+  const ladder: [string, (r: MirrorRun) => boolean][] = [
+    [
+      "1. any second, viewer-death drop (the base)",
+      (r) => isGifted(r, "any-second"),
+    ],
+    [
+      `2. + a hero counts only at ≥${SPACE_RESPONDER_MIN_SECONDS}s`,
+      (r) => isGifted(r, "named"),
+    ],
+    [
+      "3. + drop on ANY attender's interior death",
+      (r) => isGifted(r, "named") && !r.attenderDiedInside,
+    ],
+    [
+      // Not a further rung but a BRANCH off 3: it adds the only clause with a
+      // stated reason behind it (a finding about an episode the viewer was not
+      // in is a different product), where rungs 4-5 buy their reduction with
+      // fresh constants nothing in the corpus justifies yet.
+      "3b. rung 3 + the viewer was actually THERE (≥1s)",
+      (r) =>
+        isGifted(r, "named") && !r.attenderDiedInside && r.viewerSeconds > 0,
+    ],
+    [
+      "4. + holder dwell ≥90s",
+      (r) =>
+        isGifted(r, "named") && !r.attenderDiedInside && r.dwellSeconds >= 90,
+    ],
+    [
+      "5. + our seconds in the region ≥90",
+      (r) =>
+        isGifted(r, "named") &&
+        !r.attenderDiedInside &&
+        r.dwellSeconds >= 90 &&
+        r.ourSeconds >= 90,
+    ],
+    [
+      "6. + the viewer was actually THERE (≥1s)",
+      (r) =>
+        isGifted(r, "named") &&
+        !r.attenderDiedInside &&
+        r.dwellSeconds >= 90 &&
+        r.ourSeconds >= 90 &&
+        r.viewerSeconds > 0,
+    ],
+  ];
+  for (const [label, keep] of ladder) {
+    const windows = runs.filter(keep).length;
+    const matchCount = scored.filter((a) => a.runs.some(keep)).length;
+    console.log(
+      `  ${label.padEnd(46)} ${String(matchCount).padStart(3)}/${n} matches (${pct(matchCount, n).padStart(6)}), ${windows} windows`,
+    );
+  }
+  console.log(
+    `  for scale, the strength this mirrors (macro.space-creation) fires on 32.4% of covered reports`,
+  );
+
   console.log("\nanatomy of the UNCONVERTED windows (any-second reading):");
   console.log(`  dwell: ${summarize(gifted.map((r) => r.dwellSeconds))}`);
   console.log(
