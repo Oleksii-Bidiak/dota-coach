@@ -406,7 +406,20 @@ pass.
       surplus only bounds the middle term from below. Patch notes first,
       general section; the lobby second, for what the notes state loosely.
       This is no longer a question about whether to trust a claim — it is
-      calibration of a mechanic we have already observed. (The Reaper's Scythe dispute
+      calibration of a mechanic we have already observed.
+      **[The alternative was tested rather than argued away, 2026-08-10.]** The
+      surplus had two explanations and the first write-up named one: (A) the
+      game grants scrolls, or (B) our purchase stream under-logs them — and B
+      would taint every item measurement, not one finding. Valve's notes came
+      back INCONCLUSIVE, which is itself worth recording: 7.07 gives only a
+      starting scroll, and 7.20 says «**You still must purchase Town Portal
+      Scrolls from shops as usual**» — so as of 7.20 there was no grant, while
+      the corpus at ~7.41 shows one, and the introducing patch was not found.
+      So B was tested directly: `pnpm probe:tp-source`, 0 vendor calls, 347
+      matches carrying BOTH our stream and the vendor's `stats.itemPurchases`,
+      **3,470 hero-slots — identical TP counts on 97.3%, our totals 101.3% of
+      the vendor's** (we see marginally MORE, and only 6 slots fall short with
+      no pattern). **B is refuted; A stands with its alternative closed.** (The Reaper's Scythe dispute
       is NOT here — `6eeefb7` closed it from Valve's own datafeed, M2, in
       the founder's favour.) _Both procedures are WRITTEN —
       `docs/protocols/tower-aggro.md` (disputed А/Б) and

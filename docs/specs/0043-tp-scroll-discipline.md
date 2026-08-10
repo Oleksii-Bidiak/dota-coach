@@ -716,3 +716,35 @@ free scroll occupy a dedicated slot?). So inventory-at-time-t is
 therefore **not** re-opened as reachable — it moves from "refused on a false
 premise" to "blocked on one measurable unknown", and the demo-lobby question
 survives with a new purpose: the exact rule, not the existence.
+
+### The alternative explanation, tested and refuted (2026-08-10)
+
+The surplus above has two possible causes and the first write-up named only
+one. **A:** the game grants scrolls. **B:** our purchase stream under-logs
+them — which would be far worse, because it would taint every item measurement
+rather than one finding.
+
+**Valve's patch notes do not settle it, and that is a result.** 7.07 gives a
+STARTING scroll only («Heroes now start with a TP Scroll»), and 7.20 says
+explicitly «Added a new dedicated inventory slot to hold Town Portal Scrolls.
+**You still must purchase Town Portal Scrolls from shops as usual.**» So as of
+7.20 there was no grant, while the corpus (patch ~7.41) shows one — the
+mechanic arrived in a patch whose notes this search did not surface. ADR-0015
+rule 5's preferred source came back inconclusive, which is why B had to be
+tested directly rather than argued away.
+
+**`pnpm probe:tp-source`, 0 vendor calls — B is refuted.** 347 matches carry
+both our parsed stream and the vendor's `stats.itemPurchases`; over 3,470
+hero-slots the TP counts are **identical on 97.3%**, and our totals are
+**101.3% of the vendor's** — we see marginally MORE, not fewer. Only 6 slots of
+3,470 fall short, with no pattern.
+
+The probe compares COUNTS across sources, which §D bans for a FINDING; it is
+legal here for the reason it states in its own header — this is a diagnostic
+about our completeness, never a number shown to anyone, the same shape §F used
+when it treated STRATZ as ground truth for the decode.
+
+**So A stands, now with its alternative closed:** scrolls arrive unbought,
+repeatedly, and our stream is not the reason. The founder's claim is confirmed;
+what the patch notes still owe is the RULE, which is what the lobby question
+was reframed to ask.
