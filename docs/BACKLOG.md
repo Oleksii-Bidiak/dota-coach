@@ -324,6 +324,19 @@ pass.
       than a visible wrong zero, because nothing downstream can spot it.
       **This is a precondition for the first spec that points a finder at
       parser output**, so it lands before that spec, not inside it.
+      **[Scope sharpened 2026-08-10 while starting wave v2.2 — the code had
+      already moved and the queue entry did not know it.]** A guard landed on
+      2026-08-08 (`spaceCreation.ts:215`) that returns `[]` when the VIEWER's
+      `csEvents` is absent — that is option (a), shipped, with its reasoning in
+      the comment. What it does NOT cover is the other two `?? 0` paths in the
+      same function: `ally.csEvents ?? []` (line 317) and `event.gold ?? 0`
+      (line 320), so a viewer WITH the stream beside an ally WITHOUT it still
+      sums a fabricated zero. **That remainder is exactly what (b) is for, so
+      the decision stands and is narrower than the original entry implies.**
+      It also binds sooner than «the next parser spec»: SPEC-0034 Stage A's
+      farm-loss proxy counts viewer-team `csEvents`, so it must treat an absent
+      ally stream as ABSENT rather than as zero, in the probe, on the first
+      line written.
       _(Original entry, kept for the measurement:)_
       It reads `csEvents` through `?? []`, so on parser data it fires 288
       times in 1,260 runs reporting `selfCsCount: 0`, `alliedCsCount: 0`,
