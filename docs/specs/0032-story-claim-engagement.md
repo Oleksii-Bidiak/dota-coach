@@ -352,3 +352,59 @@ spec, tier-3-gated, playback-coverage-capped. Narrator story access — closed
 different feature. Classifier growth beyond N=12 taxonomy — re-derive when
 beta stories exist (`hasStory` events are already counted; revisit at ≥50
 real stories).
+
+## Probe report — the net-worth series, before wave E3 (2026-08-11)
+
+`pnpm probe:networth`, **0 vendor calls**, 2 958 cached matches. Run before a
+line of E3 code, because C6 is the only claim class whose evidence no detector
+computes, and the field it needs is requested by our query and mapped nowhere —
+so its coverage was an assumption, not a fact.
+
+**It changed the design.** The plan was to map `networthPerMinute` onto
+`PlayerPerformance` and sum the two teams. The measurement says the two vendor
+fields cover **the same matches**, so the ten-series sum buys nothing and costs
+an all-ten rule, a summation and a derived offset. **The source is
+`radiantNetworthLeads`** — one match-level field, already the signed lead.
+`networthPerMinute` stays a cross-check in this probe and does NOT ship, which
+is the founder's SPEC-0042 constraint (a) applied before it could be violated:
+two sources for one feature is a defect, not a workaround.
+
+| Cohort   | Matches | All ten `networthPerMinute` | `radiantNetworthLeads` |
+| -------- | ------- | --------------------------- | ---------------------- |
+| account  | 1 621   | 1 142 (70.5%)               | 1 143 (70.5%)          |
+| high-mmr | 300     | 300 (100%)                  | 300 (100%)             |
+| public   | 1 037   | 351 (33.8%)                 | 351 (33.8%)            |
+
+**So C6 states a number on ~60.6% of cached matches and stays honestly silent
+on the rest** — 70.5% of the founder's own, 100% of the etalon, 33.8% of the
+public draw. That is the reach, and the Done entry quotes it rather than the
+flattering row.
+
+**Both shape assumptions held, and one of them would have been a silent
+disaster.** `networthPerMinute` carries LEVELS, not increments: 1 793 matches
+pass the check and **0** look like increments. The tempting analogy is
+`lastHitsPerMinute`, which IS increments and gets cumulated in `map.ts` — and
+following it would have turned every net-worth curve into a meaningless running
+total that no test without a real payload would catch. The **+1 offset** between
+the two series is likewise universal (1 793 of 1 793), not a quirk of the frozen
+case, so `nw[t] ↔ leads[t + 1]` and `leads` is indexed by minute.
+
+**The two sources agree EXACTLY on 1 792 of 1 793 — bit for bit.** One match
+(`6470079088`) differs by 7 067 gold at its worst minute; it is structurally
+ordinary (28:00, ten players, all series present), so this is the vendor's own
+two views disagreeing once rather than a shape we misread. **Consequence: the
+shipped mapping needs NO reconciliation guard**, and that is a measured claim
+rather than a hope — unlike `lastHitsByMinute`, which earned its guard by
+reconciling on only 75 of 120. An empty or absent array is still treated as
+absent; that is a shape check, not a threshold.
+
+**Scale, so the copy is written against a distribution rather than one case**
+(n = 1 794, and read it for what it is — the largest gap in EITHER direction,
+not the viewer team's own peak lead, which needs a viewer this probe has not
+picked): peak |gap| p10 14 334 · p50 25 094 · p90 36 436; final |gap| p10
+10 022 · p50 24 146 · p90 36 237. **Most games are not close**, so C6 will more
+often sit awkwardly beside «була близька гра» than confirm it — which is the
+product working, not a defect. The frozen case is the other kind and worth
+keeping in view: `8900951296` peaked at **+11 241 for the player's team at
+minute 43** and ended **−14 521**, so there the claim is not just true, it is
+localised.
