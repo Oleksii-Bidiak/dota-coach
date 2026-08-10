@@ -945,9 +945,12 @@ function reportStageA(covered: Covered[]): void {
         `  [loose denominator: ${loose}/${covered.length} (${pct(loose, covered.length)})]`,
     );
   }
+  const withoutClause = scored.filter((a) =>
+    a.runs.some((r) => !r.holderDiedWithin15 && !r.viewerDiedInside),
+  ).length;
   console.log(
     `  without the ≥${MIRROR_MIN_ATTENDERS}-attender clause at all (an upper bound, not a candidate): ` +
-      `${scored.filter((a) => a.runs.some((r) => !r.holderDiedWithin15 && !r.viewerDiedInside)).length}/${n}`,
+      `${withoutClause}/${n} (${pct(withoutClause, n)})`,
   );
   console.log(
     `the REJECTED proximity model's number, for contrast: 16.8% (findMirrorWindows, radius/iso around the holder) — not the mirror's rate, and never to be quoted as one`,
