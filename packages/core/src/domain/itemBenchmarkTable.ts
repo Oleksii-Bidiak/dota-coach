@@ -3,7 +3,7 @@
 // replays, and a hand-written one would be exactly the unverified reference
 // ADR-0017 exists to keep out.
 //
-// Built from 380 parsed long-game matches and 3765 role-resolved
+// Built from 386 parsed long-game matches and 3825 role-resolved
 // slots — the frame stamp IS the version (regenerate after every acquisition
 // wave, RUNBOOK «Після хвилі добору»). Not patch-scoped, and it cannot be
 // (ADR-0014).
