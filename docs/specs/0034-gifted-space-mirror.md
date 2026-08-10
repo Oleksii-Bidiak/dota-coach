@@ -73,6 +73,10 @@ that same region during the window, qualifying at
   lesson). Mirrors SPEC-0030 D1, where a died run is no strength.
 - Dead-mask rule inherited verbatim: seconds where any counted hero is dead
   are excluded; a window with an interior viewer-death is dropped whole.
+  _[widened at the 2026-08-10 sitting: the drop covers anyone of ours PRESENT
+  in the region, not the viewer alone — see «The trigger AS SHIPPED» below,
+  which is the list to implement against. This §Stage A text describes the
+  MEASUREMENT's base trigger and is kept as the record of what was measured.]_
 - Output table: rate over the covered corpus (matches with ≥1 unconverted
   mirror window / 131), per-window dwell + our-attention seconds + our
   farm-loss proxy (viewer-team csEvents in OTHER regions during the window,
@@ -91,14 +95,14 @@ matches, and the «ship» answer of 2026-08-03 had been given against 16.8%. The
 founder chose to TIGHTEN, then chose the rung, against a measured ladder where
 each rung adds exactly one clause:_
 
-| rung                                          | matches (of 141) |
-| --------------------------------------------- | ---------------- |
-| any second counts, drop on the viewer's death | 73 — 51.8%       |
-| + a hero counts only at ≥15 s                 | 59 — 41.8%       |
-| + drop on ANY attender's interior death       | 45 — 31.9%       |
-| **+ the viewer was actually THERE (≥1 s)**    | **34 — 24.1%**   |
-| + holder dwell ≥90 s                          | 13 — 9.2%        |
-| + our seconds ≥90                             | 12 — 8.5%        |
+| rung                                           | matches (of 141) |
+| ---------------------------------------------- | ---------------- |
+| any second counts, drop on the viewer's death  | 73 — 51.8%       |
+| + a hero counts only at ≥15 s                  | 59 — 41.8%       |
+| + drop on the interior death of anyone present | 45 — 31.9%       |
+| **+ the viewer was actually THERE (≥1 s)**     | **34 — 24.1%**   |
+| + holder dwell ≥90 s                           | 13 — 9.2%        |
+| + our seconds ≥90                              | 12 — 8.5%        |
 
 _**Chosen: 24.1%, 43 windows.** The two rungs below it were rejected for a
 stated reason rather than for their size: 90 and 90 are fresh constants with no
@@ -109,10 +113,46 @@ threshold, so it spends none of the patch-resilience budget._
 
 _So the trigger below gains three clauses: **(1)** a hero counts toward «≥2 of
 ours» only with ≥ `SPACE_RESPONDER_MIN_SECONDS` in the region; **(2)** a window
-with an interior death of ANY attender is dropped, not only the viewer's;
+is dropped when **anyone PRESENT** died inside it, not only the viewer;
 **(3)** the viewer must have spent ≥1 s in the region — a finding about an
 episode the player was not in is a different product from the strength it
 mirrors, which is what Q5 of the walkthrough established._
+
+_**Clause (2) means «anyone with a second in the region», NOT «any attender»,
+and the difference is a measured 3 matches rather than a wording preference.**
+«Attender» is this spec's word for the NAMED heroes of clause (1) — the ≥15 s
+list that reaches the copy — so reading (2) through that vocabulary is the
+natural mistake, and it is the mistake the implementation made: the finder then
+fires on **37 of 141** matches where the founder took the decision on **34**.
+The rung was chosen against the probe's semantics, so the probe's semantics is
+the contract. Pinned by a fixture that spells this out
+(`giftedSpace.test.ts`, «drops the window when someone PRESENT died, even below
+the naming floor») and cross-checked in `spaceProbe.ts`, which now calls the
+shipped finder so the two cannot drift again._
+
+### The trigger AS SHIPPED, in one place
+
+The clauses above extend §Stage A rather than replace it, and reconstructing
+them from three sections was hard enough that a reader deserves the whole rule
+in one list. A window qualifies when ALL of these hold:
+
+1. An enemy dwells in a **lane region** for ≥ `SPACE_DWELL_MIN_SECONDS` (60),
+   clipped to `t ≥ LANING_END_SECONDS` and **truncated at that enemy's own
+   first death inside it** (`regionRuns` has no time-continuity check while the
+   position stream pauses during death).
+2. That holder is SOLO — nearest own LIVING teammate ≥ `ISOLATION_MIN_DISTANCE`
+   (20) — for ≥ `SPACE_SOLO_MIN_SHARE` (80%) of the window.
+3. Our side's living seconds inside that same region total
+   ≥ `SPACE_ATTENTION_MIN_ENEMY_SECONDS` (45).
+4. **≥ `GIFTED_MIN_ATTENDERS` (2)** of ours each have
+   ≥ `SPACE_RESPONDER_MIN_SECONDS` (15) there.
+5. The **viewer** has ≥1 s there.
+6. NOT converted: the holder did not die **to us** inside the window or within
+   `GIFTED_CONVERSION_GRACE_SECONDS` (15) after it. An unattributed holder
+   death is not a conversion — decision (3) below.
+7. Nobody of ours who was **present at all** died inside the window.
+
+Fires on **34 of 141** matches complete by the finder rule (24.1%).
 
 _**Founder decision (3), same sitting: the unattributed holder death is CLOSED
 as moot, not answered.** The code keeps today's behaviour (no attribution ⇒ not
@@ -137,7 +177,12 @@ add one; Stage A's ingredients are in the probe report.]_
   catalog like every other insight.
 - The narrator does not receive it (context-insight precedent, SPEC-0019 —
   handing a model the enemy's holding pattern invites the causal excuse the
-  ladder bans).
+  ladder bans). _[implemented as: the id joins `CONTEXT_INSIGHT_IDS`, which is
+  what `narratableInsights` filters on. Consequence worth writing down because
+  SPEC-0019 §B was authored when that list had ONE entry: when the 7-insight
+  cap leaves room for only one context insight, `selectInsights` appends them
+  in `DETECTORS` order, so `rotations` wins. Deterministic, and the rule a
+  third context insight will meet.]_
 - Missing playback ⇒ silent, counted in the data-coverage note exactly as
   the direct detector is.
 
@@ -264,8 +309,10 @@ the Stage-B constant's comment the spec asked for — the pair to carry there is
   grace is worth 8 windows, and it is a second local constant with no corpus
   behind it (flagged, not resolved).
 - **Interior VIEWER death** (the spec's rule): 77 of 259.
-- **Interior ANY-ATTENDER death** (the wider reading, OPEN RULE 2): 100 of 259
-  — it would additionally drop **39 of the 124** windows that survive today.
+- **Interior death of anyone PRESENT** (the wider reading, OPEN RULE 2, and the
+  one that shipped): 100 of 259 — it would additionally drop **39 of the 124**
+  windows that survive today. «Present» is any second in the region, not the
+  ≥15 s naming floor; the ladder above was measured that way.
 
 ### The three rules Stage A was required to RAISE — measured, not decided
 

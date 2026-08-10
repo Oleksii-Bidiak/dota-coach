@@ -68,7 +68,17 @@ every phase-level shift instead of growing more update blocks below.
   **blocked on the founder**, ship-or-tighten plus four rules, and it is the
   `DECISION ×5` item in `docs/BACKLOG.md`. The same wave closed the
   fabricated-zero precondition SPEC-0037 §E named; coaching-rate 383/1615
-  (23.7%) unchanged, as an observation must leave it.]_ The
+  (23.7%) unchanged, as an observation must leave it.]_
+  _[updated the same day, 2026-08-10: **the sitting ran and Stage B SHIPPED.**
+  The founder chose TIGHTEN over ship-or-park against a measured ladder, and
+  `macro.gifted-space` fires on **34 of 141 matches (24.1%)** while reaching
+  the reader on **26 of 145 (17.9%)** — the gap is the 7-insight cap trimming a
+  context insight, and the harness now prints both because a detector's rate
+  and its reach are different facts. coaching-rate 383/1615 (23.7%) unchanged.
+  The sitting also produced the thing worth carrying forward: a founder
+  question re-opened the parser's ceiling — `DOTA_COMBATLOG_GOLD` is its own
+  entry type, so per-event gold may be on the wire after all, queued with a
+  method and a referee (347 matches carry both sources).]_ The
   live options are unchanged: first external contact (friends checkpoint
   with no deploy, or the deploy + closed beta), the rest of the v2 track, or
   the M3 custom-game lab (Phase 5 trigger).

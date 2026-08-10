@@ -37,13 +37,13 @@ Coverage is what decides value here, and the three tiers are very far apart:
 | event stream                          | where                         | coverage        | events     | detector                                       |
 | ------------------------------------- | ----------------------------- | --------------- | ---------- | ---------------------------------------------- |
 | **`stats.itemPurchases`**             | durable `matches`             | **2,436 (all)** | ~420,400   | **NONE — not even mapped into `core`**         |
-| deaths (`deathEvents`)                | durable `matches`             | all             | —          | ✅ deathAttribution, laningDeaths, deathsTotal |
+| deaths (`deathEvents`)                | durable `matches`             | all             | —          | ✅ deathAttribution, laningDeaths, deathsTotal, gifted-space (killer identity gates its conversion cut) |
 | wards (`stats.wards`)                 | durable `matches`             | all             | —          | ✅ supportVision, visionGap (SPEC-0025)        |
 | last hits/min                         | durable `matches`             | all             | —          | ✅ farmFlatline, laneCsDiff (SPEC-0024)        |
 | **`runeEvents`**                      | `match_playback`              | 145             | 8,060      | **NONE**                                       |
 | **`buyBackEvents`**                   | `match_playback`              | 145             | 677        | **NONE**                                       |
 | `purchaseEvents`                      | `match_playback`              | 145             | 42,411     | NONE — but see the durable row above           |
-| positions                             | playback + parse              | 145 / 480       | —          | ✅ dead-map, rotation, space, duel             |
+| positions                             | playback + parse              | 145 / 480       | —          | ✅ dead-map, rotation, space, gifted-space, duel             |
 | `csEvents`                            | `match_playback`              | 145             | —          | ✅ spaceCreation                               |
 | creep deaths                          | `match_replay_derived`        | 480             | —          | ✅ laneCreepDuel                               |
 | hero deaths + killer                  | `match_replay_derived`        | 480             | —          | ✅ nonHeroDeath (SPEC-0041)                    |

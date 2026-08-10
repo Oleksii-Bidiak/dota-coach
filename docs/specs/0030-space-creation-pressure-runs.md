@@ -73,6 +73,10 @@ captures. Findings that shaped the contract:
   two other captures).
 - The mirror («подарований простір» — one enemy holding ≥2 of our team,
   nobody killed) exists in 16.8% of covered matches — measured, deferred.
+  _[NO LONGER DEFERRED: SPEC-0034 Stage B SHIPPED it 2026-08-10 as
+  `macro.gifted-space`, an observation-kind CONTEXT insight, on a tightened
+  trigger — 34 of 141 matches (24.1%). The 16.8% beside it is the rejected
+  proximity model, not a smaller measurement of the same thing.]_
   _[SUPERSEDED 2026-08-10 by SPEC-0034 §Probe report — Stage A. This 16.8% is
   the PROXIMITY model's number, and this spec is the document that rejected
   that model; re-measured on the region model the mirror is **41.8–51.8%**.
@@ -206,7 +210,10 @@ both absences are facts rather than zeros._
   stricter 60/90 → 16.8%, looser 45/45 → 47.3%).
 - **D3 — copy split: half-aware** (пушив на ворожій половині / сам тримав
   свою лінію, threshold ≥50% of run seconds).
-- **D4 — mirror: DEFERRED.** «Подарований простір» (16.8% of matches)
+- **D4 — mirror: DEFERRED, and no longer deferred as of 2026-08-10** —
+  SPEC-0034 Stage B shipped it as `macro.gifted-space`, an observation-kind
+  context insight on a tightened trigger (34 of 141 matches, 24.1%). _(The
+  original decision, kept:)_ «Подарований простір» (16.8% of matches)
   needs its own no-kill honesty work and has no coaching mechanism yet.
   _[the rate is superseded — 41.8–51.8% on the region model, SPEC-0034
   Stage A, 2026-08-10.]_
@@ -249,7 +256,8 @@ an in-match edge — the data does not exist until the match is over.
 
 ## Non-goals / future
 
-- The mirror («подарований простір») — rates measured (16.8%), deferred
+- The mirror («подарований простір») — SHIPPED 2026-08-10 by SPEC-0034
+  Stage B as `macro.gifted-space`. _(Original line:)_ rates measured (16.8%), deferred
   per D4. _[re-measured 41.8–51.8% on the region model this spec mandates —
   SPEC-0034 Stage A, 2026-08-10.]_
 - A coaching form of space creation — requires a mechanism (why THIS push
