@@ -53,8 +53,12 @@ computed numbers**, never generated judgment.
    an untagged story degrades to today's behaviour (V2 acknowledgment) with
    zero loss. Silence beats guessing (analysis-quality rule).
 4. **The LLM phrases, never authors** (ADR-0004): the block is
-   template-rendered through the SPEC-0031 catalog (render refs +
-   locale-neutral args). The narrator never receives it.
+   template-rendered from the SPEC-0031 `story` catalog by DIRECT lookup —
+   locale-neutral args, no `RenderRef`, because these strings take no args a
+   ref could carry and a ref would hold a key and nothing else. See the `story`
+   entry in `domain/renderRef.ts`, which names this by hand precisely because
+   three comments once claimed the ref path was in use and it never was; this
+   sentence was the fourth. The narrator never receives the block.
 5. **Story numbers never enter `allowedNumberTokens`** (SPEC-0018, «The
    narrator and the gate (the two traps, resolved)» — regression-tested
    there; this spec adds no path around it).
@@ -83,19 +87,32 @@ a fabricated number.
 
 ## Behaviour (the contract)
 
-- **Inputs:** the served report structure (SPEC-0031) including its insights
-  and their evidence args; the stored `playerStory` (≤500 chars, uk free
-  text). No vendor calls, no DB reads beyond what serving already does.
+- **Inputs:** the served report structure (SPEC-0031) including its insights;
+  the analyzer's cap-independent `Report.measuredFacts`; the viewer's `role`
+  (required — C1's answer depends on it and a default would be a guess); the
+  stored `playerStory` (≤500 chars, uk free text). No vendor calls, no DB reads
+  beyond what serving already does.
 - **Processing:** `classifyStoryClaims(story): ClaimTag[]` — pure, exhaustive
   marker lists per class, lowercased substring/lemma matching, deterministic;
-  `selectClaimEvidence(tags, report): StoryEngagement` — pure selection of
-  existing insight refs + their numeric args per the table above.
+  `selectClaimEvidence({ tags, insights, role, measuredFacts })` — pure
+  selection of already-measured numbers per the table above, never computation.
 - **Output:** the served report gains optional
-  `storyEngagement: { claims: [{ tag, quote, evidenceRefs, note? }] }` —
-  rendered (per SPEC-0031) as a short block under the story acknowledgment:
-  the claim quoted verbatim (player's own words, never paraphrased), then the
-  selected numbers restated, then nothing. C7/unmeasured render one template
-  sentence naming the limit.
+  `storyEngagement: { heading?, claims: [{ tag, insightId?, fact?, note?, text? }] }`
+  — a short block under the story acknowledgment: the selected number restated,
+  then nothing. `fact` is a DISCRIMINATED union (`rotation-deaths`,
+  `lane-cs-vs-opponent`, `lane-cs-vs-bracket`, `laning-deaths`), each variant
+  carrying the locale-neutral arguments of its own sentence; `insightId` links
+  the insight that also carries the number, when it survived the display cap;
+  `note` names why there is no number and has three values (below). `heading`
+  and `text` are rendered at display and stripped from the stored row, so a
+  locale switch rebuilds them without a regenerate.
+  `renderStoryEngagement` returns `undefined` when NO claim in the row can be
+  phrased — a claim this version cannot interpret is dropped rather than given a
+  default sentence, because a stored row is a shape from whenever it was written.
+  _[The block carries no per-claim QUOTE, though the paragraph above once
+  promised one: SPEC-0018's acknowledgment quotes the whole story directly
+  above it, so nothing is lost while a story carries one claim. Named in wave
+  E1 rather than left implied.]_
 - **Errors / failure modes:** no story ⇒ no block (field absent). Story with
   zero tags ⇒ no block — today's behaviour exactly. A tag whose evidence
   insight did not fire in this match ⇒ the block states the number that WAS
@@ -314,9 +331,16 @@ Engagement never advises during a match — it re-reads a finished one.
 Core: new pure module `packages/core/src/analysis/storyClaims.ts` (classifier
 
 - selector + taxonomy constants); SPEC-0031 catalog keys for the block's
-  templates (en/uk). API: `storyEngagement` computed at serve time in
-  `reportService`, persisted in the v2 structure (jsonb — no migration). Eval:
-  `expect.claimTags` in case.json + the verdict-word sweep. No new vendor
+  templates (en/uk); `Report.measuredFacts`, published by the analyzer
+  independently of the 7-insight display cap and persisted in the v2 structure
+  (jsonb — no migration), because a re-viewed report must not answer differently
+  from the first view. API: `storyEngagement` computed at serve time in
+  `reportService`, which also strips `measuredFacts` from the outward response
+  (`outwardShape`) — those are pre-cap numbers, and the cap is a decision about
+  what a reader is shown. The stored row and the GDPR export keep them
+  (SPEC-0013 exports for Art. 15 completeness, not as a mirror of the display).
+  Eval: `expect.claimTags` in case.json + the verdict-word sweep, which is
+  exhaustive over `StoryMessages` rather than a hand-list of keys. No new vendor
   fields; C6 reads `networthPerMinute` already cached by SPEC-0022.
 
 ## Non-goals / future

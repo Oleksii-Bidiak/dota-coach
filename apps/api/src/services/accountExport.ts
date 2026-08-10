@@ -130,9 +130,14 @@ function projectMatch(raw: unknown, steamAccountId: number): unknown {
 }
 
 /**
- * SPEC-0031: a structured row exports RENDERED in its generation locale —
- * portability hands the person their reports as they saw them, never an
- * internal ref format (review 2026-08-02). Legacy rows pass through.
+ * SPEC-0031: a structured row exports RENDERED in its generation locale — the
+ * person gets prose, never an internal ref format (review 2026-08-02). Legacy
+ * rows pass through.
+ *
+ * Deliberately WIDER than the served report rather than identical to it: this
+ * row is Art. 15 completeness, so it keeps `measuredFacts`, which
+ * `outwardShape` strips from the API response as pre-display-cap numbers. The
+ * export answers «what do you hold», not «what did I see».
  */
 export function renderExportedReport(payload: StoredReportPayload): unknown {
   return isStructuredReport(payload)

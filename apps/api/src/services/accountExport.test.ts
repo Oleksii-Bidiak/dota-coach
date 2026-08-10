@@ -1,8 +1,4 @@
-import {
-  stripRenderRefs,
-  structureReport,
-  type Report,
-} from "@dotacoach/core";
+import { stripRenderRefs, structureReport, type Report } from "@dotacoach/core";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
@@ -91,12 +87,26 @@ describe("renderExportedReport (SPEC-0031, review 2026-08-02)", () => {
     ],
   };
 
-  it("exports a structured row as the RENDERED report the user saw", () => {
+  it("exports a structured row as a RENDERED report, not an internal format", () => {
     const exported = renderExportedReport(structureReport(refsReport));
     expect(exported).toEqual(stripRenderRefs(refsReport));
     // The internal ref format must never reach a portability document.
     expect(JSON.stringify(exported)).not.toContain('"msg"');
     expect(JSON.stringify(exported)).not.toContain('"lit"');
+  });
+
+  it("is WIDER than the served report, and keeps the pre-cap facts", () => {
+    // This row is Art. 15 completeness, so it answers «what do you hold» — not
+    // «what did I see». `outwardShape` in reportService strips `measuredFacts`
+    // from the API response because those are numbers the 7-insight display cap
+    // kept off the screen; the export deliberately keeps them, and an untested
+    // divergence is how one of the two silently follows the other.
+    const withFacts: Report = {
+      ...refsReport,
+      measuredFacts: { laningDeaths: 3, laneCs: { mine: 32, bracket: 62.86 } },
+    };
+    const exported = renderExportedReport(structureReport(withFacts)) as Report;
+    expect(exported.measuredFacts).toEqual(withFacts.measuredFacts);
   });
 
   it("passes a legacy rendered row through verbatim", () => {

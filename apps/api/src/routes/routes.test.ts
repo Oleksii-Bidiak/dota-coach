@@ -341,7 +341,7 @@ describe("POST /api/reports", () => {
     expect(response.statusCode).toBe(200);
     const claim = response.json().report.storyEngagement.claims[0];
     expect(claim.tag).toBe("C3");
-    expect(claim.count).toBeUndefined();
+    expect(claim.fact).toBeUndefined();
     expect(claim.note).toBe("not-covered");
     expect(claim.text).toContain("playback");
   });

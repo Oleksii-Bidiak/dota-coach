@@ -88,7 +88,17 @@ every phase-level shift instead of growing more update blocks below.
   reaching 15 more games rather than a new teaching source — neither wave
   shipped one. **The gold thread closed NEGATIVE**: a payout cannot be tied to
   a creep kill by clock and amount, and no offset rescues it (swept ±150 s, the
-  landscape is flat), so §F's order-based alignment is the route left.]_ The
+  landscape is flat), so §F's order-based alignment is the route left.]_
+  _[updated 2026-08-11: **SPEC-0032 wave E2 shipped** — C1, the largest claim
+  class in the frozen set (3 of 12 stories are lane verdicts), now answers with
+  a NUMBER instead of «цей звіт такого не міряє»: last hits against the lane
+  opponent, else against the bracket, else the laning-death count, every rung
+  read from the cap-independent `measuredFacts`. **coaching-rate 389/1621
+  (24.0%), §1 mechanism 164 (10.1%) — unchanged**, as a presentation wave must
+  leave it; the prediction was recorded before the run. Founder call worth
+  carrying: the core/support gate stops the WHOLE class rather than only its
+  creep-score rungs, so a support gets a sentence naming the limit instead of a
+  death count that answers a different question.]_ The
   live options are unchanged: first external contact (friends checkpoint
   with no deploy, or the deploy + closed beta), the rest of the v2 track, or
   the M3 custom-game lab (Phase 5 trigger).
