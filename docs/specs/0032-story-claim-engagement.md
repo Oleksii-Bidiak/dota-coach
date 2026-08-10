@@ -239,6 +239,14 @@ _[implemented as, and each of these is a departure worth naming:_
 - _`selectClaimEvidence` takes `role` as a REQUIRED input. Optional-with-a-default
   would be this seam guessing, which is the one thing the module exists not to
   do;_
+- _`measuredFacts` is SERVER-SIDE only: `outwardShape` in `reportService`
+  removes it from the API response, the way `refs` are removed. It carries
+  numbers that did not survive the 7-insight cap, and that cap is a product
+  decision about what a reader is shown — so the pre-cap set is not something to
+  hand a renderer. The spec asks for `storyEngagement` on the served report and
+  never for these, so the outward shape is what it was before this wave plus the
+  one field the wave set out to change. It stays in the stored row and in the
+  GDPR export, which ships what we HOLD rather than what we displayed;_
 - _`measuredFacts` is now PERSISTED in the v2 structure (jsonb, no migration).
   Not planned, and the round-trip test found it: without it a re-viewed report
   answered differently from the first view — the same inconsistency SPEC-0031

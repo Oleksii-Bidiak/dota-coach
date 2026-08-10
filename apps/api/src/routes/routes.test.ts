@@ -365,6 +365,53 @@ describe("POST /api/reports", () => {
     expect(claim.text).toContain("32");
   });
 
+  it("serves the same C1 answer from the STORED row, in either language", async () => {
+    // The scenario that made this wave persist `measuredFacts` at all: a
+    // re-view must not answer differently from the first view. Nothing below
+    // the route proves that, because only the route takes the stored branch.
+    const { app } = makeApp();
+    const first = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Лінія була неграбельна.",
+    });
+    expect(first.json().stored).toBeFalsy();
+    const firstClaim = first.json().report.storyEngagement.claims[0];
+
+    const again = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+    });
+    expect(again.json().stored).toBe(true);
+    expect(again.json().report.storyEngagement.claims[0]).toEqual(firstClaim);
+
+    // And the row carries structure, not prose: the other language rebuilds
+    // the same fact with different words and no regenerate.
+    const inEnglish = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      locale: "en",
+    });
+    const enClaim = inEnglish.json().report.storyEngagement.claims[0];
+    expect(enClaim.fact).toEqual(firstClaim.fact);
+    expect(enClaim.text).not.toBe(firstClaim.text);
+  });
+
+  it("keeps the cap-independent facts off the wire", async () => {
+    // `measuredFacts` carries numbers that did NOT survive the 7-insight cap,
+    // and the cap is a product decision about what a reader is shown. The
+    // story block is computed server-side, so nothing outside needs them.
+    const { app } = makeApp();
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      matchId: MATCH_ID,
+      playerStory: "Лінія була неграбельна.",
+    });
+    expect(response.json().report.measuredFacts).toBeUndefined();
+    // …and the block that DOES read them still answered.
+    expect(response.json().report.storyEngagement.claims[0].fact).toBeDefined();
+  });
+
   it("says why it cannot judge a support's lane, rather than reaching lower", async () => {
     // The founder decision of 2026-08-11: the role gate stops the whole class.
     // This player has laning deaths measured — the ladder's third rung — and

@@ -157,7 +157,9 @@ export async function generateReport(
       // rendered rows are served exactly as they were shown (regenerate
       // remains their path to the other language).
       const report = isStructuredReport(stored.report)
-        ? renderStructuredReport(stored.report, options.locale ?? "en")
+        ? outwardShape(
+            renderStructuredReport(stored.report, options.locale ?? "en"),
+          )
         : stored.report;
       return {
         report,
@@ -238,12 +240,33 @@ export async function generateReport(
   // prose); the outward report is the rendered one, refs stripped so the
   // served shape is unchanged from before the refactor.
   await deps.reports.insert(steamAccountId, matchId, structureReport(served));
-  const outward = stripRenderRefs(served);
+  const outward = outwardShape(served);
   return {
     report: outward,
     stored: false,
     storyAttached: storyAttached(outward, options.playerStory),
   };
+}
+
+/**
+ * What actually goes on the wire: the rendered report with the two internal
+ * plumbing fields removed.
+ *
+ * `refs` is SPEC-0031's render-at-display machinery. `measuredFacts` is
+ * SPEC-0032's cap-independent facts, and it is deliberately server-side only:
+ * it carries numbers that did NOT survive the 7-insight display cap, and the
+ * cap is a product decision about what a reader should be shown. Handing a
+ * renderer the pre-cap set is how a client comes to recite the stats this
+ * product exists not to recite. Everything downstream that needs the facts —
+ * the story block — is computed here, before this point.
+ *
+ * It stays in the STORED row (a lossless structure is a core invariant) and in
+ * the GDPR export, which ships what we hold rather than what we displayed.
+ */
+function outwardShape(report: Report): Report {
+  const { measuredFacts, ...rest } = stripRenderRefs(report);
+  void measuredFacts;
+  return rest;
 }
 
 /**
