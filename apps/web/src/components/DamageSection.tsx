@@ -48,12 +48,21 @@ function HeroRow({ hero }: { hero: DamageHero }) {
           <dt className="text-slate-400">{t.damageToOther}</dt>
           <dd>{hero.dealtToOther.toLocaleString()}</dd>
         </div>
-        {/* Rendered only when it happened: a «To themselves: 0» column on eight
-            of ten heroes is noise, while Pudge's is the thing worth seeing. */}
+        {/* Both rendered only when they happened: a column of zeros on eight of
+            ten heroes is noise around the one number worth seeing. They exist
+            as their own fields because both are excluded from `dealtToHeroes` —
+            which is what makes that column equal Valve's own counter — so
+            dropping them from the screen would hide damage the player spent. */}
         {hero.selfInflicted > 0 && (
           <div>
             <dt className="text-slate-400">{t.damageSelfInflicted}</dt>
             <dd>{hero.selfInflicted.toLocaleString()}</dd>
+          </div>
+        )}
+        {hero.dealtToIllusions > 0 && (
+          <div>
+            <dt className="text-slate-400">{t.damageToIllusions}</dt>
+            <dd>{hero.dealtToIllusions.toLocaleString()}</dd>
           </div>
         )}
       </dl>

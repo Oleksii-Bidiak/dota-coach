@@ -158,6 +158,7 @@ export interface UiStrings {
   damageToBuildings: string;
   damageToOther: string;
   damageSelfInflicted: string;
+  damageToIllusions: string;
   /** Names the summon gap on the page, because the totals are not the client's. */
   damageUnattributedHeading: string;
   damageUnattributedNote: string;
@@ -336,6 +337,7 @@ const en: UiStrings = {
   damageToBuildings: "To buildings",
   damageToOther: "To creeps and everything else",
   damageSelfInflicted: "To themselves",
+  damageToIllusions: "To illusions",
   damageUnattributedHeading: "Damage by units that belong to no hero",
   damageUnattributedNote: "Summons, lane creeps and towers. Dota credits a hero for their summons; we name the unit, so a hero row here can sit below the number the game client shows — measured at 2,797 on one hero of one match.",
   damageSourcesLabel: "Biggest sources",
@@ -504,6 +506,7 @@ const uk: UiStrings = {
   damageToBuildings: "По будівлях",
   damageToOther: "По кріпах та іншому",
   damageSelfInflicted: "По собі",
+  damageToIllusions: "По ілюзіях",
   damageUnattributedHeading: "Урон від юнітів, які не належать жодному героєві",
   damageUnattributedNote: "Саммони, кріпи лінії та вежі. Dota зараховує героєві урон його саммонів; ми називаємо юніта, тож рядок героя тут може бути нижчим за число в клієнті — виміряно 2 797 на одному героєві одного матчу.",
   damageSourcesLabel: "Найбільші джерела",

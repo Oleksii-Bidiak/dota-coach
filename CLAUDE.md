@@ -120,6 +120,13 @@ pnpm replay:reparse-local [-- --dry-run]
                           # row came from an older parser is unreachable by the
                           # weekly loop forever. Run it after a PARSER_VERSION
                           # bump, on whatever is still on disk
+pnpm damage:summary -- --match <matchId>
+                          # the banked damage stream of one match, per player
+                          # (SPEC-0046) — 0 vendor calls. The only way to LOOK
+                          # at the damage view today: the stream is forward-only,
+                          # so the matches carrying it are public-cohort games
+                          # the operator is not in, and the route is
+                          # session-scoped by design
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —

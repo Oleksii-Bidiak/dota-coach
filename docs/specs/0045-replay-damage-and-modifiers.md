@@ -1,8 +1,10 @@
 # Spec: damage and modifier events from the replay (`DAMAGE`, `MODIFIER_*`)
 
-- **Status:** implemented (2026-08-11) — §A §B done and measured (see the probe
-  report at the end); §C is the next wave. Walkthrough queued in
-  `docs/BACKLOG.md` per the 2026-07-30 batching rule.
+- **Status:** implemented and CLOSED (2026-08-11). §A and §B shipped and
+  measured against Valve's own counters; **§C ran the same day and came back
+  negative** — see «§C probe report» at the end, whose verdict is that the kill
+  rule fires and step 3 ships no detector on this evidence. Walkthrough queued
+  in `docs/BACKLOG.md` per the 2026-07-30 batching rule.
 - **Owner:** Oleksii
 - **Related:** SPEC-0044 (item uses — the stream this one copies at every level),
   SPEC-0042 (purchases), SPEC-0037 (production replay parser), ADR-0015
@@ -153,12 +155,20 @@ Shared: `timeSeconds`, `clockSeconds`, `event` (`add` | `remove` | `stack` — O
 discriminator, from the entry type), `modifier` (`inflictor_name`),
 `bearerUnit` + `bearerHeroId?` (`target_name`), `sourceUnit` + `sourceHeroId?`
 (`attacker_name`), `bearerTeam`, `sourceTeam`, `health`, `hiddenModifier`,
-`modifierHidden`, `isSourceHero`, `isSourceIllusion`, `isBearerHero`,
-`isBearerIllusion`, `bearerIsSelf`, `stackCount?`, `value?`.
+`modifierHidden`, `sourceIsHero`, `sourceIsIllusion`, `bearerIsHero`,
+`bearerIsIllusion`, `bearerIsSelf`, `stackCount`.
+
+_[Names corrected 2026-08-11 in review. This paragraph originally spelled the
+four flags `isSourceHero`/`isBearerHero`, listed a `value?` field that exists on
+the DAMAGE stream and not this one, and marked `stackCount` optional when it is
+written on every entry. None of it reached the code — the Go struct,
+`contract.json`, the TS interface and the zod schema agreed with each other all
+along, which is what a spec is supposed to be checked AGAINST rather than
+trusted over.]_
 
 Optional, with their measured presence: `modifierAbility?` (4,620 / 4,558 /
-5,216 across the three types), `damageSource?`, `isVisibleRadiant?`,
-`isVisibleDire?`, `modifierDuration?` (2,609 on ADD), `auraModifier?` (855),
+5,216 across the three types), `damageSource?`, `visibleToRadiant?`,
+`visibleToDire?`, `modifierDuration?` (2,609 on ADD), `auraModifier?` (855),
 `neutralCampTeam?` / `neutralCampType?` / `unitStatusLabel?` (548 — opaque
 ints), `slowDuration?` (290), `stunDuration?` (201),
 `motionControllerModifier?` (98), `invisibilityModifier?` (80),
@@ -449,12 +459,23 @@ these numbers existed.
 
 | window before death | deaths under a stun / root / silence / motion effect |
 | ------------------- | ---------------------------------------------------: |
-| 3 s                 |                                        836 — **56.7%** |
-| 5 s                 |                                      1,027 — **69.7%** |
-| 10 s                |                                      1,197 — **81.2%** |
+| 3 s                 |                                      836 — **56.7%** |
+| 5 s                 |                                    1,027 — **69.7%** |
+| 10 s                |                                    1,197 — **81.2%** |
 
 By kind in the 5 s window: stun 1,510, motion 413, silence 314, root 3 (one
 death can carry several).
+
+**What that measurement actually asks, stated because the numbers above are
+driving a roadmap decision** (found in review, 2026-08-11): it tests whether a
+disabling modifier's `add` entry falls inside the window — **not** whether the
+modifier was ACTIVE across it. A stun that began 8 s before the death and ran
+6 s covers the 5 s window and is NOT counted here. So these shares are a LOWER
+BOUND, which cuts in the safe direction for the conclusion below — the true
+rate is higher, and 69.7% is already too high to teach from. A detector spec
+would have to measure «active during the window» through the add→remove
+interval or `modifierElapsedDuration`, which is the re-framing named in «What
+this changes» point 2.
 
 **A base rate of 69.7% is not a finding, it is the game.** «You died while
 stunned» reduces to «you died in a fight», which is the banal filler
@@ -472,9 +493,9 @@ That looked like a mechanism. It mostly is not, and the control is why:
 
 | assumed cooldown | of the 75, had used BKB within it | left standing |
 | ---------------- | --------------------------------: | ------------: |
-| 60 s             |                       40 (53.3%)  |            35 |
-| 75 s             |                       45 (60.0%)  |            30 |
-| 90 s             |                       49 (65.3%)  |            26 |
+| 60 s             |                        40 (53.3%) |            35 |
+| 75 s             |                        45 (60.0%) |            30 |
+| 90 s             |                        49 (65.3%) |            26 |
 
 **Between a half and two thirds of them were on cooldown**, i.e. the player had
 already used the item and died anyway — which is not a mistake and would have

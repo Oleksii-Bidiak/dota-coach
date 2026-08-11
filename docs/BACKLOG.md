@@ -106,10 +106,15 @@ the GTM pass) is an entry below rather than a paragraph above._
       2026-08-11 (`943826b`), awaiting the next sitting.** Lead with the claims,
       since unprompted critique of a claim is his strongest mode: ① «`value` is
       the damage that landed» — the Radiant tower line reproduces Valve's
-      counter EXACTLY (634 vs 634), so where would that equality break? ② hero
-      damage reads 88.0% on the summon-heavy team and 101.9% on the other, and
-      the offered explanation is summon ownership — what else could produce
-      that shape? ③ three stun quantities disagree (nominal, elapsed,
+      counter EXACTLY (634 vs 634), so where would that equality break? ② the
+      first reading of the hero-damage gap was WRONG and the way it was wrong is
+      the question: summed per team it read 101.9% / 88.0% and «summons» was
+      recorded as the explanation; per hero, with self-damage excluded, 7 of 10
+      match EXACTLY and the larger term was Pudge's Rot damaging Pudge. What
+      else in this repo is a team-level number hiding a single outlier? _[This
+      question originally asked him to accept the superseded reading — caught in
+      review before the sitting, which is the only reason it is not what he
+      would have been shown.]_ ③ three stun quantities disagree (nominal, elapsed,
       `m_fStuns`) and a detector must pick one — which one does a PLAYER mean
       when they say «I was stunned»? ④ the row went 0.41 MB → 2.73 MB and my
       estimate before his decision was 2.5–3×; the real figure is 6.7× — does

@@ -58,6 +58,12 @@ hero id present in the match:
   them it equals `m_flHeroDamage` exactly on 7 of 10 heroes; without the
   self-damage one, Pudge reads 120.5% of it, because Rot damages Pudge.
 - `selfInflicted` — Rot, Armlet, Blade Mail's recoil. Separated, not dropped.
+- `dealtToIllusions` — the other exclusion, and it gets a field for the same
+  reason: it is real damage that a player spent, and Valve's own hero-damage
+  counter is unclear on it, so folding it into either neighbour would be a
+  guess. Rendered on the screen only for the heroes who have it, like
+  `selfInflicted` — a column of zeros on eight of ten rows is noise around the
+  one number worth seeing.
 - `dealtToBuildings` — the line that reproduced Valve's counter exactly.
 - `dealtToOther` — everything else (creeps, wards, neutrals), one number.
 - `bySource` — up to N entries of `{ inflictor, value, events }`, plus one
@@ -117,8 +123,12 @@ error when the stream is absent — the `freezeFrames.ts` shape exactly.
 ## Acceptance criteria (testable)
 
 - [x] Given a match's `damage` stream, `summariseMatchDamage` returns one row
-      per hero with the six fields of §A, and the numbers reproduce a
-      hand-computed fixture.
+      per hero with every field §A names, and the numbers reproduce a
+      hand-computed fixture. _[«the six fields» until 2026-08-11, when review
+      found §A had never listed `dealtToIllusions` — which the code, the API
+      type, the web type and the operator CLI all carried. A count in an
+      acceptance criterion goes stale the moment a field is added; naming the
+      section does not.]_
 - [x] Given damage dealt by a unit that resolves to no hero, then it appears in
       `unattributed` under its unit name and in NO hero's total.
 - [x] Given an entry with no `inflictor`, then it lands in the plain-attack

@@ -126,6 +126,28 @@ describe("DamageSection", () => {
     expect(within(section).getByText(/9\D441/)).toBeInTheDocument();
   });
 
+  it("shows illusion damage only where there is any", async () => {
+    // Banked, excluded from `dealtToHeroes` — which is what makes that column
+    // equal Valve's counter — and therefore a number that would be silently
+    // gone from the only screen a person reads if nobody rendered it. Review
+    // caught exactly that, before this test existed.
+    vi.mocked(api.fetchMatchDamage).mockResolvedValue({
+      coverage: "ok",
+      heroes: [
+        hero({ heroId: 41, heroName: "Faceless Void", dealtToIllusions: 2007 }),
+        hero({ dealtToIllusions: 0 }),
+      ],
+      unattributed: [],
+      events: 28098,
+    });
+
+    render();
+
+    const section = await screen.findByRole("region", { name: /Урон/ });
+    expect(within(section).getAllByText(/По ілюзіях/)).toHaveLength(1);
+    expect(within(section).getByText(/2\D007/)).toBeInTheDocument();
+  });
+
   it("renders nothing at all while the query is loading", async () => {
     // Pinned as today's behaviour and as a GAP: a section that vanishes and
     // reappears is not a loading state. The fix belongs with a shared skeleton,

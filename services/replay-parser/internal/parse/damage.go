@@ -100,7 +100,12 @@ type DamageEvent struct {
 	// Set on a subset — pointers, so `false` and «not sent» stay apart.
 	IsUltimateAbility    *bool `json:"isUltimateAbility,omitempty"`
 	SpellGeneratedAttack *bool `json:"spellGeneratedAttack,omitempty"`
-	/** Fog, per side, at the instant of the entry. 26,455 and 23,383 of 28,098. */
+	/**
+	 * Fog, per side, at the instant of the entry. Counted by field rather than
+	 * as a bare pair, because the pair was written transposed once and a
+	 * positional reading is what let it pass: `visibleToRadiant` on 23,383 of
+	 * 28,098 entries, `visibleToDire` on 26,455.
+	 */
 	VisibleToRadiant *bool `json:"visibleToRadiant,omitempty"`
 	VisibleToDire    *bool `json:"visibleToDire,omitempty"`
 	/** Opaque, like the two damage enums. 3,430 entries. */
