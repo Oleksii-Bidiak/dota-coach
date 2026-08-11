@@ -319,16 +319,45 @@ pass.
       Needs an ADR (hard to reverse). Open question it must answer: bracket
       labels for matches whose replay we never got — the archive keeps STRATZ's
       labels, new matches would take the replay's.
-- [ ] **[Phase A] Read the two big unread combat-log streams** — `MODIFIER_ADD`
-      / `MODIFIER_REMOVE` (~15,900/match; carries `modifier_duration`,
-      `stun_duration`, `modifier_ability`, and typed flags `silence_modifier`,
-      `root_modifier`, `invisibility_modifier`, `armor_debuff_modifier`) and
-      `DAMAGE` (~28,000/match; `damage_type`, `inflictor_name`, target `health`
-      after, `networth`). Together they answer what state a player was in when
-      the damage landed — the status graph ADR-0015 calls the highest-value
-      structure for a coach and defers only for lack of verification capacity.
-      This is the mechanism half of the de-scope reversal; the dashboard half
-      stays de-scoped.
+- [ ] **[Phase A · step 1 of 3] Bank `DAMAGE` + `MODIFIER_*` — the wire only,
+      no computation.** Founder decision 2026-08-11: ship what is READABLE
+      first. `DAMAGE` (~28,000/match) carries attacker, target, `value` that
+      LANDED, `damage_type`, `damage_category`, `inflictor_name` (absent on
+      plain attacks — 18,608 of 28,098), target `health` after,
+      `is_ultimate_ability`, `spell_evaded`. `MODIFIER_ADD`/`REMOVE`
+      (~15,900/match) carry `modifier_duration`, `stun_duration`,
+      `slow_duration`, `modifier_ability` and typed flags `silence_modifier`,
+      `root_modifier`, `invisibility_modifier`, `armor_debuff_modifier`,
+      `motion_controller_modifier`. Same shape as SPEC-0044: one manta pass,
+      contract entry, zod edge, absent ≠ empty, `hasDerived` unextended.
+      **Urgency is the replay clock, not the roadmap:** a `.dem` dies in <57
+      days, so every week without this stream is matches that will never carry
+      it.
+- [ ] **[Phase A · step 2 of 3] The analytics view over the banked streams** —
+      all ten players, damage by source and by type, the way the founder
+      described the Dota Plus screen. Reads the bank, computes nothing new.
+- [ ] **[Phase A · step 3 of 3] The coaching detector Dota Plus cannot ship** —
+      what STATE the player was in when the damage landed: under stun/silence/
+      root for how long, BKB owned and unused, which ability opened the chain.
+      This is the mechanism half, and the only half that moves the
+      mechanism-rate.
+- [ ] **[gated on the founder's OS switch] Damage MITIGATION — a computation,
+      not a read.** Dota Plus shows «X damage reduced»; **no such field exists
+      in the replay** (the full 78-field message was listed 2026-08-11 — the log
+      carries what LANDED). It is computable: `m_flPhysicalArmorValue` and
+      `m_flMagicalResistanceValue` sit on the hero entity and are sampled all
+      match. Founder decision: compute it AND verify against the client's own
+      screen, the way npcId and the item ids were verified — but that costs him
+      an OS switch (the Dota client lives on Linux), so it is deliberately NOT
+      in the sequence above and must not block it.
+- [ ] **An uncalibrated player still deserves a report** (founder, 2026-08-11).
+      `m_iRankTier` is 0 for real players, not only for the empty slot, and
+      `bracketFromRankTier` correctly returns `undefined` — after which the
+      report is simply skipped (`BRACKET_UNRESOLVED`, 8 reports today). His
+      point: whatever we cannot map to a bracket, **the rank state itself should
+      still be stated** rather than the reader getting nothing. Needs a design
+      pass: which findings survive without a bracket (every non-comparison one
+      does), and what the report says in place of a benchmark.
 - [ ] **[Phase B] `location_x/y` on GOLD and XP entries — the recorded fact is
       wrong.** SPEC-0037 §F states coordinates "are 0.0 on every combat log
       entry", measured on DEATH entries and generalised. On a DEATH entry they
