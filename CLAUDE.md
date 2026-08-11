@@ -199,7 +199,10 @@ reading them inline. `/clear` between unrelated tasks.
 ## Where to look
 
 - **What's next (task queue)** → `docs/BACKLOG.md` — pick from the top,
-  move finished lines to Done with the commit hash
+  move finished lines to Done with the commit hash; closed work is in
+  `docs/BACKLOG-ARCHIVE.md` (read it for a number, never for a task)
+- **What a `.dem` holds** (vs what we bank) → `docs/REPLAY-INVENTORY.md` —
+  read it before specifying a detector on a proxy
 - Architecture & portability seams → `docs/ARCHITECTURE.md`
 - Phased build plan → `docs/ROADMAP.md`
 - Coachable skills ↔ data tiers → `docs/SKILL-CATALOG.md`
