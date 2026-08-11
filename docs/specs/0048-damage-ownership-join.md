@@ -354,3 +354,16 @@ spec's to fix.
   `.dem` was still on disk; that window was the perishable half and it is spent.
 - The `.dem` being on disk is itself perishable — that measurement has a deadline
   the rest of this does not.
+- **`ownedUnits` is not spent, it is unreachable — and that is a backlog line,
+  not a closed door** (founder question at handoff, 2026-08-11: «хіба це не ті
+  самі значення?»). It is not the same data wearing another name: the census
+  keys on the entity CLASS and the damage stream keys on the combat-log NAME,
+  which is exactly the missing edge, and the census is **wider** than the key
+  that shipped — banked on 480 matches, and it sees owners the
+  `creepDeaths`/`heroDeaths` pair never sees, because a unit earns its way into
+  that pair only by last-hitting something or killing a hero. The proof is in
+  the coverage table above: **4 of 16 matches gained nothing from the join and
+  all 16 carry a census.** If an admissible class→name edge is ever found, the
+  hole this spec states closes with no new banking. The two named, unmeasured
+  candidates and the standing ban on a hand-written table are in
+  `docs/BACKLOG.md`.
