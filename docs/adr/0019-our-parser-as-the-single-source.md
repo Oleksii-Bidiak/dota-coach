@@ -1,0 +1,159 @@
+# 0019. Our own parser becomes the single source of truth — behind measured gates
+
+- **Status:** proposed
+- **Date:** 2026-08-11
+- **Deciders:** Oleksii
+
+## Context
+
+The founder's direction, stated twice this week: «наша мета відмовлятись від
+STRATZ, ми ж реалізовуємо свій парсер», and — when asked whether this ADR should
+also settle the fate of weekly playback capture — «треба прикласти максимум
+зусиль для того, щоб довести наш сервіс до того стану, щоб він лишився 1 єдиним
+джерелом».
+
+So the direction is not in question here. What this ADR is for is the harder
+half: **what has to be TRUE before each vendor dependency can actually be
+switched off**, and what measures it. Every gate below exists because switching
+something off on a hope is the one failure this project cannot undo — a
+`playback` window that closed or a `.dem` that expired is corpus nobody can get
+back (ADR-0013).
+
+What the 2026-08-11 census changed, and why the question is live at all:
+
+- **The replay carries the rank.** `m_iRankTier` — the same two-digit
+  medal×stars encoding `bracketFromRankTier` already accepts — plus
+  `m_iPlayerSteamID` for the roster and `m_iLeaderboardRank`
+  (`docs/REPLAY-INVENTORY.md`).
+- **It carries the two streams the parser was thought to lack** against
+  `PLAYBACK_QUERY`: buybacks (`m_flLastBuybackTime`) and runes (three per-player
+  counters).
+- **History is not a dependency.** The 2,436 cached matches are already ours and
+  need no vendor again.
+- And SPEC-0045 measured the sharpest fact of all: on the streams we now bank,
+  **our numbers equal Valve's own per-player counters exactly on 7 of 10 heroes
+  and on tower damage to the unit**. The parser is not an approximation of the
+  vendor; where both exist they agree.
+
+Against that, one fact discovered the same week cuts the other way and is the
+reason this ADR gates rather than switches: **our reach to replays is partial
+and unmeasured.** Region-2 CDN clusters refuse this network entirely — 45 of 261
+matches in one cohort are `unreachable`, which is a statement about where we ask
+from, not about the file.
+
+## Decision
+
+**We will treat our own parser as the intended single source of truth, and we
+will retire each vendor dependency only when the gate below it has been
+measured — never when the field merely exists.**
+
+Concretely, and in this order:
+
+1. **Nothing is switched off in this ADR.** It records the direction, the gate
+   list, and the measurements that open each gate. Each gate that opens is a
+   separate, smaller decision that can cite this one.
+2. **A replacement must be measured against the thing it replaces**, on matches
+   where we hold both, before the older source stops being collected. The
+   precedent is this repo's own: SPEC-0033 took its exception at a measured
+   95.567%, SPEC-0035's gate failed and was recorded as failed, and SPEC-0045's
+   agreement was reported per hero rather than per team precisely because the
+   aggregate hid the main term.
+3. **Where a vendor is free, zero-risk and non-overlapping, keeping it is not a
+   crutch — it is redundancy** (the reasoning already recorded for OpenDota's
+   salt route, SPEC-0038 (b)). «Single source of truth» is about who owns the
+   ANSWER, not about minimising the number of HTTP clients.
+
+### The gates
+
+**Gate 1 — reach. Blocks everything else.**
+Until we know what share of matches we can actually download and parse, every
+retirement below trades measured coverage for hoped-for coverage. Measure:
+acquisition outcomes by cluster and region over a full weekly wave, as a rate,
+with `unreachable` kept apart from `expired` (the status added 2026-08-11
+exists for exactly this). **Opens when the rate is known and stable.** Note
+what is already visible: 152 of 152 in-window matches of the founder's account
+are parsed, while 45 of 261 in one public cohort are unreachable — reach is not
+one number, it is a distribution over where the file is served from.
+
+**Gate 2 — rank.**
+`m_iRankTier` is present in every one of the 16 replays swept, and the extractor
+does not read it (3 of 856 `CDOTA_PlayerResource` keys). Measure: extract it,
+compare against the vendor's bracket label on every match where we hold both,
+and report agreement per bracket rather than in total. Include the `0` case —
+measured to occur for REAL players, not only the empty slot, so «no rank on
+record» must survive as its own answer. **Opens when agreement is measured; a
+name that fits is not evidence** (this repo has paid for that four times).
+
+**Gate 3 — parity with `PLAYBACK_QUERY`.**
+A field-by-field table: what the vendor's playback carries against what the
+replay carries, with buybacks and runes now on the replay side. Anything the
+vendor uniquely holds is either a gap to close in the parser or a dependency to
+keep deliberately. **Opens when the table exists**; it is a reading exercise, not
+a measurement, and it is the cheapest gate here.
+
+**Gate 4 — discovery and the Immortal ladder — DOES NOT OPEN.**
+Match discovery has been OpenDota's job since ADR-0012, and the Immortal cohort
+is STRATZ-only because OpenDota clamps at Divine (measured in SPEC-0004). A
+replay cannot replace either: you cannot parse a file you were never told
+exists. **This dependency is retained deliberately**, and saying so is the point
+— an ADR that pretended the parser closes it would be the wrong kind of tidy.
+
+**Gate 5 — IMP.**
+The one signal STRATZ uniquely computes. `analysis-quality.md` already bars it
+from being a message or evidence, and since 2026-07-28 the narrator is not sent
+it at all. So the question is narrow: does the report headline keep it? If it
+does, STRATZ stays in the match path for one number that may not carry an
+argument. **This is a product decision, not a measurement**, and it belongs to
+the founder.
+
+**Gate 6 — bracket labels for matches whose replay we never got.**
+The mixing rule, stated once here so no detector has to invent it: **the archive
+keeps the vendor's labels; a match parsed after Gate 2 opens takes the replay's;
+and no comparison may mix the two within one benchmark cell** until agreement
+per bracket (Gate 2) says they are interchangeable.
+
+### Playback capture stays, for now, and here is the trigger
+
+`pnpm playback:capture` continues weekly. It costs 1–2 vendor calls per match,
+depends on no CDN, and its window is ~2 months against a replay's <57 days —
+so on today's evidence it is the MORE reliable of the two collectors, not the
+redundant one. It becomes retirable when Gate 1 shows replay reach at or above
+playback coverage on the same accounts, and Gate 3 shows no field lost. Until
+then, dropping it would be trading a measured pipeline for a preferred one.
+
+## Alternatives considered
+
+- **Cut STRATZ now, keep only OpenDota + the parser.** Cheapest to say, and it
+  fails on Gate 4 alone: the Immortal etalon cohort disappears, and with it the
+  «how stronger players play it» comparison that SPEC-0004 exists to provide.
+  It would also retire playback capture before reach is a number, which is the
+  irreversible half.
+- **Keep everything, revisit later.** Costs nothing today and quietly spends the
+  founder's stated direction: the gates never get measured because nothing
+  depends on them, and the parser stays a second source forever. Rejected
+  because gate 2 in particular is cheap and unblocks a real skip
+  (`ROLE_UNRESOLVED`/`BRACKET_UNRESOLVED` account for 211 skipped reports).
+- **Declare the parser authoritative and fix disagreements as they surface.**
+  Rejected on this repo's own history: a wrong value that nobody notices is
+  banked into a corpus whose replays expire, and it surfaces one report at a
+  time months later (the `value`-as-gold and `is_target_hero` cases).
+
+## Consequences
+
+- **Positive.** The direction is written down with prices attached, so each gate
+  can be picked up by one session. Gate 3 is a reading exercise; Gate 2 is one
+  extraction plus one comparison; Gate 1 rides a weekly wave that already runs.
+- **Positive.** The parser's credibility now rests on a measurement rather than
+  on preference — seven exact hero matches against Valve's own counters is a
+  stronger argument for single-sourcing than any amount of architecture talk.
+- **Negative.** Nothing gets simpler today. Two collectors keep running and the
+  weekly operator burden is unchanged.
+- **Negative / honest.** Gate 4 means «single source of truth» will remain
+  partly false for discovery and for the Immortal ladder, possibly forever. The
+  right response is to scope the claim, not to stretch it.
+- **Follow-ups**, each a backlog line: measure reach by cluster (Gate 1);
+  extract `m_iRankTier` and compare (Gate 2); write the parity table (Gate 3);
+  founder call on the IMP headline (Gate 5).
+- **Revisit trigger.** Any gate opening, or a change in Valve's replay
+  distribution that moves reach — the CDN geography finding is two days old and
+  nothing says it is stable.

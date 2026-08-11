@@ -159,8 +159,24 @@ the GTM pass) is an entry below rather than a paragraph above._
       starting items stay BLOCKED per the same record. Meta timing favours
       this: 7.41 removed facets, so itemisation+timing is the patch's
       differentiator (STRATEGY-2026H2.md §3).
-- [ ] **DECISION — how far does STRATZ get cut? The census answered the
-      blocking question (2026-08-11).** The founder asked whether we can drop
+- [ ] **DECISION — how far does STRATZ get cut? DRAFTED as ADR-0019
+      (2026-08-11) and awaiting your read.** Scoped to your answer — not «how
+      far do we cut» but «what must be true for our pipeline to BE the source»
+      — as six gates, each naming the measurement that opens it, and nothing
+      switched off by the ADR itself. Two items in it are decisions rather than
+      measurements and are yours: **Gate 5**, whether the report headline keeps
+      IMP (the only thing STRATZ uniquely computes), and the standing
+      recommendation that **playback capture stays for now** — it costs 1–2
+      calls, depends on no CDN, and its window is ~2 months against a replay's
+      under-57 days, so on today's evidence it is the MORE reliable collector
+      rather than the redundant one. **Gate 4 never opens:** you cannot parse a
+      file nobody told you exists, so OpenDota discovery and the STRATZ
+      Immortal ladder are retained deliberately, and the ADR says so instead of
+      pretending otherwise. Accepting it spawns four measurement lines (reach
+      by cluster, `m_iRankTier` agreement, the `PLAYBACK_QUERY` parity table,
+      the IMP call).
+      _Original framing, kept because the census is what made the question
+      live:_ **The census answered the blocking question (2026-08-11).** The founder asked whether we can drop
       STRATZ and keep one source of truth. The fact that decided it was
       unmeasured until today: **the replay carries `m_iRankTier`** — the same
       two-digit medal×stars encoding `bracketFromRankTier` already accepts —
@@ -178,11 +194,27 @@ the GTM pass) is an entry below rather than a paragraph above._
       Needs an ADR (hard to reverse). Open question it must answer: bracket
       labels for matches whose replay we never got — the archive keeps STRATZ's
       labels, new matches would take the replay's.
-- [ ] **[Phase A · step 3 of 3] The coaching detector Dota Plus cannot ship** —
-      what STATE the player was in when the damage landed: under stun/silence/
-      root for how long, BKB owned and unused, which ability opened the chain.
-      This is the mechanism half, and the only half that moves the
-      mechanism-rate.
+- [ ] **[Phase A · step 3 of 3] The coaching detector Dota Plus cannot ship —
+      MEASURED 2026-08-11 (`02b22df`), and the measurement says ship NOTHING
+      yet.** `pnpm probe:death-state` over 1,474 hero deaths in the 16 banked
+      matches, 0 vendor calls. «Died while disabled» is true of **69.7%** of
+      deaths within 5 s and 81.2% within 10 s — a base rate that high is the
+      game, not a finding, and a prescription on it is «died 3 times → die
+      less» wearing a modifier stream. «Owned a BKB and did not use it» looked
+      real at 75 of 112 BKB-owner deaths (67.0%) — and the cooldown control
+      removed between a half and two thirds of them, because those players had
+      SPENT the item and died anyway. What survives is 26–35 deaths of 1,474
+      (1.8–2.4%), on which a counterfactual would be exactly the confident-wrong
+      claim the insight ladder is written against.
+      **What would reopen it, in order of cheapness:** ① coverage — 16 matches
+      of ONE bracket cannot support «players a bracket above you use it before
+      dying more often», which is the ADR-0017 comparison that would turn this
+      into a lesson; ② a framing nobody has measured yet over the same streams
+      (how LONG the disable ran before death, using `modifierElapsedDuration`,
+      rather than whether there was one); ③ the ownership join, which the
+      SPEC-0045 probe report prices at one named hero.
+      **The reusable half is the control, not the result:** any future finding
+      shaped «owned X and did not use it» must ask whether X was on cooldown.
 - [ ] **[gated on the founder's OS switch] Damage MITIGATION — a computation,
       not a read.** Dota Plus shows «X damage reduced»; **no such field exists
       in the replay** (the full 78-field message was listed 2026-08-11 — the log
