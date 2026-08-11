@@ -203,6 +203,28 @@ pass.
       tier-3 data for, half the reports already teach a mechanism. The 10.1% is
       mostly five years of matches whose replays expired before either pipeline
       existed.
+- [ ] **Walkthrough queue: SPEC-0044 (item USES) — implemented 2026-08-11,
+      awaiting the next sitting.** Questions worth putting, in the format the
+      2026-08-10 sitting proved works (his strongest mode is unprompted
+      critique of a claim, so lead with the claims): ① the stream is banked
+      FORWARD ONLY and 480 parsed rows will never carry it — is that the right
+      trade against re-downloading replays that still exist? ② «uses ≥ 1 proves
+      possession» — where does that claim break? ③ a use event has no cost
+      field, so the finding cannot say what a consumable was worth; does that
+      matter for the detector he wants? ④ 6 uses landed BEFORE the horn on the
+      verification match — what are they, and does the answer change the clock
+      convention?
+- [ ] **OPERATOR — the replay CDN refused every download on 2026-08-11.** Three
+      CRUSADER_ARCHON candidates, three different refusals: HTTP 418, HTTP 403,
+      and `UND_ERR_CONNECT_TIMEOUT` after 3 attempts. None is the 502 that means
+      expired, so all three keep their retry and nothing was lost. Worth a look
+      before the next weekly run rather than after it: 45 of that cohort's 261
+      are queued as retries, and the cohort's replays die together ~2026-09-22.
+      Candidate causes in the order they cost least to check: a stale salt (the
+      OpenDota queue is 2–5 min and these were requested minutes apart), IP
+      throttling from the 1,253-call day on 2026-08-09, or the CDN having moved
+      on the zstd switch. **This did not block SPEC-0044** — the stream was
+      verified against a `.dem` already on disk at 0 vendor calls.
 - [ ] **DECISION — the new name (ADR-0018: the beta does not ship as
       «DotaCoach»).** dotacoach.gg is a live 1M+-user Overwolf overlay
       ($1.99/mo, live-assist — the exact thing our invariant rejects) and
@@ -210,17 +232,55 @@ pass.
       domain check are session work whenever the founder wants them; the
       choice is his. Gate: before ANY public trace — the friends-checkpoint
       may run under the working name, the deploy may not.
-- [ ] **[Phase A] Map `stats.itemPurchases` into core** — the largest unread
-      source we hold: 2,436 matches, ~420k events, durable, currently not even
-      mapped (`docs/EVENT-SOURCES.md`). Edge mapping + domain type only;
-      detector specs come after the USE stream lands, so nothing repeats
-      SPEC-0043's purchases≠possession defect.
-- [ ] **[Phase A] Bank `DOTA_COMBATLOG_ITEM` (item USES, ~700/match) from the
-      parser** — the stream whose measurement withdrew SPEC-0043; uses, not
-      purchases, is what an item-discipline detector needs. This is a parser
-      extraction, so it answers the extraction DECISION below — and unlike the
-      four candidates priced there, this one has a shipped consumer waiting
-      (the withdrawn tp-discipline route and the item cards).
+- [ ] **[Phase A — DEFERRED 2026-08-11, with its price] Map
+      `stats.itemPurchases` into core.** The largest unread source we hold
+      (2,436 matches, ~420k events, durable) and it is NOT being mapped now.
+      Three reasons, in order of weight: the founder's direction the same day
+      («наша мета відмовлятись від STRATZ, ми ж реалізовуємо свій парсер»);
+      SPEC-0042's own non-goal («mapping deferred until a reader exists»); and
+      SPEC-0042 §D, which measured the two streams as DIFFERENT QUANTITIES —
+      the replay logs the components and recipes STRATZ never models, the
+      vendor holds a strategy window the replay lacks for 7 of 10 players. With
+      both mapped and no boundary written down, the next detector would be the
+      two-sources-for-one-feature defect the founder banned on 2026-08-09.
+      **The price, accepted knowingly:** item findings reach parse-covered
+      matches only — 10.1% of the historical corpus today, approaching every
+      NEW match as weekly acquisition runs. The parser covers the future; the
+      vendor covered a past we are choosing to stop building on.
+      **What reopens it:** an investigation that explains the strategy-window
+      hole (which would also unblock starting items — the one thing only the
+      vendor has), or a decision that history-wide reach outranks single-source
+      purity.
+- [x] **[Phase A] Bank `DOTA_COMBATLOG_ITEM` (item USES) — SHIPPED 2026-08-11,
+      SPEC-0044.** Fifth parser stream, same manta pass, `--item-uses-out`;
+      `ItemUse` in Go, `DerivedItemUse` in core, zod + `readDerivedItemUses` at
+      the edge, `contract.json` `streams.itemUse`, `PARSER_VERSION` →
+      `2026-08-11.item-uses`. The wire fields are the MIRROR of a purchase —
+      item in `inflictor_name` (already a name), user in `attacker_name` — read
+      off a dump, and nothing filters on `is_attacker_hero`, which is the third
+      costume of one mistake this parser has already paid for twice.
+      **Verified on a real replay rather than on fixtures** (0 vendor calls, one
+      of the 16 `.dem` files still on disk): match 8916184747 yields 822 uses,
+      40 distinct items, all 10 heroes resolved, 6 pre-horn. Hero 14 bought
+      **0** TP scrolls and used **17** — exactly the number the dump recorded in
+      `EVENT-SOURCES.md`, now reproduced through the production stream. Only
+      hero 42 owns travel boots, so the confound does not explain it. Real
+      parser bytes were then pushed through `assertDerivedShape` and
+      `readParsedReplay`: 822 uses out, and a row without the key reads as
+      ABSENT rather than as a fabricated `[]`.
+      **Coverage is FORWARD ONLY and that is the deliberate trade** — the 480
+      parsed rows carry no uses and `hasDerived` stays unextended, so nothing is
+      re-queued for a download it does not need. Which is why this shipped
+      before the next weekly acquisition and not after it.
+      **What did NOT get proved, stated rather than glossed:** a fresh
+      acquisition could not complete — the replay CDN answered 418, 403 and a
+      connect timeout to three separate candidates in the CRUSADER_ARCHON
+      cohort (none is the 502 that means expired, so all three keep their
+      retry). That is an operator condition, not a defect in this wave, and it
+      is queued below.
+      **No `report:candidates` delta is claimed**: nothing in
+      `packages/core/src/analysis` changed and no detector reads the stream, by
+      design — the finding is gated on the SPEC-0044 §C probe.
 - [ ] **[Phase A] Item-timing/discipline detector spec** against own-corpus
       benchmarks (ADR-0017), once the two streams above exist — item matchup
       cards are the recorded route to coaching (founder queue ③, 2026-08-09);

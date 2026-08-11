@@ -70,7 +70,7 @@ func TestUnresolvedBuyerIsDroppedAndNamed(t *testing.T) {
 		{Item: "item_blink", buyerName: "npc_dota_hero_someone_else"},
 	}
 	unresolved := resolveItemPurchases(purchases, testBuyers(), func(t int64) int { return int(t) }, 0)
-	names := unresolvedItemBuyers(unresolved)
+	names := unresolvedItemNames(unresolved)
 	if len(names) != 1 || names[0] != "npc_dota_hero_someone_else" {
 		t.Fatalf("want the unplaced buyer named, got %v", names)
 	}
@@ -86,9 +86,88 @@ func TestUnresolvedBuyerIsDroppedAndNamed(t *testing.T) {
 	}
 }
 
+func collectUses(t *testing.T, uses []ItemUse) []ItemUse {
+	t.Helper()
+	resolveItemUses(uses, testBuyers(), func(t int64) int { return int(t) }, 0)
+	var got []ItemUse
+	if err := flushItemUses(uses, func(u ItemUse) error {
+		got = append(got, u)
+		return nil
+	}); err != nil {
+		t.Fatalf("flush: %v", err)
+	}
+	return got
+}
+
+// The reason this stream exists, pinned as a test rather than a comment: the
+// USER is `attacker_name` and the item is `inflictor_name`, the opposite fields
+// to a purchase. A resolver that reached for the purchase's fields would
+// resolve every user to 0 and emit nothing, which looks exactly like a match
+// where nobody used an item.
+func TestUsesResolveTheirUserFromTheAttackerField(t *testing.T) {
+	got := collectUses(t, []ItemUse{
+		{Item: "item_tpscroll", userName: "npc_dota_hero_juggernaut"},
+		{Item: "item_smoke_of_deceit", userName: "npc_dota_hero_lich"},
+	})
+	if len(got) != 2 {
+		t.Fatalf("want 2 uses, got %d", len(got))
+	}
+	if got[0].UserHeroID != 8 || got[1].UserHeroID != 31 {
+		t.Fatalf("users resolved wrong: %d, %d", got[0].UserHeroID, got[1].UserHeroID)
+	}
+	if got[0].Item != "item_tpscroll" {
+		t.Fatalf("the item is a Valve key, got %q", got[0].Item)
+	}
+}
+
+// An `is_attacker_hero` filter would be the third appearance of one mistake
+// here (76 hero-matches lost their summon last-hits to it, and the purchase
+// stream's `is_target_hero` is false on every entry). These records carry a
+// hero name and no flag at all — they must survive.
+func TestUsesSurviveTheAttackerHeroFlag(t *testing.T) {
+	got := collectUses(t, []ItemUse{
+		{Item: "item_tpscroll", userName: "npc_dota_hero_juggernaut"},
+	})
+	if len(got) != 1 {
+		t.Fatalf("an attacker-hero filter is back: the use was dropped")
+	}
+}
+
+// A courier or a summon using an item belongs to no hero's build. It is DROPPED
+// and NAMED — the common case for this stream, not an anomaly, which is why the
+// name still travels: it is what tells an ordinary parse from one that lost a
+// player.
+func TestUnresolvedUserIsDroppedAndNamed(t *testing.T) {
+	uses := []ItemUse{
+		{Item: "item_tpscroll", userName: "npc_dota_hero_juggernaut"},
+		{Item: "item_gem", userName: "npc_dota_courier"},
+	}
+	names := unresolvedItemNames(
+		resolveItemUses(uses, testBuyers(), func(t int64) int { return int(t) }, 0),
+	)
+	if len(names) != 1 || names[0] != "npc_dota_courier" {
+		t.Fatalf("want the unplaced user named, got %v", names)
+	}
+	got := collectUses(t, uses)
+	if len(got) != 1 || got[0].Item != "item_tpscroll" {
+		t.Fatalf("the unattributed use reached the stream: %v", got)
+	}
+}
+
+// The two streams share one clock convention so that anything can ever join
+// them — a use before the horn keeps its sign rather than being filtered.
+func TestPreHornUsesKeepTheirSign(t *testing.T) {
+	got := collectUses(t, []ItemUse{
+		{Item: "item_tango", effectiveTicks: -12, userName: "npc_dota_hero_juggernaut"},
+	})
+	if len(got) != 1 || got[0].ClockSeconds != -12 {
+		t.Fatalf("pre-horn use lost its clock: %v", got)
+	}
+}
+
 // Deterministic diagnosis: two runs of one replay produce the same line.
 func TestUnresolvedBuyersAreSorted(t *testing.T) {
-	names := unresolvedItemBuyers(map[string]int{"zeus": 1, "axe": 2, "morphling": 3})
+	names := unresolvedItemNames(map[string]int{"zeus": 1, "axe": 2, "morphling": 3})
 	want := []string{"axe", "morphling", "zeus"}
 	for i := range want {
 		if names[i] != want[i] {

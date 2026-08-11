@@ -4,6 +4,7 @@ import {
   type DerivedCreepDeath,
   type DerivedHeroDeath,
   type DerivedItemPurchase,
+  type DerivedItemUse,
   type DerivedOwnedUnit,
   type Match,
   type MatchPlayback,
@@ -122,6 +123,24 @@ const itemPurchasesSchema = z.object({
     .optional(),
 });
 
+const itemUsesSchema = z.object({
+  itemUses: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        // Unbounded for the same reason as its sibling above: the two streams
+        // share one clock convention, and a bound here would make them
+        // disagree about the same match.
+        clockSeconds: z.number(),
+        // `inflictor_name` — already a Valve key on the wire, unlike a
+        // purchase's item, which arrives as a name-table index.
+        item: z.string(),
+        userHeroId: z.number(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -181,6 +200,10 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
       matchId,
       describe(itemPurchases.error.issues),
     );
+  }
+  const itemUses = itemUsesSchema.safeParse(raw);
+  if (!itemUses.success) {
+    throw new DerivedReplayShapeError(matchId, describe(itemUses.error.issues));
   }
 }
 
@@ -303,6 +326,25 @@ export function readDerivedItemPurchases(
 }
 
 /**
+ * Item uses as the parser banked them (SPEC-0044 §A).
+ *
+ * Same absence contract as its sibling, and it matters more here: this is the
+ * stream that separates «bought none» from «had none», and a `[]` standing in
+ * for a row that predates it would answer the second question with a
+ * fabricated no. That is precisely the mistake SPEC-0043 shipped once.
+ */
+export function readDerivedItemUses(
+  raw: unknown,
+  matchId: number,
+): DerivedItemUse[] | undefined {
+  const parsed = itemUsesSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.itemUses;
+}
+
+/**
  * The ONE absence rule for turning a stored row into the analyzer's
  * `ParsedReplay` — shared by the live path (`reportService.loadParsedReplay`)
  * and the measurement harness (`reportCandidates`), because the two diverged
@@ -313,10 +355,11 @@ export function readDerivedItemPurchases(
  *
  * The rule: any one stream present ⇒ a `ParsedReplay`. `creepDeaths` degrades
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
- * silent as none), while `heroDeaths` and `itemPurchases` stay ABSENT when
- * never written — "this parse never looked" must not read as "nothing
- * happened". All three absent ⇒ `undefined`. Throws `DerivedReplayShapeError`
- * on a malformed row: the degradation policy belongs to the caller.
+ * silent as none), while `heroDeaths`, `itemPurchases` and `itemUses` stay
+ * ABSENT when never written — "this parse never looked" must not read as
+ * "nothing happened". All four absent ⇒ `undefined`. Throws
+ * `DerivedReplayShapeError` on a malformed row: the degradation policy belongs
+ * to the caller.
  */
 export function readParsedReplay(
   raw: unknown,
@@ -325,10 +368,12 @@ export function readParsedReplay(
   const creepDeaths = readDerivedCreepDeaths(raw, match.matchId);
   const heroDeaths = readDerivedHeroDeaths(raw, match.matchId);
   const itemPurchases = readDerivedItemPurchases(raw, match.matchId);
+  const itemUses = readDerivedItemUses(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
-    itemPurchases === undefined
+    itemPurchases === undefined &&
+    itemUses === undefined
   ) {
     return undefined;
   }
@@ -337,5 +382,6 @@ export function readParsedReplay(
     playback: readDerivedPlayback(raw, match),
     ...(heroDeaths === undefined ? {} : { heroDeaths }),
     ...(itemPurchases === undefined ? {} : { itemPurchases }),
+    ...(itemUses === undefined ? {} : { itemUses }),
   };
 }

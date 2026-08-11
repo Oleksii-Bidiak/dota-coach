@@ -123,12 +123,13 @@ describe("createGoReplayParser", () => {
     );
   }
 
-  /** Writes the three JSONL files a successful parse leaves behind. */
+  /** Writes the JSONL files a successful parse leaves behind. */
   async function writeStreams(
     positions: string,
     creeps: string,
     deaths = "",
     items = "",
+    itemUses = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -139,6 +140,14 @@ describe("createGoReplayParser", () => {
     // bought anything" — the fabricated empty the row's optionality exists to
     // prevent (SPEC-0042 §B).
     await writeFile(join(outDir, "positions.jsonl.items"), items, "utf8");
+    // Same reasoning one stream over (SPEC-0044 §B), and it bites harder here:
+    // an absent file read as `[]` would say the player used no item, which is
+    // the exact fabrication that withdrew `items.tp-discipline`.
+    await writeFile(
+      join(outDir, "positions.jsonl.item-uses"),
+      itemUses,
+      "utf8",
+    );
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -191,6 +200,7 @@ describe("createGoReplayParser", () => {
       ownedUnits: [],
       heroDeaths: [],
       itemPurchases: [],
+      itemUses: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -205,6 +215,9 @@ describe("createGoReplayParser", () => {
       '{"timeSeconds":840,"clockSeconds":840,"victimHeroId":8,' +
         '"killerKind":"wild-neutral","killerTeam":4,' +
         '"killerUnit":"npc_dota_neutral_black_dragon"}\n',
+      "",
+      '{"timeSeconds":900,"clockSeconds":900,"item":"item_tpscroll",' +
+        '"userHeroId":8}\n',
     );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
@@ -238,6 +251,17 @@ describe("createGoReplayParser", () => {
       // deaths do: the verdict is about creep ATTACKERS and says nothing about
       // who bought what (SPEC-0042 §B).
       itemPurchases: [],
+      // And uses on the same terms (SPEC-0044 §B) — with a real record rather
+      // than an empty array, so this asserts the stream SURVIVED rather than
+      // that its absence looks like its emptiness.
+      itemUses: [
+        {
+          timeSeconds: 900,
+          clockSeconds: 900,
+          item: "item_tpscroll",
+          userHeroId: 8,
+        },
+      ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });
   });

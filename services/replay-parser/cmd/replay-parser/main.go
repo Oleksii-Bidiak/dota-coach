@@ -2,6 +2,7 @@
 //
 //	replay-parser <file.dem|file.dem.bz2> --out positions.jsonl
 //	      [--creeps-out creeps.jsonl] [--deaths-out deaths.jsonl]
+//	      [--items-out items.jsonl] [--item-uses-out item-uses.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //	replay-parser <file> --dump-gold                     # one line per GOLD entry
@@ -10,8 +11,10 @@
 // {timeSeconds, heroId, x, y}, normalized to the STRATZ playback grid, and —
 // with --creeps-out — one line per hero-credited creep death (SPEC-0037 §F),
 // and with --deaths-out one line per HERO death with its killer named, even
-// when the killer is not a hero (SPEC-0041). All three streams come out of ONE
-// manta pass.
+// when the killer is not a hero (SPEC-0041), and with --items-out /
+// --item-uses-out one line per item BOUGHT (SPEC-0042) and per item USED
+// (SPEC-0044) — two different events, and only the second says a player had
+// the item. All five streams come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
 
@@ -28,7 +31,7 @@ import (
 )
 
 func main() {
-	var file, out, creepsOut, deathsOut, itemsOut, dumpUnits string
+	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
 	var dump, dumpClock, dumpCombatLog, dumpGold bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
@@ -89,6 +92,14 @@ func main() {
 			itemsOut = args[i]
 		case strings.HasPrefix(a, "--items-out="):
 			itemsOut = strings.TrimPrefix(a, "--items-out=")
+		case a == "--item-uses-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			itemUsesOut = args[i]
+		case strings.HasPrefix(a, "--item-uses-out="):
+			itemUsesOut = strings.TrimPrefix(a, "--item-uses-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -100,7 +111,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, dumpUnits, dump, dumpClock, dumpCombatLog, dumpGold); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, dump, dumpClock, dumpCombatLog, dumpGold); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -143,7 +154,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, dumpUnits string, dump, dumpClock, dumpCombatLog, dumpGold bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string, dump, dumpClock, dumpCombatLog, dumpGold bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -224,12 +235,35 @@ func run(path, out, creepsOut, deathsOut, itemsOut, dumpUnits string, dump, dump
 		emitItem = func(p parse.ItemPurchase) error { return items.encode(p) }
 	}
 
+	// Fourth sink, same posture again (SPEC-0044 §A): the uses ride the one
+	// combat-log pass whether or not anybody asked for the file.
+	emitItemUse := func(parse.ItemUse) error { return nil }
+	var itemUses *jsonlSink
+	if itemUsesOut != "" {
+		itemUses, err = createJSONL(itemUsesOut)
+		if err != nil {
+			_ = positions.close()
+			if creeps != nil {
+				_ = creeps.close()
+			}
+			if deaths != nil {
+				_ = deaths.close()
+			}
+			if items != nil {
+				_ = items.close()
+			}
+			return err
+		}
+		emitItemUse = func(u parse.ItemUse) error { return itemUses.encode(u) }
+	}
+
 	result, parseErr := parse.Extract(
 		reader,
 		func(s parse.Sample) error { return positions.encode(s) },
 		emitCreep,
 		emitHeroDeath,
 		emitItem,
+		emitItemUse,
 	)
 	// Both files close whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -248,6 +282,11 @@ func run(path, out, creepsOut, deathsOut, itemsOut, dumpUnits string, dump, dump
 	}
 	if items != nil {
 		if err := items.close(); err != nil && parseErr == nil {
+			parseErr = err
+		}
+	}
+	if itemUses != nil {
+		if err := itemUses.close(); err != nil && parseErr == nil {
 			parseErr = err
 		}
 	}
@@ -285,6 +324,17 @@ func run(path, out, creepsOut, deathsOut, itemsOut, dumpUnits string, dump, dump
 		fmt.Fprintf(os.Stderr,
 			"item purchases: dropped, buyer matched no hero of this match: %s\n",
 			strings.Join(result.UnresolvedItemBuyers, ", "))
+	}
+	if itemUses != nil {
+		fmt.Fprintf(os.Stderr, "item uses: %d → %s\n", itemUses.lines, itemUsesOut)
+	}
+	// Expected to be non-empty and printed anyway — couriers and summons use
+	// items and belong to no hero's build, so this line is the difference
+	// between an ordinary parse and one that lost a player.
+	if len(result.UnresolvedItemUsers) > 0 {
+		fmt.Fprintf(os.Stderr,
+			"item uses: dropped, user matched no hero of this match: %s\n",
+			strings.Join(result.UnresolvedItemUsers, ", "))
 	}
 	return nil
 }

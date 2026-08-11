@@ -102,6 +102,8 @@ type creepCollector struct {
 	ownedBy map[unitKey]int32
 	/** Item purchases from the same pass (SPEC-0042 §A). */
 	itemPurchases []ItemPurchase
+	/** Item USES from the same pass (SPEC-0044 §A) — ~700 per match. */
+	itemUses []ItemUse
 }
 
 func (c *creepCollector) register() {
@@ -122,6 +124,28 @@ func (c *creepCollector) register() {
 					// the unit names come from. See ItemPurchase.Item.
 					Item:           c.name(m.GetValue()),
 					buyerName:      c.name(m.GetTargetName()),
+					effectiveTicks: c.clock.effectiveTicks(),
+					rawTimestamp:   float64(m.GetTimestamp()),
+				})
+				return nil
+			}
+			// SPEC-0044 §A. The fields are the MIRROR of a purchase and were
+			// read off a dump rather than assumed: the item is
+			// `inflictor_name` and already a name, while the user is
+			// `attacker_name` — the opposite field to a purchase's buyer.
+			//
+			// Deliberately does NOT test `is_attacker_hero`, which is the
+			// third costume of the same mistake in this file: the flag cost 76
+			// hero-matches their summon last-hits on deaths, is false on every
+			// purchase entry, and filtering uses by it would silently drop
+			// whatever this build does not flag. Attribution goes through the
+			// name map like every other stream, and a user that resolves to no
+			// hero is dropped and counted.
+			if m.GetType() ==
+				dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_ITEM {
+				c.itemUses = append(c.itemUses, ItemUse{
+					Item:           c.name(m.GetInflictorName()),
+					userName:       c.name(m.GetAttackerName()),
 					effectiveTicks: c.clock.effectiveTicks(),
 					rawTimestamp:   float64(m.GetTimestamp()),
 				})

@@ -177,6 +177,34 @@ export interface DerivedItemPurchase {
   buyerHeroId: number;
 }
 
+/**
+ * One `DOTA_COMBATLOG_ITEM` entry — an item being USED (SPEC-0044 §A).
+ *
+ * **A purchase count is not a possession count, and this stream is what
+ * measured that.** `items.tp-discipline` fired on «zero TP purchases in a
+ * ≥30:00 game» and was withdrawn: across the 16 replays on disk, 56 hero-slots
+ * that own no travel boots bought zero scrolls and used 411 between them,
+ * median 7 each. Scrolls arrive without being bought, repeatedly, for every
+ * role — so no amount of care with the purchase stream could have said whether
+ * a player had one.
+ *
+ * The wire fields are the MIRROR of a purchase: the item is `inflictor_name`
+ * and is already a name, the user is `attacker_name`. A purchase puts its buyer
+ * in `target_name` and its item in `value`. Read off a dump, not assumed by
+ * analogy.
+ */
+export interface DerivedItemUse {
+  timeSeconds: number;
+  /** Negative before the horn, on the same convention as the purchase stream —
+   * one clock is what lets the two ever be joined. */
+  clockSeconds: number;
+  /** e.g. `item_tpscroll`. */
+  item: string;
+  /** The hero that used it. Non-hero users (couriers, summons) never reach
+   * here: they resolve to nobody in the parser and are dropped, counted. */
+  userHeroId: number;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -230,6 +258,13 @@ export interface DerivedReplay {
    * comparison can be built on.
    */
   itemPurchases?: DerivedItemPurchase[];
+  /**
+   * Item USES (SPEC-0044), absent on every row parsed before it and NOT
+   * backfilled — `hasDerived` stays unextended, so coverage grows forward from
+   * the next acquisition rather than by re-downloading replays that already
+   * gave us what they had.
+   */
+  itemUses?: DerivedItemUse[];
 }
 
 /**
@@ -260,6 +295,14 @@ export interface ParsedReplay {
    * real answer.
    */
   itemPurchases?: readonly DerivedItemPurchase[];
+  /**
+   * Item uses (SPEC-0044), on the same absence terms as the two above. A
+   * consumer that reads this next to `itemPurchases` is holding the only pair
+   * that can say whether a player HAD an item, rather than whether they paid
+   * for one — and the difference is not small: the surplus is ≥2 on 129 of 137
+   * measured hero-slots.
+   */
+  itemUses?: readonly DerivedItemUse[];
 }
 
 /**

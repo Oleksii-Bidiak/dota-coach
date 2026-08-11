@@ -130,6 +130,29 @@
       "goType": "parse.ItemPurchase",
       "required": ["timeSeconds", "clockSeconds", "item", "buyerHeroId"],
       "optional": []
+    },
+    "itemUse": {
+      "$comment": [
+        "SPEC-0044. An item being USED, which is the event that says a player",
+        "HAD it — the distinction that withdrew `items.tp-discipline`: 56",
+        "hero-slots bought zero TP scrolls, owned no travel boots, and",
+        "teleported 411 times between them.",
+        "",
+        "The wire fields are the MIRROR of a purchase and were read off a dump",
+        "rather than assumed by analogy: the item is `inflictor_name` and is",
+        "ALREADY a name, while the user is `attacker_name` — where a purchase",
+        "puts its buyer in `target_name` and its item in `value`.",
+        "",
+        "Nothing may filter these on `is_attacker_hero`. That flag is the third",
+        "costume of one mistake in this parser: it cost 76 hero-matches their",
+        "summon last-hits on DEATH entries, and its sibling is false on every",
+        "PURCHASE entry. Attribution goes through the hero name map, and a user",
+        "that resolves to nobody is dropped and counted — non-hero users are",
+        "the common case here (couriers, summons), not an anomaly."
+      ],
+      "goType": "parse.ItemUse",
+      "required": ["timeSeconds", "clockSeconds", "item", "userHeroId"],
+      "optional": []
     }
   }
 }

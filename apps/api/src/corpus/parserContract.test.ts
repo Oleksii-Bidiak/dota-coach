@@ -85,6 +85,11 @@ const sampleValues: Record<string, unknown> = {
   killerTeam: 2,
   killerUnit: "npc_dota_neutral_mud_golem",
   killerHeroId: 58,
+  // SPEC-0044: the item is a Valve key and the USER comes from a different wire
+  // field than a purchase's buyer, which is the whole reason this stream is
+  // separate rather than a flag on the other one.
+  item: "item_tpscroll",
+  userHeroId: 8,
 };
 
 /** A death the parser could not place — the only input the repair reads. */
@@ -169,6 +174,37 @@ describe("the parser contract", () => {
     for (const field of fields) {
       expect(deaths?.[0]).toHaveProperty(field, sampleValues[field]);
     }
+  });
+
+  it("carries every item-use field through the read path", async () => {
+    const { readDerivedItemUses } = await import("./readDerivedPlayback");
+    const stream = contract.streams.itemUse!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const uses = readDerivedItemUses(
+      { positions: [], itemUses: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(uses).toHaveLength(1);
+    for (const field of fields) {
+      expect(uses?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("keeps an absent item-use stream absent rather than empty", async () => {
+    // The distinction this stream exists for, at the read edge: `[]` says the
+    // parser looked and nobody used an item, which for a row banked before
+    // SPEC-0044 is a fabricated answer to «did they have one». That fabrication
+    // is what withdrew `items.tp-discipline`.
+    const { readDerivedItemUses } = await import("./readDerivedPlayback");
+
+    expect(
+      readDerivedItemUses({ positions: [] }, match.matchId),
+    ).toBeUndefined();
+    expect(
+      readDerivedItemUses({ positions: [], itemUses: [] }, match.matchId),
+    ).toEqual([]);
   });
 
   it("refuses a killer kind outside the closed set", async () => {
@@ -292,7 +328,7 @@ describe("the parser contract", () => {
       ...stream.required,
       ...stream.optional,
     ]);
-    expect(Object.keys(contract.streams).length).toBe(5);
+    expect(Object.keys(contract.streams).length).toBe(6);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

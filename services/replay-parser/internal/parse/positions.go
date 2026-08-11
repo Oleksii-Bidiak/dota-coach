@@ -49,6 +49,15 @@ type Result struct {
 	 * names what to go look at.
 	 */
 	UnresolvedItemBuyers []string `json:"unresolvedItemBuyers,omitempty"`
+	/**
+	 * The same for item USES (SPEC-0044 §A), and it is expected to be
+	 * NON-EMPTY on a healthy parse — couriers and summons use items too, and
+	 * they belong to no hero's build. The list is reported anyway: what it
+	 * names is the difference between "a courier dropped a gem" and "a hero
+	 * this parse could not place", and only a reader who sees the names can
+	 * tell those apart.
+	 */
+	UnresolvedItemUsers []string `json:"unresolvedItemUsers,omitempty"`
 }
 
 type heroTrack struct {
@@ -163,6 +172,7 @@ func Extract(
 	emitCreepDeath func(CreepDeath) error,
 	emitHeroDeath func(HeroDeath) error,
 	emitItem func(ItemPurchase) error,
+	emitItemUse func(ItemUse) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
@@ -235,10 +245,17 @@ func Extract(
 	// neither has anything to do with whether a CREEP killer resolved, so the
 	// creep stream's verdict below must not take them with it. An unresolvable
 	// buyer costs one dropped record and never the stream.
-	result.UnresolvedItemBuyers = unresolvedItemBuyers(
+	result.UnresolvedItemBuyers = unresolvedItemNames(
 		resolveItemPurchases(creeps.itemPurchases, byName, x.clockFromTicks, x.startTime),
 	)
 	if err := flushItemPurchases(creeps.itemPurchases, emitItem); err != nil {
+		return result, err
+	}
+	// SPEC-0044 §A, beside its sibling and on the same terms.
+	result.UnresolvedItemUsers = unresolvedItemNames(
+		resolveItemUses(creeps.itemUses, byName, x.clockFromTicks, x.startTime),
+	)
+	if err := flushItemUses(creeps.itemUses, emitItemUse); err != nil {
 		return result, err
 	}
 	// Only a killer the LOG CALLS A HERO can withhold the stream. Everything

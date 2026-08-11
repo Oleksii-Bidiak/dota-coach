@@ -47,6 +47,47 @@ type ItemPurchase struct {
 	rawTimestamp   float64
 }
 
+// ItemUse is one `DOTA_COMBATLOG_ITEM` entry (SPEC-0044 §A) — an item being
+// USED, which is a different event from buying one and the only one that says
+// a player actually had it.
+//
+// The stream exists because counting purchases and calling it possession
+// withdrew a shipped finding. `items.tp-discipline` fired on «zero TP purchases
+// in a ≥30:00 game»; the dump measured 56 hero-slots that bought zero scrolls,
+// owned no travel boots, and teleported 411 times between them. A purchase
+// count does not measure availability, and no amount of care with the purchase
+// stream would have revealed that — only this one does.
+type ItemUse struct {
+	TimeSeconds float64 `json:"timeSeconds"`
+	/**
+	 * Match clock, negative before the horn. Kept for the same reason the
+	 * purchase stream keeps it and not because pre-horn USES are expected: a
+	 * filter nobody asked for is how a stream starts disagreeing with its
+	 * source, and the two streams having one clock convention is what lets
+	 * anything join them.
+	 */
+	ClockSeconds int `json:"clockSeconds"`
+	/**
+	 * Valve's own key, e.g. `item_tpscroll`.
+	 *
+	 * Read from `inflictor_name`, where the log already carries it AS A NAME —
+	 * unlike a PURCHASE, whose item is `value` through the name table. The two
+	 * entry types spell the same fact differently, which is why this was read
+	 * off a dump rather than assumed by analogy from its sibling.
+	 */
+	Item string `json:"item"`
+	/**
+	 * The hero that used it, from `attacker_name` — the OPPOSITE field to a
+	 * purchase, where the player is `target_name`.
+	 */
+	UserHeroID int32 `json:"userHeroId"`
+
+	// Working state, never on the wire — same two-phase shape as ItemPurchase.
+	userName       string
+	effectiveTicks int64
+	rawTimestamp   float64
+}
+
 // resolveItemPurchases fills in BuyerHeroID from the map that is only complete
 // once the parse is over, and reports the buyers that did not resolve.
 //
@@ -96,10 +137,59 @@ func flushItemPurchases(
 	return nil
 }
 
-// unresolvedItemBuyers renders the diagnosis deterministically, the way
+// resolveItemUses is `resolveItemPurchases` for the other entry type.
+//
+// Deliberately a second function rather than a shared generic one: the two
+// streams resolve DIFFERENT wire fields (`target_name` against `attacker_name`)
+// onto differently-named columns, and the one thing that must never happen here
+// is the two being folded together until somebody "simplifies" the wrong half.
+// The rule of three has not been reached; when a third stream needs this shape,
+// that is when it earns an abstraction.
+func resolveItemUses(
+	uses []ItemUse,
+	byName map[string]int32,
+	clock func(effectiveTicks int64) int,
+	startTime float64,
+) map[string]int {
+	unresolved := map[string]int{}
+	for i := range uses {
+		id := byName[normalizeUnitName(uses[i].userName)]
+		uses[i].UserHeroID = id
+		uses[i].TimeSeconds = uses[i].rawTimestamp - startTime
+		uses[i].ClockSeconds = clock(uses[i].effectiveTicks)
+		if id == 0 {
+			unresolved[uses[i].userName]++
+		}
+	}
+	return unresolved
+}
+
+// flushItemUses emits the attributed uses, dropping the rest — the same verdict
+// `flushItemPurchases` makes and for the same reason: a record nobody can
+// attach to a player is not data, and a MIS-attached one would put another
+// player's consumables in somebody's report.
+//
+// Non-hero users are the common case here rather than an anomaly: a courier
+// dropping an item and a ward being placed by a summon both reach this stream,
+// and neither belongs to a hero's build. They resolve to nobody and disappear
+// here, counted.
+func flushItemUses(uses []ItemUse, emit func(ItemUse) error) error {
+	for _, use := range uses {
+		if use.UserHeroID == 0 {
+			continue
+		}
+		if err := emit(use); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// unresolvedItemNames renders the diagnosis deterministically, the way
 // `formatUnresolved` does for creep attackers: sorted, so two runs of one
-// replay produce the same line.
-func unresolvedItemBuyers(unresolved map[string]int) []string {
+// replay produce the same line. Shared by both item streams — the map it takes
+// is the same shape whether the name failed to resolve as a buyer or as a user.
+func unresolvedItemNames(unresolved map[string]int) []string {
 	names := make([]string, 0, len(unresolved))
 	for name := range unresolved {
 		names = append(names, name)
