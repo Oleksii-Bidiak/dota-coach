@@ -208,12 +208,93 @@ read-time join in `packages/core` with no parser change, no re-parse and no
 migration — §B's scope unchanged, only the key different — but it is NOT the key
 this spec authorised, so it is a founder decision, not a session's.
 
+## Probe report — the banked edge, priced (2026-08-11, founder asked first)
+
+Founder decision at the gate: «спочатку виміряти покриття». Same command, same
+0 vendor calls, two referees added — Valve's per-hero `m_flTowerDamage` off the
+on-disk replay, and STRATZ's `heroDamage`, which the match cache already holds.
+
+### Coverage — the edge reaches 6.0% of the damage and ~all of the summons
+
+| population                           |             value |
+| ------------------------------------ | ----------------: |
+| unattributed hero damage, 16 matches |         1,167,731 |
+| covered by the banked audited edge   | 69,859 (**6.0%**) |
+| distinct (unit, team) keys covered   |       57 of 1,236 |
+
+**The share is small because of what it is a share OF**: the denominator is
+every unit with no hero id, which is overwhelmingly lane creeps and towers —
+things that belong to nobody and must never be credited to anyone. What matters
+is WHICH units it covers, and the list is the summon roster: Wraith King
+skeletons (15,668), **the Witch Doctor death ward (14,366) — the unit SPEC-0041's
+class join explicitly could not reach** — Clinkz archers, Venomancer wards,
+Visage familiars, Shadow Shaman wards, Invoker forged spirits, Broodmother
+spiderlings, Undying zombies, and dominated neutrals (warpine raider, centaur
+khan, dark troll, alpha wolf…). It also covers units that dealt zero hero damage
+(Zeus cloud, healing ward, land mine), which cost nothing and prove the edge is
+not selecting on the answer.
+
+The known hole is structural and stated rather than discovered later: a unit
+reaches this edge only by LAST-HITTING something or killing a hero, so a summon
+that only ever damaged heroes is invisible to it. Four of the 16 matches cover
+0 damage.
+
+### The measurement that decides it — rows that agree with the client
+
+STRATZ carries `heroDamage` per player; the cache holds it; it costs 0 calls.
+**Validated before trusted**: on the referee match it reproduces the replay's own
+`m_flHeroDamage` on **9 of 10** heroes.
+
+| population        | rows | exact today | exact with the banked edge |
+| ----------------- | ---: | ----------: | -------------------------: |
+| 16 damage matches |  160 | 119 (74.4%) |            **131 (81.9%)** |
+
+**+12 hero rows land on the vendor's number that do not today, and none stops
+matching.** It is not 160/160, and the residual is the structural hole above.
+
+**And the tenth hero is a finding, not a footnote.** The one disagreement between
+the two referees is **Jakiro: the replay says 9,950, STRATZ says 10,744, and ours
+is 10,744** — exactly the +794 SPEC-0045 recorded as unexplained. Half of that
+backlog line is now closed: the residual is two of Valve's own counters
+disagreeing, and our sum matches the vendor's. Spectre's −119 stays open, both
+referees agreeing against us.
+
+### The building question — ANSWERED, and it says «credit them»
+
+Referee: per-hero `m_flTowerDamage`, read from the `.dem` still on disk
+(`--census-entities=CDOTA_Data`). Its Radiant five sum to 634 — SPEC-0045's
+figure to the unit, so the slot join is confirmed by a number nobody here chose.
+
+| hero               | own hand →bldgs | + owned units | Valve `m_flTowerDamage` |
+| ------------------ | --------------: | ------------: | ----------------------: |
+| Shadow Shaman (27) |           2,892 |        13,501 |                  12,275 |
+| Pudge (14)         |           1,349 |         1,349 |                   1,269 |
+| Axe (2)            |           1,470 |         1,470 |                   1,470 |
+| Ember Spirit (106) |           3,699 |         3,699 |                   3,465 |
+| Spectre (67)       |           5,184 |         5,184 |                   4,734 |
+| the Radiant five   |  0/388/0/163/83 |     unchanged |          0/388/0/163/83 |
+
+**Own hand alone: 6 of 10 exact. With owned units credited: 6 of 10** — and the
+count is the wrong way to read this table. Shadow Shaman's own hand is off by
+**−9,383**, which is Valve crediting him for ward damage we file elsewhere; add
+the wards and he lands at **+1,226**. The direction is the answer: **Valve DOES
+credit an owned unit's building damage to its owner**, so the founder's rule
+(«споруди — за референсом») resolves to crediting them.
+
+The +1,226 overshoot is a SEPARATE, pre-existing defect this measurement
+uncovered: Pudge +80, Ember +234 and Spectre +450 all overshoot on their own
+hands alone, with no summon involved. `dealtToBuildings` counts every
+`targetIsBuilding` — barracks and the ancient included — while
+`m_flTowerDamage` counts towers. **SPEC-0046 §A's claim that this column
+«reproduced Valve's counter exactly» was a TEAM-level Radiant number (634) that
+does not hold per hero** — it is 6 of 10, and the four misses are the four heroes
+who hit something that is not a tower. That is its own backlog line, not this
+spec's to fix.
+
 ### Left open
 
-- **The building question** (founder decision of 2026-08-11, «споруди — за
-  референсом») is UNRESOLVED and stays so: with no unit resolved, nothing is at
-  stake yet. The wards dealt 10,609 to buildings, Valve's per-hero
-  `m_flTowerDamage` is the referee that would settle it, and the named way to get
-  it is `--census-entities=CDOTA_Data` on the replay, which is still on disk.
+- ~~**The building question**~~ — **CLOSED the same day** by the second report
+  above, which the founder asked for at the gate. The referee was read while the
+  `.dem` was still on disk; that window was the perishable half and it is spent.
 - The `.dem` being on disk is itself perishable — that measurement has a deadline
   the rest of this does not.

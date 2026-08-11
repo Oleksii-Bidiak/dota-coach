@@ -239,11 +239,32 @@ const GATE_SUM = 2_797;
 const HAND_NAMED = { prefix: "npc_dota_shadow_shaman_ward", owner: 27 };
 /**
  * Radiant tower damage reproduced EXACTLY at 634 = `m_flTowerDamage` counting
- * hero attackers ONLY (SPEC-0045). So if Radiant's owned units dealt any
- * building damage in this match, Valve does not credit it to the owner — which
- * is the measurement behind the founder's «споруди — за референсом».
+ * hero attackers ONLY (SPEC-0045).
  */
 const RADIANT_TOWER_HERO_ONLY = 634;
+/**
+ * Valve's per-hero `m_flTowerDamage` on the referee match — the second referee,
+ * and the one that answers the founder's «споруди — за референсом».
+ *
+ * Read on 2026-08-11 from the replay still on disk:
+ * `go run ./cmd/replay-parser ../../data/replays/8916184791.dem.bz2
+ * --census-entities=CDOTA_Data`, slot order joined the way SPEC-0045 joined it.
+ * The Radiant five sum to 0+388+0+163+83 = **634**, which is that report's
+ * figure to the unit — so the slot mapping is confirmed by a number nobody
+ * chose here.
+ */
+const VALVE_TOWER_DAMAGE = new Map<number, number>([
+  [14, 1_269], // Pudge
+  [27, 12_275], // Shadow Shaman
+  [2, 1_470], // Axe
+  [106, 3_465], // Ember Spirit
+  [67, 4_734], // Spectre
+  [99, 0], // Bristleback
+  [9, 388], // Mirana
+  [26, 0], // Lion
+  [64, 163], // Jakiro
+  [41, 83], // Faceless Void
+]);
 
 loadEnvFiles();
 const env = loadEnv();
@@ -570,41 +591,39 @@ try {
     // ------------------------------------------------- the building question
     console.log("### The building question (founder decision, 2026-08-11)\n");
     console.log(
-      `SPEC-0045 measured Radiant tower damage as **${num(RADIANT_TOWER_HERO_ONLY)} = ` +
-        "`m_flTowerDamage`, counting hero attackers ONLY**. So any building " +
-        "damage by a Radiant owned unit is damage Valve does NOT credit to the " +
-        "owner, and crediting it would break the one column that reproduces " +
-        "Valve exactly.\n",
+      "«Споруди — за референсом»: whether an owned unit's BUILDING damage " +
+        "belongs to its owner is Valve's answer to give, not ours. The referee " +
+        "is per-hero `m_flTowerDamage`, read off the replay still on disk. Its " +
+        `Radiant five sum to ${num(RADIANT_TOWER_HERO_ONLY)}, which is ` +
+        "SPEC-0045's figure to the unit — so the slot join is confirmed by a " +
+        "number nobody here chose, before it is used.\n",
     );
-    console.log("| team | Σ building damage by units with no hero id |");
-    console.log("| ---: | ---: |");
-    for (const team of [2, 3]) {
-      const sum = unresolved
-        .filter((row) => row.team === team)
+    console.log(
+      "| hero | own hand →bldgs | + owned units | Valve `m_flTowerDamage` | own hand alone | with owned units |",
+    );
+    console.log("| --- | ---: | ---: | ---: | :-- | :-- |");
+    let ownAloneExact = 0;
+    let withOwnedExact = 0;
+    for (const player of referee.match.players) {
+      const own = ownHand.get(player.heroId)?.toBuildings ?? 0;
+      const owned = unresolved
+        .filter((row) => referee.audited.get(row.unit) === player.heroId)
         .reduce((acc, row) => acc + row.toBuildings, 0);
+      const valve = VALVE_TOWER_DAMAGE.get(player.heroId);
+      if (valve === undefined) continue;
+      if (own === valve) ownAloneExact += 1;
+      if (own + owned === valve) withOwnedExact += 1;
       console.log(
-        `| ${team === 2 ? "Radiant (2)" : "Dire (3)"} | ${num(sum)} |`,
+        `| ${heroName(player.heroId)} (${player.heroId}) | ${num(own)} | ` +
+          `${num(own + owned)} | ${num(valve)} | ` +
+          `${own === valve ? "**exact**" : `off by ${num(own - valve)}`} | ` +
+          `${own + owned === valve ? "**exact**" : `off by ${num(own + owned - valve)}`} |`,
       );
     }
-    const joinedBuildings =
-      winner === undefined
-        ? 0
-        : unresolved
-            .filter(
-              (row) =>
-                candidatesFor(
-                  row.unit,
-                  row.team,
-                  referee.owned,
-                  teams,
-                  winner,
-                  true,
-                ).length === 1,
-            )
-            .reduce((acc, row) => acc + row.toBuildings, 0);
     console.log(
-      `\nOf that, **${num(joinedBuildings)}** belongs to units the winning rule ` +
-        "actually resolves — the amount at stake in the decision.\n",
+      `\n**Own hand alone: ${ownAloneExact}/10 exact. With owned units credited: ` +
+        `${withOwnedExact}/10.** Whichever is larger IS the answer — the rule is ` +
+        "Valve's own attribution, and this is Valve stating it.\n",
     );
   }
 
@@ -664,6 +683,150 @@ try {
     }
     console.log("");
   }
+
+  // ------------------------------------------- coverage of the banked edge
+  console.log("## Coverage — how far does the banked audited edge reach?\n");
+  console.log(
+    "The gate's alternative, priced across every match that carries a damage " +
+      "stream. A unit reaches this edge only by LAST-HITTING something or " +
+      "killing a hero, so a summon that only ever damaged heroes is invisible " +
+      "to it — that is the coverage question, and it is the reason this table " +
+      "exists rather than an assurance that the referee match generalises.\n",
+  );
+  console.log(
+    "| match | unattributed →heroes | covered by the edge | share | units covered |",
+  );
+  console.log("| ---: | ---: | ---: | ---: | ---: |");
+  let allHeroDamage = 0;
+  let allCovered = 0;
+  let allUnits = 0;
+  let allUnitsCovered = 0;
+  for (const row of usable) {
+    const units = [...unresolvedUnitsOf(row.damage).values()];
+    const heroDamage = units.reduce((acc, unit) => acc + unit.toHeroes, 0);
+    const covered = units
+      .filter((unit) => row.audited.has(unit.unit))
+      .reduce((acc, unit) => acc + unit.toHeroes, 0);
+    const unitsCovered = units.filter((unit) =>
+      row.audited.has(unit.unit),
+    ).length;
+    allHeroDamage += heroDamage;
+    allCovered += covered;
+    allUnits += units.length;
+    allUnitsCovered += unitsCovered;
+    console.log(
+      `| ${row.matchId} | ${num(heroDamage)} | ${num(covered)} | ` +
+        `${pct(covered, heroDamage)} | ${unitsCovered}/${units.length} |`,
+    );
+  }
+  console.log(
+    `| **all ${usable.length}** | **${num(allHeroDamage)}** | **${num(allCovered)}** | ` +
+      `**${pct(allCovered, allHeroDamage)}** | **${allUnitsCovered}/${allUnits}** |\n`,
+  );
+  console.log(
+    "**Read the share against what it is a share OF**: the denominator is all " +
+      "damage by units with no hero id, which is mostly lane creeps and towers " +
+      "— things that belong to nobody and must never be credited. A low share " +
+      "is the expected shape; what matters is whether the units it covers are " +
+      "the SUMMONS.\n",
+  );
+  console.log("| unit | matches | audited owner seen | Σ →heroes |");
+  console.log("| --- | ---: | ---: | ---: |");
+  const coveredNames = new Map<string, { matches: number; value: number }>();
+  for (const row of usable) {
+    for (const unit of unresolvedUnitsOf(row.damage).values()) {
+      if (!row.audited.has(unit.unit)) continue;
+      const seen = coveredNames.get(unit.unit) ?? { matches: 0, value: 0 };
+      seen.matches += 1;
+      seen.value += unit.toHeroes;
+      coveredNames.set(unit.unit, seen);
+    }
+  }
+  for (const [unit, seen] of [...coveredNames].sort(
+    (a, b) => b[1].value - a[1].value,
+  )) {
+    console.log(`| \`${unit}\` | ${seen.matches} | yes | ${num(seen.value)} |`);
+  }
+  console.log("");
+
+  // -------------------------------------------- the vendor referee, 16 matches
+  console.log("## Does it agree with the client on matches we did NOT tune?\n");
+  console.log(
+    "The coverage table above counts damage; this one counts the thing the " +
+      "spec actually promises — hero rows that reproduce the client's number. " +
+      "STRATZ carries `heroDamage` per player and the cache already holds it, " +
+      "so it costs 0 calls. **It is validated before it is trusted**: on the " +
+      "referee match it must reproduce the replay's own `m_flHeroDamage`, " +
+      "which was read from the `.dem` and never from a vendor.\n",
+  );
+  const refereeRow = usable.find((row) => row.matchId === REFEREE_MATCH);
+  if (refereeRow !== undefined) {
+    let vendorAgrees = 0;
+    let vendorSeen = 0;
+    const disagreeing: string[] = [];
+    const refereeOwnHand = ownHandDamage(refereeRow.damage);
+    for (const player of refereeRow.match.players) {
+      const valve = VALVE_HERO_DAMAGE.get(player.heroId);
+      if (valve === undefined || player.heroDamage === undefined) continue;
+      vendorSeen += 1;
+      if (player.heroDamage === valve) vendorAgrees += 1;
+      else {
+        const ours = refereeOwnHand.get(player.heroId)?.toHeroes ?? 0;
+        disagreeing.push(
+          `\`${heroName(player.heroId)}\`: replay ${num(valve)}, STRATZ ` +
+            `${num(player.heroDamage)}, ours ${num(ours)}`,
+        );
+      }
+    }
+    if (disagreeing.length > 0) {
+      console.log(
+        "Where the two referees disagree — worth reading against the " +
+          "Jakiro +794 / Spectre −119 residuals SPEC-0045 left unexplained:\n\n" +
+          disagreeing.map((line) => `- ${line}`).join("\n") +
+          "\n",
+      );
+    }
+    console.log(
+      `Validation: STRATZ agrees with the replay's own counter on ` +
+        `**${vendorAgrees} of ${vendorSeen}** heroes of match ${REFEREE_MATCH}.` +
+        `${vendorAgrees === vendorSeen && vendorSeen > 0 ? " The vendor number IS Valve's number, so it can referee the other 15." : " **It does not reproduce it — the table below is therefore NOT a client comparison**, and says only how two sources differ."}\n`,
+    );
+  }
+  console.log("| match | rows | exact today | exact with the banked edge |");
+  console.log("| ---: | ---: | ---: | ---: |");
+  let rowsSeen = 0;
+  let exactBefore = 0;
+  let exactAfter = 0;
+  for (const row of usable) {
+    const own = ownHandDamage(row.damage);
+    const units = [...unresolvedUnitsOf(row.damage).values()];
+    const credited = new Map<number, number>();
+    for (const unit of units) {
+      const owner = row.audited.get(unit.unit);
+      if (owner === undefined) continue;
+      credited.set(owner, (credited.get(owner) ?? 0) + unit.toHeroes);
+    }
+    let seen = 0;
+    let before = 0;
+    let after = 0;
+    for (const player of row.match.players) {
+      if (player.heroDamage === undefined) continue;
+      seen += 1;
+      const hand = own.get(player.heroId)?.toHeroes ?? 0;
+      if (hand === player.heroDamage) before += 1;
+      if (hand + (credited.get(player.heroId) ?? 0) === player.heroDamage) {
+        after += 1;
+      }
+    }
+    rowsSeen += seen;
+    exactBefore += before;
+    exactAfter += after;
+    console.log(`| ${row.matchId} | ${seen} | ${before} | ${after} |`);
+  }
+  console.log(
+    `| **all ${usable.length}** | **${rowsSeen}** | **${exactBefore}** ` +
+      `(${pct(exactBefore, rowsSeen)}) | **${exactAfter}** (${pct(exactAfter, rowsSeen)}) |\n`,
+  );
 
   // ------------------------------------------------------------ whole corpus
   console.log("## Corpus-wide, and whether the team filter matters\n");

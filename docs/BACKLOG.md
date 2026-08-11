@@ -75,11 +75,24 @@ The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eight, only SPEC-0053 touches them) and one
 migration-bearing item per wave (none of the eight carries a migration).
 
-- [ ] **[after SPEC-0048] The Jakiro +794 / Spectre −119 residuals** — the
-      two heroes the ownership join does not explain, measured in the
-      SPEC-0045 probe report and re-measured after the join (SPEC-0048
-      acceptance). Banked data only, 0 vendor calls; whoever takes it starts
-      from the post-join per-hero table.
+- [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
+      Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
+      8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
+      **STRATZ says 10,744 — which is our number exactly**. So the +794 was
+      never our arithmetic; it is two of Valve's own counters disagreeing, and
+      the vendor one agrees with us. What is left is Spectre's −119, where both
+      referees agree AGAINST us (15,891 vs our 15,772) — that one is real and
+      unexplained. Banked data only; whoever takes it starts from the second
+      SPEC-0048 probe report.
+- [ ] **`dealtToBuildings` is not per-hero exact — found 2026-08-11 by the
+      SPEC-0048 tower referee.** SPEC-0046 §A calls it «the line that
+      reproduced Valve's counter exactly», and that was a TEAM-level Radiant
+      number (634 = 634). Per hero it is **6 of 10**: Pudge +80, Ember +234,
+      Spectre +450, all overshooting on their own hands with no summon
+      involved. The named hypothesis, untested: we count every
+      `targetIsBuilding` — barracks and the ancient included — while
+      `m_flTowerDamage` counts towers. Cheap to settle if a replay is on disk;
+      the claim in SPEC-0046 §A should be narrowed either way.
 - [ ] **[filler] VENDOR-INVENTORY Part 5 — 21 registered coincidences.**
       Each row names its own verification; each opens on evidence, never on
       the name fitting. The high-value ones already spoken for: rows 15–18 →
@@ -169,10 +182,21 @@ the GTM pass) is an entry below rather than a paragraph above._
       migration) and changes only the join KEY. **The question: take it under
       this spec as an amended §A, or stop and re-spec?** The fallback §A names
       (bank a name-level table in the parser + `replay:reparse-local`) is now
-      the more expensive of the two. Still open either way: the building
-      question («споруди — за референсом»), whose referee is `m_flTowerDamage`
-      via `--census-entities=CDOTA_Data` on the replay — **still on disk, and
-      that is the perishable half**.
+      the more expensive of the two.
+      **PRICED the same day, founder asked first («спочатку виміряти
+      покриття») — second probe report in the spec.** The edge covers 6.0% of
+      unattributed hero damage and the units it covers are the summon roster,
+      the Witch Doctor death ward included — the one SPEC-0041's class join
+      could not reach. Against STRATZ's own `heroDamage` over all 16 damage
+      matches, hero rows that land on the vendor's number go **119/160 (74.4%)
+      → 131/160 (81.9%)**, and none stops matching. The structural hole is
+      stated: a unit reaches this edge only by last-hitting something or
+      killing a hero, so a summon that only ever hit heroes is invisible (4 of
+      16 matches cover 0). The building question is **CLOSED — credit them**:
+      Shadow Shaman's own hand is off by −9,383 against `m_flTowerDamage` and
+      lands at +1,226 with his wards, so Valve does credit an owner for their
+      summon's building damage. **The decision left is only: amend §A in place,
+      or re-spec.**
 - [x] **[APPROVED 2026-08-11, in-chat] SPEC-0047…0054 — all eight, N=50 for
       SPEC-0052** («затверджую всі вісім, N=50», after the Ukrainian
       retelling). Statuses flipped in the specs themselves; the Opus queue
