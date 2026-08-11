@@ -173,6 +173,8 @@ func Extract(
 	emitHeroDeath func(HeroDeath) error,
 	emitItem func(ItemPurchase) error,
 	emitItemUse func(ItemUse) error,
+	emitDamage func(DamageEvent) error,
+	emitModifier func(ModifierEvent) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
@@ -256,6 +258,19 @@ func Extract(
 		resolveItemUses(creeps.itemUses, byName, x.clockFromTicks, x.startTime),
 	)
 	if err := flushItemUses(creeps.itemUses, emitItemUse); err != nil {
+		return result, err
+	}
+	// SPEC-0045 §A, on the same terms as the three streams above: a creep
+	// attacker nobody could place says nothing about who dealt damage or who
+	// carried a modifier. Neither stream reports anything unresolved, because
+	// neither drops an entry — an unattributable side keeps its unit name and
+	// loses only its hero id.
+	resolveDamageEvents(creeps.damageEvents, byName, x.clockFromTicks, x.startTime)
+	if err := flushDamageEvents(creeps.damageEvents, emitDamage); err != nil {
+		return result, err
+	}
+	resolveModifierEvents(creeps.modifierEvents, byName, x.clockFromTicks, x.startTime)
+	if err := flushModifierEvents(creeps.modifierEvents, emitModifier); err != nil {
 		return result, err
 	}
 	// Only a killer the LOG CALLS A HERO can withhold the stream. Everything

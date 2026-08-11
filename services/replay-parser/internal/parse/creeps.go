@@ -104,6 +104,14 @@ type creepCollector struct {
 	itemPurchases []ItemPurchase
 	/** Item USES from the same pass (SPEC-0044 §A) — ~700 per match. */
 	itemUses []ItemUse
+	/**
+	 * The two largest families in the log, from the same pass (SPEC-0045 §A):
+	 * ~28,000 damage entries and ~15,900 modifier ones. Buffered like every
+	 * other stream here, and the cost is bounded — tens of thousands of structs
+	 * against a parse that already holds the whole position stream.
+	 */
+	damageEvents   []DamageEvent
+	modifierEvents []ModifierEvent
 }
 
 func (c *creepCollector) register() {
@@ -148,6 +156,93 @@ func (c *creepCollector) register() {
 					userName:       c.name(m.GetAttackerName()),
 					effectiveTicks: c.clock.effectiveTicks(),
 					rawTimestamp:   float64(m.GetTimestamp()),
+				})
+				return nil
+			}
+			// SPEC-0045 §A.1. Every entry, nothing filtered — the flags below
+			// are BANKED as data and never consulted as a question, which is
+			// the fourth time this file has had to say so.
+			if m.GetType() ==
+				dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DAMAGE {
+				c.damageEvents = append(c.damageEvents, DamageEvent{
+					AttackerUnit:         c.name(m.GetAttackerName()),
+					TargetUnit:           c.name(m.GetTargetName()),
+					AttackerTeam:         m.GetAttackerTeam(),
+					TargetTeam:           m.GetTargetTeam(),
+					Value:                m.GetValue(),
+					Health:               m.GetHealth(),
+					DamageType:           m.GetDamageType(),
+					DamageCategory:       m.GetDamageCategory(),
+					Networth:             m.GetNetworth(),
+					LastHits:             m.GetLastHits(),
+					DamageSource:         c.name(m.GetDamageSourceName()),
+					TargetSource:         c.name(m.GetTargetSourceName()),
+					Inflictor:            optionalName(m.InflictorName, c.name),
+					AttackerIsHero:       m.GetIsAttackerHero(),
+					AttackerIsIllusion:   m.GetIsAttackerIllusion(),
+					AttackerHasScepter:   m.GetAttackerHasScepter(),
+					TargetIsHero:         m.GetIsTargetHero(),
+					TargetIsIllusion:     m.GetIsTargetIllusion(),
+					TargetIsBuilding:     m.GetIsTargetBuilding(),
+					TargetIsSelf:         m.GetTargetIsSelf(),
+					AtNightTime:          m.GetAtNightTime(),
+					IsUltimateAbility:    copyBool(m.IsUltimateAbility),
+					SpellGeneratedAttack: copyBool(m.SpellGeneratedAttack),
+					VisibleToRadiant:     copyBool(m.IsVisibleRadiant),
+					VisibleToDire:        copyBool(m.IsVisibleDire),
+					BuildingType:         copyUint32(m.BuildingType),
+					SpellEvaded:          copyBool(m.SpellEvaded),
+					LongRangeKill:        copyBool(m.LongRangeKill),
+					effectiveTicks:       c.clock.effectiveTicks(),
+					rawTimestamp:         float64(m.GetTimestamp()),
+				})
+				return nil
+			}
+			// SPEC-0045 §A.2. `target_name` is the BEARER and `attacker_name`
+			// the SOURCE — read off the census, where `is_target_hero` and
+			// `target_team` travel with `target_name`, not assumed from the
+			// damage entry above.
+			if event, isModifier := modifierEventName(m.GetType()); isModifier {
+				c.modifierEvents = append(c.modifierEvents, ModifierEvent{
+					Event:                    event,
+					Modifier:                 c.name(m.GetInflictorName()),
+					BearerUnit:               c.name(m.GetTargetName()),
+					SourceUnit:               c.name(m.GetAttackerName()),
+					BearerTeam:               m.GetTargetTeam(),
+					SourceTeam:               m.GetAttackerTeam(),
+					Health:                   m.GetHealth(),
+					BearerIsHero:             m.GetIsTargetHero(),
+					BearerIsIllusion:         m.GetIsTargetIllusion(),
+					BearerIsSelf:             m.GetTargetIsSelf(),
+					SourceIsHero:             m.GetIsAttackerHero(),
+					SourceIsIllusion:         m.GetIsAttackerIllusion(),
+					HiddenModifier:           m.GetHiddenModifier(),
+					ModifierHidden:           m.GetModifierHidden(),
+					StackCount:               m.GetStackCount(),
+					ModifierAbility:          optionalName(m.ModifierAbility, c.name),
+					DamageSource:             optionalName(m.DamageSourceName, c.name),
+					ModifierDuration:         copyFloat32(m.ModifierDuration),
+					StunDuration:             copyFloat32(m.StunDuration),
+					SlowDuration:             copyFloat32(m.SlowDuration),
+					ModifierElapsedDuration:  copyFloat32(m.ModifierElapsedDuration),
+					ModifierPurged:           copyBool(m.ModifierPurged),
+					ModifierPurgeAbility:     optionalName(m.ModifierPurgeAbility, c.name),
+					ModifierPurgeNPC:         optionalName(m.ModifierPurgeNpc, c.name),
+					ModifierPurgedDuration:   copyFloat32(m.ModifierPurgedDuration),
+					SilenceModifier:          copyBool(m.SilenceModifier),
+					RootModifier:             copyBool(m.RootModifier),
+					InvisibilityModifier:     copyBool(m.InvisibilityModifier),
+					ArmorDebuffModifier:      copyBool(m.ArmorDebuffModifier),
+					MotionControllerModifier: copyBool(m.MotionControllerModifier),
+					AuraModifier:             copyBool(m.AuraModifier),
+					NoPhysicalDamageModifier: copyBool(m.NoPhysicalDamageModifier),
+					VisibleToRadiant:         copyBool(m.IsVisibleRadiant),
+					VisibleToDire:            copyBool(m.IsVisibleDire),
+					NeutralCampTeam:          copyUint32(m.NeutralCampTeam),
+					NeutralCampType:          copyUint32(m.NeutralCampType),
+					UnitStatusLabel:          copyUint32(m.UnitStatusLabel),
+					effectiveTicks:           c.clock.effectiveTicks(),
+					rawTimestamp:             float64(m.GetTimestamp()),
 				})
 				return nil
 			}

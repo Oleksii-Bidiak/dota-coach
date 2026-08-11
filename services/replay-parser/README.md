@@ -24,12 +24,17 @@ review, recorded in the SPEC-0033 probe report).
 
 - `cmd/demsize` — Stage 0 sizing helper: streams a `.dem`/`.dem.bz2` and
   prints compressed/unpacked bytes. No parsing.
-- `cmd/replay-parser` — `replay-parser <file.dem> --out positions.jsonl
-[--creeps-out creeps.jsonl]`: per-second hero positions
-  `{timeSeconds, heroId, x, y}` normalized to the STRATZ playback grid, and —
-  with `--creeps-out` — one line per hero-credited creep death from the combat
-  log (SPEC-0037 §F, the npcId decode). Both streams come out of ONE manta
-  pass. No server, no network.
+- `cmd/replay-parser` — `replay-parser <file.dem> --out positions.jsonl` plus a
+  flag per optional stream. **Seven streams, ONE manta pass**, because the
+  acquisition loop pays that pass once per replay: per-second hero positions
+  `{timeSeconds, heroId, x, y}` normalized to the STRATZ playback grid, and
+  `--creeps-out` hero-credited creep deaths (SPEC-0037 §F), `--deaths-out` hero
+  deaths with their killer named even when it is not a hero (SPEC-0041),
+  `--items-out` purchases (SPEC-0042), `--item-uses-out` item USES — a
+  different event, and the only one that says a player HAD the item
+  (SPEC-0044) — and `--damage-out` / `--modifiers-out`, the two largest
+  families in the combat log, verbatim (SPEC-0045: ~28,000 and ~15,900 entries
+  a match). No server, no network.
   - When a creep attacker cannot be resolved to a hero of the match (measured:
     Lone Druid's `npc_dota_lone_druid_bear1`), it prints
     `creep-deaths-unavailable: <reason>` on stdout, exits **0**, and the
@@ -55,7 +60,8 @@ review, recorded in the SPEC-0033 probe report).
 
 ```bash
 go run ./cmd/replay-parser ../../data/replays/<matchId>.dem.bz2 \
-  --out /tmp/positions.jsonl --creeps-out /tmp/creeps.jsonl
+  --out /tmp/positions.jsonl --creeps-out /tmp/creeps.jsonl \
+  --damage-out /tmp/damage.jsonl --modifiers-out /tmp/modifiers.jsonl
 go test ./...
 ```
 

@@ -3,6 +3,7 @@
 //	replay-parser <file.dem|file.dem.bz2> --out positions.jsonl
 //	      [--creeps-out creeps.jsonl] [--deaths-out deaths.jsonl]
 //	      [--items-out items.jsonl] [--item-uses-out item-uses.jsonl]
+//	      [--damage-out damage.jsonl] [--modifiers-out modifiers.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //	replay-parser <file> --dump-gold                     # one line per GOLD entry
@@ -14,7 +15,9 @@
 // when the killer is not a hero (SPEC-0041), and with --items-out /
 // --item-uses-out one line per item BOUGHT (SPEC-0042) and per item USED
 // (SPEC-0044) — two different events, and only the second says a player had
-// the item. All five streams come out of ONE manta pass.
+// the item — and with --damage-out / --modifiers-out the two largest families
+// in the log verbatim (SPEC-0045), which together say what STATE a hero was in
+// when damage landed. All seven streams come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
 
@@ -32,6 +35,7 @@ import (
 
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
+	var damageOut, modifiersOut string
 	var census string
 	var hasCensus, censusLog bool
 	var dump, dumpClock, dumpCombatLog, dumpGold bool
@@ -114,6 +118,22 @@ func main() {
 			itemUsesOut = args[i]
 		case strings.HasPrefix(a, "--item-uses-out="):
 			itemUsesOut = strings.TrimPrefix(a, "--item-uses-out=")
+		case a == "--damage-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			damageOut = args[i]
+		case strings.HasPrefix(a, "--damage-out="):
+			damageOut = strings.TrimPrefix(a, "--damage-out=")
+		case a == "--modifiers-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			modifiersOut = args[i]
+		case strings.HasPrefix(a, "--modifiers-out="):
+			modifiersOut = strings.TrimPrefix(a, "--modifiers-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -125,7 +145,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, census, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, dumpUnits, census, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -168,7 +188,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, census string, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, dumpUnits, census string, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -208,75 +228,78 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, cens
 	if err != nil {
 		return err
 	}
-	// Discarding is the default: the combat log is collected either way (one
-	// manta pass), and a caller that did not ask for creeps pays a nil write
-	// rather than a file.
+	// Every optional sink used to carry its own cascade closing each sink opened
+	// before it, which grew as the square of the stream count and had to be
+	// re-read on every addition. SPEC-0045 adds the sixth and seventh, which is
+	// where it stopped being readable: the open sinks are tracked once here and
+	// closed in one place below.
+	opened := []*jsonlSink{positions}
+	openSink := func(path string) (*jsonlSink, error) {
+		sink, createErr := createJSONL(path)
+		if createErr != nil {
+			for _, open := range opened {
+				_ = open.close()
+			}
+			return nil, createErr
+		}
+		opened = append(opened, sink)
+		return sink, nil
+	}
+
+	// Discarding is the default for every stream below: the combat log is
+	// collected either way (one manta pass), and a caller that did not ask for a
+	// file pays a nil write rather than a file.
 	emitCreep := func(parse.CreepDeath) error { return nil }
 	var creeps *jsonlSink
 	if creepsOut != "" {
-		creeps, err = createJSONL(creepsOut)
-		if err != nil {
-			_ = positions.close()
+		if creeps, err = openSink(creepsOut); err != nil {
 			return err
 		}
 		emitCreep = func(d parse.CreepDeath) error { return creeps.encode(d) }
 	}
-	// Same discard-by-default posture as the creep sink: the hero deaths are
-	// collected either way in the one manta pass, and a caller that did not ask
-	// for them pays a nil write rather than a file.
 	emitHeroDeath := func(parse.HeroDeath) error { return nil }
 	var deaths *jsonlSink
 	if deathsOut != "" {
-		deaths, err = createJSONL(deathsOut)
-		if err != nil {
-			_ = positions.close()
-			if creeps != nil {
-				_ = creeps.close()
-			}
+		if deaths, err = openSink(deathsOut); err != nil {
 			return err
 		}
 		emitHeroDeath = func(d parse.HeroDeath) error { return deaths.encode(d) }
 	}
-
-	// Third sink, same discard-by-default posture (SPEC-0042 §A): the purchases
-	// ride the one combat-log pass either way.
+	// SPEC-0042 §A.
 	emitItem := func(parse.ItemPurchase) error { return nil }
 	var items *jsonlSink
 	if itemsOut != "" {
-		items, err = createJSONL(itemsOut)
-		if err != nil {
-			_ = positions.close()
-			if creeps != nil {
-				_ = creeps.close()
-			}
-			if deaths != nil {
-				_ = deaths.close()
-			}
+		if items, err = openSink(itemsOut); err != nil {
 			return err
 		}
 		emitItem = func(p parse.ItemPurchase) error { return items.encode(p) }
 	}
-
-	// Fourth sink, same posture again (SPEC-0044 §A): the uses ride the one
-	// combat-log pass whether or not anybody asked for the file.
+	// SPEC-0044 §A.
 	emitItemUse := func(parse.ItemUse) error { return nil }
 	var itemUses *jsonlSink
 	if itemUsesOut != "" {
-		itemUses, err = createJSONL(itemUsesOut)
-		if err != nil {
-			_ = positions.close()
-			if creeps != nil {
-				_ = creeps.close()
-			}
-			if deaths != nil {
-				_ = deaths.close()
-			}
-			if items != nil {
-				_ = items.close()
-			}
+		if itemUses, err = openSink(itemUsesOut); err != nil {
 			return err
 		}
 		emitItemUse = func(u parse.ItemUse) error { return itemUses.encode(u) }
+	}
+	// SPEC-0045 §A.1 and §A.2 — by far the largest two, ~28,000 and ~15,900
+	// entries a match against the item streams' hundreds.
+	emitDamage := func(parse.DamageEvent) error { return nil }
+	var damage *jsonlSink
+	if damageOut != "" {
+		if damage, err = openSink(damageOut); err != nil {
+			return err
+		}
+		emitDamage = func(d parse.DamageEvent) error { return damage.encode(d) }
+	}
+	emitModifier := func(parse.ModifierEvent) error { return nil }
+	var modifiers *jsonlSink
+	if modifiersOut != "" {
+		if modifiers, err = openSink(modifiersOut); err != nil {
+			return err
+		}
+		emitModifier = func(m parse.ModifierEvent) error { return modifiers.encode(m) }
 	}
 
 	result, parseErr := parse.Extract(
@@ -286,29 +309,13 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, cens
 		emitHeroDeath,
 		emitItem,
 		emitItemUse,
+		emitDamage,
+		emitModifier,
 	)
-	// Both files close whatever the parse did — the first error wins, so a
+	// Every sink closes whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
-	if err := positions.close(); err != nil && parseErr == nil {
-		parseErr = err
-	}
-	if creeps != nil {
-		if err := creeps.close(); err != nil && parseErr == nil {
-			parseErr = err
-		}
-	}
-	if deaths != nil {
-		if err := deaths.close(); err != nil && parseErr == nil {
-			parseErr = err
-		}
-	}
-	if items != nil {
-		if err := items.close(); err != nil && parseErr == nil {
-			parseErr = err
-		}
-	}
-	if itemUses != nil {
-		if err := itemUses.close(); err != nil && parseErr == nil {
+	for _, sink := range opened {
+		if err := sink.close(); err != nil && parseErr == nil {
 			parseErr = err
 		}
 	}
@@ -357,6 +364,15 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, cens
 		fmt.Fprintf(os.Stderr,
 			"item uses: dropped, user matched no hero of this match: %s\n",
 			strings.Join(result.UnresolvedItemUsers, ", "))
+	}
+	// No "dropped" line for the two below, and the absence is the design: these
+	// streams drop nothing. A side that matches no hero keeps its unit name and
+	// loses only its id, so there is no leftover to report.
+	if damage != nil {
+		fmt.Fprintf(os.Stderr, "damage: %d → %s\n", damage.lines, damageOut)
+	}
+	if modifiers != nil {
+		fmt.Fprintf(os.Stderr, "modifiers: %d → %s\n", modifiers.lines, modifiersOut)
 	}
 	return nil
 }

@@ -311,4 +311,57 @@ describe("readParsedReplay — the ONE absence rule for both consumers", () => {
       ),
     ).toThrow(DerivedReplayShapeError);
   });
+
+  it("keeps a damage-only row, and a modifiers-only one (SPEC-0045)", () => {
+    // The «any one stream present» rule extended to the two new streams. A row
+    // carrying only these is what the FIRST parse after SPEC-0045 produces on a
+    // match whose creep attribution was withheld — and if this returned
+    // undefined the streams would be banked and then invisible to both
+    // consumers, which is the SPEC-0043 §D defect with new names.
+    const damage = {
+      timeSeconds: 901,
+      clockSeconds: 901,
+      attackerUnit: "npc_dota_hero_juggernaut",
+      targetUnit: "npc_dota_creep_badguys_melee",
+      attackerHeroId: 8,
+      attackerTeam: 2,
+      targetTeam: 3,
+      value: 76,
+      health: 0,
+      damageType: 1,
+      damageCategory: 0,
+      networth: 5000,
+      lastHits: 12,
+      damageSource: "npc_dota_hero_juggernaut",
+      targetSource: "npc_dota_creep_badguys_melee",
+    };
+    const modifier = {
+      timeSeconds: 899,
+      clockSeconds: 899,
+      event: "add",
+      modifier: "modifier_stunned",
+      bearerUnit: "npc_dota_hero_juggernaut",
+      sourceUnit: "npc_dota_hero_lich",
+      bearerTeam: 2,
+      sourceTeam: 3,
+      health: 420,
+      stackCount: 0,
+    };
+
+    const damageOnly = readParsedReplay(
+      { positions: [], damage: [damage] },
+      match,
+    );
+    expect(damageOnly).toBeDefined();
+    expect(damageOnly!.damage).toEqual([damage]);
+    expect("modifiers" in damageOnly!).toBe(false);
+
+    const modifiersOnly = readParsedReplay(
+      { positions: [], modifiers: [modifier] },
+      match,
+    );
+    expect(modifiersOnly).toBeDefined();
+    expect(modifiersOnly!.modifiers).toEqual([modifier]);
+    expect("damage" in modifiersOnly!).toBe(false);
+  });
 });

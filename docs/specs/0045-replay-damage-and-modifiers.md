@@ -1,0 +1,411 @@
+# Spec: damage and modifier events from the replay (`DAMAGE`, `MODIFIER_*`)
+
+- **Status:** implemented (2026-08-11) — §A §B done and measured (see the probe
+  report at the end); §C is the next wave. Walkthrough queued in
+  `docs/BACKLOG.md` per the 2026-07-30 batching rule.
+- **Owner:** Oleksii
+- **Related:** SPEC-0044 (item uses — the stream this one copies at every level),
+  SPEC-0042 (purchases), SPEC-0037 (production replay parser), ADR-0015
+  (mechanic knowledge tiers — the enum ban), ADR-0013 (perishability),
+  `docs/REPLAY-INVENTORY.md`, `STRATEGY-2026H2.md` §4 Phase A
+
+## Problem / why
+
+`docs/REPLAY-INVENTORY.md` censused a `.dem` for the first time on 2026-08-11
+and found that the combat log carries 18–19 entry types while the parser reads 3. The two largest unread ones are **`DAMAGE` (28,098 entries/match)** and the
+**`MODIFIER` family (15,856)**. They appear in no spec, no ADR and no backlog
+line — not because anybody rejected them, but because no list of them existed to
+reject them from.
+
+**What they are for is not a damage dashboard.** Dota Plus already ships
+accounting — who dealt how much — and the Summer Scrub added post-game damage
+and healing screens, which is why damage ATTRIBUTION was de-scoped
+(`STRATEGY-2026H2.md`). These two streams together answer a different question:
+**what state the player was in when the damage landed** — stunned, silenced,
+rooted, invisible, at what health, with which ability opening the chain. That is
+a mechanism, it is the half no vendor sells, and it is the only kind of source
+`.claude/rules/analysis-quality.md` admits as a way to raise the floor.
+
+**The clock is the replay's.** A `.dem` dies in under 57 days, cannot be
+re-requested, and is deleted after a successful parse. Every weekly
+`pnpm replay:acquire` that runs before this ships banks rows that can never
+carry these streams. That is the entire reason this is step 1 of three rather
+than the last one.
+
+## Scope
+
+- **In scope:** two more parser streams out of the one manta pass, their wire
+  contract, their banked shape, the read edge into `ParsedReplay`, and the list
+  of questions a probe must settle before any detector is specced.
+- **Out of scope, deliberately:**
+  - **Any detector, insight, or user-facing line.** Steps 2 and 3 of the Phase A
+    line, each with its own spec. Building one now would repeat SPEC-0043: a
+    finding shipped over an unmeasured premise.
+  - **Naming `damage_type`, `damage_category`, `building_type`,
+    `neutral_camp_type`, `neutral_camp_team`, `unit_status_label`.** These are
+    bare `*uint32` in manta's vendored protos (`dota/dota_shared_enums.pb.go`,
+    fields 49, 51, 53, 38, and the two the census found) — no enum type, no
+    `String()`, unlike `type` itself, which prints
+    `DOTA_COMBATLOG_DAMAGE`. They are banked as the integers the wire carries
+    and are named NOWHERE, in code or in prose. This is the `gold_reason` and
+    `npcId` rule (ADR-0015), and it is a real constraint on step 2: a
+    «damage by type» column cannot be labelled until a decode arrives from a
+    source this repo accepts.
+  - **Any computed quantity.** Mitigation, effective HP, damage-per-fight,
+    stun uptime — all of them are step 3's business and several need entity
+    properties this stream does not read. The founder's instruction for this
+    step is «тільки те, що читається на дроті».
+  - **Re-parsing the banked corpus.** `hasDerived` is not extended, so no banked
+    row is re-queued for a download it does not need (the SPEC-0042/0044
+    precedent). Coverage grows forward, from the next acquisition on.
+  - **Damage attribution as a product surface** — de-scoped when Dota Plus
+    shipped it. The stream is banked because the STATE question needs it, not to
+    re-ship Valve's screen.
+
+## Behaviour (the contract)
+
+### §A.0 What was measured, and why the field lists below are not a guess
+
+Everything in §A.1 and §A.2 comes from
+`go run ./cmd/replay-parser <file> --census-combatlog` on match **8916184791**
+(2026-08-11, 0 vendor calls, a `.dem` already on disk), which prints each
+entry type's populated fields with the count of entries carrying them. Nothing
+below was inferred by analogy from another entry type — the standing warning is
+that on a `PURCHASE` the player is `target_name` and the item is `value`, while
+on an `ITEM` use the user is `attacker_name` and the item is `inflictor_name`.
+Two sibling entry types, opposite spellings of one fact.
+
+The census settled four things this spec would otherwise have had to assume:
+
+1. **On a modifier entry, `target_name` is the BEARER and `attacker_name` is the
+   SOURCE** — the same roles a `DAMAGE` entry uses, confirmed by
+   `is_target_hero`/`target_team` travelling with `target_name`.
+2. **`damage_type` and `damage_category` are bare integers**, see Scope.
+3. **Which fields are set on only SOME entries** — those get pointer semantics
+   (§A.3), so absent stays distinguishable from false.
+4. **The referee exists**: `m_flHeroDamage`, `m_flTowerDamage` and `m_fStuns`
+   sit per player on `CDOTA_DataRadiant`/`CDOTA_DataDire` and are Valve's own
+   accounting for exactly what these two streams carry. Acceptance uses them.
+
+Two fields the inventory did not list turned up and they change what step 3 can
+do:
+
+- **`modifier_elapsed_duration` is set on all 5,277 `MODIFIER_REMOVE` entries**
+  — how long the modifier actually lasted, on the wire, with no ADD→REMOVE
+  interval join needed. The join remains available as a cross-check.
+- **`modifier_purged` (all REMOVE entries) plus `modifier_purge_ability` /
+  `modifier_purge_npc` / `modifier_purged_duration` (15)** — dispels are
+  distinguishable from expiry.
+
+### §A.1 Stream 1 — `damage`
+
+One JSONL line per `DOTA_COMBATLOG_DAMAGE` entry, written to `--damage-out`, in
+combat-log order. **Every entry is emitted** — including creep-on-creep, which
+is the founder's decision of 2026-08-11 taken against the cheaper «only entries
+touching a hero»: the target's health after each hit is the future wave-state
+reconstruction (the 🔴 tier SPEC-0037 §E names), and a `.dem` gives no second
+chance.
+
+| field                                                                                                                                               | wire                                        | set on          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------- |
+| `timeSeconds`                                                                                                                                       | `timestamp − startTime`                     | all             |
+| `clockSeconds`                                                                                                                                      | pause-corrected clock                       | all             |
+| `attackerUnit` / `targetUnit`                                                                                                                       | the two `*_name` fields                     | all             |
+| `attackerHeroId?` / `targetHeroId?`                                                                                                                 | resolved via the name map                   | when a hero     |
+| `attackerTeam` / `targetTeam`                                                                                                                       | `attacker_team` / `target_team`             | all             |
+| `value`                                                                                                                                             | `value`                                     | all             |
+| `health`                                                                                                                                            | target health after                         | all             |
+| `damageType` / `damageCategory`                                                                                                                     | opaque ints                                 | all             |
+| `networth` / `lastHits`                                                                                                                             | as the wire carries                         | all             |
+| `damageSource` / `targetSource`                                                                                                                     | `damage_source_name` / `target_source_name` | all             |
+| `inflictor?`                                                                                                                                        | `inflictor_name`                            | 18,608 / 28,098 |
+| `isUltimateAbility?` / `spellGeneratedAttack?`                                                                                                      | as named                                    | 18,608          |
+| `visibleToRadiant?` / `visibleToDire?`                                                                                                              | `is_visible_radiant` / `is_visible_dire`    | 23,383 / 26,455 |
+| `buildingType?`                                                                                                                                     | opaque int                                  | 3,430           |
+| `attackerIsHero`, `attackerIsIllusion`, `attackerHasScepter`, `targetIsHero`, `targetIsIllusion`, `targetIsBuilding`, `targetIsSelf`, `atNightTime` | as named                                    | all             |
+| `spellEvaded?`, `longRangeKill?`                                                                                                                    | as named                                    | 0 here          |
+
+**No entry is dropped and no hero id is fabricated.** Unlike SPEC-0044, which
+drops a use it cannot attribute, this stream keeps everything: a hero id is
+**absent** when the name resolves to no hero, never `0`, and the unit NAME is
+always on the line. A summon's damage therefore stays attributable later, when
+time-aware ownership exists, instead of being thrown away now.
+
+**Nothing filters on `is_attacker_hero` / `is_target_hero`.** That flag is the
+same mistake in its fourth costume in this parser: it cost 76 hero-matches their
+summon last hits on DEATH entries, and its sibling is false on every PURCHASE
+entry despite the target being the buying hero. The flags are BANKED as data and
+never consulted as a question.
+
+**Clock handling is identical to the item streams** and reuses the same
+machinery: times are buffered raw with `effectiveTicks` and converted once the
+horn is known, because `m_flGameStartTime` is not published during the strategy
+window. A negative `clockSeconds` is kept.
+
+### §A.2 Stream 2 — `modifiers`
+
+One JSONL line per `MODIFIER_ADD`, `MODIFIER_REMOVE` and `MODIFIER_STACK_EVENT`
+entry, written to `--modifiers-out`. All three types, per the founder's decision
+of 2026-08-11: one manta pass, and `STACK_EVENT` is 12% of the family that
+cannot be recovered later.
+
+Shared: `timeSeconds`, `clockSeconds`, `event` (`add` | `remove` | `stack` — OUR
+discriminator, from the entry type), `modifier` (`inflictor_name`),
+`bearerUnit` + `bearerHeroId?` (`target_name`), `sourceUnit` + `sourceHeroId?`
+(`attacker_name`), `bearerTeam`, `sourceTeam`, `health`, `hiddenModifier`,
+`modifierHidden`, `isSourceHero`, `isSourceIllusion`, `isBearerHero`,
+`isBearerIllusion`, `bearerIsSelf`, `stackCount?`, `value?`.
+
+Optional, with their measured presence: `modifierAbility?` (4,620 / 4,558 /
+5,216 across the three types), `damageSource?`, `isVisibleRadiant?`,
+`isVisibleDire?`, `modifierDuration?` (2,609 on ADD), `auraModifier?` (855),
+`neutralCampTeam?` / `neutralCampType?` / `unitStatusLabel?` (548 — opaque
+ints), `slowDuration?` (290), `stunDuration?` (201),
+`motionControllerModifier?` (98), `invisibilityModifier?` (80),
+`armorDebuffModifier?` (30), `silenceModifier?` (29), `rootModifier?` (27),
+`noPhysicalDamageModifier?` (1). REMOVE additionally:
+`modifierElapsedDuration?` (all 5,277), `modifierPurged?` (all),
+`modifierPurgeAbility?` / `modifierPurgeNpc?` / `modifierPurgedDuration?` (15).
+
+**`-1` is left alone.** `modifier_duration` and `slow_duration` carry `-1` on
+many entries. Whatever it encodes (no expiry is the obvious reading), this spec
+does not name it and no consumer may treat it as a length.
+
+### §A.3 The one encoding rule, and why it is not the absence rule
+
+Fields the census shows on **every** entry of a type are plain Go values with
+`omitempty`: an absent `atNightTime` means `false`, because the wire sets it on
+28,098 of 28,098 and the count is recorded in `contract.json` beside the field.
+
+Fields the census shows on a **subset** are POINTERS with `omitempty`: `nil` is
+omitted, and an explicit `false` is written as `false`.
+
+**What the run then measured about that choice, stated because it is weaker than
+the argument for it:** on match 8916184791 the wire NEVER sends `false` for
+either visibility field — `visibleToRadiant` is present on 23,383 entries and
+`true` on all 23,383. So this build omits the field instead of sending a false,
+and a plain `bool` would have produced byte-identical output here. The pointer
+is kept because it is the faithful encoding of what the wire did or did not say,
+not because a `false` was observed. **The consequence for readers is the part
+that matters:** absence is currently the ONLY way «not visible» is expressed, so
+a consumer must treat absent as unknown-or-not-visible and never as a definite
+false.
+
+**This is not a weakening of «absent ≠ empty».** That rule is about the ROW: a
+missing `damage` key means the parser never looked, `[]` means it looked and
+found none, and neither is defaulted into the other (§B). The rule here is one
+level down, about a field inside an event, and it follows the wire exactly.
+
+### §B The banked row
+
+`match_replay_derived.raw.damage` and `.modifiers`, written by the same edge
+that writes `itemPurchases` and `itemUses`.
+
+- **Absent ≠ empty.** Every row banked before this spec carries neither key,
+  which is the true statement «nobody looked».
+- `PARSER_VERSION` bumps to `2026-08-11.damage-modifiers`.
+- `hasDerived` is **not** extended (see Scope).
+- The read edge validates with zod and returns `ParsedReplay.damage` /
+  `.modifiers`, optional for the same reason the three streams before them are.
+
+### §C What a probe must settle before any detector spec
+
+The kill rule, stated before the numbers exist so it cannot be argued backwards:
+**if no state-at-death measurement shows a mechanism, step 3 ships nothing** and
+the measurement is the deliverable.
+
+1. **How often is a hero death covered by a disabling modifier** — stun,
+   silence, root, motion controller — on the bearer, in the seconds before it?
+   Both the ADD→REMOVE interval and `modifierElapsedDuration` are available and
+   should agree; where they disagree is itself a finding.
+2. **What the damage in that window looks like** — how much, from how many
+   sources, opened by which `inflictor`.
+3. **Does it clear the banality gate?** Correlated against the tier-1 rows a
+   report already carries, the way `probe:item-decisions` did. A measure that
+   restates deaths-per-game is not a finding.
+4. **Reach, on both denominators** — corpus and tier-3-covered. This is the
+   number the Phase C trigger consumes, so it is measured here rather than
+   assumed in the detector spec.
+5. **Which stun quantity a finding means.** The probe report measured three
+   that do not agree — nominal on `add`, elapsed on `remove`, and Valve own
+   `m_fStuns` — and they disagree in opposite directions on the two teams of
+   one match. A detector that says «you were stunned for N seconds» has to name
+   which N it means and show it against the referee first.
+6. **Whether ownership closes the attribution gap.** Hero damage reproduces at
+   88.0% on the summon-heavy team because Valve credits a hero for their
+   summons. The parser already computes that join for creep deaths; applying it
+   here is a computation and belongs to a detector spec, with the same referee
+   available to check it.
+7. **Whether the item half is real** — a BKB owned (from the
+   `itemPurchases`/`itemUses` pair) and not used before the disable landed. This
+   is the clause that would make step 3 an ITEM-based source, which the Phase C
+   trigger's second clause requires. If the pair cannot establish possession at
+   the moment of death, the item claim is dropped rather than softened.
+
+## Acceptance criteria (testable)
+
+- [x] Given a replay, when the parser runs with `--damage-out`, then one JSONL
+      line is emitted per `DOTA_COMBATLOG_DAMAGE` entry — the count equals the
+      census count for that match, with no filtering of any kind.
+- [x] Given an entry whose attacker resolves to no hero, then the line carries
+      `attackerUnit` and NO `attackerHeroId`, and no line carries a hero id of
+      `0`.
+- [x] Given an entry where `is_attacker_hero` is false but the name resolves to
+      a hero, then the hero id IS resolved — pinned by a test, the way
+      `TestPurchasesSurviveTheTargetHeroFlag` pins its sibling.
+- [x] Given a field the wire did not set, then it is absent from the line; given
+      a subset field the wire set to `false`, then it is present as `false`.
+- [x] Given a replay, when the parser runs with `--modifiers-out`, then all
+      three modifier types appear, discriminated by `event`, and a `REMOVE` line
+      carries `modifierElapsedDuration`.
+- [x] `contract.json` gains `streams.damage` and `streams.modifierEvent`, and
+      both contract tests (Go and TypeScript) fail if either side renames a
+      field.
+- [x] Given a banked row written before this spec, when it is read, then
+      `damage` and `modifiers` are absent — not `[]` — and no consumer treats
+      the two alike.
+- [x] Given a fresh parse, when the row is banked, then `readParsedReplay` —
+      the ONE path the live route and the offline harness share — returns both
+      streams, including a row that carries ONLY one of them. **A route-level
+      proof is impossible here and is not claimed:** no route reads these
+      streams until step 2 exists, so the SPEC-0039 `deps.replays` lesson is
+      carried forward as step 2 acceptance rather than ticked now.
+- [x] **Agreement against Valve's own counters, reported as measured:** per
+      team, `Σ value` over entries whose target is a hero, against the sum of
+      `m_flHeroDamage` for that team's five slots; the same for buildings
+      against `m_flTowerDamage`; and `Σ stunDuration` per source against
+      `m_fStuns`. **No pass threshold is invented after seeing the number.**
+      Banking does not depend on it — the wire is the wire — but until it is
+      measured, no document may say `value` is «the damage that landed».
+- [x] The banked row's size is measured (`pg_column_size`) with and without the
+      two streams, and stated with `BACKUP_KEEP = 7` applied against the 20 GB
+      data budget.
+- [x] `PARSER_VERSION` is bumped in the same commit as the streams.
+- [x] `pnpm lint && pnpm typecheck && pnpm test` and `go test ./...` green.
+
+## Fair-play check
+
+Green, by the same argument as SPEC-0037/0042/0044. The `.dem` is downloaded
+after the match has ended, from Valve's own CDN, with a salt minted by OpenDota;
+nothing reads game memory, injects into the client, automates input, or modifies
+a game file. There is no live consumer and no live path — the parser is an
+operator CLI and never a route.
+
+One point deserves stating because this stream is the first to carry it:
+`is_visible_radiant` / `is_visible_dire` describe what each side could see
+**during a match that is over**. Post-match, that is ordinary replay
+information — the same thing the Dota client shows anybody who loads the file.
+It is banked for later analysis and has no path to a live surface.
+
+## Data & dependencies
+
+- **manta** `DOTA_COMBATLOG_DAMAGE`, `..._MODIFIER_ADD`, `..._MODIFIER_REMOVE`,
+  `..._MODIFIER_STACK_EVENT` via `OnCMsgDOTACombatLogEntry`, already hooked by
+  `creepCollector`.
+- `services/replay-parser/contract.json` — the wire between the two languages.
+- `match_replay_derived.raw` (jsonb) and `parser_version`; no migration — the
+  row is a document and gains two keys.
+- `packages/core/src/domain/replayDerived.ts` — `DerivedDamageEvent`,
+  `DerivedModifierEvent` and the two optional fields on `DerivedReplay` /
+  `ParsedReplay`.
+- No vendor call is added anywhere; the streams cost two flags on a parse that
+  already runs.
+
+## Non-goals / future
+
+- The analytics view (step 2) and the state-at-death detector (step 3), each
+  with its own spec; step 3 is gated on §C.
+- Damage MITIGATION, which is a computation over entity properties
+  (`m_flPhysicalArmorValue`, `m_flMagicalResistanceValue`) and is gated on the
+  founder's OS switch for verification against the client's own screen.
+- Decoding any of the opaque enums, here or anywhere.
+- Re-parsing banked rows.
+
+## Probe report — agreement against Valve's own counters (2026-08-11)
+
+One replay (**8916184791**, `public:CRUSADER_ARCHON`), already on disk. **0
+vendor calls.** Streams parsed once with all seven flags; the referee numbers
+come from `--census-entities=CDOTA_Data`, which prints the last value each
+per-player counter held.
+
+Counts first, because they are the cheapest thing to get wrong: **28,098 damage
+entries and 15,856 modifier entries (add 5,303 / remove 5,277 / stack 5,276)** —
+each exactly the census count for its type, so nothing was filtered and nothing
+was double-counted.
+
+### What `value` is
+
+**Radiant tower damage reproduces EXACTLY.** `Σ value` over entries whose target
+is a building and whose attacker the log calls a hero: **634 against Valve's
+`m_flTowerDamage` of 634 — 100.0%.** That single equality is the strongest thing
+in this report: it says `value` is the damage that actually landed, on the units
+where nothing else can be credited.
+
+Hero damage, per team, `Σ value` on hero targets by attackers the log calls
+heroes: **Radiant 41,503 against 40,727 (101.9%)**, **Dire 64,514 against 73,314
+(88.0%)**. Two different errors, and they have one explanation: **unit
+ownership**. Valve credits a hero with the damage their SUMMONS deal, and this
+stream deliberately does not resolve ownership (that is a computation, and §A is
+the wire only). Dire is the summon-heavy side of this match — 96 Shadow Shaman
+serpent wards, plus 30 and 23 instances on two other heroes — and Dire is exactly
+where we fall short. Including non-hero attackers of the right team instead
+overshoots, because lane creeps and towers are also «team 2» and belong to
+nobody: Radiant then reads 156.4%. The same fork explains the building line —
+Dire's `buildingByHeroesOnly` is 14,594 against 23,213 (62.9%), the missing part
+being ward and summon damage to towers.
+
+**So: the number is right and the ATTRIBUTION is not, in a way this spec chose
+in advance.** Resolving it needs the ownership join the parser already computes
+for creep deaths, applied to this stream — a computation, therefore step 3's
+business, and now with a measured reason to do it rather than a guess.
+
+### What `m_fStuns` is not
+
+Neither reading reproduces it. `Σ stunDuration` on `add` entries by source team:
+**Radiant 129.53 against 115.90 (111.8%)**, **Dire 215.00 against 196.97
+(109.2%)**. Summing `modifierElapsedDuration` over `remove` entries that carry a
+stun instead gives **Radiant 152.37 (worse)** and **Dire 184.97 (93.9%)** —
+opposite directions on the two teams, so it is not a systematic offset either.
+
+Nothing is concluded from that here. It is recorded as a §C question with its
+numbers attached: a stun's NOMINAL duration, its ELAPSED duration and Valve's
+own `m_fStuns` are three different quantities, and step 3 has to say which one
+its finding means before it says anything to a player.
+
+### Encoding, checked on real bytes rather than on a fixture
+
+- **0 entries carry a hero id of 0.** 22,008 of 28,098 resolve an attacker hero;
+  the other 6,090 keep their unit name across 74 distinct non-hero attackers
+  (lane creeps, towers, neutrals, summons).
+- **`inflictor` present on exactly 18,608** entries — the census count, so plain
+  attacks and ability damage stay distinguishable.
+- **`is_visible_*` is never sent as `false`** in this match: `visibleToRadiant`
+  appears on 23,383 entries and is `true` on all 23,383. See §A.3 — absence is
+  currently the only way «not visible» is expressed.
+- **Every name-table index resolved.** Zero `<unresolved N>` strings across
+  `modifierAbility`, `modifierPurgeAbility` and `modifierPurgeNpc` — the purge
+  fields read e.g. `item_lotus_orb / npc_dota_hero_bristleback`, which is what a
+  dispel actually looks like.
+- **`modifierElapsedDuration` on 5,277 of 5,277** remove entries.
+
+### What it costs
+
+Raw JSONL for this match: **damage 13.57 MB, modifiers 7.22 MB**, against 1.60
+MB for all five earlier streams together. As a banked `jsonb` row, measured with
+`pg_column_size` on a real Postgres:
+
+- before this spec: **0.41 MB** (0.47 MB on disk including TOAST);
+- with both streams: **2.73 MB** (2.88 MB on disk).
+
+So the row grows **6.7×**, not the ~2.5–3× estimated when the «bank everything
+verbatim» decision was taken — the estimate was wrong and the measurement
+replaces it. Postgres compresses the two streams roughly 8-fold, which is why
+the on-disk cost is far below the 13× the raw JSONL implies.
+
+**Against the budget:** `DOTACOACH_DATA_BUDGET_GB` is 20 and the database is
+currently 623 MB of 1.83 GB used. At ~2.9 MB per parsed match this is ~290 MB
+per 100 matches — and `db:backup` keeps 7 dumps (`BACKUP_KEEP`), so a corpus of
+1,000 parsed matches would be ~2.9 GB live plus backups that carry it. The
+budget holds for the near term and this is the number to re-check before any
+wave that would parse thousands of matches, not a reason to narrow the stream
+now.

@@ -205,6 +205,151 @@ export interface DerivedItemUse {
   userHeroId: number;
 }
 
+/**
+ * One `DOTA_COMBATLOG_DAMAGE` entry, verbatim (SPEC-0045 §A.1).
+ *
+ * The largest family in the log — 28,098 entries on the measured match — and
+ * every one is banked, creep-on-creep included: the target's `health` after each
+ * hit is the wave-state reconstruction nothing else reaches, and a `.dem`
+ * expires in under 57 days.
+ *
+ * **Absence of a hero id is a claim.** A side the name map cannot place keeps
+ * its unit NAME and has no id at all, never 0 — so a summon's damage stays
+ * attributable when ownership becomes time-aware, instead of being credited to
+ * nobody or, worse, to hero 0.
+ *
+ * **A false flag and an absent flag are different answers.** The booleans the
+ * wire sets on every entry are absent when false; the ones it sets on a subset
+ * are present as `false` when it says false and absent when it says nothing.
+ * `visibleToRadiant` is why that distinction is kept — it is the fog signal.
+ */
+export interface DerivedDamageEvent {
+  timeSeconds: number;
+  /** Negative before the horn, on the item streams' clock convention. */
+  clockSeconds: number;
+  attackerUnit: string;
+  targetUnit: string;
+  /** Absent when the unit is not a hero of this match. Never 0. */
+  attackerHeroId?: number;
+  targetHeroId?: number;
+  attackerTeam: number;
+  targetTeam: number;
+  /**
+   * What the entry reports. NOT to be described as «the damage that landed»
+   * until the agreement against `m_flHeroDamage` is measured — this parser has
+   * read a field as the thing its name suggested and been wrong before.
+   */
+  value: number;
+  /** The target's health AFTER the entry. */
+  health: number;
+  /**
+   * Opaque integers, and they stay opaque: bare `*uint32` in manta's protos
+   * with no enum type, so naming them would be the `gold_reason` guess
+   * (ADR-0015). A «damage by type» label needs a decode this repo accepts.
+   */
+  damageType: number;
+  damageCategory: number;
+  networth: number;
+  lastHits: number;
+  damageSource: string;
+  targetSource: string;
+  /** The ability or item; absent on a plain attack (18,608 of 28,098 carry it). */
+  inflictor?: string;
+  attackerIsHero?: boolean;
+  attackerIsIllusion?: boolean;
+  attackerHasScepter?: boolean;
+  targetIsHero?: boolean;
+  targetIsIllusion?: boolean;
+  targetIsBuilding?: boolean;
+  targetIsSelf?: boolean;
+  atNightTime?: boolean;
+  isUltimateAbility?: boolean;
+  spellGeneratedAttack?: boolean;
+  /** Fog, per side, at the instant of the entry. */
+  visibleToRadiant?: boolean;
+  visibleToDire?: boolean;
+  /** Opaque, like the two damage enums. */
+  buildingType?: number;
+  spellEvaded?: boolean;
+  longRangeKill?: boolean;
+}
+
+/**
+ * One `MODIFIER_ADD` / `MODIFIER_REMOVE` / `MODIFIER_STACK_EVENT` entry
+ * (SPEC-0045 §A.2), discriminated by `event`.
+ *
+ * **`bearerUnit` is the entry's `target_name` and `sourceUnit` its
+ * `attacker_name`** — measured with `--census-combatlog`, not assumed from the
+ * damage entry, because this log spells one fact in opposite fields on sibling
+ * types (a purchase's buyer is `target_name`; an item use's user is
+ * `attacker_name`).
+ *
+ * This is the state vocabulary — stunned, silenced, rooted, invisible, and for
+ * how long — that makes «what state were you in when you died» answerable at
+ * all.
+ */
+export interface DerivedModifierEvent {
+  timeSeconds: number;
+  clockSeconds: number;
+  event: "add" | "remove" | "stack";
+  /** The modifier itself, e.g. `modifier_lich_frost_nova_slow`. */
+  modifier: string;
+  bearerUnit: string;
+  sourceUnit: string;
+  /** Absent when the unit is not a hero of this match. Never 0. */
+  bearerHeroId?: number;
+  sourceHeroId?: number;
+  bearerTeam: number;
+  sourceTeam: number;
+  /** The bearer's health at the entry. */
+  health: number;
+  stackCount: number;
+  bearerIsHero?: boolean;
+  bearerIsIllusion?: boolean;
+  bearerIsSelf?: boolean;
+  sourceIsHero?: boolean;
+  sourceIsIllusion?: boolean;
+  /** Two distinct wire fields. Neither is decoded. */
+  hiddenModifier?: boolean;
+  modifierHidden?: boolean;
+  modifierAbility?: string;
+  damageSource?: string;
+  /**
+   * `-1` appears here and in `slowDuration`. Whatever it encodes, nothing may
+   * treat it as a length.
+   */
+  modifierDuration?: number;
+  stunDuration?: number;
+  slowDuration?: number;
+  /**
+   * How long the modifier actually lasted — set on every `remove` entry, so a
+   * disable's length comes off the wire rather than out of an add→remove join.
+   */
+  modifierElapsedDuration?: number;
+  /** Dispelled rather than expired, plus what dispelled it. */
+  modifierPurged?: boolean;
+  modifierPurgeAbility?: string;
+  modifierPurgeNpc?: string;
+  modifierPurgedDuration?: number;
+  silenceModifier?: boolean;
+  rootModifier?: boolean;
+  invisibilityModifier?: boolean;
+  armorDebuffModifier?: boolean;
+  motionControllerModifier?: boolean;
+  auraModifier?: boolean;
+  noPhysicalDamageModifier?: boolean;
+  visibleToRadiant?: boolean;
+  visibleToDire?: boolean;
+  neutralCampTeam?: number;
+  neutralCampType?: number;
+  /**
+   * Opaque in a second, worse way: it may be an index into THAT replay's name
+   * table, which would make it replay-local. Banked because a `.dem` gives no
+   * second chance; do not consume it before that is measured.
+   */
+  unitStatusLabel?: number;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -265,6 +410,15 @@ export interface DerivedReplay {
    * gave us what they had.
    */
   itemUses?: DerivedItemUse[];
+  /**
+   * Damage and modifier events (SPEC-0045), on the same forward-only terms as
+   * the two streams above. By far the largest of them — ~28,000 and ~15,900
+   * entries a match — and the only pair that can say what STATE a hero was in
+   * when damage landed, which is the half Valve's own damage screens do not
+   * ship.
+   */
+  damage?: DerivedDamageEvent[];
+  modifiers?: DerivedModifierEvent[];
 }
 
 /**
@@ -303,6 +457,14 @@ export interface ParsedReplay {
    * measured hero-slots.
    */
   itemUses?: readonly DerivedItemUse[];
+  /**
+   * Damage and modifier events (SPEC-0045), on the same absence terms. Read
+   * together they are the state-at-death input; read alone, `damage` is an
+   * accounting screen Valve already ships, which is why no detector reads
+   * either until the §C probe has found a mechanism.
+   */
+  damage?: readonly DerivedDamageEvent[];
+  modifiers?: readonly DerivedModifierEvent[];
 }
 
 /**

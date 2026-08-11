@@ -4,8 +4,10 @@ import type { Readable } from "node:stream";
 
 import type {
   DerivedCreepDeath,
+  DerivedDamageEvent,
   DerivedItemPurchase,
   DerivedItemUse,
+  DerivedModifierEvent,
   DerivedHeroDeath,
   DerivedOwnedUnit,
   DerivedPositionSample,
@@ -56,6 +58,12 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-11.damage-modifiers` — the damage and modifier streams
+ *   (SPEC-0045 §A). Two new streams and nothing else moves. They are by far the
+ *   largest the parser writes — ~28,000 and ~15,900 entries a match against the
+ *   item streams' hundreds — so this version also marks where a banked row
+ *   changes size by an order of magnitude, which matters to anyone reading the
+ *   data-budget numbers.
  * - `2026-08-11.item-uses` — the item-USE stream (SPEC-0044 §A). A new stream
  *   and nothing else moves; every other field of every other stream is
  *   byte-identical. Rows below this version are not re-queued (`hasDerived` is
@@ -79,7 +87,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-11.item-uses";
+export const PARSER_VERSION = "2026-08-11.damage-modifiers";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -143,6 +151,8 @@ export function createGoReplayParser(
       const deathsPath = `${positionsPath}.deaths`;
       const itemsPath = `${positionsPath}.items`;
       const itemUsesPath = `${positionsPath}.item-uses`;
+      const damagePath = `${positionsPath}.damage`;
+      const modifiersPath = `${positionsPath}.modifiers`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
@@ -161,6 +171,10 @@ export function createGoReplayParser(
                 itemsPath,
                 "--item-uses-out",
                 itemUsesPath,
+                "--damage-out",
+                damagePath,
+                "--modifiers-out",
+                modifiersPath,
               ],
               spawnParser,
             ),
@@ -196,6 +210,12 @@ export function createGoReplayParser(
         // withheld creep stream is a statement about creep attackers and says
         // nothing about who used a consumable.
         const itemUses = await readJsonl<DerivedItemUse>(itemUsesPath);
+        // And the same again for the two largest (SPEC-0045 §A): whether a
+        // creep KILLER could be attributed says nothing about who dealt damage
+        // or who carried a modifier, and these two streams drop nothing in the
+        // first place.
+        const damage = await readJsonl<DerivedDamageEvent>(damagePath);
+        const modifiers = await readJsonl<DerivedModifierEvent>(modifiersPath);
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
@@ -203,6 +223,8 @@ export function createGoReplayParser(
               heroDeaths,
               itemPurchases,
               itemUses,
+              damage,
+              modifiers,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
@@ -211,6 +233,8 @@ export function createGoReplayParser(
               heroDeaths,
               itemPurchases,
               itemUses,
+              damage,
+              modifiers,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -221,6 +245,8 @@ export function createGoReplayParser(
         await rm(deathsPath, { force: true });
         await rm(itemsPath, { force: true });
         await rm(itemUsesPath, { force: true });
+        await rm(damagePath, { force: true });
+        await rm(modifiersPath, { force: true });
       }
     },
   };

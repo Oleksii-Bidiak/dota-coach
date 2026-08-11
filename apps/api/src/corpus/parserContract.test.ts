@@ -90,6 +90,72 @@ const sampleValues: Record<string, unknown> = {
   // separate rather than a flag on the other one.
   item: "item_tpscroll",
   userHeroId: 8,
+  // SPEC-0045: the wire verbatim. A hero id is absent rather than 0 when the
+  // unit is not a hero, so the values here are the RESOLVED case — the absent
+  // one is covered by the round-trip test below, which builds required-only.
+  targetUnit: "npc_dota_hero_lich",
+  targetHeroId: 31,
+  attackerTeam: 2,
+  targetTeam: 3,
+  health: 566,
+  damageType: 2,
+  damageCategory: 0,
+  networth: 643,
+  damageSource: "npc_dota_hero_juggernaut",
+  targetSource: "npc_dota_hero_lich",
+  inflictor: "juggernaut_blade_dance",
+  attackerIsHero: true,
+  attackerHasScepter: false,
+  targetIsHero: true,
+  targetIsIllusion: false,
+  targetIsBuilding: false,
+  targetIsSelf: false,
+  atNightTime: false,
+  isUltimateAbility: false,
+  spellGeneratedAttack: true,
+  // The fog pair, and the one place a `false` MUST survive the read path: it
+  // means "the wire says this side could not see it", which is a different
+  // answer from absent.
+  visibleToRadiant: true,
+  visibleToDire: false,
+  buildingType: 1,
+  spellEvaded: false,
+  longRangeKill: false,
+  event: "add",
+  modifier: "modifier_lich_frost_nova_slow",
+  bearerUnit: "npc_dota_hero_juggernaut",
+  sourceUnit: "npc_dota_hero_lich",
+  bearerHeroId: 8,
+  sourceHeroId: 31,
+  bearerTeam: 2,
+  sourceTeam: 3,
+  stackCount: 0,
+  bearerIsHero: true,
+  bearerIsIllusion: false,
+  bearerIsSelf: false,
+  sourceIsHero: true,
+  sourceIsIllusion: false,
+  hiddenModifier: false,
+  modifierHidden: false,
+  modifierAbility: "lich_frost_nova",
+  modifierDuration: 3,
+  stunDuration: 2.6,
+  // `-1` is a real reading and must not be bounded away.
+  slowDuration: -1,
+  modifierElapsedDuration: 5.43,
+  modifierPurged: false,
+  modifierPurgeAbility: "abaddon_aphotic_shield",
+  modifierPurgeNpc: "npc_dota_hero_abaddon",
+  modifierPurgedDuration: 0.37,
+  silenceModifier: false,
+  rootModifier: false,
+  invisibilityModifier: false,
+  armorDebuffModifier: false,
+  motionControllerModifier: false,
+  auraModifier: false,
+  noPhysicalDamageModifier: false,
+  neutralCampTeam: 3,
+  unitStatusLabel: 3,
 };
 
 /** A death the parser could not place — the only input the repair reads. */
@@ -204,6 +270,98 @@ describe("the parser contract", () => {
     ).toBeUndefined();
     expect(
       readDerivedItemUses({ positions: [], itemUses: [] }, match.matchId),
+    ).toEqual([]);
+  });
+
+  it("carries every damage field through the read path", async () => {
+    const { readDerivedDamage } = await import("./readDerivedPlayback");
+    const stream = contract.streams.damage!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedDamage(
+      { positions: [], damage: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+    // The distinction the pointer fields exist for: `false` has to arrive as
+    // `false`, not be stripped or defaulted, or the fog signal is gone.
+    expect(events?.[0]?.visibleToDire).toBe(false);
+  });
+
+  it("keeps a damage entry whose attacker is not a hero", async () => {
+    // The majority case on this stream — creeps, towers, summons. The unit NAME
+    // survives and the id is ABSENT rather than 0, which is what lets the entry
+    // be attributed later instead of being credited to a hero nobody is.
+    const { readDerivedDamage } = await import("./readDerivedPlayback");
+    const stream = contract.streams.damage!;
+
+    const events = readDerivedDamage(
+      { positions: [], damage: [build(stream, stream.required)] },
+      match.matchId,
+    );
+
+    expect(events?.[0]?.attackerHeroId).toBeUndefined();
+    expect(events?.[0]?.attackerUnit).toBe("npc_dota_lone_druid_bear1");
+  });
+
+  it("carries every modifier field through the read path", async () => {
+    const { readDerivedModifiers } = await import("./readDerivedPlayback");
+    const stream = contract.streams.modifierEvent!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedModifiers(
+      { positions: [], modifiers: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+    // The census finding, pinned at the read edge too: the bearer is the
+    // entry's TARGET and the source is its ATTACKER.
+    expect(events?.[0]?.bearerHeroId).toBe(8);
+    expect(events?.[0]?.sourceHeroId).toBe(31);
+  });
+
+  it("refuses a modifier event outside the closed set", async () => {
+    // Same refusal as `killerKind` below: an unknown value means the parser
+    // banked an entry type nobody decided to bank, and a corpus that cannot be
+    // re-parsed must not swallow it.
+    const { readDerivedModifiers } = await import("./readDerivedPlayback");
+    const stream = contract.streams.modifierEvent!;
+    const row = build(stream, stream.required);
+
+    expect(() =>
+      readDerivedModifiers(
+        { positions: [], modifiers: [{ ...row, event: "refresh" }] },
+        match.matchId,
+      ),
+    ).toThrow(/unexpected shape/);
+  });
+
+  it("keeps absent damage and modifier streams absent rather than empty", async () => {
+    // Every row banked before SPEC-0045 carries neither key. `[]` would claim
+    // the parser looked and the match had no damage in it, which is false for
+    // every Dota match ever played — the same fabrication that withdrew
+    // `items.tp-discipline`, in a form that is easier to spot and just as easy
+    // to introduce.
+    const { readDerivedDamage, readDerivedModifiers } =
+      await import("./readDerivedPlayback");
+
+    expect(readDerivedDamage({ positions: [] }, match.matchId)).toBeUndefined();
+    expect(
+      readDerivedDamage({ positions: [], damage: [] }, match.matchId),
+    ).toEqual([]);
+    expect(
+      readDerivedModifiers({ positions: [] }, match.matchId),
+    ).toBeUndefined();
+    expect(
+      readDerivedModifiers({ positions: [], modifiers: [] }, match.matchId),
     ).toEqual([]);
   });
 
@@ -328,7 +486,7 @@ describe("the parser contract", () => {
       ...stream.required,
       ...stream.optional,
     ]);
-    expect(Object.keys(contract.streams).length).toBe(6);
+    expect(Object.keys(contract.streams).length).toBe(8);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

@@ -3,8 +3,10 @@ import {
   repairKillerKind,
   type DerivedCreepDeath,
   type DerivedHeroDeath,
+  type DerivedDamageEvent,
   type DerivedItemPurchase,
   type DerivedItemUse,
+  type DerivedModifierEvent,
   type DerivedOwnedUnit,
   type Match,
   type MatchPlayback,
@@ -141,6 +143,113 @@ const itemUsesSchema = z.object({
     .optional(),
 });
 
+const damageSchema = z.object({
+  damage: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        // Unbounded, like every other combat-log stream: one clock convention
+        // is what would let any of them be joined.
+        clockSeconds: z.number(),
+        attackerUnit: z.string(),
+        targetUnit: z.string(),
+        // Optional because a side that is not a hero has NO id — never 0. The
+        // unit name above always survives, so the entry stays attributable
+        // when ownership becomes time-aware.
+        attackerHeroId: z.number().optional(),
+        targetHeroId: z.number().optional(),
+        attackerTeam: z.number(),
+        targetTeam: z.number(),
+        value: z.number(),
+        health: z.number(),
+        // Opaque integers by decision, not by omission (SPEC-0045 Scope).
+        damageType: z.number(),
+        damageCategory: z.number(),
+        networth: z.number(),
+        lastHits: z.number(),
+        damageSource: z.string(),
+        targetSource: z.string(),
+        inflictor: z.string().optional(),
+        attackerIsHero: z.boolean().optional(),
+        attackerIsIllusion: z.boolean().optional(),
+        attackerHasScepter: z.boolean().optional(),
+        targetIsHero: z.boolean().optional(),
+        targetIsIllusion: z.boolean().optional(),
+        targetIsBuilding: z.boolean().optional(),
+        targetIsSelf: z.boolean().optional(),
+        atNightTime: z.boolean().optional(),
+        isUltimateAbility: z.boolean().optional(),
+        spellGeneratedAttack: z.boolean().optional(),
+        // The fog pair, and the reason the parser writes an explicit `false`
+        // here rather than omitting it: absent means the wire said nothing.
+        visibleToRadiant: z.boolean().optional(),
+        visibleToDire: z.boolean().optional(),
+        buildingType: z.number().optional(),
+        spellEvaded: z.boolean().optional(),
+        longRangeKill: z.boolean().optional(),
+      }),
+    )
+    .optional(),
+});
+
+const modifiersSchema = z.object({
+  modifiers: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        // A closed set on both sides: the parser maps the three banked entry
+        // types through a switch, so a value outside this enum means the
+        // parser learned a type nobody decided to bank — the same refusal the
+        // hero-death `killerKind` makes.
+        event: z.enum(["add", "remove", "stack"]),
+        modifier: z.string(),
+        // `target_name` and `attacker_name` respectively — measured, not
+        // assumed from the damage entry (SPEC-0045 §A.2).
+        bearerUnit: z.string(),
+        sourceUnit: z.string(),
+        bearerHeroId: z.number().optional(),
+        sourceHeroId: z.number().optional(),
+        bearerTeam: z.number(),
+        sourceTeam: z.number(),
+        health: z.number(),
+        stackCount: z.number(),
+        bearerIsHero: z.boolean().optional(),
+        bearerIsIllusion: z.boolean().optional(),
+        bearerIsSelf: z.boolean().optional(),
+        sourceIsHero: z.boolean().optional(),
+        sourceIsIllusion: z.boolean().optional(),
+        hiddenModifier: z.boolean().optional(),
+        modifierHidden: z.boolean().optional(),
+        modifierAbility: z.string().optional(),
+        damageSource: z.string().optional(),
+        // `-1` is a real reading here and is NOT bounded away; nothing may
+        // treat it as a length.
+        modifierDuration: z.number().optional(),
+        stunDuration: z.number().optional(),
+        slowDuration: z.number().optional(),
+        modifierElapsedDuration: z.number().optional(),
+        modifierPurged: z.boolean().optional(),
+        modifierPurgeAbility: z.string().optional(),
+        modifierPurgeNpc: z.string().optional(),
+        modifierPurgedDuration: z.number().optional(),
+        silenceModifier: z.boolean().optional(),
+        rootModifier: z.boolean().optional(),
+        invisibilityModifier: z.boolean().optional(),
+        armorDebuffModifier: z.boolean().optional(),
+        motionControllerModifier: z.boolean().optional(),
+        auraModifier: z.boolean().optional(),
+        noPhysicalDamageModifier: z.boolean().optional(),
+        visibleToRadiant: z.boolean().optional(),
+        visibleToDire: z.boolean().optional(),
+        neutralCampTeam: z.number().optional(),
+        neutralCampType: z.number().optional(),
+        unitStatusLabel: z.number().optional(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -178,32 +287,23 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
       describe(positions.error.issues),
     );
   }
-  // Only the creep stream is optional, and only its ABSENCE — a present stream
-  // of the wrong shape is the regression this exists to catch.
-  const creepDeaths = creepDeathsSchema.safeParse(raw);
-  if (!creepDeaths.success) {
-    throw new DerivedReplayShapeError(
-      matchId,
-      describe(creepDeaths.error.issues),
-    );
-  }
-  const heroDeaths = heroDeathsSchema.safeParse(raw);
-  if (!heroDeaths.success) {
-    throw new DerivedReplayShapeError(
-      matchId,
-      describe(heroDeaths.error.issues),
-    );
-  }
-  const itemPurchases = itemPurchasesSchema.safeParse(raw);
-  if (!itemPurchases.success) {
-    throw new DerivedReplayShapeError(
-      matchId,
-      describe(itemPurchases.error.issues),
-    );
-  }
-  const itemUses = itemUsesSchema.safeParse(raw);
-  if (!itemUses.success) {
-    throw new DerivedReplayShapeError(matchId, describe(itemUses.error.issues));
+  // Every stream is optional in its ABSENCE only — a present stream of the
+  // wrong shape is the regression this exists to catch. Checked in order, so
+  // the first bad stream is the one named; the list replaced five
+  // character-for-character identical blocks when SPEC-0045 would have made
+  // them seven.
+  for (const schema of [
+    creepDeathsSchema,
+    heroDeathsSchema,
+    itemPurchasesSchema,
+    itemUsesSchema,
+    damageSchema,
+    modifiersSchema,
+  ]) {
+    const stream = schema.safeParse(raw);
+    if (!stream.success) {
+      throw new DerivedReplayShapeError(matchId, describe(stream.error.issues));
+    }
   }
 }
 
@@ -345,6 +445,45 @@ export function readDerivedItemUses(
 }
 
 /**
+ * Damage events as the parser banked them (SPEC-0045 §A.1) — every entry of the
+ * match, unfiltered.
+ *
+ * Same absence contract as every stream beside it. Note what a PRESENT entry
+ * may still not carry: a hero id is absent whenever the unit is not a hero of
+ * this match, which is the common case on the attacker side (creeps, summons,
+ * towers) and is a claim rather than a gap.
+ */
+export function readDerivedDamage(
+  raw: unknown,
+  matchId: number,
+): DerivedDamageEvent[] | undefined {
+  const parsed = damageSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.damage;
+}
+
+/**
+ * Modifier events as the parser banked them (SPEC-0045 §A.2).
+ *
+ * `bearerUnit` is the entry's `target_name` and `sourceUnit` its
+ * `attacker_name` — the census settled that, and it is repeated here because a
+ * reader who assumes the damage entry's roles would silently swap caster and
+ * victim on every disable.
+ */
+export function readDerivedModifiers(
+  raw: unknown,
+  matchId: number,
+): DerivedModifierEvent[] | undefined {
+  const parsed = modifiersSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.modifiers;
+}
+
+/**
  * The ONE absence rule for turning a stored row into the analyzer's
  * `ParsedReplay` — shared by the live path (`reportService.loadParsedReplay`)
  * and the measurement harness (`reportCandidates`), because the two diverged
@@ -355,9 +494,9 @@ export function readDerivedItemUses(
  *
  * The rule: any one stream present ⇒ a `ParsedReplay`. `creepDeaths` degrades
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
- * silent as none), while `heroDeaths`, `itemPurchases` and `itemUses` stay
- * ABSENT when never written — "this parse never looked" must not read as
- * "nothing happened". All four absent ⇒ `undefined`. Throws
+ * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`
+ * and `modifiers` stay ABSENT when never written — "this parse never looked"
+ * must not read as "nothing happened". All six absent ⇒ `undefined`. Throws
  * `DerivedReplayShapeError` on a malformed row: the degradation policy belongs
  * to the caller.
  */
@@ -369,11 +508,15 @@ export function readParsedReplay(
   const heroDeaths = readDerivedHeroDeaths(raw, match.matchId);
   const itemPurchases = readDerivedItemPurchases(raw, match.matchId);
   const itemUses = readDerivedItemUses(raw, match.matchId);
+  const damage = readDerivedDamage(raw, match.matchId);
+  const modifiers = readDerivedModifiers(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
     itemPurchases === undefined &&
-    itemUses === undefined
+    itemUses === undefined &&
+    damage === undefined &&
+    modifiers === undefined
   ) {
     return undefined;
   }
@@ -383,5 +526,7 @@ export function readParsedReplay(
     ...(heroDeaths === undefined ? {} : { heroDeaths }),
     ...(itemPurchases === undefined ? {} : { itemPurchases }),
     ...(itemUses === undefined ? {} : { itemUses }),
+    ...(damage === undefined ? {} : { damage }),
+    ...(modifiers === undefined ? {} : { modifiers }),
   };
 }

@@ -130,6 +130,8 @@ describe("createGoReplayParser", () => {
     deaths = "",
     items = "",
     itemUses = "",
+    damage = "",
+    modifiers = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -146,6 +148,16 @@ describe("createGoReplayParser", () => {
     await writeFile(
       join(outDir, "positions.jsonl.item-uses"),
       itemUses,
+      "utf8",
+    );
+    // And the same for the two SPEC-0045 streams. An absent file read as `[]`
+    // would say a Dota match contained no damage, which is false for every
+    // match ever played — a fabrication that is easier to spot than the item
+    // one and exactly as easy to introduce.
+    await writeFile(join(outDir, "positions.jsonl.damage"), damage, "utf8");
+    await writeFile(
+      join(outDir, "positions.jsonl.modifiers"),
+      modifiers,
       "utf8",
     );
   }
@@ -201,6 +213,8 @@ describe("createGoReplayParser", () => {
       heroDeaths: [],
       itemPurchases: [],
       itemUses: [],
+      damage: [],
+      modifiers: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -218,6 +232,19 @@ describe("createGoReplayParser", () => {
       "",
       '{"timeSeconds":900,"clockSeconds":900,"item":"item_tpscroll",' +
         '"userHeroId":8}\n',
+      '{"timeSeconds":901,"clockSeconds":901,' +
+        '"attackerUnit":"npc_dota_neutral_black_dragon",' +
+        '"targetUnit":"npc_dota_hero_juggernaut","targetHeroId":8,' +
+        '"attackerTeam":4,"targetTeam":2,"value":211,"health":0,' +
+        '"damageType":1,"damageCategory":0,"networth":9750,"lastHits":0,' +
+        '"damageSource":"npc_dota_neutral_black_dragon",' +
+        '"targetSource":"npc_dota_hero_juggernaut","visibleToDire":false}\n',
+      '{"timeSeconds":899,"clockSeconds":899,"event":"add",' +
+        '"modifier":"modifier_stunned",' +
+        '"bearerUnit":"npc_dota_hero_juggernaut","bearerHeroId":8,' +
+        '"sourceUnit":"npc_dota_neutral_black_dragon",' +
+        '"bearerTeam":2,"sourceTeam":4,"health":420,"stackCount":0,' +
+        '"stunDuration":2.6}\n',
     );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
@@ -260,6 +287,47 @@ describe("createGoReplayParser", () => {
           clockSeconds: 900,
           item: "item_tpscroll",
           userHeroId: 8,
+        },
+      ],
+      // The two SPEC-0045 streams survive the same verdict, and this asserts
+      // one more thing on top: `visibleToDire: false` arrives AS false. The
+      // parser writes that explicitly because the wire sets the field on a
+      // subset of entries, so absence and false are different answers — and the
+      // read edge must not flatten them.
+      damage: [
+        {
+          timeSeconds: 901,
+          clockSeconds: 901,
+          attackerUnit: "npc_dota_neutral_black_dragon",
+          targetUnit: "npc_dota_hero_juggernaut",
+          targetHeroId: 8,
+          attackerTeam: 4,
+          targetTeam: 2,
+          value: 211,
+          health: 0,
+          damageType: 1,
+          damageCategory: 0,
+          networth: 9750,
+          lastHits: 0,
+          damageSource: "npc_dota_neutral_black_dragon",
+          targetSource: "npc_dota_hero_juggernaut",
+          visibleToDire: false,
+        },
+      ],
+      modifiers: [
+        {
+          timeSeconds: 899,
+          clockSeconds: 899,
+          event: "add",
+          modifier: "modifier_stunned",
+          bearerUnit: "npc_dota_hero_juggernaut",
+          bearerHeroId: 8,
+          sourceUnit: "npc_dota_neutral_black_dragon",
+          bearerTeam: 2,
+          sourceTeam: 4,
+          health: 420,
+          stackCount: 0,
+          stunDuration: 2.6,
         },
       ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",

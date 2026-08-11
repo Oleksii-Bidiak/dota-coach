@@ -11,6 +11,12 @@ live corpus at 0 vendor calls; re-measure before quoting._
 > and this parser reads 3.** The question below ("which discrete events do we
 > already bank") assumed the list of candidates was known; it was not, and the
 > two biggest unread streams appear in no document that predates that census.
+>
+> _[Same day, SPEC-0045 banked both of them — the parser reads 7 now, and the
+> gap this note is about narrowed by the two largest streams in the file. What
+> did NOT change is the shape of the problem: they are banked and no detector
+> reads them, which is precisely the condition this whole document exists to
+> count.]_
 
 ## Why this note exists
 
@@ -41,23 +47,25 @@ Coverage is what decides value here, and the three tiers are very far apart:
 **2,436 cached matches** carry the durable payload, **480** carry a parse, and
 **145** carry a vendor playback capture (~9% of the 1,615 reports).
 
-| event stream                          | where                                                           | coverage        | events     | detector                                                                                                |
-| ------------------------------------- | --------------------------------------------------------------- | --------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
-| **`stats.itemPurchases`**             | durable `matches`                                               | **2,436 (all)** | ~420,400   | **NONE — not even mapped into `core`**                                                                  |
-| deaths (`deathEvents`)                | durable `matches`                                               | all             | —          | ✅ deathAttribution, laningDeaths, deathsTotal, gifted-space (killer identity gates its conversion cut) |
-| wards (`stats.wards`)                 | durable `matches`                                               | all             | —          | ✅ supportVision, visionGap (SPEC-0025)                                                                 |
-| last hits/min                         | durable `matches`                                               | all             | —          | ✅ farmFlatline, laneCsDiff (SPEC-0024)                                                                 |
-| **`runeEvents`**                      | `match_playback`                                                | 145             | 8,060      | **NONE**                                                                                                |
-| **`buyBackEvents`**                   | `match_playback`                                                | 145             | 677        | **NONE**                                                                                                |
-| `purchaseEvents`                      | `match_playback`                                                | 145             | 42,411     | NONE — but see the durable row above                                                                    |
-| positions                             | playback + parse                                                | 145 / 480       | —          | ✅ dead-map, rotation, space, gifted-space, duel                                                        |
-| `csEvents`                            | `match_playback`                                                | 145             | —          | ✅ spaceCreation                                                                                        |
-| creep deaths                          | `match_replay_derived`                                          | 480             | —          | ✅ laneCreepDuel                                                                                        |
-| hero deaths + killer                  | `match_replay_derived`                                          | 480             | —          | ✅ nonHeroDeath (SPEC-0041)                                                                             |
-| item purchases                        | `match_replay_derived`                                          | 427             | 208,165    | ⛔ tpDiscipline WITHDRAWN 2026-08-10                                                                    |
-| **item USES (`DOTA_COMBATLOG_ITEM`)** | `match_replay_derived`, **banked since 2026-08-11** (SPEC-0044) | forward only    | ~800/match | NONE yet — the probe decides (SPEC-0044 §C)                                                             |
-| **`ownedUnits`**                      | `match_replay_derived`                                          | 480             | —          | **NONE** — banked since SPEC-0037, read back                                                            |
-|                                       |                                                                 |                 |            | for the first time on 2026-08-08                                                                        |
+| event stream                          | where                                                           | coverage        | events       | detector                                                                                                |
+| ------------------------------------- | --------------------------------------------------------------- | --------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
+| **`stats.itemPurchases`**             | durable `matches`                                               | **2,436 (all)** | ~420,400     | **NONE — not even mapped into `core`**                                                                  |
+| deaths (`deathEvents`)                | durable `matches`                                               | all             | —            | ✅ deathAttribution, laningDeaths, deathsTotal, gifted-space (killer identity gates its conversion cut) |
+| wards (`stats.wards`)                 | durable `matches`                                               | all             | —            | ✅ supportVision, visionGap (SPEC-0025)                                                                 |
+| last hits/min                         | durable `matches`                                               | all             | —            | ✅ farmFlatline, laneCsDiff (SPEC-0024)                                                                 |
+| **`runeEvents`**                      | `match_playback`                                                | 145             | 8,060        | **NONE**                                                                                                |
+| **`buyBackEvents`**                   | `match_playback`                                                | 145             | 677          | **NONE**                                                                                                |
+| `purchaseEvents`                      | `match_playback`                                                | 145             | 42,411       | NONE — but see the durable row above                                                                    |
+| positions                             | playback + parse                                                | 145 / 480       | —            | ✅ dead-map, rotation, space, gifted-space, duel                                                        |
+| `csEvents`                            | `match_playback`                                                | 145             | —            | ✅ spaceCreation                                                                                        |
+| creep deaths                          | `match_replay_derived`                                          | 480             | —            | ✅ laneCreepDuel                                                                                        |
+| hero deaths + killer                  | `match_replay_derived`                                          | 480             | —            | ✅ nonHeroDeath (SPEC-0041)                                                                             |
+| item purchases                        | `match_replay_derived`                                          | 427             | 208,165      | ⛔ tpDiscipline WITHDRAWN 2026-08-10                                                                    |
+| **item USES (`DOTA_COMBATLOG_ITEM`)** | `match_replay_derived`, **banked since 2026-08-11** (SPEC-0044) | forward only    | ~800/match   | NONE yet — the probe decides (SPEC-0044 §C)                                                             |
+| **damage (`DOTA_COMBATLOG_DAMAGE`)**  | `match_replay_derived`, **banked since 2026-08-11** (SPEC-0045) | forward only    | 28,098/match | NONE yet — the probe decides (SPEC-0045 §C)                                                             |
+| **modifiers (add/remove/stack)**      | `match_replay_derived`, **banked since 2026-08-11** (SPEC-0045) | forward only    | 15,856/match | NONE yet — this is the state-at-death input                                                             |
+| **`ownedUnits`**                      | `match_replay_derived`                                          | 480             | —            | **NONE** — banked since SPEC-0037, read back                                                            |
+|                                       |                                                                 |                 |              | for the first time on 2026-08-08                                                                        |
 
 ## The stream that invalidated a shipped finding (2026-08-10)
 
