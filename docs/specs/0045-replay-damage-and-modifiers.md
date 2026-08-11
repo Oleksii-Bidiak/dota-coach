@@ -435,3 +435,65 @@ per 100 matches — and `db:backup` keeps 7 dumps (`BACKUP_KEEP`), so a corpus o
 budget holds for the near term and this is the number to re-check before any
 wave that would parse thousands of matches, not a reason to narrow the stream
 now.
+
+## §C probe report — the state at death (2026-08-11)
+
+`pnpm probe:death-state`, **0 vendor calls**, over the 16 banked matches that
+carry the modifier stream: **1,474 hero deaths**.
+
+**The kill rule fires. Step 3 ships no detector on this evidence, and this
+measurement is the deliverable** — which is what §C committed to before any of
+these numbers existed.
+
+### Question 1 — was the victim disabled? Yes, and that is the problem
+
+| window before death | deaths under a stun / root / silence / motion effect |
+| ------------------- | ---------------------------------------------------: |
+| 3 s                 |                                        836 — **56.7%** |
+| 5 s                 |                                      1,027 — **69.7%** |
+| 10 s                |                                      1,197 — **81.2%** |
+
+By kind in the 5 s window: stun 1,510, motion 413, silence 314, root 3 (one
+death can carry several).
+
+**A base rate of 69.7% is not a finding, it is the game.** «You died while
+stunned» reduces to «you died in a fight», which is the banal filler
+`analysis-quality.md` names as a defect — and a prescription built on it would
+be the canonical «died 3 times → die less» in a costume. Damage confirms the
+same shape: 99.7% of deaths have incoming damage logged in the 5 s before them,
+median 1,119 from a median of 2 distinct attackers.
+
+### Question 7 — the item half, which is where it got interesting and then died
+
+- Deaths where the victim **had bought a BKB** before dying: **112**.
+- Of those, **had not used it in the 10 s before dying: 75 (67.0%)**.
+
+That looked like a mechanism. It mostly is not, and the control is why:
+
+| assumed cooldown | of the 75, had used BKB within it | left standing |
+| ---------------- | --------------------------------: | ------------: |
+| 60 s             |                       40 (53.3%)  |            35 |
+| 75 s             |                       45 (60.0%)  |            30 |
+| 90 s             |                       49 (65.3%)  |            26 |
+
+**Between a half and two thirds of them were on cooldown**, i.e. the player had
+already used the item and died anyway — which is not a mistake and would have
+been told to them as one. What survives is **26–35 deaths of 1,474 (1.8–2.4%)**,
+and even that residue is not evidence of an error: BKB does not stop physical
+damage, the victim may have been bursted before they could react, and some
+disables pierce it. A detector here would be a confident counterfactual on a 2%
+tail, which is the trust-destroying failure the insight ladder is written
+against.
+
+### What this changes
+
+1. **No detector is specced from this.** §C said the measurement would be the
+   deliverable if no mechanism showed, and it is.
+2. **The BKB direction is not dead, it is under-powered.** 16 matches of ONE
+   bracket cannot support the comparison that would make it a lesson — «players
+   a bracket above you use it before dying more often». That is an ADR-0017
+   own-corpus comparison and it needs coverage this stream will not have for
+   months.
+3. **The cooldown control is the reusable part.** Any future item finding of the
+   shape «owned X and did not use it» has to run it, because on the first item
+   we tried it removed two thirds of the population.
