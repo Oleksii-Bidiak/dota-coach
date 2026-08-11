@@ -24,6 +24,7 @@
     "replay:reparse-local": "pnpm --filter @dotacoach/api replay:reparse-local",
     "damage:summary": "pnpm --filter @dotacoach/api damage:summary",
     "probe:death-state": "pnpm --filter @dotacoach/api probe:death-state",
+    "probe:rank-agreement": "pnpm --filter @dotacoach/api probe:rank-agreement",
     "replay:decode": "pnpm --filter @dotacoach/api replay:decode",
     "replay:compare": "pnpm --filter @dotacoach/api replay:compare",
     "replay:branches": "pnpm --filter @dotacoach/api replay:branches",
