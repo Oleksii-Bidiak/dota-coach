@@ -49,6 +49,25 @@ in the process counted that as a problem.
   playback coverage growing, not new sources. Re-run the tool before
   quoting a delta; the 21.2% baseline stays as the fixed reference point,
   never a current claim.
+- **The `mechanism-rate` is the second printed number, added 2026-08-11 to
+  give the parked deploy a gate the work can move.** Its numerator is a
+  report carrying ≥1 `kind: "coaching"` insight whose `lesson.source` is
+  anything other than `bracket-comparison` — the one source this file
+  already calls «a bracket comparison restated as an imperative». The
+  classification is structural: `LessonSource` is a closed union, so the
+  number cannot be bought by moving a threshold, only by adding a teaching
+  source. Baseline 2026-08-11: **13.7% of the corpus (222/1621)** and
+  **50.3% of the tier-3-covered reports (92/183)**, by source
+  `matchup-knowledge 150, explicit-rule 77, death-attribution 14`. Quote the
+  pair; the covered figure alone is the flattering half, and the corpus
+  figure alone is mostly a statement about five years of expired replays.
+  **Nothing was reclassified to produce it** — the coaching-rate and §1 above
+  are unchanged and stay the fixed reference points.
+- **§1 and §3 are each ONE insight id** (`laning.deaths`, `macro.deaths`),
+  which is why neither can serve as a gate on work that fires elsewhere: an
+  item detector emits `items.*` and could not move §1 however good it was.
+  Found 2026-08-11 while pricing the Phase C trigger against §1, and written
+  here because the same trap is available to any future gate.
 - A report with zero coaching insights is a **product defect to log, not an
   error to hide** — and not a defect of any single detector: each detector's
   silence stays individually correct (see "Урок або мовчання"). The defect

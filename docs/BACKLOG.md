@@ -174,14 +174,35 @@ pass.
       control on the correlation sign passed with options. This is the block
       that produced both travel-boots and the free-scroll suspicion — see the
       sitting header above.
-- [ ] **DECISION — fix the Phase C trigger (STRATEGY-2026H2.md §4), so the
-      parked deploy has a numeric end.** Raised 2026-08-11 by the H2 strategy
-      session; the founder chose quality-before-deploy again, and the strategy
-      records the risk that buys (GankAI is in closed beta NOW, LaneMind ships
-      at €9/mo). Proposed trigger, awaiting his number: **§1 mechanism ≥15%
-      (today 10.1%, 164/1621) OR two new coaching-class item detectors
-      shipped** → friends-checkpoint (ADR-0013) → naming (ADR-0018) → deploy +
-      closed beta.
+- [x] **DECISION — the Phase C trigger — ANSWERED 2026-08-11, and the proposed
+      trigger was withdrawn before it was taken.** The number it named could not
+      have been moved by the work it was meant to gate: **`§1 mechanism` is one
+      insight id** (`laning.deaths`, fed by death attribution and matchup cards),
+      so an item detector emitting `items.*` could never have touched it, and the
+      OR-branch («two coaching-class item detectors») carried no reach
+      requirement at all — one branch unreachable, the other unfalsifiable.
+      **The replacement is `mechanism-rate`**, printed by `report:candidates`
+      since this session: reports carrying ≥1 coaching insight whose
+      `lesson.source` is not `bracket-comparison`. Structural, because
+      `LessonSource` is a closed union — it moves only when a teaching source is
+      added, never when a threshold slips.
+      **Measured the same day, 0 vendor calls: 13.7% of the corpus (222/1621)
+      and 50.3% of tier-3-covered reports (92/183)**; by source
+      `matchup-knowledge 150, explicit-rule 77, death-attribution 14`. The first
+      run landed on exactly the §3 count (222) and the per-source line is what
+      proved that a coincidence rather than a bug: 150 + 14 = 164 = §1 exactly,
+      and `explicit-rule` adds 58 further reports.
+      **The trigger (founder, in-chat): mechanism-rate ≥ 60% of covered reports
+      (baseline + 10 pp) AND ≥1 feeding source NEW and item-based AND the
+      ADR-0013 friends-checkpoint run and accepted** → naming (ADR-0018) →
+      deploy. Plus a **2026-10-31 re-decision checkpoint** — a re-measurement,
+      never a deploy date. The checkpoint stays INSIDE the trigger (his call):
+      the checkpoint was declined twice on the old 10.1% reading and is not
+      being re-opened early on the new one.
+      **The reading that matters more than the number:** on matches we hold
+      tier-3 data for, half the reports already teach a mechanism. The 10.1% is
+      mostly five years of matches whose replays expired before either pipeline
+      existed.
 - [ ] **DECISION — the new name (ADR-0018: the beta does not ship as
       «DotaCoach»).** dotacoach.gg is a live 1M+-user Overwolf overlay
       ($1.99/mo, live-assist — the exact thing our invariant rejects) and

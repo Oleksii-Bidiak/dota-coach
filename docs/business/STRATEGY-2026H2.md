@@ -144,11 +144,38 @@ Immortal cohort re-check; STRATZ schema introspection diff; `position_est`
 evaluation; manta ≥ v1.5.0 + protos; zstd magic-bytes verification.
 Weekly capture/acquire duties continue.
 
-**Phase C — external contact (trigger-gated, NOT date-gated).** Proposed
-trigger, awaiting founder fixation (BACKLOG founder queue): **§1 mechanism
-≥15% OR two new coaching-class item detectors shipped** → ADR-0013
-friends-checkpoint (2–3 rendered reports, no deploy) → naming (ADR-0018) →
-deploy + closed beta. The deploy also fires the recorded local-LLM-hosting
+**Phase C — external contact (trigger-gated, NOT date-gated). FIXED
+2026-08-11.** The proposed «§1 mechanism ≥15% OR two item detectors» was
+withdrawn before it was ever taken: **§1 is one insight id**
+(`laning.deaths`), so no item detector could have moved it, and the OR-branch
+carried no reach requirement. It was replaced by a metric the planned work
+moves, measured the same day — `mechanism-rate`, the share of reports with ≥1
+coaching insight whose lesson is not a bracket comparison
+(`.claude/rules/analysis-quality.md`; baseline **50.3% covered / 13.7%
+corpus**). **Three clauses, all required:**
+
+1. **mechanism-rate ≥ 60%** of tier-3-covered reports (baseline + 10 pp), with
+   the corpus figure printed beside it, never instead of it.
+2. **≥1 feeding source is NEW and item-based.** Growing SPEC-0028/0029
+   coverage alone does not clear the gate — this is the file's «only new
+   teaching sources» rule made checkable, and `report:candidates` prints the
+   per-source breakdown that checks it.
+3. **The ADR-0013 friends-checkpoint has run** and its 2–3 rendered reports
+   are accepted.
+
+Then: naming (ADR-0018) → deploy + closed beta.
+
+**Date checkpoint 2026-10-31 — a re-decision, never a deploy.** The date
+fires no action; it obliges a re-measurement and a fresh decision, so a number
+that turns out unreachable cannot park the deploy a fourth time in silence.
+
+**What the baseline changed about the story:** on matches we actually hold
+tier-3 data for, **half the reports already carry a mechanism**. The 10.1%
+that motivated the quality-first parking is largely a fact about five years of
+matches whose replays and playback windows expired before either pipeline
+existed — not about what a beta tester's recent game would produce. The
+parking stands on the founder's call; the number it stands on is now the right
+one. The deploy also fires the recorded local-LLM-hosting
 decision: the founder asked (2026-08-11) to evaluate a quantized open
 model on a rented server; BYOK stays the alternative (ADR-0002 is the code
 seam, this is the ops half).
@@ -179,12 +206,12 @@ analysis, focus goals); it needs a spec with pre-registered factors.
 
 ## 7. Risks
 
-| Risk                                                            | Position                                                                                                                                                          |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quality-first cedes the category window (GankAI in closed beta) | Accepted knowingly by the founder 2026-08-11. Mitigation: the Phase C trigger is a NUMBER, so the parking has an end; friends-checkpoint is a cheap early signal. |
-| 7.42 lands mid-Phase-A                                          | Bracket-relative design absorbs it (ADR-0014); the snapshot re-verify is planned Phase B work.                                                                    |
-| A competitor claims the «mechanism coaching» copy first         | Copy is cheap, computed mechanisms are not; the §1 share IS the defensibility metric.                                                                             |
-| Rebrand cost grows with every artifact under the old name       | Naming gates Phase C — before any public trace exists (ADR-0018).                                                                                                 |
+| Risk                                                            | Position                                                                                                                                                                                                                                                        |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quality-first cedes the category window (GankAI in closed beta) | Accepted knowingly by the founder 2026-08-11. Mitigation: the Phase C trigger is a number the planned work can move (§4, fixed the same day — the first draft was not), plus a 2026-10-31 re-decision so an unreachable number cannot park the deploy silently. |
+| 7.42 lands mid-Phase-A                                          | Bracket-relative design absorbs it (ADR-0014); the snapshot re-verify is planned Phase B work.                                                                                                                                                                  |
+| A competitor claims the «mechanism coaching» copy first         | Copy is cheap, computed mechanisms are not; the §1 share IS the defensibility metric.                                                                                                                                                                           |
+| Rebrand cost grows with every artifact under the old name       | Naming gates Phase C — before any public trace exists (ADR-0018).                                                                                                                                                                                               |
 
 ## Sources
 

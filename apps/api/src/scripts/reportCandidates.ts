@@ -67,6 +67,35 @@ interface CandidateRow {
   bench: "both" | "own" | "none";
   s1: boolean;
   s3: boolean;
+  /**
+   * Does ANY insight in this report carry a mechanism (SPEC-0044 Wave 0)?
+   *
+   * `s1` and `s3` are each one insight id — `laning.deaths` and `macro.deaths`
+   * — so neither can be moved by a detector that fires anywhere else. That is
+   * a fact about the metric and not about the product, and it was found while
+   * pricing the Phase C trigger against `laning.deaths`: an item detector
+   * emits `items.*` and could not have moved §1 no matter how good it was.
+   *
+   * This generalizes them without loosening anything. The numerator is a
+   * COACHING insight whose lesson comes from somewhere other than a bracket
+   * comparison — the one `LessonSource` that `analysis-quality.md` already
+   * calls out as «a bracket comparison restated as an imperative». The union
+   * is closed and typed, so this classification cannot be bought by moving a
+   * threshold; only a new teaching source moves it, which is the rule's own
+   * admissible lever.
+   */
+  mech: boolean;
+  /**
+   * WHICH sources produced this report's mechanisms, deduplicated.
+   *
+   * Printed as a per-source breakdown because the trigger's second clause —
+   * «at least one feeding source is new and item-based» — is otherwise an
+   * assertion nobody can check. It is also what caught the reading that
+   * prompted it: the metric's first run landed on exactly the §3 count, and a
+   * headline that coincides with a number it is supposed to exclude has to be
+   * able to prove it is a coincidence.
+   */
+  mechSources: readonly string[];
   farm: boolean;
   /** Praise inflation is a trust risk — the split has to stay visible. */
   farmSeverity: string;
@@ -130,11 +159,32 @@ function describeReport(
   const has = (id: string): boolean => report.insights.some((i) => i.id === id);
   const farmInsight = report.insights.find((i) => i.id === "mid.farm");
   const coaching = report.insights.filter((i) => i.kind === "coaching").length;
+  // `lesson` is present iff kind === "coaching" (SPEC-0003 rule 1) and the gate
+  // enforces it — the explicit check stays because this metric is read as a
+  // number by a business decision, and a metric that leans on an invariant it
+  // does not state is how one silently changes meaning.
+  const mechSources = [
+    ...new Set(
+      report.insights.flatMap((i) =>
+        i.kind === "coaching" &&
+        i.lesson !== undefined &&
+        i.lesson.source !== "bracket-comparison"
+          ? [i.lesson.source]
+          : [],
+      ),
+    ),
+  ];
   const bySeverity = (severity: string): number =>
     report.insights.filter((i) => i.severity === severity).length;
   return {
     s1: laning?.kind === "coaching",
     s3: deaths?.kind === "coaching",
+    // `lesson` is present iff kind === "coaching" (SPEC-0003 rule 1), and the
+    // gate enforces it — the explicit check is here anyway because this metric
+    // is read as a number by a business decision, and a metric that trusts an
+    // invariant it does not state is how one silently changes meaning.
+    mech: mechSources.length > 0,
+    mechSources,
     farm: has("mid.farm"),
     farmSeverity: farmInsight?.severity ?? "—",
     cs10: has("laning.last-hits"),
@@ -395,6 +445,8 @@ try {
           ...base,
           s1: false,
           s3: false,
+          mech: false,
+          mechSources: [],
           farm: false,
           farmSeverity: "—",
           cs10: false,
@@ -465,6 +517,26 @@ try {
   const coachingReports = candidates.filter(
     (c) => c.kinds !== "—" && !c.kinds.startsWith("0C"),
   ).length;
+  // The Phase C trigger metric, on its two denominators. "Covered" is playback
+  // OR our own parse, not either alone: both carry mechanism sources today
+  // (SPEC-0028/0029 read playback, SPEC-0039/0041 read the parse), so a slice
+  // named after one of them would understate the other's reports.
+  const mechReports = candidates.filter((c) => c.mech).length;
+  const tier3Covered = candidates.filter(
+    (c) => c.hasPlayback || c.hasParse,
+  ).length;
+  const mechCovered = candidates.filter(
+    (c) => c.mech && (c.hasPlayback || c.hasParse),
+  ).length;
+  // Reports per feeding source. Shares sum to MORE than the metric: one report
+  // can carry two sources, and that overlap is the interesting part — it says
+  // whether a new source reached reports the old ones already covered.
+  const mechBySource = new Map<string, number>();
+  for (const c of candidates) {
+    for (const source of c.mechSources) {
+      mechBySource.set(source, (mechBySource.get(source) ?? 0) + 1);
+    }
+  }
   const skipReasons = new Map<string, number>();
   for (const c of candidates) {
     if (c.kinds !== "—") continue;
@@ -477,6 +549,21 @@ try {
       "",
       `${candidates.length} analyzed (${pooled ? "POOLED benchmarks — pre-SPEC-0009 population" : "role-aware benchmarks"}), 0 vendor calls made.`,
       `coaching-rate: ${coachingReports}/${candidates.length} (${pct(coachingReports, candidates.length)}) reports with ≥1 coaching insight — the floor metric`,
+      // The Phase C trigger metric (2026-08-11). Printed on BOTH denominators
+      // every run, because quoting the covered one alone is the flattering
+      // half of exactly the pair `analysis-quality.md` says to quote whole.
+      //
+      // The corpus figure is bounded by something no detector can fix: five
+      // years of the founder's matches whose replays and playback windows
+      // expired years before either pipeline existed. The covered figure is
+      // what a report looks like for a match we actually hold tier-3 data
+      // for — i.e. what a beta tester's recent game will look like.
+      `mechanism:   ${mechReports}/${candidates.length} (${pct(mechReports, candidates.length)}) reports with ≥1 coaching insight whose lesson is NOT a bracket comparison`,
+      `             ${mechCovered}/${tier3Covered} (${pct(mechCovered, tier3Covered)}) of the tier-3-covered reports (vendor playback or our own parse) — the Phase C trigger reads THIS number, with the corpus one above it`,
+      `             by source: ${[...mechBySource.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([source, n]) => `${source} ${n}`)
+        .join(", ")} — sums past the metric because one report can carry two`,
       // Tier-3 lines are read against the playback-covered denominator: the
       // corpus-wide number is bounded by capture coverage, not detector
       // quality, and every NEW weekly-captured match gets the covered rate.
