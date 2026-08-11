@@ -4,6 +4,7 @@
 //	      [--creeps-out creeps.jsonl] [--deaths-out deaths.jsonl]
 //	      [--items-out items.jsonl] [--item-uses-out item-uses.jsonl]
 //	      [--damage-out damage.jsonl] [--modifiers-out modifiers.jsonl]
+//	      [--ranks-out ranks.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //	replay-parser <file> --dump-gold                     # one line per GOLD entry
@@ -17,7 +18,10 @@
 // (SPEC-0044) — two different events, and only the second says a player had
 // the item — and with --damage-out / --modifiers-out the two largest families
 // in the log verbatim (SPEC-0045), which together say what STATE a hero was in
-// when damage landed. All seven streams come out of ONE manta pass.
+// when damage landed, and with --ranks-out one line per occupied
+// `m_vecPlayerData` slot carrying that player's `m_iRankTier` (SPEC-0050 — the
+// only stream here that comes from entity state rather than the combat log).
+// All eight streams come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
 
@@ -35,7 +39,7 @@ import (
 
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
-	var damageOut, modifiersOut string
+	var damageOut, modifiersOut, ranksOut string
 	var census string
 	var hasCensus, censusLog bool
 	var dump, dumpClock, dumpCombatLog, dumpGold bool
@@ -134,6 +138,14 @@ func main() {
 			modifiersOut = args[i]
 		case strings.HasPrefix(a, "--modifiers-out="):
 			modifiersOut = strings.TrimPrefix(a, "--modifiers-out=")
+		case a == "--ranks-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			ranksOut = args[i]
+		case strings.HasPrefix(a, "--ranks-out="):
+			ranksOut = strings.TrimPrefix(a, "--ranks-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -145,7 +157,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, dumpUnits, census, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, dumpUnits, census, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -188,7 +200,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, dumpUnits, census string, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, dumpUnits, census string, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -301,6 +313,16 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		}
 		emitModifier = func(m parse.ModifierEvent) error { return modifiers.encode(m) }
 	}
+	// SPEC-0050 §A — by far the SMALLEST, at most eleven lines, and the only one
+	// read off entity state rather than the combat log.
+	emitPlayerRank := func(parse.PlayerRank) error { return nil }
+	var ranks *jsonlSink
+	if ranksOut != "" {
+		if ranks, err = openSink(ranksOut); err != nil {
+			return err
+		}
+		emitPlayerRank = func(r parse.PlayerRank) error { return ranks.encode(r) }
+	}
 
 	result, parseErr := parse.Extract(
 		reader,
@@ -311,6 +333,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		emitItemUse,
 		emitDamage,
 		emitModifier,
+		emitPlayerRank,
 	)
 	// Every sink closes whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -334,6 +357,12 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	}
 
 	fmt.Fprintf(os.Stderr, "samples: %d → %s\n", positions.lines, out)
+	// Printed BEFORE the withheld-stream branch returns, like the census above:
+	// the rank rows are flushed before the parser reaches that verdict, so
+	// reporting them after it would hide a stream that is actually there.
+	if ranks != nil {
+		fmt.Fprintf(os.Stderr, "player ranks: %d → %s\n", ranks.lines, ranksOut)
+	}
 	if unavailable {
 		fmt.Printf("%s%s\n", creepDeathsUnavailablePrefix,
 			strings.TrimPrefix(parseErr.Error(),

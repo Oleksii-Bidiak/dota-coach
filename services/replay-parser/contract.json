@@ -297,6 +297,34 @@
         "neutralCampType",
         "unitStatusLabel"
       ]
+    },
+    "playerRank": {
+      "$comment": [
+        "SPEC-0050 §A / ADR-0019 gate 2. One row per occupied slot of",
+        "`m_vecPlayerData`, carrying that player's `m_iRankTier` — Valve's",
+        "medal×10 + stars, the same encoding `bracketFromRankTier` already takes",
+        "from OpenDota and STRATZ. The only stream here read off ENTITY state",
+        "rather than the combat log.",
+        "",
+        "Three facts a reader will otherwise be bitten by, all measured across",
+        "the 16 replays on disk (2026-08-11, docs/REPLAY-INVENTORY.md Part 2):",
+        "  - the array has ELEVEN slots, not ten: index 0010 exists and reads 0;",
+        "  - `rankTier = 0` happens to REAL players, not only to that empty slot",
+        "    (match 8916184747, index 0006), so 0 means «no rank on record» and",
+        "    is never an error — `bracketFromRankTier` already answers undefined",
+        "    for it;",
+        "  - a slot MISSING from the wire is absent, not 0. Nothing may collapse",
+        "    the two, which is why neither field carries `omitempty`: it would",
+        "    delete slot 0 and every zero rank from the wire, and the absence",
+        "    would then read as «this slot was never there».",
+        "",
+        "Nothing consumes this stream. It exists to be compared against the",
+        "vendor's bracket label per bracket (§C); the switch that would follow is",
+        "a separate decision under ADR-0019 gate 6."
+      ],
+      "goType": "parse.PlayerRank",
+      "required": ["slot", "rankTier"],
+      "optional": []
     }
   }
 }

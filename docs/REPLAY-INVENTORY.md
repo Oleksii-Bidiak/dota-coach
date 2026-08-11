@@ -100,7 +100,8 @@ claimed beyond that until a join is measured.
 | `CDOTAPlayerPawn`                      |         11 |    148 |                                                    |
 | `CDOTA_Item_*`                         | 1 per item |    101 |                                                    |
 
-The extractor reads **5 hero keys of ~253**, and 3 `PlayerResource` keys of 856.
+The extractor reads **5 hero keys of ~253**, and 4 `PlayerResource` keys of 856
+— `m_iRankTier` joined the other three on 2026-08-12 (SPEC-0050).
 
 ### `CDOTA_PlayerResource` — the rank is in the replay
 
@@ -125,6 +126,13 @@ sweep turned up that a reader would otherwise be bitten by:
   match 8916184747 has it at index `0006` among the ten. So 0 means "no rank on
   record", never a medal. `bracketFromRankTier` already returns `undefined` for
   it (`medal < 1`), which was checked rather than assumed.
+
+**Both facts reproduced by the production extractor on 2026-08-12** (SPEC-0050
+§A), on that same match: eleven rows, `slot 6 → 0` among the ten and
+`slot 10 → 0`. The stream banks what the wire says per slot and takes no
+position on which of those two zeros is the empty seat — telling them apart
+needs an index join to `m_vecPlayerTeamData` that nobody has measured.
+`m_iPlayerSteamID` and `m_iLeaderboardRank` stay unread (SPEC-0050 non-goals).
 
 `m_vecPlayerTeamData` additionally carries `m_iKills` / `m_iDeaths` /
 `m_iAssists` / `m_iLevel`, `m_iRespawnSeconds`, `m_flLastBuybackTime`,

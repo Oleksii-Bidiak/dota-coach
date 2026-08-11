@@ -89,6 +89,13 @@ type extractor struct {
 	track         [playerSlots]heroTrack
 	ownership     *ownershipCollector
 
+	// SPEC-0050 §A. ELEVEN slots, because m_vecPlayerData is a different array
+	// from the m_vecPlayerTeamData the four arrays above index — and `rankSeen`
+	// is not a convenience: it is what keeps «the wire said 0» apart from «the
+	// wire said nothing», which a zero-valued array alone cannot express.
+	rankTier [playerDataSlots]int32
+	rankSeen [playerDataSlots]bool
+
 	// Cached gamerules state — the clock inputs. Gamerules updates are no
 	// longer guaranteed every tick (m_fGameTime is gone), so emission is
 	// driven from EVERY entity update against parser.NetTick instead.
@@ -175,6 +182,7 @@ func Extract(
 	emitItemUse func(ItemUse) error,
 	emitDamage func(DamageEvent) error,
 	emitModifier func(ModifierEvent) error,
+	emitPlayerRank func(PlayerRank) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
@@ -227,6 +235,13 @@ func Extract(
 				"with illusions and clones, so the attribution cannot be trusted",
 			x.fallbackSamples,
 		)
+	}
+	// SPEC-0050 §A, and it goes FIRST among the flushes because it is the only
+	// one that owes nothing to the combat log: a rank is entity state read off
+	// PlayerResource, so neither an unresolvable creep attacker nor an
+	// unattributable buyer has anything to say about it.
+	if err := flushPlayerRanks(&x.rankTier, &x.rankSeen, emitPlayerRank); err != nil {
+		return result, err
 	}
 	byName := heroIDByName(x.heroClass, x.heroID)
 	creeps.probe(byName)
@@ -345,6 +360,11 @@ func (x *extractor) cacheGameRules(e entity) {
 
 func (x *extractor) onPlayerResource(e entity) {
 	readPlayerResource(e, &x.heroID, &x.selectedIndex)
+	// A second reader over the same entity and deliberately not folded into the
+	// one above: it walks a DIFFERENT array (m_vecPlayerData) with a DIFFERENT
+	// length (11), and the two facts that make it separate are exactly the two a
+	// merge would erase (SPEC-0050 §A).
+	readPlayerRanks(e, &x.rankTier, &x.rankSeen)
 }
 
 // readPlayerResource fills the two slot arrays from one PlayerResource update.
