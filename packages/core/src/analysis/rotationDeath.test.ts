@@ -73,7 +73,7 @@ describe("findRotationDeaths", () => {
   it("fires on a lane dwell, a departure, and an arrival at the victim", () => {
     const found = find({});
     expect(found).toHaveLength(1);
-    expect(found[0]).toEqual({
+    expect(found![0]).toEqual({
       timeSeconds: 640,
       killerHeroId: 6,
       sourceRegion: "mid",
@@ -91,7 +91,7 @@ describe("findRotationDeaths", () => {
     const found = find({ playback: p });
     expect(found).toHaveLength(1);
     // Nearest ally ≈ √(70² + 70²) ≈ 99 units → ~0.73 of the map width.
-    expect(found[0]!.nearestAllyMapShare).toBeCloseTo(99 / 136, 1);
+    expect(found![0]!.nearestAllyMapShare).toBeCloseTo(99 / 136, 1);
   });
 
   it("omits the isolation field when any ally lacks positions", () => {
@@ -100,7 +100,16 @@ describe("findRotationDeaths", () => {
     p.players[2] = { steamAccountId: 3000, heroId: 3, isRadiant: true };
     const found = find({ playback: p });
     expect(found).toHaveLength(1);
-    expect(found[0]!.nearestAllyMapShare).toBeUndefined();
+    expect(found![0]!.nearestAllyMapShare).toBeUndefined();
+  });
+
+  it("cannot judge a match where the viewer's own stream is null", () => {
+    // `undefined`, not `[]`: SPEC-0032's C3 states this count out loud, and a
+    // player past the vendor window (`mapStratzPlayback` nulls a whole player)
+    // would otherwise be told «rotation deaths: 0» about a match nobody read.
+    const p = playback();
+    p.players[0] = { steamAccountId: VIEWER, heroId: 1, isRadiant: true };
+    expect(find({ playback: p })).toBeUndefined();
   });
 
   it("never counts a death without a named killer", () => {
@@ -203,12 +212,6 @@ describe("findRotationDeaths", () => {
       [540, 128, 128],
       [638, 128, 128],
     ]);
-    expect(find({ playback: p })).toEqual([]);
-  });
-
-  it("returns [] when the viewer has no playback positions", () => {
-    const p = playback();
-    p.players[0] = { steamAccountId: VIEWER, heroId: 1, isRadiant: true };
     expect(find({ playback: p })).toEqual([]);
   });
 

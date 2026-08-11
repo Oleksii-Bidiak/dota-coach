@@ -544,10 +544,16 @@ for (const player of match.players) {
   const observers = teamObserverTimes(player, match);
   const runFinders = (
     source: MatchPlayback,
-  ): { dead: unknown[]; rotation: unknown[]; space: unknown[] } => {
-    // `?? []`: the finder returns undefined when darkness is unknowable —
-    // both variants get the same observers input, so the collapse is
-    // symmetric and cannot fake an equivalence.
+  ): {
+    dead: unknown[];
+    rotation: unknown[] | undefined;
+    space: unknown[] | undefined;
+  } => {
+    // `?? []`: the dead-map finder returns undefined when darkness is
+    // unknowable — both variants get the same observers input, so THIS
+    // collapse is symmetric and cannot fake an equivalence. The other two keep
+    // their `undefined`: it means «this source could not be judged», which is
+    // not the same answer as «judged, nothing qualified».
     const dead =
       findDeadMapDeaths({
         playback: source,
@@ -570,9 +576,11 @@ for (const player of match.players) {
   };
   const fromStratz = runFinders(playback);
   const fromManta = runFinders(mantaPlayback);
+  const count = (found: unknown[] | undefined): string =>
+    found === undefined ? "n/a" : String(found.length);
   for (const key of ["dead", "rotation", "space"] as const) {
-    const a = JSON.stringify(fromStratz[key]);
-    const b = JSON.stringify(fromManta[key]);
+    const a = JSON.stringify(fromStratz[key] ?? null);
+    const b = JSON.stringify(fromManta[key] ?? null);
     comparisons += 1;
     if (a === b) identicalCount += 1;
     else {
@@ -581,7 +589,7 @@ for (const player of match.players) {
       );
     }
     console.log(
-      `| ${heroName(player.heroId)} | ${key} | ${fromStratz[key].length} | ${fromManta[key].length} | ${a === b ? "✅" : "❌"} |`,
+      `| ${heroName(player.heroId)} | ${key} | ${count(fromStratz[key])} | ${count(fromManta[key])} | ${a === b ? "✅" : "❌"} |`,
     );
   }
 }

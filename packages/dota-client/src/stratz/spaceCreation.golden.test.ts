@@ -82,8 +82,11 @@ describe("space-creation runs over the golden playback captures", () => {
         }),
       });
 
+      // See the rotation golden: an expected `[]` must mean the payload was
+      // read and nothing qualified, never that it could not be read.
+      expect(found).toBeDefined();
       expect(
-        found.map((run) => ({
+        found!.map((run) => ({
           t0: run.startSeconds,
           t1: run.endSeconds,
           region: run.region,

@@ -347,9 +347,12 @@ function measuredFactsOf(
           ...(bracket === undefined ? {} : { bracket }),
         };
 
-  // `undefined` (no playback, the finder never ran) and `[]` (it ran and
-  // nothing qualified) are different facts and stay different here — the same
-  // distinction the C3 count rests on.
+  // `undefined` (no playback, or the finder read it and could not judge) and
+  // `[]` (it judged and nothing qualified) are different facts and stay
+  // different here — the same distinction the C3 count rests on. Both halves
+  // of that are real only because the finder itself distinguishes them; while
+  // it folded its five cannot-judge paths into `[]`, this line was a claim the
+  // data did not support (found in review, 2026-08-11).
   const spacePressure =
     ctx.spaceCreationRuns === undefined
       ? undefined

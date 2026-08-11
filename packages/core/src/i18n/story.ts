@@ -28,15 +28,15 @@ import { ukPlural } from "./plural";
 export interface StoryMessages {
   /** Heading above the block, under the acknowledgment SPEC-0018 renders. */
   engagementHeading: () => string;
-  /** A class no mechanism exists for (C2/C5 by design; C4/C6 until their waves). */
+  /** A class no mechanism exists for — C2 and C5, by design and not by wave. */
   notMeasured: () => string;
-  /** C3's data gap: the match has no captured playback. */
+  /** The C3/C4 data gap: the match has no captured playback. One sentence for
+   * both, because the missing thing is the same one. */
   playbackNotCovered: () => string;
   /** C1's data gap: the match carries no lane numbers at all. */
   laneNotCovered: () => string;
   /** C6's data gap: the vendor served no net-worth curve for this match. */
   networthNotCovered: () => string;
-  /** C4 on a match nobody captured — same gap as C3's, same sentence. */
   /** C1 on a support: mechanism and data both exist, the role excludes them. */
   laneNotApplicable: () => string;
   /** The measured count, zero included — the founder call closing AC4. */

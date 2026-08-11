@@ -113,7 +113,7 @@ const find = (input: {
   });
 
 describe("findSpaceCreationRuns", () => {
-  it("stays silent on a source that carries no CS stream at all", () => {
+  it("cannot judge a source that carries no CS stream at all", () => {
     // The trap this disarms: every farm number here — selfCsCount,
     // alliedCsCount, alliedCsGold — used to be read through `?? []`, so a
     // playback WITHOUT csEvents produced a confident "your allies farmed 0
@@ -134,7 +134,7 @@ describe("findSpaceCreationRuns", () => {
       ) as MatchPlayback["players"],
     });
 
-    expect(find({ playback: withoutCs })).toEqual([]);
+    expect(find({ playback: withoutCs })).toBeUndefined();
   });
 
   it("still fires when the source carries an EMPTY CS stream", () => {
@@ -149,7 +149,7 @@ describe("findSpaceCreationRuns", () => {
 
     const runs = find({ playback: emptyCs });
     expect(runs).toHaveLength(1);
-    expect(runs[0]?.selfCsCount).toBe(0);
+    expect(runs![0]?.selfCsCount).toBe(0);
   });
 
   it("fires on a post-laning solo lane hold with real enemy time", () => {
@@ -192,10 +192,10 @@ describe("findSpaceCreationRuns", () => {
 
     const runs = find({ playback: allyWithoutCs });
     expect(runs).toHaveLength(1);
-    expect(runs[0]?.alliedFarm).toBeUndefined();
+    expect(runs![0]?.alliedFarm).toBeUndefined();
     // The spatial half survives — that is what option (b) buys over silence.
-    expect(runs[0]?.dwellSeconds).toBe(120);
-    expect(runs[0]?.selfCsCount).toBe(2);
+    expect(runs![0]?.dwellSeconds).toBe(120);
+    expect(runs![0]?.selfCsCount).toBe(2);
   });
 
   it("reports an exact sum when every counted allied event carries gold", () => {
@@ -207,7 +207,7 @@ describe("findSpaceCreationRuns", () => {
       ),
     });
 
-    expect(find({ playback: everyGold })[0]?.alliedFarm).toEqual({
+    expect(find({ playback: everyGold })![0]?.alliedFarm).toEqual({
       csCount: 3,
       gold: 123,
       goldIsLowerBound: false,
@@ -222,8 +222,8 @@ describe("findSpaceCreationRuns", () => {
     p.players[5] = player(6, false, range(600, 700, 10, 178, 118));
     const found = find({ playback: p });
     expect(found).toHaveLength(1);
-    expect(found[0]!.region).toBe("bottom");
-    expect(found[0]!.enemyHalfShare).toBe(1);
+    expect(found![0]!.region).toBe("bottom");
+    expect(found![0]!.enemyHalfShare).toBe(1);
   });
 
   it("is silent when the dwell is too short (the viewer left the lane)", () => {
@@ -269,7 +269,7 @@ describe("findSpaceCreationRuns", () => {
     p.players[2] = player(3, true, [[0, 150, 100]]);
     const found = find({ playback: p, playerDeaths: deaths({ 4: [580] }) });
     expect(found).toHaveLength(1);
-    expect(found[0]!.alliesInOtherLanes).toBe(2);
+    expect(found![0]!.alliesInOtherLanes).toBe(2);
   });
 
   it("is silent when an ally shadows the viewer (not solo)", () => {
@@ -293,22 +293,30 @@ describe("findSpaceCreationRuns", () => {
     expect(find({ playerDeaths: deaths({ 1: [726] }) })).toHaveLength(1);
   });
 
-  it("is silent when any player lacks positions or death data", () => {
+  it("cannot judge when any player lacks positions or death data", () => {
+    // `undefined`, not `[]`: SPEC-0032's C4 states the run count out loud, so
+    // a match nobody could read must not come back as a measured zero.
     const p = playback();
     p.players[9] = { ...p.players[9]!, positions: undefined };
-    expect(find({ playback: p })).toEqual([]);
-    expect(find({ playerDeaths: deaths({ 22: undefined }) })).toEqual([]);
+    expect(find({ playback: p })).toBeUndefined();
+    expect(find({ playerDeaths: deaths({ 22: undefined }) })).toBeUndefined();
     expect(
       find({
         playerDeaths: deaths().filter((d) => d.heroId !== 21),
       }),
-    ).toEqual([]);
+    ).toBeUndefined();
   });
 
-  it("is silent on a lobby that is not exactly ten players", () => {
+  it("cannot judge when the viewer's own stream is null", () => {
+    const p = playback();
+    p.players[0] = { steamAccountId: VIEWER, heroId: 1, isRadiant: true };
+    expect(find({ playback: p })).toBeUndefined();
+  });
+
+  it("cannot judge a lobby that is not exactly ten players", () => {
     const p = playback();
     p.players = p.players.slice(0, 9);
-    expect(find({ playback: p })).toEqual([]);
+    expect(find({ playback: p })).toBeUndefined();
   });
 });
 

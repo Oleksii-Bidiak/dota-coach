@@ -1589,12 +1589,14 @@ try {
       ).map((d) => d.timeSeconds),
     );
     const rotation = new Set(
-      findRotationDeaths({
-        playback: c.playback,
-        viewer: { steamAccountId: account },
-        deathEvents,
-        excludeTimes: [...deadMap],
-      }).map((d) => d.timeSeconds),
+      (
+        findRotationDeaths({
+          playback: c.playback,
+          viewer: { steamAccountId: account },
+          deathEvents,
+          excludeTimes: [...deadMap],
+        }) ?? []
+      ).map((d) => d.timeSeconds),
     );
     for (const t of fatalT) {
       if (deadMap.has(t)) alsoDeadMap += 1;

@@ -324,10 +324,13 @@ sentence saying so instead of a lead of zero, and the peak reports the FIRST
 minute of a plateau — a lead held for ten minutes turned at its start.
 
 **Absence rules, which is where this class of feature lies if it is going to.**
-C4: no playback ⇒ the finder never ran ⇒ `not-covered`; an empty result ⇒ it
-ran and nothing qualified ⇒ a measured zero. Collapsing those would tell a
-player they created no space in a match nobody looked at. C6: no series ⇒
-`not-covered` on ~39% of matches, never a level game.
+C4: nothing to judge ⇒ `not-covered`; a judged empty result ⇒ a measured zero.
+Collapsing those would tell a player they created no space in a match nobody
+looked at. C6: no series ⇒ `not-covered` on ~39% of matches, never a level game.
+
+**And that rule was written before the code obeyed it** — see the last bullet
+below. The absence of playback was handled; the finder's own «I read this and
+could not judge it» was not, and it wore the same `[]` as a measured zero.
 
 _[implemented as:_
 
@@ -353,7 +356,22 @@ _[implemented as:_
 - _**the stored row shape did NOT change.** E2 changed it the day before, and
   E2's own rule drops a claim this version cannot read — so two shape changes
   in two days would have quietly emptied the block in every report stored in
-  between._]_
+  between;_
+- _**the absence rule above was written before the code obeyed it, and review
+  caught the difference.** `findSpaceCreationRuns` folded FIVE «cannot judge»
+  paths — a lobby that is not ten players, the viewer without positions, the
+  viewer without `csEvents`, any player without positions, any player with
+  missing death data — into the same `[]` it returns for «judged, nothing
+  qualified». Harmless while the only consumer was a detector, which is silent
+  either way; a false statement the moment C4 turned `[]` into a measured zero.
+  **Measured on the corpus after the fix: 4 of 160 playback-covered matches
+  (40 of 1 600 viewer slots, 2.5%) are unjudgeable by that finder** and now
+  render `not-covered` instead of «you never held a lane alone».
+  `findRotationDeaths` carried the same shape for C3, shipped in E1 — 0 slots
+  today, and the guard stays because `mapStratzPlayback` nulls a whole player
+  past the vendor window, so the population is not fixed. Both finders now
+  return `undefined` for a match they could not read; the coaching-rate is
+  unchanged, because detectors were already silent on both answers._]_
 
 ## Acceptance criteria (testable)
 

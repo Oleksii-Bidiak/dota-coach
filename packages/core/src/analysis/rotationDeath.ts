@@ -155,12 +155,18 @@ function sourceRunBefore(
  */
 export function findRotationDeaths(
   input: FindRotationDeathsInput,
-): RotationDeath[] {
+): RotationDeath[] | undefined {
   const { playback, viewer, deathEvents, excludeTimes } = input;
   const self = playback.players.find(
     (p) => p.steamAccountId === viewer.steamAccountId,
   );
-  if (self?.positions === undefined) return [];
+  // `undefined` = this match could not be judged; `[]` = it was judged and no
+  // death qualified. One `[]` for both was harmless while only a detector read
+  // it, and became a lie when SPEC-0032's C3 started stating the count: a
+  // player whose own stream is null (`mapStratzPlayback` nulls a whole player
+  // past the vendor window) would be told «rotation deaths: 0» about a match
+  // nobody looked at.
+  if (self?.positions === undefined) return undefined;
   const byHero = new Map(playback.players.map((p) => [p.heroId, p]));
   const excluded = new Set(excludeTimes ?? []);
   const allies = playback.players.filter(

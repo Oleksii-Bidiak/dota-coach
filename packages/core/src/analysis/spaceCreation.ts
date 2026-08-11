@@ -143,7 +143,8 @@ export interface FindSpaceCreationRunsInput {
    * Death times for the match's players (dead-mask: a dead hero neither
    * attends a lane nor counts as a nearby ally). An entry with
    * `deathTimes: undefined` means the data is MISSING for that player — the
-   * finder then returns `[]`; an empty array means deathless, which is data.
+   * finder then returns `undefined`; an empty array means deathless, which is
+   * data.
    */
   playerDeaths: readonly {
     heroId: number;
@@ -156,22 +157,33 @@ const bandUnits = (value: number): number =>
   Math.min(MAP_COORD_MAX, Math.max(MAP_COORD_MIN, value)) - MAP_COORD_MIN;
 
 /**
- * Pure and deterministic. Returns qualifying pressure runs ascending by
- * start time; every data gap silences, nothing is estimated: a lobby
- * without exactly ten players, any player without a position stream, or any
- * player with missing death data ⇒ `[]` (attention counting with a missing
- * or maybe-dead enemy would miscount). An empty array otherwise means
- * "judged, none qualified".
+ * Pure and deterministic. Returns qualifying pressure runs ascending by start
+ * time; every data gap silences and nothing is estimated.
+ *
+ * **`undefined` and `[]` are different answers** — «this match could not be
+ * judged» against «it was judged and nothing qualified» — and the distinction
+ * is load-bearing rather than tidy. It used to be folded into one `[]`, which
+ * was harmless while the only consumer was a detector (silent either way) and
+ * became a lie the moment SPEC-0032's C4 turned an empty result into the
+ * sentence «you never held a lane alone». A match can carry playback while the
+ * VIEWER's own stream is null (`mapStratzPlayback` nulls a whole player past
+ * the vendor window), and Stage A measured the size of that population: 145
+ * covered matches, **141** judgeable by this finder's rule.
+ *
+ * `undefined` on: a lobby without exactly ten players, the viewer without
+ * positions or without `csEvents`, any player without positions, any player
+ * with missing death data — attention counting with a missing or maybe-dead
+ * enemy would miscount.
  */
 export function findSpaceCreationRuns(
   input: FindSpaceCreationRunsInput,
-): SpaceCreationRun[] {
+): SpaceCreationRun[] | undefined {
   const { playback, viewer, playerDeaths } = input;
-  if (playback.players.length !== 10) return [];
+  if (playback.players.length !== 10) return undefined;
   const self = playback.players.find(
     (p) => p.steamAccountId === viewer.steamAccountId,
   );
-  if (self?.positions === undefined) return [];
+  if (self?.positions === undefined) return undefined;
   // A source with no CS stream cannot answer this finding, and saying nothing
   // is the only honest alternative to inventing a zero.
   //
@@ -197,7 +209,7 @@ export function findSpaceCreationRuns(
   // stream beside an ally without it — is handled per run by `alliedFarm`,
   // which is omitted rather than zeroed (founder decision 2026-08-10, the (b)
   // branch of the fabricated-zero queue item).
-  if (self.csEvents === undefined) return [];
+  if (self.csEvents === undefined) return undefined;
 
   const deathsByHero = new Map<number, readonly number[]>();
   for (const entry of playerDeaths) {
@@ -206,8 +218,8 @@ export function findSpaceCreationRuns(
     }
   }
   for (const player of playback.players) {
-    if (player.positions === undefined) return [];
-    if (!deathsByHero.has(player.heroId)) return [];
+    if (player.positions === undefined) return undefined;
+    if (!deathsByHero.has(player.heroId)) return undefined;
   }
 
   const duration = playback.durationSeconds;

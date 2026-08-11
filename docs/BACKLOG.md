@@ -856,6 +856,21 @@ startable only once the answers are recorded in SPEC-0034 as
       row shape did NOT change — E2 changed it the day before, and an
       unreadable claim is dropped, so two shape changes in two days would have
       silently emptied blocks in stored reports.
+      **Review found one real defect and it was the spec's own absence rule**
+      (`code-reviewer`, fix-then-ship). The wave WROTE «no playback ⇒
+      not-covered; empty ⇒ a measured zero» and shipped a finder that could not
+      tell the two apart: `findSpaceCreationRuns` folded five «cannot judge»
+      paths into the same `[]` as «judged, nothing qualified», so C4 would state
+      a measured zero about a match nobody could read. **Measured after the fix:
+      4 of 160 playback-covered matches — 40 of 1 600 viewer slots, 2.5%.**
+      `findRotationDeaths` carried the identical shape for C3, shipped in E1 (0
+      slots today; the guard stays because the vendor nulls a whole player past
+      its window). Both now return `undefined` for an unreadable match. The
+      floor is unchanged — detectors were already silent on both answers — which
+      is exactly why nothing but a reader caught it. The lesson is not the bug:
+      it is that a rule written in a spec is not a rule the code follows, and
+      the two waves that state a NUMBER out loud are where that gap starts
+      costing users.
 - [x] **[wave v2.5] Story-claim engagement E2 — C1 answers with a number,
       SHIPPED 2026-08-11** (`eccdfdd`, `14987fe`, `eb8837d`, `5335dde`).
       C1 is the largest class in the frozen set — 3 of 12 stories are lane

@@ -99,8 +99,12 @@ describe("rotation deaths over the golden playback captures", () => {
         excludeTimes: (deadMap ?? []).map((death) => death.timeSeconds),
       });
 
+      // Judgeability is part of the golden claim: the finder now answers
+      // `undefined` for a match it could not read, and an expectation of `[]`
+      // must mean «read, nothing qualified» on every one of these payloads.
+      expect(found).toBeDefined();
       expect(
-        found.map((death) => ({
+        found!.map((death) => ({
           t: death.timeSeconds,
           killer: death.killerHeroId,
           from: death.sourceRegion,

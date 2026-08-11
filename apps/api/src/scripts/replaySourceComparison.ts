@@ -119,11 +119,15 @@ function teamObserverTimes(
     .sort((a, b) => a - b);
 }
 
+/** `undefined` = that source could not be judged at all; `[]` = judged, none. */
+const count = (found: unknown[] | undefined): string =>
+  found === undefined ? "n/a" : String(found.length);
+
 function runFinders(
   playback: MatchPlayback,
   match: Match,
   player: PlayerPerformance,
-): Record<Detector, unknown[]> {
+): Record<Detector, unknown[] | undefined> {
   const viewer = { steamAccountId: player.steamAccountId };
   const deathEvents = player.deathEvents ?? [];
   const playerDeaths = match.players.map((p) => {
@@ -133,9 +137,10 @@ function runFinders(
       ...(deathTimes === undefined ? {} : { deathTimes }),
     };
   });
-  // `?? []`: the finder returns undefined when darkness is unknowable. Both
-  // sources get the same observer input, so the collapse is symmetric and
-  // cannot fake an agreement.
+  // `?? []`: the dead-map finder returns undefined when darkness is
+  // unknowable. Both sources get the same observer input, so THIS collapse is
+  // symmetric and cannot fake an agreement — it only feeds `excludeTimes`. The
+  // other two finders keep their `undefined` all the way to the comparison.
   const dead =
     findDeadMapDeaths({
       playback,
@@ -223,23 +228,27 @@ try {
         const a = fromVendor[detector];
         const b = fromReplay[detector];
         tally.runs += 1;
-        if (a.length > 0) tally.firedVendor += 1;
-        if (b.length > 0) tally.firedReplay += 1;
+        if (a !== undefined && a.length > 0) tally.firedVendor += 1;
+        if (b !== undefined && b.length > 0) tally.firedReplay += 1;
 
-        const same = JSON.stringify(a) === JSON.stringify(b);
+        // `undefined` (this source could not be judged) is not `[]` (judged,
+        // nothing qualified). Collapsing the two would score an unjudgeable
+        // vendor row as agreeing with a judged-empty replay row — exactly the
+        // difference this probe exists to find.
+        const same = JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
         if (same) {
           tally.identical += 1;
           continue;
         }
-        if (a.length === b.length) tally.shifted += 1;
+        if (a?.length === b?.length) tally.shifted += 1;
         else tally.flipped += 1;
 
         const bucket = examples.get(detector)!;
         if (bucket.length < EXAMPLES_PER_DETECTOR) {
           bucket.push(
             `- match \`${row.matchId}\`, ${heroName(player.heroId)} — ` +
-              `vendor ${a.length}, replay ${b.length}` +
-              `${a.length === b.length ? " (same count, different evidence)" : " **existence flip**"}\n` +
+              `vendor ${count(a)}, replay ${count(b)}` +
+              `${a?.length === b?.length ? " (same count, different evidence)" : " **existence flip**"}\n` +
               `  - vendor: \`${JSON.stringify(a)}\`\n` +
               `  - replay: \`${JSON.stringify(b)}\``,
           );

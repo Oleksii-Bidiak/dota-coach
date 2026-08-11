@@ -302,10 +302,16 @@ export interface MapReplayDerivedInput {
  * forbids outright, and no caller could tell them from a real zero.
  *
  * **Closed 2026-08-10** (founder decision, branch (b)): an absent viewer
- * stream returns `[]`, and an absent ALLY stream omits the `alliedFarm` group
- * instead of summing zeros — so pointing a detector at this source now costs
- * the farm clause, not the truth. Recorded here because the next person to
- * wire a detector to parser output will read this file first.
+ * stream silences the finder, and an absent ALLY stream omits the `alliedFarm`
+ * group instead of summing zeros — so pointing a detector at this source now
+ * costs the farm clause, not the truth. Recorded here because the next person
+ * to wire a detector to parser output will read this file first.
+ *
+ * **Silence has a value since 2026-08-11**: `findSpaceCreationRuns` and
+ * `findRotationDeaths` return `undefined` for a match they could not judge and
+ * `[]` only for one they judged. A positions-only source therefore answers
+ * `undefined` to the first of them — which SPEC-0032's C4 renders as «not
+ * covered» rather than as a measured «you never held a lane alone».
  *
  * A roster hero with no samples gets NO `positions` array rather than an empty
  * one — an empty array would claim the parser looked and found the hero
