@@ -84,11 +84,15 @@ migration-bearing item per wave (none of the eight carries a migration).
       Each row names its own verification; each opens on evidence, never on
       the name fitting. The high-value ones already spoken for: rows 15–18 →
       SPEC-0047/0049/0053; row 1 (`position_est`) → Phase B ④; row 9 →
-      SPEC-0050 §C. Unclaimed and cheap: row 3 (OpenDota `stuns` as the
-      FOURTH stun quantity), row 13 (correct the «buybackCount is
-      sourceless» record), row 21 (measure `has_parsed` over our acquired
-      ids — our own salt calls may have been queueing OpenDota parses all
-      along).
+      SPEC-0050 §C. **Row 21 MEASURED 2026-08-11 (founder asked in-chat):
+      26 of 60 sampled acquired matches (43%) already carry OpenDota's
+      parsed shape, `has_gcdata` 60/60** — the referee layer for rows 3–6 is
+      substantially pre-built; the attempt/\* half (matches we could not
+      download) stayed unmeasured behind a 429 whose penalty outlives a
+      minute (any re-run: ≥2.5 s spacing) — note under the Part 5 table.
+      Unclaimed and cheap: row 3 (OpenDota `stuns` as the FOURTH stun
+      quantity), row 13 (correct the «buybackCount is sourceless» record),
+      and the attempt/\* remainder of row 21 (~16 slow calls).
 
 ## Founder queue — batched synchronous work (rule of 2026-07-30)
 

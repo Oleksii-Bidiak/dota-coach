@@ -586,7 +586,22 @@ on this table directly._
 | 18  | `behavior` bitmask (Valve, ALREADY READ)                                                                             | A1 — «is the item activatable at all»                                                                  | verified source already parsed; the decode of the bit positions is the open half                                                                  |
 | 19  | `recipes[].items[]` (Valve itemlist)                                                                                 | the component graph SPEC-0042 §D says the vendor never models                                          | shape read; join vs our component purchases                                                                                                       |
 | 20  | hero-level numbers: `attack_range`, `movement_speed`, `magic_resistance`, sight ranges (Valve herodata)              | curriculum patch-volatile numbers; mitigation constants                                                | verified-source citations for content; nothing banked until a consumer exists                                                                     |
-| 21  | `POST /request` queues an OpenDota PARSE (code fact)                                                                 | parsed-shape coverage of matches we already acquired may exist as a side effect of our own salt calls  | measure `od_data.has_parsed` over acquired ids (1 call per match — budgeted, sampled)                                                             |
+| 21  | `POST /request` queues an OpenDota PARSE (code fact)                                                                 | parsed-shape coverage of matches we already acquired may exist as a side effect of our own salt calls  | **MEASURED 2026-08-11 (sampled)** — see the note below this table                                                                                 |
+
+**Row 21, measured 2026-08-11** (stratified sample, 60 clean calls of 76 —
+the last 16 hit the vendor's minute rate limit and are void; a follow-up call
+65 s later was still 429, so the penalty window outlives a minute and any
+re-run needs ≥2.5 s spacing or smaller batches). Population at run time: 990
+derived rows, 258 acquisition-attempt rows. Of 12 sampled per cohort
+(6 oldest + 6 newest), `od_data.has_parsed` was true on: account 6,
+CRUSADER_ARCHON 2, HERALD_GUARDIAN 4, LEGEND_ANCIENT 7, DIVINE 7 — **26 of 60
+(43%) overall; `has_gcdata` true on 60 of 60.** So a large minority of our
+acquired matches already carries OpenDota's parsed shape (205 players[]
+leaves each), free to fetch as a REFEREE for rows 3–6 — attribution of WHO
+queued each parse is not measurable and not claimed. The `attempt/*` half of
+the question (are matches WE could not download parsed on their side?) stayed
+UNMEASURED because of the rate limit — retry rides any later session, ~16
+slow calls.
 
 ## Part 6 — `PLAYBACK_QUERY` parity table (ADR-0019 gate 3)
 
