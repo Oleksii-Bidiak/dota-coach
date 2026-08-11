@@ -1,6 +1,6 @@
 # Spec: the match damage view — all ten players, over the banked streams
 
-- **Status:** draft (2026-08-11)
+- **Status:** implemented (2026-08-11). Walkthrough queued in `docs/BACKLOG.md`.
 - **Owner:** Oleksii
 - **Related:** SPEC-0045 (the streams this reads), SPEC-0021 (freeze-frames —
   the route shape and the coverage answer this copies), SPEC-0011 (operator
@@ -20,9 +20,13 @@ coaching claim, moves no metric, and is not evidence that Phase A is working.
 What it is for, exactly:
 
 1. **The founder asked for it** as step 2 of the Phase A line.
-2. **It is the human check on step 1.** The probe report agreed with Valve's
-   counters at 100.0% on one line and 88.0% on another; a screen a person reads
-   against their own memory of a game finds the kind of error a sum cannot.
+2. **It is the human check on step 1, and it paid for itself before it
+   rendered anything.** Building the summariser is what produced the per-hero
+   comparison that CORRECTED the SPEC-0045 probe report: the report had read the
+   88.0% team gap as summon ownership, and the per-hero pass showed self-damage
+   was the larger term and that 7 of 10 heroes reproduce Valve's counter
+   exactly. A screen a person reads against their memory of a game finds the
+   class of error a sum cannot — this one was found while writing the sum.
 3. **Step 3 needs the vocabulary.** «Which ability opened the chain» is a
    grouping this view has to get right before a detector can phrase it.
 
@@ -49,7 +53,11 @@ Input: `ParsedReplay.damage` plus the roster (hero ids and sides). Output, per
 hero id present in the match:
 
 - `dealtToHeroes`, `takenFromHeroes` — `Σ value` over entries whose other side
-  is a hero, illusion targets excluded and counted separately.
+  is a hero, with illusion targets and SELF-damage excluded and counted
+  separately. **Those two exclusions are what make the number Valve's**: with
+  them it equals `m_flHeroDamage` exactly on 7 of 10 heroes; without the
+  self-damage one, Pudge reads 120.5% of it, because Rot damages Pudge.
+- `selfInflicted` — Rot, Armlet, Blade Mail's recoil. Separated, not dropped.
 - `dealtToBuildings` — the line that reproduced Valve's counter exactly.
 - `dealtToOther` — everything else (creeps, wards, neutrals), one number.
 - `bySource` — up to N entries of `{ inflictor, value, events }`, plus one
@@ -108,23 +116,26 @@ error when the stream is absent — the `freezeFrames.ts` shape exactly.
 
 ## Acceptance criteria (testable)
 
-- [ ] Given a match's `damage` stream, `summariseMatchDamage` returns one row
+- [x] Given a match's `damage` stream, `summariseMatchDamage` returns one row
       per hero with the six fields of §A, and the numbers reproduce a
       hand-computed fixture.
-- [ ] Given damage dealt by a unit that resolves to no hero, then it appears in
+- [x] Given damage dealt by a unit that resolves to no hero, then it appears in
       `unattributed` under its unit name and in NO hero's total.
-- [ ] Given an entry with no `inflictor`, then it lands in the plain-attack
+- [x] Given an entry with no `inflictor`, then it lands in the plain-attack
       bucket rather than under a fabricated source name.
-- [ ] Given a banked row with no `damage` key, then the route answers
+- [x] Given a banked row with no `damage` key, then the route answers
       `coverage: "no-damage-stream"` and the section renders that line — not an
       empty table and not a zero.
-- [ ] Given a match with damage, then the route returns all ten players and the
+- [x] Given a match with damage, then the route returns all ten players and the
       web section renders them, asserted through accessible queries only.
-- [ ] `pnpm damage:summary -- --match <id>` prints the summary for a banked
+- [x] `pnpm damage:summary -- --match <id>` prints the summary for a banked
       match with 0 vendor calls.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green, and
-      `pnpm report:candidates` re-run with its delta stated — expected zero,
-      because this adds no insight.
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green, and
+      `pnpm report:candidates` re-run with its delta stated — **ZERO, as
+      predicted**: coaching-rate 389/1621 (24.0%), mechanism 222/1621 (13.7%)
+      of the corpus and 92/183 (50.3%) of tier-3-covered reports, all three
+      unchanged. Nothing here feeds an insight, so nothing here may move the
+      floor.
 
 ## Fair-play check
 

@@ -37,6 +37,7 @@ import {
   createMemoryEntitlementStore,
   type EntitlementStore,
 } from "./entitlements/entitlementStore";
+import { registerDamageRoutes } from "./routes/damage";
 import { registerFreezeFrameRoutes } from "./routes/freezeFrames";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
@@ -215,6 +216,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       requireSession,
       events,
     );
+    // SPEC-0046. Takes `deps` rather than a store of its own, so it reads
+    // `deps.replays` — the seam SPEC-0039 proved is the one that goes missing
+    // on a live request while every unit test stays green.
+    registerDamageRoutes(app, deps, requireSession);
   } else {
     const notConfigured = envelope(
       "NOT_CONFIGURED",

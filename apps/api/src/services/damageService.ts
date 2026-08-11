@@ -1,0 +1,79 @@
+import {
+  heroName,
+  summariseMatchDamage,
+  type HeroDamageSummary,
+  type UnattributedDamage,
+} from "@dotacoach/core";
+import { mapStratzMatch } from "@dotacoach/dota-client";
+
+import type { VendorCache } from "../cache/vendorCache";
+import type { DerivedReplayReader } from "../corpus/derivedReplayReader";
+import { readParsedReplay } from "../corpus/readDerivedPlayback";
+
+/**
+ * The match damage view (SPEC-0046 §D) — a report companion with the same hard
+ * contract as freeze-frames: **ZERO vendor calls**. The match comes from the
+ * Postgres cache, the damage from `match_replay_derived`, and the absence of
+ * either is a `coverage` answer rather than a fetch.
+ *
+ * `no-damage-stream` is the one worth reading twice. It means the row was
+ * banked before SPEC-0045 — «nobody looked» — and it is deliberately NOT the
+ * same answer as a match where nobody dealt damage, which cannot happen. The
+ * read edge keeps the two apart all the way from the parser; this is where a
+ * careless service would flatten them into an empty table.
+ */
+
+export type DamageCoverage =
+  "ok" | "no-match" | "no-parse" | "no-damage-stream";
+
+/** A hero's row with the display name attached, so the web stays thin. */
+export interface DamageResponseHero extends HeroDamageSummary {
+  heroName: string;
+}
+
+export interface MatchDamageResult {
+  coverage: DamageCoverage;
+  heroes: DamageResponseHero[];
+  /** Damage by units that belong to no hero — summons, creeps, towers. */
+  unattributed: UnattributedDamage[];
+  events: number;
+}
+
+export async function buildMatchDamage(
+  deps: { cache: VendorCache; replays?: DerivedReplayReader },
+  matchId: number,
+): Promise<MatchDamageResult> {
+  const none = (coverage: DamageCoverage): MatchDamageResult => ({
+    coverage,
+    heroes: [],
+    unattributed: [],
+    events: 0,
+  });
+
+  const rawMatch = await deps.cache.getMatch(matchId);
+  if (rawMatch === undefined || rawMatch === null) return none("no-match");
+  const match = mapStratzMatch(rawMatch);
+
+  if (deps.replays === undefined) return none("no-parse");
+  const raw = await deps.replays.getDerived(matchId);
+  if (raw === undefined) return none("no-parse");
+
+  // One shared door into a stored row (SPEC-0043 §D), so this service and the
+  // report path cannot disagree about what a row carries.
+  const parsed = readParsedReplay(raw, match);
+  if (parsed?.damage === undefined) return none("no-damage-stream");
+
+  const summary = summariseMatchDamage(
+    parsed.damage,
+    match.players.map((player) => player.heroId),
+  );
+  return {
+    coverage: "ok",
+    heroes: summary.heroes.map((hero) => ({
+      ...hero,
+      heroName: heroName(hero.heroId),
+    })),
+    unattributed: [...summary.unattributed],
+    events: summary.events,
+  };
+}

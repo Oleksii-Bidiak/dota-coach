@@ -18,6 +18,7 @@ import { AdminConsole } from "./components/AdminConsole";
 import { CurriculumView } from "./components/CurriculumView";
 import { FocusCatalog } from "./components/FocusCatalogView";
 import { FeedbackBox } from "./components/FeedbackBox";
+import { DamageSection } from "./components/DamageSection";
 import { FreezeFramesSection } from "./components/FreezeFramesSection";
 import { MatchList } from "./components/MatchList";
 import { PeriodReportView } from "./components/PeriodReportView";
@@ -306,6 +307,17 @@ function AppContent() {
         steamAccountId !== null &&
         selectedMatchId !== null && (
           <FreezeFramesSection
+            steamAccountId={steamAccountId}
+            matchId={selectedMatchId}
+          />
+        )}
+      {/* SPEC-0046, and BELOW the frames on purpose: a freeze-frame asks the
+          player a question, this one only shows numbers. Ordering it above
+          would put the dashboard where the coaching goes. */}
+      {report.isSuccess &&
+        steamAccountId !== null &&
+        selectedMatchId !== null && (
+          <DamageSection
             steamAccountId={steamAccountId}
             matchId={selectedMatchId}
           />

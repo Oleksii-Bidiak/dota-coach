@@ -178,25 +178,6 @@ the GTM pass) is an entry below rather than a paragraph above._
       Needs an ADR (hard to reverse). Open question it must answer: bracket
       labels for matches whose replay we never got — the archive keeps STRATZ's
       labels, new matches would take the replay's.
-- [ ] **[Phase A · step 2 of 3] The analytics view over the banked streams** —
-      all ten players, damage by source and by type, the way the founder
-      described the Dota Plus screen. Reads the bank, computes nothing new.
-      **Two things step 1 measured that this one must obey.** ① There is no
-      «by type» column available: `damage_type` and `damage_category` are bare
-      ints in Valve's own proto with no enum, so the label cannot be written
-      until a decode arrives from a source ADR-0015 accepts — until then the
-      breakdown is by `inflictor` (the ability or item), which IS a name.
-      ② Per-hero totals mostly DO match the client's damage screen, and where
-      they do not, the page has to say why rather than a comment. _[Corrected
-      2026-08-11, hours after this line was written: the per-hero pass
-      reproduces `m_flHeroDamage` EXACTLY on 7 of 10 heroes once illusion
-      targets and SELF-damage are excluded — Pudge's Rot was the whole of a
-      «+120%» that a team aggregate had hidden. The summon term is Shadow
-      Shaman alone (−2,797), and Jakiro +794 / Spectre −119 are unexplained.
-      The original claim here — «the measured gap is 12% on a summon-heavy
-      team» — was the team-level reading, and it named the wrong main term.]_
-      Resolving the summon term is the ownership join, which is a computation
-      and belongs here or to step 3, deliberately not to the banked stream.
 - [ ] **[Phase A · step 3 of 3] The coaching detector Dota Plus cannot ship** —
       what STATE the player was in when the damage landed: under stun/silence/
       root for how long, BKB owned and unused, which ability opened the chain.
@@ -1008,3 +989,23 @@ is in the repo and one `grep` away.
       thousands of matches. Coverage is forward only (`hasDerived` unextended).
       No coaching-rate delta claimed: nothing under
       `packages/core/src/analysis` changed and no detector reads either stream.
+
+- [x] **[Phase A · step 2 of 3] The damage view over the banked streams
+      (SPEC-0046).** `summariseMatchDamage` in `packages/core` (pure, 8 tests),
+      a session-scoped route with 0 vendor calls, a report-page section, and
+      `pnpm damage:summary -- --match <id>` — which exists because the stream is
+      forward-only, so the only matches carrying it are public-cohort games the
+      founder is not in, and the route is session-scoped by design.
+      **It corrected step 1's own probe report before it rendered anything.**
+      Comparing per HERO rather than per team: with illusion targets and
+      SELF-damage excluded, our number equals Valve's `m_flHeroDamage` EXACTLY
+      on 7 of 10 heroes. Pudge had been reading 120.5% because Rot damages
+      Pudge. The summon term the report had named as the explanation is real and
+      is ONE hero (Shadow Shaman −2,797); Jakiro +794 and Spectre −119 stay
+      unexplained. A team aggregate had hidden the larger term behind one hero.
+      **Two constraints the measurement fixed, stated on the page itself:**
+      there is no «by type» column (bare ints, no enum — ADR-0015), and a hero
+      row can sit below the client's number, with the units that explain it
+      listed by name underneath. **coaching-rate delta: ZERO, as the spec
+      predicted** — 389/1621 (24.0%), mechanism 222/1621 (13.7%) corpus and
+      92/183 (50.3%) covered, all unchanged. A dashboard may not move the floor.

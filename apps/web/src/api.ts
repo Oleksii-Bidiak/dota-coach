@@ -559,6 +559,53 @@ export async function fetchFreezeFrames(
   );
 }
 
+// --- Match damage (SPEC-0046) ----------------------------------------------
+// A report companion like the frames above, and served only where OUR parser
+// banked a damage stream — which is forward-only, so `no-damage-stream` is the
+// common answer today and says «nobody looked», never «nobody dealt damage».
+
+export interface DamageSource {
+  /** A Valve key, not a display name — there is no source for one. */
+  inflictor: string;
+  value: number;
+  events: number;
+}
+
+export interface DamageHero {
+  heroId: number;
+  heroName: string;
+  dealtToHeroes: number;
+  selfInflicted: number;
+  takenFromHeroes: number;
+  dealtToBuildings: number;
+  dealtToOther: number;
+  dealtToIllusions: number;
+  bySource: DamageSource[];
+}
+
+export interface UnattributedDamage {
+  unit: string;
+  value: number;
+  events: number;
+}
+
+export interface MatchDamageResponse {
+  coverage: "ok" | "no-match" | "no-parse" | "no-damage-stream";
+  heroes: DamageHero[];
+  unattributed: UnattributedDamage[];
+  events: number;
+}
+
+export async function fetchMatchDamage(
+  steamAccountId: number,
+  matchId: number,
+): Promise<MatchDamageResponse> {
+  return authedRequest<MatchDamageResponse>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/matches/${matchId}/damage`,
+  );
+}
+
 /**
  * Takes a goal from the catalog. Only the metric is sent: the target is the
  * server's to compute, and a client that could name one could name any number.

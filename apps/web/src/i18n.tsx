@@ -146,6 +146,23 @@ export interface UiStrings {
    * what the player could see, so the feature never grades an answer.
    */
   regionFreezeFrames: string;
+  /**
+   * The damage view (SPEC-0046). Its no-data string is the load-bearing one:
+   * a Dota match with no damage does not exist, so «no banked damage stream»
+   * must never render as an empty table or a zero.
+   */
+  damageHeading: string;
+  damageNoStream: string;
+  damageDealtToHeroes: string;
+  damageTakenFromHeroes: string;
+  damageToBuildings: string;
+  damageToOther: string;
+  damageSelfInflicted: string;
+  /** Names the summon gap on the page, because the totals are not the client's. */
+  damageUnattributedHeading: string;
+  damageUnattributedNote: string;
+  damageSourcesLabel: string;
+  damagePlainAttack: string;
   freezeFramesHeading: string;
   /**
    * Shown on `coverage: "no-deaths"` for a player who HAS capture. Deliberately
@@ -312,6 +329,17 @@ const en: UiStrings = {
   learnExplanation: "Why",
   regionCurriculum: "Game knowledge",
   regionFreezeFrames: "Freeze-frames",
+  damageHeading: "Damage: all ten players",
+  damageNoStream: "No damage stream was banked for this match. Our parser started recording it on 2026-08-11 and never fills it in backwards, so older matches carry none — this is «nobody looked», not «nobody dealt damage».",
+  damageDealtToHeroes: "To heroes",
+  damageTakenFromHeroes: "From heroes",
+  damageToBuildings: "To buildings",
+  damageToOther: "To creeps and everything else",
+  damageSelfInflicted: "To themselves",
+  damageUnattributedHeading: "Damage by units that belong to no hero",
+  damageUnattributedNote: "Summons, lane creeps and towers. Dota credits a hero for their summons; we name the unit, so a hero row here can sit below the number the game client shows — measured at 2,797 on one hero of one match.",
+  damageSourcesLabel: "Biggest sources",
+  damagePlainAttack: "Plain attack",
   freezeFramesHeading: "Freeze-frames: your laning deaths",
   freezeFrameNoDeaths:
     "No freeze-frames for this match: either there were no laning deaths, or positions are missing for that moment.",
@@ -469,6 +497,17 @@ const uk: UiStrings = {
   learnExplanation: "Чому",
   regionCurriculum: "Знання гри",
   regionFreezeFrames: "Стоп-кадри",
+  damageHeading: "Урон: усі десятеро",
+  damageNoStream: "Для цього матчу потік урону не забанковано. Парсер почав його писати 11.08.2026 і назад не заповнює, тож старіші матчі його не несуть — це «ніхто не дивився», а не «ніхто не завдав урону».",
+  damageDealtToHeroes: "По героях",
+  damageTakenFromHeroes: "Від героїв",
+  damageToBuildings: "По будівлях",
+  damageToOther: "По кріпах та іншому",
+  damageSelfInflicted: "По собі",
+  damageUnattributedHeading: "Урон від юнітів, які не належать жодному героєві",
+  damageUnattributedNote: "Саммони, кріпи лінії та вежі. Dota зараховує героєві урон його саммонів; ми називаємо юніта, тож рядок героя тут може бути нижчим за число в клієнті — виміряно 2 797 на одному героєві одного матчу.",
+  damageSourcesLabel: "Найбільші джерела",
+  damagePlainAttack: "Автоатака",
   freezeFramesHeading: "Стоп-кадри: твої смерті на лінії",
   freezeFrameNoDeaths:
     "Стоп-кадрів для цього матчу немає: або смертей на лінії не було, або на той момент бракує позицій.",
