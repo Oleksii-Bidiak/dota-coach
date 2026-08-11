@@ -1,0 +1,151 @@
+# Spec: the match damage view — all ten players, over the banked streams
+
+- **Status:** draft (2026-08-11)
+- **Owner:** Oleksii
+- **Related:** SPEC-0045 (the streams this reads), SPEC-0021 (freeze-frames —
+  the route shape and the coverage answer this copies), SPEC-0011 (operator
+  console), ADR-0015 (why two columns cannot be labelled),
+  `.claude/rules/analysis-quality.md`
+
+## Problem / why
+
+SPEC-0045 banks 28,098 damage entries and 15,856 modifier entries per match and
+**nothing reads them**. This spec is the first reader: the screen the founder
+described — who dealt what to whom, for all ten players — over data we now hold.
+
+**It is a dashboard, and this file says so before anybody else does.**
+`.claude/rules/analysis-quality.md` opens by calling stat recitation a product
+with no future, and Valve ships damage accounting itself. So this view earns no
+coaching claim, moves no metric, and is not evidence that Phase A is working.
+What it is for, exactly:
+
+1. **The founder asked for it** as step 2 of the Phase A line.
+2. **It is the human check on step 1.** The probe report agreed with Valve's
+   counters at 100.0% on one line and 88.0% on another; a screen a person reads
+   against their own memory of a game finds the kind of error a sum cannot.
+3. **Step 3 needs the vocabulary.** «Which ability opened the chain» is a
+   grouping this view has to get right before a detector can phrase it.
+
+## Scope
+
+- **In scope:** a pure summariser in `packages/core`, one API service with a
+  session-scoped route, a report-page section, and an operator script that
+  prints the summary for any banked match.
+- **Out of scope:**
+  - **Any coaching insight or lesson.** This is `kind: "observation"` material
+    at best, and it does not even enter the report's insight list — it is a
+    section that renders numbers, not a detector.
+  - **Modifier state.** The streams ship together but this view reads only
+    `damage`. Stun/silence/root belong to step 3, where they carry a mechanism.
+  - **Mitigation, effective HP, per-fight grouping** — computations over entity
+    properties this stream does not hold (SPEC-0045 Non-goals).
+  - **A damage-per-type breakdown.** See §B.
+
+## Behaviour (the contract)
+
+### §A `summariseMatchDamage` — pure, in `packages/core/src/analysis`
+
+Input: `ParsedReplay.damage` plus the roster (hero ids and sides). Output, per
+hero id present in the match:
+
+- `dealtToHeroes`, `takenFromHeroes` — `Σ value` over entries whose other side
+  is a hero, illusion targets excluded and counted separately.
+- `dealtToBuildings` — the line that reproduced Valve's counter exactly.
+- `dealtToOther` — everything else (creeps, wards, neutrals), one number.
+- `bySource` — up to N entries of `{ inflictor, value, events }`, plus one
+  bucket for entries with NO inflictor, which is the plain attack.
+
+And, per match rather than per hero:
+
+- `unattributed` — `Σ value` dealt by units that resolve to no hero, grouped by
+  unit name. **This is not a rounding error and is not hidden**: it is where
+  the summons live, it is why our per-hero totals sit below the client's on a
+  summon-heavy team, and putting it on the page is how the reader learns that
+  before they learn it by disbelieving a number.
+
+Pure and deterministic: plain data in, plain data out, no clock, no I/O
+(`.claude/rules/core-portability.md`). 100% of it unit-tested.
+
+### §B Two things the view may NOT say, both measured
+
+1. **No «damage by type» column.** `damageType` and `damageCategory` are bare
+   integers in Valve's own proto with no enum and no `String()`, so «physical /
+   magical / pure» would be a guess wearing a label — the `gold_reason` rule
+   (ADR-0015). The breakdown is therefore **by `inflictor`**, which the wire
+   carries as a NAME. The integers stay in the payload, unlabelled, for whoever
+   decodes them from an admissible source later.
+2. **Ability and item names are Valve keys, not display names.**
+   `data/mechanics-snapshot.json` — our verified datafeed — carries `name:
+"ringmaster_spotlight"`, i.e. the key again. There is no display-name source
+   in this repo, so the view renders the key, mechanically prettified
+   (underscores to spaces, no hand-written table). A hand-written label table is
+   exactly the unverified-community-source failure the SPEC-0035 ban exists
+   against, and it would be 700+ rows of it.
+
+### §C Coverage, and why the honest answer is «almost nowhere» today
+
+The streams are forward-only, so at the time of writing they exist on **16
+matches**, all of them `public:CRUSADER_ARCHON` — none of them the founder's.
+His own 152 parsed matches were parsed before SPEC-0045 and their `.dem` are
+deleted, so this view will answer `coverage: "no-damage-stream"` for every match
+he can currently open, and will light up as the weekly run banks his new games.
+
+That is stated in the UI, not just here: the section renders a named coverage
+line, never an empty table. Distinguishing «this match has no banked damage
+stream» from «this player dealt no damage» is the absent-≠-empty rule reaching
+the screen, and it is the whole reason the read edge kept them apart.
+
+**`pnpm damage:summary -- --match <id>` is what makes the view verifiable
+today**: it prints the same core summary for any banked match, needs no
+session, and costs 0 vendor calls. Without it, this spec would ship a screen
+nobody can look at.
+
+### §D The route
+
+`GET /api/players/:steamAccountId/matches/:matchId/damage`, session-scoped with
+`assertOwnAccount`, 0 vendor calls, answering `{ coverage }` rather than an
+error when the stream is absent — the `freezeFrames.ts` shape exactly.
+
+## Acceptance criteria (testable)
+
+- [ ] Given a match's `damage` stream, `summariseMatchDamage` returns one row
+      per hero with the six fields of §A, and the numbers reproduce a
+      hand-computed fixture.
+- [ ] Given damage dealt by a unit that resolves to no hero, then it appears in
+      `unattributed` under its unit name and in NO hero's total.
+- [ ] Given an entry with no `inflictor`, then it lands in the plain-attack
+      bucket rather than under a fabricated source name.
+- [ ] Given a banked row with no `damage` key, then the route answers
+      `coverage: "no-damage-stream"` and the section renders that line — not an
+      empty table and not a zero.
+- [ ] Given a match with damage, then the route returns all ten players and the
+      web section renders them, asserted through accessible queries only.
+- [ ] `pnpm damage:summary -- --match <id>` prints the summary for a banked
+      match with 0 vendor calls.
+- [ ] `pnpm lint && pnpm typecheck && pnpm test` green, and
+      `pnpm report:candidates` re-run with its delta stated — expected zero,
+      because this adds no insight.
+
+## Fair-play check
+
+Green. Post-match only, over a replay of a finished game, read from our own
+store. No live path, no game-client contact. The view shows all ten players'
+damage, which is information the Dota client itself shows anybody who loads the
+replay after the match.
+
+## Data & dependencies
+
+- `ParsedReplay.damage` (SPEC-0045) via `readParsedReplay`; no new store, no
+  migration, no vendor call.
+- `packages/core/src/analysis/damageSummary.ts` — new, pure.
+- `apps/api/src/services/` — one service; `apps/api/src/routes/damage.ts`.
+- `apps/web/src/components/` — one section; shared pieces from `packages/ui`.
+
+## Non-goals / future
+
+- The state-at-death detector (step 3), which is where the modifier stream and
+  the mechanism live.
+- Decoding `damageType` / `damageCategory`; if an admissible source appears, the
+  column is a small change because the integers are already banked.
+- Attributing summon damage to its owner — the ownership join, priced by the
+  SPEC-0045 probe report at 12 percentage points on a summon-heavy team.

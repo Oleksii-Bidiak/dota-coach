@@ -186,12 +186,17 @@ the GTM pass) is an entry below rather than a paragraph above._
       ints in Valve's own proto with no enum, so the label cannot be written
       until a decode arrives from a source ADR-0015 accepts — until then the
       breakdown is by `inflictor` (the ability or item), which IS a name.
-      ② Per-hero totals will NOT match the client's damage screen, and the
-      spec has to say so on the page rather than in a comment: Valve credits a
-      hero for their summons' damage, we bank the summon's own name, and the
-      measured gap is 12% on a summon-heavy team (SPEC-0045 probe report).
-      Resolving it is the ownership join, which is a computation and belongs
-      here or to step 3, deliberately not to the banked stream.
+      ② Per-hero totals mostly DO match the client's damage screen, and where
+      they do not, the page has to say why rather than a comment. _[Corrected
+      2026-08-11, hours after this line was written: the per-hero pass
+      reproduces `m_flHeroDamage` EXACTLY on 7 of 10 heroes once illusion
+      targets and SELF-damage are excluded — Pudge's Rot was the whole of a
+      «+120%» that a team aggregate had hidden. The summon term is Shadow
+      Shaman alone (−2,797), and Jakiro +794 / Spectre −119 are unexplained.
+      The original claim here — «the measured gap is 12% on a summon-heavy
+      team» — was the team-level reading, and it named the wrong main term.]_
+      Resolving the summon term is the ownership join, which is a computation
+      and belongs here or to step 3, deliberately not to the banked stream.
 - [ ] **[Phase A · step 3 of 3] The coaching detector Dota Plus cannot ship** —
       what STATE the player was in when the damage landed: under stun/silence/
       root for how long, BKB owned and unused, which ability opened the chain.
@@ -988,8 +993,12 @@ is in the repo and one `grep` away.
       that resolves to nobody keeps its unit NAME and has no id at all.
       **Verified against Valve's own counters, 0 vendor calls:** Radiant tower
       damage reproduces EXACTLY (634 vs 634), which is what says `value` is the
-      damage that landed; hero damage reads 101.9% / 88.0% and the gap is
-      summon ownership, a computation this step excludes by design; `m_fStuns`
+      damage that landed; hero damage reads 101.9% / 88.0% per TEAM and the gap
+      looked like summon ownership _[superseded the same day by the per-hero
+      pass: 7 of 10 heroes reproduce `m_flHeroDamage` EXACTLY once illusion
+      targets and self-damage are excluded, the summon term is one hero, and
+      self-damage — Pudge's Rot — was the larger term the team aggregate hid.
+      See the SPEC-0045 probe report, which carries the table]_; `m_fStuns`
       is reproduced by neither the nominal nor the elapsed duration, in
       opposite directions on the two teams — recorded with its numbers as a §C
       question. **Cost measured rather than estimated:** the banked row goes

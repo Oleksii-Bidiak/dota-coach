@@ -231,11 +231,14 @@ the measurement is the deliverable.
    `m_fStuns` — and they disagree in opposite directions on the two teams of
    one match. A detector that says «you were stunned for N seconds» has to name
    which N it means and show it against the referee first.
-6. **Whether ownership closes the attribution gap.** Hero damage reproduces at
-   88.0% on the summon-heavy team because Valve credits a hero for their
-   summons. The parser already computes that join for creep deaths; applying it
-   here is a computation and belongs to a detector spec, with the same referee
-   available to check it.
+6. **Whether ownership closes the attribution gap — now a question about ONE
+   hero rather than a team.** The per-hero pass reproduces `m_flHeroDamage`
+   exactly on 7 of 10; the summon term is Shadow Shaman alone, at −2,797. Two
+   residuals stay unexplained (Jakiro +794, Spectre −119) and are a separate
+   question from ownership. The parser already computes an ownership join for
+   creep deaths, so applying it is cheap — but it is a computation, it belongs
+   to a consumer, and the referee is available to check it on the one hero it
+   would move.
 7. **Whether the item half is real** — a BKB owned (from the
    `itemPurchases`/`itemUses` pair) and not used before the disable landed. This
    is the clause that would make step 3 an ITEM-based source, which the Phase C
@@ -337,27 +340,50 @@ was double-counted.
 
 **Radiant tower damage reproduces EXACTLY.** `Σ value` over entries whose target
 is a building and whose attacker the log calls a hero: **634 against Valve's
-`m_flTowerDamage` of 634 — 100.0%.** That single equality is the strongest thing
-in this report: it says `value` is the damage that actually landed, on the units
-where nothing else can be credited.
+`m_flTowerDamage` of 634 — 100.0%.**
 
-Hero damage, per team, `Σ value` on hero targets by attackers the log calls
-heroes: **Radiant 41,503 against 40,727 (101.9%)**, **Dire 64,514 against 73,314
-(88.0%)**. Two different errors, and they have one explanation: **unit
-ownership**. Valve credits a hero with the damage their SUMMONS deal, and this
-stream deliberately does not resolve ownership (that is a computation, and §A is
-the wire only). Dire is the summon-heavy side of this match — 96 Shadow Shaman
-serpent wards, plus 30 and 23 instances on two other heroes — and Dire is exactly
-where we fall short. Including non-hero attackers of the right team instead
-overshoots, because lane creeps and towers are also «team 2» and belong to
-nobody: Radiant then reads 156.4%. The same fork explains the building line —
-Dire's `buildingByHeroesOnly` is 14,594 against 23,213 (62.9%), the missing part
-being ward and summon damage to towers.
+**And so does per-hero damage, on 7 of the 10 heroes.**
+_[This paragraph replaces a team-level reading that was written first and was
+WRONG in its main term — kept as a correction rather than a rewrite, because the
+way it was wrong is the point. Summed per TEAM, hero damage read 101.9% and
+88.0%, and the obvious explanation — Valve credits a hero for their summons —
+was recorded as the explanation. It is one of three terms and not the largest.
+A team aggregate hid a single hero at +120%.]_
 
-**So: the number is right and the ATTRIBUTION is not, in a way this spec chose
-in advance.** Resolving it needs the ownership join the parser already computes
-for creep deaths, applied to this stream — a computation, therefore step 3's
-business, and now with a measured reason to do it rather than a guess.
+Joining `m_nSelectedHeroID` (slot order) to `m_vecDataTeam` and comparing per
+hero, with two exclusions the wire itself supports — illusion targets and
+**self-damage** — gives:
+
+| hero               |   ours | Valve `m_flHeroDamage` |   diff |
+| ------------------ | -----: | ---------------------: | -----: |
+| Bristleback (99)   | 13,963 |                 13,963 |      0 |
+| Mirana (9)         |  5,729 |                  5,729 |      0 |
+| Lion (26)          |  4,619 |                  4,619 |      0 |
+| Faceless Void (41) |  6,466 |                  6,466 |      0 |
+| Pudge (14)         |  7,833 |                  7,833 |      0 |
+| Axe (2)            | 14,107 |                 14,107 |      0 |
+| Ember Spirit (106) | 28,843 |                 28,843 |      0 |
+| Jakiro (64)        | 10,744 |                  9,950 |   +794 |
+| Spectre (67)       | 15,772 |                 15,891 |   −119 |
+| Shadow Shaman (27) |  3,843 |                  6,640 | −2,797 |
+
+**Self-damage was the load-bearing exclusion.** Pudge's Rot damages Pudge, and
+counting it put him at **120.5%** of Valve's number; `target_is_self` — banked
+because §A.1 banks the whole wire — takes him to zero difference. Axe's 225 is
+the same effect, smaller. Nothing about this could have been seen from a team
+total.
+
+**The three that remain are named, not smoothed.** Shadow Shaman's −2,797 IS the
+summon term: his serpent wards deal 24,649 damage in this match under their own
+unit names, and Valve credits it to him. Jakiro's +794 and Spectre's −119 are
+**unexplained**, and stay that way until somebody measures them rather than
+guesses.
+
+**So `value` is the damage that landed** — seven exact hero matches and one
+exact building match is not a coincidence — **and the ATTRIBUTION differs from
+Valve's by exactly one rule this spec chose not to implement:** ownership of
+summoned units. That is a computation, it belongs to a consumer, and it now has
+a measured price on a named hero instead of a hypothesis.
 
 ### What `m_fStuns` is not
 
