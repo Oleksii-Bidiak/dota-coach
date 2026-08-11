@@ -330,9 +330,15 @@ for (const row of rows) {
     damageByVictim.set(event.targetHeroId, list);
   }
   // SPEC-0049 §A. The control below reads its «began in the window» rates off
-  // THIS index too, rather than off a second pass over the `add` entries: one
-  // index means the instrument check tests the pairing, which is the only thing
-  // that makes the duration numbers worth printing.
+  // THIS index too, rather than off a second pass over the `add` entries, so a
+  // refactor that dropped or duplicated an `add` shows up as a drifting control.
+  //
+  // **That is all it proves, and the distinction matters** (review, 2026-08-11):
+  // `byBearer` is filled at add-time, before any remove is matched, so the
+  // control never exercises the pairing at all. What carries the pairing is the
+  // residual `|start + elapsed − removeTime|` in the §A audit — a mis-paired
+  // remove is exactly what blows that up. Nobody may cite the control's
+  // reproduction as evidence the pairing is right.
   const disablesByBearer = buildDisableIntervals(parsed.modifiers, pairing);
 
   for (const death of parsed.heroDeaths) {
