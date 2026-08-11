@@ -211,6 +211,34 @@ the GTM pass) is an entry below rather than a paragraph above._
       Needs an ADR (hard to reverse). Open question it must answer: bracket
       labels for matches whose replay we never got — the archive keeps STRATZ's
       labels, new matches would take the replay's.
+- [ ] **[founder instruction 2026-08-11, and he starts the next session on it]
+      Census the VENDORS the way we censused the replay.** His point, stated
+      after `name_loc` was found in one request: «можливо відповіді на деякі
+      питання уже лежать у файлі, який ми викликаємо, але ми про них не знали,
+      бо відкинули, і які парсер не може бачити, бо просто не запрограмований
+      на це».
+      **Why it is systematic and not one oversight.** Our zod schemas at the
+      boundary STRIP every key they do not name. That is the correct safety
+      design and it has a cost nobody priced: a discarded field is not logged,
+      not counted and not visible anywhere in our own code, so **«we do not
+      have X» is indistinguishable from «we never asked for X»**. The replay
+      got its census (`REPLAY-INVENTORY.md`: 18–19 combat-log types, the
+      parser read 3). No vendor feed ever has.
+      **The proof it pays, measured the same day:** `name_loc` sat in the same
+      JSON object we have been parsing for months, one field away from the
+      `desc_loc` we DO read — while a spec declared no verified display-name
+      source existed. The same payload also carries `cooldowns`,
+      `mana_costs`, `gold_costs`, `health_costs`.
+      **Work:** one raw payload per endpoint of every source we call (Valve
+      datafeed, STRATZ, OpenDota), every field listed with a sample and marked
+      read / unread — the shape `--census-combatlog` prints, interpreting
+      NOTHING. Output a sibling document, `docs/VENDOR-INVENTORY.md`, so the
+      gap between «available» and «banked» is written down for vendors the way
+      it is for the replay. Costs a handful of free or cheap calls.
+      **Open questions it might answer for free**, and this list is the
+      argument for doing it first: role detection (`position_est`), starting
+      items, what `m_fStuns` actually counts, damage mitigation, and every
+      🟡 «no source» row in `SKILL-CATALOG.md`.
 - [ ] **[BETA BLOCKER, founder 2026-08-11] Valve keys in the UI — and the fix
       is already in a feed we call.** He judged `juggernaut_blade_dance` on a
       screen a blocker for the beta and said to look for a name mapper. It
