@@ -307,13 +307,15 @@ try {
     owned: readonly DerivedOwnedUnit[];
     hasCensus: boolean;
     /**
-     * The CONTROL: (unit name → owner) pairs an audited source already
-     * resolved, through Valve's own last-hit counter rather than through any
-     * name. Two banked streams carry it — a creep death whose `attackerUnit`
-     * is set is a unit a hero owns, and a hero death classified `summon`
-     * names its owner — and neither has ever spoken to a naming rule.
+     * The CONTROL: (unit name, team) → owner, from a source that resolved it
+     * through Valve's own last-hit counter rather than through any name. Two
+     * banked streams carry it — a creep death whose `attackerUnit` is set is a
+     * unit a hero owns, and a hero death classified `summon` names its owner —
+     * and neither has ever spoken to a naming rule. Keyed by `unitKey`.
      */
     audited: Map<string, number>;
+    /** The same pairs, unpacked, for readers that need the two halves. */
+    auditedPairs: readonly { unit: string; team: number; owner: number }[];
   }
   const usable: Row[] = [];
   /**
@@ -329,24 +331,60 @@ try {
     try {
       const damage = readDerivedDamage(row.derived, matchId);
       const owned = readDerivedOwnedUnits(row.derived, matchId);
+      const match = mapStratzMatch(row.matchRaw);
+      const sideOf = new Map(
+        match.players.map((p) => [p.heroId, p.isRadiant ? 2 : 3]),
+      );
+      /**
+       * Keyed by (name, TEAM), and conflicts poison the key rather than
+       * resolving it. Both halves are load-bearing: dominated neutrals carry
+       * IDENTICAL names on both sides inside one match (`units.go` measured
+       * `neutral_enraged_wildkin` on team 4 and team 2 at once), so a
+       * name-only map would silently credit one team's creep to the other's
+       * hero; and Rubick stealing a summon puts one name under two owners on
+       * ONE team, which is the ambiguity the parser's own rule ends in
+       * silence — exactly one survivor or nothing.
+       */
       const audited = new Map<string, number>();
+      const poisoned = new Set<string>();
+      const observe = (unit: string, team: number, owner: number): void => {
+        const key = unitKey(unit, team);
+        const seen = audited.get(key);
+        if (seen !== undefined && seen !== owner) {
+          poisoned.add(key);
+          return;
+        }
+        audited.set(key, owner);
+      };
       for (const death of readDerivedCreepDeaths(row.derived, matchId) ?? []) {
         if (death.attackerUnit === undefined) continue;
-        audited.set(death.attackerUnit, death.attackerHeroId);
+        const team = sideOf.get(death.attackerHeroId);
+        if (team === undefined) continue;
+        observe(death.attackerUnit, team, death.attackerHeroId);
       }
       for (const death of readDerivedHeroDeaths(row.derived, matchId) ?? []) {
         if (death.killerKind !== "summon" || death.killerHeroId === undefined) {
           continue;
         }
-        audited.set(death.killerUnit, death.killerHeroId);
+        observe(death.killerUnit, death.killerTeam, death.killerHeroId);
       }
+      for (const key of poisoned) audited.delete(key);
+      const auditedPairs = [...audited].map(([key, owner]) => {
+        const cut = key.lastIndexOf("|");
+        return {
+          unit: key.slice(0, cut),
+          team: Number(key.slice(cut + 1)),
+          owner,
+        };
+      });
       const parsedRow: Row = {
         matchId,
-        match: mapStratzMatch(row.matchRaw),
+        match,
         damage: damage ?? [],
         owned: owned ?? [],
         hasCensus: owned !== undefined,
         audited,
+        auditedPairs,
       };
       if (parsedRow.hasCensus) controlRows.push(parsedRow);
       if (damage === undefined) continue;
@@ -574,7 +612,7 @@ try {
     let auditedHeroDamage = 0;
     let auditedToGate = 0;
     for (const row of unresolved) {
-      const owner = referee.audited.get(row.unit);
+      const owner = referee.audited.get(unitKey(row.unit, row.team));
       if (owner === undefined) continue;
       auditedHeroDamage += row.toHeroes;
       if (owner === GATE_HERO_ID) auditedToGate += row.toHeroes;
@@ -607,7 +645,10 @@ try {
     for (const player of referee.match.players) {
       const own = ownHand.get(player.heroId)?.toBuildings ?? 0;
       const owned = unresolved
-        .filter((row) => referee.audited.get(row.unit) === player.heroId)
+        .filter(
+          (row) =>
+            referee.audited.get(unitKey(row.unit, row.team)) === player.heroId,
+        )
         .reduce((acc, row) => acc + row.toBuildings, 0);
       const valve = VALVE_TOWER_DAMAGE.get(player.heroId);
       if (valve === undefined) continue;
@@ -647,9 +688,7 @@ try {
     let silent = 0;
     for (const row of controlRows) {
       const teams = teamOf(row.match);
-      for (const [unit, owner] of row.audited) {
-        const team = teams.get(owner);
-        if (team === undefined) continue;
+      for (const { unit, team, owner } of row.auditedPairs) {
         const candidates = candidatesFor(
           unit,
           team,
@@ -705,10 +744,10 @@ try {
     const units = [...unresolvedUnitsOf(row.damage).values()];
     const heroDamage = units.reduce((acc, unit) => acc + unit.toHeroes, 0);
     const covered = units
-      .filter((unit) => row.audited.has(unit.unit))
+      .filter((unit) => row.audited.has(unitKey(unit.unit, unit.team)))
       .reduce((acc, unit) => acc + unit.toHeroes, 0);
     const unitsCovered = units.filter((unit) =>
-      row.audited.has(unit.unit),
+      row.audited.has(unitKey(unit.unit, unit.team)),
     ).length;
     allHeroDamage += heroDamage;
     allCovered += covered;
@@ -735,7 +774,7 @@ try {
   const coveredNames = new Map<string, { matches: number; value: number }>();
   for (const row of usable) {
     for (const unit of unresolvedUnitsOf(row.damage).values()) {
-      if (!row.audited.has(unit.unit)) continue;
+      if (!row.audited.has(unitKey(unit.unit, unit.team))) continue;
       const seen = coveredNames.get(unit.unit) ?? { matches: 0, value: 0 };
       seen.matches += 1;
       seen.value += unit.toHeroes;
@@ -802,7 +841,7 @@ try {
     const units = [...unresolvedUnitsOf(row.damage).values()];
     const credited = new Map<number, number>();
     for (const unit of units) {
-      const owner = row.audited.get(unit.unit);
+      const owner = row.audited.get(unitKey(unit.unit, unit.team));
       if (owner === undefined) continue;
       credited.set(owner, (credited.get(owner) ?? 0) + unit.toHeroes);
     }

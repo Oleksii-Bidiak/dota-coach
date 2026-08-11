@@ -59,10 +59,31 @@ serpent-ward damage entries join to an `ownedUnit` row via `label` (or
   disk — is a different spec with a parser change, and it is not authorised
   by this one.
 
+_[implemented as: **the gate answered NO and the session stopped here**, as
+instructed. The two probe reports below are what it produced. The founder was
+shown them at the gate, asked for the coverage price first («спочатку виміряти
+покриття»), and on that measurement amended §A in place rather than re-speccing:_
+
+> _**the ownership table is the banked audited edge — `creepDeaths.attackerUnit`
+> beside `attackerHeroId`, plus the `heroDeaths` `summon` pair — keyed by (unit
+> name, team), a conflicting key resolving to silence.** The key `label`/`class`
+> named does not exist; this one is already in the same stored row, was resolved
+> by Valve's own last-hit counter rather than by a naming coincidence, and
+> reaches the gate's 2,797 exactly._
+
+_Everything else in §B stands unchanged, including its scope line: still a
+read-time join in `packages/core`, still no parser change, no re-parse, no
+migration. Only §B's first bullet is void — `ownedUnits` is not the key, so
+`readParsedReplay` does not need to surface it and an unused field is not
+shipped. The corresponding `Data & dependencies` entry goes with it.]_
+
 ### §B The join
 
-- `readParsedReplay` gains `ownedUnits` (surface the existing stream; type
-  from `DerivedOwnedUnit`, `packages/core/src/domain/replayDerived.ts:148`).
+- ~~`readParsedReplay` gains `ownedUnits`~~ _[VOID — see the §A amendment. The
+  key is the banked audited edge, which `readParsedReplay` already surfaces as
+  `creepDeaths` and `heroDeaths`, so nothing new is plumbed and no unused field
+  ships. The ownership table is built by `ownedUnitOwners` in `packages/core`,
+  the same pure seam a second reader would use.]_
 - `summariseMatchDamage` (`packages/core/src/analysis/damageSummary.ts`)
   takes the ownership table and adds, per hero row:
   - `fromOwnedUnits` — Σ damage to heroes dealt by units owned by this hero
@@ -75,6 +96,16 @@ serpent-ward damage entries join to an `ownedUnit` row via `label` (or
   `selfInflicted` rendering rule reused).
 - `unattributed` keeps ONLY units that resolve to no owner — it shrinks, it
   does not disappear, and its honesty rule from SPEC-0046 §A stands.
+  _[implemented as: an owned unit's NON-hero damage follows it to the owner
+  rather than vanishing — creeps/neutrals into `dealtToOther`, illusions into
+  `dealtToIllusions`, buildings into `dealtToBuildings`. Founder decision at
+  planning, 2026-08-11 («все власнику; споруди — за референсом»): the ward is
+  the shaman's spell and the rule must generalise to a future hero with one.
+  The building half is not taste either — it is the referee's answer: Shadow
+  Shaman's own hand is off by −9,383 against `m_flTowerDamage` and lands at
+  +1,226 with his wards, so Valve does credit it. Without this the page would
+  silently lose 21,852 on the referee match, which is the failure mode this
+  whole stream exists against.]_
 - Route, operator CLI (`pnpm damage:summary`) and web section all reflect the
   same summariser change — nothing computes the join twice (Q4's rule: one
   computed array, many readers).
@@ -219,8 +250,18 @@ on-disk replay, and STRATZ's `heroDamage`, which the match cache already holds.
 | population                           |             value |
 | ------------------------------------ | ----------------: |
 | unattributed hero damage, 16 matches |         1,167,731 |
-| covered by the banked audited edge   | 69,859 (**6.0%**) |
-| distinct (unit, team) keys covered   |       57 of 1,236 |
+| covered by the banked audited edge   | 65,845 (**5.6%**) |
+| distinct (unit, team) keys covered   |       49 of 1,236 |
+
+**The edge is keyed by (name, TEAM), and a conflict poisons the key instead of
+resolving it.** Neither half is theoretical: dominated neutrals carry identical
+names on both sides inside one match (`units.go` measured
+`neutral_enraged_wildkin` on team 4 and team 2 at once), so a name-only map
+would silently credit one team's creep to the other team's hero; and Rubick
+stealing a summon puts one name under two owners on one team, which is the
+ambiguity the parser's own rule already ends in silence. Tightening the key cost
+**8 unit keys and 4,014 damage (6.0% → 5.6%)** and **zero** hero rows in the
+table below — coverage is cheaper than a wrong attribution.
 
 **The share is small because of what it is a share OF**: the denominator is
 every unit with no hero id, which is overwhelmingly lane creeps and towers —
