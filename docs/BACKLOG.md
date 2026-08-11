@@ -102,6 +102,20 @@ _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
 
+- [ ] **Walkthrough queue: SPEC-0045 (DAMAGE + MODIFIER\_\*) — implemented
+      2026-08-11 (`943826b`), awaiting the next sitting.** Lead with the claims,
+      since unprompted critique of a claim is his strongest mode: ① «`value` is
+      the damage that landed» — the Radiant tower line reproduces Valve's
+      counter EXACTLY (634 vs 634), so where would that equality break? ② hero
+      damage reads 88.0% on the summon-heavy team and 101.9% on the other, and
+      the offered explanation is summon ownership — what else could produce
+      that shape? ③ three stun quantities disagree (nominal, elapsed,
+      `m_fStuns`) and a detector must pick one — which one does a PLAYER mean
+      when they say «I was stunned»? ④ the row went 0.41 MB → 2.73 MB and my
+      estimate before his decision was 2.5–3×; the real figure is 6.7× — does
+      that change the «bank everything verbatim» call, knowing the alternative
+      is unrecoverable for these matches? ⑤ we bank `is_visible_radiant`, which
+      is fog: is there any use of it he would NOT want shipped?
 - [ ] **Walkthrough queue: SPEC-0044 (item USES) — implemented 2026-08-11,
       awaiting the next sitting.** Questions worth putting, in the format the
       2026-08-10 sitting proved works (his strongest mode is unprompted
@@ -164,23 +178,20 @@ the GTM pass) is an entry below rather than a paragraph above._
       Needs an ADR (hard to reverse). Open question it must answer: bracket
       labels for matches whose replay we never got — the archive keeps STRATZ's
       labels, new matches would take the replay's.
-- [ ] **[Phase A · step 1 of 3] Bank `DAMAGE` + `MODIFIER_*` — the wire only,
-      no computation.** Founder decision 2026-08-11: ship what is READABLE
-      first. `DAMAGE` (~28,000/match) carries attacker, target, `value` that
-      LANDED, `damage_type`, `damage_category`, `inflictor_name` (absent on
-      plain attacks — 18,608 of 28,098), target `health` after,
-      `is_ultimate_ability`, `spell_evaded`. `MODIFIER_ADD`/`REMOVE`
-      (~15,900/match) carry `modifier_duration`, `stun_duration`,
-      `slow_duration`, `modifier_ability` and typed flags `silence_modifier`,
-      `root_modifier`, `invisibility_modifier`, `armor_debuff_modifier`,
-      `motion_controller_modifier`. Same shape as SPEC-0044: one manta pass,
-      contract entry, zod edge, absent ≠ empty, `hasDerived` unextended.
-      **Urgency is the replay clock, not the roadmap:** a `.dem` dies in <57
-      days, so every week without this stream is matches that will never carry
-      it.
 - [ ] **[Phase A · step 2 of 3] The analytics view over the banked streams** —
       all ten players, damage by source and by type, the way the founder
       described the Dota Plus screen. Reads the bank, computes nothing new.
+      **Two things step 1 measured that this one must obey.** ① There is no
+      «by type» column available: `damage_type` and `damage_category` are bare
+      ints in Valve's own proto with no enum, so the label cannot be written
+      until a decode arrives from a source ADR-0015 accepts — until then the
+      breakdown is by `inflictor` (the ability or item), which IS a name.
+      ② Per-hero totals will NOT match the client's damage screen, and the
+      spec has to say so on the page rather than in a comment: Valve credits a
+      hero for their summons' damage, we bank the summon's own name, and the
+      measured gap is 12% on a summon-heavy team (SPEC-0045 probe report).
+      Resolving it is the ownership join, which is a computation and belongs
+      here or to step 3, deliberately not to the banked stream.
 - [ ] **[Phase A · step 3 of 3] The coaching detector Dota Plus cannot ship** —
       what STATE the player was in when the damage landed: under stun/silence/
       root for how long, BKB owned and unused, which ability opened the chain.
@@ -961,3 +972,30 @@ outgrows roughly fifteen entries, the oldest move to
 [`BACKLOG-ARCHIVE.md`](BACKLOG-ARCHIVE.md) — the queue is what is next, and a
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
+
+- [x] **[Phase A · step 1 of 3] Bank `DAMAGE` + `MODIFIER_*` — the wire only
+      (SPEC-0045), `943826b`.** Sixth and seventh streams out of the one manta
+      pass; 28,098 and 15,856 entries on the verification match, each exactly
+      the census count. Every field read off `--census-combatlog`, which
+      settled the one thing the spec could not assume: on a MODIFIER entry the
+      BEARER is `target_name` and the SOURCE is `attacker_name`, NOT the
+      mirror-image spelling the purchase/use pair uses — now a test, because a
+      resolver that guessed by analogy would swap caster and victim on every
+      disable with everything else still green. Two fields the inventory never
+      listed: `modifier_elapsed_duration` on all 5,277 REMOVE entries (a
+      disable's real length, off the wire) and `modifier_purged` plus its three
+      cause fields. Nothing is dropped and no hero id is fabricated — a side
+      that resolves to nobody keeps its unit NAME and has no id at all.
+      **Verified against Valve's own counters, 0 vendor calls:** Radiant tower
+      damage reproduces EXACTLY (634 vs 634), which is what says `value` is the
+      damage that landed; hero damage reads 101.9% / 88.0% and the gap is
+      summon ownership, a computation this step excludes by design; `m_fStuns`
+      is reproduced by neither the nominal nor the elapsed duration, in
+      opposite directions on the two teams — recorded with its numbers as a §C
+      question. **Cost measured rather than estimated:** the banked row goes
+      0.41 MB → 2.73 MB (`pg_column_size`), 6.7× and not the 2.5–3× estimated
+      when the «bank everything verbatim» decision was taken; Postgres
+      compresses these streams ~8-fold. Re-check before any wave that parses
+      thousands of matches. Coverage is forward only (`hasDerived` unextended).
+      No coaching-rate delta claimed: nothing under
+      `packages/core/src/analysis` changed and no detector reads either stream.
