@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 
 import { mapStratzMatch } from "@dotacoach/dota-client";
-import { summariseMatchDamage } from "@dotacoach/core";
+import { ownedUnitOwners, summariseMatchDamage } from "@dotacoach/core";
 
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { createPostgresReplayStore } from "../corpus/postgresReplayStore";
@@ -74,15 +74,19 @@ if (parsed?.damage === undefined) {
 const summary = summariseMatchDamage(
   parsed.damage,
   match.players.map((player) => player.heroId),
+  ownedUnitOwners(parsed, match.players),
 );
 
 const pad = (value: number, width: number): string =>
   String(value).padStart(width);
 
 console.log(`match ${matchId} — ${summary.events} damage entries\n`);
+// `TOTAL` leads because it is the number the Dota client shows; the two columns
+// behind it say whose hands did the work. Header and row are padded
+// independently, so they move together or the table lies.
 console.log(
-  `  ${"hero".padEnd(6)}${"→heroes".padStart(9)}${"←heroes".padStart(9)}` +
-    `${"→bldgs".padStart(9)}${"→other".padStart(9)}${"→illus".padStart(8)}${"self".padStart(8)}  top sources`,
+  `  ${"hero".padEnd(6)}${"TOTAL".padStart(9)}${"→heroes".padStart(9)}${"owned".padStart(8)}` +
+    `${"←heroes".padStart(9)}${"→bldgs".padStart(9)}${"→other".padStart(9)}${"→illus".padStart(8)}${"self".padStart(8)}  top sources`,
 );
 for (const hero of summary.heroes) {
   const sources = hero.bySource
@@ -90,16 +94,19 @@ for (const hero of summary.heroes) {
     .map((source) => `${source.inflictor} ${source.value}`)
     .join(", ");
   console.log(
-    `  ${pad(hero.heroId, 4)}  ${pad(hero.dealtToHeroes, 9)}${pad(hero.takenFromHeroes, 9)}` +
+    `  ${pad(hero.heroId, 4)}  ${pad(hero.total, 9)}${pad(hero.dealtToHeroes, 9)}${pad(hero.fromOwnedUnits, 8)}` +
+      `${pad(hero.takenFromHeroes, 9)}` +
       `${pad(hero.dealtToBuildings, 9)}${pad(hero.dealtToOther, 9)}${pad(hero.dealtToIllusions, 8)}${pad(hero.selfInflicted, 8)}  ${sources}`,
   );
 }
 
-// Printed always, including when empty, because its SIZE is the point: this is
-// the damage Valve credits to a hero and we credit to a unit, and it is why a
-// per-hero total here is not the one the Dota client shows.
+// Printed always, including when empty, because its SIZE is the point. Since
+// SPEC-0048 the summons whose owner the banked edge resolves are NOT here — they
+// are in their owner's `owned` column — so what remains is what belongs to
+// nobody, plus the summons that never last-hit anything and so never earned a
+// banked (name, owner) pair.
 console.log(
-  `\n  damage by units that belong to no hero (summons, creeps, towers):`,
+  `\n  damage by units that resolve to no owner (creeps, towers, unseen summons):`,
 );
 const shown = summary.unattributed.slice(0, 10);
 for (const row of shown) {

@@ -153,7 +153,10 @@ export interface UiStrings {
    */
   damageHeading: string;
   damageNoStream: string;
+  /** Own hands plus owned units — the number the Dota client shows. */
+  damageTotalToHeroes: string;
   damageDealtToHeroes: string;
+  damageFromOwnedUnits: string;
   damageTakenFromHeroes: string;
   damageToBuildings: string;
   damageToOther: string;
@@ -332,14 +335,16 @@ const en: UiStrings = {
   regionFreezeFrames: "Freeze-frames",
   damageHeading: "Damage: all ten players",
   damageNoStream: "No damage stream was banked for this match. Our parser started recording it on 2026-08-11 and never fills it in backwards, so older matches carry none — this is «nobody looked», not «nobody dealt damage».",
-  damageDealtToHeroes: "To heroes",
+  damageTotalToHeroes: "To heroes, total",
+  damageDealtToHeroes: "By their own hands",
+  damageFromOwnedUnits: "By their summons",
   damageTakenFromHeroes: "From heroes",
   damageToBuildings: "To buildings",
   damageToOther: "To creeps and everything else",
   damageSelfInflicted: "To themselves",
   damageToIllusions: "To illusions",
-  damageUnattributedHeading: "Damage by units that belong to no hero",
-  damageUnattributedNote: "Summons, lane creeps and towers. Dota credits a hero for their summons; we name the unit, so a hero row here can sit below the number the game client shows — measured at 2,797 on one hero of one match.",
+  damageUnattributedHeading: "Damage by units that resolve to no owner",
+  damageUnattributedNote: "Lane creeps and towers, which belong to nobody — plus any summon whose owner we could not establish. A summon reaches its owner only if it last-hit something or killed a hero during the match; one that merely dealt damage stays here rather than being credited to a guess.",
   damageSourcesLabel: "Biggest sources",
   damagePlainAttack: "Plain attack",
   freezeFramesHeading: "Freeze-frames: your laning deaths",
@@ -501,14 +506,16 @@ const uk: UiStrings = {
   regionFreezeFrames: "Стоп-кадри",
   damageHeading: "Урон: усі десятеро",
   damageNoStream: "Для цього матчу потік урону не забанковано. Парсер почав його писати 11.08.2026 і назад не заповнює, тож старіші матчі його не несуть — це «ніхто не дивився», а не «ніхто не завдав урону».",
-  damageDealtToHeroes: "По героях",
+  damageTotalToHeroes: "По героях, разом",
+  damageDealtToHeroes: "Власноруч",
+  damageFromOwnedUnits: "Від його юнітів",
   damageTakenFromHeroes: "Від героїв",
   damageToBuildings: "По будівлях",
   damageToOther: "По кріпах та іншому",
   damageSelfInflicted: "По собі",
   damageToIllusions: "По ілюзіях",
-  damageUnattributedHeading: "Урон від юнітів, які не належать жодному героєві",
-  damageUnattributedNote: "Саммони, кріпи лінії та вежі. Dota зараховує героєві урон його саммонів; ми називаємо юніта, тож рядок героя тут може бути нижчим за число в клієнті — виміряно 2 797 на одному героєві одного матчу.",
+  damageUnattributedHeading: "Урон від юнітів, у яких не встановлено власника",
+  damageUnattributedNote: "Кріпи лінії та вежі, які не належать нікому, — і ті саммони, власника яких ми не змогли встановити. Саммон доходить до власника лише тоді, коли за матч щось добив або вбив героя; той, що просто завдавав урону, лишається тут, а не зараховується навмання.",
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
   freezeFramesHeading: "Стоп-кадри: твої смерті на лінії",

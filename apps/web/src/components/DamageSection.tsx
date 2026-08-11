@@ -15,10 +15,12 @@ import { useUiStrings } from "../i18n";
  * accounting itself. What this adds is a person's ability to check our numbers
  * against their memory of the game.
  *
- * Two things it must say out loud rather than imply, both measured:
- * absence of the stream is «nobody looked» and not a zero, and a hero's total
- * is not the client's, because the client credits a hero for their summons
- * while we name the summon.
+ * Two things it must say out loud rather than imply, both measured: absence of
+ * the stream is «nobody looked» and not a zero, and the leading number is the
+ * CLIENT's — own hands plus owned units, because that is Valve's own
+ * attribution rule (SPEC-0048). What the page still cannot claim is that every
+ * summon found its owner: the ones that did not are named, by unit, in the
+ * block at the bottom.
  */
 
 /**
@@ -45,6 +47,16 @@ function HeroRow({ hero }: { hero: DamageHero }) {
     <li className="border-t border-slate-800 py-3">
       <p className="font-medium text-slate-100">{hero.heroName}</p>
       <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-slate-300 sm:grid-cols-5">
+        {/* `total` leads, because it is the number this player saw on their own
+            end-of-match screen. `dealtToHeroes` stays beside it rather than
+            behind the breakdown: which half a player moved is the fact worth
+            keeping, and a support whose wards did the work should see that. */}
+        <div>
+          <dt className="text-slate-400">{t.damageTotalToHeroes}</dt>
+          <dd className="font-medium text-slate-100">
+            {hero.total.toLocaleString()}
+          </dd>
+        </div>
         <div>
           <dt className="text-slate-400">{t.damageDealtToHeroes}</dt>
           <dd>{hero.dealtToHeroes.toLocaleString()}</dd>
@@ -61,11 +73,17 @@ function HeroRow({ hero }: { hero: DamageHero }) {
           <dt className="text-slate-400">{t.damageToOther}</dt>
           <dd>{hero.dealtToOther.toLocaleString()}</dd>
         </div>
-        {/* Both rendered only when they happened: a column of zeros on eight of
-            ten heroes is noise around the one number worth seeing. They exist
-            as their own fields because both are excluded from `dealtToHeroes` —
-            which is what makes that column equal Valve's own counter — so
-            dropping them from the screen would hide damage the player spent. */}
+        {/* All three rendered only when they happened: a column of zeros on
+            eight of ten heroes is noise around the one number worth seeing.
+            They exist as their own fields because each is excluded from
+            `dealtToHeroes` — which is what makes that column the player's own
+            hands — so dropping them would hide damage the player spent. */}
+        {hero.fromOwnedUnits > 0 && (
+          <div>
+            <dt className="text-slate-400">{t.damageFromOwnedUnits}</dt>
+            <dd>{hero.fromOwnedUnits.toLocaleString()}</dd>
+          </div>
+        )}
         {hero.selfInflicted > 0 && (
           <div>
             <dt className="text-slate-400">{t.damageSelfInflicted}</dt>

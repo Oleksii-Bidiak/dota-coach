@@ -1,11 +1,10 @@
 # Spec: The ownership join — the damage view agrees with the Dota client
 
-- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»).
-  **§A gate answered NO on 2026-08-11 — implementation STOPPED at the gate, per
-  §A's own instruction; the probe report below is the deliverable and the
-  decision is in the Founder queue.** The key §A named does not exist; a
-  different key, already banked and already audited, reaches the gate's number
-  exactly — which is a founder call, not a session's.
+- **Status:** **implemented (2026-08-11)** — by a key this spec did not name.
+  §A's gate answered NO and the session stopped there, as instructed; the
+  founder was shown the two probe reports below, asked for the coverage price
+  first, and on that measurement amended §A in place. Walkthrough queued in
+  `docs/BACKLOG.md`.
 - **Owner:** founder
 - **Related:** SPEC-0045 (probe report carries the referee table), SPEC-0046
   (the view; §C2 verdict rejected the explanation-block design), founder
@@ -118,18 +117,30 @@ shipped. The corresponding `Data & dependencies` entry goes with it.]_
       rows of «unchanged» would dress a refusal as a result. The diagnosis table
       that replaces it says the same thing honestly: the sum is exact, the key
       is missing.]_
-- [ ] After the join, Shadow Shaman's `total` equals Valve's 6,640 EXACTLY;
+- [x] After the join, Shadow Shaman's `total` equals Valve's 6,640 EXACTLY;
       the seven already-exact heroes are unchanged; Jakiro (+794) and
       Spectre (−119) are unchanged and stay named in the probe report.
-- [ ] A unit owned by nobody stays in `unattributed` — fixture test.
-- [ ] A hero with no owned units renders no breakdown row — accessible-query
-      test.
-- [ ] The backlog gains the Jakiro/Spectre residual investigation line in the
-      same commit.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green;
-      `pnpm report:candidates` delta stated — expected ZERO (the view feeds
-      no insight; SPEC-0046's rule that a dashboard may not move the floor
-      carries over).
+      _[verified by hand, `pnpm damage:summary -- --match 8916184791`:
+      27 reads `6640 = 3843 + 2797`, and 99/9/26/41/14/2/106 are unmoved.
+      **7 of 10 exact became 8 of 10.** Jakiro 10,744 and Spectre 15,772 are
+      unchanged — and the second probe report re-reads the first of those as
+      two Valve counters disagreeing rather than as our residual.]_
+- [x] A unit owned by nobody stays in `unattributed` — fixture test.
+      _[three of them: no owner in the table, an owner on the OTHER team
+      (`npc_dota_neutral_alpha_wolf`), and a route-level test that the ownership
+      pair actually reaches the wire — the failure a unit test cannot see.]_
+- [x] A hero with no owned units renders no breakdown row — accessible-query
+      test (`getAllByText(/Від його юнітів/)` has length 1 on a two-hero
+      fixture, the count form the illusion row already uses).
+- [x] The backlog gains the Jakiro/Spectre residual investigation line in the
+      same commit. _[it already existed; it is now narrowed to Spectre alone,
+      with Jakiro's half closed and its evidence recorded. A second line was
+      added for the `dealtToBuildings` claim this work refuted.]_
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green (1,569 tests);
+      `pnpm report:candidates` delta stated — **ZERO, as predicted**:
+      coaching-rate 389/1621 (24.0%) and mechanism 222/1621 (13.7%), both
+      unmoved. Nothing here feeds an insight, so nothing here may move the
+      floor.
 
 ## Fair-play check
 
@@ -138,9 +149,13 @@ anyone this attribution after the match.
 
 ## Data & dependencies
 
-`contract.json` `streams.ownedUnit` (exists); `readDerivedPlayback.ts`
-(surface only); `damageSummary.ts`; `damageService.ts`; `DamageSection.tsx`;
-`scripts/damageSummary.ts`. No migration, no vendor calls.
+~~`contract.json` `streams.ownedUnit`; `readDerivedPlayback.ts` (surface
+only)~~ — void with §B's first bullet. What shipped: `creepDeaths` +
+`heroDeaths` (already surfaced by `readParsedReplay`), the new
+`analysis/ownedUnits.ts`, `damageSummary.ts`, `damageService.ts`,
+`DamageSection.tsx`, `apps/web/src/api.ts`, `i18n.tsx`,
+`scripts/damageSummary.ts`, and `scripts/ownershipJoinProbe.ts`
+(`pnpm probe:ownership-join`). No migration, no parser change, no vendor calls.
 
 ## Non-goals / future
 
@@ -245,7 +260,7 @@ Founder decision at the gate: «спочатку виміряти покритт
 0 vendor calls, two referees added — Valve's per-hero `m_flTowerDamage` off the
 on-disk replay, and STRATZ's `heroDamage`, which the match cache already holds.
 
-### Coverage — the edge reaches 6.0% of the damage and ~all of the summons
+### Coverage — the edge reaches 5.6% of the damage and ~all of the summons
 
 | population                           |             value |
 | ------------------------------------ | ----------------: |

@@ -60,16 +60,16 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #     | Session                                               | Spec      | Depends on                     |
-| ----- | ----------------------------------------------------- | --------- | ------------------------------ |
-| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b` | SPEC-0047 | —                              |
-| 2     | ownership join — damage view = client                 | SPEC-0048 | **§A gate NO — Founder queue** |
-| 3     | disable-duration probe + BKB re-run                   | SPEC-0049 | SPEC-0047                      |
-| 4     | `m_iRankTier` extraction + agreement (gate 2)         | SPEC-0050 | —                              |
-| 5     | IMP leaves the per-match path (gate 5)                | SPEC-0051 | —                              |
-| 6     | coverage wave + gate-1 reach (founder runs CLIs)      | SPEC-0052 | founder approves N             |
-| 7     | item matchup coaching source                          | SPEC-0053 | SPEC-0047 + SPEC-0052          |
-| 8     | uncalibrated player report                            | SPEC-0054 | —                              |
+| #     | Session                                               | Spec      | Depends on            |
+| ----- | ----------------------------------------------------- | --------- | --------------------- |
+| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b` | SPEC-0047 | —                     |
+| ~~2~~ | ~~ownership join — damage view = client~~ **DONE**    | SPEC-0048 | —                     |
+| 3     | disable-duration probe + BKB re-run                   | SPEC-0049 | SPEC-0047             |
+| 4     | `m_iRankTier` extraction + agreement (gate 2)         | SPEC-0050 | —                     |
+| 5     | IMP leaves the per-match path (gate 5)                | SPEC-0051 | —                     |
+| 6     | coverage wave + gate-1 reach (founder runs CLIs)      | SPEC-0052 | founder approves N    |
+| 7     | item matchup coaching source                          | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| 8     | uncalibrated player report                            | SPEC-0054 | —                     |
 
 The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eight, only SPEC-0053 touches them) and one
@@ -93,6 +93,18 @@ migration-bearing item per wave (none of the eight carries a migration).
       `targetIsBuilding` — barracks and the ancient included — while
       `m_flTowerDamage` counts towers. Cheap to settle if a replay is on disk;
       the claim in SPEC-0046 §A should be narrowed either way.
+- [ ] **[filler] The suite is FLAKY under `pnpm test`, and it is a timeout, not
+      a bug.** Observed 2026-08-11 across six consecutive full runs of one
+      unchanged tree: four green, and in the others `SteamIdForm.test.tsx`
+      and/or `ingest.test.ts` failed with «Test timed out in 5000ms» — a
+      DIFFERENT file each time, each passing immediately when its package runs
+      alone (api: 484/484). No `testTimeout` is configured in any
+      `vitest.config.ts`, so vitest's 5 s default governs tests whose real
+      runtime is 3–12 s, and turbo running six packages in parallel is enough
+      to tip them. The cost is real: a red suite that means nothing teaches a
+      session to ignore the gate, which is the one habit that must not form.
+      Cheapest honest fix is a per-package `testTimeout` sized from measured
+      runtimes — not a retry, which would hide a genuine hang.
 - [ ] **[filler] VENDOR-INVENTORY Part 5 — 21 registered coincidences.**
       Each row names its own verification; each opens on evidence, never on
       the name fitting. The high-value ones already spoken for: rows 15–18 →
@@ -163,7 +175,8 @@ _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
 
-- [ ] **[BLOCKING SPEC-0048] The §A gate answered NO — which key ships?**
+- [x] **[ANSWERED IN-CHAT 2026-08-11 — «правимо §A на місці й робимо»; SHIPPED
+      the same session] The §A gate answered NO — which key ships?**
       Measured 2026-08-11, `pnpm probe:ownership-join`, 0 vendor calls, report
       appended to the spec. The key §A named does not exist: `label` is EMPTY on
       all 23 census rows of the referee match, and `class` spells the unit
@@ -184,7 +197,7 @@ the GTM pass) is an entry below rather than a paragraph above._
       (bank a name-level table in the parser + `replay:reparse-local`) is now
       the more expensive of the two.
       **PRICED the same day, founder asked first («спочатку виміряти
-      покриття») — second probe report in the spec.** The edge covers 6.0% of
+      покриття») — second probe report in the spec.** The edge covers 5.6% of
       unattributed hero damage and the units it covers are the summon roster,
       the Witch Doctor death ward included — the one SPEC-0041's class join
       could not reach. Against STRATZ's own `heroDamage` over all 16 damage
@@ -382,8 +395,9 @@ the GTM pass) is an entry below rather than a paragraph above._
       `cooldowns`, `mana_costs`, `gold_costs`, `health_costs`** — the BKB
       cooldown the death-state probe had to sweep as 60/75/90 is a fact, not a
       guess, and re-running that probe against it is nearly free.
-- [ ] **[DEFECT, founder 2026-08-11] The damage view must AGREE with the Dota
-      client — the explanation block is not a substitute.** His verdict on
+- [x] **[DEFECT, founder 2026-08-11 — CLOSED the same day by SPEC-0048] The
+      damage view must AGREE with the Dota client — the explanation block is not
+      a substitute.** His verdict on
       SPEC-0046 §C2: «розбіжність із клієнтом усе одно з'їсть довіру до всієї
       сторінки», plus he could not tell from the page why the block was there
       at all — and a block that needs explaining does not explain. So the fix
@@ -393,6 +407,12 @@ the GTM pass) is an entry below rather than a paragraph above._
       — Shadow Shaman is the one hero it moves (−2,797), so success is «7 of 10
       exact becomes 8, and the remaining two are Jakiro +794 / Spectre −119».
       Until it lands, the section is honest but not trusted, which is worse.
+      **Landed: 7 of 10 became 8 of 10, Shadow Shaman reads Valve's 6,640
+      exactly — but NOT through the join this line predicted.** The parser's
+      creep-death join is keyed on the entity CLASS, and the class never
+      reaches the combat-log name; what worked was the pair that join already
+      BANKS. Jakiro's +794 also turned out not to be ours (SPEC-0048 probe
+      reports).
 - [ ] **[from A1, founder 2026-08-11] Possession cannot be inferred from uses
       for a passive item.** The SPEC-0044 claim survives in its own direction
       (a use proves possession) and its CONVERSE is false — «zero uses ⇒ did
@@ -1253,6 +1273,50 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[Opus queue row 2] The ownership join — the damage view agrees with
+      the Dota client** — SPEC-0048, `bacc671` (probe + gate) → `ed11a26`
+      (the edge priced) → `ecafbe2` (§A amended) → this commit. **Shadow
+      Shaman now reads Valve's 6,640 exactly and 7 of 10 exact became 8 of
+      10**, verified by hand with `pnpm damage:summary -- --match 8916184791`.
+      `pnpm report:candidates` delta **ZERO** as predicted — coaching-rate
+      389/1621 (24.0%), mechanism 222/1621 (13.7%) — because a dashboard may
+      not move the floor. 0 vendor calls throughout, no parser change, no
+      re-parse, no migration.
+      **The spec's own §A gate answered NO, and that is the finding.** Every
+      rule over the `ownedUnits` census — `label`/`class` × exact/contains —
+      is silent on all 74 units of the referee match: `label` is EMPTY on all
+      23 census rows, and Valve spells the unit `ShadowShaman_SerpentWard` on
+      the entity but `npc_dota_shadow_shaman_ward_1` in the combat log. The
+      session STOPPED there, as §A instructs, and the probe reports are what
+      it produced.
+      **What shipped instead was already in the bank**: `creepDeaths`
+      carries `attackerUnit` beside `attackerHeroId`, a (name → owner) pair
+      Valve's own last-hit counter resolved — 4,710 pairs corpus-wide with
+      **zero** disagreements against every naming rule. Keyed by (name,
+      TEAM), a contested key resolving to silence; tightening it that far
+      cost 8 unit keys and 4,014 damage (6.0% → 5.6% coverage) and zero hero
+      rows, because dominated neutrals carry identical names on both sides of
+      one match. Against STRATZ's own `heroDamage` over all 16 matches with a
+      damage stream, hero rows landing on the vendor's number went **119/160
+      (74.4%) → 131/160 (81.9%)**, none lost.
+      **Two founder decisions, both taken in-chat mid-session and recorded in
+      the spec**: «все власнику; споруди — за референсом» (an owned unit's
+      non-hero damage follows it home, and the building half is Valve's answer
+      — Shadow Shaman is −9,383 without his wards and +1,226 with them), and
+      «правимо §A на місці й робимо» after the coverage price was measured
+      rather than argued.
+      **Three claims this work refuted, each corrected where it stood rather
+      than quietly dropped**: Jakiro's +794 is NOT ours (the replay says
+      9,950, STRATZ says 10,744, ours is 10,744 — two Valve counters
+      disagreeing), so the residuals line is now Spectre alone;
+      `dealtToBuildings` never was per-hero exact (SPEC-0046 §A quoted a TEAM
+      total — per hero it is 6 of 10, its own new backlog line); and the
+      SPEC-0046 §A definition of `unattributed` now means «no owner
+      established». ADR-0019's «7 of 10» evidence carries an append-only
+      addendum. **The known hole is stated, not discovered later:** a unit
+      reaches the ownership edge only by last-hitting something or killing a
+      hero, so a summon that only ever damaged heroes stays unattributed, and
+      4 of the 16 matches gain nothing.
 - [x] **[Opus queue row 1 · BETA BLOCKER] Display names + datafeed facts
       (SPEC-0047), `74a827d`…`a54f41b`.** The damage view says «Blade Dance»,
       not `juggernaut_blade_dance`. **coaching-rate delta: ZERO, as predicted**

@@ -110,8 +110,7 @@ function makeApp(seed: { cachedMatch?: boolean; derived?: unknown } = {}) {
   });
   const ready = (async () => {
     if (seed.cachedMatch === true) await cache.putMatch(MATCH_ID, rawMatch());
-    if (seed.derived !== undefined)
-      replays.rows.set(MATCH_ID, seed.derived);
+    if (seed.derived !== undefined) replays.rows.set(MATCH_ID, seed.derived);
   })();
   return { app, ready };
 }
@@ -183,11 +182,59 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
     expect((await getDamage(app)).json().coverage).toBe("no-match");
   });
 
-  it("reports damage by units that belong to no hero, under their own names", async () => {
-    // The honesty line reaching the wire: a serpent ward's damage is Valve's
-    // «hero damage» for Shadow Shaman and is ours for nobody, and hiding it
-    // would leave a reader disbelieving the hero totals instead of reading
-    // them.
+  it("credits a summon to its owner over the banked ownership edge", async () => {
+    // The join reaching the WIRE, which is the only thing a unit test cannot
+    // prove: the same stored row carries the (name → owner) pair in
+    // `creepDeaths`, and the route has to read both streams and put `total` on
+    // the response. A previous feature shipped with `deps.replays` undefined on
+    // exactly this path and every unit test stayed green.
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        creepDeaths: [
+          {
+            timeSeconds: 300,
+            clockSeconds: 300,
+            target: "npc_dota_creep_badguys_melee",
+            attackerHeroId: 8,
+            attackerIsIllusion: false,
+            isDeny: false,
+            value: 40,
+            lastHits: 12,
+            eventLocation: 0,
+            neutralCampType: 0,
+            attackerUnit: "npc_dota_shadow_shaman_ward_1",
+          },
+        ],
+        damage: [
+          damageEvent({ value: 120 }),
+          damageEvent({
+            attackerUnit: "npc_dota_shadow_shaman_ward_1",
+            attackerHeroId: undefined,
+            value: 77,
+          }),
+        ],
+      },
+    });
+    await ready;
+
+    const body = (await getDamage(app)).json();
+
+    expect(body.heroes[0]).toMatchObject({
+      heroId: 8,
+      dealtToHeroes: 120,
+      fromOwnedUnits: 77,
+      total: 197,
+    });
+    expect(body.unattributed).toEqual([]);
+  });
+
+  it("reports damage by units that resolve to no owner, under their own names", async () => {
+    // The honesty line reaching the wire. This row banks no ownership pair for
+    // the ward, so it must stay here rather than be credited to the nearest
+    // hero — «we could not establish an owner» is a different statement from
+    // «it belongs to nobody», and both beat a guess.
     const { app, ready } = makeApp({
       cachedMatch: true,
       derived: {

@@ -34,6 +34,14 @@ What the 2026-08-11 census changed, and why the question is live at all:
   **our numbers equal Valve's own per-player counters exactly on 7 of 10 heroes
   and on tower damage to the unit**. The parser is not an approximation of the
   vendor; where both exist they agree.
+  _[addendum 2026-08-11, SPEC-0048: the hero count is now **8 of 10** — the
+  ownership join closed Shadow Shaman. Two halves of this sentence moved in
+  opposite directions and both are recorded rather than averaged: Jakiro's
+  residual turned out to be Valve's own two counters disagreeing (the replay
+  says 9,950, STRATZ says 10,744, ours is 10,744), which STRENGTHENS the claim;
+  while «tower damage to the unit» is a TEAM total and holds per hero on only
+  6 of 10, which weakens a claim this ADR never actually made but a reader
+  could take from it.]_
 
 Against that, one fact discovered the same week cuts the other way and is the
 reason this ADR gates rather than switches: **our reach to replays is partial
@@ -167,6 +175,10 @@ the paragraph gave the window.]_
 - **Positive.** The parser's credibility now rests on a measurement rather than
   on preference — seven exact hero matches against Valve's own counters is a
   stronger argument for single-sourcing than any amount of architecture talk.
+  _[addendum 2026-08-11: eight, since SPEC-0048. And the argument got a second
+  leg the original did not have — over 16 matches against STRATZ's own
+  `heroDamage`, hero rows that reproduce the vendor exactly went 119/160 to
+  131/160.]_
 - **Negative.** Nothing gets simpler today. Two collectors keep running and the
   weekly operator burden is unchanged.
 - **Negative / honest.** Gate 4 means «single source of truth» will remain

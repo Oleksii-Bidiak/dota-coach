@@ -18,7 +18,9 @@ function hero(over: Partial<api.DamageHero> = {}): api.DamageHero {
   return {
     heroId: 8,
     heroName: "Juggernaut",
+    total: 13963,
     dealtToHeroes: 13963,
+    fromOwnedUnits: 0,
     selfInflicted: 0,
     takenFromHeroes: 16387,
     dealtToBuildings: 0,
@@ -77,15 +79,15 @@ describe("DamageSection", () => {
     expect(within(section).queryByText("Juggernaut")).not.toBeInTheDocument();
   });
 
-  it("shows the units that belong to no hero, with the reason", async () => {
-    // The summon gap, on the page rather than in a comment: without it a reader
-    // compares a hero row to the Dota client, finds it lower, and stops
-    // trusting the whole screen.
+  it("shows the units that resolve to no owner, with the reason", async () => {
+    // The honesty block, on the page rather than in a comment. Since SPEC-0048
+    // it no longer explains a gap against the client — it says which units we
+    // could NOT credit, which is a different and smaller claim.
     vi.mocked(api.fetchMatchDamage).mockResolvedValue({
       coverage: "ok",
       heroes: [hero()],
       unattributed: [
-        { unit: "npc_dota_shadow_shaman_ward_2", value: 18018, events: 640 },
+        { unit: "npc_dota_creep_badguys_melee", value: 18018, events: 640 },
       ],
       events: 28098,
     });
@@ -94,13 +96,13 @@ describe("DamageSection", () => {
 
     const section = await screen.findByRole("region", { name: /Урон/ });
     expect(
-      within(section).getByText(/не належать жодному героєві/),
+      within(section).getByText(/не встановлено власника/),
     ).toBeInTheDocument();
     expect(
-      within(section).getByText(/shadow shaman ward 2/),
+      within(section).getByText(/creep badguys melee/),
     ).toBeInTheDocument();
     expect(
-      within(section).getByText(/зараховує героєві урон його саммонів/),
+      within(section).getByText(/лише тоді, коли за матч щось добив/),
     ).toBeInTheDocument();
   });
 
@@ -146,6 +148,37 @@ describe("DamageSection", () => {
     const section = await screen.findByRole("region", { name: /Урон/ });
     expect(within(section).getAllByText(/По ілюзіях/)).toHaveLength(1);
     expect(within(section).getByText(/2\D007/)).toBeInTheDocument();
+  });
+
+  it("shows the summon breakdown only for a hero who owns units", async () => {
+    // The whole of SPEC-0048 on the screen: the shaman's client says 6,640, and
+    // the two rows underneath say which half his own hands did. A hero who owns
+    // nothing renders no breakdown line at all — the same rule the illusion and
+    // self-damage rows follow.
+    vi.mocked(api.fetchMatchDamage).mockResolvedValue({
+      coverage: "ok",
+      heroes: [
+        hero({
+          heroId: 27,
+          heroName: "Shadow Shaman",
+          total: 6640,
+          dealtToHeroes: 3843,
+          fromOwnedUnits: 2797,
+        }),
+        hero(),
+      ],
+      unattributed: [],
+      events: 28098,
+    });
+
+    render();
+
+    const section = await screen.findByRole("region", { name: /Урон/ });
+    expect(within(section).getAllByText(/Від його юнітів/)).toHaveLength(1);
+    expect(within(section).getByText(/2\D797/)).toBeInTheDocument();
+    // And the client's number leads, for both heroes.
+    expect(within(section).getByText(/6\D640/)).toBeInTheDocument();
+    expect(within(section).getAllByText(/По героях, разом/)).toHaveLength(2);
   });
 
   it("names the damage source instead of showing Valve's key", async () => {

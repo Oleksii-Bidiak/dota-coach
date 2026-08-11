@@ -1,4 +1,5 @@
 import type { DerivedDamageEvent } from "../domain/replayDerived";
+import { ownedUnitKey, type UnitOwnership } from "./ownedUnits";
 
 /**
  * Who dealt what to whom, from the banked `DAMAGE` stream (SPEC-0046 §A).
@@ -12,21 +13,26 @@ import type { DerivedDamageEvent } from "../domain/replayDerived";
  * grouping to be right before a detector phrases «which ability opened the
  * chain».
  *
- * **`dealtToHeroes` reproduces Valve's own `m_flHeroDamage` exactly on 7 of the
- * 10 heroes of the measured match** (SPEC-0045 probe report, per-hero pass),
- * once two exclusions the wire supports are applied: illusion targets, and
- * SELF-damage. The second is the load-bearing one — Pudge's Rot damages Pudge,
- * and counting it read as 120% of the client's number.
+ * **`total` is the number that matches the Dota client**, because it applies
+ * Valve's own attribution rule: a hero is credited for what their summons do
+ * (SPEC-0048). It is `dealtToHeroes` — their own hands — plus `fromOwnedUnits`,
+ * and the two stay separate underneath because which of them a player improved
+ * is a different fact about their game.
  *
- * The three that still differ are named rather than smoothed: Shadow Shaman at
- * −42% (Valve credits him for his serpent wards, which this stream files under
- * the ward's own name in `unattributed`), Jakiro +794, Spectre −119. The last
- * two are unexplained and stay that way until somebody measures them.
+ * Two exclusions the wire supports make `dealtToHeroes` Valve's: illusion
+ * targets, and SELF-damage. The second is the load-bearing one — Pudge's Rot
+ * damages Pudge, and counting it read as 120% of the client's number.
+ *
+ * What remains unexplained is named rather than smoothed: **Spectre −119**,
+ * where both of Valve's own counters agree against us. Jakiro's +794 was on
+ * this list and is not a defect of ours: the replay's `m_flHeroDamage` says
+ * 9,950 while STRATZ says 10,744, which is our number exactly (SPEC-0048 probe
+ * report) — two of Valve's counters disagreeing.
  *
  * The one thing this must never do is flatter the data, which is why
- * `unattributed` exists at all: a view that folded summon damage into the
- * nearest hero would be inventing attribution, and one that dropped it would
- * let a reader believe the totals are the client's.
+ * `unattributed` still exists: it holds the units that resolve to NO owner —
+ * lane creeps, towers, and the summons the ownership edge cannot see — and a
+ * view that folded those into the nearest hero would be inventing attribution.
  */
 
 /** Damage a hero dealt and took, split the few ways the wire supports. */
@@ -43,18 +49,46 @@ export interface HeroDamageSummary {
    */
   dealtToHeroes: number;
   /**
+   * To heroes, by the units this hero OWNS — serpent wards, skeletons, a
+   * dominated creep. Valve credits these to the owner and so do we; keeping it
+   * as its own field is what lets the view show whose hands did the work.
+   *
+   * Zero is a claim about the game only when the ownership table could see the
+   * unit: it is built from units that last-hit something or killed a hero, so
+   * a summon that only ever damaged heroes leaves this at 0 (SPEC-0048).
+   */
+  fromOwnedUnits: number;
+  /**
+   * `dealtToHeroes + fromOwnedUnits` — **the number the Dota client shows**,
+   * and the one the view leads with.
+   */
+  total: number;
+  /**
    * Damage a hero did to THEMSELVES — Rot, Armlet, Blade Mail's own recoil.
    * Real, and separated rather than dropped: it is the single largest reason a
    * naive total disagrees with the client's screen.
    */
   selfInflicted: number;
   /**
-   * The exact mirror: damage taken from units that resolve to a hero. Damage
-   * from a summon is NOT here — it is in `unattributed`, under the summon's own
-   * name, which is the same honesty the dealt side observes.
+   * The exact mirror of `dealtToHeroes`: damage taken from units that resolve
+   * to a hero DIRECTLY.
+   *
+   * It deliberately does not mirror `total`. Damage a summon dealt to this hero
+   * is credited to that summon's owner on the dealt side and is absent here —
+   * SPEC-0048 changed one side of the page and says so rather than widening
+   * both on an assumption nobody measured.
    */
   takenFromHeroes: number;
-  /** The line that reproduced Valve's own counter exactly. */
+  /**
+   * To buildings, owned units included (`m_flTowerDamage` credits an owner for
+   * their summon: Shadow Shaman reads −9,383 without his wards and +1,226 with
+   * them, SPEC-0048).
+   *
+   * **Not per-hero exact against Valve, and the claim that it was is retired
+   * here**: the 634 = 634 that SPEC-0046 §A quoted is a TEAM total. Per hero it
+   * is 6 of 10, and the misses overshoot — we count every building while
+   * `m_flTowerDamage` counts towers. Backlog line, not this field's bug.
+   */
   dealtToBuildings: number;
   /** Creeps, wards, neutrals — everything that is neither hero nor building. */
   dealtToOther: number;
@@ -85,9 +119,9 @@ export interface DamageSource {
   events: number;
 }
 
-/** Damage dealt by units that belong to no hero of this match. */
+/** Damage dealt by units that resolve to NO owner. */
 export interface UnattributedDamage {
-  /** The unit's own name, e.g. `npc_dota_shadow_shaman_ward_1`. */
+  /** The unit's own name, e.g. `npc_dota_creep_goodguys_melee`. */
   unit: string;
   value: number;
   events: number;
@@ -96,10 +130,11 @@ export interface UnattributedDamage {
 export interface MatchDamageSummary {
   heroes: readonly HeroDamageSummary[];
   /**
-   * **The honesty line, not a footnote.** Summons live here, and so do lane
-   * creeps and towers. It is why a hero's total here is not the number the Dota
-   * client shows, and a view that hides it teaches a reader to distrust the
-   * page instead of to read it.
+   * **The honesty line, not a footnote.** Lane creeps and towers live here,
+   * because they belong to nobody — and so do the summons the ownership table
+   * could not see, which is why it shrank rather than emptied when the join
+   * landed. A view that hides it teaches a reader to distrust the page instead
+   * of to read it.
    */
   unattributed: readonly UnattributedDamage[];
   /** Entries the stream carried, so a reader can see the summary is complete. */
@@ -122,10 +157,15 @@ export const MAX_SOURCES_PER_HERO = 8;
  * @param damage every entry of the match, as SPEC-0045 banked it — unfiltered.
  * @param heroIds the match roster. A hero with no damage still gets a row, so
  * the view can show ten players rather than "the ones who did something".
+ * @param ownership who owns each non-hero unit, from `ownedUnitOwners`. Passed
+ * in rather than derived here so the route, the operator CLI and the harness
+ * cannot disagree about it — and REQUIRED rather than optional, because an
+ * input a caller may forget is an input a caller will forget, silently.
  */
 export function summariseMatchDamage(
   damage: readonly DerivedDamageEvent[],
   heroIds: readonly number[],
+  ownership: UnitOwnership,
 ): MatchDamageSummary {
   const heroes = new Map<number, MutableHero>();
   for (const heroId of heroIds) heroes.set(heroId, emptyHero(heroId));
@@ -133,14 +173,27 @@ export function summariseMatchDamage(
 
   for (const event of damage) {
     if (event.attackerHeroId === undefined) {
-      const row = unattributed.get(event.attackerUnit) ?? {
-        unit: event.attackerUnit,
-        value: 0,
-        events: 0,
-      };
-      row.value += event.value;
-      row.events += 1;
-      unattributed.set(event.attackerUnit, row);
+      const owner = ownership.get(
+        ownedUnitKey(event.attackerUnit, event.attackerTeam),
+      );
+      if (owner !== undefined) {
+        // Everything this unit did follows it to its owner, split by what it
+        // landed on — the ward is the shaman's spell (founder, 2026-08-11), and
+        // dropping the two thirds of it that hit creeps and towers would be the
+        // silent loss this stream exists against.
+        const hero = heroes.get(owner) ?? emptyHero(owner);
+        heroes.set(owner, hero);
+        addDealt(hero, event, true);
+      } else {
+        const row = unattributed.get(event.attackerUnit) ?? {
+          unit: event.attackerUnit,
+          value: 0,
+          events: 0,
+        };
+        row.value += event.value;
+        row.events += 1;
+        unattributed.set(event.attackerUnit, row);
+      }
     } else {
       // A hero the roster does not list is possible in principle (a mid-match
       // swap the cache missed) and is recorded rather than dropped: losing
@@ -174,7 +227,7 @@ export function summariseMatchDamage(
   };
 }
 
-interface MutableHero extends Omit<HeroDamageSummary, "bySource"> {
+interface MutableHero extends Omit<HeroDamageSummary, "bySource" | "total"> {
   sources: Map<string, DamageSource>;
 }
 
@@ -182,6 +235,7 @@ function emptyHero(heroId: number): MutableHero {
   return {
     heroId,
     dealtToHeroes: 0,
+    fromOwnedUnits: 0,
     selfInflicted: 0,
     takenFromHeroes: 0,
     dealtToBuildings: 0,
@@ -191,7 +245,20 @@ function emptyHero(heroId: number): MutableHero {
   };
 }
 
-function addDealt(hero: MutableHero, event: DerivedDamageEvent): void {
+/**
+ * One ladder for both hands, so the two can never drift apart.
+ *
+ * @param byOwnedUnit the event was dealt by a unit this hero owns rather than
+ * by the hero. It changes exactly two things: hero damage lands in
+ * `fromOwnedUnits`, and the unit's attacks do not enter `bySource` — that list
+ * answers «which of your abilities did this», and a summon's auto-attack
+ * displacing a player's own spell would make it answer a different question.
+ */
+function addDealt(
+  hero: MutableHero,
+  event: DerivedDamageEvent,
+  byOwnedUnit = false,
+): void {
   if (event.targetIsBuilding === true) {
     hero.dealtToBuildings += event.value;
   } else if (
@@ -202,10 +269,12 @@ function addDealt(hero: MutableHero, event: DerivedDamageEvent): void {
   } else if (event.targetHeroId !== undefined && event.targetIsSelf === true) {
     hero.selfInflicted += event.value;
   } else if (event.targetHeroId !== undefined) {
-    hero.dealtToHeroes += event.value;
+    if (byOwnedUnit) hero.fromOwnedUnits += event.value;
+    else hero.dealtToHeroes += event.value;
   } else {
     hero.dealtToOther += event.value;
   }
+  if (byOwnedUnit) return;
   // Absent `inflictor` IS the plain attack — 9,490 of 28,098 entries on the
   // measured match — so it gets a named bucket instead of being dropped or
   // filed under an invented source.
@@ -224,6 +293,9 @@ function finishHero(hero: MutableHero): HeroDamageSummary {
   const { sources, ...rest } = hero;
   return {
     ...rest,
+    // Derived at the end rather than accumulated, so it cannot go stale
+    // against the two fields it sums.
+    total: hero.dealtToHeroes + hero.fromOwnedUnits,
     bySource: [...sources.values()]
       .sort(byValue)
       .slice(0, MAX_SOURCES_PER_HERO),

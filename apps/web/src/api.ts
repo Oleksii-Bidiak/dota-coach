@@ -579,7 +579,11 @@ export interface DamageSource {
 export interface DamageHero {
   heroId: number;
   heroName: string;
+  /** `dealtToHeroes + fromOwnedUnits` — the number the Dota client shows. */
+  total: number;
   dealtToHeroes: number;
+  /** To heroes, by units this hero owns: serpent wards, skeletons, a bear. */
+  fromOwnedUnits: number;
   selfInflicted: number;
   takenFromHeroes: number;
   dealtToBuildings: number;

@@ -57,6 +57,10 @@ hero id present in the match:
   separately. **Those two exclusions are what make the number Valve's**: with
   them it equals `m_flHeroDamage` exactly on 7 of 10 heroes; without the
   self-damage one, Pudge reads 120.5% of it, because Rot damages Pudge.
+  _[narrowed by SPEC-0048 (2026-08-11): it is now `total`, not `dealtToHeroes`,
+  that carries the client's number, because Valve also credits a hero for their
+  summons. `dealtToHeroes` is their own hands alone, and the exact count went
+  from 7 of 10 to **8 of 10** once the ownership join landed.]_
 - `selfInflicted` — Rot, Armlet, Blade Mail's recoil. Separated, not dropped.
 - `dealtToIllusions` — the other exclusion, and it gets a field for the same
   reason: it is real damage that a player spent, and Valve's own hero-damage
@@ -65,6 +69,11 @@ hero id present in the match:
   `selfInflicted` — a column of zeros on eight of ten rows is noise around the
   one number worth seeing.
 - `dealtToBuildings` — the line that reproduced Valve's counter exactly.
+  _[REFUTED by SPEC-0048's tower referee (2026-08-11): the 634 = 634 behind this
+  sentence is a TEAM total. Per hero it is 6 of 10, and the four misses
+  overshoot — Pudge +80, Ember +234, Spectre +450 — with no summon involved.
+  Named hypothesis, untested: we count every `targetIsBuilding` while
+  `m_flTowerDamage` counts towers. Its own backlog line.]_
 - `dealtToOther` — everything else (creeps, wards, neutrals), one number.
 - `bySource` — up to N entries of `{ inflictor, value, events }`, plus one
   bucket for entries with NO inflictor, which is the plain attack.
@@ -76,6 +85,12 @@ And, per match rather than per hero:
   the summons live, it is why our per-hero totals sit below the client's on a
   summon-heavy team, and putting it on the page is how the reader learns that
   before they learn it by disbelieving a number.
+  _[narrowed by SPEC-0048 (2026-08-11): the predicate is now «resolves to no
+  OWNER». Most summons leave this block for their owner's row, so it no longer
+  explains a gap against the client — it holds lane creeps and towers, which
+  belong to nobody, plus the summons the ownership edge could not see (a unit
+  reaches that edge only by last-hitting something or killing a hero). The
+  honesty rule is unchanged and is why the block stayed on the page.]_
 
 Pure and deterministic: plain data in, plain data out, no clock, no I/O
 (`.claude/rules/core-portability.md`). 100% of it unit-tested.
@@ -146,7 +161,10 @@ error when the stream is absent — the `freezeFrames.ts` shape exactly.
       acceptance criterion goes stale the moment a field is added; naming the
       section does not.]_
 - [x] Given damage dealt by a unit that resolves to no hero, then it appears in
-      `unattributed` under its unit name and in NO hero's total.
+      `unattributed` under its unit name and in NO hero's total. _[narrowed by
+      SPEC-0048: «no hero» became «no OWNER». A unit whose owner the banked edge
+      names is credited to that owner; the criterion still holds for everything
+      else, and SPEC-0048 ships three fixtures for it.]_
 - [x] Given an entry with no `inflictor`, then it lands in the plain-attack
       bucket rather than under a fabricated source name.
 - [x] Given a banked row with no `damage` key, then the route answers
@@ -184,5 +202,11 @@ replay after the match.
   the mechanism live.
 - Decoding `damageType` / `damageCategory`; if an admissible source appears, the
   column is a small change because the integers are already banked.
-- Attributing summon damage to its owner — the ownership join, priced by the
-  SPEC-0045 probe report at 12 percentage points on a summon-heavy team.
+- ~~Attributing summon damage to its owner~~ — **SHIPPED as SPEC-0048
+  (2026-08-11)**, and not by the key anyone expected: the entity CLASS never
+  joined to the combat-log name, while the pair the creep stream already banks
+  did. The view now leads with `total`, Shadow Shaman reads Valve's 6,640
+  exactly, and `unattributed` means «no owner established» rather than «summon».
+  Three claims in §A were narrowed or refuted by that work and carry the
+  correction where they stand: the «7 of 10» count, the `dealtToBuildings` line,
+  and the definition of `unattributed`.

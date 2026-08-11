@@ -35,6 +35,7 @@ export * from "./analysis/deadMapDeath";
 export * from "./analysis/laneCreepDuel";
 export * from "./analysis/tpDiscipline";
 export * from "./analysis/damageSummary";
+export * from "./analysis/ownedUnits";
 export * from "./analysis/regions";
 export * from "./analysis/rotationDeath";
 export * from "./analysis/spaceCreation";

@@ -1,5 +1,6 @@
 import {
   heroName,
+  ownedUnitOwners,
   summariseMatchDamage,
   type HeroDamageSummary,
   type UnattributedDamage,
@@ -34,7 +35,7 @@ export interface DamageResponseHero extends HeroDamageSummary {
 export interface MatchDamageResult {
   coverage: DamageCoverage;
   heroes: DamageResponseHero[];
-  /** Damage by units that belong to no hero — summons, creeps, towers. */
+  /** Damage by units that resolve to no OWNER — creeps, towers, unseen summons. */
   unattributed: UnattributedDamage[];
   events: number;
 }
@@ -66,6 +67,9 @@ export async function buildMatchDamage(
   const summary = summariseMatchDamage(
     parsed.damage,
     match.players.map((player) => player.heroId),
+    // Built from the same stored row the damage came from — the ownership edge
+    // is `creepDeaths`/`heroDeaths`, not a second fetch (SPEC-0048 §A amended).
+    ownedUnitOwners(parsed, match.players),
   );
   return {
     coverage: "ok",
