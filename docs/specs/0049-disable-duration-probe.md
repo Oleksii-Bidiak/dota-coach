@@ -1,6 +1,6 @@
 # Spec: The disable-duration probe — «active through the window», measured
 
-- **Status:** draft
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
 - **Owner:** founder
 - **Related:** SPEC-0045 §C + its probe report (the kill-rule that fired),
   the Phase A step-3 backlog entry (reopeners ① and ②), SPEC-0047 (the BKB

@@ -51,9 +51,10 @@ NUMBER behind a decision so a later session does not re-derive it.
 The 2026-08-11 planning interrogation set the order; the strong-model session
 ran the sitting, the vendor census and all eight specs so Opus sessions
 implement mechanically (WORKFLOW §Model capacity: spec ambiguity = STOP +
-Founder queue, never improvisation). **All eight are `draft` until the founder
-approves** — retold in chat at the session close; approval flips a spec to
-`approved` and unblocks its row. Pick from THIS table — the older backlog
+Founder queue, never improvisation). **All eight APPROVED by the founder
+2026-08-11, in-chat after the Ukrainian retelling («затверджую всі вісім,
+N=50») — every row is unblocked; a session picks the top row whose
+dependencies are met.** Pick from THIS table — the older backlog
 lines these specs grew from (Valve keys in the UI, the damage-agree defect,
 gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
@@ -145,12 +146,12 @@ _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
 
-- [ ] **[awaiting founder approval — blocks the whole Opus queue]
-      SPEC-0047…0054 drafts (2026-08-11).** Retold in chat українською at the
-      planning session's close. Approval flips each to `approved`; SPEC-0052
-      additionally needs its N-per-band approved (recommended 50). A spec he
-      amends gets the amendment recorded inline before any Opus session
-      starts it.
+- [x] **[APPROVED 2026-08-11, in-chat] SPEC-0047…0054 — all eight, N=50 for
+      SPEC-0052** («затверджую всі вісім, N=50», after the Ukrainian
+      retelling). Statuses flipped in the specs themselves; the Opus queue
+      above is live. The same conversation produced the ADR-0019 correction
+      (`44b04e3`): playback's case is REACH, not the 57-vs-60-day window —
+      the founder caught the over-weighted argument.
 - [x] **Walkthrough queue: SPEC-0045 — CLOSED 2026-08-11: answered in
       WRITING the same day** (B1–B5 protocols in `docs/QUIZZES.md`, block
       `accepted`; B5 became the founder's data-honesty criterion in

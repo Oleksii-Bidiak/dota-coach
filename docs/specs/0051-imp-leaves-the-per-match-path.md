@@ -1,6 +1,6 @@
 # Spec: IMP leaves the per-match path — ADR-0019 gate 5, implemented
 
-- **Status:** draft
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
 - **Owner:** founder
 - **Related:** ADR-0019 gate 5 (decided 2026-08-11: «Зняти IMP»),
   `.claude/rules/analysis-quality.md` (IMP was already barred from being a

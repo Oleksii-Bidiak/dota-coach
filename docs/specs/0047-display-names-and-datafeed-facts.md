@@ -1,6 +1,6 @@
 # Spec: Display names and numeric facts from the Valve datafeed
 
-- **Status:** draft
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
 - **Owner:** founder
 - **Related:** SPEC-0046 §B.2 (the corrected wrong claim), SPEC-0035 (ban on
   unverified community tables), `docs/VENDOR-INVENTORY.md` Part 1 + Part 5

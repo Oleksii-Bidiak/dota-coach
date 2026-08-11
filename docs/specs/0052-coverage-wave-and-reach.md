@@ -1,6 +1,6 @@
 # Spec: The coverage wave — a fresh four-band draw, acquisition, and gate 1
 
-- **Status:** draft
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім, N=50»)
 - **Owner:** founder (he runs the CLIs; the session prepares and measures)
 - **Related:** ADR-0019 gate 1 (reach as a rate, blocks every other gate),
   SPEC-0004 (public cohorts), SPEC-0037 (acquisition statuses), ADR-0017 /
@@ -31,8 +31,9 @@ is 2–5 min), and the reach table read off statuses that already exist.
 
 ### §A Sizing — computed here, approved by the founder, not improvised
 
-Recommended **N = 50 per band, 200 matches** total. The arithmetic, from
-measured numbers (re-check `pg_database_size` before running):
+Recommended **N = 50 per band, 200 matches** total — _[approved as written,
+founder 2026-08-11: «N=50»]_. The arithmetic, from measured numbers (re-check
+`pg_database_size` before running):
 
 - Transfer: ~56 MB/match × 200 ≈ **11 GB** over the wave (sequential).
 - Banked rows: ~2.9 MB/match × 200 ≈ **+580 MB**; DB today 623 MB → ~1.2 GB.

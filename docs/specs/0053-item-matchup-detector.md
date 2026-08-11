@@ -1,6 +1,6 @@
 # Spec: The first item coaching source — matchup-backed itemization, probe-first
 
-- **Status:** draft
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
 - **Owner:** founder
 - **Related:** Phase A backlog line (item-timing/discipline detector), founder
   queue ③ 2026-08-09 (item matchup cards are THE recorded route to coaching;

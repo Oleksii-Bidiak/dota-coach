@@ -1,6 +1,6 @@
 # Spec: The ownership join — the damage view agrees with the Dota client
 
-- **Status:** draft
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
 - **Owner:** founder
 - **Related:** SPEC-0045 (probe report carries the referee table), SPEC-0046
   (the view; §C2 verdict rejected the explanation-block design), founder

@@ -1,6 +1,6 @@
 # Spec: The uncalibrated player still gets a report — without comparisons
 
-- **Status:** draft
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
 - **Owner:** founder
 - **Related:** founder decision 2026-08-11 («звіт без порівнянь»; сусідній
   брекет як проксі заборонено), ADR-0019 gate 2 context (`m_iRankTier = 0`

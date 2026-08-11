@@ -1,6 +1,6 @@
 # Spec: Extract `m_iRankTier` and measure agreement — ADR-0019 gate 2
 
-- **Status:** draft
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
 - **Owner:** founder
 - **Related:** ADR-0019 (gate 2 verbatim; gate 6 mixing rule),
   `docs/REPLAY-INVENTORY.md` Part 2 (the field, the 11-slot trap, the 0-for-
