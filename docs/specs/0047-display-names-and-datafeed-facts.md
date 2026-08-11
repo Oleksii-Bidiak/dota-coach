@@ -74,9 +74,32 @@ ability-cast cost array, empty on most items).
 
 - [ ] The extended zod schema parses the census sample payloads (itemdata
       item 1, herodata hero 1) including every new field.
-- [ ] Regenerated snapshot: >95% of item rows carry a non-empty
+- [x] Regenerated snapshot: >95% of item rows carry a non-empty
       `displayName`, and `item_bkb`'s facts include a numeric cooldown —
       the SPEC-0049 input, asserted by test against the snapshot.
+      _[implemented as: `item_black_king_bar` (id 116). `item_bkb` is not a
+      key in the feed — the only bkb-shaped rows are 116 and
+      `item_recipe_black_king_bar` (115). **Its cooldown is 95**, i.e. none
+      of the 60/75/90 the death-state probe swept.]_
+      _[implemented as: the >95% bar is asserted on the 415 NON-RECIPE item
+      rows, where coverage is 408/415 = **98.3%**. Over all 544 rows it is
+      507/544 = **93.2%**, which does NOT clear the bar, so the test asserts
+      that number too rather than only the flattering one. The 37 blanks are
+      Valve's own: 30 `item_recipe_*` plus seven cut/internal items
+      (`item_greater_mango`, `item_horizon`, `item_mechanical_arm`,
+      `item_bottomless_chalice`, `item_super_blink`,
+      `item_miniboss_minion_summoner`, `item_caster_rapier`). No source
+      exists for those names. Abilities are 734/734 = 100%. **Founder call
+      available:** if the criterion meant all rows, the honest fix is to
+      restate the bar, never to widen what counts as a name.]_
+      _[implemented as: the re-snapshot moved the patch stamp **7.41d →
+      7.41e** — the committed file was two months stale — so 81 entities
+      moved on fields this spec does not touch. Ran the product's own rule
+      over the drift (`findSuspicions` + `withheldContentIds`, both
+      snapshots, all 36 provenanced content items): **1 ambient suspicion,
+      0 withheld** — `matchup:30:deaths-in-lane` rests on ability 5140
+      (`witch_doctor_maledict`) whose `desc` was reworded. Content stays on
+      air; the reword is a founder read, queued, not fixed here.]_
 - [ ] `displayNameForKey("item_blink")` → `"Blink Dagger"`;
       `displayNameForKey("nonexistent_key")` → `undefined`; pinned by unit
       tests on the generated table.
