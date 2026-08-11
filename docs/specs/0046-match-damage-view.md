@@ -88,7 +88,17 @@ Pure and deterministic: plain data in, plain data out, no clock, no I/O
    (ADR-0015). The breakdown is therefore **by `inflictor`**, which the wire
    carries as a NAME. The integers stay in the payload, unlabelled, for whoever
    decodes them from an admissible source later.
-2. **Ability and item names are Valve keys, not display names.**
+2. **~~Ability and item names are Valve keys, not display names.~~ WRONG, and
+   corrected the same day (founder walkthrough, 2026-08-11).** He called this a
+   beta blocker and said to look for a mapper; there is one, in a feed this repo
+   already calls. `dota2.com/datafeed/itemdata` returns `name_loc: "Blink
+Dagger"` beside `name: "item_blink"`, and `packages/dota-client`'s Valve
+   client already reads `desc_loc` off that same object. The paragraph below is
+   kept because the way it was wrong is the lesson: **«our snapshot has no
+   display name» was checked, and «no admissible source has one» was inferred
+   from it.** The first is a fact about a file we wrote; the second is a claim
+   about the world, and nobody tested it.
+   _Original text:_
    `data/mechanics-snapshot.json` — our verified datafeed — carries `name:
 "ringmaster_spotlight"`, i.e. the key again. There is no display-name source
    in this repo, so the view renders the key, mechanically prettified

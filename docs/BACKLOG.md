@@ -211,6 +211,52 @@ the GTM pass) is an entry below rather than a paragraph above._
       Needs an ADR (hard to reverse). Open question it must answer: bracket
       labels for matches whose replay we never got — the archive keeps STRATZ's
       labels, new matches would take the replay's.
+- [ ] **[BETA BLOCKER, founder 2026-08-11] Valve keys in the UI — and the fix
+      is already in a feed we call.** He judged `juggernaut_blade_dance` on a
+      screen a blocker for the beta and said to look for a name mapper. It
+      exists: `https://www.dota2.com/datafeed/itemdata?item_id=1` returns
+      `name_loc: "Blink Dagger"` beside `name: "item_blink"`, and
+      `packages/dota-client/src/valve/client.ts` ALREADY reads `desc_loc` off
+      that same object while discarding `name_loc`. So the verified source was
+      in hand the whole time and the claim «there is no display-name source»
+      (SPEC-0046 §B.2) is wrong — correct it there too. Work: add `name_loc`
+      to the schema and to `MechanicFacts`, re-snapshot
+      `data/mechanics-snapshot.json`, render it. **Same payload also carries
+      `cooldowns`, `mana_costs`, `gold_costs`, `health_costs`** — the BKB
+      cooldown the death-state probe had to sweep as 60/75/90 is a fact, not a
+      guess, and re-running that probe against it is nearly free.
+- [ ] **[DEFECT, founder 2026-08-11] The damage view must AGREE with the Dota
+      client — the explanation block is not a substitute.** His verdict on
+      SPEC-0046 §C2: «розбіжність із клієнтом усе одно з'їсть довіру до всієї
+      сторінки», plus he could not tell from the page why the block was there
+      at all — and a block that needs explaining does not explain. So the fix
+      is the one SPEC-0045 deliberately excluded and SPEC-0046 deferred: the
+      **ownership join**, crediting a summon's damage to its owner. The parser
+      already computes that join for creep deaths, and the referee is measured
+      — Shadow Shaman is the one hero it moves (−2,797), so success is «7 of 10
+      exact becomes 8, and the remaining two are Jakiro +794 / Spectre −119».
+      Until it lands, the section is honest but not trusted, which is worse.
+- [ ] **[from A1, founder 2026-08-11] Possession cannot be inferred from uses
+      for a passive item.** The SPEC-0044 claim survives in its own direction
+      (a use proves possession) and its CONVERSE is false — «zero uses ⇒ did
+      not have it» is the normal state of any passive-only item, which is
+      exactly what a «did they own X» detector needs. Two consequences: any
+      such detector must know whether the item is activatable at all, and the
+      `behavior` bitmask in the Valve feed is the verified source for that;
+      and it is measurable whether a **Power Treads toggle emits a
+      `DOTA_COMBATLOG_ITEM` entry** — if it does, the stream carries events
+      that are not «use» in the sense a detector means. He named the treads
+      unprompted.
+- [ ] **[from A3/A4, founder 2026-08-11] Two things the game has and we do not
+      bank or read.** ① **Trees.** A planted Iron Branch blocks a path, doubles
+      a tango, pushes a hero to high ground or out of a Kinetic Field; a
+      Quelling Blade cuts an escape, a ward spot or a stack. None of that is in
+      any spec, the inventory, or the parser — and it is his argument for the
+      custom-game lab: a script should FIND such tricks, not a person recall
+      them. ② **Before the horn is a phase, not a rounding error** — «гонг це
+      просто сигнал для кріпів, гра починається з завантаження гравців»: space,
+      warding/dewarding, smokes. We keep negative `clockSeconds` and no
+      detector reads them.
 - [ ] **[ADR-0019 gate 5, DECIDED] Remove IMP from the report headline.** The
       founder's call, 2026-08-11. Mechanical in the report shape, and the part
       that needs thought is what the headline says instead — **«nothing» is an

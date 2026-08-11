@@ -35,6 +35,20 @@ permanently. Use this checklist on every feature and PR.
   consumer to break, because until now only the ARCHITECTURE stopped this field
   reaching a live surface, and an architecture is not a rule._
 
+## The founder's own test for post-match data (2026-08-11)
+
+> «Все, що ти можеш дізнатись, дивлячись реплей, або те, що API від Valve
+> дозволяє взяти, — це чесно. Я можу скачати реплей і подивитись за будь-яким
+> гравцем, навіть змінити налаштування туману на повну видимість або на
+> видимість для будь-якої сторони. Якщо це може зробити кожен — використання
+> всіх цих даних абсолютно чесне.»
+
+**Could any player obtain this themselves, from the replay or from Valve's own
+API?** If yes, using it post-match is Green — including the fog fields, which is
+the question that produced this formulation. The test is about the DATA, and it
+does not soften anything above it: the Red list still applies to the live form
+of the same data, because a player cannot obtain a live answer that way.
+
 ## Amber (stop and ask)
 
 - Any real-time GSI consumer. Ask: does the user gain an edge they couldn't get
