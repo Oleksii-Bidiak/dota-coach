@@ -397,7 +397,15 @@ _[implemented as:_
       a frozen count._
 - [x] Given case 8890274107 («не в ґанках»), when served, then the C3 line
       restates the rotation-death count from THIS match, and the C7 sentence
-      covers «сильніші противники і драфт».
+      covers «сильніші противники і драфт». _Closed by wave E3's docs review,
+      2026-08-11: E1 ticked this box on `claimTags.test.ts`, which pins the
+      TAGS and not one rendered number — the criterion is about the number.
+      The assertion now composes the real payload WITH its captured playback
+      and requires `note` to be absent, so a harness that walks past the
+      fixture fails here instead of passing as `not-covered`. It also asserts
+      the printed count equals `measuredFacts.rotationDeaths` — restating the
+      analyzer's number is the criterion; recomputing one would satisfy the
+      words and miss the point._
 - [x] Given case 8900814909 (buyback claim), when served, then the block
       contains the C5 «не міряємо» sentence and NO buyback judgment — the
       exact V1 failure, now a pinned regression. _Closed by wave E3; the sweep

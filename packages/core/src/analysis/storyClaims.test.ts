@@ -408,17 +408,21 @@ describe("the stored round-trip", () => {
 
   it("names WHAT is missing, per class", () => {
     // One «no data» sentence for every class would be wrong about most of
-    // them: C3 and C4 lack captured playback, C1 lacks the match's own lane
+    // them: C3 and C4 lack positional data, C1 lacks the match's own lane
     // numbers, C6 lacks the vendor's net-worth curve.
     const rendered = (tag: "C1" | "C3" | "C4" | "C6") =>
       renderStoryEngagement({ claims: [{ tag, note: "not-covered" }] }, "uk")
         ?.claims[0]?.text;
-    expect(rendered("C3")).toContain("playback");
-    expect(rendered("C4")).toContain("playback");
+    expect(rendered("C3")).toContain("Позиційних даних");
+    expect(rendered("C4")).toContain("Позиційних даних");
     expect(rendered("C1")).toContain("лінії");
-    expect(rendered("C1")).not.toContain("playback");
+    expect(rendered("C1")).not.toContain("Позиційних");
     expect(rendered("C6")).toContain("нетворту");
-    expect(rendered("C6")).not.toContain("playback");
+    expect(rendered("C6")).not.toContain("Позиційних");
+    // And it does NOT name the capture: the finder also answers `undefined` on
+    // a captured match whose player stream the vendor nulled (4 of 160), and
+    // that reader's match WAS captured.
+    expect(rendered("C4")).not.toContain("playback");
   });
 
   it("drops a note this version has no sentence for", () => {

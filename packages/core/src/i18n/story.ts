@@ -30,8 +30,14 @@ export interface StoryMessages {
   engagementHeading: () => string;
   /** A class no mechanism exists for — C2 and C5, by design and not by wave. */
   notMeasured: () => string;
-  /** The C3/C4 data gap: the match has no captured playback. One sentence for
-   * both, because the missing thing is the same one. */
+  /**
+   * The C3/C4 data gap. One sentence for both, because the missing thing is
+   * the same one — and it says «the positional data does not reach that far»
+   * rather than «there is no captured playback», because those are not the
+   * same claim: on 4 of 160 covered matches the playback exists and the finder
+   * still cannot judge it (a nulled player stream). Naming the capture would
+   * be false for exactly the readers whose match WAS captured.
+   */
   playbackNotCovered: () => string;
   /** C1's data gap: the match carries no lane numbers at all. */
   laneNotCovered: () => string;
@@ -81,7 +87,7 @@ const en: StoryMessages = {
   notMeasured: () =>
     "This match report does not measure that — no source in it speaks to the claim.",
   playbackNotCovered: () =>
-    "This match has no captured playback, so nothing was judged here.",
+    "This match's positional data does not reach that far, so nothing was judged here.",
   laneNotCovered: () =>
     "This match carries no lane numbers — neither last hits at 10:00 nor death times.",
   networthNotCovered: () =>
@@ -112,7 +118,7 @@ const uk: StoryMessages = {
   notMeasured: () =>
     "Цей звіт такого не міряє — жодне його джерело не говорить про це твердження.",
   playbackNotCovered: () =>
-    "Для цього матчу немає захопленого playback, тож тут нічого не судили.",
+    "Позиційних даних цього матчу не вистачає, щоб це судити.",
   laneNotCovered: () =>
     "У цьому матчі немає чисел по лінії — ні ластхітів на 10:00, ні часу смертей.",
   networthNotCovered: () =>

@@ -219,7 +219,12 @@ fallback branches.]_
   present: `deadMapDeaths` first, then
   `findRotationDeaths({ …, excludeTimes })`. No playback ⇒ `undefined` ⇒
   silent ⇒ **report byte-identical to today; `pnpm eval` green unchanged**
-  (the harness passes no playback).
+  (the harness passes no playback). _[amended 2026-08-11: the finder ALSO
+  returns `undefined` with playback present, when the viewer's own position
+  stream is null — the vendor nulls a whole player past its window. It
+  returned `[]` until SPEC-0032 wave E3 turned an empty result into the stated
+  count «rotation deaths: 0». 0 corpus slots today, and the guard stays
+  because that population is not fixed.]_
 - Zero vendor calls: playback comes from `match_playback` via the already
   wired store; the match from the cache.
 - `report:candidates`: `rot` column + summary line between dead-map and

@@ -343,7 +343,11 @@ describe("POST /api/reports", () => {
     expect(claim.tag).toBe("C3");
     expect(claim.fact).toBeUndefined();
     expect(claim.note).toBe("not-covered");
-    expect(claim.text).toContain("playback");
+    // The sentence names the missing DATA, not the missing capture: the same
+    // note is rendered for a captured match whose player stream the vendor
+    // nulled (4 of 160 corpus matches), and «no captured playback» would be
+    // false for exactly those readers.
+    expect(claim.text).toContain("Позиційних даних");
   });
 
   it("answers a C1 lane claim with a number on the SERVED report (E2)", async () => {

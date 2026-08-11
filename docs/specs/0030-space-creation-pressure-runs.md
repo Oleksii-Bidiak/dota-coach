@@ -103,12 +103,19 @@ captures. Findings that shaped the contract:
 
 Inputs: `playback` (MatchPlayback), `viewer` {steamAccountId}, per-player
 death times for ALL ten players (dead-mask + truncation), the viewer's
-`isRadiant`. Output: `SpaceCreationRun[]` ascending by start time; empty
-array = judged, none qualified. Every data gap silences a run, never
-estimates: a player with no position stream ⇒ return `[]` (the all-ten
+`isRadiant`. Output: `SpaceCreationRun[] | undefined` ascending by start time;
+an empty array = judged, none qualified. Every data gap silences a run, never
+estimates: a player with no position stream ⇒ return `undefined` (the all-ten
 rule — attention counting with a missing enemy track would undercount);
-missing death data for any player ⇒ return `[]` (a dead enemy would count
-as attending).
+missing death data for any player ⇒ return `undefined` (a dead enemy would
+count as attending); likewise a lobby that is not exactly ten players and a
+viewer with no `csEvents`.
+
+_[amended 2026-08-11: those five cases returned `[]` until SPEC-0032 wave E3,
+where an empty result became the SENTENCE «you never held a lane alone» rather
+than a detector's silence. `undefined` = could not judge, `[]` = judged and
+nothing qualified; measured 4 of 160 covered matches in the first case. A
+detector reads both as silence, so its fire rate is unchanged.]_
 
 A qualifying run, every clause a measured fact:
 

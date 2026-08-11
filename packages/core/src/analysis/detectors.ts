@@ -141,16 +141,19 @@ export interface DetectorContext {
   /**
    * The player's rotation deaths (SPEC-0029), resolved by the analyzer from
    * captured playback with dead-map's deaths excluded (D2: one death, one
-   * lesson). Absent only when there is no playback; empty = judged, none
-   * qualified — the finder needs no ward data, so there is no unknowable
-   * case.
+   * lesson). Absent when there is no playback, or when there is and the
+   * VIEWER's own position stream is null (the vendor nulls a whole player past
+   * its window); empty = judged, none qualified. No ward data is needed, so
+   * darkness is never the reason.
    */
   rotationDeaths?: readonly RotationDeath[];
   /**
    * The player's solo-lane pressure runs (SPEC-0030), resolved by the
-   * analyzer from captured playback. Absent when there is no playback;
-   * empty = judged, none qualified (the finder folds its own missing-data
-   * silences into the empty array — a strength needs no unknowable case).
+   * analyzer from captured playback. Absent when there is no playback, or when
+   * the finder read it and could not judge it — a lobby that is not ten
+   * players, or any player missing positions, death data or the viewer's CS
+   * stream. Empty = judged, none qualified. Measured 2026-08-11: 4 of 160
+   * covered matches land in the second case.
    */
   spaceCreationRuns?: readonly SpaceCreationRun[];
   /** Unconverted mirror windows (SPEC-0034 Stage B); absent without playback. */

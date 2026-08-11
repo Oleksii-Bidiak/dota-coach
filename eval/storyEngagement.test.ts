@@ -166,6 +166,47 @@ describe("AC5 — the buyback claim, which is the V1 failure this spec exists ag
   });
 });
 
+describe("AC4 — «не в ґанках» gets the count from THIS match, and C7 an honest no", () => {
+  it("states the rotation-death number and says C7 is not measurable", async () => {
+    const c = caseFor(8890274107);
+    expect(c.expect?.claimTags).toEqual(["C3", "C7"]);
+    const report = await serve(c);
+    const claims = report.storyEngagement?.claims ?? [];
+
+    const c3 = claims.find((claim) => claim.tag === "C3");
+    expect(c3, "the rotation claim must be engaged").toBeDefined();
+    // The number, not the note: this case HAS captured playback, so a
+    // `not-covered` here would mean the harness went past the fixture — which
+    // is exactly the failure that hid this criterion for ten days.
+    expect(c3?.note).toBeUndefined();
+    expect(c3?.fact?.kind).toBe("rotation-deaths");
+    const fact = c3!.fact as { count: number };
+    expect(Number.isInteger(fact.count)).toBe(true);
+    // It restates the count from THIS match — the same number the analyzer
+    // measured, never one the block recomputed.
+    expect(report.measuredFacts?.rotationDeaths).toBe(fact.count);
+    expect(c3?.text).toContain(String(fact.count));
+
+    const c7 = claims.find((claim) => claim.tag === "C7");
+    expect(
+      c7,
+      "the draft half of the story must be answered too",
+    ).toBeDefined();
+    expect(c7?.note).toBe("not-measured");
+    expect(c7?.fact).toBeUndefined();
+    expect(c7?.text).toContain("не міряє");
+
+    for (const claim of claims) {
+      for (const banned of VERDICT_WORDS) {
+        expect(
+          (claim.text ?? "").toLowerCase(),
+          `${claim.tag}: "${claim.text}"`,
+        ).not.toContain(banned);
+      }
+    }
+  });
+});
+
 describe("AC2 — an unmarked story costs the report nothing", () => {
   it("adds no block, and leaves the rest of the report identical", async () => {
     const c = caseFor(8879735392);

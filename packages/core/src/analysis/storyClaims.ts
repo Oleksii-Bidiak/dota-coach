@@ -448,10 +448,15 @@ function claimText(
  * Which sentence a «no number» claim gets.
  *
  * A TABLE rather than the if-chain this grew out of, because `not-covered`
- * names WHAT is missing and is therefore per-class — C3 lacks captured
- * playback, C1 lacks the match's own lane numbers, C4 lacks playback again and
- * C6 lacks the vendor's net-worth series. Four classes was the point the chain
- * became the third copy of «resolve a sentence by tag».
+ * names WHAT is missing and is therefore per-class — C3 and C4 lack positional
+ * data, C1 lacks the match's own lane numbers, C6 lacks the vendor's net-worth
+ * series. Four classes was the point the chain became the third copy of
+ * «resolve a sentence by tag».
+ *
+ * The C3/C4 sentence says «the positional data does not reach that far» and
+ * deliberately does NOT say «this match was never captured»: the finder also
+ * answers `undefined` on a captured match whose player stream the vendor
+ * nulled, and that reader's match WAS captured.
  *
  * An unmapped pair returns undefined and the claim is DROPPED (see
  * `renderStoryEngagement`), which is what keeps a stored row written by a
