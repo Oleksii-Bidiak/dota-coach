@@ -122,6 +122,11 @@ present in every one, and so are `m_iGoldLostToDeath`, `m_fStuns` and
 sweep turned up that a reader would otherwise be bitten by:
 
 - **The player-data array has 11 slots, not 10.** Index `0010` exists and reads 0. Anything mapping the roster by index must not assume ten.
+  _[narrowed 2026-08-12 by the SPEC-0050 extraction, which reads every slot the
+  wire names rather than a fixed count: across the same 16 replays, slot `0010`
+  is on the wire in **2 of 16**, and reads 0 in both. So «it exists» is true and
+  «it is always there» is not — an extractor that assumed eleven and padded the
+  rest with 0 would have invented 14 uncalibrated players.]_
 - **`m_iRankTier = 0` happens to REAL players**, not only to the empty slot —
   match 8916184747 has it at index `0006` among the ten. So 0 means "no rank on
   record", never a medal. `bracketFromRankTier` already returns `undefined` for

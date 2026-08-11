@@ -38,14 +38,15 @@ import { loadEnv, loadEnvFiles } from "../env";
  */
 
 /**
- * The `m_vecPlayerData` array has eleven slots and the eleventh reads 0 on every
- * replay swept — while 0 ALSO happens to real players. So a zero share taken
- * over every banked row carries a mechanical ~9% floor that says nothing about
- * anybody's calibration, and a zero share taken over slots 0–9 assumes an index
- * alignment with `m_vecPlayerTeamData` that nobody has measured.
+ * An eleventh slot exists on `m_vecPlayerData` and reads 0 when it is there —
+ * while 0 ALSO happens to real players, so the two are indistinguishable by
+ * value. A zero share over every banked row therefore carries some mechanical
+ * floor, and a zero share over slots 0–9 assumes an index alignment with
+ * `m_vecPlayerTeamData` that nobody has measured.
  *
- * Both are printed. Neither is corrected into the other, because the correction
- * is the unmeasured part.
+ * Both are printed, neither is corrected into the other — the correction is the
+ * unmeasured part — and the run counts how many matches carried a slot-10 row
+ * at all, so the size of that floor is a number rather than an assumption.
  */
 const HERO_SLOTS = 10;
 
@@ -117,6 +118,9 @@ let compared = 0;
 const matrix = new Map<Bracket, Map<Bracket, number>>();
 /** How many non-zero tiers each per-match median was taken over. */
 const medianDepth = new Map<number, number>();
+/** Matches whose wire named the eleventh slot at all, and what it read. */
+let matchesWithSlotTen = 0;
+let slotTenNonZero = 0;
 /** cohort → [zeros over all slots, rows over all slots, zeros in 0–9, rows 0–9]. */
 const zerosByCohort = new Map<
   string,
@@ -139,6 +143,11 @@ for (const matchId of matchIds) {
     continue;
   }
   if (ranks.length === 0) emptyRankStream += 1;
+  const slotTen = ranks.find((rank) => rank.slot === HERO_SLOTS);
+  if (slotTen !== undefined) {
+    matchesWithSlotTen += 1;
+    if (slotTen.rankTier !== 0) slotTenNonZero += 1;
+  }
 
   for (const cohort of cohortsByMatch.get(matchId) ?? ["(no cohort label)"]) {
     const tally = zerosByCohort.get(cohort) ?? {
@@ -240,14 +249,16 @@ console.log(`\n=== «no rank on record» (rankTier = 0) per cohort`);
 console.log(
   "TWO denominators, because they answer different questions and the",
 );
-console.log("difference between them is not measured: the array has ELEVEN");
+console.log("difference between them is not measured: an ELEVENTH slot exists");
 console.log(
-  "slots and the eleventh reads 0 on every replay swept, while 0 also",
+  "and reads 0, while 0 also happens to REAL players, so the two are",
 );
+console.log("indistinguishable by value. Slots 0–9 assume an index alignment");
+console.log("with m_vecPlayerTeamData that nothing here has checked.");
 console.log(
-  "happens to REAL players. Slots 0–9 assume an index alignment with",
+  `  matches whose wire named slot 10: ${matchesWithSlotTen} of ${matchIds.length}` +
+    ` — of those, ${slotTenNonZero} read anything other than 0`,
 );
-console.log("m_vecPlayerTeamData that nothing here has checked.");
 console.log("  cohort                        all slots            slots 0–9");
 for (const [cohort, tally] of [...zerosByCohort].sort((a, b) =>
   a[0].localeCompare(b[0]),

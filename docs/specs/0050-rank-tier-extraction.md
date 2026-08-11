@@ -1,6 +1,11 @@
 # Spec: Extract `m_iRankTier` and measure agreement — ADR-0019 gate 2
 
-- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
+- **Status:** implemented and CLOSED (2026-08-12). §A and §B shipped; **§C ran
+  the same day over the 16 replays on disk and its report is appended at the
+  end.** The number is the deliverable — gate 2 does NOT open here, and no
+  source switched. Walkthrough queued in `docs/BACKLOG.md` per the 2026-07-30
+  batching rule.
+- **Was:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
 - **Owner:** founder
 - **Related:** ADR-0019 (gate 2 verbatim; gate 6 mixing rule),
   `docs/REPLAY-INVENTORY.md` Part 2 (the field, the 11-slot trap, the 0-for-
@@ -69,17 +74,22 @@ rankTiers)`. The vendor's number is a lobby AVERAGE, so a per-match
 
 ## Acceptance criteria (testable)
 
-- [ ] Contract, Go test, TS mirror and read edge all carry `playerRank`; the
+- [x] Contract, Go test, TS mirror and read edge all carry `playerRank`; the
       11-slot fixture (a slot-10 zero row) survives round-trip untouched.
-- [ ] A player with `rankTier = 0` reaches TS as 0 and maps to
+      _[the TypeScript contract fixture IS that row — `sampleValues` carries
+      `slot: 10, rankTier: 0`, so the generic round-trip test is the check.]_
+- [x] A player with `rankTier = 0` reaches TS as 0 and maps to
       `undefined` bracket — pinned by test, absent-≠-zero respected (a slot
       missing from the wire is absent, not 0).
-- [ ] `replay:reparse-local` run over the on-disk replays; the probe prints
-      the §C table; report appended to this spec.
-- [ ] No production code path reads the new stream yet — asserted the
-      SPEC-0037 way (imports), not by counters.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green (Go tests included);
-      `pnpm report:candidates` delta ZERO (no analysis change).
+- [x] `replay:reparse-local` run over the on-disk replays; the probe prints
+      the §C table; report appended to this spec. _[16 of 16 re-parsed, 0
+      failed, replays kept.]_
+- [x] No production code path reads the new stream yet — asserted the
+      SPEC-0037 way (imports), not by counters
+      (`apps/api/src/corpus/playerRankHasNoConsumer.test.ts`).
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green (Go tests included);
+      `pnpm report:candidates` delta ZERO (no analysis change) — 389/1621
+      (24.0%), mechanism 222/1621 (13.7%), §1 164 (10.1%), all unchanged.
 
 ## Fair-play check
 
@@ -99,3 +109,104 @@ contract tests both sides), `packages/core/src/domain/replayDerived.ts`,
 - Extracting `m_iPlayerSteamID` / `m_iLeaderboardRank` (named in ADR-0019
   context; extend the same stream later if a consumer appears).
 - Any benchmark or cohort re-labelling — gate 6 territory, its own decision.
+
+## §C report — measured 2026-08-12, `pnpm probe:rank-agreement`, 0 vendor calls
+
+**The population is 16 matches, all of one cohort, and that is the headline
+before any percentage below it.** The rank stream exists only on matches whose
+`.dem` is still on disk, so this is the whole world it can be measured in today:
+16 replays, every one from `public:HERALD_GUARDIAN`. Nothing here says anything
+about Legend or above, because no replay above Crusader was in reach. **Widening
+this is SPEC-0052's job (the coverage wave and gate-1 reach), not a threshold
+anybody can lower.**
+
+Every match compared cleanly — no exclusions of any kind:
+
+| population                        |   n |
+| --------------------------------- | --: |
+| banked rows carrying the stream   |  16 |
+| no cached match payload           |   0 |
+| stream absent after the read edge |   0 |
+| stream present but empty          |   0 |
+| no vendor bracket (`rank` null)   |   0 |
+| no replay bracket (all tiers 0)   |   0 |
+| **compared**                      |  16 |
+
+### Agreement, per bracket — never in total (ADR-0019 gate 2 wording)
+
+Keyed by the VENDOR's label, since that is the reference being tested. Replay
+label = `bracketFromRankTier(median of the non-zero tiers)`, the rule this spec
+fixed **before** the numbers existed.
+
+| vendor bracket |   n | exact      | ±1 bracket | >1 bracket |
+| -------------- | --: | ---------- | ---------- | ---------- |
+| herald         |   4 | 4 (100.0%) | 0          | 0          |
+| guardian       |  10 | 5 (50.0%)  | 5 (50.0%)  | 0          |
+| crusader       |   2 | 0 (0.0%)   | 2 (100.0%) | 0          |
+
+The confusion matrix (rows: vendor · columns: replay), printed so «per bracket»
+holds whichever side a reader keys on:
+
+|              | herald | guardian | crusader | archon+ |
+| ------------ | -----: | -------: | -------: | ------: |
+| **herald**   |      4 |        0 |        0 |       0 |
+| **guardian** |      5 |        5 |        0 |       0 |
+| **crusader** |      0 |        2 |        0 |       0 |
+
+**No label is ever more than one bracket out — and every one of the 7
+disagreements points the SAME way, with the replay label lower. Zero point
+upward.** A one-sided error is a different object from noise, and it is the fact
+this report most wants a reader to carry: noise would scatter, this does not.
+
+Two candidate mechanisms exist and **neither is measured, so neither is
+adopted**: (a) the vendor's number is a lobby AVERAGE while ours is a MEDIAN,
+and at these brackets one tier point is often a bracket boundary; (b) 14.8% of
+slots read 0 and the median rule drops them, while nothing here knows what the
+vendor's average does with the same players. Deciding between them is a
+measurement somebody has to run — naming a winner from this table would be the
+name-that-fits reasoning gate 2 exists against.
+
+_(A second vendor reading is already in the cache and was deliberately NOT used:
+`MATCH_FOR_REPORT_QUERY` also selects STRATZ's own `bracket` enum, which
+`mapStratzMatch` does not map. The spec fixes the comparison to the `rank` →
+`bracketFromRankTier` path **because that is the label reports actually carry**.
+Anyone opening gate 2 has a free cross-check available there.)_
+
+### «No rank on record» (`rankTier = 0`)
+
+| cohort                   | all slots      | slots 0–9      |
+| ------------------------ | -------------- | -------------- |
+| `public:HERALD_GUARDIAN` | 24/162 (14.8%) | 22/160 (13.8%) |
+
+Both denominators are printed because the difference between them is exactly the
+thing nobody has measured: an eleventh slot exists and reads 0, and 0 also
+happens to real players, so the two are indistinguishable **by value**. Telling
+them apart needs an index join to `m_vecPlayerTeamData` that no measurement
+supports.
+
+**The sweep's «index 0010 exists» narrows here, and it narrows in our favour.**
+That claim came from one replay; across all 16, **the wire names slot 10 on only
+2 of them, and it reads 0 on both**. So the mechanical floor the two denominators
+were meant to bracket is 2 rows out of 162 — the 14.8% is very nearly all real
+players. Had the extractor assumed eleven slots and padded the missing ones with
+0, it would have manufactured 14 extra «uncalibrated» players out of nothing.
+
+### Depth of each per-match median
+
+No minimum sample is applied — this spec authorises none — so the depth is
+reported instead of being turned into a filter.
+
+| non-zero tiers the median was taken over | matches |
+| ---------------------------------------: | ------: |
+|                                        5 |       1 |
+|                                        8 |       4 |
+|                                        9 |       9 |
+|                                       10 |       2 |
+
+### What this report does NOT do
+
+It sets no pass/fail threshold, opens no gate and switches no source. Gate 6's
+mixing rule stands untouched: the archive keeps the vendor's labels. Whether 16
+matches of one bracket band is enough to open gate 2 — and whether a one-sided
+one-bracket offset is a defect in our aggregate or in theirs — is the founder's
+decision, citing this table.
