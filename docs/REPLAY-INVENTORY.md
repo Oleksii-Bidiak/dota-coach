@@ -39,10 +39,10 @@ buying hero). A census that guessed would manufacture that mistake at scale.
 ## Part 1 — the combat log
 
 Counts from match **8916184791**, a single replay — say so rather than imply a
-sample. A second match (8916184747) was censused for the entity half and agrees
-on every field named below. Per-match VOLUME clearly varies, and so does the
-presence of the rarest types: 8916184747 carried 19 types, this one 18
-(`GAME_STATE` is the difference).
+sample. Per-match VOLUME clearly varies, and so does the presence of the rarest
+types: 8916184747 carried 19 types, this one 18 (`GAME_STATE` is the
+difference). The FIELD SETS below were confirmed on a second match; the entity
+half was swept across all 16 replays on disk (see Part 2).
 
 | type                   | entries | read? | what the fields carry                                                                                                                                                                                                                                                                 |
 | ---------------------- | ------: | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -111,6 +111,17 @@ m_vecPlayerData.NNNN.m_iPlayerSteamID   = 76561198…
 `bracketFromRankTier` (`packages/core/src/domain/player.ts`) already accepts
 from OpenDota and STRATZ. This replay is from the `public:CRUSADER_ARCHON`
 cohort and the values land in 21–32, which is Guardian–Crusader — consistent.
+
+**Confirmed across all 16 replays on disk** (2026-08-11): `m_iRankTier` is
+present in every one, and so are `m_iGoldLostToDeath`, `m_fStuns` and
+`m_iStartingPosition` for all five players of the sampled team. Two facts the
+sweep turned up that a reader would otherwise be bitten by:
+
+- **The player-data array has 11 slots, not 10.** Index `0010` exists and reads 0. Anything mapping the roster by index must not assume ten.
+- **`m_iRankTier = 0` happens to REAL players**, not only to the empty slot —
+  match 8916184747 has it at index `0006` among the ten. So 0 means "no rank on
+  record", never a medal. `bracketFromRankTier` already returns `undefined` for
+  it (`medal < 1`), which was checked rather than assumed.
 
 `m_vecPlayerTeamData` additionally carries `m_iKills` / `m_iDeaths` /
 `m_iAssists` / `m_iLevel`, `m_iRespawnSeconds`, `m_flLastBuybackTime`,
