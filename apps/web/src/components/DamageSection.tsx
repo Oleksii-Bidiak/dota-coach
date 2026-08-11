@@ -1,3 +1,4 @@
+import { displayNameForKey } from "@dotacoach/core";
 import { Card, SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 
@@ -20,10 +21,22 @@ import { useUiStrings } from "../i18n";
  * while we name the summon.
  */
 
-/** Valve's key, made readable WITHOUT a table: a table would be knowledge. */
+/**
+ * Valve's own display name where we have one, the mechanically prettified key
+ * where we do not (SPEC-0047).
+ *
+ * The table is generated from Valve's `name_loc` — not knowledge we wrote — so
+ * it is not the unverified label table SPEC-0035 bans; that ban is what the
+ * previous version of this comment mistook for «no source exists». There is
+ * no third branch on purpose: a key the table does not answer for renders as
+ * the key, never as an invented label.
+ */
 function prettifySource(inflictor: string, plainAttack: string): string {
   if (inflictor === "PLAIN_ATTACK") return plainAttack;
-  return inflictor.replace(/^item_/, "").replace(/_/g, " ");
+  return (
+    displayNameForKey(inflictor) ??
+    inflictor.replace(/^item_/, "").replace(/_/g, " ")
+  );
 }
 
 function HeroRow({ hero }: { hero: DamageHero }) {

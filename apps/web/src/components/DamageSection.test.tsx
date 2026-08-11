@@ -148,6 +148,37 @@ describe("DamageSection", () => {
     expect(within(section).getByText(/2\D007/)).toBeInTheDocument();
   });
 
+  it("names the damage source instead of showing Valve's key", async () => {
+    // The beta blocker, on the screen: `juggernaut_blade_dance` was what a
+    // person saw. Both branches are asserted together because the fallback is
+    // the half that must survive — a key absent from the table renders as the
+    // key, never as an invented label (SPEC-0047).
+    vi.mocked(api.fetchMatchDamage).mockResolvedValue({
+      coverage: "ok",
+      heroes: [
+        hero({
+          bySource: [
+            { inflictor: "juggernaut_blade_dance", value: 900, events: 12 },
+            { inflictor: "item_blink", value: 800, events: 4 },
+            { inflictor: "not_a_real_key", value: 700, events: 3 },
+          ],
+        }),
+      ],
+      unattributed: [],
+      events: 28098,
+    });
+
+    render();
+
+    const section = await screen.findByRole("region", { name: /Урон/ });
+    expect(within(section).getByText(/Blade Dance/)).toBeInTheDocument();
+    expect(within(section).getByText(/Blink Dagger/)).toBeInTheDocument();
+    expect(within(section).getByText(/not a real key/)).toBeInTheDocument();
+    expect(
+      within(section).queryByText(/juggernaut_blade_dance/),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders nothing at all while the query is loading", async () => {
     // Pinned as today's behaviour and as a GAP: a section that vanishes and
     // reappears is not a loading state. The fix belongs with a shared skeleton,
