@@ -214,17 +214,30 @@ pass.
       matter for the detector he wants? ④ 6 uses landed BEFORE the horn on the
       verification match — what are they, and does the answer change the clock
       convention?
-- [ ] **OPERATOR — the replay CDN refused every download on 2026-08-11.** Three
-      CRUSADER_ARCHON candidates, three different refusals: HTTP 418, HTTP 403,
-      and `UND_ERR_CONNECT_TIMEOUT` after 3 attempts. None is the 502 that means
-      expired, so all three keep their retry and nothing was lost. Worth a look
-      before the next weekly run rather than after it: 45 of that cohort's 261
-      are queued as retries, and the cohort's replays die together ~2026-09-22.
-      Candidate causes in the order they cost least to check: a stale salt (the
-      OpenDota queue is 2–5 min and these were requested minutes apart), IP
-      throttling from the 1,253-call day on 2026-08-09, or the CDN having moved
-      on the zstd switch. **This did not block SPEC-0044** — the stream was
-      verified against a `.dem` already on disk at 0 vendor calls.
+- [x] **OPERATOR — the replay CDN «outage» was a geography, and it is fixed
+      2026-08-11.** Diagnosed to the end rather than retried: **the replay hosts
+      are not one CDN.** Clusters that served every replay we hold answer from
+      `Google-Edge-Cache` (271, 153, 184 → HTTP 200, still 200 today, so nothing
+      is throttling us); clusters 413/414/417 answer from `Lego Server`
+      (Tencent) and `Tengine` (Alibaba) and refuse with 418, 403 and connect
+      timeouts. All three refusing matches are STRATZ `regionId` **2**; all
+      three serving ones are regions 3, 5, 8.
+      **Corpus-wide, region 2 is 211 of 274 acquisition failures and parses at
+      11%, and all 45 matches then queued in `public:CRUSADER_ARCHON` were
+      region 2** — a queue that would have spent a vendor call per match per
+      week, forever, to hear the same refusal. The 2026-08-06 comment in
+      `replayAcquire.ts` had already recorded this symptom («a connect timeout…
+      and an HTTP 403 on a single replay») and filed it as bad luck.
+      **Fixed by naming it:** a 403/418 is now recorded `unreachable` — terminal
+      for the POOL, and explicitly not a claim about the file, unlike `expired`.
+      `clearAttempt` puts a match back if the network ever reaches those hosts.
+      The 45 were drained once (45 calls, one time) and the cohort now queues 0.
+      **Two things this leaves open, both real:** ① `502` is treated as «expired
+      forever», and a wrong salt on a Google cluster ALSO returns 502
+      (`origin retries exhausted Error: 2010`, verified by hand) — 0 rows are
+      affected today, so it is a landmine and not damage; ② the public sample is
+      now knowingly **missing region 2**, which is a caveat ADR-0017's benchmark
+      tables should carry, since «our bracket sample» excludes a region.
 - [ ] **DECISION — the new name (ADR-0018: the beta does not ship as
       «DotaCoach»).** dotacoach.gg is a live 1M+-user Overwolf overlay
       ($1.99/mo, live-assist — the exact thing our invariant rejects) and

@@ -69,11 +69,40 @@ const describe = (error: unknown): string => {
  */
 export class ReplayStatusError extends Error {
   constructor(readonly status: number) {
+    // States the status and nothing about what happens next. It used to end
+    // with "so this match keeps its retry", which was the CALLER's policy
+    // living in the error text — and when the caller learned to retire a
+    // refusal (2026-08-11) the log printed both verdicts in one line.
     super(
-      `replay CDN responded with HTTP ${status} — not the 502 that means expired, so this match keeps its retry`,
+      `replay CDN responded with HTTP ${status}, which is not the 502 that means expired`,
     );
     this.name = "ReplayStatusError";
   }
+}
+
+/**
+ * Statuses that mean "this host will not serve US", as opposed to "this file
+ * is not here".
+ *
+ * Measured 2026-08-11, and the measurement is the only reason this list is
+ * short and specific. The replay hosts are not one CDN: the clusters that
+ * served every replay we hold answer from `Google-Edge-Cache`, while clusters
+ * 413/414/417 answer from `Lego Server` (Tencent) and `Tengine` (Alibaba) and
+ * return these. A wrong salt on a Google cluster returns **502**, which is why
+ * that status cannot be added here and why it means something else entirely.
+ *
+ * Kept as a status list rather than a region list on purpose: the refusal is
+ * the evidence, and a region is an inference from it. A match refused this way
+ * is recorded `unreachable` and leaves the pool; nothing claims its file is
+ * gone, and `clearAttempt` puts it back if the network changes.
+ */
+const CDN_REFUSAL_STATUSES = new Set([403, 418]);
+
+/** Whether a failed download was a refusal by the host rather than a miss. */
+export function isCdnRefusal(error: unknown): boolean {
+  return (
+    error instanceof ReplayStatusError && CDN_REFUSAL_STATUSES.has(error.status)
+  );
 }
 
 /**

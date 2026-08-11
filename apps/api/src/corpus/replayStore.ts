@@ -19,13 +19,36 @@ export const REPLAY_ATTEMPT_STATUSES = [
   "expired",
   "no-salt",
   "failed",
+  "unreachable",
 ] as const;
 
 export type ReplayAttemptStatus = (typeof REPLAY_ATTEMPT_STATUSES)[number];
 
-/** Statuses that take a match out of the candidate pool permanently. */
+/**
+ * Statuses that take a match out of the candidate pool.
+ *
+ * `expired` is permanent: the file is gone. `unreachable` is **not a claim
+ * about the file** — it is a claim about this network's reach, measured
+ * 2026-08-11 and recorded here because the two look identical from inside a
+ * run and cost very different things to get wrong.
+ *
+ * What was measured: the replay host is not one CDN. Clusters that answer from
+ * `Google-Edge-Cache` served every replay we hold (271, 153, 184 → HTTP 200),
+ * while clusters 413/414/417 answer from `Lego Server` and `Tengine` and
+ * refuse with 418, 403 and connect timeouts. All three refusing matches are
+ * STRATZ `regionId` 2; all three serving ones are regions 3, 5 and 8. Corpus
+ * wide, region 2 accounts for **211 of 274 acquisition failures** and parses
+ * at 11%, and **all 45 matches still queued in `public:CRUSADER_ARCHON` are
+ * region 2** — a queue that would spend a vendor call per match per week
+ * forever to hear the same refusal.
+ *
+ * So it is terminal for the POOL and reversible in fact: if the operator's
+ * network reaches those hosts later, `clearAttempt` puts the match back. That
+ * is the difference this status exists to keep — `failed` retries forever and
+ * `expired` says a file died that is still there.
+ */
 export const isTerminalAttempt = (status: ReplayAttemptStatus): boolean =>
-  status === "expired";
+  status === "expired" || status === "unreachable";
 
 export interface ReplayStore {
   /**

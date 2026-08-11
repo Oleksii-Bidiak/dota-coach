@@ -232,6 +232,7 @@ function printSummary(summary: ReplayAcquisitionSummary): void {
       `kept on disk:  ${summary.retained} (parse failed — next run skips the download)`,
       `parse requested (no salt yet): ${summary.requested}`,
       `parse failed:  ${summary.failed}`,
+      `unreachable:   ${summary.unreachable} (CDN refused us — file intact, our reach is not)`,
       `EXPIRED:       ${summary.expired}`,
     ].join("\n"),
   );
@@ -294,6 +295,9 @@ function print(plan: ReplayAcquisitionPlan): void {
         `  in window:   ${cohort.candidates}\n` +
         `  parsed:      ${cohort.alreadyParsed}\n` +
         `  lost (502):  ${cohort.permanentlyLost}\n` +
+        (cohort.unreachable === 0
+          ? ""
+          : `  unreachable: ${cohort.unreachable} (CDN refuses this network — the file is still there)\n`) +
         `  queued:      ${cohort.queue.length}${cohort.retrying === 0 ? "" : ` (${cohort.retrying} a retry)`}` +
         (cohort.queue.length === 0
           ? ""

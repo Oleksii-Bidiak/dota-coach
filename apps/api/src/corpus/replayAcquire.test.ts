@@ -491,7 +491,7 @@ describe("a vendor error on the SALT lookup is the match's problem", () => {
 });
 
 describe("an unexpected CDN status is also the match's problem", () => {
-  it("records a 403 and keeps going", async () => {
+  it("records a 403 as UNREACHABLE and keeps going", async () => {
     const store = createMemoryReplayStore([candidate(1), candidate(2)]);
     const { deps } = makeDeps(store, {
       download: (_url, path) =>
@@ -502,11 +502,35 @@ describe("an unexpected CDN status is also the match's problem", () => {
 
     const summary = await acquireReplays(deps, { cohorts: [COHORT] });
 
-    expect(summary.failed).toBe(1);
+    // This used to count as `failed`, i.e. retry next week — and the retry
+    // never worked. Measured 2026-08-11: a 403/418 comes from clusters served
+    // by Tencent/Alibaba rather than Google-Edge-Cache, and every one of the
+    // 45 matches then queued in `public:CRUSADER_ARCHON` was one. Retrying
+    // spent a vendor call each, weekly, to hear the same refusal.
+    expect(summary.unreachable).toBe(1);
+    expect(summary.failed).toBe(0);
+    expect(store.attempts.get(1)).toBe("unreachable");
     expect(summary.parsed).toBe(1);
     expect(summary.stoppedEarly).toBeUndefined();
-    // Not expired: 502 is the only status measured to be permanent, and
-    // retiring a match on any other one would throw away a live replay.
+    // Still not expired, and that distinction is now load-bearing in two
+    // directions: 502 is the only status measured to mean the file is gone,
+    // and `unreachable` claims nothing about the file at all.
     expect(summary.expired).toBe(0);
+  });
+
+  it("keeps a 500 retryable — only a REFUSAL leaves the pool", async () => {
+    // The narrow list is the point. A server error is the host failing to
+    // serve a file it has; a 403/418 is the host declining to serve US. Only
+    // the second repeats forever, so only the second may end the retry.
+    const store = createMemoryReplayStore([candidate(1)]);
+    const { deps } = makeDeps(store, {
+      download: () => Promise.reject(new ReplayStatusError(500)),
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.failed).toBe(1);
+    expect(summary.unreachable).toBe(0);
+    expect(store.attempts.get(1)).toBe("failed");
   });
 });

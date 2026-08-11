@@ -2,6 +2,7 @@ import { DotaClientError, type ReplaySource } from "@dotacoach/dota-client";
 
 import { planReplayAcquisition, type ReplayPlanDeps } from "./replayPlan";
 import {
+  isCdnRefusal,
   isMatchScopedFailure,
   replayUrl,
   type ReplayDownloader,
@@ -83,6 +84,14 @@ export interface ReplayAcquisitionSummary {
    * stays on disk, so a retry costs a parse and not a transfer.
    */
   failed: number;
+  /**
+   * The CDN refused us (403/418) rather than missing the file. Counted apart
+   * from `failed` because the operator's move differs completely: a failure
+   * retries next week, a refusal never will, and reading one as the other is
+   * how a queue spends a call a week forever (measured 2026-08-11 — 45 of 45
+   * in one cohort).
+   */
+  unreachable: number;
   stoppedEarly?: "max-calls" | "budget" | "rate-limit";
 }
 
@@ -96,6 +105,7 @@ const emptySummary = (): ReplayAcquisitionSummary => ({
   expired: 0,
   noSalt: 0,
   failed: 0,
+  unreachable: 0,
 });
 
 export async function acquireReplays(
@@ -150,9 +160,29 @@ export async function acquireReplays(
         if (isMatchScopedFailure(error) || isVendorErrorOnOneMatch(error)) {
           const message =
             error instanceof Error ? error.message : String(error);
-          await deps.replays.markAttempt(matchId, "failed", message);
-          summary.failed += 1;
-          deps.log(`match ${matchId}: ${message} — skipped, will retry`);
+          // The 403 in the comment above was not an accident, and neither was
+          // the timeout beside it — measured 2026-08-11. A refusal (403/418)
+          // comes from clusters served by Tencent and Alibaba rather than by
+          // Google-Edge-Cache, and it repeats forever: every one of the 45
+          // matches then queued in `public:CRUSADER_ARCHON` was one, and
+          // retrying them costs a vendor call each, weekly, to hear the same
+          // answer. Recorded as `unreachable` so the pool lets them go —
+          // a statement about our reach, never about the file.
+          const refused = isCdnRefusal(error);
+          await deps.replays.markAttempt(
+            matchId,
+            refused ? "unreachable" : "failed",
+            message,
+          );
+          if (refused) summary.unreachable += 1;
+          else summary.failed += 1;
+          deps.log(
+            `match ${matchId}: ${message} — ${
+              refused
+                ? "this CDN refuses us; leaving the pool as unreachable"
+                : "skipped, will retry"
+            }`,
+          );
           continue;
         }
         // A budget or per-run ceiling stop is clean: everything parsed stays

@@ -66,6 +66,13 @@ export interface ReplayCohortPlan {
    * like a run that had nothing to do.
    */
   permanentlyLost: number;
+  /**
+   * Recorded `unreachable`: a CDN that refuses this network, not a missing
+   * file. Kept apart from `permanentlyLost` because merging them would report
+   * a live replay as destroyed — and the two have opposite fixes. This number
+   * shrinks by changing where we ask from, never by asking again.
+   */
+  unreachable: number;
   /** Attempted before without a terminal outcome — still queued. */
   retrying: number;
   /** What the run would acquire, oldest first. */
@@ -108,6 +115,7 @@ export async function planReplayAcquisition(
       candidates: candidates.length,
       alreadyParsed: 0,
       permanentlyLost: 0,
+      unreachable: 0,
       retrying: 0,
       queue: [],
     };
@@ -119,7 +127,9 @@ export async function planReplayAcquisition(
       }
       const attempt = attempts.get(matchId);
       if (attempt !== undefined && isTerminalAttempt(attempt)) {
-        plan.permanentlyLost += 1;
+        // Both leave the pool; only one of them means the file is gone.
+        if (attempt === "unreachable") plan.unreachable += 1;
+        else plan.permanentlyLost += 1;
         continue;
       }
       if (attempt !== undefined) plan.retrying += 1;
