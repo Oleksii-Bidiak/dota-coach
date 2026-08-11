@@ -174,6 +174,63 @@ pass.
       control on the correlation sign passed with options. This is the block
       that produced both travel-boots and the free-scroll suspicion — see the
       sitting header above.
+- [ ] **DECISION — fix the Phase C trigger (STRATEGY-2026H2.md §4), so the
+      parked deploy has a numeric end.** Raised 2026-08-11 by the H2 strategy
+      session; the founder chose quality-before-deploy again, and the strategy
+      records the risk that buys (GankAI is in closed beta NOW, LaneMind ships
+      at €9/mo). Proposed trigger, awaiting his number: **§1 mechanism ≥15%
+      (today 10.1%, 164/1621) OR two new coaching-class item detectors
+      shipped** → friends-checkpoint (ADR-0013) → naming (ADR-0018) → deploy +
+      closed beta.
+- [ ] **DECISION — the new name (ADR-0018: the beta does not ship as
+      «DotaCoach»).** dotacoach.gg is a live 1M+-user Overwolf overlay
+      ($1.99/mo, live-assist — the exact thing our invariant rejects) and
+      dota.coach is a human-coaching marketplace since 2020. Candidate names +
+      domain check are session work whenever the founder wants them; the
+      choice is his. Gate: before ANY public trace — the friends-checkpoint
+      may run under the working name, the deploy may not.
+- [ ] **[Phase A] Map `stats.itemPurchases` into core** — the largest unread
+      source we hold: 2,436 matches, ~420k events, durable, currently not even
+      mapped (`docs/EVENT-SOURCES.md`). Edge mapping + domain type only;
+      detector specs come after the USE stream lands, so nothing repeats
+      SPEC-0043's purchases≠possession defect.
+- [ ] **[Phase A] Bank `DOTA_COMBATLOG_ITEM` (item USES, ~700/match) from the
+      parser** — the stream whose measurement withdrew SPEC-0043; uses, not
+      purchases, is what an item-discipline detector needs. This is a parser
+      extraction, so it answers the extraction DECISION below — and unlike the
+      four candidates priced there, this one has a shipped consumer waiting
+      (the withdrawn tp-discipline route and the item cards).
+- [ ] **[Phase A] Item-timing/discipline detector spec** against own-corpus
+      benchmarks (ADR-0017), once the two streams above exist — item matchup
+      cards are the recorded route to coaching (founder queue ③, 2026-08-09);
+      starting items stay BLOCKED per the same record. Meta timing favours
+      this: 7.41 removed facets, so itemisation+timing is the patch's
+      differentiator (STRATEGY-2026H2.md §3).
+- [ ] **[Phase B] Patch-resilience sweep — six small checks, one session,
+      ~0 vendor calls** (STRATEGY-2026H2.md §3): ① mechanics snapshot
+      7.41d→7.41e (Rapier amp no longer stacks, Satanic 30→40s, gates
+      root-interruptible); ② Immortal cohort re-check after the 31 Jul MMR
+      compression to 1–9,500 (pre/post-Aug values not comparable); ③ STRATZ
+      schema introspection diff — no public changelog exists, the schema is
+      the only signal; ④ evaluate OpenDota `position_est` vs our role
+      detection — `report:candidates` skips 203 reports on ROLE_UNRESOLVED,
+      this may be real coverage recovery; ⑤ manta ≥ v1.5.0 + regenerated
+      protos (perf PR #181 promises ~2.5× parse throughput — watch it);
+      ⑥ verify the replay downloader detects zstd by magic bytes
+      (`28 b5 2f fd`), not extension — Valve kept `.bz2` on 27 Jul; SPEC-0033
+      says we already survived this, the check makes it deliberate.
+- [ ] **[Phase D — spec before public beta] The retention loop:** «next-game
+      focus → measured delta after N games». The one gap NO competitor fills
+      (STRATEGY-2026H2.md §2.4) and the direct answer to the Gosu.AI
+      post-mortem; ingredients exist (SPEC-0002 period analysis, focus
+      goals). Needs a spec — pre-registered factors, windows ≥15 games,
+      correlates-not-causes phrasing per `analysis-quality.md`.
+- [ ] **[with the deploy] Server-hosted local LLM spec** — the founder asked
+      (2026-08-11) to evaluate a quantized open model on a rented server
+      against the existing trigger (ROADMAP: deploy lands, or narrative
+      quality blocks the floor). The spec prices: model + quantization choice,
+      VRAM/hosting cost, tokens per report, versus BYOK. ADR-0002's provider
+      abstraction is the code seam; this is the ops half.
 - [ ] **DECISION — does the parser get another extraction, and which?
       Priced 2026-08-09, and the price is lower than the track assumed.**
       The question used to be framed as «spend the LAST re-parse», because every
@@ -500,7 +557,7 @@ pass.
       number.
       _(The original entry, kept because it is the argument the answers were
       given against:)_
-- [ ] **DECISION ×5 — SPEC-0034 Stage B, and the first one is new** (raised by
+- [x] **DECISION ×5 — SPEC-0034 Stage B, and the first one is new** (raised by
       wave v2.2, 2026-08-10; every number is in the Stage A probe report at the
       end of SPEC-0034, 0 vendor calls).
       **(0) Does Stage B still ship as approved?** The «ship» branch was chosen
@@ -952,7 +1009,7 @@ startable only once the answers are recorded in SPEC-0034 as
       because a second copy of a loop with a dead-mask is how two finders come
       to disagree about when a hero was dead — `regions.ts` already makes that
       argument about `regionRuns`.
-- [ ] **[superseded, kept for the reasoning] Mirror Stage B —** **Stage A is
+- [x] **[superseded, kept for the reasoning] Mirror Stage B —** **Stage A is
       DONE (2026-08-10, see Done), and it did not come back the way the spec
       expected**: the region model puts the mirror at **41.8–51.8%** of covered
       matches against the 16.8% the deferral note assumed, so the «a sixth of
@@ -960,8 +1017,8 @@ startable only once the answers are recorded in SPEC-0034 as
       again. Blocked on the founder queue — four open rules plus that
       question; without them v2.3 would be improvising, which
       `docs/WORKFLOW.md` §Model capacity forbids.
-- [ ] **[wave v2.4 PARTIALLY SHIPPED 2026-08-10 — the classifier and the seam
-      are in, the DISPLAY is not.]** `storyClaims.ts` carries the complete
+- [x] **[wave v2.4 SHIPPED 2026-08-10 — the classifier, the seam, and (same
+      day, see below) the display.]** `storyClaims.ts` carries the complete
       C1–C7 marker table and reproduces all 12 hand-labels exactly; the `story`
       catalog is registered with en/uk copy; `Report.storyEngagement` is
       computed at the presentation seam and a route test proves it reaches the
@@ -999,7 +1056,7 @@ startable only once the answers are recorded in SPEC-0034 as
       matches ганк/ротація only because two stories mention the player's own
       «пересування», which is not a rotation claim.
       _(The original entry:)_
-- [ ] **[wave v2.4–6] Story-claim engagement (expensive half of
+- [x] **[wave v2.4–6] Story-claim engagement (expensive half of
       SPEC-0018)** (SPEC-0032 approved 2026-08-03 incl. the hand-labels) —
       three waves, one claim class per session; C2/C5 mechanisms are
       separate future specs. **The wave boundary, fixed 2026-08-04 because

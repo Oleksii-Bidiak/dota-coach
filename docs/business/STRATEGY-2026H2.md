@@ -1,0 +1,201 @@
+# Strategy — H2 2026 (competitive landscape → direction)
+
+> Written 2026-08-11 from a full-picture session: repo/docs audit, a live
+> `pnpm report:candidates` run, and web research on competitors and
+> Dota/Valve changes. Founder decisions taken during the analysis and
+> recorded here: **(1)** the product does NOT ship its beta under the name
+> «DotaCoach» (ADR-0018); **(2)** the deploy stays parked — report quality
+> before external contact; **(3)** external contact (Phase C below) is
+> trigger-gated, not date-gated.
+>
+> Companion docs: `GO-TO-MARKET.md` (ICP, pricing, channels),
+> `docs/ROADMAP.md` (phase plan), `docs/BACKLOG.md` (task queue). One fact,
+> one home: this doc owns the competitive picture and the H2 direction; it
+> does not restate pricing or phase mechanics.
+
+## 1. Where we stand (2026-08-11)
+
+- Phases 0–1 are built except the deploy (the only Phase 0 gate, parked
+  twice by the founder, knowingly) and the Phase-1 e2e over the real UI.
+  Closed beta (Phase 1.5) is blocked only by the deploy — by choice.
+- Coaching-rate **24.0% (389/1621)**, §1 mechanism **10.1% (164)** —
+  measured live 2026-08-11. The mechanism share is the quality debt the
+  founder chose to close before any external contact.
+- The data engine works: the Go/manta parser (SPEC-0037), 164 reports with
+  a parsed replay (10.1% of corpus), 160 playback-covered, own-corpus
+  benchmarks (ADR-0017), weekly capture/acquire operator duties.
+- Largest unread asset: `stats.itemPurchases` (2,436 matches, ~420k events,
+  durable, not even mapped into core — `docs/EVENT-SOURCES.md`) plus
+  `DOTA_COMBATLOG_ITEM` (item USES, ~700/match, in the .dem, not banked).
+  SPEC-0043's withdrawal taught the route: discipline detectors need uses,
+  not purchases.
+
+## 2. Competitive landscape (web research, Aug 2026)
+
+### 2.1 The name is taken — rebrand before beta (ADR-0018)
+
+- **dotacoach.gg** (Rho Technologies) — a live, actively updated
+  (Jul–Aug 2026) Overwolf overlay: rune/Roshan timers, buyback and ultimate
+  tracking, mid-match audio coaching; claims 1M+ users; from $1.99/mo. The
+  exact opposite of our fair-play invariant, wearing our name.
+- **dota.coach** — a human-coaching marketplace operating since 2020.
+- Consequence: shipping a beta as «DotaCoach» would contest our own brand
+  searches against a bigger incumbent AND inherit a live-assist reputation
+  we exist to reject. Decision in ADR-0018; the naming step gates Phase C.
+
+### 2.2 The 2025–26 AI-coach wave — the category is no longer empty
+
+| Product  | Delivery                  | Price       | Live assist | Post-match                                  | Notes                                          |
+| -------- | ------------------------- | ----------- | ----------- | ------------------------------------------- | ---------------------------------------------- |
+| LaneMind | Windows app (GSI overlay) | Free / €9   | yes         | structured reports (lane/farm/items/fights) | closest competitor; OpenDota+STRATZ; BYOK tier |
+| GankAI   | desktop                   | closed beta | yes         | graded breakdowns, «36 coaching engines»    | racing to the same launch window we are        |
+| WebAtlas | **web-only**              | ?           | no          | named mistakes + «one focus for next game»  | ideologically closest to us; OpenDota-based    |
+| KeenPlay | GSI app                   | ?           | yes         | —                                           | claims 700+ beta games, winrate testimonials   |
+| Echoclip | app                       | ?           | yes (voice) | persona-based reviews                       | leans content/entertainment                    |
+
+All of them except WebAtlas lead with live assist, and all spend copy on
+«VAC safe / no memory reading». None does mechanism-based teaching — they
+ship verdicts, grades, and tips. **Gosu.AI is the category's graveyard
+marker**: raised $5.12M, was the canonical «AI coach for Dota», and died
+anyway — generic advice, no retention loop, no wedge against free
+dashboards. The 2025–26 wave repeats its shape at higher polish.
+
+### 2.3 Incumbents
+
+| Product                        | Price           | What it is                                                      | Coaching?                            |
+| ------------------------------ | --------------- | --------------------------------------------------------------- | ------------------------------------ |
+| Valve Dota Plus                | $3.99/mo        | in-client; live Plus Assistant + NEW post-game breakdowns (§3)  | no lessons — accounting              |
+| STRATZ / STRATZ+               | n/p             | deepest free data; live AI draft assistant                      | «doesn't offer direct coaching»      |
+| Dotabuff Plus                  | $6/mo           | stat dashboard; web, post-match by nature                       | no — charts, not lessons             |
+| OpenDota                       | free (+premium) | open infrastructure; the substrate every new AI coach builds on | no                                   |
+| dota2protracker                | $15 / 3 mo      | pro-meta reference (builds, skill orders)                       | no — imitation, zero personalization |
+| Metafy / dota.coach / GameLeap | $20–80/hr       | human coaching, courses                                         | yes — unscalable, no continuity      |
+
+Read-through: **data access is not a moat** — everyone builds on the same
+free substrate we do. The moat is interpretation quality plus the loop.
+
+### 2.4 Gaps nobody fills (our thesis, confirmed from outside)
+
+1. **Mechanism, not verdict.** Every product names WHAT went wrong (a
+   grade, a score, an IMP); none explains the causal chain a player can
+   act on. A player cannot execute a verdict.
+2. **Longitudinal loop.** Nobody measures whether last week's prescribed
+   focus changed behaviour in later games. Everything is per-match and
+   stateless. (Phase D exists for this.)
+3. **Post-match purity as a BRAND.** Everyone sells live assist and then
+   defends it; nobody made _refusing_ it the identity. Competitors cannot
+   copy this without dropping their core feature.
+4. **Web-first, zero install.** The credible field is Windows binaries with
+   a documented «is this .exe safe» trust tax; only WebAtlas is web-only.
+5. **Determinism / auditability.** Competitors let the LLM analyse.
+   Computed findings with LLM-only phrasing (ADR-0004) means every claim
+   traces to a timestamped event. Unclaimed anywhere.
+6. **Bracket-adapted teaching.** The field mirrors pro/7k play; copying an
+   Immortal build does not fix an Archon's problem.
+7. **Day-30 retention.** The unlearned Gosu lesson — no product gives a
+   reason to come back a month in.
+
+## 3. Dota / Valve, Aug 2026 — what changed and what it means for us
+
+- **There is no 7.42.** The «big rework» is 7.41 itself (Mar 2026: facets
+  removed, map/economy shifts — our snapshot line is 7.41d). Live patch is
+  **7.41e** (29 Jul, the TI15 patch). Expect 7.42 after TI15 (13–23 Aug),
+  likely Sep–Oct — a planned re-verify point for the mechanics snapshot.
+- **Dota Plus moved into post-game analytics** (Summer Scrub, 30 Jul): new
+  post-game screens — per-ability/per-item damage with enemy mitigation,
+  ally damage contribution, dispels, healing by source, killshot flags. It
+  is _accounting_, not coaching: no «why», no «what to change». Effect on
+  us: **damage/healing-attribution dashboards are de-scoped** (Valve gives
+  them away at $3.99); the mechanism thesis is untouched.
+- **Replays switched bzip2 → Zstandard on 27 Jul**, keeping the `.bz2`
+  extension (magic bytes `28 b5 2f fd`). Our pipeline already survived it —
+  SPEC-0033 recorded zstd on 04 Aug and acquisitions kept working — a
+  magic-bytes check in the downloader is the cheap insurance (Phase B).
+- **Immortal MMR compressed into 1–9,500 (31 Jul).** Pre/post-Aug Immortal
+  MMR values are not comparable; the high-MMR etalon cohort and any
+  MMR-keyed bucketing need a re-check (Phase B).
+- **Gifts:** OpenDota shipped `position_est` (server-side role estimate,
+  ~98.9% claimed accuracy — our live run skips 203 of 1,832 reports on
+  ROLE_UNRESOLVED, so this may be real coverage recovery) and new free
+  benchmark keys (deaths/assists/denies per min; deaths percentiles read
+  inverted — lower is better). manta is healthy (v1.5.0; perf PR #181
+  reports ≈ −62% wall time).
+- **Meta consequence of the facet removal:** build variance collapsed, so
+  **itemisation + timing became the patch's differentiator** — exactly
+  where our unread item data lives. Market timing favours Phase A.
+- **Sentiment:** the loudest complaints are smurfs, role abuse, and
+  teammates. A product that credibly isolates _your own controllables_
+  (laning execution, deaths' gold cost, rotation timing) sells directly
+  against that frustration — as long as it never reads as blame.
+
+## 4. Direction — Phases A–D (quality first, external contact trigger-gated)
+
+**Phase A — mechanisms from item data (now → ~Oct).** The biggest §1
+lever: ① map `stats.itemPurchases` into core; ② bank `DOTA_COMBATLOG_ITEM`
+(uses) from the parser; ③ item-timing/discipline detector spec against
+own-corpus benchmarks (ADR-0017) — item matchup cards are the recorded
+route to coaching (founder queue ③, 2026-08-09; starting items stay
+BLOCKED per the same record). Alongside: the csEvents mapping (unblocked
+2026-08-10) and detectors over already-banked buyBackEvents/runeEvents.
+Every wave re-runs `pnpm report:candidates` and states its delta.
+
+**Phase B — patch resilience (parallel, small).** Snapshot 7.41d→7.41e;
+Immortal cohort re-check; STRATZ schema introspection diff; `position_est`
+evaluation; manta ≥ v1.5.0 + protos; zstd magic-bytes verification.
+Weekly capture/acquire duties continue.
+
+**Phase C — external contact (trigger-gated, NOT date-gated).** Proposed
+trigger, awaiting founder fixation (BACKLOG founder queue): **§1 mechanism
+≥15% OR two new coaching-class item detectors shipped** → ADR-0013
+friends-checkpoint (2–3 rendered reports, no deploy) → naming (ADR-0018) →
+deploy + closed beta. The deploy also fires the recorded local-LLM-hosting
+decision: the founder asked (2026-08-11) to evaluate a quantized open
+model on a rented server; BYOK stays the alternative (ADR-0002 is the code
+seam, this is the ops half).
+
+**Phase D — the retention loop (spec before public beta).** «Next-game
+focus → measured delta after N games» — gap №2 in §2.4 and the direct
+answer to the Gosu post-mortem. Ingredients exist (SPEC-0002 period
+analysis, focus goals); it needs a spec with pre-registered factors.
+
+## 5. Positioning — five pillars, all verified unclaimed in §2
+
+1. **Fair-play purity as identity** — «the coach that refuses to play for
+   you»; the one stance competitors structurally cannot copy.
+2. **Your own controllables** — anti-tilt framing against teammate-blame.
+3. **Mechanism or silence** — «урок або мовчання» as marketing, not only
+   as a gate.
+4. **Web-first, zero install** — no .exe trust tax; Linux/Mac/Steam Deck
+   included.
+5. **Auditable claims** — every insight traces to a timestamped event;
+   LLM-authored analysis cannot say that.
+
+## 6. De-scope (deliberate, recorded 2026-08-11)
+
+- Damage/healing attribution dashboards — Valve ships them in-client.
+- Anything live — the invariant (CLAUDE.md ⛔), unchanged.
+- Live draft assist — Valve and STRATZ own it; draft work stays education
+  (fair-play Green).
+
+## 7. Risks
+
+| Risk                                                            | Position                                                                                                                                                          |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quality-first cedes the category window (GankAI in closed beta) | Accepted knowingly by the founder 2026-08-11. Mitigation: the Phase C trigger is a NUMBER, so the parking has an end; friends-checkpoint is a cheap early signal. |
+| 7.42 lands mid-Phase-A                                          | Bracket-relative design absorbs it (ADR-0014); the snapshot re-verify is planned Phase B work.                                                                    |
+| A competitor claims the «mechanism coaching» copy first         | Copy is cheap, computed mechanisms are not; the §1 share IS the defensibility metric.                                                                             |
+| Rebrand cost grows with every artifact under the old name       | Naming gates Phase C — before any public trace exists (ADR-0018).                                                                                                 |
+
+## Sources
+
+dotacoach.gg · overwolf.com/app/dota-coach.com-dota_coach · dota.coach ·
+lanemind.com (+ /lanemind-vs-stratz) · gankai.gg · webatlas.online ·
+keenplay.app · echoclip.games · stratz.com/plus · dotabuff.com/plus ·
+liquipedia.net/dota2/Dota_Plus · tracxn.com/d/companies/gosuai ·
+mobalytics.gg/gamebase/games (still no Dota 2) · dota2protracker.com/support ·
+metafy.gg/dota-2 · gameleap.com/dota-2/courses · dota2.com/patches/7.41 ·
+dota2.com/summerscrub2026 · github.com/odota/core PR #2967 (zstd), #2974
+(`position_est`), #2970 (new benchmarks) · github.com/dotabuff/manta
+(v1.5.0, PR #181) · escorenews.com (Immortal MMR compression). Verified
+2026-08-11; webatlas/echoclip/stratz-plus pages returned 403 to automated
+fetch — their entries rely on search-index descriptions.

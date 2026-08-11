@@ -43,10 +43,12 @@ in the process counted that as a problem.
   `pnpm report:candidates`. Baseline 2026-07-30: **21.2% (338/1591)** — and
   read it honestly: only 10.0% carry a §1 mechanism; the §3 remainder is a
   bracket comparison restated as an imperative. Both halves are printed, so
-  quote the pair, not the flattering one. Current floor (2026-08-02):
-  **23.4% (372/1591)** after the two tier-3 mechanism sources
-  (SPEC-0028/0029) — re-run the tool before quoting a delta; the 21.2%
-  baseline stays as the fixed reference point, never a current claim.
+  quote the pair, not the flattering one. Current floor (2026-08-11):
+  **24.0% (389/1621; §1 mechanism 164, 10.1%)** — 23.4% came from the two
+  tier-3 mechanism sources (SPEC-0028/0029); the moves since are corpus and
+  playback coverage growing, not new sources. Re-run the tool before
+  quoting a delta; the 21.2% baseline stays as the fixed reference point,
+  never a current claim.
 - A report with zero coaching insights is a **product defect to log, not an
   error to hide** — and not a defect of any single detector: each detector's
   silence stays individually correct (see "Урок або мовчання"). The defect

@@ -26,13 +26,13 @@ every phase-level shift instead of growing more update blocks below.
   reports rendered at display in the viewer's locale (ADR-0011). Covered
   reports now carry tier-3 «why» mechanisms — the differentiation thesis is
   in the product, not only in the docs.
-- **The floor the founder steers by:** coaching-rate **23.7%** (381/1606,
-  measured 2026-08-06 after SPEC-0039 and unchanged by SPEC-0040; §1
-  mechanism 10.1%) — up from the **21.2%** pivot baseline,
-  which stays the fixed reference point, via the two assertive tier-3
-  detectors. The move from 23.4% (372/1591) is the corpus growing, not a new
-  source: SPEC-0037 ships no detector. Only new teaching sources or higher data
-  tiers may move it (`.claude/rules/analysis-quality.md`).
+- **The floor the founder steers by:** coaching-rate **24.0%** (389/1621,
+  measured 2026-08-11; §1 mechanism 164, 10.1%) — up from the **21.2%**
+  pivot baseline, which stays the fixed reference point, via the two
+  assertive tier-3 detectors. The moves since (23.4% → 23.7% → 24.0%) are
+  the corpus and playback coverage growing, not new teaching sources. Only
+  new teaching sources or higher data tiers may move it
+  (`.claude/rules/analysis-quality.md`).
 - **The next block is SPECCED, APPROVED, and running.** The last
   strong-model week (Fable ends ~2026-08-09) was spent authoring the
   **tier-3 track v2** specs — SPEC-0032 (story-claim engagement), SPEC-0033
@@ -268,9 +268,13 @@ Prioritised additions (pick by user feedback):
   in the vision line and `macro.vision-gap` (longest team-wide darkness).
   Heatmaps and per-ward uptime remain here._
 - **Item-timing benchmarking:** key item timings vs bracket. _A narrower
-  slice arrived early: SPEC-0043 (2026-08-09) ships TP-scroll discipline as a
-  replay-only observation against the pool's zero share (three admitted
-  cells). Key-ITEM timing stays here — it needs a banked cost/components
+  slice arrived early and did not survive: SPEC-0043 (2026-08-09) shipped
+  TP-scroll discipline as a replay-only observation, then it was WITHDRAWN
+  2026-08-10 — travel boots teleport without consuming a charge and 56/56
+  zero-buyers still teleported, so purchase count does not measure TP
+  possession; the detector ships silent and the route runs through
+  `DOTA_COMBATLOG_ITEM` uses. Key-ITEM timing stays here — it needs a
+  banked cost/components
   source and a pooling design that survives ~50–60 samples per band; probe
   factor 8 already banked the assembled-entry answer for it._
 - **"Shadow a pro":** compare the user's match to a pro on the same hero.

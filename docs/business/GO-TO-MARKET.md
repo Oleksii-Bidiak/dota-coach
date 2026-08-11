@@ -14,10 +14,17 @@
 > runs (SPEC-0030), decision freeze-frames (SPEC-0021) — things a stats site
 > structurally cannot compute; §3 below still leads with the drill loop, which
 > is unbuilt Phase-2 work. The quality metric the product steers by today is
-> the **coaching-rate** (23.4% on 2026-08-02, `pnpm report:candidates`),
+> the **coaching-rate** (24.0% — 389/1621 on 2026-08-11, `pnpm report:candidates`),
 > which §8 predates. Factual errors in the body are fixed inline; §§2–8
 > (ICP, pricing, channels) still deserve a founder pass before this doc is
 > shown to anyone external.
+>
+> **Second reality check, 2026-08-11.** The competitive field moved: the
+> category filled up in 2025–26 (LaneMind, GankAI, WebAtlas …), Valve's Dota
+> Plus now ships post-game damage/healing breakdowns in-client, and the name
+> «DotaCoach» is taken by a live-assist Overwolf app. The maintained
+> competitive picture and the H2 direction live in `STRATEGY-2026H2.md`; the
+> rebrand decision is ADR-0018.
 
 ## 1. Market context
 
@@ -78,6 +85,11 @@ the field:
 | LaneMind                               | Desktop live overlay + post-game, BYOK/credits | We're web-first, fair-play _by design_, focused on the coaching loop over live overlay                   |
 | Dota Coach AI                          | Free draft assistant, replay analysis coming   | We compete on report depth + drills + progress, plus a draft _trainer_ (teaching), not just an assistant |
 | Human coaches / boosting               | Expensive, not scalable, boosting = bannable   | Affordable, instant, scalable, and **honest** (no boosting, ever)                                        |
+
+_The table above is a 2026-08-02 sketch. The maintained landscape — the full
+2025–26 AI-coach wave, Valve's Summer Scrub post-game analytics, and the
+reason damage/healing attribution is de-scoped — is `STRATEGY-2026H2.md`
+§§2–3._
 
 **Fair play is also positioning**, not just ethics: in a market adjacent to
 boosting and cheats, "the tool that can never get you banned and only makes _you_
@@ -165,7 +177,7 @@ Maps onto `docs/ROADMAP.md`:
 
 - **Report quality (live TODAY, pre-deploy):** the **coaching-rate** — share
   of reports carrying ≥1 real coaching insight, headline of
-  `pnpm report:candidates` (23.4% on 2026-08-02 vs the 21.2% pivot
+  `pnpm report:candidates` (24.0% on 2026-08-11 vs the 21.2% pivot
   baseline). The only metric measurable before a deploy exists, and the one
   the founder steers by (`.claude/rules/analysis-quality.md` §"The floor").
 - **Activation:** linked Steam account → first useful report (the aha moment).
