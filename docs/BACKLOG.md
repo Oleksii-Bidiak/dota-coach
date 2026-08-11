@@ -60,16 +60,16 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #     | Session                                                    | Spec      | Depends on            |
-| ----- | ---------------------------------------------------------- | --------- | --------------------- |
-| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`      | SPEC-0047 | —                     |
-| ~~2~~ | ~~ownership join — damage view = client~~ **DONE**         | SPEC-0048 | —                     |
-| ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57` | SPEC-0049 | SPEC-0047             |
-| 4     | `m_iRankTier` extraction + agreement (gate 2)              | SPEC-0050 | —                     |
-| 5     | IMP leaves the per-match path (gate 5)                     | SPEC-0051 | —                     |
-| 6     | coverage wave + gate-1 reach (founder runs CLIs)           | SPEC-0052 | founder approves N    |
-| 7     | item matchup coaching source                               | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| 8     | uncalibrated player report                                 | SPEC-0054 | —                     |
+| #     | Session                                                              | Spec      | Depends on            |
+| ----- | -------------------------------------------------------------------- | --------- | --------------------- |
+| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                | SPEC-0047 | —                     |
+| ~~2~~ | ~~ownership join — damage view = client~~ **DONE**                   | SPEC-0048 | —                     |
+| ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`           | SPEC-0049 | SPEC-0047             |
+| ~~4~~ | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45` | SPEC-0050 | —                     |
+| 5     | IMP leaves the per-match path (gate 5)                               | SPEC-0051 | —                     |
+| 6     | coverage wave + gate-1 reach (founder runs CLIs)                     | SPEC-0052 | founder approves N    |
+| 7     | item matchup coaching source                                         | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| 8     | uncalibrated player report                                           | SPEC-0054 | —                     |
 
 The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eight, only SPEC-0053 touches them) and one
@@ -306,6 +306,15 @@ the GTM pass) is an entry below rather than a paragraph above._
       ③ what the 0.000 s residual actually proves about the pairing; ④ why the
       82,306 «orphan removes» were noise. Merges with the SPEC-0047 block's
       ④ above — same cooldown fact, two sides of it.
+- [ ] **Walkthrough queue: SPEC-0050 — 4 questions, two «знайди діру»**
+      (`docs/QUIZZES.md`, `awaiting walkthrough`). Another spec whose product is
+      a measurement, so the quiz asks whether the conclusion holds: ① the 7
+      one-sided disagreements — what could systematically pull our label down;
+      ② why the median rule was fixed BEFORE the data (options); ③ what dropping
+      the 14.8% zero tiers does to a comparison against a lobby average;
+      ④ what «16 matches, one cohort» means for opening gate 2. **Merges with
+      the gate-2 decision above** — same table, and ① is literally the follow-up
+      measurement, so asking it first is free.
 - [ ] **[DEFERRED BY THE FOUNDER 2026-08-11 — do not open until the deploy
       does] DECISION — the new name (ADR-0018).** «Відкласти до бети». Nothing
       breaks meanwhile: ADR-0018 already permits the friends-checkpoint under
@@ -491,11 +500,30 @@ the GTM pass) is an entry below rather than a paragraph above._
       trades measured coverage for hoped-for coverage. Rides an acquisition run
       that already has to happen; `unreachable` and `expired` must stay apart in
       the summary, which the status added 2026-08-11 already does.
-- [ ] **[ADR-0019 gate 2] Extract `m_iRankTier` and measure agreement** against
-      the vendor's bracket label on every match holding both, reported per
-      bracket rather than in total. Include `0`, which occurs for REAL players
-      and must survive as «no rank on record» — the same state the uncalibrated
-      report decision above now depends on.
+- [x] **[ADR-0019 gate 2 — MEASURED 2026-08-12, `8216a45`] `m_iRankTier` is
+      extracted and the agreement is on the table** (SPEC-0050 §C report,
+      `pnpm probe:rank-agreement`, 0 vendor calls). **The gate does NOT open
+      here — that is the founder's decision, and the two facts it turns on are
+      below.** ① The population is 16 matches, all `public:HERALD_GUARDIAN`,
+      because the stream only exists where a `.dem` still is: herald 4/4 exact,
+      guardian 5/10, crusader 0/2. Nothing above Crusader was in reach, so
+      «agreement per bracket» is answered for three brackets and unasked for
+      five — SPEC-0052 is what widens it. ② **No label is more than one bracket
+      out, and all 7 disagreements point the same way, replay lower.** One-sided
+      error is not noise; the two candidate mechanisms (our MEDIAN against the
+      vendor's lobby AVERAGE; the 14.8% of slots reading 0, which the median
+      drops and the vendor's average may not) are named in the report and
+      neither is adopted. Also settled on the way: the wire names slot `0010`
+      on 2 of 16 replays, not on all — see `docs/REPLAY-INVENTORY.md`.
+- [ ] **[ADR-0019 gate 2, follow-up] Which of the two mechanisms makes the
+      replay label sit one bracket low?** Cheap and banked-data-only: STRATZ's
+      own `bracket` enum is already in the cached payload and unmapped, so a
+      three-way comparison (their `rank`, their `bracket`, our median) needs 0
+      vendor calls; recomputing our side as a mean is a second column, not a
+      re-pick, as long as the spec's median stays the reported rule. Worth
+      doing BEFORE gate 2 is opened, because «their number is the average of a
+      pool including players we drop» and «our aggregate is wrong» would lead
+      to opposite decisions.
 - [x] **[ADR-0019 gate 3 — DONE 2026-08-11, `5f462dc`] The `PLAYBACK_QUERY`
       parity table exists** — `docs/VENDOR-INVENTORY.md` Part 6. The gate
       OPENS; the playback-retirement trigger does NOT: the 🟡/❌ rows
@@ -1357,6 +1385,40 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[Opus queue row 4] The replay's own rank, and the one-sided gap it
+      found** — SPEC-0050, `31e2603` (parser) → `9307cef` (read edge) →
+      `2a12cb7` (probe) → `8216a45` (§C report). 0 vendor calls throughout;
+      `pnpm replay:reparse-local` re-parsed 16 of 16 replays on disk, 0 failed,
+      replays kept. **`packages/core/src/analysis` is untouched and
+      `report:candidates` was re-run anyway** (the acceptance criterion asked
+      for it): 389/1621 (24.0%) coaching, 222/1621 (13.7%) mechanism, §1 164
+      (10.1%) — **delta ZERO, measured rather than argued**.
+      **The extraction reproduced both documented facts on the documented
+      match** (8916184747: eleven rows, a real 0 at slot 6, slot 10 at 0), which
+      is the instrument check this spec gets instead of a control.
+      **The measurement: 16 matches, all `public:HERALD_GUARDIAN`, all compared
+      with no exclusions of any kind.** Per bracket — herald 4/4 exact, guardian
+      5/10, crusader 0/2. Nothing is more than ONE bracket out. **And all 7
+      disagreements point the same way, replay lower, none higher** — a
+      one-sided error is not noise, so the two candidate mechanisms (our median
+      against their lobby average; the 14.8% zero tiers our median drops) are
+      NAMED in the report and neither is adopted. Picking one from this table
+      would be the name-that-fits reasoning gate 2 exists against; the follow-up
+      that separates them is queued above and needs 0 vendor calls.
+      **The scope limit is the headline, not a footnote**: the stream can only
+      exist where a `.dem` still is, so three brackets are answered and five
+      were never asked. SPEC-0052 is what widens that; no threshold can.
+      **A documented claim narrowed on the way, in our favour.** The sweep's
+      «index 0010 exists and reads 0» came from one replay; across all 16 the
+      wire names slot 10 on **2**, reading 0 in both. Because the extractor
+      banks the slots the wire NAMES rather than a fixed eleven, that cost
+      nothing — an eleven-slot assumption padding with 0 would have invented 14
+      uncalibrated players and inflated the very share §C reports.
+      **Nothing consumes the stream**, pinned by
+      `playerRankHasNoConsumer.test.ts` on names rather than counters, with the
+      probe named as the single exemption and asserted to contain the same
+      strings so the pin cannot go green on a typo. Gate 6's mixing rule stands;
+      gate 2 is the founder's call, on the table above.
 - [x] **[Opus queue row 3] The disable measured as a LENGTH — and the tail
       that earned a spec** — SPEC-0049, `1b16e57` (probe) → this commit
       (report + verdicts). 0 vendor calls, 16 banked matches, the same 1,474
