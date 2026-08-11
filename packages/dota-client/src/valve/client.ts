@@ -74,13 +74,29 @@ const specialValueSchema = z.object({
   values_float: z.array(z.number()),
 });
 
+/**
+ * The seven fields SPEC-0047 adds are all `.optional()`, and the census
+ * (`docs/VENDOR-INVENTORY.md` Part 1) is why: the cost arrays come back empty
+ * on most items and there is no promise every row carries every key. They are
+ * typed as the census observed them (`cooldowns: [15]`, `item_cost: 2250`)
+ * rather than through `numeric` — only `behavior`/`immunity`/`dispellable`
+ * were seen arriving as strings, so widening the rest would hide a shape
+ * change instead of failing on it.
+ */
 const abilitySchema = z.object({
   id: z.number(),
   name: z.string(),
+  name_loc: z.string().optional(),
   desc_loc: z.string(),
   behavior: numeric,
   immunity: numeric,
   dispellable: numeric,
+  cooldowns: z.array(z.number()).optional(),
+  mana_costs: z.array(z.number()).optional(),
+  gold_costs: z.array(z.number()).optional(),
+  health_costs: z.array(z.number()).optional(),
+  item_cost: z.number().optional(),
+  item_initial_charges: z.number().optional(),
   special_values: z.array(specialValueSchema),
 });
 
@@ -114,10 +130,17 @@ function toFacts(ability: RawAbility): MechanicFacts {
   return {
     id: ability.id,
     name: ability.name,
+    displayName: ability.name_loc,
     desc: ability.desc_loc,
     behavior: ability.behavior,
     immunity: ability.immunity,
     dispellable: ability.dispellable,
+    cooldowns: ability.cooldowns,
+    manaCosts: ability.mana_costs,
+    goldCosts: ability.gold_costs,
+    healthCosts: ability.health_costs,
+    itemCost: ability.item_cost,
+    itemInitialCharges: ability.item_initial_charges,
     specialValues: Object.fromEntries(
       ability.special_values.map((value) => [value.name, value.values_float]),
     ),

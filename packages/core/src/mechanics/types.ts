@@ -22,11 +22,38 @@ export interface MechanicFacts {
   readonly id: number;
   /** Internal name, e.g. `drow_ranger_frost_arrows`. */
   readonly name: string;
+  /**
+   * `name_loc` — what Dota shows a player, e.g. `Blade Dance`, `Blink Dagger`.
+   *
+   * The one field in this interface that exists to be READ ALOUD, and the
+   * reason SPEC-0047 exists: it sat in the same JSON object as `desc_loc` for
+   * months while a spec declared no verified display-name source existed.
+   * Optional because the schema does not promise it; absent ⇒ the caller
+   * renders the key, never an invented label.
+   */
+  readonly displayName?: string;
   /** `desc_loc` — the tooltip text. A legitimate thing to depend on. */
   readonly desc: string;
   readonly behavior: number;
   readonly immunity: number;
   readonly dispellable: number;
+  /** `cooldowns` — per level, in seconds. BKB's is the SPEC-0049 input. */
+  readonly cooldowns?: readonly number[];
+  /** `mana_costs` — per level. */
+  readonly manaCosts?: readonly number[];
+  /**
+   * `gold_costs` — the gold an ACTIVATION costs (Hand of Midas has none of
+   * these; the census saw `[]` on most items). **This is not the shop price** —
+   * that is `itemCost`, and confusing the two is the trap this comment exists
+   * to close.
+   */
+  readonly goldCosts?: readonly number[];
+  /** `health_costs` — the health an activation costs, per level. */
+  readonly healthCosts?: readonly number[];
+  /** `item_cost` — the SHOP price in gold. Items only; `0` on abilities. */
+  readonly itemCost?: number;
+  /** `item_initial_charges` — charges a fresh purchase carries. */
+  readonly itemInitialCharges?: number;
   /** `special_values`: name → per-level values, e.g. `damage_per_health`. */
   readonly specialValues: Readonly<Record<string, readonly number[]>>;
 }
