@@ -1,6 +1,6 @@
 # 0019. Our own parser becomes the single source of truth — behind measured gates
 
-- **Status:** proposed
+- **Status:** accepted (2026-08-11)
 - **Date:** 2026-08-11
 - **Deciders:** Oleksii
 
@@ -98,13 +98,21 @@ replay cannot replace either: you cannot parse a file you were never told
 exists. **This dependency is retained deliberately**, and saying so is the point
 — an ADR that pretended the parser closes it would be the wrong kind of tidy.
 
-**Gate 5 — IMP.**
+**Gate 5 — IMP. ANSWERED 2026-08-11: the headline DROPS it.**
 The one signal STRATZ uniquely computes. `analysis-quality.md` already bars it
 from being a message or evidence, and since 2026-07-28 the narrator is not sent
-it at all. So the question is narrow: does the report headline keep it? If it
-does, STRATZ stays in the match path for one number that may not carry an
-argument. **This is a product decision, not a measurement**, and it belongs to
-the founder.
+it at all, and a positive IMP no longer satisfies a report's «at least one
+strength» requirement. So the vendor dependency was being held for a number
+nothing is allowed to use — _[founder 2026-08-11: «Зняти IMP»]_.
+
+**This is the gate with the largest consequence, and it opens rather than
+closes something:** with IMP gone, **STRATZ leaves the per-match path
+entirely** and its only remaining job is Immortal-ladder discovery (Gate 4).
+Every other per-match need is already served by the cache, OpenDota, or our own
+parse. Follow-up work, as a backlog line rather than a claim made here: remove
+IMP from the headline and from the report shape, and check what the headline
+says in its place — «nothing» is an acceptable answer and is better than a
+number the rules forbid acting on.
 
 **Gate 6 — bracket labels for matches whose replay we never got.**
 The mixing rule, stated once here so no detector has to invent it: **the archive
@@ -113,6 +121,9 @@ and no comparison may mix the two within one benchmark cell** until agreement
 per bracket (Gate 2) says they are interchangeable.
 
 ### Playback capture stays, for now, and here is the trigger
+
+**CONFIRMED 2026-08-11 by the founder** («Лишається»), so the paragraph below is
+a decision rather than a recommendation.
 
 `pnpm playback:capture` continues weekly. It costs 1–2 vendor calls per match,
 depends on no CDN, and its window is ~2 months against a replay's <57 days —

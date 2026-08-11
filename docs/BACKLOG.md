@@ -132,8 +132,12 @@ the GTM pass) is an entry below rather than a paragraph above._
       matter for the detector he wants? ④ 6 uses landed BEFORE the horn on the
       verification match — what are they, and does the answer change the clock
       convention?
-- [ ] **DECISION — the new name (ADR-0018: the beta does not ship as
-      «DotaCoach»).** dotacoach.gg is a live 1M+-user Overwolf overlay
+- [ ] **[DEFERRED BY THE FOUNDER 2026-08-11 — do not open until the deploy
+      does] DECISION — the new name (ADR-0018).** «Відкласти до бети». Nothing
+      breaks meanwhile: ADR-0018 already permits the friends-checkpoint under
+      the working name, and the gate is «before ANY public trace», which a
+      parked deploy cannot reach. Reopens with the deploy, not on a date.
+      _Original entry:_ **(ADR-0018: the beta does not ship as «DotaCoach»).** dotacoach.gg is a live 1M+-user Overwolf overlay
       ($1.99/mo, live-assist — the exact thing our invariant rejects) and
       dota.coach is a human-coaching marketplace since 2020. Candidate names +
       domain check are session work whenever the founder wants them; the
@@ -164,8 +168,16 @@ the GTM pass) is an entry below rather than a paragraph above._
       starting items stay BLOCKED per the same record. Meta timing favours
       this: 7.41 removed facets, so itemisation+timing is the patch's
       differentiator (STRATEGY-2026H2.md §3).
-- [ ] **DECISION — how far does STRATZ get cut? DRAFTED as ADR-0019
-      (2026-08-11) and awaiting your read.** Scoped to your answer — not «how
+- [x] **DECISION — how far does STRATZ get cut? ADR-0019 ACCEPTED 2026-08-11.**
+      Both open items answered at the sitting: **IMP is dropped from the report
+      headline**, which takes STRATZ out of the per-match path ENTIRELY and
+      leaves it only the Immortal ladder for discovery; and **weekly playback
+      capture STAYS**, confirmed rather than assumed. Four gates now have
+      backlog lines of their own (reach by cluster, `m_iRankTier` agreement, the
+      `PLAYBACK_QUERY` parity table, and the IMP removal itself).
+      _Original entry, kept because the census is what made the question live:_
+- [ ] **~~DECISION — how far does STRATZ get cut?~~ superseded by ADR-0019;
+      this text is the reasoning it was built from.** Scoped to your answer — not «how
       far do we cut» but «what must be true for our pipeline to BE the source»
       — as six gates, each naming the measurement that opens it, and nothing
       switched off by the ADR itself. Two items in it are decisions rather than
@@ -199,6 +211,29 @@ the GTM pass) is an entry below rather than a paragraph above._
       Needs an ADR (hard to reverse). Open question it must answer: bracket
       labels for matches whose replay we never got — the archive keeps STRATZ's
       labels, new matches would take the replay's.
+- [ ] **[ADR-0019 gate 5, DECIDED] Remove IMP from the report headline.** The
+      founder's call, 2026-08-11. Mechanical in the report shape, and the part
+      that needs thought is what the headline says instead — **«nothing» is an
+      acceptable answer** and is better than a number `analysis-quality.md`
+      forbids acting on. Check what still reads `imp` on the way out
+      (`narratableInsights` already withholds it, the strength rule already
+      ignores it), and confirm the STRATZ query stops selecting it, because the
+      point of the decision is that the vendor leaves the per-match path — a
+      field still fetched and then discarded would keep the dependency while
+      losing the number.
+- [ ] **[ADR-0019 gate 1] Measure replay reach by cluster over a full weekly
+      wave.** Blocks every other gate: until reach is a rate, retiring anything
+      trades measured coverage for hoped-for coverage. Rides an acquisition run
+      that already has to happen; `unreachable` and `expired` must stay apart in
+      the summary, which the status added 2026-08-11 already does.
+- [ ] **[ADR-0019 gate 2] Extract `m_iRankTier` and measure agreement** against
+      the vendor's bracket label on every match holding both, reported per
+      bracket rather than in total. Include `0`, which occurs for REAL players
+      and must survive as «no rank on record» — the same state the uncalibrated
+      report decision above now depends on.
+- [ ] **[ADR-0019 gate 3] Write the `PLAYBACK_QUERY` parity table** — field by
+      field, vendor against replay. The cheapest gate (reading, not measuring)
+      and the only one that can reveal a hole nobody has thought of.
 - [ ] **[Phase A · step 3 of 3] The coaching detector Dota Plus cannot ship —
       MEASURED 2026-08-11 (`02b22df`), and the measurement says ship NOTHING
       yet.** `pnpm probe:death-state` over 1,474 hero deaths in the 16 banked
@@ -229,7 +264,18 @@ the GTM pass) is an entry below rather than a paragraph above._
       screen, the way npcId and the item ids were verified — but that costs him
       an OS switch (the Dota client lives on Linux), so it is deliberately NOT
       in the sequence above and must not block it.
-- [ ] **An uncalibrated player still deserves a report** (founder, 2026-08-11).
+- [ ] **[DECIDED 2026-08-11 — needs the design pass, not the decision] An
+      uncalibrated player still deserves a report.** The answer at the sitting
+      was **«звіт без порівнянь»**: everything that is not a bracket comparison
+      survives — deaths, matchups, tier-3 mechanisms, freeze-frames — and the
+      rank state itself is STATED as «no rank on record» rather than hidden.
+      What is left is the design pass, and it has one trap worth naming in
+      advance: a report that silently drops its comparison half looks like a
+      thinner report rather than an honest one, so the missing benchmarks need a
+      line of their own the way `dataCoverage` notes already work. Do NOT
+      substitute a neighbouring bracket as a proxy — that is a fabricated
+      comparison, which is the one thing the floor rules never permit.
+      _Original framing:_
       `m_iRankTier` is 0 for real players, not only for the empty slot, and
       `bracketFromRankTier` correctly returns `undefined` — after which the
       report is simply skipped (`BRACKET_UNRESOLVED`, 8 reports today). His
