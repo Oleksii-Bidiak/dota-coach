@@ -132,6 +132,7 @@ describe("createGoReplayParser", () => {
     itemUses = "",
     damage = "",
     modifiers = "",
+    ranks = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -160,6 +161,10 @@ describe("createGoReplayParser", () => {
       modifiers,
       "utf8",
     );
+    // SPEC-0050, on the same terms: the real parser always writes this file
+    // once `--ranks-out` is passed, and an absent one read as `[]` would say
+    // the replay named no player's rank at all.
+    await writeFile(join(outDir, "positions.jsonl.ranks"), ranks, "utf8");
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -215,6 +220,7 @@ describe("createGoReplayParser", () => {
       itemUses: [],
       damage: [],
       modifiers: [],
+      playerRanks: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -245,6 +251,10 @@ describe("createGoReplayParser", () => {
         '"sourceUnit":"npc_dota_neutral_black_dragon",' +
         '"bearerTeam":2,"sourceTeam":4,"health":420,"stackCount":0,' +
         '"stunDuration":2.6}\n',
+      // Two rows, and the second is the one that matters: a rank tier of 0 has
+      // to arrive as 0 rather than be swallowed anywhere between the parser's
+      // JSONL and the banked payload (SPEC-0050 §A).
+      '{"slot":0,"rankTier":24}\n{"slot":6,"rankTier":0}\n',
     );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
@@ -329,6 +339,12 @@ describe("createGoReplayParser", () => {
           stackCount: 0,
           stunDuration: 2.6,
         },
+      ],
+      // The rank stream survives the same verdict — it is read off entity state
+      // and owes the combat log nothing — and the slot-6 zero survives with it.
+      playerRanks: [
+        { slot: 0, rankTier: 24 },
+        { slot: 6, rankTier: 0 },
       ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });

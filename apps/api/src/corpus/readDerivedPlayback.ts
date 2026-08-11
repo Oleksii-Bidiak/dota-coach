@@ -8,6 +8,7 @@ import {
   type DerivedItemUse,
   type DerivedModifierEvent,
   type DerivedOwnedUnit,
+  type DerivedPlayerRank,
   type Match,
   type MatchPlayback,
   type ParsedReplay,
@@ -250,6 +251,22 @@ const modifiersSchema = z.object({
     .optional(),
 });
 
+const playerRanksSchema = z.object({
+  playerRanks: z
+    .array(
+      z.object({
+        // Both listed and neither bounded. `slot` runs 0–10 (eleven slots, not
+        // ten) and `rankTier` is Valve's medal×10 + stars where **0 is a real
+        // reading** — «no rank on record», which happens to real players. A
+        // `.positive()` on either would drop exactly the rows SPEC-0050 exists
+        // to measure, and a zod object strips whatever it does not name.
+        slot: z.number(),
+        rankTier: z.number(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -299,6 +316,7 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     itemUsesSchema,
     damageSchema,
     modifiersSchema,
+    playerRanksSchema,
   ]) {
     const stream = schema.safeParse(raw);
     if (!stream.success) {
@@ -484,6 +502,29 @@ export function readDerivedModifiers(
 }
 
 /**
+ * Per-slot rank tiers as the parser banked them (SPEC-0050 §A).
+ *
+ * Same absence contract as every stream beside it, with one addition that is
+ * this stream's whole point: a PRESENT row may still say `rankTier: 0`, which
+ * means «no rank on record» for a real player and maps to no bracket. A slot
+ * absent from the array was never on the wire, which is a different statement —
+ * and neither may be turned into the other.
+ *
+ * No consumer reads this yet, by design: ADR-0019 gate 2 opens on a measured
+ * agreement, not on a field existing.
+ */
+export function readDerivedPlayerRanks(
+  raw: unknown,
+  matchId: number,
+): DerivedPlayerRank[] | undefined {
+  const parsed = playerRanksSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.playerRanks;
+}
+
+/**
  * The ONE absence rule for turning a stored row into the analyzer's
  * `ParsedReplay` — shared by the live path (`reportService.loadParsedReplay`)
  * and the measurement harness (`reportCandidates`), because the two diverged
@@ -494,11 +535,11 @@ export function readDerivedModifiers(
  *
  * The rule: any one stream present ⇒ a `ParsedReplay`. `creepDeaths` degrades
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
- * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`
- * and `modifiers` stay ABSENT when never written — "this parse never looked"
- * must not read as "nothing happened". All six absent ⇒ `undefined`. Throws
- * `DerivedReplayShapeError` on a malformed row: the degradation policy belongs
- * to the caller.
+ * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`,
+ * `modifiers` and `playerRanks` stay ABSENT when never written — "this parse
+ * never looked" must not read as "nothing happened". All seven absent ⇒
+ * `undefined`. Throws `DerivedReplayShapeError` on a malformed row: the
+ * degradation policy belongs to the caller.
  */
 export function readParsedReplay(
   raw: unknown,
@@ -510,13 +551,15 @@ export function readParsedReplay(
   const itemUses = readDerivedItemUses(raw, match.matchId);
   const damage = readDerivedDamage(raw, match.matchId);
   const modifiers = readDerivedModifiers(raw, match.matchId);
+  const playerRanks = readDerivedPlayerRanks(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
     itemPurchases === undefined &&
     itemUses === undefined &&
     damage === undefined &&
-    modifiers === undefined
+    modifiers === undefined &&
+    playerRanks === undefined
   ) {
     return undefined;
   }
@@ -528,5 +571,6 @@ export function readParsedReplay(
     ...(itemUses === undefined ? {} : { itemUses }),
     ...(damage === undefined ? {} : { damage }),
     ...(modifiers === undefined ? {} : { modifiers }),
+    ...(playerRanks === undefined ? {} : { playerRanks }),
   };
 }

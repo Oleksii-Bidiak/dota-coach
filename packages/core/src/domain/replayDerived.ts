@@ -350,6 +350,40 @@ export interface DerivedModifierEvent {
   unitStatusLabel?: number;
 }
 
+/**
+ * One slot of the replay's own `m_vecPlayerData`, carrying that player's rank
+ * (SPEC-0050 §A — ADR-0019 gate 2).
+ *
+ * The replay states the rank the client shows on a profile, in the SAME
+ * medal×10 + stars encoding `bracketFromRankTier` already accepts from OpenDota
+ * and STRATZ. Today every report's bracket instead comes from STRATZ's
+ * lobby-AVERAGE `rank`, and gate 2 opens only when the two are measured against
+ * each other per bracket. **Nothing consumes this stream** until that number
+ * exists and the founder acts on it.
+ *
+ * Two shapes of absence, and they are different answers:
+ *
+ * - `rankTier: 0` — the wire says this player has **no rank on record**. It
+ *   happens to REAL players, not only to the empty slot (measured on match
+ *   8916184747, index `0006`), and `bracketFromRankTier` already answers
+ *   `undefined` for it. Never an error.
+ * - **no row for a slot** — the wire never named it. Not the same as 0, and
+ *   nothing may turn one into the other.
+ */
+export interface DerivedPlayerRank {
+  /**
+   * Index into `m_vecPlayerData`, which has **eleven** slots (0–10), not ten.
+   * Slot 10 exists on every replay swept and reads 0.
+   *
+   * It is deliberately NOT joined to a hero or an account here: that join runs
+   * through `m_vecPlayerTeamData`, a different array, and nothing has measured
+   * that the two are index-aligned.
+   */
+  slot: number;
+  /** Valve's medal×10 + stars, verbatim. `0` = no rank on record. */
+  rankTier: number;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -419,6 +453,14 @@ export interface DerivedReplay {
    */
   damage?: DerivedDamageEvent[];
   modifiers?: DerivedModifierEvent[];
+  /**
+   * Per-slot rank tiers (SPEC-0050), on the same forward-only terms as the four
+   * streams above — absent on every row parsed before it, and `hasDerived` is
+   * not extended, so no banked row is re-queued for a download it does not need.
+   * The `.dem` files still on disk get it through `pnpm replay:reparse-local`,
+   * which costs 0 vendor calls.
+   */
+  playerRanks?: DerivedPlayerRank[];
 }
 
 /**
@@ -465,6 +507,14 @@ export interface ParsedReplay {
    */
   damage?: readonly DerivedDamageEvent[];
   modifiers?: readonly DerivedModifierEvent[];
+  /**
+   * Per-slot rank tiers (SPEC-0050), on the same absence terms. Surfaced here
+   * because the agreement measurement reads a parse the way a detector would —
+   * but **no detector, report, benchmark or cohort label may read it** until
+   * ADR-0019 gate 2 is opened on a measured number, and gate 6's mixing rule
+   * stands either way. A test pins that nothing does.
+   */
+  playerRanks?: readonly DerivedPlayerRank[];
 }
 
 /**

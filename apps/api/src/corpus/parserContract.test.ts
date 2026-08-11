@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  bracketFromRankTier,
   isLaneCreepName,
   isStructureName,
   repairKillerKind,
@@ -156,6 +157,13 @@ const sampleValues: Record<string, unknown> = {
   noPhysicalDamageModifier: false,
   neutralCampTeam: 3,
   unitStatusLabel: 3,
+  // SPEC-0050, and these two values are chosen to be the DANGEROUS row rather
+  // than a typical one: slot 10 is the eleventh slot nothing may assume away,
+  // and rank tier 0 is the reading that `omitempty`, a zod `.positive()`, or a
+  // falsy check would each delete on its own. The generic round-trip test below
+  // is therefore acceptance criterion 1 of the spec.
+  slot: 10,
+  rankTier: 0,
 };
 
 /** A death the parser could not place — the only input the repair reads. */
@@ -365,6 +373,70 @@ describe("the parser contract", () => {
     ).toEqual([]);
   });
 
+  it("carries every player-rank field through the read path", async () => {
+    // The 11-slot round trip (SPEC-0050 acceptance criterion 1). `slot: 10` and
+    // `rankTier: 0` are the fixture precisely because both are falsy: this is
+    // the assertion that fails the moment anything on either side treats a zero
+    // as a missing value.
+    const { readDerivedPlayerRanks } = await import("./readDerivedPlayback");
+    const stream = contract.streams.playerRank!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const ranks = readDerivedPlayerRanks(
+      { positions: [], playerRanks: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(ranks).toHaveLength(1);
+    for (const field of fields) {
+      expect(ranks?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("keeps a rank tier of 0 as 0, and maps it to no bracket", async () => {
+    // SPEC-0050 acceptance criterion 2. `0` means «no rank on record» and it
+    // happens to REAL players, not only to the empty slot — so it has to survive
+    // the read edge as the number 0 and be answered by `bracketFromRankTier`
+    // with `undefined`, which is what SPEC-0054 will consume as its own state.
+    const { readDerivedPlayerRanks } = await import("./readDerivedPlayback");
+
+    const ranks = readDerivedPlayerRanks(
+      {
+        positions: [],
+        playerRanks: [
+          { slot: 0, rankTier: 24 },
+          { slot: 6, rankTier: 0 },
+        ],
+      },
+      match.matchId,
+    );
+
+    expect(ranks?.[1]?.rankTier).toBe(0);
+    expect(bracketFromRankTier(ranks?.[1]?.rankTier)).toBeUndefined();
+    expect(bracketFromRankTier(ranks?.[0]?.rankTier)).toBe("guardian");
+  });
+
+  it("keeps an absent rank stream absent, and a named slot distinct from a missing one", async () => {
+    // Three states, and the whole measurement rests on them staying three:
+    // never parsed (`undefined`), parsed with no slot named (`[]`), and a slot
+    // the wire says is 0 (a row reading 0). The parser drops a slot it never
+    // saw, so an eleven-element array is a claim about the wire, not padding.
+    const { readDerivedPlayerRanks } = await import("./readDerivedPlayback");
+
+    expect(
+      readDerivedPlayerRanks({ positions: [] }, match.matchId),
+    ).toBeUndefined();
+    expect(
+      readDerivedPlayerRanks({ positions: [], playerRanks: [] }, match.matchId),
+    ).toEqual([]);
+    const partial = readDerivedPlayerRanks(
+      { positions: [], playerRanks: [{ slot: 0, rankTier: 51 }] },
+      match.matchId,
+    );
+    expect(partial).toHaveLength(1);
+    expect(partial?.some((rank) => rank.slot === 1)).toBe(false);
+  });
+
   it("refuses a killer kind outside the closed set", async () => {
     // An unrecognised kind means the parser learned a class this reader does
     // not know. Banking it silently is how a corpus that cannot be re-acquired
@@ -486,7 +558,7 @@ describe("the parser contract", () => {
       ...stream.required,
       ...stream.optional,
     ]);
-    expect(Object.keys(contract.streams).length).toBe(8);
+    expect(Object.keys(contract.streams).length).toBe(9);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

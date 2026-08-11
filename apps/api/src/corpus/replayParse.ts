@@ -10,6 +10,7 @@ import type {
   DerivedModifierEvent,
   DerivedHeroDeath,
   DerivedOwnedUnit,
+  DerivedPlayerRank,
   DerivedPositionSample,
 } from "@dotacoach/core";
 
@@ -58,6 +59,13 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-12.player-rank` — the per-slot rank stream (SPEC-0050 §A). One new
+ *   stream and nothing else moves; it is the first one read off ENTITY state
+ *   rather than the combat log, and the smallest the parser writes — at most
+ *   eleven rows a match. Rows below this version are not re-queued
+ *   (`hasDerived` stays deliberately unextended), so the `.dem` files still on
+ *   disk get it through `pnpm replay:reparse-local` and everything else grows
+ *   forward from the next acquisition.
  * - `2026-08-11.damage-modifiers` — the damage and modifier streams
  *   (SPEC-0045 §A). Two new streams and nothing else moves. They are by far the
  *   largest the parser writes — ~28,000 and ~15,900 entries a match against the
@@ -87,7 +95,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-11.damage-modifiers";
+export const PARSER_VERSION = "2026-08-12.player-rank";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -153,6 +161,7 @@ export function createGoReplayParser(
       const itemUsesPath = `${positionsPath}.item-uses`;
       const damagePath = `${positionsPath}.damage`;
       const modifiersPath = `${positionsPath}.modifiers`;
+      const ranksPath = `${positionsPath}.ranks`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
@@ -175,6 +184,8 @@ export function createGoReplayParser(
                 damagePath,
                 "--modifiers-out",
                 modifiersPath,
+                "--ranks-out",
+                ranksPath,
               ],
               spawnParser,
             ),
@@ -216,6 +227,10 @@ export function createGoReplayParser(
         // first place.
         const damage = await readJsonl<DerivedDamageEvent>(damagePath);
         const modifiers = await readJsonl<DerivedModifierEvent>(modifiersPath);
+        // And once more for the smallest (SPEC-0050 §A) — at most eleven rows,
+        // read off entity state, so a withheld creep stream has even less to
+        // say about it than about the two above.
+        const playerRanks = await readJsonl<DerivedPlayerRank>(ranksPath);
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
@@ -225,6 +240,7 @@ export function createGoReplayParser(
               itemUses,
               damage,
               modifiers,
+              playerRanks,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
@@ -235,6 +251,7 @@ export function createGoReplayParser(
               itemUses,
               damage,
               modifiers,
+              playerRanks,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -247,6 +264,7 @@ export function createGoReplayParser(
         await rm(itemUsesPath, { force: true });
         await rm(damagePath, { force: true });
         await rm(modifiersPath, { force: true });
+        await rm(ranksPath, { force: true });
       }
     },
   };
