@@ -1,6 +1,11 @@
 # Spec: The ownership join — the damage view agrees with the Dota client
 
-- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
+- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»).
+  **§A gate answered NO on 2026-08-11 — implementation STOPPED at the gate, per
+  §A's own instruction; the probe report below is the deliverable and the
+  decision is in the Founder queue.** The key §A named does not exist; a
+  different key, already banked and already audited, reaches the gate's number
+  exactly — which is a founder call, not a session's.
 - **Owner:** founder
 - **Related:** SPEC-0045 (probe report carries the referee table), SPEC-0046
   (the view; §C2 verdict rejected the explanation-block design), founder
@@ -76,8 +81,12 @@ serpent-ward damage entries join to an `ownedUnit` row via `label` (or
 
 ## Acceptance criteria (testable)
 
-- [ ] Probe report appended to this spec: the §A join measured on 8916184791,
-      with the joined sum and the per-hero diff table after the join.
+- [x] Probe report appended to this spec: the §A join measured on 8916184791,
+      with the joined sum and the per-hero diff table after the join. _[the
+      per-hero table is absent BECAUSE the join resolves nothing — printing ten
+      rows of «unchanged» would dress a refusal as a result. The diagnosis table
+      that replaces it says the same thing honestly: the sum is exact, the key
+      is missing.]_
 - [ ] After the join, Shadow Shaman's `total` equals Valve's 6,640 EXACTLY;
       the seven already-exact heroes are unchanged; Jakiro (+794) and
       Spectre (−119) are unchanged and stay named in the probe report.
@@ -107,3 +116,104 @@ anyone this attribution after the match.
 - Time-aware ownership (priced elsewhere: 6 Go files, 4 TS, 0 reports moved).
 - Explaining the Jakiro/Spectre residuals — its own backlog line; whoever
   takes it starts from the probe report's table, banked data only.
+
+## Probe report — §A, the join key (2026-08-11)
+
+`pnpm probe:ownership-join`, **0 vendor calls**. 990 parsed rows, 16 carrying a
+damage stream, 16 carrying both damage and the owned-unit census, 988 carrying a
+census at all (the control's population). The referee row `8916184791` carries
+28,098 damage entries and 23 census rows, and its `.dem` is still on disk.
+
+### §A ANSWERS NO — the key the spec named does not join
+
+The two sides of the referee match, side by side:
+
+| side   | Shadow Shaman's serpent wards                                     |
+| ------ | ----------------------------------------------------------------- |
+| census | `CDOTA_BaseNPC_ShadowShaman_SerpentWard`, label EMPTY, 96 units   |
+| damage | `npc_dota_shadow_shaman_ward_1` / `_ward_2`, team 3, 1,080 events |
+| tails  | `shadowshamanserpentward` against `shadowshamanward1`             |
+
+Four candidate rules, each counted over the 74 unattributed (unit, team) keys of
+that match:
+
+| rule           | units resolved | ambiguous | silent | Σ to Shadow Shaman |
+| -------------- | -------------: | --------: | -----: | -----------------: |
+| label-exact    |              0 |         0 |     74 |                  0 |
+| class-exact    |              0 |         0 |     74 |                  0 |
+| label-contains |              0 |         0 |     74 |                  0 |
+| class-contains |              0 |         0 |     74 |                  0 |
+
+**Every rule is silent on every unit of the referee match.** `label` is empty on
+all 23 census rows, so the key the spec names FIRST does not exist here at all;
+`class` spells the unit «serpent ward» where Valve's log spells it «ward_1». This
+is the SPEC-0041 finding reproduced on a second stream — two independent naming
+systems that coincide only by luck (ADR-0015) — and that report had already named
+this exact unit among the ones its join could not reach.
+
+### The arithmetic behind the gate is EXACT, which is the useful half
+
+Hand-naming the family `npc_dota_shadow_shaman_ward*` — a **diagnosis, not a
+rule**; a hand-written unit table is the banned source, and the probe says so in
+its own code — and summing it the way the join would:
+
+| unit                            | →heroes | →bldgs | →other | events |
+| ------------------------------- | ------: | -----: | -----: | -----: |
+| `npc_dota_shadow_shaman_ward_1` |   1,858 |  1,818 |  2,955 |    440 |
+| `npc_dota_shadow_shaman_ward_2` |     939 |  8,791 |  8,288 |    640 |
+
+**Σ to heroes = 2,797 — the gate's number exactly**, and Σ over all targets =
+24,649, which is SPEC-0045's figure for these wards to the unit. So the
+summariser's buckets and its two exclusions are right, `total` would land on
+Valve's 6,640, and the ONLY thing missing is an edge from a log name to an owner.
+The gate failed on the key, not on the sum.
+
+### The control — the naming rules never lie, they are merely silent
+
+Every (unit name → owner) pair an audited source already resolved, across all 988
+census rows: a creep death whose `attackerUnit` is set, and a hero death
+classified `summon`. Valve's last-hit counter named those owners; no naming rule
+ever saw them.
+
+| rule           |          agree | disagree | silent |
+| -------------- | -------------: | -------: | -----: |
+| label-exact    |   140 (100.0%) |    **0** |  4,570 |
+| class-exact    |   730 (100.0%) |    **0** |  3,980 |
+| label-contains |   670 (100.0%) |    **0** |  4,040 |
+| class-contains | 1,634 (100.0%) |    **0** |  3,076 |
+
+4,710 audited pairs, **zero disagreements** — the same result SPEC-0041 got on a
+narrower helper, and it still does not help: silence is the failure mode here, not
+error. Corpus-wide over the 16 damage rows the best rule leaves 97.6% of units
+unresolved, and removing the team filter buys one more resolution at the cost of
+one ambiguity — so the filter earns its place if a join ever ships.
+
+### The finding the gate did not ask for: the edge is ALREADY BANKED
+
+The control's own source, asked as a question about the referee match rather than
+as a check: the creep stream banks `attackerUnit` beside `attackerHeroId` whenever
+a unit a hero owns last-hits something, and the hero-death stream does the same
+for a `summon` kill (SPEC-0041). Both are (name → owner) pairs Valve's own counter
+resolved.
+
+| unit                            | audited owner      | →heroes |
+| ------------------------------- | ------------------ | ------: |
+| `npc_dota_shadow_shaman_ward_1` | Shadow Shaman (27) |   1,858 |
+| `npc_dota_shadow_shaman_ward_2` | Shadow Shaman (27) |     939 |
+
+**Σ = 2,797 to Shadow Shaman — the gate, exactly, with no naming rule involved.**
+The join key SPEC-0048 §A hypothesised does not exist; a different key, already in
+the same stored row and already audited, reaches the same number. It is still a
+read-time join in `packages/core` with no parser change, no re-parse and no
+migration — §B's scope unchanged, only the key different — but it is NOT the key
+this spec authorised, so it is a founder decision, not a session's.
+
+### Left open
+
+- **The building question** (founder decision of 2026-08-11, «споруди — за
+  референсом») is UNRESOLVED and stays so: with no unit resolved, nothing is at
+  stake yet. The wards dealt 10,609 to buildings, Valve's per-hero
+  `m_flTowerDamage` is the referee that would settle it, and the named way to get
+  it is `--census-entities=CDOTA_Data` on the replay, which is still on disk.
+- The `.dem` being on disk is itself perishable — that measurement has a deadline
+  the rest of this does not.

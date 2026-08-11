@@ -60,16 +60,16 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #     | Session                                               | Spec      | Depends on            |
-| ----- | ----------------------------------------------------- | --------- | --------------------- |
-| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b` | SPEC-0047 | —                     |
-| 2     | ownership join — damage view = client                 | SPEC-0048 | its §A probe gate     |
-| 3     | disable-duration probe + BKB re-run                   | SPEC-0049 | SPEC-0047             |
-| 4     | `m_iRankTier` extraction + agreement (gate 2)         | SPEC-0050 | —                     |
-| 5     | IMP leaves the per-match path (gate 5)                | SPEC-0051 | —                     |
-| 6     | coverage wave + gate-1 reach (founder runs CLIs)      | SPEC-0052 | founder approves N    |
-| 7     | item matchup coaching source                          | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| 8     | uncalibrated player report                            | SPEC-0054 | —                     |
+| #     | Session                                               | Spec      | Depends on                     |
+| ----- | ----------------------------------------------------- | --------- | ------------------------------ |
+| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b` | SPEC-0047 | —                              |
+| 2     | ownership join — damage view = client                 | SPEC-0048 | **§A gate NO — Founder queue** |
+| 3     | disable-duration probe + BKB re-run                   | SPEC-0049 | SPEC-0047                      |
+| 4     | `m_iRankTier` extraction + agreement (gate 2)         | SPEC-0050 | —                              |
+| 5     | IMP leaves the per-match path (gate 5)                | SPEC-0051 | —                              |
+| 6     | coverage wave + gate-1 reach (founder runs CLIs)      | SPEC-0052 | founder approves N             |
+| 7     | item matchup coaching source                          | SPEC-0053 | SPEC-0047 + SPEC-0052          |
+| 8     | uncalibrated player report                            | SPEC-0054 | —                              |
 
 The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eight, only SPEC-0053 touches them) and one
@@ -150,6 +150,29 @@ _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
 
+- [ ] **[BLOCKING SPEC-0048] The §A gate answered NO — which key ships?**
+      Measured 2026-08-11, `pnpm probe:ownership-join`, 0 vendor calls, report
+      appended to the spec. The key §A named does not exist: `label` is EMPTY on
+      all 23 census rows of the referee match, and `class` spells the unit
+      `ShadowShaman_SerpentWard` where Valve's log spells it `..._ward_1` — all
+      four candidate rules are silent on all 74 units, so the spec's own
+      instruction is STOP. Two facts decide what happens next, and both are
+      measurements rather than opinions: ① the ARITHMETIC is exact — the ward
+      family sums to 2,797 to heroes, the gate's number to the unit, and 24,649
+      over all targets, so only the name edge is missing; ② **that edge is
+      already banked**, in the creep-death stream's `attackerUnit` +
+      `attackerHeroId` pair (and the hero-death `summon` pair), audited by
+      Valve's own last-hit counter — 4,710 pairs corpus-wide with **zero**
+      disagreements — and on the referee match it credits Shadow Shaman exactly
+      2,797 with no naming rule involved. Using it keeps §B's whole scope (a
+      read-time join in `packages/core`, no parser change, no re-parse, no
+      migration) and changes only the join KEY. **The question: take it under
+      this spec as an amended §A, or stop and re-spec?** The fallback §A names
+      (bank a name-level table in the parser + `replay:reparse-local`) is now
+      the more expensive of the two. Still open either way: the building
+      question («споруди — за референсом»), whose referee is `m_flTowerDamage`
+      via `--census-entities=CDOTA_Data` on the replay — **still on disk, and
+      that is the perishable half**.
 - [x] **[APPROVED 2026-08-11, in-chat] SPEC-0047…0054 — all eight, N=50 for
       SPEC-0052** («затверджую всі вісім, N=50», after the Ukrainian
       retelling). Statuses flipped in the specs themselves; the Opus queue

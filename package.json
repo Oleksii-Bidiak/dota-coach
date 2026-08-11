@@ -46,6 +46,7 @@
     "probe:neutral-camps": "pnpm --filter @dotacoach/api probe:neutral-camps",
     "probe:neutral-species": "pnpm --filter @dotacoach/api probe:neutral-species",
     "probe:killer-join": "pnpm --filter @dotacoach/api probe:killer-join",
+    "probe:ownership-join": "pnpm --filter @dotacoach/api probe:ownership-join",
     "probe:lane-equilibrium": "pnpm --filter @dotacoach/api probe:lane-equilibrium",
     "probe:enemy-absence": "pnpm --filter @dotacoach/api probe:enemy-absence",
     "probe:item-decisions": "pnpm --filter @dotacoach/api probe:item-decisions",
