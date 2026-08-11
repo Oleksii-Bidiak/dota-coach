@@ -66,7 +66,7 @@ history.
 | ~~2~~ | ~~ownership join — damage view = client~~ **DONE**                   | SPEC-0048 | —                     |
 | ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`           | SPEC-0049 | SPEC-0047             |
 | ~~4~~ | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45` | SPEC-0050 | —                     |
-| 5     | IMP leaves the per-match path (gate 5)                               | SPEC-0051 | —                     |
+| ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE**                  | SPEC-0051 | —                     |
 | 6     | coverage wave + gate-1 reach (founder runs CLIs)                     | SPEC-0052 | founder approves N    |
 | 7     | item matchup coaching source                                         | SPEC-0053 | SPEC-0047 + SPEC-0052 |
 | 8     | uncalibrated player report                                           | SPEC-0054 | —                     |
@@ -315,6 +315,16 @@ the GTM pass) is an entry below rather than a paragraph above._
       ④ what «16 matches, one cohort» means for opening gate 2. **Merges with
       the gate-2 decision above** — same table, and ① is literally the follow-up
       measurement, so asking it first is free.
+- [ ] **Walkthrough queue: SPEC-0051 — 4 questions, two «знайди діру»**
+      (`docs/QUIZZES.md`, `awaiting walkthrough`). The spec was the simplest of
+      the eight («delete a field»), so three of the four questions are about
+      what it did NOT say: ① how the coaching-rate can be unchanged while
+      two-insight reports go 109 → 195 — i.e. what IMP was actually supplying;
+      ② why three i18n keys survived as tombstones (options — stored reports
+      hold refs, and `renderRef` throws on a deleted key); ③ why the tombstone
+      set had to be MEASURED rather than kept wholesale; ④ open: what would
+      have to be true to raise the insight floor back honestly. **Merges with
+      the thickness defect above** — ① is that number, put to him as a check.
 - [ ] **[DEFERRED BY THE FOUNDER 2026-08-11 — do not open until the deploy
       does] DECISION — the new name (ADR-0018).** «Відкласти до бети». Nothing
       breaks meanwhile: ADR-0018 already permits the friends-checkpoint under
@@ -485,16 +495,27 @@ the GTM pass) is an entry below rather than a paragraph above._
       просто сигнал для кріпів, гра починається з завантаження гравців»: space,
       warding/dewarding, smokes. We keep negative `clockSeconds` and no
       detector reads them.
-- [ ] **[ADR-0019 gate 5, DECIDED] Remove IMP from the report headline.** The
-      founder's call, 2026-08-11. Mechanical in the report shape, and the part
-      that needs thought is what the headline says instead — **«nothing» is an
-      acceptable answer** and is better than a number `analysis-quality.md`
-      forbids acting on. Check what still reads `imp` on the way out
-      (`narratableInsights` already withholds it, the strength rule already
-      ignores it), and confirm the STRATZ query stops selecting it, because the
-      point of the decision is that the vendor leaves the per-match path — a
-      field still fetched and then discarded would keep the dependency while
-      losing the number.
+- [x] **[ADR-0019 gate 5 — DONE 2026-08-12, SPEC-0051] IMP removed from the
+      report.** The detector, its insight id, `PlayerPerformance.imp`, the
+      period field, the i18n `gapImp` note and BOTH selecting queries are gone,
+      plus the match-level `averageImp` the spec's egress list had missed.
+      Nothing replaced the headline. coaching-rate **unchanged at 389/1621
+      (24.0%)**, §1 mechanism 164 (10.1%) unchanged; mechanism-rate +1
+      (222 → 223, covered 92 → 93 of 183) purely because a freed slot under the
+      7-insight cap stopped trimming findings (`rotations` at the cap 49 → 30).
+      **The finding worth keeping** is in the next item.
+- [ ] **Report THICKNESS is the defect IMP was hiding — 195/1410 (13.8%).**
+      Measured 2026-08-12 while removing IMP (SPEC-0051 §C): reports carrying
+      exactly two insights went **109 → 195** of the 1410-report corpus, and on
+      many of those the second "insight" is the data-coverage line («повні дані
+      по цьому матчу»). IMP was barred from being the message, the evidence or
+      a strength, so what it supplied there was BULK. The eval floor moved
+      3 → 2 to stop hiding this (founder call, same reasoning as the 4 → 3 call
+      of 2026-07-28) — **the floor is not the fix.** The fix is more teaching
+      sources reaching more reports, which is what SPEC-0052 (coverage) and
+      SPEC-0053 (item matchup cards) are for. Re-measure this number after each
+      of them; it is the honest companion to the coaching-rate, and unlike the
+      coaching-rate it cannot be moved by reaching more of the same reports.
 - [ ] **[ADR-0019 gate 1] Measure replay reach by cluster over a full weekly
       wave.** Blocks every other gate: until reach is a rate, retiring anything
       trades measured coverage for hoped-for coverage. Rides an acquisition run

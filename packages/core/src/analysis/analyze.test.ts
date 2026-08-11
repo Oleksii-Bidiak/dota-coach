@@ -171,14 +171,22 @@ describe("analyzeMatch — teaching sources (SPEC-0005 §1 + §3)", () => {
   });
 });
 
-/** The clean-game player used by both tests below: zero problems, six strengths. */
+/**
+ * The clean-game player: zero problems, and exactly THREE strengths of its own
+ * — `laning.deaths`, `mid.farm`, `macro.kill-participation`.
+ *
+ * The count is stated because the rotation-context test below depends on it
+ * staying stable, and because the comment here has been wrong twice: it said
+ * "six" while the real number was four (these three plus the IMP headline),
+ * and SPEC-0051's removal was first written up as "five" by decrementing the
+ * wrong number rather than counting. Verified by running the fixture.
+ */
 function makeCleanPlayer() {
   return makePlayer({
     kills: 14,
     deaths: 4,
     goldPerMinute: 600,
     experiencePerMinute: 600,
-    imp: 24,
     lastHitsAtTen: 60,
     lastHitsByMinute: Array.from({ length: 46 }, (_, minute) =>
       minute <= 10
@@ -260,7 +268,6 @@ describe("analyzeMatch — match context never costs the player a slot (SPEC-001
       kills: 2,
       assists: 3,
       lastHitsAtTen: 32,
-      imp: undefined,
       lastHitsByMinute: undefined,
     });
     const report = analyzeMatch({
@@ -281,14 +288,13 @@ describe("analyzeMatch — match context never costs the player a slot (SPEC-001
 
 describe("analyzeMatch — insight floor (review regression)", () => {
   it("relaxes the strength cap so a clean game still gets 4+ real insights", () => {
-    // Everything went well: deathless laning, high cs@10, farm/deaths/KP/IMP
-    // all on the strong side — six strength findings, zero problems.
+    // Everything went well: deathless laning, high cs@10, farm/deaths/KP
+    // all on the strong side — five strength findings, zero problems.
     const cleanPlayer = makePlayer({
       kills: 14,
       deaths: 4,
       goldPerMinute: 600,
       experiencePerMinute: 600,
-      imp: 24,
       lastHitsAtTen: 60,
       // 270 last hits by 35:00 against the fixture benchmark's 220 (+23%).
       lastHitsByMinute: Array.from({ length: 46 }, (_, minute) =>
@@ -307,7 +313,24 @@ describe("analyzeMatch — insight floor (review regression)", () => {
     });
     expect(report.insights.length).toBeGreaterThanOrEqual(4);
     expect(report.insights.length).toBeLessThanOrEqual(7);
-    expect(report.insights.every((i) => i.severity === "strength")).toBe(true);
+    // SPEC-0051 changed what this report looks like, and the change is worth
+    // stating rather than hiding behind a loosened assertion: the clean game
+    // has THREE strengths of its own, and the IMP headline used to be the
+    // fourth. Without it the report falls under the 4-insight floor, so
+    // `coverageNote` takes the slot — in its no-gaps form, because every
+    // tracked metric here IS available. Nothing was added in the headline's
+    // place; the floor rule that was always there simply became visible.
+    expect(report.insights.map((i) => i.id)).toEqual([
+      "laning.deaths",
+      "mid.farm",
+      "macro.kill-participation",
+      "macro.data-coverage",
+    ]);
+    expect(
+      report.insights
+        .filter((i) => i.id !== "macro.data-coverage")
+        .every((i) => i.severity === "strength"),
+    ).toBe(true);
     // Honest-focus ladder step 2: hold-the-standard goal from a strength's
     // real numbers — and it must reference a SURVIVING insight (rule 6).
     expect(report.focus).toBeDefined();
@@ -317,22 +340,24 @@ describe("analyzeMatch — insight floor (review regression)", () => {
   });
 });
 
-describe("analyzeMatch — IMP is a headline, not a strength story", () => {
-  it("still adds a real strength when the only good news is the IMP score", () => {
-    // The rough-game fixture with a positive contribution score: IMP is blind
-    // to role swaps and team decisions (analysis-quality rule), so it cannot
-    // be the one thing the report says went well.
+describe("analyzeMatch — the IMP headline is gone (SPEC-0051)", () => {
+  it("produces no macro.imp insight, and the fallback strength still fires", () => {
+    // The rough-game fixture: before SPEC-0051 a contribution score of +24
+    // would have opened this report with a headline, and the fallback existed
+    // precisely because that headline could not be the one thing that went
+    // well. The fallback survives its carve-out — nothing replaced the
+    // headline, which is the decision («краще за число, яким заборонено
+    // користуватись»).
     const report = analyzeMatch({
-      match: makeMatch(makePlayer({ imp: 24 })),
+      match: makeMatch(makePlayer()),
       steamAccountId: TARGET_STEAM_ID,
       bracket: "legend",
       role: "pos1",
       benchmark: makeBenchmark(),
     });
+    expect(report.insights.map((i) => i.id)).not.toContain("macro.imp");
     const strengths = report.insights.filter((i) => i.severity === "strength");
     expect(strengths.map((i) => i.id)).toContain("macro.persistence");
-    // The headline itself is untouched — it stays in the report for the UI.
-    expect(report.insights.map((i) => i.id)).toContain("macro.imp");
   });
 });
 
@@ -412,7 +437,6 @@ describe("analyzeMatch — degraded data (spec 0001 edge cases)", () => {
   const strippedPlayer = makePlayer({
     deathTimes: undefined,
     lastHitsAtTen: undefined,
-    imp: undefined,
   });
 
   it("omits benchmark comparisons instead of fabricating them", () => {
@@ -538,7 +562,6 @@ describe("analyzeMatch — Ukrainian locale (SPEC-0007)", () => {
     const target = makePlayer({
       deathTimes: undefined,
       lastHitsAtTen: undefined,
-      imp: undefined,
       kills: 2,
       assists: 3,
     });

@@ -69,7 +69,7 @@ for (const id of ids) {
   });
   console.log(`\n===== ${id} =====`);
   console.log(
-    `hero=${player.heroId} role=${report.role} bracket=${report.bracket} won=${player.won} K/D/A=${player.kills}/${player.deaths}/${player.assists} imp=${player.imp}`,
+    `hero=${player.heroId} role=${report.role} bracket=${report.bracket} won=${player.won} K/D/A=${player.kills}/${player.deaths}/${player.assists}`,
   );
   console.log(`narrative: ${report.narrative}`);
   for (const i of report.insights) {

@@ -9,7 +9,7 @@ You explore the STRATZ GraphQL schema so the main session doesn't have to load
 it. Your job is to return the **minimum** needed, not a schema dump.
 
 Given a data need (e.g. "fields for a player's last 20 matches with GPM/XPM and
-IMP"):
+last hits"):
 
 1. Locate the schema source (a local SDL/introspection file under
    `packages/dota-client/` if present; otherwise the field references in the

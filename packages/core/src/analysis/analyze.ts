@@ -31,7 +31,6 @@ import {
   dropRedundantFarmFinding,
   dropRedundantLaneCsFinding,
   dropRedundantRotationFinding,
-  IMP_INSIGHT_ID,
   type DetectorContext,
   type Finding,
 } from "./detectors";
@@ -243,18 +242,13 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     ctx.rotationDeaths,
   );
 
-  // A positive IMP does not settle the "every report leads with something
-  // real that went well" requirement: IMP is a headline signal, blind to role
-  // swaps and team decisions (analysis-quality rule), so a report whose only
-  // good news is that score still owes the player a fact about their own game.
-  // Measured over the 1349-match dev corpus: 142 reports (10.5%) gain a
-  // strength here, none of them at the 7-insight cap — nothing is displaced.
-  if (
-    !findings.some(
-      (f) =>
-        f.insight.severity === "strength" && f.insight.id !== IMP_INSIGHT_ID,
-    )
-  ) {
+  // Every report leads with something real that went well. Measured over the
+  // 1349-match dev corpus: 142 reports (10.5%) gain a strength here, none of
+  // them at the 7-insight cap — nothing is displaced. The rule was once
+  // written as "any strength EXCEPT the IMP headline", because a vendor score
+  // blind to role swaps did not settle the requirement; SPEC-0051 removed that
+  // headline outright, so the carve-out has nothing left to exclude.
+  if (!findings.some((f) => f.insight.severity === "strength")) {
     findings.push(fallbackStrength(player, match, locale));
   }
 
@@ -619,7 +613,6 @@ function coverageNote(
   const gaps: Rendered[] = [];
   if (player.deathTimes === undefined) gaps.push(a("gapDeathTimings"));
   if (player.lastHitsAtTen === undefined) gaps.push(a("gapLastHitsAtTen"));
-  if (player.imp === undefined) gaps.push(a("gapImp"));
   // Supports only: for a core, absent ward data costs their report nothing, and
   // listing a gap that changed no finding is noise dressed as honesty. 104 of
   // the founder's 373 support games are in this state, so it is not theoretical.

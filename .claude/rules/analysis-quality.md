@@ -109,14 +109,23 @@ in the process counted that as a problem.
   base layer: necessary, never sufficient. (Typed since SPEC-0003:
   `kind: "coaching" | "observation"` + `Lesson`, enforced by
   `validateReportLessonGate` in `packages/core`.)
-- **IMP is a headline signal only** — never the message, never evidence on
-  its own (it is context-blind to in-game role swaps and team decisions).
-  Machine-enforced in narratives since 2026-07-27: a sentence mentioning IMP
-  plus a causal connective fails the groundedness gate (`causal-imp`). Since
-  2026-07-28 the narrator is not sent the headline at all
-  (`narratableInsights`), and a positive IMP no longer satisfies a report's
-  "at least one strength" requirement — prohibiting a misuse is weaker than
-  removing its input (measured: half the narratives ignored the prompt rule).
+- **IMP is gone from the report entirely** (SPEC-0051, 2026-08-12, ADR-0019
+  gate 5). It was context-blind to in-game role swaps and team decisions, so
+  this file had already barred it from being the message, the evidence, or a
+  strength — which left the product holding a vendor dependency for a number
+  nothing was allowed to use. The detector, the domain field and BOTH
+  selecting queries are removed; nothing replaced the headline.
+  **The `causal-imp` groundedness gate stays** as the backstop against a
+  narrative that mentions IMP anyway, and it is the general lesson worth
+  keeping: prohibiting a misuse is weaker than removing its input (measured
+  2026-07-27 — half the narratives ignored an explicit prompt rule, which is
+  why withholding, not instructing, is how `narratableInsights` still handles
+  match context).
+  **What its removal measured** (the part to remember): reports carrying only
+  two insights went from 109 to 195 of the 1410-report corpus, because IMP was
+  supplying BULK on games where the product has little to say. That number is
+  a defect logged in BACKLOG, not a threshold to tune — the coaching-rate did
+  not move (24.0% before and after).
 
 ## Relative beats absolute — the patch-resilience rule
 

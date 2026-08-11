@@ -25,6 +25,9 @@ function rawPlayer(overrides: Record<string, unknown> = {}) {
     networth: 21000,
     heroDamage: 25000,
     towerDamage: 5200,
+    // Kept deliberately after SPEC-0051 stopped selecting it: every one of the
+    // 2,436 cached raw payloads still carries this field, and the cache is
+    // immutable history that must keep parsing.
     imp: 14,
     stats: {
       lastHitsPerMinute: [3, 4, 5, 6, 5, 6, 7, 6, 5, 8, 9, 10],
@@ -174,7 +177,16 @@ describe("mapStratzMatch", () => {
     expect(player.deathTimes).toBeUndefined();
     expect(player.lastHitsAtTen).toBeUndefined();
     expect(player.wardEvents).toBeUndefined();
-    expect(player.imp).toBeUndefined();
+  });
+
+  it("parses a cached payload that still carries imp, and drops it (SPEC-0051)", () => {
+    // The acceptance criterion: we stopped SELECTING the field, we did not
+    // rewrite the append-only cache. A stored row still has it; the domain
+    // object must not, and nothing may throw on the way through.
+    const match = mapStratzMatch(rawMatch());
+    const player = match.players[0]!;
+    expect(player).not.toHaveProperty("imp");
+    expect(Object.keys(player)).not.toContain("imp");
   });
 
   it("throws a typed error on an unexpected vendor shape", () => {
@@ -267,7 +279,6 @@ describe("mapStratzMatchFacts", () => {
       deaths: 7,
       assists: 18,
       goldPerMinute: 433,
-      imp: 4,
       lobbyAverageRank: 63,
       inParty: false,
     });
@@ -287,7 +298,6 @@ describe("mapStratzMatchFacts", () => {
     expect(facts.inParty).toBe(true);
     expect(facts.role).toBeUndefined();
     expect(facts.goldPerMinute).toBeUndefined();
-    expect(facts.imp).toBeUndefined();
   });
 
   it("throws a typed error on vendor drift", () => {

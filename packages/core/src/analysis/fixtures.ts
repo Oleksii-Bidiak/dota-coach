@@ -28,7 +28,6 @@ export function makePlayer(
     experiencePerMinute: 480,
     lastHits: 180,
     denies: 5,
-    imp: -18,
     lastHitsAtTen: 32,
     // Consistent with lastHitsAtTen (32 at 10:00) and lastHits (180 by the
     // 45:00 end): a bad lane that never fully catches up, so 170 at 35:00 sits

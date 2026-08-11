@@ -762,52 +762,6 @@ export const killParticipation: Detector = (player, ctx) => {
 };
 
 /**
- * Insight id of the STRATZ IMP headline. Exported because «IMP is a headline
- * signal only» (analysis-quality rule) is enforced in two other places that
- * must not drift from this detector: the narrative payload drops it, and the
- * report's strength requirement does not count it.
- */
-export const IMP_INSIGHT_ID = "macro.imp";
-
-/** STRATZ IMP headline — impact vs the model's expectation. Pair with evidence, never alone. */
-export const impHeadline: Detector = (player, ctx) => {
-  const r = refRenderer("detector", ctx.locale ?? "en");
-  const imp = player.imp;
-  if (imp === undefined) return undefined;
-  if (imp >= 10) {
-    return {
-      insight: insightWith(
-        {
-          id: IMP_INSIGHT_ID,
-          phase: "macro",
-          severity: "strength",
-          kind: "observation",
-          timestamps: [],
-        },
-        r("impTitlePositive"),
-        r("impEvidence", imp),
-      ),
-    };
-  }
-  if (imp <= -15) {
-    return {
-      insight: insightWith(
-        {
-          id: IMP_INSIGHT_ID,
-          phase: "macro",
-          severity: "minor",
-          kind: "observation",
-          timestamps: [],
-        },
-        r("impTitleNegative"),
-        r("impEvidence", imp),
-      ),
-    };
-  }
-  return undefined;
-};
-
-/**
  * Observer wards per 10 minutes for supports.
  *
  * The RATE stays observer-only (SPEC-0025 §B): observers are vision, sentries
@@ -1555,7 +1509,6 @@ export const DETECTORS: readonly Detector[] = [
   // Late on purpose (SPEC-0043): a minor observation about an absence must
   // not displace a strength or an assertive finding when the report trims.
   tpDiscipline,
-  impHeadline,
   // Last, though the ordering is not what protects the report — see
   // CONTEXT_INSIGHT_IDS and `selectInsights`.
   rotations,

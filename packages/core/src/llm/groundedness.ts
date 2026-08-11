@@ -166,12 +166,19 @@ export function verifyNarrativeGrounded(
     }
   }
 
-  // «IMP is a headline signal, never evidence» (analysis-quality rule): the
-  // judge experiment (eval/results/judge-comparison-2026-07-18.md) caught
-  // narratives weaving IMP into causal claims («led to IMP -30») whose
-  // numbers all trace — number-tracing cannot see causality. Scoped to
-  // IMP-mentioning sentences only: coaching lessons carry legitimate
-  // mechanisms, so a blanket connective ban would flag real §1/§3 phrasing.
+  // «IMP is never evidence» (analysis-quality rule): the judge experiment
+  // (eval/results/judge-comparison-2026-07-18.md) caught narratives weaving
+  // IMP into causal claims («led to IMP -30») whose numbers all trace —
+  // number-tracing cannot see causality. Scoped to IMP-mentioning sentences
+  // only: coaching lessons carry legitimate mechanisms, so a blanket
+  // connective ban would flag real §1/§3 phrasing.
+  //
+  // KEPT after SPEC-0051 removed the IMP insight (2026-08-12). The gate's job
+  // changed rather than ended: no finding carries IMP now, so a narrative that
+  // mentions it is a model inventing the number — which this catches only when
+  // it is also made causal, and the ungrounded-number check catches otherwise.
+  // Deleting a guard because its input went away is how the guard is missing
+  // the day the input returns.
   for (const sentence of sentences) {
     if (!IMP_MENTION.test(sentence)) continue;
     const connective = findCausalConnective(sentence);

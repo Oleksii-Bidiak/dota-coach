@@ -190,6 +190,16 @@ export interface DetectorMessages {
     sharePct: number,
   ) => string;
   killParticipationFocus: string;
+  /**
+   * TOMBSTONES. SPEC-0051 removed the IMP detector, its insight id, its domain
+   * field and both selecting queries — nothing can emit these three keys ever
+   * again. They stay because stored reports persist REFS, not text, and
+   * re-render through `renderRef` on every read, which THROWS on a deleted
+   * key (SPEC-0031: "a deploy bug, not a silent blank"). Measured 2026-08-12
+   * before the removal: 2 of the 3 structured rows in `reports` (matches
+   * 8926607048 and 8926461233) reference them. Delete these only after those
+   * rows are gone; `gapImp` was measured at 0 rows and deleted with the rest.
+   */
   impTitlePositive: string;
   impTitleNegative: string;
   impEvidence: (imp: number) => string;
@@ -517,6 +527,7 @@ const en: DetectorMessages = {
     `Part of ${involved} of the team's ${teamKills} kills (${sharePct}%).`,
   killParticipationFocus:
     "Be part of at least half of your team's kills next game.",
+  // Tombstones — see the interface. No detector emits these.
   impTitlePositive: "Above-expectation impact",
   impTitleNegative: "Impact landed below expectation",
   impEvidence: (imp) =>
@@ -826,6 +837,7 @@ const uk: DetectorMessages = {
     `Участь у ${involved} з ${teamKills} вбивств команди (${sharePct}%).`,
   killParticipationFocus:
     "Участь щонайменше в половині вбивств команди наступної гри.",
+  // Tombstones — see the interface. No detector emits these.
   impTitlePositive: "Вплив вище очікування",
   impTitleNegative: "Вплив нижче очікування",
   impEvidence: (imp) =>

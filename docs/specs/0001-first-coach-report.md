@@ -55,22 +55,24 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
   nothing to protect).
 - **Narrative (v1b):** the deterministic analyzer stays the author — the LLM
   port only rephrases its insights + focus into the 3–5 sentence narrative.
-  The payload is the report's insights **minus the IMP headline**
-  (`narratableInsights` in core): IMP is a headline signal, never the message
-  (analysis-quality rule), and the model cannot misuse a number it never
-  receives. `Report.insights` is unchanged — the UI still shows the headline.
-  _(2026-07-28: prompt-level prohibition alone was measured too weak — six of
-  twelve narratives in the judged run were rejected for weaving IMP into a
-  causal claim, costing half the reports their LLM phrasing.)_
+  The payload is the report's insights **minus match context**
+  (`narratableInsights` in core) — the model cannot misuse what it never
+  receives. _(2026-07-28: prompt-level prohibition alone was measured too weak
+  — six of twelve narratives in the judged run were rejected for weaving the
+  then-live IMP headline into a causal claim, costing half the reports their
+  LLM phrasing. That measurement is why withholding, not instructing, is the
+  mechanism.)_ _[2026-08-12, SPEC-0051: the IMP headline this clause was
+  built around no longer exists — the insight, the domain field and both
+  selecting queries are removed, and nothing replaced it.]_
   Every LLM narrative passes a **groundedness gate** (pure function in
   `packages/core`): any number in the narrative must trace to the findings,
   banal filler phrases are rejected, length is bounded. _(Extended
   2026-07-27, judge-experiment find: a sentence that mentions IMP AND a
   causal connective is rejected — «IMP is a headline, never evidence»;
   number-tracing alone cannot see causality. Scoped to IMP sentences so
-  legitimate lesson mechanisms keep their "why". Retained as the backstop
-  after the payload change: the data-coverage note can still name IMP as
-  missing data.)_ A narrative that
+  legitimate lesson mechanisms keep their "why". **Retained after SPEC-0051**
+  as the backstop against a model that mentions IMP without being given
+  it.)_ A narrative that
   fails the gate — or any provider error/timeout — **falls back to the v1a
   template narrative** and the report ships anyway; `Report.narrativeSource`
   (`"llm" | "template"`) says which one the user got. _(Deliberate change
@@ -179,7 +181,8 @@ involved in this slice.
 ## Data & dependencies
 
 - **Source:** STRATZ `match(id)` + `match.players` (GPM, XPM, last hits, deaths,
-  IMP, role), match average rank for `bracket`; benchmarks from bracket-filtered
+  role — IMP was here until SPEC-0051 removed it), match average rank for
+  `bracket`; benchmarks from bracket-filtered
   `heroStats` aggregates (ADR-0005 + its 2026-07-04 addendum: STRATZ aggregates
   by bracket PAIR and carries no per-minute gold/XP, so farm/XP comparisons
   degrade). Request only needed fields (skill `stratz-graphql`). OpenDota

@@ -122,6 +122,18 @@ IMP from the headline and from the report shape, and check what the headline
 says in its place — «nothing» is an acceptable answer and is better than a
 number the rules forbid acting on.
 
+_[addendum 2026-08-12, SPEC-0051 — the follow-up work above is DONE, and the
+sentence it sits under overstates what that finished. Only the IMP SELECTION
+left the per-match path: `MATCH_FOR_REPORT_QUERY` and `PLAYER_MATCH_HISTORY_QUERY`
+are both still live and still fetched per match (30 and 8+40 fields). Retiring
+the fetch itself was explicitly scoped OUT of SPEC-0051 and still waits on
+gates 1–3. What gate 5 actually delivered: the detector, the insight id, the
+domain fields, the i18n gap note and BOTH `imp` selections (plus the
+match-level `averageImp`) are gone, and nothing replaced the headline. The
+measured cost is in SPEC-0051 §C — the coaching-rate did not move (24.0%), but
+two-insight reports went 109 → 195 of 1410, because IMP had been supplying bulk
+on games the product has little to say about.]_
+
 **Gate 6 — bracket labels for matches whose replay we never got.**
 The mixing rule, stated once here so no detector has to invent it: **the archive
 keeps the vendor's labels; a match parsed after Gate 2 opens takes the replay's;

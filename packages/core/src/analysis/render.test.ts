@@ -38,15 +38,22 @@ describe("refRenderer ↔ renderRef (SPEC-0031)", () => {
 
   it("accepts Rendered args: text feeds the call, the ref is stored wrapped", () => {
     const a = refRenderer("analyze", "uk");
-    const gaps = concatRendered(", ", [a("gapDeathTimings"), a("gapImp")]);
+    const gaps = concatRendered(", ", [
+      a("gapDeathTimings"),
+      a("gapLastHitsAtTen"),
+    ]);
     const rendered = a("limitedDataEvidence", gaps);
     expect(rendered.text).toBe(
-      analyzeMessages.uk.limitedDataEvidence("таймінги смертей, IMP"),
+      analyzeMessages.uk.limitedDataEvidence(
+        "таймінги смертей, ластхіти на 10:00",
+      ),
     );
     // Cross-locale render localizes the INNER gap names too — the reason
     // the joined string is a ref, not a literal.
     expect(renderRef("en", rendered.ref)).toBe(
-      analyzeMessages.en.limitedDataEvidence("death timings, IMP"),
+      analyzeMessages.en.limitedDataEvidence(
+        "death timings, last hits at 10:00",
+      ),
     );
   });
 

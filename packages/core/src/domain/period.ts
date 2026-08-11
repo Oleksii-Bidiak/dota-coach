@@ -18,8 +18,6 @@ export interface MatchFacts {
   deaths: number;
   assists: number;
   goldPerMinute?: number;
-  /** STRATZ IMP — headline signal only. */
-  imp?: number;
   /** Lobby average rank tier (e.g. 54) — a medal-at-match-time proxy. */
   lobbyAverageRank?: number;
   /** True when the vendor reported a party id; absent when unknown. */

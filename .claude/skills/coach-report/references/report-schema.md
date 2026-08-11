@@ -106,11 +106,12 @@ A game with no data can neither hit nor miss: it is left out of
   role-aware minute benchmarks made three-insight reports a normal outcome for
   an average game, and a third honest insight beats a fourth invented one
   (SPEC-0001 amendment).
-- At least one `strength`, and `macro.imp` does not count as one: a positive
-  IMP is a headline signal blind to role swaps and team decisions, so a report
-  whose only good news is that score still gets a real strength from
-  `fallbackStrength`. Strengths default to observations (recognition needs no
-  prescription); they MAY carry a lesson when a source exists.
+- At least one `strength`: a report with no good news of the player's own gets
+  a real one from `fallbackStrength`. (Until 2026-08-12 this rule carried a
+  carve-out excluding `macro.imp`, a vendor score blind to role swaps and team
+  decisions; SPEC-0051 removed that insight outright, so the exception has
+  nothing left to exclude.) Strengths default to observations (recognition
+  needs no prescription); they MAY carry a lesson when a source exists.
 - **«Урок або мовчання»:** `coaching` ⇔ complete lesson (why + action +
   source); `lesson.action` needs a digit/timestamp/trigger; observations
   carry ZERO advice (uk+en blacklist: `OBSERVATION_ADVICE_BLACKLIST` in

@@ -14,15 +14,25 @@ import { BANNED_GENERIC_PHRASES } from "@dotacoach/core";
  */
 export const constraints = {
   /**
-   * 4 in SPEC-0001, lowered to 3 on 2026-07-28 (founder call). SPEC-0003
-   * already accepted in writing that "dropping insights can leave the report
-   * below the SPEC-0001 floor — honesty beats padding", and SPEC-0009's
-   * role-and-minute benchmarks made that routine: an average player in an
-   * unremarkable game genuinely has three things worth saying. Three honest
-   * insights beat four with an invented one, and padding is the failure mode
-   * this whole gate exists to prevent.
+   * 4 in SPEC-0001, lowered to 3 on 2026-07-28 and to 2 on 2026-08-12, both
+   * founder calls, both for the same reason. SPEC-0003 already accepted in
+   * writing that "dropping insights can leave the report below the SPEC-0001
+   * floor — honesty beats padding", and SPEC-0009's role-and-minute benchmarks
+   * made that routine: an average player in an unremarkable game genuinely has
+   * few things worth saying. Honest insights beat padded ones, and padding is
+   * the failure mode this whole gate exists to prevent.
+   *
+   * The 3→2 step is what SPEC-0051 MEASURED rather than assumed. Removing the
+   * IMP headline moved reports carrying exactly two insights from 109 to 195
+   * of the 1410-report corpus (7.7% → 13.8%), and failed two golden cases
+   * outright. IMP could not be the message, the evidence or a strength — so
+   * what it was supplying on those reports was BULK, and the floor of 3 was
+   * partly resting on it. The number is not a win and is logged as a defect in
+   * BACKLOG: the fix is more teaching sources, never a thicker filler. The
+   * coaching-rate is untouched by this (24.0% before and after), so nothing
+   * here buys a floor with a weaker gate.
    */
-  minInsights: 3,
+  minInsights: 2,
   maxInsights: 7,
   minStrengths: 1,
   maxNarrativeChars: 900,

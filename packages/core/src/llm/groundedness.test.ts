@@ -255,8 +255,15 @@ describe("verifyNarrativeGrounded", () => {
   });
 });
 
-describe("narrative causality gate — IMP is a headline, never evidence", () => {
-  /** Adds an IMP observation so "-30" itself is a grounded number. */
+describe("narrative causality gate — IMP is never evidence", () => {
+  /**
+   * Adds an IMP observation so "-30" itself is a grounded number.
+   *
+   * SYNTHETIC since SPEC-0051: no detector emits `macro.imp` any more. The
+   * fixture stays because the gate it exercises stays — it now guards against
+   * a model that invents an IMP sentence, and grounding the number here is
+   * what isolates the CAUSALITY check from the ungrounded-number one.
+   */
   const withImp = (overrides: Partial<NarrativeRequest> = {}) => {
     const base = request(overrides);
     base.insights = [

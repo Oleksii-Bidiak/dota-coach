@@ -104,8 +104,7 @@ await step("match history page + facts mapping", async () => {
     `${facts.length} rows; role ${has((f) => f.role !== undefined)}, ` +
     `gpm ${has((f) => f.goldPerMinute !== undefined)}, ` +
     `lobbyRank ${has((f) => f.lobbyAverageRank !== undefined)}, ` +
-    `party-known ${has((f) => f.inParty !== undefined)}, ` +
-    `imp ${has((f) => f.imp !== undefined)}`
+    `party-known ${has((f) => f.inParty !== undefined)}`
   );
 });
 
@@ -126,8 +125,7 @@ await step("match payload + mapping", async () => {
     `roles ${counted((p) => p.role !== undefined)}, ` +
     `cs@10 ${counted((p) => p.lastHitsAtTen !== undefined)}, ` +
     `deathTimes ${counted((p) => p.deathTimes !== undefined)}, ` +
-    `wards ${counted((p) => p.wardEvents !== undefined)}, ` +
-    `imp ${counted((p) => p.imp !== undefined)}`
+    `wards ${counted((p) => p.wardEvents !== undefined)}`
   );
 });
 

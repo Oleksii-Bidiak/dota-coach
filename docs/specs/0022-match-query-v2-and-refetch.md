@@ -185,7 +185,7 @@ positionY, assist, isSolo, isGank, isInvisible, isSmoke, isTpRecently`.
 
 **Match-level scalars and cheap series**: `gameVersionId`, `endDateTime`,
 `firstBloodTime`, `gameMode`, `regionId`, `numHumanPlayers`, `bracket`,
-`averageImp`, `analysisOutcome`, `towerStatusRadiant/Dire`,
+`analysisOutcome`, `towerStatusRadiant/Dire`,
 `barracksStatusRadiant/Dire`, `bottomLaneOutcome`, `midLaneOutcome`,
 `topLaneOutcome`, `radiantNetworthLeads`, `radiantExperienceLeads`,
 `radiantKills`, `direKills`.
@@ -193,6 +193,13 @@ positionY, assist, isSolo, isGank, isInvisible, isSmoke, isTpRecently`.
 **Dropped by the probe:** `averageRank` (null 10/10), `actualRank` (identical to
 `rank` 10/10), `streakPrediction` (9% fill, and a forecast rather than a fact
 about this match).
+
+_[2026-08-12, SPEC-0051: `averageImp` left this list too — not on fill rate but
+on the ADR-0019 gate-5 decision to drop IMP. It was fetched into the raw jsonb
+cache and never mapped, which is exactly the "fetched and then discarded"
+dependency that decision exists to end. `probeMatchQueryV2.ts` still names it in
+`MATCH_FIELDS`, the same way it still names the three fields above — that list
+is what the probe REPORTS on, not what the query selects.]_
 
 **`gameVersionId` is the one that unblocks another spec.** The product has no
 patch dimension at all today; SPEC-0020 cannot exist without it, and the

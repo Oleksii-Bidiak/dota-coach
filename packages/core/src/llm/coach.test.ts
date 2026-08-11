@@ -14,17 +14,10 @@ const insight = (overrides: Partial<CoachInsight> = {}): CoachInsight => ({
   ...overrides,
 });
 
-describe("narratableInsights — the narrator never sees IMP", () => {
-  it("drops the IMP headline and keeps every other finding in order", () => {
+describe("narratableInsights — what the narrator is allowed to see", () => {
+  it("keeps every ordinary finding in order", () => {
     const insights = [
       insight(),
-      insight({
-        id: "macro.imp",
-        severity: "minor",
-        title: "Impact landed below expectation",
-        evidence: "IMP -30 for this match (STRATZ contribution score).",
-        timestamps: [],
-      }),
       insight({
         id: "macro.deaths",
         severity: "major",
@@ -37,7 +30,7 @@ describe("narratableInsights — the narrator never sees IMP", () => {
     ]);
   });
 
-  it("leaves a report without an IMP finding untouched", () => {
+  it("leaves a report of ordinary findings untouched", () => {
     const insights = [insight()];
     expect(narratableInsights(insights)).toEqual(insights);
   });

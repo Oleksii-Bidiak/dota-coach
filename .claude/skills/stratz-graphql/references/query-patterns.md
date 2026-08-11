@@ -11,16 +11,16 @@ before relying on them — STRATZ iterates fast and fields change.
 
 ## Field → core type mapping (fill in as you build)
 
-| use case            | STRATZ entry point (live-verified)                                                            | core return type                  | live-verified                                                                                           |
-| ------------------- | --------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| match overview      | `match(id)`                                                                                   | `Match`                           | **yes** (2026-07-04)                                                                                    |
-| player performance  | `match.players` (+ optional `stats { lastHitsPerMinute, deathEvents { time } }`)              | `PlayerPerformance`               | **yes** (2026-07-04) — all stats fields 10/10 on a parsed match                                         |
-| player recent games | `player(steamAccountId).matches(request: { take, isParsed: true, lobbyTypeIds: [7] })`        | `MatchSummary[]`                  | **yes** (2026-07-04) — `lobbyTypeIds` is `[Byte]`, **7 = RANKED**; `take ≤100` + `skip` paging verified |
-| hero benchmarks     | `heroStats.stats(heroIds, bracketBasicIds[, positionIds, groupByPosition, groupByTime])`      | `HeroBenchmark`                   | **yes** (2026-07-04; semantics corrected 2026-07-28 — the row is a **minute bucket**, see below)        |
-| draft / picks-bans  | `match.pickBans`                                                                              | `DraftState`                      | not used yet                                                                                            |
-| contribution score  | `match.players.imp`                                                                           | part of `PlayerPerformance` (IMP) | **yes** (2026-07-04)                                                                                    |
-| match history page  | `player.matches(request: { take ≤100, skip, lobbyTypeIds: [7] })` + `rank`, `players.partyId` | `MatchFacts` (SPEC-0002)          | **yes** (2026-07-04) — 100-row probe: roles 98%, gpm/rank/party 100%, imp 85%                           |
-| death attribution   | `match.players.stats.deathEvents { time, attacker, positionX, positionY, assist }`            | `AttributedDeath` (SPEC-0005 §1)  | **yes** (2026-07-13) — WK case: 9/9 events with non-null `attacker` + positions                         |
+| use case            | STRATZ entry point (live-verified)                                                            | core return type                   | live-verified                                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| match overview      | `match(id)`                                                                                   | `Match`                            | **yes** (2026-07-04)                                                                                                            |
+| player performance  | `match.players` (+ optional `stats { lastHitsPerMinute, deathEvents { time } }`)              | `PlayerPerformance`                | **yes** (2026-07-04) — all stats fields 10/10 on a parsed match                                                                 |
+| player recent games | `player(steamAccountId).matches(request: { take, isParsed: true, lobbyTypeIds: [7] })`        | `MatchSummary[]`                   | **yes** (2026-07-04) — `lobbyTypeIds` is `[Byte]`, **7 = RANKED**; `take ≤100` + `skip` paging verified                         |
+| hero benchmarks     | `heroStats.stats(heroIds, bracketBasicIds[, positionIds, groupByPosition, groupByTime])`      | `HeroBenchmark`                    | **yes** (2026-07-04; semantics corrected 2026-07-28 — the row is a **minute bucket**, see below)                                |
+| draft / picks-bans  | `match.pickBans`                                                                              | `DraftState`                       | not used yet                                                                                                                    |
+| contribution score  | ~~`match.players.imp`~~ **DO NOT SELECT**                                                     | nothing — removed from the product | **removed 2026-08-12** (SPEC-0051, ADR-0019 gate 5): also `match.averageImp`. A test pins both shipped queries against `/imp/i` |
+| match history page  | `player.matches(request: { take ≤100, skip, lobbyTypeIds: [7] })` + `rank`, `players.partyId` | `MatchFacts` (SPEC-0002)           | **yes** (2026-07-04) — 100-row probe: roles 98%, gpm/rank/party 100%                                                            |
+| death attribution   | `match.players.stats.deathEvents { time, attacker, positionX, positionY, assist }`            | `AttributedDeath` (SPEC-0005 §1)   | **yes** (2026-07-13) — WK case: 9/9 events with non-null `attacker` + positions                                                 |
 
 > Re-verify anytime with `pnpm --filter @dotacoach/dota-client verify:live`
 > (≤5 calls; optional `STRATZ_VERIFY_ACCOUNT=<steam32>`). If a query 400s, fix
@@ -43,7 +43,8 @@ before relying on them — STRATZ iterates fast and fields change.
   (future detectors).
 - **SPEC-0002 fields verified** on match summaries: `rank` (lobby average — a
   usable medal-at-match-time proxy), `players.partyId` (null when solo),
-  `players.{goldPerMinute, position, imp}`; `steamAccount.seasonRank` is the
+  `players.{goldPerMinute, position}` (`imp` was verified here too and removed
+  2026-08-12, SPEC-0051); `steamAccount.seasonRank` is the
   _current_ medal only.
 - Probe account with public ranked history: `106863163`. Pro accounts
   (Arteezy/Miracle) surface mostly PRACTICE lobbies — don't use them to verify
@@ -379,9 +380,13 @@ query ImmortalLeaderboard($division: LeaderboardDivision!) {
 
 ## Notes
 
-- IMP (Individual Match Performance) is a STRATZ metric (−100..+100) describing a
-  player's contribution to win probability — useful as a headline number, but
-  always pair it with concrete evidence in coach reports.
+- IMP (Individual Match Performance) is a STRATZ metric (−100..+100) describing
+  a player's contribution to win probability. **It left the product on
+  2026-08-12 (SPEC-0051, ADR-0019 gate 5) — do not select `match.players.imp`
+  or `match.averageImp` in any query.** The rules had already barred it from
+  being the message, the evidence or a strength, which left us paying a vendor
+  dependency for a number nothing could use. `queries.test.ts` fails if either
+  shipped query text contains the token.
 - Benchmarks must be bracket-aware (compare like with like).
 - Keep this table truthful: if a field doesn't exist, fix the row rather than
   guessing.

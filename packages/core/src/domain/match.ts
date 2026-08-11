@@ -79,8 +79,6 @@ export interface PlayerPerformance {
   networth?: number;
   heroDamage?: number;
   towerDamage?: number;
-  /** STRATZ Individual Match Performance, −100..100. Headline only — pair with evidence. */
-  imp?: number;
   /** Cumulative last hits at the 10:00 mark (laning economy). */
   lastHitsAtTen?: number;
   /**

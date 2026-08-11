@@ -189,7 +189,6 @@ function mapPlayer(
     networth: raw.networth ?? undefined,
     heroDamage: raw.heroDamage ?? undefined,
     towerDamage: raw.towerDamage ?? undefined,
-    imp: raw.imp ?? undefined,
     lastHitsAtTen: lastHitsAtTen(
       raw.stats?.lastHitsPerMinute,
       raw.numLastHits,
@@ -302,7 +301,6 @@ export function mapStratzMatchFacts(raw: unknown): MatchFacts {
     deaths: self.deaths,
     assists: self.assists,
     goldPerMinute: self.goldPerMinute ?? undefined,
-    imp: self.imp ?? undefined,
     lobbyAverageRank: row.rank ?? undefined,
     // partyId is null when the player queued solo (live-verified); an absent
     // field (older cached row) stays unknown.

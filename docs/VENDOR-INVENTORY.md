@@ -413,12 +413,12 @@ Two type-name traps, stated before the tables so nobody joins by analogy:
 | --------------------------------------------- | -----: | --------: |
 | `PlayerType` (recent/history)                 |     27 |         1 |
 | `MatchType` (recent)                          |     56 |         5 |
-| `MatchType` (report)                          |     56 |        31 |
+| `MatchType` (report)                          |     56 |        30 |
 | `MatchType` (playback)                        |     56 |         3 |
 | `MatchPlayerType` (recent)                    |     55 |         5 |
-| `MatchPlayerType` (report)                    |     55 |        41 |
+| `MatchPlayerType` (report)                    |     55 |        40 |
 | `MatchPlayerType` (playback)                  |     55 |         4 |
-| `MatchPlayerType` (history)                   |     55 |         9 |
+| `MatchPlayerType` (history)                   |     55 |         8 |
 | `MatchPlayerStatsType`                        |     37 |        12 |
 | `MatchPlayerStatsDeathEventType`              |     19 |         5 |
 | `MatchPlayerStatsKillEventType`               |     14 |        14 |
@@ -458,28 +458,31 @@ isSolo, isGank, isInvisible, isSmoke, isTpRecently`.
 
 ### `MatchType` — 56 fields
 
-Selected by the REPORT query (31): `id, didRadiantWin, durationSeconds,
+Selected by the REPORT query (30): `id, didRadiantWin, durationSeconds,
 startDateTime, endDateTime, lobbyType, gameMode, rank, bracket, regionId,
-numHumanPlayers, firstBloodTime, averageImp, analysisOutcome, gameVersionId,
+numHumanPlayers, firstBloodTime, analysisOutcome, gameVersionId,
 towerStatusRadiant, towerStatusDire, barracksStatusRadiant,
 barracksStatusDire, topLaneOutcome, midLaneOutcome, bottomLaneOutcome,
 radiantNetworthLeads, radiantExperienceLeads, radiantKills, direKills,
 pickBans, towerDeaths, towerStatus, laneReport, players`.
-Never selected by ANY query (the remainder): `clusterId, replaySalt, isStats,
-tournamentId, tournamentRound, actualRank, averageRank, parsedDateTime,
+Never selected by ANY query (the remainder): `averageImp` (dropped 2026-08-12
+by SPEC-0051 — see `MatchPlayerType.imp` below), `clusterId, replaySalt,
+isStats, tournamentId, tournamentRound, actualRank, averageRank, parsedDateTime,
 statsDateTime, leagueId, league, radiantTeamId, radiantTeam, direTeamId,
 direTeam, seriesId, series, sequenceNum, predictedOutcomeWeight, winRates,
 predictedWinRates, chatEvents, playbackData, spectators, didRequestDownload`.
 
 ### `MatchPlayerType` — 55 fields
 
-Selected by the REPORT query (41): `steamAccountId, heroId, isRadiant,
+Selected by the REPORT query (40): `steamAccountId, heroId, isRadiant,
 isVictory, position, lane, role, roleBasic, leaverStatus, kills, deaths,
 assists, goldPerMinute, experiencePerMinute, numLastHits, numDenies,
-networth, heroDamage, heroHealing, towerDamage, imp, level, gold, goldSpent,
+networth, heroDamage, heroHealing, towerDamage, level, gold, goldSpent,
 isRandom, award, behavior, playerSlot, invisibleSeconds, intentionalFeeding,
 item0Id…item5Id, backpack0Id…backpack2Id, neutral0Id, stats`.
-Never selected by any query (14): `matchId, match, steamAccount,
+Never selected by any query (15): `imp` (dropped 2026-08-12 by SPEC-0051,
+ADR-0019 gate 5 — the one number STRATZ uniquely computes, and the product was
+forbidden to act on it), `matchId, match, steamAccount,
 gameVersionId, hero, partyId*, streakPrediction, playbackData*, heroAverage,
 additionalUnit, dotaPlus, abilities, dotaPlusHeroXp, variant`
 (*`partyId` is selected by the HISTORY query; `playbackData` by the PLAYBACK

@@ -8,7 +8,6 @@ import {
   deathsTotal,
   farmFlatline,
   farmSpeed,
-  impHeadline,
   killParticipation,
   laneCsDiff,
   laningDeaths,
@@ -17,6 +16,7 @@ import {
   supportVision,
   visionGap,
   dropRedundantRotationFinding,
+  DETECTORS,
   ROTATIONS_INSIGHT_ID,
 } from "./detectors";
 import type { RotationDeath } from "./rotationDeath";
@@ -385,18 +385,13 @@ describe("killParticipation", () => {
   });
 });
 
-describe("impHeadline", () => {
-  it("uses IMP as a headline in both directions, silent in the middle", () => {
-    expect(
-      impHeadline(makePlayer({ imp: 24 }), makeCtx())?.insight.severity,
-    ).toBe("strength");
-    expect(
-      impHeadline(makePlayer({ imp: -18 }), makeCtx())?.insight.severity,
-    ).toBe("minor");
-    expect(impHeadline(makePlayer({ imp: 0 }), makeCtx())).toBeUndefined();
-    expect(
-      impHeadline(makePlayer({ imp: undefined }), makeCtx()),
-    ).toBeUndefined();
+describe("SPEC-0051 — the IMP headline is gone from the registry", () => {
+  it("has no detector emitting macro.imp", () => {
+    const ids = DETECTORS.flatMap((detector) => {
+      const finding = detector(makePlayer(), makeCtx());
+      return finding === undefined ? [] : [finding.insight.id];
+    });
+    expect(ids).not.toContain("macro.imp");
   });
 });
 
@@ -411,7 +406,6 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
       farmSpeed(makePlayer(), makeCtx()),
       deathsTotal(makePlayerWithDeaths(10), makeCtx()),
       killParticipation(makePlayer({ kills: 4, assists: 6 }), makeCtx()),
-      impHeadline(makePlayer({ imp: -18 }), makeCtx()),
       supportVision(
         makePlayer({ wardEvents: makeWards(2) }),
         makeCtx({ role: "pos5" }),
@@ -422,7 +416,7 @@ describe("SPEC-0003 migration — every v1a detector is an observation", () => {
 
   it("emits kind observation with no lesson, from every detector", () => {
     const findings = firingFindings();
-    expect(findings.length).toBe(11);
+    expect(findings.length).toBe(10);
     for (const { insight } of findings) {
       expect(insight.kind).toBe("observation");
       expect(insight.lesson).toBeUndefined();
@@ -519,14 +513,13 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
       farmSpeed(makePlayer(), ukCtx()),
       deathsTotal(makePlayerWithDeaths(10), ukCtx()),
       killParticipation(makePlayer({ kills: 4, assists: 6 }), ukCtx()),
-      impHeadline(makePlayer({ imp: -18 }), ukCtx()),
       supportVision(
         makePlayer({ wardEvents: makeWards(2) }),
         ukCtx({ role: "pos5" }),
       ),
       visionGap(makePlayer({ wardEvents: makeWards(2) }), darkCtx(ukCtx)),
     ].filter((f): f is Finding => f !== undefined);
-    expect(findings.length).toBe(10);
+    expect(findings.length).toBe(9);
     for (const { insight, focus } of findings) {
       const text =
         `${insight.title} ${insight.evidence} ${focus?.text ?? ""}`.toLowerCase();

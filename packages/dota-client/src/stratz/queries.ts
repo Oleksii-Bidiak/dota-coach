@@ -65,7 +65,6 @@ export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
       regionId
       numHumanPlayers
       firstBloodTime
-      averageImp
       analysisOutcome
       # The patch this match was played on. SPEC-0020 (patch-aware CONTENT)
       # cannot exist without it. The benchmark half of that spec is withdrawn —
@@ -187,7 +186,6 @@ export const MATCH_FOR_REPORT_QUERY = /* GraphQL */ `
         heroDamage
         heroHealing
         towerDamage
-        imp
         level
         gold
         goldSpent
@@ -337,7 +335,7 @@ export const PLAYBACK_QUERY = /* GraphQL */ `
 /**
  * One page of ranked match history for period analysis (SPEC-0002).
  * Live-verified 2026-07-04: take ≤100 + skip paging, rank (lobby average),
- * partyId (null = solo), gpm/imp/position on summary players. No isParsed
+ * partyId (null = solo), gpm/position on summary players. No isParsed
  * filter — aggregate fields exist on unparsed matches too, and history
  * completeness matters more than stats depth here.
  */
@@ -358,7 +356,6 @@ export const PLAYER_MATCH_HISTORY_QUERY = /* GraphQL */ `
           assists
           goldPerMinute
           partyId
-          imp
         }
       }
     }

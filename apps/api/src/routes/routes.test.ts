@@ -49,6 +49,9 @@ function rawStratzPlayer(overrides: Record<string, unknown> = {}) {
     experiencePerMinute: 480,
     numLastHits: 180,
     numDenies: 5,
+    // Kept after SPEC-0051 stopped selecting it: the cache is append-only and
+    // every one of its 2,436 rows still carries this field. The route must
+    // keep serving them.
     imp: -18,
     stats: {
       lastHitsPerMinute: [2, 3, 3, 4, 3, 4, 4, 3, 3, 3, 5, 6],
@@ -788,10 +791,12 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
     expect(report.narrativeSource).toBe("llm");
   });
 
-  it("never puts the IMP headline in the narrator's payload", async () => {
-    // The fixture player has imp -18, so the report carries the headline —
-    // the narrator must not (analysis-quality rule: IMP is never the message).
-    // A number the model never receives cannot be woven into a causal claim.
+  it("serves a payload that still carries imp, without the headline (SPEC-0051)", async () => {
+    // The regression the removal owes: the fixture is the raw vendor shape and
+    // still has `imp: -18`, exactly like every cached row. The route must parse
+    // it, serve a report, and not produce the retired insight. Asserted on the
+    // ROUTE and not in a unit test on purpose — connectedness is the only thing
+    // a route test proves.
     const grounded =
       "You kept fighting all game and your contribution never stopped. " +
       "The biggest observation is the deaths that fed the enemy tempo before the 10:00 mark. " +
@@ -810,7 +815,7 @@ describe("POST /api/reports — LLM narrative (SPEC-0001 v1b)", () => {
     expect(sent?.insights.map((i) => i.id)).not.toContain("macro.imp");
     expect(
       response.json().report.insights.map((i: CoachInsight) => i.id),
-    ).toContain("macro.imp");
+    ).not.toContain("macro.imp");
   });
 
   it("falls back to the template when the LLM adds advice no coaching insight backs (SPEC-0003)", async () => {

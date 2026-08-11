@@ -36,7 +36,6 @@ export const stratzMatchPlayerSchema = z.object({
   networth: z.number().nullish(),
   heroDamage: z.number().nullish(),
   towerDamage: z.number().nullish(),
-  imp: z.number().nullish(),
   stats: z
     .object({
       lastHitsPerMinute: z.array(z.number()).nullish(),
@@ -125,7 +124,6 @@ export const historyMatchSchema = z.object({
         assists: z.number(),
         goldPerMinute: z.number().nullish(),
         partyId: z.number().nullish(),
-        imp: z.number().nullish(),
       }),
     )
     .min(1),
