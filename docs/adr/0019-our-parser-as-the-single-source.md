@@ -132,6 +132,16 @@ redundant one. It becomes retirable when Gate 1 shows replay reach at or above
 playback coverage on the same accounts, and Gate 3 shows no field lost. Until
 then, dropping it would be trading a measured pipeline for a preferred one.
 
+_[founder correction, 2026-08-11 (third session): the window comparison above
+is marginal — 57 vs ~60 days is «мізерний» — and it is NOT the load-bearing
+reason. The load-bearing asymmetry is REACH: a replay must be downloaded from
+Valve's CDN, and region-2 clusters refuse this network entirely (45 of 261
+unreachable in one cohort), while playback is 1–2 API calls that work from
+anywhere — for a match on an unreachable cluster, playback is the only tier-3
+source at all. The retirement trigger already rests on reach + parity, not on
+the window, so the decision stands unchanged; this note corrects the WEIGHT
+the paragraph gave the window.]_
+
 ## Alternatives considered
 
 - **Cut STRATZ now, keep only OpenDota + the parser.** Cheapest to say, and it
