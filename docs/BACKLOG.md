@@ -66,7 +66,7 @@ history.
 | ~~2~~ | ~~ownership join — damage view = client~~ **DONE**                   | SPEC-0048 | —                     |
 | ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`           | SPEC-0049 | SPEC-0047             |
 | ~~4~~ | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45` | SPEC-0050 | —                     |
-| ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE**                  | SPEC-0051 | —                     |
+| ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`        | SPEC-0051 | —                     |
 | 6     | coverage wave + gate-1 reach (founder runs CLIs)                     | SPEC-0052 | founder approves N    |
 | 7     | item matchup coaching source                                         | SPEC-0053 | SPEC-0047 + SPEC-0052 |
 | 8     | uncalibrated player report                                           | SPEC-0054 | —                     |
@@ -495,8 +495,8 @@ the GTM pass) is an entry below rather than a paragraph above._
       просто сигнал для кріпів, гра починається з завантаження гравців»: space,
       warding/dewarding, smokes. We keep negative `clockSeconds` and no
       detector reads them.
-- [x] **[ADR-0019 gate 5 — DONE 2026-08-12, SPEC-0051] IMP removed from the
-      report.** The detector, its insight id, `PlayerPerformance.imp`, the
+- [x] **[ADR-0019 gate 5 — DONE 2026-08-12, `6a67d49`, SPEC-0051] IMP removed
+      from the report.** The detector, its insight id, `PlayerPerformance.imp`, the
       period field, the i18n `gapImp` note and BOTH selecting queries are gone,
       plus the match-level `averageImp` the spec's egress list had missed.
       Nothing replaced the headline. coaching-rate **unchanged at 389/1621
