@@ -46,6 +46,49 @@ NUMBER behind a decision so a later session does not re-derive it.
       (P1). The old ADR-0008 ordering that used to live in this header is
       fully shipped — deploy is the last piece of it.
 
+## The Opus queue — specs drafted 2026-08-11 (third session, on Fable)
+
+The 2026-08-11 planning interrogation set the order; the strong-model session
+ran the sitting, the vendor census and all eight specs so Opus sessions
+implement mechanically (WORKFLOW §Model capacity: spec ambiguity = STOP +
+Founder queue, never improvisation). **All eight are `draft` until the founder
+approves** — retold in chat at the session close; approval flips a spec to
+`approved` and unblocks its row. Pick from THIS table — the older backlog
+lines these specs grew from (Valve keys in the UI, the damage-agree defect,
+gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
+possession consequence) are SUPERSEDED by their specs and stay only as
+history.
+
+| #   | Session                                          | Spec      | Depends on            |
+| --- | ------------------------------------------------ | --------- | --------------------- |
+| 1   | name_loc + datafeed facts → UI (beta blocker)    | SPEC-0047 | —                     |
+| 2   | ownership join — damage view = client            | SPEC-0048 | its §A probe gate     |
+| 3   | disable-duration probe + BKB re-run              | SPEC-0049 | SPEC-0047             |
+| 4   | `m_iRankTier` extraction + agreement (gate 2)    | SPEC-0050 | —                     |
+| 5   | IMP leaves the per-match path (gate 5)           | SPEC-0051 | —                     |
+| 6   | coverage wave + gate-1 reach (founder runs CLIs) | SPEC-0052 | founder approves N    |
+| 7   | item matchup coaching source                     | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| 8   | uncalibrated player report                       | SPEC-0054 | —                     |
+
+The standing invariants carry over unchanged: one owner per wave for BOTH
+`detectors.ts` files (of the eight, only SPEC-0053 touches them) and one
+migration-bearing item per wave (none of the eight carries a migration).
+
+- [ ] **[after SPEC-0048] The Jakiro +794 / Spectre −119 residuals** — the
+      two heroes the ownership join does not explain, measured in the
+      SPEC-0045 probe report and re-measured after the join (SPEC-0048
+      acceptance). Banked data only, 0 vendor calls; whoever takes it starts
+      from the post-join per-hero table.
+- [ ] **[filler] VENDOR-INVENTORY Part 5 — 21 registered coincidences.**
+      Each row names its own verification; each opens on evidence, never on
+      the name fitting. The high-value ones already spoken for: rows 15–18 →
+      SPEC-0047/0049/0053; row 1 (`position_est`) → Phase B ④; row 9 →
+      SPEC-0050 §C. Unclaimed and cheap: row 3 (OpenDota `stuns` as the
+      FOURTH stun quantity), row 13 (correct the «buybackCount is
+      sourceless» record), row 21 (measure `has_parsed` over our acquired
+      ids — our own salt calls may have been queueing OpenDota parses all
+      along).
+
 ## Founder queue — batched synchronous work (rule of 2026-07-30)
 
 Everything that needs the founder LIVE collects here instead of blocking the
@@ -102,8 +145,16 @@ _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
 
-- [ ] **Walkthrough queue: SPEC-0045 (DAMAGE + MODIFIER\_\*) — implemented
-      2026-08-11 (`943826b`), awaiting the next sitting.** Lead with the claims,
+- [ ] **[awaiting founder approval — blocks the whole Opus queue]
+      SPEC-0047…0054 drafts (2026-08-11).** Retold in chat українською at the
+      planning session's close. Approval flips each to `approved`; SPEC-0052
+      additionally needs its N-per-band approved (recommended 50). A spec he
+      amends gets the amendment recorded inline before any Opus session
+      starts it.
+- [x] **Walkthrough queue: SPEC-0045 — CLOSED 2026-08-11: answered in
+      WRITING the same day** (B1–B5 protocols in `docs/QUIZZES.md`, block
+      `accepted`; B5 became the founder's data-honesty criterion in
+      `fair-play.md`). Questions kept below as the record. Lead with the claims,
       since unprompted critique of a claim is his strongest mode: ① «`value` is
       the damage that landed» — the Radiant tower line reproduces Valve's
       counter EXACTLY (634 vs 634), so where would that equality break? ② the
@@ -121,8 +172,10 @@ the GTM pass) is an entry below rather than a paragraph above._
       that change the «bank everything verbatim» call, knowing the alternative
       is unrecoverable for these matches? ⑤ we bank `is_visible_radiant`, which
       is fog: is there any use of it he would NOT want shipped?
-- [ ] **Walkthrough queue: SPEC-0044 (item USES) — implemented 2026-08-11,
-      awaiting the next sitting.** Questions worth putting, in the format the
+- [x] **Walkthrough queue: SPEC-0044 — CLOSED 2026-08-11: answered in
+      WRITING the same day** (A1–A4 protocols in `docs/QUIZZES.md`; A1
+      spawned the possession line below — now folded into SPEC-0053 §A — and
+      A3/A4 spawned the trees/pre-horn line). Questions kept as the record. Questions worth putting, in the format the
       2026-08-10 sitting proved works (his strongest mode is unprompted
       critique of a claim, so lead with the claims): ① the stream is banked
       FORWARD ONLY and 480 parsed rows will never carry it — is that the right
@@ -211,8 +264,18 @@ the GTM pass) is an entry below rather than a paragraph above._
       Needs an ADR (hard to reverse). Open question it must answer: bracket
       labels for matches whose replay we never got — the archive keeps STRATZ's
       labels, new matches would take the replay's.
-- [ ] **[founder instruction 2026-08-11, and he starts the next session on it]
-      Census the VENDORS the way we censused the replay.** His point, stated
+- [x] **[DONE 2026-08-11, `5f462dc`] Census the VENDORS the way we censused
+      the replay — `docs/VENDOR-INVENTORY.md` exists.** 21 name-coincidences
+      registered in its Part 5, each with its verification named — they open
+      on evidence, never on the name fitting. The parity table (Part 6)
+      closed ADR-0019 gate 3 in the same commit. Headline finds: OpenDota's
+      PARSED players[] carries 205 leaves we read 0 of (`position_est`,
+      `purchase_log` with pre-horn times, `stuns`, `item_uses.tpscroll`);
+      STRATZ's benchmark row has 74 fields where we select 6 (incl.
+      `disableDuration`, `buybackCount` — the latter recorded as
+      «sourceless» in this file, which Part 5 row 13 corrects); Valve's
+      `herolist`/`itemlist` give `name_loc` for everything in 2 calls.
+      _Original instruction:_ His point, stated
       after `name_loc` was found in one request: «можливо відповіді на деякі
       питання уже лежать у файлі, який ми викликаємо, але ми про них не знали,
       бо відкинули, і які парсер не може бачити, бо просто не запрограмований
@@ -305,9 +368,12 @@ the GTM pass) is an entry below rather than a paragraph above._
       bracket rather than in total. Include `0`, which occurs for REAL players
       and must survive as «no rank on record» — the same state the uncalibrated
       report decision above now depends on.
-- [ ] **[ADR-0019 gate 3] Write the `PLAYBACK_QUERY` parity table** — field by
-      field, vendor against replay. The cheapest gate (reading, not measuring)
-      and the only one that can reveal a hole nobody has thought of.
+- [x] **[ADR-0019 gate 3 — DONE 2026-08-11, `5f462dc`] The `PLAYBACK_QUERY`
+      parity table exists** — `docs/VENDOR-INVENTORY.md` Part 6. The gate
+      OPENS; the playback-retirement trigger does NOT: the 🟡/❌ rows
+      (per-event cs gold/xp/positions, rune actions and positions, per-event
+      buyback times) are exactly the «no field lost» set still unmet, so
+      weekly capture stays until those rows change status by measurement.
 - [ ] **[Phase A · step 3 of 3] The coaching detector Dota Plus cannot ship —
       MEASURED 2026-08-11 (`02b22df`), and the measurement says ship NOTHING
       yet.** `pnpm probe:death-state` over 1,474 hero deaths in the 16 banked
