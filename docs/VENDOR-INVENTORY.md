@@ -49,20 +49,26 @@ otherwise consumed in `packages/dota-client/src/valve/client.ts`.
 
 | endpoint                        | leaf fields | read |
 | ------------------------------- | ----------: | ---: |
-| `itemdata?language=&item_id=`   |          51 |    8 |
-| `herodata?language=&hero_id=`   |         135 |    8 |
+| `itemdata?language=&item_id=`   |          51 |   15 |
+| `herodata?language=&hero_id=`   |         135 |   15 |
 | `patchnoteslist?language=`      |           6 |    2 |
 | `patchnotes?version=&language=` |          30 |    7 |
 | `herolist?language=`            |           6 |    1 |
 | `itemlist?language=`            |          10 |    1 |
 
-### `itemdata?language=english&item_id=1` — 51 leaf fields, we read 8
+### `itemdata?language=english&item_id=1` — 51 leaf fields, we read 15
+
+_Seven of those fifteen were flipped from «—» to READ by SPEC-0047
+(2026-08-11): `name_loc`, `cooldowns`, `mana_costs`, `gold_costs`,
+`health_costs`, `item_cost`, `item_initial_charges`. They were the census's
+own headline find and they were banked within a day of being written down —
+which is the argument for this file._
 
 | field path                                                   | sample                                     | read? |
 | ------------------------------------------------------------ | ------------------------------------------ | ----- |
 | `result.data.items[].id`                                     | `1`                                        | READ  |
 | `result.data.items[].name`                                   | `"item_blink"`                             | READ  |
-| `result.data.items[].name_loc`                               | `"Blink Dagger"`                           | —     |
+| `result.data.items[].name_loc`                               | `"Blink Dagger"`                           | READ  |
 | `result.data.items[].desc_loc`                               | `"<h1>Active: Blink</h1> Teleport…"`       | READ  |
 | `result.data.items[].lore_loc`                               | `"The fabled dagger used by the fastest…"` | —     |
 | `result.data.items[].notes_loc[]`                            | array of 1 string                          | —     |
@@ -81,12 +87,12 @@ otherwise consumed in `packages/dota-client/src/valve/client.ts`.
 | `result.data.items[].cast_ranges[]`                          | `[1200]`                                   | —     |
 | `result.data.items[].cast_points[]`                          | `[0]`                                      | —     |
 | `result.data.items[].channel_times[]`                        | `[0]`                                      | —     |
-| `result.data.items[].cooldowns[]`                            | `[15]`                                     | —     |
+| `result.data.items[].cooldowns[]`                            | `[15]`                                     | READ  |
 | `result.data.items[].durations[]`                            | `[0]`                                      | —     |
 | `result.data.items[].damages[]`                              | `[0,0,0,0]`                                | —     |
-| `result.data.items[].mana_costs[]`                           | `[0]`                                      | —     |
-| `result.data.items[].gold_costs`                             | `[]`                                       | —     |
-| `result.data.items[].health_costs`                           | `[]`                                       | —     |
+| `result.data.items[].mana_costs[]`                           | `[0]`                                      | READ  |
+| `result.data.items[].gold_costs`                             | `[]`                                       | READ  |
+| `result.data.items[].health_costs`                           | `[]`                                       | READ  |
 | `result.data.items[].special_values[].name`                  | `"blink_range"`                            | READ  |
 | `result.data.items[].special_values[].values_float[]`        | `[1200]`                                   | READ  |
 | `result.data.items[].special_values[].is_percentage`         | `false`                                    | —     |
@@ -104,15 +110,15 @@ otherwise consumed in `packages/dota-client/src/valve/client.ts`.
 | `result.data.items[].ability_is_granted_by_scepter`          | `false`                                    | —     |
 | `result.data.items[].ability_is_granted_by_shard`            | `false`                                    | —     |
 | `result.data.items[].ability_is_innate`                      | `false`                                    | —     |
-| `result.data.items[].item_cost`                              | `2250`                                     | —     |
-| `result.data.items[].item_initial_charges`                   | `0`                                        | —     |
+| `result.data.items[].item_cost`                              | `2250`                                     | READ  |
+| `result.data.items[].item_initial_charges`                   | `0`                                        | READ  |
 | `result.data.items[].item_neutral_tier`                      | `4294967295`                               | —     |
 | `result.data.items[].item_stock_max`                         | `0`                                        | —     |
 | `result.data.items[].item_stock_time`                        | `0`                                        | —     |
 | `result.data.items[].item_quality`                           | `1`                                        | —     |
 | `result.status`                                              | `1`                                        | —     |
 
-### `herodata?language=english&hero_id=1` — 135 leaf fields, we read 8
+### `herodata?language=english&hero_id=1` — 135 leaf fields, we read 15
 
 The hero-level block — **every row unread**:
 
@@ -158,9 +164,12 @@ The hero-level block — **every row unread**:
 (including `item_cost`/`item_quality` on abilities and `ability_has_scepter`
 on items; `is_item` distinguishes them). Per-array READ marks:
 
-- `abilities[]`: `id`, `name`, `desc_loc`, `behavior`, `immunity`,
-  `dispellable`, `special_values[].name`, `special_values[].values_float[]` —
-  the same 8 as itemdata. `name_loc` (`"Mana Break"`) unread here too.
+- `abilities[]`: `id`, `name`, `name_loc`, `desc_loc`, `behavior`, `immunity`,
+  `dispellable`, `cooldowns`, `mana_costs`, `gold_costs`, `health_costs`,
+  `item_cost`, `item_initial_charges`, `special_values[].name`,
+  `special_values[].values_float[]` — the same 15 as itemdata, since one zod
+  schema serves both feeds. `name_loc` here is `"Mana Break"`; SPEC-0047 banks
+  it, and hero abilities are 734/734 named.
 - `talents[]`: **zero fields read** — `parseAbilities` consumes only the
   `abilities` container. `name_loc` sample: `"+{s:value} Health Regen"`.
 
@@ -580,9 +589,9 @@ on this table directly._
 | 12  | `itemStartingPurchase`, `itemFullPurchase`, `itemBootPurchase` (STRATZ `heroStats`)                                  | starting items; item-timing comparison axis                                                            | ADR-0017 chose own-corpus benchmarks — coincidence recorded, decision unchanged                                                                   |
 | 13  | `buybackCount` (STRATZ benchmark row)                                                                                | backlog records buybackCount as «sourceless (ADR-0012)»                                                | correct the record: benchmark-level source exists; per-match still replay-side                                                                    |
 | 14  | `physicalDamageReceived`, `magicalDamageReceived` (STRATZ benchmark row)                                             | damage mitigation (gated on the founder's OS switch)                                                   | benchmark-level referee for the computed value, if ever computed                                                                                  |
-| 15  | `herolist`/`itemlist` `name_loc` — ALL 127 heroes / 544 items in ONE call each (Valve)                               | the display-name mapper (beta blocker)                                                                 | SPEC-0047 route: 2 list calls, not ~700 per-item calls                                                                                            |
-| 16  | `item_cost` (Valve itemdata)                                                                                         | A3 — «a use event has no cost field»                                                                   | cost by item key at read time; SPEC-0047 banks it                                                                                                 |
-| 17  | `cooldowns[]` (Valve itemdata)                                                                                       | the BKB cooldown the death probe swept as 60/75/90                                                     | SPEC-0047 banks it; SPEC-0049 re-runs the control against it                                                                                      |
+| 15  | `herolist`/`itemlist` `name_loc` — ALL 127 heroes / 544 items in ONE call each (Valve)                               | the display-name mapper (beta blocker)                                                                 | **CLOSED 2026-08-11 (SPEC-0047)** — banked via the EXISTING per-id sweep, not the 2 list calls; the cheaper route stays an unspent optimization   |
+| 16  | `item_cost` (Valve itemdata)                                                                                         | A3 — «a use event has no cost field»                                                                   | **BANKED 2026-08-11 (SPEC-0047)** — in `MechanicFacts.itemCost`; no consumer yet, A3 is still open                                                |
+| 17  | `cooldowns[]` (Valve itemdata)                                                                                       | the BKB cooldown the death probe swept as 60/75/90                                                     | **BANKED 2026-08-11 (SPEC-0047): BKB is 95 on 7.41e — none of the three swept values.** SPEC-0049 re-runs the control against it                  |
 | 18  | `behavior` bitmask (Valve, ALREADY READ)                                                                             | A1 — «is the item activatable at all»                                                                  | verified source already parsed; the decode of the bit positions is the open half                                                                  |
 | 19  | `recipes[].items[]` (Valve itemlist)                                                                                 | the component graph SPEC-0042 §D says the vendor never models                                          | shape read; join vs our component purchases                                                                                                       |
 | 20  | hero-level numbers: `attack_range`, `movement_speed`, `magic_resistance`, sight ranges (Valve herodata)              | curriculum patch-volatile numbers; mitigation constants                                                | verified-source citations for content; nothing banked until a consumer exists                                                                     |

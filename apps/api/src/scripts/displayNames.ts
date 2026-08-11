@@ -22,9 +22,10 @@ import type { MechanicFacts, MechanicSnapshot } from "@dotacoach/core";
  * Two rules the emit enforces rather than assumes:
  * - a name a row does not have produces NO entry (the fallback renders the
  *   key), because an empty label is worse than a raw key;
- * - an item key that collides with an ability key ABORTS the run. The current
- *   snapshot has zero collisions, and silently letting one win would make a
- *   name mean whichever entity was written last.
+ * - a key that would be written twice ABORTS the run — whether it collides
+ *   across the two pools or inside one. The current snapshot has zero of
+ *   either, and silently letting one win would make a name mean whichever
+ *   entity was emitted last.
  */
 
 const args = parseArgs({
@@ -56,14 +57,17 @@ function namedRows(
 const abilities = namedRows(snapshot.abilities);
 const items = namedRows(snapshot.items);
 
-const abilityKeys = new Set(abilities.map((facts) => facts.name));
-const collisions = items
+// Every key that will be emitted, checked in one pass: an item colliding with
+// an ability and two ids sharing one key are the same failure — the Map keeps
+// whichever was written last, so a name would silently become wrong.
+const seen = new Set<string>();
+const collisions = [...items, ...abilities]
   .map((facts) => facts.name)
-  .filter((key) => abilityKeys.has(key));
+  .filter((key) => !seen.add(key));
 if (collisions.length > 0) {
   console.error(
-    `${collisions.length} key(s) name both an ability and an item: ` +
-      `${collisions.join(", ")}. One table cannot answer for both — ` +
+    `${collisions.length} key(s) would be written twice: ` +
+      `${collisions.join(", ")}. One table cannot answer for two entities — ` +
       "split the lookup before regenerating.",
   );
   process.exit(1);

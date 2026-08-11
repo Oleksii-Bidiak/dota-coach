@@ -565,7 +565,12 @@ export async function fetchFreezeFrames(
 // common answer today and says «nobody looked», never «nobody dealt damage».
 
 export interface DamageSource {
-  /** A Valve key, not a display name — there is no source for one. */
+  /**
+   * A Valve key, not a display name — but `displayNameForKey` (SPEC-0047)
+   * resolves one from Valve's own `name_loc`, which is what the section
+   * renders. A key the table cannot answer for falls back to the prettified
+   * key, never to an invented label.
+   */
   inflictor: string;
   value: number;
   events: number;

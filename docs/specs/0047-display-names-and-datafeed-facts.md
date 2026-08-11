@@ -1,6 +1,11 @@
 # Spec: Display names and numeric facts from the Valve datafeed
 
-- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім»)
+- **Status:** SHIPPED 2026-08-11 (`74a827d`…`a54f41b`) — approved by the
+  founder the same day, in-chat («затверджую всі вісім»). All five acceptance
+  criteria met, one with a stated miss: display-name coverage clears >95% on
+  non-recipe item rows (98.3%) but not on all rows (93.2%), and 🔴 the founder
+  picks whether the criterion or the population is restated (Founder queue).
+  Deviations are inline below as `_[implemented as: …]_`.
 - **Owner:** founder
 - **Related:** SPEC-0046 §B.2 (the corrected wrong claim), SPEC-0035 (ban on
   unverified community tables), `docs/VENDOR-INVENTORY.md` Part 1 + Part 5
@@ -89,8 +94,15 @@ ability-cast cost array, empty on most items).
 
 ## Acceptance criteria (testable)
 
-- [ ] The extended zod schema parses the census sample payloads (itemdata
+- [x] The extended zod schema parses the census sample payloads (itemdata
       item 1, herodata hero 1) including every new field.
+      _[implemented as: the census printed shapes but never wrote payloads
+      to disk (`probe:valve-feed` is a printer), so the fixtures in
+      `client.test.ts` are built from the census TABLES in
+      `VENDOR-INVENTORY.md` — item 1's own values, and a hero-1 ability.
+      Proven far beyond the two samples: `pnpm mechanics:snapshot --
+--dry-run` parsed all 127 heroes and 544 items with zero rejections
+      before the schema was committed.]_
 - [x] Regenerated snapshot: >95% of item rows carry a non-empty
       `displayName`, and `item_bkb`'s facts include a numeric cooldown —
       the SPEC-0049 input, asserted by test against the snapshot.
@@ -117,15 +129,28 @@ ability-cast cost array, empty on most items).
       0 withheld** — `matchup:30:deaths-in-lane` rests on ability 5140
       (`witch_doctor_maledict`) whose `desc` was reworded. Content stays on
       air; the reword is a founder read, queued, not fixed here.]_
-- [ ] `displayNameForKey("item_blink")` → `"Blink Dagger"`;
+- [x] `displayNameForKey("item_blink")` → `"Blink Dagger"`;
       `displayNameForKey("nonexistent_key")` → `undefined`; pinned by unit
       tests on the generated table.
-- [ ] DamageSection renders the display name for a source present in the
+- [x] DamageSection renders the display name for a source present in the
       table and the prettified key for one absent — both asserted through
       accessible queries.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green;
+      _[measured on the real data, not only in fixtures: over all **16**
+      matches that carry a banked damage stream (990 derived rows, 974
+      predate SPEC-0045), **282 of 285 distinct inflictors resolve to a
+      display name — 98.9%**. The three that do not are Valve's own gaps
+      and all fall back to the key: `nevermore_shadowraze2` and
+      `_shadowraze3` (the feed carries only `nevermore_shadowraze1` →
+      «Shadowraze», while the combat log emits all three) and
+      `dawnbreaker_converge` (absent from the feed entirely).]_
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green;
       `pnpm report:candidates` re-run and its delta stated — expected ZERO
       (nothing under `packages/core/src/analysis` changes).
+      _[measured: **delta ZERO.** coaching-rate 389/1621 (24.0%), §1 mechanism
+      164 (10.1%), mechanism-rate 222/1621 (13.7%) and 92/183 (50.3%) of the
+      tier-3-covered reports — every figure identical to the floor recorded in
+      `.claude/rules/analysis-quality.md`. One comment changed under
+      `packages/core/src/analysis`, nothing else.]_
 
 ## Fair-play check
 
@@ -138,6 +163,10 @@ No live surface, no game-client contact.
   `packages/core/src/mechanics/types.ts:21`; snapshot script
   `apps/api/src/scripts/mechanicsSnapshot.ts`; new generated module in
   `packages/core/src/mechanics/`; `apps/web/src/components/DamageSection.tsx`.
+  _[implemented as: also `apps/web/src/api.ts` — the wire type carries its own
+  copy of the «there is no source for one» comment, which this list did not
+  name and a grep for «no display-name source» did not match. Both review
+  subagents found it independently.]_
 - No DB change, no migration, no new vendor call class.
 
 ## Non-goals / future

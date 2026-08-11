@@ -98,7 +98,9 @@ free substrate we do. The moat is interpretation quality plus the loop.
 ## 3. Dota / Valve, Aug 2026 — what changed and what it means for us
 
 - **There is no 7.42.** The «big rework» is 7.41 itself (Mar 2026: facets
-  removed, map/economy shifts — our snapshot line is 7.41d). Live patch is
+  removed, map/economy shifts — our snapshot line was 7.41d, and is **7.41e
+  since 2026-08-11**, caught up as a side effect of SPEC-0047's re-snapshot:
+  81 entities moved, 1 ambient suspicion, 0 content withheld). Live patch is
   **7.41e** (29 Jul, the TI15 patch). Expect 7.42 after TI15 (13–23 Aug),
   likely Sep–Oct — a planned re-verify point for the mechanics snapshot.
 - **Dota Plus moved into post-game analytics** (Summer Scrub, 30 Jul): new
@@ -139,7 +141,8 @@ BLOCKED per the same record). Alongside: the csEvents mapping (unblocked
 2026-08-10) and detectors over already-banked buyBackEvents/runeEvents.
 Every wave re-runs `pnpm report:candidates` and states its delta.
 
-**Phase B — patch resilience (parallel, small).** Snapshot 7.41d→7.41e;
+**Phase B — patch resilience (parallel, small).** ~~Snapshot 7.41d→7.41e~~
+**done 2026-08-11, incidentally to SPEC-0047** — five items left;
 Immortal cohort re-check; STRATZ schema introspection diff; `position_est`
 evaluation; manta ≥ v1.5.0 + protos; zstd magic-bytes verification.
 Weekly capture/acquire duties continue.

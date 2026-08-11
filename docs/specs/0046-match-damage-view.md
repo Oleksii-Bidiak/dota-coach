@@ -98,6 +98,12 @@ Dagger"` beside `name: "item_blink"`, and `packages/dota-client`'s Valve
    display name» was checked, and «no admissible source has one» was inferred
    from it.** The first is a fact about a file we wrote; the second is a claim
    about the world, and nobody tested it.
+   **Closed by SPEC-0047 (shipped 2026-08-11):** the schema now keeps
+   `name_loc`, the snapshot carries it for 734/734 abilities and 507/544
+   items, and `prettifySource` renders «Blade Dance». The mechanical
+   prettification below survives as the FALLBACK for the rows Valve itself
+   leaves blank — it was never wrong as a rendering rule, only as a claim
+   about what exists.
    _Original text:_
    `data/mechanics-snapshot.json` — our verified datafeed — carries `name:
 "ringmaster_spotlight"`, i.e. the key again. There is no display-name source

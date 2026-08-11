@@ -69,11 +69,16 @@ export interface DamageSource {
    * Valve's own key — `juggernaut_blade_dance`, `item_dagon_5` — or
    * `PLAIN_ATTACK` for entries the wire sent with no `inflictor` at all.
    *
-   * NOT a display name, and there is no source for one: the verified datafeed
-   * (`data/mechanics-snapshot.json`) carries this same key under `name`. A
-   * hand-written label table would be 700+ rows of exactly the unverified
-   * knowledge ADR-0015 bans, so rendering is the caller's problem and the
-   * caller may only prettify mechanically.
+   * NOT a display name, but there IS a verified source for one, and rendering
+   * stays the caller's problem: `displayNameForKey` (SPEC-0047) resolves this
+   * key against Valve's own `name_loc`, banked in
+   * `data/mechanics-snapshot.json` beside the `name` this field carries.
+   * A key the table cannot answer for still prettifies mechanically.
+   *
+   * The previous version of this comment said no source existed. It was
+   * reasoning from OUR file to the world: the snapshot had no display name
+   * because our schema stripped it, one key away from the `desc_loc` we were
+   * already reading (SPEC-0046 §B.2, `docs/VENDOR-INVENTORY.md`).
    */
   inflictor: string;
   value: number;

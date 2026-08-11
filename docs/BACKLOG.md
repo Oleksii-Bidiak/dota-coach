@@ -60,16 +60,16 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #   | Session                                          | Spec      | Depends on            |
-| --- | ------------------------------------------------ | --------- | --------------------- |
-| 1   | name_loc + datafeed facts → UI (beta blocker)    | SPEC-0047 | —                     |
-| 2   | ownership join — damage view = client            | SPEC-0048 | its §A probe gate     |
-| 3   | disable-duration probe + BKB re-run              | SPEC-0049 | SPEC-0047             |
-| 4   | `m_iRankTier` extraction + agreement (gate 2)    | SPEC-0050 | —                     |
-| 5   | IMP leaves the per-match path (gate 5)           | SPEC-0051 | —                     |
-| 6   | coverage wave + gate-1 reach (founder runs CLIs) | SPEC-0052 | founder approves N    |
-| 7   | item matchup coaching source                     | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| 8   | uncalibrated player report                       | SPEC-0054 | —                     |
+| #     | Session                                               | Spec      | Depends on            |
+| ----- | ----------------------------------------------------- | --------- | --------------------- |
+| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b` | SPEC-0047 | —                     |
+| 2     | ownership join — damage view = client                 | SPEC-0048 | its §A probe gate     |
+| 3     | disable-duration probe + BKB re-run                   | SPEC-0049 | SPEC-0047             |
+| 4     | `m_iRankTier` extraction + agreement (gate 2)         | SPEC-0050 | —                     |
+| 5     | IMP leaves the per-match path (gate 5)                | SPEC-0051 | —                     |
+| 6     | coverage wave + gate-1 reach (founder runs CLIs)      | SPEC-0052 | founder approves N    |
+| 7     | item matchup coaching source                          | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| 8     | uncalibrated player report                            | SPEC-0054 | —                     |
 
 The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eight, only SPEC-0053 touches them) and one
@@ -190,6 +190,20 @@ the GTM pass) is an entry below rather than a paragraph above._
       matter for the detector he wants? ④ 6 uses landed BEFORE the horn on the
       verification match — what are they, and does the answer change the clock
       convention?
+- [ ] **Walkthrough queue: SPEC-0047 — 5 questions, two of them 🔴 DECISIONS
+      rather than checks** (`docs/QUIZZES.md`, `awaiting walkthrough`).
+      ① «знайди діру» in the shipped claim «Valve keys are gone from the
+      screen»; 🔴② **the >95% display-name bar was NOT met over all item rows
+      (507/544 = 93.2%)** — it is met over non-recipe rows (408/415 = 98.3%),
+      which is how the test asserts it; the founder picks whether the
+      criterion is restated or the population is. Never widen what counts as
+      a name. ③ `item_cost` vs `gold_costs` (a game question); 🔴④ BKB's
+      cooldown is **95**, not the 60/75/90 the death-state probe swept — does
+      the probe's conclusion get recomputed (that is SPEC-0049)? ⑤ **needs his
+      eye, not an answer:** the re-snapshot moved 7.41d → 7.41e and Valve
+      reworded `witch_doctor_maledict`, on which `matchup:30:deaths-in-lane`
+      rests — 1 ambient suspicion, 0 withheld, card still on air, text needs
+      reading.
 - [ ] **[DEFERRED BY THE FOUNDER 2026-08-11 — do not open until the deploy
       does] DECISION — the new name (ADR-0018).** «Відкласти до бети». Nothing
       breaks meanwhile: ADR-0018 already permits the friends-checkpoint under
@@ -435,10 +449,15 @@ the GTM pass) is an entry below rather than a paragraph above._
       entry and carry real world coordinates. A creep kill therefore has a
       positioned sibling event, which reopens `CsEvent.x/y` and `mapLocation` —
       declared unreachable by that spec. Measure the join before claiming it.
-- [ ] **[Phase B] Patch-resilience sweep — six small checks, one session,
-      ~0 vendor calls** (STRATEGY-2026H2.md §3): ① mechanics snapshot
-      7.41d→7.41e (Rapier amp no longer stacks, Satanic 30→40s, gates
-      root-interruptible); ② Immortal cohort re-check after the 31 Jul MMR
+- [ ] **[Phase B] Patch-resilience sweep — ~~six~~ FIVE small checks left, one
+      session, ~0 vendor calls** (STRATEGY-2026H2.md §3): ~~① mechanics
+      snapshot 7.41d→7.41e~~ **DONE 2026-08-11, incidentally to SPEC-0047**
+      (`f409182`) — the re-snapshot that banked `name_loc` also carried the
+      patch: 81 entities moved (Satanic's `AbilityCooldown` among them), and
+      the product's own rule was run over the drift — **1 ambient suspicion,
+      0 withheld** (`witch_doctor_maledict` reworded, card
+      `matchup:30:deaths-in-lane` still on air, text queued for a founder
+      read). ② Immortal cohort re-check after the 31 Jul MMR
       compression to 1–9,500 (pre/post-Aug values not comparable); ③ STRATZ
       schema introspection diff — no public changelog exists, the schema is
       the only signal; ④ evaluate OpenDota `position_est` vs our role
@@ -1187,6 +1206,41 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[Opus queue row 1 · BETA BLOCKER] Display names + datafeed facts
+      (SPEC-0047), `74a827d`…`a54f41b`.** The damage view says «Blade Dance»,
+      not `juggernaut_blade_dance`. **coaching-rate delta: ZERO, as predicted**
+      — 389/1621 (24.0%), §1 mechanism 164 (10.1%), mechanism-rate 222/1621
+      (13.7%) and 92/183 (50.3%) covered, all unchanged; nothing under
+      `packages/core/src/analysis` changed but a comment. 0 budgeted vendor
+      calls throughout.
+      **Measured on real data, not fixtures:** across all 16 matches that
+      carry a banked damage stream, **282 of 285 distinct inflictors resolve
+      to a name (98.9%)**. The three that do not are Valve's own gaps and all
+      fall back to the key — `nevermore_shadowraze2`/`_3` (the feed carries
+      only `…raze1` → «Shadowraze» while the combat log emits all three) and
+      `dawnbreaker_converge` (absent from the feed).
+      Seven fields flipped from stripped to READ — `name_loc`, `cooldowns`,
+      `mana_costs`, `gold_costs`, `health_costs`, `item_cost`,
+      `item_initial_charges` — one day after the census wrote them down,
+      which is the census paying for itself. **BKB's cooldown is 95**, none of
+      the 60/75/90 the death-state probe had to sweep (SPEC-0049's input).
+      **Two things the run surfaced that the spec did not predict, both
+      recorded inline rather than smoothed over:** ① the re-snapshot carried
+      the patch **7.41d → 7.41e** (the file was two months stale), 81 entities
+      moved, and the product's own rule over that drift gives **1 ambient
+      suspicion, 0 withheld** — this incidentally closes item ① of the
+      Phase-B patch-resilience sweep, leaving five; ② display-name coverage is
+      **507/544 = 93.2% over all item rows, which does NOT clear the spec's >95% bar** — it clears at 408/415 = 98.3% over non-recipe rows, which is
+      how the test asserts it, and both numbers are asserted so the miss
+      cannot hide. The 37 blanks are Valve's own (30 recipes + 7 cut items).
+      🔴 **The founder picks whether the criterion or the population gets
+      restated** (Founder queue) — never what counts as a name.
+      Both review subagents independently caught the same real miss: a second
+      copy of «there is no source for one» in `apps/web/src/api.ts`, fixed
+      before close. New: `pnpm mechanics:display-names [-- --write]`, a pure
+      transform of the committed snapshot (0 calls, no DB) with a drift check,
+      documented in RUNBOOK — **a stale table renders yesterday's names
+      silently**, which is why it is one commit with the snapshot.
 - [x] **[Phase A · step 1 of 3] Bank `DAMAGE` + `MODIFIER_*` — the wire only
       (SPEC-0045), `943826b`.** Sixth and seventh streams out of the one manta
       pass; 28,098 and 15,856 entries on the verification match, each exactly
