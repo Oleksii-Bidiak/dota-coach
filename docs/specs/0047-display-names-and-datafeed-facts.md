@@ -1,0 +1,109 @@
+# Spec: Display names and numeric facts from the Valve datafeed
+
+- **Status:** draft
+- **Owner:** founder
+- **Related:** SPEC-0046 §B.2 (the corrected wrong claim), SPEC-0035 (ban on
+  unverified community tables), `docs/VENDOR-INVENTORY.md` Part 1 + Part 5
+  rows 15–18, ADR-0015 (admissible sources). Beta blocker per the founder,
+  2026-08-11 («це блокер для бети»).
+
+## Problem / why
+
+The damage view renders raw Valve keys (`juggernaut_blade_dance`) mechanically
+prettified. The founder judged that a beta blocker. The verified source was in
+hand the whole time: the SAME datafeed objects we already parse carry
+`name_loc` («Blade Dance»), and the census (VENDOR-INVENTORY Part 1) confirmed
+it plus the numeric facts probes keep needing: `cooldowns[]` (the BKB cooldown
+the death-state probe had to sweep as 60/75/90), `mana_costs[]`,
+`gold_costs[]`, `health_costs[]`, and `item_cost` — the SHOP price, which is
+what «вартість предмета» actually is in this feed (`gold_costs` is an
+ability-cast cost array, empty on most items).
+
+## Scope
+
+- **In scope:**
+  1. Extend `abilitySchema` in `packages/dota-client/src/valve/client.ts` and
+     `MechanicFacts` in `packages/core/src/mechanics/types.ts` with:
+     `name_loc` → `displayName`, `cooldowns`, `mana_costs` → `manaCosts`,
+     `gold_costs` → `goldCosts`, `health_costs` → `healthCosts`,
+     `item_cost` → `itemCost`, `item_initial_charges` → `itemInitialCharges`.
+     All optional at the type level — the census shows empty arrays are normal.
+  2. Re-run `pnpm mechanics:snapshot` so `data/mechanics-snapshot.json`
+     carries the new fields (existing script, existing budget discipline).
+  3. A **generated display-name table** in `packages/core` mapping BOTH
+     `key → displayName` and `id → displayName` for items and abilities,
+     generated from the snapshot by a script with a generated-file header —
+     the `itemBenchmarkTable.ts` / `duelBenchmarkTable.ts` precedent exactly.
+     No runtime JSON reads (core stays pure; today NOTHING reads the snapshot
+     at runtime, and this spec keeps it that way).
+  4. `DamageSection.tsx` (`prettifySource`) renders the display name when the
+     table has the key; otherwise today's mechanical prettification stays as
+     the fallback. No hand-written names anywhere — a missing key renders the
+     key, never an invented label.
+  5. Correct the stale claim wherever else it survives: grep docs for
+     «no display-name source» phrasing and fix in the same commit.
+- **Out of scope:**
+  - Localized (Ukrainian) display names. The feed takes `language=`, but
+    Dota's item vocabulary is English in every bracket and the uk UI keeps
+    English item names deliberately. Revisit only if a tester asks.
+  - Hero display names in the UI (no surface renders a raw hero key today).
+    The table may still carry them — `herolist` gives all 127 in one call —
+    but no UI change is in this spec's contract for heroes.
+  - Any gameplay logic reading the new numeric facts. SPEC-0049 and
+    SPEC-0053 are the consumers; this spec only makes the facts available.
+
+## Behaviour (the contract)
+
+- Inputs: the same datafeed endpoints the client already calls; no new
+  endpoint, no new vendor.
+- Outputs:
+  - `MechanicFacts` gains the seven fields above; the snapshot regenerates.
+  - `packages/core/src/mechanics/displayNames.ts` (generated): exported
+    lookup functions `displayNameForKey(key: string): string | undefined` and
+    `displayNameForItemId(id: number): string | undefined`. Undefined means
+    «not in the table», never a guess.
+  - The damage view shows «Blade Dance», «Blink Dagger» style names; sources
+    without a table entry render exactly as they do today.
+- Errors / failure modes: a snapshot row missing `name_loc` (the census saw
+  none, but the schema keeps it optional) simply produces no table entry —
+  fallback rendering, no crash, no empty label.
+- Edge cases: talents share the ability shape but are NOT in the table
+  (nothing renders them); neutral items are items and come along for free.
+
+## Acceptance criteria (testable)
+
+- [ ] The extended zod schema parses the census sample payloads (itemdata
+      item 1, herodata hero 1) including every new field.
+- [ ] Regenerated snapshot: >95% of item rows carry a non-empty
+      `displayName`, and `item_bkb`'s facts include a numeric cooldown —
+      the SPEC-0049 input, asserted by test against the snapshot.
+- [ ] `displayNameForKey("item_blink")` → `"Blink Dagger"`;
+      `displayNameForKey("nonexistent_key")` → `undefined`; pinned by unit
+      tests on the generated table.
+- [ ] DamageSection renders the display name for a source present in the
+      table and the prettified key for one absent — both asserted through
+      accessible queries.
+- [ ] `pnpm lint && pnpm typecheck && pnpm test` green;
+      `pnpm report:candidates` re-run and its delta stated — expected ZERO
+      (nothing under `packages/core/src/analysis` changes).
+
+## Fair-play check
+
+Green. Static game facts from Valve's public datafeed, rendered post-match.
+No live surface, no game-client contact.
+
+## Data & dependencies
+
+- `packages/dota-client/src/valve/client.ts` (schema, lines ~70–111);
+  `packages/core/src/mechanics/types.ts:21`; snapshot script
+  `apps/api/src/scripts/mechanicsSnapshot.ts`; new generated module in
+  `packages/core/src/mechanics/`; `apps/web/src/components/DamageSection.tsx`.
+- No DB change, no migration, no new vendor call class.
+
+## Non-goals / future
+
+- Decoding the `behavior` bitmask positions (VENDOR-INVENTORY Part 5 row 18)
+  — SPEC-0053 handles activatability EMPIRICALLY instead.
+- Using `herolist`/`itemlist` as a cheaper snapshot route (2 calls vs
+  per-id). Recorded as an optimization candidate; not worth touching the
+  working snapshot script now.
