@@ -5,6 +5,13 @@ is an inventory, not a plan: what discrete events we already hold, how far each
 reaches, and which are read by nobody. Every number here is measured against the
 live corpus at 0 vendor calls; re-measure before quoting._
 
+> **This is the inventory of what is BANKED. Since 2026-08-11 there is a second
+> one — `docs/REPLAY-INVENTORY.md` — for what is AVAILABLE in a `.dem` at all,
+> and the gap between them is large: the combat log carries 18–19 entry types
+> and this parser reads 3.** The question below ("which discrete events do we
+> already bank") assumed the list of candidates was known; it was not, and the
+> two biggest unread streams appear in no document that predates that census.
+
 ## Why this note exists
 
 Three waves in a row failed to add a §1 mechanism, and they failed the same way.

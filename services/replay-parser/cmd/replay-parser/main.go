@@ -32,6 +32,8 @@ import (
 
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
+	var census string
+	var hasCensus, censusLog bool
 	var dump, dumpClock, dumpCombatLog, dumpGold bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
@@ -49,6 +51,18 @@ func main() {
 		case a == "--dump-gold":
 			dump = true
 			dumpGold = true
+		case a == "--census-combatlog":
+			dump = true
+			censusLog = true
+		case strings.HasPrefix(a, "--census-entities"):
+			dump = true
+			hasCensus = true
+			// `--census-entities` censuses every class and prints the full key
+			// list for the three the extractor uses; `=Item` also prints it for
+			// every class whose name contains "Item".
+			if value, found := strings.CutPrefix(a, "--census-entities="); found {
+				census = value
+			}
 		case strings.HasPrefix(a, "--dump-units"):
 			dump = true
 			// `--dump-units` alone censuses every non-hero unit class;
@@ -111,7 +125,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, dump, dumpClock, dumpCombatLog, dumpGold); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, census, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -154,7 +168,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string, dump, dumpClock, dumpCombatLog, dumpGold bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits, census string, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -162,6 +176,14 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits strin
 	defer reader.Close()
 	fmt.Fprintf(os.Stderr, "container: %s\n", container)
 
+	// Before the other dumps: this is the OPEN question (what is in here at
+	// all), and every dump below answers a closed one.
+	if hasCensus {
+		return parse.CensusEntities(reader, os.Stdout, census)
+	}
+	if censusLog {
+		return parse.CensusCombatLog(reader, os.Stdout)
+	}
 	if dumpUnits != "" {
 		focus := dumpUnits
 		if focus == "all" {

@@ -287,6 +287,42 @@ pass.
       starting items stay BLOCKED per the same record. Meta timing favours
       this: 7.41 removed facets, so itemisation+timing is the patch's
       differentiator (STRATEGY-2026H2.md §3).
+- [ ] **DECISION — how far does STRATZ get cut? The census answered the
+      blocking question (2026-08-11).** The founder asked whether we can drop
+      STRATZ and keep one source of truth. The fact that decided it was
+      unmeasured until today: **the replay carries `m_iRankTier`** — the same
+      two-digit medal×stars encoding `bracketFromRankTier` already accepts —
+      plus `m_iPlayerSteamID` for the roster and `m_iLeaderboardRank`. It also
+      carries the two streams the parser was thought to lack against
+      `PLAYBACK_QUERY`: buybacks (`m_flLastBuybackTime`) and runes (three
+      per-player counters). Match discovery has been OpenDota's job since
+      ADR-0012.
+      **So what STRATZ still uniquely holds is IMP** — which
+      `analysis-quality.md` already bars from being a message or evidence, and
+      which the narrator is no longer sent — **and the Immortal ladder** for
+      cohort discovery (OpenDota clamps at Divine, measured in SPEC-0004).
+      **History is not a dependency:** the 2,436 cached matches are already ours
+      and need no vendor again.
+      Needs an ADR (hard to reverse). Open question it must answer: bracket
+      labels for matches whose replay we never got — the archive keeps STRATZ's
+      labels, new matches would take the replay's.
+- [ ] **[Phase A] Read the two big unread combat-log streams** — `MODIFIER_ADD`
+      / `MODIFIER_REMOVE` (~15,900/match; carries `modifier_duration`,
+      `stun_duration`, `modifier_ability`, and typed flags `silence_modifier`,
+      `root_modifier`, `invisibility_modifier`, `armor_debuff_modifier`) and
+      `DAMAGE` (~28,000/match; `damage_type`, `inflictor_name`, target `health`
+      after, `networth`). Together they answer what state a player was in when
+      the damage landed — the status graph ADR-0015 calls the highest-value
+      structure for a coach and defers only for lack of verification capacity.
+      This is the mechanism half of the de-scope reversal; the dashboard half
+      stays de-scoped.
+- [ ] **[Phase B] `location_x/y` on GOLD and XP entries — the recorded fact is
+      wrong.** SPEC-0037 §F states coordinates "are 0.0 on every combat log
+      entry", measured on DEATH entries and generalised. On a DEATH entry they
+      are **not set at all**; on `GOLD` and `XP` entries they are set on every
+      entry and carry real world coordinates. A creep kill therefore has a
+      positioned sibling event, which reopens `CsEvent.x/y` and `mapLocation` —
+      declared unreachable by that spec. Measure the join before claiming it.
 - [ ] **[Phase B] Patch-resilience sweep — six small checks, one session,
       ~0 vendor calls** (STRATEGY-2026H2.md §3): ① mechanics snapshot
       7.41d→7.41e (Rapier amp no longer stacks, Satanic 30→40s, gates
@@ -313,7 +349,20 @@ pass.
       VRAM/hosting cost, tokens per report, versus BYOK. ADR-0002's provider
       abstraction is the code seam; this is the ops half.
 - [ ] **DECISION — does the parser get another extraction, and which?
-      Priced 2026-08-09, and the price is lower than the track assumed.**
+      ⚠ THE PRICING BELOW IS SUPERSEDED, 2026-08-11 — do not decide against it.**
+      `docs/REPLAY-INVENTORY.md` censused the file for the first time and the
+      four candidates below were never the candidate set. They were chosen from
+      what somebody happened to think of; the combat log carries 18–19 entry
+      types and this parser reads 3, and the two largest unread ones —
+      `DAMAGE` (~28,000/match) and the `MODIFIER` family (~15,900) — are in
+      none of the four. Nor is the per-player economy block in
+      `CDOTA_DataRadiant`/`CDOTA_DataDire` (~1,285 keys each, sampled all
+      match), which carries `m_iGoldLostToDeath`, `m_fStuns`, `m_iCampsStacked`,
+      `m_iSmokesUsed` and the whole gold-by-source breakdown.
+      **Re-decide against the inventory, not against this list.** Everything
+      below stays as the record of how the question was framed before anyone
+      looked.
+      _Original text, 2026-08-09:_
       The question used to be framed as «spend the LAST re-parse», because every
       new parser field costs a re-download (`.dem` is deleted after a successful
       parse) and replays expire. Measuring the corpus changed that framing twice

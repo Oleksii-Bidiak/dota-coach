@@ -38,6 +38,14 @@ review, recorded in the SPEC-0033 probe report).
 - `cmd/salt` — mints a `replay_salt` over an authenticated Steam session for
   matches OpenDota reports as `has_gcdata: false` (SPEC-0038). Credentials on
   stdin only; one outbound message type, pinned by `internal/fairplay`.
+- **Censuses — what is in the file, as opposed to what we read.** Everything
+  else here answers a question somebody already thought to ask;
+  `--census-entities[=ClassSubstring]` lists all 385 entity classes and every
+  property key of the ones matching, and `--census-combatlog` lists, per combat
+  log type, which of the 78 message fields the wire actually populates. Both
+  print type and sample and **interpret nothing** — this parser has twice read
+  a field as the thing its name suggested and been wrong. Findings are written
+  up in `docs/REPLAY-INVENTORY.md`; re-run before quoting any number.
 - `internal/dem` — file reader that sniffs the container by magic bytes
   (bzip2 / gzip / zstd / raw `PBDEMS2`): measured 2026-08-04, Valve serves
   fresh replays **zstd**-compressed under the `.dem.bz2` URL while
