@@ -60,16 +60,16 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #     | Session                                               | Spec      | Depends on            |
-| ----- | ----------------------------------------------------- | --------- | --------------------- |
-| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b` | SPEC-0047 | —                     |
-| ~~2~~ | ~~ownership join — damage view = client~~ **DONE**    | SPEC-0048 | —                     |
-| 3     | disable-duration probe + BKB re-run                   | SPEC-0049 | SPEC-0047             |
-| 4     | `m_iRankTier` extraction + agreement (gate 2)         | SPEC-0050 | —                     |
-| 5     | IMP leaves the per-match path (gate 5)                | SPEC-0051 | —                     |
-| 6     | coverage wave + gate-1 reach (founder runs CLIs)      | SPEC-0052 | founder approves N    |
-| 7     | item matchup coaching source                          | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| 8     | uncalibrated player report                            | SPEC-0054 | —                     |
+| #     | Session                                                    | Spec      | Depends on            |
+| ----- | ---------------------------------------------------------- | --------- | --------------------- |
+| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`      | SPEC-0047 | —                     |
+| ~~2~~ | ~~ownership join — damage view = client~~ **DONE**         | SPEC-0048 | —                     |
+| ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57` | SPEC-0049 | SPEC-0047             |
+| 4     | `m_iRankTier` extraction + agreement (gate 2)              | SPEC-0050 | —                     |
+| 5     | IMP leaves the per-match path (gate 5)                     | SPEC-0051 | —                     |
+| 6     | coverage wave + gate-1 reach (founder runs CLIs)           | SPEC-0052 | founder approves N    |
+| 7     | item matchup coaching source                               | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| 8     | uncalibrated player report                                 | SPEC-0054 | —                     |
 
 The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eight, only SPEC-0053 touches them) and one
@@ -285,13 +285,27 @@ the GTM pass) is an entry below rather than a paragraph above._
       (507/544 = 93.2%)** — it is met over non-recipe rows (408/415 = 98.3%),
       which is how the test asserts it; the founder picks whether the
       criterion is restated or the population is. Never widen what counts as
-      a name. ③ `item_cost` vs `gold_costs` (a game question); 🔴④ BKB's
+      a name. ③ `item_cost` vs `gold_costs` (a game question); ~~🔴④ BKB's
       cooldown is **95**, not the 60/75/90 the death-state probe swept — does
-      the probe's conclusion get recomputed (that is SPEC-0049)? ⑤ **needs his
+      the probe's conclusion get recomputed (that is SPEC-0049)?~~ **④ ANSWERED
+      IN CODE 2026-08-11** — SPEC-0049 (`1b16e57`) re-ran the control at 95 s:
+      it removes 72.0% of the 75, residue 21 = 1.4% of all deaths, direction
+      stays closed. The DENOMINATOR was a founder call taken in that session
+      (he asked for it explained rather than chosen for him), so the question
+      moves to the SPEC-0049 quiz instead of being dropped; ⑤ **needs his
       eye, not an answer:** the re-snapshot moved 7.41d → 7.41e and Valve
       reworded `witch_doctor_maledict`, on which `matchup:30:deaths-in-lane`
       rests — 1 ambient suspicion, 0 withheld, card still on air, text needs
       reading.
+- [ ] **Walkthrough queue: SPEC-0049 — 4 questions, and the two that matter
+      are «знайди діру» types** (`docs/QUIZZES.md`, `awaiting walkthrough`).
+      The spec shipped a measurement and no code a user can see, so the quiz is
+      about whether the CONCLUSIONS hold: ① the claim «presence is dead, length
+      found a tail» — where does the tail break?; ② the BKB denominator he
+      chose in-session, put back to him as a check rather than a decision;
+      ③ what the 0.000 s residual actually proves about the pairing; ④ why the
+      82,306 «orphan removes» were noise. Merges with the SPEC-0047 block's
+      ④ above — same cooldown fact, two sides of it.
 - [ ] **[DEFERRED BY THE FOUNDER 2026-08-11 — do not open until the deploy
       does] DECISION — the new name (ADR-0018).** «Відкласти до бети». Nothing
       breaks meanwhile: ADR-0018 already permits the friends-checkpoint under
@@ -503,12 +517,54 @@ the GTM pass) is an entry below rather than a paragraph above._
       **What would reopen it, in order of cheapness:** ① coverage — 16 matches
       of ONE bracket cannot support «players a bracket above you use it before
       dying more often», which is the ADR-0017 comparison that would turn this
-      into a lesson; ② a framing nobody has measured yet over the same streams
-      (how LONG the disable ran before death, using `modifierElapsedDuration`,
-      rather than whether there was one); ③ the ownership join, which the
-      SPEC-0045 probe report prices at one named hero.
+      into a lesson; ~~② a framing nobody has measured yet over the same
+      streams (how LONG the disable ran before death, using
+      `modifierElapsedDuration`, rather than whether there was one)~~
+      **② ANSWERED 2026-08-11 by SPEC-0049 (`1b16e57`), and it is the one
+      framing that found something:** re-framed as ACTIVE-in-window the rate is
+      **75.4%** at 5 s (the old 69.7% was indeed a lower bound — at 3 s the
+      presence test missed 202 deaths outright), so presence stays dead as
+      §C pre-committed. But as a LENGTH, **9.6% of deaths carry ≥5 s of union
+      disable in their final 10 s against a corpus median of 2.0 s** — inside
+      §C's «≲15%» bound and separated from the base rate, so the founder ruled
+      the tail earns its OWN spec. That spec's first job is a debt SPEC-0049
+      deliberately did not pay: **kill the confound «5–10 s of disable just
+      means a big teamfight»**, or it ships the same «you were in a fight» in
+      a longer costume. ③ the ownership join, which the SPEC-0045 probe report
+      prices at one named hero — **CLOSED by SPEC-0048** (`e64fc75`).
+      **The BKB half is now closed on a fact, not a guess** (SPEC-0049 §B.4):
+      at the real cooldown of **95 s** (Valve's datafeed, 7.41e) the control
+      removes **72.0%** of the 75 — more than any of the 60/75/90 guesses did,
+      so the direction is WEAKER than the sweep implied. Residue 21 deaths =
+      **1.4% of all deaths** (18.8% of the 112 BKB-owner deaths); founder
+      decision 2026-08-11: **all deaths is the denominator that votes**, so
+      1.4% < ~5% and it stays closed. His reasoning: on the owner denominator
+      the old sweep was already 23–31%, so that reading could never have
+      produced the «closed» the first report recorded. And the size was never
+      the load-bearing argument — those 21 are still not shown to be mistakes
+      (BKB does not stop physical damage; a burst can beat the reaction).
       **The reusable half is the control, not the result:** any future finding
-      shaped «owned X and did not use it» must ask whether X was on cooldown.
+      shaped «owned X and did not use it» must ask whether X was on cooldown —
+      and must ask the datafeed, not a guess. On the first item we tried, all
+      three guesses were wrong by 5–35 s and every one understated how much of
+      the population the control removes.
+- [ ] **The long-disable tail — write the spec the founder granted it
+      (2026-08-11, off SPEC-0049's report).** The ONLY framing over the
+      state-at-death streams that separated anything: **9.6% of deaths (142 of
+      1,474) carry ≥5 s of union disable in their final 10 s, against a corpus
+      median of 2.0 s.** Inside §C's «≲15% of deaths» bound, so the founder
+      ruled it earns its own spec rather than closing as measured-negative.
+      **The spec's first section is the confound, not the detector:**
+      SPEC-0049 deliberately did not measure whether «5–10 s of disable» is
+      just «a big teamfight» — a cross-tab of the tail against distinct
+      attackers (already collected by the probe) was a new quantity outside
+      its §B. Until that is dead, the tail is a candidate, not a mechanism,
+      and shipping on it would be «you were in a fight» in a longer costume —
+      the exact defect the two previous framings died of. Second obligation:
+      the spec must say which insight id it would emit, because §1/§3 are one
+      id each (`laning.deaths` / `macro.deaths`) and a new detector firing
+      elsewhere cannot move either. 0 vendor calls; reads the banked
+      modifier stream via the same `readParsedReplay` path.
 - [ ] **[gated on the founder's OS switch] Damage MITIGATION — a computation,
       not a read.** Dota Plus shows «X damage reduced»; **no such field exists
       in the replay** (the full 78-field message was listed 2026-08-11 — the log
@@ -1301,6 +1357,46 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[Opus queue row 3] The disable measured as a LENGTH — and the tail
+      that earned a spec** — SPEC-0049, `1b16e57` (probe) → this commit
+      (report + verdicts). 0 vendor calls, 16 banked matches, the same 1,474
+      hero deaths as the SPEC-0045 §C report. **No detector, insight id or
+      i18n key**, and `packages/core/src/analysis` is untouched, so the
+      coaching-rate delta is **ZERO by construction**. `pnpm report:candidates`
+      was deliberately NOT re-run — nothing it reads changed — so the numbers
+      that stand are the last MEASURED pair, 389/1621 (24.0%) coaching and
+      222/1621 (13.7%) mechanism, not a fresh reading taken today.
+      **The instrument check passed before any new number was read**: the
+      control reproduces 56.7 / 69.7 / 81.2 exactly, rebuilt from the same
+      interval index the durations come from, so a dropped or duplicated `add`
+      would have shown as a drift. **A claim narrowed by the review: that is
+      all the control proves** — the index is filled at add-time, so it never
+      exercises the pairing, and it must not be cited as evidence the pairing is
+      right. The pairing has its own instrument, and that one is decisive:
+      `|start + elapsed − removeTime|` is **0.000 s at both median
+      and p95** over 8,469 intervals, 0 open-ended adds, 0 missing elapsed,
+      and 11 orphan removes naming the exact size of the residual lower bound.
+      **The review was right and the re-framing is now measured:** ACTIVE in
+      the window is **75.4%** at 5 s against the control's 69.7%, and at 3 s
+      the presence test missed **202 deaths** outright. Presence stays dead —
+      82.2% of deaths carry some disable time, which is the game.
+      **Length is the one framing that separated anything: 9.6% of deaths
+      carry ≥5 s of union disable in their final 10 s against a median of
+      2.0 s** — inside §C's «≲15%» bound, so the founder ruled it earns its own
+      spec. That spec's first job is the confound this one deliberately did not
+      pay for («5–10 s = a big teamfight»); the entry above carries the debt.
+      **BKB closed on a fact.** At the real 95 s (Valve's datafeed, 7.41e) the
+      control removes **72.0%** of the 75 — more than any of the 60/75/90
+      guesses (53–65%), so the direction is WEAKER than the sweep implied.
+      Residue 21 = **1.4% of all deaths**; founder decision: all deaths is the
+      denominator that votes, so it stays closed, and the reusable output is
+      the cooldown control itself — asked of the datafeed, never of a guess.
+      **One defect of the session's own making, found by its own audit before
+      the numbers were read:** 82,306 «orphan removes» were the removes of
+      every non-disable modifier in the stream, whose adds were never queued —
+      a diagnostic that read as a catastrophic join failure and was noise. Only
+      a remove carrying a disable flag is evidence of one we failed to open,
+      and that is 11 of 8,480.
 - [x] **[Opus queue row 2] The ownership join — the damage view agrees with
       the Dota client** — SPEC-0048, `bacc671` (probe + gate) → `ed11a26`
       (the edge priced) → `ecafbe2` (§A amended) → this commit. **Shadow
