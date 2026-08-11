@@ -46,6 +46,7 @@ export * from "./analysis/render";
 export * from "./analysis/structuredReport";
 export * from "./mechanics/types";
 export * from "./mechanics/suspicion";
+export * from "./mechanics/displayNames";
 export * from "./curriculum";
 export * from "./focuses";
 export * from "./analysis/progress";

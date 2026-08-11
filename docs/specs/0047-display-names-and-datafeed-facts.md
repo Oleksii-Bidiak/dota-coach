@@ -36,6 +36,23 @@ ability-cast cost array, empty on most items).
      the `itemBenchmarkTable.ts` / `duelBenchmarkTable.ts` precedent exactly.
      No runtime JSON reads (core stays pure; today NOTHING reads the snapshot
      at runtime, and this spec keeps it that way).
+     _[implemented as: `pnpm mechanics:display-names [-- --write]`
+     (`apps/api/src/scripts/displayNames.ts`) — a separate script, not a step
+     of `mechanics:snapshot`, so the table can be rebuilt with 0 network. A
+     bare run prints the drift check, the `itemBenchmarks` precedent.]_
+     _[implemented as: the id map is **items only**. The spec's prose says
+     «for items and abilities», but the only exported id function is
+     `displayNameForItemId`; an ability-id map would be dead code and would
+     make that function name a lie. Ability names stay reachable by key.
+     Measured: the two id spaces and the two key spaces are disjoint today,
+     and the generator ABORTS on a key collision rather than letting one
+     entity silently win.]_
+     _[implemented as: **no heroes in the table.** The spec permits rather
+     than requires them, and the snapshot has no hero-level section — adding
+     one would change `MechanicSnapshot` and the snapshot script for zero
+     consumers.]_
+     _[implemented as: the id map stores id → KEY, so the 507 names are
+     written once. Generated file: 1 790 lines.]_
   4. `DamageSection.tsx` (`prettifySource`) renders the display name when the
      table has the key; otherwise today's mechanical prettification stays as
      the fallback. No hand-written names anywhere — a missing key renders the
