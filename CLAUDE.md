@@ -111,6 +111,15 @@ pnpm replay:acquire -- --account <steam32> | --cohort <name> | --entitled
                           # a covered cohort (measured 2026-08-06). --cohort
                           # reaches the public rank-band samples, which is what
                           # a bracket comparison needs
+pnpm replay:reparse-local [-- --dry-run]
+                          # re-parse the `.dem` files ALREADY on disk and
+                          # re-bank their rows: 0 vendor calls, 0 transfer, and
+                          # it does NOT delete the replay. The second door into
+                          # the parser — `replay:acquire` skips any match that
+                          # already has a derived row, so a replay on disk whose
+                          # row came from an older parser is unreachable by the
+                          # weekly loop forever. Run it after a PARSER_VERSION
+                          # bump, on whatever is still on disk
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —

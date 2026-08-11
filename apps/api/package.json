@@ -17,6 +17,7 @@
     "corpus:stats": "tsx src/scripts/corpusStats.ts",
     "playback:capture": "tsx src/scripts/playbackCapture.ts",
     "replay:acquire": "tsx src/scripts/replayAcquire.ts",
+    "replay:reparse-local": "tsx src/scripts/replayReparseLocal.ts",
     "replay:compare": "tsx src/scripts/replaySourceComparison.ts",
     "replay:branches": "tsx src/scripts/replayBranchValidation.ts",
     "replay:decode": "tsx src/scripts/creepDecodeTable.ts",
