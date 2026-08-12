@@ -724,17 +724,41 @@ the GTM pass) is an entry below rather than a paragraph above._
       screen, the way npcId and the item ids were verified — but that costs him
       an OS switch (the Dota client lives on Linux), so it is deliberately NOT
       in the sequence above and must not block it.
-- [ ] **[DECIDED 2026-08-11 — needs the design pass, not the decision] An
-      uncalibrated player still deserves a report.** The answer at the sitting
-      was **«звіт без порівнянь»**: everything that is not a bracket comparison
+- [x] **[DONE 2026-08-12, SPEC-0054] An uncalibrated player still deserves a
+      report — and the prediction about the metric was wrong.** The 8 reports
+      that did not exist now exist: `skipped 211 → 203` (`BRACKET_UNRESOLVED`
+      is gone as a category), **observation-only 1017 → 1025**, and every one
+      of the 8 came out observation-only with 2–3 insights. **The rates did
+      not move at all** — coaching-rate **393/1621 (24.2%) before and after**,
+      mechanism **223/1621 (13.8%) corpus and 93/183 (50.8%) covered,
+      unchanged** — and the spec's own «the denominator grows, so the rate may
+      tick DOWN» paragraph was retracted inline after the measurement: a
+      skipped candidate was ALREADY counted in every denominator, so
+      un-skipping moves numerators only. The lesson worth keeping: **a report
+      the corpus script skips is not missing from the denominator, it is
+      sitting in it as a zero** — which is why «the rate will drop when we add
+      honest-but-thin reports» was never possible here.
+      **The debt this leaves, logged not hidden:** all 8 are
+      observation-only, i.e. exactly the stat recitation
+      `.claude/rules/analysis-quality.md` calls a dead product. That is a
+      mechanism-source shortage, not a threshold to tune, and it is the same
+      defect class as the SPEC-0051 thinness note above.
+      Founder decisions taken at implementation time (2026-08-12): the rank
+      state is stated in the report HEADER («Матч … · pos3 · без рангу»)
+      because the coverage note only fires on a short report and is trimmed
+      first at the 7-insight cap; the note keeps its existing emission rule;
+      the gap list shows the rank line INSTEAD of «bracket benchmarks», never
+      both; and `laneCreepDuel` may keep firing on its own calibrated
+      fallback, since its copy names no bracket.
+      _Original framing:_ everything that is not a bracket comparison
       survives — deaths, matchups, tier-3 mechanisms, freeze-frames — and the
       rank state itself is STATED as «no rank on record» rather than hidden.
-      What is left is the design pass, and it has one trap worth naming in
-      advance: a report that silently drops its comparison half looks like a
-      thinner report rather than an honest one, so the missing benchmarks need a
-      line of their own the way `dataCoverage` notes already work. Do NOT
-      substitute a neighbouring bracket as a proxy — that is a fabricated
-      comparison, which is the one thing the floor rules never permit.
+      The trap named in advance: a report that silently drops its comparison
+      half looks like a thinner report rather than an honest one, so the
+      missing benchmarks need a line of their own the way `dataCoverage`
+      notes already work. Do NOT substitute a neighbouring bracket as a proxy
+      — that is a fabricated comparison, which is the one thing the floor
+      rules never permit.
       _Original framing:_
       `m_iRankTier` is 0 for real players, not only for the empty slot, and
       `bracketFromRankTier` correctly returns `undefined` — after which the

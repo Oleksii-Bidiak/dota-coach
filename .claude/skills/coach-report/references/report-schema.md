@@ -70,7 +70,9 @@ means giving it a derivation first.
 interface Report {
   matchId: number; // Dota match ids are < 2^53 — safe as a JS number
   role: Role;
-  bracket: Bracket;
+  bracket?: Bracket; // absent for an uncalibrated player (SPEC-0054) — the
+  // report then carries every non-comparison finding and
+  // states «no rank on record» instead of a bracket
   narrative: string; // 3–5 sentences, leads with a strength
   narrativeSource: "llm" | "template"; // who phrased it — findings identical either way
   insights: CoachInsight[]; // ordered: strengths first, then major → minor

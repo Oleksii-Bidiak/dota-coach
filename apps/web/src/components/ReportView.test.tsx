@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 
 import { ReportView } from "./ReportView";
 
-
 const report: Report = {
   matchId: 8879735392,
   role: "pos3",
@@ -105,6 +104,50 @@ describe("ReportView with nothing to report", () => {
     expect(
       screen.getByText(/не знайшлося нічого, що варто записати/),
     ).toBeInTheDocument();
+  });
+});
+
+describe("ReportView — the uncalibrated player (SPEC-0054)", () => {
+  const uncalibrated: Report = { ...report, bracket: undefined };
+
+  it("states the rank in the header instead of printing nothing", () => {
+    // The header is the ONE place the rank state is always visible: the
+    // coverage note only appears on a short report, so a silently dropped
+    // segment would leave a thick report looking normal and unexplained.
+    render(<ReportView report={uncalibrated} />);
+    const section = screen.getByRole("region", { name: "Звіт коуча" });
+    expect(
+      within(section).getByRole("heading", { name: /без рангу/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("names the bracket when there IS one", () => {
+    render(<ReportView report={report} />);
+    const section = screen.getByRole("region", { name: "Звіт коуча" });
+    expect(
+      within(section).getByRole("heading", { name: /crusader/ }),
+    ).toBeInTheDocument();
+    expect(
+      within(section).queryByRole("heading", { name: /без рангу/ }),
+    ).toBeNull();
+  });
+
+  it("states it in English inside an en LocaleProvider", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      const { LocaleProvider } = await import("../i18n");
+      render(
+        <LocaleProvider>
+          <ReportView report={uncalibrated} />
+        </LocaleProvider>,
+      );
+      const section = screen.getByRole("region", { name: "Coach report" });
+      expect(
+        within(section).getByRole("heading", { name: /no rank on record/ }),
+      ).toBeInTheDocument();
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
   });
 });
 

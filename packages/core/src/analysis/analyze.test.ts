@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DeathEvent, Match } from "../domain/match";
-import type { Role } from "../domain/player";
+import { BRACKETS, type Role } from "../domain/player";
 import { AnalysisError, analyzeMatch } from "./analyze";
 import { validateReportLessonGate } from "./lessonGate";
 import {
@@ -485,6 +485,101 @@ describe("analyzeMatch — degraded data (spec 0001 edge cases)", () => {
     // it there would be noise wearing honesty's clothes.
     expect(noteFor("pos5")).toContain("ward placements");
     expect(noteFor("pos1")).not.toContain("ward placements");
+  });
+});
+
+describe("analyzeMatch — no rank on record (SPEC-0054)", () => {
+  // Stripped so the report stays under the 4-insight floor and therefore
+  // REACHES the coverage note — its emission rule is unchanged by this spec
+  // (founder decision 2026-08-12), so the note is tested where it fires.
+  const strippedPlayer = makePlayer({
+    deathTimes: undefined,
+    lastHitsAtTen: undefined,
+  });
+
+  const uncalibrated = (locale?: "en" | "uk") =>
+    analyzeMatch({
+      match: makeMatch(strippedPlayer),
+      steamAccountId: TARGET_STEAM_ID,
+      role: "pos1",
+      ...(locale === undefined ? {} : { locale }),
+    });
+
+  const coverageOf = (locale?: "en" | "uk") =>
+    uncalibrated(locale).insights.find((i) => i.id === "macro.data-coverage")
+      ?.evidence;
+
+  it("composes a report at all, carrying no bracket", () => {
+    const report = uncalibrated();
+    expect(report.insights.length).toBeGreaterThan(0);
+    expect(report.bracket).toBeUndefined();
+  });
+
+  it("names the rank state and NOT the benchmarks — one truth, one line", () => {
+    // «benchmarks missing» and «player unranked» are different truths, and for
+    // an uncalibrated player the first is merely a consequence of the second —
+    // printing both is noise dressed as honesty (founder decision 2026-08-12).
+    expect(coverageOf()).toContain("no rank on record");
+    expect(coverageOf()).not.toContain("bracket benchmarks");
+  });
+
+  it("says it in Ukrainian too (SPEC-0007)", () => {
+    expect(coverageOf("uk")).toContain("немає рангу в записі");
+    expect(coverageOf("uk")).not.toContain("бенчмарки брекету");
+  });
+
+  it("still names the OTHER gaps it always named", () => {
+    expect(coverageOf()).toContain("death timings");
+  });
+
+  it("still judges a CORE's lane on the fallback ladder, naming no bracket", () => {
+    // The spec's own deviation note: `laningLastHits` does NOT go silent
+    // without a benchmark — it falls to the role-aware CS_AT_TEN constants.
+    // That is a SURVIVING non-comparison finding, which is what «everything
+    // that is not a bracket comparison survives» means in practice. Tested
+    // with a core role and a real `lastHitsAtTen`, because the stripped
+    // fixture above silences this detector before it reaches the fallback.
+    const report = analyzeMatch({
+      match: makeMatch(makePlayer({ lastHitsAtTen: 32 })),
+      steamAccountId: TARGET_STEAM_ID,
+      role: "pos1",
+    });
+    const insight = report.insights.find((i) => i.id === "laning.last-hits");
+    expect(insight).toBeDefined();
+    expect(insight!.severity).toBe("major");
+    // It judged, but it compared to nobody: no bracket is named and no metric
+    // is attached, so nothing here can read as a bracket comparison.
+    expect(insight!.metric).toBeUndefined();
+    for (const bracket of BRACKETS) {
+      expect(`${insight!.title} ${insight!.evidence}`).not.toContain(bracket);
+    }
+  });
+
+  it("refuses any benchmark handed in without a rank — the proxy prohibition", () => {
+    // The structural half of the ban: there is no bracket for a benchmark to
+    // match, so EVERY bracket's table is rejected here, not just the wrong
+    // one. A neighbouring bracket cannot be substituted even by a caller bug.
+    for (const bracket of ["archon", "legend", "divine"] as const) {
+      expect(() =>
+        analyzeMatch({
+          match: makeMatch(),
+          steamAccountId: TARGET_STEAM_ID,
+          role: "pos1",
+          benchmark: makeBenchmark({ bracket }),
+        }),
+      ).toThrowError(/compare like with like/);
+    }
+  });
+
+  it("refuses a pair-up benchmark without a rank as well", () => {
+    expect(() =>
+      analyzeMatch({
+        match: makeMatch(),
+        steamAccountId: TARGET_STEAM_ID,
+        role: "pos1",
+        higherBenchmark: makeBenchmark({ bracket: "divine" }),
+      }),
+    ).toThrowError(/one pair up/);
   });
 });
 

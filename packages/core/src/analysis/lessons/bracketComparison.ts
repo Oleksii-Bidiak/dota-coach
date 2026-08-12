@@ -21,20 +21,23 @@ const MIN_SAMPLE = 100;
  * measured a 50-minute game against a 35-minute benchmark and systematically
  * told players they die more than their bracket.
  *
- * Silent (undefined) when: the player is already in the top pair, either
- * benchmark is missing that minute or its deaths average, either sample AT THAT
- * MINUTE is under 100, the two pools are not the same kind of population, or
- * the player is not actually behind the higher pair's average — a lesson must
- * point somewhere real.
+ * Silent (undefined) when: there is no rank on record, the player is already
+ * in the top pair, either benchmark is missing that minute or its deaths
+ * average, either sample AT THAT MINUTE is under 100, the two pools are not
+ * the same kind of population, or the player is not actually behind the
+ * higher pair's average — a lesson must point somewhere real.
  */
 export function bracketComparisonLesson(
   playerDeaths: number,
   minute: number,
-  bracket: Bracket,
+  bracket: Bracket | undefined,
   ownBenchmark: HeroBenchmark | undefined,
   higherBenchmark: HeroBenchmark | undefined,
   locale: Locale = "en",
 ): RenderedLesson | undefined {
+  // No rank on record ⇒ no pair to point one up from (SPEC-0054). This is the
+  // same silence the top pair already gets, one line above.
+  if (bracket === undefined) return undefined;
   const higherPair = bracketPairUp(bracket);
   if (higherPair === undefined) return undefined; // top pair — silence
   if (ownBenchmark === undefined || higherBenchmark === undefined)

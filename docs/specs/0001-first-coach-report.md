@@ -91,6 +91,12 @@ matches. It's the thinnest vertical tracer bullet that crosses every layer (auth
   readable, and the newest row wins for display. The response also carries
   `focusProgress` — follow-through on the focus set by the previous report.
 - **Inputs:** `steamAccountId`, `matchId`, resolved `role` + `bracket`.
+  _(Amended by SPEC-0054, 2026-08-12: the `bracket` is no longer a hard
+  input. An uncalibrated player — one whose rank is not on record, which
+  happens to REAL players — used to be refused with `BRACKET_UNRESOLVED`;
+  the report now composes without its comparison half, states «no rank on
+  record» in place of the bracket, and never substitutes a neighbouring
+  bracket. `role` is still required.)_
 - **Output:** a `Report` (core type): bracket+role-aware, phase-split, 4–7
   `CoachInsight[]` (≥1 strength), exactly one `nextGameFocus`. See
   `.claude/skills/coach-report/references/report-schema.md`. _(Amended by

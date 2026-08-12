@@ -48,7 +48,8 @@ export interface StructuredReport {
   v: 2;
   matchId: number;
   role: Role;
-  bracket: Bracket;
+  /** Absent for an uncalibrated player (SPEC-0054); older rows all carry one. */
+  bracket?: Bracket;
   generatedLocale: Locale;
   /** Post-gate LLM prose, frozen, WITHOUT the story acknowledgment. */
   llmNarrative?: string;
@@ -185,7 +186,7 @@ export function structureReport(report: Report): StructuredReport {
     v: 2,
     matchId: report.matchId,
     role: report.role,
-    bracket: report.bracket,
+    ...(report.bracket === undefined ? {} : { bracket: report.bracket }),
     generatedLocale,
     ...(llmNarrative === undefined ? {} : { llmNarrative }),
     ...(report.playerStory === undefined

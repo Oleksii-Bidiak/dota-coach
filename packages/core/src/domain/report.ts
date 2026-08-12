@@ -139,7 +139,12 @@ export type NarrativeSource = "llm" | "template";
 export interface Report {
   matchId: number;
   role: Role;
-  bracket: Bracket;
+  /**
+   * Absent for an uncalibrated player (SPEC-0054) — the report then carries
+   * every non-comparison finding and states the rank state instead of a
+   * bracket. Never filled from a neighbouring bracket.
+   */
+  bracket?: Bracket;
   /**
    * Language every rendered string in this report was generated in
    * (SPEC-0007). OPTIONAL — reports persisted before the language switch

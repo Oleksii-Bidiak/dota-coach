@@ -22,3 +22,24 @@ describe("buildNarrativeMessages — the narrator never sees the story (SPEC-001
     expect(text).not.toContain("8 разів");
   });
 });
+
+describe("buildNarrativeMessages — no rank on record (SPEC-0054)", () => {
+  const userContent = (request: NarrativeRequest): string =>
+    buildNarrativeMessages(request).find((m) => m.role === "user")!.content;
+
+  it("withholds the bracket clause instead of instructing the model to ignore it", () => {
+    // Withholding beats instructing: measured 2026-07-27, half the narratives
+    // ignored an explicit prompt rule, which is why `narratableInsights`
+    // already withholds match context rather than forbidding its use.
+    const text = userContent({ role: "pos3", insights: [] });
+    expect(text).toContain("Player context: pos3.");
+    expect(text).not.toContain("bracket");
+  });
+
+  it("leaves the prompt byte-identical when there IS a bracket", () => {
+    // The golden-set cases all carry a bracket, so this pins that SPEC-0054
+    // changed nothing for them — the eval harness has no drift to explain.
+    const text = userContent({ role: "pos3", bracket: "legend", insights: [] });
+    expect(text).toContain("Player context: pos3, legend bracket.");
+  });
+});

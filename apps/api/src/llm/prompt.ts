@@ -68,7 +68,13 @@ export function buildNarrativeMessages(
     {
       role: "user",
       content:
-        `Player context: ${request.role}, ${request.bracket} bracket.\n\n` +
+        // The bracket clause is WITHHELD rather than negated when there is no
+        // rank on record (SPEC-0054): telling the model not to compare is the
+        // weaker move — half the narratives ignored an explicit prompt rule
+        // (measured 2026-07-27), while an input it never received cannot leak.
+        `Player context: ${request.role}${
+          request.bracket === undefined ? "" : `, ${request.bracket} bracket`
+        }.\n\n` +
         `Findings (already verified against the match data):\n${findings}\n\n` +
         focusBlock,
     },

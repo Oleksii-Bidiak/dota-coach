@@ -335,16 +335,23 @@ try {
     try {
       const match = mapStratzMatch(row.raw);
       const player = match.players.find((p) => p.steamAccountId === account);
-      if (player === undefined || match.bracket === undefined) {
+      if (player === undefined) {
         throw new ReportRequestError(
-          player === undefined ? "PLAYER_NOT_IN_MATCH" : "BRACKET_UNRESOLVED",
+          "PLAYER_NOT_IN_MATCH",
           "offline candidate skip",
         );
       }
+      // An unresolved bracket no longer skips the candidate (SPEC-0054) — it
+      // composes a report with no benchmark on either side, exactly as the
+      // live path now does.
       // Mirrors reportService: the same role on both sides of the comparison.
       const role = pooled ? undefined : player.role;
-      const benchmark = await benchmarkFor(player.heroId, match.bracket, role);
-      const higherPair = bracketPairUp(match.bracket);
+      const benchmark =
+        match.bracket === undefined
+          ? undefined
+          : await benchmarkFor(player.heroId, match.bracket, role);
+      const higherPair =
+        match.bracket === undefined ? undefined : bracketPairUp(match.bracket);
       const higherBenchmark =
         higherPair === undefined
           ? undefined

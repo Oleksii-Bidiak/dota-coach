@@ -60,7 +60,14 @@ export interface AnalyzeMatchInput {
   match: Match;
   /** The player the report is for — must be one of the match's ten players. */
   steamAccountId: number;
-  bracket: Bracket;
+  /**
+   * Absent for an uncalibrated player (SPEC-0054) — `bracketFromRankTier`
+   * returns `undefined` for a real player whose rank is not on record, and the
+   * report then composes WITHOUT its comparison half rather than not at all.
+   * Every bracket-keyed input (both benchmarks, the duel and TP standings) is
+   * absent with it; no neighbouring bracket is ever substituted.
+   */
+  bracket?: Bracket;
   role: Role;
   /** Bracket-scoped hero averages; omit when unavailable — comparisons degrade, nothing is invented. */
   benchmark?: HeroBenchmark;
@@ -138,21 +145,27 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     throw new AnalysisError(
       "BENCHMARK_MISMATCH",
       `Benchmark is for ${benchmark.bracket}/hero ${benchmark.heroId}, ` +
-        `but the player is ${bracket}/hero ${player.heroId} — a report must ` +
-        `compare like with like (ADR-0005)`,
+        `but the player is ${bracket ?? "no rank on record"}/hero ` +
+        `${player.heroId} — a report must compare like with like (ADR-0005)`,
     );
   }
+  // Both guards double as SPEC-0054's structural pin: with no bracket there is
+  // no pair-up either, so ANY benchmark handed in fails here. That is what
+  // makes "no neighbouring bracket as a proxy" impossible to reach by accident
+  // rather than merely forbidden in prose.
+  const pairUp = bracket === undefined ? undefined : bracketPairUp(bracket);
   if (
     higherBenchmark !== undefined &&
-    (higherBenchmark.bracket !== bracketPairUp(bracket) ||
+    (higherBenchmark.bracket !== pairUp ||
       higherBenchmark.heroId !== player.heroId)
   ) {
     throw new AnalysisError(
       "BENCHMARK_MISMATCH",
       `Higher benchmark is for ${higherBenchmark.bracket}/hero ` +
         `${higherBenchmark.heroId}, but the player's pair-up is ` +
-        `${bracketPairUp(bracket) ?? "none (top pair)"}/hero ${player.heroId} ` +
-        `— a comparison lesson must point one pair up (SPEC-0005 §3)`,
+        `${pairUp ?? "none (top pair or no rank on record)"}/hero ` +
+        `${player.heroId} — a comparison lesson must point one pair up ` +
+        `(SPEC-0005 §3)`,
     );
   }
 
@@ -263,7 +276,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
   const substantive = (list: CoachInsight[]): number =>
     list.filter((i) => !CONTEXT_INSIGHT_IDS.includes(i.id)).length;
   if (substantive(insights) < MIN_INSIGHTS) {
-    findings.push(coverageNote(player, role, benchmark, locale));
+    findings.push(coverageNote(player, role, bracket, benchmark, locale));
     insights = selectInsights(findings);
   }
   const focus = pickFocus(findings, insights);
@@ -404,16 +417,22 @@ function laneCreepDuelOf(
   if (lane === undefined || opponent === undefined) return undefined;
   // The player's own bracket pair, when the corpus has enough duels for it
   // (SPEC-0040). A pair below the sample minimum is simply absent, which is
-  // what makes the fallback happen rather than a thin comparison ship.
-  const pair = bracketPairKey(input.bracket);
-  const benchmark = DUEL_BENCHMARKS.get(pair);
+  // what makes the fallback happen rather than a thin comparison ship. An
+  // uncalibrated player has no pair at all (SPEC-0054) and takes the SAME
+  // road: the duel still judges, on its own calibrated constants, and its
+  // copy names no bracket — nothing is borrowed from a neighbouring one.
+  const pair =
+    input.bracket === undefined ? undefined : bracketPairKey(input.bracket);
+  const benchmark = pair === undefined ? undefined : DUEL_BENCHMARKS.get(pair);
   return findLaneCreepDuel({
     creepDeaths: input.parsedReplay.creepDeaths,
     playback: input.parsedReplay.playback,
     viewerHeroId: player.heroId,
     opponentHeroId: opponent.heroId,
     lane,
-    ...(benchmark === undefined ? {} : { benchmark, benchmarkBracket: pair }),
+    ...(benchmark === undefined || pair === undefined
+      ? {}
+      : { benchmark, benchmarkBracket: pair }),
   });
 }
 
@@ -439,6 +458,10 @@ function tpDisciplineOf(
   if (purchases === undefined) return undefined;
   const role = coarseRoleOf(player);
   if (role === undefined) return undefined;
+  // No rank on record ⇒ no cell to read, and this path has no fallback
+  // constant by design, so silence is its EXISTING missing-data rule rather
+  // than a new one written for SPEC-0054.
+  if (input.bracket === undefined) return undefined;
   const pair = bracketPairKey(input.bracket);
   return findTpZero({
     itemPurchases: purchases,
@@ -604,6 +627,7 @@ function fallbackStrength(
 function coverageNote(
   player: PlayerPerformance,
   role: Role,
+  bracket: Bracket | undefined,
   benchmark: HeroBenchmark | undefined,
   locale: Locale,
 ): Finding {
@@ -619,7 +643,12 @@ function coverageNote(
   if (!isCoreRole(role) && player.wardEvents === undefined) {
     gaps.push(a("gapWardEvents"));
   }
-  if (benchmark === undefined) gaps.push(a("gapBracketBenchmarks"));
+  // Two different truths, one line each, never both (SPEC-0054, founder
+  // decision 2026-08-12): «no rank on record» is WHY the benchmarks are
+  // missing, so printing both would be the same noise-dressed-as-honesty the
+  // ward gap above already refuses.
+  if (bracket === undefined) gaps.push(a("gapNoRankOnRecord"));
+  else if (benchmark === undefined) gaps.push(a("gapBracketBenchmarks"));
   const title = gaps.length > 0 ? a("limitedDataTitle") : a("noGapsTitle");
   const evidence =
     gaps.length > 0

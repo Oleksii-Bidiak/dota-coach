@@ -17,7 +17,10 @@ evidence from the match — never generic advice.
 ## Inputs
 
 - A `Match` + the target `PlayerPerformance` (core types).
-- The player's bracket (for benchmarking) and role.
+- The player's role, and their bracket for benchmarking — the bracket may be
+  ABSENT (an uncalibrated player, SPEC-0054). Then every comparison is simply
+  omitted and the report says «no rank on record»; never borrow a
+  neighbouring bracket's numbers to fill the hole.
 
 ## Output shape
 

@@ -43,11 +43,9 @@ const BENCHMARK_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 /** Why this match can't produce a report — maps to a 422 in the error envelope. */
 export class ReportRequestError extends Error {
   constructor(
-    readonly code:
-      | "NOT_RANKED"
-      | "PLAYER_NOT_IN_MATCH"
-      | "BRACKET_UNRESOLVED"
-      | "ROLE_UNRESOLVED",
+    // `BRACKET_UNRESOLVED` was removed by SPEC-0054: an unresolved bracket is
+    // no longer a reason to refuse a report, and no other condition raised it.
+    readonly code: "NOT_RANKED" | "PLAYER_NOT_IN_MATCH" | "ROLE_UNRESOLVED",
     message: string,
   ) {
     super(message);
@@ -64,7 +62,6 @@ const REPORT_ERROR_MESSAGES: Record<
   {
     notRanked: string;
     playerNotInMatch: (steamAccountId: number, matchId: number) => string;
-    bracketUnresolved: string;
     roleUnresolved: string;
   }
 > = {
@@ -73,8 +70,6 @@ const REPORT_ERROR_MESSAGES: Record<
       "Reports are ranked-only for now — pick a ranked match from the list",
     playerNotInMatch: (steamAccountId, matchId) =>
       `Steam account ${steamAccountId} did not play in match ${matchId}`,
-    bracketUnresolved:
-      "This lobby has no average rank to benchmark against — pick another ranked match",
     roleUnresolved:
       "The data source hasn't resolved positions for this match yet — try again in a few minutes or pick another match",
   },
@@ -83,8 +78,6 @@ const REPORT_ERROR_MESSAGES: Record<
       "Звіти поки що лише для ранкед-ігор — вибери ранкед-матч зі списку",
     playerNotInMatch: (steamAccountId, matchId) =>
       `Steam-акаунт ${steamAccountId} не грав у матчі ${matchId}`,
-    bracketUnresolved:
-      "У цього лобі немає середнього рангу для порівняння — вибери інший ранкед-матч",
     roleUnresolved:
       "Джерело даних ще не визначило позиції для цього матчу — спробуй за кілька хвилин або вибери інший матч",
   },
@@ -351,12 +344,11 @@ export async function composeReport(
       errors.playerNotInMatch(steamAccountId, match.matchId),
     );
   }
-  if (match.bracket === undefined) {
-    throw new ReportRequestError(
-      "BRACKET_UNRESOLVED",
-      errors.bracketUnresolved,
-    );
-  }
+  // An unresolved bracket is NOT a refusal (SPEC-0054): the report composes
+  // without its comparison half. Both benchmark loaders already return
+  // undefined for this match, so nothing bracket-keyed reaches the analyzer
+  // and no neighbouring bracket is substituted anywhere.
+
   if (player.role === undefined) {
     throw new ReportRequestError("ROLE_UNRESOLVED", errors.roleUnresolved);
   }

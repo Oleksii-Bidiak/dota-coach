@@ -73,7 +73,7 @@ interface StructuredReport {
   v: 2;
   matchId;
   role;
-  bracket;
+  bracket?; // optional since SPEC-0054 — an uncalibrated player has none
   generatedLocale: Locale;
   /** Post-gate LLM prose, frozen, WITHOUT the story acknowledgment. */
   llmNarrative?: string;

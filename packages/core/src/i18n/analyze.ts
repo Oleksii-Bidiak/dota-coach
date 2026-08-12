@@ -24,6 +24,13 @@ export interface AnalyzeMessages {
   /** Supports only: without it both vision detectors are silent (SPEC-0025). */
   gapWardEvents: string;
   gapBracketBenchmarks: string;
+  /**
+   * The uncalibrated player (SPEC-0054). DISTINCT from
+   * `gapBracketBenchmarks` and never listed beside it: «the benchmarks are
+   * missing» and «this player has no rank» are different truths, and for an
+   * uncalibrated player the first is merely a consequence of the second.
+   */
+  gapNoRankOnRecord: string;
   limitedDataTitle: string;
   limitedDataEvidence: (gaps: string) => string;
   noGapsTitle: string;
@@ -53,6 +60,7 @@ const en: AnalyzeMessages = {
   gapLastHitsAtTen: "last hits at 10:00",
   gapWardEvents: "ward placements",
   gapBracketBenchmarks: "bracket benchmarks",
+  gapNoRankOnRecord: "no rank on record (bracket comparisons omitted)",
   limitedDataTitle: "Limited data for this match",
   limitedDataEvidence: (gaps) =>
     `Unavailable from the data source for this match: ${gaps}.`,
@@ -81,6 +89,7 @@ const uk: AnalyzeMessages = {
   gapLastHitsAtTen: "ластхіти на 10:00",
   gapWardEvents: "постановки вардів",
   gapBracketBenchmarks: "бенчмарки брекету",
+  gapNoRankOnRecord: "немає рангу в записі (порівняння з брекетом пропущено)",
   limitedDataTitle: "Обмежені дані по цьому матчу",
   limitedDataEvidence: (gaps) =>
     `Джерело даних не віддало для цього матчу: ${gaps}.`,

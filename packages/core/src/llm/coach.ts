@@ -10,7 +10,13 @@ import type { Locale } from "../i18n/locale";
  */
 export interface NarrativeRequest {
   role: Role;
-  bracket: Bracket;
+  /**
+   * Absent for an uncalibrated player (SPEC-0054). The prompt then omits the
+   * bracket clause entirely: WITHHOLDING the input beats instructing the
+   * model not to use it (measured 2026-07-27 — half the narratives ignored an
+   * explicit prompt rule).
+   */
+  bracket?: Bracket;
   /**
    * Language the narrative must be written in (SPEC-0007); absent = "en".
    * The findings are already rendered in this language — the instruction

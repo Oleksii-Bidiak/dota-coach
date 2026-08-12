@@ -59,7 +59,12 @@ export function ReportView({ report }: { report: Report }) {
     <section aria-label={t.regionCoachReport} className="flex flex-col gap-4">
       <header>
         <h2 className="text-lg font-semibold text-slate-100">
-          {t.matchHeader(report.matchId, report.role, report.bracket)}
+          {/* The rank state is STATED, never silently dropped (SPEC-0054). */}
+          {t.matchHeader(
+            report.matchId,
+            report.role,
+            report.bracket ?? t.noRankOnRecord,
+          )}
         </h2>
         <p className="mt-2 text-slate-300">{report.narrative}</p>
       </header>

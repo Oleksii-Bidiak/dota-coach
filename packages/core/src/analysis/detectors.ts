@@ -93,7 +93,13 @@ function focusWith(
 /** Everything a detector may look at besides the player's own numbers. */
 export interface DetectorContext {
   durationSeconds: number;
-  bracket: Bracket;
+  /**
+   * Absent for an uncalibrated player (SPEC-0054). Nothing here reads it as a
+   * fallback: every bracket LABEL below comes off the benchmark that produced
+   * the comparison, so «no benchmark» and «no bracket clause» cannot drift
+   * apart.
+   */
+  bracket?: Bracket;
   role: Role;
   /** Language every emitted string renders in (SPEC-0007); absent = "en". */
   locale?: Locale;
@@ -324,7 +330,15 @@ export const laningLastHits: Detector = (player, ctx) => {
   let evidence: Rendered;
   let target: number;
 
-  if (delta !== undefined && bucket !== undefined) {
+  // `ctx.benchmark !== undefined` is implied by `bucket` (the bucket is read
+  // OFF the benchmark) and is named only so the bracket label below can come
+  // from the benchmark itself rather than from a context field that may be
+  // absent (SPEC-0054). Behaviour is unchanged.
+  if (
+    delta !== undefined &&
+    bucket !== undefined &&
+    ctx.benchmark !== undefined
+  ) {
     // Bracket-relative: a player at their bracket's average gets no insight,
     // which is the point — the product compares like with like (ADR-0005).
     if (delta.deltaPct <= -20) severity = "major";
@@ -342,8 +356,8 @@ export const laningLastHits: Detector = (player, ctx) => {
       "lastHitsBenchmarkEvidence",
       cs,
       target,
-      bracketPairLabel(ctx.bracket),
-      ctx.benchmark?.role,
+      bracketPairLabel(ctx.benchmark.bracket),
+      ctx.benchmark.role,
       bucket.matchCount,
       delta.deltaPct,
     );
@@ -409,7 +423,14 @@ export const farmSpeed: Detector = (player, ctx) => {
   if (playerLastHits === undefined) return undefined;
   const bucket = benchmarkAtMinute(ctx.benchmark, minute);
   const delta = compareToBenchmark(playerLastHits, bucket?.lastHits);
-  if (delta === undefined || bucket === undefined) return undefined;
+  // `ctx.benchmark` is implied by `bucket`; naming it lets the bracket label
+  // below come off the benchmark itself (SPEC-0054). Behaviour unchanged.
+  if (
+    delta === undefined ||
+    bucket === undefined ||
+    ctx.benchmark === undefined
+  )
+    return undefined;
   const r = refRenderer("detector", ctx.locale ?? "en");
   let severity: CoachInsight["severity"];
   if (delta.deltaPct <= -20) severity = "major";
@@ -435,8 +456,8 @@ export const farmSpeed: Detector = (player, ctx) => {
         playerLastHits,
         formatMatchClock(minute * 60),
         bench,
-        bracketPairLabel(ctx.bracket),
-        ctx.benchmark?.role,
+        bracketPairLabel(ctx.benchmark.bracket),
+        ctx.benchmark.role,
         bucket.matchCount,
         delta.deltaPct,
       ),
@@ -662,7 +683,9 @@ export const deathsTotal: Detector = (player, ctx) => {
     deaths,
     benchmarkAtMinute(ctx.benchmark, minute)?.deaths,
   );
-  if (delta === undefined) return undefined;
+  // `ctx.benchmark` is implied by `delta`; naming it lets the bracket in the
+  // evidence come off the benchmark that produced the comparison (SPEC-0054).
+  if (delta === undefined || ctx.benchmark === undefined) return undefined;
   const r = refRenderer("detector", ctx.locale ?? "en");
   // A deficit inside the window stands whatever came later — 10 deaths by
   // 35:00 is already 10. Praise does not: a game whose losing fight happened
@@ -685,7 +708,7 @@ export const deathsTotal: Detector = (player, ctx) => {
       : bracketComparisonLesson(
           deaths,
           minute,
-          ctx.bracket,
+          ctx.benchmark.bracket,
           ctx.benchmark,
           ctx.higherBenchmark,
           ctx.locale,
@@ -706,7 +729,14 @@ export const deathsTotal: Detector = (player, ctx) => {
       severity === "strength"
         ? r("deathsTitleStrength")
         : r("deathsTitleDeficit"),
-      r("deathsEvidence", deaths, bench, ctx.bracket, clock, player.deaths),
+      r(
+        "deathsEvidence",
+        deaths,
+        bench,
+        ctx.benchmark.bracket,
+        clock,
+        player.deaths,
+      ),
       lesson,
     ),
     focus:

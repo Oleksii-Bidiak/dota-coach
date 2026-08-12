@@ -51,6 +51,12 @@ export interface UiStrings {
   whatToChange: string;
   nextGameFocus: string;
   bracketAverage: string;
+  /**
+   * What stands where the bracket does for an uncalibrated player
+   * (SPEC-0054). The header is the ONE place the rank state is always
+   * visible: the coverage note only appears on a short report.
+   */
+  noRankOnRecord: string;
   matchHeader: (matchId: number, role: string, bracket: string) => string;
   bestStretch: string;
   worstStretch: string;
@@ -239,6 +245,7 @@ const en: UiStrings = {
   whatToChange: "What to change",
   nextGameFocus: "Next game focus",
   bracketAverage: "(your bracket’s average)",
+  noRankOnRecord: "no rank on record",
   matchHeader: (matchId, role, bracket) =>
     `Match ${matchId} · ${role} · ${bracket}`,
   bestStretch: "Best stretch",
@@ -334,7 +341,8 @@ const en: UiStrings = {
   regionCurriculum: "Game knowledge",
   regionFreezeFrames: "Freeze-frames",
   damageHeading: "Damage: all ten players",
-  damageNoStream: "No damage stream was banked for this match. Our parser started recording it on 2026-08-11 and never fills it in backwards, so older matches carry none — this is «nobody looked», not «nobody dealt damage».",
+  damageNoStream:
+    "No damage stream was banked for this match. Our parser started recording it on 2026-08-11 and never fills it in backwards, so older matches carry none — this is «nobody looked», not «nobody dealt damage».",
   damageTotalToHeroes: "To heroes, total",
   damageDealtToHeroes: "By their own hands",
   damageFromOwnedUnits: "By their summons",
@@ -344,7 +352,8 @@ const en: UiStrings = {
   damageSelfInflicted: "To themselves",
   damageToIllusions: "To illusions",
   damageUnattributedHeading: "Damage by units that resolve to no owner",
-  damageUnattributedNote: "Lane creeps and towers, which belong to nobody — plus any summon whose owner we could not establish. A summon reaches its owner only if it last-hit something or killed a hero during the match; one that merely dealt damage stays here rather than being credited to a guess.",
+  damageUnattributedNote:
+    "Lane creeps and towers, which belong to nobody — plus any summon whose owner we could not establish. A summon reaches its owner only if it last-hit something or killed a hero during the match; one that merely dealt damage stays here rather than being credited to a guess.",
   damageSourcesLabel: "Biggest sources",
   damagePlainAttack: "Plain attack",
   freezeFramesHeading: "Freeze-frames: your laning deaths",
@@ -408,6 +417,7 @@ const uk: UiStrings = {
   whatToChange: "Що змінити",
   nextGameFocus: "Фокус на наступну гру",
   bracketAverage: "(середнє твого брекету)",
+  noRankOnRecord: "без рангу",
   matchHeader: (matchId, role, bracket) =>
     `Матч ${matchId} · ${role} · ${bracket}`,
   bestStretch: "Найкращий відрізок",
@@ -505,7 +515,8 @@ const uk: UiStrings = {
   regionCurriculum: "Знання гри",
   regionFreezeFrames: "Стоп-кадри",
   damageHeading: "Урон: усі десятеро",
-  damageNoStream: "Для цього матчу потік урону не забанковано. Парсер почав його писати 11.08.2026 і назад не заповнює, тож старіші матчі його не несуть — це «ніхто не дивився», а не «ніхто не завдав урону».",
+  damageNoStream:
+    "Для цього матчу потік урону не забанковано. Парсер почав його писати 11.08.2026 і назад не заповнює, тож старіші матчі його не несуть — це «ніхто не дивився», а не «ніхто не завдав урону».",
   damageTotalToHeroes: "По героях, разом",
   damageDealtToHeroes: "Власноруч",
   damageFromOwnedUnits: "Від його юнітів",
@@ -515,7 +526,8 @@ const uk: UiStrings = {
   damageSelfInflicted: "По собі",
   damageToIllusions: "По ілюзіях",
   damageUnattributedHeading: "Урон від юнітів, у яких не встановлено власника",
-  damageUnattributedNote: "Кріпи лінії та вежі, які не належать нікому, — і ті саммони, власника яких ми не змогли встановити. Саммон доходить до власника лише тоді, коли за матч щось добив або вбив героя; той, що просто завдавав урону, лишається тут, а не зараховується навмання.",
+  damageUnattributedNote:
+    "Кріпи лінії та вежі, які не належать нікому, — і ті саммони, власника яких ми не змогли встановити. Саммон доходить до власника лише тоді, коли за матч щось добив або вбив героя; той, що просто завдавав урону, лишається тут, а не зараховується навмання.",
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
   freezeFramesHeading: "Стоп-кадри: твої смерті на лінії",
