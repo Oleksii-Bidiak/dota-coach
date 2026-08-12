@@ -69,7 +69,7 @@ history.
 | ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`          | SPEC-0051 | —                     |
 | ~~6~~ | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit      | SPEC-0052 | —                     |
 | ~~7~~ | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98` | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| 8     | uncalibrated player report                                             | SPEC-0054 | —                     |
+| ~~8~~ | ~~uncalibrated player report~~ **DONE** `601f321`                      | SPEC-0054 | —                     |
 | 9     | ownership via census exclusion + unit-name knowledge (branch ②)        | SPEC-0055 | —                     |
 | 10    | damage-type enum decode (referee probe)                                | SPEC-0056 | —                     |
 | 11    | disable tail vs the big-fight confound (verdict, no detector)          | SPEC-0057 | —                     |
@@ -724,8 +724,8 @@ the GTM pass) is an entry below rather than a paragraph above._
       screen, the way npcId and the item ids were verified — but that costs him
       an OS switch (the Dota client lives on Linux), so it is deliberately NOT
       in the sequence above and must not block it.
-- [x] **[DONE 2026-08-12, SPEC-0054] An uncalibrated player still deserves a
-      report — and the prediction about the metric was wrong.** The 8 reports
+- [x] **[DONE 2026-08-12, `601f321`, SPEC-0054] An uncalibrated player still
+      deserves a report — and the prediction about the metric was wrong.** The 8 reports
       that did not exist now exist: `skipped 211 → 203` (`BRACKET_UNRESOLVED`
       is gone as a category), **observation-only 1017 → 1025**, and every one
       of the 8 came out observation-only with 2–3 insights. **The rates did
