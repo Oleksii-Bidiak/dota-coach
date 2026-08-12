@@ -58,7 +58,7 @@ half was swept across all 16 replays on disk (see Part 2).
 | `DEATH`                |   2,277 | ✅    | both death streams (SPEC-0037 §F, SPEC-0041)                                                                                                                                                                                                                                          |
 | `GOLD`                 |   1,689 | —     | recipient, amount, `gold_reason` (enum NOT decoded), **`location_x/y`**                                                                                                                                                                                                               |
 | `ABILITY`              |   1,141 | —     | caster, `inflictor_name`, `ability_level`, `target_name` on 406, `is_ability_toggle_off`                                                                                                                                                                                              |
-| `ITEM`                 |     697 | ✅    | SPEC-0044 (shipped 2026-08-11)                                                                                                                                                                                                                                                        |
+| `ITEM`                 |     697 | ✅    | SPEC-0044 (shipped 2026-08-11). **Includes attribute TOGGLES, measured 2026-08-12** — see the note below the table                                                                                                                                                                    |
 | `PURCHASE`             |     355 | ✅    | SPEC-0042                                                                                                                                                                                                                                                                             |
 | `PLAYERSTATS`          |     206 | —     | periodic per-player snapshot: `networth`, `last_hits`, `obs_wards_placed`, `stun_duration`, `slow_duration`                                                                                                                                                                           |
 | `ABILITY_TRIGGER`      |      71 | —     | procs                                                                                                                                                                                                                                                                                 |
@@ -67,6 +67,31 @@ half was swept across all 16 replays on disk (see Part 2).
 | `GAME_STATE`           |      10 | —     | phase transitions                                                                                                                                                                                                                                                                     |
 | `MULTIKILL`            |       7 | —     |                                                                                                                                                                                                                                                                                       |
 | `FIRST_BLOOD`          |       1 | —     |                                                                                                                                                                                                                                                                                       |
+
+### An `ITEM` entry is not a use — toggles are in there (measured 2026-08-12)
+
+`pnpm probe:item-matchup` (SPEC-0053 §A.1), 0 vendor calls, over the 192 rows
+carrying both item streams. Per OWNER-MATCH — one hero, one match:
+
+| item                  | owner-matches | zero uses   | p50 | p90 |     max |
+| --------------------- | ------------: | ----------- | --: | --: | ------: |
+| `item_power_treads`   |           596 | 195 (32.7%) |   4 |  81 | **420** |
+| `item_black_king_bar` |           464 | 27 (5.8%)   |   3 |   7 |      14 |
+| `item_tpscroll`       |         1,351 | 0 (0.0%)    |   9 |  13 |      33 |
+
+The controls bound what real activation looks like: an activated item tops out
+at **14** entries and a consumable at **33**, so treads' p90 of 81 and maximum
+of 420 can only be attribute toggling. **Nothing may read a use COUNT for a
+toggle item as activation**, and the count does not even measure «does this
+player toggle» — 32.7% of treads owners emit none at all. The modifier stream
+is no help: **0** entries carry `modifierAbility = item_power_treads`.
+
+The companion fact, same run: of the 219 bought keys with ≥30 owners, **156
+are never activated by anybody**, and every one of them carries `behavior` 0
+(recipes), 2 (components and passives) or `35184372088834` (`item_orb_of_venom`,
+`item_mage_slayer`). One row contradicts the converse — `item_ultimate_scepter`
+is `behavior = 2` with 2 activations in 644 owners. That is a cross-check the
+future bit decode can be held against, not a decode.
 
 ### Correction: the combat log is not position-less
 

@@ -68,7 +68,7 @@ history.
 | ~~4~~ | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45` | SPEC-0050 | —                     |
 | ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`        | SPEC-0051 | —                     |
 | ~~6~~ | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit    | SPEC-0052 | —                     |
-| 7     | item matchup coaching source                                         | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| ~~7~~ | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED**         | SPEC-0053 | SPEC-0047 + SPEC-0052 |
 | 8     | uncalibrated player report                                           | SPEC-0054 | —                     |
 | 9     | ownership via census exclusion + unit-name knowledge (branch ②)      | SPEC-0055 | —                     |
 | 10    | damage-type enum decode (referee probe)                              | SPEC-0056 | —                     |
@@ -223,6 +223,25 @@ _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
 
+- [ ] **[SPEC-0053 §A MEASURED 2026-08-12 — the item card track needs a
+      decision, not a review] Композиційний тригер не відбирає нікого.**
+      `pnpm probe:item-matchup`, 0 vendor calls, 625 матчів із потоком покупок
+      (6 250 слотів), звіт у спеці. Спека передбачала рев'ю ДВОХ карток —
+      картки **не написані**, і це навмисно: єдиний маршрут картки у звіт це
+      детектор, якого §A.3 зупинила. Що виміряно: всі три кандидати
+      **проходять** поріг спеки (34.3 / 13.1 / 53.9 на 100 слотів) і **гинуть
+      на контролі** — там, де композиція Є, розрив НЕ ймовірніший:
+      BKB 63.1% проти 70.1%, детект 31.2% проти 37.5%, диспел 73.6% проти
+      74.9%. Три незалежні контролі (розгортка планки, тривалість гри, той
+      самий герой) не рятують жодного: усі ліфти від'ємні. Планка «≥3
+      дизейбли» виконується на **92.0%** драфтів — тобто це майже константа.
+      **Питання фаундеру, одне:** чи лишається предметний трек живим в іншій
+      формі (наприклад «купив, але пізно» — 5.0 на 100, єдина арка, що взагалі
+      про рішення гравця), чи трек закривається як закрився BKB-напрям у
+      SPEC-0045 §C. Рекомендація: закрити ФОРМУ «композиція → покупка» і не
+      писати картки під неї; два активи з прогону лишити (класифікатор
+      здібностей і таблиця таймінгу BKB) — вони нічого не коштують і будь-який
+      наступний предметний напрям починається з них, а не зі списку по пам'яті.
 - [x] **[ANSWERED IN-CHAT 2026-08-11 — «правимо §A на місці й робимо»; SHIPPED
       the same session] The §A gate answered NO — which key ships?**
       Measured 2026-08-11, `pnpm probe:ownership-join`, 0 vendor calls, report
