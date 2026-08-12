@@ -28,6 +28,11 @@ import type {
  * this edge only by last-hitting something or killing a hero. A summon that
  * only ever damaged heroes is invisible to it, and 4 of those 16 matches gain
  * nothing at all.
+ *
+ * The obvious way to close that hole — let the `ownedUnits` census propose
+ * owners and have Valve's `m_flHeroDamage` pick one — was measured and killed
+ * on 2026-08-12 (SPEC-0055): the census names EVERY hero in every match, so it
+ * has nothing to exclude. This table stays the only ownership edge we have.
  */
 
 /** Unit name → owner, keyed by {@link ownedUnitKey}. */

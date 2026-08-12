@@ -70,8 +70,11 @@ Coverage is what decides value here, and the three tiers are very far apart:
 |                                       |                                                                 |                 |              | ≥5 s, the one framing that separated a tail, and it earned a future spec rather than a detector here      |
 | **`playerRank` (`m_iRankTier`)**      | `match_replay_derived`, **banked since 2026-08-12** (SPEC-0050) | 16 + forward    | ≤11/match    | **NONE, and pinned that way** — it exists to MEASURE ADR-0019 gate 2 (`pnpm probe:rank-agreement`); no    |
 |                                       |                                                                 |                 |              | report, benchmark cell or cohort label may take the replay's bracket until the founder opens that gate    |
-| **`ownedUnits`**                      | `match_replay_derived`                                          | 480             | —            | **NONE, and now known not to be the ownership key** — SPEC-0048 measured every class/label rule silent    |
-|                                       |                                                                 |                 |              | on all 74 units of the referee match. The join ships on `creepDeaths.attackerUnit` + `heroDeaths` instead |
+| **`ownedUnits`**                      | `match_replay_derived`                                          | 480             | —            | **NONE, and the second route to one is now closed too** — SPEC-0048 measured every class/label rule       |
+|                                       |                                                                 |                 |              | silent on all 74 units of the referee match; SPEC-0055 measured EXCLUSION over 192 census rows and it     |
+|                                       |                                                                 |                 |              | cannot narrow anything — two classes sit in 192/192 matches under ten owners each, so the census proposes |
+|                                       |                                                                 |                 |              | every hero. The join stays on `creepDeaths.attackerUnit` + `heroDeaths`. What the census DID yield is     |
+|                                       |                                                                 |                 |              | knowledge, not a key: `REPLAY-INVENTORY.md` Part 3 (27 single-owner classes, 45 neutral names)            |
 
 ## The stream that invalidated a shipped finding (2026-08-10)
 

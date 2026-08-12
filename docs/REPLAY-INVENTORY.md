@@ -223,6 +223,151 @@ The rule these three share: **a counter that agrees with a name is not a
 measurement.** Cross-check against a stream we already trust, on a match where
 the answer is known, before it enters a spec.
 
+## Part 3 — the owned-unit census ↔ the combat-log's own names (SPEC-0055 §C)
+
+Measured 2026-08-12 by `pnpm probe:census-exclusion`, 0 vendor calls, over the
+**192 banked rows that carry both a damage stream and an `ownedUnits` census**
+(the census is on 192 of 192). It holds **44 distinct census classes** against
+**155 distinct unattributed combat-log names**.
+
+**This table is EVIDENCE, and nothing may read it as a mapping.** A
+hand-written class→name table is the banned source (SPEC-0035) and a
+co-occurrence is not an identity — two units that always travel together are
+indistinguishable to a co-occurrence, which the traps at the end demonstrate
+with real rows rather than with a caution.
+
+### Which classes can name an owner at all
+
+A class that several heroes own INSIDE ONE MATCH cannot say whose unit
+something was, however exclusive its name co-occurrence looks. **27 of the 44
+are owned by exactly one hero in every match they appear in**; the other 17 are
+not, and the top two are the reason SPEC-0055 §B died.
+
+| census class                             | matches | owners in one match | the wire's own label                                             | names an owner? |
+| ---------------------------------------- | ------: | ------------------: | ---------------------------------------------------------------- | :-------------- |
+| `CDOTA_BaseNPC`                          |     192 |              **10** | —                                                                | no              |
+| `CDOTA_NPC_Observer_Ward_TrueSight`      |     192 |              **10** | —                                                                | no              |
+| `CDOTA_BaseNPC_Additive`                 |     144 |                   4 | `healing_ward`                                                   | no              |
+| `CDOTA_Unit_Poogie`                      |     122 |                   6 | —                                                                | no              |
+| `CDOTA_BaseNPC_Creep_Neutral`            |      44 |                   2 | `helm_of_the_dominator_neutral`, `lycan_wolf`, `enchanted_creep` | no              |
+| `CDOTA_BaseNPC_ShadowShaman_SerpentWard` |      39 |                   2 | —                                                                | no              |
+| `CDOTA_BaseNPC_Creep`                    |      37 |                   3 | `treants`, `necroarcher`, `eidolons`                             | no              |
+| `CDOTA_BaseNPC_Invoker_Forged_Spirit`    |      35 |                   2 | `forged_spirits`                                                 | no              |
+| `CDOTA_Wisp_Spirit`                      |      35 |                   2 | —                                                                | no              |
+| `CDOTA_NPC_WitchDoctor_Ward`             |      29 |                   2 | —                                                                | no              |
+| `CDOTA_Unit_Roshans_Banner`              |      26 |                   2 | —                                                                | no              |
+| `CDOTA_Unit_Undying_Tombstone`           |      25 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_Undying_Zombie`              |      25 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_ZeusCloud`                   |      23 |                   1 | `zeus_cloud`                                                     | **yes**         |
+| `CDOTA_Unit_Underlord_Portal`            |      22 |                   1 | —                                                                | **yes**         |
+| `CDOTA_BaseNPC_Creep_Lane`               |      20 |                   1 | `helm_of_the_dominator_neutral`, `enchanted_creep`               | **yes**         |
+| `CDOTA_NPC_TechiesMines`                 |      20 |                   1 | `techies_remotemines`                                            | **yes**         |
+| `CDOTA_BaseNPC_Venomancer_PlagueWard`    |      17 |                   2 | `plaguewards`                                                    | no              |
+| `CDOTA_PhantomAssassin_Gravestone`       |      17 |                   1 | —                                                                | **yes**         |
+| `CDOTA_NPC_Lich_Ice_Spire`               |      16 |                   1 | —                                                                | **yes**         |
+| `CDOTA_BaseNPC_Warlock_Golem`            |      12 |                   2 | `golem`                                                          | no              |
+| `CDOTA_DarkWillow_Creature`              |      12 |                   2 | —                                                                | no              |
+| `CODTA_Unit_Warlock_Imp`                 |      12 |                   1 | —                                                                | **yes**         |
+| `CDOTA_BaseNPC_Clinkz_Skeleton_Army`     |      10 |                   2 | —                                                                | no              |
+| `CDOTA_Unit_LoopingSound`                |       9 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_IngisFatuus`                 |       8 |                   1 | —                                                                | **yes**         |
+| `CDOTA_BaseNPC_Largo_Frogling`           |       7 |                   1 | —                                                                | **yes**         |
+| `CDOTA_BaseNPC_Tinker_Turret`            |       7 |                   1 | `tinkerturrets`                                                  | **yes**         |
+| `CDOTA_Unit_Tidehunter_Anchor`           |       7 |                   2 | —                                                                | no              |
+| `CDOTA_NPC_Techies_Minefield_Sign`       |       6 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_Earth_Spirit_Stone`          |       6 |                   1 | —                                                                | **yes**         |
+| `CDOTA_BaseNPC_Creep_Siege`              |       5 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_TemplarAssassin_PsionicTrap` |       4 |                   2 | —                                                                | no              |
+| `CDOTA_NPC_Treant_EyesInTheForest`       |       3 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_VisageFamiliar`              |       3 |                   1 | `visage_familiars`                                               | **yes**         |
+| `CDOTA_Unit_Brewmaster_PrimalEarth`      |       2 |                   1 | `brewmaster_earth`                                               | **yes**         |
+| `CDOTA_Unit_Brewmaster_PrimalFire`       |       2 |                   1 | `brewmaster_fire`                                                | **yes**         |
+| `CDOTA_Unit_Brewmaster_PrimalStorm`      |       2 |                   1 | `brewmaster_storm`                                               | **yes**         |
+| `CDOTA_Unit_Broodmother_Spiderling`      |       2 |                   1 | `spiderling`                                                     | **yes**         |
+| `CDOTA_Unit_Broodmother_Web`             |       2 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_Elder_Titan_AncestralSpirit` |       2 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_Side_Gunner`                 |       2 |                   1 | —                                                                | **yes**         |
+| `CDOTA_Unit_SpiritBear`                  |       2 |                   1 | `spirit_bear`                                                    | **yes**         |
+| `CDOTA_Muerta_Revenant`                  |       1 |                   1 | —                                                                | **yes**         |
+
+Three things in that table are worth reading twice:
+
+- **`CDOTA_BaseNPC` and `CDOTA_NPC_Observer_Ward_TrueSight` are in every match
+  under ten owners each.** Every hero owns something in every game, so «which
+  heroes does the census propose» answers «all of them» — the fact that killed
+  the SPEC-0055 §B exclusion, and it is a property of the CENSUS, visible here
+  without any replay on disk.
+- **`CODTA_Unit_Warlock_Imp` is Valve's own typo**, on the wire, in 12 matches.
+  It is copied verbatim: this file records what the wire says.
+- **The label is the only thing separating a generic class**, and it earns its
+  place — `CDOTA_BaseNPC_Creep_Neutral` carries `helm_of_the_dominator_neutral`,
+  `lycan_wolf` and `enchanted_creep` under one class name.
+
+### The evidence — pairs where the name never appears without the class
+
+72 pairs qualify over single-owner classes. The strongest ones — where the
+implication holds BOTH ways in every match — are the ones a future branch would
+start from:
+
+| census class                        | owner                 | combat-log name                      | matches |
+| ----------------------------------- | --------------------- | ------------------------------------ | ------: |
+| `CDOTA_Unit_Undying_Zombie`         | Undying (85)          | `npc_dota_unit_undying_zombie`       |      25 |
+| `CDOTA_Unit_Undying_Zombie`         | Undying (85)          | `npc_dota_unit_undying_zombie_torso` |      25 |
+| `CDOTA_Unit_ZeusCloud`              | Zeus (22)             | `npc_dota_zeus_cloud`                |      23 |
+| `CDOTA_Unit_Underlord_Portal`       | Underlord (108)       | `npc_dota_unit_underlord_portal`     |      22 |
+| `CDOTA_NPC_TechiesMines`            | Techies (105)         | `npc_dota_techies_land_mine`         |      20 |
+| `CODTA_Unit_Warlock_Imp`            | Warlock (37)          | `npc_dota_warlock_minor_imp`         |      12 |
+| `CDOTA_NPC_Treant_EyesInTheForest`  | Treant Protector (83) | `npc_dota_treant_eyes`               |       3 |
+| `CDOTA_Unit_VisageFamiliar`         | Visage (92)           | `npc_dota_visage_familiar1`          |       3 |
+| `CDOTA_Unit_VisageFamiliar`         | Visage (92)           | `npc_dota_visage_familiar2`          |       3 |
+| `CDOTA_Unit_Broodmother_Spiderling` | Broodmother (61)      | `npc_dota_broodmother_spiderling`    |       2 |
+| `CDOTA_Unit_SpiritBear`             | Lone Druid (80)       | `npc_dota_lone_druid_bear1`          |       2 |
+
+**And the traps in the same table, which is why it stays evidence.**
+`CODTA_Unit_Warlock_Imp` is equally «exclusive» with `npc_dota_warlock_golem`
+— the imp class and the golem name co-occur perfectly, and they are different
+units. `CDOTA_Unit_Undying_Tombstone` is «exclusive» with `npc_dota_centaur_cart`
+on one match. Co-occurrence measures what shared a game, not what shared an
+identity, and the count column is the only defence: a pair seen in one match is
+noise, and the probe prints both counts so nobody has to take that on trust.
+
+### The teaching material — Chen, Enchantress, Doom
+
+The heroes the founder named are **present but thin**, and this is the corpus
+speaking, not the game:
+
+| hero             | matches with a census row | ids                                                                                            |
+| ---------------- | ------------------------: | ---------------------------------------------------------------------------------------------- |
+| Chen (66)        |                   2 / 192 | 8941414629, 8941414438                                                                         |
+| Enchantress (58) |                   2 / 192 | 8941413979, 8941414592                                                                         |
+| Doom (69)        |                   8 / 192 | 8941414363, 8941413859, 8941413911, 8941414668, 8941414585, 8941414219, 8941414242, 8941414217 |
+
+All three own `CDOTA_BaseNPC_Creep_Neutral` — the dominated-creep class, whose
+labels (`helm_of_the_dominator_neutral`, `enchanted_creep`) are the wire's own
+words for what these heroes do.
+
+**The neutral roster the damage stream actually names**, which is the list a
+Chen or Doom player has to know by sight — 45 names, every one of them read off
+banked matches rather than typed from memory. Present in all or nearly all 192:
+
+`forest_troll_berserker` · `forest_troll_high_priest` · `satyr_trickster` ·
+`satyr_soulstealer` · `satyr_hellcaller` · `centaur_outrunner` ·
+`centaur_khan` · `mud_golem` · `mud_golem_split` · `rock_golem` ·
+`granite_golem` · `frostbitten_golem` · `wildkin` · `enraged_wildkin` ·
+`warpine_raider` · `ogre_magi` · `ogre_mauler` · `alpha_wolf` · `giant_wolf` ·
+`gnoll_assassin` · `kobold` · `kobold_taskmaster` · `kobold_tunneler` ·
+`dark_troll` · `dark_troll_warlord` · `harpy_scout` · `harpy_storm` · `ghost` ·
+`fel_beast` · `polar_furbolg_ursa_warrior` · `polar_furbolg_champion` ·
+`ice_shaman` · `prowler_acolyte` · `prowler_shaman` · `black_drake` ·
+`black_dragon` · `small_thunder_lizard` · `big_thunder_lizard` · `froglet` ·
+`froglet_mage` · `grown_frog` · `grown_frog_mage` · `ancient_frog` ·
+`ancient_frog_mage` · `tadpole` (128 matches — the only one below 176).
+
+Each carries hero-damage volume in the stream (`centaur_khan` 15,027 events,
+`mud_golem_split` 18,866, `satyr_soulstealer` 13,359), so «which neutral hurt
+you» is answerable from banked data today. **Whose neutral it was is not** —
+that is the edge SPEC-0055 §B failed to build.
+
 ## What this changes
 
 Stated as consequences, each of which is a decision to take rather than a fact

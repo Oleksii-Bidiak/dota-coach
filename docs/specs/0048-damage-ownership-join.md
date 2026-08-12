@@ -367,3 +367,12 @@ spec's to fix.
   hole this spec states closes with no new banking. The two named, unmeasured
   candidates and the standing ban on a hand-written table are in
   `docs/BACKLOG.md`.
+  _[2026-08-12, SPEC-0055: **one of the two candidates is now measured and
+  dead.** Branch ② — the census proposing candidate owners with
+  `m_flHeroDamage` as referee — failed its own first kill-rule: a shuffled
+  control reproduced the real assignment to the unit (100.0% against an 80%
+  ceiling), because the census does not narrow anything. Two classes sit in
+  **192 of 192** census matches under **ten owners each**, so every hero owns
+  something in every game. The paragraph above stands otherwise — the census
+  IS wider than the shipped key, and it is still not a closed door — but the
+  live candidate is now branch ① (Valve's datafeed unit names) alone.]_

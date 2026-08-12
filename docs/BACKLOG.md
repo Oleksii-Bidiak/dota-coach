@@ -70,7 +70,7 @@ history.
 | ~~6~~ | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit      | SPEC-0052 | —                     |
 | ~~7~~ | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98` | SPEC-0053 | SPEC-0047 + SPEC-0052 |
 | ~~8~~ | ~~uncalibrated player report~~ **DONE** `601f321`                      | SPEC-0054 | —                     |
-| 9     | ownership via census exclusion + unit-name knowledge (branch ②)        | SPEC-0055 | —                     |
+| ~~9~~ | ~~census exclusion (branch ②)~~ **§B FAILED, §C SHIPPED** `9f85e1d`    | SPEC-0055 | —                     |
 | 10    | damage-type enum decode (referee probe)                                | SPEC-0056 | —                     |
 | 11    | disable tail vs the big-fight confound (verdict, no detector)          | SPEC-0057 | —                     |
 
@@ -93,6 +93,16 @@ migration-bearing item per wave (none of the eleven carries a migration).
       referees agree AGAINST us (15,891 vs our 15,772) — that one is real and
       unexplained. Banked data only; whoever takes it starts from the second
       SPEC-0048 probe report.
+      **2026-08-12, SPEC-0055 widened this line and it is no longer about one
+      hero: 42 of 160 hero rows across the 16 replays on disk sit ABOVE
+      Valve's own `m_flHeroDamage`** after the kill edge (112 exact, 6 below),
+      concentrated on two matches with 7 and 5 rows. Two named, untested
+      candidates: the entity census SAMPLES every 500 updates, so an extracted
+      referee is the last sample rather than the final tick — which would make
+      the referee low rather than our sum high; or the kill edge over-credits
+      a dominated creep whose damage Valve files elsewhere. Cheap to separate
+      while those replays live: read the same counter with a targeted
+      extraction instead of the sampling census, on one of the two matches.
 - [ ] **`ownedUnits` знає власників, яких ми не можемо застосувати — чи є
       чесне ребро КЛАС → ім'я з бойлогу? (founder question, 2026-08-11)**
       Питання поставив фаундер одразу після SPEC-0048: «хіба це не ті самі
@@ -121,6 +131,25 @@ migration-bearing item per wave (none of the eleven carries a migration).
       `m_flHeroDamage`. Друга гілка вимагає проби з контролем, а не
       припущення. **Заборонено в обох випадках:** таблиця відповідностей
       клас→ім'я, написана руками (SPEC-0035).
+      **[ГІЛКА ② ЗАКРИТА ВИМІРОМ 2026-08-12, SPEC-0055 — і не суддею, а
+      самим переписом.]** `pnpm probe:census-exclusion`, 0 vendor calls,
+      192 рядки перепису + 16 реплеїв на диску як суддя (`m_flHeroDamage`,
+      валідований 10/10 проти таблиці SPEC-0045). Перетасований контроль
+      відтворив реальний прогін **до одиниці — 100.0% при стелі 80%**, тобто
+      перше kill-rule спеки. Причина виміряна двічі й обидва рази НЕ про
+      суддю: ① два класи (`CDOTA_BaseNPC`, `CDOTA_NPC_Observer_Ward_TrueSight`)
+      є у **192 з 192** матчів по **десять власників** кожен — кожен герой
+      чимось володіє в кожній грі, тож пул кандидатів 3–5 із 5, а на **16 із
+      32 сторін це весь ростер**, де перестановка взагалі не може нічого
+      змінити; ② місця для покращення майже немає — **112 із 160 рядків уже
+      ТОЧНО на лічильнику Valve** після ребра SPEC-0048, 42 ВИЩЕ за нього,
+      нижче лише 6. Плюс: **100% спірної вартості закінчилось нічиєю** —
+      суддя жодного разу не обрав між двома кандидатами, бо покращення це
+      `min(значення, залишок)` і двоє з достатнім залишком завжди рівні.
+      Нічого не зашиплено; знання лишилось (REPLAY-INVENTORY Part 3).
+      **Гілка ① цим виміром не зачеплена** — вона ніколи не залежала від
+      виключення.
+      _Оригінальний запис нижче — він і є те, як питання ставилось._
       **Рішення фаундера на сидінні 2026-08-12: першою міряється гілка ②** —
       її суддя (`m_flHeroDamage`) вже забанкований і самоперевіряється, тоді
       як ① спершу потребує власного перепису (чи фід Valve узагалі називає
@@ -222,6 +251,13 @@ it was decided and became a lower bound rather than a deletion.]_
 _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
+
+- [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0055: гілка ②
+      виміряна і мертва, знання лишилось.** Один блок, чекає на батч.
+      Найцінніше питання — Q2 («знайди діру у власному звіті проби»: нічиї це
+      1.4% від однієї бази і 100% від іншої, обидва числа правдиві), бо це
+      той самий режим, який на трьох останніх сидіннях давав реальні дефекти.
+      Q4 перевіряє його ж рішення про суддю, ухвалене ДО прогону.
 
 - [x] **[DECIDED IN-CHAT 2026-08-12 — «закривай форму „композиція → покупка“,
       активи лишай»] Композиційний тригер не відбирає нікого.**
