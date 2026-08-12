@@ -1357,7 +1357,9 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       with accessible-query tests.
       **UNBLOCKED AND SEEDED 2026-08-12** — consent granted in-session;
       project **«DotaCoach — Screens»** created
-      (`claude.ai/design/p/f2184b7c-1931-403d-afed-59bae34d25ca`) and seeded
+      (final id, same day: `claude.ai/design/p/2bda625e-ea42-49a7-9413-1010b4111926`
+      — recreated BOUND to the design system below, since binding happens
+      only at creation; the first, unbound instance is deleted) and seeded
       with 8 files, every number from a frozen artefact: two real report
       dumps (`dumpCase` 8879735392 + 8865035960), 3 freeze-frames built from
       the SPEC-0021 fixture, `regionPolygons()` as drawable JSON, the tone
@@ -1369,16 +1371,22 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       `list_comments({queued_for_claude: true})`, acts, and acks AFTER the
       work exists. If the loop does not close, the pipeline is not real and
       the probe has done its job by saying so.
-      **Same day, on the founder's «давай»: a minimal design system exists**
-      — project «DotaCoach Design System»
-      (`claude.ai/design/p/2a7ee568-38aa-45c4-b9ef-98d018e58de3`), two pages
-      distilled from `packages/ui` (foundations: surfaces/text/tones/type/
-      shape; components: Chip/Card/Button/SectionHeading with real match
-      data). Deliberately brandless — the name is deferred (ADR-0018) and
-      brand follows name; token = the Tailwind class NAME, hexes are
-      reference only, the code stays the source of truth. Marking it as the
-      account's design system is a claude.ai/design settings action only
-      the founder can do.
+      **Same day, on the founder's «давай»: a REAL design system exists** —
+      «DotaCoach Design System»
+      (`claude.ai/design/p/1dddff03-01c8-4698-9ef1-4c261f43555c`,
+      `PROJECT_TYPE_DESIGN_SYSTEM`), holding the founder-reworked
+      `00 Foundations.dc.html` / `01 Components.dc.html` distilled from
+      `packages/ui` (surfaces/text/tones/type/shape; Chip/Card/Button/
+      SectionHeading with real match data). Deliberately brandless — the
+      name is deferred (ADR-0018) and brand follows name; token = the
+      Tailwind class NAME, hexes are reference only, the code stays the
+      source of truth. Two facts the road there measured: a project's TYPE
+      is set at creation and nothing converts it (the founder used the
+      app's «New design system» flow), and binding a system to a project
+      also happens only at creation — which is why «Screens» was recreated
+      bound. The founder himself reworked the raw seed pages into `.dc.html`
+      components — the pipeline's first real vibecoding happened the same
+      day the track unblocked.
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
