@@ -1369,6 +1369,16 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       `list_comments({queued_for_claude: true})`, acts, and acks AFTER the
       work exists. If the loop does not close, the pipeline is not real and
       the probe has done its job by saying so.
+      **Same day, on the founder's «давай»: a minimal design system exists**
+      — project «DotaCoach Design System»
+      (`claude.ai/design/p/2a7ee568-38aa-45c4-b9ef-98d018e58de3`), two pages
+      distilled from `packages/ui` (foundations: surfaces/text/tones/type/
+      shape; components: Chip/Card/Button/SectionHeading with real match
+      data). Deliberately brandless — the name is deferred (ADR-0018) and
+      brand follows name; token = the Tailwind class NAME, hexes are
+      reference only, the code stays the source of truth. Marking it as the
+      account's design system is a claude.ai/design settings action only
+      the founder can do.
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
