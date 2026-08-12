@@ -51,6 +51,7 @@
     "probe:killer-join": "tsx src/scripts/killerJoinProbe.ts",
     "probe:ownership-join": "tsx src/scripts/ownershipJoinProbe.ts",
     "probe:census-exclusion": "tsx src/scripts/censusExclusionProbe.ts",
+    "probe:referee-disagreement": "tsx src/scripts/refereeDisagreementProbe.ts",
     "probe:lane-equilibrium": "tsx src/scripts/laneEquilibriumProbe.ts",
     "probe:enemy-absence": "tsx src/scripts/enemyAbsenceProbe.ts",
     "probe:item-decisions": "tsx src/scripts/itemDecisionProbe.ts",

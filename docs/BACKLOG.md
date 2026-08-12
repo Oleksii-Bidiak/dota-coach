@@ -101,6 +101,28 @@ migration-bearing item per wave (none of the eleven carries a migration).
       referee is the last sample rather than the final tick — which would make
       the referee low rather than our sum high; or the kill edge over-credits
       a dominated creep whose damage Valve files elsewhere.
+      **MEASURED 2026-08-13, `pnpm probe:referee-disagreement`, 0 vendor calls,
+      no `.dem` needed — and the answer is BOTH, roughly half each.** The
+      arbitrator was validated per match before it arbitrated: on the 112 rows
+      where our sum and the replay counter already agree, STRATZ reproduces
+      109, and **all three misses are one match** (8916184798), so it has full
+      standing on **15 of 16**. Of the 42 decided disputed rows: **22 say the
+      census sampled low** (our sum is right, the replay counter is the one
+      that under-read) and **20 say the shipped sum is TOO HIGH** — a defect
+      claim against the damage view, not against the referee. Five rows carry
+      three different numbers and are their own question.
+      **So this line now splits in two.** The «census sampling» half is
+      explained and closed. The other half is new work: **on 20 hero rows our
+      `total` exceeds Valve's own number, and both outside sources agree
+      against us.** The heroes are a pattern worth reading before anything is
+      built — Phantom Lancer, Arc Warden, Undying, Venomancer, Grimstroke —
+      i.e. illusions and summons, which is exactly what the SPEC-0048 kill edge
+      credits. Named candidate, untested: Valve does not credit an ILLUSION's
+      damage to its owner the way it credits a summon's, and our edge does not
+      tell them apart. Spectre's original −119 also got a second confirmation
+      here (ours 15,772, replay 15,891, vendor 15,891 — both against us).
+      Deciding it needs a per-ENTRY look, not a third total.
+      _Route taken, kept because the ordering was the point:_
       **How to separate them, cheapest first — and the first way has NO
       deadline** (corrected 2026-08-13, the original text put the urgency in
       the wrong place): the cached STRATZ `heroDamage` is a THIRD number,
@@ -111,7 +133,7 @@ migration-bearing item per wave (none of the eleven carries a migration).
       — then read the 42 disputed rows. Only if that is inconclusive is a
       replay needed, and only THEN does the deadline apply: an un-sampled read
       of `m_flHeroDamage` (`censusSampleEvery` in `services/replay-parser/
-    internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
+  internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
       the two matches holding 5 and 7 of the 42. The `.dem` files are already
       local, so Valve's <57-day window governs re-DOWNLOADING them, not their
       existence — what must not happen is deleting them while this is open.
