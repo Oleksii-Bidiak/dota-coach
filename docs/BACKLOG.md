@@ -1323,6 +1323,22 @@ parallel via Claude Design (the MCP bridge to Design exists in sessions —
 projects, files, previews, comments), where he intends to prototype feature
 ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
 
+- [ ] **[T1, gates the friends-checkpoint — founder decision 2026-08-12]
+      Room v0 — the shared match room, specced BEFORE first external
+      contact.** He chose v0-first over the cheaper «individual reports +
+      Discord» checkpoint, price named and accepted: the checkpoint now
+      waits on a big spec. The story and its invariants live in
+      `docs/PRODUCT.md` (T1/T2): the room is keyed by MATCH, not party;
+      membership = players of that match who linked and opted in; personal
+      layers opt-in only. Today the whole report path is structurally
+      single-viewer, so this is a real spec, not a view toggle. Strong-model
+      authoring; monetization (T3) deliberately excluded.
+- [ ] **[filler, післябета — PRODUCT.md B2] The in-client tutorial gap
+      analysis.** Founder, 2026-08-12: Valve's training section is a
+      2012-13 artifact, superficial, barely changed — audit what it covers
+      and what it never teaches; the gap list is the beginner-content
+      starting point.
+
 - [ ] **[design track] Claude Design pipeline probe** — seed one Design
       project with golden-case report data as mocks (no invented numbers
       even in mockups), `packages/ui` tone semantics and the `regions.ts`

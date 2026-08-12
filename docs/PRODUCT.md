@@ -1,0 +1,146 @@
+# Product — personas, user stories, success criteria
+
+> Created 2026-08-12 at a founder sitting (the interview protocol is the
+> conversation itself; decisions recorded here). **Stories change only by the
+> founder's word; a horizon moves only with a named trigger** — the same
+> discipline ROADMAP gates use. This file is the reference frame for design
+> work and for prioritizing analysis; it does not replace specs. **A story
+> becomes work only through a spec** — a story here is a claim about what a
+> user wants, never a permission to build.
+
+Horizons used below: **зараз** (current work already serves it, or it gates
+work already queued), **бета** (needs specced work before or during the
+closed beta), **післябета**.
+
+## 1. Vision — the founder's words
+
+> «Мрію про продукт для комплексної аналітики, а не черговий сервіс із
+> статистикою. Оверлеї — це взагалі табу. Мрію, що після нашого сервісу люди
+> будуть обігрувати чітерів.» (2026-08-11)
+
+Three standing constraints frame every story:
+
+- **Fair play** (`.claude/rules/fair-play.md`): post-match only, no live
+  edge, ever. The one exception is our own custom-game lobby (M3).
+- **Decisions over stats** (`.claude/rules/analysis-quality.md`): a stat
+  Dotabuff already shows is not a product. Every insight carries its
+  mechanism or stays silent («урок або мовчання»).
+- **Advice never exceeds its data tier** (the insight ladder, same file).
+
+## 2. Personas
+
+### P1 — the wedge: frustrated ranked improver (Archon–Divine)
+
+The founder is this persona, and his own game is the canonical
+moment-of-need (2026-08-12, verbatim):
+
+> «Чому ми програли, якщо на лінії я домінував? В одній з останніх ігор я
+> пречудово відстояв лінію на Anti-Mage — взяв максимум, багато добивань і
+> денаїв, разом із сапортом вбивали, і я вийшов до 14 хвилини без смертей із
+> PT + Battle Fury — але ми все одно програли за ~30 хвилин. Що я зробив не
+> так, що зробили не так мої тіммейти, і що можна було зробити для перемоги?
+> Dotabuff не відповість на ці питання.»
+
+Traits that matter for design: says he cannot «read» the game himself;
+self-assessment leans external-blame (recorded hypothesis, 2026-07-27); the
+gap he pays for is the **laning → midgame transition** — exactly where the
+tier-3 mechanisms live (dead-map, rotations, space creation, net-worth
+swing). Answering «що могло виграти гру» is tier-4 counterfactual territory:
+allowed only on tier-3 data plus an explicit rule or higher-bracket
+comparison, else the decision-quiz format (freeze-frames).
+
+### P2 — the party (2–5 friends, changing composition)
+
+The wedge user's AM game was a 5-stack — the party is not a separate market,
+it is the same players together. Design decision (founder, 2026-08-12): the
+shared unit is **the match, not the party** — a «room» per match, membership
+= players of that match who linked accounts and opted in. Changing party
+composition (2, 3, 5, different friends) is a property of the match and the
+room inherits it for free. Privacy is an invariant, not an option: the
+personal report belongs to its player; the room shows team layers (draft,
+fights, objectives) and personal layers only opt-in — the session-scoped
+damage view and GDPR self-erasure are the existing patterns.
+
+### P3 — the beginner (three sub-scenarios, all real)
+
+1. **New to Dota** — still confusing heroes and items; needs game knowledge
+   (`#/learn` exists as a seed).
+2. **New to ranked** — knows the game, just started climbing; their first
+   screen is literally SPEC-0054's report without comparisons («no rank on
+   record» honestly stated).
+3. **The returner** — played years ago; heroes reworked, items new; needs
+   «що змінилось і як тепер грають». The mechanics snapshot + churn index is
+   the natural data spine.
+
+Founder note (2026-08-12): Valve's in-client tutorial is a 2012-13 artifact,
+barely changed, superficial — auditing what it covers and what it never
+teaches is our beginner-content gap analysis (backlog line, післябета).
+
+## 3. Stories
+
+Voice of the user, Ukrainian, verbatim where the founder said it. «Exists
+today» names shipped surfaces; «missing» names the gap, with its home.
+
+### P1 — wedge
+
+| id  | story                                                                                                                                     | horizon                            | exists today                                                                                              | missing                                                                                                                                 |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| W1  | «Я виграв лінію і без смертей — а гру ми програли за 30 хвилин. Що я зробив не так ПІСЛЯ лінії, і що могло виграти гру?»                  | зараз                              | dead-map, rotation deaths, space creation, gifted space, net-worth swing — on tier-3-covered matches      | coverage (reach is a cluster property, ADR-0019 gate 1); transition-specific teaching sources — the shortlist work of this sitting      |
+| W2  | «Покажи, ХТО саме наніс урон і ЯК: Рубік — скільки сам, фіз/магія/чиста, і по окремості від кожного джерела, включно з викраденим вардом» | бета                               | damage view agrees with the client (8/10), per-source `bySource` exists                                   | hero-rollup drill-down UI; the damage-type enum is banked but undecoded — needs its probe first (never guessed)                         |
+| W3  | «Я роками не наважувався пікнути Чена/Енчу/Бруду — мікроконтроль. Проведіть мене від діагнозу до тренування»                              | бета (діагноз) / післябета (дрили) | `ownedUnits` census banked; branch-② probe chosen 2026-08-12 with Chen as the test hero                   | the diagnosis detectors (unit idle/usage off parser streams); drills need the M3 custom-game lab (fair-play-sanctioned training ground) |
+| W4  | «Навчіть мене патернів — фарм-патерни спершу, а як абсолют: створювати власні патерни під ситуацію»                                       | післябета (north star)             | positions + creepDeaths bank the raw material; freeze-frames are the honest low-certainty teaching format | pattern-teaching sources; the pedagogy itself — this is the продукт-мрія, not a sprint item                                             |
+| W5  | «Дайте мені один фокус на наступні ігри і покажіть виміряно, що звичка зникає»                                                            | зараз                              | focus + progress tracking (SPEC-0006), follow-through measured against the stored focus                   | more mechanism-carrying detectors so the focus is oftener a mechanism, not an observation                                               |
+
+### P2 — party
+
+| id  | story                                                                                                                         | horizon              | exists today                                                                         | missing                                                                                                                              |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| T1  | «Ми вп'ятьох відкриваємо КІМНАТУ нашого матчу: один комплексний розбір від драфту до окремих рішень — командний шар спільний» | зараз                | nothing — the whole report path is structurally single-viewer (`account:${account}`) | **Room v0 spec — gates the friends-checkpoint** (founder decision 2026-08-12: v0 before first external contact, price accepted)      |
+| T2  | «Мій особистий розбір бачу тільки я, поки сам не відкрию його паті»                                                           | зараз (інваріант T1) | the privacy patterns (session-scoped view, self-erasure)                             | the opt-in layer model inside the room spec                                                                                          |
+| T3  | «Сімейна підписка на паті» (YouTube-family analogy)                                                                           | післябета            | —                                                                                    | monetization design — deliberately AFTER the checkpoint measures demand; party-size variance is a billing problem, not a product one |
+
+### P3 — beginner
+
+| id  | story                                                                      | horizon   | exists today                                             | missing                                                                 |
+| --- | -------------------------------------------------------------------------- | --------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| B1  | «Я щойно почав ранкед — дайте чесний звіт без порівнянь, які мене брешуть» | зараз     | SPEC-0054 approved (report without comparisons)          | the design pass (an honest thin report must not look like a broken one) |
+| B2  | «Я новий у Dota — навчіть тому, чого клієнт не вчить»                      | післябета | `#/learn` curriculum seed                                | the in-client tutorial gap analysis, then content                       |
+| B3  | «Я повернувся після років — що змінилось і як тепер грають?»               | післябета | mechanics snapshot + churn index (patch drift machinery) | a «what changed» surface over it                                        |
+
+### Cross-cutting
+
+| id  | story                                                                     | horizon   | exists today                                                                                                          | missing                                            |
+| --- | ------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| X1  | «В доту грають від Китаю до Америк — додавання мови не має бути проєктом» | післябета | refs-not-text architecture: a new locale = a new catalog, zero report migrations (measured at the 2026-08-12 sitting) | the catalogs themselves + locale number formatting |
+
+## 4. Success criteria (founder, 2026-08-12)
+
+The core is **(б) + (в) together**: «розумію гру» — at minute 15 the player
+knows what to do next, not just farms by habit — **and the habit measurably
+disappears** across the next games (progress tracking against the stored
+focus). **(г)** is the team supplement: the player can explain to the party
+what THEY did wrong as a team. **(а) MMR/winrate is the lagging indicator**
+that follows if the first three hold — and doubles as the demo metric for
+showing the product works. Caveat that keeps (а) honest: no per-match MMR
+exists in public APIs; windows are winrate/medal-based, ≥15 games, sample
+sizes always shown (`.claude/rules/analysis-quality.md`).
+
+## 5. Anti-stories — what this product will never do
+
+- Live overlays, live suggestions, any in-match edge — fair-play Red,
+  permanently (including live vision/fog answers in any form).
+- «Фарми краще / варди став частіше» without a number, window and trigger —
+  the banned-generic-phrases gate is code, not advice.
+- Fabricated or imputed numbers, including in mockups (the Design pipeline
+  rule) and in split-damage guesses the UI could have made.
+- Per-match MMR promises or neighbor-bracket proxies for uncalibrated
+  players (SPEC-0054 pins the prohibition).
+
+## 6. Maintenance
+
+- Stories are added or changed only by the founder's word at a sitting;
+  the protocol lives in the conversation and lands here in the same commit.
+- A horizon moves only with a named trigger (a measurement, a shipped spec,
+  a founder decision with a date) — never by drift.
+- When a story becomes work, the spec links back to its story id, and the
+  «missing» cell updates to point at the spec.
