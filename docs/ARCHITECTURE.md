@@ -140,7 +140,8 @@ product: an uncovered match simply keeps its tier-1/2 report.
 The **parser lane** (SPEC-0037 → ADR-0019) is its sibling and, by decision,
 its successor: weekly `replay:acquire` banks nine derived streams, from which
 the report path today reads the lane-creep duel (SPEC-0039/0040), the
-non-hero-killer detector (SPEC-0041) and the damage view (SPEC-0046/0048).
+non-hero-killer detector (SPEC-0041) and the damage view (SPEC-0046, crediting
+by SPEC-0058 — the ownership join of SPEC-0048 is retired to the probe).
 After SPEC-0051 dropped IMP, STRATZ's per-match role is history plus
 Immortal-ladder discovery (ADR-0019 gate 4, retained deliberately); each
 further retirement waits on its measured gate, and reach is measured by

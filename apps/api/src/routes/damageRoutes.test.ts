@@ -189,8 +189,10 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
     // exactly this path and every unit test stayed green.
     //
     // Note what is NOT in this row: no `creepDeaths`, no (name → owner) pair,
-    // no second stream at all. Since SPEC-0058 the ward's own entry names its
-    // owner in `damageSource`, so the credit needs nothing else on disk.
+    // no second stream at all. Since SPEC-0058 the unit's own entry names its
+    // owner in `damageSource`, so the credit needs nothing else on disk — and
+    // `damageSource` is spelled out here rather than inherited from the fixture
+    // default, because it is the whole point of the test.
     const { app, ready } = makeApp({
       cachedMatch: true,
       derived: {
@@ -198,8 +200,11 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
         damage: [
           damageEvent({ value: 120 }),
           damageEvent({
-            attackerUnit: "npc_dota_shadow_shaman_ward_1",
+            // A neutral this hero dominated (Helm of the Overlord): it swings
+            // under its OWN name while Valve books the damage to its owner.
+            attackerUnit: "npc_dota_neutral_alpha_wolf",
             attackerHeroId: undefined,
+            damageSource: "npc_dota_hero_juggernaut",
             value: 77,
           }),
         ],

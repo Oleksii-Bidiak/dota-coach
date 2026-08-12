@@ -211,7 +211,7 @@ try {
   const pairs = new Map<string, Pair>();
   for (const event of damage) {
     if (event.attackerHeroId !== undefined) continue;
-    const key = `${event.attackerUnit} ${event.damageSource}`;
+    const key = `${event.attackerUnit}\u0000${event.damageSource}`;
     const row = pairs.get(key) ?? {
       unit: event.attackerUnit,
       source: event.damageSource,

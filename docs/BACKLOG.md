@@ -84,43 +84,6 @@ The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eleven, only SPEC-0053 touches them) and one
 migration-bearing item per wave (none of the eleven carries a migration).
 
-- [ ] **⭐ `damageSource` IS Valve's own attribution, it is on EVERY damage
-      entry, and we have banked it since SPEC-0045 without ever reading it
-      (found 2026-08-13, founder's question: «якось шкода рахується, інакше це
-      б ламало саму гру — знайди, як»).** He was right and the answer was in
-      our own store. `pnpm probe:damage-source`, 0 vendor calls:
-      **`npc_dota_shadow_shaman_ward_1` carries
-      `damageSource = npc_dota_hero_shadow_shaman`**, and the two ward rows sum
-      to **2,797 — the exact number SPEC-0048 built its whole join to reach**.
-      No census, no kill edge, no naming rule: the combat log states the owner
-      per entry, which is presumably how `m_flHeroDamage` accumulates at all.
-      **It also explains the over-credit exactly, to the unit.** On 8916184844
-      Valve credits an illusion's damage to the hero who OWNS it, while we
-      credit the hero it COPIES — Dark Seer's Wall of Replica and Grimstroke's
-      portrait: Axe-illusion damage sourced `grimstroke` 4,912 + `dark_seer`
-      2,485 = **7,397**, which is Axe's overshoot to the unit; Phantom Lancer
-      3,213 + 2,164 = **5,377**, his overshoot to the unit; and the same rows
-      are what Dark Seer (**5,481**) and Grimstroke (**8,470**) were MISSING.
-      Four rows, four exact reconciliations.
-      **Measured corpus-wide over the 16 replays with a banked referee:
-      crediting by `damageSource` takes hero rows landing exactly on Valve's
-      counter from 112/160 to 123/160, and NO match gets worse** — against a
-      referee we already know under-reads on ~22 rows (the census samples), so
-      that is a floor, not a ceiling.
-      **What this makes of the ownership work, stated plainly:** the SPEC-0048
-      kill edge is a proxy for this field, SPEC-0055's branch ② was solving a
-      problem that does not exist, and the fair reading is that the field was
-      banked, named in `contract.json`, and never asked a question — the exact
-      failure `VENDOR-INVENTORY.md` was created to catch, this time in our own
-      parser's output rather than a vendor's.
-      **Needs a spec before any of it ships** — it changes `total`,
-      `fromOwnedUnits` and the meaning of `unattributed` on a page whose whole
-      purpose is agreeing with the client, and it should say what happens to
-      `ownedUnitOwners` (kept as a second reader, or retired). Not a session's
-      call. → **SPEC-0058 (APPROVED 2026-08-13)** — resolves all seven forks;
-      both ⚠ answered the same day per the recommendations (breakdown kept as
-      `attackerUnit ≠ damageSource`; `takenFromHeroes` mirrors the source
-      rule). Ready to implement.
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
@@ -138,10 +101,17 @@ migration-bearing item per wave (none of the eleven carries a migration).
       referee is the last sample rather than the final tick — which would make
       the referee low rather than our sum high; or the kill edge over-credits
       a dominated creep whose damage Valve files elsewhere.
-      **CAUSE FOUND the same day — see the `damageSource` line above.** The 20
+      **CAUSE FOUND the same day and SHIPPED as SPEC-0058 (2026-08-13).** The 20
       «we over-credit» rows are illusions of a hero, owned by an ENEMY, that we
       credit to the hero they copy; Valve credits the owner, and says so on
-      every entry in a field we bank. The other half stays as measured below.
+      every entry in a field we bank. Crediting by `damageSource` closed 11 of
+      them: exact rows went 112 → 123 of 160, and a re-run of
+      `pnpm probe:referee-disagreement` puts the «we over-credit» half at
+      **9 rows, down from 20** (census-sampled-low 23, neither 2; the
+      arbitrator's standing moved to 14 of 16 because the undisputed set it is
+      validated on changed). **The 9 are what is left of this line** — a
+      smaller, still-real defect claim, and no longer explainable by illusions.
+      The other half stays as measured below.
       **MEASURED 2026-08-13, `pnpm probe:referee-disagreement`, 0 vendor calls,
       no `.dem` needed — and the answer is BOTH, roughly half each.** The
       arbitrator was validated per match before it arbitrated: on the 112 rows
@@ -163,6 +133,11 @@ migration-bearing item per wave (none of the eleven carries a migration).
       tell them apart. Spectre's original −119 also got a second confirmation
       here (ours 15,772, replay 15,891, vendor 15,891 — both against us).
       Deciding it needs a per-ENTRY look, not a third total.
+      _[2026-08-13, SPEC-0058: the named candidate was RIGHT and is now shipped,
+      which is why the paragraph above is kept rather than rewritten — it is
+      what a correct untested guess looks like. 20 → 9 rows. Spectre is
+      untouched by it (she owns no units) and remains the oldest open row on
+      this line.]_
       _Route taken, kept because the ordering was the point:_
       **How to separate them, cheapest first — and the first way has NO
       deadline** (corrected 2026-08-13, the original text put the urgency in
@@ -326,6 +301,15 @@ it was decided and became a lower bound rather than a deletion.]_
 _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
+
+- [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0058: урон тепер
+      рахується за `damageSource`, і сторінка змінилась.** Один блок, чекає на
+      батч. Це ПЕРШИЙ блок, де зміна видима гравцеві в цифрах: Q1 про гру
+      (чому ілюзія Акса від Дарк Сіра — це урон Дарк Сіра), Q3 — «знайди діру»
+      у моїй же заяві «123 з 160, і жоден матч не став гіршим» (суддя семплить
+      раз на 500 апдейтів, і на 23 рядках правий НАШ підрахунок, а не він).
+      Q4 виносить на нього рішення, яке я прийняв за нього — дзеркало
+      `takenFromHeroes`, для якого зовнішнього судді не існує.
 
 - [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0055: гілка ②
       виміряна і мертва, знання лишилось.** Один блок, чекає на батч.
@@ -1690,6 +1674,31 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[⭐ 2026-08-13] `damageSource` IS Valve's attribution, and the damage
+      view now credits by it** — SPEC-0058, `f83ef90` (the name map, extracted
+      and measured before anything was rewritten) → this commit. **112/160 →
+      123/160** hero rows landing EXACTLY on Valve's own `m_flHeroDamage`, and
+      no match worse; the per-match vector matched the spec's pin exactly, both
+      before and after the rewrite. Verified by hand on 8916184791 — Shadow
+      Shaman 6,640 = 3,843 own hand + 2,797 through his wards, buildings
+      13,501, Spectre's named −119 untouched at 15,772 — and on 8916184844,
+      where all four illusion-flip heroes land on the referee to the unit (Axe
+      70,381, Phantom Lancer 31,429, Dark Seer 43,250, Grimstroke 39,174),
+      because a replica now pays its OWNER instead of the hero it copies.
+      `takenFromHeroes` mirrors the dealt side again, so Σ dealt = Σ taken per
+      match — confirmed on real data, 114,716 and 403,136 both sides.
+      `pnpm report:candidates` delta **ZERO** as predicted — coaching-rate
+      **393/1621 (24.2%)**, mechanism **223/1621 (13.8%)** corpus and
+      **93/183 (50.8%)** covered, all three identical to SPEC-0054's measured
+      triple — because a dashboard may not move the floor. (Quote that triple,
+      not `.claude/rules/analysis-quality.md`'s «current floor 389/1621
+      (24.0%)», which is stale by one spec — the rule file's own «re-run the
+      tool before quoting a delta» is what caught it here.)
+      `ownedUnitOwners` left the production path and became
+      the probe's referee, which is the only thing it can still do that the
+      field cannot. 0 vendor calls throughout, no parser change, no re-parse,
+      no migration. **Knock-on:** the Spectre line's «we over-credit» half fell
+      from 20 rows to 9, measured rather than assumed.
 - [x] **[Opus queue row 6] Reach is binary, and its unit is the CLUSTER — not
       the region we had been calling it** — SPEC-0052, `b858417` (the
       instrument, and the pre-wave table) → this commit (the wave, both §C

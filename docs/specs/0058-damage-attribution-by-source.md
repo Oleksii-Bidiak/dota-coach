@@ -1,8 +1,10 @@
 # Spec: damage attribution by the banked `damageSource`
 
-- **Status:** approved (founder, 2026-08-13 — both ⚠ answered per the
-  recommendations; the record is in the last section, no open decisions
-  remain)
+- **Status:** **implemented (2026-08-13)** — §A–§E as written, both pinned
+  vectors reproduced exactly (shipped 123/160, retired kill edge 112/160). Two
+  departures from the spec TEXT, neither a behaviour change, both recorded
+  inline below as `_[implemented as: …]_`; one factual slip in an acceptance
+  criterion corrected in place. Walkthrough queued in `docs/BACKLOG.md`.
 - **Owner:** founder
 - **Related:** SPEC-0045 (banked the field), SPEC-0046 (the damage view),
   SPEC-0047 (display names), SPEC-0048 (the kill-edge join this supersedes),
@@ -96,6 +98,17 @@ written by hand.**
    a rule the probe did not measure, and could move the pinned per-match
    vector in either direction. If a future measurement wants the wider map,
    that is a new probe first.
+
+   _[implemented as: it was NOT the exact rule — the probe's local block did
+   not delete contested names, this function does, and «the same rule» was an
+   assumption rather than a reading. So the deletion was measured BEFORE the
+   summariser was touched (commit `f83ef90`): the export was added, the probe's
+   block swapped for it, and `--all` re-run with the old crediting still in
+   place. Both columns came back unmoved — 112 and 123, per-match identical —
+   so the deletion is a no-op on real data, as expected: hero names are 1:1
+   with ids, and an illusion entry carries a CONSISTENT pair. That last point
+   is now a named unit test rather than a line of reasoning. Had it moved, the
+   spec's STOP-and-ask would have fired with nothing yet rewritten.]_
 
    No hand-written `npc_dota_hero_*` table, and no inversion of
    `HERO_CDN_NAMES` (ADR-0015 / SPEC-0035: two naming systems coincide only
@@ -292,6 +305,12 @@ hero`). This must reproduce today's shipped vector — Σ **112/160** — and
   role.
 - The probe's standalone name-map block is replaced by the exported
   `heroNamesFromStream`, so the probe and the shipped path cannot drift.
+  _[implemented as: replaced by the shipped `summariseMatchDamage` itself. Once
+  «exact shipped» reads the shipped totals, the name map is reached THROUGH the
+  shipped path rather than beside it, which is strictly stronger against drift
+  — there is no second call site left to drift. `heroNamesFromStream` stays
+  exported and unit-tested in core; the probe no longer imports it, and its
+  import was removed rather than left unused.]_
 - The single-match explainer mode is unchanged.
 
 `pnpm probe:referee-disagreement` — mechanical update only (§C); its
@@ -302,16 +321,26 @@ disputed-rows analysis now describes the source-credited totals.
 Referee values quoted below are frozen in SPEC-0055's probe report and do not
 depend on the gitignored cache.
 
-- [ ] 8916184791: Shadow Shaman `total` = **6,640** EXACTLY, as
+- [x] 8916184791: Shadow Shaman `total` = **6,640** EXACTLY, as
       `dealtToHeroes` 3,843 + `fromOwnedUnits` 2,797 — the SPEC-0055 §A2
       regression floor holds with the ownership edge removed from the path.
-- [ ] 8916184844: totals land on the frozen referee EXACTLY for the four
+      _[verified by hand, `pnpm damage:summary -- --match 8916184791`.]_
+- [x] 8916184844: totals land on the frozen referee EXACTLY for the four
       illusion-flip heroes — Axe (2) **70,381**, Phantom Lancer (12)
       **31,429**, Dark Seer (55) **43,250**, Grimstroke (101) **53,997**.
-- [ ] 8916184791: Shadow Shaman `dealtToBuildings` = **13,501** (no
+      _[implemented as: all four land exactly, and the criterion carried a slip
+      worth correcting rather than quietly passing — **hero 101 is Skywrath
+      Mage, not Grimstroke**. Grimstroke is **121**, and he reads **39,174**
+      against Valve's 39,174. Skywrath Mage (101) reads 53,997 against 53,997.
+      So both the id/number pair as written AND the named hero are exact; only
+      the label pairing them was wrong. Checked against
+      `data/referee-hero-damage.json` row by row: 8 of 10 exact on this match,
+      the two misses being Dazzle (50) and Oracle (111), neither an
+      illusion-flip hero.]_
+- [x] 8916184791: Shadow Shaman `dealtToBuildings` = **13,501** (no
       regression vs the shipped edge); Spectre `total` stays **15,772** (the
-      named residual moves for nobody).
-- [ ] Post-change `pnpm probe:damage-source -- --all`: «exact shipped» per
+      named residual moves for nobody). _[both verified by hand.]_
+- [x] Post-change `pnpm probe:damage-source -- --all`: «exact shipped» per
       match equals the pinned vector — 8916184791:8, 8916184844:8,
       8916184904:9, 8916185036:8, 8916185054:9, 8916185088:5, 8916185131:5,
       8916185416:7, 8916185426:9, 8916185554:9, 8916184747:5, 8916184798:9,
@@ -319,7 +348,11 @@ depend on the gitignored cache.
       **123/160** — and «exact by kill edge» equals today's shipped vector
       (Σ = 112/160). Any match below its pinned value is a regression; any
       OTHER deviation is a STOP-and-ask, not a tolerated drift.
-- [ ] Unit fixtures (`packages/core/src/analysis/damageSummary.test.ts`):
+      _[met exactly, match for match, both columns. Measured twice: once
+      before the summariser was rewritten (§A.1 note) and once after, with
+      identical results — which is what makes the second run evidence about the
+      REWRITE rather than about the field.]_
+- [x] Unit fixtures (`packages/core/src/analysis/damageSummary.test.ts`):
       a ward entry credits its owner with NO ownership edge in sight; an
       enemy-owned replica (attacker carries the copied hero's id and name,
       `damageSource` names the owner) credits the OWNER and leaves the
@@ -330,18 +363,42 @@ depend on the gitignored cache.
       lands in the owner's `dealtToBuildings`; `bySource` gains nothing from
       a `attackerUnit ≠ damageSource` entry; Σ `total` =
       Σ `takenFromHeroes` on a mixed fixture (the ⚠ 2 mirror).
-- [ ] `ownedUnits.test.ts` passes unchanged. Route tests: the
+      _[all shipped, plus four for `heroNamesFromStream` itself. The mutation
+      check was RUN, not merely written: reverting the key turns the named
+      replica test red, along with three others. Two notes. The replica fixture
+      is built on the real 8916184844 numbers, so it reproduces the
+      reconciliation rather than illustrating it — Axe 70,381, Dark Seer
+      40,765 own hand + 2,485 replica = 43,250, both Valve's own. And §D.5's
+      unresolvable-source case earned its OWN fixture because it caught a wrong
+      test of mine: my first replica fixture gave Dark Seer no own-hand entry,
+      so his name never entered the map and the credit correctly went nowhere.
+      The code was right and the test was wrong — on exactly the edge this spec
+      had already pinned.]_
+- [x] `ownedUnits.test.ts` passes unchanged. Route tests: the
       credits-a-summon case asserts credit WITHOUT any `creepDeaths` edge
       banked; the mirror case uses a creep/tower entry and asserts it lands
       in `unattributed` under its source name. Web tests: only the changed
       strings' assertions move; the «Від його юнітів» single-row assertion
-      survives as-is.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green;
+      survives as-is. _[all as written. The route test's numbers survived the
+      `creepDeaths` block's deletion untouched — 120 + 77 = 197 — because the
+      ward event already inherited the fixture's default `damageSource`.
+      **Review caught that as a readability defect and it was fixed**: the
+      fixture said `npc_dota_shadow_shaman_ward_1` while silently crediting
+      Juggernaut off an unlabelled default, so the test discriminated correctly
+      but READ as nonsense. It now uses a dominated neutral with `damageSource`
+      spelled out, which is the edge the test exists to show.]_
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green;
       `pnpm report:candidates` re-run and its delta stated in the Done entry
       — expected **ZERO** (this summariser is a dashboard by its own module
       doc; nothing here is an insight and no number here may move the
-      coaching-rate).
-- [ ] Same commit updates: SPEC-0046 §A gets its third inline narrowing note
+      coaching-rate). _[1,616 tests green across 6 packages. Delta **ZERO** on
+      all three printed numbers — coaching-rate 393/1621 (24.2%), mechanism
+      223/1621 (13.8%) corpus and 93/183 (50.8%) covered — identical to
+      SPEC-0054's measured triple. Read the baseline carefully:
+      `.claude/rules/analysis-quality.md` still calls 389/1621 (24.0%) the
+      «current floor», which is stale by one spec, so the delta is against
+      SPEC-0054's numbers and not the rule file's.]_
+- [x] Same commit updates: SPEC-0046 §A gets its third inline narrowing note
       (`unattributed` predicate → «resolves to no `damageSource` hero»);
       SPEC-0048 gets an inline superseded-by-SPEC-0058 amendment; the
       REPLAY-INVENTORY Part 1 section gains a «shipped by SPEC-0058» line;
@@ -349,6 +406,39 @@ depend on the gitignored cache.
       replaces the 8-of-10 reading); the BACKLOG ⭐ line moves to Done with
       the commit hash; `docs/EVENT-SOURCES.md` marks `damageSource` as read
       if it lists it as unread.
+      _[all done. Four notes on the last three. The ADR addendum states the
+      referee explicitly, because the file's other addendum measures 119→131
+      against STRATZ `heroDamage` and the two must not be added. EVENT-SOURCES
+      lists STREAMS, not fields, so «marks `damageSource` as read» had no
+      literal target; what was false there was the `ownedUnits` row's closing
+      «the join stays on `creepDeaths.attackerUnit` + `heroDeaths`», which §C
+      retires — that was corrected, the damage row now records the view and
+      this spec as its readers, and `targetSource` is named as still unread.
+      Moving the ⭐ line to Done would have broken the Spectre −119 item, which
+      referenced it by POSITION («see the `damageSource` line above»); that
+      reference was repointed to this spec. And SPEC-0046's Non-goals sentence
+      «Three claims in §A were narrowed or refuted by that work» was left
+      alone deliberately: «that work» is SPEC-0048, so it stays true.]_
+- [x] **One out-of-scope fix, taken deliberately and named here.**
+      `apps/api/src/scripts/damageSourceProbe.ts` carried a raw NUL byte at
+      offset 8192 (the separator in the pairs-map key), which predates this
+      spec — and which made git report the file as **binary**, so this
+      commit's changes to the probe were invisible to `git diff` and to the
+      reviewer. Replaced with the six-character escape `\u0000`: the string the
+      code builds is byte-identical, the FILE is text again. Fixed rather than
+      logged because the file was already open on this diff and the cost of
+      leaving it is that the NEXT change to this script is unreviewable too, in
+      a process that runs on reviewable diffs. Noted for the reviewer's record:
+      this is the same trap SPEC-0048 hit once before.
+- [x] **Knock-on, not required by this spec but measured because the line it
+      belongs to made a falsifiable claim:** re-running
+      `pnpm probe:referee-disagreement` puts the «our sum is too high» half of
+      the Spectre −119 backlog line at **9 rows, down from 20** — the 11 that
+      moved are exactly the +11 on the exact count, which is the two probes
+      agreeing about the same change from opposite directions. The line's named
+      untested candidate («Valve does not credit an ILLUSION's damage to its
+      owner the way it credits a summon's») was right, and is recorded as such
+      rather than rewritten.
 
 ## Fair-play check
 

@@ -5,6 +5,16 @@
   founder was shown the two probe reports below, asked for the coverage price
   first, and on that measurement amended §A in place. Walkthrough queued in
   `docs/BACKLOG.md`.
+  **SUPERSEDED on the crediting rule by SPEC-0058 (2026-08-13)**, which found
+  the answer already banked on every entry: `damageSource` names the hero the
+  damage happened on behalf of, so no join is needed at all. The kill edge this
+  spec built went from being the shipped rule to being the probe's referee —
+  112/160 exact against 123/160 — and it was retired not for being wrong but
+  for being narrower: structurally blind to summons that never last-hit
+  anything, and wrong about illusions, which it credits to the hero they COPY
+  rather than to their owner. Everything below stands as the measurement it
+  was; `ownedUnitOwners` itself survives, unchanged, for the one thing only it
+  can do (§C of SPEC-0058).
 - **Owner:** founder
 - **Related:** SPEC-0045 (probe report carries the referee table), SPEC-0046
   (the view; §C2 verdict rejected the explanation-block design), founder

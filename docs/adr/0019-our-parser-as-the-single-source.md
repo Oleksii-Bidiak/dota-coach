@@ -42,6 +42,18 @@ What the 2026-08-11 census changed, and why the question is live at all:
   while «tower damage to the unit» is a TEAM total and holds per hero on only
   6 of 10, which weakens a claim this ADR never actually made but a reader
   could take from it.]_
+  _[addendum 2026-08-13, SPEC-0058: the claim now rests on a CORPUS reading
+  rather than one match — **123 of 160 hero rows across 16 replays** land on
+  Valve's `m_flHeroDamage` exactly, up from 112, with no match worse. Read the
+  referee carefully: this is the replay's own counter, NOT the STRATZ
+  `heroDamage` the Consequences addendum below measures 131/160 against, and
+  the two must not be added or compared. What moved the number is that Valve
+  states the attribution per entry in `damage_source_name` — we had banked it
+  since SPEC-0045 and asked it nothing — so this is the parser agreeing with
+  the vendor by READING it, which is the strongest form of the claim above and
+  the cheapest: 0 vendor calls, no re-parse. It is also a caution the ADR
+  should carry: «our numbers agree with Valve» was true at 112/160 too, and
+  the 11 rows in between were ours to find in our own store.]_
 
 Against that, one fact discovered the same week cuts the other way and is the
 reason this ADR gates rather than switches: **our reach to replays is partial

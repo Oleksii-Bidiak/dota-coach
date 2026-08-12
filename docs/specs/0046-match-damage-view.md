@@ -91,6 +91,14 @@ And, per match rather than per hero:
   belong to nobody, plus the summons the ownership edge could not see (a unit
   reaches that edge only by last-hitting something or killing a hero). The
   honesty rule is unchanged and is why the block stayed on the page.]_
+  _[narrowed again by SPEC-0058 (2026-08-13): the predicate is now «resolves to
+  no `damageSource` hero» — Valve's own per-entry statement of whose behalf the
+  damage happened on. The clause above about summons the edge could not see is
+  **retired**: no summon lands here for want of an ownership edge any more,
+  because the edge is on the entry. What remains is what Valve itself credits
+  to nobody — lane creeps, towers, neutrals — which on 8916184791 is exactly
+  what the block prints. The honesty rule is still unchanged, and is still why
+  the block is on the page.]_
 
 Pure and deterministic: plain data in, plain data out, no clock, no I/O
 (`.claude/rules/core-portability.md`). 100% of it unit-tested.
@@ -164,7 +172,10 @@ error when the stream is absent — the `freezeFrames.ts` shape exactly.
       `unattributed` under its unit name and in NO hero's total. _[narrowed by
       SPEC-0048: «no hero» became «no OWNER». A unit whose owner the banked edge
       names is credited to that owner; the criterion still holds for everything
-      else, and SPEC-0048 ships three fixtures for it.]_
+      else, and SPEC-0048 ships three fixtures for it.]_ _[narrowed again by
+      SPEC-0058 (2026-08-13): «no OWNER» became «no `damageSource` hero», and
+      the key is the SOURCE name rather than the unit name — which for these
+      entries is the unit naming itself, so the row reads the same.]_
 - [x] Given an entry with no `inflictor`, then it lands in the plain-attack
       bucket rather than under a fabricated source name.
 - [x] Given a banked row with no `damage` key, then the route answers

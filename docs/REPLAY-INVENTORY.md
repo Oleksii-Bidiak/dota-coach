@@ -98,6 +98,14 @@ Corpus check (`pnpm probe:damage-source -- --all`, 0 vendor calls): crediting
 by this field takes hero rows that land EXACTLY on `m_flHeroDamage` from
 **112/160 to 123/160** over the 16 replays on disk, and no match gets worse.
 
+**Shipped by SPEC-0058 (2026-08-13).** The damage view credits by this field
+now; the kill-edge join is retired to the probe. Verified by hand: Shadow
+Shaman 6,640 = 3,843 own hand + 2,797 through his wards, and on 8916184844 the
+four illusion-flip heroes land on Valve's counter exactly — Axe 70,381,
+Phantom Lancer 31,429, Dark Seer 43,250, Grimstroke 39,174. The one field
+banked beside it, `targetSource`, is still read by nothing; it is named in
+SPEC-0058's non-goals so it cannot become a second surprise.
+
 ### An `ITEM` entry is not a use — toggles are in there (measured 2026-08-12)
 
 `pnpm probe:item-matchup` (SPEC-0053 §A.1), 0 vendor calls, over the 192 rows
