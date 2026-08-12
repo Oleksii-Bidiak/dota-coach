@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { sql } from "drizzle-orm";
 
 import {
+  HERO_CDN_NAMES,
   ITEM_MIN_SAMPLE,
   bracketPairKey,
   bracketPairLabel,
@@ -236,6 +237,17 @@ const useCounts = new Map<string, number[]>([
   [TP_KEY, []],
 ]);
 let treadsModifierEntries = 0;
+/**
+ * The heaviest treads owner-match, kept whole. §A.1's verdict rests on the
+ * shape of this one row — an aggregate cannot tell 420 usages from 420
+ * toggles — so the run prints the row rather than asking a reader to take the
+ * maximum on trust.
+ */
+let heaviestToggle: { matchId: number; heroId: number; clocks: number[] } = {
+  matchId: 0,
+  heroId: 0,
+  clocks: [],
+};
 
 // §A.2 — owners and activated owners, keyed by item.
 const owners = new Map<string, number>();
@@ -350,6 +362,17 @@ for (const row of rows) {
           activatedOwners.set(item, (activatedOwners.get(item) ?? 0) + 1);
         const series = useCounts.get(item);
         if (series !== undefined) series.push(count);
+        if (item === TREADS_KEY && count > heaviestToggle.clocks.length) {
+          heaviestToggle = {
+            matchId,
+            heroId,
+            clocks: uses
+              .filter(
+                (use) => use.item === TREADS_KEY && use.userHeroId === heroId,
+              )
+              .map((use) => use.clockSeconds),
+          };
+        }
       }
     }
     for (const event of parsed.modifiers ?? []) {
@@ -437,16 +460,41 @@ for (const [ability, observation] of abilities) {
 
 const classifiedHeroes = new Set<number>([
   ...heroHardDisables.keys(),
-  ...heroSilences.keys(),
   ...heroInvisibility.keys(),
+  ...heroSilences.keys(),
 ]);
+
+/**
+ * The attribution's own check, and it costs nothing: a hero ability's Valve
+ * name is prefixed with the hero's key, while the hero id above was derived
+ * from `sourceHeroId` on the wire — two independent sources for one fact. The
+ * run reports the agreement rate and NAMES every disagreement, because a
+ * classifier that quietly mis-assigns abilities would corrupt every trigger
+ * rate below while still printing a plausible table.
+ */
+const attribution = { checked: 0, agreed: 0, disagreements: [] as string[] };
+for (const [ability, observation] of abilities) {
+  const modalHero = [...observation.heroes].sort((a, b) => b[1] - a[1])[0]![0];
+  const key = HERO_CDN_NAMES[modalHero];
+  if (key === undefined) continue;
+  attribution.checked += 1;
+  if (ability.startsWith(key)) attribution.agreed += 1;
+  else attribution.disagreements.push(`${ability} → ${key} (${modalHero})`);
+}
 
 /** Trigger ①'s count: distinct disabling/silencing abilities across the kits. */
 const disableWeightOf = (heroIds: readonly number[]): number => {
   let total = 0;
   for (const heroId of heroIds) {
-    total += heroHardDisables.get(heroId)?.size ?? 0;
-    total += heroSilences.get(heroId)?.size ?? 0;
+    // UNION, not a sum of two sizes. `effectKinds` returns every kind an entry
+    // carries, so one ability can be both a hard disable and a silence and
+    // would otherwise be counted twice — inflating the very weight the bar is
+    // compared against. Found in review, 2026-08-12.
+    const distinct = new Set<string>([
+      ...(heroHardDisables.get(heroId) ?? []),
+      ...(heroSilences.get(heroId) ?? []),
+    ]);
+    total += distinct.size;
   }
   return total;
 };
@@ -485,7 +533,11 @@ for (const [key, sample] of timingSamples) {
 }
 
 // ---------------------------------------------------------------------------
-// Output — markdown, so the report pastes into the spec unedited.
+// Output — markdown, so every TABLE pastes into the spec unedited. The spec's
+// prose around them (the behavior grouping in §A.2, the condensed control
+// narrative in §A.3) is a human read of these tables and is NOT tool output —
+// said here because a comment promising «unedited» would make an unauditable
+// step look audited (review, 2026-08-12).
 // ---------------------------------------------------------------------------
 
 console.log(
@@ -530,6 +582,24 @@ for (const [item, counts] of useCounts) {
       `${counts.length === 0 ? "n/a" : Math.max(...counts)} | ${total} |`,
   );
 }
+const toggleClocks = [...heaviestToggle.clocks].sort((a, b) => a - b);
+const toggleGaps = toggleClocks
+  .slice(1)
+  .map((clock, index) => clock - toggleClocks[index]!)
+  .sort((a, b) => a - b);
+console.log(
+  `\nThe heaviest row, printed whole — an aggregate cannot tell 420 usages ` +
+    `from 420 toggles, so the verdict rests on this shape:\n`,
+);
+console.log(
+  `- match **${heaviestToggle.matchId}**, hero **${heaviestToggle.heroId}**, ` +
+    `**${toggleClocks.length}** entries across ` +
+    `**${new Set(toggleClocks).size}** distinct instants\n` +
+    `- span ${minutes(toggleClocks[0] ?? 0)}–${minutes(toggleClocks.at(-1) ?? 0)} min; ` +
+    `gap between consecutive entries: min ${toggleGaps[0] ?? 0}s, ` +
+    `median ${percentile(toggleGaps, 50)}s, max ${toggleGaps.at(-1) ?? 0}s\n` +
+    `- first 12 clocks: ${toggleClocks.slice(0, 12).join(", ")}`,
+);
 console.log(
   `\nCorroboration from the same parses, 0 extra work: modifier entries whose ` +
     `\`modifierAbility\` is exactly \`${TREADS_KEY}\` — **${treadsModifierEntries}**.`,
@@ -604,6 +674,15 @@ console.log(
       : `, lowest modal share ${(Math.min(...multiHeroAbilities.map((entry) => entry.modalShare)) * 100).toFixed(1)}%.`),
 );
 console.log(
+  `\nThe attribution checked against a second, independent source — Valve's ` +
+    `own hero prefix on the ability name, against the \`sourceHeroId\` the ` +
+    `wire carried: **${attribution.agreed} of ${attribution.checked}** agree ` +
+    `(${pct(attribution.agreed, attribution.checked)}).` +
+    (attribution.disagreements.length === 0
+      ? ""
+      : ` Every disagreement, named: ${attribution.disagreements.join("; ")}.`),
+);
+console.log(
   `\nA hero we have never seen simply does not count toward a trigger, so an ` +
     `unclassified draft can only make a trigger fire LESS. That is the safe ` +
     `direction, and it is why no fallback list exists here.`,
@@ -676,13 +755,15 @@ const triggers: TriggerSpec[] = [
     label: "③ Dispel — enemy cores' silencing/rooting abilities",
     eligible: () => true,
     weight: (slot) =>
-      slot.enemyCoreHeroIds.reduce(
-        (sum, id) =>
-          sum +
-          (heroSilences.get(id)?.size ?? 0) +
-          [...(heroHardDisables.get(id) ?? [])].filter(isRootAbility).length,
-        0,
-      ),
+      slot.enemyCoreHeroIds.reduce((sum, id) => {
+        // Union for the same reason `disableWeightOf` unions: a rooting
+        // ability that also silences is ONE ability, not two.
+        const distinct = new Set<string>([
+          ...(heroSilences.get(id) ?? []),
+          ...[...(heroHardDisables.get(id) ?? [])].filter(isRootAbility),
+        ]);
+        return sum + distinct.size;
+      }, 0),
     bar: 1,
     sweep: [1, 2, 3, 4, 6],
     gap: (slot) => slot.dispels === 0,

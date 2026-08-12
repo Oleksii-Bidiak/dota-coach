@@ -60,19 +60,19 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #     | Session                                                              | Spec      | Depends on            |
-| ----- | -------------------------------------------------------------------- | --------- | --------------------- |
-| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                | SPEC-0047 | —                     |
-| ~~2~~ | ~~ownership join — damage view = client~~ **DONE**                   | SPEC-0048 | —                     |
-| ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`           | SPEC-0049 | SPEC-0047             |
-| ~~4~~ | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45` | SPEC-0050 | —                     |
-| ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`        | SPEC-0051 | —                     |
-| ~~6~~ | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit    | SPEC-0052 | —                     |
-| ~~7~~ | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED**         | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| 8     | uncalibrated player report                                           | SPEC-0054 | —                     |
-| 9     | ownership via census exclusion + unit-name knowledge (branch ②)      | SPEC-0055 | —                     |
-| 10    | damage-type enum decode (referee probe)                              | SPEC-0056 | —                     |
-| 11    | disable tail vs the big-fight confound (verdict, no detector)        | SPEC-0057 | —                     |
+| #     | Session                                                                | Spec      | Depends on            |
+| ----- | ---------------------------------------------------------------------- | --------- | --------------------- |
+| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                  | SPEC-0047 | —                     |
+| ~~2~~ | ~~ownership join — damage view = client~~ **DONE**                     | SPEC-0048 | —                     |
+| ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`             | SPEC-0049 | SPEC-0047             |
+| ~~4~~ | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45`   | SPEC-0050 | —                     |
+| ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`          | SPEC-0051 | —                     |
+| ~~6~~ | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit      | SPEC-0052 | —                     |
+| ~~7~~ | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98` | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| 8     | uncalibrated player report                                             | SPEC-0054 | —                     |
+| 9     | ownership via census exclusion + unit-name knowledge (branch ②)        | SPEC-0055 | —                     |
+| 10    | damage-type enum decode (referee probe)                                | SPEC-0056 | —                     |
+| 11    | disable tail vs the big-fight confound (verdict, no detector)          | SPEC-0057 | —                     |
 
 Rows 9–11 were approved at the 2026-08-12 sitting («затверджую» on the
 shortlist top-3) — all three stand on ALREADY-BANKED streams, deliberately:
@@ -223,20 +223,31 @@ _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
 
-- [ ] **[SPEC-0053 §A MEASURED 2026-08-12 — the item card track needs a
-      decision, not a review] Композиційний тригер не відбирає нікого.**
+- [x] **[DECIDED IN-CHAT 2026-08-12 — «закривай форму „композиція → покупка“,
+      активи лишай»] Композиційний тригер не відбирає нікого.**
+      **Рішення фаундера, з першої спроби і без вагань: форма ЗАКРИТА.** Не
+      «BKB не працює» і не «предмети мертві» — закрито саме ФОРМУ «ворожа
+      композиція ⇒ гравець мав купити X», на всіх трьох кандидатах і на всіх
+      виміряних планках. Арка «купив, але пізно» НЕ відкривається цим
+      рішенням: її ніхто не міряв контролем, і відкривати її можна лише тим
+      самим контролем, що закрив решту. **Активи лишаються там, де вони є** —
+      обидва живуть у `pnpm probe:item-matchup` і перераховуються з корпусу на
+      вимогу; жодної генерованої таблиці без споживача не створено, бо це був
+      би мертвий код за визначенням. Хто відкриє наступний предметний напрям —
+      починає з цієї проби, а не зі списку по пам'яті. Вимір нижче лишається
+      як запис.
       `pnpm probe:item-matchup`, 0 vendor calls, 625 матчів із потоком покупок
       (6 250 слотів), звіт у спеці. Спека передбачала рев'ю ДВОХ карток —
       картки **не написані**, і це навмисно: єдиний маршрут картки у звіт це
       детектор, якого §A.3 зупинила. Що виміряно: всі три кандидати
-      **проходять** поріг спеки (34.3 / 13.1 / 53.9 на 100 слотів) і **гинуть
+      **проходять** поріг спеки (33.3 / 13.1 / 53.9 на 100 слотів) і **гинуть
       на контролі** — там, де композиція Є, розрив НЕ ймовірніший:
-      BKB 63.1% проти 70.1%, детект 31.2% проти 37.5%, диспел 73.6% проти
+      BKB 62.9% проти 69.8%, детект 31.2% проти 37.5%, диспел 73.6% проти
       74.9%. Три незалежні контролі (розгортка планки, тривалість гри, той
       самий герой) не рятують жодного: усі ліфти від'ємні. Планка «≥3
-      дизейбли» виконується на **92.0%** драфтів — тобто це майже константа.
+      дизейбли» виконується на **89.7%** драфтів — тобто це майже константа.
       **Питання фаундеру, одне:** чи лишається предметний трек живим в іншій
-      формі (наприклад «купив, але пізно» — 5.0 на 100, єдина арка, що взагалі
+      формі (наприклад «купив, але пізно» — 4.8 на 100, єдина арка, що взагалі
       про рішення гравця), чи трек закривається як закрився BKB-напрям у
       SPEC-0045 §C. Рекомендація: закрити ФОРМУ «композиція → покупка» і не
       писати картки під неї; два активи з прогону лишити (класифікатор
@@ -568,10 +579,16 @@ the GTM pass) is an entry below rather than a paragraph above._
       a strength, so what it supplied there was BULK. The eval floor moved
       3 → 2 to stop hiding this (founder call, same reasoning as the 4 → 3 call
       of 2026-07-28) — **the floor is not the fix.** The fix is more teaching
-      sources reaching more reports, which is what SPEC-0052 (coverage) and
-      SPEC-0053 (item matchup cards) are for. Re-measure this number after each
-      of them; it is the honest companion to the coaching-rate, and unlike the
-      coaching-rate it cannot be moved by reaching more of the same reports.
+      sources reaching more reports. It is the honest companion to the
+      coaching-rate, and unlike the coaching-rate it cannot be moved by
+      reaching more of the same reports. _[updated 2026-08-12: this line named
+      SPEC-0052 (coverage) and SPEC-0053 (item matchup cards) as the two fixes.
+      **Both have now landed and NEITHER moved it** — SPEC-0052 bought coverage
+      and measured a delta of exactly zero, and SPEC-0053 shipped no cards at
+      all: its own control stopped the composition→purchase form. So the
+      thickness defect is still open and still has no named fix, which is worse
+      news than the line originally carried and is the reason it is being
+      recorded rather than quietly re-pointed at the next spec.]_
 - [x] **[ADR-0019 gate 1 — MEASURED 2026-08-12 over a full wave, SPEC-0052 §C]
       Replay reach is a rate, keyed by cluster.** **The gate does NOT open —
       that is the founder's decision — and the reason is only that «known AND

@@ -43,7 +43,8 @@ every phase-level shift instead of growing more update blocks below.
   (13.8%)**, the defect IMP's bulk was hiding (SPEC-0051 §C); the eval floor
   moved 3 → 2 by founder call, and the fix is more teaching sources, never a
   thicker filler.
-- **The Opus queue (8 specs, approved 2026-08-11) is 6/8 done in two days:**
+- **The Opus queue (8 specs, approved 2026-08-11) is 7/8 resolved in two
+  days:**
   display names + datafeed facts (0047), the ownership join that made the
   damage view agree with the client on 8/10 heroes (0048), disable measured
   as a LENGTH (0049), the replay's own rank banked per slot (0050), IMP out
@@ -51,9 +52,12 @@ every phase-level shift instead of growing more update blocks below.
   gates:** 3 and 5 CLOSED; 1 MEASURED, one wave short of «stable» — reach is
   BINARY and its unit is the CLUSTER (29 hosts serve 176/176, four refuse
   190/190); 2 MEASURED, not opened (16 matches, one cohort, all 7
-  disagreements one-sided). Remaining rows: SPEC-0053 (item matchup source),
-  SPEC-0054 (uncalibrated report). All six quiz blocks accepted at the
-  2026-08-12 sitting.
+  disagreements one-sided). **SPEC-0053 is resolved NEGATIVE and closed by
+  founder decision** — its own control stopped the composition→purchase form
+  (every lift negative under a bar sweep, a duration match and a hero match),
+  so no item detector and no cards shipped and the measurement is the
+  deliverable. Remaining row: SPEC-0054 (uncalibrated report). All six quiz
+  blocks accepted at the 2026-08-12 sitting.
 - **The next block is SPECCED, APPROVED, and running.** The last
   strong-model week (Fable ends ~2026-08-09) was spent authoring the
   **tier-3 track v2** specs — SPEC-0032 (story-claim engagement), SPEC-0033

@@ -138,12 +138,25 @@ free substrate we do. The moat is interpretation quality plus the loop.
 
 **Phase A — mechanisms from item data (now → ~Oct).** The biggest §1
 lever: ① map `stats.itemPurchases` into core; ② bank `DOTA_COMBATLOG_ITEM`
-(uses) from the parser; ③ item-timing/discipline detector spec against
+(uses) from the parser; ~~③ item-timing/discipline detector spec against
 own-corpus benchmarks (ADR-0017) — item matchup cards are the recorded
-route to coaching (founder queue ③, 2026-08-09; starting items stay
+route to coaching~~ (founder queue ③, 2026-08-09; starting items stay
 BLOCKED per the same record). Alongside: the csEvents mapping (unblocked
 2026-08-10) and detectors over already-banked buyBackEvents/runeEvents.
 Every wave re-runs `pnpm report:candidates` and states its delta.
+
+> **③ is CLOSED, negative, 2026-08-12 (SPEC-0053 §A, founder decision).** The
+> «item matchup cards are the recorded route» bet was tested and the
+> composition→purchase FORM does not hold: on three candidate cards, at every
+> bar swept, and under both a duration and a hero control, a draft that calls
+> for the counter-item does not make the player likelier to have skipped it.
+> This is the **third** Phase-A item swing to return zero — after
+> `items.tp-discipline` was withdrawn on the travel-boots confound and
+> SPEC-0045 §C's state-at-death kill — so «the biggest §1 lever» is now a bet
+> the evidence has not paid three times, and Phase A needs re-scoping rather
+> than another swing at the same shape. What the run did buy: an ability→hero
+> classifier built from our own replays and a bracket-ordered BKB timing
+> table, both kept, neither with a consumer.
 
 **Phase B — patch resilience (parallel, small).** ~~Snapshot 7.41d→7.41e~~
 **done 2026-08-11, incidentally to SPEC-0047** — five items left;

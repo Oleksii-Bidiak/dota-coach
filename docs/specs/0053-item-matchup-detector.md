@@ -4,8 +4,12 @@
   **§A MEASURED 2026-08-12 and §C STOPPED on its evidence** — all three
   candidate triggers clear the spec's own floor and fail the control, so no
   detector is specced from this run and §B was not written (see the §A probe
-  report). The measurement is the deliverable; what happens to the card track
-  is a founder decision, queued.
+  report). The measurement is the deliverable.
+  **CLOSED 2026-08-12 by founder decision, in-chat** («закривай форму
+  „композиція → покупка“, активи лишай»): the composition→purchase FORM is
+  closed — not item coaching in general — and the run's two assets stay where
+  they are, inside `pnpm probe:item-matchup`, recomputed from the corpus on
+  demand rather than frozen into a generated table nothing reads.
 - **Owner:** founder
 - **Related:** Phase A backlog line (item-timing/discipline detector), founder
   queue ③ 2026-08-09 (item matchup cards are THE recorded route to coaching;
@@ -158,7 +162,7 @@ delta is **ZERO by construction**.
 **The headline, stated before the tables that produce it: §A.1 and §A.2 came
 back with usable answers, and §A.3 killed all three candidate triggers.** The
 STOP the spec wrote down is a FLOOR (below ~3 per 100 covered ⇒ card only) and
-all three clear it — 34.3, 13.1 and 53.9 per 100. They die on the control the
+all three clear it — 33.3, 13.1 and 53.9 per 100. They die on the control the
 spec did not ask for and `analysis-quality.md` requires anyway: where the
 composition holds, the purchase gap is **no likelier** than where it does not.
 
@@ -172,8 +176,10 @@ composition holds, the purchase gap is **no likelier** than where it does not.
 
 **The denominator is not «parse-covered».** `derivedIsComplete` means positions
 plus the creep log; both item streams are forward-only and never backfilled, so
-1,154 parsed matches yield 625 with purchases and 192 with uses. Any later
-coverage claim must use the stream, not the parse.
+the 1,154 parsed matches SPEC-0052's wave counted on 2026-08-12 — a different
+script on a different day, cited rather than recomputed here — yield only 625
+with purchases and 192 with uses. Any later coverage claim must name the
+stream, not the parse.
 
 ### §A.1 — toggling Power Treads DOES emit `DOTA_COMBATLOG_ITEM`
 
@@ -195,13 +201,16 @@ read a use COUNT for a toggle item as activation**. The distribution is also
 bimodal — 32.7% of treads owners emit none at all — so the count does not even
 measure «does this player toggle».
 
-**Verified element-wise, not by the aggregate.** The maximum row was opened by
-hand: match 8941414513, hero 93, 420 entries — **283 distinct instants**
-spanning 7.2–55.2 min, median gap between consecutive entries **2 s**, and
-repeated same-second pairs (`444, 444, 444`). That is the tread-dance — toggle
-out, cast, toggle back — and it cannot be read as 420 item usages. A second
-match was checked at the other end of the distribution (8916184747: two treads
-owners, 0 and 1 entries), so both tails were looked at rather than trusted.
+**Verified element-wise, and the probe prints the evidence rather than asking
+for trust.** The heaviest row in full: match **8941414513**, hero **93**, 420
+entries across **283 distinct instants**, spanning 7.2–55.2 min, gaps between
+consecutive entries min 0 s / median 2 s / max 317 s, first clocks
+`431, 434, 434, 440, 444, 444, 444, 445, 445, 458, 498, 498`. Same-second pairs
+and a two-second median is the tread-dance — toggle out, cast, toggle back —
+and it cannot be read as 420 item usages. _[This block was hand-queried in the
+first pass and is now printed by the script itself: a number that decided a
+product question and could not be re-derived from anything committed was the
+review's finding, and making the tool print it is the fix.]_
 
 The modifier stream is silent here: **0** entries carry `modifierAbility =
 item_power_treads`. The toggle is visible only in the combat log, which is why
@@ -250,11 +259,21 @@ which is what keeps items out of a table describing hero kits.
 | dropped — no `sourceHeroId`                |        34 |
 | **abilities classified**                   |   **209** |
 
-Spot-checked element-wise on a single match before any rate was read:
-`skeleton_king_hellfire_blast` → hero 42, `centaur_hoof_stomp` → hero 96,
-`techies_suicide` → hero 105. All three correct, which is the check that
-matters most here — a hero attribution that drifted would corrupt every
-trigger rate below while still printing a plausible table.
+**The attribution checks itself against a second, independent source**, and the
+probe prints the result: a hero ability's Valve name carries the hero's own key
+as a prefix, while the hero id came from `sourceHeroId` on the wire. **204 of
+207 agree (98.6%)**, and all three disagreements are named rather than
+buried:
+
+- `sandking_sand_storm` and `sandking_burrowstrike` → hero 16, whose key is
+  `sand_king`. A naming difference in Valve's own data, not a mis-attribution.
+- `marci_unleash` → hero 86, **Rubick** — a real steal that outnumbered Marci's
+  own casts of it in this corpus. That is the modal rule failing exactly where
+  it was predicted to, on a rarely-seen ability, and it is the honest cost of
+  the rule.
+
+A drifting attribution would have corrupted every trigger rate below while
+still printing a plausible table, so this is the check that mattered most.
 
 **112 heroes** carry at least one classified ability (hard disable 105, silence
 34, invisibility 15); 15 distinct enemy heroes in the corpus were never seen
@@ -286,7 +305,7 @@ written about. **6,250 slots** sit on the purchase stream.
 
 | trigger                                                  | eligible | fires |   gap | per 100 covered | vs the spec's floor |
 | -------------------------------------------------------- | -------: | ----: | ----: | --------------: | ------------------- |
-| ① BKB — core viewer, enemy cores' disabling abilities ≥3 |    3,689 | 3,395 | 2,142 |        **34.3** | passes              |
+| ① BKB — core viewer, enemy cores' disabling abilities ≥3 |    3,689 | 3,308 | 2,082 |        **33.3** | passes              |
 | ② Detection — ≥1 invisibility hero in the enemy draft    |    6,250 | 2,620 |   818 |        **13.1** | passes              |
 | ③ Dispel — enemy cores carry ≥1 silence or root          |    6,250 | 4,575 | 3,367 |        **53.9** | passes              |
 
@@ -294,7 +313,7 @@ And the same gap where the composition does **not** hold:
 
 | trigger     | gap where it HOLDS | gap where it does NOT |        lift |
 | ----------- | -----------------: | --------------------: | ----------: |
-| ① BKB       |              63.1% |                 70.1% | **−7.0 pp** |
+| ① BKB       |              62.9% |                 69.8% | **−6.9 pp** |
 | ② Detection |              31.2% |                 37.5% | **−6.2 pp** |
 | ③ Dispel    |              73.6% |                 74.9% | **−1.3 pp** |
 
@@ -302,22 +321,29 @@ And the same gap where the composition does **not** hold:
 them rescues a single trigger:
 
 1. **The bar swept**, so «the bar is wrong» is a measurement rather than an
-   excuse. ① at bars 3/4/5/6/8/10/12: −7.0, −6.3, −4.5, −3.7, −8.9, −10.4,
-   −30.4 pp. ② at 1/2/3: −6.2, −7.9, −10.5 pp. ③ at 1/2/3/4: −1.3, −0.1,
-   +0.7, −4.7 pp — the one positive row covers 12.1% of slots and moves the
-   rate by less than a point. **No bar, anywhere, separates.**
+   excuse. ① at bars 3/4/5/6/8/10/12: −6.9, −5.9, −5.0, −4.2, −14.9, −22.1,
+   −30.3 pp. ② at 1/2/3: −6.2, −7.9, −10.5 pp. ③ at 1/2/3/4: −1.3, −0.4,
+   +0.3, −4.4 pp — the one positive row covers 9.6% of slots and moves the
+   rate by a third of a point. **No bar, anywhere, separates.**
 2. **Duration matched.** An unbought expensive item is partly a statement about
-   how long the game ran (①'s gap is 89.8% under 30:00 against 60.4% over it),
-   so every lift was recomputed on long games alone: −7.4, −6.6, −0.3 pp. The
+   how long the game ran (①'s gap is 89.8% under 30:00 against 60.1% over it),
+   so every lift was recomputed on long games alone: −8.0, −6.6, −0.3 pp. The
    negative sign is not a duration artefact.
 3. **Hero matched**, the only form in which «did the draft change THIS player's
-   decision» has an answer. ① at bar 5: 29 heroes with ≥20 slots on both sides,
-   sample-weighted lift **−3.9 pp**, positive on 8. ② at bar 1: 56 heroes,
-   **−5.5 pp**, positive on 13. ③ at bar 2: 52 heroes, **−0.3 pp**, positive on
-   28 — a coin flip. (① at the spec's own bar 3 admits **zero** heroes: the bar
-   is met by 92.0% of drafts, so no hero has a control side. A trigger that is
+   decision» has an answer. ① at bar 5: 30 heroes with ≥20 slots on both sides,
+   sample-weighted lift **−5.6 pp**, positive on 10. ② at bar 1: 56 heroes,
+   **−5.5 pp**, positive on 13. ③ at bar 2: 47 heroes, **−1.2 pp**, positive on
+   23 — a coin flip. (① at the spec's own bar 3 admits **zero** heroes: the bar
+   is met by 89.7% of drafts, so no hero has a control side. A trigger that is
    nearly a constant cannot select anybody, and that is the finding, not a gap
    in the method.)
+
+_A defect found by the review and fixed before these numbers were read:
+`disableWeightOf` summed two `Set` sizes where an ability carrying both a hard
+disable and a silence belongs to both, so a weight the bar is compared against
+was inflated. Unioned before counting; the whole run above is post-fix, and the
+conclusion did not move — ① went 34.3 → 33.3 per 100 and its lift −7.0 →
+−6.9 pp._
 
 The ambiguity ledger, every line a reason the rates are lower bounds: 105 slots
 whose own coarse role did not resolve, 525 enemy slots likewise, 15 enemy
@@ -341,11 +367,18 @@ purchases.
 3. **Two assets outlive the negative result**, and both are new to the repo:
    the ability→effect→hero classifier (209 abilities, 112 heroes, built with no
    hand list and no decode) and the BKB timing table (4 admitted cells, ordered
-   by bracket). Neither has a consumer today.
+   by bracket). Neither has a consumer today, and by the founder's decision
+   neither was frozen into a generated file: both live inside
+   `pnpm probe:item-matchup` and are recomputed from the corpus on demand. A
+   generated table with no reader would be dead code wearing an asset's
+   clothes, and it would also go stale silently — recomputing is the honest
+   form of «keep».
 4. **§B is not written.** The two cards were to be reviewed «before the
    detector may cite them», and their only route into a report was the detector
    this report stops. Writing them now would be content with nowhere to attach.
-   The card question goes to the Founder queue with these numbers attached.
+   _[founder decision, 2026-08-12: the form is closed, so the cards are not
+   written later either — a new item direction would need its own trigger and
+   its own control before any card text is worth writing.]_
 
 ### What this report does NOT do
 
