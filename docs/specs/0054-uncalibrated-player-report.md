@@ -157,13 +157,21 @@ about the rate was the only wrong part.]_
       see the correction above; the rates are quoted before/after with both
       denominators anyway, and they are unchanged.)_
 - [x] `pnpm lint && pnpm typecheck && pnpm test` green.
-      _(1608 tests: core 780, api 511, web 142, dota-client 117, ui 26,
-      eval 32. `pnpm eval` could NOT be run: the local LLM was
-      unreachable at `127.0.0.1:1234`, so every case degraded to the template
-      and the harness failed on that, not on this change. Covered instead by
-      a direct pin in `apps/api/src/llm/prompt.test.ts` that the prompt stays
-      byte-identical when a bracket IS present — which is every golden-set
-      case — and omits the clause entirely when it is not.)_
+      _(1609 tests: core 781, api 511, web 142, dota-client 117, ui 26,
+      eval 32.)_
+      **`pnpm eval` re-run 2026-08-12 against the live local LLM
+      (`qwen3.5-9b`) — PASS on the deterministic gate**, judge signal avg
+      **3.61 vs 3.67** on the 2026-08-11 baseline. All 13 golden cases carry a
+      bracket, so the prompt they produce is byte-identical to before this
+      spec (pinned in `apps/api/src/llm/prompt.test.ts`) and no per-case move
+      can be attributed to it. Per-case movement is judge/LLM noise in BOTH
+      directions and inside the ±1.5/case band measured for this judge:
+      +1.30, +0.90, +0.40 against −0.50, −1.20, −1.50. The groundedness gate
+      also flipped on two different cases in opposite directions
+      (`8215687652` template→llm, `8901261840` llm→template), which is the
+      gate doing its job on a nondeterministic narrator, not a regression.
+      _(A first attempt had failed with the LLM unreachable; that run's
+      template-only output was reverted rather than banked as a baseline.)_
 
 ## Fair-play check
 

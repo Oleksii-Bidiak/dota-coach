@@ -1,12 +1,12 @@
 {
-  "label": "2026-08-11-22-40-16",
-  "ranAt": "2026-08-11T22:43:19.805Z",
-  "avg": 3.669230769230769,
+  "label": "2026-08-12-19-39-13",
+  "ranAt": "2026-08-12T19:42:57.125Z",
+  "avg": 3.6076923076923086,
   "overallPass": true,
   "results": [
     {
       "matchId": 8215687652,
-      "narrativeSource": "template",
+      "narrativeSource": "llm",
       "hard": {
         "passed": true,
         "failures": []
@@ -19,7 +19,7 @@
         "groundedness": 2
       },
       "weightedScore": 3.5999999999999996,
-      "judgeNote": "The report fails groundedness by ignoring the critical 'known real issue' that §1 and §3 were lit simultaneously, which invalidates the standard interpretation of early deaths as pure performance errors rather than a systemic data artifact."
+      "judgeNote": "The report fails to integrate the critical known issue regarding §1 and §3 activation timing, resulting in a groundedness penalty despite otherwise strong specificity and actionable advice."
     },
     {
       "matchId": 8576582862,
@@ -30,13 +30,13 @@
       },
       "judgeScores": {
         "specificity": 5,
-        "correctness": 5,
-        "usefulness": 4,
+        "correctness": 4,
+        "usefulness": 5,
         "tone": 5,
         "groundedness": 5
       },
-      "weightedScore": 4.8,
-      "judgeNote": "The report excels by grounding every insight in specific timestamps and metrics from this exact match, while correctly identifying that the 'weak opponent' hypothesis is unsupported by data."
+      "weightedScore": 4.7,
+      "judgeNote": "The report excels by grounding every insight in precise match data (timestamps, specific hero mechanics) and honestly challenging the player's 'weak opponent' hypothesis with hard evidence of their own performance."
     },
     {
       "matchId": 8678912769,
@@ -46,14 +46,14 @@
         "failures": []
       },
       "judgeScores": {
-        "specificity": 4,
-        "correctness": 3,
-        "usefulness": 2,
-        "tone": 2,
+        "specificity": 5,
+        "correctness": 4,
+        "usefulness": 4,
+        "tone": 5,
         "groundedness": 3
       },
-      "weightedScore": 3,
-      "judgeNote": "The report fails to surface the critical macro.vision-gap (12:47–16:01) and misattributes early deaths as a generic 'respawn timer' issue rather than identifying the specific Legion Commander matchup mechanics that caused them."
+      "weightedScore": 4.3,
+      "judgeNote": "The report fails to surface the critical 'macro.vision-gap' case note (12:47–16:01) despite it being a known issue in this match, resulting in incomplete data coverage."
     },
     {
       "matchId": 8714787112,
@@ -64,13 +64,13 @@
       },
       "judgeScores": {
         "specificity": 4,
-        "correctness": 2,
-        "usefulness": 3,
+        "correctness": 3,
+        "usefulness": 4,
         "tone": 4,
-        "groundedness": 3
+        "groundedness": 2
       },
-      "weightedScore": 3.0999999999999996,
-      "judgeNote": "The report fails correctness by inventing a specific opponent hero (Ogre Magi) for the lane CS comparison when the provided data only lists heroId 84, and it ignores the critical known issue of early deaths to Tiny which is not mentioned in the narrative."
+      "weightedScore": 3.4999999999999996,
+      "judgeNote": "The report fails groundedness by ignoring a major known issue (the player's own memory of the match) and incorrectly attributes deaths to Tiny in the narrative despite evidence showing they were from a rotating enemy, while also missing the opportunity to validate or refute the player's hypothesis."
     },
     {
       "matchId": 8842816425,
@@ -87,7 +87,7 @@
         "groundedness": 2
       },
       "weightedScore": 3,
-      "judgeNote": "The report fails correctness and groundedness by validating a false player hypothesis about 'not knowing what to do' instead of refuting it with the specific data that proves the hero was systematically hunted, while also ignoring critical context notes regarding the misleading farm deficit claim."
+      "judgeNote": "The report fails correctness and groundedness by hallucinating a 'farm flatline' in the 14:00-18:00 window (claiming only 2 last hits) when the data shows a surplus of +6 CS, and it incorrectly labels the 39 CS total as a deficit against a benchmark that doesn't exist."
     },
     {
       "matchId": 8865035960,
@@ -104,7 +104,7 @@
         "groundedness": 3
       },
       "weightedScore": 3.0999999999999996,
-      "judgeNote": "The report fails correctness by accepting the player's hypothesis about internet issues as a valid narrative element while simultaneously providing data that proves it was not the primary cause, and it incorrectly attributes 'lane-cs-diff' to a generic lane loss rather than the specific hero matchup dynamics required for actionable coaching."
+      "judgeNote": "The report fails correctness by inventing a 'Legend+Ancient' benchmark for deaths (6.0) while the player is in Archon, and contradicts itself by claiming the player played to win despite explicitly stating they lost the lane and contributed only 46% of kills."
     },
     {
       "matchId": 8879735392,
@@ -121,7 +121,7 @@
         "groundedness": 2
       },
       "weightedScore": 3,
-      "judgeNote": "The report fails to surface critical known issues (9 deaths vs ~5, lack of rotation pattern) and incorrectly downgrades major strengths like 91% kill participation to 'minor' severity while ignoring the player's hypothesis about forced engagement."
+      "judgeNote": "The report fails to surface critical known issues (9 deaths vs ~5, lack of rotation pattern) and invents a specific counterfactual benchmark for mid-game farm that contradicts the provided data, while ignoring the player's actual strong performance in kills."
     },
     {
       "matchId": 8890274107,
@@ -132,13 +132,13 @@
       },
       "judgeScores": {
         "specificity": 5,
-        "correctness": 5,
-        "usefulness": 4,
+        "correctness": 4,
+        "usefulness": 5,
         "tone": 5,
         "groundedness": 5
       },
-      "weightedScore": 4.8,
-      "judgeNote": "The report successfully refutes the player's vague hypothesis with precise, data-backed evidence regarding specific rotation timings and counter-strategies."
+      "weightedScore": 4.7,
+      "judgeNote": "The report successfully refutes the player's generic excuse by anchoring every claim in specific timestamps, hero mechanics (Ember combo), and exact death counts from the provided data."
     },
     {
       "matchId": 8898385147,
@@ -149,13 +149,13 @@
       },
       "judgeScores": {
         "specificity": 4,
-        "correctness": 3,
-        "usefulness": 4,
-        "tone": 2,
-        "groundedness": 3
+        "correctness": 2,
+        "usefulness": 3,
+        "tone": 3,
+        "groundedness": 2
       },
-      "weightedScore": 3.3999999999999995,
-      "judgeNote": "The report fails to address the critical 'known issue' of 48 last-hits at 10:00 being a strength that must be highlighted alongside death criticism, and incorrectly validates the player's false hypothesis about Dragon Knight by omitting any mention of their own hero (Necrophos) or match outcome."
+      "weightedScore": 2.9000000000000004,
+      "judgeNote": "The report fails correctness and groundedness by ignoring critical known issues (the 48 last-hits strength must be contextualized against the death count, not just celebrated) and by validating a player hypothesis that contradicts the match data regarding team composition."
     },
     {
       "matchId": 8900814909,
@@ -172,7 +172,7 @@
         "groundedness": 3
       },
       "weightedScore": 3.0999999999999996,
-      "judgeNote": "The report fails correctness by ignoring critical known issues (post-35:00 deaths and the lack of §3 insight) while falsely framing a loss as purely about maintaining lane standards."
+      "judgeNote": "The report fails correctness by ignoring known critical issues (death rate spike at 35:00 and lack of post-35 death insight) while falsely validating the player's hypothesis about early deaths as a measured fact."
     },
     {
       "matchId": 8900951296,
@@ -182,14 +182,14 @@
         "failures": []
       },
       "judgeScores": {
-        "specificity": 5,
-        "correctness": 4,
-        "usefulness": 5,
-        "tone": 5,
-        "groundedness": 5
+        "specificity": 4,
+        "correctness": 3,
+        "usefulness": 2,
+        "tone": 4,
+        "groundedness": 3
       },
-      "weightedScore": 4.7,
-      "judgeNote": "The report excels by transforming generic 'death' observations into a specific, actionable coaching insight about the Rubick matchup mechanism (Telekinesis/Fade Bolt) that directly addresses the match's unique failure mode."
+      "weightedScore": 3.1999999999999993,
+      "judgeNote": "The report correctly identifies specific mechanics and timestamps but fails to distinguish between coaching insights (laning deaths) and mere observations (macro deaths), incorrectly attributing the latter to a lack of directional guidance rather than factual absence of pattern, which dilutes its instructional value."
     },
     {
       "matchId": 8901170402,
@@ -199,31 +199,31 @@
         "failures": []
       },
       "judgeScores": {
-        "specificity": 3,
-        "correctness": 4,
-        "usefulness": 2,
+        "specificity": 4,
+        "correctness": 5,
+        "usefulness": 3,
         "tone": 4,
-        "groundedness": 4
+        "groundedness": 5
       },
-      "weightedScore": 3.2999999999999994,
-      "judgeNote": "The report fails to surface the critical 'no focus' issue known from case notes, reducing its utility despite accurate data reporting."
+      "weightedScore": 4.2,
+      "judgeNote": "The report excels in grounding every claim in specific match data and correctly refrains from inventing problems, but it misses the opportunity to provide a concrete actionable insight for improvement beyond stating that vision was strong."
     },
     {
       "matchId": 8901261840,
-      "narrativeSource": "llm",
+      "narrativeSource": "template",
       "hard": {
         "passed": true,
         "failures": []
       },
       "judgeScores": {
-        "specificity": 5,
-        "correctness": 5,
+        "specificity": 4,
+        "correctness": 3,
         "usefulness": 4,
         "tone": 5,
-        "groundedness": 5
+        "groundedness": 2
       },
-      "weightedScore": 4.8,
-      "judgeNote": "The report excels by rigorously validating the player's vague hypothesis with precise match data, delivering a concrete, actionable lesson on Lion rotations without inventing facts or ignoring the win condition."
+      "weightedScore": 3.5999999999999996,
+      "judgeNote": "The report fails groundedness by ignoring a known critical issue (macro deaths) in favor of the player's hypothesis, while simultaneously inventing a 'lesson' about playing like higher brackets that contradicts the data."
     }
   ]
 }
