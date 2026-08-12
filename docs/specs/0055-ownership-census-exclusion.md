@@ -308,6 +308,17 @@ census cannot exclude because it names everybody, and the kill edge has already
 taken the room. Branch ① (Valve's datafeed unit names) is untouched by this
 result — it never depended on exclusion.
 
+_[2026-08-13, one day later: **the question this spec asked had a third answer
+that neither branch named, and it was already in our own store.** Every damage
+entry carries `damageSource` — Valve's own name for the hero on whose behalf
+the damage happened — banked since SPEC-0045 and read by nothing. It reaches
+the 2,797 gate directly, needs no census and no kill edge, and separates an
+illusion's owner from the hero it copies. Found by asking the founder's
+question («the game must count damage somehow — find how»), measured by
+`pnpm probe:damage-source`, and priced in `docs/BACKLOG.md`. Nothing in this
+spec's measurement is wrong; the framing was — both branches assumed the edge
+had to be RECONSTRUCTED.]_
+
 **Opened, unexplained, and recorded in BACKLOG rather than smoothed away: 42 of
 160 hero rows sit ABOVE Valve's own `m_flHeroDamage`** after the kill edge —
 concentrated on two matches (7 and 5 rows). Two named candidates, neither

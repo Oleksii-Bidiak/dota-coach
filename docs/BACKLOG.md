@@ -84,6 +84,40 @@ The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eleven, only SPEC-0053 touches them) and one
 migration-bearing item per wave (none of the eleven carries a migration).
 
+- [ ] **⭐ `damageSource` IS Valve's own attribution, it is on EVERY damage
+      entry, and we have banked it since SPEC-0045 without ever reading it
+      (found 2026-08-13, founder's question: «якось шкода рахується, інакше це
+      б ламало саму гру — знайди, як»).** He was right and the answer was in
+      our own store. `pnpm probe:damage-source`, 0 vendor calls:
+      **`npc_dota_shadow_shaman_ward_1` carries
+      `damageSource = npc_dota_hero_shadow_shaman`**, and the two ward rows sum
+      to **2,797 — the exact number SPEC-0048 built its whole join to reach**.
+      No census, no kill edge, no naming rule: the combat log states the owner
+      per entry, which is presumably how `m_flHeroDamage` accumulates at all.
+      **It also explains the over-credit exactly, to the unit.** On 8916184844
+      Valve credits an illusion's damage to the hero who OWNS it, while we
+      credit the hero it COPIES — Dark Seer's Wall of Replica and Grimstroke's
+      portrait: Axe-illusion damage sourced `grimstroke` 4,912 + `dark_seer`
+      2,485 = **7,397**, which is Axe's overshoot to the unit; Phantom Lancer
+      3,213 + 2,164 = **5,377**, his overshoot to the unit; and the same rows
+      are what Dark Seer (**5,481**) and Grimstroke (**8,470**) were MISSING.
+      Four rows, four exact reconciliations.
+      **Measured corpus-wide over the 16 replays with a banked referee:
+      crediting by `damageSource` takes hero rows landing exactly on Valve's
+      counter from 112/160 to 123/160, and NO match gets worse** — against a
+      referee we already know under-reads on ~22 rows (the census samples), so
+      that is a floor, not a ceiling.
+      **What this makes of the ownership work, stated plainly:** the SPEC-0048
+      kill edge is a proxy for this field, SPEC-0055's branch ② was solving a
+      problem that does not exist, and the fair reading is that the field was
+      banked, named in `contract.json`, and never asked a question — the exact
+      failure `VENDOR-INVENTORY.md` was created to catch, this time in our own
+      parser's output rather than a vendor's.
+      **Needs a spec before any of it ships** — it changes `total`,
+      `fromOwnedUnits` and the meaning of `unattributed` on a page whose whole
+      purpose is agreeing with the client, and it should say what happens to
+      `ownedUnitOwners` (kept as a second reader, or retired). Not a session's
+      call.
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
@@ -101,6 +135,10 @@ migration-bearing item per wave (none of the eleven carries a migration).
       referee is the last sample rather than the final tick — which would make
       the referee low rather than our sum high; or the kill edge over-credits
       a dominated creep whose damage Valve files elsewhere.
+      **CAUSE FOUND the same day — see the `damageSource` line above.** The 20
+      «we over-credit» rows are illusions of a hero, owned by an ENEMY, that we
+      credit to the hero they copy; Valve credits the owner, and says so on
+      every entry in a field we bank. The other half stays as measured below.
       **MEASURED 2026-08-13, `pnpm probe:referee-disagreement`, 0 vendor calls,
       no `.dem` needed — and the answer is BOTH, roughly half each.** The
       arbitrator was validated per match before it arbitrated: on the 112 rows
@@ -133,7 +171,7 @@ migration-bearing item per wave (none of the eleven carries a migration).
       — then read the 42 disputed rows. Only if that is inconclusive is a
       replay needed, and only THEN does the deadline apply: an un-sampled read
       of `m_flHeroDamage` (`censusSampleEvery` in `services/replay-parser/
-  internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
+internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
       the two matches holding 5 and 7 of the 42. The `.dem` files are already
       local, so Valve's <57-day window governs re-DOWNLOADING them, not their
       existence — what must not happen is deleting them while this is open.

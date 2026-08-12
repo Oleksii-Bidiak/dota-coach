@@ -68,6 +68,36 @@ half was swept across all 16 replays on disk (see Part 2).
 | `MULTIKILL`            |       7 | —     |                                                                                                                                                                                                                                                                                       |
 | `FIRST_BLOOD`          |       1 | —     |                                                                                                                                                                                                                                                                                       |
 
+### `damage_source_name` is the OWNER, and it is on every entry (2026-08-13)
+
+The `DAMAGE` row above lists «attacker, target» as if the entry named two
+sides. It names **three**, and the third is the one this repo spent SPEC-0041,
+SPEC-0048 and SPEC-0055 trying to reconstruct from elsewhere:
+`damage_source_name`, banked as `damageSource` since SPEC-0045 and read by
+nothing until the founder asked how the game itself counts damage.
+
+| entry                                             | `attacker_name`                 | `damage_source_name`          |
+| ------------------------------------------------- | ------------------------------- | ----------------------------- |
+| a serpent ward hitting a hero (8916184791)        | `npc_dota_shadow_shaman_ward_1` | `npc_dota_hero_shadow_shaman` |
+| a hero hitting a hero                             | `npc_dota_hero_axe`             | `npc_dota_hero_axe`           |
+| Dark Seer's replica OF Axe hitting a hero (…4844) | `npc_dota_hero_axe`             | `npc_dota_hero_dark_seer`     |
+
+It agrees with the attacker on 96.2% of entries (8916184791) and 99.0%
+(8916184844); where it differs, it names the hero on whose behalf the damage
+happened. The two serpent-ward rows sum to **2,797 to heroes — the exact figure
+SPEC-0048 built an entire join to reach**, here with no join at all.
+
+**Read the third row twice.** An illusion carries the identity of the hero it
+copies and the ownership of the hero who made it, and only this field can tell
+them apart: Dark Seer's Wall of Replica and Grimstroke's portrait produce
+Axe-shaped damage that Valve credits to Dark Seer and Grimstroke. Measured on
+8916184844: 4,912 + 2,485 = 7,397 of «Axe» damage sourced elsewhere, which is
+exactly the amount by which our own total exceeded Valve's for Axe.
+
+Corpus check (`pnpm probe:damage-source -- --all`, 0 vendor calls): crediting
+by this field takes hero rows that land EXACTLY on `m_flHeroDamage` from
+**112/160 to 123/160** over the 16 replays on disk, and no match gets worse.
+
 ### An `ITEM` entry is not a use — toggles are in there (measured 2026-08-12)
 
 `pnpm probe:item-matchup` (SPEC-0053 §A.1), 0 vendor calls, over the 192 rows

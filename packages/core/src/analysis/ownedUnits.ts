@@ -32,7 +32,17 @@ import type {
  * The obvious way to close that hole — let the `ownedUnits` census propose
  * owners and have Valve's `m_flHeroDamage` pick one — was measured and killed
  * on 2026-08-12 (SPEC-0055): the census names EVERY hero in every match, so it
- * has nothing to exclude. This table stays the only ownership edge we have.
+ * has nothing to exclude.
+ *
+ * **And on 2026-08-13 the hole turned out not to need closing this way at
+ * all.** Every damage entry carries `damageSource` — Valve's own name for the
+ * hero on whose behalf the damage happened — banked since SPEC-0045 and asked
+ * nothing until then. It reaches this module's own reference number (2,797 to
+ * Shadow Shaman) directly, covers summons that never last-hit anything, and
+ * separates an illusion's OWNER from the hero it copies, which this table
+ * cannot do and currently gets wrong. Replacing the edge is a spec, not a
+ * refactor (`docs/BACKLOG.md`); until it is written this table remains what
+ * the shipped view uses.
  */
 
 /** Unit name → owner, keyed by {@link ownedUnitKey}. */

@@ -52,6 +52,7 @@
     "probe:ownership-join": "tsx src/scripts/ownershipJoinProbe.ts",
     "probe:census-exclusion": "tsx src/scripts/censusExclusionProbe.ts",
     "probe:referee-disagreement": "tsx src/scripts/refereeDisagreementProbe.ts",
+    "probe:damage-source": "tsx src/scripts/damageSourceProbe.ts",
     "probe:lane-equilibrium": "tsx src/scripts/laneEquilibriumProbe.ts",
     "probe:enemy-absence": "tsx src/scripts/enemyAbsenceProbe.ts",
     "probe:item-decisions": "tsx src/scripts/itemDecisionProbe.ts",
