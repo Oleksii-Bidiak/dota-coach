@@ -112,6 +112,13 @@ migration-bearing item per wave (none of the eight carries a migration).
       `m_flHeroDamage`. Друга гілка вимагає проби з контролем, а не
       припущення. **Заборонено в обох випадках:** таблиця відповідностей
       клас→ім'я, написана руками (SPEC-0035).
+      **Рішення фаундера на сидінні 2026-08-12: першою міряється гілка ②** —
+      її суддя (`m_flHeroDamage`) вже забанкований і самоперевіряється, тоді
+      як ① спершу потребує власного перепису (чи фід Valve узагалі називає
+      юніти). Додана ним вимога: проба має ПОДВОЇТИСЬ у перевірене знання
+      про світ гри — імена нейтралів це те, з чого вчать Чена/Дума (Devour
+      забирає здібності нейтралів), а не тільки ключ джойну. Тестовий герой —
+      Чен, за його ж питанням про урон приручених крипів.
 - [ ] **`dealtToBuildings` is not per-hero exact — found 2026-08-11 by the
       SPEC-0048 tower referee.** SPEC-0046 §A calls it «the line that
       reproduced Valve's counter exactly», and that was a TEAM-level Radiant
@@ -121,6 +128,10 @@ migration-bearing item per wave (none of the eight carries a migration).
       `targetIsBuilding` — barracks and the ancient included — while
       `m_flTowerDamage` counts towers. Cheap to settle if a replay is on disk;
       the claim in SPEC-0046 §A should be narrowed either way.
+      **2026-08-12 (sitting, Р3): the narrowing half is already in place** —
+      SPEC-0046 §A carries the inline REFUTED note (added with SPEC-0048),
+      accepted by the founder as sufficient. What this line still owes is
+      only the barracks/ancient hypothesis test.
 - [ ] **[filler] The suite is FLAKY under `pnpm test`, and it is a timeout, not
       a bug.** Observed 2026-08-11 across six consecutive full runs of one
       unchanged tree: four green, and in the others `SteamIdForm.test.tsx`
@@ -278,8 +289,11 @@ the GTM pass) is an entry below rather than a paragraph above._
       matter for the detector he wants? ④ 6 uses landed BEFORE the horn on the
       verification match — what are they, and does the answer change the clock
       convention?
-- [ ] **Walkthrough queue: SPEC-0047 — 5 questions, two of them 🔴 DECISIONS
-      rather than checks** (`docs/QUIZZES.md`, `awaiting walkthrough`).
+- [x] **Walkthrough queue: SPEC-0047 — CLOSED at the 2026-08-12 sitting**
+      (protocol in `docs/QUIZZES.md`): ①③ explained, 🔴② = (а) non-recipe
+      rows, ④ (б) first try, 🔴⑤ the card stays on air — the rewrite was one
+      word (`units` → `targets`), every number identical. _Original entry:_
+      **5 questions, two of them 🔴 DECISIONS rather than checks.**
       ① «знайди діру» in the shipped claim «Valve keys are gone from the
       screen»; 🔴② **the >95% display-name bar was NOT met over all item rows
       (507/544 = 93.2%)** — it is met over non-recipe rows (408/415 = 98.3%),
@@ -297,8 +311,14 @@ the GTM pass) is an entry below rather than a paragraph above._
       reworded `witch_doctor_maledict`, on which `matchup:30:deaths-in-lane`
       rests — 1 ambient suspicion, 0 withheld, card still on air, text needs
       reading.
-- [ ] **Walkthrough queue: SPEC-0049 — 4 questions, and the two that matter
-      are «знайди діру» types** (`docs/QUIZZES.md`, `awaiting walkthrough`).
+- [x] **Walkthrough queue: SPEC-0049 — CLOSED at the 2026-08-12 sitting**
+      (protocol in `docs/QUIZZES.md`): ①②④-of-the-block explained (the
+      «big fight» confound stands as the debt it already was), the cooldown
+      question answered directionally by the founder. The ④ this line lists
+      (82,306) never entered the QUIZZES block — its answer lives in the
+      SPEC-0049 report; noted there so «не спитано» stays honest.
+      _Original entry:_ **4 questions, and the two that matter are «знайди
+      діру» types.**
       The spec shipped a measurement and no code a user can see, so the quiz is
       about whether the CONCLUSIONS hold: ① the claim «presence is dead, length
       found a tail» — where does the tail break?; ② the BKB denominator he
@@ -306,8 +326,12 @@ the GTM pass) is an entry below rather than a paragraph above._
       ③ what the 0.000 s residual actually proves about the pairing; ④ why the
       82,306 «orphan removes» were noise. Merges with the SPEC-0047 block's
       ④ above — same cooldown fact, two sides of it.
-- [ ] **Walkthrough queue: SPEC-0050 — 4 questions, two «знайди діру»**
-      (`docs/QUIZZES.md`, `awaiting walkthrough`). Another spec whose product is
+- [x] **Walkthrough queue: SPEC-0050 — CLOSED at the 2026-08-12 sitting**
+      (protocol in `docs/QUIZZES.md`): all four «не знаю» → explained; the
+      sitting's unprompted find is the keeper — «agreement is a one-time
+      EXCHANGE RATE for our own archive (gate 6), not deference to the
+      vendor» — recorded as a dated note under ADR-0019 gate 2. Gate 2 stays
+      shut. _Original entry:_ **4 questions, two «знайди діру»**. Another spec whose product is
       a measurement, so the quiz asks whether the conclusion holds: ① the 7
       one-sided disagreements — what could systematically pull our label down;
       ② why the median rule was fixed BEFORE the data (options); ③ what dropping
@@ -315,8 +339,12 @@ the GTM pass) is an entry below rather than a paragraph above._
       ④ what «16 matches, one cohort» means for opening gate 2. **Merges with
       the gate-2 decision above** — same table, and ① is literally the follow-up
       measurement, so asking it first is free.
-- [ ] **Walkthrough queue: SPEC-0051 — 4 questions, two «знайди діру»**
-      (`docs/QUIZZES.md`, `awaiting walkthrough`). The spec was the simplest of
+- [x] **Walkthrough queue: SPEC-0051 — CLOSED at the 2026-08-12 sitting**
+      (protocol in `docs/QUIZZES.md`): ①④ answered correctly by the founder,
+      ② (б) first try — plus his own i18n-scalability point (refs make
+      languages additive: a new locale is a new catalog, zero report
+      migrations), queued as a post-beta PRODUCT.md story; ③ explained.
+      _Original entry:_ **4 questions, two «знайди діру»**. The spec was the simplest of
       the eight («delete a field»), so three of the four questions are about
       what it did NOT say: ① how the coaching-rate can be unchanged while
       two-insight reports go 109 → 195 — i.e. what IMP was actually supplying;
@@ -1443,7 +1471,7 @@ is in the repo and one `grep` away.
       served **176 of 176**; four (`413`, `414`, `415`, `417`) refused **190 of
       190**; **no host anywhere in between**. Region 2 contains both kinds
       (`121:4/4 122:3/3 123:7/7 410:6/6 412:2/2` vs `413:0/96 414:0/17
-    415:0/21 417:0/56`), so the pre-wave headline in this same spec — «reach
+415:0/21 417:0/56`), so the pre-wave headline in this same spec — «reach
       is a REGION» — is corrected by its own follow-up: region was the finest
       key available while the cluster column was empty.
       **Delta ZERO, measured at three points rather than argued.** The rewritten

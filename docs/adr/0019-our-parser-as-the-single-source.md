@@ -92,6 +92,15 @@ measured to occur for REAL players, not only the empty slot, so «no rank on
 record» must survive as its own answer. **Opens when agreement is measured; a
 name that fits is not evidence** (this repo has paid for that four times).
 
+_[founder question at the 2026-08-12 sitting: «чи не помилка раз у раз
+копіювати і посилатись на вендора?» — and the answer belongs here, because
+it names what this gate measures. Agreement is NOT deference: both numbers
+are Valve's own (the replay's `m_iRankTier` against the API's lobby
+aggregate). It is a one-time EXCHANGE RATE between label vocabularies,
+needed only because the archive and every benchmark cell are keyed in the
+vendor's labels (gate 6). Once this gate opens, comparison against the
+vendor ends for good.]_
+
 **Gate 3 — parity with `PLAYBACK_QUERY`.**
 A field-by-field table: what the vendor's playback carries against what the
 replay carries, with buybacks and runes now on the replay side. Anything the
