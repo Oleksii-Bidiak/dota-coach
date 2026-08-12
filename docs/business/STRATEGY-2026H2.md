@@ -132,6 +132,10 @@ free substrate we do. The moat is interpretation quality plus the loop.
 
 ## 4. Direction — Phases A–D (quality first, external contact trigger-gated)
 
+> Not the same vocabulary as `docs/ROADMAP.md`: its numbered Phases 0–5 are
+> the BUILD plan; A–D here are the H2 DIRECTION and sequence work across
+> those build phases. The bridge note lives in ROADMAP §Where we are.
+
 **Phase A — mechanisms from item data (now → ~Oct).** The biggest §1
 lever: ① map `stats.itemPurchases` into core; ② bank `DOTA_COMBATLOG_ITEM`
 (uses) from the parser; ③ item-timing/discipline detector spec against

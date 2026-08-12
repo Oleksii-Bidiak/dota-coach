@@ -15,34 +15,35 @@ framework-agnostic core, and every client talks to one backend.
 | API            | Fastify + TypeScript                                                                          | Fast, typed, owns vendor keys/caching/auth.                                                                |
 | Domain core    | Pure TS (`packages/core`)                                                                     | No Node/DOM/React → reusable by every future client.                                                       |
 | Data clients   | `packages/dota-client` (STRATZ GraphQL + OpenDota REST)                                       | Server-side only; maps vendor data to core types.                                                          |
+| Replay parser  | Go + `dotabuff/manta` (`services/replay-parser`, SPEC-0037)                                   | Operator-CLI only, outside the workspace; ADR-0019: the intended single source, behind measured gates.     |
 | DB             | PostgreSQL + Drizzle                                                                          | TS-native, SQL stays visible.                                                                              |
 | Cache          | PostgreSQL (`jsonb` + benchmark tables); Redis deferred (ADR-0006)                            | Cache immutable finished-match data; protect free API quotas; one less service pre-beta.                   |
 | Charts/UI      | recharts + Tailwind v4 (CSS-first config)                                                     | One chart lib; shared primitives in `packages/ui` own the palette so tone means the same thing everywhere. |
 | Auth           | Token-based (bearer); the ONLY issuer is Steam OpenID sign-in (SPEC-0012/0014, ADR-0009/0010) | Works for web now AND native clients later; a public mint was the forgery hole SPEC-0014 closed.           |
 
-### Polyglot, deferred (Phase 2+ — only when justified)
+### Polyglot (the Go parser is LIVE; the rest stays deferred)
 
-- `services/replay-parser` — **Go** with `dotabuff/manta` for local `.dem`
-  parsing, when we need data beyond STRATZ — which since ADR-0013 (2026-07-30)
-  reads two ways: fields STRATZ doesn't expose, and coverage STRATZ doesn't
-  guarantee (playback: ~75% inside a ~2-month window, 0% outside).
-  > **Update (2026-08-05): no longer deferred — SHIPPED (SPEC-0037).** It is a
-  > real weekly pipeline: `pnpm replay:acquire` downloads, parses and deletes
-  > `.dem` files (149/149 on its first production corpus), banks positions and
-  > creep deaths in `match_replay_derived`, and produced the npcId decode table
-  > SPEC-0035 could not. Still **outside** the pnpm workspace (turbo does not
-  > build Go) and still operator-CLI-only — no HTTP route may reach it, which
-  > is a fair-play boundary, grep-pinned. The concrete need the note below asks
-  > for is ADR-0016's: STRATZ's five playback streams are frozen, replays are
-  > not, and the 🔴 tier of SKILL-CATALOG lives only in the file.
+- `services/replay-parser` — **Go** with `dotabuff/manta`, **SHIPPED
+  2026-08-05 (SPEC-0037)** and a real weekly pipeline since: `pnpm
+replay:acquire` downloads, parses and deletes `.dem` files, banking the
+  derived streams (positions, creep/hero deaths, damage, modifiers, item
+  purchases/uses, player ranks, owned units) into `match_replay_derived`.
+  Still **outside** the pnpm workspace (turbo does not build Go) and still
+  operator-CLI-only — no HTTP route may reach it, which is a fair-play
+  boundary, grep-pinned. **Since ADR-0019 (2026-08-11) this parser is the
+  INTENDED single source of truth**, with each vendor dependency retired only
+  behind a measured gate (reach by cluster, rank agreement per bracket,
+  playback parity) — never on a field merely existing.
 - `services/ml-coach` — **Python + FastAPI** for custom models / LLM
-  orchestration when heuristics aren't enough.
+  orchestration when heuristics aren't enough. Still deferred (Phase 2+).
 - These sit **behind stable interfaces defined in `packages/core`**, so adding
   them doesn't ripple through the app.
 
-> Karpathy "Simplicity First" applied: STRATZ has already parsed every public
-> match. Do **not** build a replay parser for the MVP — consume STRATZ/OpenDota
-> and add local parsing only when a concrete need appears.
+> Karpathy "Simplicity First" applied — and its expiry recorded: the MVP
+> consumed STRATZ/OpenDota only, and the parser was built when the concrete
+> need appeared (ADR-0016: the vendor's five playback streams are frozen,
+> replays are not). That is the rule working as intended, not an exception
+> to it.
 
 ## Portability seams (build these from day 1)
 
@@ -84,6 +85,8 @@ Player → web (React) → apps/api → packages/dota-client → STRATZ / OpenDo
                           ├─ cache (Postgres, ADR-0006): finished matches = hard cache
                           ├─ match_playback (Postgres, SPEC-0026): tier-3 positions,
                           │    captured WEEKLY by operator CLI (~2-month vendor window)
+                          ├─ match_replay_derived (Postgres, SPEC-0037): the parser's
+                          │    streams, banked WEEKLY by replay:acquire (.dem dies <57 days)
                           ├─ reports (Postgres, SPEC-0006 + SPEC-0031): served reports =
                           │    user data, append-only — structured (v2) rows re-render in
                           │    the REQUESTED locale at serve; legacy rows replay verbatim
@@ -133,6 +136,15 @@ four surfaces ship today: dead-map deaths (SPEC-0028), rotation deaths + map
 regions (SPEC-0029), space-creation runs (SPEC-0030) and decision
 freeze-frames (SPEC-0021). Coverage is a property of a match, not of the
 product: an uncovered match simply keeps its tier-1/2 report.
+
+The **parser lane** (SPEC-0037 → ADR-0019) is its sibling and, by decision,
+its successor: weekly `replay:acquire` banks nine derived streams, from which
+the report path today reads the lane-creep duel (SPEC-0039/0040), the
+non-hero-killer detector (SPEC-0041) and the damage view (SPEC-0046/0048).
+After SPEC-0051 dropped IMP, STRATZ's per-match role is history plus
+Immortal-ladder discovery (ADR-0019 gate 4, retained deliberately); each
+further retirement waits on its measured gate, and reach is measured by
+CLUSTER (SPEC-0052: 29 hosts serve 176/176, four refuse 190/190).
 
 ## The fair-play boundary (in architecture terms)
 

@@ -10,10 +10,16 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 
 ---
 
-## Where we are — status 2026-08-05
+## Where we are — status 2026-08-12
 
 The one-screen answer to "what's the current state"; update this section on
 every phase-level shift instead of growing more update blocks below.
+
+> Two phase vocabularies exist on purpose and this line is their bridge: the
+> numbered **Phases 0–5 below are the BUILD plan** (what exists in code),
+> while `docs/business/STRATEGY-2026H2.md` §4 runs **Phases A–D as the H2
+> DIRECTION** (mechanisms → patch resilience → external contact → retention).
+> A–D sequence work ACROSS the build phases; neither renames the other.
 
 - **Phases 0–1 are built**, except two named leftovers: the **deploy**
   (Phase 0 gate; parked by the founder, twice and knowingly — report quality
@@ -32,7 +38,22 @@ every phase-level shift instead of growing more update blocks below.
   assertive tier-3 detectors. The moves since (23.4% → 23.7% → 24.0%) are
   the corpus and playback coverage growing, not new teaching sources. Only
   new teaching sources or higher data tiers may move it
-  (`.claude/rules/analysis-quality.md`).
+  (`.claude/rules/analysis-quality.md`). **Second steering number since
+  2026-08-12: report THICKNESS** — two-insight reports are **195/1410
+  (13.8%)**, the defect IMP's bulk was hiding (SPEC-0051 §C); the eval floor
+  moved 3 → 2 by founder call, and the fix is more teaching sources, never a
+  thicker filler.
+- **The Opus queue (8 specs, approved 2026-08-11) is 6/8 done in two days:**
+  display names + datafeed facts (0047), the ownership join that made the
+  damage view agree with the client on 8/10 heroes (0048), disable measured
+  as a LENGTH (0049), the replay's own rank banked per slot (0050), IMP out
+  of the per-match path (0051), and the coverage wave (0052). **ADR-0019
+  gates:** 3 and 5 CLOSED; 1 MEASURED, one wave short of «stable» — reach is
+  BINARY and its unit is the CLUSTER (29 hosts serve 176/176, four refuse
+  190/190); 2 MEASURED, not opened (16 matches, one cohort, all 7
+  disagreements one-sided). Remaining rows: SPEC-0053 (item matchup source),
+  SPEC-0054 (uncalibrated report). All six quiz blocks accepted at the
+  2026-08-12 sitting.
 - **The next block is SPECCED, APPROVED, and running.** The last
   strong-model week (Fable ends ~2026-08-09) was spent authoring the
   **tier-3 track v2** specs — SPEC-0032 (story-claim engagement), SPEC-0033
