@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 
 import { mapStratzMatch } from "@dotacoach/dota-client";
-import { ownedUnitOwners, summariseMatchDamage } from "@dotacoach/core";
+import { summariseMatchDamage } from "@dotacoach/core";
 
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { createPostgresReplayStore } from "../corpus/postgresReplayStore";
@@ -74,7 +74,6 @@ if (parsed?.damage === undefined) {
 const summary = summariseMatchDamage(
   parsed.damage,
   match.players.map((player) => player.heroId),
-  ownedUnitOwners(parsed, match.players),
 );
 
 const pad = (value: number, width: number): string =>
@@ -101,13 +100,10 @@ for (const hero of summary.heroes) {
 }
 
 // Printed always, including when empty, because its SIZE is the point. Since
-// SPEC-0048 the summons whose owner the banked edge resolves are NOT here — they
-// are in their owner's `owned` column — so what remains is what belongs to
-// nobody, plus the summons that never last-hit anything and so never earned a
-// banked (name, owner) pair.
-console.log(
-  `\n  damage by units that resolve to no owner (creeps, towers, unseen summons):`,
-);
+// SPEC-0058 no summon lands here for want of an ownership edge — every entry
+// names the hero it happened on behalf of — so what remains is what Valve
+// itself credits to nobody.
+console.log(`\n  damage Valve credits to no hero (creeps, towers, neutrals):`);
 const shown = summary.unattributed.slice(0, 10);
 for (const row of shown) {
   console.log(

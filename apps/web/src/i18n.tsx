@@ -168,7 +168,7 @@ export interface UiStrings {
   damageToOther: string;
   damageSelfInflicted: string;
   damageToIllusions: string;
-  /** Names the summon gap on the page, because the totals are not the client's. */
+  /** Names what Valve itself credits to nobody, so the page hides no damage. */
   damageUnattributedHeading: string;
   damageUnattributedNote: string;
   damageSourcesLabel: string;
@@ -345,15 +345,15 @@ const en: UiStrings = {
     "No damage stream was banked for this match. Our parser started recording it on 2026-08-11 and never fills it in backwards, so older matches carry none — this is «nobody looked», not «nobody dealt damage».",
   damageTotalToHeroes: "To heroes, total",
   damageDealtToHeroes: "By their own hands",
-  damageFromOwnedUnits: "By their summons",
+  damageFromOwnedUnits: "Through their units",
   damageTakenFromHeroes: "From heroes",
   damageToBuildings: "To buildings",
   damageToOther: "To creeps and everything else",
   damageSelfInflicted: "To themselves",
   damageToIllusions: "To illusions",
-  damageUnattributedHeading: "Damage by units that resolve to no owner",
+  damageUnattributedHeading: "Damage Valve credits to no hero",
   damageUnattributedNote:
-    "Lane creeps and towers, which belong to nobody — plus any summon whose owner we could not establish. A summon reaches its owner only if it last-hit something or killed a hero during the match; one that merely dealt damage stays here rather than being credited to a guess.",
+    "Lane creeps, towers and neutrals: every damage entry names the hero it happened on behalf of, and for the units here Valve itself names nobody. Folding them into the nearest hero would invent attribution, so they stay on their own line.",
   damageSourcesLabel: "Biggest sources",
   damagePlainAttack: "Plain attack",
   freezeFramesHeading: "Freeze-frames: your laning deaths",
@@ -525,9 +525,9 @@ const uk: UiStrings = {
   damageToOther: "По кріпах та іншому",
   damageSelfInflicted: "По собі",
   damageToIllusions: "По ілюзіях",
-  damageUnattributedHeading: "Урон від юнітів, у яких не встановлено власника",
+  damageUnattributedHeading: "Урон, який Valve не зараховує жодному герою",
   damageUnattributedNote:
-    "Кріпи лінії та вежі, які не належать нікому, — і ті саммони, власника яких ми не змогли встановити. Саммон доходить до власника лише тоді, коли за матч щось добив або вбив героя; той, що просто завдавав урону, лишається тут, а не зараховується навмання.",
+    "Кріпи лінії, вежі та нейтрали: кожен запис урону називає героя, від чийого імені він стався, і для юнітів у цьому списку сама Valve не називає нікого. Приписати їх найближчому герою означало б вигадати атрибуцію, тому вони стоять окремим рядком.",
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
   freezeFramesHeading: "Стоп-кадри: твої смерті на лінії",

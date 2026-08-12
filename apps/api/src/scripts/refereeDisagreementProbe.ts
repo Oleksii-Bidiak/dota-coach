@@ -2,11 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import {
-  heroName,
-  ownedUnitOwners,
-  summariseMatchDamage,
-} from "@dotacoach/core";
+import { heroName, summariseMatchDamage } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
 import { eq } from "drizzle-orm";
 
@@ -38,10 +34,10 @@ import { loadEnv, loadEnvFiles } from "../env";
  * cannot reproduce those cannot arbitrate the rest.
  *
  * Unlike the SPEC-0055 probe, this one deliberately IMPORTS the shipped path
- * (`ownedUnitOwners` + `summariseMatchDamage`). It is not judging that rule's
- * internals — it is asking whether the number the product actually shows agrees
- * with two outside counters, so re-deriving it locally would measure the wrong
- * thing.
+ * (`summariseMatchDamage`, which since SPEC-0058 credits each entry to the hero
+ * its own `damageSource` names). It is not judging that rule's internals — it is
+ * asking whether the number the product actually shows agrees with two outside
+ * counters, so re-deriving it locally would measure the wrong thing.
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -114,7 +110,6 @@ try {
     const summary = summariseMatchDamage(
       parsed.damage,
       match.players.map((player) => player.heroId),
-      ownedUnitOwners(parsed, match.players),
     );
     const perHero = cache[String(matchId)] ?? {};
     for (const hero of summary.heroes) {

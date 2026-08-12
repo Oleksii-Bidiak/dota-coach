@@ -40,9 +40,18 @@ import type {
  * nothing until then. It reaches this module's own reference number (2,797 to
  * Shadow Shaman) directly, covers summons that never last-hit anything, and
  * separates an illusion's OWNER from the hero it copies, which this table
- * cannot do and currently gets wrong. Replacing the edge is a spec, not a
- * refactor (`docs/BACKLOG.md`); until it is written this table remains what
- * the shipped view uses.
+ * cannot do and got wrong.
+ *
+ * **So SPEC-0058 retired this table from the production path, and kept it as a
+ * probe referee.** The criterion was not taste: a second reader survives only
+ * if it answers a question the banked field cannot. For crediting it cannot —
+ * 123/160 against 112/160, no match worse. What it uniquely retains is that it
+ * is an INDEPENDENTLY-derived attribution, built from Valve's last-hit counter
+ * rather than from `damageSource`, and available for every banked match with no
+ * `.dem` on disk. That makes it the one cross-check that can still interrogate
+ * the field on a future corpus, after the frozen 16-match referee's replays
+ * expire (ADR-0013: `.dem`s die in <57 days). Its one reader is
+ * `apps/api/src/scripts/damageSourceProbe.ts`.
  */
 
 /** Unit name → owner, keyed by {@link ownedUnitKey}. */

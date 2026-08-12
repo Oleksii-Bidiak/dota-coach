@@ -79,10 +79,11 @@ describe("DamageSection", () => {
     expect(within(section).queryByText("Juggernaut")).not.toBeInTheDocument();
   });
 
-  it("shows the units that resolve to no owner, with the reason", async () => {
-    // The honesty block, on the page rather than in a comment. Since SPEC-0048
-    // it no longer explains a gap against the client — it says which units we
-    // could NOT credit, which is a different and smaller claim.
+  it("shows what Valve credits to no hero, with the reason", async () => {
+    // The honesty block, on the page rather than in a comment. Since SPEC-0058
+    // it is not a statement about OUR reach at all: every entry names the hero
+    // it happened on behalf of, and these are the ones Valve itself leaves
+    // unnamed.
     vi.mocked(api.fetchMatchDamage).mockResolvedValue({
       coverage: "ok",
       heroes: [hero()],
@@ -96,13 +97,13 @@ describe("DamageSection", () => {
 
     const section = await screen.findByRole("region", { name: /Урон/ });
     expect(
-      within(section).getByText(/не встановлено власника/),
+      within(section).getByText(/не зараховує жодному герою/),
     ).toBeInTheDocument();
     expect(
       within(section).getByText(/creep badguys melee/),
     ).toBeInTheDocument();
     expect(
-      within(section).getByText(/лише тоді, коли за матч щось добив/),
+      within(section).getByText(/сама Valve не називає нікого/),
     ).toBeInTheDocument();
   });
 

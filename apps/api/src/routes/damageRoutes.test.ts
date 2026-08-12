@@ -182,31 +182,19 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
     expect((await getDamage(app)).json().coverage).toBe("no-match");
   });
 
-  it("credits a summon to its owner over the banked ownership edge", async () => {
-    // The join reaching the WIRE, which is the only thing a unit test cannot
-    // prove: the same stored row carries the (name → owner) pair in
-    // `creepDeaths`, and the route has to read both streams and put `total` on
-    // the response. A previous feature shipped with `deps.replays` undefined on
+  it("credits a summon to its owner with NO ownership edge banked", async () => {
+    // The rule reaching the WIRE, which is the only thing a unit test cannot
+    // prove: the route has to read the damage stream and put `total` on the
+    // response. A previous feature shipped with `deps.replays` undefined on
     // exactly this path and every unit test stayed green.
+    //
+    // Note what is NOT in this row: no `creepDeaths`, no (name → owner) pair,
+    // no second stream at all. Since SPEC-0058 the ward's own entry names its
+    // owner in `damageSource`, so the credit needs nothing else on disk.
     const { app, ready } = makeApp({
       cachedMatch: true,
       derived: {
         positions: [],
-        creepDeaths: [
-          {
-            timeSeconds: 300,
-            clockSeconds: 300,
-            target: "npc_dota_creep_badguys_melee",
-            attackerHeroId: 8,
-            attackerIsIllusion: false,
-            isDeny: false,
-            value: 40,
-            lastHits: 12,
-            eventLocation: 0,
-            neutralCampType: 0,
-            attackerUnit: "npc_dota_shadow_shaman_ward_1",
-          },
-        ],
         damage: [
           damageEvent({ value: 120 }),
           damageEvent({
@@ -230,11 +218,12 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
     expect(body.unattributed).toEqual([]);
   });
 
-  it("reports damage by units that resolve to no owner, under their own names", async () => {
-    // The honesty line reaching the wire. This row banks no ownership pair for
-    // the ward, so it must stay here rather than be credited to the nearest
-    // hero — «we could not establish an owner» is a different statement from
-    // «it belongs to nobody», and both beat a guess.
+  it("reports damage Valve credits to no hero, under its source name", async () => {
+    // The honesty line reaching the wire. A lane creep names ITSELF as the
+    // source, which is Valve declining to credit anybody — so the row stays
+    // here rather than being folded into the nearest hero, which would be
+    // inventing attribution on a page whose purpose is agreeing with the
+    // client.
     const { app, ready } = makeApp({
       cachedMatch: true,
       derived: {
@@ -242,8 +231,9 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
         damage: [
           damageEvent(),
           damageEvent({
-            attackerUnit: "npc_dota_shadow_shaman_ward_1",
+            attackerUnit: "npc_dota_creep_badguys_melee",
             attackerHeroId: undefined,
+            damageSource: "npc_dota_creep_badguys_melee",
             value: 77,
           }),
         ],
@@ -254,7 +244,7 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
     const body = (await getDamage(app)).json();
 
     expect(body.unattributed).toEqual([
-      { unit: "npc_dota_shadow_shaman_ward_1", value: 77, events: 1 },
+      { unit: "npc_dota_creep_badguys_melee", value: 77, events: 1 },
     ]);
   });
 

@@ -1,6 +1,5 @@
 import {
   heroName,
-  ownedUnitOwners,
   summariseMatchDamage,
   type HeroDamageSummary,
   type UnattributedDamage,
@@ -35,7 +34,7 @@ export interface DamageResponseHero extends HeroDamageSummary {
 export interface MatchDamageResult {
   coverage: DamageCoverage;
   heroes: DamageResponseHero[];
-  /** Damage by units that resolve to no OWNER — creeps, towers, unseen summons. */
+  /** Damage Valve itself credits to no hero — creeps, towers, neutrals. */
   unattributed: UnattributedDamage[];
   events: number;
 }
@@ -64,12 +63,12 @@ export async function buildMatchDamage(
   const parsed = readParsedReplay(raw, match);
   if (parsed?.damage === undefined) return none("no-damage-stream");
 
+  // One stream in, one summary out: since SPEC-0058 the attribution rides on
+  // the damage entries themselves (`damageSource`), so there is no second
+  // stream to read and no ownership table for two callers to disagree about.
   const summary = summariseMatchDamage(
     parsed.damage,
     match.players.map((player) => player.heroId),
-    // Built from the same stored row the damage came from — the ownership edge
-    // is `creepDeaths`/`heroDeaths`, not a second fetch (SPEC-0048 §A amended).
-    ownedUnitOwners(parsed, match.players),
   );
   return {
     coverage: "ok",

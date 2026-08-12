@@ -7,7 +7,6 @@ import {
   PLAIN_ATTACK,
   summariseMatchDamage,
 } from "./damageSummary";
-import { ownedUnitKey } from "./ownedUnits";
 
 function event(over: Partial<DerivedDamageEvent> = {}): DerivedDamageEvent {
   return {
@@ -30,6 +29,22 @@ function event(over: Partial<DerivedDamageEvent> = {}): DerivedDamageEvent {
     ...over,
   };
 }
+
+/** The shaman's own hand: attacker and source are the same name. */
+const SHAMAN = {
+  attackerUnit: "npc_dota_hero_shadow_shaman",
+  attackerHeroId: 27,
+  attackerTeam: 3,
+  damageSource: "npc_dota_hero_shadow_shaman",
+};
+
+/** His serpent ward: its own name on the attacker, HIS name on the source. */
+const SHAMAN_WARD = {
+  attackerUnit: "npc_dota_shadow_shaman_ward_1",
+  attackerHeroId: undefined,
+  attackerTeam: 3,
+  damageSource: "npc_dota_hero_shadow_shaman",
+};
 
 describe("heroNamesFromStream", () => {
   it("learns the hero vocabulary from entries that already resolved", () => {
@@ -92,7 +107,7 @@ describe("summariseMatchDamage", () => {
     // The view shows ten players, not "the ones who did something" — a support
     // with no damage is a fact about the game, and an absent row would read as
     // a bug in the page.
-    const summary = summariseMatchDamage([event()], [8, 31, 26], new Map());
+    const summary = summariseMatchDamage([event()], [8, 31, 26]);
 
     expect(summary.heroes.map((h) => h.heroId)).toEqual([8, 31, 26]);
     expect(summary.heroes[2]).toMatchObject({
@@ -120,7 +135,6 @@ describe("summariseMatchDamage", () => {
         event({ value: 25, targetIsIllusion: true }),
       ],
       [8, 31],
-      new Map(),
     );
 
     expect(summary.heroes[0]).toMatchObject({
@@ -145,16 +159,23 @@ describe("summariseMatchDamage", () => {
       [
         event({
           value: 90,
+          attackerUnit: "npc_dota_hero_pudge",
           targetUnit: "npc_dota_hero_pudge",
           attackerHeroId: 14,
           targetHeroId: 14,
           targetIsSelf: true,
+          damageSource: "npc_dota_hero_pudge",
           inflictor: "pudge_rot",
         }),
-        event({ value: 60, attackerHeroId: 14, inflictor: "pudge_rot" }),
+        event({
+          value: 60,
+          attackerUnit: "npc_dota_hero_pudge",
+          attackerHeroId: 14,
+          damageSource: "npc_dota_hero_pudge",
+          inflictor: "pudge_rot",
+        }),
       ],
       [14, 31],
-      new Map(),
     );
 
     expect(summary.heroes[0]).toMatchObject({
@@ -172,36 +193,33 @@ describe("summariseMatchDamage", () => {
     expect(summary.heroes[0]?.takenFromHeroes).toBe(0);
   });
 
-  it("leaves a unit that resolves to NO owner in unattributed, by name", () => {
-    // Lane creeps and towers belong to nobody, and so does a summon the
-    // ownership table never saw. Folding those into the nearest hero would be
-    // inventing attribution — which is the failure `unattributed` exists to
-    // make visible rather than to hide.
+  it("leaves a source that names no hero in unattributed, under that source", () => {
+    // Lane creeps and towers name THEMSELVES as the source, which is Valve
+    // crediting them to nobody. Folding those into the nearest hero would be
+    // inventing attribution — the failure `unattributed` exists to make visible
+    // rather than to hide.
+    const creep = {
+      attackerUnit: "npc_dota_creep_goodguys_melee",
+      attackerHeroId: undefined,
+      damageSource: "npc_dota_creep_goodguys_melee",
+    };
     const summary = summariseMatchDamage(
       [
+        event({ ...creep, value: 60 }),
+        event({ ...creep, value: 40 }),
         event({
-          attackerUnit: "npc_dota_shadow_shaman_ward_1",
+          attackerUnit: "npc_dota_goodguys_tower1_mid",
           attackerHeroId: undefined,
-          value: 60,
-        }),
-        event({
-          attackerUnit: "npc_dota_shadow_shaman_ward_1",
-          attackerHeroId: undefined,
-          value: 40,
-        }),
-        event({
-          attackerUnit: "npc_dota_creep_goodguys_melee",
-          attackerHeroId: undefined,
+          damageSource: "npc_dota_goodguys_tower1_mid",
           value: 19,
         }),
       ],
       [8, 31],
-      new Map(),
     );
 
     expect(summary.unattributed).toEqual([
-      { unit: "npc_dota_shadow_shaman_ward_1", value: 100, events: 2 },
-      { unit: "npc_dota_creep_goodguys_melee", value: 19, events: 1 },
+      { unit: "npc_dota_creep_goodguys_melee", value: 100, events: 2 },
+      { unit: "npc_dota_goodguys_tower1_mid", value: 19, events: 1 },
     ]);
     // And none of it reached a hero's row, on either side.
     expect(summary.heroes[0]?.dealtToHeroes).toBe(0);
@@ -209,22 +227,17 @@ describe("summariseMatchDamage", () => {
     expect(summary.heroes[1]?.takenFromHeroes).toBe(0);
   });
 
-  it("credits an owned unit's hero damage to its owner, apart from their own hands", () => {
-    // The whole of SPEC-0048, on the shape of the referee match: the ward deals
-    // 2,797 to heroes under its own name and Valve credits it to the shaman, so
-    // `total` — not `dealtToHeroes` — is the number his client shows.
+  it("credits a ward to its owner with no ownership edge in sight", () => {
+    // The shape of the referee match, now read off the entry itself: the ward
+    // deals 2,797 to heroes under its OWN name while naming the shaman as its
+    // `damageSource`, so `total` — not `dealtToHeroes` — is the number his
+    // client shows. No `creepDeaths` pair, no kill edge, no second stream.
     const summary = summariseMatchDamage(
       [
-        event({ attackerHeroId: 27, attackerTeam: 3, value: 3_843 }),
-        event({
-          attackerUnit: "npc_dota_shadow_shaman_ward_1",
-          attackerHeroId: undefined,
-          attackerTeam: 3,
-          value: 2_797,
-        }),
+        event({ ...SHAMAN, value: 3_843 }),
+        event({ ...SHAMAN_WARD, value: 2_797 }),
       ],
       [27, 31],
-      new Map([[ownedUnitKey("npc_dota_shadow_shaman_ward_1", 3), 27]]),
     );
 
     expect(summary.heroes[0]).toMatchObject({
@@ -240,52 +253,43 @@ describe("summariseMatchDamage", () => {
     // Founder decision, 2026-08-11: the ward is the shaman's spell, so all of
     // its damage follows it home. Dropping the creep and tower thirds would
     // have lost 21,852 off the referee match's page without saying so — and the
-    // building half is Valve's own answer (`m_flTowerDamage` credits the owner).
-    const ward = {
-      attackerUnit: "npc_dota_shadow_shaman_ward_1",
-      attackerHeroId: undefined,
-      attackerTeam: 3,
-    };
+    // building half is Valve's own answer (`m_flTowerDamage` credits the owner,
+    // which under source crediting happens automatically).
     const summary = summariseMatchDamage(
       [
-        event({ ...ward, value: 1_818, targetIsBuilding: true }),
-        event({ ...ward, value: 2_955, targetHeroId: undefined }),
-        event({ ...ward, value: 30, targetIsIllusion: true }),
+        event({ ...SHAMAN, value: 500 }),
+        event({ ...SHAMAN_WARD, value: 1_818, targetIsBuilding: true }),
+        event({ ...SHAMAN_WARD, value: 2_955, targetHeroId: undefined }),
+        event({ ...SHAMAN_WARD, value: 30, targetIsIllusion: true }),
       ],
       [27],
-      new Map([[ownedUnitKey("npc_dota_shadow_shaman_ward_1", 3), 27]]),
     );
 
     expect(summary.heroes[0]).toMatchObject({
       dealtToBuildings: 1_818,
       dealtToOther: 2_955,
       dealtToIllusions: 30,
+      // None of it reached the client's number: only the shaman's own hand did.
       fromOwnedUnits: 0,
-      total: 0,
+      total: 500,
     });
   });
 
-  it("keeps a summon's attacks out of the owner's source list", () => {
+  it("keeps an entry whose attacker is not its source out of the source list", () => {
     // `bySource` answers «which of your abilities did this». A ward's
     // auto-attack outranking the player's own spell would make the line answer
-    // a question nobody asked.
+    // a question nobody asked — and so would a portrait's Axe-shaped attack
+    // appearing among Grimstroke's abilities.
     const summary = summariseMatchDamage(
       [
         event({
-          attackerHeroId: 27,
-          attackerTeam: 3,
+          ...SHAMAN,
           value: 90,
           inflictor: "shadow_shaman_ether_shock",
         }),
-        event({
-          attackerUnit: "npc_dota_shadow_shaman_ward_1",
-          attackerHeroId: undefined,
-          attackerTeam: 3,
-          value: 900,
-        }),
+        event({ ...SHAMAN_WARD, value: 900 }),
       ],
       [27],
-      new Map([[ownedUnitKey("npc_dota_shadow_shaman_ward_1", 3), 27]]),
     );
 
     expect(summary.heroes[0]?.bySource).toEqual([
@@ -296,11 +300,7 @@ describe("summariseMatchDamage", () => {
   it("gives a hero who owns nothing a total equal to their own hands", () => {
     // The rendering rule downstream keys on `fromOwnedUnits > 0`, so a zero
     // here is what keeps eight of ten rows free of a breakdown line.
-    const summary = summariseMatchDamage(
-      [event({ value: 77 })],
-      [8, 31],
-      new Map(),
-    );
+    const summary = summariseMatchDamage([event({ value: 77 })], [8, 31]);
 
     expect(summary.heroes[0]).toMatchObject({
       dealtToHeroes: 77,
@@ -309,27 +309,126 @@ describe("summariseMatchDamage", () => {
     });
   });
 
-  it("does not credit a same-named unit on the other team", () => {
-    // The ownership table is keyed by (name, team) because dominated neutrals
-    // carry identical names on both sides of one match. This event is the other
-    // side's wolf, and it must stay unattributed rather than pay hero 27.
+  it("credits an enemy-owned replica to its OWNER, not the hero it copies", () => {
+    // **The mutation check.** Reverting the crediting key to `attackerHeroId`
+    // turns exactly this test red, and nothing else would catch it: the replica
+    // carries the COPIED hero's name AND the copied hero's id, so every field
+    // except `damageSource` says «Axe». Valve says Dark Seer, and Valve is
+    // right — this is the four-for-four reconciliation on 8916184844, where
+    // Axe's overshoot over Valve's counter was exactly the replica rows his
+    // opponents were missing.
     const summary = summariseMatchDamage(
       [
         event({
-          attackerUnit: "npc_dota_neutral_alpha_wolf",
-          attackerHeroId: undefined,
-          attackerTeam: 2,
-          value: 500,
+          attackerUnit: "npc_dota_hero_axe",
+          attackerHeroId: 2,
+          damageSource: "npc_dota_hero_axe",
+          value: 70_381,
+        }),
+        event({
+          attackerUnit: "npc_dota_hero_dark_seer",
+          attackerHeroId: 55,
+          damageSource: "npc_dota_hero_dark_seer",
+          value: 40_765,
+        }),
+        event({
+          attackerUnit: "npc_dota_hero_axe",
+          attackerHeroId: 2,
+          attackerIsIllusion: true,
+          damageSource: "npc_dota_hero_dark_seer",
+          value: 2_485,
         }),
       ],
-      [27],
-      new Map([[ownedUnitKey("npc_dota_neutral_alpha_wolf", 3), 27]]),
+      [2, 55, 31],
     );
 
-    expect(summary.heroes[0]?.fromOwnedUnits).toBe(0);
+    // Both land on the frozen referee for 8916184844 exactly, and they land
+    // there BECAUSE the 2,485 moved: it is Axe's overshoot and Dark Seer's
+    // shortfall, one row explaining both.
+    expect(summary.heroes[0]).toMatchObject({ heroId: 2, total: 70_381 });
+    expect(summary.heroes[1]).toMatchObject({
+      heroId: 55,
+      dealtToHeroes: 40_765,
+      // Through a unit he owns: the attacker name is not his own.
+      fromOwnedUnits: 2_485,
+      total: 43_250,
+    });
+  });
+
+  it("cannot resolve a source hero who never swung for themselves", () => {
+    // Honest and rare, and it is inside the measured 123/160 rather than a
+    // regression against it: the vocabulary is learned from entries that
+    // resolved, so a hero who dealt no direct damage all match — wards only —
+    // has no name in the map and his ward's damage stays unattributed. Naming
+    // him from a hand-written table is what ADR-0015 forbids.
+    const summary = summariseMatchDamage(
+      [event({ ...SHAMAN_WARD, value: 90 })],
+      [27, 31],
+    );
+
+    expect(summary.heroes[0]).toMatchObject({ heroId: 27, total: 0 });
     expect(summary.unattributed).toEqual([
-      { unit: "npc_dota_neutral_alpha_wolf", value: 500, events: 1 },
+      { unit: "npc_dota_hero_shadow_shaman", value: 90, events: 1 },
     ]);
+  });
+
+  it("keeps a hero's OWN illusion in their own hands", () => {
+    // Both names are the hero's, so the entry is own-hand — and Valve's own
+    // counter merges them anyway, which is why splitting them here would put
+    // the page at odds with the client for no gain.
+    const summary = summariseMatchDamage(
+      [
+        event({
+          attackerUnit: "npc_dota_hero_axe",
+          attackerHeroId: 2,
+          attackerIsIllusion: true,
+          damageSource: "npc_dota_hero_axe",
+          value: 640,
+        }),
+      ],
+      [2, 31],
+    );
+
+    expect(summary.heroes[0]).toMatchObject({
+      heroId: 2,
+      dealtToHeroes: 640,
+      fromOwnedUnits: 0,
+      total: 640,
+    });
+  });
+
+  it("balances the two columns: Σ total = Σ takenFromHeroes", () => {
+    // The ⚠ 2 mirror. The same five conditions decide both sides, so a match's
+    // dealt and taken columns describe ONE game — an invariant SPEC-0048
+    // suspended while ownership was unmeasured on the taken side.
+    const summary = summariseMatchDamage(
+      [
+        event({ value: 100 }),
+        event({ ...SHAMAN, value: 250 }),
+        event({ ...SHAMAN_WARD, value: 77 }),
+        // Counted on neither side: a creep names itself, so Valve credits it to
+        // nobody and it cannot appear in what a hero "took from heroes".
+        event({
+          attackerUnit: "npc_dota_creep_goodguys_melee",
+          attackerHeroId: undefined,
+          damageSource: "npc_dota_creep_goodguys_melee",
+          value: 40,
+        }),
+        // Nor on either side: a building target, an illusion target, self-harm.
+        event({ ...SHAMAN_WARD, value: 900, targetIsBuilding: true }),
+        event({ value: 30, targetIsIllusion: true }),
+        event({ value: 12, targetHeroId: 8, targetIsSelf: true }),
+      ],
+      [8, 27, 31],
+    );
+
+    const dealt = summary.heroes.reduce((sum, hero) => sum + hero.total, 0);
+    const taken = summary.heroes.reduce(
+      (sum, hero) => sum + hero.takenFromHeroes,
+      0,
+    );
+    expect(dealt).toBe(427);
+    expect(taken).toBe(dealt);
   });
 
   it("names the plain attack rather than dropping it or inventing a source", () => {
@@ -343,7 +442,6 @@ describe("summariseMatchDamage", () => {
         event({ value: 90, inflictor: "juggernaut_blade_dance" }),
       ],
       [8, 31],
-      new Map(),
     );
 
     expect(summary.heroes[0]?.bySource).toEqual([
@@ -357,7 +455,7 @@ describe("summariseMatchDamage", () => {
       event({ inflictor: `ability_${i}`, value: i + 1 }),
     );
 
-    const summary = summariseMatchDamage(many, [8, 31], new Map());
+    const summary = summariseMatchDamage(many, [8, 31]);
 
     expect(summary.heroes[0]?.bySource).toHaveLength(MAX_SOURCES_PER_HERO);
     expect(summary.heroes[0]?.bySource[0]?.value).toBe(
@@ -368,11 +466,7 @@ describe("summariseMatchDamage", () => {
   it("keeps a hero the roster never listed rather than losing their damage", () => {
     // A roster gap is a cache problem, not a licence to drop events: silent
     // loss is the failure this whole stream exists against.
-    const summary = summariseMatchDamage(
-      [event({ attackerHeroId: 99 })],
-      [31],
-      new Map(),
-    );
+    const summary = summariseMatchDamage([event({ attackerHeroId: 99 })], [31]);
 
     expect(summary.heroes.map((h) => h.heroId)).toContain(99);
     expect(summary.events).toBe(1);
@@ -385,7 +479,6 @@ describe("summariseMatchDamage", () => {
     const summary = summariseMatchDamage(
       [event({ attackerIsHero: false, value: 55 })],
       [8, 31],
-      new Map(),
     );
 
     expect(summary.heroes[0]?.dealtToHeroes).toBe(55);
