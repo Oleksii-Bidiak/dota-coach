@@ -274,6 +274,11 @@ async function acquireOne(
     return;
   }
 
+  // Before the download, not after a successful parse (SPEC-0052 §C): the
+  // reach report most needs the cluster of the matches that did NOT parse —
+  // a refusal is recorded by the loop's catch, which no longer holds `facts`.
+  await deps.replays.observeCluster(matchId, facts.cluster);
+
   const outcome = await deps.downloader.download(
     replayUrl(matchId, facts.salt, facts.cluster),
     path,

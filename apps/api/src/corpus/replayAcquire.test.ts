@@ -518,6 +518,55 @@ describe("an unexpected CDN status is also the match's problem", () => {
     expect(summary.expired).toBe(0);
   });
 
+  /**
+   * SPEC-0052 §C. The cluster is written before the download, so it survives
+   * BOTH terminal outcomes — and the one that matters most is success, because
+   * `clearAttempt` deletes the attempts row and a reach rate's numerator is
+   * exactly the successes. A cluster recorded on the attempts row would have
+   * described every failure and no parse.
+   */
+  it("records the cluster of a parsed match, which outlives clearAttempt", async () => {
+    const store = createMemoryReplayStore([candidate(1)]);
+    const { deps } = makeDeps(store);
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.parsed).toBe(1);
+    expect(store.attempts.get(1)).toBeUndefined();
+    expect(store.clusters.get(1)).toBe(SALTED.cluster);
+  });
+
+  it("records the cluster of a refused match too — that is the rate's other half", async () => {
+    const store = createMemoryReplayStore([candidate(1)]);
+    const { deps } = makeDeps(store, {
+      facts: () => ({ salt: 111, cluster: 413, hasGcData: true }),
+      download: () => Promise.reject(new ReplayStatusError(403)),
+    });
+
+    await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(store.attempts.get(1)).toBe("unreachable");
+    expect(store.clusters.get(1)).toBe(413);
+  });
+
+  /**
+   * A match with no salt yet has no cluster BY DEFINITION — the cluster arrives
+   * with the salt. It must stay unrecorded rather than be guessed, because the
+   * reach report counts unkeyed matches in an explicit `unknown` bucket and a
+   * fabricated cluster would move a real one's rate.
+   */
+  it("records nothing when there is no salt yet", async () => {
+    const store = createMemoryReplayStore([candidate(1)]);
+    const { deps } = makeDeps(store, {
+      facts: () => ({ salt: undefined, cluster: undefined, hasGcData: false }),
+    });
+
+    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+
+    expect(summary.noSalt).toBe(1);
+    expect(store.clusters.has(1)).toBe(false);
+  });
+
   it("keeps a 500 retryable — only a REFUSAL leaves the pool", async () => {
     // The narrow list is the point. A server error is the host failing to
     // serve a file it has; a 403/418 is the host declining to serve US. Only

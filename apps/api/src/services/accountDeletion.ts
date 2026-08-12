@@ -95,6 +95,9 @@ export const RETAINED_TABLES = [
   // "This match's replay was already 502 on this date" (SPEC-0037). A fact
   // about a public match and Valve's CDN, about nobody.
   "replay_acquisition_attempts",
+  // "This match's replay was served from CDN host N" (SPEC-0052). A fact about
+  // a public match and Valve's infrastructure — a host number, no account.
+  "replay_reach_observations",
   "benchmarks",
   "vendor_call_counters",
 ] as const;

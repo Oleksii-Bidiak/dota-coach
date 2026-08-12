@@ -120,6 +120,15 @@ pnpm replay:reparse-local [-- --dry-run]
                           # row came from an older parser is unreachable by the
                           # weekly loop forever. Run it after a PARSER_VERSION
                           # bump, on whatever is still on disk
+pnpm replay:reach [-- --cohort <prefix>] [--since-days N]
+                          # replay REACH as a rate (SPEC-0052 §C, ADR-0019
+                          # gate 1) — one row per match, keyed by band, region
+                          # and cluster, 0 vendor calls, re-runnable. Reads the
+                          # corpus, not a run: a wave is 8 runs and a match
+                          # appears in two of them, so summing summaries
+                          # double-counts. Measured 2026-08-12: reach is not a
+                          # rate, it is a REGION — 946 of 946 matches outside
+                          # region 2 are parsed, region 2 is 13.2%
 pnpm damage:summary -- --match <matchId>
                           # the banked damage stream of one match, per player
                           # (SPEC-0046) — 0 vendor calls. The only way to LOOK

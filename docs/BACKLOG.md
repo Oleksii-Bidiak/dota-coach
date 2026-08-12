@@ -516,11 +516,34 @@ the GTM pass) is an entry below rather than a paragraph above._
       SPEC-0053 (item matchup cards) are for. Re-measure this number after each
       of them; it is the honest companion to the coaching-rate, and unlike the
       coaching-rate it cannot be moved by reaching more of the same reports.
-- [ ] **[ADR-0019 gate 1] Measure replay reach by cluster over a full weekly
-      wave.** Blocks every other gate: until reach is a rate, retiring anything
-      trades measured coverage for hoped-for coverage. Rides an acquisition run
-      that already has to happen; `unreachable` and `expired` must stay apart in
-      the summary, which the status added 2026-08-11 already does.
+- [ ] **[ADR-0019 gate 1 — INSTRUMENT BUILT 2026-08-12, wave still to run]
+      Measure replay reach by cluster over a full weekly wave.** Blocks every
+      other gate: until reach is a rate, retiring anything trades measured
+      coverage for hoped-for coverage. Rides an acquisition run that already has
+      to happen; `unreachable` and `expired` must stay apart in the summary,
+      which the status added 2026-08-11 already does.
+      **`pnpm replay:reach` now exists** (SPEC-0052 §C, 0 vendor calls,
+      re-runnable), and its BEFORE table already answers more than expected —
+      **reach is not a rate, it is a REGION: 946 of 946 in-window matches
+      outside region 2 are parsed, across twelve regions with no exceptions,
+      while region 2 is 32 of 243 (13.2%)**. So «82.3% overall» is a true
+      sentence describing nothing: it measures how much region 2 a DRAW
+      contained. The gate still does not open — cluster is 0% known until the
+      wave fills it, and «known AND stable» needs wave 2 — but the axis the
+      answer lives on is now measured rather than assumed.
+- [ ] **159 known CDN refusals are still queued as retries — a founder call on
+      re-classification.** Found by SPEC-0052's reach keying, 2026-08-12. The
+      `unreachable` status (2026-08-11) stopped paying a weekly vendor call for
+      a refusal that never changes — but it fixed the CLASSIFIER and never
+      re-classified the rows already recorded. Their own `detail` text says
+      what they are: **144 `failed` rows carry «HTTP 403» and 15 carry «HTTP
+      418»**, the exact refusal now treated as terminal, and every one is
+      region 2. They are the whole of the 166-match «retry» queue a wave walks.
+      Cost of leaving it: ~159 OpenDota calls per wave to hear the identical
+      answer, and a `failed` column that means two different things — which
+      also misprices the very reach rate gate 1 turns on. Not fixed inside
+      SPEC-0052: re-classifying acquisition state changes what the pipeline
+      retries, which is behaviour, not reporting.
 - [x] **[ADR-0019 gate 2 — MEASURED 2026-08-12, `8216a45`] `m_iRankTier` is
       extracted and the agreement is on the table** (SPEC-0050 §C report,
       `pnpm probe:rank-agreement`, 0 vendor calls). **The gate does NOT open

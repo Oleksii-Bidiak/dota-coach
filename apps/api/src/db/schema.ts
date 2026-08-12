@@ -95,13 +95,26 @@ export const matchReplayDerived = pgTable("match_replay_derived", {
  * derived row is what keeps a match a candidate, so an outcome marker cannot
  * live there without ending the retry.
  *
+ * **The row is DELETED once the match parses** (`clearAttempt`). Success is
+ * recorded by absence, here and in `hasDerived`, and the consequence is worth
+ * stating where the next person will read it: no column added to this table can
+ * describe a SUCCESSFUL acquisition. A `cluster` column here would have known
+ * the cluster of every failure and of no success — which is why SPEC-0052 put
+ * cluster in its own table instead.
+ *
  * `status` is the run summary's vocabulary:
  * - `expired` — the CDN answered 502. **Terminal.** The file is gone forever
  *   and cannot be re-requested, so re-asking would spend calls on a certainty.
+ * - `unreachable` — the CDN answered 403/418: it refuses THIS network, and the
+ *   file is still there (measured 2026-08-11; see `replayStore.ts`). Terminal
+ *   for the candidate pool and reversible in fact — `clearAttempt` puts the
+ *   match back if our reach ever changes. Never merged with `expired`: one
+ *   says a file died, the other says we cannot get to a live one.
  * - `no-salt` — neither OpenDota nor the GC would mint one. Retryable: the
  *   OpenDota queue may simply not have reached it yet.
- * - `failed` — downloaded but the parse threw. Retryable, and the `.dem` was
- *   still deleted (§C).
+ * - `failed` — downloaded but the parse threw. Retryable, and **the `.dem` is
+ *   KEPT** so the retry costs a parse and not a 56 MB transfer (founder
+ *   decision 2026-08-06, reversing SPEC-0037 §C; `summary.retained` counts it).
  *
  * Keyed by match only, like its two neighbours, for the same GDPR reason.
  */
@@ -109,7 +122,10 @@ export const replayAcquisitionAttempts = pgTable(
   "replay_acquisition_attempts",
   {
     matchId: bigint("match_id", { mode: "number" }).primaryKey(),
-    /** "expired" | "no-salt" | "failed" — closed set, see the table comment. */
+    /**
+     * "expired" | "unreachable" | "no-salt" | "failed" — closed set, see the
+     * table comment. Mirrored in code by `REPLAY_ATTEMPT_STATUSES`.
+     */
     status: text("status").notNull(),
     /** Free-text detail for the operator summary; never parsed by code. */
     detail: text("detail"),
@@ -118,6 +134,31 @@ export const replayAcquisitionAttempts = pgTable(
       .defaultNow(),
   },
 );
+
+/**
+ * Which Valve CDN host served (or refused) a match's replay — SPEC-0052 §C,
+ * the cluster half of ADR-0019 gate 1.
+ *
+ * Its own table because it is the one fact about an acquisition that must
+ * OUTLIVE the acquisition: the attempts row is deleted on success and a derived
+ * row has nowhere to put it, so without this the cluster of every match we
+ * successfully parsed would be lost the moment it stopped mattering — which is
+ * precisely the population a reach RATE needs.
+ *
+ * Written once per match, never updated: the cluster a match was served from is
+ * a fact about that match, and a second observation of it is the same fact. It
+ * is therefore a partial sample by construction — only matches acquired after
+ * this table existed, and only on the path that spent a salt call — and the
+ * reach report says so rather than implying a corpus-wide rate.
+ */
+export const replayReachObservations = pgTable("replay_reach_observations", {
+  matchId: bigint("match_id", { mode: "number" }).primaryKey(),
+  /** Valve replay-CDN host number, from the OpenDota salt facts. */
+  cluster: integer("cluster").notNull(),
+  observedAt: timestamp("observed_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 /**
  * When a match last answered with EMPTY playback (SPEC-0036 §c.5). Deliberately

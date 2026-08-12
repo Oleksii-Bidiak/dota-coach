@@ -80,6 +80,10 @@ export const EXPORT_EXCLUDED = [
   // "This match's replay was already 502 on this date" (SPEC-0037).
   // Operational, keyed by match, no subject.
   "replay_acquisition_attempts",
+  // "This match's replay came from CDN host N" (SPEC-0052). A number naming a
+  // machine of Valve's, keyed by match — operational infrastructure, and it
+  // says nothing about any player in the game.
+  "replay_reach_observations",
   // A nonce string Steam chose plus when we saw it. No account, by design.
   "openid_nonces",
   // Live single-use sign-in codes. Exporting one would export a credential.

@@ -116,6 +116,19 @@ export interface ReplayStore {
    * diagnostic table nobody can trust is worse than none.
    */
   clearAttempt(matchId: number): Promise<void>;
+  /**
+   * Remembers which Valve CDN host this match's replay came from (SPEC-0052).
+   *
+   * First write wins — the cluster a match was served from is a fact about that
+   * match, so a second observation is the same fact. It is recorded BEFORE the
+   * download rather than after a successful parse, because the reach report
+   * most needs the cluster of the matches that did NOT parse.
+   *
+   * Kept out of `markAttempt` on purpose: that row is deleted the moment a
+   * match parses, and a cluster that vanishes on success is useless to a rate
+   * whose numerator is exactly the successes.
+   */
+  observeCluster(matchId: number, cluster: number): Promise<void>;
 }
 
 /** In-memory adapter — tests without Postgres. */
@@ -124,13 +137,22 @@ export function createMemoryReplayStore(
 ): ReplayStore & {
   derived: Map<number, unknown>;
   attempts: Map<number, ReplayAttemptStatus>;
+  clusters: Map<number, number>;
 } {
   const derived = new Map<number, unknown>();
   const attempts = new Map<number, ReplayAttemptStatus>();
+  const clusters = new Map<number, number>();
 
   return {
     derived,
     attempts,
+    clusters,
+
+    observeCluster(matchId, cluster) {
+      // First write wins, mirroring the Postgres adapter's DO NOTHING.
+      if (!clusters.has(matchId)) clusters.set(matchId, cluster);
+      return Promise.resolve();
+    },
 
     // `async` so a refusal is a REJECTED promise, not a synchronous throw:
     // the Postgres adapter is async and would reject, and two adapters that

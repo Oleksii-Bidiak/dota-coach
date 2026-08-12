@@ -30,9 +30,28 @@ const FORBIDDEN_IN_ROUTES = [
   "corpus/replayStore",
   "corpus/replayDownload",
   "corpus/replayParse",
+  "corpus/replayReach",
   "corpus/postgresReplayStore",
   "scripts/replayAcquire",
+  "scripts/replayReach",
 ];
+
+/**
+ * The list above is hand-maintained and the match is on a SUBSTRING, so a new
+ * `corpus/replayFoo.ts` is not covered by `corpus/replayAcquire` and nothing
+ * fails if somebody forgets to add it — the pin would simply stop pinning, in
+ * silence. This is the guard against that: the expectation is derived from the
+ * directory, so a new module is a RED test rather than a quiet gap.
+ *
+ * Deliberately not auto-generating `FORBIDDEN_IN_ROUTES` from the directory
+ * instead: adding a module to a boundary list should be a decision somebody
+ * writes down, and `derivedReplayReader.ts` is the standing proof that not
+ * every replay module belongs behind the same wall — it is the read-only
+ * SELECT the report path is allowed to use, and it stays outside this scan
+ * because its name does not begin with `replay`. A future read-only sibling
+ * that DOES will turn this test red, which is the point: it should be a
+ * decision, not a default.
+ */
 
 const routeDir = resolve(process.cwd(), "src/routes");
 
@@ -46,6 +65,19 @@ function routeSources(): { file: string; source: string }[] {
 }
 
 describe("the replay-acquisition boundary", () => {
+  it("names every replay module in corpus/, so the list cannot silently rot", () => {
+    const missing = readdirSync(resolve(process.cwd(), "src/corpus"))
+      .filter(
+        (file) =>
+          file.startsWith("replay") &&
+          file.endsWith(".ts") &&
+          !file.endsWith(".test.ts"),
+      )
+      .map((file) => `corpus/${file.replace(/\.ts$/, "")}`)
+      .filter((module) => !FORBIDDEN_IN_ROUTES.includes(module));
+    expect(missing).toEqual([]);
+  });
+
   it("is not importable from any HTTP route", () => {
     const offenders = routeSources().flatMap(({ file, source }) =>
       FORBIDDEN_IN_ROUTES.filter((module) => source.includes(module)).map(

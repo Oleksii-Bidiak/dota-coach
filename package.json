@@ -22,6 +22,7 @@
     "playback:capture": "pnpm --filter @dotacoach/api playback:capture",
     "replay:acquire": "pnpm --filter @dotacoach/api replay:acquire",
     "replay:reparse-local": "pnpm --filter @dotacoach/api replay:reparse-local",
+    "replay:reach": "pnpm --filter @dotacoach/api replay:reach",
     "damage:summary": "pnpm --filter @dotacoach/api damage:summary",
     "probe:death-state": "pnpm --filter @dotacoach/api probe:death-state",
     "probe:rank-agreement": "pnpm --filter @dotacoach/api probe:rank-agreement",

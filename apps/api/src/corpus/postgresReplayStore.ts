@@ -6,10 +6,24 @@ import {
   matchReplayDerived,
   matches,
   replayAcquisitionAttempts,
+  replayReachObservations,
 } from "../db/schema";
 import { assertDerivedShape } from "./readDerivedPlayback";
 import { PARSER_VERSION } from "./replayParse";
 import type { ReplayAttemptStatus, ReplayStore } from "./replayStore";
+
+/**
+ * The single definition of "parsed", so nothing can hold a second opinion.
+ *
+ * Exported because SPEC-0052's reach report needs the SAME answer the planner
+ * gives: if the report counted a row the planner would still queue, the reach
+ * rate would describe a coverage we do not have — which is exactly the split
+ * ADR-0019 gate 1 exists to prevent. The comment inside `hasDerived` says this
+ * predicate WILL be extended when the next stream lands, so leaving two copies
+ * of it was a drift with a date on it rather than ordinary duplication.
+ */
+export const derivedIsComplete = () =>
+  sql`${matchReplayDerived.raw} ?| array['creepDeaths','creepDeathsUnavailable']`;
 
 /** Postgres adapter for the replay acquisition store (SPEC-0037). */
 export function createPostgresReplayStore(
@@ -65,7 +79,7 @@ export function createPostgresReplayStore(
             // hero-owned units and the two withheld matches had to be
             // re-queued by hand. The recipe is in the RUNBOOK — drop the key,
             // keep the positions, let the planner see an unfinished row.
-            sql`${matchReplayDerived.raw} ?| array['creepDeaths','creepDeathsUnavailable']`,
+            derivedIsComplete(),
           ),
         );
       return new Set(rows.map((row) => row.matchId));
@@ -123,6 +137,16 @@ export function createPostgresReplayStore(
         .where(eq(matchReplayDerived.matchId, matchId))
         .limit(1);
       return rows[0]?.raw;
+    },
+
+    async observeCluster(matchId, cluster) {
+      // DO NOTHING, not DO UPDATE: re-observing a cluster restates a fact, and
+      // an `observed_at` that crept forward on every wave would turn "when we
+      // learned this" into "when we last ran", which is not the same question.
+      await db
+        .insert(replayReachObservations)
+        .values({ matchId, cluster })
+        .onConflictDoNothing({ target: replayReachObservations.matchId });
     },
 
     async clearAttempt(matchId) {

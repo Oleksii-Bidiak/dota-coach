@@ -1,6 +1,15 @@
 # Spec: The coverage wave — a fresh four-band draw, acquisition, and gate 1
 
-- **Status:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім, N=50»)
+- **Status:** **instrument shipped 2026-08-12; the wave itself is still to run.**
+  §C's reporter (`pnpm replay:reach`), the cluster observation table and the
+  RUNBOOK sequence are in. §A was re-measured as it instructs and **every one of
+  its numbers was too small** — the corrected table is inline below. The BEFORE
+  report is appended at the end and already carries the finding: **reach is not
+  a rate, it is a REGION — 946 of 946 in-window matches outside region 2 are
+  parsed, region 2 is 32 of 243.** Gate 1 does NOT open here: cluster is 0%
+  known until the wave fills it, and «known AND stable» needs a second wave.
+  Walkthrough queued in `docs/QUIZZES.md` per the 2026-07-30 batching rule.
+- **Was:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім, N=50»)
 - **Owner:** founder (he runs the CLIs; the session prepares and measures)
 - **Related:** ADR-0019 gate 1 (reach as a rate, blocks every other gate),
   SPEC-0004 (public cohorts), SPEC-0037 (acquisition statuses), ADR-0017 /
@@ -49,6 +58,33 @@ founder 2026-08-11: «N=50»]_. The arithmetic, from measured numbers (re-check
 The founder may change N at approval; the spec records the final number and
 the session recomputes the table above for it.
 
+_[re-measured 2026-08-12, 0 vendor calls, as this section instructs. **Every
+row above was wrong, and all of them in the same direction — too small.** N=50
+stands; the numbers under it do not:_
+
+| §A said                   | measured 2026-08-12                 | why it moved                                                       |
+| ------------------------- | ----------------------------------- | ------------------------------------------------------------------ |
+| ~2.9 MB banked rows/match | **3.9 MB** (max 5.5); 532 kB legacy | §A averaged a corpus where 974 of 990 rows predate the new streams |
+| 200 matches in the wave   | **~366**                            | the queue already holds 166 in-window retries; the draw adds 200   |
+| +580 MB → DB ~1.2 GB      | **+1.4 GB → ~2.2 GB**               | both corrections compounding                                       |
+| ~11 GB transfer           | **~20 GB** at 56 MB, ~24 GB at 65   | 366 matches, and 56 MB is the low end of the measured 55–75        |
+| ~450 OpenDota calls       | **~750–900**                        | 2/match × 366 plus discovery; STRATZ's ~200 is a separate cap      |
+
+_Every budget still holds — 20 GB disk against ~3 GB live, 3000 OpenDota/day,
+8000 STRATZ/day — so nothing here changes the plan. The correction is recorded
+because a spec that under-prices a wave by 2.5× would have been quoted later as
+if it had measured something._
+
+_Two facts §A never had, and the second is the one that governs the evening:_
+
+- **Expected yield is not 200.** Region 2 refuses this network and is ~23% of a
+  public draw, so expect **~155–170 parsed** of the 200 fresh matches. Per-band
+  parse coverage landing near 80% is the predicted result, not a failure.
+- **Wall clock is unmeasured and the spread is 20×.** RUNBOOK §1c records
+  ~130 matches/hour on a good link and ~10 min/match on a bad one — 3 hours
+  against days for this wave. «One operator evening» is an assumption, not a
+  measurement, so §B now starts with `--max-matches 1` as a timing probe.]_
+
 ### §B The operator sequence (RUNBOOK §, added by this spec, in Ukrainian)
 
 1. `pnpm corpus:ingest -- --public --count <N×4>` — the four bands
@@ -73,14 +109,79 @@ backlog line. **One wave gives the first rate; «stable» needs the next weekly
 wave to repeat it** — the gate-1 wording says known AND stable, so this spec
 opens half the gate and says so rather than rounding up.
 
+_[implemented as `pnpm replay:reach`, 2026-08-12, with three departures from
+the paragraph above — all recorded rather than taken silently, and none of them
+loosening anything:_
+
+1. **A third key: REGION.** ADR-0019 gate 1 asks for "by cluster **and
+   region**", and `regionId` is already banked in `matches.raw`, so it joins for
+   free — including for matches whose cluster can never be known. It turned out
+   to be the key that carries the whole answer (see the report below).
+   _[founder decision, 2026-08-12: «Так, кластер + бенд + регіон».]_
+2. **The buckets are seven, not five, and they PARTITION.** `lost` and
+   `expired` are the same state under two names — `lost` is the planner's count
+   of a previously-recorded `expired`, a distinction that exists only when
+   looking at one run rather than at the corpus — so shipping both would be two
+   columns of one number. What `lost` was reaching for is carried better by an
+   **age split on `expired`** (below). Added: `no-salt`, normally the largest
+   bucket after a band's first pass and absent from §C entirely; `stale-parse`,
+   a derived row failing the planner's completeness predicate; and
+   `never-tried`. Without those three the remainder vanishes instead of adding
+   up, and the renderer prints a ⚠ if the columns ever stop summing to the
+   denominator.
+3. **It reads the corpus, not a run.** §Scope called this "a small reach-report
+   addition to the acquisition summary". A wave is eight runs and a match
+   legitimately appears in two of them (`no-salt` on pass one, `parsed` on pass
+   two), so summing run summaries double-counts. The reporter joins the tables
+   that own each fact — both keyed by match — which makes deduplication
+   structural, and it is re-runnable, so it produced a BEFORE table on the day
+   it was written and can produce the wave-2 table gate 1's «stable» needs.
+   _[founder decision, 2026-08-12: cluster gets its own tiny table rather than
+   a file under `data/`; a JSON ledger would have been invisible to the
+   machine-checked data inventory in `accountDeletion.test.ts`, absent from
+   `db:backup`, and separate per worktree.]_
+
+_The one thing cluster needed was a place to survive: `clearAttempt` deletes the
+attempts row the moment a match parses, so no column on that table could ever
+describe a SUCCESS — i.e. exactly the numerator of a reach rate. Hence
+`replay_reach_observations` (match_id, cluster, observed_at), written before the
+download so a refusal is keyed too._
+
+**The 502 landmine, and why the table splits `expired` by age.** A wrong salt on
+a Google cluster also answers 502 (measured 2026-08-11), and a 502 is recorded
+terminal and never retried — so each false positive permanently retires a live
+replay AND inflates the very rate this table reports. SPEC-0033 measured HTTP
+200 at 14 days, so **any `expired` younger than 14 days is by construction not
+retention**. The report prints that split and warns on the young ones.]_
+
 ## Acceptance criteria (testable)
 
-- [ ] The reach aggregation has a unit test over synthetic outcomes (three
+- [x] The reach aggregation has a unit test over synthetic outcomes (three
       clusters, mixed statuses — rates per cluster, statuses kept apart).
+      _[`replayReach.test.ts`, 12 cases. Beyond the criterion: the buckets are
+      asserted to partition the population, and a zero is asserted to render
+      differently from an empty denominator.]_
 - [ ] The wave ran at the approved N; the §C table is appended to this spec
       with denominators, and per-band parse coverage is stated.
+      _[the BEFORE half is appended and the instrument reproduced both numbers
+      ADR-0019 gate 1 quotes. The wave itself is the founder's to run.]_
 - [ ] Benchmarks re-built (`--write`) and `report:candidates` deltas stated
-      in the Done entry — including the tier-3-covered denominator change.
+      in the Done entry — ~~including the tier-3-covered denominator change~~.
+      _[**the struck clause was untickable as written and is replaced.**
+      `reportCandidates.ts` resolves the viewer with
+      `players.find(p => p.steamAccountId === account)` and hardcodes
+      `account:${account}`, so it can only read ONE account cohort; §B.1 and
+      §B.2 add public matches only, so `candidates.length`, `hasPlayback`,
+      `hasParse` and `tier3Covered` cannot move. There is no denominator change
+      to state, and claiming one would have been the flattering half of a
+      number this repo has twice written rules against.
+      **Replaced by a controlled three-run measurement** (founder decision,
+      2026-08-12): (a) before the wave; (b) after acquisition but BEFORE
+      `--write` — must be byte-identical to (a); (c) after `--write`. The delta
+      is (c)−(a), and (b) is what licenses attributing it to the regenerated
+      tables rather than to something nobody planned. The only honest channel
+      is `DUEL_BENCHMARKS` and `ITEM_BENCHMARKS`, which are cohort-blind
+      aggregates keyed by the match's own bracket.]_
 - [ ] RUNBOOK carries the sequence in Ukrainian with the sizing table.
 - [ ] `pnpm lint && pnpm typecheck && pnpm test` green.
 
@@ -101,3 +202,80 @@ through the budget module, sequential.
 - The second weekly wave that turns «known» into «stable» — the standing
   weekly routine covers it; gate 1's line closes then, citing both tables.
 - Immortal etalon growth (STRATZ ladder route unchanged, not this wave).
+
+---
+
+## §C control — the corpus BEFORE the wave (measured 2026-08-12, `pnpm replay:reach`, 0 vendor calls)
+
+House convention (SPEC-0049 §B.1): the instrument reproduces a known number
+before it is trusted with a new one. It reproduces **both** numbers ADR-0019
+gate 1 quotes — `152 of 152` for the founder's account, and `45 of 261`
+unreachable in `public:CRUSADER_ARCHON` — from an independent join, having been
+written without either in front of it.
+
+The whole in-window corpus, 1189 matches across five cohorts:
+
+| band                     |    n |       parsed | unreachable |      failed |
+| ------------------------ | ---: | -----------: | ----------: | ----------: |
+| `public:CRUSADER_ARCHON` |  261 |  216 (82.8%) |  45 (17.2%) |           0 |
+| `public:DIVINE`          |  261 |  204 (78.2%) |           0 |  57 (21.8%) |
+| `public:HERALD_GUARDIAN` |  260 |  214 (82.3%) |           0 |  46 (17.7%) |
+| `public:LEGEND_ANCIENT`  |  255 |  192 (75.3%) |           0 |  63 (24.7%) |
+| `account:1088267496`     |  152 | 152 (100.0%) |           0 |           0 |
+| **ALL**                  | 1189 |  978 (82.3%) |   45 (3.8%) | 166 (14.0%) |
+
+`expired`, `stale-parse`, `no-salt` and `never-tried` are **0 on every row** and
+are omitted here; the tool prints them.
+
+### The finding: reach is not a rate, it is a region
+
+Keyed the way gate 1 asks, the 82.3% dissolves into two populations that have
+nothing to do with each other:
+
+| region                        |   n |       parsed | unreachable |      failed |
+| ----------------------------- | --: | -----------: | ----------: | ----------: |
+| 8                             | 309 | 309 (100.0%) |           0 |           0 |
+| 5                             | 282 | 282 (100.0%) |           0 |           0 |
+| **2**                         | 243 |   32 (13.2%) |  45 (18.5%) | 166 (68.3%) |
+| 3                             | 198 | 198 (100.0%) |           0 |           0 |
+| 9                             |  67 |  67 (100.0%) |           0 |           0 |
+| 15                            |  45 |  45 (100.0%) |           0 |           0 |
+| 19 · 10 · 1 · 7 · 14 · 0 · 38 |  45 |  45 (100.0%) |           0 |           0 |
+
+**946 of 946 matches outside region 2 are parsed — twelve regions, no
+exceptions, not one failure.** Every acquisition problem this project has is one
+region. "Reach is 82.3%" is therefore a true sentence that describes nothing:
+the number is a function of how much region 2 a sample happens to contain, which
+is a property of the DRAW, not of our reach.
+
+### A defect the keying exposed: 159 refusals are still queued as retries
+
+`unreachable` was added 2026-08-11 to stop paying a weekly vendor call for a
+refusal that never changes. It fixed the classifier and **never re-classified
+the rows already recorded**, which is visible in their own `detail` text:
+
+| status        |   n | recorded detail                        |
+| ------------- | --: | -------------------------------------- |
+| `failed`      | 144 | `replay CDN responded with HTTP 403 …` |
+| `failed`      |  15 | `replay CDN responded with HTTP 418 …` |
+| `failed`      |  54 | `fetch failed` / `UND_ERR_CONNECT…`    |
+| `unreachable` |  45 | 403 / 418, recorded after the split    |
+
+**159 matches carry the exact refusal that is now terminal, under the one status
+that retries forever.** Every one is region 2. They are the whole of the 166-row
+"retry" queue the wave would otherwise walk, at 1–2 OpenDota calls each, to hear
+the identical answer — and they would land in the wave's `failed` bucket and
+misprice its reach rate.
+
+**Not fixed here.** Re-classifying acquisition state changes what the pipeline
+retries, which is a behaviour change and the founder's call, not a reporting
+one. Recorded so the decision is made deliberately: the cost of leaving it is
+~159 wasted calls per wave and a `failed` column that means two different things.
+
+### What this control does NOT do
+
+It opens no gate. Cluster is **0% known** — the observation table was created
+today, so the cluster axis fills during the wave and is empty here. Gate 1 asks
+for a rate that is «known AND stable»; this is not even the first wave, it is
+the state the wave starts from. Its job is to make the AFTER table comparable
+and to prove the instrument reproduces what is already known.
