@@ -70,10 +70,19 @@ history.
 | ~~6~~ | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit    | SPEC-0052 | —                     |
 | 7     | item matchup coaching source                                         | SPEC-0053 | SPEC-0047 + SPEC-0052 |
 | 8     | uncalibrated player report                                           | SPEC-0054 | —                     |
+| 9     | ownership via census exclusion + unit-name knowledge (branch ②)      | SPEC-0055 | —                     |
+| 10    | damage-type enum decode (referee probe)                              | SPEC-0056 | —                     |
+| 11    | disable tail vs the big-fight confound (verdict, no detector)        | SPEC-0057 | —                     |
+
+Rows 9–11 were approved at the 2026-08-12 sitting («затверджую» on the
+shortlist top-3) — all three stand on ALREADY-BANKED streams, deliberately:
+nothing in them waits on new banking, which is forward-only. The candidates
+that DO need new banking (gold-lost-to-death, `m_iStartingPosition`,
+buyback timings) were named and deferred until after wave 2, not forgotten.
 
 The standing invariants carry over unchanged: one owner per wave for BOTH
-`detectors.ts` files (of the eight, only SPEC-0053 touches them) and one
-migration-bearing item per wave (none of the eight carries a migration).
+`detectors.ts` files (of the eleven, only SPEC-0053 touches them) and one
+migration-bearing item per wave (none of the eleven carries a migration).
 
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
