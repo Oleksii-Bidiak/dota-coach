@@ -64,7 +64,8 @@
     "probe:travel-boots": "pnpm --filter @dotacoach/api probe:travel-boots",
     "probe:tp-source": "pnpm --filter @dotacoach/api probe:tp-source",
     "probe:space": "pnpm --filter @dotacoach/api probe:space",
-    "probe:gold-entry": "pnpm --filter @dotacoach/api probe:gold-entry"
+    "probe:gold-entry": "pnpm --filter @dotacoach/api probe:gold-entry",
+    "probe:census-exclusion": "pnpm --filter @dotacoach/api probe:census-exclusion"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

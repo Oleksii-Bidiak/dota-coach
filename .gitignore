@@ -17,6 +17,10 @@ data/replays/
 *.dem
 # parser-derived positions (SPEC-0033) — regenerable from the .dem, keep out
 data/parsed/
+# per-hero m_flHeroDamage extracted from on-disk replays (SPEC-0055 probe).
+# Regenerable while the .dem lives, and deliberately NOT a source: the numbers
+# that must outlive the replay live in the spec's probe report.
+data/referee-hero-damage.json
 # Go build outputs (services/replay-parser)
 services/replay-parser/bin/
 # Steam session material for the GC salt client (SPEC-0038). A live Steam
