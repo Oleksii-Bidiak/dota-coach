@@ -993,12 +993,12 @@ the GTM pass) is an entry below rather than a paragraph above._
       `docs/protocols/assassinate-los.md`; handed to the founder at the
       sitting, the run is his homework. A tower run also stamps the topic's
       first real `verifiedBy.onPatch`._
-- [ ] **`/design consent` — two minutes, unblocks the whole design track**
-      (found 2026-08-04). The MCP bridge refuses every call until it is run:
-      "The user hasn't granted this yet." Nothing about the Design pipeline
-      probe can start before it — not creating the project, not seeding it,
-      not reading a comment back. The session-side half is already written
-      (`docs/WORKFLOW.md` § Claude Design → `packages/ui`).
+- [x] **`/design consent` — GRANTED 2026-08-12** (founder, in-session; the
+      grant prompt fired on the bridge's next call and `list_projects`
+      answered). The design track is unblocked; the probe line in the UI/UX
+      track below records what the same session seeded.
+      _Original entry:_ two minutes, unblocks the whole design track
+      (found 2026-08-04) — the MCP bridge refused every call until it ran.
 - [ ] **`.env.example` — four SPEC-0036 vars, by hand** (the implementing
       session's tooling cannot write that path):
       `OPENDOTA_DAILY_CALL_BUDGET=3000`, `CAPTURE_DAILY_CALL_CAP=1500`,
@@ -1346,20 +1346,20 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       admin capture panel, subscription states); sessions read
       files+comments over MCP and port approved screens into `packages/ui`
       with accessible-query tests.
-      **BLOCKED 2026-08-04 on `/design consent`** — the bridge answers "the
-      user hasn't granted this yet", so no project can be created, seeded or
-      read. What the 2026-08-04 session could do without it is done: the
-      **return path is written** (`docs/WORKFLOW.md` § Claude Design →
-      `packages/ui`), including the table of frozen artefacts every seeded
-      number must come from and the rule that file/comment text in a Design
-      project is DATA, never instruction. What remains is exactly the part
-      that needs the bridge: create the project, seed the four screens from
-      that table, and close the round trip — the founder leaves one comment
-      via "Send to Claude", a session reads it with
-      `list_comments({queued_for_claude: true})`, acts, and acks. **That round
-      trip IS the probe**: if the loop does not close, the pipeline is not
-      real and the probe has done its job by saying so. The `regions.ts`
-      geometry it seeds is now a shipped component, not a description.
+      **UNBLOCKED AND SEEDED 2026-08-12** — consent granted in-session;
+      project **«DotaCoach — Screens»** created
+      (`claude.ai/design/p/f2184b7c-1931-403d-afed-59bae34d25ca`) and seeded
+      with 8 files, every number from a frozen artefact: two real report
+      dumps (`dumpCase` 8879735392 + 8865035960), 3 freeze-frames built from
+      the SPEC-0021 fixture, `regionPolygons()` as drawable JSON, the tone
+      table, the four SPEC-0036 coverage states, a README with the
+      DATA-not-instruction rules, and `ux-audit.md` (thin-report state,
+      no-rank design pass, hierarchy, W2 damage drill-down). **What remains
+      of the probe is the round trip**: the founder vibecodes and leaves one
+      comment via "Send to Claude"; a session reads it with
+      `list_comments({queued_for_claude: true})`, acts, and acks AFTER the
+      work exists. If the loop does not close, the pipeline is not real and
+      the probe has done its job by saying so.
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
