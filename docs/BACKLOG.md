@@ -117,7 +117,10 @@ migration-bearing item per wave (none of the eleven carries a migration).
       `fromOwnedUnits` and the meaning of `unattributed` on a page whose whole
       purpose is agreeing with the client, and it should say what happens to
       `ownedUnitOwners` (kept as a second reader, or retired). Not a session's
-      call.
+      call. → **SPEC-0058 (APPROVED 2026-08-13)** — resolves all seven forks;
+      both ⚠ answered the same day per the recommendations (breakdown kept as
+      `attackerUnit ≠ damageSource`; `takenFromHeroes` mirrors the source
+      rule). Ready to implement.
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
