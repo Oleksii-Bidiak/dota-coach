@@ -1423,6 +1423,20 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       bound. The founder himself reworked the raw seed pages into `.dc.html`
       components — the pipeline's first real vibecoding happened the same
       day the track unblocked.
+      **The system now carries a real ART DIRECTION («Terminal Editorial»,
+      founder, 2026-08-12)** — near-black green-tinted surfaces, phosphor
+      `#7DFF9B` accent for interactive only, Instrument Serif / Archivo /
+      JetBrains Mono with fixed roles, zero radius, grain instead of
+      shadows, a light-theme parity table — while KEEPING the invariants
+      (four tones as the ceiling, a numbered contrast floor, disabled as
+      opacity). **Porting it into `packages/ui` waits until the screens
+      converge** («ця мова фінальна» is the trigger), then it is a small
+      spec: Tailwind v4 `@theme` tokens + component classes. Two named
+      costs for that spec, recorded now so they cannot surprise: the fonts
+      must be SELF-HOSTED (a Google Fonts CDN call would be the web app's
+      first external runtime dependency and a privacy line), and the light
+      theme does not exist in code at all — the parity table is its future
+      spec, not its present.
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
