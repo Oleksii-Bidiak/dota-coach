@@ -1,13 +1,15 @@
 # Spec: The coverage wave — a fresh four-band draw, acquisition, and gate 1
 
-- **Status:** **instrument shipped 2026-08-12; the wave itself is still to run.**
-  §C's reporter (`pnpm replay:reach`), the cluster observation table and the
-  RUNBOOK sequence are in. §A was re-measured as it instructs and **every one of
-  its numbers was too small** — the corrected table is inline below. The BEFORE
-  report is appended at the end and already carries the finding: **reach is not
-  a rate, it is a REGION — 946 of 946 in-window matches outside region 2 are
-  parsed, region 2 is 32 of 243.** Gate 1 does NOT open here: cluster is 0%
-  known until the wave fills it, and «known AND stable» needs a second wave.
+- **Status:** **DONE 2026-08-12 — instrument shipped AND the wave ran.**
+  200 matches drawn, 176 parsed, 0 expired, 200 STRATZ + 385 OpenDota calls.
+  Both §C reports are appended at the end, and **the second corrects the
+  first**: with the cluster axis empty, the BEFORE report called reach «a
+  REGION»; with 366 clusters on record the answer is sharper and different —
+  **reach is binary and its unit is the CLUSTER. 29 hosts served 176 of 176;
+  four hosts (`413`, `414`, `415`, `417`) refused 190 of 190; no host sits
+  anywhere in between — and region 2 contains BOTH kinds.** Deltas measured at
+  three points and byte-identical throughout: the wave bought coverage, not
+  rate. Gate 1 does NOT open: «known AND stable» is one wave short.
   Walkthrough queued in `docs/QUIZZES.md` per the 2026-07-30 batching rule.
 - **Was:** approved — founder, 2026-08-11, in-chat («затверджую всі вісім, N=50»)
 - **Owner:** founder (he runs the CLIs; the session prepares and measures)
@@ -80,6 +82,10 @@ _Two facts §A never had, and the second is the one that governs the evening:_
 - **Expected yield is not 200.** Region 2 refuses this network and is ~23% of a
   public draw, so expect **~155–170 parsed** of the 200 fresh matches. Per-band
   parse coverage landing near 80% is the predicted result, not a failure.
+  _[measured: **176 parsed of 200**, better than this range — the refusing share
+  of a FRESH draw was 12%, not the 23% the standing corpus carried. And the
+  reasoning above is wrong even where the number was close: it is four CDN
+  hosts that refuse, not a region — see the §C report.]_
 - **Wall clock is unmeasured and the spread is 20×.** RUNBOOK §1c records
   ~130 matches/hour on a good link and ~10 min/match on a bad one — 3 hours
   against days for this wave. «One operator evening» is an assumption, not a
@@ -115,8 +121,10 @@ loosening anything:_
 
 1. **A third key: REGION.** ADR-0019 gate 1 asks for "by cluster **and
    region**", and `regionId` is already banked in `matches.raw`, so it joins for
-   free — including for matches whose cluster can never be known. It turned out
-   to be the key that carries the whole answer (see the report below).
+   free — including for matches whose cluster can never be known. It carried the
+   BEFORE report's whole answer, and the wave then showed why that was an
+   artefact: region is the finest key available when no cluster is on record,
+   and a key that is merely the finest available always looks like the answer.
    _[founder decision, 2026-08-12: «Так, кластер + бенд + регіон».]_
 2. **The buckets are seven, not five, and they PARTITION.** `lost` and
    `expired` are the same state under two names — `lost` is the planner's count
@@ -161,11 +169,13 @@ retention**. The report prints that split and warns on the young ones.]_
       _[`replayReach.test.ts`, 12 cases. Beyond the criterion: the buckets are
       asserted to partition the population, and a zero is asserted to render
       differently from an empty denominator.]_
-- [ ] The wave ran at the approved N; the §C table is appended to this spec
+- [x] The wave ran at the approved N; the §C table is appended to this spec
       with denominators, and per-band parse coverage is stated.
-      _[the BEFORE half is appended and the instrument reproduced both numbers
-      ADR-0019 gate 1 quotes. The wave itself is the founder's to run.]_
-- [ ] Benchmarks re-built (`--write`) and `report:candidates` deltas stated
+      _[N=50 × 4 as approved. BOTH reports are appended — the pre-wave control
+      (which reproduced the two numbers ADR-0019 quotes) and the post-wave
+      report, which corrects the control's own headline. Per-band coverage
+      stated: 83.9 / 82.9 / 79.4 / 77.7%.]_
+- [x] Benchmarks re-built (`--write`) and `report:candidates` deltas stated
       in the Done entry — ~~including the tier-3-covered denominator change~~.
       _[**the struck clause was untickable as written and is replaced.**
       `reportCandidates.ts` resolves the viewer with
@@ -182,8 +192,10 @@ retention**. The report prints that split and warns on the young ones.]_
       tables rather than to something nobody planned. The only honest channel
       is `DUEL_BENCHMARKS` and `ITEM_BENCHMARKS`, which are cohort-blind
       aggregates keyed by the match's own bracket.]_
-- [ ] RUNBOOK carries the sequence in Ukrainian with the sizing table.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green.
+- [x] RUNBOOK carries the sequence in Ukrainian with the sizing table.
+      _[§1c «Хвиля покриття», plus the reach-reading section and the heap
+      workaround the wave turned out to need.]_
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green.
 
 ## Fair-play check
 
@@ -279,3 +291,110 @@ today, so the cluster axis fills during the wave and is empty here. Gate 1 asks
 for a rate that is «known AND stable»; this is not even the first wave, it is
 the state the wave starts from. Its job is to make the AFTER table comparable
 and to prove the instrument reproduces what is already known.
+
+---
+
+## §C report — the wave, and what the cluster axis said (2026-08-12, `pnpm replay:reach`, 0 vendor calls)
+
+**Read this before the BEFORE section above: it corrects it.** That report,
+written when the cluster column was empty, called reach «a REGION». With the
+cluster axis populated by this wave, that framing is wrong — and wrong in a way
+that would have cost us matches.
+
+### What the wave did
+
+|                          |      before |            after |
+| ------------------------ | ----------: | ---------------: |
+| in-window matches        |        1189 |         **1389** |
+| parsed                   | 978 (82.3%) | **1154 (83.1%)** |
+| unreachable              |   45 (3.8%) |  **234 (16.8%)** |
+| `failed` (retryable)     | 166 (14.0%) |     **1 (0.1%)** |
+| expired — permanent loss |           0 |            **0** |
+| cluster on record        |           0 |  **366 (26.3%)** |
+
+Per band, parse coverage after: `CRUSADER_ARCHON` 261/311 (83.9%),
+`HERALD_GUARDIAN` 257/310 (82.9%), `DIVINE` 247/311 (79.4%),
+`LEGEND_ANCIENT` 237/305 (77.7%), `account:1088267496` 152/152 (100.0%).
+
+**176 of the 200 freshly drawn matches parsed (88%)** — better than the ~155–170
+§A predicted, because the fresh draw carried 12% refusing-cluster matches rather
+than the 23% region-2 share of the standing corpus. Cost: **200 STRATZ + 385
+OpenDota calls** (§A predicted ~750–900; almost nothing needed a second salt
+pass), ~15 s per match, 0 expired.
+
+### The finding: reach is binary, and its unit is the CLUSTER
+
+Of the 366 matches whose CDN host is now on record:
+
+|                                       | clusters | matches |           parsed |
+| ------------------------------------- | -------: | ------: | ---------------: |
+| serving                               |       29 |     176 | **176 (100.0%)** |
+| refusing — `413`, `414`, `415`, `417` |        4 |     190 |     **0 (0.0%)** |
+
+**No cluster is partially reachable.** Not one of the 33 observed hosts sits
+anywhere between 0% and 100%.
+
+And the region framing breaks on its own evidence — region 2 holds both kinds:
+
+```
+region 2 → 121:4/4  122:3/3  123:7/7  410:6/6  412:2/2 | 413:0/96  414:0/17  415:0/21  417:0/56
+```
+
+Five clusters inside region 2 served **22 of 22**. A rule phrased as «skip
+region 2» would throw those away and would still be describing the wrong thing:
+the four refusing hosts are the fact, and they happen to live in region 2 rather
+than being caused by it. Every other region is 100% parsed on every cluster.
+
+This is why the BEFORE report's headline needed the wave to be corrected rather
+than confirmed: with no cluster data, region 2 was the finest key available, and
+a key that is merely the finest available will always look like the answer.
+
+### What did NOT move: the deltas, measured three times
+
+The controlled measurement the acceptance criterion was rewritten to (a: before;
+b: after acquisition, before `--write`; c: after `--write`) came back **byte
+identical at all three points**:
+
+- coaching-rate **389/1621 (24.0%)**, mechanism **223/1621 (13.8%)**, covered
+  **93/183 (50.8%)** — unchanged from (a) to (c). **Delta ZERO, measured rather
+  than argued.**
+- (b) proving identical to (a) is what licenses the attribution: acquisition
+  alone moved nothing, so nothing was hiding in the corpus growth.
+- (c) proving identical to (b) says the regenerated tables moved nothing either,
+  and the duel table shows why: rebuilt on **1164 matches and 5968 duels**
+  against SPEC-0040's 471 and 2280, it produced the **same thresholds to the
+  digit** — `gap p10 −7, p25 −4, p50 0` in all four bracket pairs, fire rate
+  19.8% against 19.9%. The table was already converged at a quarter of the
+  sample, and the flatness SPEC-0040 reported was not a small-sample artefact.
+- `item:benchmarks` admits 3 cells: Legend+Ancient core (18.9% zero-share),
+  Divine+Immortal core (16.2%), Divine+Immortal support (24.3% — inside the 25%
+  cap by 0.7 points, so it is the cell to watch next wave).
+
+So the wave bought **coverage, not rate** — which is what §B.4's honest
+attribution predicted, and the honest thing to put in the Done entry.
+
+### Two operational findings the wave produced
+
+1. **`duel:benchmarks` ran out of memory on the corpus it exists to read.**
+   Default Node heap (~4 GB) is now too small: it loads every derived row, and
+   those rows are 3.9 MB each since the new streams. It completes under
+   `NODE_OPTIONS=--max-old-space-size=12288`. Recorded in the RUNBOOK as the
+   workaround it is — the real fix is streaming the rows, which is a change to
+   a script this spec is not scoped to rewrite.
+2. **«Run each band twice» did nothing this wave.** Not one match ended
+   `no-salt`: OpenDota minted every salt on first ask. The rule stays (the queue
+   is 2–5 minutes when it is busy), but the second pass is a contingency, not a
+   cost to budget for.
+
+### What this report does NOT do
+
+It does not open gate 1. The wording is «known AND stable», and this is one
+wave: the rate is now **known**, on a cluster axis with 366 observations, and
+nothing here says it will read the same next week. The second wave is what
+closes it, and it will be cheap — the refusing hosts are terminal now, so the
+queue it walks is only what the next draw adds.
+
+It also does not propose retiring anything. Whether four permanently refusing
+hosts justify a different acquisition route (another network, a VPN — the
+founder's call, already noted in the RUNBOOK) is a decision this table informs
+and does not make.

@@ -126,9 +126,11 @@ pnpm replay:reach [-- --cohort <prefix>] [--since-days N]
                           # and cluster, 0 vendor calls, re-runnable. Reads the
                           # corpus, not a run: a wave is 8 runs and a match
                           # appears in two of them, so summing summaries
-                          # double-counts. Measured 2026-08-12: reach is not a
-                          # rate, it is a REGION — 946 of 946 matches outside
-                          # region 2 are parsed, region 2 is 13.2%
+                          # double-counts. Measured over a full wave 2026-08-12:
+                          # reach is BINARY and its unit is the CLUSTER — 29
+                          # hosts served 176/176, four (413/414/415/417) refused
+                          # 190/190, nothing in between. Region 2 holds both
+                          # kinds, so "skip region 2" is the wrong rule
 pnpm damage:summary -- --match <matchId>
                           # the banked damage stream of one match, per player
                           # (SPEC-0046) — 0 vendor calls. The only way to LOOK

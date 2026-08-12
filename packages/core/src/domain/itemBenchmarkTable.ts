@@ -3,7 +3,7 @@
 // replays, and a hand-written one would be exactly the unverified reference
 // ADR-0017 exists to keep out.
 //
-// Built from 386 parsed long-game matches and 3825 role-resolved
+// Built from 563 parsed long-game matches and 5575 role-resolved
 // slots — the frame stamp IS the version (regenerate after every acquisition
 // wave, RUNBOOK «Після хвилі добору»). Not patch-scoped, and it cannot be
 // (ADR-0014).
@@ -22,8 +22,8 @@ export const ITEM_BENCHMARKS: ReadonlyMap<Bracket, ItemBenchmark> = new Map([
     "divine",
     {
       tpZero: {
-        core: { sampleSize: 462, zeroShare: 0.1667, ratePer30P50: 1.74 },
-        support: { sampleSize: 308, zeroShare: 0.237, ratePer30P50: 1 },
+        core: { sampleSize: 684, zeroShare: 0.1623, ratePer30P50: 1.8 },
+        support: { sampleSize: 456, zeroShare: 0.2434, ratePer30P50: 0.99 },
       },
     },
   ],
@@ -31,7 +31,7 @@ export const ITEM_BENCHMARKS: ReadonlyMap<Bracket, ItemBenchmark> = new Map([
     "legend",
     {
       tpZero: {
-        core: { sampleSize: 606, zeroShare: 0.1964, ratePer30P50: 1.64 },
+        core: { sampleSize: 858, zeroShare: 0.1888, ratePer30P50: 1.64 },
       },
     },
   ],

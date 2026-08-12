@@ -67,7 +67,7 @@ history.
 | ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`           | SPEC-0049 | SPEC-0047             |
 | ~~4~~ | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45` | SPEC-0050 | —                     |
 | ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`        | SPEC-0051 | —                     |
-| 6     | coverage wave + gate-1 reach (founder runs CLIs)                     | SPEC-0052 | founder approves N    |
+| ~~6~~ | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit    | SPEC-0052 | —                     |
 | 7     | item matchup coaching source                                         | SPEC-0053 | SPEC-0047 + SPEC-0052 |
 | 8     | uncalibrated player report                                           | SPEC-0054 | —                     |
 
@@ -516,34 +516,39 @@ the GTM pass) is an entry below rather than a paragraph above._
       SPEC-0053 (item matchup cards) are for. Re-measure this number after each
       of them; it is the honest companion to the coaching-rate, and unlike the
       coaching-rate it cannot be moved by reaching more of the same reports.
-- [ ] **[ADR-0019 gate 1 — INSTRUMENT BUILT 2026-08-12, wave still to run]
-      Measure replay reach by cluster over a full weekly wave.** Blocks every
-      other gate: until reach is a rate, retiring anything trades measured
-      coverage for hoped-for coverage. Rides an acquisition run that already has
-      to happen; `unreachable` and `expired` must stay apart in the summary,
-      which the status added 2026-08-11 already does.
-      **`pnpm replay:reach` now exists** (SPEC-0052 §C, 0 vendor calls,
-      re-runnable), and its BEFORE table already answers more than expected —
-      **reach is not a rate, it is a REGION: 946 of 946 in-window matches
-      outside region 2 are parsed, across twelve regions with no exceptions,
-      while region 2 is 32 of 243 (13.2%)**. So «82.3% overall» is a true
-      sentence describing nothing: it measures how much region 2 a DRAW
-      contained. The gate still does not open — cluster is 0% known until the
-      wave fills it, and «known AND stable» needs wave 2 — but the axis the
-      answer lives on is now measured rather than assumed.
-- [ ] **159 known CDN refusals are still queued as retries — a founder call on
-      re-classification.** Found by SPEC-0052's reach keying, 2026-08-12. The
-      `unreachable` status (2026-08-11) stopped paying a weekly vendor call for
-      a refusal that never changes — but it fixed the CLASSIFIER and never
-      re-classified the rows already recorded. Their own `detail` text says
-      what they are: **144 `failed` rows carry «HTTP 403» and 15 carry «HTTP
-      418»**, the exact refusal now treated as terminal, and every one is
-      region 2. They are the whole of the 166-match «retry» queue a wave walks.
-      Cost of leaving it: ~159 OpenDota calls per wave to hear the identical
-      answer, and a `failed` column that means two different things — which
-      also misprices the very reach rate gate 1 turns on. Not fixed inside
-      SPEC-0052: re-classifying acquisition state changes what the pipeline
-      retries, which is behaviour, not reporting.
+- [x] **[ADR-0019 gate 1 — MEASURED 2026-08-12 over a full wave, SPEC-0052 §C]
+      Replay reach is a rate, keyed by cluster.** **The gate does NOT open —
+      that is the founder's decision — and the reason is only that «known AND
+      stable» is one wave short: the rate is now KNOWN, nothing yet says it
+      repeats.** What the wave measured, on 366 matches whose CDN host is on
+      record: **reach is BINARY and its unit is the CLUSTER. 29 hosts served
+      176 of 176; four (`413`, `414`, `415`, `417`) refused 190 of 190; no host
+      sits anywhere in between.**
+      **This corrects the pre-wave reading in the same spec**, which called
+      reach «a REGION» — region 2 holds BOTH kinds
+      (`121:4/4 122:3/3 123:7/7 410:6/6 412:2/2` against `413:0/96 414:0/17
+415:0/21 417:0/56`), so «skip region 2» would throw away 22 reachable
+      matches and would still name the wrong thing. Region was simply the
+      finest key available while the cluster column was empty, and the finest
+      available key always looks like the answer.
+      Corpus after: 1154/1389 parsed (83.1%), 234 unreachable, **0 expired —
+      no permanent loss**. Wave 2 is what closes this line, and it is cheap:
+      the refusing hosts are terminal now.
+- [x] **[RESOLVED BY THE WAVE, 2026-08-12] The old CDN refusals queued as
+      retries — and the correction to what it cost.** SPEC-0052's keying found
+      159 `failed` rows whose own `detail` carried «HTTP 403»/«HTTP 418» — the
+      exact refusal that became terminal on 2026-08-11, left under the one
+      status that retries forever, because that change fixed the CLASSIFIER and
+      never re-classified the rows already recorded.
+      **The line first written here said it cost «~159 OpenDota calls per
+      wave». That was wrong, and the wave is what showed it.** On the next
+      retry each of those matches hits the same 403/418, the current classifier
+      records it `unreachable`, and it leaves the pool for good: `failed` went
+      **166 → 1** across the corpus in one pass. So the defect was self-limiting
+      — one wave's worth of calls, not a standing tax — and no re-classification
+      decision is needed after all. Recorded rather than deleted because the
+      overstatement is the lesson: a defect found by keying still has to be
+      priced by measurement.
 - [x] **[ADR-0019 gate 2 — MEASURED 2026-08-12, `8216a45`] `m_iRankTier` is
       extracted and the agreement is on the table** (SPEC-0050 §C report,
       `pnpm probe:rank-agreement`, 0 vendor calls). **The gate does NOT open
@@ -1429,6 +1434,43 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[Opus queue row 6] Reach is binary, and its unit is the CLUSTER — not
+      the region we had been calling it** — SPEC-0052, `b858417` (the
+      instrument, and the pre-wave table) → this commit (the wave, both §C
+      reports, the correction). The wave: **200 matches drawn, 176 parsed
+      (88%), 0 expired, 200 STRATZ + 385 OpenDota calls, ~15 s per match.**
+      **The measurement, on 366 matches whose CDN host is on record:** 29 hosts
+      served **176 of 176**; four (`413`, `414`, `415`, `417`) refused **190 of
+      190**; **no host anywhere in between**. Region 2 contains both kinds
+      (`121:4/4 122:3/3 123:7/7 410:6/6 412:2/2` vs `413:0/96 414:0/17
+    415:0/21 417:0/56`), so the pre-wave headline in this same spec — «reach
+      is a REGION» — is corrected by its own follow-up: region was the finest
+      key available while the cluster column was empty.
+      **Delta ZERO, measured at three points rather than argued.** The rewritten
+      AC-3 protocol (before / after acquisition pre-`--write` / post-`--write`)
+      came back byte-identical all three times: coaching-rate **389/1621
+      (24.0%)**, mechanism **223/1621 (13.8%)**, covered **93/183 (50.8%)**.
+      (b)≡(a) says acquisition alone moved nothing; (c)≡(b) says the rebuilt
+      tables moved nothing either — and the duel table shows why: rebuilt on
+      **1164 matches / 5968 duels** against SPEC-0040's 471 / 2280, it produced
+      the same thresholds to the digit (`p10 −7, p25 −4, p50 0` in all four
+      pairs, fire rate 19.8% vs 19.9%). **SPEC-0040's flatness finding was not a
+      small-sample artefact**, and the table was already converged at a quarter
+      of the sample. The wave bought COVERAGE, not rate — which is what the
+      honest attribution predicted before it ran.
+      **Two operational findings.** `duel:benchmarks` now exhausts the default
+      Node heap on the corpus it exists to read (3.9 MB per derived row) and
+      needs `--max-old-space-size=12288` — a workaround in the RUNBOOK, not a
+      fix; streaming is the fix. And «run each band twice» did nothing this
+      wave: not one match ended `no-salt`.
+      **One defect of the session's own making, and it cost real calls:** a
+      backgrounded acquisition was killed by the harness while its `tsx` child
+      SURVIVED, so a relaunch ran concurrently against Valve's CDN for ~9
+      minutes and died on `ENOENT` renaming a `.part` another process had
+      already taken. Nothing was lost — acquisition is resumable and `EXPIRED`
+      stayed 0 — but «sequential, never parallel» was violated by a process
+      nobody could see. Check for orphans before relaunching; prefer bounded
+      foreground chunks.
 - [x] **[Opus queue row 4] The replay's own rank, and the one-sided gap it
       found** — SPEC-0050, `31e2603` (parser) → `9307cef` (read edge) →
       `2a12cb7` (probe) → `8216a45` (§C report). 0 vendor calls throughout;

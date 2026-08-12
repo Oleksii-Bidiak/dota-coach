@@ -3,7 +3,7 @@
 // replays, and a hand-written one would be exactly the unverified reference
 // ADR-0017 exists to keep out.
 //
-// Built from 988 parsed matches and 5011 core duels.
+// Built from 1164 parsed matches and 5968 core duels.
 // **Not patch-scoped, and it cannot be** (ADR-0014): our corpus spans patches
 // the same way a vendor aggregate does. Rebuild after a wave of acquisition.
 
@@ -18,7 +18,7 @@ import type { Bracket } from "./player";
  */
 export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
   ["crusader", {
-    gapP05: -9,
+    gapP05: -8,
     gapP10: -7,
     gapP25: -4,
     gapP50: 0,
@@ -26,7 +26,7 @@ export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
     denyRateP10: 0.0000,
     denyRateP25: 0.0909,
     denyRateP50: 0.2000,
-    sampleSize: 1652,
+    sampleSize: 1935,
   }],
   ["divine", {
     gapP05: -9,
@@ -36,8 +36,8 @@ export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
     denyRateP05: 0.0000,
     denyRateP10: 0.0000,
     denyRateP25: 0.0833,
-    denyRateP50: 0.1818,
-    sampleSize: 1113,
+    denyRateP50: 0.1875,
+    sampleSize: 1357,
   }],
   ["herald", {
     gapP05: -9,
@@ -46,9 +46,9 @@ export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
     gapP50: 0,
     denyRateP05: 0.0000,
     denyRateP10: 0.0000,
-    denyRateP25: 0.0667,
-    denyRateP50: 0.1538,
-    sampleSize: 852,
+    denyRateP25: 0.0000,
+    denyRateP50: 0.1429,
+    sampleSize: 1030,
   }],
   ["legend", {
     gapP05: -8,
@@ -59,6 +59,6 @@ export const DUEL_BENCHMARKS: ReadonlyMap<Bracket, DuelBenchmark> = new Map([
     denyRateP10: 0.0000,
     denyRateP25: 0.0909,
     denyRateP50: 0.1875,
-    sampleSize: 1394,
+    sampleSize: 1646,
   }],
 ]);
