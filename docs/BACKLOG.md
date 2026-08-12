@@ -100,9 +100,21 @@ migration-bearing item per wave (none of the eleven carries a migration).
       candidates: the entity census SAMPLES every 500 updates, so an extracted
       referee is the last sample rather than the final tick — which would make
       the referee low rather than our sum high; or the kill edge over-credits
-      a dominated creep whose damage Valve files elsewhere. Cheap to separate
-      while those replays live: read the same counter with a targeted
-      extraction instead of the sampling census, on one of the two matches.
+      a dominated creep whose damage Valve files elsewhere.
+      **How to separate them, cheapest first — and the first way has NO
+      deadline** (corrected 2026-08-13, the original text put the urgency in
+      the wrong place): the cached STRATZ `heroDamage` is a THIRD number,
+      already in our own store, 0 vendor calls, and it cannot expire. Under
+      «census sampled low» it agrees with OUR sum; under «we over-credit» it
+      agrees with the CENSUS. Validate it first on the 112 rows of the same 16
+      matches where our sum and the census already agree — the SPEC-0048 shape
+      — then read the 42 disputed rows. Only if that is inconclusive is a
+      replay needed, and only THEN does the deadline apply: an un-sampled read
+      of `m_flHeroDamage` (`censusSampleEvery` in `services/replay-parser/
+    internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
+      the two matches holding 5 and 7 of the 42. The `.dem` files are already
+      local, so Valve's <57-day window governs re-DOWNLOADING them, not their
+      existence — what must not happen is deleting them while this is open.
 - [ ] **`ownedUnits` знає власників, яких ми не можемо застосувати — чи є
       чесне ребро КЛАС → ім'я з бойлогу? (founder question, 2026-08-11)**
       Питання поставив фаундер одразу після SPEC-0048: «хіба це не ті самі
