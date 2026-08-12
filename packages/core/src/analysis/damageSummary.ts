@@ -154,6 +154,45 @@ export const PLAIN_ATTACK = "PLAIN_ATTACK";
 export const MAX_SOURCES_PER_HERO = 8;
 
 /**
+ * `attackerUnit` → `attackerHeroId`, learned from the stream itself.
+ *
+ * Entries that already resolved to a hero carry BOTH the combat-log name and
+ * the id, so the vocabulary needed to read `damageSource` is in the same stream
+ * that asks the question. No `npc_dota_hero_*` table is written by hand and
+ * `HERO_CDN_NAMES` is not inverted: two naming systems coincide only by luck
+ * (ADR-0015, SPEC-0035).
+ *
+ * A name observed under two different ids is DELETED — exactly one or nothing,
+ * the rule {@link ownedUnitOwners} uses for contested keys and for the same
+ * reason: a guess credits the wrong hero on a page whose entire purpose is
+ * agreeing with the client.
+ *
+ * An illusion entry teaches this nothing new. Its `attackerUnit` is the COPIED
+ * hero's name and its `attackerHeroId` is the copied hero's id — a consistent
+ * pair. Which hero the illusion belongs to is what `damageSource` answers, and
+ * that is a question for the caller, not for this map.
+ */
+export function heroNamesFromStream(
+  damage: readonly DerivedDamageEvent[],
+): ReadonlyMap<string, number> {
+  const names = new Map<string, number>();
+  const contested = new Set<string>();
+
+  for (const event of damage) {
+    if (event.attackerHeroId === undefined) continue;
+    const seen = names.get(event.attackerUnit);
+    if (seen !== undefined && seen !== event.attackerHeroId) {
+      contested.add(event.attackerUnit);
+      continue;
+    }
+    names.set(event.attackerUnit, event.attackerHeroId);
+  }
+
+  for (const name of contested) names.delete(name);
+  return names;
+}
+
+/**
  * @param damage every entry of the match, as SPEC-0045 banked it — unfiltered.
  * @param heroIds the match roster. A hero with no damage still gets a row, so
  * the view can show ten players rather than "the ones who did something".

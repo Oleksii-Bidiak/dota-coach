@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DerivedDamageEvent } from "../domain/replayDerived";
 import {
+  heroNamesFromStream,
   MAX_SOURCES_PER_HERO,
   PLAIN_ATTACK,
   summariseMatchDamage,
@@ -29,6 +30,62 @@ function event(over: Partial<DerivedDamageEvent> = {}): DerivedDamageEvent {
     ...over,
   };
 }
+
+describe("heroNamesFromStream", () => {
+  it("learns the hero vocabulary from entries that already resolved", () => {
+    // The stream that asks «which hero is `damageSource`?» is the same stream
+    // that answers it: a resolved entry carries the combat-log name beside the
+    // id, so no `npc_dota_hero_*` key is hand-written anywhere (ADR-0015).
+    const names = heroNamesFromStream([
+      event(),
+      event({ attackerUnit: "npc_dota_hero_lich", attackerHeroId: 31 }),
+    ]);
+
+    expect(names.get("npc_dota_hero_juggernaut")).toBe(8);
+    expect(names.get("npc_dota_hero_lich")).toBe(31);
+  });
+
+  it("learns nothing from an entry with no hero id", () => {
+    const names = heroNamesFromStream([
+      event({
+        attackerUnit: "npc_dota_shadow_shaman_ward_1",
+        attackerHeroId: undefined,
+      }),
+    ]);
+
+    expect(names.size).toBe(0);
+  });
+
+  it("deletes a name two heroes both claim, rather than picking one", () => {
+    // Exactly one or nothing — the rule `ownedUnitOwners` uses for contested
+    // keys. Silence loses a credit; a guess credits the WRONG hero on a page
+    // whose entire purpose is agreeing with the client.
+    const names = heroNamesFromStream([
+      event({ attackerUnit: "npc_dota_hero_axe", attackerHeroId: 2 }),
+      event({ attackerUnit: "npc_dota_hero_axe", attackerHeroId: 55 }),
+    ]);
+
+    expect(names.has("npc_dota_hero_axe")).toBe(false);
+  });
+
+  it("takes a consistent pair from an illusion, so the map stays intact", () => {
+    // An illusion's `attackerUnit` is the COPIED hero's name and its
+    // `attackerHeroId` is the copied hero's id. That teaches this map nothing
+    // new and — the point — does not contest the entry it duplicates. Whose
+    // illusion it was is `damageSource`'s question, not this map's.
+    const names = heroNamesFromStream([
+      event({ attackerUnit: "npc_dota_hero_axe", attackerHeroId: 2 }),
+      event({
+        attackerUnit: "npc_dota_hero_axe",
+        attackerHeroId: 2,
+        attackerIsIllusion: true,
+        damageSource: "npc_dota_hero_dark_seer",
+      }),
+    ]);
+
+    expect(names.get("npc_dota_hero_axe")).toBe(2);
+  });
+});
 
 describe("summariseMatchDamage", () => {
   it("gives every rostered hero a row, including one who did nothing", () => {
