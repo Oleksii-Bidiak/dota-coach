@@ -1826,7 +1826,7 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       units / unattributed (and, once the lobby answers, reflected) — as
       named categories on the screen, not knowledge in heads.
 - [x] ~~**[design track] SPEC-0062**~~ — **DONE 2026-08-13**: `db60b7e` (the
-      rule), `3ed4a93` (the six), `<hash>` (the eighteen); the entry is in Done.
+      rule), `3ed4a93` (the six), `382b5e9` (the eighteen); the entry is in Done.
       ONE acceptance line is deliberately unmet and sits in the Founder queue
       above — the Design-project correction, which needs a decision rather than
       an edit.
@@ -2007,7 +2007,7 @@ is in the repo and one `grep` away.
 
 - [x] **[2026-08-13] The rest of the design system moves into `packages/ui`** —
       SPEC-0062, `db60b7e` (the rule of three) → `3ed4a93` (the six the screens
-      use) → `<hash>` (the remaining eighteen). Twenty-four components, seven
+      use) → `382b5e9` (the remaining eighteen). Twenty-four components, seven
       to thirty-one in the package.
       **The rule had to change first, in writing, in both homes** — the founder's
       «все пригодиться» collides head-on with «a component earns its place on
