@@ -25,9 +25,9 @@
  * decided not to cross (SPEC-0059); `apps/web/src/index.test.ts` fails if a
  * URL with a scheme reappears in this file.
  *
- * The package names the family, this app supplies the bytes. Files and their
- * provenance: apps/web/public/fonts/README.md. Until they exist the fallback
- * chain in packages/ui/src/theme.css renders — degraded, never broken.
+ * The package names the family, this app supplies the bytes. Files, sizes,
+ * provenance and the rules for adding a language: apps/web/FONTS.md (kept out
+ * of public/, which is copied into dist verbatim).
  *
  * Split latin/cyrillic on the unicode-ranges Google itself uses, so a page of
  * Ukrainian never downloads the latin slice it will not draw. The Ukrainian

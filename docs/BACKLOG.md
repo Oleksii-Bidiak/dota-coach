@@ -1782,11 +1782,15 @@ is in the repo and one `grep` away.
       free of any URL scheme, and `designTokens.test.ts` failing on a literal
       palette class in EITHER tree. `pnpm lint`/`typecheck`/`test` green
       (1665 tests); the built CSS carries `#0d1210`, `#7dff9b`, `#2c5f3d`.
-      **Two honest gaps.** The `.woff2` files are NOT in the repo — the session
-      had no network; `apps/web/public/fonts/README.md` carries the exact
-      commands and the fallback chain renders until they land, so the language
-      is one download short of complete. And the check nothing automated can
-      make: whether **ґ є і ї** actually draw in Playfair/Inter, which is
+      **The fonts landed the same day** (`apps/web/FONTS.md`): eight variable
+      `woff2`, **241 180 bytes (235 KB)** total, well under the 400 KB line the
+      spec set, and the build resolves all eight. One measured fact worth
+      keeping about the `unicode-range` split: it saves 52 008 bytes for a
+      LATIN-only reader and nothing for the default locale, because digits,
+      `MATCH 8865035960` and every mono label live in the Latin range — this
+      product puts a number in every sentence by rule, so a Ukrainian page
+      always loads both halves. The one gap left is the check nothing automated
+      can make: whether **ґ є і ї** actually draw in Playfair/Inter, which is
       precisely the check whose absence produced this spec.
       **Shipped alongside: `#/design`**, a dev-only preview that renders the
       ported mockups in the real app on the real tokens, with the frozen
