@@ -116,3 +116,10 @@ Any NEW consumer app (desktop, mobile web) needs its own `@source` line.
 Verified rather than assumed: extracting `Card` on 2026-07-28 dropped
 `border-amber-900`, `border-emerald-900` and `bg-slate-900/60` from
 `apps/web/dist` until the directive existed.
+
+**The directive cuts both ways, measured on SPEC-0062's port.** Because Tailwind
+scans source files rather than the import graph, a component nothing imports
+still ships its classes to every visitor. The eighteen unused components moved
+the JS bundle by 10 bytes (Rollup drops what nothing imports) and the CSS from
+23.45 kB to 29.26 kB. That is the shape of the trade, not a bug: dropping the
+`@source` line to avoid it would silently purge the components that ARE used.

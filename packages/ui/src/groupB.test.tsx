@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -48,10 +48,26 @@ describe("IconButton", () => {
   it("has a name even though its content is a picture", async () => {
     const onClick = vi.fn();
     render(<IconButton icon={<svg />} label="Закрити" onClick={onClick} />);
-    const button = screen.getByRole("button", { name: "Закрити" });
-    expect(button).toHaveAttribute("aria-pressed", "false");
-    await userEvent.click(button);
+    await userEvent.click(screen.getByRole("button", { name: "Закрити" }));
     expect(onClick).toHaveBeenCalled();
+  });
+
+  it("is a toggle only when the caller says it is one", () => {
+    // A close button announced as «toggle, off» is a lie about what pressing
+    // it does — and the first version said exactly that on every button,
+    // because `active` defaulted to false.
+    render(<IconButton icon={<svg />} label="Закрити" />);
+    expect(screen.getByRole("button", { name: "Закрити" })).not.toHaveAttribute(
+      "aria-pressed",
+    );
+  });
+
+  it("states the pressed state when it IS a toggle", () => {
+    render(<IconButton icon={<svg />} label="Фільтр" active />);
+    expect(screen.getByRole("button", { name: "Фільтр" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });
 
@@ -152,6 +168,25 @@ describe("Select", () => {
     await userEvent.selectOptions(screen.getByLabelText("Роль"), "pos5");
     expect(onChange).toHaveBeenCalledWith("pos5");
   });
+
+  it("keeps its hint a DESCRIPTION, not part of its name", () => {
+    // The third of three fields to get this wrong. Inside the label wrapper the
+    // hint folds into the accessible name, so «Роль» announces as «Роль обери
+    // роль, у якій грав». The first version of this component did exactly that
+    // and no test passed a hint, which is how it got through.
+    render(
+      <Select
+        label="Роль"
+        value="pos1"
+        onChange={() => {}}
+        hint="Обери роль, у якій грав"
+        options={[{ value: "pos1", label: "Керрі" }]}
+      />,
+    );
+    const field = screen.getByLabelText("Роль");
+    expect(field).toHaveAccessibleName("Роль");
+    expect(field).toHaveAccessibleDescription("Обери роль, у якій грав");
+  });
 });
 
 describe("Textarea", () => {
@@ -201,6 +236,22 @@ describe("Tooltip", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
     await userEvent.tab();
     expect(screen.getByRole("tooltip")).toHaveTextContent("Секунди матчу");
+  });
+
+  it("ties the explanation to the CONTROL, not to a wrapper around it", () => {
+    // The whole point of the component, and the first version got it wrong:
+    // `aria-describedby` does not flow from an ancestor down to whatever
+    // descendant has focus, so a wrapper carrying it announces nothing. The
+    // earlier test asserted the tooltip EXISTS, which stayed true throughout.
+    render(
+      <Tooltip label="Секунди матчу">
+        <button type="button">12:42</button>
+      </Tooltip>,
+    );
+    fireEvent.focus(screen.getByRole("button", { name: "12:42" }));
+    expect(
+      screen.getByRole("button", { name: "12:42" }),
+    ).toHaveAccessibleDescription("Секунди матчу");
   });
 });
 

@@ -1,14 +1,22 @@
 import type { ReactNode } from "react";
 
-export interface TagProps {
+/**
+ * A remove control comes WITH its name or not at all. Typed as a pair rather
+ * than as two optional props, because the fallback that would otherwise be
+ * needed — `aria-label={removeLabel ?? "×"}` — is the exact defect the remove
+ * control exists to avoid: «×» is a symbol, and a screen reader reads it as
+ * one. The compiler is a better guard than a default.
+ */
+type Removable =
+  | { onRemove: () => void; removeLabel: string }
+  | { onRemove?: undefined; removeLabel?: undefined };
+
+export type TagProps = {
   children: ReactNode;
   /** The tag is applied — a filter that is on. */
   active?: boolean;
   onClick?: () => void;
-  /** Present ⇒ a remove control appears, with this as its accessible name. */
-  onRemove?: () => void;
-  removeLabel?: string;
-}
+} & Removable;
 
 /**
  * A filter the reader can turn on, off, or take away.
@@ -25,13 +33,10 @@ export interface TagProps {
  * are siblings inside a plain wrapper, and the remove control carries its own
  * name: `×` is a symbol, and a screen reader reads it as one.
  */
-export function Tag({
-  children,
-  active = false,
-  onClick,
-  onRemove,
-  removeLabel,
-}: TagProps) {
+export function Tag(props: TagProps) {
+  // NOT destructured: `onRemove`/`removeLabel` are a discriminated pair, and
+  // pulling them apart loses the narrowing that makes the label a `string`.
+  const { children, active = false, onClick } = props;
   return (
     <span
       className={`inline-flex h-7 items-center gap-2 border px-2.5 text-copy-2xs transition-colors ${
@@ -52,11 +57,11 @@ export function Tag({
           {children}
         </button>
       )}
-      {onRemove !== undefined && (
+      {props.onRemove !== undefined && (
         <button
           type="button"
-          aria-label={removeLabel ?? "×"}
-          onClick={onRemove}
+          aria-label={props.removeLabel}
+          onClick={props.onRemove}
           className="font-mono text-copy-2xs opacity-70 hover:opacity-100"
         >
           ×

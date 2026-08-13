@@ -12,7 +12,12 @@ export interface IconButtonProps {
    */
   label: string;
   size?: IconButtonSize;
-  /** Pressed state — a filter that is ON, a panel that is open. */
+  /**
+   * Pressed state — a filter that is ON, a panel that is open. **Absent means
+   * this button is not a toggle at all**, and then no `aria-pressed` is
+   * emitted: a close button announced as «toggle, off» is a lie about what
+   * pressing it does. Defaulting this to `false` was the first version's bug.
+   */
   active?: boolean;
   disabled?: boolean;
   onClick?: () => void;
@@ -39,7 +44,7 @@ export function IconButton({
   icon,
   label,
   size = "md",
-  active = false,
+  active,
   disabled = false,
   onClick,
 }: IconButtonProps) {
@@ -51,7 +56,7 @@ export function IconButton({
       disabled={disabled}
       onClick={onClick}
       className={`inline-flex items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${BOXES[size]} ${
-        active
+        active === true
           ? "border-accent bg-accent-fill text-accent"
           : "border-hairline-hi bg-transparent text-dim hover:bg-raised hover:text-hi"
       }`}

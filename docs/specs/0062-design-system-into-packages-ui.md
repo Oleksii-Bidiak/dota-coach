@@ -132,6 +132,17 @@ that no screen exercises, whose APIs will move when the first real screen
 disagrees with them. That is the price of the founder's ruling and it is
 accepted, not hidden.
 
+_[implemented as: there is a SECOND cost, measured against `dist` rather than
+reasoned about, and it is the more surprising one. The JS bundle did not move —
+384.77 kB before, 384.76 kB after — because nothing imports the unused
+components and Rollup drops them. **The CSS did: 23.45 kB → 29.26 kB (gzip 5.59
+→ 6.58).** Tailwind scans SOURCE FILES, not the import graph, and
+`apps/web/src/index.css` points `@source` at all of `packages/ui/src` — so the
+classes of a component no screen imports still ship to every visitor. That
+directive is not optional (without it the classes of components that ARE used
+get purged silently — measured on `Card` in July), so this is the shape of the
+trade, not a bug to fix. ~1 kB gzipped for the whole ruling.]_
+
 ## Acceptance criteria (testable)
 
 - [x] `pnpm lint && pnpm typecheck && pnpm test` green.

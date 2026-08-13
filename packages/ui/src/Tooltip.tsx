@@ -1,11 +1,15 @@
-import { useId, useState, type ReactNode } from "react";
+import { cloneElement, useId, useState, type ReactElement } from "react";
 
 export type TooltipSide = "top" | "bottom" | "left" | "right";
 
 export interface TooltipProps {
   /** The short thing being explained. Never the only place it is said. */
   label: string;
-  children: ReactNode;
+  /**
+   * EXACTLY ONE element, and it must be the focusable control being explained
+   * — the description is attached to it by id, not to a wrapper around it.
+   */
+  children: ReactElement<{ "aria-describedby"?: string }>;
   side?: TooltipSide;
 }
 
@@ -23,9 +27,12 @@ const SIDES: Record<TooltipSide, string> = {
  * **No screen uses this yet** (SPEC-0062 §b).
  *
  * A hover-only tooltip does not exist for a keyboard, and it does not exist on
- * a touch screen either. So it opens on focus as well, and its content is tied
- * to the wrapped control with `aria-describedby` rather than merely appearing
- * near it.
+ * a touch screen either. So it opens on focus as well — and the description is
+ * attached to the CHILD, not to the wrapper. That distinction is the whole
+ * feature and it was got wrong once: `aria-describedby` does not flow from an
+ * ancestor down to whatever descendant has focus, so a wrapper carrying it
+ * announces nothing. A screen reader reads a description only from the element
+ * that is focused, which is why the id is cloned onto the child.
  *
  * The rule that comes with it: **nothing may live only in a tooltip.** It
  * explains something already on the screen; it is not a place to put a fact.
@@ -36,13 +43,12 @@ export function Tooltip({ label, children, side = "top" }: TooltipProps) {
   return (
     <span
       className="relative inline-flex"
-      aria-describedby={id}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
       onBlur={() => setOpen(false)}
     >
-      {children}
+      {cloneElement(children, { "aria-describedby": open ? id : undefined })}
       {open && (
         <span
           id={id}

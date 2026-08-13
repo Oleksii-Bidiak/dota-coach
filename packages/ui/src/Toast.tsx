@@ -2,17 +2,23 @@ import type { ReactNode } from "react";
 
 import { TONE_BORDER, TONE_TEXT, type Tone } from "./tones";
 
-export interface ToastProps {
+/**
+ * A dismiss control comes WITH its name or not at all — same pair as `Tag`'s
+ * remove control, for the same reason: a `?? "×"` fallback would ship a button
+ * whose only accessible name is a punctuation mark.
+ */
+type Dismissable =
+  | { onClose: () => void; closeLabel: string }
+  | { onClose?: undefined; closeLabel?: undefined };
+
+export type ToastProps = {
   message: string;
   tone?: Tone;
   /** The mono label above the message. */
   label?: string;
   /** At most one — a toast with two choices is a dialog. */
   action?: ReactNode;
-  onClose?: () => void;
-  /** The dismiss control's accessible name; `×` is a symbol, not a word. */
-  closeLabel?: string;
-}
+} & Dismissable;
 
 const GLOWS: Record<Tone, string> = {
   positive: "glow-positive",
@@ -34,14 +40,10 @@ const GLOWS: Record<Tone, string> = {
  * It positions nothing. Where toasts stack, and how long one lives, are
  * decisions for the app that owns the viewport — this package has no viewport.
  */
-export function Toast({
-  message,
-  tone = "neutral",
-  label,
-  action,
-  onClose,
-  closeLabel,
-}: ToastProps) {
+export function Toast(props: ToastProps) {
+  // NOT destructured, for the reason `Tag` states: the close pair is a
+  // discriminated union and destructuring loses its narrowing.
+  const { message, tone = "neutral", label, action } = props;
   return (
     <div
       role="status"
@@ -58,11 +60,11 @@ export function Toast({
         <span className="text-copy-2xs text-body">{message}</span>
         {action}
       </div>
-      {onClose !== undefined && (
+      {props.onClose !== undefined && (
         <button
           type="button"
-          aria-label={closeLabel ?? "×"}
-          onClick={onClose}
+          aria-label={props.closeLabel}
+          onClick={props.onClose}
           className="font-mono text-copy-2xs text-dim hover:text-hi"
         >
           ×
