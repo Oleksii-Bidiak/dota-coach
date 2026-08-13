@@ -113,6 +113,14 @@ far as a comment next to two adjacent JSX blocks; moving those blocks into a new
 file is exactly how such a decision gets flipped silently, so this spec makes it
 **asserted**, not commented.
 
+**Capture coverage is stated on TWO surfaces, and that is not a slip.** The
+account panel on «Вхід і матчі» already said it before this spec, and «Підписка»
+is the surface the sentence properly belongs to. Both are kept — moving it would
+be a redesign of the account panel, which this spec explicitly does not do — and
+they share one helper so the two can never drift into two different answers
+about the same account. Whether the account panel should eventually stop saying
+it is a product call, recorded here rather than made here.
+
 **«Підписка» invents nothing.** The subscriptions table is empty and no plan
 name or price exists anywhere in the code. The surface renders the coverage
 states that are real and says plainly that there is no subscription yet. A
@@ -171,10 +179,14 @@ their own signed-out state does not.
       document order, asserted by position rather than by comment.
 - [ ] A story typed before picking a match still reaches `requestReport` after
       the navigation.
-- [ ] `apps/web/src/design/route.test.ts` passes unmodified, and `DesignPreview`
-      does not appear in `apps/web/dist`.
-- [ ] `apps/web/dist/assets/*.css` **contains** the 1080 container class — the
-      proof that the `packages/ui` emission path still works end to end.
+- [ ] `apps/web/src/design/route.test.ts` passes unmodified.
+- [ ] **Manual, and stated as manual** — nothing in the suite runs a build, so
+      these two are checked by hand after `pnpm --filter @dotacoach/web build`,
+      the same way SPEC-0059's Cyrillic check is: `DesignPreview` does not
+      appear in `apps/web/dist`, and `apps/web/dist/assets/*.css` **contains**
+      the 1080 container class — the proof that the `packages/ui` emission path
+      still works end to end. Note the escaping trap: the generated CSS carries
+      `.max-w-\[1080px\]`, so a grep for the unescaped string lies.
 - [ ] No literal Tailwind palette class in either tree
       (`apps/web/src/designTokens.test.ts` stays green).
 - [ ] Every assertion above uses an accessible query — role, accessible name, or

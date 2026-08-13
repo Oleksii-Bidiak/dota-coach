@@ -25,6 +25,14 @@ interface AccountValue {
 const AccountContext = createContext<AccountValue | null>(null);
 
 /**
+ * An account id only comes from a VERIFIED session. A stored-but-unverified one
+ * is a claim, and every account-scoped query would be asking on that claim.
+ */
+function verifiedAccountId(session: Session | null): number | null {
+  return session?.verifiedAt === undefined ? null : session.steamAccountId;
+}
+
+/**
  * Who is signed in, above the router.
  *
  * The sign-in exchange used to live inside the signed-in screen's own
@@ -39,7 +47,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   // exchange resolves AFTER first paint, and a component reading storage at
   // mount would show the sign-in button to someone already signed in.
   const [session, setSession] = useState<Session | null>(currentSession);
-  const [steamAccountId, setSteamAccountId] = useState<number | null>(null);
+  // Seeded from the same stored session, on the same condition the effect
+  // below applies. It used to start `null` and be filled a tick later, which
+  // was invisible while the screens that read it lived on separate routes; on
+  // one surface it becomes a visible stagger, because the focus catalogue
+  // reads the session directly and would render a beat ahead of its
+  // neighbours (code review, 2026-08-13).
+  const [steamAccountId, setSteamAccountId] = useState<number | null>(() =>
+    verifiedAccountId(currentSession()),
+  );
   const [storyForReport, setStoryForReport] = useState<string | undefined>(
     undefined,
   );
@@ -72,6 +88,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // A verified session survives a reload; pick the account back up from it.
+  // Both states are already seeded from storage above, so on an ordinary reload
+  // this effect is a no-op that re-sets the same values. It stays because the
+  // seed reads storage once at mount and this runs after the browser has
+  // finished the navigation — a session written between the two would
+  // otherwise be missed until the next render.
   useEffect(() => {
     const stored = currentSession();
     if (stored?.verifiedAt !== undefined) {

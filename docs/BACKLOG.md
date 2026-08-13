@@ -1749,6 +1749,16 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       card's `sourceNote`, and commits `7f9b55a`/`6eeefb7`/`422990d`; churn
       per ability is re-runnable via `pnpm mechanics:volatility`.
 
+- [ ] **[filler] Two build-shaped guards that only a human runs**
+      (`docs-sync-reviewer`, 2026-08-13, during SPEC-0060). Nothing in the suite
+      runs `vite build`, so the two claims that are only true of the BUNDLE are
+      checked by hand: that `DesignPreview` is absent from `apps/web/dist`, and
+      that the 1080 container class is present in the built CSS. Both hold
+      today and both were verified — but they are exactly the pair that goes
+      stale silently the next time the build config or the design-preview gate
+      moves, which is the failure mode SPEC-0060 itself names about
+      `App.tsx`-as-text. A single build-based test would cover both. The cost
+      to weigh before doing it: it puts a real `vite build` inside `pnpm test`.
 - [ ] **[filler] Phase-1 e2e test over the real UI** (the ROADMAP Phase-1
       leftover, owed since the phase closed): the playwright rig exists
       (`pnpm test:e2e`) but nothing drives the real report flow end to end.
