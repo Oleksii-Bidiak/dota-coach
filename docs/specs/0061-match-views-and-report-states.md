@@ -1,7 +1,8 @@
 # Spec: the match page's other four views, and the report's states at full size
 
-- **Status:** approved — 2026-08-13 (founder, in-chat: all four open questions
-  closed; see «Decisions» below)
+- **Status:** implemented — 2026-08-13 (approved the same day; all four open
+  questions closed in session, plus two more the implementation opened and the
+  founder closed — see «Decisions taken at implementation» below)
 - **Owner:** founder
 - **Related:** SPEC-0060 (the shell and the view row this appends to), SPEC-0021
   (freeze-frames), SPEC-0045/0046 (the damage and modifier streams), SPEC-0054
@@ -151,6 +152,33 @@ Detailed per-view behaviour is written against the founder's screens during
 implementation, and every figure on every one of them traces to the sources
 enumerated above. Nothing here may draw a number the payload does not carry.
 
+_[implemented as: `MATCH_VIEW_IDS = ["report", "timeline", "breakdown",
+"frames"]`, with one component per view in `apps/web/src/match/`.
+**«Хронологія» builds one row per (insight, timestamp) pair**, sorted by
+second — an insight naming two seconds names two moments — and its detail panel
+has exactly two shapes, which are the payload's rather than a design choice: a
+moment a freeze-frame stands at is a DEATH and may name who dealt the damage;
+any other moment is a measurement and shows the insight's own `metric`, both
+halves of it. The per-moment source rows are angle-bracketed placeholders.
+
+**Review caught the invented association this spec exists to prevent, in a form
+the spec had not imagined.** The first version paired a killer to a moment
+whenever a freeze-frame stood at the same SECOND — and seconds are shared
+between findings: `mid.farm-flatline` marks the start of a window that a death
+very plausibly caused, so a frame at that second would have printed «джерело
+урону: X» beside «Фарм зупинився» and asserted a link nothing in the payload
+makes. Fixed with `DEATH_INSIGHT_IDS` in `packages/core/src/analysis/
+detectors.ts`, beside the detectors that fill those timestamps: which findings
+are about deaths is analysis knowledge, and a screen carrying that list would
+drift the first time a death detector is added. The spec's own warning was about
+two lists inside ONE insight; the same defect was available BETWEEN two
+insights, and only a test with a colliding second finds it.
+**«Розгортка» and «Стоп-кадри» are the existing `DamageSection` and
+`FreezeFramesSection`, moved** — not rewritten — plus, on the breakdown, the
+damage-type block that says `<не названо>`. The signed-out state is said ONCE
+for the whole page rather than four times: no view of a match has anything to
+draw without an account.]_
+
 ## Decisions (founder, in-chat 2026-08-13)
 
 All four questions this draft opened are closed. Each is written into the
@@ -169,26 +197,70 @@ section it belongs to; collected here so a reader sees them as a set:
 4. **Neither `measuredFacts` nor `storyEngagement` is taken**, with the reason
    recorded above rather than left as silence.
 
+## Decisions taken at implementation (founder, in-chat 2026-08-13)
+
+Two questions the spec text did not answer, both user-visible, so both were
+asked rather than defaulted:
+
+5. **The freeze-frames and the damage table MOVE out of «Звіт».** They hung
+   below the report; drawing them there as well as on their own views would
+   show the same content twice and make the view row decoration. The old rule
+   that ordered them — frames above damage, because a freeze-frame asks a
+   question and a dashboard only shows numbers — is retired rather than broken:
+   they no longer share a screen to be ordered on, and the view row's own order
+   is the founder's own drawing.
+6. **The stat strip on «Звіт» is NOT built.** The mockup draws K/D/A ·
+   Тривалість · cs@10 · Участь у вбивствах, and `Report` carries none of them:
+   they live in `measuredFacts`, which decision 4 forbids, or in the match-list
+   payload, which this page does not fetch. Four cells of `<…>` on a SUCCESSFUL
+   report would read as breakage, and inventing them is the thing this spec
+   spends most of its words preventing. The strip returns with a source, in a
+   spec of its own.
+
 ## Acceptance criteria (testable)
 
-Filled in against the behaviour section during implementation. The ones fixed by
-the decisions above:
-
-- [ ] No number on any view comes from anywhere but the served payload; the
+- [x] No number on any view comes from anywhere but the served payload; the
       placeholder states render angle-bracketed mono placeholders, never a zero
-      and never a plausible figure.
-- [ ] A thin report renders its own composition, and a test asserts the
+      and never a plausible figure. (`MatchTimelineView.test.tsx` — including
+      that «7:07» gets NO killer, because the pairing exists only in the
+      freeze-frame payload and the insight's two lists are independent.)
+- [x] A thin report renders its own composition, and a test asserts the
       threshold rather than a screenshot.
-- [ ] A no-rank report still states the rank state in the header, and a test
+- [x] A no-rank report still states the rank state in the header, and a test
       fails if that line is dropped when the comparative half is.
-- [ ] A report with exactly three insights draws the SHORT composition and one
+- [x] A report with exactly three insights draws the SHORT composition and one
       with four draws the full one — the threshold asserted at its boundary,
       which is the only place an off-by-one can hide.
-- [ ] `MATCH_VIEW_IDS` gains three entries and not four; a test names the ids,
-      so «Кімната» cannot arrive by accident before its spec does.
-- [ ] The two new ramp steps exist as tokens and no view carries an arbitrary
-      `text-[13px]`-shaped value.
-- [ ] Every assertion uses an accessible query.
+- [x] `MATCH_VIEW_IDS` gains three entries and not four; a test names the ids,
+      so «Кімната» cannot arrive by accident before its spec does. It also
+      asserts that `#/match/<id>/room` still resolves to the report, which is
+      what makes the room's absence cheap.
+- [x] The two new ramp steps exist as tokens and no view carries an arbitrary
+      `text-[13px]`-shaped value. (`designTokens.test.ts`, both halves.)
+- [x] Every assertion uses an accessible query.
+
+_[implemented as: the thin threshold is `MIN_INSIGHTS`, **exported from
+`packages/core/src/analysis/analyze.ts`** rather than restated in the app — the
+spec's own argument was that screen and engine must agree by construction, and
+a copied `4` cannot.
+
+**One consequence of that choice, measured in the code rather than guessed, and
+recorded because it is not obvious from either side.** The two counts are not
+the same count. `analyze.ts` decides the coverage note exists by counting
+SUBSTANTIVE insights — `CONTEXT_INSIGHT_IDS`, which is `macro.rotations` and
+`macro.gifted-space`, excluded — and then **pushes the note and re-selects**.
+The screen counts `report.insights.length`, which is what a UI can observe, as
+this spec's own «thin report has no flag» section says. So a report with three
+substantive findings gains the note, lands at four, and draws the FULL
+composition even though the engine had just judged it short. Reports at two
+insights — the 195/1410 population this spec was written for — are thin under
+both counts, so the state does the work it was built for; the boundary case sits
+one step above it.
+
+Left as the spec wrote it rather than fixed here: the alternative is to teach
+the view which ids are context and whether one of them is a note about the other
+insights, which puts analysis knowledge in a screen. If the boundary matters, it
+is a change to what the engine EXPORTS, not to what the view counts.]_
 
 ## Fair-play check
 

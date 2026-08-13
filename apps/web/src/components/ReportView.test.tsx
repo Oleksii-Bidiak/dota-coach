@@ -171,3 +171,63 @@ describe("ReportView — the player's story block (SPEC-0018)", () => {
     ).toBeNull();
   });
 });
+
+/**
+ * A report of N insights that is otherwise identical — the only thing under
+ * test is the count, so nothing else may vary with it.
+ */
+function reportOf(count: number): Report {
+  return {
+    ...report,
+    insights: Array.from({ length: count }, (_, index) => ({
+      id: `filler.${index}`,
+      phase: "macro" as const,
+      severity: "minor" as const,
+      kind: "observation" as const,
+      title: `Finding ${index}`,
+      evidence: `Evidence ${index}.`,
+      timestamps: [],
+    })),
+  };
+}
+
+describe("ReportView — the report's states at full size (SPEC-0061)", () => {
+  it("draws the SHORT composition at three insights and the full one at four", () => {
+    // The boundary is the only place an off-by-one can hide, so it is asserted
+    // from both sides. Four is `MIN_INSIGHTS` — the analyzer's own threshold,
+    // imported rather than restated, so a report that draws the short
+    // composition is exactly a report the engine already judged short.
+    const { unmount } = render(<ReportView report={reportOf(3)} />);
+    expect(screen.getByText("Чому висновків так мало")).toBeInTheDocument();
+    unmount();
+
+    render(<ReportView report={reportOf(4)} />);
+    expect(screen.queryByText("Чому висновків так мало")).toBeNull();
+  });
+
+  it("says why a short report is short instead of looking broken", () => {
+    render(<ReportView report={reportOf(2)} />);
+    // The claim must be about SOURCES, never about the player: an honest thin
+    // report is complete for the data it has.
+    expect(screen.getByText(/Товщина купується джерелами/)).toBeInTheDocument();
+  });
+
+  it("keeps the rank state in the header when the comparative half is dropped", () => {
+    // Both halves in one assertion on purpose. Dropping the comparisons and
+    // saying nothing would make a no-rank report merely look thinner, which is
+    // the failure SPEC-0054 shipped and this state exists to answer.
+    render(<ReportView report={{ ...reportOf(5), bracket: undefined }} />);
+    const section = screen.getByRole("region", { name: "Звіт коуча" });
+    expect(
+      within(section).getByRole("heading", { name: /без рангу/ }),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText("Порівнянь за брекетом немає"),
+    ).toBeInTheDocument();
+  });
+
+  it("draws no bracket note when there is a bracket", () => {
+    render(<ReportView report={reportOf(5)} />);
+    expect(screen.queryByText("Порівнянь за брекетом немає")).toBeNull();
+  });
+});

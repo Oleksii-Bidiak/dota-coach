@@ -4,14 +4,21 @@ import { useAccount } from "../account";
 import { useUiStrings } from "../i18n";
 import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
+import { MatchBreakdownView } from "./MatchBreakdownView";
+import { MatchFramesView } from "./MatchFramesView";
 import { MatchReportView } from "./MatchReportView";
+import { MatchTimelineView } from "./MatchTimelineView";
 
 /**
- * One match, several ways to look at it.
+ * One match, four ways to look at it (SPEC-0060, filled in by SPEC-0061).
  *
- * Exactly one view exists today. That is deliberate rather than incomplete: the
- * URL grammar and the view row are what SPEC-0061 appends to, and a row that
- * shipped empty could not be trusted to still work when the second view landed.
+ * The views are LENSES on one subject, not pages: «Хронологія» lays the
+ * report's own findings out in time, «Розгортка» answers "who dealt how much"
+ * for the whole game, «Стоп-кадри» asks the player a question about a death.
+ * None of them introduces a fact the report does not already carry.
+ *
+ * «Кімната» is not here and that is a decision, not an omission — see
+ * `MATCH_VIEW_IDS`.
  */
 export function MatchPage({
   matchId,
@@ -25,6 +32,17 @@ export function MatchPage({
 
   const views: ShellNavItem[] = [
     { id: "report", label: t.viewReport, href: matchHref(matchId, "report") },
+    {
+      id: "timeline",
+      label: t.viewTimeline,
+      href: matchHref(matchId, "timeline"),
+    },
+    {
+      id: "breakdown",
+      label: t.viewBreakdown,
+      href: matchHref(matchId, "breakdown"),
+    },
+    { id: "frames", label: t.viewFrames, href: matchHref(matchId, "frames") },
   ];
 
   return (
@@ -35,11 +53,58 @@ export function MatchPage({
       views={views}
       currentViewId={viewId}
     >
-      <MatchReportView
+      {/* Said ONCE, for every view, rather than four times: every view of a
+          match is built from the account's own data, so none of them has
+          anything to draw without one. An empty report shell would be worse
+          than the sentence. */}
+      {steamAccountId === null ? (
+        <p role="status" className="text-muted">
+          {t.matchSignedOut}
+        </p>
+      ) : (
+        <MatchView
+          viewId={viewId}
+          steamAccountId={steamAccountId}
+          matchId={matchId}
+          storyForReport={storyForReport}
+        />
+      )}
+    </Shell>
+  );
+}
+
+function MatchView({
+  viewId,
+  steamAccountId,
+  matchId,
+  storyForReport,
+}: {
+  viewId: MatchViewId;
+  steamAccountId: number;
+  matchId: number;
+  storyForReport: string | undefined;
+}) {
+  if (viewId === "timeline")
+    return (
+      <MatchTimelineView
         steamAccountId={steamAccountId}
         matchId={matchId}
         storyForReport={storyForReport}
       />
-    </Shell>
+    );
+  if (viewId === "breakdown")
+    return (
+      <MatchBreakdownView steamAccountId={steamAccountId} matchId={matchId} />
+    );
+  if (viewId === "frames")
+    return (
+      <MatchFramesView steamAccountId={steamAccountId} matchId={matchId} />
+    );
+  return (
+    <MatchReportView
+      steamAccountId={steamAccountId}
+      matchId={matchId}
+      storyForReport={storyForReport}
+    />
   );
 }

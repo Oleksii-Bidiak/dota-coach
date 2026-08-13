@@ -1568,6 +1568,30 @@ export const CONTEXT_INSIGHT_IDS: readonly string[] = [
 ];
 
 /**
+ * Findings whose `timestamps` ARE the seconds the player died — as opposed to
+ * seconds that merely mean something happened then.
+ *
+ * The distinction has one consumer and it is a correctness one (SPEC-0061): the
+ * timeline may name who dealt the damage at a moment, but only from the
+ * freeze-frame payload, which carries a death second and its killer together.
+ * Matching on the SECOND alone is not enough — `mid.farm-flatline` marks the
+ * start of a window that a death very plausibly caused, so a frame at that same
+ * second would print «джерело урону: X» beside «Фарм зупинився» and assert a
+ * link nothing in the payload makes. Inventing an association is the same
+ * defect class as inventing a number.
+ *
+ * The list lives here, beside the detectors that fill those timestamps, rather
+ * than in the view: which findings are about deaths is analysis knowledge, and
+ * a screen that carried it would drift the first time a death detector is added.
+ */
+export const DEATH_INSIGHT_IDS: readonly string[] = [
+  LANING_DEATHS_INSIGHT_ID,
+  "macro.deaths",
+  "macro.dead-map-death",
+  ROTATION_DEATH_INSIGHT_ID,
+];
+
+/**
  * `farmSpeed` and `farmFlatline` describe the same DEFICIT; the flatline just
  * knows when. Shipping both says it twice, so the more specific one wins — the
  * rule §2 matchup cards already use over the generic §1 action.

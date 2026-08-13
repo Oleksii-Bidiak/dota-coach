@@ -1,13 +1,12 @@
 import { Button, Card } from "@dotacoach/ui";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { requestReport } from "../api";
-import { DamageSection } from "../components/DamageSection";
-import { FreezeFramesSection } from "../components/FreezeFramesSection";
 import { ErrorNote, Loading } from "../components/Notices";
 import { ReportView } from "../components/ReportView";
 import { useLocale, useUiStrings } from "../i18n";
+import { useMatchReport } from "./useMatchReport";
 
 export interface MatchReportViewProps {
   steamAccountId: number | null;
@@ -17,8 +16,14 @@ export interface MatchReportViewProps {
 }
 
 /**
- * The «Звіт» view of one match: the report itself, then the freeze-frames, then
- * the damage.
+ * The «Звіт» view of one match: the report, and nothing else.
+ *
+ * The freeze-frames and the damage table used to hang below it. SPEC-0061 gave
+ * each its own view, so this one is a report again — which is what the
+ * founder's screen draws. The old rule that ordered them (frames above damage,
+ * because a freeze-frame asks a question and a dashboard only shows numbers)
+ * is retired rather than broken: they no longer share a screen to be ordered
+ * on, and the view row's own order is the founder's.
  */
 export function MatchReportView({
   steamAccountId,
@@ -29,18 +34,12 @@ export function MatchReportView({
   const { locale } = useLocale();
   const queryClient = useQueryClient();
 
-  // A report is deterministic for a given match, so useQuery (cached per
-  // match, no refetch churn) fits better than a mutation. 4xx answers are
-  // final — retrying them would only spend vendor quota.
-  // Locale is part of the key: a stored report is served as-is, but a FRESH
-  // match generates in the active language.
-  const report = useQuery({
-    queryKey: ["report", steamAccountId, matchId, locale],
-    queryFn: () =>
-      requestReport(steamAccountId!, matchId!, locale, storyForReport),
-    enabled: steamAccountId !== null && matchId !== null,
-    retry: false,
-  });
+  // A report is deterministic for a given match, so a query (cached per match,
+  // no refetch churn) fits better than a mutation. Locale is part of the key: a
+  // stored report is served as-is, but a FRESH match generates in the active
+  // language. The key itself lives in the hook, because «Хронологія» reads the
+  // same report and two hand-written copies of a key drift.
+  const report = useMatchReport(steamAccountId, matchId, storyForReport);
 
   // The SPEC-0018 escape hatch is a MUTATION, not a query flag: `regenerate`
   // spends an LLM call and inserts a row, and a flag inside an
@@ -95,22 +94,6 @@ export function MatchReportView({
         </Card>
       )}
       {report.isSuccess && <ReportView report={report.data.report} />}
-      {/* Rendered only alongside a report — frames are its companion, and the
-          query is a cache/playback read that costs zero vendor calls. */}
-      {report.isSuccess && steamAccountId !== null && matchId !== null && (
-        <FreezeFramesSection
-          steamAccountId={steamAccountId}
-          matchId={matchId}
-        />
-      )}
-      {/* SPEC-0046, and BELOW the frames on purpose: a freeze-frame asks the
-          player a question, this one only shows numbers. Ordering it above
-          would put the dashboard where the coaching goes. Asserted by document
-          position in MatchReportView.test.tsx — a comment did not survive this
-          code being moved into its own file, and next time it might not. */}
-      {report.isSuccess && steamAccountId !== null && matchId !== null && (
-        <DamageSection steamAccountId={steamAccountId} matchId={matchId} />
-      )}
     </>
   );
 }

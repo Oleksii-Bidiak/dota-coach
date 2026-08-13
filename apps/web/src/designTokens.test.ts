@@ -31,6 +31,17 @@ const PALETTE =
  */
 const SHADOW_UTILITY = /(?<![\w-])shadow-[a-z0-9[(]/;
 
+/**
+ * A size written as `text-[13px]` is a size the ramp does not know about
+ * (SPEC-0061). The ramp is the whole point of the token layer: a screen that
+ * reaches past it stops being re-themeable and stops agreeing with every other
+ * screen about what "one step smaller" means.
+ *
+ * The dense tables SPEC-0061 draws are exactly the pressure that produces one
+ * — which is why the two steps they need were added to the ramp instead.
+ */
+const ARBITRARY_TEXT_SIZE = /\btext-\[[^\]]*\d/;
+
 const TREES = [
   resolve(process.cwd(), "src"),
   resolve(process.cwd(), "../../packages/ui/src"),
@@ -68,5 +79,22 @@ describe("the design tokens", () => {
 
   it("carry depth as a glow, never as a shadow utility", () => {
     expect(offendingLines(SHADOW_UTILITY)).toEqual([]);
+  });
+
+  it("keep every text size on the one shared ramp", () => {
+    expect(offendingLines(ARBITRARY_TEXT_SIZE)).toEqual([]);
+  });
+
+  it("carry the two steps a dense table needs", () => {
+    // 12px and 13px, and only those two: sizes here are family-agnostic, so
+    // `font-mono text-copy-xs` already renders 14px mono. The first reading of
+    // the drawn tables was that all four steps were missing — this asserts the
+    // correction, so a later reader does not "restore" the other two.
+    const css = readFileSync(
+      resolve(process.cwd(), "../../packages/ui/src/theme.css"),
+      "utf8",
+    );
+    expect(css).toContain("--text-copy-2xs: 13px;");
+    expect(css).toContain("--text-copy-3xs: 12px;");
   });
 });

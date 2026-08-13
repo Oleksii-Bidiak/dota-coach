@@ -115,7 +115,17 @@ export class AnalysisError extends Error {
 
 /** Keep reports actionable: schema says 4–7 insights, strengths capped so fixes lead. */
 const MAX_INSIGHTS = 7;
-const MIN_INSIGHTS = 4;
+/**
+ * Below this, the analyzer judges the report short enough to owe the reader a
+ * coverage note.
+ *
+ * **Exported because the SCREEN reads the same number** (SPEC-0061): a report
+ * that draws the short composition is exactly a report this function already
+ * judged short, so the two agree by construction rather than by coincidence.
+ * Any second definition of «thin» could disagree with this one, and the
+ * disagreement would be invisible.
+ */
+export const MIN_INSIGHTS = 4;
 const MAX_STRENGTHS = 2;
 
 /**

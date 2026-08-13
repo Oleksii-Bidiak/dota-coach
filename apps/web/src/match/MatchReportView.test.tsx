@@ -43,13 +43,14 @@ beforeEach(() => {
 });
 
 describe("MatchReportView", () => {
-  it("keeps the freeze-frames above the damage", async () => {
-    // A founder decision, not a layout preference: a freeze-frame asks the
-    // player a question and the damage view only shows numbers, so ordering
-    // damage first would put the dashboard where the coaching goes. It survived
-    // for months as a comment beside two adjacent JSX blocks — this asserts it
-    // instead, because moving that code into its own file is exactly the moment
-    // a comment stops protecting anything.
+  it("is the report and nothing else", async () => {
+    // The frames and the damage table hung below the report for months, and
+    // the rule that ordered them (frames above damage — a freeze-frame asks a
+    // question, a dashboard only shows numbers) was asserted here by document
+    // position. SPEC-0061 gave each its own view, so the rule has nothing left
+    // to order and this asserts the MOVE instead: drawing either of them here
+    // as well would make the view row decoration and show the same content
+    // twice.
     renderWithProviders(
       <MatchReportView
         steamAccountId={1088267496}
@@ -58,16 +59,11 @@ describe("MatchReportView", () => {
       />,
     );
 
-    const frames = await screen.findByRole("region", { name: "Стоп-кадри" });
-    const damage = await screen.findByRole("region", {
-      name: "Урон: усі десятеро",
-    });
-
-    // There is no accessible query for "is above", so the two are found by role
-    // and compared by document position.
+    await screen.findByRole("region", { name: "Звіт коуча" });
+    expect(screen.queryByRole("region", { name: "Стоп-кадри" })).toBeNull();
     expect(
-      frames.compareDocumentPosition(damage) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+      screen.queryByRole("region", { name: "Урон: усі десятеро" }),
+    ).toBeNull();
   });
 
   it("asks for nothing until it has both an account and a match", () => {

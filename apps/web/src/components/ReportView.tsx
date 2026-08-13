@@ -1,5 +1,11 @@
-import type { CoachInsight, Report } from "@dotacoach/core";
-import { Card, Chip, type ChipTone, SectionHeading } from "@dotacoach/ui";
+import { MIN_INSIGHTS, type CoachInsight, type Report } from "@dotacoach/core";
+import {
+  Callout,
+  Card,
+  Chip,
+  type ChipTone,
+  SectionHeading,
+} from "@dotacoach/ui";
 
 import { useUiStrings } from "../i18n";
 import { FocusProgressCard } from "./FocusProgressCard";
@@ -10,11 +16,17 @@ const SEVERITY_TONES: Record<CoachInsight["severity"], ChipTone> = {
   minor: "attention",
 };
 
-function InsightCard({ insight }: { insight: CoachInsight }) {
+function InsightCard({
+  insight,
+  compact = false,
+}: {
+  insight: CoachInsight;
+  compact?: boolean;
+}) {
   const t = useUiStrings();
   return (
     <li>
-      <Card padding="md">
+      <Card padding={compact ? "sm" : "md"}>
         <div className="flex items-center gap-2">
           <Chip tone={SEVERITY_TONES[insight.severity]}>
             {t.severityLabels[insight.severity]}
@@ -25,8 +37,17 @@ function InsightCard({ insight }: { insight: CoachInsight }) {
         </div>
         {/* The serif states conclusions. A finding's title IS the conclusion,
             so it sits at the 26px floor — below that the serif loses its
-            stroke contrast and starts reading as a caption. */}
-        <h3 className="mt-2 font-serif text-verdict-min text-hi">
+            stroke contrast and starts reading as a caption.
+            A short report is drawn DENSER, not smaller-serif: the language's
+            own rule is that below the floor a verdict switches to the grotesk
+            at 600, never to a smaller serif. */}
+        <h3
+          className={
+            compact
+              ? "mt-2 text-lead font-semibold text-hi"
+              : "mt-2 font-serif text-verdict-min text-hi"
+          }
+        >
           {insight.title}
         </h3>
         <p className="mt-1 text-sm text-body">{insight.evidence}</p>
@@ -57,14 +78,47 @@ function InsightCard({ insight }: { insight: CoachInsight }) {
   );
 }
 
-/** The post-match coach report (spec 0001 output). */
+/**
+ * The post-match coach report (spec 0001 output), in its three states.
+ *
+ * **Thin and no-rank are STATES of this screen, not screens of their own**
+ * (SPEC-0061). Both exist because an honest report currently looks _broken_
+ * rather than _short_: 195 of 1410 reports carry exactly two insights, and a
+ * report with no bracket silently loses its comparative half. Neither is a
+ * failure, and neither should read as one.
+ *
+ * A report is THIN below `MIN_INSIGHTS` — the analyzer's own threshold,
+ * imported rather than restated, so the screen and the engine agree by
+ * construction. A report that draws the short composition is exactly a report
+ * the engine already judged short. **The two COUNTS are not identical and the
+ * difference is documented, not accidental** — see SPEC-0061 §«Acceptance
+ * criteria», the `_[implemented as]_` note: the engine counts substantive
+ * insights and then pushes the coverage note, so a report with three real
+ * findings lands at four here. Two alternatives were rejected in the spec
+ * with their reasons: «exactly two insights» would leave a three-insight report
+ * drawing the full composition while the engine already thought it
+ * insufficient, and the presence of `macro.data-coverage` is unusable as a
+ * signal because it is a `minor` the seven-cap trims FIRST — the note can
+ * vanish precisely as a report thickens.
+ *
+ * Neither `measuredFacts` nor `storyEngagement` is drawn here, and the reason
+ * is the point: measured numbers with no teaching source attached would buy a
+ * report THICKNESS without buying it a mechanism, which
+ * `.claude/rules/analysis-quality.md` calls the founding defect wearing a
+ * metric as a disguise. A thin report that stopped looking thin without
+ * becoming more useful is the worse outcome.
+ */
 export function ReportView({ report }: { report: Report }) {
   const t = useUiStrings();
+  const isThin = report.insights.length < MIN_INSIGHTS;
+  const hasNoBracket = report.bracket === undefined;
   return (
     <section aria-label={t.regionCoachReport} className="flex flex-col gap-4">
       <header>
         <h2 className="font-serif text-verdict-min text-hi">
-          {/* The rank state is STATED, never silently dropped (SPEC-0054). */}
+          {/* The rank state is STATED, never silently dropped (SPEC-0054), and
+              this header is the ONE place it is guaranteed to appear — the
+              coverage note is a `minor` and is not. */}
           {t.matchHeader(
             report.matchId,
             report.role,
@@ -73,6 +127,15 @@ export function ReportView({ report }: { report: Report }) {
         </h2>
         <p className="mt-2 text-body">{report.narrative}</p>
       </header>
+      {/* Said BEFORE the findings in both states, because both are answers to
+          the question a reader is already asking by the time they reach them:
+          "is this all?" and "where are the comparisons?" */}
+      {hasNoBracket && (
+        <Callout label={t.noRankNoteLabel}>{t.noRankNote}</Callout>
+      )}
+      {isThin && (
+        <Callout label={t.thinReportLabel}>{t.thinReportNote}</Callout>
+      )}
       {report.playerStory !== undefined && (
         // A Card, not a second hand-written copy of one: the tone table is
         // allowed to decide colour exactly once (.claude/rules/frontend.md).
@@ -89,9 +152,9 @@ export function ReportView({ report }: { report: Report }) {
       {report.insights.length === 0 ? (
         <p className="text-sm text-muted">{t.emptyInsights}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className={`flex flex-col ${isThin ? "gap-px" : "gap-3"}`}>
           {report.insights.map((insight) => (
-            <InsightCard key={insight.id} insight={insight} />
+            <InsightCard key={insight.id} insight={insight} compact={isThin} />
           ))}
         </ul>
       )}
@@ -101,7 +164,13 @@ export function ReportView({ report }: { report: Report }) {
             <SectionHeading level="sub" className="text-positive">
               {t.nextGameFocus}
             </SectionHeading>
-            <p className="mt-1 text-hi">{report.focus.text}</p>
+            {/* On a short report the focus becomes the LARGEST thing on the
+                screen. That is the composition doing the honest work: when
+                there is little to read, the one thing to do next should not be
+                the smallest block on the page. */}
+            <p className={`mt-1 text-hi ${isThin ? "text-verdict" : ""}`}>
+              {report.focus.text}
+            </p>
           </Card>
         </aside>
       )}

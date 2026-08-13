@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { matchHref, parseHashRoute } from "./routing";
+import { MATCH_VIEW_IDS, matchHref, parseHashRoute } from "./routing";
 
 const MATCHES = { name: "surface", surface: "matches" };
 
@@ -104,6 +104,39 @@ describe("parseHashRoute — the match page (SPEC-0060)", () => {
 
   it("builds the fragment it parses", () => {
     expect(parseHashRoute(matchHref(8865035960, "report"))).toEqual({
+      name: "match",
+      matchId: 8865035960,
+      viewId: "report",
+    });
+  });
+});
+
+describe("MATCH_VIEW_IDS — the view row (SPEC-0061)", () => {
+  it("names exactly the four views that exist", () => {
+    // Named rather than counted, and «room» is the reason. It is the one view
+    // the founder drew and deliberately left out: the room is a spec of its
+    // own, the row appends with no URL migration, and a shipped tab that does
+    // nothing is noise for however long that spec takes. A test that only
+    // counted entries would let it arrive by accident.
+    expect(MATCH_VIEW_IDS).toEqual(["report", "timeline", "breakdown", "frames"]);
+    expect(MATCH_VIEW_IDS).not.toContain("room");
+  });
+
+  it("round-trips every view through its own address", () => {
+    for (const viewId of MATCH_VIEW_IDS) {
+      expect(parseHashRoute(matchHref(8865035960, viewId))).toEqual({
+        name: "match",
+        matchId: 8865035960,
+        viewId,
+      });
+    }
+  });
+
+  it("still lands «Кімната» on the report rather than on a 404", () => {
+    // The no-404 rule, one level down: an unknown view is the report. That is
+    // what makes the room's absence cheap — the address a curious reader tries
+    // works, it just shows the view that exists.
+    expect(parseHashRoute("#/match/8865035960/room")).toEqual({
       name: "match",
       matchId: 8865035960,
       viewId: "report",

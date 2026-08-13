@@ -1,11 +1,23 @@
 import { useEffect, useState } from "react";
 
 /**
- * The views a match page offers (SPEC-0060). Exactly one today; SPEC-0061
- * appends «Хронологія», «Розгортка», «Стоп-кадри» and «Кімната» to this list
- * and the URL grammar does not move.
+ * The views a match page offers — «Звіт», «Хронологія», «Розгортка»,
+ * «Стоп-кадри» (SPEC-0060, appended by SPEC-0061). The URL grammar did not move
+ * when they landed, which is the property that made appending cheap.
+ *
+ * **«Кімната» is deliberately absent** (founder, 2026-08-13). The room is a
+ * large spec of its own and this row appends with no URL migration, so waiting
+ * costs nothing — while a shipped tab that does nothing is noise for however
+ * long that spec takes. A `proposal` chip is honest inside Design; in a product
+ * it is not. `routing.test.ts` names these four so the room cannot arrive by
+ * accident before its spec does.
  */
-export const MATCH_VIEW_IDS = ["report"] as const;
+export const MATCH_VIEW_IDS = [
+  "report",
+  "timeline",
+  "breakdown",
+  "frames",
+] as const;
 export type MatchViewId = (typeof MATCH_VIEW_IDS)[number];
 
 /**

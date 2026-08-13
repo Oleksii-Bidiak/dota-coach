@@ -33,7 +33,51 @@ export interface UiStrings {
   surfaceProgress: string;
   surfaceSubscription: string;
   viewReport: string;
+  /**
+   * The other three views of one match (SPEC-0061). «Кімната» is deliberately
+   * not here: a tab with no screen behind it is noise, not a promise.
+   */
+  viewTimeline: string;
+  viewBreakdown: string;
+  viewFrames: string;
   matchScreenName: (matchId: number) => string;
+  /** Every view of a match belongs to an account, so every view says so once. */
+  matchSignedOut: string;
+  /** «Хронологія» — the same findings laid out in time, never new ones. */
+  regionTimeline: string;
+  timelineLead: string;
+  timelineGapNote: string;
+  timelineEmpty: string;
+  momentDetailHeading: string;
+  momentKiller: (hero: string) => string;
+  momentYou: string;
+  momentBracketAverage: string;
+  /** «Розгортка» — the whole match's damage, by source. */
+  regionBreakdown: string;
+  breakdownLead: string;
+  /**
+   * The damage TYPE column. It holds a place and no values: `damageCategory`
+   * carries 382 distinct numbers and SPEC-0056 closed on «не називати», so the
+   * column exists and says so rather than guessing at physical/magical/pure.
+   */
+  damageTypeHeading: string;
+  damageTypeUnnamed: string;
+  /**
+   * The per-moment source rows. Placeholders, and stated as such: the damage
+   * stream is banked per match, not per moment, and the canonical match's
+   * replay no longer exists to bank anything from.
+   */
+  momentSourcesHeading: string;
+  momentSourcesNote: string;
+  sourceFromHand: string;
+  sourceAbility: string;
+  sourceUnit: string;
+  placeholderDamage: string;
+  /** The report at full size, when it is honestly short or has no bracket. */
+  thinReportLabel: string;
+  thinReportNote: string;
+  noRankNoteLabel: string;
+  noRankNote: string;
   /**
    * «Підписка» says what is true and nothing else: the subscriptions table is
    * empty and no plan name or price exists in the code, so naming one here
@@ -236,7 +280,41 @@ const en: UiStrings = {
   surfaceProgress: "Progress & focus",
   surfaceSubscription: "Subscription",
   viewReport: "Report",
+  viewTimeline: "Timeline",
+  viewBreakdown: "Breakdown",
+  viewFrames: "Freeze frames",
   matchScreenName: (matchId) => `Match ${matchId}`,
+  matchSignedOut:
+    "This match belongs to an account. Sign in through Steam to open it.",
+  regionTimeline: "Timeline",
+  timelineLead:
+    "The same findings, laid out in time. Nothing new is said here — only when it was said.",
+  timelineGapNote:
+    "Empty stretches are information too: there, the product has nothing to say.",
+  timelineEmpty:
+    "No finding in this report is tied to a moment, so there is no axis to build.",
+  momentDetailHeading: "About this moment",
+  momentKiller: (hero) => `damage source: ${hero}`,
+  momentYou: "you",
+  momentBracketAverage: "bracket average",
+  regionBreakdown: "Damage breakdown",
+  breakdownLead:
+    "Who dealt how much, over the whole game. The same numbers on a single moment live in the timeline — there they answer a different question.",
+  damageTypeHeading: "Damage type",
+  damageTypeUnnamed: "<unnamed>",
+  momentSourcesHeading: "Sources at this moment",
+  momentSourcesNote:
+    "The damage stream is banked per match, not per moment, so these rows hold their place and carry no figures.",
+  sourceFromHand: "from hand",
+  sourceAbility: "ability <name>",
+  sourceUnit: "unit <name>",
+  placeholderDamage: "<damage>",
+  thinReportLabel: "Why there are so few findings",
+  thinReportNote:
+    "This is a complete report for the sources this match has, not a truncated one. Thickness is bought with data sources — a replay, captured playback — never with padding.",
+  noRankNoteLabel: "No bracket comparisons",
+  noRankNote:
+    "This account has no rank on record, so the report shows no bracket averages — not as a number and not as a «~». Everything below was measured inside this match. The comparative half switches itself on once calibration happens.",
   subscriptionLead:
     "There is no subscription yet — everything that works today works for free. What exists is capture coverage: how many of your recent games we managed to bank deep replay data for.",
   tagline: "Honest, post-match coaching for Dota 2.",
@@ -419,7 +497,41 @@ const uk: UiStrings = {
   surfaceProgress: "Прогрес і фокус",
   surfaceSubscription: "Підписка",
   viewReport: "Звіт",
+  viewTimeline: "Хронологія",
+  viewBreakdown: "Розгортка",
+  viewFrames: "Стоп-кадри",
   matchScreenName: (matchId) => `Матч ${matchId}`,
+  matchSignedOut:
+    "Матч належить акаунту. Увійди через Steam, щоб його відкрити.",
+  regionTimeline: "Хронологія",
+  timelineLead:
+    "Ті самі інсайти, розкладені в часі. Нічого нового тут не сказано — лише коли саме це сталося.",
+  timelineGapNote:
+    "Порожні проміжки — теж інформація: там продукту нема чого сказати.",
+  timelineEmpty:
+    "Жоден висновок цього звіту не прив'язаний до часу, тож осі нема з чого зібрати.",
+  momentDetailHeading: "Про цей момент",
+  momentKiller: (hero) => `джерело урону: ${hero}`,
+  momentYou: "ти",
+  momentBracketAverage: "середнє брекету",
+  regionBreakdown: "Розгортка урону",
+  breakdownLead:
+    "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",
+  damageTypeHeading: "Тип урону",
+  damageTypeUnnamed: "<не названо>",
+  momentSourcesHeading: "Джерела на цьому моменті",
+  momentSourcesNote:
+    "Потік урону забанковано за матч, а не за момент, тому ці рядки тримають місце й не несуть цифр.",
+  sourceFromHand: "з руки",
+  sourceAbility: "скіл <назва>",
+  sourceUnit: "юніт <назва>",
+  placeholderDamage: "<урон>",
+  thinReportLabel: "Чому висновків так мало",
+  thinReportNote:
+    "Це повний звіт для тих джерел, які має цей матч, а не обірваний. Товщина купується джерелами — реплеєм, захопленим playback — і ніколи наповнювачем.",
+  noRankNoteLabel: "Порівнянь за брекетом немає",
+  noRankNote:
+    "На акаунті немає рангу, тому середні по брекету цей звіт не показує — ні як число, ні як «~». Усе нижче виміряно в межах цього матчу. Порівняльна половина ввімкнеться сама після калібрування.",
   subscriptionLead:
     "Підписки ще немає — усе, що працює сьогодні, працює безкоштовно. Що вже є — це покриття захопленням: для скількох твоїх останніх ігор ми встигли забанкувати глибокі дані реплею.",
   tagline: "Чесний пост-матч коучинг для Dota 2.",

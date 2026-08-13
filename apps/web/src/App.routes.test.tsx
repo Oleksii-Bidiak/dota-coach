@@ -16,6 +16,8 @@ vi.mock("./api", async (importOriginal) => ({
   requestPeriodReport: vi.fn(),
   exchangeSteamCode: vi.fn(),
   fetchFocusCatalog: vi.fn(),
+  fetchFreezeFrames: vi.fn(),
+  fetchMatchDamage: vi.fn(),
 }));
 
 function signedIn(): void {
@@ -251,6 +253,51 @@ describe("the match page (SPEC-0060)", () => {
     expect(
       await screen.findByRole("region", { name: "Звіт коуча" }),
     ).toBeInTheDocument();
+  });
+
+  it("serves each of the four views at its own address (SPEC-0061)", async () => {
+    // `routing.test.ts` proves the URL grammar; this proves the page actually
+    // renders the view that grammar names. Between them there was a gap wide
+    // enough to ship a view row whose entries all showed the report.
+    signedIn();
+    vi.mocked(api.requestReport).mockResolvedValue(REPORT);
+    vi.mocked(api.fetchFreezeFrames).mockResolvedValue({
+      coverage: "no-deaths",
+      frames: [],
+    });
+    vi.mocked(api.fetchMatchDamage).mockResolvedValue({
+      coverage: "no-parse",
+      heroes: [],
+      unattributed: [],
+      events: 0,
+    });
+
+    const views = [
+      ["timeline", "Хронологія"],
+      ["breakdown", "Розгортка урону"],
+      ["frames", "Стоп-кадри"],
+    ] as const;
+    for (const [viewId, region] of views) {
+      window.location.hash = `#/match/8879735392/${viewId}`;
+      const { unmount } = renderWithProviders(<App />);
+      expect(
+        await screen.findByRole("region", { name: region }),
+      ).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it("asks a signed-OUT visitor to sign in rather than drawing an empty report", async () => {
+    // Said once for the whole page: no view of a match has anything to draw
+    // without an account, and an empty report shell would be worse than the
+    // sentence.
+    window.location.hash = "#/match/8879735392/timeline";
+    renderWithProviders(<App />);
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /Увійди через Steam/,
+    );
+    expect(api.requestReport).not.toHaveBeenCalled();
   });
 
   it("falls to the default surface for a match id that cannot survive the round trip", async () => {
