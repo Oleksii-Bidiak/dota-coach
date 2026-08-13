@@ -61,6 +61,16 @@ The names, and the traps in them:
 - **Focus and disabled live in one place** — `:focus-visible` globally in
   `theme.css`, `disabled:opacity-35` in `Button`. Disabled is opacity, never a
   grey colour.
+- **The ramp is family-agnostic, and that is why it is short.**
+  `font-mono text-copy-xs` renders 14px mono; there is no parallel mono ramp to
+  keep in step. SPEC-0061 added the two steps a dense table needs —
+  `text-copy-2xs` (13px) and `text-copy-3xs` (12px) — and
+  `apps/web/src/designTokens.test.ts` fails on any `text-[13px]`-shaped value,
+  which is what a screen reaches for when the ramp is missing a step.
+- **`src/tones.ts` maps a tone to its classes and is NOT exported** from
+  `index.ts`. A caller that can import the maps is a caller that can pick its
+  own colour, which is the thing the rule above exists to stop. It was extracted
+  on the third duplication, not the second.
 
 Every consumer app needs its own relative `@import` of `theme.css` beside its
 `@source` line — see the trap below; without the import, no token resolves at

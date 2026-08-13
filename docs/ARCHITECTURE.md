@@ -54,7 +54,10 @@ replay:acquire` downloads, parses and deletes `.dem` files, banking the
 3. **Token auth, not cookie-only.** Native clients can't rely on browser cookies.
 4. **UI split.** Platform-neutral components in `packages/ui`; web-only glue in
    `apps/web`. React Native can later reuse `ui` + `core`. Live since
-   2026-07-28 with `Card`, `Chip`, `SectionHeading` and `Button`. Two
+   2026-07-28 with four components; **thirty-one since SPEC-0062 ported the
+   founder's design system wholesale** — the current contents, the token layer
+   and the traps in it are `packages/ui/CLAUDE.md`, which is the one place that
+   list is maintained. Two
    consequences worth knowing before adding to it: the package's API must not
    name HTML elements (an `as="li"` prop means nothing in React Native), and
    **every consuming app needs its own Tailwind `@source` line** pointing at

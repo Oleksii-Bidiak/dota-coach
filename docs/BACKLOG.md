@@ -1855,8 +1855,10 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       system has already drawn. Dropping the rule for the package outright was
       offered and rejected. Also: the design system's own
       readme now names **22** proposed components, not 18 (`Textarea`,
-      `Breadcrumbs`, `Pagination`, `Link` were added), and `Pagination` has no
-      file at all; `FreezeFrameMap` and `QuizQuestionCard` there are
+      `Breadcrumbs`, `Pagination`, `Link` were added), and `Pagination` had no
+      file at all **at spec-drafting time — it does now, rechecked at
+      implementation, which is why it is IN scope (see the correction above and
+      the Done entry)**; `FreezeFrameMap` and `QuizQuestionCard` there are
       RECONSTRUCTED and diverge from the code, so the code wins and the design
       gets corrected, never the reverse. Lucide icons are not ported as they
       are — `assets/icon.js` pulls from unpkg, and this app has zero external
