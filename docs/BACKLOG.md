@@ -111,6 +111,43 @@ The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eleven, only SPEC-0053 touches them) and one
 migration-bearing item per wave (none of the eleven carries a migration).
 
+## The next queue — agreed in-chat 2026-08-13 («погоджуюсь»)
+
+Order set at the 2026-08-13 session's planning half, right after the third
+combined walkthrough. Numbering note from the founder, so no session
+collides: the two tracks share ONE spec number line, and the design track
+holds SPEC-0059…0063 already (0063 = light theme, approved in the parallel
+session WHILE this sitting ran — which is the collision the note exists
+against). The route sitting's specs start at **SPEC-0064**, and whoever
+writes a spec re-checks `docs/specs/` for the next free number at write
+time rather than trusting this sentence.
+
+1. **The route sitting, first, on a strong-model session:** «дані →
+   аналізи → коучинг» — join REPLAY-INVENTORY + VENDOR-INVENTORY +
+   EVENT-SOURCES with the insight ladder into a routes document plus a
+   queue of 3–6 mechanically-implementable specs (the Opus-queue pattern,
+   which worked). Leading candidates, both banked-data-only and both named
+   by the founder at the sitting: phase linkage («програв лінію, але
+   виграв вирішальні файти») and item arc ① (bought-but-unused-in-window).
+   This is the named attack on the report-thickness defect — the one open
+   product defect with no fix attached.
+2. **Weekly operations, this week regardless:** `replay:acquire` twice
+   (the salt queue is 2–5 min) + `playback:capture --entitled`. Replays
+   die in <57 days, the playback window is ~2 months, backfill is
+   impossible. Zero decisions; any session or the operator can run it.
+3. **Deadline-bearing probes, as rows of the new queue while the `.dem`
+   files live:** `damageCategory`'s 382 values (start at
+   `pnpm probe:damage-enum` §1 and the `--census-combatlog` dump) and the
+   Spectre line's 9 «we over-credit» rows — third referee from our own
+   cache FIRST (0 vendor calls, no deadline), the unsampled census pass on
+   8916184844/8916185416 only if that is inconclusive.
+4. **Room v0 spec — after the route sitting**, paired with the design
+   track: it gates the friends-checkpoint (first external contact), and
+   SPEC-0061's four open questions wait on the founder in the same area.
+5. **Fillers between waves:** the per-package `testTimeout` fix for the
+   flaky suite; the ADR-0019 gate-2 follow-up (three-way bracket
+   comparison, 0 calls).
+
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
