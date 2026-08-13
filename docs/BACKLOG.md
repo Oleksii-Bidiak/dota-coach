@@ -2020,7 +2020,7 @@ queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
 - [x] **[2026-08-13] The role referee ran and its own bars killed it** —
-      SPEC-0064, `436cbd3` (the probe) → `0a212e9` (the report, the kill and
+      SPEC-0064, `436cbd3` (the probe) → `ca2da92` (the report, the kill and
       two review fixes). **The 203 stay skipped.**
       `pnpm probe:role-source`, 263 OpenDota calls — exactly the pre-registered
       ceiling, sequential at 2.5 s, all through the daily budget, 0 failures,
