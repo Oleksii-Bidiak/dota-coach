@@ -192,8 +192,8 @@ removes · 0 missing `modifierElapsedDuration` · residual 0.000 s at median and
 p95** — every figure of SPEC-0049 §A, unchanged.
 
 The run **exits before printing anything else** if any of the three top rows
-drifts by more than 0.05 pp. That is acceptance criterion 1 implemented rather
-than promised.
+drifts — the death count exactly, the two shares by more than 0.05 pp. That is
+acceptance criterion 1 implemented rather than promised.
 
 _The tail is compared with `> 5 s`, not `≥ 5 s`, and this is not a rounding
 preference:_ SPEC-0049's 9.6% is the population of its `5–10 s` BUCKET, whose
