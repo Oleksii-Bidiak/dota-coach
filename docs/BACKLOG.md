@@ -279,6 +279,18 @@ Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
 
+**THE THIRD COMBINED WALKTHROUGH RAN 2026-08-13 — six blocks
+(SPEC-0053…0058), 25 of 25 asked, «не спитано» порожнє** (protocols in
+`docs/QUIZZES.md`, sitting note at its top). Two blocks (0053/0054) had
+been waiting in QUIZZES.md with no Founder-queue line — a bookkeeping gap
+found at the sitting's start; QUIZZES.md is the source of record for
+pending quizzes, this queue only mirrors it. The sitting's product output
+went to six lines: the fifth M3 lobby question (trigger now REACHED), the
+phase-linkage teaching source under the thickness line, the three item
+arcs, the timing-heroes card direction, the damage-view taxonomy (input to
+SPEC-0061) and the systematization request («маршрут дані → аналізи →
+коучинг»), taken up by the same session's planning half.
+
 **THE COMBINED WALKTHROUGH RAN 2026-08-10 — all seven queued blocks accepted
 (SPEC-0033 / 0035 / 0036 / 0037 / 0037 §F / freeze-frame fidelity / 0043),
 protocols per question in `docs/QUIZZES.md`.** 19 of 35 questions were asked;
@@ -329,8 +341,11 @@ _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
 
-- [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0057: хвіст 9.6%
-      зустрівся з конфаундом і НЕ пережив його.** Один блок, чекає на батч.
+- [x] **[WALKTHROUGH] SPEC-0057 — CLOSED at the 2026-08-13 sitting**
+      (protocol in `docs/QUIZZES.md`): Q2 — механізм названо самостійно
+      («росте координація ворогів»), плюс мімікрія ідеї в matchup-контент
+      таймінгових героїв (записано в контент-рядок); Q1/Q3/Q4 — пояснено.
+      _Original entry:_ хвіст 9.6% зустрівся з конфаундом і НЕ пережив його.
       Нічого не змінилось для гравця, тож питання про судження: Q1 варіантами
       (правило (i) дало 66.2% проти планки 70% — що ми записуємо), Q2 про гру
       (чому «довго був у дизейблі» росте з брекетом, а не падає), Q3 —
@@ -339,8 +354,11 @@ the GTM pass) is an entry below rather than a paragraph above._
       перевертає вердикт), Q4 — рішення, яке він ухвалив ЦІЄЇ сесії
       (контроль на 16, вимір на 192) і що воно коштувало б навпаки.
 
-- [ ] **[WALKTHROUGH — 3 питання, `docs/QUIZZES.md`] SPEC-0056: декод двох
-      enum'ів урону ПРОВАЛИВСЯ, і це результат.** Один блок, чекає на батч.
+- [x] **[WALKTHROUGH] SPEC-0056 — CLOSED at the 2026-08-13 sitting**
+      (protocol in `docs/QUIZZES.md`): Q3 — конфаунд «частка росте = йде
+      файт» знайдено самостійно; Q2 дав три точні зустрічні питання про
+      запис шкоди (пояснено: лог тримає лише те, що долетіло). _Original
+      entry:_ декод двох enum'ів урону ПРОВАЛИВСЯ, і це результат.
       Нічого не змінилось для гравця — обидва поля лишились числами — тож усі
       три питання про метод: Q1 варіантами (чому суддя 2 із 99.92% не дає
       права називати, коли суддя 1 дав 98.00% на надмножині), Q2 про гру (чому
@@ -348,17 +366,22 @@ the GTM pass) is an entry below rather than a paragraph above._
       «знайди діру» у моєму ж числі «частка `damageType` 2 всередині BKB
       РОСТЕ на 44%», яке міряє частку подій у момент, коли починається бійка.
 
-- [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0058: урон тепер
-      рахується за `damageSource`, і сторінка змінилась.** Один блок, чекає на
-      батч. Це ПЕРШИЙ блок, де зміна видима гравцеві в цифрах: Q1 про гру
+- [x] **[WALKTHROUGH] SPEC-0058 — CLOSED at the 2026-08-13 sitting**
+      (protocol in `docs/QUIZZES.md`): Q1 — правильно за визначенням, і
+      незамовлене продовження дало нове M3-питання (відбита в Lotus Orb
+      ілюзія — чий `damage_source_name`?), яке довело лоббі-чергу до 5 —
+      тригер лаби ДОСЯГНУТО. Q2 — (б). Q3/Q4 — пояснено. _Original entry:_
+      урон тепер рахується за `damageSource`, і сторінка змінилась. Це ПЕРШИЙ блок, де зміна видима гравцеві в цифрах: Q1 про гру
       (чому ілюзія Акса від Дарк Сіра — це урон Дарк Сіра), Q3 — «знайди діру»
       у моїй же заяві «123 з 160, і жоден матч не став гіршим» (суддя семплить
       раз на 500 апдейтів, і на 23 рядках правий НАШ підрахунок, а не він).
       Q4 виносить на нього рішення, яке я прийняв за нього — дзеркало
       `takenFromHeroes`, для якого зовнішнього судді не існує.
 
-- [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0055: гілка ②
-      виміряна і мертва, знання лишилось.** Один блок, чекає на батч.
+- [x] **[WALKTHROUGH] SPEC-0055 — CLOSED at the 2026-08-13 sitting**
+      (protocol in `docs/QUIZZES.md`): усі чотири «не знаю» → пояснено —
+      єдиний такий блок сидіння, найметодніший із шести. _Original entry:_
+      гілка ② виміряна і мертва, знання лишилось.
       Найцінніше питання — Q2 («знайди діру у власному звіті проби»: нічиї це
       1.4% від однієї бази і 100% від іншої, обидва числа правдиві), бо це
       той самий режим, який на трьох останніх сидіннях давав реальні дефекти.
@@ -739,6 +762,29 @@ the GTM pass) is an entry below rather than a paragraph above._
       thickness defect is still open and still has no named fix, which is worse
       news than the line originally carried and is the reason it is being
       recorded rather than quietly re-pointed at the next spec.]_
+      _[2026-08-13, sitting: the founder named the first CONCRETE direction
+      for this line — ЗВ'ЯЗКА ФАЗ: «програв лінію, але виграв вирішальні
+      файти» / «виграв лінію, але пропустив вікно, де гру віддали». The lane
+      result alone is something the player already knows; the lesson is its
+      consequence for the game — tier-3 material we already bank (fight
+      windows from the DAMAGE stream, deaths, positions). Candidate teaching
+      source, probe-first.]_
+- [ ] **[напрям сидіння 2026-08-13] Предметний трек після закриття форми
+      «композиція ⇒ покупка» — три арки, названі фаундером, кожна зі своїм
+      маршрутом.** Його виклик «можливо, зарано відкинули?» розібрано на
+      сидінні: закрито ТРИГЕР, не «розуміння закупу». ① «Купив, але не
+      використав у критичний момент» (Mjolnir-приклад друга: куплений, але
+      не вішався на себе проти PL) — володіння + використання проти вікна;
+      дані забанковані (покупки, `ITEM`-потік, вікна смертей з DAMAGE),
+      проба спершу; BKB-варіант уже міряний тонким (26–35/1474). ② «Якби
+      збирав Y замість X» — чесний маршрут контрфактуала лише через
+      порівняння з вищим брекетом (щабель 4 драбини); названий ризик —
+      семпл на комірку герой×брекет×ситуація, та сама пастка мінімуму, що
+      в дуельних бенчмарках. ③ «Що, для чого і чому» / «порядок предметів
+      не розкриває найсильнішу сторону героя» — контент (картки/курикулум),
+      детектора не потребує. Його ж застереження стоїть над усіма трьома:
+      будь-яка часова претензія несе контроль на хід гри («важка гра
+      законно затримує таймінг»).
 - [x] **[ADR-0019 gate 1 — MEASURED 2026-08-12 over a full wave, SPEC-0052 §C]
       Replay reach is a rate, keyed by cluster.** **The gate does NOT open —
       that is the founder's decision — and the reason is only that «known AND
@@ -1160,8 +1206,9 @@ the GTM pass) is an entry below rather than a paragraph above._
       above without deciding the order: if gold turns out to be joinable, the
       mapper should carry gold from the start rather than ship an omission and
       then remove it.
-- [ ] **M3 demo-lobby questions (4 queued; custom-game lab trigger is ~5,
-      ADR-0015 addendum):** the two tower-aggro claims from the curriculum
+- [ ] **M3 demo-lobby questions (5 queued; the ~5 custom-game-lab trigger
+      is REACHED as of 2026-08-13 — ADR-0015 addendum; when to run the lab
+      is the founder's call):** the two tower-aggro claims from the curriculum
       topic + the Assassinate LoS claim from the batch-2 Sniper rotation
       card (added at the 2026-08-03 sitting) + **the TP-scroll grant, added
       2026-08-10**: does the game hand a player a Town Portal Scroll on
@@ -1173,8 +1220,15 @@ the GTM pass) is an entry below rather than a paragraph above._
       SPEC-0035 ban exists against. Cheapest of the four: enter, die, look.
       It gates the same finding as the travel-boots defect, from a second
       angle — if scrolls arrive free, «bought zero» stops meaning a deficit
-      no matter what the travel-boots share turns out to be. One more question
-      and the custom-game lab trigger fires.
+      no matter what the travel-boots share turns out to be. **The FIFTH,
+      added at the 2026-08-13 sitting (SPEC-0058 block, the founder's own
+      extension):** an illusion created by a Lotus-Orb-reflected cast
+      (Grimstroke's Dark Portrait) — whose name does Valve write into
+      `damage_source_name`? Our damage page mirrors that field, so the
+      answer decides what the page shows; no datafeed can answer a
+      runtime-ownership rule, and it settles by casting in a lobby and
+      reading one combat-log entry. With five queued, the lab trigger is
+      REACHED.
       **The founder states it as certain from play («це точно», 2026-08-10),
       and that is recorded as what it is: a strong prior, not the source of
       record.** ADR-0015 rule 5 assigns the existence of a SYSTEM to the patch
@@ -1667,6 +1721,10 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       `insights.length` and the presence of `macro.data-coverage`; and the mono
       size ramp stops at 11px while the drawn tables use 12/13/14/16px, which is
       a decision the spec has to make rather than leave as arbitrary values.
+      **Input from the 2026-08-13 sitting (SPEC-0058 block):** the founder
+      asked to systematize the damage view's taxonomy — own / from owned
+      units / unattributed (and, once the lobby answers, reflected) — as
+      named categories on the screen, not knowledge in heads.
 - [ ] **[design track] SPEC-0062 — the rest of the design system into
       `packages/ui`**
       (`docs/specs/0062-design-system-into-packages-ui.md`, draft `5a19c58`).
@@ -1740,6 +1798,12 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       not lessons — measured on batch 2). Next tier when it resumes:
       Jakiro/Silencer/Slark/Techies/Phoenix/Mars (6 lane triggers each),
       then Lich/Wraith King/Phantom Assassin (5).
+      **Direction from the 2026-08-13 sitting (SPEC-0057 block):** a card
+      family for TIMING heroes — Silencer/Enigma/Dazzle and kin — «вбий до
+      імпакту; за Silencer тримай позицію під Global». It is the founder's
+      mimicry of the closed disable-tail detector, and cards are its
+      recorded route: the tail itself is not teachable (§C), the matchup
+      knowledge behind it is.
       **Paused post-pivot (2026-07-30):** the founder chose tier-3
       mechanisms over content scaling as the way up, and batch-2 review
       proved agent-authored cards ship birth defects — no batch 3 before the
