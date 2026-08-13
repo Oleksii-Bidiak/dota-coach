@@ -1804,13 +1804,20 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       units / unattributed (and, once the lobby answers, reflected) — as
       named categories on the screen, not knowledge in heads.
 - [ ] **[design track] SPEC-0062 — the rest of the design system into
-      `packages/ui`**
+      `packages/ui`** — **§(d) and §(a) LANDED 2026-08-13** (`db60b7e` the rule,
+      `3ed4a93` the six); **§(b), the remaining eighteen, is what is left.**
       (`docs/specs/0062-design-system-into-packages-ui.md`, **APPROVED
       2026-08-13**). Founder decision: port all of
       it. Order: first the six the ported screens actually use (`StatCell`,
       `Callout`, `Input`, `ProgressBar`, `Badge`, `ThemeToggle`) — real usage is
       what verifies them — then the remainder, each carrying a TSDoc note that
       no screen uses it yet, each with accessible-query tests.
+      **Two corrections the port measured.** `Pagination` HAS a file now, so
+      the non-goal's own condition («until the design system actually contains
+      it») is met and it is in scope — group (b) is eighteen, the whole port
+      twenty-four. And only `ThemeToggle` of the six had a consumer on landing,
+      so the other five carry the group-(b) «no screen uses this yet» line
+      until a screen takes them — the rule this wave wrote, applied to itself.
       **The rule of three has to be changed EXPLICITLY, in the same commit, in
       BOTH homes** — `packages/ui/CLAUDE.md` and `docs/WORKFLOW.md` §«Claude
       Design → `packages/ui`» item 4 carry the same rule in the same words.
@@ -1830,23 +1837,14 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       gets corrected, never the reverse. Lucide icons are not ported as they
       are — `assets/icon.js` pulls from unpkg, and this app has zero external
       runtime calls.
-- [ ] **[design track] SPEC-0063 — the light theme gets a switch**
-      (`docs/specs/0063-light-theme.md`, **APPROVED 2026-08-13** — both open
-      questions closed).
-      **The two decisions:** dark stays the UNCONDITIONAL default — a first
-      visit with no stored choice gets dark, and `prefers-color-scheme` was
-      rejected for now precisely because nobody has looked at the light theme on
-      a single screen, so following the OS would hand a share of first-time
-      visitors an unreviewed product (switching later is one line plus the
-      manual walk); and the parity test is the STRICT form — it fails on any
-      custom property in the light block that is not a colour or a glow, which
-      passes as the file stands today, matches the design system's rule 9 word
-      for word, and needs no maintained list of families to rot.
-      The tokens are already ported and nothing turns them
-      on. Needs `ThemeToggle` and a parity table. The trap is already measured
-      and lives in `packages/ui/CLAUDE.md`: Tailwind inlines a `--shadow-*`
-      value into the utility it generates, so depth stays as plain custom
-      properties behind `@utility` (`glow-*`) or a themed override is dead code.
+- [ ] **[design track] the light theme has a switch — now WALK it.** SPEC-0063
+      shipped the mechanism (`247e220`); its one unticked acceptance criterion
+      is the manual pass, and it is the point of the spec rather than an
+      afterthought. jsdom does not rasterise, so no test can prove the light
+      theme is legible. The walk: every surface, every view, all four tones, a
+      disabled control, a focused control, an error state and an empty state,
+      in both themes. A contrast failure found there is a defect logged against
+      SPEC-0059's palette, **not** a licence to change a value inside SPEC-0063.
       Parity rule from the design system: only material and contrast move — a
       size, weight or radius that differs between themes is a bug.
 
@@ -1983,6 +1981,29 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-13] The light theme gets a switch** — SPEC-0063, `247e220`,
+      on `db60b7e` (the rule of three), `91e0d10` (two ramp steps) and `3ed4a93`
+      (the six components).
+      A theme nobody can switch to is a theme nobody has checked: `theme.css`
+      had carried a complete `[data-theme="light"]` block since SPEC-0059 and
+      nothing in the app wrote the attribute. `ThemeProvider` mirrors
+      `LocaleProvider` line for line; the toggle landed in the shell's generic
+      `actions` slot and `AppShell` needed no change, exactly as SPEC-0060
+      predicted when it refused to name that slot `themeToggle`.
+      **Both gates were checked against a mutated copy before being trusted** —
+      a gate nobody has seen fail is a comment. Smuggling `--radius-art` into
+      the light block makes the parity test name it; adding a `shadow-md`
+      anywhere in either tree makes the depth test name the line. The negative
+      lookbehind in the second one is load-bearing: `theme.css` names
+      `--shadow-*` in the comment explaining why the glows are not shadows, and
+      a gate that failed on its own explanation would be deleted within a day.
+      **What the review caught, and it was real:** `ProgressBar` announced
+      `aria-valuemax="1"` for `max={0}` — the divide-by-zero guard had leaked
+      into what is announced, and "0 of 0" is a state this product genuinely
+      has (no frames captured). The test covering that case only checked
+      `aria-valuenow`, so it was green.
+      **Outstanding and deliberately visible:** the manual walk. It sits in the
+      queue above rather than being quietly claimed here.
 - [x] **[2026-08-13] The navigation becomes surfaces, and the shell moves to
       `packages/ui`** — SPEC-0060, `d2b4af6` (spec) → `3b2cd05` (the swap), via
       `fe92404` (`AppShell`), `09ae766` (the dictionary) and `996d44a` (the
