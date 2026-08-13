@@ -1,6 +1,7 @@
 # Spec: the light theme gets a switch
 
-- **Status:** draft — 2026-08-13, awaiting founder approval
+- **Status:** approved — 2026-08-13 (founder, in-chat: dark stays the
+  unconditional default; the parity test is the strict form)
 - **Owner:** founder
 - **Related:** SPEC-0059 (which ported the light tokens and switched none of
   them on), SPEC-0060 (the shell's `actions` slot, where the toggle lands),
@@ -26,8 +27,8 @@ the focus ring, the grain, the tone glows — has been reviewed in one theme onl
 - **Out of scope:** changing any token VALUE. If light-theme review finds a
   contrast failure, that is a defect to log against SPEC-0059's palette, not a
   licence to redesign inside this spec.
-- **Out of scope:** a system-preference default, unless the founder asks for it
-  — see the open question.
+- **Out of scope:** a system-preference default. Decided against for now, with
+  the reason recorded below — it is a later, deliberate change, not an omission.
 
 ## Behaviour (the contract)
 
@@ -78,14 +79,22 @@ Cyrillic one: switch the theme and walk every surface, every view, all four
 tones, a disabled control, a focused control, an error state and an empty state.
 That list belongs in the spec so it is a checklist and not a memory.
 
-## Open questions for the founder
+## Decisions (founder, in-chat 2026-08-13)
 
-1. **Default**: dark always, or follow `prefers-color-scheme` on a first visit
-   with no stored choice? Following the OS is friendlier and makes the dark
-   default conditional, which is a real behaviour change.
-2. **Scope of the parity test**: fail on any non-colour custom property in the
-   light block (strict, matches the stated rule), or only on the four families
-   the rule names?
+1. **Dark is the default unconditionally.** A first visit with no stored choice
+   gets dark, and the toggle is the only route to light. `prefers-color-scheme`
+   was considered and rejected FOR NOW with the reason recorded: nobody has
+   looked at the light theme on a single screen yet, so following the OS would
+   hand a share of first-time visitors an unreviewed product. It also keeps the
+   design system's own formulation literally true — «dark is the ABSENCE of an
+   attribute». Switching to OS-following later is one line plus the manual walk
+   below, and it should be a deliberate later change rather than a default that
+   shipped before anyone checked it.
+2. **The parity test is the strict form**: it fails on ANY custom property in
+   the light block that is not a colour or a glow. It passes as the file stands
+   today, so the gate breaks nothing on arrival; it matches the design system's
+   rule 9 word for word; and it needs no maintained list of property families,
+   which is the version that would rot.
 
 ## Acceptance criteria (testable)
 

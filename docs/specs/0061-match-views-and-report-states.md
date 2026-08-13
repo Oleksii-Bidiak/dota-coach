@@ -1,6 +1,7 @@
 # Spec: the match page's other four views, and the report's states at full size
 
-- **Status:** draft — 2026-08-13, awaiting founder approval
+- **Status:** approved — 2026-08-13 (founder, in-chat: all four open questions
+  closed; see «Decisions» below)
 - **Owner:** founder
 - **Related:** SPEC-0060 (the shell and the view row this appends to), SPEC-0021
   (freeze-frames), SPEC-0045/0046 (the damage and modifier streams), SPEC-0054
@@ -24,11 +25,14 @@ honest.
 
 ## Scope
 
-- **In scope:** the four remaining views; the thin-report and no-rank states of
-  «Звіт» drawn at full size; and the moment-detail panel «Хронологія» opens.
-- **Out of scope:** «Кімната» beyond a marked placeholder — the room is
-  specced separately and is large (PRODUCT.md T1). Any new detector, any change
-  to what a report may say, any new endpoint that would cost a vendor call.
+- **In scope:** three of the four remaining views — «Хронологія», «Розгортка»,
+  «Стоп-кадри»; the thin-report and no-rank states of «Звіт» drawn at full size;
+  and the moment-detail panel «Хронологія» opens.
+- **Out of scope:** «Кімната» entirely, including as a placeholder view
+  (founder, 2026-08-13). The room is a large spec of its own (PRODUCT.md T1) and
+  the view row appends with no URL migration, so waiting costs nothing. Also out:
+  any new detector, any change to what a report may say, any new endpoint that
+  would cost a vendor call, and `measuredFacts`/`storyEngagement`.
 
 ## The data that exists, stated before the design
 
@@ -76,11 +80,20 @@ presence of an insight with `id === "macro.data-coverage"`. That note is itself
 conditional — `analyze.ts` only pushes it when fewer than four SUBSTANTIVE
 insights survive, and it is a `minor` that the 7-cap trims first.
 
-**So this spec must define the rule, not discover it.** Proposed, and the number
-is the one to argue about: a report is thin when it carries **fewer than four**
-insights — the same threshold `analyze.ts` already uses to decide the coverage
-note exists, so the screen and the engine agree by construction instead of by
-coincidence.
+**So this spec defines the rule, it does not discover it.** DECIDED: a report is
+thin when it carries **fewer than four** insights — the same threshold
+`analyze.ts` already uses (`MIN_INSIGHTS = 4`) to decide the coverage note
+exists, so the screen and the engine agree by construction instead of by
+coincidence. A report that draws the short composition is exactly a report the
+engine already judged short; any other number would create two definitions of
+«thin» that can disagree with each other.
+
+Rejected with the reason recorded: **exactly two insights** (the population the
+thickness defect measured, 195/1410) would leave a three-insight report drawing
+the full-size composition while the engine already thought it insufficient; and
+**the presence of `macro.data-coverage`** is unreliable as a signal, because it
+is a `minor` that the seven-cap trims FIRST — the note can vanish precisely as a
+report thickens.
 
 ### «Звіт без рангу» is `bracket === undefined`
 
@@ -97,43 +110,69 @@ therefore POSTs. That is already true of the shipped SPEC-0060 page and is
 acceptable — the server serves a stored report without spending anything — but
 it must be stated, because a reader will assume a URL means a GET.
 
-### The mono size ramp stops at 11px
+### The mono size ramp — two steps missing, not four
 
-The drawn tables use 12/13/14/16px mono for figures; `theme.css` offers
-`text-label` (11px) and `text-label-sm` (10px) and nothing between. Three
-options, and the spec must pick one rather than leave arbitrary values in the
-markup: extend the ramp with named steps; map the tables onto the existing
-`text-num` (22px) / `text-label` pair; or accept that mono tables are a new type
-role and give it its own token. **Recommended: extend the ramp**, because the
-drawn screens use four distinct sizes deliberately and collapsing them to two
-would change the design rather than implement it.
+The drawn tables use 12/13/14/16px mono for figures. The first reading of this
+was that the ramp stops at 11px and all four are missing; **that was wrong, and
+the correction makes the problem cheaper**. Sizes in `theme.css` are
+family-agnostic — `font-mono text-copy-xs` already renders 14px mono, and
+`text-copy-sm` renders 15px. Only **12px and 13px** have no step.
 
-### Free surface area
+DECIDED: add exactly those two steps to the ONE shared ramp — never a parallel
+mono ramp, which would be two rows of sizes to keep in agreement by hand. The
+four drawn sizes carry hierarchy inside a dense table; collapsing them to the
+two that exist would change the design rather than implement it.
 
-`report.measuredFacts` and `report.storyEngagement` are served and rendered by
-nothing. Either is a candidate for the timeline or the report; taking neither is
-also a decision, and should be a stated one.
+### Free surface area, deliberately left alone
+
+`report.measuredFacts` and `report.storyEngagement` are served with every report
+and rendered by nothing.
+
+DECIDED: **this spec takes neither, and the reason is the point.** It is a
+composition spec. `measuredFacts` is measured numbers with no teaching source
+attached — precisely the material that could buy a report THICKNESS without
+buying it a mechanism, which `.claude/rules/analysis-quality.md` calls the
+founding defect wearing a metric as a disguise. A thin report that stopped
+looking thin without becoming more useful is a worse outcome than a thin report
+that looks honestly short. `storyEngagement` is a better candidate on its merits
+— it answers what the player wrote, so it is dialogue rather than filler — but it
+is new behaviour, and new behaviour does not enter through a spec about layout.
+Both belong to a probe and a spec of their own.
 
 ## Behaviour (the contract)
 
-To be written once the founder rules on the open questions below. The shape is
-fixed by SPEC-0060: each view is `#/match/<id>/<view>`, each appends one entry
-to `MATCH_VIEW_IDS`, and an unknown view still resolves to `report`.
+The shape is fixed by SPEC-0060: each view is `#/match/<id>/<view>`, each appends
+one entry to `MATCH_VIEW_IDS`, and an unknown view still resolves to `report`.
 
-## Open questions for the founder
+**This spec ships THREE new views, not four.** «Хронологія», «Розгортка» and
+«Стоп-кадри» join `MATCH_VIEW_IDS`; «Кімната» does not.
 
-1. **The thin-report threshold**: fewer than four insights, as proposed above,
-   or a different line?
-2. **The mono ramp**: extend it with named steps, or map onto what exists?
-3. **«Кімната»**: ship a marked placeholder view now, or leave the view out of
-   `MATCH_VIEW_IDS` until its own spec lands? A view that says «this does not
-   exist yet» is honest; a view that is absent is quieter.
-4. **`measuredFacts` / `storyEngagement`**: take one, or record deliberate
-   silence?
+Detailed per-view behaviour is written against the founder's screens during
+implementation, and every figure on every one of them traces to the sources
+enumerated above. Nothing here may draw a number the payload does not carry.
+
+## Decisions (founder, in-chat 2026-08-13)
+
+All four questions this draft opened are closed. Each is written into the
+section it belongs to; collected here so a reader sees them as a set:
+
+1. **Thin report = fewer than four insights**, matching `analyze.ts`'s own
+   `MIN_INSIGHTS`. Two rejected alternatives recorded above with their reasons.
+2. **The mono ramp gains exactly two steps, 12px and 13px**, in the one shared
+   ramp — and the count is two rather than four because sizes are
+   family-agnostic, which the draft had got wrong.
+3. **«Кімната» stays out of `MATCH_VIEW_IDS`.** SPEC-0060 already proved the
+   view row appends with no URL migration, so nothing is lost by waiting. A
+   `proposal` chip is honest inside Design; in a shipped product a tab that does
+   nothing is noise for however long the room's own spec takes — and the room is
+   large (PRODUCT.md T1, and it gates the friends checkpoint).
+4. **Neither `measuredFacts` nor `storyEngagement` is taken**, with the reason
+   recorded above rather than left as silence.
 
 ## Acceptance criteria (testable)
 
-To be filled in with the behaviour section. The ones already known:
+Filled in against the behaviour section during implementation. The ones fixed by
+the decisions above:
 
 - [ ] No number on any view comes from anywhere but the served payload; the
       placeholder states render angle-bracketed mono placeholders, never a zero
@@ -142,6 +181,13 @@ To be filled in with the behaviour section. The ones already known:
       threshold rather than a screenshot.
 - [ ] A no-rank report still states the rank state in the header, and a test
       fails if that line is dropped when the comparative half is.
+- [ ] A report with exactly three insights draws the SHORT composition and one
+      with four draws the full one — the threshold asserted at its boundary,
+      which is the only place an off-by-one can hide.
+- [ ] `MATCH_VIEW_IDS` gains three entries and not four; a test names the ids,
+      so «Кімната» cannot arrive by accident before its spec does.
+- [ ] The two new ramp steps exist as tokens and no view carries an arbitrary
+      `text-[13px]`-shaped value.
 - [ ] Every assertion uses an accessible query.
 
 ## Fair-play check
@@ -155,11 +201,16 @@ GSI, no game-client contact.
 
 No new endpoint and no vendor call. Reads `Report` (already served),
 `GET …/freeze-frames` and `GET …/damage` (both already served, both zero-cost).
-Possibly new type tokens in `packages/ui/src/theme.css`, per open question 2.
+Two new size tokens in `packages/ui/src/theme.css` (12px and 13px), per decision
+2 — and no other token, because the ramp already covers 14px and 15px for any
+family.
 
 ## Non-goals / future
 
-- The room itself (PRODUCT.md T1) and the friends checkpoint it gates.
+- The room itself (PRODUCT.md T1) and the friends checkpoint it gates. It is not
+  in this spec even as a placeholder view.
+- `measuredFacts` and `storyEngagement`, per decision 4 — a probe and a spec of
+  their own, not an addition to a layout spec.
 - The two actions the report mockup draws — «Спитати коуча "чому"» and «Показати
   на хронології» — which are features that do not exist. They stay marked
   `proposal` in the design project and are not built here.

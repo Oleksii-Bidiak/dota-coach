@@ -1707,28 +1707,40 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       subscriptions table is empty and no plan name or price exists in the code,
       so a plausible invented price would be an invented number one step from
       the user.
-- [ ] **[design track] SPEC-0061 — the match page's other four views, and the
+- [ ] **[design track] SPEC-0061 — the match page's other THREE views, and the
       report's states at full size**
-      (`docs/specs/0061-match-views-and-report-states.md`, draft `5a19c58`,
-      four open questions for the founder). What the draft
-      must say honestly, because it was measured: **the timeline has no data
+      (`docs/specs/0061-match-views-and-report-states.md`, **APPROVED
+      2026-08-13** — all four open questions closed in session).
+      **The four decisions:** a report is thin at **fewer than four insights**,
+      the same `MIN_INSIGHTS` the engine already uses, so screen and engine
+      agree by construction; the mono ramp gains **two** steps (12px, 13px) in
+      the one shared ramp — two rather than four, because sizes turned out to be
+      family-agnostic and 14/15px already exist; **«Кімната» stays OUT of
+      `MATCH_VIEW_IDS` entirely**, not even as a placeholder, since the row
+      appends with no URL migration and a tab that does nothing is noise for as
+      long as the room's own spec takes; and **neither `measuredFacts` nor
+      `storyEngagement` is taken** — measured numbers with no teaching source
+      are exactly what buys thickness without a mechanism, and that is the
+      founding defect wearing a metric as a disguise.
+      What the spec says honestly, because it was measured: **the timeline has
+      no data
       source of its own** — `FROZEN_TIMELINE` is a dev mockup, and the only real
       temporal data is `CoachInsight.timestamps` plus freeze-frame seconds;
       **the damage breakdown will never have data for the canonical match**
       (8865035960's replay is long dead, `data/parsed` holds only 8925566573),
       so the moment-detail panel is placeholders and that is the correct state;
       **«thin report» has no flag in any type** — the UI can only read
-      `insights.length` and the presence of `macro.data-coverage`; and the mono
-      size ramp stops at 11px while the drawn tables use 12/13/14/16px, which is
-      a decision the spec has to make rather than leave as arbitrary values.
+      `insights.length`, and `macro.data-coverage` is NOT a usable signal
+      because the seven-cap trims that `minor` first, so the note can vanish
+      exactly as a report thickens.
       **Input from the 2026-08-13 sitting (SPEC-0058 block):** the founder
       asked to systematize the damage view's taxonomy — own / from owned
       units / unattributed (and, once the lobby answers, reflected) — as
       named categories on the screen, not knowledge in heads.
 - [ ] **[design track] SPEC-0062 — the rest of the design system into
       `packages/ui`**
-      (`docs/specs/0062-design-system-into-packages-ui.md`, draft `5a19c58`).
-      Founder decision: port all of
+      (`docs/specs/0062-design-system-into-packages-ui.md`, **APPROVED
+      2026-08-13**). Founder decision: port all of
       it. Order: first the six the ported screens actually use (`StatCell`,
       `Callout`, `Input`, `ProgressBar`, `Badge`, `ThemeToggle`) — real usage is
       what verifies them — then the remainder, each carrying a TSDoc note that
@@ -1737,7 +1749,14 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       BOTH homes** — `packages/ui/CLAUDE.md` and `docs/WORKFLOW.md` §«Claude
       Design → `packages/ui`» item 4 carry the same rule in the same words.
       Changing one and leaving the other is precisely the drift
-      `docs-sync-reviewer` exists to catch. Also: the design system's own
+      `docs-sync-reviewer` exists to catch. **The amendment is APPROVED as
+      drafted (founder, 2026-08-13) and it is NARROW:** new abstractions still
+      earn their place on the third duplication; components TRANSCRIBED from the
+      approved design system are exempt and are marked unused until a screen
+      uses them. The reasoning is what makes it narrow — the rule guards against
+      INVENTING an API from one use, not against copying one that a design
+      system has already drawn. Dropping the rule for the package outright was
+      offered and rejected. Also: the design system's own
       readme now names **22** proposed components, not 18 (`Textarea`,
       `Breadcrumbs`, `Pagination`, `Link` were added), and `Pagination` has no
       file at all; `FreezeFrameMap` and `QuizQuestionCard` there are
@@ -1746,8 +1765,17 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       are — `assets/icon.js` pulls from unpkg, and this app has zero external
       runtime calls.
 - [ ] **[design track] SPEC-0063 — the light theme gets a switch**
-      (`docs/specs/0063-light-theme.md`, draft `5a19c58`, two open questions —
-      the default, and how strict the parity test is).
+      (`docs/specs/0063-light-theme.md`, **APPROVED 2026-08-13** — both open
+      questions closed).
+      **The two decisions:** dark stays the UNCONDITIONAL default — a first
+      visit with no stored choice gets dark, and `prefers-color-scheme` was
+      rejected for now precisely because nobody has looked at the light theme on
+      a single screen, so following the OS would hand a share of first-time
+      visitors an unreviewed product (switching later is one line plus the
+      manual walk); and the parity test is the STRICT form — it fails on any
+      custom property in the light block that is not a colour or a glow, which
+      passes as the file stands today, matches the design system's rule 9 word
+      for word, and needs no maintained list of families to rot.
       The tokens are already ported and nothing turns them
       on. Needs `ThemeToggle` and a parity table. The trap is already measured
       and lives in `packages/ui/CLAUDE.md`: Tailwind inlines a `--shadow-*`

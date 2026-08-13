@@ -1,6 +1,7 @@
 # Spec: the rest of the design system moves into `packages/ui`
 
-- **Status:** draft — 2026-08-13, awaiting founder approval
+- **Status:** approved — 2026-08-13 (founder, in-chat: port all of it, and the
+  narrow rule-of-three exemption below is accepted as drafted)
 - **Owner:** founder
 - **Related:** SPEC-0059 (the token layer these sit on), SPEC-0060 (the shell,
   the first component ported this way), SPEC-0063 (the light theme, which needs
@@ -92,7 +93,8 @@ The rule lives in two places, in the same words:
 Changing one and leaving the other is precisely the drift `docs-sync-reviewer`
 exists to catch, and it would be self-inflicted.
 
-**Proposed amendment, and the reasoning is the important half.** The rule of
+**The amendment, ACCEPTED by the founder 2026-08-13 as drafted, and the
+reasoning is the important half.** The rule of
 three protects against _inventing_ an abstraction from one use — guessing at a
 shape nobody has pressure-tested. It does not protect against _transcribing_ one
 that already exists elsewhere, which is what this port is: the API is not being
@@ -102,6 +104,12 @@ third duplication; components transcribed from the approved design system are
 exempt and are marked as unused until a screen uses them.** The exemption is
 narrow, names its source, and leaves the original rule intact for everything
 else.
+
+Two wider options were put to the founder and rejected: **dropping the rule for
+`packages/ui` altogether** — simpler and more honest to «все пригодиться», but it
+would lose the guard against invented abstractions everywhere in the package, not
+only for this port — and **leaving the rule untouched**, which would have shrunk
+this spec to the six screen-verified components and reversed his ruling.
 
 The cost, recorded so it is not a surprise later: ~20 components in the package
 that no screen exercises, whose APIs will move when the first real screen
