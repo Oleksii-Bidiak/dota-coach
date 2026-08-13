@@ -67,7 +67,8 @@
     "probe:gold-entry": "pnpm --filter @dotacoach/api probe:gold-entry",
     "probe:census-exclusion": "pnpm --filter @dotacoach/api probe:census-exclusion",
     "probe:referee-disagreement": "pnpm --filter @dotacoach/api probe:referee-disagreement",
-    "probe:damage-source": "pnpm --filter @dotacoach/api probe:damage-source"
+    "probe:damage-source": "pnpm --filter @dotacoach/api probe:damage-source",
+    "probe:damage-enum": "pnpm --filter @dotacoach/api probe:damage-enum"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
