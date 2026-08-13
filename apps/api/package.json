@@ -21,6 +21,7 @@
     "replay:reach": "tsx src/scripts/replayReach.ts",
     "damage:summary": "tsx src/scripts/damageSummary.ts",
     "probe:death-state": "tsx src/scripts/deathStateProbe.ts",
+    "probe:disable-crowd": "tsx src/scripts/disableCrowdProbe.ts",
     "probe:rank-agreement": "tsx src/scripts/rankAgreementProbe.ts",
     "replay:compare": "tsx src/scripts/replaySourceComparison.ts",
     "replay:branches": "tsx src/scripts/replayBranchValidation.ts",
