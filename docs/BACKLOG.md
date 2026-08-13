@@ -1631,9 +1631,14 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       once — `list_comments` returns zero — so the probe's stated close
       condition is STILL open, and the pipeline should be described as a
       working read path with an unproven write path, nothing more.
+      **Re-checked 2026-08-13 during SPEC-0060: `list_comments` still returns
+      zero.** Two full sessions of porting have now run off the READ path alone,
+      which is the useful finding — the read half is proven in production use,
+      and the write half has never once fired.
 
-- [ ] **[design track] SPEC-0060 — the navigation becomes surfaces, and the
-      shell moves to `packages/ui`.** Approved in-session 2026-08-13. Top-level
+- [x] **[design track] SPEC-0060 — the navigation becomes surfaces, and the
+      shell moves to `packages/ui`.** SHIPPED 2026-08-13 (`3b2cd05`, see Done).
+      Approved in-session 2026-08-13. Top-level
       nav is ONLY app surfaces («Вхід і матчі», «Прогрес і фокус», «Підписка»);
       everything about one match is VIEWS on one match page; «звіт без рангу»
       and «тонкий звіт» are STATES, not pages. `#/focus` folds into progress,
@@ -1649,7 +1654,9 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       so a plausible invented price would be an invented number one step from
       the user.
 - [ ] **[design track] SPEC-0061 — the match page's other four views, and the
-      report's states at full size** (draft, written 2026-08-13). What the draft
+      report's states at full size**
+      (`docs/specs/0061-match-views-and-report-states.md`, draft `5a19c58`,
+      four open questions for the founder). What the draft
       must say honestly, because it was measured: **the timeline has no data
       source of its own** — `FROZEN_TIMELINE` is a dev mockup, and the only real
       temporal data is `CoachInsight.timestamps` plus freeze-frame seconds;
@@ -1661,7 +1668,9 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       size ramp stops at 11px while the drawn tables use 12/13/14/16px, which is
       a decision the spec has to make rather than leave as arbitrary values.
 - [ ] **[design track] SPEC-0062 — the rest of the design system into
-      `packages/ui`** (draft, written 2026-08-13). Founder decision: port all of
+      `packages/ui`**
+      (`docs/specs/0062-design-system-into-packages-ui.md`, draft `5a19c58`).
+      Founder decision: port all of
       it. Order: first the six the ported screens actually use (`StatCell`,
       `Callout`, `Input`, `ProgressBar`, `Badge`, `ThemeToggle`) — real usage is
       what verifies them — then the remainder, each carrying a TSDoc note that
@@ -1678,8 +1687,10 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       gets corrected, never the reverse. Lucide icons are not ported as they
       are — `assets/icon.js` pulls from unpkg, and this app has zero external
       runtime calls.
-- [ ] **[design track] SPEC-0063 — the light theme gets a switch** (draft,
-      written 2026-08-13). The tokens are already ported and nothing turns them
+- [ ] **[design track] SPEC-0063 — the light theme gets a switch**
+      (`docs/specs/0063-light-theme.md`, draft `5a19c58`, two open questions —
+      the default, and how strict the parity test is).
+      The tokens are already ported and nothing turns them
       on. Needs `ThemeToggle` and a parity table. The trap is already measured
       and lives in `packages/ui/CLAUDE.md`: Tailwind inlines a `--shadow-*`
       value into the utility it generates, so depth stays as plain custom
@@ -1804,6 +1815,41 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-13] The navigation becomes surfaces, and the shell moves to
+      `packages/ui`** — SPEC-0060, `d2b4af6` (spec) → `3b2cd05` (the swap), via
+      `fe92404` (`AppShell`), `09ae766` (the dictionary) and `996d44a` (the
+      extraction). Top-level navigation is the three surfaces and nothing else;
+      a match is an address with a view row; the container is 1080 and the four
+      `max-w-2xl` mains are gone. Four founder decisions in session: 0060 alone
+      this session with 0061/0062/0063 as drafts; `#/focus` folds into
+      «Прогрес і фокус» while `#/learn` stays a rail link; the wordmark stays on
+      the existing 11px/.16em tokens; «Підписка» shows capture coverage and no
+      invented plan.
+      **Two facts the work measured, and both close questions rather than open
+      them.** The 12px/.18em wordmark that the brief treated as a live conflict
+      exists only in `sketch-Overview.dc.html` and `sketch-Match-Room.dc.html`
+      — pre-token files still naming Archivo and Instrument Serif, the two
+      Cyrillic-less faces retired the day before. Every current screen, the
+      founder's own `Shell.dc.html` included, already draws it through the
+      token, so there was never anything to reconcile. And the design system's
+      readme now grades **22** components as proposals, not 18 (`Textarea`,
+      `Breadcrumbs`, `Pagination`, `Link` were added; `Pagination` has no file),
+      while the four drawn screens use only **11** distinct components — which
+      is what turned SPEC-0062's «port all 26» into an ordered plan with six
+      screen-verified components first.
+      **The verification note that expired with this work:** `max-w-[1080px]`,
+      `pt-11` and `dc-grain` were preview-only purely because `index.css`
+      carries `@source not "./design"`. They are ordinary production classes
+      now, and the build was checked the other way round — the escaped
+      `.max-w-\[1080px\]` IS in `dist`, which is what proves the `packages/ui`
+      emission path still works end to end. `dc-hairline-grid` and every preview
+      fixture stay out, and `DesignPreview` is still absent from the bundle.
+      **Two guards added because moving code is how decisions get lost:** the
+      freeze-frames-above-damage order is asserted by document position and
+      mutation-checked (flipping the JSX turns it red), and `App.test.tsx`
+      finally resets `window.location.hash` between tests — it never did, and
+      picking a match now navigates, so the first such test would have poisoned
+      every one after it.
 - [x] **[2026-08-13] «Terminal Editorial» is in the code — a token layer,
       and two of its three typefaces could not spell Ukrainian** — SPEC-0059,
       `066e6f8`. The design track's stated trigger («ця мова фінальна») was
