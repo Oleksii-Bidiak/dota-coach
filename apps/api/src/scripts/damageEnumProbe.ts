@@ -310,6 +310,16 @@ interface WindowAudit {
   residuals: number[];
   /** Adds with no `bearerHeroId`: a non-hero bearer, which BKB cannot be. */
   withoutBearer: number;
+  /**
+   * `stack` entries, which re-up a modifier without an add/remove pair and are
+   * consumed by nothing here.
+   *
+   * Counted rather than dropped in silence, on the same rule as every other
+   * field in this audit: the sibling `buildDisableIntervals` counts them, and
+   * the convention should have travelled with the copied shape even though the
+   * code deliberately did not.
+   */
+  stackEntries: number;
 }
 
 /** `add` before `remove` at an equal timestamp, so an instant expiry pairs with its own `add`. */
@@ -348,7 +358,10 @@ function buildBkbWindows(
     );
 
   for (const event of ordered) {
-    if (event.event === "stack") continue;
+    if (event.event === "stack") {
+      audit.stackEntries += 1;
+      continue;
+    }
     if (event.bearerHeroId === undefined) {
       if (event.event === "add") audit.withoutBearer += 1;
       continue;
@@ -506,6 +519,7 @@ try {
     missingElapsed: 0,
     residuals: [],
     withoutBearer: 0,
+    stackEntries: 0,
   };
   let matchesWithModifiers = 0;
   let matchesWithBkb = 0;
@@ -595,6 +609,10 @@ try {
 
   if (damage.length === 0) {
     console.log("No damage entries in the population — nothing to measure.\n");
+    // Closed HERE rather than left to the `finally` below: `process.exit`
+    // inside a `try` skips it, so this path would leak the connection the rest
+    // of the file is careful to close.
+    await db.$client.end();
     process.exit(0);
   }
 
@@ -639,7 +657,31 @@ try {
     (event) => event.targetIsBuilding === true,
   );
 
-  const referees = new Map<EnumField, { one?: Agreement; two?: Agreement }>();
+  const referees = new Map<
+    EnumField,
+    {
+      one?: Agreement;
+      two?: Agreement;
+      /**
+       * Referee 2's reading REGARDLESS of the bar, so §7 can tell «had no
+       * population» apart from «had one and missed» — two answers a single
+       * `undefined` would merge.
+       */
+      twoObserved?: Agreement;
+    }
+  >();
+
+  /**
+   * Values referee 3 bound in the VANISH form, per enum.
+   *
+   * It exists because §7 used to assert «no vanish form bound it» without the
+   * code ever having checked: the vanish test lived inside the §4 loop and was
+   * discarded there. It happened to be true — nothing vanished — but a future
+   * run against a true-immunity item would have printed `YES` in §4 and the
+   * denial in §7, and §7 is the section that gets pasted into a doc alone.
+   * Found by `code-reviewer`, 2026-08-13.
+   */
+  const boundByVanish = new Map<EnumField, Set<number>>();
 
   for (const field of ["damageType", "damageCategory"] as const) {
     console.log(`## §2 Referee 1 — plain attacks (\`${field}\`)\n`);
@@ -740,7 +782,11 @@ try {
     }
     console.log("");
 
-    referees.set(field, { one: one.verdict, two: two.verdict });
+    referees.set(field, {
+      one: one.verdict,
+      two: two.verdict,
+      twoObserved: looseTwo,
+    });
   }
 
   // ----------------------------------------------------------- §4 referee 3
@@ -815,6 +861,9 @@ try {
     console.log(
       `| adds with no \`bearerHeroId\` | ${num(audit.withoutBearer)} |`,
     );
+    console.log(
+      `| \`stack\` entries, consumed by nothing | ${num(audit.stackEntries)} |`,
+    );
     console.log(`| worst pairing residual (s) | ${residualMax.toFixed(3)} |`);
     console.log(
       `\n${num(bkbWindows.length)} windows, ${seconds.toFixed(1)} s of BKB uptime ` +
@@ -858,6 +907,15 @@ try {
       const meanIn = mean(inside);
       const meanOut = mean(outside);
       const vanishes = suppression !== undefined && suppression >= NAME_BAR;
+      // Recorded, not just rendered — §7 has to be able to check this rather
+      // than assert it. `damageCategory` is excluded on purpose: referee 3 is
+      // printed as CONTEXT for it, since the BKB desc yields no prediction for
+      // a category enum, so a suppression there may not bind anything.
+      if (vanishes && field === "damageType") {
+        const bound = boundByVanish.get(field) ?? new Set<number>();
+        bound.add(value);
+        boundByVanish.set(field, bound);
+      }
       console.log(
         `| ${value} | ${num(inside.length)} | ${pct(inside.length, insideTotal)} | ` +
           `${num(outside.length)} | ${pct(outside.length, outsideTotal)} | ` +
@@ -886,13 +944,16 @@ try {
   );
   for (const field of ["damageType", "damageCategory"] as const) {
     const named = referees.get(field)?.one?.value;
+    const bound = boundByVanish.get(field) ?? new Set<number>();
     console.log(`### \`${field}\`\n`);
     console.log(
       "| value | events | with `inflictor` | top inflictors | to heroes |",
     );
     console.log("| ---: | ---: | ---: | --- | ---: |");
+    // «The remainder» is what NO referee reached — so a value referee 3 bound
+    // leaves this table too, not only the one referee 1 named.
     const remainder = [...group(damage, field)].filter(
-      ([value]) => value !== named,
+      ([value]) => value !== named && !bound.has(value),
     );
     for (const [value, rows] of remainder.slice(0, TABLE_ROWS)) {
       const count = rows.length;
@@ -928,17 +989,26 @@ try {
   console.log("| --- | ---: | ---: | --- |");
   for (const field of ["damageType", "damageCategory"] as const) {
     const named = referees.get(field);
+    const bound = boundByVanish.get(field) ?? new Set<number>();
     const values = [...tally(damage, field)];
     for (const [value, count] of values.slice(0, TABLE_ROWS)) {
-      const isNamed = named?.one?.value === value;
-      const verdict = isNamed
-        ? `**named by referee 1** at ${pct(named.one?.events ?? 0, named.one?.population ?? 0)}` +
-          (named.two === undefined
-            ? " (referee 2 had no population)"
+      // Referee 2's clause distinguishes «had no population» from «had one and
+      // missed the bar» — one `undefined` used to say both.
+      const secondOpinion =
+        named?.twoObserved === undefined
+          ? " (referee 2 had no population)"
+          : named.two === undefined
+            ? `, referee 2 saw ${named.twoObserved.value} at ` +
+              `${pct(named.twoObserved.events, named.twoObserved.population)} — below the bar`
             : named.two.value === value
               ? `, referee 2 agrees at ${pct(named.two.events, named.two.population)}`
-              : `, **referee 2 DISAGREES** (value ${named.two.value})`)
-        : "**opaque** — no hard referee reached it and no vanish form bound it";
+              : `, **referee 2 DISAGREES** (value ${named.two.value})`;
+      const verdict =
+        named?.one?.value === value
+          ? `**named by referee 1** at ${pct(named.one.events, named.one.population)}${secondOpinion}`
+          : bound.has(value)
+            ? "**named by referee 3** — its events vanish inside a BKB window"
+            : "**opaque** — no hard referee reached it and no vanish form bound it";
       console.log(`| \`${field}\` | ${value} | ${num(count)} | ${verdict} |`);
     }
     const tail = values.slice(TABLE_ROWS);
@@ -946,7 +1016,7 @@ try {
       console.log(
         `| \`${field}\` | ${num(tail.length)} further values | ` +
           `${num(tail.reduce((sum, [, count]) => sum + count, 0))} | ` +
-          "**opaque**, and none of them was ever a candidate |",
+          `**opaque** — not individually inspected below the top ${TABLE_ROWS} |`,
       );
     }
   }
