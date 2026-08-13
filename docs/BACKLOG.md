@@ -345,6 +345,17 @@ Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
 
+**QUEUED 2026-08-13 — `FreezeFrameMap` / `QuizQuestionCard` in the Design
+project, and it needs a decision rather than an edit.** SPEC-0062 says the code
+wins and the design gets corrected. It does — but the two are not a detail
+apart: ours takes `{label, dots, regions}`, the design system's takes
+`{points, activeId, onSelect, size}`, **and `Match.dc.html` — the canonical
+screen this whole wave was built from — imports the design-system one with
+those exact props.** Rewriting the component to match the code would break that
+screen. Two options: (a) rewrite the component AND the screen's usage, or
+(b) leave the component and annotate it as diverging, with the code named as
+the source of truth. Not done unilaterally: it is the founder's canvas.
+
 **QUEUED 2026-08-13 — the design wave (SPEC-0061 + 0062 + 0063), one block, five
 questions** (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the
 defect review found in my own code — the killer paired to a moment by a shared
@@ -1814,9 +1825,11 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       asked to systematize the damage view's taxonomy — own / from owned
       units / unattributed (and, once the lobby answers, reflected) — as
       named categories on the screen, not knowledge in heads.
-- [ ] **[design track] SPEC-0062 — the rest of the design system into
-      `packages/ui`** — **§(d) and §(a) LANDED 2026-08-13** (`db60b7e` the rule,
-      `3ed4a93` the six); **§(b), the remaining eighteen, is what is left.**
+- [x] ~~**[design track] SPEC-0062**~~ — **DONE 2026-08-13**: `db60b7e` (the
+      rule), `3ed4a93` (the six), `<hash>` (the eighteen); the entry is in Done.
+      ONE acceptance line is deliberately unmet and sits in the Founder queue
+      above — the Design-project correction, which needs a decision rather than
+      an edit.
       (`docs/specs/0062-design-system-into-packages-ui.md`, **APPROVED
       2026-08-13**). Founder decision: port all of
       it. Order: first the six the ported screens actually use (`StatCell`,
@@ -1992,6 +2005,34 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-13] The rest of the design system moves into `packages/ui`** —
+      SPEC-0062, `db60b7e` (the rule of three) → `3ed4a93` (the six the screens
+      use) → `<hash>` (the remaining eighteen). Twenty-four components, seven
+      to thirty-one in the package.
+      **The rule had to change first, in writing, in both homes** — the founder's
+      «все пригодиться» collides head-on with «a component earns its place on
+      the third duplication», and porting twenty unused components is the exact
+      thing that rule forbids. The amendment is narrow and names its source:
+      the rule guards against INVENTING an API from one use, and a
+      transcription invents nothing.
+      **The mark is a test, not a promise** (`unusedComponents.test.ts`): it
+      fails if an unused component lacks the «no screen uses this yet» line, if
+      an in-use one still carries it, or if a file is on neither list. Only
+      `ThemeToggle` of the six group-(a) components had a consumer on landing.
+      **What the port had to CHANGE rather than copy, each for a rule already in
+      `packages/ui/CLAUDE.md`:** `ThemeToggle` lost its `localStorage` and
+      `documentElement` access to the app; `ProgressBar` gained `role` and its
+      aria values; `Input`'s hint left the label wrapper (inside it, it becomes
+      part of the accessible NAME — measured); `Tag` stopped nesting a button
+      inside a button; `Tooltip` opens on FOCUS, not hover alone; `DataTable`
+      became a real `<table>`, because a grid of divs tells a screen reader
+      nothing about which column a figure is in; `NavItem`'s active marker is a
+      border, since an arbitrary shadow utility is the trap SPEC-0063 gates —
+      and writing that class in a COMMENT was enough to make the gate fire.
+      **Two corrections to circulating figures:** `Pagination` has a file now,
+      so its non-goal's own condition («until the design system actually
+      contains it») was met and it is in; and one acceptance line is unmet on
+      purpose — see the Founder queue.
 - [x] **[2026-08-13] The match page's other three views, and the report's
       states at full size** — SPEC-0061, `7d04058`.
       «Хронологія» · «Розгортка» · «Стоп-кадри» join the view row; «Кімната»

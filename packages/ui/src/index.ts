@@ -4,18 +4,36 @@ export {
   type ShellChip,
   type ShellNavItem,
 } from "./AppShell";
+export { Avatar, type AvatarProps, type AvatarSize } from "./Avatar";
 export { Badge, type BadgeProps, type BadgeTone } from "./Badge";
+export { Breadcrumbs, type BreadcrumbsProps, type Crumb } from "./Breadcrumbs";
 export { Button, type ButtonProps } from "./Button";
 export { Callout, type CalloutProps, type CalloutTone } from "./Callout";
 export { Card, type CardProps } from "./Card";
+export { Checkbox, type CheckboxProps } from "./Checkbox";
 export { Chip, type ChipProps, type ChipTone } from "./Chip";
+export { DataTable, type DataColumn, type DataTableProps } from "./DataTable";
+export { Dialog, type DialogProps } from "./Dialog";
 export {
   FreezeFrameMap,
   toSvgPoint,
   type FrameDot,
   type FreezeFrameMapProps,
 } from "./FreezeFrameMap";
+export {
+  IconButton,
+  type IconButtonProps,
+  type IconButtonSize,
+} from "./IconButton";
 export { Input, type InputProps, type InputTone } from "./Input";
+export { Link, type LinkProps } from "./Link";
+export { NavItem, type NavItemProps } from "./NavItem";
+export {
+  Pagination,
+  pageWindow,
+  type PaginationLabels,
+  type PaginationProps,
+} from "./Pagination";
 export {
   ProgressBar,
   type ProgressBarProps,
@@ -27,8 +45,15 @@ export {
   type QuizQuestionCardProps,
   type QuizQuestionLabels,
 } from "./QuizQuestionCard";
+export { Quote, type QuoteProps } from "./Quote";
+export { Radio, type RadioProps } from "./Radio";
 export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
+export { Select, type SelectOption, type SelectProps } from "./Select";
 export { StatCell, type StatCellProps, type StatCellTone } from "./StatCell";
+export { Switch, type SwitchProps } from "./Switch";
+export { Tabs, type TabItem, type TabsProps } from "./Tabs";
+export { Tag, type TagProps } from "./Tag";
+export { Textarea, type TextareaProps, type TextareaTone } from "./Textarea";
 // `tones.ts` is deliberately NOT exported: a caller that can import the class
 // maps is a caller that can pick its own colour, which is the thing
 // `.claude/rules/frontend.md` bans. Components take a tone; only they know what
@@ -39,3 +64,5 @@ export {
   type ThemeToggleLabels,
   type ThemeToggleProps,
 } from "./ThemeToggle";
+export { Toast, type ToastProps } from "./Toast";
+export { Tooltip, type TooltipProps, type TooltipSide } from "./Tooltip";

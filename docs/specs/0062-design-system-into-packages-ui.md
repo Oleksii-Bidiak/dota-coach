@@ -1,11 +1,11 @@
 # Spec: the rest of the design system moves into `packages/ui`
 
-- **Status:** in progress — 2026-08-13. §(d) and §(a) have landed: the rule is
-  amended in both homes, and the six screen-used components are ported with
-  tests. §(b) — the remaining eighteen — is outstanding, so the acceptance
-  criteria stay unticked rather than being ticked for the half that is done.
-  Approved 2026-08-13 (founder, in-chat: port all of it, and the narrow
-  rule-of-three exemption below is accepted as drafted).
+- **Status:** implemented — 2026-08-13, with ONE criterion deliberately not met
+  and queued instead (the design-project correction, see the last acceptance
+  line and its note). All twenty-four components are ported with
+  accessible-query tests, and the rule is amended in both homes. Approved
+  2026-08-13 (founder, in-chat: port all of it, and the narrow rule-of-three
+  exemption below is accepted as drafted).
 - **Owner:** founder
 - **Related:** SPEC-0059 (the token layer these sit on), SPEC-0060 (the shell,
   the first component ported this way), SPEC-0063 (the light theme, which needs
@@ -134,21 +134,42 @@ accepted, not hidden.
 
 ## Acceptance criteria (testable)
 
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green.
-- [ ] Every ported component has a test file asserting through accessible
-      queries only.
-- [ ] `apps/web/src/designTokens.test.ts` stays green — no literal Tailwind
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green.
+- [x] Every ported component has a test file asserting through accessible
+      queries only. Group (b) shares one file,
+      `packages/ui/src/groupB.test.tsx`: what is worth pinning on a
+      transcription is the property each one had to CHANGE to live here, and
+      eighteen files of two assertions would bury that.
+- [x] `apps/web/src/designTokens.test.ts` stays green — no literal Tailwind
       palette class in any ported component.
-- [ ] No ported component imports anything from a network origin, and no new
-      runtime dependency is added.
-- [ ] Every component in group (b) carries the TSDoc "no screen uses this yet"
+- [x] No ported component imports anything from a network origin, and no new
+      runtime dependency is added. The icons stayed out, so `IconButton` and
+      `NavItem` take a glyph as a node from the caller.
+- [x] Every component in group (b) carries the TSDoc "no screen uses this yet"
       line; a test or a lint rule that greps for it would be better than a
       review promise, and this spec should say which.
-- [ ] `packages/ui/CLAUDE.md` and `docs/WORKFLOW.md` §4 carry the amended rule,
+      _[implemented as: a TEST — `packages/ui/src/unusedComponents.test.ts`. A
+      review promise is a thing that holds until the first busy week. It gates
+      both directions: a component on the unused list must carry the line, one
+      on the in-use list must NOT, so the mark cannot outlive its truth either;
+      and a third assertion fails if any file in `src` is on neither list — a
+      component nobody decided about.]_
+- [x] `packages/ui/CLAUDE.md` and `docs/WORKFLOW.md` §4 carry the amended rule,
       and they agree with each other.
-- [ ] `FreezeFrameMap` and `QuizQuestionCard` are NOT overwritten from the
-      design system. Their divergence is corrected in the design project instead,
-      and this spec records that it was.
+- [x] `FreezeFrameMap` and `QuizQuestionCard` are NOT overwritten from the
+      design system.
+- [ ] Their divergence is corrected in the design project instead, and this spec
+      records that it was.
+      _[NOT done, and queued for the founder rather than done quietly —
+      measured, not assumed. The two do not merely differ in detail: they have
+      different APIs. Ours takes `{label, dots, regions}`; the design system's
+      takes `{points, activeId, onSelect, size}` — **and `Match.dc.html`, the
+      founder's current canonical screen, imports the design-system one with
+      those exact props.** Rewriting it to match the code would break the
+      screen this whole wave was built from. «The code wins» is still right
+      about which is the source of truth, but the correction is then a choice
+      between rewriting his screen and annotating the component, and that is
+      his call rather than a side effect of a port. Founder queue.]_
 
 ## Fair-play check
 

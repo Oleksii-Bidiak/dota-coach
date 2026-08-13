@@ -1,0 +1,90 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+/**
+ * The rule of three was amended for this package (SPEC-0062 §d): components
+ * TRANSCRIBED from the approved design system are exempt, and are marked
+ * unused until a screen uses them. The mark is not decoration — it is what
+ * tells the next reader that a component's API is a proposal no usage has ever
+ * pushed back on.
+ *
+ * The spec's own acceptance criterion asked the implementation to say whether
+ * that mark is guarded by a test or by a review promise. **A test**, and this
+ * is it: a review promise is a thing that holds until the first busy week.
+ *
+ * Removing a name from this list is the deliberate act of saying «a screen uses
+ * it now», and the test then requires the line to be GONE — so the mark cannot
+ * quietly outlive its truth either.
+ */
+const MARK = "no screen uses this yet";
+
+/** Case-insensitive: the mark is written bold mid-sentence in some files. */
+function carriesMark(source: string): boolean {
+  return source.toLowerCase().includes(MARK);
+}
+
+const UNUSED = [
+  "Avatar",
+  "Badge",
+  "Breadcrumbs",
+  "Callout",
+  "Checkbox",
+  "DataTable",
+  "Dialog",
+  "IconButton",
+  "Input",
+  "Link",
+  "NavItem",
+  "Pagination",
+  "ProgressBar",
+  "Quote",
+  "Radio",
+  "Select",
+  "StatCell",
+  "Switch",
+  "Tabs",
+  "Tag",
+  "Textarea",
+  "Toast",
+  "Tooltip",
+];
+
+/** In use by a real screen — the mark would be a lie on these. */
+const IN_USE = [
+  "AppShell",
+  "Button",
+  "Card",
+  "Chip",
+  "FreezeFrameMap",
+  "QuizQuestionCard",
+  "SectionHeading",
+  "ThemeToggle",
+];
+
+const SRC = resolve(process.cwd(), "src");
+
+function read(component: string): string {
+  return readFileSync(join(SRC, `${component}.tsx`), "utf8");
+}
+
+describe("the transcribed components", () => {
+  it("say so, every one of them", () => {
+    const missing = UNUSED.filter((component) => !carriesMark(read(component)));
+    expect(missing).toEqual([]);
+  });
+
+  it("drop the mark once a screen takes them", () => {
+    const stale = IN_USE.filter((component) => carriesMark(read(component)));
+    expect(stale).toEqual([]);
+  });
+
+  it("covers every component in the package", () => {
+    // A component that is in neither list is a component nobody decided about.
+    const shipped = readdirSync(SRC)
+      .filter((name) => name.endsWith(".tsx") && !name.endsWith(".test.tsx"))
+      .map((name) => name.replace(/\.tsx$/, ""));
+    expect([...shipped].sort()).toEqual([...UNUSED, ...IN_USE].sort());
+  });
+});
