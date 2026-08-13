@@ -4,7 +4,9 @@ export {
   type ShellChip,
   type ShellNavItem,
 } from "./AppShell";
+export { Badge, type BadgeProps, type BadgeTone } from "./Badge";
 export { Button, type ButtonProps } from "./Button";
+export { Callout, type CalloutProps, type CalloutTone } from "./Callout";
 export { Card, type CardProps } from "./Card";
 export { Chip, type ChipProps, type ChipTone } from "./Chip";
 export {
@@ -13,6 +15,12 @@ export {
   type FrameDot,
   type FreezeFrameMapProps,
 } from "./FreezeFrameMap";
+export { Input, type InputProps, type InputTone } from "./Input";
+export {
+  ProgressBar,
+  type ProgressBarProps,
+  type ProgressBarTone,
+} from "./ProgressBar";
 export {
   QuizQuestionCard,
   type QuizChoice,
@@ -20,3 +28,10 @@ export {
   type QuizQuestionLabels,
 } from "./QuizQuestionCard";
 export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
+export { StatCell, type StatCellProps, type StatCellTone } from "./StatCell";
+export {
+  ThemeToggle,
+  type ThemeName,
+  type ThemeToggleLabels,
+  type ThemeToggleProps,
+} from "./ThemeToggle";
