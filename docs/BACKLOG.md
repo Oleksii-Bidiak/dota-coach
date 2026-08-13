@@ -345,6 +345,14 @@ Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
 
+**QUEUED 2026-08-13 — the design wave (SPEC-0061 + 0062 + 0063), one block, five
+questions** (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the
+defect review found in my own code — the killer paired to a moment by a shared
+SECOND — which is the question type that has produced every real defect so far.
+Alongside it, **the light theme's manual walk** (its own queue line above): the
+switch is shipped and nobody has looked at a single screen in light yet, and
+jsdom cannot rasterise, so there is no test that can stand in for the walk.
+
 **THE THIRD COMBINED WALKTHROUGH RAN 2026-08-13 — six blocks
 (SPEC-0053…0058), 25 of 25 asked, «не спитано» порожнє** (protocols in
 `docs/QUIZZES.md`, sitting note at its top). Two blocks (0053/0054) had
@@ -1773,10 +1781,13 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       subscriptions table is empty and no plan name or price exists in the code,
       so a plausible invented price would be an invented number one step from
       the user.
-- [ ] **[design track] SPEC-0061 — the match page's other THREE views, and the
-      report's states at full size**
+- [x] ~~**[design track] SPEC-0061**~~ — **DONE 2026-08-13, `7d04058`**; the
+      entry moved to Done. What stays live out of it: the founder's
+      systematization request at the foot of this block (the damage view's
+      taxonomy as named categories), which the views did not answer.
       (`docs/specs/0061-match-views-and-report-states.md`, **APPROVED
-      2026-08-13** — all four open questions closed in session).
+      2026-08-13** — all four open questions closed in session, plus two the
+      implementation opened).
       **The four decisions:** a report is thin at **fewer than four insights**,
       the same `MIN_INSIGHTS` the engine already uses, so screen and engine
       agree by construction; the mono ramp gains **two** steps (12px, 13px) in
@@ -1981,6 +1992,31 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-13] The match page's other three views, and the report's
+      states at full size** — SPEC-0061, `7d04058`.
+      «Хронологія» · «Розгортка» · «Стоп-кадри» join the view row; «Кімната»
+      does not, and a test NAMES the four ids so it cannot arrive before its
+      spec. The frames and the damage table MOVED out of «Звіт» (founder, in
+      session) instead of being drawn twice. The stat strip the mockup draws is
+      NOT built (founder, in session): `Report` carries none of those numbers
+      and `measuredFacts` is barred — four placeholder cells on a SUCCESSFUL
+      report would read as breakage.
+      **`MIN_INSIGHTS` is now exported from `analyze.ts`** rather than copied
+      into the view: the spec's argument was that screen and engine must agree
+      by construction, and a copied `4` cannot. The two COUNTS still differ —
+      the engine counts substantive insights and then pushes the coverage note,
+      so a three-finding report lands at four — which is written into the spec
+      with its boundary case rather than left to be rediscovered.
+      **What review caught is the defect the spec exists to prevent, in a form
+      the spec had not imagined.** The timeline paired a killer to a moment
+      whenever a freeze-frame stood at the same SECOND, and seconds are shared
+      between findings: `mid.farm-flatline` marks the start of a window a death
+      plausibly caused, so a frame there would have printed «джерело урону»
+      beside «Фарм зупинився». The spec warned about two lists inside ONE
+      insight; the same defect was available BETWEEN two. Fixed with
+      `DEATH_INSIGHT_IDS` in core, beside the detectors that fill those
+      timestamps, and pinned by a test with a colliding second — the only way
+      it shows up.
 - [x] **[2026-08-13] The light theme gets a switch** — SPEC-0063, `247e220`,
       on `db60b7e` (the rule of three), `91e0d10` (two ramp steps) and `3ed4a93`
       (the six components).
