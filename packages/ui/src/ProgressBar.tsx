@@ -30,6 +30,8 @@ const FILLS: Record<ProgressBarTone, string> = {
 /**
  * A measured quantity as a filled track.
  *
+ * **No screen uses this yet** (SPEC-0062 §b).
+ *
  * The role and the three `aria-value*` attributes are the component's job, not
  * the caller's (`packages/ui/CLAUDE.md`: accessible by construction). The
  * numbers are clamped here as well, because a progress bar whose fill runs past
@@ -43,9 +45,14 @@ export function ProgressBar({
   valueLabel,
   className = "",
 }: ProgressBarProps) {
-  const safeMax = max > 0 ? max : 1;
-  const clamped = Math.max(0, Math.min(safeMax, value));
-  const percent = (clamped / safeMax) * 100;
+  // `max` is REPORTED as the caller passed it and only DIVIDED BY as a guarded
+  // value. A "0 of 0" bar is a real state — no frames captured, nothing to
+  // read — and announcing `aria-valuemax="1"` there would tell a screen reader
+  // a maximum the caller never had.
+  const reportedMax = Math.max(0, max);
+  const divisor = reportedMax > 0 ? reportedMax : 1;
+  const clamped = Math.max(0, Math.min(reportedMax, value));
+  const percent = (clamped / divisor) * 100;
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       <div className="flex justify-between gap-3">
@@ -63,7 +70,7 @@ export function ProgressBar({
         aria-label={label}
         aria-valuenow={clamped}
         aria-valuemin={0}
-        aria-valuemax={safeMax}
+        aria-valuemax={reportedMax}
         className="flex h-1.5 border border-hairline bg-raised"
       >
         <div

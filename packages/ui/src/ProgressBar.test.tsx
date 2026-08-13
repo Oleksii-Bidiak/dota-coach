@@ -28,10 +28,13 @@ describe("ProgressBar", () => {
     ).toHaveAttribute("aria-valuenow", "100");
   });
 
-  it("survives a zero maximum instead of dividing by it", () => {
+  it("survives a zero maximum WITHOUT inventing one", () => {
+    // "0 of 0" is a real state — no frames captured, nothing to read. The guard
+    // against dividing by zero must not leak into what is announced: reporting
+    // aria-valuemax="1" here would state a maximum the caller never had.
     render(<ProgressBar label="Порожньо" value={0} max={0} />);
-    expect(
-      screen.getByRole("progressbar", { name: "Порожньо" }),
-    ).toHaveAttribute("aria-valuenow", "0");
+    const bar = screen.getByRole("progressbar", { name: "Порожньо" });
+    expect(bar).toHaveAttribute("aria-valuenow", "0");
+    expect(bar).toHaveAttribute("aria-valuemax", "0");
   });
 });

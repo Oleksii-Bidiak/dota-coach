@@ -1,7 +1,11 @@
 # Spec: the rest of the design system moves into `packages/ui`
 
-- **Status:** approved — 2026-08-13 (founder, in-chat: port all of it, and the
-  narrow rule-of-three exemption below is accepted as drafted)
+- **Status:** in progress — 2026-08-13. §(d) and §(a) have landed: the rule is
+  amended in both homes, and the six screen-used components are ported with
+  tests. §(b) — the remaining eighteen — is outstanding, so the acceptance
+  criteria stay unticked rather than being ticked for the half that is done.
+  Approved 2026-08-13 (founder, in-chat: port all of it, and the narrow
+  rule-of-three exemption below is accepted as drafted).
 - **Owner:** founder
 - **Related:** SPEC-0059 (the token layer these sit on), SPEC-0060 (the shell,
   the first component ported this way), SPEC-0063 (the light theme, which needs
@@ -67,6 +71,18 @@ These are verified by real use rather than by inspection, which is the whole
 reason they go first. `ThemeToggle` is the exception in kind — it has no consumer
 until SPEC-0063 — and it is in this group because SPEC-0060 left it a generic
 `actions` slot to land in, so it can be ported and dropped in the same week.
+
+_[implemented as: `ThemeToggle` turned out to be the only one of the six with a
+consumer on landing — SPEC-0063 wired it the same day — so the other five carry
+the group-(b) «no screen uses this yet» line until a screen takes them. That is
+the rule this spec just wrote, applied to itself: the line marks an API no usage
+has pushed back on, and five of these six are exactly that today. Three things
+the port changed rather than copied, each for a rule already in
+`packages/ui/CLAUDE.md`: `ThemeToggle` lost its `localStorage`/`documentElement`
+access to the app; `ProgressBar` gained `role="progressbar"` and its aria values,
+which the design system's version had none of; and `Input`'s hint moved out of
+the label wrapper, because inside it the hint becomes part of the field's
+accessible NAME — measured, not reasoned.]_
 
 ### (b) Then the remainder
 
@@ -150,3 +166,8 @@ explicitly excluded for exactly that reason.
 - Any screen. A component landing here does not put it on a page; that is
   SPEC-0061's job and the job of whatever follows it.
 - `Pagination`, until the design system actually contains it.
+  _[implemented as: it IS ported. The condition this non-goal names was met —
+  `components/navigation/Pagination.jsx` exists in the design system as of
+  2026-08-13, checked at implementation time rather than assumed from the spec
+  text. Group (b) is therefore eighteen components, and the port is
+  twenty-four in total: thirty in the system minus the six already here.]_

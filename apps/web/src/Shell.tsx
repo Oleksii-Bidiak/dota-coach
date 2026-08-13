@@ -2,6 +2,7 @@ import { AppShell, type ShellChip, type ShellNavItem } from "@dotacoach/ui";
 import type { ReactNode } from "react";
 
 import { LocaleToggle } from "./components/LocaleToggle";
+import { ThemeToggle } from "./components/ThemeToggle";
 import { useUiStrings } from "./i18n";
 import type { MatchViewId, SurfaceId } from "./routing";
 
@@ -59,6 +60,7 @@ export function Shell({
         {t.learnNav}
       </a>
       <LocaleToggle />
+      <ThemeToggle />
     </span>
   );
 

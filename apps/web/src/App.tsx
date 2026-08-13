@@ -11,6 +11,7 @@ import { Shell } from "./Shell";
 import { MatchesSurface } from "./surfaces/MatchesSurface";
 import { ProgressSurface } from "./surfaces/ProgressSurface";
 import { SubscriptionSurface } from "./surfaces/SubscriptionSurface";
+import { ThemeProvider } from "./theme";
 
 /**
  * The ternary is load-bearing and was measured, not assumed. A bare
@@ -85,9 +86,11 @@ function RoutedApp() {
 export function App() {
   return (
     <LocaleProvider>
-      <AccountProvider>
-        <RoutedApp />
-      </AccountProvider>
+      <ThemeProvider>
+        <AccountProvider>
+          <RoutedApp />
+        </AccountProvider>
+      </ThemeProvider>
     </LocaleProvider>
   );
 }

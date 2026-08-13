@@ -1,6 +1,9 @@
 import { useId } from "react";
 
-export type InputTone = "positive" | "negative" | "attention";
+import { TONE_BORDER, TONE_TEXT, type Tone } from "./tones";
+
+/** A field is never `neutral`: a valid field simply carries no tone. */
+export type InputTone = Exclude<Tone, "neutral">;
 
 export interface InputProps {
   /**
@@ -24,20 +27,11 @@ export interface InputProps {
   className?: string;
 }
 
-const BORDERS: Record<InputTone, string> = {
-  positive: "border-positive-line",
-  negative: "border-negative-line",
-  attention: "border-attention-line",
-};
-
-const HINT_INK: Record<InputTone, string> = {
-  positive: "text-positive",
-  negative: "text-negative",
-  attention: "text-attention",
-};
-
 /**
  * One text field, its name and its hint, as a single unit.
+ *
+ * **No screen uses this yet** (SPEC-0062 §b): `SteamIdForm` still owns the one
+ * field the app has, and moving it is not this spec's job.
  *
  * The label WRAPS the control rather than pointing at it by id: an id that has
  * to be unique is a thing every caller can forget, and forgetting it costs the
@@ -85,7 +79,7 @@ export function Input({
           aria-invalid={tone === "negative" ? true : undefined}
           aria-describedby={hint === undefined ? undefined : hintId}
           className={`h-9 border bg-panel px-3 text-copy-sm text-hi transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
-            tone === undefined ? "border-hairline-hi" : BORDERS[tone]
+            tone === undefined ? "border-hairline-hi" : TONE_BORDER[tone]
           } ${mono ? "font-mono tabular-nums" : "font-sans"}`}
         />
       </label>
@@ -93,7 +87,7 @@ export function Input({
         <span
           id={hintId}
           className={`text-copy-2xs ${
-            tone === undefined ? "text-dim" : HINT_INK[tone]
+            tone === undefined ? "text-dim" : TONE_TEXT[tone]
           }`}
         >
           {hint}

@@ -113,6 +113,13 @@ export interface UiStrings {
   regionCoachReport: string;
   listRecentMatches: string;
   localeSwitch: string;
+  /**
+   * The dark/light switch (SPEC-0063). `packages/ui` holds no dictionary, so
+   * the control's accessible name and both option names come from here.
+   */
+  themeSwitch: string;
+  themeDark: string;
+  themeLight: string;
   /** Why a Steam id was rejected — the form used to only dim its button. */
   steamIdInvalid: string;
   /** Nothing to show, said once and plainly. */
@@ -309,6 +316,9 @@ const en: UiStrings = {
   regionCoachReport: "Coach report",
   listRecentMatches: "Recent ranked matches",
   localeSwitch: "Language",
+  themeSwitch: "Theme",
+  themeDark: "dark",
+  themeLight: "light",
   steamIdInvalid:
     "That is not a Steam ID we recognise. Paste a Steam32 or Steam64 id, or a profile link.",
   emptyInsights: "Nothing in this match stood out enough to write down.",
@@ -489,6 +499,9 @@ const uk: UiStrings = {
   regionCoachReport: "Звіт коуча",
   listRecentMatches: "Останні рейтингові матчі",
   localeSwitch: "Мова",
+  themeSwitch: "Тема",
+  themeDark: "темна",
+  themeLight: "світла",
   steamIdInvalid:
     "Це не схоже на Steam ID. Встав Steam32 чи Steam64 id або посилання на профіль.",
   emptyInsights: "У цьому матчі не знайшлося нічого, що варто записати.",

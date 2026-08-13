@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
+import { TONE_TEXT, type Tone } from "./tones";
+
 /**
  * What the figure MEANS, never what colour it is. `undefined` is the default
  * and reads as "a number with no verdict attached" — which most figures are.
  */
-export type StatCellTone = "positive" | "negative" | "attention" | "neutral";
+export type StatCellTone = Tone;
 
 export interface StatCellProps {
   /** The mono label above the figure. Short — it is a name, not a sentence. */
@@ -18,15 +20,11 @@ export interface StatCellProps {
   className?: string;
 }
 
-const TONES: Record<StatCellTone, string> = {
-  positive: "text-positive",
-  negative: "text-negative",
-  attention: "text-attention",
-  neutral: "text-neutral",
-};
-
 /**
  * A mono label over one figure — the cell every stat strip is built from.
+ *
+ * **No screen uses this yet.** Its API is a proposal transcribed from the
+ * design system, which no usage has ever pushed back on (SPEC-0062 §b).
  *
  * `tabular-nums` is not decoration: a column of figures whose digits are
  * different widths cannot be scanned vertically, which is the only reason to
@@ -50,7 +48,7 @@ export function StatCell({
       </span>
       <span
         className={`font-mono text-num tabular-nums ${
-          tone === undefined ? "text-hi" : TONES[tone]
+          tone === undefined ? "text-hi" : TONE_TEXT[tone]
         }`}
       >
         {value}
