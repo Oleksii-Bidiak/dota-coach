@@ -139,8 +139,17 @@ The loop, in order:
    HTML tag names in the component API. Tones name a MEANING (`positive`,
    `attention`) — a mockup that picked `bg-amber-950` itself gets translated to
    a tone, not copied.
-4. **Rule of three still applies.** A screen earns a shared component on its
-   third real duplication, not on its first mockup.
+4. **Rule of three still applies — to INVENTED abstractions.** A screen earns a
+   shared component on its third real duplication, not on its first mockup.
+   **Components transcribed from the approved design system are exempt**
+   (SPEC-0062, founder ruling «в ході розробки все пригодиться»): the rule
+   guards against inventing a shape nobody has pressure-tested, and a
+   transcription invents nothing — it copies an API the design system has
+   already drawn. Such a component is marked **no screen uses this yet** in its
+   TSDoc until a screen uses it. The exemption is narrow, names its source, and
+   the cost is on record: ~20 components whose APIs will move when the first
+   real screen disagrees with them. The same amendment lives in
+   `packages/ui/CLAUDE.md` §Rules — they change together or not at all.
 5. **`ack_comments` only after the work exists**, not when it is understood.
 6. **Check a drawn typeface can spell the product's language before porting
    it** (added 2026-08-13, SPEC-0059). Two of the three families the design

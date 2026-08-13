@@ -16,8 +16,17 @@ package exists, so it constrains everything here.
   a `Card`.
 - **Accessible by construction.** Every interactive element is keyboard
   reachable and labelled; a caller should not have to remember to add a role.
-- **Rule of three still applies.** A component earns a place here on its third
-  real duplication, not on the first hunch that it might be shared.
+- **Rule of three still applies — to INVENTED abstractions.** A component earns
+  a place here on its third real duplication, not on the first hunch that it
+  might be shared. **Components transcribed from the approved design system are
+  exempt** (SPEC-0062): their API is not being guessed, it is being copied from
+  something that has already drawn it, so the guess the rule protects against
+  never happens. Such a component carries a TSDoc line saying **no screen uses
+  this yet** until one does — which is the honest label for an API no usage has
+  ever pushed back on. Everything else still earns its place on the third
+  duplication. The same amendment lives in `docs/WORKFLOW.md` §«Claude Design →
+  `packages/ui`» item 4; changing one and not the other is the drift
+  `docs-sync-reviewer` exists to catch.
 
 ## The token layer (SPEC-0059)
 
