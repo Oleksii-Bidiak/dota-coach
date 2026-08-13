@@ -1751,7 +1751,7 @@ is in the repo and one `grep` away.
 
 - [x] **[2026-08-13] «Terminal Editorial» is in the code — a token layer,
       and two of its three typefaces could not spell Ukrainian** — SPEC-0059,
-      this commit. The design track's stated trigger («ця мова фінальна») was
+      `066e6f8`. The design track's stated trigger («ця мова фінальна») was
       pulled by the founder in session; scope, type and delivery were his three
       decisions: tokens + `packages/ui` (not the screens), Playfair Display +
       Inter, self-hosted `woff2`.
