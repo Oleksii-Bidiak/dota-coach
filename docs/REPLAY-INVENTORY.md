@@ -322,9 +322,11 @@ worth more, because a plausible name on an unmaintained field is how
 - **`m_iStartingPosition` is 0 for most players** in that match and 2 for one.
   It is a candidate for role detection and it is **not evidence yet**: 0 may be
   "unassigned" rather than "position 0", and a role source that is silent on
-  most players fixes nothing. It needs the same treatment `position_est` is
-  queued for in Phase B — measured against our own role detection over the
-  corpus, not adopted because the name fits.
+  most players fixes nothing. It needs the same treatment `position_est`
+  already GOT in SPEC-0064 — measured against our own role detection over the
+  corpus, against bars written first, not adopted because the name fits. That
+  measurement killed `position_est` on reach, which is what leaves this field
+  as the remaining candidate.
 - **`m_iCampsStacked` reads 0 for every player** in that match. Plausibly true
   (Guardian–Crusader bracket), plausibly dead. One match cannot tell, and a
   detector built on it would not be able to tell either.
@@ -497,13 +499,18 @@ already acted on.
    usage (`ABILITY` entries with `ability_level`), stun duration (`m_fStuns` and
    per-event `stun_duration`, which the catalog records as absent upstream),
    smoke discipline (`m_iSmokesUsed`).
-3. **Role detection has a second source.** `report:candidates` skips 203 of
-   1,832 reports on `ROLE_UNRESOLVED`, and Phase B queued OpenDota's
-   `position_est` as the candidate fix. `m_iStartingPosition` is a SECOND
-   candidate, available on any match we can parse — and see the traps above: it
-   read 0 for most players on the one match measured, so it is a thing to test
-   against `position_est` over the corpus, not a thing to adopt because the
-   name fits.
+3. **Role detection has a second source — and the FIRST candidate has now been
+   measured and killed.** `report:candidates` skips 203 reports on
+   `ROLE_UNRESOLVED`. OpenDota's `position_est` was the queued candidate;
+   **SPEC-0064 ran it on 2026-08-13 and its bars killed it**: 97.1% agreement
+   where the source speaks, but reach of only 9.9%, because `has_parsed` is
+   false on 184 of the 203 — a vendor is silent about a match because nobody
+   parsed it, and both vendors are silent about the same matches.
+   `m_iStartingPosition` is therefore the **remaining** candidate, available on
+   any match we can parse — and see the traps above: it read 0 for most players
+   on the one match measured, so it is a thing to measure, not a thing to adopt
+   because the name fits. With 16 replays on disk it could only ever REFEREE
+   the 203, never resolve them (SPEC-0064 non-goal 4).
 4. **The de-scope of damage analytics was about DASHBOARDS, not about the
    stream.** Dota Plus ships accounting — who dealt how much. `DAMAGE` +
    `MODIFIER_ADD` together answer a different question: what state the player

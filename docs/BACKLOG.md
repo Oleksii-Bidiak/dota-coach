@@ -169,6 +169,11 @@ recommended and the decisions recorded inside each spec.** A session picks
 the top spec whose data is ready; SPEC-0067's extraction spends the wave's
 one extraction slot.
 
+**SPEC-0064 is CLOSED (2026-08-13) — killed by its own bars, see Done.** The
+203 `ROLE_UNRESOLVED` skips stay skipped: OpenDota's `position_est` is right
+where it speaks (97.1%) and reaches 9.9% of them, because both vendors are
+silent about the same unparsed matches. Three specs remain in this queue.
+
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
@@ -344,6 +349,13 @@ internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
 Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
+
+**QUEUED 2026-08-13 — SPEC-0064, one block, four questions**
+(`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on a claim in my own
+probe report — «там, де джерело говорить, воно праве, 97.1%» — which is true by
+the numbers and still weak evidence, for a reason the spec itself states. Q2 is
+the options form on BAR 2, where the honest answer costs us a bar we could have
+had by moving a threshold two rows.
 
 **QUEUED 2026-08-13 — `FreezeFrameMap` / `QuizQuestionCard` in the Design
 project, and it needs a decision rather than an edit.** SPEC-0062 says the code
@@ -2007,6 +2019,43 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-13] The role referee ran and its own bars killed it** —
+      SPEC-0064, `436cbd3` (the probe) → `0a212e9` (the report, the kill and
+      two review fixes). **The 203 stay skipped.**
+      `pnpm probe:role-source`, 263 OpenDota calls — exactly the pre-registered
+      ceiling, sequential at 2.5 s, all through the daily budget, 0 failures,
+      not truncated.
+      **BAR 1 PASS · BAR 2 FAIL · BAR 3 FAIL**, so no source is adopted, §B is
+      unimplemented, no table exists, `packages/core` is untouched — and
+      `pnpm report:candidates` was deliberately **not** re-run, because nothing
+      changed and there is no delta to quote.
+      **BAR 3 is the fatal one: 20 of 203 (9.9%) against a 50% bar**, because
+      `od_data.has_parsed` is **false on 184 of the 203**. On the confident side
+      the same silence: **455 of 600 player-rows carried no `position_est`, all
+      455 on unparsed matches**. This is the **SPEC-0022 result reproduced on a
+      second vendor** — a vendor is quiet about a match because nobody parsed
+      it, and both vendors are quiet about the _same_ matches. The spec named
+      this outcome in advance as the likely one, which is why 11 minutes of
+      calls was the right price to pay for it.
+      **BAR 2 failed on SAMPLE, not on accuracy, and it is still a FAIL.** Every
+      position supplied exactly **28** rows against the pre-registered minimum
+      of 30: a parsed match yields 2 rows per position and **14 of the 60
+      confident matches were parsed — the bar needed 15**. The per-position
+      rates printed (96.4/100/96.4/96.4/96.4) are recorded as observations and
+      are **not** a bar result; reading them as one is the re-read the kill-rule
+      forbids. It changes nothing either way — BAR 3 refuses adoption alone, and
+      a bigger sample would grade BAR 2 without moving the reach by one match.
+      **What is worth keeping:** where the source speaks it is _right_ — **97.1%
+      (136/140)** and a diagonal confusion matrix with 4 off-diagonal cells, no
+      systematic off-by-one and nothing outside 1–5. So `position_est: n → posN`
+      is confirmed as the **vocabulary**; the source's problem is reach, not
+      meaning. A future spec may cite that instead of re-measuring it.
+      **Two facts for whoever comes next:** `has_parsed` is a good predictor of
+      the role fields, not a guarantee — one match served them with the flag
+      false; and the 203 are the **founder's own cohort**, so this was always
+      about what the floor metric sees, never about what a beta tester sees.
+      Source (b) `m_iStartingPosition` is the remaining named option (spec
+      non-goal 4) and, with 16 replays on disk, can only ever referee.
 - [x] **[2026-08-13] The rest of the design system moves into `packages/ui`** —
       SPEC-0062, `db60b7e` (the rule of three) → `3ed4a93` (the six the screens
       use) → `382b5e9` (the remaining eighteen). Twenty-four components, seven

@@ -117,8 +117,11 @@ free substrate we do. The moat is interpretation quality plus the loop.
   MMR values are not comparable; the high-MMR etalon cohort and any
   MMR-keyed bucketing need a re-check (Phase B).
 - **Gifts:** OpenDota shipped `position_est` (server-side role estimate,
-  ~98.9% claimed accuracy — our live run skips 203 of 1,832 reports on
-  ROLE_UNRESOLVED, so this may be real coverage recovery) and new free
+  ~98.9% claimed accuracy — **MEASURED AND KILLED 2026-08-13, SPEC-0064: it is
+  NOT coverage recovery.** It agrees with our label 97.1% where it speaks, and
+  it speaks about 9.9% of the skipped reports, because `has_parsed` is false on
+  184 of the 203 — both vendors are silent about the same unparsed matches) and
+  new free
   benchmark keys (deaths/assists/denies per min; deaths percentiles read
   inverted — lower is better). manta is healthy (v1.5.0; perf PR #181
   reports ≈ −62% wall time).

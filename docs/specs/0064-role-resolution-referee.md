@@ -1,6 +1,6 @@
 # Spec: Role resolution — a referee for the 203 skipped reports
 
-- **Status:** approved (2026-08-13, in-chat «затверджую» after the Ukrainian retelling; open questions resolved — decisions recorded in this file)
+- **Status:** CLOSED — probe run 2026-08-13, **BAR 1 PASS · BAR 2 FAIL · BAR 3 FAIL**, so the kill-rule fired: the source is **not adopted**, §B is unimplemented and no table exists. The probe report below is the deliverable. (Approved 2026-08-13, in-chat «затверджую» after the Ukrainian retelling; open questions resolved — decisions recorded in this file.)
 - **Owner:** founder
 - **Related:** ADR-0019 (gate 2 is BRACKET and stays there — this spec is role
   only) · SPEC-0022 (measured that the unresolved matches are UNPARSED, not
@@ -213,35 +213,38 @@ it does not by itself change what a **beta tester** sees. Say which, every time.
 
 ## Acceptance criteria (testable)
 
-- [ ] `pnpm probe:role-source --dry-run` prints the planned call count and the
+- [x] `pnpm probe:role-source --dry-run` prints the planned call count and the
       sample composition per cohort, and makes **0 vendor calls**.
-- [ ] The live run makes **≤ 263** OpenDota calls, sequential, **≥ 2.5 s**
+- [x] The live run makes **≤ 263** OpenDota calls, sequential, **≥ 2.5 s**
       apart, every one through the call budget; a run that would exceed a
       vendor cap is refused with `QUOTA_BUDGET` rather than truncated silently.
-- [ ] For the CONFIDENT set the probe prints: total player-rows; rows where the
+      _Spent exactly 263; `corpus:stats` confirms the day's opendota counter._
+- [x] For the CONFIDENT set the probe prints: total player-rows; rows where the
       source is **absent** (`has_parsed` false, or field missing) counted
       **separately** from rows where it **disagrees**; overall agreement;
       per-position agreement with per-position N; and the full confusion matrix
       including every unexpected `position_est` value observed.
-- [ ] For the UNRESOLVED set the probe prints: N matches, viewer-row resolution
+- [x] For the UNRESOLVED set the probe prints: N matches, viewer-row resolution
       rate, and the `od_data.has_parsed` true/false split — so a BAR 3 failure
       is attributable to vendor silence rather than to our join.
-- [ ] **The probe report is appended to this spec**, with all three bars
+- [x] **The probe report is appended to this spec**, with all three bars
       restated and each marked PASS or FAIL against its own number. This is the
       deliverable regardless of outcome.
-- [ ] **If any bar FAILS:** nothing beyond the probe merges, §B stays
+- [x] **If any bar FAILS:** nothing beyond the probe merges, §B stays
       unimplemented, no table is created, and a BACKLOG Done line records the
       numbers and the kill. `pnpm report:candidates` is **not** re-run for a
-      delta claim, because nothing changed.
-- [ ] **If all bars PASS:** a test asserts a match carrying our own label is
+      delta claim, because nothing changed. _This is the branch that ran._
+- [ ] ~~**If all bars PASS:** a test asserts a match carrying our own label is
       **not** relabelled (its composed report is byte-identical), and a test
       asserts the request path makes **0 vendor calls** with an empty label
-      table and degrades to today's `ROLE_UNRESOLVED` behaviour.
-- [ ] **If all bars PASS:** `pnpm report:candidates` is re-run **twice**, and
+      table and degrades to today's `ROLE_UNRESOLVED` behaviour.~~ **N/A — bars
+      2 and 3 failed.**
+- [ ] ~~**If all bars PASS:** `pnpm report:candidates` is re-run **twice**, and
       the Done entry quotes before/after with denominators for: coaching-rate,
       mechanism-rate on **both** denominators, observation-only, the
-      two-insight-report count, and `skipped N: ROLE_UNRESOLVED n`.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green.
+      two-insight-report count, and `skipped N: ROLE_UNRESOLVED n`.~~ **N/A —
+      nothing changed, so there is no delta to quote.**
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green.
 
 ## Fair-play check
 
@@ -327,5 +330,92 @@ onto a live surface. No GSI is involved.
 
 ## Probe report
 
-_Not run. This section is the deliverable and is appended after the run,
-whichever way the bars fall._
+**Run 2026-08-13** — `pnpm probe:role-source`, 263 OpenDota calls (exactly the
+pre-registered ceiling), sequential at 2.5 s, every one through the daily
+budget; `pnpm corpus:stats` confirms `2026-08-13 opendota 263 calls` against a
+same-day baseline of zero. 0 fetch failures, 0 rate-limiting, run not
+truncated. Sample as pre-registered: **203** UNRESOLVED matches + **60**
+confident matches (10 from each of the 6 cohort labels — no cohort fell short,
+so no shortfall to state). The two populations turned out disjoint, so the
+union was the full 263.
+
+### The bars
+
+| bar                                              | number                                                 | verdict  |
+| ------------------------------------------------ | ------------------------------------------------------ | -------- |
+| **BAR 1** — agreement ≥ 95%                      | **97.1%** (136/140 supplied rows)                      | **PASS** |
+| **BAR 2** — ≥ 85% per position holding ≥ 30 rows | **no position reached 30 rows** (every one sits at 28) | **FAIL** |
+| **BAR 3** — reach ≥ 50%                          | **9.9%** (20/203 UNRESOLVED viewer-rows)               | **FAIL** |
+
+**Verdict: the KILL-RULE fires. No source is adopted, §B is not implemented, no
+table is created, `packages/core` is untouched and `report:candidates` was not
+re-run for a delta claim — nothing changed.** The deliverable is this report.
+
+### BAR 2 failed on SAMPLE, not on accuracy — and that is still a FAIL
+
+Every position supplied exactly **28** rows against a pre-registered minimum of
+30, so no cell was gradeable and the bar is unevaluable. The arithmetic is
+mechanical: a parsed match supplies 10 rows, i.e. 2 per position, and **14 of
+the 60 confident matches were parsed** — the bar needed 15.
+
+The per-position rates the run printed (pos1 96.4%, pos2 100%, pos3 96.4%,
+pos4 96.4%, pos5 96.4%) are recorded here as observations and are **not a bar
+result**. Reading them as one would be exactly the re-read the kill-rule
+forbids. **And it changes nothing either way: BAR 3 refuses adoption on its
+own**, and BAR 3's number is a fact about corpus coverage, not about how many
+matches we sampled — a bigger confident sample would grade BAR 2 and would not
+move the reach by a single match.
+
+### Where the source is silent, and it is the same place we are
+
+- **UNRESOLVED set:** `od_data.has_parsed` was **false on 184 of 203** matches.
+- **CONFIDENT set:** **455 of 600** player-rows carried no `position_est`, and
+  **all 455** sat on `has_parsed:false` matches; 5 more were unjoinable
+  (anonymous profile).
+
+**This is the SPEC-0022 result reproduced on a second vendor, for 11 minutes of
+calls, exactly as the spec predicted in advance.** A vendor is silent about a
+match because nobody parsed it, and the two vendors are silent about the same
+matches. The 203 stay skipped.
+
+_One nuance worth banking rather than smoothing:_ **20** viewer-rows supplied a
+value while only **19** matches reported `has_parsed:true` — so one match
+carried the role fields with the flag false. `has_parsed` is a good predictor of
+those fields' presence, not a guarantee, and a future reader should not use it
+as a proxy for «the role fields exist».
+
+### What the confusion matrix says — a real finding that does not change the verdict
+
+Rows: our label · columns: the observed `position_est`. Only the values 1–5 were
+ever observed; no unexpected vocabulary appeared.
+
+|          |   1 |   2 |   3 |   4 |   5 |
+| -------- | --: | --: | --: | --: | --: |
+| **pos1** |  27 |   0 |   1 |   0 |   0 |
+| **pos2** |   0 |  28 |   0 |   0 |   0 |
+| **pos3** |   0 |   0 |  27 |   1 |   0 |
+| **pos4** |   0 |   0 |   0 |  27 |   1 |
+| **pos5** |   1 |   0 |   0 |   0 |  27 |
+
+The hypothesis `position_est: n → posN` is **confirmed as the vocabulary** where
+the source speaks: 4 off-diagonal cells out of 140, no systematic off-by-one, no
+pos4/pos5 confusion cluster, and nothing outside 1–5. That is worth citing in a
+future spec — it means the source's problem is reach, not meaning. It is
+**not** an adoption: two vendors agreeing where both were parsed by the same
+kind of pipeline is weak evidence about ground truth, and §A said so before the
+numbers existed.
+
+`lane_role` (1:56, 3:53, 2:31), `lane` (1:55, 3:54, 2:31) and `is_roaming`
+(false:125, true:15) were printed over the same 140 rows and are **adopted by
+nothing** (non-goal 5).
+
+### Scope of the claim
+
+The UNRESOLVED set is cohort `account:1088267496` — **the founder's own
+corpus**. A source that resolved them would have moved what the **floor metric**
+sees; it would not by itself change what a **beta tester** sees.
+
+Source **(b)** `m_iStartingPosition` remains the named option under non-goal 4,
+now with this report to cite. It inherits the two facts recorded there — the
+per-team entity layout, and that only 16 replays are on disk, so it can
+**referee** but never **resolve** the 203.

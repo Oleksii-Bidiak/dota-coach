@@ -27,6 +27,15 @@ their data as the source of truth for MVP (no local replay parsing yet).
     raw payload so `apps/api` can store it in the Postgres jsonb cache, then
     map it with the exported `mapStratz*` functions. Raw payloads go straight
     into the cache — never into business logic.
+  - **A second, narrower one: a probe schema for an operator CLI**
+    (`fetchMatchRoleFacts`, SPEC-0064). It still maps at the edge — narrow zod
+    in, camelCase out — but the shape it returns is client-local rather than a
+    `core` domain type, because the thing being measured has no domain concept
+    yet and inventing one in `core` to hold a vendor's unproven opinion is
+    exactly what a probe must not do. The fields under test stay `unknown` on
+    purpose: typing a value the probe exists to characterise is how an
+    unexpected one gets dropped before anybody sees it. If a probe's source is
+    ever adopted, its mapping moves to a real domain type in the same commit.
 - All network errors are typed and retried with backoff; never throw raw vendor
   errors upward.
 - This package is **server-side only**. It must never be imported by `apps/web`.

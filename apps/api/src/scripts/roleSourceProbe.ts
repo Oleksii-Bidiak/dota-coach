@@ -117,7 +117,16 @@ async function readOurLabels(matchId: number): Promise<OurLabels | undefined> {
   return {
     matchId,
     confident,
-    viewerUnresolved: viewer !== undefined && viewer.role === undefined,
+    // `isRanked === false` is checked because it is checked FIRST on the real
+    // path (`reportService.ts`: NOT_RANKED, then PLAYER_NOT_IN_MATCH, then
+    // ROLE_UNRESOLVED). Without it this probe re-derives a population that
+    // merely looks like the skip set, and an unranked row would count as
+    // ROLE_UNRESOLVED here while `report:candidates` files it elsewhere —
+    // silently, since nothing compares the two counts.
+    viewerUnresolved:
+      match.isRanked !== false &&
+      viewer !== undefined &&
+      viewer.role === undefined,
   };
 }
 
@@ -512,10 +521,11 @@ try {
   console.log(`  fetched                                ${unresolvedFetched}`);
   console.log(`  viewer not joinable in the payload     ${unresolvedNoJoin}`);
   console.log(
-    `  source SUPPLIED a position_est         ${unresolvedSupplied}  ${pct(unresolvedSupplied, unresolvedFetched)}`,
+    `  source SUPPLIED a position_est         ${unresolvedSupplied}  ${pct(unresolvedSupplied, unresolved.length)} of the population` +
+      ` · ${pct(unresolvedSupplied, unresolvedFetched)} of what was fetched`,
   );
   console.log(
-    `    of which map to pos1…pos5            ${unresolvedMappable}  ${pct(unresolvedMappable, unresolvedFetched)}`,
+    `    of which map to pos1…pos5            ${unresolvedMappable}  ${pct(unresolvedMappable, unresolved.length)}`,
   );
   console.log(
     `  od_data.has_parsed  true ${unresolvedParsedTrue} · false ${unresolvedParsedFalse} · absent ${unresolvedParsedUnknown}` +
@@ -542,8 +552,14 @@ try {
       return tally.agree / tally.supplied < 0.85;
     });
     const bar2 = graded.length > 0 && bar2Failures.length === 0;
+    // Against the FULL pre-registered population, not against what we managed
+    // to fetch. A match whose fetch failed is not evidence that the source
+    // reaches it, and dividing by `unresolvedFetched` would quietly drop those
+    // matches out of the denominator — which can only move the rate UP. The
+    // two are identical whenever nothing failed, which is the case that
+    // produced this run's 9.9%; the guard is for the run that isn't.
     const bar3 =
-      unresolvedFetched > 0 && unresolvedSupplied / unresolvedFetched >= 0.5;
+      unresolved.length > 0 && unresolvedSupplied / unresolved.length >= 0.5;
     console.log(
       `  BAR 1 — agreement ≥95% over supplied rows      ${pct(agree, supplied)}  ${bar1 ? "PASS" : "FAIL"}`,
     );
@@ -557,7 +573,7 @@ try {
       }  ${bar2 ? "PASS" : "FAIL"}`,
     );
     console.log(
-      `  BAR 3 — reach ≥50% of UNRESOLVED viewer-rows   ${pct(unresolvedSupplied, unresolvedFetched)}  ${bar3 ? "PASS" : "FAIL"}`,
+      `  BAR 3 — reach ≥50% of UNRESOLVED viewer-rows   ${pct(unresolvedSupplied, unresolved.length)}  ${bar3 ? "PASS" : "FAIL"}`,
     );
     console.log(
       `\n  ALL THREE MUST PASS → ${bar1 && bar2 && bar3 ? "ADOPT (spec §B is implemented)" : "KILL-RULE: no source is adopted, §B stays unimplemented, no table is created"}`,
