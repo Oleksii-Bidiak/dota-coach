@@ -264,6 +264,22 @@ quantity outside §B, so it was deliberately not run. Whoever opens that spec
 kills that confound first, or ships the same «you were in a fight» in a
 longer costume.
 
+_[**That spec ran — SPEC-0057, 2026-08-13 — and the costume is what it
+found.** Over 192 matches / 16,304 deaths: the tail's «0–1 enemies co-present»
+bucket is **12.4%** against **21.2%** for an ordinary death, so a tail death is
+markedly LESS solo than a normal one, and 67.0% of them carry three or more
+enemies in the victim's own map region. Its §D rule wanted ≥70% for the
+teamfight verdict, so the pre-registered outcome is (iii) «не розділилось» —
+but §C closed the direction outright, because the tail GROWS with bracket
+(9.1% Herald+Guardian → 12.8% Legend+Ancient) instead of shrinking. No
+detector was licensed and no follow-up spec was earned.
+**The numbers above are still reproducible, but not by this probe any more:**
+`pnpm probe:death-state` reads every row carrying modifiers, which the
+SPEC-0052 wave took from 16 to 192, so it now prints 16,304 deaths and marks
+its own control `DIFFERS`. `pnpm probe:disable-crowd` reprints 1,474 / 9.6% /
+75.4% on the pre-wave subset and refuses to print anything else if they
+drift.]_
+
 **§C BKB branch — closed, and the fact was harsher than all three guesses.**
 
 | assumed cooldown                         | of the 75, had used BKB within it | left standing |

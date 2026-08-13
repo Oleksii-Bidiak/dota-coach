@@ -60,25 +60,47 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #      | Session                                                                                       | Spec      | Depends on            |
-| ------ | --------------------------------------------------------------------------------------------- | --------- | --------------------- |
-| ~~1~~  | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                                         | SPEC-0047 | —                     |
-| ~~2~~  | ~~ownership join — damage view = client~~ **DONE**                                            | SPEC-0048 | —                     |
-| ~~3~~  | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`                                    | SPEC-0049 | SPEC-0047             |
-| ~~4~~  | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45`                          | SPEC-0050 | —                     |
-| ~~5~~  | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`                                 | SPEC-0051 | —                     |
-| ~~6~~  | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit                             | SPEC-0052 | —                     |
-| ~~7~~  | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98`                        | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| ~~8~~  | ~~uncalibrated player report~~ **DONE** `601f321`                                             | SPEC-0054 | —                     |
-| ~~9~~  | ~~census exclusion (branch ②)~~ **§B FAILED, §C SHIPPED** `9f85e1d`                           | SPEC-0055 | —                     |
-| ~~10~~ | ~~damage-type enum decode (referee probe)~~ **DECODE FAILED, RECORDED** `40514cd` + `1ec9271` | SPEC-0056 | —                     |
-| 11     | disable tail vs the big-fight confound (verdict, no detector)                                 | SPEC-0057 | —                     |
+| #      | Session                                                                                         | Spec      | Depends on            |
+| ------ | ----------------------------------------------------------------------------------------------- | --------- | --------------------- |
+| ~~1~~  | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                                           | SPEC-0047 | —                     |
+| ~~2~~  | ~~ownership join — damage view = client~~ **DONE**                                              | SPEC-0048 | —                     |
+| ~~3~~  | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`                                      | SPEC-0049 | SPEC-0047             |
+| ~~4~~  | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45`                            | SPEC-0050 | —                     |
+| ~~5~~  | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`                                   | SPEC-0051 | —                     |
+| ~~6~~  | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit                               | SPEC-0052 | —                     |
+| ~~7~~  | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98`                          | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| ~~8~~  | ~~uncalibrated player report~~ **DONE** `601f321`                                               | SPEC-0054 | —                     |
+| ~~9~~  | ~~census exclusion (branch ②)~~ **§B FAILED, §C SHIPPED** `9f85e1d`                             | SPEC-0055 | —                     |
+| ~~10~~ | ~~damage-type enum decode (referee probe)~~ **DECODE FAILED, RECORDED** `40514cd` + `1ec9271`   | SPEC-0056 | —                     |
+| ~~11~~ | ~~disable tail vs the big-fight confound~~ **(iii) НЕ РОЗДІЛИЛОСЬ, §C ЗАКРИВ НАПРЯМ** `12071ec` | SPEC-0057 | —                     |
 
 Rows 9–11 were approved at the 2026-08-12 sitting («затверджую» on the
 shortlist top-3) — all three stand on ALREADY-BANKED streams, deliberately:
 nothing in them waits on new banking, which is forward-only. The candidates
 that DO need new banking (gold-lost-to-death, `m_iStartingPosition`,
 buyback timings) were named and deferred until after wave 2, not forgotten.
+
+**The queue is CLOSED as of 2026-08-13** — eleven rows, of which four ended in
+a measured NO (0053 §C, 0055 §B, 0056, 0057) and none of those four was
+allowed to ship anything anyway. The next work comes from the Founder queue or
+from a new sitting, not from this table.
+
+**SPEC-0057's verdict, recorded here as its acceptance criterion requires
+(`12071ec`, `pnpm probe:disable-crowd`, 0 vendor calls, 192 matches / 16,304
+deaths):** §D fired **(iii) «не розділилось»** — 67.0% of tail deaths carry 3+
+enemies in the victim's own region against the 70% rule (i) needed, while
+(i)'s other half passed (12.4% solo, under 15%) and (ii) needed 30% and got
+12.4%. **§C closed the direction independently and is the load-bearing half:**
+the tail does NOT shrink as bracket rises — 9.1% Herald+Guardian, 11.0%
+Crusader+Archon, 12.8% Legend+Ancient, 11.5% Divine+Immortal — and §C's own
+sentence forbids a detector on such a tail «regardless of §B». So the 9.6%
+tail SPEC-0049 called «можна вчити» is **not teachable**: a long chain is
+something a team does to you, and it happens MORE often the higher the
+bracket. Two numbers worth carrying forward: an ordinary death's solo bucket
+is 21.2%, so tail deaths are markedly LESS solo than normal ones; and on the
+rejected radius-16 model the same table reads 74.7%/6.1%, which would have
+satisfied rule (i) — the verdict is model-dependent at this margin and the
+model that votes was fixed before the numbers existed.
 
 The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eleven, only SPEC-0053 touches them) and one
@@ -301,6 +323,16 @@ it was decided and became a lower bound rather than a deletion.]_
 _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
+
+- [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0057: хвіст 9.6%
+      зустрівся з конфаундом і НЕ пережив його.** Один блок, чекає на батч.
+      Нічого не змінилось для гравця, тож питання про судження: Q1 варіантами
+      (правило (i) дало 67.0% проти планки 70% — що ми записуємо), Q2 про гру
+      (чому «довго був у дизейблі» росте з брекетом, а не падає), Q3 —
+      «знайди діру» у моїй же заяві «67% хвостових смертей це 3+ ворогів
+      поруч» (та сама таблиця на відкинутій моделі радіуса дає 74.7% і
+      перевертає вердикт), Q4 — рішення, яке він ухвалив ЦІЄЇ сесії
+      (контроль на 16, вимір на 192) і що воно коштувало б навпаки.
 
 - [ ] **[WALKTHROUGH — 3 питання, `docs/QUIZZES.md`] SPEC-0056: декод двох
       enum'ів урону ПРОВАЛИВСЯ, і це результат.** Один блок, чекає на батч.
