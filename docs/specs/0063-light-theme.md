@@ -1,0 +1,119 @@
+# Spec: the light theme gets a switch
+
+- **Status:** draft — 2026-08-13, awaiting founder approval
+- **Owner:** founder
+- **Related:** SPEC-0059 (which ported the light tokens and switched none of
+  them on), SPEC-0060 (the shell's `actions` slot, where the toggle lands),
+  SPEC-0062 (`ThemeToggle` itself is ported there), `packages/ui/CLAUDE.md`
+  (the measured `--shadow-*` trap).
+
+## Problem / why
+
+`packages/ui/src/theme.css` already carries a complete
+`[data-theme="light"]` block — every surface, text step, accent, tone and glow
+re-pointed. **Nothing in the app writes that attribute**, so the light theme
+exists as dead tokens and can only be looked at inside the Claude Design
+mockups.
+
+That is the whole problem: a theme nobody can switch to is a theme nobody has
+checked. Every state the product draws — the four tones, the disabled opacity,
+the focus ring, the grain, the tone glows — has been reviewed in one theme only.
+
+## Scope
+
+- **In scope:** the switch, its persistence, and a parity check that is a test
+  rather than a promise.
+- **Out of scope:** changing any token VALUE. If light-theme review finds a
+  contrast failure, that is a defect to log against SPEC-0059's palette, not a
+  licence to redesign inside this spec.
+- **Out of scope:** a system-preference default, unless the founder asks for it
+  — see the open question.
+
+## Behaviour (the contract)
+
+### The switch
+
+Dark is the default and is the **absence** of an attribute; light is
+`data-theme="light"` on an ancestor. That is the design system's own rule and it
+has a useful consequence: a single subtree can be previewed in the other theme,
+which is what makes a parity screen possible at all.
+
+`ThemeToggle` is a `packages/ui` control (ported by SPEC-0062) with no platform
+access — it takes state and a callback. The app wraps it: reading and writing
+`localStorage` and setting the attribute on `document.documentElement` are
+`apps/web` concerns, exactly as `LocaleProvider` already handles locale. The
+wrapper goes in the shell's `actions` slot, which SPEC-0060 left generic for
+this and which therefore needs no change.
+
+### Parity is strict, and it is a rule with teeth
+
+From the design system: _"Parity is strict: sizes, weights, radii, spacing and
+hierarchy are identical. Only material and contrast move."_ And rule 9: _"If a
+size, weight or radius differs between themes, that is a bug."_
+
+That is checkable. `theme.css`'s light block today redefines **only** colours and
+glows — no `--text-*`, no `--tracking-*`, no `--radius-*`, no `--font-*`. A test
+that reads the file and fails if the light block declares a non-colour custom
+property turns the design system's sentence into a gate. Cheap, and it is the
+kind of rule that decays silently otherwise.
+
+### The measured trap, restated so it cannot be undone
+
+**Depth is `glow-*`, never `shadow-*`.** Tailwind inlines a `--shadow-*` value
+into the utility it generates, so a themed override of `--shadow-*` would be
+dead code — measured during SPEC-0059, which is why the glows are plain custom
+properties behind `@utility`. A light theme is exactly the change that would
+tempt someone to "just use `shadow-`", and it would fail in a way that looks
+like a CSS specificity puzzle rather than a build-time one.
+
+The light block already re-points the glows correctly: the accent bloom becomes
+a 3px ring (`0 0 0 3px #1b7a3e26`) and the inset tone glows become a faint wash.
+`dc-grain`'s background image goes to `none` — paper needs no noise.
+
+### What must be looked at, and cannot be tested
+
+jsdom does not rasterise. No automated check can prove the light theme is
+legible, so this spec carries a named manual step, the way SPEC-0059 carried the
+Cyrillic one: switch the theme and walk every surface, every view, all four
+tones, a disabled control, a focused control, an error state and an empty state.
+That list belongs in the spec so it is a checklist and not a memory.
+
+## Open questions for the founder
+
+1. **Default**: dark always, or follow `prefers-color-scheme` on a first visit
+   with no stored choice? Following the OS is friendlier and makes the dark
+   default conditional, which is a real behaviour change.
+2. **Scope of the parity test**: fail on any non-colour custom property in the
+   light block (strict, matches the stated rule), or only on the four families
+   the rule names?
+
+## Acceptance criteria (testable)
+
+- [ ] `pnpm lint && pnpm typecheck && pnpm test` green.
+- [ ] The toggle is reachable by keyboard and named in both dictionaries; its
+      state is asserted through an accessible query, not a class.
+- [ ] The choice survives a reload.
+- [ ] A test fails if the `[data-theme="light"]` block in `theme.css` declares
+      any custom property that is not a colour or a glow — the parity rule, made
+      into a gate.
+- [ ] A test fails if a `shadow-*` utility appears in `packages/ui/src` or
+      `apps/web/src`, so the measured trap cannot be re-entered quietly.
+- [ ] `apps/web/src/designTokens.test.ts` stays green.
+- [ ] Manual, and stated as manual: the walk above, in both themes.
+
+## Fair-play check
+
+Not applicable in substance: presentation only. No data, no vendor call, no GSI,
+nothing that runs during a match.
+
+## Data & dependencies
+
+No API, no core type, no DB table, no new npm dependency. One `localStorage` key,
+alongside the locale one that already exists.
+
+## Non-goals / future
+
+- Changing any palette value. If the walk finds a contrast failure, it is logged
+  against SPEC-0059's palette and fixed deliberately, not inside this spec.
+- A third theme, or per-surface themes. The subtree-scoping the attribute allows
+  is a property of the mechanism, not a feature being shipped.
