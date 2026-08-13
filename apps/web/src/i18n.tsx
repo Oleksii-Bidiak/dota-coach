@@ -21,6 +21,25 @@ import {
  * covers the UI around them.
  */
 export interface UiStrings {
+  /**
+   * The shell (SPEC-0060). Top-level navigation names APP SURFACES only;
+   * everything about one match is a VIEW on the match page. The two nav labels
+   * are accessible names rather than visible text — `packages/ui` holds no
+   * dictionary, so it cannot name its own landmarks.
+   */
+  navSurfaces: string;
+  navMatchViews: string;
+  surfaceMatches: string;
+  surfaceProgress: string;
+  surfaceSubscription: string;
+  viewReport: string;
+  matchScreenName: (matchId: number) => string;
+  /**
+   * «Підписка» says what is true and nothing else: the subscriptions table is
+   * empty and no plan name or price exists in the code, so naming one here
+   * would be an invented number one step from the user.
+   */
+  subscriptionLead: string;
   tagline: string;
   errorFallback: string;
   loadingMatches: string;
@@ -207,6 +226,15 @@ export interface UiStrings {
 }
 
 const en: UiStrings = {
+  navSurfaces: "App sections",
+  navMatchViews: "Match views",
+  surfaceMatches: "Sign-in & matches",
+  surfaceProgress: "Progress & focus",
+  surfaceSubscription: "Subscription",
+  viewReport: "Report",
+  matchScreenName: (matchId) => `Match ${matchId}`,
+  subscriptionLead:
+    "There is no subscription yet — everything that works today works for free. What exists is capture coverage: how many of your recent games we managed to bank deep replay data for.",
   tagline: "Honest, post-match coaching for Dota 2.",
   errorFallback: "Something went wrong — is the API running?",
   loadingMatches: "Loading matches…",
@@ -381,6 +409,15 @@ const en: UiStrings = {
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
 
 const uk: UiStrings = {
+  navSurfaces: "Розділи застосунку",
+  navMatchViews: "Ракурси матчу",
+  surfaceMatches: "Вхід і матчі",
+  surfaceProgress: "Прогрес і фокус",
+  surfaceSubscription: "Підписка",
+  viewReport: "Звіт",
+  matchScreenName: (matchId) => `Матч ${matchId}`,
+  subscriptionLead:
+    "Підписки ще немає — усе, що працює сьогодні, працює безкоштовно. Що вже є — це покриття захопленням: для скількох твоїх останніх ігор ми встигли забанкувати глибокі дані реплею.",
   tagline: "Чесний пост-матч коучинг для Dota 2.",
   errorFallback: "Щось пішло не так — чи запущений API?",
   loadingMatches: "Завантажую матчі…",
