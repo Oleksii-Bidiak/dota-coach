@@ -1632,6 +1632,61 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       condition is STILL open, and the pipeline should be described as a
       working read path with an unproven write path, nothing more.
 
+- [ ] **[design track] SPEC-0060 — the navigation becomes surfaces, and the
+      shell moves to `packages/ui`.** Approved in-session 2026-08-13. Top-level
+      nav is ONLY app surfaces («Вхід і матчі», «Прогрес і фокус», «Підписка»);
+      everything about one match is VIEWS on one match page; «звіт без рангу»
+      and «тонкий звіт» are STATES, not pages. `#/focus` folds into progress,
+      `#/learn` stays a rail link (it is the only thing a signed-out visitor
+      uses), the container goes to 1080. Spec:
+      `docs/specs/0060-surfaces-and-the-shell.md`.
+      **Two founder decisions recorded with it.** The wordmark stays on the
+      existing tokens (11px/.16em): the 12px/.18em in the mockups survives only
+      in `sketch-Overview` and `sketch-Match-Room`, pre-token files still naming
+      the two Cyrillic-less faces retired on 2026-08-13 — the question is closed,
+      not deferred. «Підписка» renders capture coverage and nothing else: the
+      subscriptions table is empty and no plan name or price exists in the code,
+      so a plausible invented price would be an invented number one step from
+      the user.
+- [ ] **[design track] SPEC-0061 — the match page's other four views, and the
+      report's states at full size** (draft, written 2026-08-13). What the draft
+      must say honestly, because it was measured: **the timeline has no data
+      source of its own** — `FROZEN_TIMELINE` is a dev mockup, and the only real
+      temporal data is `CoachInsight.timestamps` plus freeze-frame seconds;
+      **the damage breakdown will never have data for the canonical match**
+      (8865035960's replay is long dead, `data/parsed` holds only 8925566573),
+      so the moment-detail panel is placeholders and that is the correct state;
+      **«thin report» has no flag in any type** — the UI can only read
+      `insights.length` and the presence of `macro.data-coverage`; and the mono
+      size ramp stops at 11px while the drawn tables use 12/13/14/16px, which is
+      a decision the spec has to make rather than leave as arbitrary values.
+- [ ] **[design track] SPEC-0062 — the rest of the design system into
+      `packages/ui`** (draft, written 2026-08-13). Founder decision: port all of
+      it. Order: first the six the ported screens actually use (`StatCell`,
+      `Callout`, `Input`, `ProgressBar`, `Badge`, `ThemeToggle`) — real usage is
+      what verifies them — then the remainder, each carrying a TSDoc note that
+      no screen uses it yet, each with accessible-query tests.
+      **The rule of three has to be changed EXPLICITLY, in the same commit, in
+      BOTH homes** — `packages/ui/CLAUDE.md` and `docs/WORKFLOW.md` §«Claude
+      Design → `packages/ui`» item 4 carry the same rule in the same words.
+      Changing one and leaving the other is precisely the drift
+      `docs-sync-reviewer` exists to catch. Also: the design system's own
+      readme now names **22** proposed components, not 18 (`Textarea`,
+      `Breadcrumbs`, `Pagination`, `Link` were added), and `Pagination` has no
+      file at all; `FreezeFrameMap` and `QuizQuestionCard` there are
+      RECONSTRUCTED and diverge from the code, so the code wins and the design
+      gets corrected, never the reverse. Lucide icons are not ported as they
+      are — `assets/icon.js` pulls from unpkg, and this app has zero external
+      runtime calls.
+- [ ] **[design track] SPEC-0063 — the light theme gets a switch** (draft,
+      written 2026-08-13). The tokens are already ported and nothing turns them
+      on. Needs `ThemeToggle` and a parity table. The trap is already measured
+      and lives in `packages/ui/CLAUDE.md`: Tailwind inlines a `--shadow-*`
+      value into the utility it generates, so depth stays as plain custom
+      properties behind `@utility` (`glow-*`) or a themed override is dead code.
+      Parity rule from the design system: only material and contrast move — a
+      size, weight or radius that differs between themes is a bug.
+
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
 mechanism (baseline 2026-07-30) — and only tier-3 mechanisms move it — so
