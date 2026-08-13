@@ -60,19 +60,19 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #     | Session                                                                | Spec      | Depends on            |
-| ----- | ---------------------------------------------------------------------- | --------- | --------------------- |
-| ~~1~~ | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                  | SPEC-0047 | —                     |
-| ~~2~~ | ~~ownership join — damage view = client~~ **DONE**                     | SPEC-0048 | —                     |
-| ~~3~~ | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`             | SPEC-0049 | SPEC-0047             |
-| ~~4~~ | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45`   | SPEC-0050 | —                     |
-| ~~5~~ | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`          | SPEC-0051 | —                     |
-| ~~6~~ | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit      | SPEC-0052 | —                     |
-| ~~7~~ | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98` | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| ~~8~~ | ~~uncalibrated player report~~ **DONE** `601f321`                      | SPEC-0054 | —                     |
-| ~~9~~ | ~~census exclusion (branch ②)~~ **§B FAILED, §C SHIPPED** `9f85e1d`    | SPEC-0055 | —                     |
-| 10    | damage-type enum decode (referee probe)                                | SPEC-0056 | —                     |
-| 11    | disable tail vs the big-fight confound (verdict, no detector)          | SPEC-0057 | —                     |
+| #      | Session                                                                           | Spec      | Depends on            |
+| ------ | --------------------------------------------------------------------------------- | --------- | --------------------- |
+| ~~1~~  | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                             | SPEC-0047 | —                     |
+| ~~2~~  | ~~ownership join — damage view = client~~ **DONE**                                | SPEC-0048 | —                     |
+| ~~3~~  | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`                        | SPEC-0049 | SPEC-0047             |
+| ~~4~~  | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45`              | SPEC-0050 | —                     |
+| ~~5~~  | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`                     | SPEC-0051 | —                     |
+| ~~6~~  | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit                 | SPEC-0052 | —                     |
+| ~~7~~  | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98`            | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| ~~8~~  | ~~uncalibrated player report~~ **DONE** `601f321`                                 | SPEC-0054 | —                     |
+| ~~9~~  | ~~census exclusion (branch ②)~~ **§B FAILED, §C SHIPPED** `9f85e1d`               | SPEC-0055 | —                     |
+| ~~10~~ | ~~damage-type enum decode (referee probe)~~ **DECODE FAILED, RECORDED** `40514cd` | SPEC-0056 | —                     |
+| 11     | disable tail vs the big-fight confound (verdict, no detector)                     | SPEC-0057 | —                     |
 
 Rows 9–11 were approved at the 2026-08-12 sitting («затверджую» on the
 shortlist top-3) — all three stand on ALREADY-BANKED streams, deliberately:
@@ -301,6 +301,15 @@ it was decided and became a lower bound rather than a deletion.]_
 _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
 the GTM pass) is an entry below rather than a paragraph above._
+
+- [ ] **[WALKTHROUGH — 3 питання, `docs/QUIZZES.md`] SPEC-0056: декод двох
+      enum'ів урону ПРОВАЛИВСЯ, і це результат.** Один блок, чекає на батч.
+      Нічого не змінилось для гравця — обидва поля лишились числами — тож усі
+      три питання про метод: Q1 варіантами (чому суддя 2 із 99.92% не дає
+      права називати, коли суддя 1 дав 98.00% на надмножині), Q2 про гру (чому
+      60% магічного опору BKB не може назвати «магічне» значення), Q3 —
+      «знайди діру» у моєму ж числі «частка `damageType` 2 всередині BKB
+      РОСТЕ на 44%», яке міряє частку подій у момент, коли починається бійка.
 
 - [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0058: урон тепер
       рахується за `damageSource`, і сторінка змінилась.** Один блок, чекає на
@@ -636,6 +645,15 @@ the GTM pass) is an entry below rather than a paragraph above._
       reaches the combat-log name; what worked was the pair that join already
       BANKS. Jakiro's +794 also turned out not to be ours (SPEC-0048 probe
       reports).
+- [ ] **`damageCategory` holds 382 distinct values, and we bank all of them
+      (found 2026-08-13 by SPEC-0056).** Two values cover 99.79% of 6.2 M
+      entries; the other 380 are ~13,000 events, largest 597, concentrated on
+      summons, wards and Techies mines — including `4294967295`, which is
+      `uint32` −1. Either the field is not an enum, or the parser reads it off
+      an entry shape where Valve never set it. Nothing consumes it, so this is
+      a curiosity with a deadline rather than a bug: the answer lives in the
+      `.dem`, and a `.dem` dies in under 57 days. Whoever takes it starts from
+      `pnpm probe:damage-enum` §1 and the `--census-combatlog` dump.
 - [ ] **[from A1, founder 2026-08-11] Possession cannot be inferred from uses
       for a passive item.** The SPEC-0044 claim survives in its own direction
       (a use proves possession) and its CONVERSE is false — «zero uses ⇒ did

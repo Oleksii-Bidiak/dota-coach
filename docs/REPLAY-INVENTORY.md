@@ -49,7 +49,7 @@ half was swept across all 16 replays on disk (see Part 2).
 
 | type                   | entries | read? | what the fields carry                                                                                                                                                                                                                                                                 |
 | ---------------------- | ------: | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DAMAGE`               |  28,098 | ✅    | attacker, target, `value`, `damage_type`, `damage_category`, target `health` after, `networth`, `inflictor_name` on 18,608 (the rest are attacks), `is_ultimate_ability`, `at_night_time`                                                                                             |
+| `DAMAGE`               |  28,098 | ✅    | attacker, target, `value`, `damage_type` + `damage_category` (both enums **still numbers** — decode attempted and failed, see below), target `health` after, `networth`, `inflictor_name` on 18,608 (the rest are attacks), `is_ultimate_ability`, `at_night_time`                    |
 | `MODIFIER_ADD`         |   5,303 | ✅    | `inflictor_name` (the modifier), `modifier_ability`, `modifier_duration` (2,609), `stun_duration` (201), `slow_duration` (290), and typed flags: `silence_modifier`, `root_modifier`, `invisibility_modifier`, `armor_debuff_modifier`, `motion_controller_modifier`, `aura_modifier` |
 | `MODIFIER_REMOVE`      |   5,277 | ✅    | the closing half of the pair above                                                                                                                                                                                                                                                    |
 | `MODIFIER_STACK_EVENT` |   5,276 | ✅    | `stack_count` over time                                                                                                                                                                                                                                                               |
@@ -105,6 +105,71 @@ four illusion-flip heroes land on Valve's counter exactly — Axe 70,381,
 Phantom Lancer 31,429, Dark Seer 43,250, Grimstroke 39,174. The one field
 banked beside it, `targetSource`, is still read by nothing; it is named in
 SPEC-0058's non-goals so it cannot become a second surprise.
+
+### The two damage enums — decode attempted 2026-08-13, FAILED at the 99% bar
+
+`pnpm probe:damage-enum` (SPEC-0056), 0 vendor calls, over all **192** banked
+rows carrying a damage stream — **6,236,597** entries. The bar and the
+kill-rule were written into the approved spec before any of these numbers
+existed: a value earns a name only at ≥99% agreement with a hard referee, or
+it stays a number. **Neither enum earned one.** Both are still printed as
+integers everywhere, exactly like `gold_reason`.
+
+What exists at all:
+
+| enum             | distinct values | the big ones                                 | tail                                            |
+| ---------------- | --------------: | -------------------------------------------- | ----------------------------------------------- |
+| `damageType`     |           **4** | 2 (48.81%), 1 (47.14%), 0 (2.13%), 4 (1.91%) | none                                            |
+| `damageCategory` |         **382** | 0 (61.58%), 1 (38.21%)                       | 380 values totalling ~0.21%, largest 597 events |
+
+What the referees said:
+
+| referee                                 | population | `damageType`         | `damageCategory`  |
+| --------------------------------------- | ---------: | -------------------- | ----------------- |
+| 1 — plain attacks (no inflictor)        |  2,302,225 | 1 at **98.00%** ✗    | 1 at **97.38%** ✗ |
+| 2 — the same attacks, but on buildings  |    437,137 | 1 at 99.92%          | 1 at 100.00%      |
+| 3 — inside a BKB window (1,673 windows) |     43,029 | no vanish (best 48%) | no vanish         |
+
+**Referee 2 clears the bar and still names nothing** (founder decision,
+2026-08-13). Its population is a SUBSET of referee 1's, and it is a subset that
+happens to exclude precisely the entries that break referee 1 — so a name taken
+there would be the flattering half of a pair, not a second opinion. §B.2 in the
+spec defines referee 2 as a check on referee 1's value, and referee 1 has no
+value to check.
+
+Three things the run settled that no amount of reading could:
+
+- **`spell_generated_attack` is never sent as `false`.** It is present on
+  exactly the 3,934,372 entries that carry an inflictor, and absent on every
+  other. So «no inflictor» and «not spell-generated» are one condition, not
+  two, and absence is the only false this field has.
+- **Referee 1's 2% residue is a structure, not noise.** `damageType` 0 is
+  41,521 entries, 44.24% of them dealt by ILLUSIONS and led by
+  `npc_dota_hero_phantom_lancer` (15,169); `damageType` 4 is 3,537 entries of
+  which 3,537 — all of them — are `npc_dota_witch_doctor_death_ward`. Barely
+  any of it lands on a building, which is the whole reason referee 2's subset
+  looks clean.
+- **BKB on 7.41e is 60% magic RESISTANCE, not immunity.** Read from
+  `data/mechanics-snapshot.json`, not from memory: _«Grants %spell_reduce%%%
+  magic resistance and immunity to reflected and pure damage»_ with
+  `spell_reduce = 60`. Per SPEC-0056 §B.3 a resistance form is supporting
+  evidence at best and may not name a value — and it did not even reach that:
+  `damageType` 2's share RISES inside a window (−44.21% suppression, per-event
+  ratio 0.71 rather than the 0.40 a 60% reduction predicts), which is the
+  «enemies fight the BKB carrier» confound rather than a mechanic.
+
+The join behind referee 3 is clean, so its silence is a real silence: the
+modifier was DISCOVERED from the wire (`modifier_black_king_bar_immune`, via
+`modifierAbility = item_black_king_bar`), 1,673 adds paired 1,673 times, zero
+open-ended, zero orphans, worst pairing residual 0.000 s, 12,122 s of uptime
+across 83 bearers.
+
+**What would move this**, for whoever picks it up: a referee that is not a
+subset of «attacks» — an inflictor whose damage type is stated by Valve's own
+datafeed, or a patch where BKB's desc yields a vanish. Not a narrower
+population: dropping illusions and summons from referee 1 until it clears is
+the post-hoc move `analysis-quality.md` bans, and it was declined on 2026-08-13
+rather than not thought of.
 
 ### An `ITEM` entry is not a use — toggles are in there (measured 2026-08-12)
 
@@ -442,7 +507,10 @@ already acted on.
 
 - **A name is not a meaning.** Nothing here is decoded. `gold_reason` is an
   enum this repo has not decoded and must not guess (it is not in manta's
-  vendored protos — the `npcId` situation again).
+  vendored protos — the `npcId` situation again). The two damage enums were
+  the first to be put to a measured decode (SPEC-0056, 2026-08-13) and they
+  came back opaque as well — which is what this rule looks like when it is
+  actually exercised, rather than merely stated.
 - **Availability is not coverage.** Everything here exists only for matches
   whose replay we hold, which dies in under 57 days. The banked corpus is
   unaffected by this document.
