@@ -148,6 +148,27 @@ time rather than trusting this sentence.
    flaky suite; the ADR-0019 gate-2 follow-up (three-way bracket
    comparison, 0 calls).
 
+**The route sitting RAN the same day (2026-08-13, in-chat) and the founder
+approved its output («все підтверджую»):** four specs — **SPEC-0064** role
+resolution (`position_est` × `m_iStartingPosition` against our own
+detection; 203 `ROLE_UNRESOLVED` skips are the prize), **SPEC-0065** phase
+linkage (the tier-2-on-cache form: `laneReport` + `radiantNetworthLeads` +
+timestamped death/kill events over the 1,137 deep-payload account matches),
+**SPEC-0066** bought-but-unused-in-window (the save-item FAMILY, not one
+item; the `behavior`-bitmask decode is its own §A gate), **SPEC-0067**
+died-with-a-full-pocket (**the `m_iGoldLostToDeath` extraction rides INSIDE
+the spec** — the founder opened it without waiting for reach wave 2;
+`replay:reparse-local` gives the on-disk population at 0 vendor calls) —
+plus **`docs/ANALYSIS-ROUTES.md`** as the routes layer between the
+inventories and SKILL-CATALOG, and the **timing-heroes card batch is
+ORDERED** (the batch-2-verdicts precondition stands and clears first).
+Drafting delegated to Opus the same session (founder: «закінчуються
+токени»). **All four APPROVED in-chat the same day («затверджую», after the
+Ukrainian retelling): statuses flipped, all 8 open questions resolved as
+recommended and the decisions recorded inside each spec.** A session picks
+the top spec whose data is ready; SPEC-0067's extraction spends the wave's
+one extraction slot.
+
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
@@ -296,6 +317,14 @@ internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
       session to ignore the gate, which is the one habit that must not form.
       Cheapest honest fix is a per-package `testTimeout` sized from measured
       runtimes — not a retry, which would hide a genuine hang.
+- [ ] **[filler] EVENT-SOURCES.md re-sweep after the SPEC-0052 wave** —
+      found 2026-08-13 by the ANALYSIS-ROUTES agent: the inventory still
+      says 480 parse rows (measured 2026-08-08) while the SPEC-0052 gate-1
+      entry records 1,154/1,389 parsed, and its own item-purchases row (625)
+      exceeds its own parse count; the playback 145-vs-160 discrepancy with
+      SKILL-CATALOG is unexplained in either file. ANALYSIS-ROUTES carries
+      both numbers with dates; the fix is a re-sweep of EVENT-SOURCES, not a
+      patch.
 - [ ] **[filler] VENDOR-INVENTORY Part 5 — 21 registered coincidences.**
       Each row names its own verification; each opens on evidence, never on
       the name fitting. The high-value ones already spoken for: rows 15–18 →
