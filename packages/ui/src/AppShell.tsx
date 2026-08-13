@@ -1,0 +1,189 @@
+import type { ReactNode } from "react";
+
+import { Chip, type ChipTone } from "./Chip";
+
+export interface ShellChip {
+  label: string;
+  tone: ChipTone;
+}
+
+/**
+ * One destination in the shell's navigation.
+ *
+ * `href` is a LOCATION, not a tag name. The rule this package lives under bans
+ * `as="li"` because an element name means nothing off the web — a destination
+ * does, and a React Native port maps it onto its navigator instead of dropping
+ * it. The shell decides how a destination is drawn; the caller never does.
+ */
+export interface ShellNavItem {
+  /** Stable id. What it means is the caller's business — a surface, a view. */
+  id: string;
+  label: string;
+  href: string;
+}
+
+interface AppShellBaseProps {
+  /**
+   * The product mark. A prop rather than a constant because the name is
+   * deferred (ADR-0018), and a prop rather than a dictionary key because a
+   * wordmark is not language — it reads the same in every locale.
+   */
+  wordmark: string;
+  /** This page's own name. Rendered as the document's only `h1`. */
+  screenName: string;
+  /**
+   * Right-aligned mono line — an account, or a match and its clock, role and
+   * bracket. Most surfaces have none.
+   */
+  context?: string;
+  chips?: ShellChip[];
+  /** The app's top-level surfaces. */
+  surfaces: ShellNavItem[];
+  /**
+   * Absent on a page that is not a surface — then nothing is marked current,
+   * which is the truth rather than an arbitrary highlight.
+   */
+  currentSurfaceId?: string;
+  /** Accessible name of the surface nav. A prop: this package holds no dictionary. */
+  surfacesLabel: string;
+  /** Chrome the shell must not know about — the locale toggle, a link, later a theme toggle. */
+  actions?: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * Views arrive as a complete set or not at all.
+ *
+ * The union is what makes "a shell with no views" the DEFAULT shape — three of
+ * the app's surfaces have none — while still forcing an accessible name on the
+ * second navigation when views do exist. Two unlabelled `nav` landmarks on one
+ * page are indistinguishable to a screen reader, and this makes that a compile
+ * error rather than something a review has to remember.
+ */
+type AppShellViewProps =
+  | { views?: undefined; currentViewId?: undefined; viewsLabel?: undefined }
+  | { views: ShellNavItem[]; currentViewId: string; viewsLabel: string };
+
+export type AppShellProps = AppShellBaseProps & AppShellViewProps;
+
+const RAIL_ROW = "mx-auto flex w-full max-w-[1080px] flex-wrap items-center";
+
+function NavRow({
+  label,
+  items,
+  currentId,
+  emphasis,
+}: {
+  label: string;
+  items: ShellNavItem[];
+  currentId?: string;
+  /** Surfaces read as the app's spine; views are a quieter row beneath it. */
+  emphasis: "surface" | "view";
+}) {
+  const size = emphasis === "surface" ? "text-label" : "text-label-sm";
+  const tracking =
+    emphasis === "surface" ? "tracking-label" : "tracking-label-sm";
+  return (
+    <nav aria-label={label} className="flex flex-wrap gap-4">
+      {items.map((item) => {
+        const isCurrent = item.id === currentId;
+        return (
+          <a
+            key={item.id}
+            href={item.href}
+            aria-current={isCurrent ? "page" : undefined}
+            className={`font-mono ${size} ${tracking} uppercase transition-colors ${
+              isCurrent ? "text-accent" : "text-dim hover:text-hi"
+            }`}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
+/**
+ * The shell every product screen shares (SPEC-0060): a mono rail, a row of app
+ * surfaces, optionally a row of views on this page's subject, and a 1080
+ * container whose panels are separated by a hairline rather than a gap.
+ *
+ * **Surfaces and views are different things, and the shell is where that is
+ * enforced.** A surface is a place in the app; a view is a way of looking at
+ * one subject. Collapsing them is what makes a navigation grow by one entry
+ * every time a data layer is added — which is the whole reason this component
+ * exists rather than a second row of links in a header.
+ */
+export function AppShell(props: AppShellProps) {
+  // The view props are read off `props` rather than destructured: destructuring
+  // splits the discriminated union into three independent `| undefined` values,
+  // and the compile-time guarantee that a view row carries a label goes with it.
+  const {
+    wordmark,
+    screenName,
+    context,
+    chips = [],
+    surfaces,
+    currentSurfaceId,
+    surfacesLabel,
+    actions,
+    children,
+  } = props;
+  return (
+    <div className="dc-grain flex min-h-screen flex-col text-body">
+      <header className="border-b border-hairline bg-panel">
+        <div className={`${RAIL_ROW} gap-5 px-4 py-3.5 sm:px-8`}>
+          <span className="font-mono text-label font-bold tracking-label text-hi">
+            {wordmark}
+          </span>
+          <h1 className="font-mono text-label tracking-label-sm text-body uppercase">
+            {screenName}
+          </h1>
+          {context !== undefined && (
+            <span className="flex-1 text-right font-mono text-label tracking-label-sm text-dim">
+              {context}
+            </span>
+          )}
+          {chips.map((chip) => (
+            <Chip key={chip.label} tone={chip.tone}>
+              {chip.label}
+            </Chip>
+          ))}
+          {actions !== undefined && (
+            <span className={context === undefined ? "ml-auto" : undefined}>
+              {actions}
+            </span>
+          )}
+        </div>
+        <div
+          className={`${RAIL_ROW} border-t border-hairline px-4 py-2.5 sm:px-8`}
+        >
+          <NavRow
+            label={surfacesLabel}
+            items={surfaces}
+            currentId={currentSurfaceId}
+            emphasis="surface"
+          />
+        </div>
+        {/* No views ⇒ no second row at all. An empty labelled landmark would be
+            a promise of navigation that is not there. */}
+        {props.views !== undefined && props.views.length > 0 && (
+          <div
+            className={`${RAIL_ROW} border-t border-hairline px-4 py-2.5 sm:px-8`}
+          >
+            <NavRow
+              label={props.viewsLabel}
+              items={props.views}
+              currentId={props.currentViewId}
+              emphasis="view"
+            />
+          </div>
+        )}
+      </header>
+      <main className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col gap-8 px-4 pt-11 pb-30 sm:px-8">
+        {children}
+      </main>
+    </div>
+  );
+}
