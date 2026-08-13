@@ -99,6 +99,16 @@
   --text-copy-sm--line-height: 1.6;
   --text-copy-xs: 14px;
   --text-copy-xs--line-height: 1.55;
+  /*
+   * The two steps a dense table needs (SPEC-0061 decision 2). They belong to
+   * the ONE shared ramp and never to a parallel mono ramp: sizes here are
+   * family-agnostic — `font-mono text-copy-xs` already renders 14px mono — so a
+   * second row of sizes would only be two lists to keep in agreement by hand.
+   */
+  --text-copy-2xs: 13px;
+  --text-copy-2xs--line-height: 1.5;
+  --text-copy-3xs: 12px;
+  --text-copy-3xs--line-height: 1.45;
   --text-num-xl: 44px;
   --text-num-xl--line-height: 1;
   --text-num: 22px;
