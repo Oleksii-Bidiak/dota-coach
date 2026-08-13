@@ -43,6 +43,16 @@ every phase-level shift instead of growing more update blocks below.
   (13.8%)**, the defect IMP's bulk was hiding (SPEC-0051 §C); the eval floor
   moved 3 → 2 by founder call, and the fix is more teaching sources, never a
   thicker filler.
+- **The Opus queue is CLOSED — 11 rows, all resolved by 2026-08-13.** The
+  three added at the 2026-08-12 sitting landed after the text below was
+  written: the ownership census could not narrow anything (0055 §B) but its
+  knowledge survives as REPLAY-INVENTORY Part 3; the damage-type enum decode
+  FAILED against its own 99% referee bar and both fields stay numbers (0056);
+  and the 9.6% disable tail met its confound and lost (0057 — §D (iii), and
+  §C closed the direction because the tail GROWS with bracket). **Four of the
+  eleven ended in a measured NO, and none of the four was allowed to ship
+  anything** — which is the queue working, not failing. The paragraph below
+  is the state as of 2026-08-12 and is kept for its gate detail.
 - **The Opus queue (8 specs, approved 2026-08-11) is 7/8 resolved in two
   days:**
   display names + datafeed facts (0047), the ownership join that made the

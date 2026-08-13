@@ -36,13 +36,11 @@ export interface FreshSample {
 /**
  * How old a sample may be and still describe where a hero IS.
  *
- * **Not a calibrated threshold** — it is our parser's own emission period: one
- * JSON line per alive hero per second of match clock
- * (`services/replay-parser/cmd/replay-parser/main.go`). At 1 Hz a living hero
- * always has a sample inside the last second, so «no sample this fresh» means
- * dead or unrecorded, and the freshness test doubles as the alive test — the
- * same construction `spaceProbe`'s per-second track uses (dead from each death
- * until the first sample after it).
+ * **Not a calibrated threshold** — it is our parser's own emission period: the
+ * extractor emits one line per ALIVE hero per whole second of match clock
+ * (`services/replay-parser/internal/parse/positions.go`, `maybeEmit`). At 1 Hz
+ * a living hero always has a sample inside the last second, so a sample older
+ * than this means the hero is dead or unrecorded.
  */
 export const SAMPLE_MAX_AGE_SECONDS = 1;
 
@@ -90,6 +88,40 @@ export function freshSampleAt(
     return undefined;
   }
   return { timeSeconds: found.timeSeconds, x: found.x, y: found.y };
+}
+
+/**
+ * Where a hero was at `at`, **only if they were still alive there**.
+ *
+ * Freshness alone is not the alive test, and the gap is exactly the shape this
+ * spec interrogates. Samples land on whole seconds, so a hero killed at 99.6 s
+ * keeps a sample at 99.0 s: a victim dying at 99.9 s would see it 0.9 s old,
+ * inside the window, and count a corpse as an enemy standing on them. That is
+ * a multi-kill teamfight — the population the confound is about — so the error
+ * would have been concentrated precisely where it does the most damage.
+ * (Caught in review, 2026-08-13, before the number reached a walkthrough.)
+ *
+ * The killer of the ambiguity is already banked: the hero-death stream names
+ * every death of every hero. A hero is dead at `at` when they died AFTER their
+ * last sample and BEFORE `at`. Deaths at exactly `at` do not disqualify anyone
+ * — that is how the victim keeps their own position, and an enemy who traded
+ * simultaneously was standing there when it happened.
+ *
+ * This is `spaceProbe.buildTrack`'s dead-mask (dead from each death until the
+ * first sample after it), stated as a predicate instead of an array.
+ */
+export function livingSampleAt(
+  positions: readonly PositionSample[] | undefined,
+  deathTimes: readonly number[] | undefined,
+  at: number,
+  maxAgeSeconds = SAMPLE_MAX_AGE_SECONDS,
+): FreshSample | undefined {
+  const sample = freshSampleAt(positions, at, maxAgeSeconds);
+  if (sample === undefined) return undefined;
+  const diedSinceSample = (deathTimes ?? []).some(
+    (death) => death > sample.timeSeconds && death < at,
+  );
+  return diedSinceSample ? undefined : sample;
 }
 
 /**

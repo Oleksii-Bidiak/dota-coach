@@ -8,6 +8,7 @@ import {
   emptyCrowdDistribution,
   freshSampleAt,
   isTailDeath,
+  livingSampleAt,
   recordCrowd,
   sharesOf,
   verdictOf,
@@ -58,6 +59,47 @@ describe("freshSampleAt", () => {
     expect(freshSampleAt(positions, 50)).toBeUndefined();
     expect(freshSampleAt(undefined, 100)).toBeUndefined();
     expect(freshSampleAt([], 100)).toBeUndefined();
+  });
+});
+
+describe("livingSampleAt — freshness is not the alive test on its own", () => {
+  // Samples land on whole seconds, so a hero killed at 99.6 keeps the 99.0
+  // sample. At a victim's death at 99.9 it is 0.9 s old — fresh — and the
+  // hero is a corpse.
+  const positions = [
+    { timeSeconds: 98, x: 10, y: 10 },
+    { timeSeconds: 99, x: 11, y: 11 },
+  ];
+
+  it("rejects a hero who died after their last sample and before the moment", () => {
+    expect(freshSampleAt(positions, 99.9)).toBeDefined();
+    expect(livingSampleAt(positions, [99.6], 99.9)).toBeUndefined();
+  });
+
+  it("keeps a hero whose death is the moment itself — that is the victim", () => {
+    expect(livingSampleAt(positions, [99.9], 99.9)).toEqual({
+      timeSeconds: 99,
+      x: 11,
+      y: 11,
+    });
+  });
+
+  it("keeps a hero who died earlier and has respawned since", () => {
+    // The death is before the last sample, so the sample IS post-respawn.
+    expect(livingSampleAt(positions, [40], 99.9)).toEqual({
+      timeSeconds: 99,
+      x: 11,
+      y: 11,
+    });
+  });
+
+  it("is `freshSampleAt` when the hero never died", () => {
+    expect(livingSampleAt(positions, [], 99.5)).toEqual(
+      freshSampleAt(positions, 99.5),
+    );
+    expect(livingSampleAt(positions, undefined, 99.5)).toEqual(
+      freshSampleAt(positions, 99.5),
+    );
   });
 });
 

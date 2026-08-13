@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildDisableIntervals,
   clipDisablesToWindow,
+  disableActiveWithin,
+  disableBeganWithin,
   disableKind,
   emptyPairingAudit,
   unionDisabledSecondsBefore,
@@ -218,6 +220,37 @@ describe("buildDisableIntervals", () => {
 
     expect(byBearer.get(1)).toEqual([{ kind: "stun", start: 10, end: 12 }]);
     expect(byBearer.get(2)).toEqual([{ kind: "stun", start: 10, end: 14 }]);
+  });
+});
+
+describe("the window predicates the control is built on", () => {
+  const began = { kind: "stun", start: 96, end: 97 };
+  const running = { kind: "stun", start: 88, end: 99 };
+
+  it("`began` needs the START inside the window", () => {
+    expect(disableBeganWithin([began], 100, 5)).toBe(true);
+    expect(disableBeganWithin([began], 100, 3)).toBe(false);
+    // The stun that ran THROUGH the window without starting in it — the exact
+    // lower-bound defect SPEC-0049 was written to correct.
+    expect(disableBeganWithin([running], 100, 5)).toBe(false);
+  });
+
+  it("`active` catches the one that began earlier and ran through", () => {
+    expect(disableActiveWithin([running], 100, 5)).toBe(true);
+    // …so it can never read below `began` on the same rows.
+    expect(disableActiveWithin([began], 100, 5)).toBe(true);
+  });
+
+  it("runs an open-ended disable to the moment, per §A", () => {
+    expect(disableActiveWithin([{ kind: "stun", start: 20 }], 100, 5)).toBe(
+      true,
+    );
+  });
+
+  it("ignores a disable that starts after the moment", () => {
+    const later = { kind: "stun", start: 101, end: 103 };
+    expect(disableBeganWithin([later], 100, 5)).toBe(false);
+    expect(disableActiveWithin([later], 100, 5)).toBe(false);
   });
 });
 

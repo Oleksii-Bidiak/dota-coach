@@ -2,7 +2,7 @@
 
 - **Status:** implemented 2026-08-13 — the measurement IS the deliverable, as
   §Scope pre-committed. §D fired **(iii) «не розділилось»** (3+ co-present
-  67.0% against the 70% rule), and §C answered its own question with a NO in
+  66.2% against the 70% rule), and §C answered its own question with a NO in
   the opposite direction — the tail does not shrink as bracket rises, it grows
   (9.1% → 12.8%), which by §C's own sentence forbids a detector regardless of
   §B. No detector shipped, no follow-up spec licensed. Approved — founder,
@@ -144,8 +144,8 @@ coaching-rate delta is **ZERO by construction**.
 
 **The headline, stated before the tables that produce it: §D's pre-registered
 rule came back (iii) «не розділилось», and §C closed the direction anyway.**
-67.0% of tail deaths have three or more enemies in the victim's own region —
-three points short of the 70% rule (i) needed, while (i)'s other half passed
+66.2% of tail deaths have three or more enemies in the victim's own region —
+four points short of the 70% rule (i) needed, while (i)'s other half passed
 and (ii) was never close. But §C asked whether the tail shrinks as bracket
 rises and the answer is the opposite: it **grows**, 9.1% in Herald+Guardian
 against 12.8% in Legend+Ancient. §C's own sentence — «a tail that is flat
@@ -226,31 +226,41 @@ rests on it — see below.
 Judged **16,301 of 16,304** deaths. Excluded and counted: **3** with no fresh
 victim sample, **0** where an enemy hero has no position stream at all.
 
-**The one judgement call in this run, stated plainly.** Our parser emits one
-sample per **ALIVE** hero per second, so a hero killed three minutes ago still
-has a last-known position — at their corpse. `lastKnownAt`, whose documented
-contract is «a gap means the hero stood still», would have counted those
-corpses as co-present enemies. A sample is therefore read only when it is
-under one second old: that is the emission period rather than a calibrated
-threshold, and the freshness test doubles as the alive test — the same
-construction `spaceProbe`'s per-second track uses.
+**The one judgement call in this run, and a review caught it being half
+right.** Our parser emits one sample per **ALIVE** hero per whole second, so a
+dead hero's last-known position is their corpse — and `lastKnownAt`, whose
+documented contract is «a gap means the hero stood still», would have counted
+corpses as co-present enemies. The first version answered that with sample
+AGE alone: fresher than one second (the emission period) ⇒ alive. **That is
+correct for a hero killed minutes ago and wrong for one killed a fraction of a
+second before the victim** — samples land on whole seconds, so an enemy killed
+at 99.6 s still holds a 99.0 s sample, which is 0.9 s old at a victim dying at
+99.9 s. The error therefore concentrated in multi-kill teamfights, which is
+precisely the population this spec exists to interrogate.
+
+Fixed before the numbers below were quoted anywhere: a hero counts as living
+only if the hero-death stream shows no death of theirs between their last
+sample and the moment. **369 enemy-slots were rejected as corpses that
+freshness alone would have counted**, and every one of them could only ever
+have ADDED to a crowd count — so the first reading was biased upward by
+roughly a point, in the direction that flatters rule (i).
 
 Enemies alive AND sampled at the death, printed because a `0–1` cell has to be
 read against how many enemies were even available:
 
 | half     | median | p10 | all five alive |
 | -------- | -----: | --: | -------------: |
-| tail     |      4 |   3 |          48.3% |
-| non-tail |      5 |   3 |          51.1% |
+| tail     |      4 |   3 |          47.2% |
+| non-tail |      5 |   3 |          50.1% |
 
 **PRIMARY — region co-presence** (`regionAt`, shipped vocabulary, no new
 threshold):
 
 | co-present |     tail (>5 s) |    non-tail | tail disable-s p50/p90 |
 | ---------- | --------------: | ----------: | ---------------------- |
-| 0–1        |   220 **12.4%** | 3,072 21.2% | 6.1 s / 7.5 s          |
-| 2          |       368 20.7% | 4,507 31.0% | 6.0 s / 8.0 s          |
-| 3+         | 1,193 **67.0%** | 6,941 47.8% | 6.1 s / 8.2 s          |
+| 0–1        |   232 **13.0%** | 3,160 21.8% | 6.1 s / 7.5 s          |
+| 2          |       370 20.8% | 4,505 31.0% | 6.0 s / 8.0 s          |
+| 3+         | 1,179 **66.2%** | 6,855 47.2% | 6.1 s / 8.2 s          |
 | total      |           1,781 |      14,520 |                        |
 
 **SENSITIVITY — within 16 units.** The proximity model SPEC-0030 measured and
@@ -259,25 +269,25 @@ never allowed to vote:
 
 | co-present |     tail (>5 s) |    non-tail |
 | ---------- | --------------: | ----------: |
-| 0–1        |    109 **6.1%** | 2,504 17.2% |
-| 2          |       342 19.2% | 4,659 32.1% |
-| 3+         | 1,330 **74.7%** | 7,357 50.7% |
+| 0–1        |    119 **6.7%** | 2,597 17.9% |
+| 2          |       348 19.5% | 4,651 32.0% |
+| 3+         | 1,314 **73.8%** | 7,272 50.1% |
 
 **The two models agree on the direction and disagree on the verdict, and that
 is worth stating rather than burying.** Both say a tail death is markedly more
 crowded than an ordinary one — the tail's solo bucket sits well under the
-non-tail's on either measure (12.4% against 21.2% by region, 6.1% against
-17.2% by radius). But on the rejected radius model the numbers are
-74.7% and 6.1%, which would have satisfied **both halves of rule (i)**. §B
-names the region measure as the primary and this report obeys that; the honest
-summary is that at this margin the verdict is model-dependent, and the model
-that votes was chosen before the numbers existed.
+non-tail's on either measure (13.0% against 21.8% by region, 6.7% against
+17.9% by radius). But on the rejected radius model the numbers are 73.8% and
+6.7%, which would have satisfied **both halves of rule (i)**. §B names the
+region measure as the primary and this report obeys that; the honest summary
+is that at this margin the verdict is model-dependent, and the model that
+votes was chosen before the numbers existed.
 
 Two further readings the tables support:
 
-- Tail deaths have **fewer** enemies alive than ordinary ones (median 4 vs 5)
-  and **more** of them on the victim. The crowding is not an artefact of more
-  enemies being available.
+- Tail deaths have **fewer** enemies alive than ordinary ones (median 4 vs 5,
+  all five alive 47.2% against 50.1%) and **more** of them on the victim. The
+  crowding is not an artefact of more enemies being available.
 - Disable seconds barely move across crowd buckets (6.0–6.1 s median in all
   three). A long chain is not noticeably longer when three enemies deliver it
   than when one does — so «how long you were disabled» does not encode «how
@@ -310,13 +320,13 @@ rising one with more force: **no detector may be built on it regardless of §B.*
 
 | rule            | needs | measured  |
 | --------------- | ----- | --------- |
-| (i) 3+ bucket   | ≥ 70% | **67.0%** |
-| (i) 0–1 bucket  | < 15% | 12.4% ✓   |
-| (ii) 0–1 bucket | ≥ 30% | 12.4%     |
+| (i) 3+ bucket   | ≥ 70% | **66.2%** |
+| (i) 0–1 bucket  | < 15% | 13.0% ✓   |
+| (ii) 0–1 bucket | ≥ 30% | 13.0%     |
 
 **(iii) NEITHER — «не розділилось», recorded and left there.** (i) failed by
-one of its two halves and by three points; 1,247 of the 1,781 tail deaths
-would have had to sit in the `3+` bucket and 1,193 do. The middle ground is
+one of its two halves and by four points; 1,247 of the 1,781 tail deaths
+would have had to sit in the `3+` bucket and 1,179 do. The middle ground is
 not massaged toward either side, which is the entire purpose of writing the
 numbers down before the data existed — a threshold of 65% would have produced
 a confident «teamfight» verdict from the same table, and nobody would have
@@ -334,8 +344,8 @@ drift, not restraint.
 **What is closed anyway, and by which clause:** §C. A detector on this tail is
 forbidden by the bracket read, independently of the crowd numbers. Outcome
 (ii) — the only thing that could have licensed a follow-up spec — needed 30% in
-the solo bucket and measured 12.4%, which is less than the ordinary death rate
-of 21.2%. **«Пійманий соло під повний ланцюг» is not a population this corpus
+the solo bucket and measured 13.0%, which is well under the ordinary death rate
+of 21.8%. **«Пійманий соло під повний ланцюг» is not a population this corpus
 has**: a long chain is something a team does to you, and the higher the
 bracket, the more often it happens.
 
@@ -343,3 +353,12 @@ The reusable output is the shape of the question, not the answer: a duration
 that looks like a mistake should be cross-tabbed against how many opponents
 delivered it AND against bracket, before anybody writes the sentence «you
 should have played that differently».
+
+**And one about instruments.** The corpse defect above was found by review, not
+by the run — every internal check the probe makes was passing, because a
+corpse and a living enemy are the same row to a position stream. What would
+have caught it earlier is the question this repo already asks of joins and
+asked here only of the pairing: _what does this construction do at the edge it
+was built for?_ The freshness rule was designed against «killed minutes ago»
+and never tested against «killed half a second ago», which is the case a
+teamfight is made of.

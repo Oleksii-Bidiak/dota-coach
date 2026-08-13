@@ -87,20 +87,25 @@ from a new sitting, not from this table.
 
 **SPEC-0057's verdict, recorded here as its acceptance criterion requires
 (`12071ec`, `pnpm probe:disable-crowd`, 0 vendor calls, 192 matches / 16,304
-deaths):** §D fired **(iii) «не розділилось»** — 67.0% of tail deaths carry 3+
+deaths):** §D fired **(iii) «не розділилось»** — 66.2% of tail deaths carry 3+
 enemies in the victim's own region against the 70% rule (i) needed, while
-(i)'s other half passed (12.4% solo, under 15%) and (ii) needed 30% and got
-12.4%. **§C closed the direction independently and is the load-bearing half:**
+(i)'s other half passed (13.0% solo, under 15%) and (ii) needed 30% and got
+13.0%. **§C closed the direction independently and is the load-bearing half:**
 the tail does NOT shrink as bracket rises — 9.1% Herald+Guardian, 11.0%
 Crusader+Archon, 12.8% Legend+Ancient, 11.5% Divine+Immortal — and §C's own
 sentence forbids a detector on such a tail «regardless of §B». So the 9.6%
 tail SPEC-0049 called «можна вчити» is **not teachable**: a long chain is
 something a team does to you, and it happens MORE often the higher the
-bracket. Two numbers worth carrying forward: an ordinary death's solo bucket
-is 21.2%, so tail deaths are markedly LESS solo than normal ones; and on the
-rejected radius-16 model the same table reads 74.7%/6.1%, which would have
+bracket. Three numbers worth carrying forward: an ordinary death's solo bucket
+is 21.8%, so tail deaths are markedly LESS solo than normal ones; on the
+rejected radius-16 model the same table reads 73.8%/6.7%, which would have
 satisfied rule (i) — the verdict is model-dependent at this margin and the
-model that votes was fixed before the numbers existed.
+model that votes was fixed before the numbers existed; and **369 enemy-slots
+had to be rejected as corpses** — a hero killed a fraction of a second before
+the victim still holds a sub-second-old position sample, so «fresh sample» is
+not the alive test on its own. That was a review finding, it moved the
+headline from 67.0% to 66.2%, and every one of those slots could only ever
+have inflated a crowd count.
 
 The standing invariants carry over unchanged: one owner per wave for BOTH
 `detectors.ts` files (of the eleven, only SPEC-0053 touches them) and one
@@ -327,10 +332,10 @@ the GTM pass) is an entry below rather than a paragraph above._
 - [ ] **[WALKTHROUGH — 4 питання, `docs/QUIZZES.md`] SPEC-0057: хвіст 9.6%
       зустрівся з конфаундом і НЕ пережив його.** Один блок, чекає на батч.
       Нічого не змінилось для гравця, тож питання про судження: Q1 варіантами
-      (правило (i) дало 67.0% проти планки 70% — що ми записуємо), Q2 про гру
+      (правило (i) дало 66.2% проти планки 70% — що ми записуємо), Q2 про гру
       (чому «довго був у дизейблі» росте з брекетом, а не падає), Q3 —
       «знайди діру» у моїй же заяві «67% хвостових смертей це 3+ ворогів
-      поруч» (та сама таблиця на відкинутій моделі радіуса дає 74.7% і
+      поруч» (та сама таблиця на відкинутій моделі радіуса дає 73.8% і
       перевертає вердикт), Q4 — рішення, яке він ухвалив ЦІЄЇ сесії
       (контроль на 16, вимір на 192) і що воно коштувало б навпаки.
 
@@ -843,7 +848,18 @@ the GTM pass) is an entry below rather than a paragraph above._
       and must ask the datafeed, not a guess. On the first item we tried, all
       three guesses were wrong by 5–35 s and every one understated how much of
       the population the control removes.
-- [ ] **The long-disable tail — write the spec the founder granted it
+- [x] **DONE 2026-08-13, `12071ec` + `d36b026` — SPEC-0057, and the answer is
+      NO.** The confound this entry demanded be killed first was measured and
+      it survived: §D returned (iii) «не розділилось» (66.2% of tail deaths
+      carry 3+ enemies against a 70% rule) and §C closed the direction
+      outright — the tail GROWS with bracket, 9.1% → 12.8%. No detector, and
+      the «which insight id would it emit» obligation below was never reached,
+      because nothing earned the right to emit one. Verdict in the queue table
+      above and in `docs/specs/0057-disable-tail-crowd-control.md`. _Original
+      entry kept below as written, because it is what a correctly-specified
+      open question looks like — its first obligation is exactly what killed
+      the idea._
+      **The long-disable tail — write the spec the founder granted it
       (2026-08-11, off SPEC-0049's report).** The ONLY framing over the
       state-at-death streams that separated anything: **9.6% of deaths (142 of
       1,474) carry ≥5 s of union disable in their final 10 s, against a corpus

@@ -11,6 +11,8 @@ import {
 
 import {
   buildDisableIntervals,
+  disableActiveWithin,
+  disableBeganWithin,
   emptyPairingAudit,
   unionDisabledSecondsBefore,
   type PairingAudit,
@@ -22,6 +24,7 @@ import {
   emptyCrowdDistribution,
   freshSampleAt,
   isTailDeath,
+  livingSampleAt,
   PROXIMITY_RADIUS_UNITS,
   recordCrowd,
   sharesOf,
@@ -93,6 +96,17 @@ const SPEC_0049_CUTOFF = "2026-08-12T00:00:00Z";
 const SPEC_0049_DEATHS = 1474;
 const SPEC_0049_TAIL_PERCENT = 9.6;
 const SPEC_0049_ACTIVE_AT_5_PERCENT = 75.4;
+/** SPEC-0049 §B.1 and §B.2, every published row — all of them are checked. */
+const SPEC_0049_BEGAN_PERCENT = new Map([
+  [3, 56.7],
+  [5, 69.7],
+  [10, 81.2],
+]);
+const SPEC_0049_ACTIVE_PERCENT = new Map([
+  [3, 70.4],
+  [5, 75.4],
+  [10, 83.0],
+]);
 /** Percentage points a reprint may drift and still count as reproduced. */
 const CONTROL_TOLERANCE = 0.05;
 
@@ -173,6 +187,8 @@ let skippedUncached = 0;
 let skippedNoDeaths = 0;
 let positionSamples = 0;
 let positionSamplesOnWholeSecond = 0;
+/** Enemy-slots saved from being counted as co-present while already dead. */
+let corpsesRejected = 0;
 
 const mergeAudit = (target: PairingAudit, source: PairingAudit): void => {
   target.matched += source.matched;
@@ -232,6 +248,14 @@ for (const row of rows) {
   const sideOf = new Map(
     match.players.map((player) => [player.heroId, player.isRadiant]),
   );
+  // Every hero's own deaths, so «alive at this instant» is answered from the
+  // stream that knows rather than inferred from a sample's age.
+  const deathTimesOf = new Map<number, number[]>();
+  for (const death of heroDeaths) {
+    const times = deathTimesOf.get(death.victimHeroId) ?? [];
+    times.push(death.timeSeconds);
+    deathTimesOf.set(death.victimHeroId, times);
+  }
 
   const matchAudit = emptyPairingAudit();
   const disablesByBearer = buildDisableIntervals(modifiers, matchAudit);
@@ -245,15 +269,10 @@ for (const row of rows) {
 
     if (row.is_reference) {
       for (const window of CONTROL_WINDOWS) {
-        const began = disables.some(
-          (interval) => interval.start <= at && interval.start >= at - window,
-        );
-        if (began) beganWithin.set(window, (beganWithin.get(window) ?? 0) + 1);
-        const active = disables.some(
-          (interval) =>
-            interval.start <= at && (interval.end ?? Infinity) >= at - window,
-        );
-        if (active) {
+        if (disableBeganWithin(disables, at, window)) {
+          beganWithin.set(window, (beganWithin.get(window) ?? 0) + 1);
+        }
+        if (disableActiveWithin(disables, at, window)) {
           activeWithin.set(window, (activeWithin.get(window) ?? 0) + 1);
         }
       }
@@ -273,7 +292,14 @@ for (const row of rows) {
     // §B. The victim's own side decides who the enemies are; a hero the cached
     // roster does not know cannot have enemies resolved and is excluded.
     const victimIsRadiant = sideOf.get(victim);
-    const victimAt = freshSampleAt(positionsOf.get(victim), at);
+    // The victim's own death is AT `at`, and `livingSampleAt` only disqualifies
+    // a death strictly before it — so this is the victim's position an instant
+    // before they died, not a hole.
+    const victimAt = livingSampleAt(
+      positionsOf.get(victim),
+      deathTimesOf.get(victim),
+      at,
+    );
     if (victimIsRadiant === undefined || victimAt === undefined) {
       record.excluded = "victim-sample";
       deaths.push(record);
@@ -300,8 +326,18 @@ for (const row of rows) {
 
     const enemiesAt: FreshSample[] = [];
     for (const heroId of enemyHeroIds) {
-      const sample = freshSampleAt(positionsOf.get(heroId), at);
+      const sample = livingSampleAt(
+        positionsOf.get(heroId),
+        deathTimesOf.get(heroId),
+        at,
+      );
       if (sample !== undefined) enemiesAt.push(sample);
+      // The size of the correction this rule makes, so it is a measured number
+      // rather than a claim: an enemy whose sample is fresh but who had already
+      // died is a CORPSE the co-presence count would otherwise have credited.
+      else if (freshSampleAt(positionsOf.get(heroId), at) !== undefined) {
+        corpsesRejected += 1;
+      }
     }
     record.enemiesSampled = enemiesAt.length;
     record.regionCoPresent = coPresentByRegion(victimAt, enemiesAt);
@@ -361,17 +397,26 @@ const controlChecks = [
     SPEC_0049_ACTIVE_AT_5_PERCENT,
     (value) => `${value.toFixed(1)}%`,
   ),
+  // Every window SPEC-0049 published, not just the one the spec's acceptance
+  // sentence names. A control that prints six numbers and checks one is a
+  // table that LOOKS verified: an edit could move the 3 s row and nothing
+  // would stop the run (review, 2026-08-13).
+  ...CONTROL_WINDOWS.flatMap((window) => [
+    verdictLine(
+      `began within ${window}s`,
+      share(beganWithin.get(window) ?? 0, reference.length) * 100,
+      SPEC_0049_BEGAN_PERCENT.get(window)!,
+      (value) => `${value.toFixed(1)}%`,
+    ),
+    verdictLine(
+      `active within ${window}s`,
+      share(activeWithin.get(window) ?? 0, reference.length) * 100,
+      SPEC_0049_ACTIVE_PERCENT.get(window)!,
+      (value) => `${value.toFixed(1)}%`,
+    ),
+  ]),
 ];
 for (const check of controlChecks) console.log(check.line);
-
-console.log(`\n  the «began in the window» control, by window:`);
-for (const window of CONTROL_WINDOWS) {
-  const began = beganWithin.get(window) ?? 0;
-  const active = activeWithin.get(window) ?? 0;
-  console.log(
-    `    within ${String(window).padStart(2)}s   began ${String(began).padStart(5)} ${pct(began, reference.length).padStart(6)}   active ${String(active).padStart(5)} ${pct(active, reference.length).padStart(6)}`,
-  );
-}
 console.log(
   `\n  the pairing, on the reference rows: ${referenceAudit.matched} intervals · ` +
     `${referenceAudit.openEnded} open-ended · ${referenceAudit.orphanRemoves} orphan removes · ` +
@@ -469,6 +514,12 @@ console.log(
 );
 console.log(
   `an enemy who HAS a stream but no sample at the death is not an exclusion — they were dead.`,
+);
+console.log(
+  `enemy-slots rejected as CORPSES — sample still fresh, but the hero-death stream says\n` +
+    `they had already died: ${corpsesRejected}. Freshness alone would have counted every one of\n` +
+    `them as an enemy standing on the victim, and they cluster in exactly the multi-kill\n` +
+    `fights this spec is about.`,
 );
 // Printed per half because it is the first thing a `0–1` cell must be read
 // against: a victim cannot have three enemies on them if three were dead.

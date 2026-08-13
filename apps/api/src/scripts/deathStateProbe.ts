@@ -9,6 +9,8 @@ import type { DerivedDamageEvent, MechanicSnapshot } from "@dotacoach/core";
 import {
   buildDisableIntervals,
   clipDisablesToWindow,
+  disableActiveWithin,
+  disableBeganWithin,
   emptyPairingAudit,
   unionLength,
 } from "../corpus/disableIntervals";
@@ -206,17 +208,14 @@ for (const row of rows) {
 
     for (const window of WINDOWS_SECONDS) {
       // The control: did a disable BEGIN in the window (SPEC-0045 §C's measure).
-      const began = disables.some(
-        (interval) => interval.start <= at && interval.start >= at - window,
-      );
-      if (began) disabledAt.set(window, (disabledAt.get(window) ?? 0) + 1);
+      if (disableBeganWithin(disables, at, window)) {
+        disabledAt.set(window, (disabledAt.get(window) ?? 0) + 1);
+      }
       // SPEC-0049 §B.2: was one ACTIVE at any point in it — the upper measure
       // the review named. Open-ended runs to the death, per §A.
-      const active = disables.some(
-        (interval) =>
-          interval.start <= at && (interval.end ?? Infinity) >= at - window,
-      );
-      if (active) activeAt.set(window, (activeAt.get(window) ?? 0) + 1);
+      if (disableActiveWithin(disables, at, window)) {
+        activeAt.set(window, (activeAt.get(window) ?? 0) + 1);
+      }
     }
     for (const interval of disables) {
       if (interval.start > at || interval.start < at - 5) continue;

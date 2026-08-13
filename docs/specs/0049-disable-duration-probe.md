@@ -266,8 +266,8 @@ longer costume.
 
 _[**That spec ran — SPEC-0057, 2026-08-13 — and the costume is what it
 found.** Over 192 matches / 16,304 deaths: the tail's «0–1 enemies co-present»
-bucket is **12.4%** against **21.2%** for an ordinary death, so a tail death is
-markedly LESS solo than a normal one, and 67.0% of them carry three or more
+bucket is **13.0%** against **21.8%** for an ordinary death, so a tail death is
+markedly LESS solo than a normal one, and 66.2% of them carry three or more
 enemies in the victim's own map region. Its §D rule wanted ≥70% for the
 teamfight verdict, so the pre-registered outcome is (iii) «не розділилось» —
 but §C closed the direction outright, because the tail GROWS with bracket

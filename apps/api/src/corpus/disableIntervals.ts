@@ -164,6 +164,41 @@ export function unionLength(intervals: readonly [number, number][]): number {
   return total;
 }
 
+/**
+ * Did a disable BEGIN in the `windowSeconds` before `at` — SPEC-0045 §C's
+ * original measure, and the control SPEC-0049 §B.1 reproduces.
+ *
+ * Shared rather than restated in each probe for the reason the builder above is
+ * shared: this predicate lives inside the CONTROL, whose whole job is to prove
+ * that nothing drifted. Two copies of a drift detector is the one duplication
+ * that cannot be allowed to drift.
+ */
+export const disableBeganWithin = (
+  intervals: readonly DisableInterval[],
+  at: number,
+  windowSeconds: number,
+): boolean =>
+  intervals.some(
+    (interval) => interval.start <= at && interval.start >= at - windowSeconds,
+  );
+
+/**
+ * Was a disable ACTIVE at any point in the window — the upper measure of the
+ * same event (SPEC-0049 §B.2), which is why it can never read below
+ * `disableBeganWithin` on the same rows.
+ *
+ * An open-ended interval runs to the death, per §A.
+ */
+export const disableActiveWithin = (
+  intervals: readonly DisableInterval[],
+  at: number,
+  windowSeconds: number,
+): boolean =>
+  intervals.some(
+    (interval) =>
+      interval.start <= at && (interval.end ?? Infinity) >= at - windowSeconds,
+  );
+
 /** What clipping a bearer's disables to their final window found. */
 export interface ClippedDisables {
   /** `[start, stop]` pairs inside the window, in interval order. */
