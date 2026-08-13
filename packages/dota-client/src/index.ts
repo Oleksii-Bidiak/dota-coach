@@ -36,10 +36,13 @@ export {
 export {
   createOpenDotaClient,
   isUsableRankedMatch,
+  type MatchRoleFacts,
   type OpenDotaClient,
   type OpenDotaTransport,
+  type PlayerRoleFacts,
   type PublicMatchQuery,
   type PublicMatchRow,
   type ReplayFacts,
   type ReplaySource,
+  type RoleSource,
 } from "./opendota/client";

@@ -236,3 +236,100 @@ describe("createOpenDotaClient — the replay-salt route (SPEC-0037)", () => {
     ).rejects.toBeInstanceOf(DotaClientError);
   });
 });
+
+describe("createOpenDotaClient — role facts (SPEC-0064 §A)", () => {
+  it("maps the four role fields off a parsed payload", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        od_data: { has_parsed: true },
+        players: [
+          {
+            account_id: 1_088_267_496,
+            player_slot: 0,
+            position_est: 2,
+            lane_role: 2,
+            lane: 2,
+            is_roaming: false,
+          },
+        ],
+      }),
+    );
+
+    const facts = await createOpenDotaClient({ fetchImpl }).fetchMatchRoleFacts(
+      1,
+    );
+
+    expect(facts.hasParsed).toBe(true);
+    expect(facts.players).toEqual([
+      {
+        accountId: 1_088_267_496,
+        playerSlot: 0,
+        positionEst: 2,
+        laneRole: 2,
+        lane: 2,
+        isRoaming: false,
+      },
+    ]);
+  });
+
+  it("parses an UNPARSED payload and reports the role fields as absent", async () => {
+    // The whole point of the probe's join: an unparsed match simply has no
+    // role keys (they are among the 83 parsed-only player keys), and that is
+    // DATA — «the source was silent» is a different finding from «the source
+    // disagreed», so this must never be a parse error.
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        od_data: { has_parsed: false },
+        players: [{ account_id: 1, player_slot: 0, hero_id: 14 }],
+      }),
+    );
+
+    const facts = await createOpenDotaClient({ fetchImpl }).fetchMatchRoleFacts(
+      1,
+    );
+
+    expect(facts.hasParsed).toBe(false);
+    expect(facts.players[0]?.positionEst).toBeUndefined();
+    expect(facts.players[0]?.accountId).toBe(1);
+  });
+
+  it("carries an UNEXPECTED position_est through instead of dropping it", async () => {
+    // «A name is not a meaning» (SPEC-0064 §A.3): the hypothesis under test is
+    // n → posN, so a value outside 1–5 — or one that is not a number at all —
+    // is precisely the evidence the probe is spending calls to find. Typing
+    // this field `number` would have discarded it silently.
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        od_data: { has_parsed: true },
+        players: [{ account_id: 1, position_est: "POSITION_3" }],
+      }),
+    );
+
+    const facts = await createOpenDotaClient({ fetchImpl }).fetchMatchRoleFacts(
+      1,
+    );
+
+    expect(facts.players[0]?.positionEst).toBe("POSITION_3");
+  });
+
+  it("treats an anonymous player (null account_id) as absent, not as zero", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ players: [{ account_id: null, position_est: 1 }] }),
+    );
+
+    const facts = await createOpenDotaClient({ fetchImpl }).fetchMatchRoleFacts(
+      1,
+    );
+
+    expect(facts.players[0]?.accountId).toBeUndefined();
+    expect(facts.hasParsed).toBeUndefined();
+  });
+
+  it("raises a typed error when the endpoint refuses", async () => {
+    const fetchImpl = vi.fn(async () => new Response("", { status: 500 }));
+
+    await expect(
+      createOpenDotaClient({ fetchImpl }).fetchMatchRoleFacts(1),
+    ).rejects.toBeInstanceOf(DotaClientError);
+  });
+});

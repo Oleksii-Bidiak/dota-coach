@@ -105,6 +105,53 @@ export interface OpenDotaClient {
   fetchPublicMatches(query: PublicMatchQuery): Promise<PublicMatchRow[]>;
 }
 
+/** One player's role fields as OpenDota reports them (SPEC-0064 §A.2). */
+export interface PlayerRoleFacts {
+  /** Steam32. Absent on an anonymous profile — which is data, not an error. */
+  accountId?: number;
+  playerSlot?: number;
+  /**
+   * NOT decoded, on purpose. The hypothesis under test is `n → posN`
+   * (SPEC-0064 §A.3), and VENDOR-INVENTORY's standing rule is that **a name is
+   * not a meaning** — so the probe carries whatever the vendor sent, prints
+   * every observed value, and lets a different vocabulary show up as structure
+   * instead of hiding inside a low agreement percentage.
+   */
+  positionEst?: unknown;
+  /** Printed beside `positionEst`, adopted by nothing (SPEC-0064 non-goal 5). */
+  laneRole?: unknown;
+  lane?: unknown;
+  isRoaming?: unknown;
+}
+
+/**
+ * The role-source half of `GET /matches/{id}` (SPEC-0064 §A).
+ *
+ * A separate shape from {@link ReplayFacts} because it asks a different
+ * question of the same endpoint: `replayFactsSchema` strips `players[]` whole
+ * and must keep doing so — carrying a vendor's 205-leaf player shape into the
+ * acquisition path would make their schema our problem.
+ */
+export interface MatchRoleFacts {
+  /**
+   * Whether OpenDota parsed this match. The four role fields live in the 83
+   * player keys that exist ONLY on a parsed payload, so `false` predicts their
+   * absence — and the two are counted separately by the probe, because «the
+   * source was silent» and «the source disagreed» are different findings.
+   */
+  hasParsed?: boolean;
+  players: PlayerRoleFacts[];
+}
+
+/**
+ * Role labels off a finished match. Its own port, and deliberately NOT part of
+ * {@link ReplaySource}: this one is a referee for a measurement, not a key to
+ * a perishable resource.
+ */
+export interface RoleSource {
+  fetchMatchRoleFacts(matchId: number): Promise<MatchRoleFacts>;
+}
+
 /**
  * Only the four fields the acquisition loop reads. Zod strips the rest, which
  * matters more than usual here: `GET /api/matches/{id}` returns the entire
@@ -116,6 +163,33 @@ const replayFactsSchema = z.object({
   cluster: z.number().nullish(),
   replay_url: z.string().nullish(),
   od_data: z.object({ has_gcdata: z.boolean().nullish() }).nullish(),
+});
+
+/**
+ * The role half of the same endpoint (SPEC-0064 §A.2). Every field is
+ * `nullish`, and the four role keys are absent altogether on an unparsed
+ * match — so an unparsed payload must PARSE and report absence, never throw.
+ * `positionEst`/`laneRole`/`lane`/`isRoaming` stay `unknown`: typing them
+ * `number` here would silently drop an unexpected value the probe exists to
+ * find.
+ */
+const matchRoleFactsSchema = z.object({
+  od_data: z.object({ has_parsed: z.boolean().nullish() }).nullish(),
+  players: z
+    .array(
+      z.object({
+        account_id: z.number().nullish(),
+        player_slot: z.number().nullish(),
+        // `.optional()` is load-bearing: in this zod, a bare `z.unknown()` key
+        // is REQUIRED, so an unparsed payload — the majority case here — would
+        // have failed the parse and turned vendor silence into a crash.
+        position_est: z.unknown().optional(),
+        lane_role: z.unknown().optional(),
+        lane: z.unknown().optional(),
+        is_roaming: z.unknown().optional(),
+      }),
+    )
+    .nullish(),
 });
 
 export interface OpenDotaTransport {
@@ -172,7 +246,7 @@ async function requestOpenDota(
 
 export function createOpenDotaClient(
   transport: OpenDotaTransport = {},
-): OpenDotaClient & ReplaySource {
+): OpenDotaClient & ReplaySource & RoleSource {
   const fetchImpl = transport.fetchImpl ?? fetch;
   const sleep =
     transport.sleep ??
@@ -229,6 +303,39 @@ export function createOpenDotaClient(
         salt: positive(parsed.data.replay_salt),
         cluster: positive(parsed.data.cluster),
         replayUrl: parsed.data.replay_url ?? undefined,
+      };
+    },
+
+    async fetchMatchRoleFacts(matchId) {
+      const response = await requestOpenDota(
+        fetchImpl,
+        sleep,
+        `${OPENDOTA_API}/matches/${matchId}`,
+      );
+      if (!response.ok) {
+        throw new DotaClientError(
+          "VENDOR_ERROR",
+          `OpenDota responded with HTTP ${response.status}`,
+        );
+      }
+      const parsed = matchRoleFactsSchema.safeParse(await response.json());
+      if (!parsed.success) {
+        throw new DotaClientError(
+          "VENDOR_ERROR",
+          "OpenDota match payload did not match the expected shape",
+          parsed.error.issues[0]?.message,
+        );
+      }
+      return {
+        hasParsed: parsed.data.od_data?.has_parsed ?? undefined,
+        players: (parsed.data.players ?? []).map((player) => ({
+          accountId: player.account_id ?? undefined,
+          playerSlot: player.player_slot ?? undefined,
+          positionEst: player.position_est,
+          laneRole: player.lane_role,
+          lane: player.lane,
+          isRoaming: player.is_roaming,
+        })),
       };
     },
 
