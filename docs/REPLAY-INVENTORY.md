@@ -128,7 +128,14 @@ What the referees said:
 | --------------------------------------- | ---------: | -------------------- | ----------------- |
 | 1 — plain attacks (no inflictor)        |  2,302,225 | 1 at **98.00%** ✗    | 1 at **97.38%** ✗ |
 | 2 — the same attacks, but on buildings  |    437,137 | 1 at 99.92%          | 1 at 100.00%      |
-| 3 — inside a BKB window (1,673 windows) |     43,029 | no vanish (best 48%) | no vanish         |
+| 3 — inside a BKB window (1,673 windows) |     43,029 | no vanish (best 48%) | not applicable    |
+
+Read the last cell exactly: referee 3 is **not a referee for `damageCategory`
+at all**, and that is a different answer from «it was run and found nothing».
+The BKB desc talks about magic resistance and pure damage — damage TYPES — so
+it yields no prediction for a category enum, and a number with no prediction
+behind it cannot name anything. The probe still prints the category's
+inside/outside split, labelled context.
 
 **Referee 2 clears the bar and still names nothing** (founder decision,
 2026-08-13). Its population is a SUBSET of referee 1's, and it is a subset that

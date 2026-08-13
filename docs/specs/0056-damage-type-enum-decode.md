@@ -128,9 +128,10 @@ small closed enum on every entry.]_
       `--match <id>` narrows it to one.]_
 - [x] Every named value carries its referee and its agreement number;
       every unnamed value is listed as opaque with its count.
-      _[no value was named, so §7 is nine opaque rows plus one «370 further
-      values» row — the truncated tables all print what they dropped and what
-      it totals, rather than stopping silently at twelve.]_
+      _[no value was named, so §7 is 17 rows and every one of them is opaque:
+      4 for `damageType`, 12 named values of `damageCategory`, and one «370
+      further values» row. The truncated tables all print what they dropped
+      and what it totals, rather than stopping silently at twelve.]_
 - [x] REPLAY-INVENTORY updated: the two enum rows move from «not decoded»
       to either the measured mapping (with rates) or «decode attempted
       <date>, failed at the 99% bar — numbers inside».

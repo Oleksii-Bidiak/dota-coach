@@ -246,8 +246,21 @@ export interface DerivedDamageEvent {
    * Opaque integers, and they stay opaque: bare `*uint32` in manta's protos
    * with no enum type, so naming them would be the `gold_reason` guess
    * (ADR-0015). A «damage by type» label needs a decode this repo accepts.
+   *
+   * **The decode was attempted and it FAILED** — SPEC-0056, 2026-08-13,
+   * `pnpm probe:damage-enum` over 6,236,597 banked entries. The plain-attack
+   * referee put `damageType` 1 on 98.00% and `damageCategory` 1 on 97.38%,
+   * both under the spec's pre-committed 99% bar, and BKB granted resistance
+   * rather than immunity on 7.41e so nothing vanished to bind. REPLAY-INVENTORY
+   * carries the rates. So these are not «undecoded because nobody tried»,
+   * which is `gold_reason`'s situation — they are measured and still numbers,
+   * and a future attempt needs a referee that is not a subset of «attacks».
    */
   damageType: number;
+  /**
+   * See above — and note this one is not even a small enum: 382 distinct
+   * values across the corpus, two of which cover 99.79%.
+   */
   damageCategory: number;
   networth: number;
   lastHits: number;

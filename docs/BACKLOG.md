@@ -60,19 +60,19 @@ gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
 possession consequence) are SUPERSEDED by their specs and stay only as
 history.
 
-| #      | Session                                                                           | Spec      | Depends on            |
-| ------ | --------------------------------------------------------------------------------- | --------- | --------------------- |
-| ~~1~~  | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                             | SPEC-0047 | —                     |
-| ~~2~~  | ~~ownership join — damage view = client~~ **DONE**                                | SPEC-0048 | —                     |
-| ~~3~~  | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`                        | SPEC-0049 | SPEC-0047             |
-| ~~4~~  | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45`              | SPEC-0050 | —                     |
-| ~~5~~  | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`                     | SPEC-0051 | —                     |
-| ~~6~~  | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit                 | SPEC-0052 | —                     |
-| ~~7~~  | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98`            | SPEC-0053 | SPEC-0047 + SPEC-0052 |
-| ~~8~~  | ~~uncalibrated player report~~ **DONE** `601f321`                                 | SPEC-0054 | —                     |
-| ~~9~~  | ~~census exclusion (branch ②)~~ **§B FAILED, §C SHIPPED** `9f85e1d`               | SPEC-0055 | —                     |
-| ~~10~~ | ~~damage-type enum decode (referee probe)~~ **DECODE FAILED, RECORDED** `40514cd` | SPEC-0056 | —                     |
-| 11     | disable tail vs the big-fight confound (verdict, no detector)                     | SPEC-0057 | —                     |
+| #      | Session                                                                                       | Spec      | Depends on            |
+| ------ | --------------------------------------------------------------------------------------------- | --------- | --------------------- |
+| ~~1~~  | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                                         | SPEC-0047 | —                     |
+| ~~2~~  | ~~ownership join — damage view = client~~ **DONE**                                            | SPEC-0048 | —                     |
+| ~~3~~  | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`                                    | SPEC-0049 | SPEC-0047             |
+| ~~4~~  | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45`                          | SPEC-0050 | —                     |
+| ~~5~~  | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`                                 | SPEC-0051 | —                     |
+| ~~6~~  | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit                             | SPEC-0052 | —                     |
+| ~~7~~  | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98`                        | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| ~~8~~  | ~~uncalibrated player report~~ **DONE** `601f321`                                             | SPEC-0054 | —                     |
+| ~~9~~  | ~~census exclusion (branch ②)~~ **§B FAILED, §C SHIPPED** `9f85e1d`                           | SPEC-0055 | —                     |
+| ~~10~~ | ~~damage-type enum decode (referee probe)~~ **DECODE FAILED, RECORDED** `40514cd` + `1ec9271` | SPEC-0056 | —                     |
+| 11     | disable tail vs the big-fight confound (verdict, no detector)                                 | SPEC-0057 | —                     |
 
 Rows 9–11 were approved at the 2026-08-12 sitting («затверджую» on the
 shortlist top-3) — all three stand on ALREADY-BANKED streams, deliberately:
