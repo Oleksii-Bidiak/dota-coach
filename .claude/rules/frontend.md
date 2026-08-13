@@ -24,8 +24,20 @@ globs: apps/web/**/*.{ts,tsx},packages/ui/**/*.{ts,tsx}
   have.
 - Colour lives in `packages/ui`, not in callers. A component takes a tone that
   names a MEANING (`positive`, `attention`) and maps it to a palette in one
-  place; a caller that picks `bg-amber-950` itself is how two warnings end up
-  different colours.
+  place; a caller that picks its own hex is how two warnings end up different
+  colours.
+- **Since SPEC-0059 the class name IS the meaning.** `packages/ui/src/theme.css`
+  holds the token layer («Terminal Editorial»); a literal Tailwind palette
+  class (`bg-slate-900`, `text-emerald-300`) is a defect in either tree and
+  `apps/web/src/designTokens.test.ts` fails on it. The rule above was true for
+  a month before anything could enforce it, and the app broke it in a dozen
+  places in the meantime — which is why the rule now has a test instead of
+  only a sentence. Token names, and the two easy mistakes (the accent is not a
+  tone; `text-label` is a size while `text-dim` is a colour), are in
+  `packages/ui/CLAUDE.md`.
+- Every app consuming `packages/ui` needs a relative `@import` of
+  `theme.css` as well as the `@source` line. Without the import no token
+  resolves and the app renders with no colour at all.
 - Components in `packages/ui` must be platform-neutral enough to port to React
   Native later: no direct `window`/`document` access in shared components; push
   that into web-only wrappers in `apps/web`.

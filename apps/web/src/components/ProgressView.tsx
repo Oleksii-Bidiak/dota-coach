@@ -17,7 +17,7 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
     <div className="flex flex-col gap-3">
       {progress.focusState === "no-focus" ? (
         <Card padding="md">
-          <p className="text-slate-400">{t.noFocusYet}</p>
+          <p className="text-muted">{t.noFocusYet}</p>
         </Card>
       ) : (
         progress.focusProgress !== undefined && (
@@ -28,11 +28,11 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
       <Card padding="md">
         <SectionHeading level="sub">{t.dynamics}</SectionHeading>
         {progress.statDeltas.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-400">{t.emptyDeltas}</p>
+          <p className="mt-2 text-sm text-muted">{t.emptyDeltas}</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-1">
             {progress.statDeltas.map((delta) => (
-              <li key={delta.metricId} className="text-sm text-slate-300">
+              <li key={delta.metricId} className="text-sm text-body">
                 {describeStatDelta(delta, locale)}
               </li>
             ))}
@@ -51,7 +51,7 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
             ]
               .filter((share) => share !== undefined)
               .map((share) => (
-                <li key={share.text} className="text-sm text-slate-300">
+                <li key={share.text} className="text-sm text-body">
                   {share.text}
                 </li>
               ))}
@@ -60,9 +60,9 @@ export function ProgressView({ progress }: { progress: ProgressReport }) {
       )}
 
       {progress.dataCoverage !== undefined && (
-        <p className="text-sm text-slate-500">{progress.dataCoverage}</p>
+        <p className="text-sm text-dim">{progress.dataCoverage}</p>
       )}
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-dim">
         {t.storedGamesNote(progress.historyGames)}
       </p>
     </div>

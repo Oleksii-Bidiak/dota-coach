@@ -44,33 +44,33 @@ function prettifySource(inflictor: string, plainAttack: string): string {
 function HeroRow({ hero }: { hero: DamageHero }) {
   const t = useUiStrings();
   return (
-    <li className="border-t border-slate-800 py-3">
-      <p className="font-medium text-slate-100">{hero.heroName}</p>
-      <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-slate-300 sm:grid-cols-5">
+    <li className="border-t border-hairline py-3">
+      <p className="font-medium text-hi">{hero.heroName}</p>
+      <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-body sm:grid-cols-5">
         {/* `total` leads, because it is the number this player saw on their own
             end-of-match screen. `dealtToHeroes` stays beside it rather than
             behind the breakdown: which half a player moved is the fact worth
             keeping, and a support whose wards did the work should see that. */}
         <div>
-          <dt className="text-slate-400">{t.damageTotalToHeroes}</dt>
-          <dd className="font-medium text-slate-100">
+          <dt className="text-muted">{t.damageTotalToHeroes}</dt>
+          <dd className="font-medium text-hi">
             {hero.total.toLocaleString()}
           </dd>
         </div>
         <div>
-          <dt className="text-slate-400">{t.damageDealtToHeroes}</dt>
+          <dt className="text-muted">{t.damageDealtToHeroes}</dt>
           <dd>{hero.dealtToHeroes.toLocaleString()}</dd>
         </div>
         <div>
-          <dt className="text-slate-400">{t.damageTakenFromHeroes}</dt>
+          <dt className="text-muted">{t.damageTakenFromHeroes}</dt>
           <dd>{hero.takenFromHeroes.toLocaleString()}</dd>
         </div>
         <div>
-          <dt className="text-slate-400">{t.damageToBuildings}</dt>
+          <dt className="text-muted">{t.damageToBuildings}</dt>
           <dd>{hero.dealtToBuildings.toLocaleString()}</dd>
         </div>
         <div>
-          <dt className="text-slate-400">{t.damageToOther}</dt>
+          <dt className="text-muted">{t.damageToOther}</dt>
           <dd>{hero.dealtToOther.toLocaleString()}</dd>
         </div>
         {/* All three rendered only when they happened: a column of zeros on
@@ -80,26 +80,26 @@ function HeroRow({ hero }: { hero: DamageHero }) {
             hands — so dropping them would hide damage the player spent. */}
         {hero.fromOwnedUnits > 0 && (
           <div>
-            <dt className="text-slate-400">{t.damageFromOwnedUnits}</dt>
+            <dt className="text-muted">{t.damageFromOwnedUnits}</dt>
             <dd>{hero.fromOwnedUnits.toLocaleString()}</dd>
           </div>
         )}
         {hero.selfInflicted > 0 && (
           <div>
-            <dt className="text-slate-400">{t.damageSelfInflicted}</dt>
+            <dt className="text-muted">{t.damageSelfInflicted}</dt>
             <dd>{hero.selfInflicted.toLocaleString()}</dd>
           </div>
         )}
         {hero.dealtToIllusions > 0 && (
           <div>
-            <dt className="text-slate-400">{t.damageToIllusions}</dt>
+            <dt className="text-muted">{t.damageToIllusions}</dt>
             <dd>{hero.dealtToIllusions.toLocaleString()}</dd>
           </div>
         )}
       </dl>
       {hero.bySource.length > 0 && (
-        <p className="mt-1 text-sm text-slate-400">
-          <span className="text-slate-500">{t.damageSourcesLabel}: </span>
+        <p className="mt-1 text-sm text-muted">
+          <span className="text-dim">{t.damageSourcesLabel}: </span>
           {hero.bySource
             .slice(0, 3)
             .map(
@@ -137,7 +137,7 @@ export function DamageSection({
         // «nobody looked» apart from «nothing happened», and this is where a
         // careless UI would throw that away.
         <Card>
-          <p className="text-sm text-slate-400">{t.damageNoStream}</p>
+          <p className="text-sm text-muted">{t.damageNoStream}</p>
         </Card>
       ) : (
         <Card>
@@ -147,14 +147,14 @@ export function DamageSection({
             ))}
           </ul>
           {data.unattributed.length > 0 && (
-            <div className="mt-4 border-t border-slate-800 pt-3">
-              <p className="font-medium text-slate-200">
+            <div className="mt-4 border-t border-hairline pt-3">
+              <p className="font-medium text-hi">
                 {t.damageUnattributedHeading}
               </p>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-muted">
                 {t.damageUnattributedNote}
               </p>
-              <ul className="mt-2 text-sm text-slate-300">
+              <ul className="mt-2 text-sm text-body">
                 {data.unattributed.slice(0, 5).map((row) => (
                   <li key={row.unit}>
                     {row.unit.replace(/^npc_dota_/, "").replace(/_/g, " ")}{" "}

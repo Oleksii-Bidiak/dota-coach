@@ -74,7 +74,7 @@ function FrameCard({ frame }: { frame: FreezeFrame }) {
   const clock = formatMatchClock(frame.frameTimeSeconds);
   return (
     <Card padding="md" className="flex flex-col gap-3">
-      <p className="text-sm font-semibold text-slate-200">
+      <p className="text-sm font-semibold text-hi">
         {t.freezeFrameCaption(
           clock,
           frame.deathTimeSeconds - frame.frameTimeSeconds,
@@ -88,14 +88,14 @@ function FrameCard({ frame }: { frame: FreezeFrame }) {
       {revealed ? (
         // The reveal announced, not just drawn — the map alone is silent to a
         // screen reader that already passed it.
-        <p role="status" className="text-sm text-slate-300">
+        <p role="status" className="text-sm text-body">
           {t.freezeFrameRevealed}
           {frame.killerHeroName !== undefined &&
             ` ${t.freezeFrameKiller(frame.killerHeroName)}`}
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-slate-300">{t.freezeFrameQuestion}</p>
+          <p className="text-sm text-body">{t.freezeFrameQuestion}</p>
           <Button onClick={() => setRevealed(true)}>
             {t.freezeFrameReveal}
           </Button>
@@ -134,11 +134,11 @@ export function FreezeFramesSection({
   return (
     <section
       aria-label={t.regionFreezeFrames}
-      className="flex flex-col gap-3 border-t border-slate-800 pt-6"
+      className="flex flex-col gap-3 border-t border-hairline pt-6"
     >
       <SectionHeading>{t.freezeFramesHeading}</SectionHeading>
       {noFrames ? (
-        <p role="status" className="text-sm text-slate-300">
+        <p role="status" className="text-sm text-body">
           {t.freezeFrameNoDeaths}
         </p>
       ) : (

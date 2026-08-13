@@ -41,11 +41,11 @@ export function FocusCatalog({ steamAccountId }: { steamAccountId: number }) {
     <section aria-label={t.regionFocusCatalog} className="flex flex-col gap-4">
       <div>
         <SectionHeading>{t.focusTitle}</SectionHeading>
-        <p className="mt-1 text-sm text-slate-400">{t.focusLead}</p>
+        <p className="mt-1 text-sm text-muted">{t.focusLead}</p>
       </div>
 
       {catalog.isLoading && (
-        <p role="status" aria-live="polite" className="text-slate-400">
+        <p role="status" aria-live="polite" className="text-muted">
           {t.progressLoading}
         </p>
       )}
@@ -53,7 +53,7 @@ export function FocusCatalog({ steamAccountId }: { steamAccountId: number }) {
 
       {catalog.isSuccess &&
         (catalog.data.role === undefined ? (
-          <p className="text-sm text-slate-400">{t.focusNoRole}</p>
+          <p className="text-sm text-muted">{t.focusNoRole}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {catalog.data.offers.map((entry) => (
@@ -80,7 +80,7 @@ function Problem({ children }: { children: string }) {
   return (
     <p
       role="alert"
-      className="rounded-lg border border-rose-900 bg-rose-950/40 p-3 text-sm text-rose-200"
+      className="border border-negative-line bg-negative-fill p-3 text-sm text-negative"
     >
       {children}
     </p>
@@ -105,14 +105,14 @@ function OfferCard({
       <Card padding="md">
         {/* Listed, not hidden: the player learns the goal exists and what it
             costs to unlock (SPEC-0017 §B). */}
-        <p className="text-sm text-slate-500">{offer.unavailable?.text}</p>
+        <p className="text-sm text-dim">{offer.unavailable?.text}</p>
       </Card>
     );
   }
 
   return (
     <Card padding="md">
-      <p className="text-slate-200">{offer.goal.text}</p>
+      <p className="text-hi">{offer.goal.text}</p>
       <div className="mt-3">
         {isActive ? (
           <Chip tone="positive">{t.focusChosenLabel}</Chip>

@@ -118,20 +118,20 @@ export function AccountPanel({
   return (
     <section
       aria-label={t.accountHeading}
-      className="flex flex-col gap-3 border-t border-slate-800 pt-6"
+      className="flex flex-col gap-3 border-t border-hairline pt-6"
     >
       <SectionHeading>{t.accountHeading}</SectionHeading>
       {verified ? (
         <>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted">
             {t.signedInAs(session!.steamAccountId)}
           </p>
           {coverageText !== null && (
-            <p className="text-sm text-slate-400">{coverageText}</p>
+            <p className="text-sm text-muted">{coverageText}</p>
           )}
           {confirming ? (
             <Card padding="md" tone="negative">
-              <p className="text-sm text-rose-100">{t.deleteConfirm}</p>
+              <p className="text-sm text-negative">{t.deleteConfirm}</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 <Button onClick={() => void erase()}>{t.deleteYes}</Button>
                 <Button variant="quiet" onClick={() => setConfirming(false)}>
@@ -153,7 +153,7 @@ export function AccountPanel({
               ) : (
                 <a
                   href={STEAM_LOGIN_URL}
-                  className="text-sm text-slate-400 underline-offset-2 hover:underline"
+                  className="text-sm text-muted underline-offset-2 hover:underline"
                 >
                   {t.reverifyToDelete}
                 </a>
@@ -171,14 +171,14 @@ export function AccountPanel({
         </>
       ) : (
         <>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted">
             {steamAccountId === null ? t.signInWhy : t.signInToDelete}
           </p>
           <div>
             {/* A full page navigation, not fetch: OpenID is a browser redirect. */}
             <a
               href={STEAM_LOGIN_URL}
-              className="inline-block rounded-lg bg-slate-700 px-4 py-2 font-medium text-white transition hover:bg-slate-600"
+              className="inline-block bg-raised px-4 py-2 font-medium text-hi transition hover:bg-raised"
             >
               {t.signInWithSteam}
             </a>
@@ -186,7 +186,7 @@ export function AccountPanel({
         </>
       )}
       {error !== null && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-negative">
           {error}
         </p>
       )}

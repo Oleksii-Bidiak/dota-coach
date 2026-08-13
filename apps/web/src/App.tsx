@@ -1,7 +1,7 @@
 import { PLAYER_STORY_MAX_CHARS } from "@dotacoach/core";
 import { Button, Card, SectionHeading } from "@dotacoach/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import {
   ApiError,
@@ -26,18 +26,38 @@ import { PrivacyNote } from "./components/PrivacyNote";
 import { ProgressView } from "./components/ProgressView";
 import { ReportView } from "./components/ReportView";
 import { LocaleProvider, useLocale, useUiStrings } from "./i18n";
-import { useHashRoute } from "./routing";
+import { DESIGN_PREVIEW_ENABLED, useHashRoute } from "./routing";
+
+/**
+ * The ternary is load-bearing and was measured, not assumed. A bare
+ * `lazy(() => import(…))` still emits a chunk in a production build — the first
+ * attempt shipped `DesignPreview-*.js`, mock numbers and all, unreachable but
+ * present and greppable. Guarding the call site on `import.meta.env.DEV` lets
+ * Rollup fold the branch away, so the module is not in `dist` at all.
+ * `design/route.test.ts` re-checks this against the real bundle.
+ */
+const DesignPreview = DESIGN_PREVIEW_ENABLED
+  ? lazy(() =>
+      import("./design/DesignPreview").then((m) => ({
+        default: m.DesignPreview,
+      })),
+    )
+  : null;
 
 function ErrorNote({ error }: { error: unknown }) {
   const t = useUiStrings();
   const message = error instanceof ApiError ? error.message : t.errorFallback;
+  // The surface is a Card rather than a hand-rolled copy of one: this note used
+  // to re-declare the negative tone inline, which is exactly how two warnings
+  // end up different colours (.claude/rules/frontend.md). The wrapper carries
+  // the role, per the documented pattern for elements packages/ui must not know
+  // about.
   return (
-    <p
-      role="alert"
-      className="rounded-lg border border-rose-900 bg-rose-950/40 p-3 text-sm text-rose-200"
-    >
-      {message}
-    </p>
+    <div role="alert">
+      <Card tone="negative" className="text-copy-sm text-negative">
+        {message}
+      </Card>
+    </div>
   );
 }
 
@@ -48,7 +68,7 @@ function ErrorNote({ error }: { error: unknown }) {
  */
 function Loading({ children }: { children: ReactNode }) {
   return (
-    <p role="status" aria-live="polite" className="text-slate-400">
+    <p role="status" aria-live="polite" className="text-muted">
       {children}
     </p>
   );
@@ -62,7 +82,7 @@ function LocaleToggle() {
     <div
       role="group"
       aria-label={t.localeSwitch}
-      className="flex gap-1 rounded-lg border border-slate-700 p-0.5 text-xs font-semibold"
+      className="flex gap-1 border border-hairline-hi p-0.5 text-xs font-semibold"
     >
       {(["uk", "en"] as const).map((option) => (
         <button
@@ -70,10 +90,8 @@ function LocaleToggle() {
           type="button"
           aria-pressed={locale === option}
           onClick={() => setLocale(option)}
-          className={`rounded px-2 py-1 uppercase transition ${
-            locale === option
-              ? "bg-slate-700 text-white"
-              : "text-slate-400 hover:text-slate-200"
+          className={`px-2 py-1 uppercase transition ${
+            locale === option ? "bg-raised text-hi" : "text-muted hover:text-hi"
           }`}
         >
           {option === "uk" ? "укр" : "eng"}
@@ -209,22 +227,25 @@ function AppContent() {
   });
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-slate-100">
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-hi">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">DotaCoach</h1>
-          <p className="mt-1 text-slate-400">{t.tagline}</p>
+          <h1 className="font-serif text-verdict-min text-hi">DotaCoach</h1>
+          <p className="mt-1 text-muted">{t.tagline}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {/* The only way into the curriculum, and the only thing on this
               screen a signed-out visitor can use (SPEC-0016). */}
-          <a href="#/learn" className="text-sm text-sky-300 hover:text-sky-200">
+          <a
+            href="#/learn"
+            className="text-sm text-accent hover:text-accent-hover"
+          >
             {t.learnNav}
           </a>
           {steamAccountId !== null && (
             <a
               href="#/focus"
-              className="text-sm text-sky-300 hover:text-sky-200"
+              className="text-sm text-accent hover:text-accent-hover"
             >
               {t.focusNav}
             </a>
@@ -241,7 +262,7 @@ function AppContent() {
           className="flex flex-col gap-3"
         >
           <SectionHeading>{t.pickMatch}</SectionHeading>
-          <label className="flex flex-col gap-1 text-sm text-slate-300">
+          <label className="flex flex-col gap-1 text-sm text-body">
             {t.storyLabel}
             <textarea
               value={storyDraft}
@@ -249,7 +270,7 @@ function AppContent() {
               maxLength={PLAYER_STORY_MAX_CHARS}
               rows={3}
               placeholder={t.storyPlaceholder}
-              className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-100 placeholder:text-slate-500"
+              className="border border-hairline-hi bg-panel p-2 text-hi placeholder:text-dim"
             />
           </label>
           <MatchList
@@ -267,7 +288,7 @@ function AppContent() {
       {steamAccountId !== null && (
         <section
           aria-label={t.regionProgress}
-          className="flex flex-col gap-3 border-t border-slate-800 pt-6"
+          className="flex flex-col gap-3 border-t border-hairline pt-6"
         >
           <SectionHeading>{t.progressHeading}</SectionHeading>
           {progress.isError && <ErrorNote error={progress.error} />}
@@ -289,7 +310,7 @@ function AppContent() {
             role="status"
             className="flex flex-wrap items-center justify-between gap-3"
           >
-            <p className="text-sm text-slate-300">{t.storyNotAttached}</p>
+            <p className="text-sm text-body">{t.storyNotAttached}</p>
             <Button
               variant="secondary"
               disabled={regenerateReport.isPending}
@@ -326,7 +347,7 @@ function AppContent() {
       {steamAccountId !== null && (
         <section
           aria-label={t.regionPeriodControls}
-          className="flex flex-col gap-3 border-t border-slate-800 pt-6"
+          className="flex flex-col gap-3 border-t border-hairline pt-6"
         >
           <div className="flex flex-wrap items-center gap-3">
             <Button
@@ -390,13 +411,15 @@ function AppContent() {
 function CurriculumShell({ topicId }: { topicId?: string }) {
   const t = useUiStrings();
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-10 text-slate-100">
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-10 text-hi">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{t.learnHeading}</h1>
+          <h1 className="font-serif text-verdict-min text-hi">
+            {t.learnHeading}
+          </h1>
           <a
             href="#/"
-            className="mt-1 inline-block text-sm text-sky-300 hover:text-sky-200"
+            className="mt-1 inline-block text-sm text-accent hover:text-accent-hover"
           >
             {t.learnBackToApp}
           </a>
@@ -417,13 +440,15 @@ function FocusShell() {
   const t = useUiStrings();
   const session = currentSession();
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-10 text-slate-100">
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-10 text-hi">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{t.focusTitle}</h1>
+          <h1 className="font-serif text-verdict-min text-hi">
+            {t.focusTitle}
+          </h1>
           <a
             href="#/"
-            className="mt-1 inline-block text-sm text-sky-300 hover:text-sky-200"
+            className="mt-1 inline-block text-sm text-accent hover:text-accent-hover"
           >
             {t.focusBackToApp}
           </a>
@@ -431,7 +456,7 @@ function FocusShell() {
         <LocaleToggle />
       </header>
       {session === null ? (
-        <p className="text-sm text-slate-400">{t.focusSignedOut}</p>
+        <p className="text-sm text-muted">{t.focusSignedOut}</p>
       ) : (
         <FocusCatalog steamAccountId={session.steamAccountId} />
       )}
@@ -443,10 +468,19 @@ function RoutedApp() {
   const route = useHashRoute();
   if (route.name === "admin") {
     return (
-      <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-slate-100">
-        <h1 className="text-2xl font-semibold">DotaCoach · оператор</h1>
+      <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 px-4 py-10 text-hi">
+        <h1 className="font-serif text-verdict-min text-hi">
+          DotaCoach · оператор
+        </h1>
         <AdminConsole />
       </main>
+    );
+  }
+  if (route.name === "design" && DesignPreview !== null) {
+    return (
+      <Suspense fallback={<Loading>design preview…</Loading>}>
+        <DesignPreview />
+      </Suspense>
     );
   }
   if (route.name === "focus") return <FocusShell />;

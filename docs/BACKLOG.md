@@ -1622,6 +1622,15 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       first external runtime dependency and a privacy line), and the light
       theme does not exist in code at all — the parity table is its future
       spec, not its present.
+      **THE PORT SHIPPED 2026-08-13 as SPEC-0059** (see Done) — the founder
+      pulled the trigger in session. Both named costs came due exactly as
+      written, and a third nobody had priced arrived with them: two of the
+      three typefaces carry no Cyrillic, so the serif and the grotesk were
+      substituted (Playfair Display + Inter). **What is left of this track is
+      the screens and the round trip.** The comment loop still has not fired
+      once — `list_comments` returns zero — so the probe's stated close
+      condition is STILL open, and the pipeline should be described as a
+      working read path with an unproven write path, nothing more.
 
 **Waves 6+ were reordered on 2026-07-30 (the tier-3 pivot; ADR-0013
 ratified).** The coaching-rate is 21.2% and only 10.0% carries a §1
@@ -1739,6 +1748,64 @@ outgrows roughly fifteen entries, the oldest move to
 [`BACKLOG-ARCHIVE.md`](BACKLOG-ARCHIVE.md) — the queue is what is next, and a
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
+
+- [x] **[2026-08-13] «Terminal Editorial» is in the code — a token layer,
+      and two of its three typefaces could not spell Ukrainian** — SPEC-0059,
+      this commit. The design track's stated trigger («ця мова фінальна») was
+      pulled by the founder in session; scope, type and delivery were his three
+      decisions: tokens + `packages/ui` (not the screens), Playfair Display +
+      Inter, self-hosted `woff2`.
+      **What the port measured, and it is the part worth keeping:** verified
+      against `METADATA.pb` in `google/fonts`, **Instrument Serif** (the serif
+      on all nine drawn screens), **Newsreader** (the serif the design system's
+      own readme substituted for it) and **Archivo** (all body copy) carry
+      `latin, latin-ext` and no Cyrillic. The default locale is `uk`, so every
+      Ukrainian verdict in those mockups rendered in a system fallback — **the
+      founder had been approving the fallback**, and neither the readme nor
+      nine screens caught it. Only JetBrains Mono survives unchanged. Rejected
+      with reasons recorded in the spec: Prata (closest to the drawn look, no
+      italic at all) and Literata (widest coverage, too calm at 52px).
+      **Second thing measured rather than assumed:** Tailwind v4 INLINES a
+      `--shadow-*` value into the utility it generates, so the ported
+      light-theme glow override would have been dead code that looked live.
+      The glows are plain custom properties behind `@utility`; colours do not
+      have this problem (`.bg-panel` compiles to `var(--color-panel)`).
+      Caught by building and reading `dist`, not by a test — which is also how
+      the 2026-07-28 purge trap was caught, and the reason the build check is
+      an acceptance criterion rather than a habit.
+      Shipped: `packages/ui/src/theme.css` (the whole language, light theme
+      ported but not switched on), six components repointed at tokens, ~130
+      palette classes swept out of `apps/web`, radius to 0 everywhere except
+      hero art, three inline copies of `Card` replaced by the real one, page
+      titles and finding titles to the serif. Three new guards where there
+      were none: the theme `@import` beside the `@source` line, `index.css`
+      free of any URL scheme, and `designTokens.test.ts` failing on a literal
+      palette class in EITHER tree. `pnpm lint`/`typecheck`/`test` green
+      (1665 tests); the built CSS carries `#0d1210`, `#7dff9b`, `#2c5f3d`.
+      **Two honest gaps.** The `.woff2` files are NOT in the repo — the session
+      had no network; `apps/web/public/fonts/README.md` carries the exact
+      commands and the fallback chain renders until they land, so the language
+      is one download short of complete. And the check nothing automated can
+      make: whether **ґ є і ї** actually draw in Playfair/Inter, which is
+      precisely the check whose absence produced this spec.
+      **Shipped alongside: `#/design`**, a dev-only preview that renders the
+      ported mockups in the real app on the real tokens, with the frozen
+      `dumpCase` report for 8865035960 — the shell, the report lens and the
+      timeline (direction 1c). It found its own defect and that is the part to
+      remember: `lazy(() => import(…))` emits a production chunk regardless of
+      the runtime route gate, so the first version put `DesignPreview-*.js`
+      into `dist` with every mock number in it, unreachable but present —
+      while a test that only checked for the lazy import passed. The gate now
+      sits on the `lazy()` call site and the test checks `dist` itself. Named
+      cost: +2.9 KB of CSS in production, because Tailwind scans `src/design`
+      in both builds and excluding it would leave the preview unstyled in dev.
+      **The probe's own verdict, recorded because it is not the flattering
+      one:** the round trip it was defined by never happened.
+      `list_comments` on «DotaCoach — Screens» returns **zero comments** — the
+      "Send to Claude" loop has not fired once. The port arrived through a
+      direct ask in session instead. The MCP read path is real and carried
+      everything this spec needed; the comment loop is unproven and should not
+      be described as working.
 
 - [x] **[⭐ 2026-08-13] `damageSource` IS Valve's attribution, and the damage
       view now credits by it** — SPEC-0058, `f83ef90` (the name map, extracted

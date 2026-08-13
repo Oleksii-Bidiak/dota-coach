@@ -1,0 +1,258 @@
+/*
+ * «Terminal Editorial» — the design language, as Tailwind v4 theme tokens.
+ * SPEC-0059. Values are COPIED from the design system
+ * (claude.ai/design/p/1dddff03-01c8-4698-9ef1-4c261f43555c, tokens/*.css),
+ * not invented.
+ *
+ * The rule the design system states about itself holds here: a token is the
+ * class NAME, the hex is reference, and this file is the source of truth. If a
+ * mockup and this file disagree, this file wins.
+ *
+ * Consumers import it from their own stylesheet with a relative path, beside
+ * the `@source` line — see apps/web/src/index.css for why both are needed.
+ */
+
+@theme {
+  /* ---- surfaces: four steps, and every border is the hairline ---- */
+  --color-void: #070a09; /* the app background — the only place grain lives */
+  --color-panel: #0d1210; /* Card, grid cell */
+  --color-raised: #141b17; /* hover, popover */
+  --color-hairline: #1b2620; /* every structural border */
+  --color-hairline-hi: #2b3a32; /* secondary control edges */
+
+  /*
+   * ---- text ----
+   * `dim` is the design system's `--text-label`; it is renamed here because
+   * Tailwind would otherwise generate `text-label` twice — once as this colour
+   * and once as the 11px size below. #7F9288 is the DARKEST colour permitted
+   * for text (4.6:1 on void). Darker green-greys are lines, never letters.
+   */
+  --color-hi: #f2fbf5; /* verdict, number, key word */
+  --color-body: #c9d6cd;
+  --color-muted: #a9bbb0; /* explanation, caption */
+  --color-dim: #7f9288; /* mono labels — the contrast floor */
+
+  /*
+   * ---- accent ----
+   * NOT a tone. Button, link, focus ring, quote rule, glow — nothing else. It
+   * never means "good": that is `positive`.
+   */
+  --color-accent: #7dff9b;
+  --color-accent-hover: #b6ffc7;
+  --color-accent-fill: #0f2417;
+  --color-accent-on: #070a09; /* text ON a filled accent surface */
+
+  /*
+   * ---- tones: colour names the MEANING ----
+   * Four is the ceiling — a fifth meaning is a conversation about a new tone,
+   * not a new colour in a mockup. Each tone is an ink, a line and a fill.
+   */
+  --color-positive: #6fe39a;
+  --color-positive-line: #2c5f3d;
+  --color-positive-fill: #0c1a12;
+  --color-negative: #ff6b6b;
+  --color-negative-line: #5f2c2c;
+  --color-negative-fill: #1a0c0c;
+  --color-attention: #ff9b3d;
+  --color-attention-line: #5f452c;
+  --color-attention-fill: #1a1309;
+  --color-neutral: #8fa298;
+  --color-neutral-line: #1b2620;
+  --color-neutral-fill: #0d1210;
+
+  --color-scrim: rgb(7 10 9 / 0.86);
+
+  /*
+   * ---- type: three families, three jobs ----
+   * Serif states conclusions, grotesk explains and labels, mono reports every
+   * number. Playfair Display and Inter replace the design system's Instrument
+   * Serif and Archivo for one reason: neither of those carries Cyrillic, and
+   * the default locale is uk (SPEC-0007, verified against google/fonts
+   * METADATA.pb 2026-08-13). The fallback chain is what renders until the
+   * consuming app ships the .woff2 files.
+   */
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /*
+   * ---- size ramp ----
+   * Roles, not steps. The names avoid the colour namespace above on purpose:
+   * `text-label` here is a SIZE, `text-dim` is a COLOUR, and no utility means
+   * both. 16px body is Tailwind's own `text-base`, so it needs no token.
+   *
+   * The serif floor is 26px (`verdict-min`): below it a verdict switches to
+   * the grotesk at 600, never to smaller serif — the serif loses its stroke
+   * contrast and starts reading as a caption.
+   */
+  --text-verdict-xl: 52px;
+  --text-verdict-xl--line-height: 1.04;
+  --text-verdict: 34px;
+  --text-verdict--line-height: 1.1;
+  --text-verdict-min: 26px;
+  --text-verdict-min--line-height: 1.15;
+  --text-quote: 22px;
+  --text-quote--line-height: 1.45;
+  --text-lead: 17px;
+  --text-lead--line-height: 1.6;
+  --text-copy-sm: 15px;
+  --text-copy-sm--line-height: 1.6;
+  --text-copy-xs: 14px;
+  --text-copy-xs--line-height: 1.55;
+  --text-num-xl: 44px;
+  --text-num-xl--line-height: 1;
+  --text-num: 22px;
+  --text-num--line-height: 1;
+  --text-label: 11px;
+  --text-label--line-height: 1.2;
+  --text-label-sm: 10px;
+  --text-label-sm--line-height: 1.2;
+
+  --tracking-label: 0.16em;
+  --tracking-label-sm: 0.14em;
+  --tracking-chip: 0.1em;
+
+  /*
+   * ---- shape ----
+   * Radius 0 everywhere. The single exception is hero/item art, so it does not
+   * read as a sticker.
+   */
+  --radius-art: 2px;
+
+  /* ---- motion: colour and border only, never transform ---- */
+  --ease-terminal: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * ---- depth is material, not shadow ----
+ * Grain on the background plus an inset tone glow on toned panels. There is no
+ * outer box-shadow anywhere in this system except `glow-accent`, which belongs
+ * to a hovered primary button and nothing else.
+ *
+ * These are plain custom properties rather than @theme `--shadow-*` entries on
+ * purpose, and it was measured rather than assumed: Tailwind INLINES a
+ * `--shadow-*` value into the utility it generates, so the theme override
+ * below would never be read and the light theme would silently keep the dark
+ * glow. Colours do not have this problem — `.bg-panel` compiles to
+ * `var(--color-panel)` and re-themes correctly.
+ */
+:root {
+  --glow-positive: inset 0 24px 48px -32px #6fe39a2e;
+  --glow-negative: inset 0 24px 48px -32px #ff6b6b2e;
+  --glow-attention: inset 0 24px 48px -32px #ff9b3d2e;
+  --glow-accent: 0 0 24px #7dff9b55;
+}
+
+@utility glow-positive {
+  box-shadow: var(--glow-positive);
+}
+
+@utility glow-negative {
+  box-shadow: var(--glow-negative);
+}
+
+@utility glow-attention {
+  box-shadow: var(--glow-attention);
+}
+
+@utility glow-accent {
+  box-shadow: var(--glow-accent);
+}
+
+/*
+ * The light theme is PORTED, not switched on: nothing in the app writes this
+ * attribute yet, and the parity table is its own future spec. Parity is
+ * strict — only material and contrast move here. If a size, weight, radius or
+ * spacing ever differs between the themes, that is a bug.
+ */
+[data-theme="light"] {
+  --color-void: #eef0ec;
+  --color-panel: #f7f8f6;
+  --color-raised: #e7eae5;
+  --color-hairline: #c8cfc6;
+  --color-hairline-hi: #a9b4ac;
+
+  --color-hi: #0e1411;
+  --color-body: #48544c;
+  --color-muted: #5c6a60;
+  --color-dim: #5c6a60;
+
+  /* Darkened so white text on a filled accent surface still holds 4.5:1. */
+  --color-accent: #1b7a3e;
+  --color-accent-hover: #12592c;
+  --color-accent-fill: #dff0e4;
+  --color-accent-on: #ffffff;
+
+  --color-positive: #186433;
+  --color-positive-line: #9dc6ab;
+  --color-positive-fill: #dff0e4;
+  --color-negative: #9b1c1c;
+  --color-negative-line: #d3a3a3;
+  --color-negative-fill: #f6e4e4;
+  --color-attention: #8a4a08;
+  --color-attention-line: #d8bb92;
+  --color-attention-fill: #f7ecdc;
+  --color-neutral: #48544c;
+  --color-neutral-line: #c8cfc6;
+  --color-neutral-fill: #f7f8f6;
+
+  --color-scrim: rgb(14 20 17 / 0.42);
+
+  /* Paper needs no noise, and the glows go from "light bleeding in" to a faint
+     tone wash; the button's bloom becomes a ring. */
+  --glow-positive: inset 0 24px 48px -32px #18643333;
+  --glow-negative: inset 0 24px 48px -32px #9b1c1c33;
+  --glow-attention: inset 0 24px 48px -32px #8a4a0833;
+  --glow-accent: 0 0 0 3px #1b7a3e26;
+}
+
+/*
+ * Focus lives here rather than in each component: a rule every component has
+ * to remember is a rule that will be forgotten once. Visible on every surface,
+ * never removed.
+ */
+:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-on);
+}
+
+/*
+ * Grain belongs to the app background and never to a panel — a grained panel
+ * on a grained page reads as a rendering fault, not as depth.
+ */
+@utility dc-grain {
+  background-color: var(--color-void);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+}
+
+[data-theme="light"] .dc-grain {
+  background-image: none;
+}
+
+/*
+ * Cells separated by a 1px hairline instead of a gap: density without
+ * shrinking the text, which is the whole trade this language makes.
+ */
+@utility dc-hairline-grid {
+  display: grid;
+  gap: 1px;
+  background: var(--color-hairline);
+
+  & > * {
+    background: var(--color-panel);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

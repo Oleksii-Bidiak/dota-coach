@@ -142,6 +142,27 @@ The loop, in order:
 4. **Rule of three still applies.** A screen earns a shared component on its
    third real duplication, not on its first mockup.
 5. **`ack_comments` only after the work exists**, not when it is understood.
+6. **Check a drawn typeface can spell the product's language before porting
+   it** (added 2026-08-13, SPEC-0059). Two of the three families the design
+   system drew carry no Cyrillic, and the default locale is `uk` — so every
+   Ukrainian word in every mockup had been rendering in a system fallback,
+   and what was approved visually was not what the file named. A browser
+   substitutes silently, per character; nothing in Design says it happened.
+   `METADATA.pb` in `google/fonts` answers it in one fetch.
+
+**Looking at a mockup inside the app: `#/design`** (added 2026-08-13). A dev-only
+route renders ported mockups on the real tokens with a frozen `dumpCase` report,
+so a layout is judged at real widths, in the real language, before it becomes a
+spec. It is gated on `import.meta.env.DEV` at the `lazy()` call site, not merely
+at the route — measured: a bare lazy import still emits a chunk, and the first
+version shipped the mock numbers into `dist`. `apps/web/src/design/route.test.ts`
+pins the gate. Nothing links to it; the fixture carries its regeneration command.
+
+**The write path is unproven.** As of 2026-08-13 the "Send to Claude" loop has
+never fired — `list_comments` returns zero on the Screens project, and every
+port so far arrived through a direct ask in session. Reading files over MCP
+works and has carried real work; do not describe the comment round trip as
+working until one closes.
 
 **No invented numbers, including in mockups.** Every figure on a seeded screen
 traces to a frozen artefact, because a plausible fabricated GPM in a screenshot

@@ -63,11 +63,11 @@ export function QuizQuestionCard({
   return (
     <Card tone={tone} padding="md" className="flex flex-col gap-3">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-medium text-slate-100">{stem}</legend>
+        <legend className="mb-2 font-medium text-hi">{stem}</legend>
         {choices.map((choice) => (
           <label
             key={choice.id}
-            className="flex cursor-pointer items-start gap-2 text-sm text-slate-300"
+            className="flex cursor-pointer items-start gap-2 text-copy-sm text-body"
           >
             <input
               type="radio"
@@ -75,7 +75,7 @@ export function QuizQuestionCard({
               value={choice.id}
               checked={selectedChoiceId === choice.id}
               onChange={() => onSelect(choice.id)}
-              className="mt-1 accent-sky-500"
+              className="mt-1 accent-accent"
             />
             <span>{choice.label}</span>
           </label>
@@ -87,16 +87,16 @@ export function QuizQuestionCard({
         // and a screen reader that stays silent here loses the whole exchange.
         <div role="status" aria-live="polite" className="flex flex-col gap-1">
           <p
-            className={`text-sm font-semibold ${
-              isCorrect ? "text-emerald-300" : "text-amber-300"
+            className={`text-copy-sm font-semibold ${
+              isCorrect ? "text-positive" : "text-attention"
             }`}
           >
             {isCorrect ? labels.correct : labels.incorrect}
           </p>
-          <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
+          <p className="font-mono text-label tracking-label text-dim uppercase">
             {labels.explanation}
           </p>
-          <p className="text-sm text-slate-300">{explanation}</p>
+          <p className="text-copy-sm text-body">{explanation}</p>
         </div>
       )}
     </Card>

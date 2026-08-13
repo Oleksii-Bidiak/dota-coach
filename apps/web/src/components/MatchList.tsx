@@ -28,7 +28,7 @@ export function MatchList({
   const now = Date.now();
 
   if (matches.length === 0) {
-    return <p className="text-slate-400">{t.emptyMatches}</p>;
+    return <p className="text-muted">{t.emptyMatches}</p>;
   }
   return (
     <ul className="flex flex-col gap-2" aria-label={t.listRecentMatches}>
@@ -38,10 +38,10 @@ export function MatchList({
             type="button"
             onClick={() => onSelect(match.matchId)}
             aria-pressed={match.matchId === selectedMatchId}
-            className={`flex w-full flex-col items-start gap-2 rounded-lg border px-4 py-3 text-left transition sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
+            className={`flex w-full flex-col items-start gap-2 border px-4 py-3 text-left transition sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
               match.matchId === selectedMatchId
-                ? "border-emerald-500 bg-slate-900"
-                : "border-slate-800 bg-slate-900/50 hover:border-slate-600"
+                ? "border-accent bg-panel"
+                : "border-hairline bg-panel hover:border-hairline-hi"
             }`}
           >
             <span className="flex items-center gap-3">
@@ -49,11 +49,11 @@ export function MatchList({
                 {match.won ? t.winBadge : t.lossBadge}
               </Chip>
               <HeroPortrait heroId={match.heroId} />
-              <span className="text-slate-200">
+              <span className="text-hi">
                 {t.heroLabel(match.heroId)}
               </span>
             </span>
-            <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-400">
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
               <span>
                 {match.kills}/{match.deaths}/{match.assists}
               </span>

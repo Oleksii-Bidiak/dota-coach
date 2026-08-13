@@ -30,11 +30,11 @@ function TopicList() {
             <Card padding="md">
               <a
                 href={`#/learn/${topic.id}`}
-                className="font-medium text-sky-300 hover:text-sky-200"
+                className="font-medium text-accent hover:text-accent-hover"
               >
                 {topic.title[locale]}
               </a>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-muted">
                 {isTopicComplete(topic, correctIds)
                   ? t.learnTopicComplete
                   : t.learnTopicProgress(answered, total)}
@@ -74,8 +74,8 @@ function TopicDetail({ topic }: { topic: CurriculumTopic }) {
         <SectionHeading>{t.learnCardsHeading}</SectionHeading>
         {topic.cards.map((card) => (
           <Card key={card.id} padding="md">
-            <h3 className="font-medium text-slate-100">{card.title[locale]}</h3>
-            <p className="mt-1 text-sm text-slate-300">{card.body[locale]}</p>
+            <h3 className="font-medium text-hi">{card.title[locale]}</h3>
+            <p className="mt-1 text-sm text-body">{card.body[locale]}</p>
           </Card>
         ))}
       </section>
@@ -132,7 +132,7 @@ export function CurriculumView({ topicId }: { topicId?: string }) {
     >
       {topic === undefined ? (
         <>
-          <p className="text-slate-400">{t.learnIntro}</p>
+          <p className="text-muted">{t.learnIntro}</p>
           <TopicList />
         </>
       ) : (

@@ -13,21 +13,31 @@ export interface SectionHeadingProps {
 
 /**
  * The small uppercase label every panel is titled with. Extracted because the
- * exact same class string appeared on four headings and drifted between
- * `text-slate-500` and `text-slate-400` depending on who wrote it.
+ * exact same class string appeared on four headings and drifted a shade either
+ * way depending on who wrote it — which is the argument for a token layer in
+ * miniature, three months before there was one.
  */
 export function SectionHeading({
   children,
   level = "section",
   className = "",
 }: SectionHeadingProps) {
-  const shared = "text-sm font-semibold uppercase tracking-wide";
+  // Mono uppercase: a section label reports what a block IS, which is the
+  // mono voice — a label set in serif reads as a headline and steals the one
+  // verdict a surface is allowed.
+  const shared = "font-mono uppercase";
   if (level === "sub") {
     return (
-      <h3 className={`${shared} text-slate-400 ${className}`}>{children}</h3>
+      <h3
+        className={`${shared} text-label-sm tracking-label-sm text-dim ${className}`}
+      >
+        {children}
+      </h3>
     );
   }
   return (
-    <h2 className={`${shared} text-slate-500 ${className}`}>{children}</h2>
+    <h2 className={`${shared} text-label tracking-label text-dim ${className}`}>
+      {children}
+    </h2>
   );
 }

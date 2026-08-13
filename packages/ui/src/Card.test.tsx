@@ -15,19 +15,29 @@ describe("Card", () => {
 
   it("gives each tone its own surface", () => {
     // The tones map onto the three severities the report already speaks in,
-    // so a caller picks meaning ("positive") rather than a colour.
+    // so a caller picks meaning ("positive") rather than a colour. Since
+    // SPEC-0059 the class IS the meaning — there is no palette name left to
+    // assert against, which is the point of the token layer.
     const { container, rerender } = render(<Card tone="positive">ok</Card>);
     const surface = () => container.firstElementChild!;
-    expect(surface().className).toContain("emerald");
+    expect(surface().className).toContain("positive");
 
     rerender(<Card tone="negative">ok</Card>);
-    expect(surface().className).toContain("rose");
+    expect(surface().className).toContain("negative");
 
     rerender(<Card tone="attention">ok</Card>);
-    expect(surface().className).toContain("amber");
+    expect(surface().className).toContain("attention");
 
     rerender(<Card>ok</Card>);
-    expect(surface().className).toContain("slate");
+    expect(surface().className).toContain("bg-panel");
+  });
+
+  it("stays square", () => {
+    // Radius 0 is a rule of the language, not a default that drifted in: the
+    // single exception in the whole system is hero art at 2px. A `rounded-*`
+    // class reappearing here is the first step back to the old look.
+    const { container } = render(<Card>ok</Card>);
+    expect(container.firstElementChild!.className).not.toMatch(/\brounded-/);
   });
 
   it("keeps the caller's layout classes alongside its own", () => {
@@ -38,6 +48,6 @@ describe("Card", () => {
     const className = container.firstElementChild!.className;
     expect(className).toContain("flex-1");
     expect(className).toContain("p-4");
-    expect(className).toContain("rounded-lg");
+    expect(className).toContain("border");
   });
 });

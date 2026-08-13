@@ -15,14 +15,22 @@ export interface ButtonProps {
   className?: string;
 }
 
+/**
+ * Disabled is opacity, never a grey colour — a greyed control invents a fifth
+ * meaning next to the four tones, and it stops being legible at the contrast
+ * floor. Nothing moves on press either: the hover state and the focus ring
+ * carry the interaction.
+ */
 const SOLID =
-  "rounded-lg px-4 py-2 font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40";
+  "border px-4 py-2 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35";
 
 const VARIANTS: Record<NonNullable<ButtonProps["variant"]>, string> = {
-  primary: `${SOLID} bg-emerald-600 hover:bg-emerald-500`,
-  secondary: `${SOLID} bg-slate-700 hover:bg-slate-600`,
+  // The accent is the one colour that means "interactive". It never means
+  // "good" — that is the positive tone.
+  primary: `${SOLID} border-accent bg-accent text-accent-on hover:bg-accent-hover hover:glow-accent`,
+  secondary: `${SOLID} border-hairline-hi bg-transparent text-body hover:bg-raised hover:text-hi`,
   quiet:
-    "text-sm text-slate-400 underline-offset-2 transition hover:underline disabled:cursor-not-allowed disabled:opacity-40",
+    "font-serif text-copy-sm italic text-accent transition-colors hover:text-accent-hover disabled:cursor-not-allowed disabled:opacity-35",
 };
 
 /**

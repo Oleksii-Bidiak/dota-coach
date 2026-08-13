@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DotaCoach</title>
   </head>
-  <body class="bg-slate-950">
+  <!-- Grain belongs to the app background and nowhere else: a grained panel on
+       a grained page reads as a rendering fault rather than as depth. -->
+  <body class="dc-grain">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

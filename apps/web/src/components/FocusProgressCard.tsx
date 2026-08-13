@@ -28,9 +28,9 @@ export function FocusProgressCard({ progress }: { progress: FocusProgress }) {
           {t.verdictLabels[progress.verdict]}
         </Chip>
       </div>
-      <p className="mt-1 text-slate-200">{describeFocusProgress(progress)}</p>
+      <p className="mt-1 text-hi">{describeFocusProgress(progress)}</p>
       {progress.dataCoverage !== undefined && (
-        <p className="mt-1 text-sm text-slate-500">{progress.dataCoverage}</p>
+        <p className="mt-1 text-sm text-dim">{progress.dataCoverage}</p>
       )}
     </Card>
   );

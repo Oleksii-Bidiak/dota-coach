@@ -1,12 +1,118 @@
 @import "tailwindcss";
 
 /*
+ * The design language (SPEC-0059). It lives in packages/ui because that is
+ * where colour is allowed to be decided; this app only points at it. The path
+ * is relative for the same reason the @source line below is: neither goes
+ * through the package's exports map, so neither can be broken by a resolver.
+ */
+@import "../../../packages/ui/src/theme.css";
+
+/*
  * Tailwind v4 scans source files for class names and emits only what it finds.
  * It scans this app by default and knows nothing about workspace packages, so
  * a class that lives ONLY in packages/ui is silently dropped from the bundle:
  * tests and `pnpm dev` look fine, `pnpm build` ships unstyled components.
- * Measured on the very first extraction (Card, 2026-07-28): border-amber-900,
- * border-emerald-900 and bg-slate-900/60 vanished from dist until this line
- * existed.
+ * Measured on the very first extraction (Card, 2026-07-28): the amber, emerald
+ * and slate classes Card carried then vanished from dist until this line
+ * existed. Those classes are gone since SPEC-0059 — the measurement is not.
  */
 @source "../../../packages/ui/src";
+
+/*
+ * Self-hosted fonts — no external runtime call, ever. A Google Fonts @import
+ * would be this app's FIRST request to a third party and a privacy line we
+ * decided not to cross (SPEC-0059); `apps/web/src/index.test.ts` fails if a
+ * URL with a scheme reappears in this file.
+ *
+ * The package names the family, this app supplies the bytes. Files and their
+ * provenance: apps/web/public/fonts/README.md. Until they exist the fallback
+ * chain in packages/ui/src/theme.css renders — degraded, never broken.
+ *
+ * Split latin/cyrillic on the unicode-ranges Google itself uses, so a page of
+ * Ukrainian never downloads the latin slice it will not draw. The Ukrainian
+ * letters that decide this: є U+0454, і U+0456, ї U+0457, ґ U+0491.
+ */
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/playfair-display-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/playfair-display-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/playfair-display-cyrillic-wght-italic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/playfair-display-latin-wght-italic.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}

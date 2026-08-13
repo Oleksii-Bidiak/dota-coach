@@ -55,23 +55,23 @@ function RunRow({ run }: { run: IngestRun }) {
       <Card padding="md">
         <div className="flex flex-wrap items-center gap-2">
           <Chip tone={STATUS_TONES[run.status]}>{run.status}</Chip>
-          <span className="font-medium text-slate-200">{run.cohort}</span>
-          <span className="text-xs text-slate-500">
+          <span className="font-medium text-hi">{run.cohort}</span>
+          <span className="text-xs text-dim">
             {new Date(run.startedAt).toLocaleString()}
           </span>
         </div>
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-sm text-body">
           знайдено {run.discovered} · вже було {run.alreadyCached} · завантажено{" "}
           {run.fetched} · пропущено {run.skipped} · викликів {run.callsSpent}
         </p>
         {run.stoppedEarly !== null && (
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-muted">
             зупинено рано: {run.stoppedEarly} — перезапуск продовжить з того ж
             місця
           </p>
         )}
         {run.error !== null && (
-          <p className="mt-1 text-sm text-rose-300">{run.error}</p>
+          <p className="mt-1 text-sm text-negative">{run.error}</p>
         )}
       </Card>
     </li>
@@ -151,26 +151,26 @@ function CapturePanel({
       <SectionHeading>Захоплення playback</SectionHeading>
 
       {entitlements.isLoading && (
-        <p role="status" aria-live="polite" className="text-slate-400">
+        <p role="status" aria-live="polite" className="text-muted">
           Читаю підписки…
         </p>
       )}
       {entitlements.isError && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-negative">
           {(entitlements.error as Error).message}
         </p>
       )}
 
       {entitlements.isSuccess && (
         <>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-body">
             Надано {entitlements.data.capacity.granted} з{" "}
             {entitlements.data.capacity.max}. Стеля рахується з денного капу
             викликів — більше можна лише піднявши кап, не обійшовши формулу.
           </p>
 
           {entitlements.data.entitlements.length === 0 ? (
-            <p className="text-sm text-slate-400">Підписок ще немає.</p>
+            <p className="text-sm text-muted">Підписок ще немає.</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {entitlements.data.entitlements.map((row) => (
@@ -180,14 +180,14 @@ function CapturePanel({
                       <Chip tone={row.entitled ? "positive" : "neutral"}>
                         {row.plan}
                       </Chip>
-                      <span className="font-medium text-slate-200">
+                      <span className="font-medium text-hi">
                         {row.steamAccountId}
                       </span>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-dim">
                         до {new Date(row.activeUntil).toLocaleDateString()}
                       </span>
                     </div>
-                    <p className="mt-2 text-sm text-slate-300">
+                    <p className="mt-2 text-sm text-body">
                       покриття {coverageLabel(row.coverage)} · останній прогін{" "}
                       {row.lastCaptureAt === null
                         ? "ніколи"
@@ -223,33 +223,33 @@ function CapturePanel({
       )}
 
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-xs text-slate-400">
+        <label className="flex flex-col gap-1 text-xs text-muted">
           steam32
           <input
             value={steamAccountId}
             onChange={(event) => setSteamAccountId(event.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+            className="border border-hairline-hi bg-panel px-3 py-2 text-hi"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-slate-400">
+        <label className="flex flex-col gap-1 text-xs text-muted">
           план
           <select
             value={plan}
             onChange={(event) => setPlan(event.target.value as CapturePlan)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+            className="border border-hairline-hi bg-panel px-3 py-2 text-hi"
           >
             <option value="pro">pro</option>
             <option value="team">team</option>
             <option value="comp">comp</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs text-slate-400">
+        <label className="flex flex-col gap-1 text-xs text-muted">
           активний до
           <input
             type="date"
             value={activeUntil}
             onChange={(event) => setActiveUntil(event.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+            className="border border-hairline-hi bg-panel px-3 py-2 text-hi"
           />
         </label>
         <Button
@@ -285,19 +285,19 @@ function CapturePanel({
         </Button>
       </div>
       {blockedReason !== null && (
-        <p className="text-xs text-slate-500">{blockedReason}</p>
+        <p className="text-xs text-dim">{blockedReason}</p>
       )}
 
       {stats !== undefined && (
         <Card padding="md">
-          <ul className="flex flex-col gap-1 text-sm text-slate-300">
+          <ul className="flex flex-col gap-1 text-sm text-body">
             {Object.entries(stats.caps).map(([vendor, cap]) => (
               <li key={vendor}>
                 {vendor}: {spentToday(stats, vendor)} / {cap} за сьогодні
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-dim">
             Останні {INTERACTIVE_CALL_FLOOR} викликів STRATZ зарезервовані під
             живий трафік — масовий прогін до них не дотягується.
           </p>
@@ -305,7 +305,7 @@ function CapturePanel({
       )}
 
       {error !== null && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-negative">
           {error}
         </p>
       )}
@@ -366,14 +366,14 @@ function Console({ token }: { token: string }) {
       <section aria-label="Запуск інжесту" className="flex flex-col gap-3">
         <SectionHeading>Запустити інжест</SectionHeading>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-xs text-slate-400">
+          <label className="flex flex-col gap-1 text-xs text-muted">
             когорта
             <select
               value={cohort}
               onChange={(event) =>
                 setCohort(event.target.value as IngestStart["cohort"])
               }
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+              className="border border-hairline-hi bg-panel px-3 py-2 text-hi"
             >
               <option value="public">public</option>
               <option value="high-mmr">high-mmr</option>
@@ -381,21 +381,21 @@ function Console({ token }: { token: string }) {
             </select>
           </label>
           {cohort === "account" ? (
-            <label className="flex flex-col gap-1 text-xs text-slate-400">
+            <label className="flex flex-col gap-1 text-xs text-muted">
               steam32
               <input
                 value={steamAccountId}
                 onChange={(event) => setSteamAccountId(event.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+                className="border border-hairline-hi bg-panel px-3 py-2 text-hi"
               />
             </label>
           ) : (
-            <label className="flex flex-col gap-1 text-xs text-slate-400">
+            <label className="flex flex-col gap-1 text-xs text-muted">
               скільки ігор
               <input
                 value={count}
                 onChange={(event) => setCount(event.target.value)}
-                className="w-28 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+                className="w-28 border border-hairline-hi bg-panel px-3 py-2 text-hi"
               />
             </label>
           )}
@@ -408,13 +408,13 @@ function Console({ token }: { token: string }) {
           </Button>
         </div>
         {active && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-dim">
             Прогін уже йде. Один за раз — паралельні конкурували б за ту саму
             безкоштовну квоту.
           </p>
         )}
         {startError !== null && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-negative">
             {startError}
           </p>
         )}
@@ -423,18 +423,18 @@ function Console({ token }: { token: string }) {
       <section aria-label="Прогони" className="flex flex-col gap-3">
         <SectionHeading>Прогони</SectionHeading>
         {runs.isLoading && (
-          <p role="status" aria-live="polite" className="text-slate-400">
+          <p role="status" aria-live="polite" className="text-muted">
             Читаю прогони…
           </p>
         )}
         {runs.isError && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-negative">
             {(runs.error as Error).message}
           </p>
         )}
         {runs.isSuccess &&
           (runs.data.length === 0 ? (
-            <p className="text-sm text-slate-400">Прогонів ще не було.</p>
+            <p className="text-sm text-muted">Прогонів ще не було.</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {runs.data.map((run) => (
@@ -446,7 +446,7 @@ function Console({ token }: { token: string }) {
 
       <section aria-label="Відкрити акаунт" className="flex flex-col gap-3">
         <SectionHeading>Подивитись акаунт</SectionHeading>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-dim">
           Відкриває звичайний застосунок від імені цього акаунта. Сесія
           НЕпідтверджена — читати можна, видалити не можна (це лише через `pnpm
           gdpr:delete` з подвійним підтвердженням).
@@ -455,7 +455,7 @@ function Console({ token }: { token: string }) {
             Steam64 or a pasted profile URL, and it is tested. */}
         <SteamIdForm onSubmit={(id) => void openAccount(id)} />
         {lookupError !== null && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-negative">
             {lookupError}
           </p>
         )}
@@ -472,14 +472,14 @@ function Console({ token }: { token: string }) {
         <SectionHeading>Корпус і витрати</SectionHeading>
         {stats.isSuccess && (
           <Card padding="md">
-            <ul className="flex flex-col gap-1 text-sm text-slate-300">
+            <ul className="flex flex-col gap-1 text-sm text-body">
               {stats.data.corpus.map((row) => (
                 <li key={row.cohort}>
                   {row.cohort}: {row.matches} матчів
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm text-slate-400">
+            <p className="mt-3 text-sm text-muted">
               Виклики за 7 днів:{" "}
               {stats.data.usage.reduce((sum, row) => sum + row.calls, 0)}
             </p>
@@ -504,7 +504,7 @@ export function AdminConsole() {
         }}
       >
         <SectionHeading>Операторський доступ</SectionHeading>
-        <label htmlFor="operator-token" className="text-sm text-slate-400">
+        <label htmlFor="operator-token" className="text-sm text-muted">
           OPERATOR_TOKEN
         </label>
         <div className="flex flex-wrap gap-2">
@@ -514,13 +514,13 @@ export function AdminConsole() {
             autoComplete="off"
             value={token}
             onChange={(event) => setToken(event.target.value)}
-            className="w-full max-w-md rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+            className="w-full max-w-md border border-hairline-hi bg-panel px-3 py-2 text-hi"
           />
           <Button type="submit" variant="primary" disabled={token.length === 0}>
             Увійти
           </Button>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-dim">
           Зберігається лише в пам'яті вкладки — оновлення сторінки його забуде.
         </p>
       </form>

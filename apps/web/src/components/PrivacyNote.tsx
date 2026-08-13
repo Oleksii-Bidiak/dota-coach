@@ -11,14 +11,14 @@ import { useUiStrings } from "../i18n";
 export function PrivacyNote() {
   const t = useUiStrings();
   return (
-    <footer className="flex flex-col gap-2 border-t border-slate-800 pt-6 text-xs text-slate-500">
+    <footer className="flex flex-col gap-2 border-t border-hairline pt-6 text-xs text-dim">
       <SectionHeading>{t.privacyHeading}</SectionHeading>
       <p>{t.privacyStored}</p>
       <p>
         {t.privacyDeletion}{" "}
         <a
           href={`mailto:${t.privacyContact}`}
-          className="text-slate-400 underline underline-offset-2 hover:text-slate-200"
+          className="text-muted underline underline-offset-2 hover:text-hi"
         >
           {t.privacyContact}
         </a>

@@ -32,7 +32,7 @@ export function FeedbackBox({ steamAccountId }: { steamAccountId: number }) {
   return (
     <section
       aria-label={t.feedbackHeading}
-      className="flex flex-col gap-3 border-t border-slate-800 pt-6"
+      className="flex flex-col gap-3 border-t border-hairline pt-6"
     >
       <SectionHeading>
         <label htmlFor={fieldId}>{t.feedbackHeading}</label>
@@ -47,7 +47,7 @@ export function FeedbackBox({ steamAccountId }: { steamAccountId: number }) {
         placeholder={t.feedbackPlaceholder}
         maxLength={2000}
         rows={3}
-        className="rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm text-slate-100 placeholder:text-slate-500"
+        className="border border-hairline-hi bg-panel p-3 text-sm text-hi placeholder:text-dim"
       />
       <div className="flex items-center gap-3">
         <Button
@@ -58,12 +58,12 @@ export function FeedbackBox({ steamAccountId }: { steamAccountId: number }) {
           {status === "sending" ? t.feedbackSending : t.feedbackSend}
         </Button>
         {status === "sent" && (
-          <p role="status" className="text-sm text-emerald-400">
+          <p role="status" className="text-sm text-positive">
             {t.feedbackThanks}
           </p>
         )}
         {status === "error" && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-negative">
             {t.feedbackError}
           </p>
         )}

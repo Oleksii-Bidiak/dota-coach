@@ -47,6 +47,8 @@ describe("Button", () => {
   it("shows the disabled treatment in every variant", () => {
     // A disabled control that still looks clickable is an accessibility
     // problem, so the styling lives in one place rather than in each caller.
+    // Opacity, never a grey colour: grey would invent a fifth meaning beside
+    // the four tones and dies at the contrast floor (SPEC-0059).
     for (const variant of ["primary", "secondary", "quiet"] as const) {
       const { container, unmount } = render(
         <Button variant={variant} disabled>
@@ -54,7 +56,7 @@ describe("Button", () => {
         </Button>,
       );
       expect(container.firstElementChild!.className).toContain(
-        "disabled:opacity-40",
+        "disabled:opacity-35",
       );
       unmount();
     }

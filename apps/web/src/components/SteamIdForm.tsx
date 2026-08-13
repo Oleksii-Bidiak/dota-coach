@@ -32,7 +32,7 @@ export function SteamIdForm({ onSubmit }: SteamIdFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label htmlFor={FIELD_ID} className="text-sm text-slate-400">
+      <label htmlFor={FIELD_ID} className="text-sm text-muted">
         {t.steamIdLabel}
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -47,10 +47,10 @@ export function SteamIdForm({ onSubmit }: SteamIdFormProps) {
           // so the reason a value was rejected is read out with the field
           // rather than left for the user to infer from a dimmed button.
           aria-describedby={showError ? ERROR_ID : HINT_ID}
-          className={`w-full rounded-lg border bg-slate-900 px-3 py-2 text-slate-100 placeholder:text-slate-600 focus:outline-none ${
+          className={`w-full border bg-panel px-3 py-2 text-hi placeholder:text-dim focus:outline-none ${
             showError
-              ? "border-rose-700 focus:border-rose-500"
-              : "border-slate-700 focus:border-slate-400"
+              ? "border-negative-line focus:border-negative"
+              : "border-hairline-hi focus:border-hairline-hi"
           }`}
         />
         <Button type="submit" variant="primary" disabled={!isValid}>
@@ -58,11 +58,11 @@ export function SteamIdForm({ onSubmit }: SteamIdFormProps) {
         </Button>
       </div>
       {showError && (
-        <p id={ERROR_ID} role="alert" className="text-xs text-rose-300">
+        <p id={ERROR_ID} role="alert" className="text-xs text-negative">
           {t.steamIdInvalid}
         </p>
       )}
-      <p id={HINT_ID} className="text-xs text-slate-500">
+      <p id={HINT_ID} className="text-xs text-dim">
         {t.exposeHint}
       </p>
     </form>

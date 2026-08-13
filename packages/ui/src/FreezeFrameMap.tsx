@@ -63,10 +63,15 @@ export function toPolygonPoints(
     .join(" ");
 }
 
+/**
+ * `self` is the brightest thing on the map rather than a colour of its own:
+ * the accent is reserved for what a reader can click, and a dot is not
+ * interactive. Ally and enemy take the tones they already mean elsewhere.
+ */
 const DOT_FILL: Record<FrameDot["side"], string> = {
-  self: "fill-sky-400",
-  ally: "fill-emerald-500",
-  enemy: "fill-rose-500",
+  self: "fill-hi",
+  ally: "fill-positive",
+  enemy: "fill-negative",
 };
 
 /**
@@ -76,13 +81,13 @@ const DOT_FILL: Record<FrameDot["side"], string> = {
  * new region sits.
  */
 const REGION_FILL: Record<string, string> = {
-  radiant_base: "fill-emerald-600/40",
-  radiant_jungle: "fill-emerald-900/50",
-  dire_base: "fill-rose-600/40",
-  dire_jungle: "fill-rose-900/50",
-  top: "fill-slate-400/20",
-  mid: "fill-slate-400/20",
-  bottom: "fill-slate-400/20",
+  radiant_base: "fill-positive/40",
+  radiant_jungle: "fill-positive/15",
+  dire_base: "fill-negative/40",
+  dire_jungle: "fill-negative/15",
+  top: "fill-neutral/20",
+  mid: "fill-neutral/20",
+  bottom: "fill-neutral/20",
 };
 
 export function FreezeFrameMap({
@@ -95,16 +100,16 @@ export function FreezeFrameMap({
       role="img"
       aria-label={label}
       viewBox={`0 0 ${VIEW} ${VIEW}`}
-      className="aspect-square w-full max-w-sm rounded-lg border border-slate-800"
+      className="aspect-square w-full max-w-sm border border-hairline"
     >
       {/* Radiant's bottom-left triangle, Dire's top-right, river between. */}
       <polygon
         points={`0,${VIEW} ${VIEW},${VIEW} 0,0`}
-        className="fill-emerald-950/60"
+        className="fill-positive-fill"
       />
       <polygon
         points={`${VIEW},0 ${VIEW},${VIEW} 0,0`}
-        className="fill-rose-950/50"
+        className="fill-negative-fill"
       />
       {/* Decorative: the dots and the map's own name are the whole accessible
           contract, and seven more labelled nodes would bury the heroes. */}
@@ -122,7 +127,7 @@ export function FreezeFrameMap({
         y1="0"
         x2={VIEW}
         y2={VIEW}
-        className="stroke-sky-900"
+        className="stroke-hairline-hi"
         strokeWidth="3"
       />
       {dots.map((dot) => {
@@ -134,7 +139,7 @@ export function FreezeFrameMap({
                 cx={cx}
                 cy={cy}
                 r="5.4"
-                className="fill-none stroke-amber-400"
+                className="fill-none stroke-attention"
                 strokeWidth="1.4"
               />
             )}
@@ -142,9 +147,7 @@ export function FreezeFrameMap({
               cx={cx}
               cy={cy}
               r="3.2"
-              className={`${DOT_FILL[dot.side]} ${
-                dot.side === "self" ? "stroke-slate-100" : "stroke-slate-950"
-              }`}
+              className={`${DOT_FILL[dot.side]} stroke-void`}
               strokeWidth={dot.side === "self" ? 1.4 : 0.7}
             />
           </g>

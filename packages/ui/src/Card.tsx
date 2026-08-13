@@ -17,11 +17,16 @@ export interface CardProps {
   className?: string;
 }
 
+/**
+ * Depth is material, not shadow: a toned panel carries an inset glow of its
+ * own tone, never an outer box-shadow. `neutral` gets none — a panel with no
+ * verdict attached should not glow as if it had one.
+ */
 const TONES: Record<NonNullable<CardProps["tone"]>, string> = {
-  neutral: "border-slate-800 bg-slate-900/60",
-  positive: "border-emerald-900 bg-emerald-950/40",
-  negative: "border-rose-900 bg-rose-950/40",
-  attention: "border-amber-900 bg-amber-950/40",
+  neutral: "border-hairline bg-panel",
+  positive: "border-positive-line bg-positive-fill glow-positive",
+  negative: "border-negative-line bg-negative-fill glow-negative",
+  attention: "border-attention-line bg-attention-fill glow-attention",
 };
 
 const PADDINGS: Record<NonNullable<CardProps["padding"]>, string> = {
@@ -33,6 +38,9 @@ const PADDINGS: Record<NonNullable<CardProps["padding"]>, string> = {
  * The bordered surface every panel in the app is built from. Presentational
  * only — no state, no platform APIs — so the same component can back a React
  * Native view later.
+ *
+ * Square by design: radius is 0 across the whole system, and the one exception
+ * is hero art at 2px (`rounded-art`).
  */
 export function Card({
   children,
@@ -41,9 +49,7 @@ export function Card({
   className = "",
 }: CardProps) {
   return (
-    <div
-      className={`rounded-lg border ${PADDINGS[padding]} ${TONES[tone]} ${className}`}
-    >
+    <div className={`border ${PADDINGS[padding]} ${TONES[tone]} ${className}`}>
       {children}
     </div>
   );

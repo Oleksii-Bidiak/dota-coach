@@ -17,7 +17,7 @@ export function HeroPortrait({ heroId }: { heroId: number }) {
       alt=""
       loading="lazy"
       onError={() => setFailed(true)}
-      className="h-7 w-12 rounded object-cover"
+      className="h-7 w-12 rounded-art object-cover"
     />
   );
 }

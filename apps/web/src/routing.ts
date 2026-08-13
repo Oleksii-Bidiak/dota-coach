@@ -10,9 +10,25 @@ export type Route =
   | { name: "admin" }
   | { name: "learn" }
   | { name: "topic"; topicId: string }
-  | { name: "focus" };
+  | { name: "focus" }
+  | { name: "design" };
 
 const TOPIC_PATTERN = /^#\/learn\/([a-z0-9-]+)$/;
+
+/**
+ * `#/design` renders the Claude Design mockups inside the real app, on real
+ * tokens, with a frozen real report — so a layout can be judged at real widths
+ * and in the real language before it becomes a spec.
+ *
+ * **Dev builds only.** The preview is the one place in the app where numbers do
+ * not come from a live report, and a preview route that shipped would be the
+ * most plausible way a mockup figure ever reached a user. In production the
+ * fragment resolves to the default route, exactly like any other unknown hash,
+ * and `App.tsx` guards the lazy import on this same constant so Rollup folds
+ * the whole `design/` tree out of the bundle rather than merely stranding it
+ * there — measured against `dist`, not assumed.
+ */
+export const DESIGN_PREVIEW_ENABLED = import.meta.env.DEV;
 
 /**
  * Resolve a fragment to a route. Pure — the hook below owns the subscription.
@@ -31,6 +47,7 @@ export function parseHashRoute(hash: string): Route {
   if (hash === "#admin" || hash === "#/admin") return { name: "admin" };
   if (hash === "#/learn") return { name: "learn" };
   if (hash === "#/focus") return { name: "focus" };
+  if (hash === "#/design" && DESIGN_PREVIEW_ENABLED) return { name: "design" };
   const topicId = TOPIC_PATTERN.exec(hash)?.[1];
   if (topicId !== undefined) return { name: "topic", topicId };
   return { name: "app" };

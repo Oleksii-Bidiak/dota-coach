@@ -19,6 +19,44 @@ package exists, so it constrains everything here.
 - **Rule of three still applies.** A component earns a place here on its third
   real duplication, not on the first hunch that it might be shared.
 
+## The token layer (SPEC-0059)
+
+`src/theme.css` holds the design language — «Terminal Editorial» — as Tailwind
+v4 `@theme` tokens: surfaces, text, the accent, the four tones, the size ramp,
+tracking, radius and motion. **Colour is never written as a Tailwind palette
+class again.** `bg-slate-900` has no meaning here; `bg-panel` does, and
+`apps/web/src/designTokens.test.ts` fails on either tree if a palette class
+reappears.
+
+The names, and the traps in them:
+
+- **Surfaces** `bg-void` (app, and only the app carries `dc-grain`) →
+  `bg-panel` → `bg-raised`; every border is `border-hairline`, controls get
+  `border-hairline-hi`.
+- **Text** `text-hi` → `text-body` → `text-muted` → `text-dim`. `text-dim`
+  (`#7F9288`) is the darkest colour permitted for text. Darker green-greys are
+  lines, never letters.
+- **`text-label` is a SIZE, `text-dim` is a COLOUR.** The design system calls
+  both "label"; one had to yield, or Tailwind would generate the same utility
+  name twice.
+- **The accent is not a tone.** `accent` is a button, a link, a focus ring or a
+  glow, and never means "good" — that is `positive`. Getting this wrong is the
+  one thing the sweep could not automate.
+- **Radius is 0.** The single exception in the whole system is hero art
+  (`rounded-art`, 2px), and `Card.test.tsx` fails if a `rounded-*` class comes
+  back.
+- **Depth is `glow-*`, not `shadow-*`.** Measured, not assumed: Tailwind
+  inlines a `--shadow-*` value into the utility it generates, so a themed
+  override of it would be dead code. The glows are plain custom properties
+  behind `@utility`, which re-theme correctly.
+- **Focus and disabled live in one place** — `:focus-visible` globally in
+  `theme.css`, `disabled:opacity-35` in `Button`. Disabled is opacity, never a
+  grey colour.
+
+Every consumer app needs its own relative `@import` of `theme.css` beside its
+`@source` line — see the trap below; without the import, no token resolves at
+all.
+
 ## The Tailwind trap (read before adding a component)
 
 Tailwind v4 scans source files for class names and emits only what it finds. It
