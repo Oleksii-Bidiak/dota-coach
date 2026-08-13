@@ -20,6 +20,13 @@
 @source "../../../packages/ui/src";
 
 /*
+ * The dev-only design preview brings its own utilities (src/design/preview.css).
+ * Without this exclusion its classes are emitted into every user's stylesheet
+ * for a route that does not exist in production — measured at 2.87 KB.
+ */
+@source not "./design";
+
+/*
  * Self-hosted fonts — no external runtime call, ever. A Google Fonts @import
  * would be this app's FIRST request to a third party and a privacy line we
  * decided not to cross (SPEC-0059); `apps/web/src/index.test.ts` fails if a

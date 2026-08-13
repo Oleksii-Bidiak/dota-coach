@@ -3,6 +3,7 @@ import { Card, SectionHeading } from "@dotacoach/ui";
 import { useState } from "react";
 
 import { DesignShell } from "./DesignShell";
+import "./preview.css";
 import { FROZEN_REPORT, FROZEN_TIMELINE, type TimelineMoment } from "./fixture";
 
 const SEVERITY_INK: Record<CoachInsight["severity"], string> = {

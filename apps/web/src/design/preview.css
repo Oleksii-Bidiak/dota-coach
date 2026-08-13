@@ -1,0 +1,25 @@
+/*
+ * Utilities for the dev-only design preview, in their own bundle.
+ *
+ * The app's index.css excludes this folder with `@source not "./design"`, so
+ * nothing here reaches the production stylesheet — the preview used to add
+ * 2.87 KB of classes to every user's CSS for a route they can never open. This
+ * file is imported by DesignPreview.tsx, which sits behind the dev gate, so it
+ * leaves the production build together with that module.
+ *
+ * Two things here were measured rather than chosen:
+ *
+ * `@import` of the token file rather than `@reference "../index.css"`. The
+ * reference form looks tidier and is wrong: a referenced file's `@source not`
+ * is inherited, so index.css's own exclusion cancelled this bundle's
+ * `@source "./"` and the preview came out unstyled. Importing the tokens
+ * directly re-emits them, which costs nothing in a build nobody ships.
+ *
+ * `source(none)` stops this bundle from re-scanning the whole app; `@source`
+ * names this folder explicitly, with the extensions spelled out so arbitrary
+ * values like `max-w-[1080px]` are found.
+ */
+@import "tailwindcss" source(none);
+@import "../../../../packages/ui/src/theme.css";
+
+@source "./**/*.{ts,tsx}";
