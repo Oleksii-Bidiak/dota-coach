@@ -57,6 +57,32 @@ Every consumer app needs its own relative `@import` of `theme.css` beside its
 `@source` line — see the trap below; without the import, no token resolves at
 all.
 
+## `AppShell` — surfaces are not views (SPEC-0060)
+
+`src/AppShell.tsx` renders every product screen: a mono rail, a row of app
+SURFACES, optionally a row of VIEWS on this page's subject, and the 1080
+container. The distinction is the component's reason to exist — a surface is a
+place in the app, a view is a way of looking at one subject, and collapsing them
+is what makes a navigation grow by one entry every time a data layer is added.
+
+Three things in its API are load-bearing rather than taste:
+
+- **A shell with no views is the DEFAULT shape.** Three of the app's three
+  surfaces have none, and so does the curriculum. No views ⇒ the second row is
+  not rendered at all, never an empty labelled landmark.
+- **`views`, `currentViewId` and `viewsLabel` are a discriminated union.**
+  Passing views without an accessible name for them does not compile. Two
+  unlabelled `nav` landmarks on one page are indistinguishable to a screen
+  reader, and that is too easy to forget for a review to be the only guard.
+- **`href` is a location, not a tag name.** The rule below bans `as="li"`
+  because an element name means nothing off the web; a destination does. Views
+  are links for the same reason — a view is addressable, so middle-click, the
+  back button and a copyable URL come free.
+
+`actions` is a generic slot, deliberately not a named `themeToggle` prop: a hole
+shaped like a component that does not exist yet is worse than no hole, and
+SPEC-0063 drops the real toggle in without touching this contract.
+
 ## The Tailwind trap (read before adding a component)
 
 Tailwind v4 scans source files for class names and emits only what it finds. It

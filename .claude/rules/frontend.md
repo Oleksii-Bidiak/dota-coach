@@ -22,6 +22,14 @@ globs: apps/web/**/*.{ts,tsx},packages/ui/**/*.{ts,tsx}
   those classes are dropped from that app's bundle — silently, and only in a
   production build. `apps/web/src/tailwindSource.test.ts` guards the one we
   have.
+- **Top-level navigation names SURFACES only (SPEC-0060).** «Вхід і матчі»,
+  «Прогрес і фокус», «Підписка». Anything about ONE match is a VIEW on the match
+  page, addressed as `#/match/<id>/<view>` — never a sibling of the surfaces.
+  States of a screen («тонкий звіт», «звіт без рангу») are states, not pages.
+  A new data layer earns a view; it does not earn a nav entry. The surface row
+  is also CONSTANT, signed in or out: a nav that appears and disappears with a
+  session teaches a visitor that the product changes shape, so each surface
+  explains its own signed-out state instead.
 - Colour lives in `packages/ui`, not in callers. A component takes a tone that
   names a MEANING (`positive`, `attention`) and maps it to a palette in one
   place; a caller that picks its own hex is how two warnings end up different

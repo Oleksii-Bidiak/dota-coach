@@ -144,8 +144,6 @@ export interface UiStrings {
    * core beside the content, as matchup cards do — only the furniture is here.
    */
   learnNav: string;
-  focusNav: string;
-  focusBackToApp: string;
   focusSignedOut: string;
   focusChosenLabel: string;
   focusChoosing: string;
@@ -156,7 +154,6 @@ export interface UiStrings {
   regionFocusCatalog: string;
   learnHeading: string;
   learnIntro: string;
-  learnBackToApp: string;
   learnCardsHeading: string;
   learnQuizHeading: string;
   learnTopicProgress: (answered: number, total: number) => string;
@@ -342,8 +339,6 @@ const en: UiStrings = {
   deleteNo: "Cancel",
   accountErased: "Your data has been deleted. Nothing identifying you is left.",
   learnNav: "Game knowledge",
-  focusNav: "My focus",
-  focusBackToApp: "← Back to match analysis",
   focusSignedOut:
     "Sign in through Steam to set a focus — a goal needs your own games to be measured against.",
   focusChosenLabel: "Your current focus",
@@ -358,7 +353,6 @@ const en: UiStrings = {
   learnHeading: "Game knowledge",
   learnIntro:
     "Rules of the game, not readings of your matches. No account needed — your progress stays in this browser.",
-  learnBackToApp: "← Back to match analysis",
   learnCardsHeading: "Read first",
   learnQuizHeading: "Check yourself",
   learnTopicProgress: (answered, total) => `${answered} of ${total} answered`,
@@ -524,8 +518,6 @@ const uk: UiStrings = {
   deleteNo: "Скасувати",
   accountErased: "Твої дані видалено. Нічого, що вказує на тебе, не лишилось.",
   learnNav: "Знання гри",
-  focusNav: "Мій фокус",
-  focusBackToApp: "← До аналізу матчів",
   focusSignedOut:
     "Увійди через Steam, щоб обрати фокус — ціль треба міряти по твоїх власних іграх.",
   focusChosenLabel: "Твій поточний фокус",
@@ -540,7 +532,6 @@ const uk: UiStrings = {
   learnHeading: "Знання гри",
   learnIntro:
     "Правила гри, а не розбір твоїх матчів. Акаунт не потрібен — прогрес лишається в цьому браузері.",
-  learnBackToApp: "← До аналізу матчів",
   learnCardsHeading: "Спершу прочитай",
   learnQuizHeading: "Перевір себе",
   learnTopicProgress: (answered, total) =>

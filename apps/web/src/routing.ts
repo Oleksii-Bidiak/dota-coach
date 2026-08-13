@@ -1,19 +1,38 @@
 import { useEffect, useState } from "react";
 
 /**
- * Where the app is (SPEC-0016 §A). A hash router rather than a dependency:
- * four screens want a route and the alternative was a third ternary in
- * `App.tsx`, which is how a router gets written by accident.
+ * The views a match page offers (SPEC-0060). Exactly one today; SPEC-0061
+ * appends «Хронологія», «Розгортка», «Стоп-кадри» and «Кімната» to this list
+ * and the URL grammar does not move.
+ */
+export const MATCH_VIEW_IDS = ["report"] as const;
+export type MatchViewId = (typeof MATCH_VIEW_IDS)[number];
+
+/**
+ * The app's top-level places. Surfaces only — everything about ONE match is a
+ * VIEW on the match page, never a sibling of these (founder, 2026-08-13). The
+ * curriculum is deliberately absent: it is a rail link, not a surface, because
+ * it is the one thing a signed-out visitor uses.
+ */
+export type SurfaceId = "matches" | "progress" | "subscription";
+
+/**
+ * Where the app is (SPEC-0016 §A, rebuilt by SPEC-0060). A hash router rather
+ * than a dependency: the alternative was a third ternary in `App.tsx`, which is
+ * how a router gets written by accident.
  */
 export type Route =
-  | { name: "app" }
+  | { name: "surface"; surface: SurfaceId }
+  | { name: "match"; matchId: number; viewId: MatchViewId }
   | { name: "admin" }
   | { name: "learn" }
   | { name: "topic"; topicId: string }
-  | { name: "focus" }
   | { name: "design" };
 
 const TOPIC_PATTERN = /^#\/learn\/([a-z0-9-]+)$/;
+const MATCH_PATTERN = /^#\/match\/(\d+)(?:\/([a-z-]+))?$/;
+
+const MATCHES: Route = { name: "surface", surface: "matches" };
 
 /**
  * `#/design` renders the Claude Design mockups inside the real app, on real
@@ -33,24 +52,54 @@ export const DESIGN_PREVIEW_ENABLED = import.meta.env.DEV;
 /**
  * Resolve a fragment to a route. Pure — the hook below owns the subscription.
  *
- * **An unrecognised fragment is the default route, and there is no 404.** The
+ * **An unrecognised fragment is the default surface, and there is no 404.** The
  * fragment is a credential transport, not only a location: a Steam sign-in
- * comes back as `#code=<…>`, which `AppContent` exchanges and then erases. A
- * router that rendered "unknown route" would put an error page in the middle
- * of a *successful* sign-in.
+ * comes back as `#code=<…>`, which `AccountProvider` exchanges and then erases.
+ * A router that rendered "unknown route" would put an error page in the middle
+ * of a *successful* sign-in. **The same sentence decides the view fallback one
+ * level down** — an unknown view on a real match is the report, not a 404 — and
+ * the two are written together so a later reader cannot fix one and leave the
+ * other looking like an oversight.
  *
  * `#admin` keeps its legacy spelling alongside `#/admin`: it is documented in
  * SPEC-0011 and `docs/RUNBOOK.md` and lives in the operator's bookmarks. The
  * hash is still not a security boundary — `OPERATOR_TOKEN` is.
+ *
+ * `#/focus` RESOLVES to the progress surface rather than redirecting to it: the
+ * focus catalogue is a section of that surface now, so the old bookmark still
+ * lands on the content it named, with no history entry and no flash.
  */
 export function parseHashRoute(hash: string): Route {
   if (hash === "#admin" || hash === "#/admin") return { name: "admin" };
   if (hash === "#/learn") return { name: "learn" };
-  if (hash === "#/focus") return { name: "focus" };
+  if (hash === "#/progress" || hash === "#/focus")
+    return { name: "surface", surface: "progress" };
+  if (hash === "#/subscription")
+    return { name: "surface", surface: "subscription" };
   if (hash === "#/design" && DESIGN_PREVIEW_ENABLED) return { name: "design" };
+
+  const match = MATCH_PATTERN.exec(hash);
+  if (match !== null) {
+    const matchId = Number(match[1]);
+    // A thirty-digit fragment parses to a finite-looking number that is not the
+    // one in the URL, and it would travel into a query key and an API call
+    // unchallenged. Anything that cannot survive the round trip is not a match.
+    if (Number.isSafeInteger(matchId) && matchId > 0) {
+      const requested = match[2];
+      const viewId = MATCH_VIEW_IDS.find((id) => id === requested) ?? "report";
+      return { name: "match", matchId, viewId };
+    }
+    return MATCHES;
+  }
+
   const topicId = TOPIC_PATTERN.exec(hash)?.[1];
   if (topicId !== undefined) return { name: "topic", topicId };
-  return { name: "app" };
+  return MATCHES;
+}
+
+/** The fragment for a match view — one place, so links and tests cannot drift. */
+export function matchHref(matchId: number, viewId: MatchViewId): string {
+  return `#/match/${matchId}/${viewId}`;
 }
 
 /**

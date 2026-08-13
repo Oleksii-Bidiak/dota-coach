@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { parseHashRoute } from "./routing";
+import { matchHref, parseHashRoute } from "./routing";
+
+const MATCHES = { name: "surface", surface: "matches" };
 
 describe("parseHashRoute", () => {
-  it("resolves an empty fragment to the app", () => {
-    expect(parseHashRoute("")).toEqual({ name: "app" });
-    expect(parseHashRoute("#/")).toEqual({ name: "app" });
+  it("resolves an empty fragment to the default surface", () => {
+    expect(parseHashRoute("")).toEqual(MATCHES);
+    expect(parseHashRoute("#/")).toEqual(MATCHES);
   });
 
   it("accepts both spellings of the operator console", () => {
@@ -23,22 +25,88 @@ describe("parseHashRoute", () => {
     });
   });
 
-  it("treats a Steam sign-in code as the app, never as a route", () => {
+  it("treats a Steam sign-in code as the default surface, never as a route", () => {
     // The fragment is a credential transport. Rendering a 404 here would put
     // an error page in the middle of a successful sign-in.
-    expect(parseHashRoute("#code=abc123")).toEqual({ name: "app" });
+    expect(parseHashRoute("#code=abc123")).toEqual(MATCHES);
   });
 
-  it("falls back to the app for anything unrecognised — no 404", () => {
-    expect(parseHashRoute("#nonsense")).toEqual({ name: "app" });
-    expect(parseHashRoute("#/learn/")).toEqual({ name: "app" });
-    expect(parseHashRoute("#/learn/towers/extra")).toEqual({ name: "app" });
+  it("falls back to the default surface for anything unrecognised — no 404", () => {
+    expect(parseHashRoute("#nonsense")).toEqual(MATCHES);
+    expect(parseHashRoute("#/learn/")).toEqual(MATCHES);
+    expect(parseHashRoute("#/learn/towers/extra")).toEqual(MATCHES);
   });
 
   it("rejects a topic id outside the allowed shape", () => {
     // Ids come from committed content, so anything else is a typo or a probe;
     // the index screen is a better answer than a blank topic.
-    expect(parseHashRoute("#/learn/Towers")).toEqual({ name: "app" });
-    expect(parseHashRoute("#/learn/../secrets")).toEqual({ name: "app" });
+    expect(parseHashRoute("#/learn/Towers")).toEqual(MATCHES);
+    expect(parseHashRoute("#/learn/../secrets")).toEqual(MATCHES);
+  });
+});
+
+describe("parseHashRoute — the surfaces (SPEC-0060)", () => {
+  it("resolves the three surfaces", () => {
+    expect(parseHashRoute("#/progress")).toEqual({
+      name: "surface",
+      surface: "progress",
+    });
+    expect(parseHashRoute("#/subscription")).toEqual({
+      name: "surface",
+      surface: "subscription",
+    });
+  });
+
+  it("lands the old focus bookmark on the surface that now contains it", () => {
+    // A resolution, not a redirect: no history entry, no flash, and the URL
+    // still lands on the content it named.
+    expect(parseHashRoute("#/focus")).toEqual({
+      name: "surface",
+      surface: "progress",
+    });
+  });
+});
+
+describe("parseHashRoute — the match page (SPEC-0060)", () => {
+  it("defaults a bare match id to the report view", () => {
+    expect(parseHashRoute("#/match/8865035960")).toEqual({
+      name: "match",
+      matchId: 8865035960,
+      viewId: "report",
+    });
+  });
+
+  it("accepts a named view", () => {
+    expect(parseHashRoute("#/match/8865035960/report")).toEqual({
+      name: "match",
+      matchId: 8865035960,
+      viewId: "report",
+    });
+  });
+
+  it("resolves an unknown view to the report — the no-404 rule, one level down", () => {
+    expect(parseHashRoute("#/match/8865035960/nonsense")).toEqual({
+      name: "match",
+      matchId: 8865035960,
+      viewId: "report",
+    });
+  });
+
+  it("refuses a match id that cannot survive the round trip", () => {
+    // A thirty-digit fragment parses to a finite number that is not the one in
+    // the URL, and it would reach a query key and an API call unchallenged.
+    expect(parseHashRoute("#/match/abc")).toEqual(MATCHES);
+    expect(parseHashRoute("#/match/999999999999999999999999999999")).toEqual(
+      MATCHES,
+    );
+    expect(parseHashRoute("#/match/0")).toEqual(MATCHES);
+  });
+
+  it("builds the fragment it parses", () => {
+    expect(parseHashRoute(matchHref(8865035960, "report"))).toEqual({
+      name: "match",
+      matchId: 8865035960,
+      viewId: "report",
+    });
   });
 });

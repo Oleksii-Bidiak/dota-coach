@@ -240,6 +240,12 @@ A `#/focus` screen behind sign-in, reached from the header. Lists the role's
 goals with targets and sample sizes, marks the active one, and lets one be
 chosen. Unselectable entries render with their reason, not hidden.
 
+_[implemented as, 2026-08-13 — SPEC-0060: no longer its own screen. The
+catalogue is a section of the «Прогрес і фокус» surface, because a goal and the
+follow-through on it are one subject. `#/focus` still RESOLVES there — a
+resolution, not a redirect, so the bookmark lands on the content it named with
+no history entry spent. The header link is gone: the surface row replaced it.]_
+
 ### Errors / failure modes
 
 - No session → `401`, the same envelope every account-scoped route uses.

@@ -10,30 +10,10 @@ import {
   isVerified,
   signOut,
   STEAM_LOGIN_URL,
-  type MyCoverage,
   type Session,
 } from "../api";
 import { useUiStrings } from "../i18n";
-
-/**
- * The three honest coverage states (SPEC-0036 §f). Not entitled comes first:
- * without a subscription the numbers are not a measurement of anything, they
- * are just how much of the corpus happens to overlap with this account.
- */
-function describe(
-  coverage: MyCoverage,
-  t: ReturnType<typeof useUiStrings>,
-): string {
-  if (!coverage.entitled) return t.coverageNotEntitled;
-  if (coverage.status === "no-data")
-    return t.coverageNoData(coverage.windowDays);
-  return t.coverageLine(
-    coverage.captured!,
-    coverage.inWindow!,
-    coverage.pct!,
-    coverage.windowDays,
-  );
-}
+import { coverageSentence } from "./coverageSentence";
 
 /**
  * Sign-in state, the capture-coverage line and the erasure control (SPEC-0012,
@@ -113,7 +93,7 @@ export function AccountPanel({
   }
 
   const coverageText =
-    coverage.data === undefined ? null : describe(coverage.data, t);
+    coverage.data === undefined ? null : coverageSentence(coverage.data, t);
 
   return (
     <section

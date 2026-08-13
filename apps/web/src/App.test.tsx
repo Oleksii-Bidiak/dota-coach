@@ -113,6 +113,11 @@ function signedIn(steamAccountId = 1088267496): void {
 
 beforeEach(() => {
   localStorage.clear();
+  // Picking a match NAVIGATES since SPEC-0060, and jsdom keeps the fragment
+  // between tests in a file. Without this reset the first test that picks a
+  // match starts every later one on the match page, and the failures read like
+  // anything except what they are.
+  window.location.hash = "";
   vi.mocked(api.fetchRecentMatches).mockResolvedValue([match]);
   vi.mocked(api.requestReport).mockResolvedValue({ report, stored: false });
   vi.mocked(api.fetchProgress).mockResolvedValue(progress);
@@ -202,7 +207,10 @@ describe("App — the report query", () => {
     ).toBeInTheDocument();
   });
 
-  it("surfaces a report failure without hiding the match picker", async () => {
+  it("surfaces a report failure and leaves the way back in the rail", async () => {
+    // Since SPEC-0060 the picker is a different surface, so a failed report can
+    // no longer be "next to" it. What must survive instead is the way back —
+    // a dead end on a failed report would be the same defect wearing a rail.
     vi.mocked(api.requestReport).mockRejectedValue(
       new api.ApiError("QUOTA_BUDGET", "Денний бюджет вичерпано", 429),
     );
@@ -217,9 +225,10 @@ describe("App — the report query", () => {
     expect(
       alerts.some((a) => a.textContent === "Денний бюджет вичерпано"),
     ).toBe(true);
-    expect(
-      screen.getByRole("region", { name: "Вибір матчу" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Вхід і матчі" })).toHaveAttribute(
+      "href",
+      "#/",
+    );
   });
 });
 
@@ -229,6 +238,7 @@ describe("App — the progress query", () => {
       new api.ApiError("INTERNAL", "Прогрес недоступний", 500),
     );
     signedIn();
+    window.location.hash = "#/progress";
     renderWithProviders(<App />);
 
     const section = await screen.findByRole("region", { name: "Прогрес" });
@@ -239,9 +249,9 @@ describe("App — the progress query", () => {
           .some((a) => a.textContent === "Прогрес недоступний"),
       ).toBe(true);
     });
-    // A failed progress panel must not take the report path down with it.
+    // A failed progress panel must not take the rest of its surface down.
     expect(
-      await screen.findByRole("region", { name: "Вибір матчу" }),
+      screen.getByRole("region", { name: "Керування аналізом періоду" }),
     ).toBeInTheDocument();
   });
 });
@@ -250,6 +260,7 @@ describe("App — the period query", () => {
   it("runs only when asked, and only then offers a refresh", async () => {
     const user = userEvent.setup();
     signedIn();
+    window.location.hash = "#/progress";
     renderWithProviders(<App />);
 
     const controls = await screen.findByRole("region", {
@@ -285,6 +296,7 @@ describe("App — the period query", () => {
   it("asks for a re-ingest only when refresh is clicked", async () => {
     const user = userEvent.setup();
     signedIn();
+    window.location.hash = "#/progress";
     renderWithProviders(<App />);
 
     const controls = await screen.findByRole("region", {
@@ -371,8 +383,13 @@ describe("App — the locale toggle", () => {
 
     await user.click(screen.getByRole("button", { name: "eng" }));
 
+    // The chrome flips wherever you are — here that is the match page, which
+    // the picker navigated to.
     expect(
-      screen.getByRole("region", { name: "Match picker" }),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Match 8879735392",
+      }),
     ).toBeInTheDocument();
     // Locale is part of the report query key (SPEC-0007): a fresh match must
     // generate in the active language.

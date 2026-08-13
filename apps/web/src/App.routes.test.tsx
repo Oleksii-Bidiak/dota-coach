@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -87,12 +87,12 @@ describe("routing (SPEC-0016 §A)", () => {
     expect(screen.queryByRole("region", { name: "Знання гри" })).toBeNull();
   });
 
-  it("renders the app for an unrecognised fragment — no 404", async () => {
+  it("renders the default surface for an unrecognised fragment — no 404", async () => {
     window.location.hash = "#nonsense";
     renderWithProviders(<App />);
 
     expect(
-      await screen.findByRole("heading", { name: "DotaCoach" }),
+      await screen.findByRole("heading", { level: 1, name: "Вхід і матчі" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Знання гри" })).toBeNull();
   });
@@ -100,7 +100,7 @@ describe("routing (SPEC-0016 §A)", () => {
   it("follows a hash change WITHOUT a reload", async () => {
     renderWithProviders(<App />);
     expect(
-      await screen.findByRole("heading", { name: "DotaCoach" }),
+      await screen.findByRole("heading", { level: 1, name: "Вхід і матчі" }),
     ).toBeInTheDocument();
 
     window.location.hash = "#/learn";
@@ -128,10 +128,10 @@ describe("routing (SPEC-0016 §A)", () => {
   });
 });
 
-describe("the focus catalog route (SPEC-0017 §G)", () => {
-  it("serves the catalog at #/focus for a signed-in player", async () => {
+describe("the focus catalog (SPEC-0017 §G, folded in by SPEC-0060)", () => {
+  it("serves the catalog at #/progress for a signed-in player", async () => {
     signedIn();
-    window.location.hash = "#/focus";
+    window.location.hash = "#/progress";
     renderWithProviders(<App />);
 
     expect(
@@ -140,29 +140,127 @@ describe("the focus catalog route (SPEC-0017 §G)", () => {
     expect(screen.queryByRole("region", { name: "Вибір матчу" })).toBeNull();
   });
 
+  it("lands the old #/focus bookmark on the surface that now contains it", async () => {
+    // A resolution, not a redirect: the URL that named the catalog still finds
+    // it, and no history entry is spent saying so.
+    signedIn();
+    window.location.hash = "#/focus";
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("region", { name: "Каталог фокусів" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Прогрес і фокус" }),
+    ).toBeInTheDocument();
+  });
+
   it("tells a signed-out visitor WHY the screen is empty", async () => {
     // The curriculum is the screen that works signed out; a goal cannot be,
     // because there is nothing to measure it against (SPEC-0017 §G).
-    window.location.hash = "#/focus";
+    window.location.hash = "#/progress";
     renderWithProviders(<App />);
 
     expect(await screen.findByText(/Увійди через Steam/)).toBeInTheDocument();
     expect(api.fetchFocusCatalog).not.toHaveBeenCalled();
   });
+});
 
-  it("offers the catalog link only once there is an account", async () => {
+describe("the surface navigation (SPEC-0060)", () => {
+  it("offers all three surfaces to a signed-OUT visitor", async () => {
+    // Deliberately constant. A nav that appears and disappears with a session
+    // teaches a visitor that the product changes shape; each surface explains
+    // its own signed-out state instead.
     renderWithProviders(<App />);
-    await waitFor(() =>
-      expect(screen.getByRole("link", { name: "Знання гри" })).toBeVisible(),
+    const nav = await screen.findByRole("navigation", {
+      name: "Розділи застосунку",
+    });
+
+    expect(
+      within(nav).getByRole("link", { name: "Вхід і матчі" }),
+    ).toHaveAttribute("href", "#/");
+    expect(
+      within(nav).getByRole("link", { name: "Прогрес і фокус" }),
+    ).toHaveAttribute("href", "#/progress");
+    expect(within(nav).getByRole("link", { name: "Підписка" })).toHaveAttribute(
+      "href",
+      "#/subscription",
     );
-    expect(screen.queryByRole("link", { name: "Мій фокус" })).toBeNull();
   });
 
-  it("links to the catalog from the main screen when signed in", async () => {
-    signedIn();
+  it("keeps the curriculum a rail link rather than a surface", async () => {
+    window.location.hash = "#/learn";
     renderWithProviders(<App />);
+
     expect(
-      await screen.findByRole("link", { name: "Мій фокус" }),
-    ).toHaveAttribute("href", "#/focus");
+      await screen.findByRole("region", { name: "Знання гри" }),
+    ).toBeInTheDocument();
+    // On a page that is not a surface, nothing in the surface row is current —
+    // highlighting one would be a lie about where you are.
+    expect(screen.queryAllByRole("link", { current: "page" })).toHaveLength(0);
+    expect(screen.getAllByRole("navigation")).toHaveLength(1);
+  });
+
+  it("shows the subscription surface without inventing a plan", async () => {
+    window.location.hash = "#/subscription";
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Підписка" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Підписки ще немає/)).toBeInTheDocument();
+  });
+});
+
+describe("the match page (SPEC-0060)", () => {
+  const REPORT = {
+    report: {
+      matchId: 8879735392,
+      role: "pos1" as const,
+      bracket: "archon" as const,
+      narrative: "Наратив.",
+      narrativeSource: "template" as const,
+      insights: [],
+    },
+    stored: true,
+  };
+
+  it("serves a match at its own address, with a view row", async () => {
+    signedIn();
+    vi.mocked(api.requestReport).mockResolvedValue(REPORT);
+    window.location.hash = "#/match/8879735392";
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("region", { name: "Звіт коуча" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Ракурси матчу" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Звіт", current: "page" }),
+    ).toBeInTheDocument();
+  });
+
+  it("resolves an unknown view to the report — the no-404 rule, one level down", async () => {
+    signedIn();
+    vi.mocked(api.requestReport).mockResolvedValue(REPORT);
+    window.location.hash = "#/match/8879735392/nonsense";
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("region", { name: "Звіт коуча" }),
+    ).toBeInTheDocument();
+  });
+
+  it("falls to the default surface for a match id that cannot survive the round trip", async () => {
+    signedIn();
+    window.location.hash = "#/match/999999999999999999999999999999";
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Вхід і матчі" }),
+    ).toBeInTheDocument();
+    expect(api.requestReport).not.toHaveBeenCalled();
   });
 });

@@ -73,6 +73,14 @@ buys two unfinished things instead of one finished one.
 | `#admin`, `#/admin` | `{ name: "admin" }`          |
 | anything else       | `{ name: "app" }`            |
 
+_[superseded in part, 2026-08-13 — SPEC-0060: `{ name: "app" }` became
+`{ name: "surface", surface: "matches" }` and the table gained `#/progress`,
+`#/subscription`, `#/focus` and `#/match/<id>[/<view>]`. The curriculum's own
+rows are unchanged, and so is the rule below them: **there is still no 404**,
+now applied one level deeper — an unknown VIEW on a real match resolves to the
+report, for the same reason an unknown fragment resolves to the default
+surface.]_
+
 **Inputs:** `window.location.hash`. **Outputs:** a `Route` union.
 `parseHashRoute(hash: string): Route` is a pure function; `useHashRoute(): Route`
 subscribes to `hashchange`. Both live in `apps/web/src/routing.ts` — a route is
