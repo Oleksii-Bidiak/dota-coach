@@ -616,19 +616,23 @@ try {
 
   // === §A.0 ================================================================
   console.log(`\n=== §A.0 CENSUS — vocabulary only, it decides nothing\n`);
+  // Counts beside every share: a fill quoted as a percentage cannot be turned
+  // back into matches without rounding, and this table is copied into a spec.
+  const fill = (n: number, of: number): string =>
+    `${String(n).padStart(5)} ${`(${pct(n, of)})`.padStart(8)}`;
   console.log(
-    "cohort         matches   leads   top/mid/bot outcome fill        deathEvents  killEvents   lane fill (slots)",
+    "cohort         matches         leads              topLaneOutcome     midLaneOutcome     bottomLaneOutcome     deathEvents        killEvents          lane fill (slots)",
   );
   for (const [family, tally] of [...census.entries()].sort()) {
-    const fills = LANE_OUTCOME_FIELDS.map((field) =>
-      pct(tally.outcomeFieldFilled[field], tally.matches).padStart(6),
-    ).join(" ");
+    const fills = LANE_OUTCOME_FIELDS.map(
+      (field) => `${fill(tally.outcomeFieldFilled[field], tally.matches)}   `,
+    ).join("");
     console.log(
-      `${family.padEnd(13)} ${String(tally.matches).padStart(7)}  ` +
-        `${pct(tally.leadsPresent, tally.matches).padStart(6)}   ${fills}   ` +
-        `${pct(tally.deathEventsPresent, tally.matches).padStart(6)}      ` +
-        `${pct(tally.killEventsPresent, tally.matches).padStart(6)}      ` +
-        `${pct(tally.laneFilled, tally.playerSlots).padStart(6)} (${tally.playerSlots})`,
+      `${family.padEnd(13)} ${String(tally.matches).padStart(7)}   ` +
+        `${fill(tally.leadsPresent, tally.matches)}   ${fills}` +
+        `${fill(tally.deathEventsPresent, tally.matches)}   ` +
+        `${fill(tally.killEventsPresent, tally.matches)}   ` +
+        `${fill(tally.laneFilled, tally.playerSlots)} of ${tally.playerSlots}`,
     );
   }
 
