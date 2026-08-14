@@ -2054,7 +2054,10 @@ is in the repo and one `grep` away.
 
 - [x] **[2026-08-15] Phase linkage measured and killed — the flip window is
       decoration** — SPEC-0065, `ec91f1d` + `eb11054` (the probe) →
-      `ebf273f` (the report, the kill and the routes/EVENT-SOURCES closure).
+      `ebf273f` (the report, the kill and the routes/EVENT-SOURCES closure) →
+      `6c241cc` (the self-review fix: a match with no death stream is excluded
+      rather than read as zero, which re-drew the placebo to 1.30× without
+      touching T, C or the verdict).
       **Nothing shipped: `packages/core` and `packages/dota-client` are
       untouched, §B is unimplemented, and there is no detector, insight, i18n
       key or mapping anywhere in this wave.**
