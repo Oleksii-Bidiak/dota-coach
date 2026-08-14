@@ -457,6 +457,19 @@ function buildRow(matchId: number, raw: RawMatch): Row | undefined {
     return undefined;
   }
 
+  // Absence is «not measured», never «zero». A match whose payload carries no
+  // death array at all would otherwise enter a cell as a flawless window, and
+  // the voting metric is a death COUNT — the one place that substitution would
+  // move a verdict. The census says this is rare (the account cohort carries
+  // leads on 1,143 matches and death events on 1,142), which is exactly why it
+  // has to be excluded rather than trusted to be harmless.
+  const deaths = eventsOf(rawViewer.stats?.deathEvents);
+  const kills = eventsOf(rawViewer.stats?.killEvents);
+  if (deaths === undefined || kills === undefined) {
+    excluded("no death/kill event stream for the viewer");
+    return undefined;
+  }
+
   const sign = viewer.isRadiant ? 1 : -1;
   const viewerSide = viewer.isRadiant ? "radiant" : "dire";
   const csSide = csSideOf(viewer, match);
@@ -470,8 +483,8 @@ function buildRow(matchId: number, raw: RawMatch): Row | undefined {
     isRadiant: viewer.isRadiant,
     wonGame: viewer.won,
     leads: leads.map((lead) => lead * sign),
-    deaths: eventsOf(rawViewer.stats?.deathEvents) ?? [],
-    kills: eventsOf(rawViewer.stats?.killEvents) ?? [],
+    deaths,
+    kills,
     laneSide: side === viewerSide ? "won" : "lost",
     ...(csSide === undefined ? {} : { csSide }),
   };

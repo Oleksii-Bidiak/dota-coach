@@ -1,6 +1,6 @@
 # Spec: phase linkage — the lane result's CONSEQUENCE, measured before it is claimed
 
-- **Status:** CLOSED — probe run 2026-08-15, §A.4 fired **(ii) NOT SEPARABLE**: the deaths-in-window lift is **1.28×** against a bar of 1.5×, and the **placebo window reproduces it exactly (1.28×)**, so the flip window is decoration. §B is unimplemented, `packages/core` is untouched, and the probe report below is the deliverable. (Approved 2026-08-13, in-chat «затверджую» after the Ukrainian retelling; open questions resolved — decisions recorded in this file.)
+- **Status:** CLOSED — probe run 2026-08-15, §A.4 fired **(ii) NOT SEPARABLE**: the deaths-in-window lift is **1.28×** against a bar of 1.5×, and the **placebo window reproduces it and then some (1.30×)**, so the flip window is decoration. §B is unimplemented, `packages/core` is untouched, and the probe report below is the deliverable. (Approved 2026-08-13, in-chat «затверджую» after the Ukrainian retelling; open questions resolved — decisions recorded in this file.)
 - **Owner:** founder
 - **Related:** the report-THICKNESS defect in `docs/BACKLOG.md` (the one open
   product defect with no fix attached; this is the first concrete direction
@@ -462,6 +462,7 @@ cache.
 > **Decision (founder, 2026-08-13, in-chat):** as recommended — degrade and
 > finish. The voting metric is the death COUNT; stopping to map positions first
 > would spend a wave refining a direction not yet shown to be alive.
+
 ---
 
 ## Probe report — the flip window is decoration: the placebo reproduces the whole lift (2026-08-15)
@@ -485,7 +486,7 @@ cs@10 rather than the vendor's verdict.
 | n in T                           | ≥ 30     | 93        | pass     |
 | n in C                           | ≥ 30     | 149       | pass     |
 | terciles keeping the lift's sign | ≥ 2 of 3 | 3 of 3    | pass     |
-| placebo-window lift              | < 1.2×   | **1.28×** | **FAIL** |
+| placebo-window lift              | < 1.2×   | **1.30×** | **FAIL** |
 
 **Verdict: §A.4 rule (ii) fires. The direction is recorded dead. Nothing
 ships.** The 1.28× is not a near miss to be rescued — the spec says so in
@@ -528,15 +529,25 @@ and 160,904 kill positions. The extremes touch 58 — two units below the band
 measured on playback captures — which `regionAt`'s existing clamp absorbs, and
 which is worth banking as «the band is a measurement, not a wall».
 
+**And the coverage is total: 167,396 of 167,396 death events and 160,904 of
+160,904 kill events carry a `positionX`, zero missing.** Checked separately
+during implementation, because a death without a position would have counted
+silently as «own half» and quietly deflated the half-map column below. It
+cannot: there are none.
+
 ### §A.1 — the population, and the pre-registered fallback that FIRED
 
-Of the cohort's 1,621 labelled matches, **896 reached a cell**. The exclusions,
+Of the cohort's 1,621 labelled matches, **895 reached a cell**. The exclusions,
 each printed with its reason: 478 carry no net-worth lead series, **233 have a
-`TIE` in the viewer's lane**, 13 have no lane outcome at all, and 1 has no lane
-named for the viewer.
+`TIE` in the viewer's lane**, 13 have no lane outcome at all, 1 has no lane
+named for the viewer, and 1 carries a lead series but no death/kill stream at
+all — excluded rather than read as «zero deaths», because absence is «not
+measured», never «level».
 
 **The 95% rule FIRED: 896 of 1,142 covered matches (78.5%) resolve to a side,
-against the pre-registered 95%.** So the voting definition switched to cs@10,
+against the pre-registered 95%.** (896 and not 895: this rule counts lane-outcome
+RESOLUTION, which is settled before the event-stream exclusion above — the two
+numbers differ by exactly that one match.) So the voting definition switched to cs@10,
 and the switch is reported here as a fired rule rather than applied silently —
 which is the whole reason that sentence was written into the spec before any
 number existed. Two consequences worth stating plainly:
@@ -561,8 +572,8 @@ to trust that it was.
 
 | definition                    | T (n) | C (n) | T deaths/min | C deaths/min | lift      | placebo lift |
 | ----------------------------- | ----- | ----- | ------------ | ------------ | --------- | ------------ |
-| **cs@10 (VOTES)**             | 93    | 149   | 0.264        | 0.206        | **1.28×** | **1.28×**    |
-| vendor lane outcome (no vote) | 232   | 351   | 0.305        | 0.248        | 1.23×     | 1.21×        |
+| **cs@10 (VOTES)**             | 93    | 149   | 0.264        | 0.206        | **1.28×** | **1.30×**    |
+| vendor lane outcome (no vote) | 232   | 351   | 0.305        | 0.248        | 1.23×     | 1.20×        |
 
 **Neither clears 1.5×, and in both the placebo eats the lift.** Had the 95%
 rule not fired, the verdict would have been (ii) as well — which is the useful
@@ -595,10 +606,10 @@ window by the net-worth curve inherits this and must control for it.
 
 | cell | cell n | windowed | deaths/min | pooled | kills/min | enemy half | placebo | window min | immobile placebos |
 | ---- | ------ | -------- | ---------- | ------ | --------- | ---------- | ------- | ---------- | ----------------- |
-| T    | 93     | 89       | 0.264      | 0.259  | 0.154     | 28.3%      | 0.214   | 25.4       | 0                 |
-| C    | 149    | 52       | 0.206      | 0.214  | 0.208     | 58.3%      | 0.167   | 14.0       | 0                 |
-| T′   | 119    | 51       | 0.338      | 0.341  | 0.108     | 39.6%      | 0.293   | 18.0       | 0                 |
-| C′   | 168    | 148      | 0.358      | 0.356  | 0.088     | 28.0%      | 0.323   | 25.3       | 11                |
+| T    | 93     | 89       | 0.264      | 0.259  | 0.154     | 28.3%      | 0.198   | 25.4       | 0                 |
+| C    | 149    | 52       | 0.206      | 0.214  | 0.208     | 58.3%      | 0.153   | 14.0       | 0                 |
+| T′   | 119    | 51       | 0.338      | 0.341  | 0.108     | 39.6%      | 0.288   | 18.0       | 0                 |
+| C′   | 168    | 148      | 0.358      | 0.356  | 0.088     | 28.0%      | 0.324   | 25.3       | 11                |
 
 The controls, all named before the run:
 
@@ -608,7 +619,7 @@ The controls, all named before the run:
 - **Bracket** (match average rank tier, never MMR): archon 1.27× (n 39/74),
   crusader 1.43× (n 41/55); legend (n 13/20) and ancient (n 0/0) are printed
   and **not read**, under the pre-registered n < 15 rule.
-- **Placebo**: 1.28×, i.e. the entire effect. The «immobile placebos» column is
+- **Placebo**: 1.30×, i.e. slightly MORE than the effect itself. The «immobile placebos» column is
   a self-check added during implementation — a window spanning the whole series
   has nowhere to be re-placed, which would make its placebo the real window.
   It happens **0 times in T and 0 in C** (11 in C′), so the control is doing

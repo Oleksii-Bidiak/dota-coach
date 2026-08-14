@@ -239,11 +239,11 @@ that survives ~50–60 samples per band).]_
 SPEC-0065 asked whether the lane result's CONSEQUENCE is separable: «виграв
 лінію, але пропустив вікно, де гру віддали». It anchored not on a state but on
 a **window** — the net-worth flip — and counted the discrete events inside it.
-`pnpm probe:phase-linkage`, 0 vendor calls, 896 bucketed account matches.
+`pnpm probe:phase-linkage`, 0 vendor calls, 895 bucketed account matches.
 
 **Dead, by rule (ii) of its own pre-registered table.** The deaths-in-window
 lift is 1.28× against a bar of 1.5×, and the **placebo window — same length,
-random offset, same match — reproduces it at 1.28×**. The full report is at the
+random offset, same match — reproduces it at 1.30×**. The full report is at the
 bottom of `docs/specs/0065-phase-linkage.md`.
 
 Two things it adds to this note, and they are the reason it is written here

@@ -176,7 +176,7 @@ silent about the same unparsed matches.
 
 **SPEC-0065 is CLOSED (2026-08-15) — killed by its own bars too, see Done.**
 Phase linkage is not separable: lift 1.28× against 1.5×, and the placebo window
-reproduces it at 1.28×. Nothing shipped. **Two specs remain in this queue —
+reproduces it at 1.30×. Nothing shipped. **Two specs remain in this queue —
 SPEC-0066 and SPEC-0067** — and both are item-arc specs on the forward
 population, which is a different mechanism family rather than another window.
 Two probe-first waves in a row have now closed on their pre-registered bars for
@@ -357,6 +357,16 @@ internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
 Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
+
+**QUEUED 2026-08-15 — SPEC-0065, one block, five questions**
+(`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the strongest
+sentence in my own probe report — «1.28× more deaths in the flip window, and
+the sign holds in all three duration terciles» — which is true and is undone by
+the placebo printed two lines below it. Q3 and Q4 are the product half and are
+the ones worth his time: **a flip window exists in 95.7% of lost games against
+34.9% of won ones**, so the control was never a neutral population; and **`TIE`
+is a real verdict on a fifth of the lanes**, which is a question about whether
+«ти виграв лінію» is a premise worth building a lesson on at all.
 
 **QUEUED 2026-08-13 — SPEC-0064, one block, four questions**
 (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on a claim in my own
@@ -2044,7 +2054,7 @@ is in the repo and one `grep` away.
 
 - [x] **[2026-08-15] Phase linkage measured and killed — the flip window is
       decoration** — SPEC-0065, `ec91f1d` + `eb11054` (the probe) →
-      `<docs>` (the report, the kill and the routes/EVENT-SOURCES closure).
+      `ebf273f` (the report, the kill and the routes/EVENT-SOURCES closure).
       **Nothing shipped: `packages/core` and `packages/dota-client` are
       untouched, §B is unimplemented, and there is no detector, insight, i18n
       key or mapping anywhere in this wave.**
@@ -2054,7 +2064,7 @@ is in the repo and one `grep` away.
       is for.
       **The bars, all fixed in the spec before a number existed: lift 1.28×
       against ≥1.5× (FAIL) · n 93 and 149 against ≥30 (pass) · terciles 3 of 3
-      (pass) · placebo 1.28× against <1.2× (FAIL) → rule (ii).** The placebo is
+      (pass) · placebo 1.30× against <1.2× (FAIL) → rule (ii).** The placebo is
       the one to remember: **a randomly-placed window of the same length in the
       same match reproduces the lift to the second decimal**, so T's extra
       deaths are about how often that player dies in a game they lose, not about
