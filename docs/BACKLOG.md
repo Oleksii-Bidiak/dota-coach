@@ -172,7 +172,15 @@ one extraction slot.
 **SPEC-0064 is CLOSED (2026-08-13) — killed by its own bars, see Done.** The
 203 `ROLE_UNRESOLVED` skips stay skipped: OpenDota's `position_est` is right
 where it speaks (97.1%) and reaches 9.9% of them, because both vendors are
-silent about the same unparsed matches. Three specs remain in this queue.
+silent about the same unparsed matches.
+
+**SPEC-0065 is CLOSED (2026-08-15) — killed by its own bars too, see Done.**
+Phase linkage is not separable: lift 1.28× against 1.5×, and the placebo window
+reproduces it at 1.28×. Nothing shipped. **Two specs remain in this queue —
+SPEC-0066 and SPEC-0067** — and both are item-arc specs on the forward
+population, which is a different mechanism family rather than another window.
+Two probe-first waves in a row have now closed on their pre-registered bars for
+the price of a probe each, which is the queue working as designed.
 
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
@@ -866,6 +874,21 @@ the GTM pass) is an entry below rather than a paragraph above._
       consequence for the game — tier-3 material we already bank (fight
       windows from the DAMAGE stream, deaths, positions). Candidate teaching
       source, probe-first.]_
+      _[2026-08-15: **that direction is now DEAD, measured — SPEC-0065 §A**
+      (`ec91f1d` → the probe report at the bottom of the spec). Probe-first
+      worked exactly as intended: 0 vendor calls, 896 bucketed account matches,
+      and the deaths-in-window lift came in at **1.28× against a pre-registered
+      1.5×** while the **placebo window reproduced it at 1.28×** — so the flip
+      window carries nothing the game does not already carry. The mirror half
+      («програв лінію, виграв файти») is 0.94× and rescues nothing. Nothing
+      shipped, `packages/core` untouched, thickness unmoved and NOT re-measured
+      for a delta claim. **So this line is back to having no named fix, for the
+      third time** — and the cost of finding that out was one probe rather than
+      one detector. What the run leaves behind for whoever takes the line next
+      is a rule, not a lead: a window defined by the net-worth curve is nearly
+      a restatement of the match result (95.7% of lost-game cells carry one
+      against 34.9% of won-game cells), so «localise a window, then count
+      inside it» is not a way to turn a state into an event.]_
 - [ ] **[напрям сидіння 2026-08-13] Предметний трек після закриття форми
       «композиція ⇒ покупка» — три арки, названі фаундером, кожна зі своїм
       маршрутом.** Його виклик «можливо, зарано відкинули?» розібрано на
@@ -2019,6 +2042,52 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-15] Phase linkage measured and killed — the flip window is
+      decoration** — SPEC-0065, `ec91f1d` + `eb11054` (the probe) →
+      `<docs>` (the report, the kill and the routes/EVENT-SOURCES closure).
+      **Nothing shipped: `packages/core` and `packages/dota-client` are
+      untouched, §B is unimplemented, and there is no detector, insight, i18n
+      key or mapping anywhere in this wave.**
+      `pnpm probe:phase-linkage`, **0 vendor calls** (`pnpm corpus:stats` has no
+      row at all for the day), nothing written, and **deterministic** — two
+      consecutive runs are byte-identical, which is what the seeded placebo draw
+      is for.
+      **The bars, all fixed in the spec before a number existed: lift 1.28×
+      against ≥1.5× (FAIL) · n 93 and 149 against ≥30 (pass) · terciles 3 of 3
+      (pass) · placebo 1.28× against <1.2× (FAIL) → rule (ii).** The placebo is
+      the one to remember: **a randomly-placed window of the same length in the
+      same match reproduces the lift to the second decimal**, so T's extra
+      deaths are about how often that player dies in a game they lose, not about
+      the moment the lead flipped. The mirror pair («програв лінію, виграв
+      файти») is **0.94×** and, per the founder's Q1 decision, could not have
+      rescued it anyway.
+      **`report:candidates` was deliberately NOT re-run** — the SPEC-0064
+      precedent: nothing under `packages/core/src/analysis` changed, so the
+      delta is ZERO by construction and there is no coaching-rate, §1 or
+      thickness figure to quote. The thickness line above is updated to say it
+      is back to having **no named fix**, for the third time.
+      **The pre-registered 95% fallback FIRED and that is a finding in itself:**
+      only **896 of 1,142** covered matches (78.5%) resolve to a side, because
+      **`TIE` is a real vendor verdict on 1,548 field values** — a fifth of the
+      population genuinely had no lane winner, and the bar had been written as
+      if non-resolution meant absence. So cs@10 voted. The probe prints BOTH
+      definitions in full and they agree (vendor verdict: 1.23× against a 1.21×
+      placebo), so the verdict does not rest on which one voted.
+      **What survived the kill, and it is worth more than the direction was:**
+      the §A.0 census settled that «the deep block» is **three groups with
+      different reach** — lane outcomes **1,310**, `radiantNetworthLeads`
+      **1,143**, `deathEvents`/`killEvents` **1,142** of the founder's 1,621
+      (526/1,237 public and 300/300 high-mmr for all three) — the five-member
+      lane-outcome enum is now transcribed rather than guessed, and **STRATZ's
+      death and kill positions sit on the playback grid** (p1 66/70, p99
+      188/182 against 60/196, over 167,396 and 160,904 positions), so a
+      position-based detector on the DURABLE cache needs no probe of its own.
+      **The rule it leaves behind** (now in `ANALYSIS-ROUTES` killed and
+      `EVENT-SOURCES`): a window defined by the net-worth curve is nearly a
+      restatement of the match result — **95.7% of lost-game cells carry one
+      against 34.9% of won-game cells** — so «localise a window, then count
+      inside it» does not turn a state into an event, and any later window
+      finding needs a same-length placebo beside it.
 - [x] **[2026-08-13] The role referee ran and its own bars killed it** —
       SPEC-0064, `436cbd3` (the probe) → `ca2da92` (the report, the kill and
       two review fixes). **The 203 stay skipped.**

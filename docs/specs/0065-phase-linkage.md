@@ -1,6 +1,6 @@
 # Spec: phase linkage — the lane result's CONSEQUENCE, measured before it is claimed
 
-- **Status:** approved (2026-08-13, in-chat «затверджую» after the Ukrainian retelling; open questions resolved — decisions recorded in this file)
+- **Status:** CLOSED — probe run 2026-08-15, §A.4 fired **(ii) NOT SEPARABLE**: the deaths-in-window lift is **1.28×** against a bar of 1.5×, and the **placebo window reproduces it exactly (1.28×)**, so the flip window is decoration. §B is unimplemented, `packages/core` is untouched, and the probe report below is the deliverable. (Approved 2026-08-13, in-chat «затверджую» after the Ukrainian retelling; open questions resolved — decisions recorded in this file.)
 - **Owner:** founder
 - **Related:** the report-THICKNESS defect in `docs/BACKLOG.md` (the one open
   product defect with no fix attached; this is the first concrete direction
@@ -305,36 +305,46 @@ Per `.claude/rules/analysis-quality.md`, "Cross-match / period analysis".
 
 ## Acceptance criteria (testable)
 
-- [ ] `pnpm probe:phase-linkage` exists (root `package.json` →
+- [x] `pnpm probe:phase-linkage` exists (root `package.json` →
       `apps/api` → `apps/api/src/scripts/phaseLinkageProbe.ts`), runs with
       **0 vendor calls**, is re-runnable, and writes nothing.
-- [ ] §A.0 census printed: distinct lane-outcome values with counts, per-field
+- [x] §A.0 census printed: distinct lane-outcome values with counts, per-field
       fill for the five fields named, and the death-position band against
       `MAP_COORD_MIN`/`MAP_COORD_MAX`.
-- [ ] §A.1 four-cell table printed with denominators and with the excluded rows
+- [x] §A.1 four-cell table printed with denominators and with the excluded rows
       and their exclusion reasons; the sensitivity re-bucketing printed beside
       it; the 95% fallback rule reported as fired or not fired.
-- [ ] §A.2 sweep table printed at 2,000 / 3,000 / 5,000, with **3,000 marked as
+      _[implemented as: the rule FIRED, so the two definitions swapped roles —
+      the probe prints the FULL four-cell/sweep/separability block for BOTH,
+      the voting one first, and §A.4 is read off the voting one only.]_
+- [x] §A.2 sweep table printed at 2,000 / 3,000 / 5,000, with **3,000 marked as
       the voting value fixed before the run**, and the share of matches carrying
       a window at each.
-- [ ] §A.3 T-vs-C table for all three metrics, plus the duration terciles, the
+- [x] §A.3 T-vs-C table for all three metrics, plus the duration terciles, the
       bracket strata (n < 15 printed, not read), and the placebo-window lift.
-- [ ] §A.4 report names **which rule fired** — (i), (ii) or (iii) — in a
+- [x] §A.4 report names **which rule fired** — (i), (ii) or (iii) — in a
       `| rule | needs | measured |` table, before the prose that discusses it.
-- [ ] **The probe report is appended to the bottom of this spec** as
+- [x] **The probe report is appended to the bottom of this spec** as
       `## Probe report — <the finding as a sentence> (YYYY-MM-DD)` **before any
       detector code lands**, and every STOP in §A is honoured.
-- [ ] §B is implemented **only** if §A.4 fired (i). If it did, the insight
+- [x] §B is implemented **only** if §A.4 fired (i). If it did, the insight
       ships with fire / no-fire / missing-data fixture tests for each silence
       condition, its evidence carries the match's own numbers and timestamps,
       and it passes `validateReportLessonGate` as an `observation`.
-- [ ] The Done entry states, from a **fresh** `pnpm report:candidates` run: the
+      _[implemented as: §A.4 fired **(ii)**, so §B is NOT implemented. No
+      detector, no insight, no i18n key, no mapping and no UI exists;
+      `packages/core` and `packages/dota-client` are untouched.]_
+- [x] The Done entry states, from a **fresh** `pnpm report:candidates` run: the
       coaching-rate **and** the §1 mechanism half (the honest pair, never the
       flattering one), **and** the thickness number — reports carrying only two
       insights — which is the metric this spec is actually aimed at. The
       24.0% / 389 of 1,621 written in `.claude/rules/analysis-quality.md` is
       the last recorded figure and is not to be quoted as current.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green.
+      _[implemented as: nothing under `packages/core/src/analysis` changed, so
+      the delta is ZERO by construction and `report:candidates` was NOT re-run
+      for a delta claim — the SPEC-0064 precedent. No coaching-rate, §1 or
+      thickness figure is quoted as current anywhere in this wave.]_
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green.
 
 ## Fair-play check
 
@@ -452,3 +462,185 @@ cache.
 > **Decision (founder, 2026-08-13, in-chat):** as recommended — degrade and
 > finish. The voting metric is the death COUNT; stopping to map positions first
 > would spend a wave refining a direction not yet shown to be alive.
+---
+
+## Probe report — the flip window is decoration: the placebo reproduces the whole lift (2026-08-15)
+
+**Run 2026-08-15** — `pnpm probe:phase-linkage`, **0 vendor calls** (`pnpm
+corpus:stats` shows no row at all for 2026-08-15, against 20 STRATZ calls the
+day before). Nothing written. Re-runnable and **deterministic**: two
+consecutive runs are byte-identical, which is what the seeded placebo draw and
+the ascending-`matchId` ordering exist for. `packages/core` and
+`packages/dota-client` were not touched, so the coaching-rate delta is **ZERO
+by construction** and no rate was re-measured to claim it.
+
+### The bars
+
+Read off the VOTING definition only — which, per the fired 95% rule below, is
+cs@10 rather than the vendor's verdict.
+
+| rule                             | needs    | measured  | verdict  |
+| -------------------------------- | -------- | --------- | -------- |
+| deaths-in-window lift T vs C     | ≥ 1.5×   | **1.28×** | **FAIL** |
+| n in T                           | ≥ 30     | 93        | pass     |
+| n in C                           | ≥ 30     | 149       | pass     |
+| terciles keeping the lift's sign | ≥ 2 of 3 | 3 of 3    | pass     |
+| placebo-window lift              | < 1.2×   | **1.28×** | **FAIL** |
+
+**Verdict: §A.4 rule (ii) fires. The direction is recorded dead. Nothing
+ships.** The 1.28× is not a near miss to be rescued — the spec says so in
+advance, in those words — and the placebo failure is the more interesting of
+the two: **a randomly-placed window of the same length in the same match
+reproduces the lift to the second decimal.** Whatever T's extra deaths are
+about, they are not about the flip window. The window is decoration.
+
+### §A.0 — the census, and one finding that was not the question
+
+The five-member enum was unknown to this repo before this run and is now
+transcribed into the probe: **`RADIANT_VICTORY` 2,002 · `DIRE_VICTORY` 1,819 ·
+`TIE` 1,548 · `RADIANT_STOMP` 554 · `DIRE_STOMP` 494.** Both `*_STOMP` members
+name a side and bucket; `TIE` names none and is excluded, never bucketed. The
+per-player `lane` field has six members — `SAFE_LANE` 11,743 · `OFF_LANE`
+11,680 · `MID_LANE` 5,928 · `ROAMING` 76 · `JUNGLE` 52 · `UNKNOWN` 11 — and the
+last three name no lane, so they resolve to none.
+
+**The deep block is NOT monolithic, and the spec was right to refuse to inherit
+the claim.** On the founder's cohort the three fills are three different
+numbers:
+
+| field(s)                                                  | account (1,621)   | public (1,237) | high-mmr (300) |
+| --------------------------------------------------------- | ----------------- | -------------- | -------------- |
+| `topLaneOutcome` / `midLaneOutcome` / `bottomLaneOutcome` | **1,310 (80.8%)** | 526 (42.5%)    | 300 (100%)     |
+| `radiantNetworthLeads`                                    | **1,143 (70.5%)** | 526 (42.5%)    | 300 (100%)     |
+| `stats.deathEvents` / `stats.killEvents`                  | **1,142 (70.5%)** | 526 (42.5%)    | 300 (100%)     |
+
+So on the account cohort the lane outcomes reach **167 matches more** than the
+lead series, and the event streams track the leads (one match apart), while on
+the public and high-mmr cohorts all three travel together exactly. The public
+column at 42.5% also settles the spec's other suspicion: it is nowhere near
+`itemPurchases`' ~1% on the same draw, so «the deep payload» is at least three
+groups with different reach, not one.
+
+**Death positions sit on the playback grid, so the half-map metric SURVIVES**
+(founder decision Q2 was never needed): x p1 66 / p99 188, y p1 70 / p99 182,
+against `MAP_COORD_MIN` 60 / `MAP_COORD_MAX` 196 over 167,396 death positions
+and 160,904 kill positions. The extremes touch 58 — two units below the band
+measured on playback captures — which `regionAt`'s existing clamp absorbs, and
+which is worth banking as «the band is a measurement, not a wall».
+
+### §A.1 — the population, and the pre-registered fallback that FIRED
+
+Of the cohort's 1,621 labelled matches, **896 reached a cell**. The exclusions,
+each printed with its reason: 478 carry no net-worth lead series, **233 have a
+`TIE` in the viewer's lane**, 13 have no lane outcome at all, and 1 has no lane
+named for the viewer.
+
+**The 95% rule FIRED: 896 of 1,142 covered matches (78.5%) resolve to a side,
+against the pre-registered 95%.** So the voting definition switched to cs@10,
+and the switch is reported here as a fired rule rather than applied silently —
+which is the whole reason that sentence was written into the spec before any
+number existed. Two consequences worth stating plainly:
+
+1. **`TIE` is what fired it.** It is not vendor silence — the field is present
+   and says «neither side won this lane». A fifth of the covered population
+   genuinely had no lane winner, and the spec's 95% bar was written as if
+   non-resolution meant absence.
+2. **The population did not move.** The spec fixes it as «matches carrying both
+   a resolved lane outcome and a non-empty lead series» unconditionally; the
+   fallback swaps the bucketing rule only. So the 233 TIE matches stay excluded
+   even under the cs@10 rule that could have bucketed them.
+
+The two definitions bucket the same match 529 times and **agree on 412 of them
+(77.9%)**.
+
+### The two definitions, side by side — and they say the same thing
+
+The probe prints the full four-cell / sweep / separability block for both. The
+verdict is taken from the voting one; the other is printed so that nobody has
+to trust that it was.
+
+| definition                    | T (n) | C (n) | T deaths/min | C deaths/min | lift      | placebo lift |
+| ----------------------------- | ----- | ----- | ------------ | ------------ | --------- | ------------ |
+| **cs@10 (VOTES)**             | 93    | 149   | 0.264        | 0.206        | **1.28×** | **1.28×**    |
+| vendor lane outcome (no vote) | 232   | 351   | 0.305        | 0.248        | 1.23×     | 1.21×        |
+
+**Neither clears 1.5×, and in both the placebo eats the lift.** Had the 95%
+rule not fired, the verdict would have been (ii) as well — which is the useful
+thing to know about a fallback that fired on a technicality.
+
+### §A.2 — the sweep, and why C's rate rests on a third of C
+
+| cell | n (voting) | ≥2,000      | ≥3,000 \*      | ≥5,000      |
+| ---- | ---------- | ----------- | -------------- | ----------- |
+| T    | 93         | 89 (95.7%)  | **89 (95.7%)** | 89 (95.7%)  |
+| C    | 149        | 53 (35.6%)  | **52 (34.9%)** | 40 (26.8%)  |
+| T′   | 119        | 59 (49.6%)  | 51 (42.9%)     | 45 (37.8%)  |
+| C′   | 168        | 148 (88.1%) | 148 (88.1%)    | 148 (88.1%) |
+
+\* the voting value, fixed before the run. The verdict stands at 3,000 and the
+other two columns are printed so that it is visible nobody shopped for it — and
+they would not have changed it: T's share is flat across all three.
+
+**The structural fact this table exposes, and it is the most reusable thing in
+this report: «has a flip window» is very nearly a restatement of «lost the
+game».** 95.7% of T against 34.9% of C. A game you lost almost always contains
+a downward crossing with a ≥3,000 swing, because you finished behind; a game
+you won usually contains none. So C's rate is computed on the selected third of
+won games that were scary enough to flip — the closest thing to T that C has —
+and the comparison is between «lost games» and «won games that nearly went
+wrong», not between two neutral populations. Any future spec that localises a
+window by the net-worth curve inherits this and must control for it.
+
+### §A.3 — the full table
+
+| cell | cell n | windowed | deaths/min | pooled | kills/min | enemy half | placebo | window min | immobile placebos |
+| ---- | ------ | -------- | ---------- | ------ | --------- | ---------- | ------- | ---------- | ----------------- |
+| T    | 93     | 89       | 0.264      | 0.259  | 0.154     | 28.3%      | 0.214   | 25.4       | 0                 |
+| C    | 149    | 52       | 0.206      | 0.214  | 0.208     | 58.3%      | 0.167   | 14.0       | 0                 |
+| T′   | 119    | 51       | 0.338      | 0.341  | 0.108     | 39.6%      | 0.293   | 18.0       | 0                 |
+| C′   | 168    | 148      | 0.358      | 0.356  | 0.088     | 28.0%      | 0.323   | 25.3       | 11                |
+
+The controls, all named before the run:
+
+- **Duration terciles** (cuts 36:35 / 44:51): lift 1.16× / 1.26× / 1.26× — the
+  sign holds in 3 of 3, so the failure is not Simpson's paradox. The direction
+  is real and simply too small, and the placebo says it is not the window's.
+- **Bracket** (match average rank tier, never MMR): archon 1.27× (n 39/74),
+  crusader 1.43× (n 41/55); legend (n 13/20) and ancient (n 0/0) are printed
+  and **not read**, under the pre-registered n < 15 rule.
+- **Placebo**: 1.28×, i.e. the entire effect. The «immobile placebos» column is
+  a self-check added during implementation — a window spanning the whole series
+  has nowhere to be re-placed, which would make its placebo the real window.
+  It happens **0 times in T and 0 in C** (11 in C′), so the control is doing
+  real work rather than comparing a window with itself.
+
+The two non-voting metrics, recorded because they were pre-registered and are
+the only thing here that looks like a lead worth a different spec: **T's
+kills-in-window rate is LOWER than C's (0.154 vs 0.208)** and **T's share of
+deaths on the enemy half is far lower (28.3% vs 58.3%)**. Both are the shape of
+«T was being pushed back into its own half while C was still fighting forward».
+Neither is a finding — they carry no bar in this spec, they were not controlled
+for, and reading them as one is exactly the post-hoc fishing §C forbids.
+
+### The mirror pair — printed, and it rescues nothing
+
+**T′/C′ lift 0.94× (n 119 vs 168)** — below 1× and far below 1.5×, so «програв
+лінію, але виграв файти» does not clear its own bars either and licenses no
+follow-up spec. Q1's arrangement (the mirror gets no vote) cost nothing here.
+
+### What is licensed after this
+
+Nothing on this framing, and that is the spec's own rule: on (ii) «no follow-up
+on this framing is licensed». Specifically **not** licensed: a lower lift bar,
+a different swing value, a rescue via the mirror, or the same idea re-run on
+the DAMAGE-stream fight window — the last one is a real refinement the
+non-goals section names, but it would be the same claim re-tested on a sixth of
+the population after the claim died, which is how a direction gets resurrected
+by sample size instead of by evidence. Reopening this needs a NEW mechanism,
+not a new window.
+
+**What survives and belongs to the next spec** is the census: the three-way
+split of the «deep block» fills, the enum vocabulary, the confirmation that
+STRATZ's death and kill positions sit on the playback grid — so a future
+position-based detector can read them without a probe of its own — and the
+warning that a net-worth-defined window is nearly a proxy for the match result.

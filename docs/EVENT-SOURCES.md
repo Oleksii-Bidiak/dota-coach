@@ -234,6 +234,41 @@ that survives ~50–60 samples per band).]_
    that "no bracket percentile exists upstream" means we would compute that
    percentile from the corpus ourselves, the way SPEC-0040 did for the duel.
 
+## A fourth wave, and it failed the same way with a sharper instrument (2026-08-15)
+
+SPEC-0065 asked whether the lane result's CONSEQUENCE is separable: «виграв
+лінію, але пропустив вікно, де гру віддали». It anchored not on a state but on
+a **window** — the net-worth flip — and counted the discrete events inside it.
+`pnpm probe:phase-linkage`, 0 vendor calls, 896 bucketed account matches.
+
+**Dead, by rule (ii) of its own pre-registered table.** The deaths-in-window
+lift is 1.28× against a bar of 1.5×, and the **placebo window — same length,
+random offset, same match — reproduces it at 1.28×**. The full report is at the
+bottom of `docs/specs/0065-phase-linkage.md`.
+
+Two things it adds to this note, and they are the reason it is written here
+rather than only in the spec:
+
+1. **A window is not an event.** The table above says every finding that works
+   anchors on a discrete event that already cost something. A flip window looks
+   discrete and is not: it is a state (being behind) with two timestamps
+   attached, and the placebo proves the timestamps carry nothing. **The next
+   attempt should not treat «localise a window, then count inside it» as a way
+   of turning a state into an event.**
+2. **A net-worth-defined window is nearly a restatement of the result.** 95.7%
+   of lost-game cells carry one against 34.9% of won-game cells. Anything that
+   selects matches by the shape of the gold curve has already half-selected on
+   who won, and its control is the subset of won games that nearly went wrong.
+
+**What SURVIVED the kill** and belongs to whoever comes next: the «deep block»
+this note treats as one thing is **three groups with different reach** — the
+lane outcomes 1,310, `radiantNetworthLeads` 1,143, `deathEvents`/`killEvents`
+1,142, of the founder's 1,621 (all three are 526/1,237 on the public draw and
+300/300 on high-mmr). And **STRATZ's death and kill positions sit on the
+playback grid** (p1 66/70, p99 188/182 against `MAP_COORD_MIN` 60 /
+`MAP_COORD_MAX` 196, over 167,396 and 160,904 positions), so a position-based
+detector on the durable cache needs no probe of its own to establish that.
+
 ## What this implies for the next attempt
 
 Aim at an **event**, not a state, and prefer the one whose coverage is not 9%.
