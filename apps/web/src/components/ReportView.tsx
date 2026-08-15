@@ -1,4 +1,10 @@
-import { MIN_INSIGHTS, type CoachInsight, type Report } from "@dotacoach/core";
+import {
+  MIN_INSIGHTS,
+  describeFocusProgress,
+  type CoachInsight,
+  type Report,
+  type ReportEpisode,
+} from "@dotacoach/core";
 import {
   Callout,
   Card,
@@ -8,7 +14,6 @@ import {
 } from "@dotacoach/ui";
 
 import { useUiStrings } from "../i18n";
-import { FocusProgressCard } from "./FocusProgressCard";
 
 const SEVERITY_TONES: Record<CoachInsight["severity"], ChipTone> = {
   strength: "positive",
@@ -146,9 +151,6 @@ export function ReportView({ report }: { report: Report }) {
           </Card>
         </aside>
       )}
-      {report.focusProgress !== undefined && (
-        <FocusProgressCard progress={report.focusProgress} />
-      )}
       {report.insights.length === 0 ? (
         <p className="text-sm text-muted">{t.emptyInsights}</p>
       ) : (
@@ -158,22 +160,100 @@ export function ReportView({ report }: { report: Report }) {
           ))}
         </ul>
       )}
-      {report.focus !== undefined && (
-        <aside>
-          <Card tone="positive" padding="md">
-            <SectionHeading level="sub" className="text-positive">
-              {t.nextGameFocus}
-            </SectionHeading>
-            {/* On a short report the focus becomes the LARGEST thing on the
-                screen. That is the composition doing the honest work: when
-                there is little to read, the one thing to do next should not be
-                the smallest block on the page. */}
-            <p className={`mt-1 text-hi ${isThin ? "text-verdict" : ""}`}>
-              {report.focus.text}
-            </p>
-          </Card>
+      {report.episodes !== undefined && report.episodes.length > 0 && (
+        <aside aria-label={t.regionEpisodes}>
+          <SectionHeading level="sub">{t.episodesHeading}</SectionHeading>
+          <ul className="mt-2 flex flex-col gap-2">
+            {report.episodes.map((episode) => (
+              <EpisodeRow
+                key={`${episode.clockSeconds}-${episode.firedRuleIds.join()}`}
+                episode={episode}
+              />
+            ))}
+          </ul>
         </aside>
       )}
+      {/* The focus is ONE line since SPEC-0070 (ADR-0020 §6): follow-through
+          on the previous focus plus the next goal — the loop stays visible
+          without owning the page. The full focus surface is the progress
+          page's job. */}
+      {(report.focusProgress !== undefined || report.focus !== undefined) && (
+        <p aria-label={t.nextGameFocus} className="text-sm text-body">
+          {report.focusProgress !== undefined && (
+            <>
+              <span className="font-mono text-label uppercase tracking-label text-dim">
+                {t.lastFocus}
+              </span>{" "}
+              {describeFocusProgress(report.focusProgress)}
+              {report.focus !== undefined && " · "}
+            </>
+          )}
+          {report.focus !== undefined && (
+            <>
+              <span className="font-mono text-label uppercase tracking-label text-dim">
+                {t.nextGameFocus}
+              </span>{" "}
+              <span className="text-hi">{report.focus.text}</span>
+            </>
+          )}
+        </p>
+      )}
     </section>
+  );
+}
+
+/**
+ * One episode of the block (SPEC-0070): the clock, the digest of measured
+ * factors, and the pattern chip when a knowledge-base rule fired. Absent
+ * factors render NOTHING — absence survives to the screen.
+ */
+function EpisodeRow({ episode }: { episode: ReportEpisode }) {
+  const t = useUiStrings();
+  const clock = `${episode.preHorn ? "−" : ""}${Math.floor(
+    Math.abs(episode.clockSeconds) / 60,
+  )}:${String(Math.floor(Math.abs(episode.clockSeconds) % 60)).padStart(2, "0")}`;
+  const parts: string[] = [];
+  if (episode.enemiesSameRegion !== undefined) {
+    parts.push(t.episodeEnemiesNear(episode.enemiesSameRegion));
+  }
+  if (episode.alliesSameRegion !== undefined) {
+    parts.push(t.episodeAlliesNear(episode.alliesSameRegion));
+  }
+  if (
+    episode.unionDisabledSeconds !== undefined &&
+    episode.unionDisabledSeconds > 0
+  ) {
+    parts.push(
+      t.episodeControlSeconds(
+        Math.round(episode.unionDisabledSeconds * 10) / 10,
+      ),
+    );
+  }
+  if (episode.visibleToEnemy !== undefined) {
+    parts.push(episode.visibleToEnemy ? t.episodeSeen : t.episodeUnseen);
+  }
+  if (episode.goldLost !== undefined) {
+    parts.push(t.episodeGoldLost(episode.goldLost));
+  }
+  if (episode.downtimeSeconds !== undefined) {
+    parts.push(t.episodeDowntime(Math.round(episode.downtimeSeconds)));
+  }
+  if (episode.unfarmedGoldEstimate !== undefined) {
+    parts.push(t.episodeUnfarmed(episode.unfarmedGoldEstimate));
+  }
+  return (
+    <li>
+      <Card padding="sm">
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-sm text-hi">{clock}</span>
+          {episode.firedRuleIds.length > 0 && (
+            <Chip tone="attention">{t.episodePattern}</Chip>
+          )}
+        </div>
+        {parts.length > 0 && (
+          <p className="mt-1 text-sm text-body">{parts.join(" · ")}</p>
+        )}
+      </Card>
+    </li>
   );
 }

@@ -113,6 +113,18 @@ export interface UiStrings {
   whyHappened: string;
   whatToChange: string;
   nextGameFocus: string;
+  /** SPEC-0070 — the episodes block and the one-line focus. */
+  regionEpisodes: string;
+  episodesHeading: string;
+  episodePattern: string;
+  episodeEnemiesNear: (n: number) => string;
+  episodeAlliesNear: (n: number) => string;
+  episodeControlSeconds: (s: number) => string;
+  episodeSeen: string;
+  episodeUnseen: string;
+  episodeGoldLost: (g: number) => string;
+  episodeDowntime: (s: number) => string;
+  episodeUnfarmed: (g: number) => string;
   bracketAverage: string;
   /**
    * What stands where the bracket does for an uncalibrated player
@@ -354,6 +366,17 @@ const en: UiStrings = {
   whyHappened: "Why it happened",
   whatToChange: "What to change",
   nextGameFocus: "Next game focus",
+  regionEpisodes: "Episodes of this match",
+  episodesHeading: "Episodes",
+  episodePattern: "pattern",
+  episodeEnemiesNear: (n) => `${n} enemies near`,
+  episodeAlliesNear: (n) => `${n} allies near`,
+  episodeControlSeconds: (s) => `${s}s controlled`,
+  episodeSeen: "seen before the burst",
+  episodeUnseen: "caught from fog",
+  episodeGoldLost: (g) => `−${g} gold`,
+  episodeDowntime: (s) => `${s}s dead`,
+  episodeUnfarmed: (g) => `~${g} unfarmed`,
   bracketAverage: "(your bracket’s average)",
   noRankOnRecord: "no rank on record",
   matchHeader: (matchId, role, bracket) =>
@@ -569,6 +592,17 @@ const uk: UiStrings = {
   whyHappened: "Чому це сталось",
   whatToChange: "Що змінити",
   nextGameFocus: "Фокус на наступну гру",
+  regionEpisodes: "Епізоди матчу",
+  episodesHeading: "Епізоди",
+  episodePattern: "патерн",
+  episodeEnemiesNear: (n) => `ворогів поруч: ${n}`,
+  episodeAlliesNear: (n) => `союзників поруч: ${n}`,
+  episodeControlSeconds: (s) => `${s} с під контролем`,
+  episodeSeen: "тебе бачили до бурсту",
+  episodeUnseen: "спіймали з туману",
+  episodeGoldLost: (g) => `−${g} золота`,
+  episodeDowntime: (s) => `${s} с поза грою`,
+  episodeUnfarmed: (g) => `~${g} недофарму`,
   bracketAverage: "(середнє твого брекету)",
   noRankOnRecord: "без рангу",
   matchHeader: (matchId, role, bracket) =>

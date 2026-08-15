@@ -231,3 +231,79 @@ describe("ReportView — the report's states at full size (SPEC-0061)", () => {
     expect(screen.queryByText("Порівнянь за брекетом немає")).toBeNull();
   });
 });
+
+describe("ReportView — episodes and the one-line focus (SPEC-0070)", () => {
+  const withEpisodes: Report = {
+    ...report,
+    episodes: [
+      {
+        clockSeconds: 700,
+        preHorn: false,
+        enemiesSameRegion: 3,
+        alliesSameRegion: 0,
+        goldLost: 240,
+        downtimeSeconds: 30,
+        unfarmedGoldEstimate: 300,
+        firedRuleIds: ["episode:slark:outnumbered-brawl"],
+        partial: true,
+      },
+      {
+        clockSeconds: 400,
+        preHorn: false,
+        enemiesSameRegion: 1,
+        alliesSameRegion: 2,
+        firedRuleIds: [],
+        partial: true,
+      },
+    ],
+  };
+
+  it("renders the episodes region with digests and the pattern chip", () => {
+    render(<ReportView report={withEpisodes} />);
+    const region = screen.getByRole("complementary", {
+      name: "Епізоди матчу",
+    });
+    expect(within(region).getByText("11:40")).toBeDefined();
+    expect(within(region).getByText(/ворогів поруч: 3/)).toBeDefined();
+    expect(within(region).getByText(/−240 золота/)).toBeDefined();
+    expect(within(region).getByText(/~300 недофарму/)).toBeDefined();
+    // Exactly ONE episode fired a rule — one pattern chip.
+    expect(within(region).getAllByText("патерн")).toHaveLength(1);
+    // Absent factors render nothing: the quiet episode shows no gold text.
+    expect(within(region).queryByText(/−.*золота.*−/)).toBeNull();
+  });
+
+  it("omits the episodes region when the report has none", () => {
+    render(<ReportView report={report} />);
+    expect(
+      screen.queryByRole("complementary", { name: "Епізоди матчу" }),
+    ).toBeNull();
+  });
+
+  it("renders the focus as ONE line, follow-through included", () => {
+    const withProgress: Report = {
+      ...withEpisodes,
+      focusProgress: {
+        focus: {
+          text: "Finish with at most 5 deaths next game.",
+          metricId: "deaths",
+          comparator: "<=",
+          target: 5,
+        },
+        locale: "uk",
+        verdict: "insufficient-data",
+        gamesConsidered: 2,
+        gamesHit: 1,
+        medianValue: 4,
+      },
+    };
+    render(<ReportView report={withProgress} />);
+    const line = screen.getByLabelText("Фокус на наступну гру");
+    expect(line.textContent).toContain("Finish with at most 5 deaths");
+    expect(line.textContent).toContain("Минулий фокус");
+    // The old large blocks are gone: no "Наступна гра" card heading role.
+    expect(
+      screen.queryByRole("heading", { name: "Фокус на наступну гру" }),
+    ).toBeNull();
+  });
+});
