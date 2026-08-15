@@ -145,6 +145,11 @@ pnpm probe:episodes -- --match <id> | --coverage [--write]
                           # match_episode_facts (recompute = visible re-bank by
                           # episode_version). 0 vendor calls, one payload at a
                           # time
+pnpm probe:episode-rules -- --list | --validate
+                          # the knowledge base (SPEC-0069): every rule with the
+                          # numbers its status rests on, and the pre-registered
+                          # reference comparison (Divine — the Immortal etalon
+                          # holds no positional episodes, ever). 0 vendor calls
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —

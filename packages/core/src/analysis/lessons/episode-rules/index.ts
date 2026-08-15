@@ -49,7 +49,8 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       { kind: "ability", id: 7314, field: "desc" },
       { kind: "ability", id: 5004, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-15",
   },
   {
     id: "episode:antimage:chain-controlled-fight",
@@ -72,7 +73,8 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       { kind: "item", id: 147, field: "desc" },
       { kind: "item", id: 116, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-15",
   },
   {
     id: "episode:slark:outnumbered-brawl",
@@ -96,7 +98,8 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       { kind: "ability", id: 5497, field: "desc" },
       { kind: "ability", id: 5495, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-15",
   },
 ];
 

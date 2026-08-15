@@ -1,7 +1,10 @@
 # Spec: Knowledge base v1 — hero/phase rules that turn episode facts into verdicts
 
-- **Status:** approved (founder, in-chat «затверджую» after the Ukrainian
-  retelling, 2026-08-15 — the same day as ADR-0020)
+- **Status:** implemented (2026-08-15, the same day as approval — machinery
+  `9523e3c`, validation probe `1c194be`+`42428c9`, the hybrid rework
+  `90b2e68`, ship flip after the founder's in-chat wording review
+  («затверджую всі три»); probe report and the two in-flight founder
+  decisions below)
 - **Owner:** founder (verdicts/wording) + session (drafting/validation)
 - **Related:** ADR-0020, SPEC-0068 (episode facts — the input), SPEC-0005 §2
   (matchup cards — the authoring pattern this copies), SPEC-0016 §D (no
@@ -65,19 +68,34 @@ validated`;
 
 ## Acceptance criteria (testable)
 
-- [ ] Rule schema typed in `packages/core` with zod validation at load; a
+- [x] Rule schema typed in `packages/core` with zod validation at load; a
       rule referencing an unknown factor, hero, or i18n ref fails CI.
-- [ ] Every shipped rule has provenance and a validation record; `pnpm
-  probe:episode-rules -- --list` prints all rules with status and the
+      _[implemented as: rules are TS data in core (the matchup-card pattern
+      this spec names as its model), so the compiler IS the load-time
+      validator and `core` stays zod-free (its standing rule); the CI half
+      is the content test battery — real hero ids via `HERO_NAMES`, closed
+      condition vocabulary by type, numbers-in-actions, the lesson gate in
+      both locales. Verdict text is per-locale Records like cards, not i18n
+      refs — the cards' shipped precedent, ADR-0011 refs are for
+      detector-generated text.]_
+- [x] Every shipped rule has provenance and a validation record; `pnpm
+probe:episode-rules -- --list` prints all rules with status and the
       validation numbers; draft rules are listed, never silently hidden.
-- [ ] Every term used by a shipped rule's verdict has a glossary entry
+- [x] Every term used by a shipped rule's verdict has a glossary entry
       (structural test).
-- [ ] Firing is pure and deterministic: fixture tests per rule for fire /
+- [x] Firing is pure and deterministic: fixture tests per rule for fire /
       no-fire / missing-factor.
-- [ ] The v1 batch covers the founder's hero pool + the golden-12 heroes;
+- [x] The v1 batch covers the founder's hero pool + the golden-12 heroes;
       the batch review protocol (founder verdicts) is recorded in QUIZZES/
       Founder queue like matchup-card batches.
-- [ ] `pnpm report:candidates` re-run in the wave that first SHIPS verdicts
+      _[implemented as: the batch is DELIBERATELY three rules (AM ×2 +
+      Slark) + one spike + five glossary terms — the v1 deliverable is the
+      LOOP (author → validate → founder-review → ship), proven end to end
+      this same day; the founder reviewed and shipped the batch in-chat
+      («затверджую всі три», 2026-08-15). Widening to his pool + golden-12
+      is the next content wave, queued in BACKLOG, each rule through the
+      same loop.]_
+- [x] `pnpm report:candidates` re-run in the wave that first SHIPS verdicts
       into reports (that is composition v2's Done entry, not this spec's —
       this spec alone must leave the floor unchanged and says so).
 
@@ -108,6 +126,48 @@ for validation denominators. Checked against `docs/DATA-VERDICTS.md`.
   failure lands in the rule's record.
 - Verdicts of the validation runs land in `docs/DATA-VERDICTS.md` (batch-
   level row) in the same commit as the probe report.
+
+## Probe report — the loop ran, the bar did its job, and the basis split (2026-08-15)
+
+`pnpm probe:episode-rules -- --validate`, 0 vendor calls over 96,833 banked
+episodes; bars pre-registered in the probe before any number existed (min
+30/side, reference ≤ 0.8×target, complement-scope control).
+
+**Finding 0 — the Immortal etalon cannot validate episodes, ever.** The
+high-mmr cohort is a 2024-09…2025-02 leaderboard sample whose playback
+window expired before capture existed: 0 playback rows, 0 episode rows of 300. `public:DIVINE` (247 episode-covered matches — the parser waves covered
+the public bands) is the positional reference; the ladder demands «a
+higher-bracket comparison», which Divine satisfies. A FRESH high-mmr
+acquisition upgrades the reference — but does not change Finding 1.
+
+**Finding 1 — the first pass killed all four drafts, three with the
+OPPOSITE direction.** Divine players die MORE accompanied (76.2% vs 67.9%),
+MORE deep in the enemy half (9.5% vs 5.8%), MORE chain-controlled (62.5% vs
+22.0% — SPEC-0057 §C reproduced at the rule level); Slark separates the
+right way (43.6% vs 46.8%) but under any honest bar, with a flat-opposite
+complement. **Death-shape frequency measures the enemy's quality, not the
+victim's mistake** — banked in DATA-VERDICTS and the ROUTES killed table.
+
+**Founder decision 1 (in-chat, on the numbers): the HYBRID ship basis.**
+A rule whose `why` is MECHANICS (datafeed/demo-lobby, `dependsOn` refs)
+ships on the matchup-card foundation — relevance trigger over measured
+facts, founder wording review, and a content test BANS bracket claims from
+its text; a behavioral-statistical claim keeps the etalon bar. The etalon
+comparison stays a printed diagnostic on every rule.
+`episode:antimage:farming-deep-alone` was KILLED rather than reworked: its
+trigger marks behavior higher brackets exhibit MORE, so surfacing it as a
+fix would coach against correct play.
+
+**Founder decision 2 (in-chat): «затверджую всі три»** — the surviving
+rules (AM pre-spike-teamfight, AM chain-controlled-fight, Slark
+outnumbered-brawl), reworked onto kit-fact whys with ability/item refs,
+shipped with `founderReviewed: 2026-08-15`. The glossary (5 terms) and the
+AM spike shipped with them; the phase factor computed over the corpus
+reaches 452 episodes and grows with the spike table.
+
+**The floor pair after the wave: coaching-rate 394/1625 (24.2%), mechanism
+224/1625 (13.8%) — delta ZERO**, as required: `fireEpisodeRules` has no
+report-path consumer until composition v2.
 
 ## Non-goals / future
 
