@@ -224,6 +224,59 @@ describe("positioning and presence — the SPEC-0057 alive test", () => {
     expect(episode?.presence?.enemyCorpsesRejected).toBe(0);
   });
 
+  it("measures nearestAllyDistance over a COMPLETE ally set", () => {
+    const RADIANT_ALLY = 4;
+    const result = computeMatchEpisodes(
+      baseInput({
+        roster: [
+          { heroId: RADIANT_HERO, isRadiant: true, goldPerMinute: 600 },
+          { heroId: RADIANT_ALLY, isRadiant: true },
+          { heroId: DIRE_HERO, isRadiant: false },
+        ],
+        playback: {
+          matchId: 1,
+          durationSeconds: 1800,
+          players: [
+            samples(RADIANT_HERO, 0, 99, 100, 100),
+            { ...samples(RADIANT_ALLY, 0, 200, 110, 100), isRadiant: true },
+            samples(DIRE_HERO, 0, 200, 101, 101),
+          ],
+        },
+      }),
+    );
+    expect(result?.episodes[0]?.positioning?.nearestAllyDistance).toBe(10);
+  });
+
+  it("keeps nearestAllyDistance ABSENT when an ally has no stream — a partial minimum could only overstate loneliness", () => {
+    const RADIANT_ALLY = 4;
+    const RADIANT_ALLY_B = 5;
+    const result = computeMatchEpisodes(
+      baseInput({
+        roster: [
+          { heroId: RADIANT_HERO, isRadiant: true, goldPerMinute: 600 },
+          { heroId: RADIANT_ALLY, isRadiant: true },
+          { heroId: RADIANT_ALLY_B, isRadiant: true },
+          { heroId: DIRE_HERO, isRadiant: false },
+        ],
+        playback: {
+          matchId: 1,
+          durationSeconds: 1800,
+          players: [
+            samples(RADIANT_HERO, 0, 99, 100, 100),
+            // A distant ally WITH a stream…
+            { ...samples(RADIANT_ALLY, 0, 200, 180, 100), isRadiant: true },
+            // …and a possibly-nearer ally with NO stream at all.
+            { steamAccountId: 500, heroId: RADIANT_ALLY_B, isRadiant: true },
+            samples(DIRE_HERO, 0, 200, 101, 101),
+          ],
+        },
+      }),
+    );
+    const episode = result?.episodes[0];
+    expect(episode?.positioning).toBeDefined();
+    expect(episode?.positioning?.nearestAllyDistance).toBeUndefined();
+  });
+
   it("rejects a corpse: a fresh sample of an enemy who already died is not presence", () => {
     const result = computeMatchEpisodes(
       baseInput({
@@ -294,6 +347,29 @@ describe("control — stream absent vs covered-and-clean", () => {
       disableCount: 0,
       kinds: [],
     });
+  });
+
+  it("excludes a zero-length open-ended disable starting exactly at the death from kinds and count", () => {
+    // No remove anywhere: open-ended, clipped to [at, at] — zero length. The
+    // clipping rule excludes it from the union, so kinds/count must exclude
+    // it too (one windowing implementation, not two — review finding).
+    const episode = computeMatchEpisodes(
+      baseInput({ modifiers: [stunAdd(RADIANT_HERO, 100, 2)] }),
+    )?.episodes[0];
+    expect(episode?.control).toEqual({
+      unionDisabledSeconds: 0,
+      disableCount: 0,
+      kinds: [],
+    });
+  });
+
+  it("runs an open-ended disable to the death and counts it once", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({ modifiers: [stunAdd(RADIANT_HERO, 99, 2)] }),
+    )?.episodes[0];
+    expect(episode?.control?.unionDisabledSeconds).toBe(1);
+    expect(episode?.control?.disableCount).toBe(1);
+    expect(episode?.control?.kinds).toEqual(["stun"]);
   });
 
   it("measures the union inside the SPEC-0049 window", () => {

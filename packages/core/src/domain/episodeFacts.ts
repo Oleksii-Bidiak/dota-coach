@@ -49,7 +49,10 @@ export interface EpisodePositioningFactor {
   y: number;
   region: MapRegion;
   /** Distance to the nearest LIVING ally, in grid units. Absent when no ally
-   * had a living sample at the instant. */
+   * had a living sample at the instant — OR when any ally carries no position
+   * stream at all: a minimum over partial coverage could only overstate how
+   * alone the victim was, so it is never computed (the presence factor's
+   * completeness contract, applied to a distance). */
   nearestAllyDistance?: number;
 }
 

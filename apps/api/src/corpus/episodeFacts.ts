@@ -399,10 +399,16 @@ function controlFactor(
   // The stream absent ⇒ absent. The stream present and this hero never
   // disabled ⇒ zeros, which is the real answer «free to act».
   if (intervals === undefined) return undefined;
-  const overlapping = intervals.filter(
+  // Inclusion is decided by the SAME clipping rule the union uses — one
+  // interval at a time through `clipDisablesToWindow`, so `kinds` and
+  // `disableCount` cannot disagree with `unionDisabledSeconds` at any
+  // boundary (a hand-rolled overlap filter here included a zero-length
+  // open-ended disable starting exactly at the death; review finding,
+  // 2026-08-15).
+  const inWindow = intervals.filter(
     (interval) =>
-      interval.start <= at &&
-      (interval.end ?? at) > at - CONTROL_UNION_WINDOW_SECONDS,
+      clipDisablesToWindow([interval], at, CONTROL_UNION_WINDOW_SECONDS).clipped
+        .length > 0,
   );
   return {
     unionDisabledSeconds: unionDisabledSecondsBefore(
@@ -410,12 +416,8 @@ function controlFactor(
       at,
       CONTROL_UNION_WINDOW_SECONDS,
     ),
-    disableCount: clipDisablesToWindow(
-      intervals,
-      at,
-      CONTROL_UNION_WINDOW_SECONDS,
-    ).clipped.length,
-    kinds: [...new Set(overlapping.map((interval) => interval.kind))],
+    disableCount: inWindow.length,
+    kinds: [...new Set(inWindow.map((interval) => interval.kind))],
   };
 }
 
@@ -429,19 +431,28 @@ function positioningFactor(
   at: number,
 ): EpisodePositioningFactor | undefined {
   if (victimAt === undefined) return undefined;
+  // `nearestAllyDistance` inherits `presenceFactor`'s completeness contract
+  // (review finding, 2026-08-15): an ally with NO stream at all makes the
+  // minimum a lower bound of an unknown amount — the distance to whoever
+  // happens to have data can only OVERSTATE how alone the victim was. Any
+  // ally stream missing ⇒ the field is absent; an ally WITH a stream and no
+  // living sample is a different answer — they were dead, and a dead ally is
+  // correctly not the nearest living one.
+  const allies = roster.filter(
+    (entry) => entry.heroId !== victim && entry.isRadiant === victimIsRadiant,
+  );
   let nearest: number | undefined;
-  for (const entry of roster) {
-    if (entry.heroId === victim || entry.isRadiant !== victimIsRadiant) {
-      continue;
+  if (allies.every((entry) => positionsOf.has(entry.heroId))) {
+    for (const entry of allies) {
+      const ally = livingSampleAt(
+        positionsOf.get(entry.heroId),
+        deathTimesOf.get(entry.heroId),
+        at,
+      );
+      if (ally === undefined) continue;
+      const distance = Math.hypot(ally.x - victimAt.x, ally.y - victimAt.y);
+      if (nearest === undefined || distance < nearest) nearest = distance;
     }
-    const ally = livingSampleAt(
-      positionsOf.get(entry.heroId),
-      deathTimesOf.get(entry.heroId),
-      at,
-    );
-    if (ally === undefined) continue;
-    const distance = Math.hypot(ally.x - victimAt.x, ally.y - victimAt.y);
-    if (nearest === undefined || distance < nearest) nearest = distance;
   }
   return {
     x: victimAt.x,

@@ -81,6 +81,11 @@ computes one `EpisodeFacts` value:
 - Episodes are stored per match (new table, this wave's ONE migration-bearing
   item), keyed by match + slot + death index, with `PARSER_VERSION`-style
   versioning so a recompute is a visible re-bank, not a silent overwrite.
+  _[implemented as: ONE row per match (`match_id` primary key) holding the
+  whole `MatchEpisodes` payload — the `match_replay_derived` shape; slot and
+  deathIndex key episodes INSIDE the payload, not as table columns. The v1
+  consumers (SPEC-0069 validation, composition v2) read whole matches, and a
+  per-episode table would be a query surface nothing needs yet.]_
 - Inputs: banked rows only. Errors: a match with no usable stream yields zero
   episodes and a coverage note — never an empty-but-present episode.
 - Edge cases: pre-horn deaths (negative clock) are kept and flagged;
