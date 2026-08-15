@@ -180,6 +180,64 @@ export function fireEpisodeRules(
   return verdicts;
 }
 
+/**
+ * Whether every factor a condition set references is PRESENT on the episode.
+ *
+ * The validation probe's denominator: a share computed over episodes where a
+ * referenced factor is absent would count coverage gaps as «behavior absent»,
+ * and a population with thinner streams (the etalon has no forward streams)
+ * would look better-behaved for free. Firing (`conditionsHold`) still fails
+ * on absence — this predicate exists so MEASUREMENT scopes to episodes the
+ * conditions can actually judge.
+ */
+export function conditionsEvaluable(
+  conditions: EpisodeRuleConditions,
+  episode: EpisodeFacts,
+): boolean {
+  const needsPresence =
+    conditions.minEnemiesSameRegion !== undefined ||
+    conditions.maxEnemiesSameRegion !== undefined ||
+    conditions.minAlliesSameRegion !== undefined ||
+    conditions.maxAlliesSameRegion !== undefined;
+  if (needsPresence && episode.presence === undefined) return false;
+  const needsPositioning =
+    conditions.regionIn !== undefined ||
+    conditions.mapHalf !== undefined ||
+    conditions.minNearestAllyDistance !== undefined ||
+    conditions.maxNearestAllyDistance !== undefined;
+  if (needsPositioning && episode.positioning === undefined) return false;
+  if (
+    (conditions.minNearestAllyDistance !== undefined ||
+      conditions.maxNearestAllyDistance !== undefined) &&
+    episode.positioning?.nearestAllyDistance === undefined
+  ) {
+    return false;
+  }
+  const needsControl =
+    conditions.minUnionDisabledSeconds !== undefined ||
+    conditions.maxUnionDisabledSeconds !== undefined;
+  if (needsControl && episode.control === undefined) return false;
+  if (
+    conditions.visibleToEnemy !== undefined &&
+    episode.surprise === undefined
+  ) {
+    return false;
+  }
+  if (
+    conditions.minGoldLost !== undefined &&
+    episode.price?.goldLost === undefined
+  ) {
+    return false;
+  }
+  if (
+    conditions.minDowntimeSeconds !== undefined &&
+    episode.price?.downtimeSeconds === undefined
+  ) {
+    return false;
+  }
+  return true;
+}
+
 /** Every stated condition must hold; a condition on an absent factor fails. */
 export function conditionsHold(
   conditions: EpisodeRuleConditions,

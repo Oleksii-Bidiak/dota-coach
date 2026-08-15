@@ -153,6 +153,24 @@ describe("conditionsHold — mapHalf", () => {
   });
 });
 
+describe("conditionsEvaluable — the measurement denominator", () => {
+  it("refuses an episode whose referenced factor is absent", async () => {
+    const { conditionsEvaluable } = await import("./episodeRules");
+    const noControl = episode({ control: undefined, partial: true });
+    expect(conditionsEvaluable({ minUnionDisabledSeconds: 2 }, noControl)).toBe(
+      false,
+    );
+    expect(conditionsEvaluable({ minEnemiesSameRegion: 2 }, noControl)).toBe(
+      true,
+    );
+    // nearestAllyDistance is optional INSIDE positioning — a bound on it
+    // needs the field, not just the factor.
+    expect(conditionsEvaluable({ minNearestAllyDistance: 40 }, episode())).toBe(
+      false,
+    );
+  });
+});
+
 describe("spikeFor", () => {
   it("finds the Anti-Mage spike and answers absence honestly", () => {
     expect(spikeFor(1, HERO_SPIKES)?.items).toContain("item_bfury");
