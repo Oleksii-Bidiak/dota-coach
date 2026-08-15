@@ -10,7 +10,7 @@ Custom games are explicitly **out** of MVP (existing trainers cover the basics).
 
 ---
 
-## Where we are — status 2026-08-12
+## Where we are — status 2026-08-15
 
 The one-screen answer to "what's the current state"; update this section on
 every phase-level shift instead of growing more update blocks below.
@@ -22,8 +22,9 @@ every phase-level shift instead of growing more update blocks below.
 > A–D sequence work ACROSS the build phases; neither renames the other.
 
 - **Phases 0–1 are built**, except two named leftovers: the **deploy**
-  (Phase 0 gate; parked by the founder, twice and knowingly — report quality
-  - hosting cost) and the Phase 1 **e2e test** over the real UI.
+  (Phase 0 gate; parked by the founder three times, knowingly — his standing
+  principle is recorded in the STRATEGY-2026H2 header, 2026-08-15) and the
+  Phase 1 **e2e test** over the real UI.
 - **The tier-3 pivot (2026-07-30, ADR-0013) ran ahead of Phase 1.5**, and its
   wave table is fully closed (waves 0–13, 2026-08-02 — see BACKLOG Done):
   weekly playback capture + mapping at the edge, decision freeze-frames, the
@@ -32,123 +33,52 @@ every phase-level shift instead of growing more update blocks below.
   reports rendered at display in the viewer's locale (ADR-0011). Covered
   reports now carry tier-3 «why» mechanisms — the differentiation thesis is
   in the product, not only in the docs.
-- **The floor the founder steers by:** coaching-rate **24.0%** (389/1621,
-  measured 2026-08-11; §1 mechanism 164, 10.1%) — up from the **21.2%**
+- **The floor the founder steers by:** coaching-rate **24.2%** (394/1625,
+  measured 2026-08-15; §1 mechanism 164, 10.1%) — up from the **21.2%**
   pivot baseline, which stays the fixed reference point, via the two
-  assertive tier-3 detectors. The moves since (23.4% → 23.7% → 24.0%) are
-  the corpus and playback coverage growing, not new teaching sources. Only
-  new teaching sources or higher data tiers may move it
+  assertive tier-3 detectors. The moves since (23.4% → 23.7% → 24.0% →
+  24.2%) are the corpus and playback coverage growing, not new teaching
+  sources. Only new teaching sources or higher data tiers may move it
   (`.claude/rules/analysis-quality.md`). **Second steering number since
-  2026-08-12: report THICKNESS** — two-insight reports are **195/1410
-  (13.8%)**, the defect IMP's bulk was hiding (SPEC-0051 §C); the eval floor
-  moved 3 → 2 by founder call, and the fix is more teaching sources, never a
-  thicker filler.
-- **The Opus queue is CLOSED — 11 rows, all resolved by 2026-08-13.** The
-  three added at the 2026-08-12 sitting landed after the text below was
-  written: the ownership census could not narrow anything (0055 §B) but its
-  knowledge survives as REPLAY-INVENTORY Part 3; the damage-type enum decode
-  FAILED against its own 99% referee bar and both fields stay numbers (0056);
-  and the 9.6% disable tail met its confound and lost (0057 — §D (iii), and
-  §C closed the direction because the tail GROWS with bracket). **Four of the
-  eleven ended in a measured NO, and none of the four was allowed to ship
-  anything** — which is the queue working, not failing. The paragraph below
-  is the state as of 2026-08-12 and is kept for its gate detail.
-- **The Opus queue (8 specs, approved 2026-08-11) is 7/8 resolved in two
-  days:**
-  display names + datafeed facts (0047), the ownership join that made the
-  damage view agree with the client on 8/10 heroes (0048), disable measured
-  as a LENGTH (0049), the replay's own rank banked per slot (0050), IMP out
-  of the per-match path (0051), and the coverage wave (0052). **ADR-0019
-  gates:** 3 and 5 CLOSED; 1 MEASURED, one wave short of «stable» — reach is
-  BINARY and its unit is the CLUSTER (29 hosts serve 176/176, four refuse
-  190/190); 2 MEASURED, not opened (16 matches, one cohort, all 7
-  disagreements one-sided). **SPEC-0053 is resolved NEGATIVE and closed by
-  founder decision** — its own control stopped the composition→purchase form
-  (every lift negative under a bar sweep, a duration match and a hero match),
-  so no item detector and no cards shipped and the measurement is the
-  deliverable. Remaining row: SPEC-0054 (uncalibrated report). All six quiz
-  blocks accepted at the 2026-08-12 sitting.
-- **The next block is SPECCED, APPROVED, and running.** The last
-  strong-model week (Fable ends ~2026-08-09) was spent authoring the
-  **tier-3 track v2** specs — SPEC-0032 (story-claim engagement), SPEC-0033
-  (Go/manta parser probe), SPEC-0034 (gifted-space mirror), SPEC-0035 (npcId
-  probe) — so that weaker-model sessions implement them mechanically
-  (`docs/WORKFLOW.md` §Model capacity). _[updated 2026-08-04: the sitting
-  RAN on 2026-08-03 and cleared its whole agenda — all four specs approved,
-  SPEC-0034 on the «ship» branch. SPEC-0033 then FIRED by founder decision
-  and closed with **ADR-0016: GO in substance**. Wave **v2.1** (npcId probe)
-  shipped 2026-08-04: the gate failed, the ban stays as a probed ban.]_
-  _[updated 2026-08-05: the parser track then OVERTOOK v2.2–v2.6 on the
-  perishability argument — replays die in under 57 days while v2 reads data
-  already banked. **SPEC-0038 and SPEC-0037 both closed on 2026-08-05**: a
-  second salt route exists (the Game Coordinator serves matches OpenDota
-  reports as `has_gcdata: false`), and the production parser shipped with
-  149/149 acquired, 0 expired. The npcId ban v2.1 left standing was LIFTED for
-  101 ids — not by re-running that gate, but by reading unit names off the
-  replay's own combat log.]_
-  _[updated 2026-08-06: **SPEC-0039 shipped the first detector fed by the
-  parser** — the lane ranged-creep duel, built on denies and unit identity no
-  vendor carries. Coaching-rate 380/1606 → **381/1606 (23.7%)**: one report,
-  because only 9.3% of corpus reports have a parse at all. The wave's real
-  finding is that the parser's value is NOT wider coverage of the vendor's
-  streams (playback is complete on the banked corpus — 145 matches,
-  1450/1450 players) but the streams the vendor lacks. The lever on the floor
-  is therefore parse coverage and more parser-only detectors.]_
-  _[updated 2026-08-10: **wave v2.2 landed SPEC-0034 Stage A, and it reopened
-  the «ship» answer recorded above.** Re-measured on the region model the spec
-  itself mandates, «подарований простір» is **41.8–51.8%** of covered matches,
-  not the 16.8% the deferral note assumed — 2.5–3× — which puts it in the band
-  SPEC-0030's own calibration comments call too common to be a fact. Nothing
-  was loosened: 16.8% was the rejected proximity model's number. So Stage B is
-  **blocked on the founder**, ship-or-tighten plus four rules, and it is the
-  `DECISION ×5` item in `docs/BACKLOG.md`. The same wave closed the
-  fabricated-zero precondition SPEC-0037 §E named; coaching-rate 383/1615
-  (23.7%) unchanged, as an observation must leave it.]_
-  _[updated the same day, 2026-08-10: **the sitting ran and Stage B SHIPPED.**
-  The founder chose TIGHTEN over ship-or-park against a measured ladder, and
-  `macro.gifted-space` fires on **34 of 141 matches (24.1%)** while reaching
-  the reader on **26 of 145 (17.9%)** — the gap is the 7-insight cap trimming a
-  context insight, and the harness now prints both because a detector's rate
-  and its reach are different facts. coaching-rate 383/1615 (23.7%) unchanged.
-  The sitting also produced the thing worth carrying forward: a founder
-  question re-opened the parser's ceiling — `DOTA_COMBATLOG_GOLD` is its own
-  entry type, so per-event gold may be on the wire after all, queued with a
-  method and a referee (347 matches carry both sources).]_
-  _[updated 2026-08-10, later the same day: **an acquisition wave ran** — 6 new
-  matches, playback captured on 15 of 37 attempted (22 came back empty), 6
-  replays parsed, all three generated tables rebuilt — and **SPEC-0032 wave E1
-  shipped PARTIALLY**: the story-claim classifier over all seven classes,
-  serving C3 and C7, rendered through a new `story` catalog. coaching-rate
-  383/1615 → **389/1621 (24.0%)**, and the movement is playback coverage
-  reaching 15 more games rather than a new teaching source — neither wave
-  shipped one. **The gold thread closed NEGATIVE**: a payout cannot be tied to
-  a creep kill by clock and amount, and no offset rescues it (swept ±150 s, the
-  landscape is flat), so §F's order-based alignment is the route left.]_
-  _[updated 2026-08-11: **SPEC-0032 wave E2 shipped** — C1, the largest claim
-  class in the frozen set (3 of 12 stories are lane verdicts), now answers with
-  a NUMBER instead of «цей звіт такого не міряє»: last hits against the lane
-  opponent, else against the bracket, else the laning-death count, every rung
-  read from the cap-independent `measuredFacts`. **coaching-rate 389/1621
-  (24.0%), §1 mechanism 164 (10.1%) — unchanged**, as a presentation wave must
-  leave it; the prediction was recorded before the run. Founder call worth
-  carrying: the core/support gate stops the WHOLE class rather than only its
-  creep-score rungs, so a support gets a sentence naming the limit instead of a
-  death count that answers a different question.]_
-  _[updated 2026-08-11, later the same day: **wave E3 shipped and SPEC-0032 is
-  CLOSED.** C4 restates the space-creation runs and C6 states the net-worth
-  swing (peak lead with its minute, and the finish) — every claim class with a
-  mechanism now answers with a number, and C2/C5 stay honestly «не міряємо»
-  until their own specs. **coaching-rate 389/1621 (24.0%), §1 mechanism 164
-  (10.1%) — unchanged**, the third presentation wave in a row to leave it
-  alone. Two things worth carrying: a pre-flight probe replaced the planned
-  ten-series sum with one match-level field (the two vendor sources cover the
-  same rows and agree bit for bit on 1 792 of 1 793), and the story block turned
-  out to be computed OUTSIDE `composeReport`, so no offline harness had ever
-  seen it — the flagship claim of the spec had never been exercised end to end
-  in eval since approval.]_ The
-  live options are unchanged: first external contact (friends checkpoint
-  with no deploy, or the deploy + closed beta), the rest of the v2 track, or
-  the M3 custom-game lab (Phase 5 trigger).
+  2026-08-12: report THICKNESS** — two-insight reports are **199/1421
+  (14.0%, re-measured 2026-08-15)**, the defect IMP's bulk was hiding
+  (SPEC-0051 §C); the eval floor moved 3 → 2 by founder call, and the fix is
+  more teaching sources, never a thicker filler.
+- **The Opus queue is CLOSED** — eleven rows across two sittings (eight
+  specs approved 2026-08-11, three added 2026-08-12), all resolved by
+  2026-08-13. Four ended in a measured NO and none of the four shipped
+  anything — the queue working, not failing. Standing outcomes: ADR-0019
+  gates 3 and 5 closed; gate 1 measured (reach is BINARY, its unit the
+  CLUSTER); gate 2 measured, not opened; IMP out of the report; the replay's
+  own rank banked per slot. Detail: the specs and BACKLOG-ARCHIVE.
+- **The route queue is CLOSED and EMPTY** — the 2026-08-13 route sitting
+  produced `docs/ANALYSIS-ROUTES.md` and SPEC-0064…0067, and all four
+  closed by 2026-08-15, each on its own pre-registered bar, four different
+  ways: 0064 right-but-no-reach, 0065 real-difference-reproduced-by-placebo,
+  0066 pinned-at-its-ceiling, and 0067 the one that did NOT fail —
+  `m_iGoldLostToDeath` extracted and validated at 99.2%, its comparison
+  blocked on a second rank band on disk (coverage that can be bought, not a
+  fact about the game). **Report thickness is still the open defect with no
+  fix attached, for the fifth time** — and this one names its price.
+- **Next: a strategic session (founder decision, 2026-08-15)** — brief in
+  `docs/business/STRATEGY-SESSION-2026-08.md`. On the table: the Phase C
+  gates + H2 (clause 2 demands an item-based source four measured attempts
+  have buried — named as an OPEN contradiction in STRATEGY-2026H2), the
+  insight model and report form (independent detectors, no coherence check,
+  «вдалося»/«головний фікс» are severity tags — the founder's 2026-08-15
+  complaint, confirmed in code), and the honest tier-4 path. The measurement
+  system under it shipped the same day: `docs/DATA-VERDICTS.md` (the
+  verdict registry) and the control/placebo protocol now required by
+  `docs/specs/TEMPLATE.md`.
+- **Closed build tracks, in brief** (detail: BACKLOG-ARCHIVE and the
+  specs): the tier-3 v2 track SPEC-0032…0035 (story claims answering with
+  numbers, waves E1–E3; gifted-space shipped TIGHTENED; the npcId gate
+  failed and the ban was later lifted via combat-log names) and the parser
+  track ADR-0016 / SPEC-0037…0039 (weekly `replay:acquire`; the first
+  parser-fed detector). The takeaways that still steer work: the parser's
+  value is the streams the vendor LACKS; parse coverage is the floor's
+  lever; presentation waves must leave the floor unchanged — and they did,
+  three in a row.
 - **Standing operator duty:** `pnpm playback:capture` weekly — the vendor
   window is ~2 months and backfill is impossible (ADR-0013). **And since
   2026-08-05, `pnpm replay:acquire` weekly too** (RUNBOOK §1c) — the same
