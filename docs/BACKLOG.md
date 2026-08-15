@@ -316,8 +316,9 @@ exactly what his eye exists for.
 (`docs/QUIZZES.md`, newest on top). The founder took every decision of this
 spec LIVE (the hybrid basis, the kill, the ship review), so the block tests
 the traps under them, not the calls: why chain-control deaths GROW with
-bracket, why the Immortal etalon can never validate episodes, and a
-find-the-hole in the probe's own evaluability correction. **The v1 batch
+bracket, and a find-the-hole in the probe's own evaluability correction
+(the etalon question was thinned as an exam type — the fact lives in the
+spec and DATA-VERDICTS). **The v1 batch
 wording review is ALREADY DONE in-chat («затверджую всі три») — recorded
 here so the walkthrough does not re-open it.**
 
