@@ -138,6 +138,13 @@ pnpm damage:summary -- --match <matchId>
                           # so the matches carrying it are public-cohort games
                           # the operator is not in, and the route is
                           # session-scoped by design
+pnpm probe:episodes -- --match <id> | --coverage [--write]
+                          # death-episode facts (SPEC-0068, ADR-0020): one
+                          # match factor-by-factor, or per-factor coverage over
+                          # the banked population — --write banks the rows into
+                          # match_episode_facts (recompute = visible re-bank by
+                          # episode_version). 0 vendor calls, one payload at a
+                          # time
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —

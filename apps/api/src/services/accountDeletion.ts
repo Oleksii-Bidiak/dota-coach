@@ -92,6 +92,9 @@ export const RETAINED_TABLES = [
   // carrying all ten players — the same call as `match_playback`, for the same
   // reason: erasing it would destroy nine other people's data.
   "match_replay_derived",
+  // Episode facts recomputed from the two rows above (SPEC-0068): keyed by
+  // match, all ten players, no account column — the same call as its sources.
+  "match_episode_facts",
   // "This match's replay was already 502 on this date" (SPEC-0037). A fact
   // about a public match and Valve's CDN, about nobody.
   "replay_acquisition_attempts",

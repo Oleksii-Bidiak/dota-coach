@@ -77,6 +77,11 @@ export const EXPORT_EXCLUDED = [
   // all ten players at a FINER cadence than STRATZ serves, and the nine others
   // did not consent to being exported.
   "match_replay_derived",
+  // Episode facts derived FROM match_replay_derived/match_playback
+  // (SPEC-0068): the same ten public players' data recomputed, keyed by
+  // match, no steam_account_id column — the same call as its sources, for
+  // the same reason.
+  "match_episode_facts",
   // "This match's replay was already 502 on this date" (SPEC-0037).
   // Operational, keyed by match, no subject.
   "replay_acquisition_attempts",

@@ -72,6 +72,7 @@
     "probe:tp-source": "tsx src/scripts/tpSourceCheckProbe.ts",
     "probe:space": "tsx src/scripts/spaceProbe.ts",
     "probe:gold-entry": "tsx src/scripts/goldEntryProbe.ts",
+    "probe:episodes": "tsx src/scripts/episodesProbe.ts",
     "probe:gold-lost": "tsx src/scripts/goldLostProbe.ts"
   },
   "dependencies": {

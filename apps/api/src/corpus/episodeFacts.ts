@@ -510,18 +510,19 @@ function presenceFactor(
 }
 
 /** One victim-involved wire entry's visibility reading, pre-indexed. */
-interface InvolvedEntry {
+export interface InvolvedEntry {
   timeSeconds: number;
   visibleToRadiant?: boolean;
   visibleToDire?: boolean;
 }
 
-function surpriseFactor(
+export function surpriseFactor(
   involved: readonly InvolvedEntry[],
   victimIsRadiant: boolean,
   burstStart: number,
+  windowSeconds = SURPRISE_PRE_WINDOW_SECONDS,
 ): EpisodeSurpriseFactor | undefined {
-  const from = burstStart - SURPRISE_PRE_WINDOW_SECONDS;
+  const from = burstStart - windowSeconds;
   let entriesRead = 0;
   let visible = false;
   // On an entry the wire never says `false` — an absent flag IS «not visible»
@@ -669,9 +670,11 @@ function priceFactor(
 // Match-level indexes
 // ---------------------------------------------------------------------------
 
-/** Incoming damage per hero, ascending — illusion targets excluded: a copy of
- * the hero taking damage is not the hero dying (SPEC-0066's incoming rule). */
-function groupIncoming(
+/** Incoming damage per hero, ascending — SPEC-0066's shared exclusion,
+ * verbatim: illusions, self damage and buildings are not the hero taking a
+ * hit. The burst therefore measures ENEMY-inflicted pressure, exactly the
+ * population that spec's windows were validated on. */
+export function groupIncoming(
   damage: readonly DerivedDamageEvent[] | undefined,
 ): Map<number, DerivedDamageEvent[]> | undefined {
   if (damage === undefined) return undefined;
@@ -679,6 +682,8 @@ function groupIncoming(
   for (const entry of damage) {
     if (entry.targetHeroId === undefined) continue;
     if (entry.targetIsIllusion === true) continue;
+    if (entry.targetIsSelf === true) continue;
+    if (entry.targetIsBuilding === true) continue;
     const list = byHero.get(entry.targetHeroId) ?? [];
     list.push(entry);
     byHero.set(entry.targetHeroId, list);
@@ -713,7 +718,7 @@ function groupOwned(
 
 /** Victim-involved entries (either wire side, plus modifier bearings) with
  * their visibility flags, per hero, ascending — the surprise factor's index. */
-function groupInvolved(
+export function groupInvolved(
   damage: readonly DerivedDamageEvent[] | undefined,
   modifiers: readonly DerivedModifierEvent[] | undefined,
 ): Map<number, InvolvedEntry[]> | undefined {

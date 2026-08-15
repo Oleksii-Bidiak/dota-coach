@@ -54,6 +54,12 @@ computes one `EpisodeFacts` value:
     honest subset only), which owned items were ACTIVATABLE (`behavior`
     bitmask, SPEC-0066 §A) and which were activated in the window (uses
     stream). No possession claims from use-counts (DATA-VERDICTS corpse row).
+    _[implemented as: NO inventory reconstruction at all — «purchases minus
+    consumed» cannot be honest while the grant rule is unknown (the SPEC-0043
+    travel-boots/free-scroll hole, still open). The factor states three wire
+    facts only: items PURCHASED before the death, which of those the bitmask
+    calls activatable, and items ACTIVATED inside the killing window. The
+    factor requires BOTH item streams; either absent keeps it absent.]_
   - `price` — `goldLostSteps` value paired to this death (SPEC-0067), death
     timer, and estimated un-farmed gold = downtime × the player's OWN
     farm-rate in this match (stated as an estimate, never as a fact).
@@ -65,7 +71,12 @@ computes one `EpisodeFacts` value:
   `analysis-quality.md`: each window's value ships with a comment stating the
   measured sensitivity that justified it (the probe below prints the sweep),
   and the pre-death control window starts from the SPEC-0045/0049 precedent
-  (5 s) rather than a fresh guess.
+  (5 s) rather than a fresh guess. _[implemented as: the control factor's
+  union window is SPEC-0049 §B.3's own **10 s** (`DISABLED_SECONDS_WINDOW` in
+  both existing probes) — the reproduction bar reads that spec's published
+  union, and a 5 s window would measure a different quantity under the same
+  heading; the 5 s value the spec text names is SPEC-0045 §C's began-within
+  measure, which the probe's sweep prints alongside 10/15.]_
 - Episodes are stored per match (new table, this wave's ONE migration-bearing
   item), keyed by match + slot + death index, with `PARSER_VERSION`-style
   versioning so a recompute is a visible re-bank, not a silent overwrite.

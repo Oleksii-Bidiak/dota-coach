@@ -1,0 +1,519 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { parseArgs } from "node:util";
+
+import { sql } from "drizzle-orm";
+
+import { type MatchEpisodes, type MechanicSnapshot } from "@dotacoach/core";
+import { mapStratzMatch, mapStratzPlayback } from "@dotacoach/dota-client";
+
+import {
+  computeMatchEpisodes,
+  groupInvolved,
+  surpriseFactor,
+  CONTROL_UNION_WINDOW_SECONDS,
+  CONTROL_WINDOW_SWEEP,
+  SURPRISE_PRE_WINDOW_SECONDS,
+  SURPRISE_WINDOW_SWEEP,
+  EPISODE_BURST_GAP_SECONDS,
+  EPISODE_BURST_CAP_SECONDS,
+  type EpisodeExtractionInput,
+} from "../corpus/episodeFacts";
+import {
+  buildDisableIntervals,
+  emptyPairingAudit,
+  unionDisabledSecondsBefore,
+} from "../corpus/disableIntervals";
+import { behaviorBitSet } from "../corpus/saveItemWindow";
+import { readParsedReplay } from "../corpus/readDerivedPlayback";
+import { createDb } from "../db";
+import { matchEpisodeFacts } from "../db/schema";
+import { loadEnv, loadEnvFiles } from "../env";
+
+/**
+ * ```
+ * pnpm probe:episodes -- --match <id>          # one match's episodes, factor by factor
+ * pnpm probe:episodes -- --coverage            # per-factor coverage + window sweeps + reproduction lines
+ * pnpm probe:episodes -- --coverage --write    # the same pass, banked into match_episode_facts
+ * ```
+ *
+ * SPEC-0068 — the inspection door for episode facts, and the bank's only
+ * writer. 0 vendor calls, structurally: no vendor client is constructed here.
+ *
+ * **Memory-safe by construction**: match ids first, then ONE payload at a
+ * time — `probe:attribution` OOMed on the default heap by selecting every
+ * `raw` in one query (BACKLOG, 2026-08-15), and damage-bearing rows carry
+ * ~28,000 entries each.
+ */
+
+const args = parseArgs({
+  args: process.argv.slice(2).filter((arg) => arg !== "--"),
+  options: {
+    match: { type: "string" },
+    coverage: { type: "boolean" },
+    write: { type: "boolean" },
+  },
+});
+
+loadEnvFiles();
+const env = loadEnv(process.env);
+if (env.DATABASE_URL === undefined) {
+  console.error("DATABASE_URL is not set");
+  process.exit(1);
+}
+const db = createDb(env.DATABASE_URL);
+
+// --- shared assembly ---------------------------------------------------------
+
+/** Valve keys the `behavior` bitmask calls activatable — SPEC-0066 §A's
+ * decode (`bit 2 ∨ bit 3`, 96.3%, FP 0), read off the banked snapshot. */
+function activatableFromSnapshot(): ReadonlySet<string> {
+  const snapshot = JSON.parse(
+    readFileSync(
+      resolve(import.meta.dirname, "../../../../data/mechanics-snapshot.json"),
+      "utf8",
+    ),
+  ) as MechanicSnapshot;
+  const keys = new Set<string>();
+  for (const facts of Object.values(snapshot.items)) {
+    if (
+      behaviorBitSet(facts.behavior, 2) ||
+      behaviorBitSet(facts.behavior, 3)
+    ) {
+      keys.add(facts.name);
+    }
+  }
+  return keys;
+}
+
+const activatableItems = activatableFromSnapshot();
+
+interface AssembledMatch {
+  input: EpisodeExtractionInput;
+  hasParse: boolean;
+  /** Kept for the sweep passes, which re-anchor with the same helpers. */
+  parsedStreams?: {
+    damage?: EpisodeExtractionInput["damage"];
+    modifiers?: EpisodeExtractionInput["modifiers"];
+  };
+}
+
+/** One match's extraction input from the three stores — or a named reason. */
+async function assembleMatch(
+  matchId: number,
+): Promise<AssembledMatch | "no-cached-match" | "no-positions"> {
+  const cached = await db.execute<{ raw: unknown }>(
+    sql`select raw from matches where match_id = ${matchId} limit 1`,
+  );
+  const cachedRaw = cached[0]?.raw;
+  if (cachedRaw === undefined) return "no-cached-match";
+  const match = mapStratzMatch(cachedRaw);
+
+  const derivedRows = await db.execute<{ raw: unknown }>(
+    sql`select raw from match_replay_derived where match_id = ${matchId} limit 1`,
+  );
+  const derivedRaw = derivedRows[0]?.raw;
+  const parsed =
+    derivedRaw === undefined ? undefined : readParsedReplay(derivedRaw, match);
+
+  let playback = parsed?.playback;
+  if (playback === undefined) {
+    const playbackRows = await db.execute<{ raw: unknown }>(
+      sql`select raw from match_playback where match_id = ${matchId} limit 1`,
+    );
+    const playbackRaw = playbackRows[0]?.raw;
+    if (playbackRaw !== undefined && playbackRaw !== null) {
+      playback = mapStratzPlayback(playbackRaw);
+    }
+  }
+  if (playback === undefined) return "no-positions";
+
+  const input: EpisodeExtractionInput = {
+    matchId,
+    durationSeconds: match.durationSeconds,
+    roster: match.players.map((player) => ({
+      heroId: player.heroId,
+      isRadiant: player.isRadiant,
+      goldPerMinute: player.goldPerMinute,
+      ...(player.deathTimes === undefined
+        ? {}
+        : { deathTimes: player.deathTimes }),
+      ...(player.deathEvents === undefined
+        ? {}
+        : { deathEvents: player.deathEvents }),
+    })),
+    playback,
+    ...(parsed?.heroDeaths === undefined
+      ? {}
+      : { heroDeaths: parsed.heroDeaths }),
+    ...(parsed?.damage === undefined ? {} : { damage: parsed.damage }),
+    ...(parsed?.modifiers === undefined ? {} : { modifiers: parsed.modifiers }),
+    ...(parsed?.itemPurchases === undefined
+      ? {}
+      : { itemPurchases: parsed.itemPurchases }),
+    ...(parsed?.itemUses === undefined ? {} : { itemUses: parsed.itemUses }),
+    ...(parsed?.goldLostSteps === undefined
+      ? {}
+      : { goldLostSteps: parsed.goldLostSteps }),
+    activatableItems,
+  };
+  return {
+    input,
+    hasParse: parsed !== undefined,
+    parsedStreams: { damage: parsed?.damage, modifiers: parsed?.modifiers },
+  };
+}
+
+const pct = (part: number, whole: number): string =>
+  whole === 0 ? "n/a" : `${((100 * part) / whole).toFixed(1)}%`;
+
+// --- --match: one match, factor by factor ------------------------------------
+
+async function printMatch(matchId: number): Promise<void> {
+  const assembled = await assembleMatch(matchId);
+  if (typeof assembled === "string") {
+    console.log(`match ${matchId}: ${assembled}`);
+    return;
+  }
+  const result = computeMatchEpisodes(assembled.input);
+  if (result === undefined) {
+    console.log(`match ${matchId}: no death anchors in any input`);
+    return;
+  }
+  console.log(
+    `match ${matchId} — ${result.episodes.length} episodes, deaths from ${result.deathSource}, version ${result.episodeVersion}\n`,
+  );
+  const mark = (present: unknown): string =>
+    present === undefined ? "·" : "✓";
+  console.log(
+    "clock    victim slot ctl pos prs srp dmg itm prc  killer / price",
+  );
+  for (const episode of result.episodes) {
+    const clock = `${Math.floor(Math.abs(episode.clockSeconds) / 60)}:${String(
+      Math.floor(Math.abs(episode.clockSeconds) % 60),
+    ).padStart(2, "0")}`;
+    const price =
+      episode.price === undefined
+        ? ""
+        : `gold ${episode.price.goldLost ?? "—"} · down ${
+            episode.price.downtimeSeconds?.toFixed(1) ?? "—"
+          }s · ~${episode.price.unfarmedGoldEstimate ?? "—"} unfarmed`;
+    console.log(
+      `${(episode.preHorn ? "-" : " ") + clock}  h${String(episode.victimHeroId).padEnd(4)} ${String(
+        episode.slot,
+      ).padEnd(
+        4,
+      )} ${mark(episode.control)}   ${mark(episode.positioning)}   ${mark(
+        episode.presence,
+      )}   ${mark(episode.surprise)}   ${mark(episode.damage)}   ${mark(
+        episode.items,
+      )}   ${mark(episode.price)}   ${
+        episode.killer === undefined
+          ? "—"
+          : `${episode.killer.kind}${episode.killer.heroId === undefined ? "" : ` h${episode.killer.heroId}`}`
+      }  ${price}`,
+    );
+  }
+}
+
+// --- --coverage: the banked population, one payload at a time ----------------
+
+interface Coverage {
+  attempted: number;
+  noCachedMatch: number;
+  noPositions: number;
+  noAnchors: number;
+  episoded: number;
+  withParse: number;
+  bySource: { derived: number; "cached-match": number };
+  episodes: number;
+  factorPresent: Record<string, number>;
+  partial: number;
+  corpsesRejected: number;
+  corpsesRejectedForwardSubset: number;
+  controlCovered: number;
+  controlTail: number;
+  controlSweepTail: Map<number, number>;
+  surpriseCovered: number;
+  surpriseVisible: number;
+  surpriseSweep: Map<number, { covered: number; visible: number }>;
+  goldLostPresent: number;
+  downtimePresent: number;
+  written: number;
+}
+
+const FACTOR_KEYS = [
+  "control",
+  "positioning",
+  "presence",
+  "surprise",
+  "damage",
+  "items",
+  "price",
+] as const;
+
+async function runCoverage(write: boolean): Promise<void> {
+  // Ids only — the payloads follow one at a time.
+  const idRows = await db.execute<{ id: string }>(
+    sql`select match_id::text as id from match_replay_derived
+        union
+        select match_id::text as id from match_playback
+        order by id`,
+  );
+
+  const coverage: Coverage = {
+    attempted: 0,
+    noCachedMatch: 0,
+    noPositions: 0,
+    noAnchors: 0,
+    episoded: 0,
+    withParse: 0,
+    bySource: { derived: 0, "cached-match": 0 },
+    episodes: 0,
+    factorPresent: Object.fromEntries(FACTOR_KEYS.map((key) => [key, 0])),
+    partial: 0,
+    corpsesRejected: 0,
+    corpsesRejectedForwardSubset: 0,
+    controlCovered: 0,
+    controlTail: 0,
+    controlSweepTail: new Map(CONTROL_WINDOW_SWEEP.map((w) => [w, 0])),
+    surpriseCovered: 0,
+    surpriseVisible: 0,
+    surpriseSweep: new Map(
+      SURPRISE_WINDOW_SWEEP.map((w) => [w, { covered: 0, visible: 0 }]),
+    ),
+    goldLostPresent: 0,
+    downtimePresent: 0,
+    written: 0,
+  };
+
+  for (const row of idRows) {
+    const matchId = Number(row.id);
+    coverage.attempted += 1;
+    let assembled: AssembledMatch | "no-cached-match" | "no-positions";
+    try {
+      assembled = await assembleMatch(matchId);
+    } catch (error) {
+      // A malformed row is a named failure, never a silent skip.
+      console.error(`match ${matchId}: ${String(error)}`);
+      continue;
+    }
+    if (assembled === "no-cached-match") {
+      coverage.noCachedMatch += 1;
+      continue;
+    }
+    if (assembled === "no-positions") {
+      coverage.noPositions += 1;
+      continue;
+    }
+    const result = computeMatchEpisodes(assembled.input);
+    if (result === undefined) {
+      coverage.noAnchors += 1;
+      continue;
+    }
+    coverage.episoded += 1;
+    if (assembled.hasParse) coverage.withParse += 1;
+    coverage.bySource[result.deathSource] += 1;
+    accumulate(coverage, result, assembled);
+
+    if (write) {
+      await db
+        .insert(matchEpisodeFacts)
+        .values({
+          matchId,
+          raw: result,
+          episodeVersion: result.episodeVersion,
+        })
+        .onConflictDoUpdate({
+          target: matchEpisodeFacts.matchId,
+          set: {
+            raw: result,
+            episodeVersion: result.episodeVersion,
+            computedAt: new Date(),
+          },
+        });
+      coverage.written += 1;
+    }
+  }
+
+  printCoverage(coverage, write);
+}
+
+function accumulate(
+  coverage: Coverage,
+  result: MatchEpisodes,
+  assembled: AssembledMatch,
+): void {
+  const modifiers = assembled.parsedStreams?.modifiers;
+  const damage = assembled.parsedStreams?.damage;
+  const hasForward = modifiers !== undefined && damage !== undefined;
+
+  // The sweep passes re-anchor with the SAME imported helpers — a different
+  // window through the same code path, never a second implementation
+  // (the goldLostAlignment sweep rule).
+  const disables =
+    modifiers === undefined
+      ? undefined
+      : buildDisableIntervals(modifiers, emptyPairingAudit());
+  const involved = groupInvolved(damage, modifiers);
+
+  for (const episode of result.episodes) {
+    coverage.episodes += 1;
+    if (episode.partial) coverage.partial += 1;
+    for (const key of FACTOR_KEYS) {
+      if (episode[key] !== undefined) {
+        coverage.factorPresent[key] = (coverage.factorPresent[key] ?? 0) + 1;
+      }
+    }
+    if (episode.presence !== undefined) {
+      coverage.corpsesRejected += episode.presence.enemyCorpsesRejected;
+      if (hasForward) {
+        coverage.corpsesRejectedForwardSubset +=
+          episode.presence.enemyCorpsesRejected;
+      }
+    }
+    if (episode.control !== undefined) {
+      coverage.controlCovered += 1;
+      // SPEC-0049's tail edge, strict (`isTailDeath` semantics): the
+      // reproduction line the spec's bar reads.
+      if (episode.control.unionDisabledSeconds > 5 + 1e-6) {
+        coverage.controlTail += 1;
+      }
+      const intervals = disables?.get(episode.victimHeroId) ?? [];
+      for (const window of CONTROL_WINDOW_SWEEP) {
+        const union = unionDisabledSecondsBefore(
+          intervals,
+          episode.timeSeconds,
+          window,
+        );
+        if (union > 5 + 1e-6) {
+          coverage.controlSweepTail.set(
+            window,
+            (coverage.controlSweepTail.get(window) ?? 0) + 1,
+          );
+        }
+      }
+    }
+    if (episode.surprise !== undefined) {
+      coverage.surpriseCovered += 1;
+      if (episode.surprise.visibleToEnemy) coverage.surpriseVisible += 1;
+    }
+    if (episode.damage !== undefined && involved !== undefined) {
+      for (const window of SURPRISE_WINDOW_SWEEP) {
+        const swept = surpriseFactor(
+          involved.get(episode.victimHeroId) ?? [],
+          // The victim's side is recoverable from the input roster; presence in
+          // the sweep only needs the flag disjunction, so reuse the episode's
+          // banked reading when the window is the voting one.
+          isRadiantOf(assembled.input, episode.victimHeroId),
+          episode.damage.burstStartSeconds,
+          window,
+        );
+        if (swept !== undefined) {
+          const cell = coverage.surpriseSweep.get(window);
+          if (cell !== undefined) {
+            cell.covered += 1;
+            if (swept.visibleToEnemy) cell.visible += 1;
+          }
+        }
+      }
+    }
+    if (episode.price?.goldLost !== undefined) coverage.goldLostPresent += 1;
+    if (episode.price?.downtimeSeconds !== undefined) {
+      coverage.downtimePresent += 1;
+    }
+  }
+}
+
+function isRadiantOf(input: EpisodeExtractionInput, heroId: number): boolean {
+  return (
+    input.roster.find((entry) => entry.heroId === heroId)?.isRadiant === true
+  );
+}
+
+function printCoverage(coverage: Coverage, write: boolean): void {
+  console.log(
+    `${coverage.attempted} matches attempted (derived ∪ playback), 0 vendor calls`,
+  );
+  console.log(
+    `  episoded ${coverage.episoded} (with own parse ${coverage.withParse}) · ` +
+      `no cached match ${coverage.noCachedMatch} · no positions ${coverage.noPositions} · no anchors ${coverage.noAnchors}`,
+  );
+  console.log(
+    `  death anchors: derived ${coverage.bySource.derived} · cached-match ${coverage.bySource["cached-match"]}`,
+  );
+  console.log(
+    `\n${coverage.episodes} episodes; partial ${pct(coverage.partial, coverage.episodes)}`,
+  );
+  console.log("per-factor presence:");
+  for (const key of FACTOR_KEYS) {
+    const present = coverage.factorPresent[key] ?? 0;
+    console.log(
+      `  ${key.padEnd(12)} ${String(present).padStart(7)}  (${pct(present, coverage.episodes)})`,
+    );
+  }
+
+  console.log(
+    `\ncorpse rejections (SPEC-0057's alive test): ${coverage.corpsesRejected} total · ` +
+      `${coverage.corpsesRejectedForwardSubset} on the forward-covered subset\n` +
+      `  reproduction reference: SPEC-0057 recorded 369 over its 192-match / 16,304-death population —\n` +
+      `  compare against the forward-subset figure, and investigate any gap before trusting presence.`,
+  );
+
+  console.log(
+    `\ncontrol (window ${CONTROL_UNION_WINDOW_SECONDS} s): covered ${coverage.controlCovered} · ` +
+      `tail (union > 5 s) ${pct(coverage.controlTail, coverage.controlCovered)}\n` +
+      `  reproduction reference: SPEC-0049 published 9.6% on its population.\n` +
+      `  window sweep (tail share by union window):`,
+  );
+  for (const window of CONTROL_WINDOW_SWEEP) {
+    console.log(
+      `    ${String(window).padStart(2)} s → ${pct(
+        coverage.controlSweepTail.get(window) ?? 0,
+        coverage.controlCovered,
+      )}`,
+    );
+  }
+
+  console.log(
+    `\nsurprise (pre-window ${SURPRISE_PRE_WINDOW_SECONDS} s before a ${EPISODE_BURST_GAP_SECONDS}/${EPISODE_BURST_CAP_SECONDS} s burst): ` +
+      `covered ${coverage.surpriseCovered} · visible ${pct(coverage.surpriseVisible, coverage.surpriseCovered)}\n` +
+      `  pre-window sweep (coverage → visible share):`,
+  );
+  for (const window of SURPRISE_WINDOW_SWEEP) {
+    const cell = coverage.surpriseSweep.get(window);
+    console.log(
+      `    ${String(window).padStart(2)} s → ${cell?.covered ?? 0} covered, ${pct(
+        cell?.visible ?? 0,
+        cell?.covered ?? 0,
+      )} visible`,
+    );
+  }
+
+  console.log(
+    `\nprice: gold-lost paired on ${coverage.goldLostPresent} episodes · downtime measured on ${coverage.downtimePresent}`,
+  );
+  if (write) {
+    console.log(
+      `\nbanked: ${coverage.written} rows upserted into match_episode_facts`,
+    );
+  } else {
+    console.log(`\nread-only pass — nothing written (add --write to bank)`);
+  }
+}
+
+// --- entry -------------------------------------------------------------------
+
+try {
+  if (args.values.match !== undefined) {
+    await printMatch(Number(args.values.match));
+  } else if (args.values.coverage === true) {
+    await runCoverage(args.values.write === true);
+  } else {
+    console.log(
+      "usage: pnpm probe:episodes -- --match <id> | --coverage [--write]",
+    );
+  }
+} finally {
+  await db.$client.end();
+}

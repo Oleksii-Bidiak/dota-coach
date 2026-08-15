@@ -73,6 +73,7 @@
     "probe:referee-disagreement": "pnpm --filter @dotacoach/api probe:referee-disagreement",
     "probe:damage-source": "pnpm --filter @dotacoach/api probe:damage-source",
     "probe:damage-enum": "pnpm --filter @dotacoach/api probe:damage-enum",
+    "probe:episodes": "pnpm --filter @dotacoach/api probe:episodes",
     "probe:gold-lost": "pnpm --filter @dotacoach/api probe:gold-lost"
   },
   "devDependencies": {
