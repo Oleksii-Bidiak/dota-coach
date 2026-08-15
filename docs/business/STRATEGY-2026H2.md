@@ -6,7 +6,12 @@
 > recorded here: **(1)** the product does NOT ship its beta under the name
 > «DotaCoach» (ADR-0018); **(2)** the deploy stays parked — report quality
 > before external contact; **(3)** external contact (Phase C below) is
-> trigger-gated, not date-gated.
+> trigger-gated, not date-gated. **(4, added 2026-08-15)** the deploy
+> principle in the founder's own words, which explains all three parkings in
+> one sentence and outranks any date: «якщо показувати продукт людям, то
+> нехай там буде дуже мало функціоналу/корисності, ніж варіант, коли продукт
+> не буде працювати, а гірше — вводити в оману. Після останнього користувач
+> ніколи не повернеться».
 >
 > Companion docs: `GO-TO-MARKET.md` (ICP, pricing, channels),
 > `docs/ROADMAP.md` (phase plan), `docs/BACKLOG.md` (task queue). One fact,
@@ -186,6 +191,16 @@ corpus**). **Three clauses, all required:**
    per-source breakdown that checks it.
 3. **The ADR-0013 friends-checkpoint has run** and its 2–3 rendered reports
    are accepted.
+
+> **Named contradiction — OPEN, on the strategic-session agenda
+> (2026-08-15, `STRATEGY-SESSION-2026-08.md` §1).** Clause 2 demands a NEW,
+> ITEM-BASED source, and since it was written the item form has returned
+> zero a FOURTH time: SPEC-0066 (bought-but-unused) died on its own control
+> — non-activation is 98.7% in the windows that killed people against 99.0%
+> in the ones they survived, no variance to separate. As written, the gate
+> requires exactly the class of source four measured attempts have buried,
+> and until this note nothing in this file said so. Not resolved here:
+> rewriting the clause is a founder decision.
 
 Then: naming (ADR-0018) → deploy + closed beta.
 
