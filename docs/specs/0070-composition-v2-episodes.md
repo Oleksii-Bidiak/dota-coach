@@ -1,6 +1,6 @@
 # Spec: Composition v2 — the report speaks in episodes
 
-- **Status:** draft (awaits the founder's «затверджую» after the retelling)
+- **Status:** approved (founder, in-chat «затверджую», 2026-08-15)
 - **Owner:** founder + session
 - **Related:** ADR-0020 (episodes are the center; queue row 3), SPEC-0068
   (episode facts), SPEC-0069 (rules + the hybrid basis), SPEC-0031/ADR-0011
