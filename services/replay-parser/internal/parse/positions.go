@@ -96,6 +96,15 @@ type extractor struct {
 	rankTier [playerDataSlots]int32
 	rankSeen [playerDataSlots]bool
 
+	// SPEC-0067 §A. TEN slots, filled from a THIRD array — `m_vecDataTeam`,
+	// five per team entity — and `goldSeen` earns its place the same way
+	// `rankSeen` does: the first reading of a slot is a BASELINE, not a step, so
+	// «this counter has never been read» and «this counter reads 0» must stay
+	// apart or every player's first death would be invented.
+	goldLast [playerSlots]int32
+	goldSeen [playerSlots]bool
+	goldLost []GoldLostStep
+
 	// Cached gamerules state — the clock inputs. Gamerules updates are no
 	// longer guaranteed every tick (m_fGameTime is gone), so emission is
 	// driven from EVERY entity update against parser.NetTick instead.
@@ -183,6 +192,7 @@ func Extract(
 	emitDamage func(DamageEvent) error,
 	emitModifier func(ModifierEvent) error,
 	emitPlayerRank func(PlayerRank) error,
+	emitGoldLostStep func(GoldLostStep) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
@@ -241,6 +251,13 @@ func Extract(
 	// PlayerResource, so neither an unresolvable creep attacker nor an
 	// unattributable buyer has anything to say about it.
 	if err := flushPlayerRanks(&x.rankTier, &x.rankSeen, emitPlayerRank); err != nil {
+		return result, err
+	}
+	// SPEC-0067 §A, beside the ranks and for the same reason: entity state owes
+	// nothing to the combat log. It resolves first and flushes second, because
+	// both the hero table and `startTime` are only final now.
+	resolveGoldLostSteps(x.goldLost, &x.heroID, x.clockFromTicks, x.startTime)
+	if err := flushGoldLostSteps(x.goldLost, emitGoldLostStep); err != nil {
 		return result, err
 	}
 	byName := heroIDByName(x.heroClass, x.heroID)
@@ -330,6 +347,20 @@ func (x *extractor) onEntity(e entity) error {
 		x.onPlayerResource(e)
 	case strings.HasPrefix(class, "CDOTA_Unit_Hero_"):
 		x.onHero(e)
+	case strings.HasPrefix(class, "CDOTA_Data"):
+		// SPEC-0067 §A. This case takes eleven entities across FOUR classes away
+		// from the ownership collector below — `CDOTA_DataRadiant`,
+		// `CDOTA_DataDire`, `CDOTA_DataSpectator` and the eight
+		// `CDOTA_DataCustomTeam` — and the spec required that not be waved
+		// through: the ownership join is audited against a third source and
+		// «almost certainly harmless» is not the standard here.
+		//
+		// It was MEASURED before this line existed, on match 8916184747:
+		// **none of the four classes carries `m_hOwnerNPC` or `m_hOwnerEntity`**,
+		// the only two properties `ownershipCollector.observe` reads. A data
+		// entity has no owner, so nothing that reaches it here could ever have
+		// reached the census.
+		readGoldLost(e, class, &x.goldLast, &x.goldSeen, x.effectiveTicks(), &x.goldLost)
 	default:
 		// Every other entity is a candidate hero-owned unit. The collector
 		// answers that in two property reads, so no class filter is needed —

@@ -325,6 +325,49 @@
       "goType": "parse.PlayerRank",
       "required": ["slot", "rankTier"],
       "optional": []
+    },
+    "goldLostStep": {
+      "$comment": [
+        "SPEC-0067 §A. One row per POSITIVE step of a player's",
+        "`m_vecDataTeam.NNNN.m_iGoldLostToDeath` — Valve's own accounting for",
+        "the gold a death cost, on `CDOTA_DataRadiant` / `CDOTA_DataDire`. The",
+        "second stream read off ENTITY state rather than the combat log, and",
+        "the first that is a time series rather than a final total.",
+        "",
+        "Three facts a reader will otherwise be bitten by:",
+        "  - the STEPS are banked, never the per-death deltas. Pairing a step",
+        "    to a death is a judgement with a ±5 s tolerance (§A.1), and a",
+        "    judgement must not be baked into a bank that cannot be re-derived:",
+        "    `.dem` files die in under 57 days (ADR-0013), so a window we later",
+        "    wanted to change would be unfixable on every row already banked.",
+        "    The join lives at the read edge and stays revisable forever;",
+        "  - `from: 0` is a REAL reading — the first gold a player loses, they",
+        "    lose from nothing — which is why no field carries `omitempty`. A",
+        "    dropped key would arrive downstream as «never on the wire», a",
+        "    different statement about a corpus nobody can re-parse;",
+        "  - `slot` is 0–9 under a SEATING HYPOTHESIS (Radiant index 0–4, Dire",
+        "    5–9), not a fact. `m_vecDataTeam` is per-TEAM and holds five slots",
+        "    (measured: indices 0000–0004, 91 fields each, match 8916184747).",
+        "    The alignment validation is what proves it, because a wrong",
+        "    seating cannot make a player's gold steps land on that same",
+        "    player's deaths — `pnpm probe:gold-lost` prints the pairing rate",
+        "    under this seating AND its swap. `heroId: 0` means the slot never",
+        "    resolved to a hero: banked, never dropped, and excluded by the",
+        "    probe as outside the population rather than counted as an orphan.",
+        "",
+        "Nothing consumes this stream — `goldLostHasNoConsumer.test.ts` pins",
+        "that by imports. It exists to be MEASURED first (§B)."
+      ],
+      "goType": "parse.GoldLostStep",
+      "required": [
+        "slot",
+        "heroId",
+        "timeSeconds",
+        "clockSeconds",
+        "from",
+        "to"
+      ],
+      "optional": []
     }
   }
 }
