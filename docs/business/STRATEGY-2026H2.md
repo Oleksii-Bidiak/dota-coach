@@ -146,7 +146,13 @@ free substrate we do. The moat is interpretation quality plus the loop.
 > the BUILD plan; A–D here are the H2 DIRECTION and sequence work across
 > those build phases. The bridge note lives in ROADMAP §Where we are.
 
-**Phase A — mechanisms from item data (now → ~Oct).** The biggest §1
+**Phase A — mechanisms from EPISODES (re-scoped 2026-08-15, ADR-0020; the
+original «from item data» framing below is kept as the record of a bet the
+evidence did not pay).** The new center: death episodes (SPEC-0068) →
+knowledge-base verdicts (SPEC-0069) → the match thesis synthesized from
+episodes (composition v2). Items survive as episode FACTORS — what was owned,
+activatable and pressed in the window that killed you — not as a detector
+class. _Original Phase A:_ The biggest §1
 lever: ① map `stats.itemPurchases` into core; ② bank `DOTA_COMBATLOG_ITEM`
 (uses) from the parser; ~~③ item-timing/discipline detector spec against
 own-corpus benchmarks (ADR-0017) — item matchup cards are the recorded
@@ -186,10 +192,16 @@ corpus**). **Three clauses, all required:**
 
 1. **mechanism-rate ≥ 60%** of tier-3-covered reports (baseline + 10 pp), with
    the corpus figure printed beside it, never instead of it.
-2. **≥1 feeding source is NEW and item-based.** Growing SPEC-0028/0029
-   coverage alone does not clear the gate — this is the file's «only new
-   teaching sources» rule made checkable, and `report:candidates` prints the
-   per-source breakdown that checks it.
+2. **≥1 NEW teaching source of the EPISODE class** — an episode verdict on
+   measured tier-3 factors plus a knowledge-base rule (SPEC-0068/0069),
+   reaching readers on forward-covered reports. _(Rewritten 2026-08-15,
+   ADR-0020 — was «NEW and item-based»; the item form returned zero four
+   measured times, and items are now episode factors rather than a source
+   class.)_ Growing SPEC-0028/0029 coverage alone still does not clear the
+   gate — this is the file's «only new teaching sources» rule made
+   checkable, and `report:candidates` prints the per-source breakdown that
+   checks it (`episode-rule` is a closed-union `LessonSource` member, so the
+   number cannot be bought).
 3. **The ADR-0013 friends-checkpoint has run** and its 2–3 rendered reports
    are accepted.
 
@@ -202,6 +214,11 @@ corpus**). **Three clauses, all required:**
 > requires exactly the class of source four measured attempts have buried,
 > and until this note nothing in this file said so. Not resolved here:
 > rewriting the clause is a founder decision.
+> **RESOLVED 2026-08-15, the same day, at the strategic session (ADR-0020):**
+> the founder approved rewriting clause 2 to the episode class (the text
+> above already carries the rewrite) and re-scoping Phase A to «mechanisms
+> from episodes». The parallel cheap bet stands: an acquisition wave for the
+> second rank band still unlocks SPEC-0067 §C independently.
 
 Then: naming (ADR-0018) → deploy + closed beta.
 
