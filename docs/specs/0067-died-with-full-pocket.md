@@ -75,7 +75,8 @@ which is precisely why the extraction has to exist at all.
 else** to `x.ownership.observe(e)`. A new case for the `CDOTA_Data` prefix
 therefore **removes those two entities from the ownership collector's view**.
 That is almost certainly harmless — a team-data entity has no `m_hOwnerNPC` — but
-the ownership join is audited at 99.054% over 504 matches and «almost certainly»
+the ownership join is audited at 99.269% over 1,166 matches (99.054%/504 at
+spec-writing time — refreshed 2026-08-15, see §C's own note) and «almost certainly»
 is not the standard here, so acceptance re-runs the attribution audit and
 requires it unchanged. The reader lives in its own file
 (`internal/parse/goldlost.go`), the way `ranks.go` sits beside

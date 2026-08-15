@@ -14,7 +14,7 @@
 > runs (SPEC-0030), decision freeze-frames (SPEC-0021) — things a stats site
 > structurally cannot compute; §3 below still leads with the drill loop, which
 > is unbuilt Phase-2 work. The quality metric the product steers by today is
-> the **coaching-rate** (24.0% — 389/1621 on 2026-08-11, `pnpm report:candidates`),
+> the **coaching-rate** (24.2% — 394/1625 on 2026-08-15, `pnpm report:candidates`),
 > which §8 predates. Factual errors in the body are fixed inline; §§2–8
 > (ICP, pricing, channels) still deserve a founder pass before this doc is
 > shown to anyone external.
@@ -177,7 +177,7 @@ Maps onto `docs/ROADMAP.md`:
 
 - **Report quality (live TODAY, pre-deploy):** the **coaching-rate** — share
   of reports carrying ≥1 real coaching insight, headline of
-  `pnpm report:candidates` (24.0% on 2026-08-11 vs the 21.2% pivot
+  `pnpm report:candidates` (24.2% on 2026-08-15 vs the 21.2% pivot
   baseline). The only metric measurable before a deploy exists, and the one
   the founder steers by (`.claude/rules/analysis-quality.md` §"The floor").
 - **Activation:** linked Steam account → first useful report (the aha moment).

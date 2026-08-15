@@ -831,7 +831,9 @@
       acquisition and took the summary with it.
 
 - [x] **The owned-unit attribution was audited against a source it never
-      reads — 99.054% agreement (2026-08-06).** `pnpm probe:attribution`, 0
+      reads — 99.054% agreement (2026-08-06).** _[Re-audited 2026-08-15 over
+      the grown corpus: **99.269% (186,792/188,168) over 1,166 parsed
+      matches** — quote that figure, not this entry's.]_ `pnpm probe:attribution`, 0
       vendor calls. SPEC-0037's rule assigns a summon's last hits by combining
       the entity stream with Valve's `last_hits` counter; many of Valve's unit
       keys carry the owning hero INSIDE them, which makes the name a third

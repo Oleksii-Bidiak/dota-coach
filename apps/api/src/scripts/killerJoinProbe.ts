@@ -28,7 +28,7 @@ import { loadEnv, loadEnvFiles } from "../env";
  *     deaths ALREADY classified `summon`, where Valve's counter has already
  *     named an owner. Two sources that never spoke to each other: agreement is
  *     evidence, disagreement is a defect with a name. It is the shape §F used
- *     on the npcId decode and `probe:attribution` on ownership (99.054%).
+ *     on the npcId decode and `probe:attribution` on ownership (99.269%).
  *  2. **Exact tail equality against substring containment**, counted
  *     separately. Containment reaches further and lies more often; which one
  *     ships is a measurement, not a preference — so both are computed here and

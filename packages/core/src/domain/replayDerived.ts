@@ -74,7 +74,7 @@ export interface DerivedHeroDeath {
   /**
    * The hero when the killer IS one, and the OWNER when the killer is a unit a
    * hero controls — resolved through the same audited join the creep stream
-   * uses (99.054% over 504 matches).
+   * uses (99.269% over 1,166 matches, re-audited 2026-08-15).
    *
    * **Absent is a claim, not a gap**: a wild neutral and a lane creep belong to
    * nobody, and reporting hero 0 would be the fabricated attribution the creep

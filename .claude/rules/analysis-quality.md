@@ -43,10 +43,10 @@ in the process counted that as a problem.
   `pnpm report:candidates`. Baseline 2026-07-30: **21.2% (338/1591)** — and
   read it honestly: only 10.0% carry a §1 mechanism; the §3 remainder is a
   bracket comparison restated as an imperative. Both halves are printed, so
-  quote the pair, not the flattering one. Current floor (2026-08-13, SPEC-0058's
-  Done entry; measured identical by SPEC-0054 on 2026-08-12): **24.2%
-  (393/1621)**, with the §1-mechanism half unchanged since it was last measured
-  — **§1 mechanism 164, 10.1% (2026-08-11)** — 23.4% came from the two
+  quote the pair, not the flattering one. Current floor (measured 2026-08-15):
+  **24.2% (394/1625)**, with the §1-mechanism half unchanged since it was
+  first measured — **§1 mechanism 164, 10.1% (2026-08-11, re-confirmed
+  2026-08-15)** — 23.4% came from the two
   tier-3 mechanism sources (SPEC-0028/0029); the moves since are corpus and
   playback coverage growing, not new sources. Re-run the tool before
   quoting a delta; the 21.2% baseline stays as the fixed reference point,
@@ -60,7 +60,10 @@ in the process counted that as a problem.
   number cannot be bought by moving a threshold, only by adding a teaching
   source. Baseline 2026-08-11: **13.7% of the corpus (222/1621)** and
   **50.3% of the tier-3-covered reports (92/183)**, by source
-  `matchup-knowledge 150, explicit-rule 77, death-attribution 14`. Quote the
+  `matchup-knowledge 150, explicit-rule 77, death-attribution 14`. Current
+  (2026-08-15): **13.8% (224/1625)** corpus and **50.3% (94/187)** covered,
+  by source `matchup-knowledge 150, explicit-rule 79, death-attribution 14`
+  — the moves are coverage, not new sources. Quote the
   pair; the covered figure alone is the flattering half, and the corpus
   figure alone is mostly a statement about five years of expired replays.
   **Nothing was reclassified to produce it** — the coaching-rate and §1 above

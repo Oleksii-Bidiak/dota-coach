@@ -216,11 +216,9 @@ fifth time; the difference is that this one names its price.
       a `jsonb_exists` predicate, then read one payload at a time
       (`damageEnumProbe.ts:498`). Not done inside SPEC-0067 — out of its scope,
       and the audit's NUMBER was what that spec needed, which the bigger heap
-      delivered. **Whoever fixes it should also refresh the quoted 99.054%/504
-      figure**, which is stale in four places: the rate today is **99.269%
-      (186,792/188,168) over 1,166 parsed matches** — `BACKLOG-ARCHIVE.md:834`,
-      `packages/core/src/domain/replayDerived.ts:77`,
-      `apps/api/src/scripts/killerJoinProbe.ts:31`, and SPEC-0067's own §A.
+      delivered. _[The stale 99.054%/504 figure was refreshed to **99.269%
+      (186,792/188,168) over 1,166 parsed matches** in all four named places
+      on 2026-08-15 — only the heap fix itself remains open.]_
 - [ ] **What moves `m_iGoldLostToDeath` BEFORE the horn? (found 2026-08-15,
       SPEC-0067.)** Ten steps of 13–19 gold land at clock −25 s and −5 s on
       matches whose banked death stream holds no death before 0:45. They are
