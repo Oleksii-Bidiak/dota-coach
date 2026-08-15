@@ -498,7 +498,9 @@ const scored = candidates
 
 console.log(
   `\n### The 2×2 tables — «bit set ⇒ somebody activates it»\n\n` +
-    `${bits.length} bit position(s) are set by some value in the labelled set: ` +
+    `${bits.length} bit position(s) are set by some value in the SNAPSHOT — ` +
+    `not only by the labelled set, so the search is not narrowed to where the ` +
+    `answer turns out to be: ` +
     `${bits.join(", ")}. Every single bit and every two-bit disjunction is ` +
     `tried; anything wider is a per-key lookup wearing arithmetic clothes. ` +
     `Agreement is printed WITH the noise floor (which is what the gate reads) ` +
@@ -939,12 +941,13 @@ for (const row of passTwoRows) {
           if (bought >= window.end) continue;
           // Availability is read at the window's START. The spec's own wording
           // anchors it to the death, which it inherited from SPEC-0049's
-          // death-anchored window; with an explicit burst that reading makes E3
-          // a tautology — every save item on 7.41e has a cooldown longer than
-          // the 10 s cap, so «no use in the cooldown before the death» already
-          // implies «no use in the window» — and the lift would be identically
-          // zero in both arms by construction. Recorded as a deviation in the
-          // spec.
+          // death-anchored window; with an explicit burst that reading empties
+          // E3 for every key whose cooldown exceeds the 10 s burst cap, because
+          // «no use in the cooldown before the death» then already implies «no
+          // use in the window» — and that is most of what a save family is
+          // (BKB 95 s, Satanic 40, Ghost Scepter 22, Shadow Amulet 18 on 7.41e).
+          // Reading availability at the START keeps «did they press it» a real
+          // variable for every key. Recorded as a deviation in the spec.
           if (anyWithin(uses, window.start - cooldown, window.start - EPSILON))
             continue;
           owned = true;

@@ -269,13 +269,50 @@ playback grid** (p1 66/70, p99 188/182 against `MAP_COORD_MIN` 60 /
 `MAP_COORD_MAX` 196, over 167,396 and 160,904 positions), so a position-based
 detector on the durable cache needs no probe of its own to establish that.
 
+## A fifth wave, and it failed a THIRD way (2026-08-15)
+
+SPEC-0066 asked the item-arc question the founder named: «ти мав X, і він
+пролежав у сумці ті секунди, які тебе вбили». It anchored on a discrete event
+that cost something — a death — and on an item the player provably owned, so
+it avoided both traps the fourth wave wrote down. `pnpm probe:save-item-window`,
+0 vendor calls, 192 matches carrying all four streams, 1,920 player-matches.
+
+**Its gate passed and its control killed it.** Valve's `behavior` bitmask
+decodes from data — `bit 2 ∨ bit 3`, 96.3% agreement, FP 0 — which is a real
+asset and closes VENDOR-INVENTORY row 18. The finding is dead: the stratified
+non-activation lift is −1.3 pp against ≥ +10 pp, and its sign survives none of
+the three controls. The full report is at the bottom of
+`docs/specs/0066-bought-but-unused-window.md`.
+
+Two things it adds to this note:
+
+1. **A degenerate measure is a third failure mode, and it is invisible until
+   the control runs.** Non-activation is 98.7% in the windows that killed
+   people and 99.0% in the ones they survived. Nobody presses these items in
+   almost any window, so there was never variance for a control to separate —
+   and the fire rate looked spectacular precisely because of it (80.1 per 100
+   covered reports). **A very high fire rate is evidence AGAINST a finding,
+   not for one**: it says the condition describes the population rather than
+   an event inside it. That check is cheap and belongs before any control.
+2. **Possession is still the binding limit on every item route.** The purchase
+   stream says what was bought and nothing says what was sold, consumed or
+   handed over, so «owns X» is an upper bound that gets worse the cheaper the
+   item is. The four written conditions of a «save item» selected a
+   consumable-heavy family (tango, clarity, flask), where the overstatement is
+   at its worst. Until consumption is banked, an item route should prefer
+   items whose ownership is durable and expensive.
+
 ## What this implies for the next attempt
 
 Aim at an **event**, not a state, and prefer the one whose coverage is not 9%.
-On today's inventory that is item purchases, and the first honest step is the
-same one that has now paid off three times: a probe that measures whether a
-teachable decision is separable in the data **before** a spec is written —
-including the banality check against the tier-1 rows the reports already carry.
+**The item-purchase pointer this paragraph used to carry has now been aimed at
+and missed twice** — SPEC-0053 on the purchase decision, SPEC-0066 on the
+possession-and-use decision — so it is retired as a standing recommendation.
+What still holds is the method: a probe that measures whether a teachable
+decision is separable in the data **before** a spec is written, including the
+banality check against the tier-1 rows the reports already carry, and now also
+the base-rate check — if the condition is true of nearly every unit, no control
+can rescue it.
 
 `ownedUnits` and `runeEvents` are the two smaller gaps, both real, both capped
 at their tier's coverage.

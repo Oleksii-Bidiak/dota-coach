@@ -176,11 +176,25 @@ silent about the same unparsed matches.
 
 **SPEC-0065 is CLOSED (2026-08-15) — killed by its own bars too, see Done.**
 Phase linkage is not separable: lift 1.28× against 1.5×, and the placebo window
-reproduces it at 1.30×. Nothing shipped. **Two specs remain in this queue —
-SPEC-0066 and SPEC-0067** — and both are item-arc specs on the forward
-population, which is a different mechanism family rather than another window.
-Two probe-first waves in a row have now closed on their pre-registered bars for
-the price of a probe each, which is the queue working as designed.
+reproduces it at 1.30×. Nothing shipped.
+
+**SPEC-0066 is CLOSED (2026-08-15) — its §A gate PASSED and its §B control
+killed it, see Done.** Valve's `behavior` bitmask **decodes from data**
+(`bit 2 ∨ bit 3`, 96.3% floored / 95.9% raw, FP 0), which closes
+VENDOR-INVENTORY row 18's open half and is the wave's durable asset. What the
+decode unlocked is dead: «owned it and did not press it» does not select the
+deaths — **−1.3 pp stratified against a pre-registered ≥ +10 pp**, sign
+surviving none of the three controls — because **non-activation is 98.7% in the
+windows that killed people and 99.0% in the ones they survived**, i.e. the
+measure has no variance to separate. **ONE spec remains in this queue —
+SPEC-0067**, whose extraction spends the wave's one extraction slot.
+
+**Three probe-first waves in a row have now closed on their pre-registered bars
+for the price of a probe each, which is the queue working as designed** — and
+the three failed differently, which is the part worth keeping: SPEC-0064 had a
+right answer with no reach, SPEC-0065 had a real difference a placebo
+reproduced, SPEC-0066 had a measure pinned against its own ceiling. Report
+thickness is still the open defect with no fix attached, for the fourth time.
 
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
@@ -357,6 +371,21 @@ internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
 Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
+
+**QUEUED 2026-08-15 — SPEC-0066, one block, five questions**
+(`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» aimed at the
+FLATTERING half of my own report for once — «the rule would fire on 1,538 of
+1,920 reports, 80 per 100 against a floor of 3» — which is true and is undone
+by the 98.7%-vs-99.0% pair printed beside it. Q3 is the product question the
+measurement produced and I cannot answer alone: the spec's four written
+conditions for «a save item» selected tango, clarity, flask and smoke, and
+excluded Force Staff, Glimmer Cape, Lotus Orb and **Mjollnir — the very item
+the arc was named after**; how would he word the difference between a save
+item and a potion? Q5 hands him the one cell that points the other way
+(−10.2 pp after 30:00, i.e. people press these items MORE in the bursts that
+kill them) and asks for a player's reading of it. **The §B.1 family review is
+NOT in this queue**: it was a gate in front of §C code, §C was never written,
+and a removals-only review of a list nothing consumes would be ceremony.
 
 **QUEUED 2026-08-15 — SPEC-0065, one block, five questions**
 (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the strongest
@@ -2052,6 +2081,77 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-15] The `behavior` bitmask DECODES — and the finding it
+      unlocked does not exist** — SPEC-0066, `1d3c1cb` (the pure window/bit
+      helpers plus their 16 unit tests) → `f669daa` (the probe) → this
+      commit (the report, the kill and the routes/EVENT-SOURCES closure).
+      **Nothing shipped: `packages/core` and `packages/dota-client` are
+      untouched, §C is unwritten, and there is no detector, insight id, i18n
+      key or migration anywhere in this wave.**
+      `pnpm probe:save-item-window`, **0 vendor calls** — no vendor client is
+      constructed in the file, which makes that structural rather than a
+      promise — nothing written, and deterministic (ascending `matchId`, no
+      randomness drawn anywhere).
+      **§A PASSED and it is the asset that survives: `bit 2 ∨ bit 3`, 96.3%
+      agreement with the pre-registered 1.0% noise floor and 95.9% without
+      it** (quote the pair; both clear 95%, so the verdict does not depend on
+      which half is read). FP 0 — the decode never calls activatable anything
+      192 matches saw nobody activate, and all eight errors are the other
+      way, which is what an under-powered corpus looks like against a correct
+      rule. 325 candidates were tried (every single bit and every two-bit
+      disjunction over the whole snapshot). `item_ultimate_scepter` — the
+      contradiction the spec named in advance — was the ONLY key the floor
+      reclassified (2 of 644, 0.3%). **`docs/VENDOR-INVENTORY.md` row 18's
+      open half is closed from data, with no bit named from memory.**
+      **§B KILLED it, and not narrowly. K1 cleared its floor at 80.1 per 100
+      covered reports (1,538 of 1,920 player-matches, 10,717 deaths, median 7
+      per firing report) — which is the warning, not the result: a finding
+      that fires on four reports in five is wallpaper.** K2 came back
+      **−1.3 pp stratified / −0.2 pp unstratified against ≥ +10 pp**, and the
+      sign survives NONE of the three controls: the gap sweep flips at 3.0 s
+      (−1.0 / −1.3 / **+0.1**), the phase match flips and its strongest cell
+      is **−10.2 pp after 30:00**, and 103 heroes come back weighted −0.4 pp,
+      positive on 63 — SPEC-0053's 23-of-47 coin flip in a second costume.
+      **The number that explains all of them: non-activation is 98.7% in the
+      windows that killed people and 99.0% in the ones they survived.** Both
+      arms sit against the ceiling, so there is no variance for a control to
+      separate. That is a THIRD distinct failure mode — 0064 was a right
+      answer with no reach, 0065 a real difference a placebo reproduced, this
+      one a degenerate measure — and it is why «lower the bar» was never
+      available here.
+      **`report:candidates` was deliberately NOT re-run** (the SPEC-0064/0065
+      precedent): nothing under `packages/core/src/analysis` changed, so the
+      coaching-rate and mechanism-rate deltas are ZERO **by construction** and
+      there is no figure to quote. Thickness is back to having no named fix,
+      for the fourth time.
+      **Two things the next item spec inherits.** (1) **The p90 ≤ 14
+      anti-toggle rule excludes the canonical save items** — Force Staff 15,
+      Mjollnir 15, Glimmer Cape 21, Lotus Orb 25 — including the very item
+      the arc was named after, and the obvious explanation is MEASURED AND
+      FALSE: the excluded keys' median datafeed cooldown is 16 s against 18 s
+      for those that stayed, so it is not a cooldown proxy. What it separates
+      is unknown. (2) **The family the four written conditions actually
+      select is consumable-heavy** — 4 of 8 keys are consumables and 3 carry a
+      datafeed cooldown of 0 (tango, clarity, flask), where E2 can never
+      exclude a window and E1's «bought it earlier» keeps counting an item
+      that was consumed. Possession without consumption tracking is the
+      binding limit, and it is not banked.
+      **Deviations, all recorded inline in the spec as `_[implemented as: …]_`:**
+      `timeSeconds` rather than the `clockSeconds` the data table names; E2
+      («off cooldown») read at the WINDOW'S START rather than before the death,
+      because the literal wording — inherited from SPEC-0049's death-anchored
+      window — makes non-activation a tautology and the lift identically zero
+      in both arms; the pairing rule dropped on «never» (zero pairs) with no
+      invented share; bits enumerated over the whole snapshot per §A step 2;
+      local 900/1800 phase buckets rather than `phases.ts`'s 600/1500; and the
+      labelled set recomputed on today's bank (founder decision) — **it
+      reproduced 2026-08-12 exactly, 219/156/271, which is itself the
+      measurement that the forward item streams have not grown by one match**.
+      Cohort split: **192 of 192 are `public:*`, not one is the founder's own**
+      — the spec predicted that from our operating history and the probe
+      printed it rather than letting the prediction stand as evidence.
+      Quiz queued below; the §B.1 family review was NOT held and no longer
+      matters, because the form died before the list could gate anything.
 - [x] **[2026-08-15] Phase linkage measured and killed — the flip window is
       decoration** — SPEC-0065, `ec91f1d` + `eb11054` (the probe) →
       `ebf273f` (the report, the kill and the routes/EVENT-SOURCES closure) →

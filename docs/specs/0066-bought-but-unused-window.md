@@ -1,6 +1,12 @@
 # Spec: Bought, but not used in the window — the save-item FAMILY, probe-first
 
-- **Status:** approved (2026-08-13, in-chat «затверджую» after the Ukrainian retelling; open questions resolved — decisions recorded in this file)
+- **Status:** **MEASURED AND STOPPED AT §B (2026-08-15)** — §A's gate PASSED and
+  the `behavior` decode is a durable asset (`bit 2 ∨ bit 3`, 96.3%), but §B.3's
+  pre-registered control killed the form: the stratified lift is −1.3 pp against
+  ≥ +10 pp and its sign survives none of the three controls. Nothing shipped; §C
+  is not written. Probe report at the bottom of this file. _(approved 2026-08-13,
+  in-chat «затверджую» after the Ukrainian retelling; open questions resolved —
+  decisions recorded in this file)_
 - **Owner:** founder
 - **Related:** the route sitting's queue, 2026-08-13 (item arc ①,
   «купив, але не використав у критичний момент» — the founder's friend's
@@ -294,34 +300,44 @@ SPEC-0053 §A.3 had to write about its negative one.
 
 ## Acceptance criteria (testable)
 
-- [ ] §A probe report appended to this spec with the 2×2 tables and both
+- [x] §A probe report appended to this spec with the 2×2 tables and both
       agreement figures (with and without the 1.0% noise floor), the
       reclassified keys named, and the `item_ultimate_scepter` row addressed
       explicitly. If agreement is <95%, the spec is marked stopped-at-§A and
       nothing else in it is implemented.
-- [ ] The `desc`-«Active:» cross-check is printed and labelled as a
+- [x] The `desc`-«Active:» cross-check is printed and labelled as a
       cross-check; no code path selects bits from it.
-- [ ] §B.1 family table printed — every candidate key with its p90 use count,
+- [x] §B.1 family table printed — every candidate key with its p90 use count,
       its same-team share, its duration share, and its uses↔modifiers pairing
       rate; every exclusion visible with its reason. Founder review recorded
-      (removals only) before any §C code.
-- [ ] The probe prints its own denominator by cohort, and names the STREAM
+      (removals only) before any §C code. _[The review was NOT held: §B killed
+      the form before the list could matter, so there is no §C code for it to
+      gate. The 8-key list stands in the report as a measurement, not as an
+      approved family.]_
+- [x] The probe prints its own denominator by cohort, and names the STREAM
       (not the parse) in every coverage sentence.
-- [ ] §B.3 printed in full: K1 fire rate, the stratified AND unstratified
+- [x] §B.3 printed in full: K1 fire rate, the stratified AND unstratified
       lift, and all three controls, each with denominators.
-- [ ] Whichever kill-rule fires is applied explicitly in the report — which
+- [x] Whichever kill-rule fires is applied explicitly in the report — which
       rule, what closed, what (if anything) earned a follow-up spec.
-- [ ] If §C ships: fixture tests for fire / no-fire / missing-data (each
-      stream absent in turn ⇒ silence + coverage note) / on-cooldown /
-      sub-second burst / toggle-item key (asserting the §A gate's exclusion
-      is respected).
-- [ ] `pnpm report:candidates` re-run; coaching-rate AND mechanism-rate
+- [~] If §C ships: fixture tests for fire / no-fire / missing-data (each
+  stream absent in turn ⇒ silence + coverage note) / on-cooldown /
+  sub-second burst / toggle-item key (asserting the §A gate's exclusion
+  is respected). _[N/A — §C is not written. The probe's own pure logic
+  does carry 16 unit tests in
+  `apps/api/src/corpus/saveItemWindow.test.ts`, because the burst walker
+  decides which deaths are eligible at all.]_
+- [x] `pnpm report:candidates` re-run; coaching-rate AND mechanism-rate
       deltas stated with denominators, the honest pair, in the Done entry.
       If the spec stops at §A or §B, the delta is ZERO **by construction**
       (nothing under `packages/core/src/analysis` touched) and is stated that
-      way rather than as a measurement.
-- [ ] `pnpm eval` green if any report path changed; `pnpm lint &&
-pnpm typecheck && pnpm test` green regardless.
+      way rather than as a measurement. _[Not re-run, deliberately, on the
+      SPEC-0064/0065 precedent: nothing under `packages/core/src/analysis`
+      changed, so both deltas are ZERO by construction and there is no figure
+      to quote.]_
+- [x] `pnpm eval` green if any report path changed; `pnpm lint &&
+pnpm typecheck && pnpm test` green regardless. _[No report path changed, so
+      `pnpm eval` was not run; lint, typecheck and the suite are green.]_
 
 ## Fair-play check
 
@@ -426,3 +442,319 @@ is already banked.
    **Decision (founder, 2026-08-13, in-chat):** accepted — thickness is the
    named open defect with no other fix attached, so §C ships as an
    `observation`; the coaching upgrade stays named-but-not-taken.
+
+## Probe report — the bitmask decodes, and the finding it unlocked does not exist (2026-08-15)
+
+**Run 2026-08-15** — `pnpm probe:save-item-window`, **0 vendor calls**: no vendor
+client is constructed in the file, which is what makes that structural rather
+than a promise. Nothing written. Re-runnable and **deterministic** — the corpus
+is walked in ascending `matchId` order and no randomness is drawn anywhere.
+`packages/core/src/analysis` was not touched, so the coaching-rate and
+mechanism-rate deltas are **ZERO by construction** and no rate was re-measured
+to claim it.
+
+**The headline, in the order the gates ran: §A PASSED and §B KILLED the spec.**
+Valve's `behavior` bitfield does decode from data — `bit 2 ∨ bit 3` at 96.3%
+agreement against a pre-registered 95% — which closes the open half of
+VENDOR-INVENTORY row 18 and is a durable asset. What the decode unlocked then
+died on its own control: the stratified lift is **−1.3 pp against a
+pre-registered ≥ +10 pp**, and its sign does not survive a single one of the
+three controls.
+
+### The bars
+
+| rule                             | needs       |    measured | verdict  |
+| -------------------------------- | ----------- | ----------: | -------- |
+| §A decode agreement (floored)    | ≥ 95%       |   **96.3%** | **PASS** |
+| K1 fire rate                     | ≥ 3 per 100 |        80.1 | pass     |
+| K2 stratified lift               | ≥ +10.0 pp  | **−1.3 pp** | **FAIL** |
+| sign survives all three controls | yes         |      **no** | **FAIL** |
+
+**Verdict: the spec STOPS at §B.** No detector, no insight id, no i18n key, no
+migration; `packages/core` and `packages/dota-client` are untouched. §C is not
+written and the founder's removals-only review of the family never became
+load-bearing — the form died before the list could matter.
+
+**The one number that explains all the others: non-activation is 98.7% in the
+windows that killed people and 99.0% in the windows they survived.** Both arms
+sit against the ceiling. «Owned it and did not press it» is not a rare mistake
+this corpus can select on — it is what essentially every window looks like, so
+there is no variance left for a control to separate. That is a different failure
+from SPEC-0065's (where a real difference turned out to be reproducible by a
+placebo) and from SPEC-0053's (where a real fire rate had no lift): here the
+measure itself is degenerate.
+
+### Coverage — the STREAM, never the parse
+
+| population                                                   |         matches |
+| ------------------------------------------------------------ | --------------: |
+| carries `itemPurchases` ∧ `itemUses` (§A)                    |             192 |
+| …readable                                                    |             192 |
+| …also carries `damage` / `modifiers` / `heroDeaths`          | 192 / 192 / 192 |
+| skipped — uncached / unreadable                              |           0 / 0 |
+| player-matches in the §B population (the report denominator) |           1,920 |
+
+**Cohort split: 192 of 192 are `public:*`. Not one is the founder's own.** The
+spec predicted this from our operating history — the item streams have only been
+banked since 2026-08-11 and `replay:acquire --entitled` reads an empty
+SUBSCRIPTIONS table — and the probe prints it rather than letting the prediction
+stand as evidence. 0 matches carry more than one `corpus_labels` row.
+
+### §A — the decode, and it holds
+
+The labelled set was RECOMPUTED by SPEC-0053 §A.2's construction rather than
+copied (founder decision, this session: what the spec pre-registered is the
+construction, not the integer). **It reproduced 2026-08-12 exactly — 219 keys
+clearing the 30-owner floor, 156 of them at 0.0%, 271 bought keys seen at all**
+— which is itself a measurement: the forward item streams have not grown by a
+single match in three days, and the reach line in this spec's «Honest reach»
+section is still current rather than stale.
+
+The 1.0% noise floor reclassified **exactly one** key, and it is the one the
+spec named in advance: `item_ultimate_scepter`, 2 activations in 644 owners
+(0.3%), `behavior = 2` — counted NEVER for the gate.
+
+25 bit positions are set by some value in the snapshot; every single bit and
+every two-bit disjunction was tried, 325 candidates in all.
+
+| candidate         |  TP |  FP |  FN |  TN | agreement (floored) | agreement (raw) | inverted |
+| ----------------- | --: | --: | --: | --: | ------------------: | --------------: | -------: |
+| `bit 2 ∨ bit 3`   |  54 |   0 |   8 | 157 |           **96.3%** |           95.9% |     3.7% |
+| `bit 3 ∨ bit 11`  |  50 |   0 |  12 | 157 |               94.5% |           94.1% |     5.5% |
+| `bit 11 ∨ bit 25` |  39 |   0 |  23 | 157 |               89.5% |           89.0% |    10.5% |
+
+**Both halves of the pair, as the spec demands: 96.3% floored and 95.9%
+unfloored.** The gate reads the floored one because the floor was pre-registered
+as part of it; the unfloored figure clears 95% too, so the verdict does not
+depend on which half is quoted — and that is worth saying explicitly, because
+SPEC-0056's standing lesson is that the flattering half alone is not a result.
+
+**`FP = 0` is the shape of the answer.** The decode never calls activatable
+anything the corpus has seen nobody activate; all eight errors are the other
+direction — keys the bits say are activatable that 192 matches never caught in
+use. That is exactly what an under-powered corpus looks like against a correct
+rule, and it is why the two-bit disjunction is admissible rather than a lookup:
+it is wrong in one direction only.
+
+**Cross-check, reported and never load-bearing:** against the `desc`
+`<h1>Active:</h1>` heading over all 544 datafeed items, the same decode scores
+88.60% (TP 111, FP 47, FN 15, TN 371) — it calls 88.1% of the headed items
+activatable, and 70.3% of what it calls activatable carries a heading. No code
+path selects bits from this, and it could not have rescued the gate had the bits
+failed.
+
+**What this closes.** `docs/VENDOR-INVENTORY.md` row 18's open half — «the source
+is parsed, the decode of the bit positions is the open half» — is closed from
+data, with no bit named from memory. The decode survives this spec's death and
+is the wave's durable asset.
+
+### §B.1 — the family, and the rule that shaped it
+
+Eight of the 54 keys the decode calls activatable survive all four conditions:
+`item_tango`, `item_clarity`, `item_smoke_of_deceit`, `item_black_king_bar`,
+`item_flask`, `item_shadow_amulet`, `item_ghost`, `item_satanic`.
+
+**Four of the eight are consumables and three carry a datafeed cooldown of 0**
+(`item_tango`, `item_clarity`, `item_flask`), where E2 can never exclude a window
+and E1's overstatement is at its worst: a charge-based item is CONSUMED, nothing
+in the bank tracks that, and «bought it earlier» keeps counting long after it is
+gone. The spec's four conditions describe an own-side timed buff, and a healing
+salve is one. This is not a bug in the filter; it is what the filter says.
+
+**The named cost could not be shown and a bigger one appeared instead.**
+`item_armlet` — the loss the spec named in advance — does not clear the 30-owner
+floor in this population at all, so the anticipated example is absent. What the
+p90 ≤ 14 rule actually excluded is 27 of the 54 activatable keys, and the
+canonical save items are among them: `item_force_staff` (p90 15),
+`item_glimmer_cape` (21), `item_lotus_orb` (25), `item_mjollnir` (15) and
+`item_hurricane_pike` (17). (`item_cyclone` is also absent from the family, but
+on condition 3 rather than this one — 53.3% same-team, because Eul's is cast on
+enemies at least as often as on allies.) **The obvious explanation is measured and
+does NOT hold**: the median datafeed cooldown of the excluded keys is 16 s
+against 18 s for those that stayed, so the rule is not a cooldown proxy in
+disguise. Whatever it separates, it is not «toggle vs active», and the arc's own
+example — the founder's friend's Mjolnir — is on the excluded side.
+
+The full table, printed by the probe and reproducing on any run — every
+activatable key with its p90 use count, same-team share, duration share,
+uses↔modifiers pairing rate, datafeed cooldown and, where it was excluded, the
+reason:
+
+| item                    | owners | p90 uses | max |  `add` | same team | duration | paired |  cd | verdict                                         |
+| ----------------------- | -----: | -------: | --: | -----: | --------: | -------: | -----: | --: | ----------------------------------------------- |
+| `item_tango`            |    954 |        9 |  18 |   7178 |    100.0% |   100.0% | 100.0% |   0 | IN                                              |
+| `item_clarity`          |    707 |        6 |  15 |   2004 |    100.0% |   100.0% |  96.2% |   0 | IN                                              |
+| `item_smoke_of_deceit`  |    542 |        5 |   9 |   2754 |    100.0% |    96.4% |  42.2% |   1 | IN                                              |
+| `item_black_king_bar`   |    464 |        7 |  14 |   1678 |    100.0% |   100.0% |  99.7% |  95 | IN                                              |
+| `item_flask`            |    377 |        2 |   6 |    534 |    100.0% |   100.0% |  82.4% |   0 | IN                                              |
+| `item_shadow_amulet`    |    365 |        1 |   5 |    110 |    100.0% |   100.0% |  85.5% |  18 | IN                                              |
+| `item_ghost`            |    119 |        8 |  15 |    391 |    100.0% |   100.0% | 100.0% |  22 | IN                                              |
+| `item_satanic`          |     81 |        5 |  11 |    192 |    100.0% |   100.0% | 100.0% |  40 | IN                                              |
+| `item_sphere`           |     63 |        0 |   6 |     15 |    100.0% |   100.0% |   0.0% |  14 | out — its modifiers NEVER pair to its own uses  |
+| `item_radiance`         |    105 |        2 |   6 |  38963 |      3.0% |    20.3% |   0.0% |   0 | out — not own-side (3.0% same team)             |
+| `item_magic_stick`      |    851 |        8 |  33 |      0 |       n/a |      n/a |    n/a |  17 | out — no modifier `add` carries this key        |
+| `item_moon_shard`       |     33 |        1 |   6 |     19 |    100.0% |     0.0% |  89.5% |   0 | out — not time-bounded (0.0% carry a duration)  |
+| `item_bfury`            |     98 |       16 |  87 |      0 |       n/a |      n/a |    n/a |   4 | out — toggle (p90 16 > 14)                      |
+| `item_mekansm`          |    112 |        6 |  11 |   7959 |    100.0% |    38.8% |   2.5% |  50 | out — not time-bounded (38.8% carry a duration) |
+| `item_force_staff`      |    231 |       15 |  30 |   1177 |     97.4% |     0.0% |  82.0% |  19 | out — toggle (p90 15 > 14)                      |
+| `item_power_treads`     |    596 |       81 | 420 |      0 |       n/a |      n/a |    n/a |   0 | out — toggle (p90 81 > 14)                      |
+| `item_enchanted_mango`  |    322 |        5 |  15 |      0 |       n/a |      n/a |    n/a |   0 | out — no modifier `add` carries this key        |
+| `item_faerie_fire`      |    273 |        2 |   5 |      0 |       n/a |      n/a |    n/a |   5 | out — no modifier `add` carries this key        |
+| `item_greater_famango`  |    133 |        2 |   5 |      0 |       n/a |      n/a |    n/a |   5 | out — no modifier `add` carries this key        |
+| `item_quelling_blade`   |    198 |       28 | 104 |      0 |       n/a |      n/a |    n/a |   4 | out — toggle (p90 28 > 14)                      |
+| `item_great_famango`    |    195 |        1 |   4 |      0 |       n/a |      n/a |    n/a |   5 | out — no modifier `add` carries this key        |
+| `item_dust`             |    434 |        6 |  14 |   5885 |     18.1% |    39.2% |   0.6% |  30 | out — not own-side (18.1% same team)            |
+| `item_mjollnir`         |     78 |       15 |  19 |    448 |    100.0% |    94.0% |  79.9% |  35 | out — toggle (p90 15 > 14)                      |
+| `item_abyssal_blade`    |     65 |        6 |  12 |   1804 |      0.2% |    39.8% |   0.2% |  35 | out — not own-side (0.2% same team)             |
+| `item_refresher`        |     52 |        3 |   8 |      0 |       n/a |      n/a |    n/a | 180 | out — no modifier `add` carries this key        |
+| `item_wind_waker`       |     30 |        6 |  23 |    211 |     82.9% |    50.7% |  37.4% |  19 | out — not own-side (82.9% same team)            |
+| `item_urn_of_shadows`   |    155 |       17 |  33 |   1059 |     34.6% |    99.7% |  24.6% |  10 | out — toggle (p90 17 > 14)                      |
+| `item_invis_sword`      |    153 |       17 |  33 |   1137 |    100.0% |    99.8% |  99.2% |  25 | out — toggle (p90 17 > 14)                      |
+| `item_ancient_janggo`   |     38 |       17 |  22 |   8280 |    100.0% |    31.7% |   2.9% |  45 | out — toggle (p90 17 > 14)                      |
+| `item_cyclone`          |    153 |       11 |  21 |   1464 |     53.3% |    49.5% |  27.0% |  23 | out — not own-side (53.3% same team)            |
+| `item_silver_edge`      |     84 |       21 |  36 |   1165 |     66.6% |    94.0% |  65.2% |  22 | out — toggle (p90 21 > 14)                      |
+| `item_diffusal_blade`   |     66 |       21 |  30 |    704 |      0.0% |    99.1% |   1.0% |  15 | out — toggle (p90 21 > 14)                      |
+| `item_hurricane_pike`   |    102 |       17 |  32 |   1001 |     86.3% |    13.7% |  83.5% |  19 | out — toggle (p90 17 > 14)                      |
+| `item_harpoon`          |     61 |       15 |  29 |   7037 |     52.0% |    71.3% |  10.4% |  19 | out — toggle (p90 15 > 14)                      |
+| `item_lotus_orb`        |     64 |       25 |  34 |    624 |    100.0% |   100.0% |  59.5% |  15 | out — toggle (p90 25 > 14)                      |
+| `item_orchid`           |    112 |       12 |  18 |    673 |      0.0% |    97.0% |   0.6% |  18 | out — not own-side (0.0% same team)             |
+| `item_sheepstick`       |     52 |       10 |  17 |    301 |      0.0% |    90.0% |   1.3% |  20 | out — not own-side (0.0% same team)             |
+| `item_crimson_guard`    |     33 |       14 |  22 |   1668 |    100.0% |    73.4% |  27.0% |  40 | out — not time-bounded (73.4% carry a duration) |
+| `item_soul_ring`        |    150 |       34 |  50 |   2731 |    100.0% |   100.0% | 100.0% |  30 | out — toggle (p90 34 > 14)                      |
+| `item_glimmer_cape`     |    202 |       21 |  88 |   6548 |    100.0% |    83.7% |  52.0% |  15 | out — toggle (p90 21 > 14)                      |
+| `item_mask_of_madness`  |     88 |       44 |  61 |   2169 |    100.0% |   100.0% | 100.0% |  16 | out — toggle (p90 44 > 14)                      |
+| `item_guardian_greaves` |     94 |       14 |  27 |  27934 |    100.0% |    35.6% |   2.4% |  45 | out — not time-bounded (35.6% carry a duration) |
+| `item_spirit_vessel`    |    102 |       26 |  33 |   1599 |     27.6% |    97.3% |  18.8% |  10 | out — toggle (p90 26 > 14)                      |
+| `item_arcane_boots`     |    482 |       25 |  45 | 178333 |    100.0% |    27.7% |   0.1% |  55 | out — toggle (p90 25 > 14)                      |
+| `item_rod_of_atos`      |     96 |       21 |  31 |   1053 |      0.0% |    97.2% |   1.1% |  18 | out — toggle (p90 21 > 14)                      |
+| `item_manta`            |    194 |       20 |  39 |      0 |       n/a |      n/a |    n/a |  34 | out — toggle (p90 20 > 14)                      |
+| `item_shivas_guard`     |    106 |       16 |  29 |  28199 |      3.2% |    22.7% |   0.3% |  27 | out — toggle (p90 16 > 14)                      |
+| `item_magic_wand`       |   1144 |       18 |  38 |      0 |       n/a |      n/a |    n/a |  15 | out — toggle (p90 18 > 14)                      |
+| `item_blade_mail`       |    169 |       20 |  33 |   1846 |    100.0% |   100.0% | 100.0% |  25 | out — toggle (p90 20 > 14)                      |
+| `item_phase_boots`      |    340 |      152 | 246 |  33650 |    100.0% |   100.0% | 100.0% |   8 | out — toggle (p90 152 > 14)                     |
+| `item_bottle`           |    190 |       84 | 448 |   7400 |    100.0% |   100.0% |  99.5% | 0.5 | out — toggle (p90 84 > 14)                      |
+| `item_hand_of_midas`    |     76 |       26 |  41 |      0 |       n/a |      n/a |    n/a |   0 | out — toggle (p90 26 > 14)                      |
+| `item_pipe`             |     71 |        9 |  20 |  23721 |    100.0% |    37.1% |   3.2% |  60 | out — not time-bounded (37.1% carry a duration) |
+| `item_bloodthorn`       |     51 |       15 |  25 |    392 |      0.0% |    97.4% |   0.8% |  15 | out — toggle (p90 15 > 14)                      |
+
+### §B.2 / §B.3 — the window against its control
+
+458,474 owned-and-available windows across the three gap widths. **Every rate is
+an UPPER bound**: E1 reads possession as «bought it before the window» and there
+is no sell or consume tracking.
+
+The two arms are anchored differently and the spec says so: a killing window ends
+at the DEATH, a survived one at its own last damage entry, because a survived
+cluster has no later moment to point at. Survived windows are therefore shorter
+by construction, which the swept reactability bar makes visible — at ≥ 1.0 s,
+92.1% of killing windows survive against 60.6% of survived ones.
+
+| bar     | killing windows | survived windows |
+| ------- | --------------: | ---------------: |
+| ≥ 0.5 s |  11,160 (94.7%) |   77,935 (66.1%) |
+| ≥ 1.0 s |  10,854 (92.1%) |   71,472 (60.6%) |
+| ≥ 1.5 s |  10,422 (88.4%) |   60,976 (51.7%) |
+| ≥ 2.0 s |   9,825 (83.4%) |   53,391 (45.3%) |
+| ≥ 3.0 s |   8,515 (72.2%) |   41,537 (35.2%) |
+
+**K1 clears its floor and the way it clears it is the first warning.** 1,538 of
+1,920 player-matches would carry the insight — **80.1 per 100 covered reports**,
+against a floor of 3 — over 10,717 qualifying deaths, a median of 7 per firing
+report and a maximum of 24. A finding that fires on four reports in five and
+names seven deaths in the median game is not thickness, it is wallpaper. The
+spec wrote down that clearing K1 proves nothing; this run is the sharpest
+illustration of that sentence anyone has produced.
+
+**K2, the real gate:**
+
+| measure                                   |       value |
+| ----------------------------------------- | ----------: |
+| killing windows (T)                       |      10,854 |
+| survived windows (C)                      |      71,472 |
+| non-activation, T                         |       98.7% |
+| non-activation, C                         |       99.0% |
+| **stratified lift**                       | **−1.3 pp** |
+| unstratified lift                         |     −0.2 pp |
+| deciles usable / dropped for an empty arm |      10 / 0 |
+
+The pair is quoted as the spec requires, and both are negative: non-activation is
+very slightly LESS common in the windows that killed people.
+
+**The three controls, and the sign fails all of them:**
+
+| control                   | cells                                                      | result                                                              |
+| ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| ① burst-gap sweep 1/2/3 s | −1.0 / −1.3 / **+0.1** pp                                  | sign flips at 3.0 s                                                 |
+| ② game phase              | +0.8 (`<15:00`) / +0.2 (`15–30`) / **−10.2** (`30:00+`) pp | sign flips, and the late bucket is the strongest cell in the report |
+| ③ hero match, 103 heroes  | weighted **−0.4 pp**, positive on 63 of 103                | a coin flip, SPEC-0053 ③'s 23-of-47 in a second costume             |
+
+**Control ② is the interesting one and it points the other way.** After 30:00 —
+where the save-item hypothesis should be at its strongest, because the items
+exist and the deaths are expensive — non-activation is **10.2 pp LOWER** in the
+killing windows. Players press these items MORE in the bursts that kill them,
+not less. Read carefully, that is not evidence against pressing the item; it is
+evidence that the burst that kills you is the one you already tried to answer.
+No causal claim is made from it either way — the spec bans that on a positive
+lift and the ban does not weaken on a negative one.
+
+### What is licensed after this
+
+1. **The `behavior` decode is real, measured, and reusable** — `bit 2 ∨ bit 3`,
+   96.3% floored / 95.9% raw, FP 0. VENDOR-INVENTORY row 18's open half is
+   closed. Nothing else in this spec survives.
+2. **«Owned it and did not press it» is dead as a selector on this corpus**, and
+   the reason is not a threshold: at 98.7% vs 99.0% there is no room for one.
+   Anyone reopening this shape must first show a population where the base rate
+   is not against the ceiling — which means a family that excludes consumables
+   and a possession signal that tracks CONSUMPTION, neither of which is banked.
+3. **The p90 ≤ 14 rule needs a replacement before any future item-family spec
+   uses it.** It excludes the canonical save items, and the cooldown explanation
+   is measured and false (16 s vs 18 s medians). What it actually separates is
+   unknown, and «unknown» is the honest state to record.
+4. **The E2 anchor question is now answered by data** and belongs to whoever
+   comes next: with an explicit burst window, «off cooldown» must be read at the
+   window's START, because reading it at the death makes non-activation a
+   tautology. This run measured the non-tautological version and it still found
+   nothing.
+
+### What this report does NOT do
+
+It does not claim that pressing a save item would have prevented any death; it
+does not read `damageType` or `damageCategory` (SPEC-0056's decode failed at the
+99% bar), the fog fields, or `targetSource`; it does not reopen the
+composition⇒purchase trigger SPEC-0053 closed; and it does not treat the negative
+late-game cell as a finding of its own. Three item-arc framings have now come
+back negative on this corpus, and that count is the fact worth carrying forward.
+
+### Deviations from the spec text, taken conservatively
+
+- _[implemented as: `timeSeconds` throughout, not the `clockSeconds` named in
+  «Data & dependencies». Every existing consumer — `deathStateProbe`,
+  `disableIntervals`, `tpDiscipline` — reads `timeSeconds`, and the two agree
+  to within 1.00 s on the measured corpus (the divergence is flooring; they can
+  only truly differ during a pause, a branch the parser reports as
+  UNVALIDATED).]_
+- _[implemented as: E2 («off cooldown») is evaluated at the WINDOW'S START, not
+  in the `cooldowns[0]` seconds before the death. The literal wording is
+  inherited from SPEC-0049, whose window was death-anchored; with an explicit
+  burst it empties E3 for every key whose cooldown exceeds the 10 s burst cap,
+  because «no use in the cooldown before the death» then already implies «no use
+  in the window» — and that is most of what a save family is (BKB 95 s, Satanic
+  40, Ghost Scepter 22, Shadow Amulet 18 on 7.41e). Reading availability at the
+  window's start keeps «did they press it» a real variable for every key,
+  including the charge-based ones whose cooldown is 0 and for which E2 excludes
+  nothing either way. The non-degenerate version is the one measured and
+  reported.]_
+- _[implemented as: the §B.1 pairing rule drops a key when its modifiers pair to
+  its own uses ZERO times, per the spec's word «never». No share threshold was
+  invented to soften it.]_
+- _[implemented as: bit positions are enumerated over every item in the snapshot
+  (§A method step 2), not only over the labelled set — 325 candidates. A bit no
+  labelled key sets can only score the passive base rate and cannot win, so this
+  widens the search rather than the result.]_
+- _[implemented as: the game-phase buckets are local constants 900/1800 s,
+  deliberately not `packages/core/src/analysis/phases.ts`'s 600/1500, which are
+  laning/mid boundaries answering a different question.]_
+- _[implemented as: the labelled set is recomputed on today's bank rather than
+  copied from SPEC-0053, with the delta printed (founder decision, 2026-08-15).
+  It reproduced 219/156/271 exactly.]_
