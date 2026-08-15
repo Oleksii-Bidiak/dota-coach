@@ -26,6 +26,26 @@ NUMBER behind a decision so a later session does not re-derive it.
   line + table). Tables live at column 0 between entries, like the wave table
   below.
 
+## The head — what a session picks from, one screen (updated 2026-08-15)
+
+**Maintenance rule (same as ANALYSIS-ROUTES):** any entry whose status
+changes updates this table in the same commit. Rows point at full entries
+below or at a doc; nothing here carries detail of its own. A stale head is
+worse than none.
+
+| #   | track / task                                                                                                                     | next step                                                                    | blocked on                    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------- |
+| 1   | **Strategic session** — Phase C gates + H2, insight model & report form, tier-4 path                                             | read `docs/business/STRATEGY-SESSION-2026-08.md`, hold the session           | founder's time                |
+| 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                       | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays) | —                             |
+| 3   | **Founder quiz queue — 5 blocks** (0064/0065/0066/0067 + design wave)                                                            | one sitting clears it; the ≥3 batch threshold is long passed                 | founder's time                |
+| 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                               | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                  | dies with the replays (<57 d) |
+| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                            | founder resourcing decision (its quiz Q1), then an acquisition wave          | decision + purchase           |
+| 6   | **Room v0 spec** (gates the friends-checkpoint → Phase C clause 3)                                                               | write on a strong-model session, after the strategic session                 | session outcome               |
+| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                        | batch-2 verdicts clear first (Founder queue)                                 | founder verdicts              |
+| 8   | **Design track** — light-theme manual walk; `FreezeFrameMap` decision                                                            | walk the screens in light; founder decision on the canvas                    | founder's eye                 |
+| 9   | **Fillers** — per-package `testTimeout`; EVENT-SOURCES re-sweep; `probe:attribution` heap; `.env.example` vars; gate-2 three-way | any session between waves                                                    | —                             |
+| 10  | **Deploy** — parked 3×, knowingly; principle recorded in STRATEGY header                                                         | reopens by founder word, WITH per-IP rate limit + batch-2 review             | founder                       |
+
 ## P0 — deploy (deliberately parked behind the tier-3 waves)
 
 - [ ] **Deploy pipeline** — Railway/Fly + managed Postgres (PITR), env with
