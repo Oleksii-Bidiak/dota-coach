@@ -397,6 +397,57 @@ export interface DerivedPlayerRank {
   rankTier: number;
 }
 
+/**
+ * One POSITIVE step of a player's `m_iGoldLostToDeath` — Valve's own accounting
+ * for what a death cost beyond the death itself (SPEC-0067 §A).
+ *
+ * **The wire's steps are banked, never the per-death deltas.** The delta is the
+ * product, but pairing a step to a death is a judgement with a ±5 s tolerance
+ * (§A.1), and a judgement baked into a bank cannot be re-derived: `.dem` files
+ * die in under 57 days and cannot be re-requested (ADR-0013), so a window we
+ * later wanted to change would be unfixable on every row already banked. The
+ * join is `pairGoldLostSteps`, at the read edge, and stays revisable forever.
+ *
+ * **`networth` is not this and may never proxy it** — it is the whole player,
+ * gold *plus* the value of everything in the inventory, so a player who just
+ * spent 4,000 on a BKB has the same net worth a second later and an empty
+ * pocket. This counter is the only source, which is why the extraction exists.
+ *
+ * Two shapes of absence, and they are different answers:
+ *
+ * - **no step at a death** — the player lost nothing, i.e. died with an empty
+ *   pocket. That is the other tail of the very quantity being measured, never a
+ *   join failure, and the bar in §A.1 deliberately runs in one direction only.
+ * - **no row at all for a slot** — the wire never named it.
+ */
+export interface DerivedGoldLostStep {
+  /**
+   * 0–9 under the seating the parser banks: `CDOTA_DataRadiant` index 0–4,
+   * `CDOTA_DataDire` 5–9.
+   *
+   * `m_vecDataTeam` is a per-TEAM array of five, so a team→slot join is
+   * unavoidable and only its direction was ever in question. **It is a
+   * hypothesis the pairing rate falsifies**, not an assumption inherited from
+   * `censusExclusionProbe.ts`: a wrong seating cannot make a player's gold
+   * steps land on that same player's deaths.
+   */
+  slot: number;
+  /**
+   * The hero seated at `slot`. **`0` means the slot never resolved to a hero** —
+   * banked rather than dropped, and excluded by the probe as outside the paired
+   * population rather than counted as an orphan (the SPEC-0049 trap: 82,306
+   * reported against a real 11).
+   */
+  heroId: number;
+  /** Match clock, 0:00 = the horn. Negative before it, like every stream. */
+  timeSeconds: number;
+  clockSeconds: number;
+  /** The counter before the step. `0` is a real reading, never a missing one. */
+  from: number;
+  /** The counter after it. `to - from` is what the death cost. */
+  to: number;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -474,6 +525,15 @@ export interface DerivedReplay {
    * which costs 0 vendor calls.
    */
   playerRanks?: DerivedPlayerRank[];
+  /**
+   * Gold-lost steps (SPEC-0067), on the same forward-only terms as the five
+   * streams above. **Reachable only from a `.dem`** — it is entity state, so no
+   * banked combat-log stream can recover it — which makes the population
+   * exactly the replays still on disk plus every future acquisition, and makes
+   * `pnpm replay:reparse-local` (0 vendor calls, replays kept) the only door to
+   * the ones we already hold.
+   */
+  goldLostSteps?: DerivedGoldLostStep[];
 }
 
 /**
@@ -528,6 +588,13 @@ export interface ParsedReplay {
    * stands either way. A test pins that nothing does.
    */
   playerRanks?: readonly DerivedPlayerRank[];
+  /**
+   * Gold-lost steps (SPEC-0067), on the same absence terms. Surfaced here so the
+   * measurement probe reads a parse the way a detector would — but **no
+   * detector, report or benchmark may read it** until §B has measured the
+   * alignment and the bracket comparison. A test pins that nothing does.
+   */
+  goldLostSteps?: readonly DerivedGoldLostStep[];
 }
 
 /**

@@ -133,6 +133,7 @@ describe("createGoReplayParser", () => {
     damage = "",
     modifiers = "",
     ranks = "",
+    goldLost = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -165,6 +166,15 @@ describe("createGoReplayParser", () => {
     // once `--ranks-out` is passed, and an absent one read as `[]` would say
     // the replay named no player's rank at all.
     await writeFile(join(outDir, "positions.jsonl.ranks"), ranks, "utf8");
+    // SPEC-0067, and here an absent file read as `[]` would be the most
+    // expensive fabrication of the six: «nobody ever died with gold in their
+    // pocket» is a plausible-looking reading of an empty stream, and it is the
+    // exact claim the probe exists to measure.
+    await writeFile(
+      join(outDir, "positions.jsonl.gold-lost"),
+      goldLost,
+      "utf8",
+    );
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -221,6 +231,7 @@ describe("createGoReplayParser", () => {
       damage: [],
       modifiers: [],
       playerRanks: [],
+      goldLostSteps: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -255,6 +266,11 @@ describe("createGoReplayParser", () => {
       // to arrive as 0 rather than be swallowed anywhere between the parser's
       // JSONL and the banked payload (SPEC-0050 §A).
       '{"slot":0,"rankTier":24}\n{"slot":6,"rankTier":0}\n',
+      // And one gold-lost step, carrying the reading that matters: `from: 0`
+      // has to arrive as 0 rather than be swallowed between the parser's JSONL
+      // and the banked payload (SPEC-0067 §A).
+      '{"slot":7,"heroId":42,"timeSeconds":601.5,"clockSeconds":601,' +
+        '"from":0,"to":213}\n',
     );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
@@ -345,6 +361,17 @@ describe("createGoReplayParser", () => {
       playerRanks: [
         { slot: 0, rankTier: 24 },
         { slot: 6, rankTier: 0 },
+      ],
+      // Entity state again (SPEC-0067 §A), and the `from: 0` survives with it.
+      goldLostSteps: [
+        {
+          slot: 7,
+          heroId: 42,
+          timeSeconds: 601.5,
+          clockSeconds: 601,
+          from: 0,
+          to: 213,
+        },
       ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });

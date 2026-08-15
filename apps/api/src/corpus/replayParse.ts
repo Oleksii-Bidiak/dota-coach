@@ -5,6 +5,7 @@ import type { Readable } from "node:stream";
 import type {
   DerivedCreepDeath,
   DerivedDamageEvent,
+  DerivedGoldLostStep,
   DerivedItemPurchase,
   DerivedItemUse,
   DerivedModifierEvent,
@@ -59,6 +60,14 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-15.gold-lost-to-death` — the gold-lost step stream (SPEC-0067 §A).
+ *   One new stream and nothing else moves. It is the SECOND read off entity
+ *   state and the first that is a time series rather than a final total, so it
+ *   is also the first stream whose size scales with deaths rather than with
+ *   slots — ~80 rows on the match it was measured on. Reachable only from a
+ *   `.dem`, so the population is the replays still on disk plus every future
+ *   acquisition; `hasDerived` stays unextended and `pnpm replay:reparse-local`
+ *   is the door to the ones we already hold.
  * - `2026-08-12.player-rank` — the per-slot rank stream (SPEC-0050 §A). One new
  *   stream and nothing else moves; it is the first one read off ENTITY state
  *   rather than the combat log, and the smallest the parser writes — at most
@@ -95,7 +104,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-12.player-rank";
+export const PARSER_VERSION = "2026-08-15.gold-lost-to-death";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -162,6 +171,7 @@ export function createGoReplayParser(
       const damagePath = `${positionsPath}.damage`;
       const modifiersPath = `${positionsPath}.modifiers`;
       const ranksPath = `${positionsPath}.ranks`;
+      const goldLostPath = `${positionsPath}.gold-lost`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
@@ -186,6 +196,8 @@ export function createGoReplayParser(
                 modifiersPath,
                 "--ranks-out",
                 ranksPath,
+                "--gold-lost-out",
+                goldLostPath,
               ],
               spawnParser,
             ),
@@ -231,6 +243,11 @@ export function createGoReplayParser(
         // read off entity state, so a withheld creep stream has even less to
         // say about it than about the two above.
         const playerRanks = await readJsonl<DerivedPlayerRank>(ranksPath);
+        // And once more for SPEC-0067 §A: entity state again, so the creep
+        // verdict has nothing to say about it either. Unlike the ranks this one
+        // is a time series, so its size tracks deaths rather than slots.
+        const goldLostSteps =
+          await readJsonl<DerivedGoldLostStep>(goldLostPath);
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
@@ -241,6 +258,7 @@ export function createGoReplayParser(
               damage,
               modifiers,
               playerRanks,
+              goldLostSteps,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
@@ -252,6 +270,7 @@ export function createGoReplayParser(
               damage,
               modifiers,
               playerRanks,
+              goldLostSteps,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -265,6 +284,7 @@ export function createGoReplayParser(
         await rm(damagePath, { force: true });
         await rm(modifiersPath, { force: true });
         await rm(ranksPath, { force: true });
+        await rm(goldLostPath, { force: true });
       }
     },
   };

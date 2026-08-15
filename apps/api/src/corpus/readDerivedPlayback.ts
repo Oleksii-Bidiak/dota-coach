@@ -8,6 +8,7 @@ import {
   type DerivedItemUse,
   type DerivedModifierEvent,
   type DerivedOwnedUnit,
+  type DerivedGoldLostStep,
   type DerivedPlayerRank,
   type Match,
   type MatchPlayback,
@@ -267,6 +268,28 @@ const playerRanksSchema = z.object({
     .optional(),
 });
 
+const goldLostStepsSchema = z.object({
+  goldLostSteps: z
+    .array(
+      z.object({
+        // All six listed and none bounded, for the reason above squared: `from`
+        // of 0 is the FIRST gold a player ever loses, `heroId` of 0 means the
+        // slot never resolved, `slot` 0 is Radiant's first seat, and
+        // `clockSeconds` is negative before the horn. Every plausible guard
+        // here — `.positive()`, `.nonnegative()`, `.int()` on the float clock —
+        // would delete exactly the rows SPEC-0067 exists to characterise, on a
+        // corpus that cannot be re-parsed once the replay expires.
+        slot: z.number(),
+        heroId: z.number(),
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        from: z.number(),
+        to: z.number(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -317,6 +340,7 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     damageSchema,
     modifiersSchema,
     playerRanksSchema,
+    goldLostStepsSchema,
   ]) {
     const stream = schema.safeParse(raw);
     if (!stream.success) {
@@ -525,6 +549,30 @@ export function readDerivedPlayerRanks(
 }
 
 /**
+ * Gold-lost steps as the parser banked them (SPEC-0067 §A).
+ *
+ * Same absence contract as every stream beside it, with the addition this
+ * stream turns on: a PRESENT row may say `from: 0` (the first gold a player
+ * ever loses) or `heroId: 0` (the slot never resolved to a hero), and neither
+ * is a missing value. The absence that matters most is not here at all — a
+ * death with NO step means the player lost nothing, which is a reading about
+ * the game and never a join failure.
+ *
+ * No consumer reads this yet, by design: §B measures the alignment before
+ * anything is licensed to say a word about it.
+ */
+export function readDerivedGoldLostSteps(
+  raw: unknown,
+  matchId: number,
+): DerivedGoldLostStep[] | undefined {
+  const parsed = goldLostStepsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.goldLostSteps;
+}
+
+/**
  * The ONE absence rule for turning a stored row into the analyzer's
  * `ParsedReplay` — shared by the live path (`reportService.loadParsedReplay`)
  * and the measurement harness (`reportCandidates`), because the two diverged
@@ -536,9 +584,9 @@ export function readDerivedPlayerRanks(
  * The rule: any one stream present ⇒ a `ParsedReplay`. `creepDeaths` degrades
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
  * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`,
- * `modifiers` and `playerRanks` stay ABSENT when never written — "this parse
- * never looked" must not read as "nothing happened". All seven absent ⇒
- * `undefined`. Throws `DerivedReplayShapeError` on a malformed row: the
+ * `modifiers`, `playerRanks` and `goldLostSteps` stay ABSENT when never
+ * written — "this parse never looked" must not read as "nothing happened". All
+ * eight absent ⇒ `undefined`. Throws `DerivedReplayShapeError` on a malformed row: the
  * degradation policy belongs to the caller.
  */
 export function readParsedReplay(
@@ -552,6 +600,7 @@ export function readParsedReplay(
   const damage = readDerivedDamage(raw, match.matchId);
   const modifiers = readDerivedModifiers(raw, match.matchId);
   const playerRanks = readDerivedPlayerRanks(raw, match.matchId);
+  const goldLostSteps = readDerivedGoldLostSteps(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
@@ -559,7 +608,8 @@ export function readParsedReplay(
     itemUses === undefined &&
     damage === undefined &&
     modifiers === undefined &&
-    playerRanks === undefined
+    playerRanks === undefined &&
+    goldLostSteps === undefined
   ) {
     return undefined;
   }
@@ -572,5 +622,6 @@ export function readParsedReplay(
     ...(damage === undefined ? {} : { damage }),
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(playerRanks === undefined ? {} : { playerRanks }),
+    ...(goldLostSteps === undefined ? {} : { goldLostSteps }),
   };
 }

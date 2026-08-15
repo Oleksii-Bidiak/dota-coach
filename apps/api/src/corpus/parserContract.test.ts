@@ -164,6 +164,12 @@ const sampleValues: Record<string, unknown> = {
   // is therefore acceptance criterion 1 of the spec.
   slot: 10,
   rankTier: 0,
+  // SPEC-0067, and `from` is chosen on exactly the same principle: 0 is the
+  // FIRST gold a player ever loses, so it is the reading an `omitempty`, a zod
+  // `.positive()` or a falsy check would each delete on its own. `to` is a real
+  // step off that zero, so the pair also proves the two fields do not collapse.
+  from: 0,
+  to: 213,
 };
 
 /** A death the parser could not place — the only input the repair reads. */
@@ -393,6 +399,45 @@ describe("the parser contract", () => {
     }
   });
 
+  it("carries every gold-lost field through the read path, `from: 0` included", async () => {
+    // SPEC-0067 acceptance criterion 1. `from: 0` is the fixture for the same
+    // reason `rankTier: 0` is above — it is the reading the wire genuinely
+    // produces on a player's first lost gold, and the one an `omitempty` or a
+    // `.positive()` would silently delete into «never on the wire».
+    const { readDerivedGoldLostSteps } = await import("./readDerivedPlayback");
+    const stream = contract.streams.goldLostStep!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const steps = readDerivedGoldLostSteps(
+      { positions: [], goldLostSteps: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(steps).toHaveLength(1);
+    for (const field of fields) {
+      expect(steps?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+    expect(steps?.[0]?.from).toBe(0);
+  });
+
+  it("keeps an absent gold-lost stream absent, and an empty one empty", async () => {
+    // The same three states the rank stream needs, and here they carry a
+    // second meaning: `[]` means the parse looked and this match produced no
+    // step, which on a match where nobody ever died with gold in pocket is a
+    // true reading and not a gap.
+    const { readDerivedGoldLostSteps } = await import("./readDerivedPlayback");
+
+    expect(
+      readDerivedGoldLostSteps({ positions: [] }, match.matchId),
+    ).toBeUndefined();
+    expect(
+      readDerivedGoldLostSteps(
+        { positions: [], goldLostSteps: [] },
+        match.matchId,
+      ),
+    ).toEqual([]);
+  });
+
   it("keeps a rank tier of 0 as 0, and maps it to no bracket", async () => {
     // SPEC-0050 acceptance criterion 2. `0` means «no rank on record» and it
     // happens to REAL players, not only to the empty slot — so it has to survive
@@ -558,7 +603,7 @@ describe("the parser contract", () => {
       ...stream.required,
       ...stream.optional,
     ]);
-    expect(Object.keys(contract.streams).length).toBe(9);
+    expect(Object.keys(contract.streams).length).toBe(10);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

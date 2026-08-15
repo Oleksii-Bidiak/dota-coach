@@ -312,6 +312,32 @@ describe("readParsedReplay — the ONE absence rule for both consumers", () => {
     ).toThrow(DerivedReplayShapeError);
   });
 
+  it("keeps a gold-lost-only row, and never invents the streams beside it (SPEC-0067)", () => {
+    // The «any one stream present» rule extended once more. This row is what a
+    // parse produces when the creep attribution was withheld and the match had
+    // no other stream worth writing — and if it returned undefined the steps
+    // would be banked and then invisible, on a stream whose population is 16
+    // replays that cannot be re-acquired.
+    const step = {
+      slot: 7,
+      heroId: 42,
+      timeSeconds: 601.5,
+      clockSeconds: 601,
+      from: 0,
+      to: 213,
+    };
+
+    const goldOnly = readParsedReplay(
+      { positions: [], goldLostSteps: [step] },
+      match,
+    );
+    expect(goldOnly).toBeDefined();
+    expect(goldOnly!.goldLostSteps).toEqual([step]);
+    // The half that matters: a gold step says nothing about who died, and a
+    // pairing run against a fabricated `[]` would report every step unpaired.
+    expect("heroDeaths" in goldOnly!).toBe(false);
+  });
+
   it("keeps a damage-only row, and a modifiers-only one (SPEC-0045)", () => {
     // The «any one stream present» rule extended to the two new streams. A row
     // carrying only these is what the FIRST parse after SPEC-0045 produces on a
