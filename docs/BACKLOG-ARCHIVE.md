@@ -10,7 +10,442 @@
 > reasoning behind a decision, so a later session does not re-derive or
 > re-litigate it. `docs/BACKLOG.md` is what is next.
 
+## The Opus queue — specs drafted 2026-08-11 (third session, on Fable)
+
+The 2026-08-11 planning interrogation set the order; the strong-model session
+ran the sitting, the vendor census and all eight specs so Opus sessions
+implement mechanically (WORKFLOW §Model capacity: spec ambiguity = STOP +
+Founder queue, never improvisation). **All eight APPROVED by the founder
+2026-08-11, in-chat after the Ukrainian retelling («затверджую всі вісім,
+N=50») — every row is unblocked; a session picks the top row whose
+dependencies are met.** Pick from THIS table — the older backlog
+lines these specs grew from (Valve keys in the UI, the damage-agree defect,
+gates 1/2/5, the uncalibrated report, the Phase A item detector, the A1
+possession consequence) are SUPERSEDED by their specs and stay only as
+history.
+
+| #      | Session                                                                                         | Spec      | Depends on            |
+| ------ | ----------------------------------------------------------------------------------------------- | --------- | --------------------- |
+| ~~1~~  | ~~name_loc + datafeed facts → UI~~ **DONE** `a54f41b`                                           | SPEC-0047 | —                     |
+| ~~2~~  | ~~ownership join — damage view = client~~ **DONE**                                              | SPEC-0048 | —                     |
+| ~~3~~  | ~~disable-duration probe + BKB re-run~~ **DONE** `1b16e57`                                      | SPEC-0049 | SPEC-0047             |
+| ~~4~~  | ~~`m_iRankTier` extraction + agreement (gate 2)~~ **DONE** `8216a45`                            | SPEC-0050 | —                     |
+| ~~5~~  | ~~IMP leaves the per-match path (gate 5)~~ **DONE** `6a67d49`                                   | SPEC-0051 | —                     |
+| ~~6~~  | ~~coverage wave + gate-1 reach~~ **DONE** `b858417` + this commit                               | SPEC-0052 | —                     |
+| ~~7~~  | ~~item matchup coaching source~~ **§A MEASURED, §C STOPPED** `1123f98`                          | SPEC-0053 | SPEC-0047 + SPEC-0052 |
+| ~~8~~  | ~~uncalibrated player report~~ **DONE** `601f321`                                               | SPEC-0054 | —                     |
+| ~~9~~  | ~~census exclusion (branch ②)~~ **§B FAILED, §C SHIPPED** `9f85e1d`                             | SPEC-0055 | —                     |
+| ~~10~~ | ~~damage-type enum decode (referee probe)~~ **DECODE FAILED, RECORDED** `40514cd` + `1ec9271`   | SPEC-0056 | —                     |
+| ~~11~~ | ~~disable tail vs the big-fight confound~~ **(iii) НЕ РОЗДІЛИЛОСЬ, §C ЗАКРИВ НАПРЯМ** `12071ec` | SPEC-0057 | —                     |
+
+Rows 9–11 were approved at the 2026-08-12 sitting («затверджую» on the
+shortlist top-3) — all three stand on ALREADY-BANKED streams, deliberately:
+nothing in them waits on new banking, which is forward-only. The candidates
+that DO need new banking (gold-lost-to-death, `m_iStartingPosition`,
+buyback timings) were named and deferred until after wave 2, not forgotten.
+
+**The queue is CLOSED as of 2026-08-13** — eleven rows, of which four ended in
+a measured NO (0053 §C, 0055 §B, 0056, 0057) and none of those four was
+allowed to ship anything anyway. The next work comes from the Founder queue or
+from a new sitting, not from this table.
+
+**SPEC-0057's verdict, recorded here as its acceptance criterion requires
+(`12071ec`, `pnpm probe:disable-crowd`, 0 vendor calls, 192 matches / 16,304
+deaths):** §D fired **(iii) «не розділилось»** — 66.2% of tail deaths carry 3+
+enemies in the victim's own region against the 70% rule (i) needed, while
+(i)'s other half passed (13.0% solo, under 15%) and (ii) needed 30% and got
+13.0%. **§C closed the direction independently and is the load-bearing half:**
+the tail does NOT shrink as bracket rises — 9.1% Herald+Guardian, 11.0%
+Crusader+Archon, 12.8% Legend+Ancient, 11.5% Divine+Immortal — and §C's own
+sentence forbids a detector on such a tail «regardless of §B». So the 9.6%
+tail SPEC-0049 called «можна вчити» is **not teachable**: a long chain is
+something a team does to you, and it happens MORE often the higher the
+bracket. Three numbers worth carrying forward: an ordinary death's solo bucket
+is 21.8%, so tail deaths are markedly LESS solo than normal ones; on the
+rejected radius-16 model the same table reads 73.8%/6.7%, which would have
+satisfied rule (i) — the verdict is model-dependent at this margin and the
+model that votes was fixed before the numbers existed; and **369 enemy-slots
+had to be rejected as corpses** — a hero killed a fraction of a second before
+the victim still holds a sub-second-old position sample, so «fresh sample» is
+not the alive test on its own. That was a review finding, it moved the
+headline from 67.0% to 66.2%, and every one of those slots could only ever
+have inflated a crowd count.
+
+The standing invariants carry over unchanged: one owner per wave for BOTH
+`detectors.ts` files (of the eleven, only SPEC-0053 touches them) and one
+migration-bearing item per wave (none of the eleven carries a migration).
+
+## The next queue — agreed in-chat 2026-08-13 («погоджуюсь») — narrative, moved 2026-08-15
+
+Order set at the 2026-08-13 session's planning half, right after the third
+combined walkthrough. Numbering note from the founder, so no session
+collides: the two tracks share ONE spec number line, and the design track
+holds SPEC-0059…0063 already (0063 = light theme, approved in the parallel
+session WHILE this sitting ran — which is the collision the note exists
+against). The route sitting's specs start at **SPEC-0064**, and whoever
+writes a spec re-checks `docs/specs/` for the next free number at write
+time rather than trusting this sentence.
+
+1. **The route sitting, first, on a strong-model session:** «дані →
+   аналізи → коучинг» — join REPLAY-INVENTORY + VENDOR-INVENTORY +
+   EVENT-SOURCES with the insight ladder into a routes document plus a
+   queue of 3–6 mechanically-implementable specs (the Opus-queue pattern,
+   which worked). Leading candidates, both banked-data-only and both named
+   by the founder at the sitting: phase linkage («програв лінію, але
+   виграв вирішальні файти») and item arc ① (bought-but-unused-in-window).
+   This is the named attack on the report-thickness defect — the one open
+   product defect with no fix attached.
+2. **Weekly operations, this week regardless:** `replay:acquire` twice
+   (the salt queue is 2–5 min) + `playback:capture --entitled`. Replays
+   die in <57 days, the playback window is ~2 months, backfill is
+   impossible. Zero decisions; any session or the operator can run it.
+3. **Deadline-bearing probes, as rows of the new queue while the `.dem`
+   files live:** `damageCategory`'s 382 values (start at
+   `pnpm probe:damage-enum` §1 and the `--census-combatlog` dump) and the
+   Spectre line's 9 «we over-credit» rows — third referee from our own
+   cache FIRST (0 vendor calls, no deadline), the unsampled census pass on
+   8916184844/8916185416 only if that is inconclusive.
+4. **Room v0 spec — after the route sitting**, paired with the design
+   track: it gates the friends-checkpoint (first external contact), and
+   SPEC-0061's four open questions wait on the founder in the same area.
+5. **Fillers between waves:** the per-package `testTimeout` fix for the
+   flaky suite; the ADR-0019 gate-2 follow-up (three-way bracket
+   comparison, 0 calls).
+
+**The route sitting RAN the same day (2026-08-13, in-chat) and the founder
+approved its output («все підтверджую»):** four specs — **SPEC-0064** role
+resolution (`position_est` × `m_iStartingPosition` against our own
+detection; 203 `ROLE_UNRESOLVED` skips are the prize), **SPEC-0065** phase
+linkage (the tier-2-on-cache form: `laneReport` + `radiantNetworthLeads` +
+timestamped death/kill events over the 1,137 deep-payload account matches),
+**SPEC-0066** bought-but-unused-in-window (the save-item FAMILY, not one
+item; the `behavior`-bitmask decode is its own §A gate), **SPEC-0067**
+died-with-a-full-pocket (**the `m_iGoldLostToDeath` extraction rides INSIDE
+the spec** — the founder opened it without waiting for reach wave 2;
+`replay:reparse-local` gives the on-disk population at 0 vendor calls) —
+plus **`docs/ANALYSIS-ROUTES.md`** as the routes layer between the
+inventories and SKILL-CATALOG, and the **timing-heroes card batch is
+ORDERED** (the batch-2-verdicts precondition stands and clears first).
+Drafting delegated to Opus the same session (founder: «закінчуються
+токени»). **All four APPROVED in-chat the same day («затверджую», after the
+Ukrainian retelling): statuses flipped, all 8 open questions resolved as
+recommended and the decisions recorded inside each spec.** A session picks
+the top spec whose data is ready; SPEC-0067's extraction spends the wave's
+one extraction slot.
+
+**SPEC-0064 is CLOSED (2026-08-13) — killed by its own bars, see Done.** The
+203 `ROLE_UNRESOLVED` skips stay skipped: OpenDota's `position_est` is right
+where it speaks (97.1%) and reaches 9.9% of them, because both vendors are
+silent about the same unparsed matches.
+
+**SPEC-0065 is CLOSED (2026-08-15) — killed by its own bars too, see Done.**
+Phase linkage is not separable: lift 1.28× against 1.5×, and the placebo window
+reproduces it at 1.30×. Nothing shipped.
+
+**SPEC-0066 is CLOSED (2026-08-15) — its §A gate PASSED and its §B control
+killed it, see Done.** Valve's `behavior` bitmask **decodes from data**
+(`bit 2 ∨ bit 3`, 96.3% floored / 95.9% raw, FP 0), which closes
+VENDOR-INVENTORY row 18's open half and is the wave's durable asset. What the
+decode unlocked is dead: «owned it and did not press it» does not select the
+deaths — **−1.3 pp stratified against a pre-registered ≥ +10 pp**, sign
+surviving none of the three controls — because **non-activation is 98.7% in the
+windows that killed people and 99.0% in the ones they survived**, i.e. the
+measure has no variance to separate.
+
+**SPEC-0067 is CLOSED (2026-08-15) — and it is the one that did NOT fail, see
+Done.** `m_iGoldLostToDeath` is extracted, banked and **validated at 99.2%**
+(1,289 of 1,299 steps pair with a hero death of the same hero; residual 0.000 s
+p50; the swapped seating scores 9.4%, which is what makes it a proof). The
+comparison half is not dead, it is **not yet measurable**: kill rule (ii) fired
+for want of a second rank band on disk, so §C is unwritten and the direction
+waits on an acquisition wave rather than on an idea. **The route queue is now
+EMPTY** — all four specs of the 2026-08-13 sitting are closed.
+
+**Four probe-first waves in a row have now closed on their pre-registered bars
+for the price of a probe each, which is the queue working as designed** — and
+they closed four DIFFERENT ways, which is the part worth keeping: SPEC-0064 had
+a right answer with no reach, SPEC-0065 had a real difference a placebo
+reproduced, SPEC-0066 had a measure pinned against its own ceiling, and
+**SPEC-0067 has a sound source with nothing to compare it against** — the first
+of the four whose blocker is coverage we can buy rather than a fact about the
+game. Report thickness is still the open defect with no fix attached, for the
+fifth time; the difference is that this one names its price.
+
 ## Founder queue — batched synchronous work (rule of 2026-07-30)
+
+**THE THIRD COMBINED WALKTHROUGH RAN 2026-08-13 — six blocks
+(SPEC-0053…0058), 25 of 25 asked, «не спитано» порожнє** (protocols in
+`docs/QUIZZES.md`, sitting note at its top). Two blocks (0053/0054) had
+been waiting in QUIZZES.md with no Founder-queue line — a bookkeeping gap
+found at the sitting's start; QUIZZES.md is the source of record for
+pending quizzes, this queue only mirrors it. The sitting's product output
+went to six lines: the fifth M3 lobby question (trigger now REACHED), the
+phase-linkage teaching source under the thickness line, the three item
+arcs, the timing-heroes card direction, the damage-view taxonomy (input to
+SPEC-0061) and the systematization request («маршрут дані → аналізи →
+коучинг»), taken up by the same session's planning half.
+
+**THE COMBINED WALKTHROUGH RAN 2026-08-10 — all seven queued blocks accepted
+(SPEC-0033 / 0035 / 0036 / 0037 / 0037 §F / freeze-frame fidelity / 0043),
+protocols per question in `docs/QUIZZES.md`.** 19 of 35 questions were asked;
+the un-asked ones are named by number in each block rather than hidden behind
+the word «accepted». The two least-covered blocks are SPEC-0036 (2 of 6) and
+SPEC-0035 (1 of 4), and one specific pair is worth a short return next sitting:
+window-edge-first ordering, which SPEC-0036 №3 and SPEC-0037 №2 ask twice and
+neither was put.
+
+**The sitting's real output was not the acceptance — it was two defects the
+founder found in work shipped the day before, neither of which was on the
+question list.** ① **Boots of Travel**, confirmed from Valve's own datafeed
+(patch 7.41d): `item_travel_boots` and `item_travel_boots_2` teleport **without
+consuming a charge**, so a core who owns them legitimately stops buying TP
+scrolls — and `items.tp-discipline` fires precisely on «zero TP purchases in a
+≥30:00 game», in cells that are core-heavy. This is now a defect with a named
+mechanism, not an open question; the measurement decides its SIZE. ② **A free
+scroll on respawn** — suspected, and our verified source **cannot** settle it:
+the datafeed carries the item's KV, while a respawn rule is game logic that is
+not in that file. Routed to the demo lobby, where this repo settles «does the
+game do X» claims. Both were reached from one explanation (why the detector is
+silent on his own reports), which is the argument for the format amendment
+recorded in `docs/QUIZZES.md`.
+
+**Honest score, because the pattern matters more than the number:** open recall
+of implementation reasoning **0 of 13**; recognition with three options
+**3 of 3**; one half-self answer (weekly replay cadence, «з великим запасом
+перед 57 днями»). Unprompted critique of a product claim is his strongest mode
+by a wide margin and the format was not testing it. The SPEC-0027 sort-guarantee
+re-explain reached its **third** check and did not reproduce — closed as
+«lives in the file» knowledge per the protocol agreed 2026-08-03, and not
+re-asked again.
+
+**Three decisions taken, all as recommended:** ① the travel-boots share gets
+measured first (0 vendor calls, the purchase stream already carries
+`item_travel_boots`) and `items.tp-discipline` is **not touched** until then —
+it is an observation and it is silent on every report we look at, so there is
+no rush to act on an unmeasured suspicion; if the share is large the finding is
+**withdrawn rather than filtered**, because «zero scrolls» would then not mean
+a deficit at all. ② **SPEC-0035 H0 = (a)** — the agreement test keeps its
+bounty dimensions, the gate stays failed in the record, reopen when a consumer
+exists. ③ **`findSpaceCreationRuns` = (b)** — `alliedCsGold` becomes optional
+and the finding **omits** it, instead of summing `?? 0`. _[shipped 2026-08-10 —
+see the Done entry; the per-event half of the same `?? 0` was measured before
+it was decided and became a lower bound rather than a deletion.]_
+
+- [x] **[WALKTHROUGH] SPEC-0057 — CLOSED at the 2026-08-13 sitting**
+      (protocol in `docs/QUIZZES.md`): Q2 — механізм названо самостійно
+      («росте координація ворогів»), плюс мімікрія ідеї в matchup-контент
+      таймінгових героїв (записано в контент-рядок); Q1/Q3/Q4 — пояснено.
+      _Original entry:_ хвіст 9.6% зустрівся з конфаундом і НЕ пережив його.
+      Нічого не змінилось для гравця, тож питання про судження: Q1 варіантами
+      (правило (i) дало 66.2% проти планки 70% — що ми записуємо), Q2 про гру
+      (чому «довго був у дизейблі» росте з брекетом, а не падає), Q3 —
+      «знайди діру» у моїй же заяві «67% хвостових смертей це 3+ ворогів
+      поруч» (та сама таблиця на відкинутій моделі радіуса дає 73.8% і
+      перевертає вердикт), Q4 — рішення, яке він ухвалив ЦІЄЇ сесії
+      (контроль на 16, вимір на 192) і що воно коштувало б навпаки.
+
+- [x] **[WALKTHROUGH] SPEC-0056 — CLOSED at the 2026-08-13 sitting**
+      (protocol in `docs/QUIZZES.md`): Q3 — конфаунд «частка росте = йде
+      файт» знайдено самостійно; Q2 дав три точні зустрічні питання про
+      запис шкоди (пояснено: лог тримає лише те, що долетіло). _Original
+      entry:_ декод двох enum'ів урону ПРОВАЛИВСЯ, і це результат.
+      Нічого не змінилось для гравця — обидва поля лишились числами — тож усі
+      три питання про метод: Q1 варіантами (чому суддя 2 із 99.92% не дає
+      права називати, коли суддя 1 дав 98.00% на надмножині), Q2 про гру (чому
+      60% магічного опору BKB не може назвати «магічне» значення), Q3 —
+      «знайди діру» у моєму ж числі «частка `damageType` 2 всередині BKB
+      РОСТЕ на 44%», яке міряє частку подій у момент, коли починається бійка.
+
+- [x] **[WALKTHROUGH] SPEC-0058 — CLOSED at the 2026-08-13 sitting**
+      (protocol in `docs/QUIZZES.md`): Q1 — правильно за визначенням, і
+      незамовлене продовження дало нове M3-питання (відбита в Lotus Orb
+      ілюзія — чий `damage_source_name`?), яке довело лоббі-чергу до 5 —
+      тригер лаби ДОСЯГНУТО. Q2 — (б). Q3/Q4 — пояснено. _Original entry:_
+      урон тепер рахується за `damageSource`, і сторінка змінилась. Це ПЕРШИЙ блок, де зміна видима гравцеві в цифрах: Q1 про гру
+      (чому ілюзія Акса від Дарк Сіра — це урон Дарк Сіра), Q3 — «знайди діру»
+      у моїй же заяві «123 з 160, і жоден матч не став гіршим» (суддя семплить
+      раз на 500 апдейтів, і на 23 рядках правий НАШ підрахунок, а не він).
+      Q4 виносить на нього рішення, яке я прийняв за нього — дзеркало
+      `takenFromHeroes`, для якого зовнішнього судді не існує.
+
+- [x] **[WALKTHROUGH] SPEC-0055 — CLOSED at the 2026-08-13 sitting**
+      (protocol in `docs/QUIZZES.md`): усі чотири «не знаю» → пояснено —
+      єдиний такий блок сидіння, найметодніший із шести. _Original entry:_
+      гілка ② виміряна і мертва, знання лишилось.
+      Найцінніше питання — Q2 («знайди діру у власному звіті проби»: нічиї це
+      1.4% від однієї бази і 100% від іншої, обидва числа правдиві), бо це
+      той самий режим, який на трьох останніх сидіннях давав реальні дефекти.
+      Q4 перевіряє його ж рішення про суддю, ухвалене ДО прогону.
+
+- [x] **[DECIDED IN-CHAT 2026-08-12 — «закривай форму „композиція → покупка“,
+      активи лишай»] Композиційний тригер не відбирає нікого.**
+      **Рішення фаундера, з першої спроби і без вагань: форма ЗАКРИТА.** Не
+      «BKB не працює» і не «предмети мертві» — закрито саме ФОРМУ «ворожа
+      композиція ⇒ гравець мав купити X», на всіх трьох кандидатах і на всіх
+      виміряних планках. Арка «купив, але пізно» НЕ відкривається цим
+      рішенням: її ніхто не міряв контролем, і відкривати її можна лише тим
+      самим контролем, що закрив решту. **Активи лишаються там, де вони є** —
+      обидва живуть у `pnpm probe:item-matchup` і перераховуються з корпусу на
+      вимогу; жодної генерованої таблиці без споживача не створено, бо це був
+      би мертвий код за визначенням. Хто відкриє наступний предметний напрям —
+      починає з цієї проби, а не зі списку по пам'яті. Вимір нижче лишається
+      як запис.
+      `pnpm probe:item-matchup`, 0 vendor calls, 625 матчів із потоком покупок
+      (6 250 слотів), звіт у спеці. Спека передбачала рев'ю ДВОХ карток —
+      картки **не написані**, і це навмисно: єдиний маршрут картки у звіт це
+      детектор, якого §A.3 зупинила. Що виміряно: всі три кандидати
+      **проходять** поріг спеки (33.3 / 13.1 / 53.9 на 100 слотів) і **гинуть
+      на контролі** — там, де композиція Є, розрив НЕ ймовірніший:
+      BKB 62.9% проти 69.8%, детект 31.2% проти 37.5%, диспел 73.6% проти
+      74.9%. Три незалежні контролі (розгортка планки, тривалість гри, той
+      самий герой) не рятують жодного: усі ліфти від'ємні. Планка «≥3
+      дизейбли» виконується на **89.7%** драфтів — тобто це майже константа.
+      **Питання фаундеру, одне:** чи лишається предметний трек живим в іншій
+      формі (наприклад «купив, але пізно» — 4.8 на 100, єдина арка, що взагалі
+      про рішення гравця), чи трек закривається як закрився BKB-напрям у
+      SPEC-0045 §C. Рекомендація: закрити ФОРМУ «композиція → покупка» і не
+      писати картки під неї; два активи з прогону лишити (класифікатор
+      здібностей і таблиця таймінгу BKB) — вони нічого не коштують і будь-який
+      наступний предметний напрям починається з них, а не зі списку по пам'яті.
+- [x] **[ANSWERED IN-CHAT 2026-08-11 — «правимо §A на місці й робимо»; SHIPPED
+      the same session] The §A gate answered NO — which key ships?**
+      Measured 2026-08-11, `pnpm probe:ownership-join`, 0 vendor calls, report
+      appended to the spec. The key §A named does not exist: `label` is EMPTY on
+      all 23 census rows of the referee match, and `class` spells the unit
+      `ShadowShaman_SerpentWard` where Valve's log spells it `..._ward_1` — all
+      four candidate rules are silent on all 74 units, so the spec's own
+      instruction is STOP. Two facts decide what happens next, and both are
+      measurements rather than opinions: ① the ARITHMETIC is exact — the ward
+      family sums to 2,797 to heroes, the gate's number to the unit, and 24,649
+      over all targets, so only the name edge is missing; ② **that edge is
+      already banked**, in the creep-death stream's `attackerUnit` +
+      `attackerHeroId` pair (and the hero-death `summon` pair), audited by
+      Valve's own last-hit counter — 4,710 pairs corpus-wide with **zero**
+      disagreements — and on the referee match it credits Shadow Shaman exactly
+      2,797 with no naming rule involved. Using it keeps §B's whole scope (a
+      read-time join in `packages/core`, no parser change, no re-parse, no
+      migration) and changes only the join KEY. **The question: take it under
+      this spec as an amended §A, or stop and re-spec?** The fallback §A names
+      (bank a name-level table in the parser + `replay:reparse-local`) is now
+      the more expensive of the two.
+      **PRICED the same day, founder asked first («спочатку виміряти
+      покриття») — second probe report in the spec.** The edge covers 5.6% of
+      unattributed hero damage and the units it covers are the summon roster,
+      the Witch Doctor death ward included — the one SPEC-0041's class join
+      could not reach. Against STRATZ's own `heroDamage` over all 16 damage
+      matches, hero rows that land on the vendor's number go **119/160 (74.4%)
+      → 131/160 (81.9%)**, and none stops matching. The structural hole is
+      stated: a unit reaches this edge only by last-hitting something or
+      killing a hero, so a summon that only ever hit heroes is invisible (4 of
+      16 matches cover 0). The building question is **CLOSED — credit them**:
+      Shadow Shaman's own hand is off by −9,383 against `m_flTowerDamage` and
+      lands at +1,226 with his wards, so Valve does credit an owner for their
+      summon's building damage. **The decision left is only: amend §A in place,
+      or re-spec.**
+- [x] **[APPROVED 2026-08-11, in-chat] SPEC-0047…0054 — all eight, N=50 for
+      SPEC-0052** («затверджую всі вісім, N=50», after the Ukrainian
+      retelling). Statuses flipped in the specs themselves; the Opus queue
+      above is live. The same conversation produced the ADR-0019 correction
+      (`44b04e3`): playback's case is REACH, not the 57-vs-60-day window —
+      the founder caught the over-weighted argument.
+- [x] **Walkthrough queue: SPEC-0045 — CLOSED 2026-08-11: answered in
+      WRITING the same day** (B1–B5 protocols in `docs/QUIZZES.md`, block
+      `accepted`; B5 became the founder's data-honesty criterion in
+      `fair-play.md`). Questions kept below as the record. Lead with the claims,
+      since unprompted critique of a claim is his strongest mode: ① «`value` is
+      the damage that landed» — the Radiant tower line reproduces Valve's
+      counter EXACTLY (634 vs 634), so where would that equality break? ② the
+      first reading of the hero-damage gap was WRONG and the way it was wrong is
+      the question: summed per team it read 101.9% / 88.0% and «summons» was
+      recorded as the explanation; per hero, with self-damage excluded, 7 of 10
+      match EXACTLY and the larger term was Pudge's Rot damaging Pudge. What
+      else in this repo is a team-level number hiding a single outlier? _[This
+      question originally asked him to accept the superseded reading — caught in
+      review before the sitting, which is the only reason it is not what he
+      would have been shown.]_ ③ three stun quantities disagree (nominal, elapsed,
+      `m_fStuns`) and a detector must pick one — which one does a PLAYER mean
+      when they say «I was stunned»? ④ the row went 0.41 MB → 2.73 MB and my
+      estimate before his decision was 2.5–3×; the real figure is 6.7× — does
+      that change the «bank everything verbatim» call, knowing the alternative
+      is unrecoverable for these matches? ⑤ we bank `is_visible_radiant`, which
+      is fog: is there any use of it he would NOT want shipped?
+- [x] **Walkthrough queue: SPEC-0044 — CLOSED 2026-08-11: answered in
+      WRITING the same day** (A1–A4 protocols in `docs/QUIZZES.md`; A1
+      spawned the possession line below — now folded into SPEC-0053 §A — and
+      A3/A4 spawned the trees/pre-horn line). Questions kept as the record. Questions worth putting, in the format the
+      2026-08-10 sitting proved works (his strongest mode is unprompted
+      critique of a claim, so lead with the claims): ① the stream is banked
+      FORWARD ONLY and 480 parsed rows will never carry it — is that the right
+      trade against re-downloading replays that still exist? ② «uses ≥ 1 proves
+      possession» — where does that claim break? ③ a use event has no cost
+      field, so the finding cannot say what a consumable was worth; does that
+      matter for the detector he wants? ④ 6 uses landed BEFORE the horn on the
+      verification match — what are they, and does the answer change the clock
+      convention?
+- [x] **Walkthrough queue: SPEC-0047 — CLOSED at the 2026-08-12 sitting**
+      (protocol in `docs/QUIZZES.md`): ①③ explained, 🔴② = (а) non-recipe
+      rows, ④ (б) first try, 🔴⑤ the card stays on air — the rewrite was one
+      word (`units` → `targets`), every number identical. _Original entry:_
+      **5 questions, two of them 🔴 DECISIONS rather than checks.**
+      ① «знайди діру» in the shipped claim «Valve keys are gone from the
+      screen»; 🔴② **the >95% display-name bar was NOT met over all item rows
+      (507/544 = 93.2%)** — it is met over non-recipe rows (408/415 = 98.3%),
+      which is how the test asserts it; the founder picks whether the
+      criterion is restated or the population is. Never widen what counts as
+      a name. ③ `item_cost` vs `gold_costs` (a game question); ~~🔴④ BKB's
+      cooldown is **95**, not the 60/75/90 the death-state probe swept — does
+      the probe's conclusion get recomputed (that is SPEC-0049)?~~ **④ ANSWERED
+      IN CODE 2026-08-11** — SPEC-0049 (`1b16e57`) re-ran the control at 95 s:
+      it removes 72.0% of the 75, residue 21 = 1.4% of all deaths, direction
+      stays closed. The DENOMINATOR was a founder call taken in that session
+      (he asked for it explained rather than chosen for him), so the question
+      moves to the SPEC-0049 quiz instead of being dropped; ⑤ **needs his
+      eye, not an answer:** the re-snapshot moved 7.41d → 7.41e and Valve
+      reworded `witch_doctor_maledict`, on which `matchup:30:deaths-in-lane`
+      rests — 1 ambient suspicion, 0 withheld, card still on air, text needs
+      reading.
+- [x] **Walkthrough queue: SPEC-0049 — CLOSED at the 2026-08-12 sitting**
+      (protocol in `docs/QUIZZES.md`): ①②④-of-the-block explained (the
+      «big fight» confound stands as the debt it already was), the cooldown
+      question answered directionally by the founder. The ④ this line lists
+      (82,306) never entered the QUIZZES block — its answer lives in the
+      SPEC-0049 report; noted there so «не спитано» stays honest.
+      _Original entry:_ **4 questions, and the two that matter are «знайди
+      діру» types.**
+      The spec shipped a measurement and no code a user can see, so the quiz is
+      about whether the CONCLUSIONS hold: ① the claim «presence is dead, length
+      found a tail» — where does the tail break?; ② the BKB denominator he
+      chose in-session, put back to him as a check rather than a decision;
+      ③ what the 0.000 s residual actually proves about the pairing; ④ why the
+      82,306 «orphan removes» were noise. Merges with the SPEC-0047 block's
+      ④ above — same cooldown fact, two sides of it.
+- [x] **Walkthrough queue: SPEC-0050 — CLOSED at the 2026-08-12 sitting**
+      (protocol in `docs/QUIZZES.md`): all four «не знаю» → explained; the
+      sitting's unprompted find is the keeper — «agreement is a one-time
+      EXCHANGE RATE for our own archive (gate 6), not deference to the
+      vendor» — recorded as a dated note under ADR-0019 gate 2. Gate 2 stays
+      shut. _Original entry:_ **4 questions, two «знайди діру»**. Another spec whose product is
+      a measurement, so the quiz asks whether the conclusion holds: ① the 7
+      one-sided disagreements — what could systematically pull our label down;
+      ② why the median rule was fixed BEFORE the data (options); ③ what dropping
+      the 14.8% zero tiers does to a comparison against a lobby average;
+      ④ what «16 matches, one cohort» means for opening gate 2. **Merges with
+      the gate-2 decision above** — same table, and ① is literally the follow-up
+      measurement, so asking it first is free.
+- [x] **Walkthrough queue: SPEC-0051 — CLOSED at the 2026-08-12 sitting**
+      (protocol in `docs/QUIZZES.md`): ①④ answered correctly by the founder,
+      ② (б) first try — plus his own i18n-scalability point (refs make
+      languages additive: a new locale is a new catalog, zero report
+      migrations), queued as a post-beta PRODUCT.md story; ③ explained.
+      _Original entry:_ **4 questions, two «знайди діру»**. The spec was the simplest of
+      the eight («delete a field»), so three of the four questions are about
+      what it did NOT say: ① how the coaching-rate can be unchanged while
+      two-insight reports go 109 → 195 — i.e. what IMP was actually supplying;
+      ② why three i18n keys survived as tombstones (options — stored reports
+      hold refs, and `renderRef` throws on a deleted key); ③ why the tombstone
+      set had to be MEASURED rather than kept wholesale; ④ open: what would
+      have to be true to raise the insight floor back honestly. **Merges with
+      the thickness defect above** — ① is that number, put to him as a check.
 
 - [x] **Batch-2 matchup card review — SITTING 2026-08-03: 3 of 4 verdicts
       landed (`ca57d70`).** WD approved as corrected; Snapfire approved with amendments
