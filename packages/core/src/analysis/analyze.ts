@@ -15,7 +15,11 @@ import type {
   MeasuredFacts,
   MeasuredLaneCs,
   Report,
+  ReportEpisode,
 } from "../domain/report";
+import type { EpisodeFacts } from "../domain/episodeFacts";
+import { fireEpisodeRules, type EpisodeVerdict } from "./lessons/episodeRules";
+import { EPISODE_RULES } from "./lessons/episode-rules";
 import type { ParsedReplay } from "../domain/replayDerived";
 import { analyzeMessages } from "../i18n/analyze";
 import type { Locale } from "../i18n/locale";
@@ -100,6 +104,13 @@ export interface AnalyzeMatchInput {
    * other.
    */
   parsedReplay?: ParsedReplay;
+  /**
+   * The VIEWED player's death episodes (SPEC-0068/0070), computed by the api
+   * from the same sources as `playback`/`parsedReplay` and filtered to the
+   * player before it reaches here. Absent ⇒ no episodes block, no verdict
+   * insights, and the report is byte-identical to the pre-episode pipeline.
+   */
+  episodes?: readonly EpisodeFacts[];
 }
 
 /** Typed failure the API maps to its error envelope. */
@@ -127,6 +138,9 @@ const MAX_INSIGHTS = 7;
  */
 export const MIN_INSIGHTS = 4;
 const MAX_STRENGTHS = 2;
+/** The episode block's cap (SPEC-0070) — an output cap like
+ * `MAX_SOURCES_PER_HERO`, owing no fire rate. */
+const MAX_REPORT_EPISODES = 4;
 
 /**
  * The deterministic heart of the product (ADR-0004): pure data in, grounded
@@ -253,7 +267,7 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     ),
   };
 
-  const findings = dropRedundantRotationFinding(
+  let findings = dropRedundantRotationFinding(
     dropRedundantLaneCsFinding(
       dropRedundantFarmFinding(
         DETECTORS.map((detect) => detect(player, ctx)).filter(
@@ -265,15 +279,35 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     ctx.rotationDeaths,
   );
 
-  // Every report leads with something real that went well. Measured over the
-  // 1349-match dev corpus: 142 reports (10.5%) gain a strength here, none of
-  // them at the 7-insight cap — nothing is displaced. The rule was once
-  // written as "any strength EXCEPT the IMP headline", because a vendor score
-  // blind to role swaps did not settle the requirement; SPEC-0051 removed that
-  // headline outright, so the carve-out has nothing left to exclude.
-  if (!findings.some((f) => f.insight.severity === "strength")) {
-    findings.push(fallbackStrength(player, match, locale));
+  // The knowledge base fires on the player's episodes (SPEC-0070). One
+  // verdict insight per FIRED RULE, aggregated over the episodes it matched —
+  // the first consumer of the episode queue, and the first LessonSource that
+  // can move the mechanism-rate since 2026-08-11.
+  const verdicts = fireVerdicts(
+    input.episodes,
+    player.heroId,
+    player.isRadiant,
+    role,
+  );
+  if (verdicts.size > 0) {
+    // Coherence rule #1 (ADR-0020, the 2026-08-15 AM report): praise for
+    // fight participation may not stand beside a death-pattern verdict —
+    // «я молодець, бо файтився, але погано, бо файтився» is the exact
+    // contradiction this composition exists to kill.
+    findings = findings.filter(
+      (f) =>
+        !(
+          f.insight.id === "macro.kill-participation" &&
+          f.insight.severity === "strength"
+        ),
+    );
+    findings.push(...verdictFindings(verdicts, locale));
   }
+
+  // The fallback strength (`macro.victory`/`macro.persistence`) died with
+  // SPEC-0070 — «похвала має заробити місце» (ADR-0020 §7): a report may now
+  // honestly carry no strength at all. The two catalog keys survive as
+  // tombstones for persisted reports (the SPEC-0051 rule).
 
   // The 4–7 floor is judged on the FINAL selection (the strength cap trims
   // findings). When it still falls short the report says why (coverage note)
@@ -296,6 +330,11 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     findNetworthSwing({ match, viewer: { steamAccountId } }),
   );
 
+  const episodes =
+    input.episodes === undefined
+      ? undefined
+      : reportEpisodesOf(input.episodes, verdicts);
+
   return {
     matchId: match.matchId,
     role,
@@ -306,8 +345,156 @@ export function analyzeMatch(input: AnalyzeMatchInput): Report {
     narrativeSource: "template",
     insights,
     focus,
+    ...(episodes === undefined ? {} : { episodes }),
     ...(measured === undefined ? {} : { measuredFacts: measured }),
   };
+}
+
+/**
+ * Fires the SHIPPED rules over the player's episodes and groups the verdicts
+ * by rule — the aggregation the verdict insight is built from (SPEC-0070:
+ * one insight per rule, never per death).
+ */
+function fireVerdicts(
+  episodes: readonly EpisodeFacts[] | undefined,
+  heroId: number,
+  isRadiant: boolean,
+  role: Role,
+): Map<string, EpisodeVerdict[]> {
+  const byRule = new Map<string, EpisodeVerdict[]>();
+  for (const episode of episodes ?? []) {
+    for (const verdict of fireEpisodeRules(
+      episode,
+      { heroId, isRadiant, role },
+      EPISODE_RULES,
+    )) {
+      const list = byRule.get(verdict.rule.id) ?? [];
+      list.push(verdict);
+      byRule.set(verdict.rule.id, list);
+    }
+  }
+  return byRule;
+}
+
+/**
+ * One coaching insight per fired rule (SPEC-0070). Severity is a stated
+ * composition rule, not a calibrated threshold: ≥2 matched episodes = major,
+ * one = minor. The lesson's why/action come from the rule's own bilingual
+ * content through `{rule}` refs, so a locale switch re-renders and a shipped
+ * rule is append-only forever (the SPEC-0051 tombstone rule).
+ */
+function verdictFindings(
+  verdicts: Map<string, EpisodeVerdict[]>,
+  locale: Locale,
+): Finding[] {
+  const a = refRenderer("analyze", locale);
+  const findings: Finding[] = [];
+  for (const [ruleId, matched] of verdicts) {
+    const rule = matched[0]?.rule;
+    if (rule === undefined) continue;
+    const times = matched
+      .map((v) => v.episode.timeSeconds)
+      .sort((x, y) => x - y);
+    const clocks = matched
+      .map((v) => v.episode.clockSeconds)
+      .sort((x, y) => x - y)
+      .map((clock) => formatMatchClock(Math.abs(clock)))
+      .join(", ");
+    const title = a("episodePatternTitle", matched.length);
+    const evidence = a("episodePatternEvidence", matched.length, clocks);
+    findings.push({
+      insight: {
+        id: ruleId,
+        phase: "macro",
+        severity: matched.length >= 2 ? "major" : "minor",
+        kind: "coaching",
+        title: title.text,
+        evidence: evidence.text,
+        lesson: {
+          why: rule.why[locale],
+          action: rule.action[locale],
+          source: "episode-rule",
+        },
+        timestamps: times,
+        refs: {
+          title: title.ref,
+          evidence: evidence.ref,
+          lessonWhy: { rule: ruleId, field: "why" },
+          lessonAction: { rule: ruleId, field: "action" },
+        },
+      },
+    });
+  }
+  return findings;
+}
+
+/**
+ * The report's episode block (SPEC-0070): rule-fired episodes first (most
+ * expensive first within the group), then the rest by price, chronological
+ * tie-break, capped at 4 — an output cap, owing no fire rate. The digest
+ * mirrors the factors field for field; absence survives to the screen.
+ */
+function reportEpisodesOf(
+  episodes: readonly EpisodeFacts[],
+  verdicts: Map<string, EpisodeVerdict[]>,
+): ReportEpisode[] {
+  const firedOn = new Map<EpisodeFacts, string[]>();
+  for (const [ruleId, matched] of verdicts) {
+    for (const verdict of matched) {
+      const list = firedOn.get(verdict.episode) ?? [];
+      list.push(ruleId);
+      firedOn.set(verdict.episode, list);
+    }
+  }
+  const price = (episode: EpisodeFacts): number =>
+    (episode.price?.goldLost ?? 0) + (episode.price?.unfarmedGoldEstimate ?? 0);
+  const selected = [...episodes]
+    .sort((a, b) => {
+      const aFired = firedOn.has(a) ? 1 : 0;
+      const bFired = firedOn.has(b) ? 1 : 0;
+      if (aFired !== bFired) return bFired - aFired;
+      const byPrice = price(b) - price(a);
+      if (byPrice !== 0) return byPrice;
+      return a.timeSeconds - b.timeSeconds;
+    })
+    .slice(0, MAX_REPORT_EPISODES);
+  return selected.map((episode) => ({
+    clockSeconds: episode.clockSeconds,
+    preHorn: episode.preHorn,
+    ...(episode.killer === undefined
+      ? {}
+      : {
+          killer: {
+            kind: episode.killer.kind,
+            ...(episode.killer.heroId === undefined
+              ? {}
+              : { heroId: episode.killer.heroId }),
+          },
+        }),
+    ...(episode.presence === undefined
+      ? {}
+      : {
+          enemiesSameRegion: episode.presence.enemiesSameRegion,
+          alliesSameRegion: episode.presence.alliesSameRegion,
+        }),
+    ...(episode.control === undefined
+      ? {}
+      : { unionDisabledSeconds: episode.control.unionDisabledSeconds }),
+    ...(episode.surprise === undefined
+      ? {}
+      : { visibleToEnemy: episode.surprise.visibleToEnemy }),
+    ...(episode.price?.goldLost === undefined
+      ? {}
+      : { goldLost: episode.price.goldLost }),
+    ...(episode.price?.downtimeSeconds === undefined
+      ? {}
+      : { downtimeSeconds: episode.price.downtimeSeconds }),
+    ...(episode.price?.unfarmedGoldEstimate === undefined
+      ? {}
+      : { unfarmedGoldEstimate: episode.price.unfarmedGoldEstimate }),
+    firedRuleIds: firedOn.get(episode) ?? [],
+    partial: episode.partial,
+  }));
 }
 
 /**
@@ -560,9 +747,17 @@ function selectInsights(findings: Finding[]): CoachInsight[] {
       .filter((f) => f.insight.severity === severity)
       .map((f) => f.insight);
 
+  // Episode verdicts lead their severity group (SPEC-0070/ADR-0020: the
+  // verdict is the report's lead finding); the rest keep the magnitude order.
+  // Their metric-less gap() of 0 would otherwise bury them last.
+  const isVerdict = (i: CoachInsight): boolean => i.id.startsWith("episode:");
+  const verdictsFirst = (list: CoachInsight[]): CoachInsight[] => [
+    ...list.filter(isVerdict),
+    ...list.filter((i) => !isVerdict(i)),
+  ];
   const strengths = of("strength");
-  const majors = of("major").sort(byMagnitude);
-  const minors = of("minor");
+  const majors = verdictsFirst(of("major").sort(byMagnitude));
+  const minors = verdictsFirst(of("minor"));
   const strengthBudget = Math.max(
     MAX_STRENGTHS,
     MIN_INSIGHTS - majors.length - minors.length,
@@ -603,34 +798,6 @@ function pickFocus(
     }
   }
   return undefined;
-}
-
-/**
- * Every report leads with something real that went well. When no detector
- * found a strength, fall back to a factual one — never an invented number.
- */
-function fallbackStrength(
-  player: PlayerPerformance,
-  match: Match,
-  locale: Locale,
-): Finding {
-  const a = refRenderer("analyze", locale);
-  const clock = formatMatchClock(match.durationSeconds);
-  const title = player.won ? a("victoryTitle") : a("persistenceTitle");
-  const evidence = player.won
-    ? a("victoryEvidence", clock)
-    : a("persistenceEvidence", player.kills, player.assists, clock);
-  const insight: CoachInsight = {
-    id: player.won ? "macro.victory" : "macro.persistence",
-    phase: "macro",
-    severity: "strength",
-    kind: "observation",
-    title: title.text,
-    evidence: evidence.text,
-    timestamps: [],
-    refs: { title: title.ref, evidence: evidence.ref },
-  };
-  return { insight };
 }
 
 /** Honest note when the vendor data was too thin for a full report (spec 0001 edge case). */
@@ -696,12 +863,22 @@ export function buildNarrative(
   // would otherwise be picked as one (SPEC-0019). It stays in the insight list
   // the player reads; it just never becomes the narrative's subject.
   const own = insights.filter((i) => !CONTEXT_INSIGHT_IDS.includes(i.id));
+  // The verdict leads (SPEC-0070): when a knowledge-base rule fired, the
+  // narrative opens with the pattern and its lesson instead of a strength —
+  // the match thesis synthesized from episodes (ADR-0020 §2), v1 of it.
+  const verdict = own.find((i) => i.id.startsWith("episode:"));
   const strength = own.find((i) => i.severity === "strength");
   const problem =
-    own.find((i) => i.severity === "major") ??
-    own.find((i) => i.severity === "minor");
+    own.find((i) => i.severity === "major" && i !== verdict) ??
+    own.find((i) => i.severity === "minor" && i !== verdict);
 
   const sentences: string[] = [];
+  if (verdict !== undefined) {
+    sentences.push(`${verdict.title} — ${verdict.evidence}`);
+    if (verdict.lesson !== undefined) {
+      sentences.push(`${verdict.lesson.why} ${verdict.lesson.action}`);
+    }
+  }
   if (strength !== undefined) {
     sentences.push(`${strength.title} — ${strength.evidence}`);
   }
@@ -709,10 +886,17 @@ export function buildNarrative(
     sentences.push(
       m.biggestObservation(problem.title.toLowerCase(), problem.evidence),
     );
-    if (problem.kind === "coaching" && problem.lesson !== undefined) {
+    // The verdict's lesson already leads; a second why+action pair would
+    // crowd the 3–5 sentence budget, so the problem keeps its lesson only
+    // when no verdict spoke.
+    if (
+      verdict === undefined &&
+      problem.kind === "coaching" &&
+      problem.lesson !== undefined
+    ) {
       sentences.push(`${problem.lesson.why} ${problem.lesson.action}`);
     }
-  } else {
+  } else if (verdict === undefined) {
     sentences.push(m.noMajorGaps);
   }
   if (focus !== undefined) {

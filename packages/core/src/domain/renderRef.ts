@@ -39,6 +39,11 @@ export type RenderRef =
   | { msg: CatalogId; key: string; args?: RenderArg[] }
   | { concat: RenderRef[]; sep?: string }
   | { card: string; field: "why" | "action" }
+  // Committed bilingual EPISODE-RULE content by rule id (SPEC-0070) — the
+  // `{card}` mechanism applied to the knowledge base. Same tombstone
+  // consequence: a rule that ever shipped is append-only, because persisted
+  // reports hold these refs and `renderRef` throws on an unknown id.
+  | { rule: string; field: "why" | "action" }
   | { lit: string };
 
 /**

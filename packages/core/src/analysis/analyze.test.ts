@@ -23,13 +23,19 @@ function analyzeFixture() {
 }
 
 describe("analyzeMatch — report invariants (spec 0001)", () => {
-  it("produces 4–7 insights with at least one strength", () => {
+  it("produces 4–7 insights, strengths only when earned (SPEC-0070)", () => {
     const report = analyzeFixture();
     expect(report.insights.length).toBeGreaterThanOrEqual(4);
     expect(report.insights.length).toBeLessThanOrEqual(7);
+    // The fallback strength died with SPEC-0070 («похвала має заробити
+    // місце»): this fixture earns none, and none is fabricated.
     expect(
-      report.insights.filter((i) => i.severity === "strength").length,
-    ).toBeGreaterThanOrEqual(1);
+      report.insights.filter((i) => i.severity === "strength"),
+    ).toEqual([]);
+    expect(report.insights.map((i) => i.id)).not.toContain("macro.victory");
+    expect(report.insights.map((i) => i.id)).not.toContain(
+      "macro.persistence",
+    );
   });
 
   it("orders insights strengths → major → minor", () => {
@@ -81,11 +87,11 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
     expect(report.role).toBe("pos1");
   });
 
-  it("builds a 3–5 sentence narrative that leads with the strength", () => {
+  it("builds a narrative that leads with the biggest observation when nothing earned praise (SPEC-0070)", () => {
     const report = analyzeFixture();
-    const strength = report.insights.find((i) => i.severity === "strength");
-    expect(strength).toBeDefined();
-    expect(report.narrative.startsWith(strength!.title)).toBe(true);
+    // No earned strength and no episode verdict on this fixture, so the
+    // narrative opens with the biggest observation instead of praise.
+    expect(report.narrative.startsWith("The biggest observation:")).toBe(true);
     expect(report.focus).toBeDefined();
     expect(report.narrative).toContain(report.focus!.text);
   });
@@ -341,7 +347,7 @@ describe("analyzeMatch — insight floor (review regression)", () => {
 });
 
 describe("analyzeMatch — the IMP headline is gone (SPEC-0051)", () => {
-  it("produces no macro.imp insight, and the fallback strength still fires", () => {
+  it("produces no macro.imp insight, and no fabricated strength replaces it (SPEC-0070)", () => {
     // The rough-game fixture: before SPEC-0051 a contribution score of +24
     // would have opened this report with a headline, and the fallback existed
     // precisely because that headline could not be the one thing that went
@@ -356,8 +362,11 @@ describe("analyzeMatch — the IMP headline is gone (SPEC-0051)", () => {
       benchmark: makeBenchmark(),
     });
     expect(report.insights.map((i) => i.id)).not.toContain("macro.imp");
-    const strengths = report.insights.filter((i) => i.severity === "strength");
-    expect(strengths.map((i) => i.id)).toContain("macro.persistence");
+    // SPEC-0070 killed the fallback: the rough-game fixture now carries no
+    // strength at all, and that is the honest report.
+    expect(
+      report.insights.filter((i) => i.severity === "strength"),
+    ).toEqual([]);
   });
 });
 
@@ -464,12 +473,9 @@ describe("analyzeMatch — degraded data (spec 0001 edge cases)", () => {
     // Honest-focus ladder step 3: no measurable target anywhere ⇒ NO focus.
     // Silence beats a fake goal (SPEC-0003, founder decision 2026-07-12).
     expect(report.focus).toBeUndefined();
-    // A thin-data match stays honestly short (fallback strength + the note):
-    // the 4–7 floor is never met by padding with invented insights.
-    expect(report.insights.map((i) => i.id)).toEqual([
-      "macro.persistence",
-      "macro.data-coverage",
-    ]);
+    // A thin-data match stays honestly short (just the note since SPEC-0070
+    // killed the fallback strength): the 4–7 floor is never met by padding.
+    expect(report.insights.map((i) => i.id)).toEqual(["macro.data-coverage"]);
   });
 
   it("names missing ward data for a support and stays quiet about it for a core", () => {
@@ -868,5 +874,153 @@ describe("measuredFacts — what was measured, not what survived the cut", () =>
       }),
     });
     expect(report.measuredFacts?.laneCs).toEqual({ mine: 32 });
+  });
+});
+
+describe("analyzeMatch — episodes and verdicts (SPEC-0070)", () => {
+  const episode = (
+    timeSeconds: number,
+    over: Partial<import("../domain/episodeFacts").EpisodeFacts> = {},
+  ): import("../domain/episodeFacts").EpisodeFacts => ({
+    deathIndex: 0,
+    victimHeroId: 1, // the fixture player is Anti-Mage
+    slot: 0,
+    timeSeconds,
+    clockSeconds: timeSeconds,
+    preHorn: false,
+    partial: false,
+    presence: {
+      enemiesSameRegion: 3,
+      alliesSameRegion: 1,
+      enemyCorpsesRejected: 0,
+      enemiesSampled: 5,
+    },
+    control: { unionDisabledSeconds: 3, disableCount: 1, kinds: ["stun"] },
+    ...over,
+  });
+
+  const analyzeWithEpisodes = (
+    episodes: import("../domain/episodeFacts").EpisodeFacts[],
+    locale: "en" | "uk" = "en",
+  ) =>
+    analyzeMatch({
+      match: makeMatch(makePlayer()),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+      locale,
+      episodes,
+    });
+
+  it("aggregates matching episodes into ONE major verdict insight per rule", () => {
+    const report = analyzeWithEpisodes([episode(700), episode(900)]);
+    const verdict = report.insights.find(
+      (i) => i.id === "episode:antimage:chain-controlled-fight",
+    );
+    expect(verdict).toBeDefined();
+    expect(verdict?.severity).toBe("major");
+    expect(verdict?.kind).toBe("coaching");
+    expect(verdict?.lesson?.source).toBe("episode-rule");
+    expect(verdict?.timestamps).toEqual([700, 900]);
+    expect(verdict?.refs?.lessonWhy).toEqual({
+      rule: "episode:antimage:chain-controlled-fight",
+      field: "why",
+    });
+    // The verdict LEADS its severity group and the narrative.
+    const firstMajor = report.insights.find((i) => i.severity === "major");
+    expect(firstMajor?.id).toBe("episode:antimage:chain-controlled-fight");
+    expect(report.narrative.startsWith(verdict!.title)).toBe(true);
+    expect(validateReportLessonGate(report).passed).toBe(true);
+  });
+
+  it("one matching episode makes a minor verdict, and the locale re-renders rule text", () => {
+    const report = analyzeWithEpisodes([episode(700)], "uk");
+    const verdict = report.insights.find(
+      (i) => i.id === "episode:antimage:chain-controlled-fight",
+    );
+    expect(verdict?.severity).toBe("minor");
+    expect(verdict?.lesson?.why).toContain("Виживання Анті-мейджа");
+    expect(validateReportLessonGate(report).passed).toBe(true);
+  });
+
+  it("coherence rule #1: a verdict drops the kill-participation strength", () => {
+    // Rebuild the AM contradiction: high kill participation (strength) next
+    // to a death-pattern verdict. Team kills 10, the player in 8 of them.
+    const withParticipation = (episodes: import("../domain/episodeFacts").EpisodeFacts[]) => {
+      const player = makePlayer();
+      player.kills = 7;
+      player.assists = 2;
+      const match = makeMatch(player);
+      for (const p of match.players) {
+        if (
+          p.isRadiant === player.isRadiant &&
+          p.steamAccountId !== TARGET_STEAM_ID
+        ) {
+          p.kills = 1;
+        }
+      }
+      // team kills 7 + 4×1 = 11 ≥ 10; share (7+2)/11 ≈ 0.82 ≥ 0.7 → strength.
+      return analyzeMatch({
+        match,
+        steamAccountId: TARGET_STEAM_ID,
+        bracket: "legend",
+        role: "pos1",
+        benchmark: makeBenchmark(),
+        episodes,
+      });
+    };
+    const without = withParticipation([]);
+    expect(
+      without.insights.find((i) => i.id === "macro.kill-participation")
+        ?.severity,
+    ).toBe("strength");
+    const withVerdict = withParticipation([episode(700), episode(900)]);
+    expect(
+      withVerdict.insights.find(
+        (i) =>
+          i.id === "macro.kill-participation" && i.severity === "strength",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("selects up to 4 episodes: rule-fired first, then by price, digest honest", () => {
+    const quiet = (t: number, gold: number) =>
+      episode(t, {
+        presence: {
+          enemiesSameRegion: 1,
+          alliesSameRegion: 0,
+          enemyCorpsesRejected: 0,
+          enemiesSampled: 5,
+        },
+        control: { unionDisabledSeconds: 0, disableCount: 0, kinds: [] },
+        price: { goldLost: gold },
+      });
+    const report = analyzeWithEpisodes([
+      quiet(100, 50),
+      quiet(200, 400),
+      quiet(300, 10),
+      quiet(400, 90),
+      episode(900, { price: { goldLost: 5 } }), // fired, cheapest — still first
+    ]);
+    expect(report.episodes).toHaveLength(4);
+    expect(report.episodes?.[0]?.firedRuleIds).toEqual([
+      "episode:antimage:chain-controlled-fight",
+    ]);
+    expect(report.episodes?.map((e) => e.clockSeconds)).toEqual([
+      900, 200, 400, 100,
+    ]);
+    // Digest mirrors factors; absence survives (quiet episodes carry no
+    // surprise factor, so no visibleToEnemy key).
+    expect(report.episodes?.[1]?.goldLost).toBe(400);
+    expect(report.episodes?.[1]?.visibleToEnemy).toBeUndefined();
+  });
+
+  it("no episodes input ⇒ no block, no verdicts — the pre-episode pipeline byte for byte", () => {
+    const report = analyzeFixture();
+    expect(report.episodes).toBeUndefined();
+    expect(
+      report.insights.some((i) => i.id.startsWith("episode:")),
+    ).toBe(false);
   });
 });

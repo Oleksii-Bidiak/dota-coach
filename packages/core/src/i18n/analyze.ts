@@ -36,6 +36,13 @@ export interface AnalyzeMessages {
   noGapsTitle: string;
   noGapsEvidence: string;
   /**
+   * The episode-verdict insight (SPEC-0070): N of the player's deaths matched
+   * one knowledge-base rule. The count and the clocks are this match's own
+   * numbers; the why/action come from the rule via `{rule}` refs.
+   */
+  episodePatternTitle: (count: number) => string;
+  episodePatternEvidence: (count: number, clocks: string) => string;
+  /**
    * The SPEC-0018 acknowledgment: quotes the player's story VERBATIM and
    * promises numbers, judging nothing. The groundedness gate strips the
    * byte-exact output of this builder before scanning — change the wording
@@ -70,6 +77,14 @@ const en: AnalyzeMessages = {
   noGapsTitle: "Full data for this match",
   noGapsEvidence:
     "Every tracked metric was available from the data source for this match.",
+  episodePatternTitle: (count) =>
+    count === 1
+      ? "A death with a recognizable pattern"
+      : `${count} deaths — one pattern`,
+  episodePatternEvidence: (count, clocks) =>
+    count === 1
+      ? `The moment: ${clocks} — see the episode below.`
+      : `The moments: ${clocks} — see the episodes below.`,
   storyAcknowledgment: (story) =>
     `Your read on this game: "${story}" — below is what the numbers show.`,
 };
@@ -95,6 +110,14 @@ const uk: AnalyzeMessages = {
     `Джерело даних не віддало для цього матчу: ${gaps}.`,
   noGapsTitle: "Повні дані по цьому матчу",
   noGapsEvidence: "Джерело даних віддало всі відстежувані метрики цього матчу.",
+  episodePatternTitle: (count) =>
+    count === 1
+      ? "Смерть із впізнаваним патерном"
+      : `${count} ${ukPlural(count, "смерть", "смерті", "смертей")} — один патерн`,
+  episodePatternEvidence: (count, clocks) =>
+    count === 1
+      ? `Момент: ${clocks} — розбір в епізоді нижче.`
+      : `Моменти: ${clocks} — розбір в епізодах нижче.`,
   storyAcknowledgment: (story) =>
     `Твоя версія гри: „${story}“ — нижче те, що показують цифри цього матчу.`,
 };

@@ -137,7 +137,36 @@ export interface ChosenFocus extends MeasurableGoal {
 /** Who phrased the narrative. The findings are identical either way (ADR-0004). */
 export type NarrativeSource = "llm" | "template";
 
-/** The post-match coach report. 4–7 insights, ≥1 strength, at most one focus. */
+/**
+ * One of the player's death episodes, display-shaped (SPEC-0070 / ADR-0020):
+ * the compact digest of the SPEC-0068 factors a reader can check against
+ * their own memory of the moment, plus which knowledge-base rules fired on
+ * it. Every field mirrors an episode factor and is absent exactly when the
+ * factor was — absence stays a claim all the way to the screen.
+ */
+export interface ReportEpisode {
+  /** Match clock; negative = before the horn. */
+  clockSeconds: number;
+  preHorn: boolean;
+  killer?: { kind: string; heroId?: number };
+  enemiesSameRegion?: number;
+  alliesSameRegion?: number;
+  unionDisabledSeconds?: number;
+  visibleToEnemy?: boolean;
+  goldLost?: number;
+  downtimeSeconds?: number;
+  unfarmedGoldEstimate?: number;
+  /** Shipped rules that fired on this episode — ids resolve via `{rule}` refs. */
+  firedRuleIds: string[];
+  partial: boolean;
+}
+
+/**
+ * The post-match coach report. 4–7 insights, strengths first WHEN any earned
+ * their place (the fallback strength died with SPEC-0070 — «похвала має
+ * заробити місце», ADR-0020 §7 — so a report may honestly carry none), at
+ * most one focus.
+ */
 export interface Report {
   matchId: number;
   role: Role;
@@ -191,6 +220,13 @@ export interface Report {
    * costs nothing.
    */
   storyEngagement?: StoryEngagement;
+  /**
+   * Up to 4 of the player's death episodes (SPEC-0070), selected
+   * rule-fired-first then by price. Present only when episodes were
+   * computable for this match (positions + a death anchor); an EMPTY array
+   * is the real answer «computable, and the player did not die».
+   */
+  episodes?: ReportEpisode[];
   /**
    * Facts the analyzer measured, independent of which insights survived the
    * display cap (SPEC-0032).

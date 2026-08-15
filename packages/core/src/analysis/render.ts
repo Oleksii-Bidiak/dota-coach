@@ -10,6 +10,7 @@ import {
   matchupCardId,
   type MatchupCard,
 } from "./lessons/matchupCards";
+import { EPISODE_RULES } from "./lessons/episode-rules";
 
 /**
  * Render refs (SPEC-0031 / ADR-0011): every user-visible template string a
@@ -86,6 +87,13 @@ export function renderRef(locale: Locale, ref: RenderRef): string {
       throw new Error(`renderRef: unknown matchup card "${ref.card}"`);
     }
     return card[ref.field][locale];
+  }
+  if ("rule" in ref) {
+    const rule = EPISODE_RULES.find((candidate) => candidate.id === ref.rule);
+    if (rule === undefined) {
+      throw new Error(`renderRef: unknown episode rule "${ref.rule}"`);
+    }
+    return rule[ref.field][locale];
   }
   const catalog = CATALOGS[ref.msg][locale] as unknown as Record<
     string,
