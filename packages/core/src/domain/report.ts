@@ -30,7 +30,8 @@ export type LessonSource =
   | "death-attribution" // SPEC-0005 §1
   | "matchup-knowledge" // SPEC-0005 §2
   | "bracket-comparison" // SPEC-0005 §3
-  | "explicit-rule"; // a falsifiable rule stated in the detector itself
+  | "explicit-rule" // a falsifiable rule stated in the detector itself
+  | "episode-rule"; // a validated knowledge-base rule firing on episode facts (SPEC-0069, ADR-0020)
 
 /**
  * Runtime mirror of `LessonSource` for validating deserialized payloads
@@ -42,6 +43,7 @@ export const LESSON_SOURCES: readonly LessonSource[] = [
   "matchup-knowledge",
   "bracket-comparison",
   "explicit-rule",
+  "episode-rule",
 ];
 
 /** The substance behind a prescription: why it happened + what exactly to change. */

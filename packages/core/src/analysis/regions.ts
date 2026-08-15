@@ -79,6 +79,19 @@ export function regionAt(x: number, y: number): MapRegion {
   return u + v < width ? "radiant_jungle" : "dire_jungle";
 }
 
+/**
+ * Which team's half of the map a raw-grid position sits in. The boundary is
+ * the river diagonal (`u + v = width`) — the SAME cut `regionAt` splits the
+ * jungles on, tie included (a point exactly on the river reads "dire", as
+ * `regionAt`'s `<` does), so «enemy half» can never disagree with the region
+ * vocabulary about where the river is.
+ */
+export function mapHalfOf(x: number, y: number): "radiant" | "dire" {
+  const u = clampToBand(x) - MAP_COORD_MIN;
+  const v = clampToBand(y) - MAP_COORD_MIN;
+  return u + v < MAP_WIDTH_GRID_UNITS ? "radiant" : "dire";
+}
+
 /** A point in normalized map space: 0..1 with y growing north — the same
  * orientation `FramePosition` already arrives in (SPEC-0021). */
 export interface NormalizedPoint {

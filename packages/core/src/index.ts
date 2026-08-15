@@ -30,6 +30,8 @@ export * from "./analysis/lessons/deathAttribution";
 export * from "./analysis/lessons/bracketComparison";
 export * from "./analysis/lessons/matchupCards";
 export * from "./analysis/lessons/deathPatterns";
+export * from "./analysis/lessons/episodeRules";
+export * from "./analysis/lessons/episode-rules";
 export * from "./analysis/period";
 export * from "./analysis/periodNull";
 export * from "./analysis/freezeFrames";
