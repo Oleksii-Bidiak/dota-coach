@@ -95,7 +95,20 @@ function printList(): void {
     );
     console.log(`  conditions: ${JSON.stringify(rule.conditions)}`);
     if (rule.validation === undefined) {
-      console.log("  validation: — (draft until the probe writes numbers)");
+      // The two paths up the ladder print differently (review finding,
+      // 2026-08-15): a mechanics-basis rule never gets a validation block —
+      // printing «draft» beside [shipped] would contradict the tool's own
+      // purpose.
+      if (rule.verifiedBy !== "etalon-corpus") {
+        console.log(
+          `  basis: mechanics (${rule.verifiedBy}) — etalon comparison is a diagnostic in sourceNote` +
+            (rule.founderReviewed === undefined
+              ? ""
+              : ` · founder-reviewed ${rule.founderReviewed}`),
+        );
+      } else {
+        console.log("  validation: — (draft until the probe writes numbers)");
+      }
     } else {
       const v = rule.validation;
       console.log(
@@ -226,10 +239,16 @@ async function runValidate(reference: string): Promise<void> {
       target.scoped >= MIN_SCOPE_EPISODES;
     const barMet =
       cellsOk && etalonShare <= RELATIVE_REDUCTION_BAR * targetShare;
-    const scrambledSeparates =
-      complementEtalonShare <= RELATIVE_REDUCTION_BAR * complementTargetShare &&
+    // A thin complement is INCONCLUSIVE, never «control passed» (review
+    // finding, 2026-08-15): a phase-scoped rule whose spike table covers one
+    // hero has an EMPTY complement by construction, and reading that silence
+    // as a passed control would print BAR MET with the control never run.
+    const complementCellsOk =
       target.complementScoped >= MIN_SCOPE_EPISODES &&
       etalon.complementScoped >= MIN_SCOPE_EPISODES;
+    const scrambledSeparates =
+      complementCellsOk &&
+      complementEtalonShare <= RELATIVE_REDUCTION_BAR * complementTargetShare;
 
     console.log(`${rule.id} [${rule.status}]`);
     console.log(
@@ -245,6 +264,10 @@ async function runValidate(reference: string): Promise<void> {
     } else if (scrambledSeparates) {
       console.log(
         `  verdict: CONTROL FAILED — the complement separates the same way, so this measures the game, not the hero`,
+      );
+    } else if (!complementCellsOk) {
+      console.log(
+        `  verdict: CONTROL INCONCLUSIVE (complement cells under ${MIN_SCOPE_EPISODES}/side) — the rule stays draft: a bar without its control is not a validation`,
       );
     } else if (barMet) {
       console.log(

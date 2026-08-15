@@ -647,6 +647,62 @@ describe("phase — the knowledge base's spike (SPEC-0069)", () => {
     });
   });
 
+  it("the spike is the EARLIEST purchase, pre-horn included", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        itemPurchases: [
+          {
+            timeSeconds: 50,
+            clockSeconds: 50,
+            item: "item_bfury",
+            buyerHeroId: RADIANT_HERO,
+          },
+          {
+            timeSeconds: -30,
+            clockSeconds: -30,
+            item: "item_bfury",
+            buyerHeroId: RADIANT_HERO,
+          },
+        ],
+        itemUses: uses,
+        spikes: AM_SPIKE,
+      }),
+    )?.episodes[0];
+    expect(episode?.phase?.spikeAtSeconds).toBe(-30);
+  });
+
+  it("the FIRST purchase of ANY listed item wins, list order irrelevant", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        itemPurchases: [
+          {
+            timeSeconds: 200,
+            clockSeconds: 200,
+            item: "item_bfury",
+            buyerHeroId: RADIANT_HERO,
+          },
+          {
+            timeSeconds: 80,
+            clockSeconds: 80,
+            item: "item_manta",
+            buyerHeroId: RADIANT_HERO,
+          },
+        ],
+        itemUses: uses,
+        spikes: [
+          {
+            heroId: RADIANT_HERO,
+            items: ["item_bfury", "item_manta"] as const,
+            sourceNote: "test",
+            patch: "7.41",
+          },
+        ],
+      }),
+    )?.episodes[0];
+    expect(episode?.phase?.spikeItem).toBe("item_manta");
+    expect(episode?.phase?.spikeAtSeconds).toBe(80);
+  });
+
   it("a hero who never bought the spike is honestly before-spike, with no invented timestamp", () => {
     const episode = computeMatchEpisodes(
       baseInput({ itemPurchases: [], itemUses: uses, spikes: AM_SPIKE }),
