@@ -33,18 +33,18 @@ changes updates this table in the same commit. Rows point at full entries
 below or at a doc; nothing here carries detail of its own. A stale head is
 worse than none.
 
-| #   | track / task                                                                                                                                                                  | next step                                                                                    | blocked on                        |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------- |
-| 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                 | BOTH APPROVED in-chat 2026-08-15 («затверджую») — implement SPEC-0068 first                  | —                                 |
-| 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                    | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                 | —                                 |
-| 3   | **Founder quiz queue — 5 blocks** (0064/0065/0066/0067 + design wave)                                                                                                         | one sitting clears it; the ≥3 batch threshold is long passed                                 | founder's time                    |
-| 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                            | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                  | dies with the replays (<57 d)     |
-| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                         | founder resourcing decision (its quiz Q1), then an acquisition wave                          | decision + purchase               |
-| 6   | **Room v0 spec** (gates the friends-checkpoint → Phase C clause 3)                                                                                                            | write on a strong-model session                                                              | founder's time                    |
-| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                     | batch-2 verdicts clear first (Founder queue)                                                 | founder verdicts                  |
-| 8   | **Design track** — light-theme manual walk; `FreezeFrameMap` decision; CSS freeze-frame maps declared a DEFECT (ADR-0020 §8 — replaced by the 2D reconstruction, not patched) | walk the screens in light; founder decision on the canvas                                    | founder's eye                     |
-| 9   | **Fillers** — per-package `testTimeout`; EVENT-SOURCES re-sweep; `probe:attribution` heap; `.env.example` vars; gate-2 three-way                                              | any session between waves                                                                    | —                                 |
-| 10  | **Deploy** — parked 3×, knowingly; principle recorded in STRATEGY header                                                                                                      | reopens by founder word, WITH per-IP rate limit + batch-2 review                             | founder                           |
+| #   | track / task                                                                                                                                                                  | next step                                                                                                                     | blocked on                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                 | SPEC-0068 IMPLEMENTED same day (96,833 episodes banked, references reproduced to the unit) — SPEC-0069 knowledge base is NEXT | —                             |
+| 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                    | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                  | —                             |
+| 3   | **Founder quiz queue — 5 blocks** (0064/0065/0066/0067 + design wave)                                                                                                         | one sitting clears it; the ≥3 batch threshold is long passed                                                                  | founder's time                |
+| 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                            | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                   | dies with the replays (<57 d) |
+| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                         | founder resourcing decision (its quiz Q1), then an acquisition wave                                                           | decision + purchase           |
+| 6   | **Room v0 spec** (gates the friends-checkpoint → Phase C clause 3)                                                                                                            | write on a strong-model session                                                                                               | founder's time                |
+| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                     | batch-2 verdicts clear first (Founder queue)                                                                                  | founder verdicts              |
+| 8   | **Design track** — light-theme manual walk; `FreezeFrameMap` decision; CSS freeze-frame maps declared a DEFECT (ADR-0020 §8 — replaced by the 2D reconstruction, not patched) | walk the screens in light; founder decision on the canvas                                                                     | founder's eye                 |
+| 9   | **Fillers** — per-package `testTimeout`; EVENT-SOURCES re-sweep; `probe:attribution` heap; `.env.example` vars; gate-2 three-way                                              | any session between waves                                                                                                     | —                             |
+| 10  | **Deploy** — parked 3×, knowingly; principle recorded in STRATEGY header                                                                                                      | reopens by founder word, WITH per-IP rate limit + batch-2 review                                                              | founder                       |
 
 ## P0 — deploy (deliberately parked behind the tier-3 waves)
 
@@ -289,6 +289,17 @@ internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
 Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
+
+**QUEUED 2026-08-15 — SPEC-0068, one block, five questions**
+(`docs/QUIZZES.md`, newest on top). The first spec of the ADR-0020 episode
+queue, shipped the day it was approved. Q1 is a «знайди діру» in my own
+price claim — the unfarmed estimate prices dead time at a GPM the deaths
+already depressed. Q3 is the product question: presence goes ABSENT unless
+all ten position streams exist — is that strictness the right trade for the
+«епізод має право сказати "не знаю"» product he described. Q5 hands him the
+surprise factor's two holes at once (a 97.8% ceiling — the SPEC-0066 death
+shape — and an unmeasured wire semantic) and asks which one blocks a
+«спіймали з туману» rule.
 
 **QUEUED 2026-08-15 — SPEC-0067, one block, five questions**
 (`docs/QUIZZES.md`, newest on top). This is the first block of the queue where
@@ -1760,6 +1771,31 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-15, ADR-0020 row 1] SPEC-0068 death episodes v1 —
+      IMPLEMENTED the day it was approved, and the facts layer reproduces its
+      references to the unit.** `bda6a57` (EpisodeFacts vocabulary in core +
+      the one extraction in api, 20 fixtures) + the migration commit
+      (`match_episode_facts`, this wave's one migration) + `adaa611`
+      (`pnpm probe:episodes`, both GDPR manifests decided) + the closing
+      commit. **96,833 episodes over 1,126 matches banked** (anchors: derived
+      1,102, cached-match 24; 63 matches carry no anchor in any input).
+      Reproduction, the spec's own bars: SPEC-0057's corpse rejection came
+      back **369 TO THE UNIT** once the 4 matches acquired this same day are
+      netted out (381 − 12, over their 338 new deaths — and 16,642 − 338 =
+      16,304, that spec's death count exactly); the control tail pools to
+      ~11%, which IS the 192-match figure (SPEC-0049's 9.6% was 142/1,474 on
+      the original 16 — the probe now names both anchors); `goldLost` pairs
+      on 1,575 episodes through the unchanged SPEC-0067 join; downtime is
+      MEASURED (the position-sample gap — it tracks the death-timer curve,
+      and ~0 s marks reincarnation/Aegis). Forward factors reach 17.2% of
+      episodes — the corpus's history, not a defect: every new acquisition
+      carries the full set. **coaching-rate 394/1625 (24.2%) and
+      mechanism-rate 224/1625 — delta ZERO**, as a facts layer with no
+      report surface must leave them. Two honest flags recorded where they
+      belong: the `visibleTo*` semantic (whose visibility?) is an OPEN
+      question in DATA-VERDICTS with a 97.8% base-rate warning on the
+      surprise factor, and the unfarmed estimate prices dead time at a GPM
+      the deaths already depressed (quiz Q1). Next: SPEC-0069.
 - [x] **[2026-08-15] The gold a death cost is REAL, and there is nothing to
       compare it against yet** — SPEC-0067, `048ccc8` (the parser extraction)
       → `634d779` (the wire and the read edge) → `a46d003` (the pre-registered

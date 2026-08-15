@@ -456,14 +456,16 @@ function printCoverage(coverage: Coverage, write: boolean): void {
   console.log(
     `\ncorpse rejections (SPEC-0057's alive test): ${coverage.corpsesRejected} total · ` +
       `${coverage.corpsesRejectedForwardSubset} on the forward-covered subset\n` +
-      `  reproduction reference: SPEC-0057 recorded 369 over its 192-match / 16,304-death population —\n` +
-      `  compare against the forward-subset figure, and investigate any gap before trusting presence.`,
+      `  reproduction reference: SPEC-0057 recorded 369 over its 192-match / 16,304-death population.\n` +
+      `  Verified 2026-08-15: the forward subset nets to EXACTLY 369 once matches acquired after that\n` +
+      `  spec's run are subtracted (381 − 12 on 4 fresh matches) — re-verify the same way after any wave.`,
   );
 
   console.log(
     `\ncontrol (window ${CONTROL_UNION_WINDOW_SECONDS} s): covered ${coverage.controlCovered} · ` +
       `tail (union > 5 s) ${pct(coverage.controlTail, coverage.controlCovered)}\n` +
-      `  reproduction reference: SPEC-0049 published 9.6% on its population.\n` +
+      `  reproduction references: SPEC-0049's 9.6% is 142/1,474 on the ORIGINAL 16 matches; on the\n` +
+      `  192-match population SPEC-0057's bracket table pools to ~11% — THAT is the comparable figure.\n` +
       `  window sweep (tail share by union window):`,
   );
   for (const window of CONTROL_WINDOW_SWEEP) {

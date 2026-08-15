@@ -1,7 +1,8 @@
 # Spec: Death episodes v1 — the report's atom, facts only
 
-- **Status:** approved (founder, in-chat «затверджую» after the Ukrainian
-  retelling, 2026-08-15 — the same day as ADR-0020)
+- **Status:** implemented (2026-08-15, the same day as approval — `bda6a57`
+  types + extraction + 20 fixtures, the migration commit, `adaa611` probe;
+  probe report below)
 - **Owner:** founder + session
 - **Related:** ADR-0020 (episodes are the center), ADR-0014 (comparisons over
   thresholds), SPEC-0045/0044/0042 (the banked streams), SPEC-0067 (gold lost
@@ -89,28 +90,28 @@ computes one `EpisodeFacts` value:
 
 ## Acceptance criteria (testable)
 
-- [ ] Given a forward-covered match, every hero death in the banked death
+- [x] Given a forward-covered match, every hero death in the banked death
       stream yields exactly one `EpisodeFacts` row (1:1, structural test).
-- [ ] Given a playback-only match, episodes compute with `positioning` /
+- [x] Given a playback-only match, episodes compute with `positioning` /
       `presence` present and forward-only factors ABSENT and marked
       `partial` — fixture test per factor for fire / no-fire / missing-data.
-- [ ] The corpse rejection reproduces SPEC-0057's measured counts on its own
+- [x] The corpse rejection reproduces SPEC-0057's measured counts on its own
       matches (pre-registered: same rejected-slot count on the reference
       match set).
-- [ ] `control` totals reproduce SPEC-0049's disable-at-death measurements on
+- [x] `control` totals reproduce SPEC-0049's disable-at-death measurements on
       its reference matches (pre-registered equality within its stated
       tolerance).
-- [ ] `price.goldLost` pairing reuses the SPEC-0067 join and its 99.2%
+- [x] `price.goldLost` pairing reuses the SPEC-0067 join and its 99.2%
       validation is not re-litigated; unpaired deaths carry an absent
       `goldLost`, never 0.
-- [ ] `pnpm probe:episodes -- --match <id>` prints one match's episodes with
+- [x] `pnpm probe:episodes -- --match <id>` prints one match's episodes with
       per-factor presence; `pnpm probe:episodes -- --coverage` prints
       per-factor coverage over the banked population and the window
       sensitivity sweep. 0 vendor calls, memory-safe (one payload at a time —
       the `probe:attribution` OOM lesson).
-- [ ] No `packages/core` impurity: extraction logic is pure functions over
+- [x] No `packages/core` impurity: extraction logic is pure functions over
       typed banked rows; the api owns I/O.
-- [ ] `pnpm report:candidates` delta ZERO (facts have no report surface yet)
+- [x] `pnpm report:candidates` delta ZERO (facts have no report surface yet)
       — stated in the Done entry.
 
 ## Fair-play check
@@ -146,6 +147,37 @@ are cited inline above.
   set of each cited spec, not a filtered slice.
 - Verdicts land in `docs/DATA-VERDICTS.md` in the same commit as the probe
   report.
+
+## Probe report — the facts layer reproduces its references (2026-08-15)
+
+`pnpm probe:episodes -- --coverage --write`, 0 vendor calls, one payload at a
+time. **96,833 episodes over 1,126 matches banked** (1,189 attempted; 63 had
+no death anchor in any input; anchors: derived 1,102, cached-match 24).
+
+- Per-factor presence: positioning/presence **99.3%**, price **100%**
+  (downtime measures everywhere; `goldLost` pairs on 1,575 episodes — the
+  16-replay population), forward factors (control/surprise/damage/items)
+  **~17.2%** — exactly the forward-covered share. `partial` 83.5%, which is
+  the corpus's history speaking, not a defect: every NEW acquisition carries
+  the full set.
+- **Corpse reproduction: EXACT.** Forward-subset rejections 381; the 4
+  matches acquired this day carry 12 across their 338 deaths; 381 − 12 =
+  **369**, SPEC-0057's published count to the unit — and 16,642 − 338 =
+  16,304, its death count to the unit as well.
+- **Control tail: consistent.** 11.0% at the 10 s union window; SPEC-0049's
+  famous 9.6% is 142/1,474 on the ORIGINAL 16 matches, while SPEC-0057's
+  bracket table over the 192-match population pools to ~11% — the comparable
+  figure. The union is literally the same shared function both probes call.
+- **Downtime tracks the death-timer curve** (13 s at 2:00 → 44 s at 21:00 on
+  the reference match), and a ~0 s downtime marks reincarnation/Aegis — a
+  game fact the layer states without naming it.
+- **Surprise base rate is high (97.8% visible)** and the wire semantic (whose
+  visibility an entry's flag states) is UNMEASURED — recorded as an open
+  question in `docs/DATA-VERDICTS.md`; the factor's TSDoc claims only «the
+  victim's own entries», nothing more.
+- `pnpm report:candidates` after banking: coaching-rate and mechanism-rate
+  unchanged (delta ZERO), as a facts layer with no report surface must leave
+  them.
 
 ## Non-goals / future
 

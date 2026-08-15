@@ -71,9 +71,16 @@ export interface EpisodePresenceFactor {
 }
 
 /**
- * Whether the enemy side could SEE the victim before the killing burst opened
- * (fog fields, SPEC-0045 — post-match use is Green under the founder's own
- * test, `.claude/rules/fair-play.md` 2026-08-11).
+ * Whether the victim's own combat events just before the killing burst were
+ * visible to the enemy side (fog fields, SPEC-0045 — post-match use is Green
+ * under the founder's own test, `.claude/rules/fair-play.md` 2026-08-11).
+ *
+ * **Stated over the victim's ENTRIES, not over the victim** — deliberately:
+ * whose visibility an entry's flag describes (the event, the attacker, the
+ * target) is an unmeasured wire semantic, logged as an open question in
+ * `docs/DATA-VERDICTS.md`. Until a probe settles it, this factor claims
+ * exactly what it reads and nothing more; the corpus-wide base rate is high
+ * (~98% visible), so any rule built on «unseen» must respect both caveats.
  *
  * The wire never sends `false`: on an entry, an absent flag IS «not visible»
  * (`docs/DATA-VERDICTS.md`). So `visible: false` here means «entries existed
@@ -82,7 +89,8 @@ export interface EpisodePresenceFactor {
  * a fabricated no.
  */
 export interface EpisodeSurpriseFactor {
-  /** Was the victim visible to the enemy side just before the burst began. */
+  /** Whether any of the victim's own pre-burst entries carried the enemy
+   * side's visibility flag. */
   visibleToEnemy: boolean;
   /** Entries the answer was read from — the denominator that makes it a
    * measurement instead of an impression. */
