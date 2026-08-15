@@ -16,6 +16,7 @@ export * from "./domain/itemBenchmarkTable";
 export * from "./domain/playback";
 export * from "./domain/replayDerived";
 export * from "./domain/goldLostAlignment";
+export * from "./domain/episodeFacts";
 export * from "./domain/killerKindRepair";
 export * from "./domain/creepStream";
 export * from "./domain/heroIcons";

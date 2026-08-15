@@ -1,0 +1,791 @@
+import {
+  heroNamesFromStream,
+  pairGoldLostSteps,
+  regionAt,
+  EPISODE_FACTS_VERSION,
+  type DeathEvent,
+  type DerivedDamageEvent,
+  type DerivedGoldLostStep,
+  type DerivedHeroDeath,
+  type DerivedItemPurchase,
+  type DerivedItemUse,
+  type DerivedModifierEvent,
+  type EpisodeControlFactor,
+  type EpisodeDamageFactor,
+  type EpisodeFacts,
+  type EpisodeItemsFactor,
+  type EpisodePositioningFactor,
+  type EpisodePresenceFactor,
+  type EpisodePriceFactor,
+  type EpisodeSurpriseFactor,
+  type GoldLostPair,
+  type MatchEpisodes,
+  type MatchPlayback,
+  type PositionSample,
+} from "@dotacoach/core";
+
+import {
+  buildDisableIntervals,
+  clipDisablesToWindow,
+  emptyPairingAudit,
+  unionDisabledSecondsBefore,
+  type DisableInterval,
+} from "./disableIntervals";
+import {
+  livingSampleAt,
+  freshSampleAt,
+  type FreshSample,
+} from "./disableCrowd";
+import { burstEndingAt } from "./saveItemWindow";
+
+/**
+ * SPEC-0068 — death-episode FACTS from banked streams. Pure: no I/O, no
+ * database, no clock. The api owns storage and iteration; this module owns the
+ * one implementation of «what is an episode's factor», so the probe, the bank
+ * and any later reader cannot drift apart.
+ *
+ * Reuse over reinvention, per the spec's verification protocol: control comes
+ * from `disableIntervals` (SPEC-0049's published union), the alive test from
+ * `disableCrowd` (SPEC-0057's corpse rejection), the killing window from
+ * `saveItemWindow.burstEndingAt` (SPEC-0066's voting values), the gold pairing
+ * from `pairGoldLostSteps` (SPEC-0067, 99.2%), and source crediting from
+ * `heroNamesFromStream` (SPEC-0058). A factor this module cannot compute from
+ * those parts ships ABSENT.
+ */
+
+// ---------------------------------------------------------------------------
+// Windows — every constant names its provenance (analysis-quality category 2/3)
+// ---------------------------------------------------------------------------
+
+/**
+ * The pre-death union window for the control factor — SPEC-0049 §B.3's own 10 s
+ * (`DISABLED_SECONDS_WINDOW` in both probes), NOT a fresh choice: the
+ * acceptance bar is reproducing that spec's published union figures, and a
+ * different window would measure a different quantity while printing the same
+ * heading. _[The spec's «5 s precedent» line refers to SPEC-0045 §C's
+ * began-within measure; the UNION the bar reproduces was always 10 s —
+ * recorded as an implemented-as note in the spec.]_
+ */
+export const CONTROL_UNION_WINDOW_SECONDS = 10;
+
+/** Printed by the probe's coverage mode, never voting. */
+export const CONTROL_WINDOW_SWEEP = [5, 10, 15] as const;
+
+/**
+ * SPEC-0066 §B.2's killing window, voting values: consecutive incoming-damage
+ * gaps ≤2.0 s, never starting more than 10 s before the anchor. Reused, not
+ * re-derived — that spec swept 1.0/2.0/3.0 and 2.0 voted.
+ */
+export const EPISODE_BURST_GAP_SECONDS = 2.0;
+export const EPISODE_BURST_CAP_SECONDS = 10;
+
+/**
+ * How far before the burst's first entry the surprise factor reads visibility.
+ * Category 3 without a corpus-calibrated fire rate yet — it gates no claim
+ * stronger than «seen/unseen just before the engagement», and the probe's
+ * coverage mode prints the 3/5/10 sweep so the calibration debt is visible
+ * rather than hidden.
+ */
+export const SURPRISE_PRE_WINDOW_SECONDS = 5;
+export const SURPRISE_WINDOW_SWEEP = [3, 5, 10] as const;
+
+// ---------------------------------------------------------------------------
+// Input
+// ---------------------------------------------------------------------------
+
+export interface EpisodeRosterEntry {
+  heroId: number;
+  isRadiant: boolean;
+  /** From the cached match; feeds the unfarmed ESTIMATE only. */
+  goldPerMinute?: number;
+  /** Cached-match death clocks, ascending — the fallback anchor and the alive
+   * test when our parse's death stream is absent. */
+  deathTimes?: readonly number[];
+  /** Cached-match per-death events — killer identity on the fallback path. */
+  deathEvents?: readonly DeathEvent[];
+}
+
+export interface EpisodeExtractionInput {
+  matchId: number;
+  durationSeconds: number;
+  /** Cached-match players in payload order — an entry's index IS its slot. */
+  roster: readonly EpisodeRosterEntry[];
+  /** Positions, from either source (vendor playback or our parse) — the two
+   * are indistinguishable by construction (SPEC-0037 ⚠ Q2). */
+  playback?: MatchPlayback;
+  heroDeaths?: readonly DerivedHeroDeath[];
+  damage?: readonly DerivedDamageEvent[];
+  modifiers?: readonly DerivedModifierEvent[];
+  itemPurchases?: readonly DerivedItemPurchase[];
+  itemUses?: readonly DerivedItemUse[];
+  goldLostSteps?: readonly DerivedGoldLostStep[];
+  /** Valve keys the `behavior` bitmask calls activatable (SPEC-0066 §A) —
+   * supplied by the caller because the datafeed snapshot is I/O. */
+  activatableItems?: ReadonlySet<string>;
+}
+
+// ---------------------------------------------------------------------------
+// Extraction
+// ---------------------------------------------------------------------------
+
+interface DeathAnchor {
+  victimHeroId: number;
+  timeSeconds: number;
+  clockSeconds: number;
+  killer?: { kind: string; unit?: string; heroId?: number };
+  /** The derived stream's row, when that is where the anchor came from — the
+   * identity `pairGoldLostSteps` pairs against. */
+  derived?: DerivedHeroDeath;
+}
+
+/**
+ * Every death of every player in the match, one `EpisodeFacts` each.
+ *
+ * `undefined` when NO death anchor exists in any input — «this match cannot be
+ * episoded», which the caller reports as a coverage note. A match whose anchors
+ * exist but whose players never died returns an empty list: a real answer.
+ */
+export function computeMatchEpisodes(
+  input: EpisodeExtractionInput,
+): MatchEpisodes | undefined {
+  const anchors = collectAnchors(input);
+  if (anchors === undefined) return undefined;
+
+  const positionsOf = new Map<number, readonly PositionSample[]>();
+  for (const player of input.playback?.players ?? []) {
+    if (player.positions !== undefined) {
+      positionsOf.set(player.heroId, player.positions);
+    }
+  }
+
+  // «Alive at this instant» is answered from the stream that knows (the
+  // SPEC-0057 rule): derived death times when our parse looked, the cached
+  // match's otherwise. Never mixed per hero — one source per match.
+  const deathTimesOf = new Map<number, number[]>();
+  for (const anchor of anchors.list) {
+    const times = deathTimesOf.get(anchor.victimHeroId) ?? [];
+    times.push(anchor.timeSeconds);
+    deathTimesOf.set(anchor.victimHeroId, times);
+  }
+  for (const times of deathTimesOf.values()) times.sort((a, b) => a - b);
+
+  const sideOf = new Map(
+    input.roster.map((entry) => [entry.heroId, entry.isRadiant]),
+  );
+  const slotOf = new Map(
+    input.roster.map((entry, index) => [entry.heroId, index]),
+  );
+  const gpmOf = new Map(
+    input.roster.map((entry) => [entry.heroId, entry.goldPerMinute]),
+  );
+
+  // Indexed ONCE per match, never per death — the corpus-loop lesson every
+  // recent probe carries.
+  const disablesByBearer =
+    input.modifiers === undefined
+      ? undefined
+      : buildDisableIntervals(input.modifiers, emptyPairingAudit());
+  const incomingOf = groupIncoming(input.damage);
+  const sourceOwners =
+    input.damage === undefined ? undefined : heroNamesFromStream(input.damage);
+  const ownedOf = groupOwned(input.damage, sourceOwners);
+  const involvedOf = groupInvolved(input.damage, input.modifiers);
+  const purchasesOf = groupBy(input.itemPurchases, (row) => row.buyerHeroId);
+  const usesOf = groupBy(input.itemUses, (row) => row.userHeroId);
+  const goldPairs = pairGold(input.goldLostSteps, input.heroDeaths);
+
+  const episodes: EpisodeFacts[] = [];
+  const ordinalOf = new Map<number, number>();
+  const ordered = [...anchors.list].sort(
+    (a, b) => a.timeSeconds - b.timeSeconds,
+  );
+
+  for (const anchor of ordered) {
+    const victim = anchor.victimHeroId;
+    const slot = slotOf.get(victim);
+    // A death of a hero the cached roster does not seat cannot be an episode:
+    // no slot, no side, no enemies. Dropped and counted by the caller's
+    // completeness line rather than banked half-identified.
+    if (slot === undefined) continue;
+    const deathIndex = ordinalOf.get(victim) ?? 0;
+    ordinalOf.set(victim, deathIndex + 1);
+
+    const at = anchor.timeSeconds;
+    const victimIsRadiant = sideOf.get(victim) === true;
+
+    // A covered match whose builder holds no entry for this hero means «never
+    // disabled» — zeros, a real answer — while an absent modifier stream means
+    // the factor cannot speak at all. The `?? []` is that distinction.
+    const control = controlFactor(
+      disablesByBearer === undefined
+        ? undefined
+        : (disablesByBearer.get(victim) ?? []),
+      at,
+    );
+    const victimAt = livingSampleAt(
+      positionsOf.get(victim),
+      deathTimesOf.get(victim),
+      at,
+    );
+    const positioning = positioningFactor(
+      victimAt,
+      input.roster,
+      positionsOf,
+      deathTimesOf,
+      victim,
+      victimIsRadiant,
+      at,
+    );
+    const presence = presenceFactor(
+      victimAt,
+      input.roster,
+      positionsOf,
+      deathTimesOf,
+      victim,
+      victimIsRadiant,
+      at,
+    );
+
+    const incoming = incomingOf?.get(victim) ?? [];
+    const burst =
+      input.damage === undefined
+        ? undefined
+        : burstEndingAt(
+            incoming,
+            at,
+            EPISODE_BURST_GAP_SECONDS,
+            EPISODE_BURST_CAP_SECONDS,
+          );
+    const damage =
+      burst === undefined || sourceOwners === undefined
+        ? undefined
+        : damageFactor(
+            incoming,
+            ownedOf?.get(victim) ?? [],
+            sourceOwners,
+            burst.startSeconds,
+            at,
+          );
+    const surprise =
+      burst === undefined
+        ? undefined
+        : surpriseFactor(
+            involvedOf?.get(victim) ?? [],
+            victimIsRadiant,
+            burst.startSeconds,
+          );
+    const items = itemsFactor(
+      purchasesOf?.get(victim),
+      usesOf?.get(victim),
+      input.activatableItems,
+      burst === undefined
+        ? { start: at - EPISODE_BURST_CAP_SECONDS, end: at }
+        : { start: burst.startSeconds, end: at },
+      at,
+      input.itemPurchases !== undefined,
+      input.itemUses !== undefined,
+    );
+    const price = priceFactor(
+      goldPairs?.get(anchor.derived),
+      positionsOf.get(victim),
+      gpmOf.get(victim),
+      at,
+      input.durationSeconds,
+    );
+
+    const episode: EpisodeFacts = {
+      deathIndex,
+      victimHeroId: victim,
+      slot,
+      timeSeconds: anchor.timeSeconds,
+      clockSeconds: anchor.clockSeconds,
+      preHorn: anchor.clockSeconds < 0,
+      ...(anchor.killer === undefined ? {} : { killer: anchor.killer }),
+      ...(control === undefined ? {} : { control }),
+      ...(positioning === undefined ? {} : { positioning }),
+      ...(presence === undefined ? {} : { presence }),
+      ...(surprise === undefined ? {} : { surprise }),
+      ...(damage === undefined ? {} : { damage }),
+      ...(items === undefined ? {} : { items }),
+      ...(price === undefined ? {} : { price }),
+      // `phase` is deliberately not part of this: its absence means the
+      // knowledge base has no spike definition yet (SPEC-0069), not that a
+      // stream was missing — folding it in would mark every v1 episode partial
+      // for a reason no acquisition can fix.
+      partial:
+        control === undefined ||
+        positioning === undefined ||
+        presence === undefined ||
+        surprise === undefined ||
+        damage === undefined ||
+        items === undefined ||
+        price === undefined,
+    };
+    episodes.push(episode);
+  }
+
+  return {
+    matchId: input.matchId,
+    episodeVersion: EPISODE_FACTS_VERSION,
+    deathSource: anchors.source,
+    episodes,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Anchors
+// ---------------------------------------------------------------------------
+
+function collectAnchors(
+  input: EpisodeExtractionInput,
+): { source: MatchEpisodes["deathSource"]; list: DeathAnchor[] } | undefined {
+  if (input.heroDeaths !== undefined) {
+    return {
+      source: "derived",
+      list: input.heroDeaths.map((death) => ({
+        victimHeroId: death.victimHeroId,
+        timeSeconds: death.timeSeconds,
+        clockSeconds: death.clockSeconds,
+        killer: {
+          kind: death.killerKind,
+          unit: death.killerUnit,
+          ...(death.killerHeroId === undefined
+            ? {}
+            : { heroId: death.killerHeroId }),
+        },
+        derived: death,
+      })),
+    };
+  }
+
+  const list: DeathAnchor[] = [];
+  for (const entry of input.roster) {
+    // `deathEvents` carries killer identity; `deathTimes` alone still anchors.
+    // The cached payload's clock IS the match clock (0 = horn), so both fields
+    // are the same number on this path.
+    if (entry.deathEvents !== undefined) {
+      for (const event of entry.deathEvents) {
+        list.push({
+          victimHeroId: entry.heroId,
+          timeSeconds: event.timeSeconds,
+          clockSeconds: event.timeSeconds,
+          ...(event.killerHeroId === undefined
+            ? {}
+            : { killer: { kind: "hero", heroId: event.killerHeroId } }),
+        });
+      }
+    } else if (entry.deathTimes !== undefined) {
+      for (const time of entry.deathTimes) {
+        list.push({
+          victimHeroId: entry.heroId,
+          timeSeconds: time,
+          clockSeconds: time,
+        });
+      }
+    }
+  }
+  if (list.length === 0) return undefined;
+  return { source: "cached-match", list };
+}
+
+// ---------------------------------------------------------------------------
+// Factors — each returns undefined when its stream cannot answer
+// ---------------------------------------------------------------------------
+
+function controlFactor(
+  intervals: readonly DisableInterval[] | undefined,
+  at: number,
+): EpisodeControlFactor | undefined {
+  // The stream absent ⇒ absent. The stream present and this hero never
+  // disabled ⇒ zeros, which is the real answer «free to act».
+  if (intervals === undefined) return undefined;
+  const overlapping = intervals.filter(
+    (interval) =>
+      interval.start <= at &&
+      (interval.end ?? at) > at - CONTROL_UNION_WINDOW_SECONDS,
+  );
+  return {
+    unionDisabledSeconds: unionDisabledSecondsBefore(
+      intervals,
+      at,
+      CONTROL_UNION_WINDOW_SECONDS,
+    ),
+    disableCount: clipDisablesToWindow(
+      intervals,
+      at,
+      CONTROL_UNION_WINDOW_SECONDS,
+    ).clipped.length,
+    kinds: [...new Set(overlapping.map((interval) => interval.kind))],
+  };
+}
+
+function positioningFactor(
+  victimAt: FreshSample | undefined,
+  roster: readonly EpisodeRosterEntry[],
+  positionsOf: ReadonlyMap<number, readonly PositionSample[]>,
+  deathTimesOf: ReadonlyMap<number, readonly number[]>,
+  victim: number,
+  victimIsRadiant: boolean,
+  at: number,
+): EpisodePositioningFactor | undefined {
+  if (victimAt === undefined) return undefined;
+  let nearest: number | undefined;
+  for (const entry of roster) {
+    if (entry.heroId === victim || entry.isRadiant !== victimIsRadiant) {
+      continue;
+    }
+    const ally = livingSampleAt(
+      positionsOf.get(entry.heroId),
+      deathTimesOf.get(entry.heroId),
+      at,
+    );
+    if (ally === undefined) continue;
+    const distance = Math.hypot(ally.x - victimAt.x, ally.y - victimAt.y);
+    if (nearest === undefined || distance < nearest) nearest = distance;
+  }
+  return {
+    x: victimAt.x,
+    y: victimAt.y,
+    region: regionAt(victimAt.x, victimAt.y),
+    ...(nearest === undefined ? {} : { nearestAllyDistance: nearest }),
+  };
+}
+
+function presenceFactor(
+  victimAt: FreshSample | undefined,
+  roster: readonly EpisodeRosterEntry[],
+  positionsOf: ReadonlyMap<number, readonly PositionSample[]>,
+  deathTimesOf: ReadonlyMap<number, readonly number[]>,
+  victim: number,
+  victimIsRadiant: boolean,
+  at: number,
+): EpisodePresenceFactor | undefined {
+  if (victimAt === undefined) return undefined;
+  // Completeness (the SPEC-0027 freeze-frame rule): a co-presence count over
+  // NINE others with any stream missing is a lower bound of an unknown amount
+  // — absent, never under-counted. A hero WITH a stream and no living sample
+  // is a different answer: they were dead, and correctly not co-present.
+  const others = roster.filter((entry) => entry.heroId !== victim);
+  if (others.some((entry) => !positionsOf.has(entry.heroId))) return undefined;
+
+  const victimRegion = regionAt(victimAt.x, victimAt.y);
+  let enemiesSameRegion = 0;
+  let alliesSameRegion = 0;
+  let enemiesSampled = 0;
+  let enemyCorpsesRejected = 0;
+
+  for (const entry of others) {
+    const living = livingSampleAt(
+      positionsOf.get(entry.heroId),
+      deathTimesOf.get(entry.heroId),
+      at,
+    );
+    const isEnemy = entry.isRadiant !== victimIsRadiant;
+    if (living === undefined) {
+      // The measured size of the corpse correction (SPEC-0057: 369 slots that
+      // moved a headline) — a fresh sample of a hero who had already died.
+      if (
+        isEnemy &&
+        freshSampleAt(positionsOf.get(entry.heroId), at) !== undefined
+      ) {
+        enemyCorpsesRejected += 1;
+      }
+      continue;
+    }
+    const sameRegion = regionAt(living.x, living.y) === victimRegion;
+    if (isEnemy) {
+      enemiesSampled += 1;
+      if (sameRegion) enemiesSameRegion += 1;
+    } else if (sameRegion) {
+      alliesSameRegion += 1;
+    }
+  }
+
+  return {
+    enemiesSameRegion,
+    alliesSameRegion,
+    enemyCorpsesRejected,
+    enemiesSampled,
+  };
+}
+
+/** One victim-involved wire entry's visibility reading, pre-indexed. */
+interface InvolvedEntry {
+  timeSeconds: number;
+  visibleToRadiant?: boolean;
+  visibleToDire?: boolean;
+}
+
+function surpriseFactor(
+  involved: readonly InvolvedEntry[],
+  victimIsRadiant: boolean,
+  burstStart: number,
+): EpisodeSurpriseFactor | undefined {
+  const from = burstStart - SURPRISE_PRE_WINDOW_SECONDS;
+  let entriesRead = 0;
+  let visible = false;
+  // On an entry the wire never says `false` — an absent flag IS «not visible»
+  // (docs/DATA-VERDICTS.md). So the answer is a disjunction over the victim's
+  // own entries in the pre-window, and NO entries make the factor absent
+  // rather than a fabricated «unseen».
+  for (const entry of involved) {
+    if (entry.timeSeconds < from) continue;
+    if (entry.timeSeconds >= burstStart) break;
+    entriesRead += 1;
+    const seen = victimIsRadiant
+      ? entry.visibleToDire === true
+      : entry.visibleToRadiant === true;
+    if (seen) visible = true;
+  }
+
+  if (entriesRead === 0) return undefined;
+  return { visibleToEnemy: visible, entriesRead };
+}
+
+function damageFactor(
+  incoming: readonly DerivedDamageEvent[],
+  owned: readonly DerivedDamageEvent[],
+  sourceOwners: ReadonlyMap<string, number>,
+  burstStart: number,
+  at: number,
+): EpisodeDamageFactor {
+  const bySource = new Map<string, { heroId?: number; total: number }>();
+  let takenTotal = 0;
+  for (const entry of incoming) {
+    if (entry.timeSeconds < burstStart) continue;
+    if (entry.timeSeconds > at) break;
+    takenTotal += entry.value;
+    const row = bySource.get(entry.damageSource) ?? { total: 0 };
+    row.total += entry.value;
+    const owner = sourceOwners.get(entry.damageSource);
+    if (owner !== undefined) row.heroId = owner;
+    bySource.set(entry.damageSource, row);
+  }
+
+  // The victim's activity in the same window, credited the SPEC-0058 way (by
+  // `damageSource`, any target) — a statement of what they were doing, not a
+  // hero-damage figure. `owned` is pre-indexed to this victim's sources.
+  let dealtTotal = 0;
+  for (const entry of owned) {
+    if (entry.timeSeconds < burstStart) continue;
+    if (entry.timeSeconds > at) break;
+    dealtTotal += entry.value;
+  }
+
+  return {
+    burstStartSeconds: burstStart,
+    burstLengthSeconds: at - burstStart,
+    takenBySource: [...bySource.entries()]
+      .map(([source, row]) => ({
+        source,
+        total: row.total,
+        ...(row.heroId === undefined ? {} : { heroId: row.heroId }),
+      }))
+      .sort((a, b) => b.total - a.total),
+    takenTotal,
+    dealtTotal,
+  };
+}
+
+function itemsFactor(
+  purchases: readonly DerivedItemPurchase[] | undefined,
+  uses: readonly DerivedItemUse[] | undefined,
+  activatable: ReadonlySet<string> | undefined,
+  window: { start: number; end: number },
+  at: number,
+  purchasesCovered: boolean,
+  usesCovered: boolean,
+): EpisodeItemsFactor | undefined {
+  // Both streams or nothing: purchases without uses cannot say what was
+  // pressed, and uses without purchases cannot say what had been bought — half
+  // an answer here is the SPEC-0043 mistake wearing a new field.
+  if (!purchasesCovered || !usesCovered) return undefined;
+  const purchasedBefore = (purchases ?? [])
+    .filter((row) => row.timeSeconds <= at)
+    .sort((a, b) => a.timeSeconds - b.timeSeconds)
+    .map((row) => row.item);
+  const activatedInWindow = (uses ?? [])
+    .filter(
+      (row) => row.timeSeconds >= window.start && row.timeSeconds <= window.end,
+    )
+    .map((row) => row.item);
+  return {
+    purchasedBefore,
+    activatedInWindow,
+    ...(activatable === undefined
+      ? {}
+      : {
+          activatablePurchased: purchasedBefore.filter((item) =>
+            activatable.has(item),
+          ),
+        }),
+  };
+}
+
+function priceFactor(
+  goldPair: GoldLostPair | undefined,
+  positions: readonly PositionSample[] | undefined,
+  goldPerMinute: number | undefined,
+  at: number,
+  durationSeconds: number,
+): EpisodePriceFactor | undefined {
+  const goldLost =
+    goldPair === undefined ? undefined : goldPair.step.to - goldPair.step.from;
+
+  // MEASURED downtime: the parser emits samples only for alive heroes, so the
+  // gap to the next sample is the respawn wait as the replay recorded it. A
+  // hero who never re-sampled was dead to the end; the post-game recording
+  // tail (duration + ~145 s) must not read as downtime, so the gap is capped
+  // at the match end either way.
+  let downtimeSeconds: number | undefined;
+  if (positions !== undefined && positions.length > 0) {
+    let next: number | undefined;
+    for (const sample of positions) {
+      if (sample.timeSeconds > at) {
+        next = sample.timeSeconds;
+        break;
+      }
+    }
+    const until = Math.min(next ?? durationSeconds, durationSeconds);
+    downtimeSeconds = Math.max(0, until - at);
+  }
+
+  const unfarmedGoldEstimate =
+    downtimeSeconds !== undefined &&
+    goldPerMinute !== undefined &&
+    goldPerMinute > 0
+      ? Math.round((downtimeSeconds * goldPerMinute) / 60)
+      : undefined;
+
+  if (goldLost === undefined && downtimeSeconds === undefined) return undefined;
+  return {
+    ...(goldLost === undefined ? {} : { goldLost }),
+    ...(downtimeSeconds === undefined ? {} : { downtimeSeconds }),
+    ...(unfarmedGoldEstimate === undefined ? {} : { unfarmedGoldEstimate }),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Match-level indexes
+// ---------------------------------------------------------------------------
+
+/** Incoming damage per hero, ascending — illusion targets excluded: a copy of
+ * the hero taking damage is not the hero dying (SPEC-0066's incoming rule). */
+function groupIncoming(
+  damage: readonly DerivedDamageEvent[] | undefined,
+): Map<number, DerivedDamageEvent[]> | undefined {
+  if (damage === undefined) return undefined;
+  const byHero = new Map<number, DerivedDamageEvent[]>();
+  for (const entry of damage) {
+    if (entry.targetHeroId === undefined) continue;
+    if (entry.targetIsIllusion === true) continue;
+    const list = byHero.get(entry.targetHeroId) ?? [];
+    list.push(entry);
+    byHero.set(entry.targetHeroId, list);
+  }
+  for (const list of byHero.values()) {
+    list.sort((a, b) => a.timeSeconds - b.timeSeconds);
+  }
+  return byHero;
+}
+
+/** Entries whose `damageSource` resolves to a hero, per that hero, ascending —
+ * the dealt-side index, so the window sum is a walk over a short list rather
+ * than a full-stream scan per death. */
+function groupOwned(
+  damage: readonly DerivedDamageEvent[] | undefined,
+  sourceOwners: ReadonlyMap<string, number> | undefined,
+): Map<number, DerivedDamageEvent[]> | undefined {
+  if (damage === undefined || sourceOwners === undefined) return undefined;
+  const byHero = new Map<number, DerivedDamageEvent[]>();
+  for (const entry of damage) {
+    const owner = sourceOwners.get(entry.damageSource);
+    if (owner === undefined) continue;
+    const list = byHero.get(owner) ?? [];
+    list.push(entry);
+    byHero.set(owner, list);
+  }
+  for (const list of byHero.values()) {
+    list.sort((a, b) => a.timeSeconds - b.timeSeconds);
+  }
+  return byHero;
+}
+
+/** Victim-involved entries (either wire side, plus modifier bearings) with
+ * their visibility flags, per hero, ascending — the surprise factor's index. */
+function groupInvolved(
+  damage: readonly DerivedDamageEvent[] | undefined,
+  modifiers: readonly DerivedModifierEvent[] | undefined,
+): Map<number, InvolvedEntry[]> | undefined {
+  if (damage === undefined && modifiers === undefined) return undefined;
+  const byHero = new Map<number, InvolvedEntry[]>();
+  const push = (heroId: number, entry: InvolvedEntry): void => {
+    const list = byHero.get(heroId) ?? [];
+    list.push(entry);
+    byHero.set(heroId, list);
+  };
+  for (const entry of damage ?? []) {
+    const involved: InvolvedEntry = {
+      timeSeconds: entry.timeSeconds,
+      ...(entry.visibleToRadiant === undefined
+        ? {}
+        : { visibleToRadiant: entry.visibleToRadiant }),
+      ...(entry.visibleToDire === undefined
+        ? {}
+        : { visibleToDire: entry.visibleToDire }),
+    };
+    if (entry.attackerHeroId !== undefined) {
+      push(entry.attackerHeroId, involved);
+    }
+    if (
+      entry.targetHeroId !== undefined &&
+      entry.targetHeroId !== entry.attackerHeroId
+    ) {
+      push(entry.targetHeroId, involved);
+    }
+  }
+  for (const entry of modifiers ?? []) {
+    if (entry.bearerHeroId === undefined) continue;
+    push(entry.bearerHeroId, {
+      timeSeconds: entry.timeSeconds,
+      ...(entry.visibleToRadiant === undefined
+        ? {}
+        : { visibleToRadiant: entry.visibleToRadiant }),
+      ...(entry.visibleToDire === undefined
+        ? {}
+        : { visibleToDire: entry.visibleToDire }),
+    });
+  }
+  for (const list of byHero.values()) {
+    list.sort((a, b) => a.timeSeconds - b.timeSeconds);
+  }
+  return byHero;
+}
+
+function groupBy<T>(
+  rows: readonly T[] | undefined,
+  key: (row: T) => number,
+): Map<number, T[]> | undefined {
+  if (rows === undefined) return undefined;
+  const grouped = new Map<number, T[]>();
+  for (const row of rows) {
+    const list = grouped.get(key(row)) ?? [];
+    list.push(row);
+    grouped.set(key(row), list);
+  }
+  return grouped;
+}
+
+/** The SPEC-0067 pairing, keyed by the derived death row so an anchor can look
+ * its pair up by identity — undefined when either stream is absent, which is
+ * also every cached-match-anchored episode (the join needs derived deaths). */
+function pairGold(
+  steps: readonly DerivedGoldLostStep[] | undefined,
+  deaths: readonly DerivedHeroDeath[] | undefined,
+): Map<DerivedHeroDeath | undefined, GoldLostPair> | undefined {
+  if (steps === undefined || deaths === undefined) return undefined;
+  const alignment = pairGoldLostSteps(steps, deaths);
+  const byDeath = new Map<DerivedHeroDeath | undefined, GoldLostPair>();
+  for (const pair of alignment.pairs) byDeath.set(pair.death, pair);
+  return byDeath;
+}
