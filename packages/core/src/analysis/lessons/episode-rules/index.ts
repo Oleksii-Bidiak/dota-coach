@@ -2,15 +2,23 @@ import type { EpisodeRule, GlossaryEntry, HeroSpike } from "../episodeRules";
 
 /**
  * The knowledge base v1 batch (SPEC-0069) — committed content, reviewed like
- * code, validated like a claim. DELIBERATELY NARROW: three Anti-Mage rules
- * (the hero whose report started ADR-0020) and one Slark rule, because the
- * deliverable of v1 is the LOOP — author → etalon-validate → founder-review →
- * ship — not breadth. Widening is content waves, each through the same loop.
+ * code. DELIBERATELY NARROW: the deliverable of v1 is the LOOP — author →
+ * validate → founder-review → ship — not breadth.
  *
- * Status discipline: everything here is born `draft`. The validation probe
- * (`pnpm probe:episode-rules -- --validate`) writes the etalon numbers and
- * may lift a rule to `validated`; only the founder's wording review lifts
- * `validated` → `shipped`, and only `shipped` rules ever fire in the product.
+ * **The first validation pass (2026-08-15) reshaped this file**, and the
+ * record stays here so the next author does not re-learn it: four drafts ran
+ * the etalon comparison and NONE passed — three pointed the OPPOSITE way
+ * (Divine players die MORE accompanied, MORE deep in the enemy half, MORE
+ * chain-controlled), because **death-shape frequencies measure the enemy's
+ * quality, not the victim's mistake** (SPEC-0057 §C generalised to the rule
+ * level). The founder's hybrid decision followed: rules whose `why` is
+ * MECHANICS ship on the matchup-card basis (provenance + relevance trigger +
+ * founder review, no bracket claim anywhere in the text); rules whose claim
+ * is behavioral-statistical need the etalon bar, which no death-shape rule
+ * can meet. One draft (`episode:antimage:farming-deep-alone`) was KILLED
+ * outright rather than reworked: its trigger marks a behavior higher
+ * brackets exhibit MORE (9.5% vs 5.8%), so surfacing it as a fix would
+ * coach against correct play.
  *
  * Text rules inherited from the matchup cards verbatim: `why` explains and
  * never prescribes; `action` MUST carry a number/window/trigger; no
@@ -26,39 +34,21 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
     phaseScope: "before-spike",
     conditions: { minEnemiesSameRegion: 2 },
     why: {
-      en: "Anti-Mage's curve runs on farm: before Battle Fury he brings mobility to a fight, not burst and not durability. A team fight before the spike trades your most valuable resource — farming minutes — for a fight the hero does not yet swing.",
-      uk: "Анті-мейджа тягне крива фарму: до Battle Fury він приносить у бій лише мобільність — ні бурсту, ні запасу міцності. Командний бій до спайку розмінює твій найцінніший ресурс — хвилини фарму — на бій, який герой ще не підсилює.",
+      en: "Anti-Mage's kit brings no team-fight tool before items: Mana Break burns one target at melee range, Counterspell protects only himself, and Blink is an escape, not an engage. A fight before Battle Fury trades farming minutes for a fight the kit does not yet swing.",
+      uk: "Набір Анті-мейджа до предметів не має інструмента для командного бою: Mana Break палить одну ціль впритул, Counterspell захищає лише його самого, а Blink — це вихід, не вхід. Бій до Battle Fury розмінює хвилини фарму на бій, який його набір ще не підсилює.",
     },
     action: {
       en: "Before your first major item, join a fight only if 4+ of your team are already committed; if you would arrive 3rd or earlier, keep farming and ping retreat once so the team plans without you.",
       uk: "До першого великого предмета заходь у бій лише коли там уже 4+ твоїх; якщо ти прийшов би 3-м чи раніше — фарми далі й дай 1 пінг на відхід, щоб команда планувала без тебе.",
     },
     sourceNote:
-      "Anti-Mage is the canonical farm-dependent pos1: his fight contribution before Battle Fury/Manta is mobility only (Blink), with no burst, no save and no aura — an archetype fact stable across patches; wording checked against 7.41. Behavioral half awaits etalon validation.",
-    verifiedBy: "etalon-corpus",
-    status: "draft",
-  },
-  {
-    id: "episode:antimage:farming-deep-alone",
-    heroIds: [1], // Anti-Mage
-    positionScope: ["pos1"],
-    phaseScope: "before-spike",
-    conditions: {
-      mapHalf: "enemy",
-      minEnemiesSameRegion: 2,
-      minNearestAllyDistance: 40,
-    },
-    why: {
-      en: "Farming the enemy half is a legitimate Anti-Mage plan — but it rests on an exit path and on knowing where the enemies are. Dying in their jungle with 2+ enemies on you and every ally far away means the route had neither.",
-      uk: "Фарм у ворожій половині — легальний план Анті-мейджа, але він тримається на шляху відходу і на знанні, де вороги. Смерть у їхньому лісі з 2+ ворогами поруч і союзниками далеко означає, що маршрут не мав ні того, ні іншого.",
-    },
-    action: {
-      en: "Enter the enemy jungle only when you can see 3+ enemies on the minimap or your Blink is ready as the exit; otherwise take the camp on your own side of the river and cross later.",
-      uk: "Заходь у ворожий ліс лише коли бачиш 3+ ворогів на мінікарті або Blink готовий як вихід; інакше бери камп на своєму боці річки й переходь пізніше.",
-    },
-    sourceNote:
-      "Enemy-jungle farming trades safety for camp access and is punished exactly when the map is dark and Blink is down; the exit-dependency is an archetype fact, wording checked against 7.41. Behavioral half awaits etalon validation.",
-    verifiedBy: "etalon-corpus",
+      "Kit facts off the datafeed: Mana Break is a single-target melee attack modifier, Counterspell is self-only, Blink is point-target mobility with no damage on arrival — so pre-item Anti-Mage adds no AoE, no save and no lockdown to a team fight; checked against 7.41. Ships on the matchup-card basis (founder decision 2026-08-15); the etalon comparison is a diagnostic, not a claim — measured 2026-08-15, death-shape frequencies do not separate brackets.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5003, field: "desc" },
+      { kind: "ability", id: 7314, field: "desc" },
+      { kind: "ability", id: 5004, field: "desc" },
+    ],
     status: "draft",
   },
   {
@@ -75,8 +65,13 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Проти 2+ надійних станів заходь в активні бої лише після Manta або Black King Bar — а до того вкладай Blink тільки коли побачив, що 2 ключові стани вже витрачені на союзників.",
     },
     sourceNote:
-      "Blink (like all point-target mobility) is uncastable while stunned; Manta Style's active applies a basic dispel and Black King Bar prevents most control while active — stable mechanics, names only, no numbers; checked against 7.41. Behavioral half awaits etalon validation.",
-    verifiedBy: "etalon-corpus",
+      "Mechanics off the datafeed: Blink (point-target mobility) is uncastable while stunned; Manta Style's active applies a basic dispel; Black King Bar suppresses most control while active — names only, no numbers; checked against 7.41. Ships on the matchup-card basis (founder decision 2026-08-15). Diagnostic note: the chain-controlled death share GROWS with bracket (22.0% target → 62.5% Divine, 2026-08-15) — enemy coordination, never quoted to the user.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5004, field: "desc" },
+      { kind: "item", id: 147, field: "desc" },
+      { kind: "item", id: 116, field: "desc" },
+    ],
     status: "draft",
   },
   {
@@ -93,8 +88,14 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Не ініціюй у групи з 3+; обирай ціль, що відійшла на 1 екран і більше від союзників, і тримай вихід — 1 хвилю кріпів або дерева — в радіусі Pounce, перш ніж вкладатись.",
     },
     sourceNote:
-      "Essence Shift steals attributes per attack (rewards extended contact with few targets), Dark Pact self-dispels on a delay and Shadow Dance breaks targeting — the isolation-hunter kit; names only, no numbers; checked against 7.41. Behavioral half awaits etalon validation.",
-    verifiedBy: "etalon-corpus",
+      "Kit facts off the datafeed: Essence Shift steals attributes per attack (rewards extended contact with few targets), Dark Pact is a delayed self-dispel, Shadow Dance breaks targeting, Pounce is the committed gap-closer — names only, no numbers; checked against 7.41. Ships on the matchup-card basis (founder decision 2026-08-15); the 2026-08-15 etalon diagnostic (43.6% vs 46.8%) separates in the right direction but under any honest bar, and is never quoted to the user.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5496, field: "desc" },
+      { kind: "ability", id: 5494, field: "desc" },
+      { kind: "ability", id: 5497, field: "desc" },
+      { kind: "ability", id: 5495, field: "desc" },
+    ],
     status: "draft",
   },
 ];

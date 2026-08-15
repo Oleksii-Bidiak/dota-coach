@@ -57,12 +57,24 @@ export interface EpisodeRuleConditions {
 }
 
 /**
- * One knowledge-base rule. `status` is the truth ladder made structural:
- * `draft` (authored, unvalidated), `validated` (passed the etalon bar and its
- * scrambled control — SPEC-0069's verification protocol), `shipped`
- * (validated AND founder-reviewed wording; the only status the product
- * fires). Validation results live ON the rule so `probe:episode-rules --list`
- * cannot show a status its numbers do not back.
+ * One knowledge-base rule. `status` is the truth ladder made structural, and
+ * since the founder's 2026-08-15 hybrid decision it has TWO legal paths up:
+ *
+ * - **Mechanics basis** (`verifiedBy: "datafeed" | "demo-lobby"`): the `why`
+ *   is game mechanics with `dependsOn` refs, the trigger is a RELEVANCE
+ *   filter over measured facts (the matchup-card model — cards never carried
+ *   statistical validation either), and the text NEVER claims «higher
+ *   brackets do this less». Ladder: `draft` → `shipped` via
+ *   `founderReviewed`. The etalon comparison stays a printed diagnostic.
+ * - **Behavioral basis** (`verifiedBy: "etalon-corpus"`): the claim IS
+ *   statistical, so it must pass the etalon bar and its scrambled control
+ *   (`validation` written by the probe). Ladder: `draft` → `validated` →
+ *   `shipped`. The first validation pass (2026-08-15) killed all four
+ *   drafts of this class — death-shape frequencies do not separate
+ *   brackets, because enemy quality confounds them (SPEC-0057 §C
+ *   generalised) — which is why the mechanics path exists at all.
+ *
+ * `shipped` is the only status the product fires, on either path.
  */
 export interface EpisodeRule {
   /** Stable id, `episode:<hero>:<slug>` — reports hold it, so it never
@@ -94,8 +106,12 @@ export interface EpisodeRule {
   dependsOn?: readonly [MechanicRef, ...MechanicRef[]];
   status: "draft" | "validated" | "shipped";
   /** Written by the validation probe, never by hand: the etalon comparison
-   * this rule's status rests on. */
+   * this rule's status rests on (behavioral basis) or its printed diagnostic
+   * (mechanics basis). */
   validation?: EpisodeRuleValidation;
+  /** The date the founder reviewed the wording — the gate `shipped` requires
+   * on BOTH paths, and the whole gate on the mechanics path. */
+  founderReviewed?: string;
 }
 
 export interface EpisodeRuleValidation {

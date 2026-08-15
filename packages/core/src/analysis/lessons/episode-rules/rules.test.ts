@@ -95,14 +95,46 @@ describe("episode rule content", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("a status above draft must carry the validation record that earned it", () => {
+  it("a status above draft must carry the record that earned it — either path", () => {
+    // The hybrid decision (founder, 2026-08-15): mechanics-basis rules ship
+    // via founder review; behavioral-basis rules need the etalon numbers.
     for (const rule of EPISODE_RULES) {
-      if (rule.status !== "draft") {
+      if (rule.status === "draft") continue;
+      if (rule.verifiedBy === "etalon-corpus") {
         expect(rule.validation).toBeDefined();
         expect(rule.validation?.scrambledSeparates).toBe(false);
         expect(rule.validation?.etalonShare).toBeLessThan(
           rule.validation?.targetShare ?? 0,
         );
+      } else {
+        // Mechanics basis: the claim rests on named observables…
+        expect(rule.dependsOn).toBeDefined();
+      }
+      if (rule.status === "shipped") {
+        // …and NOTHING ships without the founder's wording review.
+        expect(rule.founderReviewed).toBeDefined();
+      }
+    }
+  });
+
+  it("a mechanics-basis rule never claims a bracket comparison in user text", () => {
+    for (const rule of EPISODE_RULES) {
+      if (rule.verifiedBy === "etalon-corpus") continue;
+      for (const locale of LOCALES) {
+        const text = `${rule.why[locale]} ${rule.action[locale]}`.toLowerCase();
+        for (const banned of [
+          "брекет",
+          "bracket",
+          "divine",
+          "immortal",
+          "вищ",
+          "higher rank",
+        ]) {
+          expect(
+            text.includes(banned),
+            `${rule.id} claims a bracket in ${locale}`,
+          ).toBe(false);
+        }
       }
     }
   });
