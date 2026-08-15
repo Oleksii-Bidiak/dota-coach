@@ -71,7 +71,8 @@
     "probe:travel-boots": "tsx src/scripts/travelBootsConfoundProbe.ts",
     "probe:tp-source": "tsx src/scripts/tpSourceCheckProbe.ts",
     "probe:space": "tsx src/scripts/spaceProbe.ts",
-    "probe:gold-entry": "tsx src/scripts/goldEntryProbe.ts"
+    "probe:gold-entry": "tsx src/scripts/goldEntryProbe.ts",
+    "probe:gold-lost": "tsx src/scripts/goldLostProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",
