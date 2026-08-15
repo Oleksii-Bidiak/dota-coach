@@ -1,6 +1,8 @@
 # Spec: Composition v2 — the report speaks in episodes
 
-- **Status:** approved (founder, in-chat «затверджую», 2026-08-15)
+- **Status:** implemented (2026-08-15, the same day as approval — core
+  `01c9f19`, api `b0e694b`, web `121be35`, gates `04588e2`; measurement
+  report below)
 - **Owner:** founder + session
 - **Related:** ADR-0020 (episodes are the center; queue row 3), SPEC-0068
   (episode facts), SPEC-0069 (rules + the hybrid basis), SPEC-0031/ADR-0011
@@ -148,6 +150,35 @@ from `report:candidates` so any movement is attributable to the one new
 source. A verdict lands in `docs/DATA-VERDICTS.md` only if the wave
 measures something new about data (none is expected; stating the
 expectation is the pre-registration).
+
+## Measurement report — the floor moved by the honest path (2026-08-15)
+
+`pnpm report:candidates` after the wave, the full pair as
+`analysis-quality.md` demands:
+
+- **coaching-rate 396/1625 (24.4%)** — was 394/1625 (24.2%) the same
+  morning. The first movement attributable to a NEW teaching source since
+  the tier-3 detectors of 2026-07-30.
+- **mechanism-rate 227/1625 (14.0%) corpus · 97/187 (51.9%) covered** — was
+  224 (13.8%) · 94/187 (50.3%). The covered figure is the Phase C clause-1
+  number: +1.6 pp toward the 60% gate.
+- **by source: `episode-rule` 5** — the closed union did its job: the only
+  way the number moved was rules actually shipping. (explicit-rule also
+  79 → 80: a freed slot under the 7-insight cap, the SPEC-0051-measured
+  mechanic, not a new source.)
+
+`pnpm eval`: **deterministic gate PASS**; judge signal avg 3.65 with 3 case
+drops > 0.3 — the judge is a SIGNAL, not a gate (measured noise ±1.5/case),
+and the drops are quoted rather than hidden. One frozen case (8879735392)
+ships the template narrative after the groundedness gate rejected an LLM
+sentence — the gate working.
+
+Two gate updates the wave forced, both recorded where they live: the eval
+hard check `minStrengths` 1 → 0 (it demanded the fabrication this spec
+removed; the coach-report schema doc updated in the same commit), and the
+BACKLOG flaky-timeout filler closed on the way (per-package
+`testTimeout: 30_000` sized from measured runtimes, after the 5 s default
+red-flagged an unrelated suite mid-wave).
 
 ## Non-goals / future
 

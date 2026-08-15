@@ -33,18 +33,18 @@ changes updates this table in the same commit. Rows point at full entries
 below or at a doc; nothing here carries detail of its own. A stale head is
 worse than none.
 
-| #   | track / task                                                                                                                                                                  | next step                                                                                                                                          | blocked on                    |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                 | SPEC-0068 + SPEC-0069 BOTH SHIPPED same day (96,833 episodes; 3 rules shipped on the hybrid basis, 1 killed by validation) — композиція v2 is NEXT | —                             |
-| 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                    | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                       | —                             |
-| 3   | **Founder quiz queue — 5 blocks** (0064/0065/0066/0067 + design wave)                                                                                                         | one sitting clears it; the ≥3 batch threshold is long passed                                                                                       | founder's time                |
-| 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                            | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                        | dies with the replays (<57 d) |
-| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                         | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                | decision + purchase           |
-| 6   | **Room v0 spec** (gates the friends-checkpoint → Phase C clause 3)                                                                                                            | write on a strong-model session                                                                                                                    | founder's time                |
-| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                     | batch-2 verdicts clear first (Founder queue)                                                                                                       | founder verdicts              |
-| 8   | **Design track** — light-theme manual walk; `FreezeFrameMap` decision; CSS freeze-frame maps declared a DEFECT (ADR-0020 §8 — replaced by the 2D reconstruction, not patched) | walk the screens in light; founder decision on the canvas                                                                                          | founder's eye                 |
-| 9   | **Fillers** — per-package `testTimeout`; EVENT-SOURCES re-sweep; `probe:attribution` heap; `.env.example` vars; gate-2 three-way                                              | any session between waves                                                                                                                          | —                             |
-| 10  | **Deploy** — parked 3×, knowingly; principle recorded in STRATEGY header                                                                                                      | reopens by founder word, WITH per-IP rate limit + batch-2 review                                                                                   | founder                       |
+| #   | track / task                                                                                                                                                                  | next step                                                                                                                                                                                    | blocked on                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                 | ROWS 1–3 ALL SHIPPED 2026-08-15 (episodes → rules → composition; floor moved by the honest path: 24.4%, covered mechanism 51.9%) — NEXT: progress surface v2 (row 4) and the KB content wave | —                             |
+| 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                    | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                 | —                             |
+| 3   | **Founder quiz queue — 5 blocks** (0064/0065/0066/0067 + design wave)                                                                                                         | one sitting clears it; the ≥3 batch threshold is long passed                                                                                                                                 | founder's time                |
+| 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                            | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                  | dies with the replays (<57 d) |
+| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                         | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                                                          | decision + purchase           |
+| 6   | **Room v0 spec** (gates the friends-checkpoint → Phase C clause 3)                                                                                                            | write on a strong-model session                                                                                                                                                              | founder's time                |
+| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                     | batch-2 verdicts clear first (Founder queue)                                                                                                                                                 | founder verdicts              |
+| 8   | **Design track** — light-theme manual walk; `FreezeFrameMap` decision; CSS freeze-frame maps declared a DEFECT (ADR-0020 §8 — replaced by the 2D reconstruction, not patched) | walk the screens in light; founder decision on the canvas                                                                                                                                    | founder's eye                 |
+| 9   | **Fillers** — per-package `testTimeout`; EVENT-SOURCES re-sweep; `probe:attribution` heap; `.env.example` vars; gate-2 three-way                                              | any session between waves                                                                                                                                                                    | —                             |
+| 10  | **Deploy** — parked 3×, knowingly; principle recorded in STRATEGY header                                                                                                      | reopens by founder word, WITH per-IP rate limit + batch-2 review                                                                                                                             | founder                       |
 
 ## P0 — deploy (deliberately parked behind the tier-3 waves)
 
@@ -95,7 +95,7 @@ work this section still owns.
 - [ ] **[ADR-0020, content wave] Widen the knowledge base past the v1 batch**
       — the founder's hero pool + the golden-12 heroes, each rule through the
       shipped loop (author on the mechanics basis → `pnpm probe:episode-rules
-  -- --validate` diagnostic → founder wording review → `shipped`). The
+-- --validate` diagnostic → founder wording review → `shipped`). The
       constraint the first pass measured and every new rule inherits: no
       bracket claim in text (death-shape frequency measures the enemy —
       DATA-VERDICTS row, 2026-08-15), and a trigger that marks behavior
@@ -259,7 +259,7 @@ internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
       SPEC-0046 §A carries the inline REFUTED note (added with SPEC-0048),
       accepted by the founder as sufficient. What this line still owes is
       only the barracks/ancient hypothesis test.
-- [ ] **[filler] The suite is FLAKY under `pnpm test`, and it is a timeout, not
+- [x] **[CLOSED 2026-08-15 with SPEC-0070's gates commit — per-package `testTimeout: 30_000` sized from the measured runtimes, in apps/api and apps/web vitest configs; not a retry, a hang still fails] [filler] The suite is FLAKY under `pnpm test`, and it is a timeout, not
       a bug.** Observed 2026-08-11 across six consecutive full runs of one
       unchanged tree: four green, and in the others `SteamIdForm.test.tsx`
       and/or `ingest.test.ts` failed with «Test timed out in 5000ms» — a
@@ -298,6 +298,13 @@ internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
 Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
+
+**QUEUED 2026-08-15 — SPEC-0070, one block, three questions**
+(`docs/QUIZZES.md`, newest on top). The wave that moved the floor honestly.
+Q1 is a «знайди діру» in coherence rule #1's narrowness; Q3 hands him the
+one decision taken FOR him this wave — the eval `minStrengths` 1 → 0 gate
+change — framed as «ослаблення чи ремонт», because that class of edit is
+exactly what his eye exists for.
 
 **QUEUED 2026-08-15 — SPEC-0069, one block, three questions**
 (`docs/QUIZZES.md`, newest on top). The founder took every decision of this
@@ -1789,6 +1796,29 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-15, ADR-0020 row 3] SPEC-0070 composition v2 — the report
+      speaks in episodes, and the floor moved by the honest path.** Core
+      `01c9f19` (verdict insights through the new `{rule}` render ref —
+      shipped rules append-only per the SPEC-0051 tombstone rule; verdicts
+      lead their severity group and the narrative; **coherence rule #1**
+      drops the kill-participation strength beside a death verdict — the AM
+      contradiction dead by construction; the fallback strength REMOVED;
+      `Report.episodes` capped at 4, rule-fired first then by price), api
+      `b0e694b` (ONE assembly in `composeReport` — the live path, eval and
+      `report:candidates` inherit the wiring because all three call it;
+      end-to-end route test serves a Slark verdict in uk), web `121be35`
+      (episodes region with honest absence; the two focus cards collapse to
+      one line — «Прогрес і фокус» keeps the full card), gates `04588e2`
+      (eval's `minStrengths` 1 → 0 — it demanded the fabrication the spec
+      removed — schema doc updated same commit; the flaky-timeout filler
+      closed with per-package `testTimeout: 30_000`). **Measured, the full
+      pair: coaching-rate 394 → 396/1625 (24.4%) — the FIRST move from a
+      new teaching source since the tier-3 detectors; mechanism 224 → 227
+      (14.0%) corpus and 94 → 97/187 (51.9%) covered — +1.6 pp toward the
+      Phase C 60% gate; by source `episode-rule` 5.** `pnpm eval`:
+      deterministic gate PASS (judge signal 3.65, 3 drops >0.3 — a signal,
+      quoted not hidden). Next: progress surface v2 (row 4), the KB content
+      wave, the 2D reconstruction (row 5).
 - [x] **[2026-08-15, ADR-0020 row 2] SPEC-0069 knowledge base v1 — the LOOP
       shipped the day it was approved, and its own validation killed the
       first illusions.** Machinery `9523e3c` (rule = DATA over a closed

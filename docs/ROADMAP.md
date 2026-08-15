@@ -33,12 +33,13 @@ every phase-level shift instead of growing more update blocks below.
   reports rendered at display in the viewer's locale (ADR-0011). Covered
   reports now carry tier-3 «why» mechanisms — the differentiation thesis is
   in the product, not only in the docs.
-- **The floor the founder steers by:** coaching-rate **24.2%** (394/1625,
-  measured 2026-08-15; §1 mechanism 164, 10.1%) — up from the **21.2%**
-  pivot baseline, which stays the fixed reference point, via the two
-  assertive tier-3 detectors. The moves since (23.4% → 23.7% → 24.0% →
-  24.2%) are the corpus and playback coverage growing, not new teaching
-  sources. Only new teaching sources or higher data tiers may move it
+- **The floor the founder steers by:** coaching-rate **24.4%** (396/1625,
+  measured 2026-08-15 after SPEC-0070; §1 mechanism 164, 10.1%) — up from
+  the **21.2%** pivot baseline, which stays the fixed reference point. The
+  moves through 24.2% were corpus and coverage growth; **the step to 24.4%
+  is the first NEW teaching source since the tier-3 detectors —
+  `episode-rule` (ADR-0020), 5 reports, and the covered mechanism-rate
+  moved 50.3% → 51.9% toward the Phase C gate.** Only new teaching sources or higher data tiers may move it
   (`.claude/rules/analysis-quality.md`). **Second steering number since
   2026-08-12: report THICKNESS** — two-insight reports are **199/1421
   (14.0%, re-measured 2026-08-15)**, the defect IMP's bulk was hiding
@@ -60,16 +61,18 @@ every phase-level shift instead of growing more update blocks below.
   blocked on a second rank band on disk (coverage that can be bought, not a
   fact about the game). **Report thickness is still the open defect with no
   fix attached, for the fifth time** — and this one names its price.
-- **Next: a strategic session (founder decision, 2026-08-15)** — brief in
-  `docs/business/STRATEGY-SESSION-2026-08.md`. On the table: the Phase C
-  gates + H2 (clause 2 demands an item-based source four measured attempts
-  have buried — named as an OPEN contradiction in STRATEGY-2026H2), the
-  insight model and report form (independent detectors, no coherence check,
-  «вдалося»/«головний фікс» are severity tags — the founder's 2026-08-15
-  complaint, confirmed in code), and the honest tier-4 path. The measurement
-  system under it shipped the same day: `docs/DATA-VERDICTS.md` (the
-  verdict registry) and the control/placebo protocol now required by
-  `docs/specs/TEMPLATE.md`.
+- **The strategic session RAN the same day it was called (2026-08-15) →
+  ADR-0020, and its queue's first three rows SHIPPED that day too:**
+  SPEC-0068 (96,833 death episodes banked; SPEC-0057's corpse count
+  reproduced to the unit), SPEC-0069 (the knowledge base — whose own
+  validation killed all four drafts and produced the hybrid ship basis:
+  death-shape frequency measures the ENEMY's quality, so mechanics rules
+  ship on the matchup-card foundation), and SPEC-0070 (composition v2: the
+  report opens with the episode verdict, coherence rule #1 kills the
+  praise-vs-verdict contradiction, filler strengths died, the focus is one
+  line). The measurement system shipped with it: `docs/DATA-VERDICTS.md`
+  and the TEMPLATE verification protocol. **Next: progress surface v2
+  (queue row 4), the KB content wave, and the 2D reconstruction (row 5).**
 - **Closed build tracks, in brief** (detail: BACKLOG-ARCHIVE and the
   specs): the tier-3 v2 track SPEC-0032…0035 (story claims answering with
   numbers, waves E1–E3; gifted-space shipped TIGHTENED; the npcId gate
