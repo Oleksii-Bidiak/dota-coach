@@ -1,8 +1,7 @@
 # Spec: Death episodes v1 — the report's atom, facts only
 
-- **Status:** draft (direction approved at the 2026-08-15 strategic session,
-  ADR-0020; this document awaits the founder's «затверджую» after the
-  retelling)
+- **Status:** approved (founder, in-chat «затверджую» after the Ukrainian
+  retelling, 2026-08-15 — the same day as ADR-0020)
 - **Owner:** founder + session
 - **Related:** ADR-0020 (episodes are the center), ADR-0014 (comparisons over
   thresholds), SPEC-0045/0044/0042 (the banked streams), SPEC-0067 (gold lost

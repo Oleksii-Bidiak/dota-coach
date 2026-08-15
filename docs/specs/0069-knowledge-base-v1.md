@@ -1,8 +1,7 @@
 # Spec: Knowledge base v1 — hero/phase rules that turn episode facts into verdicts
 
-- **Status:** draft (direction approved at the 2026-08-15 strategic session,
-  ADR-0020; this document awaits the founder's «затверджую» after the
-  retelling)
+- **Status:** approved (founder, in-chat «затверджую» after the Ukrainian
+  retelling, 2026-08-15 — the same day as ADR-0020)
 - **Owner:** founder (verdicts/wording) + session (drafting/validation)
 - **Related:** ADR-0020, SPEC-0068 (episode facts — the input), SPEC-0005 §2
   (matchup cards — the authoring pattern this copies), SPEC-0016 §D (no
@@ -69,7 +68,7 @@ validated`;
 - [ ] Rule schema typed in `packages/core` with zod validation at load; a
       rule referencing an unknown factor, hero, or i18n ref fails CI.
 - [ ] Every shipped rule has provenance and a validation record; `pnpm
-    probe:episode-rules -- --list` prints all rules with status and the
+  probe:episode-rules -- --list` prints all rules with status and the
       validation numbers; draft rules are listed, never silently hidden.
 - [ ] Every term used by a shipped rule's verdict has a glossary entry
       (structural test).
