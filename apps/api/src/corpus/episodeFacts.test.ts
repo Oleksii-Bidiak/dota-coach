@@ -595,6 +595,76 @@ describe("price — the player's own numbers, no bracket anywhere", () => {
   });
 });
 
+describe("phase — the knowledge base's spike (SPEC-0069)", () => {
+  const AM_SPIKE = [
+    {
+      heroId: RADIANT_HERO,
+      items: ["item_bfury"] as const,
+      sourceNote: "test",
+      patch: "7.41",
+    },
+  ];
+  const purchases = (at: number) => [
+    {
+      timeSeconds: at,
+      clockSeconds: at,
+      item: "item_bfury",
+      buyerHeroId: RADIANT_HERO,
+    },
+  ];
+  const uses: never[] = [];
+
+  it("labels deaths before and after the hero's own spike purchase", () => {
+    const result = computeMatchEpisodes(
+      baseInput({
+        heroDeaths: [
+          heroDeath(RADIANT_HERO, 100, DIRE_HERO),
+          heroDeath(RADIANT_HERO, 400, DIRE_HERO),
+        ],
+        playback: {
+          matchId: 1,
+          durationSeconds: 1800,
+          players: [
+            samples(RADIANT_HERO, 0, 500, 100, 100),
+            samples(DIRE_HERO, 0, 500, 101, 101),
+            samples(DIRE_HERO_B, 0, 500, 200, 60),
+          ],
+        },
+        itemPurchases: purchases(300),
+        itemUses: uses,
+        spikes: AM_SPIKE,
+      }),
+    );
+    expect(result?.episodes[0]?.phase).toEqual({
+      label: "before-spike",
+      spikeItem: "item_bfury",
+      spikeAtSeconds: 300,
+    });
+    expect(result?.episodes[1]?.phase).toEqual({
+      label: "after-spike",
+      spikeItem: "item_bfury",
+      spikeAtSeconds: 300,
+    });
+  });
+
+  it("a hero who never bought the spike is honestly before-spike, with no invented timestamp", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({ itemPurchases: [], itemUses: uses, spikes: AM_SPIKE }),
+    )?.episodes[0];
+    expect(episode?.phase).toEqual({ label: "before-spike" });
+  });
+
+  it("phase is ABSENT without a spike table or without the purchase stream", () => {
+    const noSpikes = computeMatchEpisodes(
+      baseInput({ itemPurchases: purchases(300), itemUses: uses }),
+    )?.episodes[0];
+    expect(noSpikes?.phase).toBeUndefined();
+    const noPurchases = computeMatchEpisodes(baseInput({ spikes: AM_SPIKE }))
+      ?.episodes[0];
+    expect(noPurchases?.phase).toBeUndefined();
+  });
+});
+
 describe("partial", () => {
   it("marks a playback-only episode partial with the forward factors absent", () => {
     const episode = computeMatchEpisodes(baseInput())?.episodes[0];

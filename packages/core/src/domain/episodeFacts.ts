@@ -27,7 +27,7 @@ import type { MapRegion } from "../analysis/regions";
  * facts computed under different rules must never sit in one table looking
  * interchangeable.
  */
-export const EPISODE_FACTS_VERSION = 1;
+export const EPISODE_FACTS_VERSION = 2;
 
 /**
  * Control state in the victim's final seconds — SPEC-0049's union semantics,
@@ -172,9 +172,15 @@ export interface EpisodePriceFactor {
 export interface EpisodePhaseFactor {
   /** `before-spike` | `after-spike`, relative to the victim's own timing. */
   label: "before-spike" | "after-spike";
-  /** The purchase that defines the spike, and when it happened. */
-  spikeItem: string;
-  spikeAtSeconds: number;
+  /**
+   * The purchase that defines the spike, and when it happened. BOTH absent
+   * when the hero has a spike definition and NEVER bought any listed item —
+   * the whole game was honestly `before-spike`, and inventing a timestamp
+   * for a purchase that never happened would be the fabrication this file
+   * exists against.
+   */
+  spikeItem?: string;
+  spikeAtSeconds?: number;
 }
 
 /** One death, with every factor the banked streams could honestly state. */

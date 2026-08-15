@@ -4,7 +4,11 @@ import { parseArgs } from "node:util";
 
 import { sql } from "drizzle-orm";
 
-import { type MatchEpisodes, type MechanicSnapshot } from "@dotacoach/core";
+import {
+  HERO_SPIKES,
+  type MatchEpisodes,
+  type MechanicSnapshot,
+} from "@dotacoach/core";
 import { mapStratzMatch, mapStratzPlayback } from "@dotacoach/dota-client";
 
 import {
@@ -156,6 +160,7 @@ async function assembleMatch(
       ? {}
       : { goldLostSteps: parsed.goldLostSteps }),
     activatableItems,
+    spikes: HERO_SPIKES,
   };
   return {
     input,
@@ -238,6 +243,7 @@ interface Coverage {
   surpriseVisible: number;
   surpriseSweep: Map<number, { covered: number; visible: number }>;
   goldLostPresent: number;
+  phasePresent: number;
   downtimePresent: number;
   written: number;
 }
@@ -283,6 +289,7 @@ async function runCoverage(write: boolean): Promise<void> {
       SURPRISE_WINDOW_SWEEP.map((w) => [w, { covered: 0, visible: 0 }]),
     ),
     goldLostPresent: 0,
+    phasePresent: 0,
     downtimePresent: 0,
     written: 0,
   };
@@ -419,6 +426,7 @@ function accumulate(
       }
     }
     if (episode.price?.goldLost !== undefined) coverage.goldLostPresent += 1;
+    if (episode.phase !== undefined) coverage.phasePresent += 1;
     if (episode.price?.downtimeSeconds !== undefined) {
       coverage.downtimePresent += 1;
     }
@@ -494,6 +502,9 @@ function printCoverage(coverage: Coverage, write: boolean): void {
 
   console.log(
     `\nprice: gold-lost paired on ${coverage.goldLostPresent} episodes · downtime measured on ${coverage.downtimePresent}`,
+  );
+  console.log(
+    `phase (SPEC-0069 spikes): present on ${coverage.phasePresent} episodes — grows with the spike table`,
   );
   if (write) {
     console.log(

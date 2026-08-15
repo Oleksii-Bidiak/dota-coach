@@ -14,14 +14,17 @@ import {
   type EpisodeDamageFactor,
   type EpisodeFacts,
   type EpisodeItemsFactor,
+  type EpisodePhaseFactor,
   type EpisodePositioningFactor,
   type EpisodePresenceFactor,
   type EpisodePriceFactor,
   type EpisodeSurpriseFactor,
   type GoldLostPair,
+  type HeroSpike,
   type MatchEpisodes,
   type MatchPlayback,
   type PositionSample,
+  spikeFor,
 } from "@dotacoach/core";
 
 import {
@@ -122,6 +125,9 @@ export interface EpisodeExtractionInput {
   /** Valve keys the `behavior` bitmask calls activatable (SPEC-0066 §A) —
    * supplied by the caller because the datafeed snapshot is I/O. */
   activatableItems?: ReadonlySet<string>;
+  /** The knowledge base's spike definitions (SPEC-0069) — the `phase`
+   * factor's input. Absent ⇒ no episode carries a phase. */
+  spikes?: readonly HeroSpike[];
 }
 
 // ---------------------------------------------------------------------------
@@ -193,6 +199,7 @@ export function computeMatchEpisodes(
   const purchasesOf = groupBy(input.itemPurchases, (row) => row.buyerHeroId);
   const usesOf = groupBy(input.itemUses, (row) => row.userHeroId);
   const goldPairs = pairGold(input.goldLostSteps, input.heroDeaths);
+  const spikeAtOf = computeSpikes(input, purchasesOf);
 
   const episodes: EpisodeFacts[] = [];
   const ordinalOf = new Map<number, number>();
@@ -292,6 +299,7 @@ export function computeMatchEpisodes(
       at,
       input.durationSeconds,
     );
+    const phase = phaseFactor(spikeAtOf?.get(victim), at);
 
     const episode: EpisodeFacts = {
       deathIndex,
@@ -308,6 +316,7 @@ export function computeMatchEpisodes(
       ...(damage === undefined ? {} : { damage }),
       ...(items === undefined ? {} : { items }),
       ...(price === undefined ? {} : { price }),
+      ...(phase === undefined ? {} : { phase }),
       // `phase` is deliberately not part of this: its absence means the
       // knowledge base has no spike definition yet (SPEC-0069), not that a
       // stream was missing — folding it in would mark every v1 episode partial
@@ -675,6 +684,50 @@ function priceFactor(
     ...(downtimeSeconds === undefined ? {} : { downtimeSeconds }),
     ...(unfarmedGoldEstimate === undefined ? {} : { unfarmedGoldEstimate }),
   };
+}
+
+/** What a hero's spike resolved to in THIS match. `"never"` = the hero has a
+ * spike definition, the purchase stream is covered, and no listed item was
+ * ever bought — the whole game was honestly pre-spike. */
+type SpikeResolution = { item: string; at: number } | "never";
+
+/**
+ * The `phase` factor's input, once per match (SPEC-0068/0069): requires the
+ * knowledge base's spike definitions AND a covered purchase stream — either
+ * absent keeps every episode phase-less, never guessed.
+ */
+function computeSpikes(
+  input: EpisodeExtractionInput,
+  purchasesOf: Map<number, DerivedItemPurchase[]> | undefined,
+): Map<number, SpikeResolution> | undefined {
+  if (input.spikes === undefined || purchasesOf === undefined) {
+    return undefined;
+  }
+  const resolved = new Map<number, SpikeResolution>();
+  for (const entry of input.roster) {
+    const spike = spikeFor(entry.heroId, input.spikes);
+    if (spike === undefined) continue;
+    let first: { item: string; at: number } | undefined;
+    for (const purchase of purchasesOf.get(entry.heroId) ?? []) {
+      if (!spike.items.includes(purchase.item)) continue;
+      if (first === undefined || purchase.timeSeconds < first.at) {
+        first = { item: purchase.item, at: purchase.timeSeconds };
+      }
+    }
+    resolved.set(entry.heroId, first ?? "never");
+  }
+  return resolved;
+}
+
+function phaseFactor(
+  spike: SpikeResolution | undefined,
+  at: number,
+): EpisodePhaseFactor | undefined {
+  if (spike === undefined) return undefined;
+  if (spike === "never") return { label: "before-spike" };
+  return at < spike.at
+    ? { label: "before-spike", spikeItem: spike.item, spikeAtSeconds: spike.at }
+    : { label: "after-spike", spikeItem: spike.item, spikeAtSeconds: spike.at };
 }
 
 // ---------------------------------------------------------------------------
