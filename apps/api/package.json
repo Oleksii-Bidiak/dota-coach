@@ -25,6 +25,7 @@
     "probe:rank-agreement": "tsx src/scripts/rankAgreementProbe.ts",
     "probe:role-source": "tsx src/scripts/roleSourceProbe.ts",
     "probe:phase-linkage": "tsx src/scripts/phaseLinkageProbe.ts",
+    "probe:save-item-window": "tsx src/scripts/saveItemWindowProbe.ts",
     "replay:compare": "tsx src/scripts/replaySourceComparison.ts",
     "replay:branches": "tsx src/scripts/replayBranchValidation.ts",
     "replay:decode": "tsx src/scripts/creepDecodeTable.ts",

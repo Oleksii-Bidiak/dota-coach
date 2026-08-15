@@ -29,6 +29,7 @@
     "probe:rank-agreement": "pnpm --filter @dotacoach/api probe:rank-agreement",
     "probe:role-source": "pnpm --filter @dotacoach/api probe:role-source",
     "probe:phase-linkage": "pnpm --filter @dotacoach/api probe:phase-linkage",
+    "probe:save-item-window": "pnpm --filter @dotacoach/api probe:save-item-window",
     "replay:decode": "pnpm --filter @dotacoach/api replay:decode",
     "replay:compare": "pnpm --filter @dotacoach/api replay:compare",
     "replay:branches": "pnpm --filter @dotacoach/api replay:branches",

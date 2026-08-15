@@ -138,13 +138,19 @@ export function burstEndingAt(
   gapSeconds: number,
   capSeconds: number,
 ): DamageBurst | undefined {
+  // Binary search for the anchor. A backward linear scan is the obvious
+  // spelling and it is quadratic per hero: the control arm anchors one burst
+  // on EVERY cluster in the match, so the scan re-walks the whole stream once
+  // per cluster. Measured as a probe that does not finish.
+  let low = 0;
+  let high = incoming.length - 1;
   let last = -1;
-  for (let index = incoming.length - 1; index >= 0; index -= 1) {
-    const event = incoming[index];
-    if (event !== undefined && event.timeSeconds <= anchorSeconds) {
-      last = index;
-      break;
-    }
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    if ((incoming[mid]?.timeSeconds ?? Infinity) <= anchorSeconds) {
+      last = mid;
+      low = mid + 1;
+    } else high = mid - 1;
   }
   if (last === -1) return undefined;
   const floor = anchorSeconds - capSeconds;
@@ -242,9 +248,17 @@ export function percentileOf(values: readonly number[], share: number): number {
  * on either population alone would compare different things in the same row.
  */
 export function pooledDecileEdges(values: readonly number[]): number[] {
-  return [10, 20, 30, 40, 50, 60, 70, 80, 90].map((share) =>
-    percentileOf(values, share),
-  );
+  if (values.length === 0) return [];
+  // Sorted ONCE. `percentileOf` copies and sorts on every call, and this is
+  // called on every stratified table in the report.
+  const sorted = [...values].sort((a, b) => a - b);
+  return [10, 20, 30, 40, 50, 60, 70, 80, 90].map((share) => {
+    const index = Math.min(
+      sorted.length - 1,
+      Math.max(0, Math.ceil((share / 100) * sorted.length) - 1),
+    );
+    return sorted[index] ?? 0;
+  });
 }
 
 /** 0–9. Edges are inclusive upper bounds, so a value sitting exactly on a cut
