@@ -1,6 +1,11 @@
 # Spec: died with a full pocket — extract `m_iGoldLostToDeath`, then price a death against the bracket
 
-- **Status:** approved (2026-08-13, in-chat «затверджую» after the Ukrainian retelling; open questions resolved — decisions recorded in this file)
+- **Status:** SHIPPED §A + §B.1, §B.2 recorded not-yet-measurable (2026-08-15).
+  The extraction is validated — **§A.1 pairing 1289/1299 = 99.2% against a
+  pre-registered ≥99%** — and **kill rule (ii) fired**, so §C did not ship.
+  Report at the bottom of this file. Approved 2026-08-13, in-chat «затверджую»
+  after the Ukrainian retelling; open questions resolved — decisions recorded in
+  this file.
 - **Owner:** founder
 - **Related:** `docs/SKILL-CATALOG.md` row «Gold management (смерть з повним
   карманом)» (🟡, tier 2 — the row this spec exists to answer),
@@ -81,6 +86,24 @@ requires it unchanged. The reader lives in its own file
 the wire names and **print the key that was read** in the validation output —
 this repo quotes no Source 2 path it has not seen printed.
 
+_[implemented as: printed before it was quoted. `--census-entities=CDOTA_Data`
+on match 8916184747 gives `m_vecDataTeam.0000.m_iGoldLostToDeath = 2739
+(int32)` and four more per team entity — indices `0000`–`0004` only, 91 fields
+each, on `CDOTA_DataRadiant` and `CDOTA_DataDire` (1,283 keys apiece). The
+`%04d` padding is mandatory: manta's `getFieldPathForName` **panics** on a
+non-4-digit index rather than returning nil.]_
+
+_[implemented as: **the `CDOTA_Data` prefix matches FOUR classes, not two** —
+`CDOTA_DataCustomTeam` (8 entities), `CDOTA_DataRadiant`, `CDOTA_DataDire` and
+`CDOTA_DataSpectator`, eleven entities in all. The spec's sentence below says
+«those two entities»; the prefix it names takes eleven. Kept as the spec writes
+it, because the same census measured the thing the spec was worried about:
+**none of the four classes carries `m_hOwnerNPC` or `m_hOwnerEntity`**, the only
+two properties `ownershipCollector.observe` reads. A data entity has no owner,
+so nothing reaching the new case could ever have reached the census. The reader
+declines the other two classes by name rather than by switch, so one function
+knows which classes hold the array.]_
+
 **Seating is not assumed.** `censusExclusionProbe.ts` assumes Radiant holds
 slots 0–4 and Dire 5–9. This spec assumes nothing: the alignment validation
 below _is_ the seating proof, because a wrong seating cannot make a player's
@@ -98,6 +121,19 @@ change of the counter for slot _p_ emits one row:
 ```
 { slot, heroId, timeSeconds, clockSeconds, from, to }   // delta = to − from
 ```
+
+_[implemented as: two mechanical choices this row shape left open. **(1)** An
+entity-sourced row has no combat-log `rawTimestamp` to subtract, so the step
+banks `effectiveTicks` at read time and both clocks are resolved at FLUSH
+against the final `startTime` — `clockSeconds = clockFromTicks(ticks)`,
+`timeSeconds = ticks/30 − startTime`. That is the SPEC-0042 split, and it is
+not cosmetic: `m_flGameStartTime` is 0 until the horn, so reading the clock
+inline subtracts nothing and would put every pre-horn step at a positive clock.
+**(2)** `heroId` is resolved at flush from the extractor's own slot table; a
+slot that never resolved banks `0` rather than dropping the row, and the probe
+excludes it by reason. Both are also why the first reading of a counter is a
+BASELINE and emits nothing — emitting it would invent one death per player per
+match.]_
 
 _Recommendation and its reason, because this is a real fork._ The per-death
 delta is the product, but the **alignment is a judgement with a tolerance**
@@ -127,6 +163,17 @@ Fixed here, before any data exists:
 > (SPEC-0041 stream) of the hero seated at _p_ whose `timeSeconds` is nearest to
 > _t_ and lies within **±5 s**. Each death takes at most one step and each step
 > at most one death; ties resolve to the earlier death.
+
+_[implemented as: `pairGoldLostSteps` in `packages/core/src/domain/goldLostAlignment.ts`,
+where §A puts it. Two notes. **(1)** The rule fixes the tiebreak between two
+DEATHS and says nothing about two STEPS competing for one death; the smallest
+deterministic rule was taken — steps consumed in chronological order, so the
+earlier step wins — and it is pinned by name in the tests. On the measured
+residual (0.000 s p50, 0.033 s p95) the corner essentially never fires. **(2)**
+The two most recent probe helpers, `disableIntervals.ts` and `saveItemWindow.ts`,
+sit in `apps/api` on the opposite convention («core is the vocabulary of things
+that DO reach a report»). The spec is the approved document and wins; the
+divergence is written into the module so it reads as a decision.]_
 
 **The window is a category-3 threshold and it pays its obligation by
 measurement, not by assertion.** The validation prints the residual
@@ -257,28 +304,28 @@ observation-restated-as-an-imperative this repo already counts as a defect.**
 
 ## Acceptance criteria (testable)
 
-- [ ] `contract.json`, the Go contract test, the TS mirror, the zod edge and
+- [x] `contract.json`, the Go contract test, the TS mirror, the zod edge and
       `readParsedReplay` all carry `goldLostSteps`; a fixture step round-trips
       with `from: 0` intact (absent ≠ zero).
-- [ ] `PARSER_VERSION` bumped; `pnpm replay:reparse-local` run and its output
+- [x] `PARSER_VERSION` bumped; `pnpm replay:reparse-local` run and its output
       recorded in this spec — files found, re-parsed, failed, and the confirmed
       fact that replays were **kept**.
-- [ ] `pnpm probe:attribution` re-run after the `onEntity` switch change; the
+- [x] `pnpm probe:attribution` re-run after the `onEntity` switch change; the
       ownership join **unchanged** at its audited rate.
-- [ ] §A.1 validation printed with every count in it: steps, paired %, unpaired
+- [x] §A.1 validation printed with every count in it: steps, paired %, unpaired
       over the paired population, exclusions by reason, residual median/p95, and
       the ±1/±2/±5/±10 s sweep. The ≥99% bar stated as met, missed, or below 95%
       (in which case §B does not run and the spec closes on that number).
-- [ ] The §B.1 tables appended to this spec, with the on-disk population and its
+- [x] The §B.1 tables appended to this spec, with the on-disk population and its
       cohort spread as the **first** line of the report.
-- [ ] §B.2 either produces the bracket table (every cell ≥100 deaths, thin cells
+- [x] §B.2 either produces the bracket table (every cell ≥100 deaths, thin cells
       absent rather than padded) with the 1.25/1.5/2.0 sensitivity column, or
       records kill rule (ii) and names what coverage would open it.
-- [ ] Until §C ships, **no production code path reads the stream** — asserted the
+- [x] Until §C ships, **no production code path reads the stream** — asserted the
       SPEC-0037/0050 way, by imports (`goldLostHasNoConsumer.test.ts`), not by
       counters.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green (Go tests included).
-- [ ] `pnpm report:candidates` deltas stated as the pair (coaching-rate and
+- [x] `pnpm lint && pnpm typecheck && pnpm test` green (Go tests included).
+- [x] `pnpm report:candidates` deltas stated as the pair (coaching-rate and
       mechanism-rate, each with its numerator and denominator). **Zero is the
       expected result while no consumer exists, and zero must be read the
       SPEC-0054 way**: a report that gains no insight already sits in the
@@ -357,3 +404,194 @@ API?») answers yes, and this feature is never delivered into a live game.
    pre-commitment — ±5 s and ≥99% stand as written, fixed before the run. The
    second option, setting the tolerance after seeing the residuals, is declined
    for the reason the question itself names: more accurate and less honest.
+
+---
+
+# The run (2026-08-15)
+
+## What happened, in four sentences
+
+**The extraction is validated and the direction is not yet measurable.**
+`m_iGoldLostToDeath` measures exactly what its name says: 1,289 of 1,299
+positive steps pair with a banked hero death of the same hero, **99.2% against
+a pre-registered ≥99%**, at a residual of 0.000 s p50 and 0.033 s p95. What
+§B.2 needed and did not get is a SECOND bracket with a cell clearing the
+100-death minimum — **kill rule (ii)** — so §C did not ship and
+`economy.gold-lost-to-death` stays unwritten. Nothing in `packages/core/src/analysis`
+changed; there is no detector, insight id, i18n key or migration in this wave.
+
+## Three things worth keeping, beyond the verdict
+
+**1. The seating is now PROVEN, and it was the one assumption that could have
+silently poisoned everything.** `m_vecDataTeam` is a per-team array of five, so
+a team→slot join is unavoidable; `censusExclusionProbe.ts` has assumed Radiant
+0–4 / Dire 5–9 for weeks with nothing checking it. Running the same pairing
+with the halves swapped scores **9.4% against 99.2%**. That is what §A meant by
+«the alignment validation IS the seating proof», and the two-sided form is what
+turns a hypothetical 0% into a diagnosis.
+
+**2. The ±5 s window turned out not to be the question.** The pre-registered
+sweep is FLAT: ±1 s scores the identical 99.2% as ±10 s, because the counter
+steps on the death tick itself. Pre-registering the tolerance still mattered —
+it is what makes that sentence a finding instead of a choice — but the honest
+reading is that this is an exact join and not a tolerance-shaped one. A future
+spec pairing anything against this stream should not inherit a ±5 s habit from
+here.
+
+**3. All ten unpaired steps are PRE-HORN, and they stay in the denominator.**
+The counter moves before the horn (clock −25 s and −5 s, 13–19 gold) on matches
+whose death stream holds no death before 0:45. Whatever that is, it is not a
+death — and excluding it after seeing the data is exactly the post-hoc filter
+pre-registration exists to stop. So 99.2% is the unfiltered number, the pre-horn
+count sits beside it as characterisation, and «what moves this counter before
+the horn» is an open question this spec hands on rather than answers.
+
+## The operator runs
+
+```
+pnpm replay:reparse-local     → 16 replay(s) on disk, target 2026-08-15.gold-lost-to-death
+                                re-parsed 16, failed 0, deleted 0   (replays KEPT)
+pnpm probe:attribution        → 186792/188168 (99.269%) — byte-identical before and after
+pnpm probe:gold-lost          → the report below, 0 vendor calls
+```
+
+The attribution audit is acceptance criterion 3, and it was taken BEFORE the
+switch changed as well as after — a number taken only afterwards has nothing to
+be compared against. **Note the recorded 99.054%/504 figure is stale**: the
+corpus is 1,166 parsed matches now, and today’s rate is 99.269%
+(186,792/188,168). Four files still quote the 2026-08-06 number.
+
+A sharper instrument than the corpus-wide rate was available and used: the
+per-match `ownedUnits` counts of all 16 re-parsed rows were captured before the
+change and match afterwards **exactly**, one by one (22, 23, 18, 20, 22, 20, 20,
+18, 18, 20, 21, 19, 16, 19, 22, 21).
+
+## The `report:candidates` pair (acceptance criterion 8)
+
+**Coaching-rate 24.2% (393/1621) · mechanism-rate 13.7% (222/1621) corpus,
+50.3% (92/183) of the tier-3-covered reports.** Both **unchanged, and ZERO by
+construction**: nothing under `packages/core/src/analysis` changed in this wave,
+so the tool was deliberately not re-run (the SPEC-0064/0065/0066 precedent, and
+`.claude/rules/analysis-quality.md` only mandates a re-run when that directory
+is touched).
+
+Read the zero the SPEC-0054 way: a report that gains no insight already sits in
+the denominator as a zero, so «the rate did not move» is evidence about the
+corpus, not proof that nothing shipped. What would make it non-zero is §C
+landing — and even then only the coaching-rate could move, because §C is an
+`observation` and the mechanism-rate cannot change by construction.
+
+**The pair above is quoted as the rules file defines it, after a docs-sync
+review caught the first draft quoting «§1 mechanism 10.1% (164)» instead.** That
+is a THIRD number — the `laning.deaths` insight id — and not the mechanism-rate;
+`analysis-quality.md` keeps the three apart on purpose, and each of them has
+been the flattering half of some pair at least once.
+
+**One operational fact worth banking:** `pnpm probe:attribution` now OOMs on the
+default heap — it `select`s every derived row’s full `raw` payload at once, and
+those payloads carry ~28,000 damage entries each since SPEC-0045. It runs under
+`NODE_OPTIONS=--max-old-space-size=12288`. Not fixed here (it is outside this
+spec), and logged in BACKLOG.
+
+---
+
+0 vendor calls; nothing written.
+
+### The population — the first line, before any percentage
+
+**16 `.dem` file(s) on disk**, and 16 banked row(s) carry `goldLostSteps`.
+
+| cohort                   | replays on disk |
+| ------------------------ | --------------: |
+| `public:HERALD_GUARDIAN` |              16 |
+
+This stream is ENTITY state: it exists only in a `.dem`, so no banked combat-log row can recover it. The reachable population is exactly the files above plus every future acquisition — and `replay:acquire` deletes each replay after parsing it, while `replay:reparse-local` deliberately does not.
+
+### §A.1 — the alignment validation
+
+| count                                                  |    value |
+| ------------------------------------------------------ | -------: |
+| banked rows swept                                      |       16 |
+| — no cached match payload                              |        0 |
+| — unreadable derived row                               |        0 |
+| — no banked hero-death stream (outside the population) |        0 |
+| **matches measured**                                   |   **16** |
+| positive steps banked                                  |     1299 |
+| — excluded: slot never resolved to a hero              |        0 |
+| — excluded: hero has no death in the stream            |        0 |
+| **steps in the paired population**                     | **1299** |
+| paired                                                 |     1289 |
+| unpaired (over that same population)                   |       10 |
+| banked hero deaths                                     |     1474 |
+
+**Pairing rate: 1289/1299 (99.2%)** at the pre-registered ±5 s. Residual |step − death|: p50 0.000 s, p95 0.033 s.
+
+#### The four-window sweep, pre-registered
+
+| window | paired | population |          rate |
+| -----: | -----: | ---------: | ------------: |
+|   ±1 s |   1289 |       1299 |         99.2% |
+|   ±2 s |   1289 |       1299 |         99.2% |
+|   ±5 s |   1289 |       1299 | 99.2% ← votes |
+|  ±10 s |   1289 |       1299 |         99.2% |
+
+A window that only works at ±10 s is a different claim from one that works at ±1 s, which is why the table says which we have.
+
+#### The seating, tested in both directions
+
+The parser banks Radiant index 0–4 as slots 0–4 and Dire 0–4 as slots 5–9. That is a hypothesis, and §A says the alignment IS its proof — so here is the same pairing with the two halves swapped:
+
+| seating   | paired | population |  rate |
+| --------- | -----: | ---------: | ----: |
+| as banked |   1289 |       1299 | 99.2% |
+| swapped   |    120 |       1281 |  9.4% |
+
+#### Pre-horn steps, as a diagnostic and NOT as an exclusion
+
+10 of 1299 step(s) happen before the horn, and 10 of the 10 unpaired one(s) are among them. **They stay in the denominator.** Filtering them out after seeing the data is exactly the post-hoc choice pre-registration exists to stop, so the rate above is the unfiltered one and this line is the characterisation.
+
+#### The bar
+
+**MET** — ≥99%.
+
+### §B.1 — shape
+
+#### Deaths with no step — the empty-pocket tail
+
+185 of 1474 death(s) of resolved heroes carry no step (12.6%).
+
+**This is not a join failure and the bar above deliberately does not count it as one.** A death with an empty pocket produces no step at all, so «every death carries a step» is false by construction — this is the other tail of the very quantity being measured.
+
+#### Gold lost per death, by game-minute
+
+Buckets fixed in the spec before the run, so the data cannot pick the flattering width.
+
+| minute |   n | p50 gold | p90 gold | stepless deaths |
+| ------ | --: | -------: | -------: | --------------: |
+| 0–5    |  75 |       26 |       41 |              25 |
+| 5–10   | 107 |       52 |       81 |              28 |
+| 10–15  | 165 |       82 |      134 |              16 |
+| 15–20  | 158 |      122 |      206 |              17 |
+| 20–25  | 145 |      169 |      261 |              20 |
+| 25–30  | 142 |      193 |      322 |              13 |
+| 30–35  | 156 |      251 |      422 |              20 |
+| 35–40  | 107 |      325 |      548 |              15 |
+| 40+    | 234 |      418 |      688 |              31 |
+
+### §B.2 — the bracket comparison
+
+Reference: our own corpus, keyed by (bracket × 5-minute bucket), minimum **100 deaths per cell**. A cell below the minimum is ABSENT, never present with zeros (SPEC-0040, ADR-0017).
+
+6 cell(s) clear the minimum, across 1 bracket(s). 12 cell(s) are below it and are named rather than padded.
+
+Thin cells: herald|0 (69), herald|300 (90), herald|2100 (96), crusader|0 (6), crusader|300 (17), crusader|600 (26), crusader|900 (25), crusader|1200 (12), crusader|1500 (12), crusader|1800 (23), crusader|2100 (11), crusader|2400 (35)
+
+#### Kill rule (ii) — NO REFERENCE
+
+Fewer than two brackets have a cell clearing the 100-death minimum, so §B.2 is recorded **not-yet-measurable** and §C is not licensed. **This is a coverage fact and never a reason to lower the minimum or to compare against a global median.**
+
+What would open it: an acquisition wave that puts replays from a SECOND rank band on disk. The on-disk population above is the whole reachable set, and it spans public:HERALD_GUARDIAN.
+
+**The shortfall is not a total, it is a distribution.** 1289 priced deaths carry a bracket — comfortably more than 2×100 — but they are in the wrong cells: the best cell outside the admitted bracket is `crusader|2400` with 35, **65 short**. At today's yield of ~81 priced deaths per replay, spread across ten players and nine buckets, that is a wave of replays whose vendor bracket label is the second band — not simply more replays.
+
+§C does not ship. The insight id `economy.gold-lost-to-death` stays unwritten, which is what «licensed only by §B passing its own bars» means.

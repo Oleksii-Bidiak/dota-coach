@@ -113,6 +113,39 @@ func TestAFlatCounterEmitsNothing(t *testing.T) {
 	}
 }
 
+// A counter that goes DOWN re-baselines and emits nothing.
+//
+// It should be impossible — the field is a monotonic total — which is exactly
+// why it is pinned: this is the one edge the doc comment claims and nothing
+// else exercises, and it is the one where a `>` flipped to `>=` or a `<` would
+// corrupt the pairing rate silently rather than loudly. A negative step would
+// be a fabricated death; a step emitted from the LOWER base afterwards would
+// overstate what the next death cost. Neither happens.
+func TestACounterThatDecreasesIsANewBaselineNotANegativeStep(t *testing.T) {
+	match := newScriptedMatch(t)
+	match.send(gameRules()).
+		send(dataTeam(dataRadiantClass, map[int]int32{0: 500})).
+		at(10).
+		send(dataTeam(dataRadiantClass, map[int]int32{0: 200}))
+
+	if rows := collectGoldLost(t, match.x); len(rows) != 0 {
+		t.Fatalf("a decrease emitted %d step(s), want 0: %+v", len(rows), rows)
+	}
+
+	// And the re-baseline is real: the next rise is measured from 200, not from
+	// the 500 the counter used to hold.
+	match.at(20).send(dataTeam(dataRadiantClass, map[int]int32{0: 260}))
+
+	rows := collectGoldLost(t, match.x)
+	if len(rows) != 1 {
+		t.Fatalf("got %d step(s) after the re-baseline, want 1: %+v", len(rows), rows)
+	}
+	if rows[0].From != 200 || rows[0].To != 260 {
+		t.Errorf("step = from %d to %d, want from 200 to 260 — the stale high "+
+			"reading was used as the base", rows[0].From, rows[0].To)
+	}
+}
+
 // The seating hypothesis, pinned so a change to it is a visible diff rather
 // than a silent re-attribution of every step in the corpus.
 func TestDireIndicesLandOnTheSecondHalfOfTheRoster(t *testing.T) {

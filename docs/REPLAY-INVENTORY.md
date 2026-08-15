@@ -235,8 +235,13 @@ claimed beyond that until a join is measured.
 | `CDOTAPlayerPawn`                      |         11 |    148 |                                                    |
 | `CDOTA_Item_*`                         | 1 per item |    101 |                                                    |
 
-The extractor reads **5 hero keys of ~253**, and 4 `PlayerResource` keys of 856
-— `m_iRankTier` joined the other three on 2026-08-12 (SPEC-0050).
+The extractor reads **5 hero keys of ~253**, 4 `PlayerResource` keys of 856
+— `m_iRankTier` joined the other three on 2026-08-12 (SPEC-0050) — and, since
+2026-08-15, **one key of the ~1,285 on `CDOTA_Data*`**: `m_iGoldLostToDeath`
+(SPEC-0067). That one is the first evidence any of this class's counters is
+sound: 1,289 of 1,299 banked steps pair with a hero death of the same hero at a
+residual of 0.000 s p50, which is a very different standing from
+`m_iTPScrollsPurchased` two sections below.
 
 ### `CDOTA_PlayerResource` — the rank is in the replay
 
@@ -286,12 +291,28 @@ One entity per team, ~1,285 keys, indexed per player, updated all match (21–25
 updates), so every counter below is available as a **time series**, not only as
 a final total:
 
+**Three shape facts measured by the SPEC-0067 extraction (2026-08-15), because
+the next reader of this class will need all three.** The per-player array is
+`m_vecDataTeam` and it holds exactly **FIVE** slots — `0000`–`0004`, 91 fields
+each — because it is per-TEAM. It is therefore a THIRD array shape in this
+replay, after `m_vecPlayerTeamData` (ten, the heroes) and `m_vecPlayerData`
+(eleven, the ranks), and any reader needs a team→slot join that neither of the
+others does. **That join's direction is now PROVEN rather than assumed** —
+Radiant index 0–4 are slots 0–4 — by pairing gold steps against hero deaths at
+99.2% where the swapped seating scores 9.4%. And the class prefix is wider than
+it looks: `CDOTA_Data` also matches `CDOTA_DataCustomTeam` (8 entities) and
+`CDOTA_DataSpectator`, neither of which carries `m_vecDataTeam` at all, and
+**none of the four classes carries `m_hOwnerNPC`/`m_hOwnerEntity`**, so taking
+them out of the ownership census costs nothing (verified: the audit is
+byte-identical at 186,792/188,168).
+
 - **gold by source** — `m_iCreepKillGold`, `m_iHeroKillGold`, `m_iNeutralKillGold`,
   `m_iBountyGold`, `m_iBuildingGold`, `m_iRoshanGold`, `m_iCourierGold`,
   `m_iSharedGold`, `m_iComebackGold`, `m_iWardKillGold`, `m_iCreepDenyGold`,
   `m_iAbilityGold`, `m_iSummonKillGold`, `m_iIncomeGold`, `m_iOtherGold`
 - **gold by sink** — `m_iGoldSpentOnItems`, `m_iGoldSpentOnConsumables`,
-  `m_iGoldSpentOnSupport`, `m_iGoldSpentOnBuybacks`, **`m_iGoldLostToDeath`**
+  `m_iGoldSpentOnSupport`, `m_iGoldSpentOnBuybacks`, **`m_iGoldLostToDeath`
+  (EXTRACTED and VALIDATED 2026-08-15, SPEC-0067 — the only one of these read)**
 - **totals** — `m_iNetWorth`, `m_iTotalEarnedGold`, `m_iTotalEarnedXP`,
   `m_iReliableGold`, `m_iUnreliableGold`
 - **actions** — `m_iLastHitCount`, `m_iDenyCount`, `m_iLastHitStreak`,

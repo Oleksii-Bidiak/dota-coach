@@ -186,16 +186,51 @@ decode unlocked is dead: «owned it and did not press it» does not select the
 deaths — **−1.3 pp stratified against a pre-registered ≥ +10 pp**, sign
 surviving none of the three controls — because **non-activation is 98.7% in the
 windows that killed people and 99.0% in the ones they survived**, i.e. the
-measure has no variance to separate. **ONE spec remains in this queue —
-SPEC-0067**, whose extraction spends the wave's one extraction slot.
+measure has no variance to separate.
 
-**Three probe-first waves in a row have now closed on their pre-registered bars
+**SPEC-0067 is CLOSED (2026-08-15) — and it is the one that did NOT fail, see
+Done.** `m_iGoldLostToDeath` is extracted, banked and **validated at 99.2%**
+(1,289 of 1,299 steps pair with a hero death of the same hero; residual 0.000 s
+p50; the swapped seating scores 9.4%, which is what makes it a proof). The
+comparison half is not dead, it is **not yet measurable**: kill rule (ii) fired
+for want of a second rank band on disk, so §C is unwritten and the direction
+waits on an acquisition wave rather than on an idea. **The route queue is now
+EMPTY** — all four specs of the 2026-08-13 sitting are closed.
+
+**Four probe-first waves in a row have now closed on their pre-registered bars
 for the price of a probe each, which is the queue working as designed** — and
-the three failed differently, which is the part worth keeping: SPEC-0064 had a
-right answer with no reach, SPEC-0065 had a real difference a placebo
-reproduced, SPEC-0066 had a measure pinned against its own ceiling. Report
-thickness is still the open defect with no fix attached, for the fourth time.
+they closed four DIFFERENT ways, which is the part worth keeping: SPEC-0064 had
+a right answer with no reach, SPEC-0065 had a real difference a placebo
+reproduced, SPEC-0066 had a measure pinned against its own ceiling, and
+**SPEC-0067 has a sound source with nothing to compare it against** — the first
+of the four whose blocker is coverage we can buy rather than a fact about the
+game. Report thickness is still the open defect with no fix attached, for the
+fifth time; the difference is that this one names its price.
 
+- [ ] **`pnpm probe:attribution` OOMs on the default heap (found 2026-08-15,
+      SPEC-0067).** It `select`s every derived row's full `raw` payload in one
+      query, and those payloads have carried ~28,000 damage entries each since
+      SPEC-0045 — so the audit that SPEC-0067 needed for its own acceptance
+      could not run until it was given `--max-old-space-size=12288`. The fix is
+      the pattern every recent probe already uses: select `match_id::text` with
+      a `jsonb_exists` predicate, then read one payload at a time
+      (`damageEnumProbe.ts:498`). Not done inside SPEC-0067 — out of its scope,
+      and the audit's NUMBER was what that spec needed, which the bigger heap
+      delivered. **Whoever fixes it should also refresh the quoted 99.054%/504
+      figure**, which is stale in four places: the rate today is **99.269%
+      (186,792/188,168) over 1,166 parsed matches** — `BACKLOG-ARCHIVE.md:834`,
+      `packages/core/src/domain/replayDerived.ts:77`,
+      `apps/api/src/scripts/killerJoinProbe.ts:31`, and SPEC-0067's own §A.
+- [ ] **What moves `m_iGoldLostToDeath` BEFORE the horn? (found 2026-08-15,
+      SPEC-0067.)** Ten steps of 13–19 gold land at clock −25 s and −5 s on
+      matches whose banked death stream holds no death before 0:45. They are
+      the ONLY unpaired steps in the whole 1,299 — the join is otherwise exact
+      — so this is a small, sharp, well-isolated question about a counter we now
+      depend on. Cheapest next step: `--dump-combatlog` on 8916184747 and look
+      for a pre-horn DEATH the hero-death stream drops. **If it finds one, the
+      defect is OURS, not Valve's**, and it would be a hero-death stream that
+      silently loses pre-horn deaths (SPEC-0041), which matters far beyond this
+      spec. 0 vendor calls; the replay is on disk.
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
@@ -371,6 +406,20 @@ internal/parse/census.go` is the one knob) on 8916184844 and 8916185416,
 Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
+
+**QUEUED 2026-08-15 — SPEC-0067, one block, five questions**
+(`docs/QUIZZES.md`, newest on top). This is the first block of the queue where
+the source SURVIVED, so Q1 asks him to separate this failure from the three
+before it and, crucially, to say whether the fix is an idea or a purchase —
+because the answer is «a purchase» and that is a resourcing decision, not a
+technical one. Q2 is the «знайди діру», and it is aimed at my own PROOF: the
+swapped seating scores 9.4% rather than 0%, and I called the result a proof
+anyway — he should push on why 9.4% is not zero. Q4 is the one that most needs
+his judgement: the ±5 s window he personally fixed on 2026-08-13 turned out to
+change nothing (±1 s scores the same), so the question is whether
+pre-registration earned its keep when the pre-registered number was irrelevant.
+A wrong answer here would predict the next spec quietly picking its thresholds
+after the run.
 
 **QUEUED 2026-08-15 — SPEC-0066, one block, five questions**
 (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» aimed at the
@@ -2081,6 +2130,79 @@ outgrows roughly fifteen entries, the oldest move to
 queue nobody can scan stops being one. Nothing is deleted, ever: the archive
 is in the repo and one `grep` away.
 
+- [x] **[2026-08-15] The gold a death cost is REAL, and there is nothing to
+      compare it against yet** — SPEC-0067, `048ccc8` (the parser extraction)
+      → `634d779` (the wire and the read edge) → `a46d003` (the pre-registered
+      alignment in `core`) → `11770d3` (the probe and its no-consumer pin) →
+      this commit (the report and the doc sweep).
+      **§A SHIPPED and VALIDATED — the first source of this queue to survive
+      its own gate.** `m_iGoldLostToDeath` is the first key we read of the
+      ~1,285 on `CDOTA_DataRadiant`/`Dire`, banked as the wire's own positive
+      STEPS rather than as per-death deltas, because pairing is a judgement
+      with a tolerance and a judgement baked into a bank cannot be re-derived
+      once the `.dem` expires (ADR-0013). **1,289 of 1,299 steps pair with a
+      banked hero death of the same hero — 99.2% against a pre-registered
+      ≥99%** — at a residual of **0.000 s p50 and 0.033 s p95**. The counter
+      steps on the death tick itself.
+      **The seating is PROVEN, not assumed, and that is the half worth
+      keeping.** `m_vecDataTeam` is a per-TEAM array of five, so a team→slot
+      join is unavoidable; `censusExclusionProbe.ts` has assumed Radiant 0–4 /
+      Dire 5–9 for weeks with nothing checking it. The same pairing with the
+      halves swapped scores **9.4%**. A validation that tests one hypothesis is
+      not a proof, and the two-sided form is what turns a hypothetical 0% into
+      a diagnosis.
+      **The ±5 s window turned out not to be the question.** The pre-registered
+      sweep is FLAT — ±1 s scores the identical 99.2% as ±10 s. Pre-registering
+      the tolerance is what makes that a finding rather than a choice, but the
+      honest reading is that this is an EXACT join, and no future spec should
+      inherit a ±5 s habit from this one.
+      **§B.2 died on kill rule (ii), which is a coverage fact and not a fact
+      about the game.** The reachable population is entity state, so it is
+      exactly the **16 `.dem` files on disk, all `public:HERALD_GUARDIAN`** —
+      no banked combat-log row can recover this field, and `replay:acquire`
+      deletes each replay after parsing it. Six cells clear the 100-death
+      minimum, all in one bracket; the best cell outside it is `crusader|2400`
+      with 35, **65 short**. §C is unwritten and `economy.gold-lost-to-death`
+      does not exist. **The minimum was not lowered and no global median was
+      substituted**, which is the whole content of the rule.
+      **The shape is banked and waiting**: gold lost per death rises 26 → 418
+      (p50) from minute 0–5 to 40+, and **185 of 1,474 deaths (12.6%) carry no
+      step at all** — the empty pocket, reported as a distribution because it
+      is the other tail of the same quantity and never a join failure.
+      **Two things measured that nobody asked for.** All ten unpaired steps are
+      PRE-HORN (clock −25 s and −5 s, 13–19 gold) on matches whose death stream
+      holds no death before 0:45 — they stay in the denominator, because
+      excluding them after seeing the data is the post-hoc filter
+      pre-registration exists to stop, and «what moves this counter before the
+      horn» is handed on as an open question. And the `CDOTA_Data` prefix the
+      spec names takes **eleven entities across four classes**, not the two it
+      says — kept as written, because the census had already measured that none
+      of the four carries `m_hOwnerNPC`/`m_hOwnerEntity`.
+      **`pnpm probe:attribution` is byte-identical before and after:
+      186,792/188,168 (99.269%)**, and the sharper instrument agrees — the
+      per-match `ownedUnits` count of all 16 re-parsed rows matches its
+      pre-change value exactly, one by one. `pnpm replay:reparse-local`:
+      **re-parsed 16, failed 0, deleted 0, replays KEPT.**
+      **`report:candidates` was deliberately NOT re-run** (the SPEC-0064/0065/0066
+      precedent): nothing under `packages/core/src/analysis` changed, so the
+      coaching-rate and mechanism-rate deltas are ZERO **by construction** —
+      still **coaching 24.2% (393/1621)** and **mechanism 13.7% (222/1621)
+      corpus / 50.3% (92/183) of the tier-3-covered reports**. Read it the
+      SPEC-0054 way: a report that gains no insight already sits in the
+      denominator as a zero, so «the rate did not move» is evidence about the
+      corpus, not proof that nothing shipped. _(Corrected during the docs-sync
+      review, and the slip is worth naming because the rules file goes out of
+      its way to prevent it: the first draft quoted «§1-mechanism 10.1% (164)»,
+      which is a THIRD metric — the `laning.deaths` insight id — and not the
+      mechanism-rate at all. Quoting it as half of the required pair would have
+      understated the honest number by 3.6 pp while looking more conservative.)_
+      **Two things the next spec inherits.** (i) The recorded **99.054%/504**
+      attribution figure is STALE — the corpus is 1,166 parsed matches and the
+      rate is 99.269%; four files still quote the 2026-08-06 number. (ii)
+      `pnpm probe:attribution` now OOMs on the default heap, because it selects
+      every derived row's full `raw` at once and those payloads carry ~28,000
+      damage entries each since SPEC-0045; it runs under
+      `NODE_OPTIONS=--max-old-space-size=12288`. Both logged as open items above.
 - [x] **[2026-08-15] The `behavior` bitmask DECODES — and the finding it
       unlocked does not exist** — SPEC-0066, `1d3c1cb` (the pure window/bit
       helpers plus their 16 unit tests) → `f669daa` (the probe) → this
