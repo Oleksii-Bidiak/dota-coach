@@ -46,13 +46,31 @@ import { loadEnv, loadEnvFiles } from "../env";
  * carries numbers that back it.
  */
 
+/**
+ * The reference population for positional rules. **NOT the Immortal etalon,
+ * and the reason is a measured fact (2026-08-15):** the high-mmr cohort is a
+ * 2024-09…2025-02 leaderboard sample whose playback window expired years
+ * before capture existed — it has ZERO positional episodes and can never
+ * gain any. public:DIVINE is the highest bracket the parser waves covered
+ * with episodes (247 matches), and the ladder's requirement is «a
+ * higher-bracket comparison», which Divine satisfies against the target
+ * bands. A FRESH high-mmr acquisition (ingest → capture → acquire, within
+ * the vendor windows) upgrades the reference to Immortal — until then this
+ * constant states what the comparison actually is.
+ */
+const DEFAULT_REFERENCE_COHORT = "public:DIVINE";
+
 const MIN_SCOPE_EPISODES = 30;
 /** etalonShare must be ≤ this × targetShare. */
 const RELATIVE_REDUCTION_BAR = 0.8;
 
 const args = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
-  options: { list: { type: "boolean" }, validate: { type: "boolean" } },
+  options: {
+    list: { type: "boolean" },
+    validate: { type: "boolean" },
+    reference: { type: "string" },
+  },
 });
 
 loadEnvFiles();
@@ -107,12 +125,12 @@ function inPhaseScope(rule: EpisodeRule, episode: EpisodeFacts): boolean {
   return episode.phase !== undefined && episode.phase.label === rule.phaseScope;
 }
 
-async function runValidate(): Promise<void> {
+async function runValidate(reference: string): Promise<void> {
   const idRows = await db.execute<{ id: string }>(
     sql`select match_id::text as id from match_episode_facts order by id`,
   );
   console.log(
-    `${idRows.length} banked episode rows · etalon = cohort 'high-mmr' · ` +
+    `${idRows.length} banked episode rows · reference = cohort '${reference}' · ` +
       `bars: min ${MIN_SCOPE_EPISODES}/side, etalon ≤ ${RELATIVE_REDUCTION_BAR}×target, complement must not separate\n` +
       `NOTE: positionScope is NOT applied at validation (roles unresolved corpus-wide) — ` +
       `hero scope carries it; stated rather than hidden.\n`,
@@ -145,9 +163,7 @@ async function runValidate(): Promise<void> {
     const labels = await db.execute<{ cohort: string }>(
       sql`select cohort from corpus_labels where match_id = ${matchId}`,
     );
-    const isEtalon = labels.some((label) =>
-      label.cohort.startsWith("high-mmr"),
-    );
+    const isEtalon = labels.some((label) => label.cohort.startsWith(reference));
 
     for (const episode of episodes.episodes) {
       const player = match.players[episode.slot];
@@ -250,7 +266,7 @@ try {
   if (args.values.list === true) {
     printList();
   } else if (args.values.validate === true) {
-    await runValidate();
+    await runValidate(args.values.reference ?? DEFAULT_REFERENCE_COHORT);
   } else {
     console.log("usage: pnpm probe:episode-rules -- --list | --validate");
   }
