@@ -236,6 +236,10 @@ reading them inline. `/clear` between unrelated tasks.
 - Phased build plan → `docs/ROADMAP.md`
 - Coachable skills ↔ data tiers → `docs/SKILL-CATALOG.md`
 - Banked events ↔ detectors (what nobody reads yet) → `docs/EVENT-SOURCES.md`
+- **Measured verdicts about data** (verified fields, corpses, reusable
+  controls) → `docs/DATA-VERDICTS.md` — check it BEFORE proposing anything
+  on a field it lists; the verification protocol lives in
+  `docs/specs/TEMPLATE.md`
 - How we work (branching, commits, gates, AI sessions) → `docs/WORKFLOW.md`
 - **Running things by hand** (corpus ingest, eval, beta stats, vendor limits,
   troubleshooting) → `docs/RUNBOOK.md` — operator-facing, in Ukrainian
