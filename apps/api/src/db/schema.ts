@@ -88,6 +88,31 @@ export const matchReplayDerived = pgTable("match_replay_derived", {
 });
 
 /**
+ * Banked death-episode facts (SPEC-0068) — one row per match, the whole
+ * `MatchEpisodes` payload as `computeMatchEpisodes` produced it.
+ *
+ * A DERIVED store, not a source: everything in it recomputes from
+ * `match_replay_derived` / `match_playback` / `matches`, and it exists so that
+ * (a) SPEC-0069's validation can iterate the corpus without re-deriving
+ * episodes each pass, and (b) a `.dem`'s death does not take the computed
+ * facts with it. `episode_version` mirrors `parser_version`'s reasoning: a
+ * rule change re-banks VISIBLY (`--write` recomputes and stamps the new
+ * version), never silently in place.
+ *
+ * Keyed by match only (ten players' public game, no personal-data column), so
+ * the GDPR deletion manifest is untouched — the `match_replay_derived`
+ * reasoning verbatim.
+ */
+export const matchEpisodeFacts = pgTable("match_episode_facts", {
+  matchId: bigint("match_id", { mode: "number" }).primaryKey(),
+  raw: jsonb("raw").notNull(),
+  episodeVersion: integer("episode_version").notNull(),
+  computedAt: timestamp("computed_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
  * How a match's last replay-acquisition attempt ended (SPEC-0037 §A).
  *
  * Separate from `match_replay_derived` for the same reason
