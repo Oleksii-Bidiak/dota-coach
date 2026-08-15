@@ -95,6 +95,18 @@ in the process counted that as a problem.
 - **Falsifiable definition first.** Every detector states its trigger
   condition (thresholds, required fields) in code and ships with fixture
   tests for fire / no-fire / missing-data cases.
+- **Pre-registered bar + control before any new source ships (rule since
+  2026-08-15; practice since SPEC-0053).** A new teaching source, detector or
+  data-derived claim writes its bar AND its kill rule into the spec before
+  any number exists, and runs at least one control matched to the claim's
+  failure shape (placebo window, shuffled/swapped assignment,
+  cooldown-against-datafeed, bar sweep + duration + hero match). The
+  protocol section is in `docs/specs/TEMPLATE.md`; the reusable controls and
+  every measured verdict are indexed in `docs/DATA-VERDICTS.md` — check it
+  BEFORE proposing anything on a field it lists. Four consecutive
+  probe-first waves (SPEC-0064…0067) closed on their own bars for the price
+  of a probe each; that is this rule working, and the reason it is now a
+  rule rather than a habit.
 - **Conservative triggers.** Fire only when the state is unambiguous;
   missing data ⇒ the detector stays silent and the gap is reported via the
   data-coverage note. Numbers are never fabricated.
