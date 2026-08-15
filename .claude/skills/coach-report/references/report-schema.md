@@ -73,7 +73,7 @@ interface Report {
   bracket?: Bracket; // absent for an uncalibrated player (SPEC-0054) — the
   // report then carries every non-comparison finding and
   // states «no rank on record» instead of a bracket
-  narrative: string; // 3–5 sentences, leads with a strength
+  narrative: string; // 3–5 sentences; leads with the episode verdict when one exists (SPEC-0070), else a strength
   narrativeSource: "llm" | "template"; // who phrased it — findings identical either way
   insights: CoachInsight[]; // ordered: strengths first, then major → minor
   focus?: GameFocus; // at most ONE measurable goal; absent when nothing measurable exists
@@ -108,12 +108,13 @@ A game with no data can neither hit nor miss: it is left out of
   role-aware minute benchmarks made three-insight reports a normal outcome for
   an average game, and a third honest insight beats a fourth invented one
   (SPEC-0001 amendment).
-- At least one `strength`: a report with no good news of the player's own gets
-  a real one from `fallbackStrength`. (Until 2026-08-12 this rule carried a
-  carve-out excluding `macro.imp`, a vendor score blind to role swaps and team
-  decisions; SPEC-0051 removed that insight outright, so the exception has
-  nothing left to exclude.) Strengths default to observations (recognition
-  needs no prescription); they MAY carry a lesson when a source exists.
+- Strengths only when EARNED (SPEC-0070, founder decision 2026-08-15 — «похвала
+  має заробити місце», ADR-0020 §7): the `fallbackStrength`
+  (`macro.victory`/`macro.persistence`) is REMOVED, and a report may honestly
+  carry none. (History: until 2026-08-12 the old ≥1-strength rule carried a
+  `macro.imp` carve-out; SPEC-0051 removed that insight, SPEC-0070 removed the
+  rule.) Strengths default to observations (recognition needs no
+  prescription); they MAY carry a lesson when a source exists.
 - **«Урок або мовчання»:** `coaching` ⇔ complete lesson (why + action +
   source); `lesson.action` needs a digit/timestamp/trigger; observations
   carry ZERO advice (uk+en blacklist: `OBSERVATION_ADVICE_BLACKLIST` in

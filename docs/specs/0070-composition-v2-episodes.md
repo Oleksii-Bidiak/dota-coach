@@ -99,28 +99,28 @@ rule.action[locale], source: "episode-rule" }`.
 
 ## Acceptance criteria (testable)
 
-- [ ] Episodes block: present/absent per coverage; cap 4; the selection
+- [x] Episodes block: present/absent per coverage; cap 4; the selection
       rule pinned by fixtures (rule-fired first, price order, tie-break).
-- [ ] Verdict insight: aggregation per rule with the severity rule; passes
+- [x] Verdict insight: aggregation per rule with the severity rule; passes
       `validateReportLessonGate` in both locales; refs resolve through the
       new `{rule}` variant; a locale switch re-renders rule text (the
       SPEC-0031 guarantee).
-- [ ] Coherence rule #1: fixture — kill-participation strength present
+- [x] Coherence rule #1: fixture — kill-participation strength present
       without a verdict, dropped with one.
-- [ ] `fallbackStrength` gone; no fabricated strength appears on a report
+- [x] `fallbackStrength` gone; no fabricated strength appears on a report
       with none earned; doc comment updated in the same commit.
-- [ ] Focus renders as ONE line in the web report (accessible-query tests,
+- [x] Focus renders as ONE line in the web report (accessible-query tests,
       uk + en); progress tracking behaviour unchanged (existing tests
       stay green untouched).
-- [ ] Integration test on the report route: a covered match serves a report
+- [x] Integration test on the report route: a covered match serves a report
       whose episodes block and verdict insight exist end-to-end.
-- [ ] `pnpm report:candidates` re-run; the Done entry quotes the floor PAIR
+- [x] `pnpm report:candidates` re-run; the Done entry quotes the floor PAIR
       (coaching-rate and mechanism-rate, corpus and covered) — the first
       wave since 2026-08-11 where they may move, and only via the new
       source.
-- [ ] `pnpm eval` run over the golden set (report shape changed); results
+- [x] `pnpm eval` run over the golden set (report shape changed); results
       stated honestly in the Done entry.
-- [ ] `pnpm lint && pnpm test` green.
+- [x] `pnpm lint && pnpm test` green.
 
 ## Fair-play check
 

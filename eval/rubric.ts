@@ -34,7 +34,10 @@ export const constraints = {
    */
   minInsights: 2,
   maxInsights: 7,
-  minStrengths: 1,
+  // 1 → 0 with SPEC-0070 (founder decision 2026-08-15, ADR-0020 §7): the
+  // fallback strength died — «похвала має заробити місце» — so a report may
+  // honestly carry none, and a gate demanding one would demand fabrication.
+  minStrengths: 0,
   maxNarrativeChars: 900,
 } as const;
 

@@ -13,5 +13,10 @@ export default defineConfig({
     // did, comment and all.
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
+    // Same reasoning as apps/api (the BACKLOG flaky-timeout filler, closed
+    // 2026-08-15): `SteamIdForm.test.tsx` was the other measured victim of
+    // the 5 s default under a parallel turbo run. Not a retry — a hang still
+    // fails, at 30 s.
+    testTimeout: 30_000,
   },
 });
