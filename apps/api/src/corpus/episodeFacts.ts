@@ -1,4 +1,5 @@
 import {
+  HERO_SPIKES,
   heroNamesFromStream,
   pairGoldLostSteps,
   regionAt,
@@ -21,8 +22,10 @@ import {
   type EpisodeSurpriseFactor,
   type GoldLostPair,
   type HeroSpike,
+  type Match,
   type MatchEpisodes,
   type MatchPlayback,
+  type ParsedReplay,
   type PositionSample,
   spikeFor,
 } from "@dotacoach/core";
@@ -857,4 +860,75 @@ function pairGold(
   const byDeath = new Map<DerivedHeroDeath | undefined, GoldLostPair>();
   for (const pair of alignment.pairs) byDeath.set(pair.death, pair);
   return byDeath;
+}
+
+// ---------------------------------------------------------------------------
+// Report-path assembly (SPEC-0070)
+// ---------------------------------------------------------------------------
+
+/**
+ * The one input builder shared by the report path and the probe: a cached
+ * `Match` plus whatever sources exist. Positions prefer our own parse's
+ * playback over the vendor capture (the two are indistinguishable by
+ * construction — SPEC-0037 ⚠ Q2 — and the parse is the one that also carries
+ * the forward streams). Undefined when neither source has positions.
+ */
+export function episodesForMatch(args: {
+  match: Pick<Match, "matchId" | "durationSeconds" | "players">;
+  playback?: MatchPlayback;
+  parsedReplay?: ParsedReplay;
+  activatableItems: ReadonlySet<string>;
+}): MatchEpisodes | undefined {
+  const { match, parsedReplay } = args;
+  const playback = parsedReplay?.playback ?? args.playback;
+  if (playback === undefined) return undefined;
+  const input: EpisodeExtractionInput = {
+    matchId: match.matchId,
+    durationSeconds: match.durationSeconds,
+    roster: match.players.map((player) => ({
+      heroId: player.heroId,
+      isRadiant: player.isRadiant,
+      goldPerMinute: player.goldPerMinute,
+      ...(player.deathTimes === undefined
+        ? {}
+        : { deathTimes: player.deathTimes }),
+      ...(player.deathEvents === undefined
+        ? {}
+        : { deathEvents: player.deathEvents }),
+    })),
+    playback,
+    ...(parsedReplay?.heroDeaths === undefined
+      ? {}
+      : { heroDeaths: parsedReplay.heroDeaths }),
+    ...(parsedReplay?.damage === undefined
+      ? {}
+      : { damage: parsedReplay.damage }),
+    ...(parsedReplay?.modifiers === undefined
+      ? {}
+      : { modifiers: parsedReplay.modifiers }),
+    ...(parsedReplay?.itemPurchases === undefined
+      ? {}
+      : { itemPurchases: parsedReplay.itemPurchases }),
+    ...(parsedReplay?.itemUses === undefined
+      ? {}
+      : { itemUses: parsedReplay.itemUses }),
+    ...(parsedReplay?.goldLostSteps === undefined
+      ? {}
+      : { goldLostSteps: parsedReplay.goldLostSteps }),
+    activatableItems: args.activatableItems,
+    spikes: HERO_SPIKES,
+  };
+  return computeMatchEpisodes(input);
+}
+
+/** The viewed player's episodes off a match's, by hero — what the analyzer
+ * takes (SPEC-0070: the api filters, core consumes). */
+export function playerEpisodes(
+  episodes: MatchEpisodes | undefined,
+  heroId: number,
+): readonly EpisodeFacts[] | undefined {
+  if (episodes === undefined) return undefined;
+  return episodes.episodes.filter(
+    (episode) => episode.victimHeroId === heroId,
+  );
 }

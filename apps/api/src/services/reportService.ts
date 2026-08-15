@@ -32,6 +32,8 @@ import {
 } from "@dotacoach/dota-client";
 
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
+import { ACTIVATABLE_ITEMS } from "../corpus/activatableItems";
+import { episodesForMatch, playerEpisodes } from "../corpus/episodeFacts";
 import type { ReportDeps } from "./deps";
 import { trackLatestFocus } from "./progressService";
 
@@ -353,6 +355,23 @@ export async function composeReport(
     throw new ReportRequestError("ROLE_UNRESOLVED", errors.roleUnresolved);
   }
 
+  // The player's death episodes (SPEC-0070), from the SAME sources this
+  // function already received — computed here so the live path and the eval/
+  // measurement harness (both call composeReport) share one assembly, per the
+  // SPEC-0039/0043 connectedness lesson. Absent sources ⇒ absent episodes ⇒
+  // the analyzer's pre-episode pipeline, byte for byte.
+  const episodes = playerEpisodes(
+    episodesForMatch({
+      match,
+      ...(input.playback === undefined ? {} : { playback: input.playback }),
+      ...(input.parsedReplay === undefined
+        ? {}
+        : { parsedReplay: input.parsedReplay }),
+      activatableItems: ACTIVATABLE_ITEMS,
+    }),
+    player.heroId,
+  );
+
   const analyzed = analyzeMatch({
     match,
     steamAccountId,
@@ -363,6 +382,7 @@ export async function composeReport(
     locale,
     playback: input.playback,
     parsedReplay: input.parsedReplay,
+    ...(episodes === undefined ? {} : { episodes }),
   });
   // «Урок або мовчання» in production (SPEC-0003, founder decision
   // 2026-07-12): a gate violation is a code bug — degrade the insight to a

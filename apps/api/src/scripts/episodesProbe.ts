@@ -1,18 +1,12 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 import { sql } from "drizzle-orm";
 
-import {
-  HERO_SPIKES,
-  type MatchEpisodes,
-  type MechanicSnapshot,
-} from "@dotacoach/core";
+import type { Match, MatchEpisodes, ParsedReplay } from "@dotacoach/core";
 import { mapStratzMatch, mapStratzPlayback } from "@dotacoach/dota-client";
 
 import {
-  computeMatchEpisodes,
+  episodesForMatch,
   groupInvolved,
   surpriseFactor,
   CONTROL_UNION_WINDOW_SECONDS,
@@ -21,14 +15,13 @@ import {
   SURPRISE_WINDOW_SWEEP,
   EPISODE_BURST_GAP_SECONDS,
   EPISODE_BURST_CAP_SECONDS,
-  type EpisodeExtractionInput,
 } from "../corpus/episodeFacts";
 import {
   buildDisableIntervals,
   emptyPairingAudit,
   unionDisabledSecondsBefore,
 } from "../corpus/disableIntervals";
-import { behaviorBitSet } from "../corpus/saveItemWindow";
+import { ACTIVATABLE_ITEMS } from "../corpus/activatableItems";
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
 import { matchEpisodeFacts } from "../db/schema";
@@ -69,37 +62,10 @@ const db = createDb(env.DATABASE_URL);
 
 // --- shared assembly ---------------------------------------------------------
 
-/** Valve keys the `behavior` bitmask calls activatable — SPEC-0066 §A's
- * decode (`bit 2 ∨ bit 3`, 96.3%, FP 0), read off the banked snapshot. */
-function activatableFromSnapshot(): ReadonlySet<string> {
-  const snapshot = JSON.parse(
-    readFileSync(
-      resolve(import.meta.dirname, "../../../../data/mechanics-snapshot.json"),
-      "utf8",
-    ),
-  ) as MechanicSnapshot;
-  const keys = new Set<string>();
-  for (const facts of Object.values(snapshot.items)) {
-    if (
-      behaviorBitSet(facts.behavior, 2) ||
-      behaviorBitSet(facts.behavior, 3)
-    ) {
-      keys.add(facts.name);
-    }
-  }
-  return keys;
-}
-
-const activatableItems = activatableFromSnapshot();
-
 interface AssembledMatch {
-  input: EpisodeExtractionInput;
-  hasParse: boolean;
-  /** Kept for the sweep passes, which re-anchor with the same helpers. */
-  parsedStreams?: {
-    damage?: EpisodeExtractionInput["damage"];
-    modifiers?: EpisodeExtractionInput["modifiers"];
-  };
+  match: Pick<Match, "matchId" | "durationSeconds" | "players">;
+  playback?: ReturnType<typeof mapStratzPlayback>;
+  parsed?: ParsedReplay;
 }
 
 /** One match's extraction input from the three stores — or a named reason. */
@@ -132,40 +98,10 @@ async function assembleMatch(
   }
   if (playback === undefined) return "no-positions";
 
-  const input: EpisodeExtractionInput = {
-    matchId,
-    durationSeconds: match.durationSeconds,
-    roster: match.players.map((player) => ({
-      heroId: player.heroId,
-      isRadiant: player.isRadiant,
-      goldPerMinute: player.goldPerMinute,
-      ...(player.deathTimes === undefined
-        ? {}
-        : { deathTimes: player.deathTimes }),
-      ...(player.deathEvents === undefined
-        ? {}
-        : { deathEvents: player.deathEvents }),
-    })),
-    playback,
-    ...(parsed?.heroDeaths === undefined
-      ? {}
-      : { heroDeaths: parsed.heroDeaths }),
-    ...(parsed?.damage === undefined ? {} : { damage: parsed.damage }),
-    ...(parsed?.modifiers === undefined ? {} : { modifiers: parsed.modifiers }),
-    ...(parsed?.itemPurchases === undefined
-      ? {}
-      : { itemPurchases: parsed.itemPurchases }),
-    ...(parsed?.itemUses === undefined ? {} : { itemUses: parsed.itemUses }),
-    ...(parsed?.goldLostSteps === undefined
-      ? {}
-      : { goldLostSteps: parsed.goldLostSteps }),
-    activatableItems,
-    spikes: HERO_SPIKES,
-  };
   return {
-    input,
-    hasParse: parsed !== undefined,
-    parsedStreams: { damage: parsed?.damage, modifiers: parsed?.modifiers },
+    match,
+    ...(playback === undefined ? {} : { playback }),
+    ...(parsed === undefined ? {} : { parsed }),
   };
 }
 
@@ -180,7 +116,16 @@ async function printMatch(matchId: number): Promise<void> {
     console.log(`match ${matchId}: ${assembled}`);
     return;
   }
-  const result = computeMatchEpisodes(assembled.input);
+  const result = episodesForMatch({
+    match: assembled.match,
+    ...(assembled.playback === undefined
+      ? {}
+      : { playback: assembled.playback }),
+    ...(assembled.parsed === undefined
+      ? {}
+      : { parsedReplay: assembled.parsed }),
+    activatableItems: ACTIVATABLE_ITEMS,
+  });
   if (result === undefined) {
     console.log(`match ${matchId}: no death anchors in any input`);
     return;
@@ -313,13 +258,22 @@ async function runCoverage(write: boolean): Promise<void> {
       coverage.noPositions += 1;
       continue;
     }
-    const result = computeMatchEpisodes(assembled.input);
+    const result = episodesForMatch({
+      match: assembled.match,
+      ...(assembled.playback === undefined
+        ? {}
+        : { playback: assembled.playback }),
+      ...(assembled.parsed === undefined
+        ? {}
+        : { parsedReplay: assembled.parsed }),
+      activatableItems: ACTIVATABLE_ITEMS,
+    });
     if (result === undefined) {
       coverage.noAnchors += 1;
       continue;
     }
     coverage.episoded += 1;
-    if (assembled.hasParse) coverage.withParse += 1;
+    if (assembled.parsed !== undefined) coverage.withParse += 1;
     coverage.bySource[result.deathSource] += 1;
     accumulate(coverage, result, assembled);
 
@@ -351,8 +305,8 @@ function accumulate(
   result: MatchEpisodes,
   assembled: AssembledMatch,
 ): void {
-  const modifiers = assembled.parsedStreams?.modifiers;
-  const damage = assembled.parsedStreams?.damage;
+  const modifiers = assembled.parsed?.modifiers;
+  const damage = assembled.parsed?.damage;
   const hasForward = modifiers !== undefined && damage !== undefined;
 
   // The sweep passes re-anchor with the SAME imported helpers — a different
@@ -412,7 +366,7 @@ function accumulate(
           // The victim's side is recoverable from the input roster; presence in
           // the sweep only needs the flag disjunction, so reuse the episode's
           // banked reading when the window is the voting one.
-          isRadiantOf(assembled.input, episode.victimHeroId),
+          isRadiantOf(assembled.match, episode.victimHeroId),
           episode.damage.burstStartSeconds,
           window,
         );
@@ -433,9 +387,9 @@ function accumulate(
   }
 }
 
-function isRadiantOf(input: EpisodeExtractionInput, heroId: number): boolean {
+function isRadiantOf(match: Pick<Match, "players">, heroId: number): boolean {
   return (
-    input.roster.find((entry) => entry.heroId === heroId)?.isRadiant === true
+    match.players.find((player) => player.heroId === heroId)?.isRadiant === true
   );
 }
 

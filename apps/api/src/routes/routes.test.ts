@@ -239,11 +239,13 @@ describe("POST /api/reports", () => {
     expect(report.role).toBe("pos1");
     expect(report.insights.length).toBeGreaterThanOrEqual(4);
     expect(report.insights.length).toBeLessThanOrEqual(7);
+    // SPEC-0070 killed the fallback strength («похвала має заробити місце»):
+    // this fixture earns none, and none is fabricated.
     expect(
       report.insights.some(
         (i: { severity: string }) => i.severity === "strength",
       ),
-    ).toBe(true);
+    ).toBe(false);
     // SPEC-0003: machine-checkable focus referencing a shipped insight,
     // and coaching ⇔ complete lesson (observations carry none).
     expect(report.focus.text.length).toBeGreaterThan(0);
