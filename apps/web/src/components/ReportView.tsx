@@ -1,6 +1,7 @@
 import {
   MIN_INSIGHTS,
   describeFocusProgress,
+  formatMatchClock,
   type CoachInsight,
   type Report,
   type ReportEpisode,
@@ -209,9 +210,9 @@ export function ReportView({ report }: { report: Report }) {
  */
 function EpisodeRow({ episode }: { episode: ReportEpisode }) {
   const t = useUiStrings();
-  const clock = `${episode.preHorn ? "−" : ""}${Math.floor(
-    Math.abs(episode.clockSeconds) / 60,
-  )}:${String(Math.floor(Math.abs(episode.clockSeconds) % 60)).padStart(2, "0")}`;
+  // The FOURTH consumer of clock formatting — reuse, never a fifth spelling
+  // (review finding): core handles the pre-horn sign itself.
+  const clock = formatMatchClock(episode.clockSeconds);
   const parts: string[] = [];
   if (episode.enemiesSameRegion !== undefined) {
     parts.push(t.episodeEnemiesNear(episode.enemiesSameRegion));

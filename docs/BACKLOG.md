@@ -1201,6 +1201,11 @@ Everything else that lived here shipped on 2026-07-28. The
 waits on the founder, not on the deploy; the full measurement lives in its
 entry there and in the 2026-07-29 sweep.
 
+- [ ] **[lands WITH the deploy PR] `data/mechanics-snapshot.json` must ship
+      inside the artifact** — since SPEC-0070 the LIVE report path loads it at
+      module init (`corpus/activatableItems.ts`), so a deploy that omits
+      `data/` now crashes the api at startup instead of failing one CLI
+      (review note, 2026-08-15). A deploy checklist line, not a code change.
 - [ ] **[lands WITH the deploy PR] Per-IP rate limit on
       `/api/auth/steam/return`** (SPEC-0012 open item). Every local gate on
       that route is attacker-writable, so cheap-reject makes a hostile

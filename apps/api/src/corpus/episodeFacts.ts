@@ -872,6 +872,12 @@ function pairGold(
  * playback over the vendor capture (the two are indistinguishable by
  * construction — SPEC-0037 ⚠ Q2 — and the parse is the one that also carries
  * the forward streams). Undefined when neither source has positions.
+ *
+ * Computes ALL TEN players' episodes although the report uses one — ~10×
+ * the needed work, accepted knowingly: every factor is O(log n) via binary
+ * search, and one assembly shared with the probe beats a per-caller filter
+ * pushed into the extraction. Revisit only if this shows up in request
+ * latency profiles (review note, 2026-08-15).
  */
 export function episodesForMatch(args: {
   match: Pick<Match, "matchId" | "durationSeconds" | "players">;

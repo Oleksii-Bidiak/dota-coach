@@ -1024,3 +1024,41 @@ describe("analyzeMatch — episodes and verdicts (SPEC-0070)", () => {
     ).toBe(false);
   });
 });
+
+describe("verdict evidence — the pre-horn sign survives (SPEC-0070 review)", () => {
+  it("renders a pre-horn death's clock with its minus", () => {
+    const report = analyzeMatch({
+      match: makeMatch(makePlayer()),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+      episodes: [
+        {
+          deathIndex: 0,
+          victimHeroId: 1,
+          slot: 0,
+          timeSeconds: 30,
+          clockSeconds: -20,
+          preHorn: true,
+          partial: true,
+          presence: {
+            enemiesSameRegion: 3,
+            alliesSameRegion: 0,
+            enemyCorpsesRejected: 0,
+            enemiesSampled: 5,
+          },
+          control: {
+            unionDisabledSeconds: 3,
+            disableCount: 1,
+            kinds: ["stun"],
+          },
+        },
+      ],
+    });
+    const verdict = report.insights.find(
+      (i) => i.lesson?.source === "episode-rule",
+    );
+    expect(verdict?.evidence).toContain("-0:20");
+  });
+});

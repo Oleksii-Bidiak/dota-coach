@@ -201,6 +201,24 @@ describe("POST /api/reports — episodes and verdicts end to end (SPEC-0070)", (
     expect(verdict?.lesson?.why).toContain("Slark створений ловити");
   });
 
+  it("keeps the episodes block on a RE-VIEW — the stored round trip carries it", async () => {
+    const { app, ready } = makeApp({ playbackRow: true });
+    await ready;
+
+    // First request generates and persists; the second serves the stored
+    // structured row (ADR-0006). The block must survive the round trip —
+    // review finding: it silently vanished on every re-view before the pin.
+    await postReport(app);
+    const second = await postReport(app);
+
+    expect(second.statusCode).toBe(200);
+    const report = second.json().report as Report;
+    expect(report.episodes).toHaveLength(1);
+    expect(report.episodes?.[0]?.firedRuleIds).toEqual([
+      "episode:slark:outnumbered-brawl",
+    ]);
+  });
+
   it("serves the pre-episode report untouched when no positions exist", async () => {
     const { app, ready } = makeApp({ playbackRow: false });
     await ready;

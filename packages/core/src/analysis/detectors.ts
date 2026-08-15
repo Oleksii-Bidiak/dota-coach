@@ -1600,10 +1600,10 @@ export const DEATH_INSIGHT_IDS: readonly string[] = [
  * two detectors measure different things: `farmSpeed` is a snapshot at the
  * comparison minute, `farmFlatline` is the deepest window anywhere before it. A
  * player can stall for four minutes and still finish ahead of the bracket, and
- * suppressing that leaves the report with no real strength — so
- * `fallbackStrength` swaps a specific, verifiable fact ("19% above your bracket
- * at 35:00") for generic filler, which is precisely what this codebase treats
- * as a defect.
+ * suppressing that would trade a specific, verifiable fact the player did
+ * well ("19% above your bracket at 35:00") for silence — a strength is never
+ * redundant with a fix, and since SPEC-0070 killed the fallback it may be
+ * the report's ONLY earned praise.
  */
 /**
  * `laning.deaths` already prints the clocks of the player's own rotation deaths

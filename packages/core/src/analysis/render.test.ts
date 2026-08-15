@@ -126,3 +126,26 @@ describe("stripRenderRefs", () => {
     expect(stripped.focus!.target).toBe(5);
   });
 });
+
+describe("renderRef — the {rule} variant (SPEC-0070)", () => {
+  it("resolves a shipped rule's bilingual content by id", () => {
+    const ref = {
+      rule: "episode:slark:outnumbered-brawl",
+      field: "why",
+    } as const;
+    expect(renderRef("uk", ref)).toContain("Slark створений ловити");
+    expect(renderRef("en", ref)).toContain("Slark is built to catch");
+    expect(
+      renderRef("uk", {
+        rule: "episode:slark:outnumbered-brawl",
+        field: "action",
+      }),
+    ).toMatch(/\d/);
+  });
+
+  it("throws on an unknown rule id — the append-only guarantee's teeth", () => {
+    expect(() =>
+      renderRef("uk", { rule: "episode:deleted:rule", field: "why" }),
+    ).toThrow(/unknown episode rule/);
+  });
+});

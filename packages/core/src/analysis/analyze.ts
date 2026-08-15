@@ -398,7 +398,9 @@ function verdictFindings(
     const clocks = matched
       .map((v) => v.episode.clockSeconds)
       .sort((x, y) => x - y)
-      .map((clock) => formatMatchClock(Math.abs(clock)))
+      // formatMatchClock handles the pre-horn sign itself — stripping it
+      // here rendered a positive clock for a pre-horn death (review finding).
+      .map((clock) => formatMatchClock(clock))
       .join(", ");
     const title = a("episodePatternTitle", matched.length);
     const evidence = a("episodePatternEvidence", matched.length, clocks);
@@ -750,7 +752,10 @@ function selectInsights(findings: Finding[]): CoachInsight[] {
   // Episode verdicts lead their severity group (SPEC-0070/ADR-0020: the
   // verdict is the report's lead finding); the rest keep the magnitude order.
   // Their metric-less gap() of 0 would otherwise bury them last.
-  const isVerdict = (i: CoachInsight): boolean => i.id.startsWith("episode:");
+  // The typed discriminant, not the id prefix: LessonSource is enforced by
+  // the compiler, an id convention is not (review finding).
+  const isVerdict = (i: CoachInsight): boolean =>
+    i.kind === "coaching" && i.lesson?.source === "episode-rule";
   const verdictsFirst = (list: CoachInsight[]): CoachInsight[] => [
     ...list.filter(isVerdict),
     ...list.filter((i) => !isVerdict(i)),
@@ -866,11 +871,16 @@ export function buildNarrative(
   // The verdict leads (SPEC-0070): when a knowledge-base rule fired, the
   // narrative opens with the pattern and its lesson instead of a strength —
   // the match thesis synthesized from episodes (ADR-0020 §2), v1 of it.
-  const verdict = own.find((i) => i.id.startsWith("episode:"));
+  const isVerdict = (i: CoachInsight): boolean =>
+    i.kind === "coaching" && i.lesson?.source === "episode-rule";
+  const verdict = own.find(isVerdict);
   const strength = own.find((i) => i.severity === "strength");
+  // ALL verdicts are excluded, not just the leading one: a second fired rule
+  // must not be relabeled «the biggest observation» and lose its lesson to
+  // the dedup guard below (review finding).
   const problem =
-    own.find((i) => i.severity === "major" && i !== verdict) ??
-    own.find((i) => i.severity === "minor" && i !== verdict);
+    own.find((i) => i.severity === "major" && !isVerdict(i)) ??
+    own.find((i) => i.severity === "minor" && !isVerdict(i));
 
   const sentences: string[] = [];
   if (verdict !== undefined) {

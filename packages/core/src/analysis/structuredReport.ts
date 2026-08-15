@@ -11,6 +11,7 @@ import type {
   MetricComparison,
   Phase,
   Report,
+  ReportEpisode,
 } from "../domain/report";
 import type { RenderRef } from "../domain/renderRef";
 import { analyzeMessages } from "../i18n/analyze";
@@ -64,6 +65,9 @@ export interface StructuredReport {
    * language. Locale-neutral numbers only, so it needs no rendering.
    */
   measuredFacts?: MeasuredFacts;
+  /** SPEC-0070 — plain data, no refs: digests re-render nothing. A stored
+   * report without them predates the episodes block; absence stays absence. */
+  episodes?: ReportEpisode[];
   insights: StructuredInsight[];
   focus?: {
     metricId: string;
@@ -200,6 +204,7 @@ export function structureReport(report: Report): StructuredReport {
     ...(report.measuredFacts === undefined
       ? {}
       : { measuredFacts: report.measuredFacts }),
+    ...(report.episodes === undefined ? {} : { episodes: report.episodes }),
     insights,
     ...(focus === undefined ? {} : { focus }),
     ...(report.focusProgress === undefined
@@ -282,6 +287,9 @@ export function renderStructuredReport(
     ...(structured.measuredFacts === undefined
       ? {}
       : { measuredFacts: structured.measuredFacts }),
+    ...(structured.episodes === undefined
+      ? {}
+      : { episodes: structured.episodes }),
   };
   return attachPlayerStory(base, structured.playerStory);
 }

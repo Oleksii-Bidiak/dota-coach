@@ -95,3 +95,48 @@ describe("structureReport ↔ renderStructuredReport (SPEC-0031)", () => {
     expect(isStructuredReport(structureReport(report))).toBe(true);
   });
 });
+
+describe("structured round trip — episodes (SPEC-0070)", () => {
+  it("carries the episodes block through structure → render", async () => {
+    const { structureReport, renderStructuredReport } = await import(
+      "./structuredReport"
+    );
+    const { analyzeMatch } = await import("./analyze");
+    const { makeMatch, makePlayer, makeBenchmark, TARGET_STEAM_ID } =
+      await import("./fixtures");
+    const report = analyzeMatch({
+      match: makeMatch(makePlayer()),
+      steamAccountId: TARGET_STEAM_ID,
+      bracket: "legend",
+      role: "pos1",
+      benchmark: makeBenchmark(),
+      episodes: [
+        {
+          deathIndex: 0,
+          victimHeroId: 1,
+          slot: 0,
+          timeSeconds: 700,
+          clockSeconds: 700,
+          preHorn: false,
+          partial: true,
+          presence: {
+            enemiesSameRegion: 3,
+            alliesSameRegion: 0,
+            enemyCorpsesRejected: 0,
+            enemiesSampled: 5,
+          },
+          control: {
+            unionDisabledSeconds: 3,
+            disableCount: 1,
+            kinds: ["stun"],
+          },
+        },
+      ],
+    });
+    expect(report.episodes).toHaveLength(1);
+    const rendered = renderStructuredReport(structureReport(report), "en");
+    // The block survives persistence — a re-viewed report keeps its episodes
+    // (review finding: it silently vanished before this pin).
+    expect(rendered.episodes).toEqual(report.episodes);
+  });
+});
