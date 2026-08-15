@@ -91,13 +91,17 @@ route landing in the cache.
 
 ---
 
-## Routes — `spec'd`
+## Routes — the 2026-08-13 spec queue (ALL FOUR CLOSED — the queue is EMPTY)
 
-The four specs drafted at the route sitting (2026-08-13). All four were
-**approved in-chat the same day** («затверджую», after the Ukrainian
-retelling). SPEC-0064 has since RUN and been killed by its own bars — its
-status cell carries the numbers, and the row stays here because a measured
-dead end is a route fact, not a deletion.
+The four specs drafted at the route sitting (2026-08-13), approved in-chat
+the same day («затверджую», after the Ukrainian retelling) — **and all four
+are now CLOSED as of 2026-08-15, so this queue holds no live spec**. Three
+were killed by their own pre-registered bars, each a different way (0064
+right-but-no-reach, 0065 real-difference-reproduced-by-placebo, 0066
+measure-pinned-at-its-ceiling); SPEC-0067's source survived its gate and its
+comparison is blocked on coverage that can be bought (a second rank band on
+disk). The rows stay because a measured dead end is a route fact, not a
+deletion — the status cells carry the numbers.
 
 | route                           | source (store)                                                                                                                                                                             | candidate analysis                                                                                                                                 | what the lesson could honestly say                                                                                                                                                      | tier                        | reach + growth law                                                                                                       | status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -106,24 +110,24 @@ dead end is a route fact, not a deletion.
 | **Bought-but-unused-in-window** | `DOTA_COMBATLOG_PURCHASE` (**derived**, SPEC-0042) + `DOTA_COMBATLOG_ITEM` uses (**forward**, SPEC-0044) + DAMAGE windows (**forward**, SPEC-0045) + Valve `behavior` bitmask (SPEC-0047)  | for the save-item FAMILY (not one item): owned it, and did not activate it inside the window that killed them                                      | «ти мав X, і він пролежав у сумці ті секунди, які тебе вбили» — a mechanism, not a fact; the arc the founder named with the Mjolnir-vs-PL example                                       | 3                           | **forward** — 192 rows, growing with every acquisition                                                                   | **MEASURED AND KILLED 2026-08-15** — **SPEC-0066** (`docs/specs/0066-bought-but-unused-window.md`). The `behavior` decode PASSED its gate (`bit 2 ∨ bit 3`, **96.3%** floored / 95.9% raw, FP 0) and is the asset that survives — VENDOR-INVENTORY row 18's open half is closed from data. The route itself is dead: over 10,854 killing windows against 71,472 survived ones from the same player-matches, the stratified non-activation lift is **−1.3 pp against a pre-registered ≥ +10 pp**, and the sign survives none of the three controls (gap sweep flips at 3.0 s; the phase match's strongest cell is **−10.2 pp after 30:00**, i.e. players press these items MORE in the bursts that kill them; 63 of 103 heroes positive, weighted −0.4 pp). **Non-activation is 98.7% in deaths and 99.0% in survivals** — the measure is pinned against its ceiling and has no variance to separate, which is why no threshold could have rescued it                                                                                                                                                                                                                                                         |
 | **Died with a full pocket**     | **`m_iGoldLostToDeath`** in `CDOTA_Data*` — a NEW extraction riding inside the spec — plus the death stream (**derived**)                                                                  | unspent gold at the moment of death, against the player's own history                                                                              | the 🟡 «Gold management (смерть з повним карманом)» row of `SKILL-CATALOG` §2 finally gets a source: what the death cost beyond the death itself                                        | 2–3                         | **disk** first, via `pnpm replay:reparse-local` at **0 vendor calls**, then **forward**                                  | **EXTRACTION SHIPPED AND VALIDATED 2026-08-15, COMPARISON NOT YET MEASURABLE** — **SPEC-0067** (`docs/specs/0067-died-with-full-pocket.md`). The first route of this queue whose source SURVIVED its own gate: `m_iGoldLostToDeath` measures exactly what its name says — **1,289 of 1,299 banked steps pair with a hero death of the same hero, 99.2% against a pre-registered ≥99%**, residual 0.000 s p50 / 0.033 s p95, and the ±1/±2/±5/±10 s sweep is FLAT because the counter steps on the death tick itself. The **seating is proven, not assumed** (swapped: 9.4%), which retroactively supports `censusExclusionProbe.ts`'s unchecked assumption. What is dead for now is the COMPARISON, on coverage rather than on truth: the reachable population is entity state, so it is exactly the 16 `.dem` files on disk, they are one cohort, and **§B.2's kill rule (ii)** fired for want of a second bracket clearing 100 deaths in a cell. §C unwritten, no detector, no insight id. The shape is banked and waiting: gold lost per death rises 26 → 418 (p50) from minute 0–5 to 40+, and **12.6% of deaths carry no step at all — the empty pocket, which is the other tail of the same quantity** |
 
-**Three obligations these four carry, each bought by an earlier failure.**
+**Three obligations these four carried, each bought by an earlier failure —
+and what came back.**
 
-- **SPEC-0066's §A gate is ANSWERED (2026-08-15): the bitmask decodes.**
-  `bit 2 ∨ bit 3` separates ever-activated from never-activated at 96.3% over
-  the 219 labelled keys, with zero false positives, so «is this item
-  activatable at all» is now a computation rather than a recollection. Any
-  future item route may read it. What did NOT survive is the filter built on
-  top of it: **the p90 ≤ 14 anti-toggle rule excludes Force Staff, Mjollnir,
-  Glimmer Cape and Lotus Orb**, and the cooldown explanation is measured and
-  false (16 s vs 18 s medians). A future family needs a different second
-  condition, and «unknown what p90 separates» is the honest state to carry.
-- SPEC-0066's **§A gate is the `behavior`-bitmask decode**, and it is a gate
-  rather than a detail: «zero uses ⇒ did not have it» is the normal state of
-  any passive-only item, so a possession detector must first know whether the
-  item is activatable at all. The same stream also carries attribute TOGGLES —
-  Power Treads reach p90 81 and max 420 entries per owner-match against 14 for
-  a genuinely activated item — so **a use COUNT is not an activation count**
-  (`REPLAY-INVENTORY`, measured 2026-08-12).
+- **SPEC-0066's §A gate — the `behavior`-bitmask decode — is ANSWERED
+  (2026-08-15): the bitmask decodes.** `bit 2 ∨ bit 3` separates
+  ever-activated from never-activated at 96.3% over the 219 labelled keys,
+  with zero false positives, so «is this item activatable at all» is now a
+  computation rather than a recollection; any future item route may read it.
+  The gate existed because «zero uses ⇒ did not have it» is the normal state
+  of any passive-only item, and the same stream also carries attribute
+  TOGGLES — Power Treads reach p90 81 and max 420 entries per owner-match
+  against 14 for a genuinely activated item — so **a use COUNT is not an
+  activation count** (`REPLAY-INVENTORY`, measured 2026-08-12). What did NOT
+  survive is the filter built on top of the decode: **the p90 ≤ 14
+  anti-toggle rule excludes Force Staff, Mjollnir, Glimmer Cape and Lotus
+  Orb**, and the cooldown explanation is measured and false (16 s vs 18 s
+  medians). A future family needs a different second condition, and «unknown
+  what p90 separates» is the honest state to carry.
 - SPEC-0066 inherits the **cooldown control** from SPEC-0049: any finding
   shaped «owned X and did not use it» must ask whether X was on cooldown, and
   must ask Valve's datafeed rather than guess. On the first item anyone tried,
