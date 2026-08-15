@@ -60,32 +60,41 @@ before editing code.
 3. Tick the spec's acceptance-criteria boxes and flip its status line in
    the same commit; move the BACKLOG line to Done with the commit hash.
 
-## Step 5 — Founder handoff (quiz, not just a summary)
+## Step 5 — Founder handoff (his eye on claims and decisions, NOT an exam)
 
-The founder has intermediate coding/AI experience — the handoff must let
-him _verify understanding_, not just read prose. In Ukrainian, provide:
+In Ukrainian, provide:
 
 1. What changed and why, in plain words (no codenames from the session).
 2. Every deviation and conservative default taken (copy of the
    `_[implemented as]_` notes).
 3. Exact commands to see it working by hand (curl / pnpm / browser steps).
-4. A short quiz — 3–5 questions on the decisions that matter ("що станеться,
-   якщо у гравця <5 ігор після фокуса?"). The work is accepted only after
-   the founder answers correctly; wrong answers mean the explanation (or
-   the design) needs another pass.
+4. A quiz block of 2–4 questions drawn from EXACTLY THREE allowed types
+   (founder decision 2026-08-15 — the exam half was measured useless twice:
+   open recall 0/13 on 2026-08-10, all 13 «не знаю» about engineering
+   rationale on 2026-08-12 — while claim-critique found real defects no
+   spec, probe or review caught):
+   - **«знайди діру»** in a SHIPPED claim, given with no hint — the only
+     type that has ever produced a defect;
+   - **a returned decision** — one the session took FOR the founder (a gate
+     repaired/loosened, a denominator chosen, a strictness trade), handed
+     back as «підтверджую / переграємо»;
+   - **game/product** — an open question his player experience or product
+     taste answers, never his memory of the code.
+     NO implementation-recall questions, no options-that-encode-rationale, no
+     «знання, яке лишилось» lectures — reference knowledge lives in the spec
+     and the Done entry, which sessions read and the founder does not have to.
 
-The quiz runs as a **live walkthrough** (founder decision 2026-07-20 —
-the written-exam form failed: the founder couldn't answer cold, while the
-same decisions were understood fine in dialogue). Append the questions to
-`docs/QUIZZES.md` (newest on top, `status: awaiting walkthrough`, a
-`> Відповідь:` slot per question) so they survive between sessions, then
-run them in conversation — this session or the next: simplified phrasing,
-2–3 questions at a time, "не знаю" is a valid answer and triggers an
-immediate explanation with an example from the founder's own matches.
-Record a one-line protocol per question (what he answered, what needed
-re-explaining) and flip the status to `accepted via walkthrough (<date>)`.
-An unwalked quiz does NOT block the next BACKLOG item — acceptance is
-deferred, not skipped.
+The quiz runs as a **live walkthrough** (founder decision 2026-07-20 — the
+written-exam form failed). Append the questions to `docs/QUIZZES.md`
+(newest on top, `status: awaiting walkthrough`, a `> Відповідь:` slot per
+question) so they survive between sessions; run in conversation, 2–3 at a
+time, «не знаю» is valid on the game/product type and triggers an
+explanation with an example from the founder's own matches. **`accepted`
+means «the founder's eye passed over the block's claims and decisions» —
+never «the founder learned the implementation».** Record a one-line
+protocol per question and flip the status to
+`accepted via walkthrough (<date>)`. An unwalked quiz does NOT block the
+next BACKLOG item — acceptance is deferred, not skipped.
 
 **Walkthroughs run BATCHED, at wave boundaries** (founder decision
 2026-07-30 — his synchronous time is the scarcest resource in the project):

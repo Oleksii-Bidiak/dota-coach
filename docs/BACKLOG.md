@@ -299,14 +299,20 @@ Everything that needs the founder LIVE collects here instead of blocking the
 session that produced it. Batch it: one sitting clears the queue at a wave
 boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
 
-**QUEUED 2026-08-15 — SPEC-0070, one block, three questions**
+**Протокол квізів переписано 2026-08-15 (рішення фаундера)**: у блоках лише
+три типи питань — «знайди діру», повернене рішення, гра/продукт; іспитові
+типи зняті (виміряні 0/13 двічі), черга нижче прорідженa з 30 до 22 питань.
+Канонічні лічильники — у `docs/QUIZZES.md` (source of record); цифри в
+рядках нижче оновлені під прорідження.
+
+**QUEUED 2026-08-15 — SPEC-0070, one block, two questions (thinned 2026-08-15)**
 (`docs/QUIZZES.md`, newest on top). The wave that moved the floor honestly.
 Q1 is a «знайди діру» in coherence rule #1's narrowness; Q3 hands him the
 one decision taken FOR him this wave — the eval `minStrengths` 1 → 0 gate
 change — framed as «ослаблення чи ремонт», because that class of edit is
 exactly what his eye exists for.
 
-**QUEUED 2026-08-15 — SPEC-0069, one block, three questions**
+**QUEUED 2026-08-15 — SPEC-0069, one block, two questions (thinned 2026-08-15)**
 (`docs/QUIZZES.md`, newest on top). The founder took every decision of this
 spec LIVE (the hybrid basis, the kill, the ship review), so the block tests
 the traps under them, not the calls: why chain-control deaths GROW with
@@ -315,7 +321,7 @@ find-the-hole in the probe's own evaluability correction. **The v1 batch
 wording review is ALREADY DONE in-chat («затверджую всі три») — recorded
 here so the walkthrough does not re-open it.**
 
-**QUEUED 2026-08-15 — SPEC-0068, one block, five questions**
+**QUEUED 2026-08-15 — SPEC-0068, one block, four questions (thinned 2026-08-15)**
 (`docs/QUIZZES.md`, newest on top). The first spec of the ADR-0020 episode
 queue, shipped the day it was approved. Q1 is a «знайди діру» in my own
 price claim — the unfarmed estimate prices dead time at a GPM the deaths
@@ -326,7 +332,7 @@ surprise factor's two holes at once (a 97.8% ceiling — the SPEC-0066 death
 shape — and an unmeasured wire semantic) and asks which one blocks a
 «спіймали з туману» rule.
 
-**QUEUED 2026-08-15 — SPEC-0067, one block, five questions**
+**QUEUED 2026-08-15 — SPEC-0067, one block, four questions (thinned 2026-08-15)**
 (`docs/QUIZZES.md`, newest on top). This is the first block of the queue where
 the source SURVIVED, so Q1 asks him to separate this failure from the three
 before it and, crucially, to say whether the fix is an idea or a purchase —
@@ -340,7 +346,7 @@ pre-registration earned its keep when the pre-registered number was irrelevant.
 A wrong answer here would predict the next spec quietly picking its thresholds
 after the run.
 
-**QUEUED 2026-08-15 — SPEC-0066, one block, five questions**
+**QUEUED 2026-08-15 — SPEC-0066, one block, three questions (thinned 2026-08-15)**
 (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» aimed at the
 FLATTERING half of my own report for once — «the rule would fire on 1,538 of
 1,920 reports, 80 per 100 against a floor of 3» — which is true and is undone
@@ -355,17 +361,16 @@ kill them) and asks for a player's reading of it. **The §B.1 family review is
 NOT in this queue**: it was a gate in front of §C code, §C was never written,
 and a removals-only review of a list nothing consumes would be ceremony.
 
-**QUEUED 2026-08-15 — SPEC-0065, one block, five questions**
+**QUEUED 2026-08-15 — SPEC-0065, one block, two questions (thinned 2026-08-15)**
 (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the strongest
 sentence in my own probe report — «1.28× more deaths in the flip window, and
 the sign holds in all three duration terciles» — which is true and is undone by
-the placebo printed two lines below it. Q3 and Q4 are the product half and are
-the ones worth his time: **a flip window exists in 95.7% of lost games against
-34.9% of won ones**, so the control was never a neutral population; and **`TIE`
-is a real verdict on a fifth of the lanes**, which is a question about whether
-«ти виграв лінію» is a premise worth building a lesson on at all.
+the placebo printed two lines below it. Q3 is the product half worth his
+time: **a flip window exists in 95.7% of lost games against 34.9% of won
+ones**, so the control was never a neutral population (Q4/Q5 thinned as
+exam types 2026-08-15).
 
-**QUEUED 2026-08-13 — SPEC-0064, one block, four questions**
+**QUEUED 2026-08-13 — SPEC-0064, one block, two questions (thinned 2026-08-15)**
 (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on a claim in my own
 probe report — «там, де джерело говорить, воно праве, 97.1%» — which is true by
 the numbers and still weak evidence, for a reason the spec itself states. Q2 is
@@ -383,8 +388,8 @@ screen. Two options: (a) rewrite the component AND the screen's usage, or
 (b) leave the component and annotate it as diverging, with the code named as
 the source of truth. Not done unilaterally: it is the founder's canvas.
 
-**QUEUED 2026-08-13 — the design wave (SPEC-0061 + 0062 + 0063), one block, five
-questions** (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the
+**QUEUED 2026-08-13 — the design wave (SPEC-0061 + 0062 + 0063), one block,
+three questions (thinned 2026-08-15)** (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the
 defect review found in my own code — the killer paired to a moment by a shared
 SECOND — which is the question type that has produced every real defect so far.
 Alongside it, **the light theme's manual walk** (its own queue line above): the
