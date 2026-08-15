@@ -737,8 +737,9 @@ above are all that remains here._
       carry 3+ enemies against a 70% rule) and §C closed the direction
       outright — the tail GROWS with bracket, 9.1% → 12.8%. No detector, and
       the «which insight id would it emit» obligation below was never reached,
-      because nothing earned the right to emit one. Verdict in the queue table
-      above and in `docs/specs/0057-disable-tail-crowd-control.md`. _Original
+      because nothing earned the right to emit one. Verdict in the Opus-queue
+      table (`BACKLOG-ARCHIVE.md` since 2026-08-15) and in
+      `docs/specs/0057-disable-tail-crowd-control.md`. _Original
       entry kept below as written, because it is what a correctly-specified
       open question looks like — its first obligation is exactly what killed
       the idea._

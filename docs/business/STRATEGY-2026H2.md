@@ -24,8 +24,9 @@
   twice by the founder, knowingly) and the Phase-1 e2e over the real UI.
   Closed beta (Phase 1.5) is blocked only by the deploy — by choice.
 - Coaching-rate **24.2% (394/1625)**, §1 mechanism **10.1% (164)** —
-  measured 2026-08-11, re-measured 2026-08-15 (the 0.2 pp move is corpus
-  growth, not a new source). The mechanism share is the quality debt the
+  re-measured 2026-08-15 (24.2% was first reached 2026-08-12/13 at 393/1621;
+  every move since 2026-08-11's 24.0% is corpus and coverage growth, not a
+  new source). The mechanism share is the quality debt the
   founder chose to close before any external contact.
 - The data engine works: the Go/manta parser (SPEC-0037), 164 reports with
   a parsed replay (10.1% of corpus), 160 playback-covered, own-corpus
