@@ -35,6 +35,15 @@ export function createPostgresFocusStore(
       return rows.map(toStored);
     },
 
+    async listAll(steamAccountId) {
+      const rows = await db
+        .select()
+        .from(focusSelections)
+        .where(eq(focusSelections.steamAccountId, steamAccountId))
+        .orderBy(asc(focusSelections.chosenAt));
+      return rows.map(toStored);
+    },
+
     async choose(steamAccountId, focus, maxActive) {
       return db.transaction(async (tx) => {
         // FOR UPDATE, not just a read: two requests arriving together would

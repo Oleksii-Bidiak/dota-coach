@@ -31,6 +31,12 @@ export interface FocusStore {
   /** This account's active goals, oldest first — the order replacement uses. */
   listActive(steamAccountId: number): Promise<StoredFocus[]>;
   /**
+   * The whole selection history, oldest first — active AND retired. The
+   * metrics table (SPEC-0071 §B) joins match starts against these intervals
+   * to show which focus was the state at match time.
+   */
+  listAll(steamAccountId: number): Promise<StoredFocus[]>;
+  /**
    * Retires whatever is over the limit and inserts the new goal — ONE
    * operation, because it has to be atomic.
    *
@@ -61,6 +67,13 @@ export function createMemoryFocusStore(
             (row) =>
               row.steamAccountId === steamAccountId && row.clearedAt === null,
           )
+          .sort((a, b) => a.chosenAt.getTime() - b.chosenAt.getTime()),
+      ),
+
+    listAll: (steamAccountId) =>
+      Promise.resolve(
+        rows
+          .filter((row) => row.steamAccountId === steamAccountId)
           .sort((a, b) => a.chosenAt.getTime() - b.chosenAt.getTime()),
       ),
 

@@ -1,6 +1,6 @@
 import {
   chooseGoal,
-  focusOffersFor,
+  focusCatalogGroups,
   type ChosenFocus,
   type FocusCatalogView,
   type Locale,
@@ -55,7 +55,9 @@ export async function buildFocusCatalog(
   return {
     steamAccountId,
     role,
-    offers: role === undefined ? [] : focusOffersFor(role, history, locale),
+    // All six groups, always (SPEC-0071 §A): with no resolved role the
+    // catalog is browse-only rather than an empty screen.
+    groups: focusCatalogGroups(role, history, locale),
     active: active.map((row) => row.focus),
     historyGames: history.length,
   };
@@ -86,7 +88,15 @@ export async function chooseFocus(
     steamAccountId,
     locale,
   );
-  const offer = catalog.offers.find((entry) => entry.metricId === metricId);
+  // Only selectable entries carry an offer (SPEC-0071 §A), and the same
+  // metric also appears browse-only in OTHER position groups — so the search
+  // must be for the entry that carries one, not the first name match. A
+  // metric with no offer anywhere falls through to the same SPEC-0017 refusal.
+  const offer = catalog.groups
+    .flatMap((group) => group.entries)
+    .find(
+      (entry) => entry.metricId === metricId && entry.offer !== undefined,
+    )?.offer;
   if (offer?.goal === undefined) throw new FocusUnavailableError(metricId);
 
   const result = await focuses.choose(

@@ -42,6 +42,7 @@ import { registerFreezeFrameRoutes } from "./routes/freezeFrames";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
 import { registerFocusRoutes } from "./routes/focuses";
+import { registerMetricsRoutes } from "./routes/metrics";
 import { registerProgressRoutes } from "./routes/progress";
 import { registerReportRoutes } from "./routes/reports";
 import { registerSessionRoutes } from "./routes/sessions";
@@ -188,6 +189,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   registerFeedbackRoutes(app, requireSession, events);
 
   if (options.deps !== undefined) {
+    // ONE store instance for every consumer: the catalog writes selections,
+    // the metrics table joins against them (SPEC-0071 §B), and progress judges
+    // the chosen goal (SPEC-0017 §F).
+    const focuses = options.focuses ?? createMemoryFocusStore();
     const deps: ReportDeps = {
       ...options.deps,
       reports: options.reports ?? createMemoryReportStore(),
@@ -198,17 +203,19 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       // (SPEC-0039). Without this line the seam is unreachable from a real
       // request and the detector only ever runs in the offline harness.
       replays: options.replays,
+      // Found 2026-08-16 (SPEC-0071 wave): this line was MISSING, so
+      // `generateProgressReport`'s chosen-focus branch — SPEC-0017 §F, a
+      // ticked criterion — was unreachable from a real request: progress kept
+      // judging the report-derived focus after the player chose their own.
+      // Pinned by a progress-route test now.
+      focuses,
     };
     registerPlayerRoutes(app, deps, requireSession);
     registerReportRoutes(app, deps, requireSession, events);
     registerPeriodReportRoutes(app, deps, requireSession, events);
     registerProgressRoutes(app, deps, requireSession, events);
-    registerFocusRoutes(
-      app,
-      deps,
-      options.focuses ?? createMemoryFocusStore(),
-      requireSession,
-    );
+    registerFocusRoutes(app, deps, focuses, requireSession);
+    registerMetricsRoutes(app, deps, focuses, requireSession);
     registerFreezeFrameRoutes(
       app,
       deps,

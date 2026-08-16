@@ -52,7 +52,9 @@ function makeApp(history: Record<string, unknown>[]) {
     fetchMatchRaw: vi.fn(async () => {
       throw new Error("the focus catalog must not fetch a deep payload");
     }),
-    fetchHeroBenchmarkRaw: vi.fn(async () => benchmarkPayload({ csAt35: 220, deathsAt35: 7, matchCount: 4000 })),
+    fetchHeroBenchmarkRaw: vi.fn(async () =>
+      benchmarkPayload({ csAt35: 220, deathsAt35: 7, matchCount: 4000 }),
+    ),
     fetchPlayerMatchHistoryRaw: vi.fn(
       async (_id: number, page: { take: number; skip: number }) =>
         history.slice(page.skip, page.skip + page.take),
@@ -92,6 +94,19 @@ const choose = async (
 /** Fifteen games, deaths 1..15 — the 40% target lands on 6 (see catalog.test). */
 const FIFTEEN = Array.from({ length: 15 }, (_, i) => i + 1);
 
+/**
+ * The selectable entries across groups (SPEC-0071 §A) — the same list the
+ * pre-groups payload called `offers`, which is what these SPEC-0017 pins are
+ * about.
+ */
+const selectableOffers = (catalog: {
+  groups: { entries: { offer?: { metricId: string } }[] }[];
+}) =>
+  catalog.groups
+    .flatMap((group) => group.entries)
+    .filter((entry) => entry.offer !== undefined)
+    .map((entry) => entry.offer!);
+
 describe("GET /api/players/:id/focuses", () => {
   it("offers goals for the role the player actually played", async () => {
     const { app, client } = makeApp(historyRows(FIFTEEN));
@@ -100,9 +115,12 @@ describe("GET /api/players/:id/focuses", () => {
     expect(response.statusCode).toBe(200);
     const { catalog } = response.json();
     expect(catalog.role).toBe("pos1");
-    expect(catalog.offers.map((o: { metricId: string }) => o.metricId)).toEqual(
-      ["deaths", "laningDeaths", "csAtTen", "gpm"],
-    );
+    expect(selectableOffers(catalog).map((o) => o.metricId)).toEqual([
+      "deaths",
+      "laningDeaths",
+      "csAtTen",
+      "gpm",
+    ]);
     // A catalog that spends a deep fetch per metric would be a tax on browsing.
     expect(client.fetchMatchRaw).not.toHaveBeenCalled();
   });
@@ -110,7 +128,7 @@ describe("GET /api/players/:id/focuses", () => {
   it("offers a support participation instead of farm", async () => {
     const { app } = makeApp(historyRows(FIFTEEN, "POSITION_5"));
     const { catalog } = (await getCatalog(app)).json();
-    const ids = catalog.offers.map((o: { metricId: string }) => o.metricId);
+    const ids = selectableOffers(catalog).map((o) => o.metricId);
     expect(ids).toContain("killParticipation");
     expect(ids).not.toContain("csAtTen");
   });
@@ -118,26 +136,30 @@ describe("GET /api/players/:id/focuses", () => {
   it("carries a target and its sample size, or says why it has none", async () => {
     const { app } = makeApp(historyRows(FIFTEEN));
     const { catalog } = (await getCatalog(app)).json();
-    const deaths = catalog.offers.find(
-      (o: { metricId: string }) => o.metricId === "deaths",
-    );
-    expect(deaths.goal.target).toBe(6);
-    expect(deaths.goal.basis.games).toBe(15);
-    expect(deaths.goal.text).toContain("15");
+    const offers = selectableOffers(catalog) as {
+      metricId: string;
+      goal?: { target: number; basis: { games: number }; text: string };
+      unavailable?: { reason: string };
+    }[];
+    const deaths = offers.find((o) => o.metricId === "deaths");
+    expect(deaths?.goal?.target).toBe(6);
+    expect(deaths?.goal?.basis.games).toBe(15);
+    expect(deaths?.goal?.text).toContain("15");
 
     // laningDeaths needs the deep payload nothing fetched, so it stays honest.
-    const laning = catalog.offers.find(
-      (o: { metricId: string }) => o.metricId === "laningDeaths",
-    );
-    expect(laning.goal).toBeUndefined();
-    expect(laning.unavailable.reason).toBe("not-enough-games");
+    const laning = offers.find((o) => o.metricId === "laningDeaths");
+    expect(laning?.goal).toBeUndefined();
+    expect(laning?.unavailable?.reason).toBe("not-enough-games");
   });
 
-  it("offers nothing when no recent game resolved a role", async () => {
+  it("renders all groups browse-only when no recent game resolved a role", async () => {
+    // SPEC-0071 §A: no longer an empty screen — the player learns what
+    // exists, and nothing is offered that cannot be judged.
     const { app } = makeApp(historyRows(FIFTEEN, "POSITION_NONE"));
     const { catalog } = (await getCatalog(app)).json();
     expect(catalog.role).toBeUndefined();
-    expect(catalog.offers).toEqual([]);
+    expect(catalog.groups).toHaveLength(6);
+    expect(selectableOffers(catalog)).toEqual([]);
   });
 
   it("refuses another player's catalog", async () => {
@@ -198,6 +220,16 @@ describe("POST /api/players/:id/focuses", () => {
     const response = await choose(app, { metricId: "csAtTen" });
     expect(response.statusCode).toBe(400);
     expect(response.json().error.code).toBe("FOCUS_NOT_AVAILABLE");
+  });
+
+  it("accepts a metric whose FIRST group appearance is browse-only", async () => {
+    // For a pos2 player, `gpm` shows up in pos1's group (browse-only) before
+    // their own — the service must find the entry CARRYING the offer, not the
+    // first name match (SPEC-0071 §A).
+    const { app } = makeApp(historyRows(FIFTEEN, "POSITION_2"));
+    const response = await choose(app, { metricId: "gpm" });
+    expect(response.statusCode).toBe(200);
+    expect(response.json().active[0].metricId).toBe("gpm");
   });
 
   it("refuses a metric whose window is too thin", async () => {

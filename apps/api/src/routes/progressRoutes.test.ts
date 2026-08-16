@@ -450,3 +450,29 @@ describe("SPEC-0007 — cross-locale focus follow-through", () => {
     expect(progress.focusProgress.focus.text).toMatch(/[a-z]/);
   });
 });
+
+describe("SPEC-0017 §F — the chosen goal outranks the report focus", () => {
+  it("judges the goal the player chose, through the real app wiring", async () => {
+    // Pins the `focuses` line in buildApp's deps (found missing 2026-08-16,
+    // SPEC-0071 wave): without it the chosen-focus branch of
+    // generateProgressReport was unreachable from a real request and progress
+    // silently kept judging the report-derived focus.
+    const { app } = makeApp(scenario(15, Array.from({ length: 15 }, () => 5)));
+    const headers = await authHeaders();
+    const chosen = await app.inject({
+      method: "POST",
+      url: `/api/players/${STEAM_ID}/focuses`,
+      payload: { metricId: "deaths" },
+      headers,
+    });
+    expect(chosen.statusCode).toBe(200);
+
+    // No stored report exists, so "tracking" can only come from the chosen goal.
+    const { progress } = (await getProgress(app)).json();
+    expect(progress.focusState).toBe("tracking");
+    expect(progress.focusProgress.focus.metricId).toBe("deaths");
+    // Every history game STARTED before the goal was chosen — none may count.
+    expect(progress.focusProgress.gamesConsidered).toBe(0);
+    expect(progress.focusProgress.verdict).toBe("insufficient-data");
+  });
+});
