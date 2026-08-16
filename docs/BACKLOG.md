@@ -41,7 +41,7 @@ worse than none.
 | 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                    | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
 | 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                 | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                                                                    | decision + purchase           |
 | 6   | **Room v0 spec** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                    | write on a strong-model session                                                                                                                                                                        | founder's time                |
-| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                                                             | batch-2 verdicts clear first (Founder queue)                                                                                                                                                           | founder verdicts              |
+| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                                                             | ONE batch-2 verdict left (Sniper — the Assassinate-LoS lobby run; 3 of 4 landed 2026-08-03)                                                                                                            | founder's lobby run           |
 | 8   | **Design track** — light-theme manual walk; the reconstruction map awaits its canvas polish pass (SPEC-0072 shipped it schematic; the `FreezeFrameMap` decision closed as MOOT — the component died with the layer)   | walk the screens in light                                                                                                                                                                              | founder's eye                 |
 | 9   | **Fillers** — per-package `testTimeout` (api+web 2026-08-15, dota-client 2026-08-16 — core/ui/eval still on the 5 s default); EVENT-SOURCES re-sweep; `probe:attribution` heap; `.env.example` vars; gate-2 three-way | any session between waves                                                                                                                                                                              | —                             |
 | 10  | **Deploy** — parked 3×, knowingly; principle recorded in STRATEGY header                                                                                                                                              | reopens by founder word, WITH per-IP rate limit + batch-2 review                                                                                                                                       | founder                       |
@@ -62,8 +62,10 @@ worse than none.
       reports now carry dead-map/rotation-death «why» plus the space-creation
       strength. The recorded no-deploy alternative for first external contact
       is the ADR-0013 friends-checkpoint (Founder queue). Must clear WITH the
-      deploy: batch-2 card review (Founder queue) and the per-IP rate limit
-      (P1). The old ADR-0008 ordering that used to live in this header is
+      deploy: the LAST batch-2 verdict — the Sniper rotation card, deferred
+      to the Assassinate-LoS demo-lobby run (`docs/protocols/assassinate-los.md`;
+      3 of 4 verdicts landed 2026-08-03, see BACKLOG-ARCHIVE) — and the
+      per-IP rate limit (P1). The old ADR-0008 ordering that used to live in this header is
       fully shipped — deploy is the last piece of it.
 
 ## The Opus queue — CLOSED (drafted 2026-08-11; all 11 rows resolved by 2026-08-13)
@@ -1772,11 +1774,16 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       **Paused post-pivot (2026-07-30):** the founder chose tier-3
       mechanisms over content scaling as the way up, and batch-2 review
       proved agent-authored cards ship birth defects — no batch 3 before the
-      four outstanding batch-2 verdicts land (Founder queue) AND he
-      explicitly orders one. Batch-2 history (stats, the founder's verdicts,
-      two pulled claims) lives in the 2026-07-29/30 Done entries, each
-      card's `sourceNote`, and commits `7f9b55a`/`6eeefb7`/`422990d`; churn
-      per ability is re-runnable via `pnpm mechanics:volatility`.
+      batch-2 verdicts land AND he explicitly orders one. **Status corrected
+      2026-08-16 (this line said «four outstanding» long after the archive
+      contradicted it):** the 2026-08-03 sitting landed 3 of 4 — WD,
+      Snapfire, Necrophos rotation approved (`ca57d70`); the ONE remaining
+      verdict is the Sniper rotation card, DEFERRED to the Assassinate-LoS
+      demo-lobby run (`docs/protocols/assassinate-los.md`, M3 question 3 of
+      5 — one lobby session clears all five). Batch-2 history lives in the
+      2026-07-29/30 Done entries, each card's `sourceNote`, and commits
+      `7f9b55a`/`6eeefb7`/`422990d`; churn per ability is re-runnable via
+      `pnpm mechanics:volatility`.
 
 - [ ] **[filler] Two build-shaped guards that only a human runs**
       (`docs-sync-reviewer`, 2026-08-13, during SPEC-0060). Nothing in the suite
