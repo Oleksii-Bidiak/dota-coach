@@ -71,8 +71,11 @@ every phase-level shift instead of growing more update blocks below.
   report opens with the episode verdict, coherence rule #1 kills the
   praise-vs-verdict contradiction, filler strengths died, the focus is one
   line). The measurement system shipped with it: `docs/DATA-VERDICTS.md`
-  and the TEMPLATE verification protocol. **Next: progress surface v2
-  (queue row 4), the KB content wave, and the 2D reconstruction (row 5).**
+  and the TEMPLATE verification protocol. **Row 4 — progress surface v2 —
+  shipped 2026-08-16 (SPEC-0071: the curated catalog groups + the metrics
+  table, plus the `deps.focuses` wiring repair that revived SPEC-0017 §F on
+  the live path). Next: the KB content wave (pool = WK pos3 + the
+  golden-case heroes) and the 2D reconstruction spec (row 5).**
 - **Closed build tracks, in brief** (detail: BACKLOG-ARCHIVE and the
   specs): the tier-3 v2 track SPEC-0032…0035 (story claims answering with
   numbers, waves E1–E3; gifted-space shipped TIGHTENED; the npcId gate

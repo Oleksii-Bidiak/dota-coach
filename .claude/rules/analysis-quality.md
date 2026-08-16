@@ -43,8 +43,14 @@ in the process counted that as a problem.
   `pnpm report:candidates`. Baseline 2026-07-30: **21.2% (338/1591)** — and
   read it honestly: only 10.0% carry a §1 mechanism; the §3 remainder is a
   bracket comparison restated as an imperative. Both halves are printed, so
-  quote the pair, not the flattering one. Current floor (measured 2026-08-15,
-  after SPEC-0070): **24.4% (396/1625)** — the +0.2 pp over the same
+  quote the pair, not the flattering one. Current floor (re-measured
+  2026-08-16, SPEC-0071 wave — whose only touch here was a byte-identical
+  `median` extraction, so its own delta is ZERO by construction):
+  **24.6% (399/1625)**; the +3 reports over the 08-15 record arrived with
+  the mechanism-rate and its by-source split byte-identical, i.e. coverage
+  banked between the two measurements (the 08-15 ops' second acquisition
+  pass is the plausible carrier), not a source. The 2026-08-15 record
+  (after SPEC-0070): **24.4% (396/1625)** — the +0.2 pp over the same
   morning's 24.2% is the FIRST movement from a new teaching source
   (`episode-rule`, ADR-0020) since the tier-3 detectors; §1 mechanism stays
   **164, 10.1%** — 23.4% came from the two
@@ -69,7 +75,9 @@ death-attribution 14, episode-rule 5` — the first NEW member of the
   pair; the covered figure alone is the flattering half, and the corpus
   figure alone is mostly a statement about five years of expired replays.
   **Nothing was reclassified to produce it** — the coaching-rate and §1 above
-  are unchanged and stay the fixed reference points.
+  are unchanged and stay the fixed reference points. _[Re-measured
+  2026-08-16 (SPEC-0071 wave): every mechanism figure byte-identical —
+  14.0% (227/1625), 51.9% (97/187), same by-source; §1 stays 164 (10.1%).]_
 - **§1 and §3 are each ONE insight id** (`laning.deaths`, `macro.deaths`),
   which is why neither can serve as a gate on work that fires elsewhere: an
   item detector emits `items.*` and could not move §1 however good it was.

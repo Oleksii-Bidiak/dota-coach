@@ -219,6 +219,14 @@ means choosable, `unavailable` present means not — rather than the drafted
 `selectable: boolean` beside a reason, which would have allowed the two to
 disagree.]_
 
+_[amended 2026-08-16 by SPEC-0071 §A: the GET payload's flat `offers` became
+six curated `groups` («загальні» + pos1–pos5, each entry with a why-it-matters
+description). The offers themselves — targets, `unavailable` blocks,
+`achievedShare` — are computed exactly as this spec defines and live inside
+the entries of the selectable groups; entries of other position groups are
+browse-only BY STRUCTURE (no `offer` field at all). POST semantics are
+unchanged.]_
+
 - Both session-scoped: an account reads and writes only its own focuses.
 - Zero vendor calls. Targets come from stored history; a metric that needs a
   deep payload uses the cached match rows, exactly as progress already does.
@@ -255,6 +263,10 @@ no history entry spent. The header link is gone: the surface row replaced it.]_
   `FOCUS_NOT_AVAILABLE`. The server re-checks; the UI state is not trusted.
 - Role unresolved for the account → no catalog, and the screen says why. A
   role-blind catalog would offer supports a farm goal.
+  _[amended 2026-08-16 by SPEC-0071 §A: the groups still render, browse-only,
+  with the same reason above them — the player learns what exists, and
+  nothing is offered that cannot be judged. «No catalog» narrowed to «no
+  offers».]_
 
 ## Acceptance criteria (testable)
 
@@ -278,6 +290,11 @@ no history entry spent. The header link is gone: the surface row replaced it.]_
 - [x] A cleared focus row is retained, not deleted.
 - [x] Progress judges the chosen focus when one is active, and only games that
       STARTED after `chosen_at` — a game already under way is excluded.
+      _[repaired 2026-08-16, SPEC-0071 wave (`46923b7`): `deps.focuses` was
+      never wired in `buildApp`, so on the LIVE path this branch was
+      unreachable and progress kept judging the report focus — the criterion
+      was true of the service function and false of the app. Now pinned by a
+      progress-route test through the real wiring.]_
 - [x] Progress falls back to the newest report's focus when none is chosen —
       identical behaviour to today, pinned by the existing tests staying green.
 - [x] Every route rejects a session reading another account's focuses.

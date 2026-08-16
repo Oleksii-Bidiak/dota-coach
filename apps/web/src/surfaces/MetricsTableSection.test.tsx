@@ -168,11 +168,14 @@ describe("MetricsTableSection — filters and aggregates", () => {
         .getAllByRole("row")
         .filter((r) => within(r).queryByRole("link") !== null);
 
-    // The default period is the newest 15 (the analysis-quality floor).
+    // The default period is the newest 15 (the analysis-quality floor) —
+    // and the aggregate header describes those 15, not the whole history.
     expect(bodyRows()).toHaveLength(15);
+    expect(within(section()).getByText("медіана 4 · n=15")).toBeInTheDocument();
     await userEvent.click(
       within(section()).getByRole("button", { name: "вся історія" }),
     );
     expect(bodyRows()).toHaveLength(16);
+    expect(within(section()).getByText("медіана 4 · n=16")).toBeInTheDocument();
   });
 });
