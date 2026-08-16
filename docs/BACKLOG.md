@@ -37,7 +37,7 @@ worse than none.
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
 | 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                         | **ALL FIVE ROWS SHIPPED + the KB content wave REVIEWED 2026-08-16** (9 shipped, Undying killed; mechanism covered 51.9% → 56.7%, 3.3 pp to the 60% gate) — NEXT: the queue needs its successor session | —                             |
 | 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                            | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                           | —                             |
-| 3   | **Founder quiz queue — 10 blocks** (0064…0072 + design wave; canonical counts in `docs/QUIZZES.md`)                                                                                                                   | one sitting clears it; the ≥3 batch threshold is long passed                                                                                                                                           | founder's time                |
+| 3   | **Founder quiz queue — 8 blocks** (0065…0072; 0064 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                           | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
 | 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                    | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
 | 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                 | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                                                                    | decision + purchase           |
 | 6   | **Room v0** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                         | **SPEC-0073 written and APPROVED 2026-08-16 at the sitting** — next: the implementation wave                                                                                                           | —                             |
@@ -416,12 +416,11 @@ time: **a flip window exists in 95.7% of lost games against 34.9% of won
 ones**, so the control was never a neutral population (Q4/Q5 thinned as
 exam types 2026-08-15).
 
-**QUEUED 2026-08-13 — SPEC-0064, one block, two questions (thinned 2026-08-15)**
-(`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on a claim in my own
-probe report — «там, де джерело говорить, воно праве, 97.1%» — which is true by
-the numbers and still weak evidence, for a reason the spec itself states. Q2 is
-the options form on BAR 2, where the honest answer costs us a bar we could have
-had by moving a threshold two rows.
+**CLEARED 2026-08-16 — SPEC-0064 walked** (started at the parallel sitting,
+closed at this one). Q1: «не знаю» → пояснено (vendor agreement, not truth).
+Q2: обрав (б), зроблено (а); the standing rule confirmed by the founder —
+a failed BAR stays FAIL, no post-hoc threshold rescue, top-up only by a
+pre-registered procedure. Answers in `docs/QUIZZES.md`.
 
 **~~QUEUED 2026-08-13 — `FreezeFrameMap` / `QuizQuestionCard`~~ — CLOSED AS
 MOOT 2026-08-16 by SPEC-0072: the freeze-frames layer is deleted and
@@ -438,13 +437,15 @@ screen. Two options: (a) rewrite the component AND the screen's usage, or
 (b) leave the component and annotate it as diverging, with the code named as
 the source of truth. Not done unilaterally: it is the founder's canvas.
 
-**QUEUED 2026-08-13 — the design wave (SPEC-0061 + 0062 + 0063), one block,
-three questions (thinned 2026-08-15)** (`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the
-defect review found in my own code — the killer paired to a moment by a shared
-SECOND — which is the question type that has produced every real defect so far.
-Alongside it, **the light theme's manual walk** (its own queue line above): the
-switch is shipped and nobody has looked at a single screen in light yet, and
-jsdom cannot rasterise, so there is no test that can stand in for the walk.
+**CLEARED 2026-08-16 — the design wave (SPEC-0061 + 0062 + 0063) walked.**
+Q1: «не знаю» → пояснено (the invented CAUSAL LINK between two true facts).
+Q2: обрав (а), зроблено (б) — the strip lives only in `DesignPreview`, the
+real report renders no unsourced numbers. Q4: his own words — a frame asks a
+question and gives no answer and no context; the damage breakdown is
+STATISTICS (Dota-Plus-paid in the client) and earns its own view. The same
+sitting ordered the «урон» → «шкода» terminology sweep (done the same day).
+**The light theme's manual walk stays open** (its own queue line above):
+nobody has looked at a screen in light yet, and jsdom cannot rasterise.
 
 _The 2026-08-03 sitting's narrative moved to `BACKLOG-ARCHIVE.md` on
 2026-08-11 — its agenda cleared in full, and what it left open (the lobby run,
