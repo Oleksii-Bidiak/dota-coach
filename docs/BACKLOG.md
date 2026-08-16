@@ -37,7 +37,7 @@ worse than none.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
 | 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                                   | **ALL FIVE ROWS SHIPPED + the KB content wave REVIEWED 2026-08-16** (9 shipped, Undying killed; mechanism covered 51.9% → 56.7%, 3.3 pp to the 60% gate) — NEXT: the queue needs its successor session | —                             |
 | 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                                      | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                           | —                             |
-| 3   | **Founder quiz queue — 7 blocks** (0066…0072; 0064, 0065 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                               | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
+| 3   | **Founder quiz queue — 6 blocks** (0067…0072; 0064–0066 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
 | 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                              | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
 | 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                           | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                                                                    | decision + purchase           |
 | 6   | **Room v0** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                                   | **SPEC-0073 written and APPROVED 2026-08-16 at the sitting** — next: the implementation wave                                                                                                           | —                             |
@@ -393,18 +393,15 @@ pre-registration earned its keep when the pre-registered number was irrelevant.
 A wrong answer here would predict the next spec quietly picking its thresholds
 after the run.
 
-**QUEUED 2026-08-15 — SPEC-0066, one block, three questions (thinned 2026-08-15)**
-(`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» aimed at the
-FLATTERING half of my own report for once — «the rule would fire on 1,538 of
-1,920 reports, 80 per 100 against a floor of 3» — which is true and is undone
-by the 98.7%-vs-99.0% pair printed beside it. Q3 is the product question the
-measurement produced and I cannot answer alone: the spec's four written
-conditions for «a save item» selected tango, clarity, flask and smoke, and
-excluded Force Staff, Glimmer Cape, Lotus Orb and **Mjollnir — the very item
-the arc was named after**; how would he word the difference between a save
-item and a potion? Q5 hands him the one cell that points the other way
-(−10.2 pp after 30:00, i.e. people press these items MORE in the bursts that
-kill them) and asks for a player's reading of it. **The §B.1 family review is
+**CLEARED 2026-08-16 — SPEC-0066 walked.** Q1 «не знаю» → пояснено (a
+condition true of everyone always separates nothing — the high-fire-rate
+alarm). Q3, his wording: a save item is the «ескейп» element (avoid the
+damage / leave the radius), consumables are «розхідники», and the same item
+is two-faced (Force Staff into the fight too) — a future save-item family
+writes itself from mechanics flags (ADR-0021 ledger), not usage windows. Q5,
+his player read: late presses serve the FIGHT, not survival (Glimmer to
+finish the ult channel; buying time to win) — the state-at-death lesson
+again. Answers in `docs/QUIZZES.md`. **The §B.1 family review is
 NOT in this queue**: it was a gate in front of §C code, §C was never written,
 and a removals-only review of a list nothing consumes would be ceremony.
 
