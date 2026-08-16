@@ -21,6 +21,11 @@ export {
   type FreezeFrameMapProps,
 } from "./FreezeFrameMap";
 export {
+  ReconstructionMap,
+  type ReconstructionDot,
+  type ReconstructionMapProps,
+} from "./ReconstructionMap";
+export {
   IconButton,
   type IconButtonProps,
   type IconButtonSize,

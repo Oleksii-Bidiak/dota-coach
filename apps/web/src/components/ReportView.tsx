@@ -7,13 +7,16 @@ import {
   type ReportEpisode,
 } from "@dotacoach/core";
 import {
+  Button,
   Callout,
   Card,
   Chip,
   type ChipTone,
   SectionHeading,
 } from "@dotacoach/ui";
+import { useState } from "react";
 
+import { EpisodeReconstructionView } from "./EpisodeReconstructionView";
 import { useUiStrings } from "../i18n";
 
 const SEVERITY_TONES: Record<CoachInsight["severity"], ChipTone> = {
@@ -114,7 +117,14 @@ function InsightCard({
  * metric as a disguise. A thin report that stopped looking thin without
  * becoming more useful is the worse outcome.
  */
-export function ReportView({ report }: { report: Report }) {
+export function ReportView({
+  report,
+  steamAccountId,
+}: {
+  report: Report;
+  /** Enables the episode reconstructions (SPEC-0072); absent = cards only. */
+  steamAccountId?: number | null;
+}) {
   const t = useUiStrings();
   const isThin = report.insights.length < MIN_INSIGHTS;
   const hasNoBracket = report.bracket === undefined;
@@ -169,6 +179,8 @@ export function ReportView({ report }: { report: Report }) {
               <EpisodeRow
                 key={`${episode.clockSeconds}-${episode.firedRuleIds.join()}`}
                 episode={episode}
+                matchId={report.matchId}
+                steamAccountId={steamAccountId ?? null}
               />
             ))}
           </ul>
@@ -207,9 +219,22 @@ export function ReportView({ report }: { report: Report }) {
  * One episode of the block (SPEC-0070): the clock, the digest of measured
  * factors, and the pattern chip when a knowledge-base rule fired. Absent
  * factors render NOTHING — absence survives to the screen.
+ *
+ * Since SPEC-0072 the card also opens into the 2D reconstruction — collapsed
+ * by default (four maps animating unprompted is noise), fetched once per
+ * match on the first expand.
  */
-function EpisodeRow({ episode }: { episode: ReportEpisode }) {
+function EpisodeRow({
+  episode,
+  matchId,
+  steamAccountId,
+}: {
+  episode: ReportEpisode;
+  matchId: number;
+  steamAccountId: number | null;
+}) {
   const t = useUiStrings();
+  const [expanded, setExpanded] = useState(false);
   // The FOURTH consumer of clock formatting — reuse, never a fifth spelling
   // (review finding): core handles the pre-horn sign itself.
   const clock = formatMatchClock(episode.clockSeconds);
@@ -253,6 +278,24 @@ function EpisodeRow({ episode }: { episode: ReportEpisode }) {
         </div>
         {parts.length > 0 && (
           <p className="mt-1 text-sm text-body">{parts.join(" · ")}</p>
+        )}
+        {steamAccountId !== null && (
+          <div className="mt-2">
+            <Button
+              variant="secondary"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((current) => !current)}
+            >
+              {expanded ? t.reconstructionHide : t.reconstructionShow}
+            </Button>
+            {expanded && (
+              <EpisodeReconstructionView
+                steamAccountId={steamAccountId}
+                matchId={matchId}
+                clockSeconds={episode.clockSeconds}
+              />
+            )}
+          </div>
         )}
       </Card>
     </li>

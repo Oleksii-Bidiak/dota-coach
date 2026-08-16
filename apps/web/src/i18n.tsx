@@ -240,6 +240,21 @@ export interface UiStrings {
   metricsColFocus: string;
   metricsResultWin: string;
   metricsResultLoss: string;
+  /**
+   * Episode reconstruction chrome (SPEC-0072). Mark labels come from core
+   * (`reconstructionMarkLabel`); everything here is furniture.
+   */
+  reconstructionShow: string;
+  reconstructionHide: string;
+  reconstructionUnavailable: string;
+  reconstructionMapLabel: (clock: string) => string;
+  reconstructionPlay: string;
+  reconstructionPause: string;
+  reconstructionScrubberLabel: string;
+  reconstructionMissing: (names: string) => string;
+  reconstructionDotSelf: (hero: string) => string;
+  reconstructionDotAlly: (hero: string) => string;
+  reconstructionDotEnemy: (hero: string) => string;
   learnHeading: string;
   learnIntro: string;
   learnCardsHeading: string;
@@ -515,6 +530,18 @@ const en: UiStrings = {
   metricsColFocus: "Focus",
   metricsResultWin: "win",
   metricsResultLoss: "loss",
+  reconstructionShow: "Replay the episode",
+  reconstructionHide: "Collapse the replay",
+  reconstructionUnavailable:
+    "No replay for this match — its positions were never banked.",
+  reconstructionMapLabel: (clock) => `Episode map, ${clock}`,
+  reconstructionPlay: "Play",
+  reconstructionPause: "Pause",
+  reconstructionScrubberLabel: "Episode time",
+  reconstructionMissing: (names) => `No positions for: ${names}`,
+  reconstructionDotSelf: (hero) => `${hero} (you)`,
+  reconstructionDotAlly: (hero) => `${hero} (ally)`,
+  reconstructionDotEnemy: (hero) => `${hero} (enemy)`,
   learnHeading: "Game knowledge",
   learnIntro:
     "Rules of the game, not readings of your matches. No account needed — your progress stays in this browser.",
@@ -771,6 +798,18 @@ const uk: UiStrings = {
   metricsColFocus: "Фокус",
   metricsResultWin: "перемога",
   metricsResultLoss: "поразка",
+  reconstructionShow: "Відтворити епізод",
+  reconstructionHide: "Згорнути відтворення",
+  reconstructionUnavailable:
+    "Відтворення для цього матчу немає — позиції не забанковані.",
+  reconstructionMapLabel: (clock) => `Мапа епізоду, ${clock}`,
+  reconstructionPlay: "Відтворити",
+  reconstructionPause: "Пауза",
+  reconstructionScrubberLabel: "Час епізоду",
+  reconstructionMissing: (names) => `Позицій немає: ${names}`,
+  reconstructionDotSelf: (hero) => `${hero} (ти)`,
+  reconstructionDotAlly: (hero) => `${hero} (союзник)`,
+  reconstructionDotEnemy: (hero) => `${hero} (ворог)`,
   learnHeading: "Знання гри",
   learnIntro:
     "Правила гри, а не розбір твоїх матчів. Акаунт не потрібен — прогрес лишається в цьому браузері.",

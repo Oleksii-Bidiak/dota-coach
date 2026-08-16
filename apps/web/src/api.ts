@@ -1,5 +1,6 @@
 import type {
   ChosenFocus,
+  EpisodeReconstruction,
   FocusCatalogView,
   Locale,
   MatchSummary,
@@ -519,6 +520,25 @@ export async function fetchFocusCatalog(
     `/api/players/${steamAccountId}/focuses?locale=${locale}`,
   );
   return data.catalog;
+}
+
+/**
+ * Episode reconstructions (SPEC-0072). A report companion: served only where
+ * banked positions exist, and absence is a `coverage` answer, never an error.
+ */
+export interface ReconstructionResponse {
+  coverage: "ok" | "no-positions" | "no-match";
+  episodes: EpisodeReconstruction[];
+}
+
+export async function fetchReconstruction(
+  steamAccountId: number,
+  matchId: number,
+): Promise<ReconstructionResponse> {
+  return authedRequest<ReconstructionResponse>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/matches/${matchId}/reconstruction`,
+  );
 }
 
 /**

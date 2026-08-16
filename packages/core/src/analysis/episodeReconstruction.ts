@@ -67,6 +67,41 @@ export interface EpisodeReconstruction {
 }
 
 /**
+ * A track's position at an instant, for the scrubber: linear interpolation
+ * between banked samples — presentation smoothing of a ~1.5 s cadence,
+ * claiming nothing finer. Past the last sample the dot HOLDS (last-known
+ * semantics) and turns `stale` once {@link SAMPLE_HOLD_SECONDS} pass with no
+ * further sample — the renderer fades it. Undefined before the first sample.
+ */
+export function trackPositionAt(
+  track: ReconstructionTrack,
+  timeSeconds: number,
+): { x: number; y: number; stale: boolean } | undefined {
+  const samples = track.samples;
+  const first = samples[0];
+  if (first === undefined || timeSeconds < first.timeSeconds) return undefined;
+  for (let i = 1; i < samples.length; i += 1) {
+    const b = samples[i]!;
+    if (timeSeconds <= b.timeSeconds) {
+      const a = samples[i - 1]!;
+      const span = b.timeSeconds - a.timeSeconds;
+      const f = span === 0 ? 0 : (timeSeconds - a.timeSeconds) / span;
+      return {
+        x: a.x + f * (b.x - a.x),
+        y: a.y + f * (b.y - a.y),
+        stale: false,
+      };
+    }
+  }
+  const last = samples[samples.length - 1]!;
+  return {
+    x: last.x,
+    y: last.y,
+    stale: timeSeconds > last.timeSeconds + SAMPLE_HOLD_SECONDS,
+  };
+}
+
+/**
  * One reconstruction per episode, keyed by `clockSeconds`. `playback` is
  * either source — vendor capture or our parse — the two are indistinguishable
  * by construction (SPEC-0037 ⚠ Q2).

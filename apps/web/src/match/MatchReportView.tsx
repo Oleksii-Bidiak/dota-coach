@@ -93,7 +93,12 @@ export function MatchReportView({
           </div>
         </Card>
       )}
-      {report.isSuccess && <ReportView report={report.data.report} />}
+      {report.isSuccess && (
+        <ReportView
+          report={report.data.report}
+          steamAccountId={steamAccountId}
+        />
+      )}
     </>
   );
 }

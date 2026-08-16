@@ -6,6 +6,7 @@ import {
   buildEpisodeReconstructions,
   RECONSTRUCTION_LEAD_SECONDS,
   RECONSTRUCTION_TAIL_SECONDS,
+  trackPositionAt,
 } from "./episodeReconstruction";
 import { MAP_COORD_MAX, MAP_COORD_MIN } from "./positions";
 
@@ -153,6 +154,26 @@ describe("buildEpisodeReconstructions (SPEC-0072 §A)", () => {
     const samples = r?.tracks[0]?.samples ?? [];
     expect(samples[0]).toMatchObject({ x: 0, y: 1 });
     expect(samples[1]).toMatchObject({ x: 0, y: 1 });
+  });
+
+  it("interpolates between samples, holds past the end, then goes stale", () => {
+    const track = {
+      heroId: 14,
+      isRadiant: true,
+      isSelf: true,
+      samples: [
+        { timeSeconds: 570, x: 0.2, y: 0.4 },
+        { timeSeconds: 573, x: 0.4, y: 0.4 },
+      ],
+    };
+    expect(trackPositionAt(track, 569)).toBeUndefined();
+    const mid = trackPositionAt(track, 571.5);
+    expect(mid?.x).toBeCloseTo(0.3, 10);
+    expect(mid?.stale).toBe(false);
+    // Holds the last-known position, honestly un-stale within the hold…
+    expect(trackPositionAt(track, 575)).toMatchObject({ x: 0.4, stale: false });
+    // …and stale once SAMPLE_HOLD_SECONDS pass with nothing new.
+    expect(trackPositionAt(track, 578)).toMatchObject({ x: 0.4, stale: true });
   });
 
   it("flags exactly the viewer's track as self", () => {
