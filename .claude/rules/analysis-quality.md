@@ -43,7 +43,10 @@ in the process counted that as a problem.
   `pnpm report:candidates`. Baseline 2026-07-30: **21.2% (338/1591)** — and
   read it honestly: only 10.0% carry a §1 mechanism; the §3 remainder is a
   bracket comparison restated as an imperative. Both halves are printed, so
-  quote the pair, not the flattering one. Current floor (re-measured
+  quote the pair, not the flattering one. Current floor (2026-08-16, after
+  the KB batch sitting flipped nine episode rules to shipped): **25.1%
+  (408/1625)** — +9 reports, all carried by the `episode-rule` widening;
+  §1 stays 164 (10.1%). The prior record (re-measured
   2026-08-16, SPEC-0071 wave — whose only touch here was a byte-identical
   `median` extraction, so its own delta is ZERO by construction):
   **24.6% (399/1625)**; the +3 reports over the 08-15 record arrived with
@@ -68,7 +71,12 @@ in the process counted that as a problem.
   source. Baseline 2026-08-11: **13.7% of the corpus (222/1621)** and
   **50.3% of the tier-3-covered reports (92/183)**, by source
   `matchup-knowledge 150, explicit-rule 77, death-attribution 14`. Current
-  (2026-08-15, after SPEC-0070): **14.0% (227/1625)** corpus and **51.9%
+  (2026-08-16, after the KB batch sitting): **14.5% (236/1625)** corpus and
+  **56.7% (106/187)** covered — the largest single move of the covered
+  figure since the metric was defined (+4.8 pp; the Phase C clause reads
+  this number and now wants 3.3 pp more), by source `matchup-knowledge 150,
+explicit-rule 80, episode-rule 31, death-attribution 14`. The 2026-08-15
+  record (after SPEC-0070): **14.0% (227/1625)** corpus and **51.9%
   (97/187)** covered, by source `matchup-knowledge 150, explicit-rule 80,
 death-attribution 14, episode-rule 5` — the first NEW member of the
   closed union since it was defined. Quote the

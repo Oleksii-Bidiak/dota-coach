@@ -202,7 +202,9 @@ corpus**). **Three clauses, all required:**
 1. **mechanism-rate ≥ 60%** of tier-3-covered reports (baseline + 10 pp), with
    the corpus figure printed beside it, never instead of it. _(51.9% on
    2026-08-15, after the first episode rules shipped — the first movement
-   since the baseline, +1.6 pp of the 9.7 needed.)_
+   since the baseline, +1.6 pp of the 9.7 needed. **56.7% (106/187) on
+   2026-08-16**, after the KB batch sitting shipped nine more rules — the
+   largest single move since the metric was defined; 3.3 pp remain.)_
 2. **≥1 NEW teaching source of the EPISODE class** — an episode verdict on
    measured tier-3 factors plus a knowledge-base rule (SPEC-0068/0069),
    reaching readers on forward-covered reports. _(Rewritten 2026-08-15,

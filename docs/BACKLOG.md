@@ -33,18 +33,18 @@ changes updates this table in the same commit. Rows point at full entries
 below or at a doc; nothing here carries detail of its own. A stale head is
 worse than none.
 
-| #   | track / task                                                                                                                                                                                                          | next step                                                                                                                                                              | blocked on                    |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                         | **ALL FIVE ROWS SHIPPED**; the KB content wave is AUTHORED 2026-08-16 (10 drafts, diagnostics inlined) — NEXT: the batch sitting ships/kills the drafts, then the queue needs its successor session | —                             |
-| 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                            | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                           | —                             |
-| 3   | **Founder quiz queue — 10 blocks** (0064…0072 + design wave; canonical counts in `docs/QUIZZES.md`)                                                                                                                   | one sitting clears it; the ≥3 batch threshold is long passed                                                                                                           | founder's time                |
-| 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                    | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                            | dies with the replays (<57 d) |
-| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                 | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                                    | decision + purchase           |
-| 6   | **Room v0 spec** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                    | write on a strong-model session                                                                                                                                        | founder's time                |
-| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                                                             | batch-2 verdicts clear first (Founder queue)                                                                                                                           | founder verdicts              |
-| 8   | **Design track** — light-theme manual walk; the reconstruction map awaits its canvas polish pass (SPEC-0072 shipped it schematic; the `FreezeFrameMap` decision closed as MOOT — the component died with the layer)   | walk the screens in light                                                                                                                                              | founder's eye                 |
-| 9   | **Fillers** — per-package `testTimeout` (api+web 2026-08-15, dota-client 2026-08-16 — core/ui/eval still on the 5 s default); EVENT-SOURCES re-sweep; `probe:attribution` heap; `.env.example` vars; gate-2 three-way | any session between waves                                                                                                                                              | —                             |
-| 10  | **Deploy** — parked 3×, knowingly; principle recorded in STRATEGY header                                                                                                                                              | reopens by founder word, WITH per-IP rate limit + batch-2 review                                                                                                       | founder                       |
+| #   | track / task                                                                                                                                                                                                          | next step                                                                                                                                                                                              | blocked on                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                         | **ALL FIVE ROWS SHIPPED + the KB content wave REVIEWED 2026-08-16** (9 shipped, Undying killed; mechanism covered 51.9% → 56.7%, 3.3 pp to the 60% gate) — NEXT: the queue needs its successor session | —                             |
+| 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                            | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                           | —                             |
+| 3   | **Founder quiz queue — 10 blocks** (0064…0072 + design wave; canonical counts in `docs/QUIZZES.md`)                                                                                                                   | one sitting clears it; the ≥3 batch threshold is long passed                                                                                                                                           | founder's time                |
+| 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                    | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
+| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                 | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                                                                    | decision + purchase           |
+| 6   | **Room v0 spec** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                    | write on a strong-model session                                                                                                                                                                        | founder's time                |
+| 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                                                             | batch-2 verdicts clear first (Founder queue)                                                                                                                                                           | founder verdicts              |
+| 8   | **Design track** — light-theme manual walk; the reconstruction map awaits its canvas polish pass (SPEC-0072 shipped it schematic; the `FreezeFrameMap` decision closed as MOOT — the component died with the layer)   | walk the screens in light                                                                                                                                                                              | founder's eye                 |
+| 9   | **Fillers** — per-package `testTimeout` (api+web 2026-08-15, dota-client 2026-08-16 — core/ui/eval still on the 5 s default); EVENT-SOURCES re-sweep; `probe:attribution` heap; `.env.example` vars; gate-2 three-way | any session between waves                                                                                                                                                                              | —                             |
+| 10  | **Deploy** — parked 3×, knowingly; principle recorded in STRATEGY header                                                                                                                                              | reopens by founder word, WITH per-IP rate limit + batch-2 review                                                                                                                                       | founder                       |
 
 ## P0 — deploy (deliberately parked behind the tier-3 waves)
 
@@ -101,18 +101,22 @@ work this section still owns.
       DATA-VERDICTS row, 2026-08-15), and a trigger that marks behavior
       higher brackets do MORE is a kill, not a reword. Spike table grows the
       same way (per-hero, patch-stamped, uncontroversial only).
-      **[AUTHORED 2026-08-16 — the wave's session half is done, the founder
-      half is queued.]** Ten draft rules landed (WK pos3 + the ten
-      golden-case heroes, one each; all mechanics-basis, `dependsOn` into
-      the datafeed snapshot, diagnostics inlined in each `sourceNote`;
-      content battery 61/61; drafts are INERT — `report:candidates`
-      re-run byte-identical, 399/1625, `episode-rule` 5). The etalon
-      diagnostic re-confirmed the death-shape verdict over all ten
-      (DATA-VERDICTS row extended). What remains is HIS half of the loop:
-      the wording review at the sitting — with two rules flagged for a
-      kill-criterion call (Undying 1.14×, Ogre 1.06× weakly opposite) and
-      NO spike-table additions this pass (candidates proposed at the
-      sitting instead: a spike is live-on-merge, so it waits for his eye).
+      **[DONE 2026-08-16 — both halves. The sitting ran the same day.]**
+      Ten draft rules landed at the session half (content battery 61/61,
+      drafts inert, 399/1625 byte-identical). The founder's wording review
+      then shipped NINE as written (`founderReviewed: 2026-08-16`), killed
+      `episode:undying:strength-is-paired` (his kill criterion: the AM
+      precedent at lower amplitude — 1.14× deep-alone, widest trigger of
+      the wave, risk of coaching against deliberate solo support play;
+      re-authoring narrower stays open), read Ogre's 1.06× as
+      flat-equivalent and shipped it, and DECLINED both spike candidates
+      (PA `item_bfury`, LS `item_armlet` — arguable fails the
+      uncontroversial bar). Three glossary entries added for terms the
+      shipped texts lean on (сустейн, розмін, диспел) + watchlist pins.
+      Measured delta: coaching-rate **24.6% → 25.1% (408/1625)**;
+      mechanism covered **51.9% → 56.7% (106/187)** — the largest single
+      move of the Phase C number since it was defined, 3.3 pp remain to
+      the 60% gate; `episode-rule` 5 → 31; §1 unchanged 164 (10.1%).
 - [ ] **`pnpm probe:attribution` OOMs on the default heap (found 2026-08-15,
       SPEC-0067).** It `select`s every derived row's full `raw` payload in one
       query, and those payloads have carried ~28,000 damage entries each since
@@ -317,19 +321,13 @@ boundary, or when ≥3 items wait. Sessions APPEND here; they do not ask.
 Канонічні лічильники — у `docs/QUIZZES.md` (source of record); цифри в
 рядках нижче оновлені під прорідження.
 
-**QUEUED 2026-08-16 — the KB content wave's wording review, ten drafts**
-(the loop's founder gate, SPEC-0069 — the card-review pattern, not a quiz).
-One rule per hero: WK solo-second-life, Necrophos control-outruns-sustain,
-Venomancer spells-not-the-body, Weaver first-lock-window, PA
-evasion-is-not-magic, Pangolier shell-into-a-crowd, Ogre hp-is-not-an-escape,
-Lifestealer rage-first-lock, Jakiro zones-outlive-the-body, Undying
-strength-is-paired. Each carries its etalon diagnostic in `sourceNote`.
-**Two need a KILL-CRITERION call, not just wording:** Undying (31.5% vs
-27.7%, 1.14× weakly opposite) and Ogre (10.4% vs 9.8%, 1.06×) — the
-deep-alone shape that killed the AM draft, but at a fraction of its 1.64×
-signal; his criterion decides. Spike-table CANDIDATES to judge (live
-on merge, so none added): PA `item_bfury`, Lifestealer `item_armlet` —
-both arguable, neither obviously uncontroversial.
+**CLEARED 2026-08-16 — the KB content wave's wording review ran at the
+same-day sitting.** Nine of ten shipped as written; Undying KILLED by his
+criterion (AM precedent at lower amplitude — deep-alone 1.14×, widest
+trigger of the wave; re-author narrower stays open); Ogre's 1.06× read as
+flat-equivalent and shipped; both spike candidates DECLINED (arguable
+fails the uncontroversial bar). Outcome and delta recorded at the content
+wave's entry above (mechanism covered 51.9% → 56.7%).
 
 **QUEUED 2026-08-16 — SPEC-0072, one block, three questions**
 (`docs/QUIZZES.md`, newest on top). The 2D reconstruction — the episode

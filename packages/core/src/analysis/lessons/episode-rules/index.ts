@@ -104,10 +104,17 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
 
   // -------------------------------------------------------------------------
   // The v2 content wave (2026-08-16) — the founder's pool (Wraith King pos3)
-  // plus the golden-case heroes, one rule each. ALL DRAFT: the mechanics
-  // basis is authored and the diagnostics are attached, and nothing here
-  // fires until the founder's wording review at the batch sitting flips a
-  // rule to `shipped` (the loop's gate, SPEC-0069).
+  // plus the golden-case heroes, one rule each. Reviewed at the batch sitting
+  // the same day: NINE shipped as written (founder wording review 2026-08-16).
+  // `episode:undying:strength-is-paired` was KILLED at that sitting — the AM
+  // precedent applied at lower amplitude: its diagnostic was WEAKLY OPPOSITE
+  // (alone-at-death 31.5% vs 27.7% Divine, 1.14x, the deep-alone shape again)
+  // and its trigger was the widest of the wave (alone ANYWHERE, no mapHalf),
+  // so it risked coaching against deliberate solo support play (deep wards,
+  // space-making). Re-authoring with a narrower trigger stays open to a
+  // future wave. Spike candidates PA item_bfury / Lifestealer item_armlet
+  // were DECLINED the same sitting — both arguable, and HERO_SPIKES admits
+  // only uncontroversial spikes.
   // -------------------------------------------------------------------------
   {
     id: "episode:wraithking:solo-second-life",
@@ -123,14 +130,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Приймай бій з готовою Reincarnation лише там, де в твоєму регіоні є хоча б 1 союзник; сам на ворожій половині відходь, щойно зʼявились 2+ ворогів — друге життя без підтримки — це просто померти двічі.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Reincarnation revives the hero in place after death; Wraithfire Blast is a single-target stun; Mortal Strike is a passive crit — no escape, no team save anywhere in the kit, so the ult's value is the time it forces enemies to spend, which only allies can convert. Names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16, vs public:DIVINE): 12.2% vs 12.8% — flat, the registered verdict (death shapes measure the enemy) reproduced. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Reincarnation revives the hero in place after death; Wraithfire Blast is a single-target stun; Mortal Strike is a passive crit — no escape, no team save anywhere in the kit, so the ult's value is the time it forces enemies to spend, which only allies can convert. Names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16, vs public:DIVINE): 12.2% vs 12.8% — flat, the registered verdict (death shapes measure the enemy) reproduced. Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5089, field: "desc" },
       { kind: "ability", id: 5086, field: "desc" },
       { kind: "ability", id: 5088, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
   {
     id: "episode:necrophos:control-outruns-sustain",
@@ -146,14 +154,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Проти 2+ надійних станів заходь у бій другим — після того, як перший стан упав у союзника, — і тримай Ghost Shroud, поки контроль не витрачено: Shroud ПІД стан годує бурст замість лікувати крізь нього.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Heartstopper Aura is a passive per-second drain; Death Pulse heals allies and damages enemies around him; Ghost Shroud amplifies both his own healing and incoming magic damage while active — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 43.9% vs 52.9% — right direction at 0.83x, under the behavioral bar; diagnostic only. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Heartstopper Aura is a passive per-second drain; Death Pulse heals allies and damages enemies around him; Ghost Shroud amplifies both his own healing and incoming magic damage while active — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 43.9% vs 52.9% — right direction at 0.83x, under the behavioral bar; diagnostic only. Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5159, field: "desc" },
       { kind: "ability", id: 5158, field: "desc" },
       { kind: "ability", id: 1270, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
   {
     id: "episode:venomancer:spells-not-the-body",
@@ -169,14 +178,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Став Plague Wards і кидай Gale з КРАЮ регіону бою, а потім відходь на 1 регіон назад; на ворожу половину заходь лише коли 3+ ворогів уже звʼязані боєм із твоєю командою.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Plague Ward is a ranged summon that attacks on its own; Venomous Gale and Poison Sting are damage-over-time; the kit carries no mobility and no self-save — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 29.4% vs 30.4% — flat. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Plague Ward is a ranged summon that attacks on its own; Venomous Gale and Poison Sting are damage-over-time; the kit carries no mobility and no self-save — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 29.4% vs 30.4% — flat. Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5180, field: "desc" },
       { kind: "ability", id: 5178, field: "desc" },
       { kind: "ability", id: 5179, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
   {
     id: "episode:weaver:first-lock-window",
@@ -192,13 +202,14 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Тисни Time Lapse на 1-й жорсткий стан, щойно він спав, — не «збережи на потім»; проти драфту з 2+ надійними станами додай у білд предмет із диспелом, перш ніж затягувати бої.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Shukuchi is self-mobility, Time Lapse rewinds his own recent state; both are actives and uncastable while stunned — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): cells too thin (8 reference episodes in scope) — no read. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Shukuchi is self-mobility, Time Lapse rewinds his own recent state; both are actives and uncastable while stunned — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): cells too thin (8 reference episodes in scope) — no read. Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5290, field: "desc" },
       { kind: "ability", id: 5292, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
   {
     id: "episode:phantom-assassin:evasion-is-not-magic",
@@ -214,14 +225,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Порахуй ворожі контролі до стрибка: проти 2+ надійних станів вкладай Phantom Strike лише після того, як їх витратили на союзників, — або з Black King Bar у слоті.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Blur grants evasion against attacks; Phantom Strike is a committed gap-closer; Black King Bar suppresses most control while active — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 53.8% vs 64.0% — right direction, reference cell thin (26). DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Blur grants evasion against attacks; Phantom Strike is a committed gap-closer; Black King Bar suppresses most control while active — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 53.8% vs 64.0% — right direction, reference cell thin (26). Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5192, field: "desc" },
       { kind: "ability", id: 5191, field: "desc" },
       { kind: "item", id: 116, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
   {
     id: "episode:pangolier:shell-into-a-crowd",
@@ -237,14 +249,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Ролль у 3+ ворогів лише коли 2+ союзники за один регіон від тебе і вже заходять слідом; без цієї підтримки витрачай Rolling Thunder як ВИХІД після розмінів Swashbuckle, а не як вхід.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Rolling Thunder is committed forced movement in shell form; Swashbuckle is short dash-and-strike mobility; Shield Crash's value scales with enemies hit — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 28.0% vs 29.4% — flat. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Rolling Thunder is committed forced movement in shell form; Swashbuckle is short dash-and-strike mobility; Shield Crash's value scales with enemies hit — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 28.0% vs 29.4% — flat. Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 6343, field: "desc" },
       { kind: "ability", id: 6344, field: "desc" },
       { kind: "ability", id: 6461, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
   {
     id: "episode:ogre-magi:hp-is-not-an-escape",
@@ -260,14 +273,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Тримайся регіону, де фармить твій керрі, і вішай Bloodlust до початку бою; на ворожу половину заходь лише разом із 2+ союзниками.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Bloodlust is an ally-cast attack-speed buff; Fireblast is a single-target stun; the kit has no mobility and no save; Multicast is a passive amplifier — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 10.4% vs 9.8% — WEAKLY OPPOSITE (1.06x); flagged to the founder review rather than silently shipped. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Bloodlust is an ally-cast attack-speed buff; Fireblast is a single-target stun; the kit has no mobility and no save; Multicast is a passive amplifier — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 10.4% vs 9.8% — WEAKLY OPPOSITE (1.06x); flagged to the founder review rather than silently shipped, and his criterion read 1.06x as flat-equivalent (symmetric to the 0.95x reads the wave calls flat) with the narrow enemy-half trigger deciding. Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5440, field: "desc" },
       { kind: "ability", id: 5438, field: "desc" },
       { kind: "ability", id: 5441, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
   {
     id: "episode:lifestealer:rage-first-lock",
@@ -283,14 +297,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "У боях проти 2+ контролів тисни Rage на 1-й жорсткий стан — не тримай його «на добивання»: під ланцюгом контролю кнопка вже не твоя.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Rage applies a self-dispel and spell immunity while active; Feast is lifesteal that only pays while attacks land; Open Wounds is his own slow, not an escape — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 16.7% vs 64.0% (2/12 vs 55/86) — strongly right direction, reference cell too thin for any claim. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Rage applies a self-dispel and spell immunity while active; Feast is lifesteal that only pays while attacks land; Open Wounds is his own slow, not an escape — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 16.7% vs 64.0% (2/12 vs 55/86) — strongly right direction, reference cell too thin for any claim. Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5249, field: "desc" },
       { kind: "ability", id: 5250, field: "desc" },
       { kind: "ability", id: 5251, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
   {
     id: "episode:jakiro:zones-outlive-the-body",
@@ -306,37 +321,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Кидай Ice Path поперек лінії відходу ворога з максимальної дистанції і тримайся за 1 регіон від фронту; за ріку заходь лише коли 3+ ворогів уже вклались у бій.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Ice Path is a ranged line stun zone; Macropyre is a ranged persistent damage zone; Dual Breath is a ranged cone; the kit carries no mobility and no self-save — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 24.8% vs 28.9% — right direction at 0.86x, under the behavioral bar; diagnostic only. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
+      "Kit facts off the datafeed: Ice Path is a ranged line stun zone; Macropyre is a ranged persistent damage zone; Dual Breath is a ranged cone; the kit carries no mobility and no self-save — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 24.8% vs 28.9% — right direction at 0.86x, under the behavioral bar; diagnostic only. Shipped as written at the founder's wording review (2026-08-16).",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5298, field: "desc" },
       { kind: "ability", id: 5300, field: "desc" },
       { kind: "ability", id: 5297, field: "desc" },
     ],
-    status: "draft",
-  },
-  {
-    id: "episode:undying:strength-is-paired",
-    heroIds: [85], // Undying
-    positionScope: ["pos4", "pos5"],
-    conditions: { maxAlliesSameRegion: 0 },
-    why: {
-      en: "Everything in Undying's kit is paired: Decay steals strength only when there is an enemy to take it from and an exchange to tilt, Tombstone turns a skirmish beside allies, and Soul Rip heals whoever stands close. Alone he is a slow strength hero with no escape — a death with nobody around is a death whose abilities never got to help anyone.",
-      uk: "Усе в наборі Андаїнга парне: Decay краде силу лише коли є в кого її забрати і чий розмін перехилити, Tombstone перевертає сутичку поруч із союзниками, а Soul Rip лікує тих, хто стоїть близько. Сам він — повільний силовий герой без втечі, і смерть на самоті — це смерть, у якій його здібності так нікому й не допомогли.",
-    },
-    action: {
-      en: "Move the map in a pair: a region with 0 of your allies in it is not your region; when the fight starts, plant Tombstone at the EDGE of the fight region so the zombies reach it and the stone is not the first thing focused.",
-      uk: "Рухайся мапою в парі: регіон, де твоїх союзників 0, — не твій регіон; коли бій почався, став Tombstone на КРАЮ регіону бою — щоб зомбі діставали, а камінь не став першою ціллю.",
-    },
-    sourceNote:
-      "Kit facts off the datafeed: Decay steals strength per cast from enemy heroes hit; Tombstone is a placed summon spawning zombies; Soul Rip heals or damages based on nearby units; no mobility, no self-save — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-16): 31.5% vs 27.7% — WEAKLY OPPOSITE (1.14x), the deep-alone shape again; flagged to the founder review — his kill criterion decides, not a silent ship. DRAFT — queued to the founder's wording review (2026-08-16 wave).",
-    verifiedBy: "datafeed",
-    dependsOn: [
-      { kind: "ability", id: 5442, field: "desc" },
-      { kind: "ability", id: 5444, field: "desc" },
-      { kind: "ability", id: 5443, field: "desc" },
-    ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-16",
   },
 ];
 
@@ -396,6 +389,27 @@ export const EPISODE_GLOSSARY: readonly GlossaryEntry[] = [
     definition: {
       en: "A control chain: stuns and disables timed one after another so the target never gets to act.",
       uk: "Стани й дизейбли, накладені один за одним так, що ціль не встигає діяти взагалі.",
+    },
+  },
+  {
+    term: "сустейн",
+    definition: {
+      en: "Sustain: steady healing or regeneration that pays out over time — it wins long fights and does nothing while you are locked down.",
+      uk: "Постійне лікування чи відновлення, що платить із часом: виграє довгі бої і не дає нічого, поки ти під контролем.",
+    },
+  },
+  {
+    term: "розмін",
+    definition: {
+      en: "A trade: giving up something of yours (health, a life, an ability) to take something of equal or greater value from the enemy.",
+      uk: "Віддати щось своє (здоровʼя, життя, здібність), щоб забрати у ворога рівне або більше.",
+    },
+  },
+  {
+    term: "диспел",
+    definition: {
+      en: "A dispel: an effect that removes buffs or debuffs — e.g. shaking off a silence or a slow before it runs its course.",
+      uk: "Ефект, що знімає накладені бафи чи дебафи — наприклад, скинути сайленс чи сповільнення, не чекаючи, поки минуть самі.",
     },
   },
 ];
