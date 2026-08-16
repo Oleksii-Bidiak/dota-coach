@@ -74,6 +74,101 @@ export function chooseGoal(goal: OfferedGoal, chosenAt: string): ChosenFocus {
   return { ...goal, chosenAt };
 }
 
+/** «Загальні» + one group per position (SPEC-0071 §A). */
+export type FocusGroupId = "general" | Role;
+
+/**
+ * One entry of the curated catalog. Browse-only is STRUCTURAL: an entry
+ * outside the player's selectable groups carries no `offer` at all, so a UI
+ * cannot present choosing it even by mistake — the same «structural, not
+ * boolean» move SPEC-0017 §E made for selectability.
+ */
+export interface FocusGroupEntry {
+  metricId: FocusMetricId;
+  /** Curated why-this-matters for THIS group. Never empty. */
+  description: string;
+  /**
+   * Present iff the group is selectable for this player («загальні», or their
+   * own position group). Carries a goal or an `unavailable` block exactly as
+   * SPEC-0017 computes them.
+   */
+  offer?: FocusOffer;
+}
+
+export interface FocusCatalogGroup {
+  groupId: FocusGroupId;
+  entries: FocusGroupEntry[];
+}
+
+/**
+ * Which metrics each group presents. The core/support split restated per
+ * position — the judgement is still the single `isCore` line above, and the
+ * parity test keeps the two from drifting.
+ */
+const FOCUS_GROUP_METRICS: readonly {
+  groupId: FocusGroupId;
+  metrics: readonly FocusMetricId[];
+}[] = [
+  { groupId: "general", metrics: FOR_EVERY_ROLE },
+  { groupId: "pos1", metrics: FOR_CORES },
+  { groupId: "pos2", metrics: FOR_CORES },
+  { groupId: "pos3", metrics: FOR_CORES },
+  { groupId: "pos4", metrics: FOR_SUPPORTS },
+  { groupId: "pos5", metrics: FOR_SUPPORTS },
+];
+
+/**
+ * The curated catalog (SPEC-0071 §A): all six groups, always — a player
+ * browses every position's goals and can choose only what the product can
+ * judge for them. With no resolved role NOTHING carries an offer, but the
+ * groups still render: the player learns what exists, and nothing is offered
+ * that cannot be followed through on.
+ */
+export function focusCatalogGroups(
+  role: Role | undefined,
+  history: readonly MatchFacts[],
+  locale: Locale = "en",
+): FocusCatalogGroup[] {
+  const m = focusMessages[locale];
+  const offers = new Map<FocusMetricId, FocusOffer>(
+    role === undefined
+      ? []
+      : focusOffersFor(role, history, locale).map((o) => [o.metricId, o]),
+  );
+
+  return FOCUS_GROUP_METRICS.map(({ groupId, metrics }) => ({
+    groupId,
+    entries: metrics.map((metricId) => {
+      const selectable =
+        role !== undefined && (groupId === "general" || groupId === role);
+      const offer = selectable ? offers.get(metricId) : undefined;
+      return {
+        metricId,
+        description: m.groupDescription(groupId, metricId),
+        ...(offer === undefined ? {} : { offer }),
+      };
+    }),
+  }));
+}
+
+/**
+ * Every offered metric's value off one stored match — the metrics-table row
+ * (SPEC-0071 §B). An absent value STAYS absent: the table renders a gap, never
+ * a zero.
+ */
+export function focusMetricValuesOf(
+  facts: MatchFacts,
+): Partial<Record<FocusMetricId, number>> {
+  const values: Partial<Record<FocusMetricId, number>> = {};
+  for (const metricId of Object.keys(
+    OFFERED_METRIC_VALUES,
+  ) as FocusMetricId[]) {
+    const value = OFFERED_METRIC_VALUES[metricId](facts);
+    if (value !== undefined) values[metricId] = value;
+  }
+  return values;
+}
+
 /**
  * The catalog screen's payload. Lives here rather than in the api because it
  * crosses the wire: `apps/web` may not import from `apps/api`, and a response
@@ -83,7 +178,8 @@ export interface FocusCatalogView {
   steamAccountId: number;
   /** Absent when recent games never resolved one — no goals are offered then. */
   role?: Role;
-  offers: FocusOffer[];
+  /** All six groups, always (SPEC-0071 §A) — selectability lives per entry. */
+  groups: FocusCatalogGroup[];
   active: ChosenFocus[];
   /** Games loaded before the window was applied. */
   historyGames: number;
