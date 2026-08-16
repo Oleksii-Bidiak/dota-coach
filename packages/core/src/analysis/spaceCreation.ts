@@ -1,5 +1,5 @@
 import type { MatchPlayback } from "../domain/playback";
-import { MAP_COORD_MAX, MAP_COORD_MIN } from "./freezeFrames";
+import { MAP_COORD_MAX, MAP_COORD_MIN } from "./positions";
 import { LANING_END_SECONDS } from "./phases";
 import {
   isLaneRegion,

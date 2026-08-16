@@ -17,7 +17,6 @@ vi.mock("./api", async (importOriginal) => ({
   exchangeSteamCode: vi.fn(),
   fetchFocusCatalog: vi.fn(),
   fetchMetricsTable: vi.fn(),
-  fetchFreezeFrames: vi.fn(),
   fetchMatchDamage: vi.fn(),
 }));
 
@@ -260,16 +259,12 @@ describe("the match page (SPEC-0060)", () => {
     ).toBeInTheDocument();
   });
 
-  it("serves each of the four views at its own address (SPEC-0061)", async () => {
+  it("serves each of the three views at its own address (SPEC-0061; frames died with SPEC-0072)", async () => {
     // `routing.test.ts` proves the URL grammar; this proves the page actually
     // renders the view that grammar names. Between them there was a gap wide
     // enough to ship a view row whose entries all showed the report.
     signedIn();
     vi.mocked(api.requestReport).mockResolvedValue(REPORT);
-    vi.mocked(api.fetchFreezeFrames).mockResolvedValue({
-      coverage: "no-deaths",
-      frames: [],
-    });
     vi.mocked(api.fetchMatchDamage).mockResolvedValue({
       coverage: "no-parse",
       heroes: [],
@@ -280,7 +275,6 @@ describe("the match page (SPEC-0060)", () => {
     const views = [
       ["timeline", "Хронологія"],
       ["breakdown", "Розгортка урону"],
-      ["frames", "Стоп-кадри"],
     ] as const;
     for (const [viewId, region] of views) {
       window.location.hash = `#/match/8879735392/${viewId}`;

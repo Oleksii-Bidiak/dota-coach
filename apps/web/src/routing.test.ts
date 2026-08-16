@@ -118,7 +118,7 @@ describe("MATCH_VIEW_IDS — the view row (SPEC-0061)", () => {
     // own, the row appends with no URL migration, and a shipped tab that does
     // nothing is noise for however long that spec takes. A test that only
     // counted entries would let it arrive by accident.
-    expect(MATCH_VIEW_IDS).toEqual(["report", "timeline", "breakdown", "frames"]);
+    expect(MATCH_VIEW_IDS).toEqual(["report", "timeline", "breakdown"]);
     expect(MATCH_VIEW_IDS).not.toContain("room");
   });
 

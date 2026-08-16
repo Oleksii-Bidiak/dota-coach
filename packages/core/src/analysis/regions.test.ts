@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MAP_COORD_MIN } from "./freezeFrames";
+import { MAP_COORD_MIN } from "./positions";
 import {
   BASE_DEPTH,
   FLICKER_MERGE_SECONDS,

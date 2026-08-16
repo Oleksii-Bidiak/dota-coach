@@ -2,7 +2,6 @@ import { parseArgs } from "node:util";
 
 import {
   bracketPairUp,
-  buildDeathFreezeFrames,
   findGiftedSpaceWindows,
   toGiftedSpaceDeaths,
   heroName,
@@ -127,8 +126,6 @@ interface CandidateRow {
   tpZero: boolean;
   /** Whether this match has a parse at all — the duel's denominator. */
   hasParse: boolean;
-  /** SPEC-0021: would this report carry ≥1 freeze-frame? Separate metric. */
-  hasFrames: boolean;
   /** Displacement can only happen at the 7-insight cap, so count it directly. */
   insightCount: number;
   focus: string;
@@ -151,7 +148,6 @@ function describeReport(
   | "wardData"
   | "hasPlayback"
   | "hasParse"
-  | "hasFrames"
   | "giftedFired"
 > {
   const laning = report.insights.find((i) => i.id === "laning.deaths");
@@ -316,7 +312,6 @@ try {
       | "wardData"
       | "hasPlayback"
       | "hasParse"
-      | "hasFrames"
       | "giftedFired"
     > = {
       matchId: row.matchId,
@@ -329,7 +324,6 @@ try {
       wardData: false,
       hasPlayback: playback !== undefined,
       hasParse: row.derivedRaw !== null,
-      hasFrames: false,
       giftedFired: false,
     };
     try {
@@ -388,18 +382,6 @@ try {
             viewer: { steamAccountId: account },
             playerDeaths: toGiftedSpaceDeaths(match.players),
           }).length > 0,
-        // SPEC-0021 coverage: would this report carry ≥1 freeze-frame?
-        hasFrames:
-          playback !== undefined &&
-          player.deathTimes !== undefined &&
-          buildDeathFreezeFrames(
-            playback,
-            { steamAccountId: account },
-            {
-              deathTimes: player.deathTimes,
-              deathEvents: player.deathEvents,
-            },
-          ).length > 0,
       };
 
       const gate: string[] = [];
@@ -616,10 +598,6 @@ try {
         candidates.filter((c) => c.tpZero).length,
         candidates.filter((c) => c.hasParse).length,
       )} of the ${candidates.filter((c) => c.hasParse).length} reports with a parsed replay (SPEC-0043, an observation — never merged into the coaching-rate)`,
-      `freeze-frames: ${candidates.filter((c) => c.hasFrames).length}/${candidates.filter((c) => c.hasPlayback).length} (${pct(
-        candidates.filter((c) => c.hasFrames).length,
-        candidates.filter((c) => c.hasPlayback).length,
-      )}) playback-covered reports carry ≥1 frame — a separate line, never merged into the coaching-rate (founder decision 2026-07-30)`,
       `skipped ${skipped}: ${[...skipReasons].map(([reason, n]) => `${reason} ${n}`).join(", ")}`,
       `benchmarks present: own+higher ${withBothBenchmarks}, own only ${withBenchmark - withBothBenchmarks}, none ${candidates.length - withBenchmark}`,
       `§1 lesson:   ${s1Count} (${pct(s1Count, candidates.length)})`,

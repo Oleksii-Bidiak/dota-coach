@@ -1,6 +1,6 @@
 import type { DeathEvent } from "../domain/match";
 import type { MatchPlayback, PlayerPlayback } from "../domain/playback";
-import { lastKnownAt } from "./freezeFrames";
+import { lastKnownAt } from "./positions";
 import { ROTATION_CUTOFF_SECONDS } from "./lessons/deathAttribution";
 import {
   isLaneRegion,

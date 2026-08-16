@@ -57,8 +57,8 @@ const IN_USE = [
   "Button",
   "Card",
   "Chip",
-  "FreezeFrameMap",
   "QuizQuestionCard",
+  "ReconstructionMap",
   "SectionHeading",
   "ThemeToggle",
 ];

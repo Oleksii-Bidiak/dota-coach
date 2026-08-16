@@ -9,7 +9,6 @@ import { MatchReportView } from "./MatchReportView";
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
   requestReport: vi.fn(),
-  fetchFreezeFrames: vi.fn(),
   fetchMatchDamage: vi.fn(),
 }));
 
@@ -27,13 +26,6 @@ beforeEach(() => {
   // Call history, not implementations — every mock is re-armed just below.
   vi.clearAllMocks();
   vi.mocked(api.requestReport).mockResolvedValue({ report, stored: false });
-  // `no-deaths` rather than `no-playback`: the frames section renders nothing
-  // at all when the player has no capture, so the state that draws a section is
-  // the one this ordering test needs.
-  vi.mocked(api.fetchFreezeFrames).mockResolvedValue({
-    coverage: "no-deaths",
-    frames: [],
-  });
   vi.mocked(api.fetchMatchDamage).mockResolvedValue({
     coverage: "no-parse",
     heroes: [],

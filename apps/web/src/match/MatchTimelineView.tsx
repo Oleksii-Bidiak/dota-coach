@@ -1,13 +1,13 @@
 import {
   DEATH_INSIGHT_IDS,
   formatMatchClock,
+  heroName,
   type CoachInsight,
+  type ReportEpisode,
 } from "@dotacoach/core";
 import { Card, Chip, SectionHeading, type ChipTone } from "@dotacoach/ui";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { fetchFreezeFrames, type FreezeFrame } from "../api";
 import { ErrorNote, Loading } from "../components/Notices";
 import { useUiStrings } from "../i18n";
 import { useMatchReport } from "./useMatchReport";
@@ -19,21 +19,24 @@ import { useMatchReport } from "./useMatchReport";
  * **It has no data source of its own, and that is the correct outcome rather
  * than a gap.** The only real temporal data this product holds is
  * `CoachInsight.timestamps` — already served with every report — and the
- * freeze-frame seconds. That is enough for a LENS and not for a second set of
- * facts, which is exactly what a timeline should be: the same findings, moved.
+ * report's episode clocks. That is enough for a LENS and not for a second set
+ * of facts, which is exactly what a timeline should be: the same findings,
+ * moved.
  *
  * One trap the mockup contains and this does not copy. Its rows read «Смерть
  * від Snapfire» at 5:24 and «Смерть від Disruptor» at 7:07, but the insight
  * says only «2 смерті до 10:00 (о 5:24, 7:07). Вбивали: Snapfire, Disruptor» —
  * two independent lists. Pairing a time to a killer from those would be
  * inventing an association, which is the same defect class as inventing a
- * number. The pairing IS available, but only from the freeze-frame payload,
- * which carries `deathTimeSeconds` and the killer together — so a moment gets a
- * killer when a frame stands at that second, and otherwise says nothing.
+ * number. The pairing IS available, but only from a record that carries the
+ * death second and the killer TOGETHER — since SPEC-0072 that record is the
+ * report's own episode (`ReportEpisode.killer`, the freeze-frame payload's
+ * successor), so a moment gets a killer when an episode stands at that clock,
+ * and otherwise says nothing.
  *
  * **And matching on the second alone is not enough**, which review caught:
  * `mid.farm-flatline` marks the start of a window that a death very plausibly
- * caused, so a frame at that same second would print a killer beside «Фарм
+ * caused, so an episode at that same second would print a killer beside «Фарм
  * зупинився» and assert a link nothing in the payload makes. The moment's own
  * finding must be about deaths — `DEATH_INSIGHT_IDS`, which lives in `core`
  * beside the detectors that fill those timestamps.
@@ -75,20 +78,19 @@ export function MatchTimelineView({
 }) {
   const t = useUiStrings();
   const report = useMatchReport(steamAccountId, matchId, storyForReport);
-  // Zero vendor calls — a cache/playback read, exactly as on the frames view.
-  // It is the ONLY honest source for pairing a second to a killer.
-  const frames = useQuery({
-    queryKey: ["freeze-frames", steamAccountId, matchId],
-    queryFn: () => fetchFreezeFrames(steamAccountId, matchId),
-    retry: false,
-  });
 
   if (report.isError) return <ErrorNote error={report.error} />;
   if (!report.isSuccess) return <Loading>{t.analyzingMatch}</Loading>;
 
   const moments = momentsOf(report.data.report.insights);
-  const framesByDeath = new Map<number, FreezeFrame>(
-    (frames.data?.frames ?? []).map((frame) => [frame.deathTimeSeconds, frame]),
+  // The report's own episodes carry the death second and the killer TOGETHER
+  // (SPEC-0072) — the same served payload, no second fetch, and it reaches
+  // parse-covered matches the old freeze-frame source never did.
+  const episodesByClock = new Map<number, ReportEpisode>(
+    (report.data.report.episodes ?? []).map((episode) => [
+      episode.clockSeconds,
+      episode,
+    ]),
   );
 
   return (
@@ -99,7 +101,7 @@ export function MatchTimelineView({
           {t.timelineEmpty}
         </p>
       ) : (
-        <Axis moments={moments} framesByDeath={framesByDeath} />
+        <Axis moments={moments} episodesByClock={episodesByClock} />
       )}
     </section>
   );
@@ -107,10 +109,10 @@ export function MatchTimelineView({
 
 function Axis({
   moments,
-  framesByDeath,
+  episodesByClock,
 }: {
   moments: Moment[];
-  framesByDeath: Map<number, FreezeFrame>;
+  episodesByClock: Map<number, ReportEpisode>;
 }) {
   const t = useUiStrings();
   const [selectedKey, setSelectedKey] = useState(moments[0]!.key);
@@ -157,11 +159,11 @@ function Axis({
       </ul>
       <MomentDetail
         moment={selected}
-        // The frame is read ONLY for a finding that is itself about deaths.
+        // The episode is read ONLY for a finding that is itself about deaths.
         // A second two findings share is a coincidence, not a link.
-        frame={
+        episode={
           DEATH_INSIGHT_IDS.includes(selected.insight.id)
-            ? framesByDeath.get(selected.seconds)
+            ? episodesByClock.get(selected.seconds)
             : undefined
         }
       />
@@ -172,21 +174,25 @@ function Axis({
 /**
  * What one moment is made of.
  *
- * Two kinds, and the split is the payload's, not a design choice: a moment a
- * freeze-frame stands at is a DEATH and can name who dealt the damage; any
- * other moment is a measurement, and the only numbers behind it are the ones
- * the insight already carries.
+ * Two kinds, and the split is the payload's, not a design choice: a moment an
+ * episode stands at is a DEATH and can name who dealt the damage; any other
+ * moment is a measurement, and the only numbers behind it are the ones the
+ * insight already carries. A killer that is not a HERO (a tower, a wild
+ * neutral) stays unnamed here, exactly as the episode states it.
  */
 function MomentDetail({
   moment,
-  frame,
+  episode,
 }: {
   moment: Moment;
-  frame: FreezeFrame | undefined;
+  episode: ReportEpisode | undefined;
 }) {
   const t = useUiStrings();
   const { insight } = moment;
-  const killer = frame?.killerHeroName;
+  const killer =
+    episode?.killer?.heroId === undefined
+      ? undefined
+      : heroName(episode.killer.heroId);
   return (
     <Card
       padding="md"
@@ -221,7 +227,7 @@ function MomentDetail({
           </div>
         </dl>
       )}
-      {frame !== undefined && <SourcePlaceholders />}
+      {episode !== undefined && <SourcePlaceholders />}
     </Card>
   );
 }

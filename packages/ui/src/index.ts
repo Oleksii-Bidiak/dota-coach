@@ -15,13 +15,9 @@ export { Chip, type ChipProps, type ChipTone } from "./Chip";
 export { DataTable, type DataColumn, type DataTableProps } from "./DataTable";
 export { Dialog, type DialogProps } from "./Dialog";
 export {
-  FreezeFrameMap,
-  toSvgPoint,
-  type FrameDot,
-  type FreezeFrameMapProps,
-} from "./FreezeFrameMap";
-export {
   ReconstructionMap,
+  toSvgPoint,
+  type MapRegionShape,
   type ReconstructionDot,
   type ReconstructionMapProps,
 } from "./ReconstructionMap";

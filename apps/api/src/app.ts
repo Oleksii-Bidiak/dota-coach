@@ -38,7 +38,6 @@ import {
   type EntitlementStore,
 } from "./entitlements/entitlementStore";
 import { registerDamageRoutes } from "./routes/damage";
-import { registerFreezeFrameRoutes } from "./routes/freezeFrames";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
 import { registerFocusRoutes } from "./routes/focuses";
@@ -85,8 +84,8 @@ export interface BuildAppOptions {
   /** Chosen focuses (SPEC-0017). Omit for the in-memory store (dev/tests). */
   focuses?: FocusStore;
   /**
-   * Captured playback (SPEC-0026/0021). Omit and the freeze-frame route
-   * honestly answers `coverage: "no-playback"` for everything — absence of
+   * Captured playback (SPEC-0026). Omit and the reconstruction route
+   * honestly answers `coverage: "no-positions"` for everything — absence of
    * data, never an error.
    */
   playback?: PlaybackStore;
@@ -218,13 +217,6 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     registerFocusRoutes(app, deps, focuses, requireSession);
     registerMetricsRoutes(app, deps, focuses, requireSession);
     registerReconstructionRoutes(app, deps, requireSession, events);
-    registerFreezeFrameRoutes(
-      app,
-      deps,
-      options.playback,
-      requireSession,
-      events,
-    );
     // SPEC-0046. Takes `deps` rather than a store of its own, so it reads
     // `deps.replays` — the seam SPEC-0039 proved is the one that goes missing
     // on a live request while every unit test stays green.

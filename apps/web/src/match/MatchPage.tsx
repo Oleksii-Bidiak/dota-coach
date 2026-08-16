@@ -5,7 +5,6 @@ import { useUiStrings } from "../i18n";
 import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
 import { MatchBreakdownView } from "./MatchBreakdownView";
-import { MatchFramesView } from "./MatchFramesView";
 import { MatchReportView } from "./MatchReportView";
 import { MatchTimelineView } from "./MatchTimelineView";
 
@@ -42,7 +41,6 @@ export function MatchPage({
       label: t.viewBreakdown,
       href: matchHref(matchId, "breakdown"),
     },
-    { id: "frames", label: t.viewFrames, href: matchHref(matchId, "frames") },
   ];
 
   return (
@@ -95,10 +93,6 @@ function MatchView({
   if (viewId === "breakdown")
     return (
       <MatchBreakdownView steamAccountId={steamAccountId} matchId={matchId} />
-    );
-  if (viewId === "frames")
-    return (
-      <MatchFramesView steamAccountId={steamAccountId} matchId={matchId} />
     );
   return (
     <MatchReportView

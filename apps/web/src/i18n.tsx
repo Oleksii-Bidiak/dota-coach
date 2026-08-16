@@ -40,7 +40,6 @@ export interface UiStrings {
    */
   viewTimeline: string;
   viewBreakdown: string;
-  viewFrames: string;
   matchScreenName: (matchId: number) => string;
   /** Every view of a match belongs to an account, so every view says so once. */
   matchSignedOut: string;
@@ -266,12 +265,6 @@ export interface UiStrings {
   learnExplanation: string;
   regionCurriculum: string;
   /**
-   * Decision freeze-frames (SPEC-0021). Reveal-only — there is deliberately
-   * no "correct/incorrect" string here: positions are omniscient truth, not
-   * what the player could see, so the feature never grades an answer.
-   */
-  regionFreezeFrames: string;
-  /**
    * The damage view (SPEC-0046). Its no-data string is the load-bearing one:
    * a Dota match with no damage does not exist, so «no banked damage stream»
    * must never render as an empty table or a zero.
@@ -292,25 +285,6 @@ export interface UiStrings {
   damageUnattributedNote: string;
   damageSourcesLabel: string;
   damagePlainAttack: string;
-  freezeFramesHeading: string;
-  /**
-   * Shown on `coverage: "no-deaths"` for a player who HAS capture. Deliberately
-   * disjunctive: that one coverage value covers both "no laning deaths" and
-   * "a player had no position sample at frame time" (SPEC-0021 §API), and the
-   * note may not pick the flattering half as if it knew which happened.
-   */
-  freezeFrameNoDeaths: string;
-  /** «M:SS — за N секунд до твоєї смерті» — both numbers from the payload. */
-  freezeFrameCaption: (clock: string, leadSeconds: number) => string;
-  freezeFrameQuestion: string;
-  freezeFrameReveal: string;
-  freezeFrameRevealed: string;
-  freezeFrameKiller: (heroName: string) => string;
-  freezeFrameMapLabel: (clock: string) => string;
-  freezeFrameDotSelf: (heroName: string) => string;
-  freezeFrameDotAlly: (heroName: string) => string;
-  freezeFrameDotEnemy: (heroName: string) => string;
-  freezeFrameDotKiller: (heroName: string) => string;
   /**
    * Playback-capture coverage (SPEC-0036). Three honest states, and the
    * no-data one exists because 0 of 0 must never render as 100%.
@@ -334,7 +308,6 @@ const en: UiStrings = {
   viewReport: "Report",
   viewTimeline: "Timeline",
   viewBreakdown: "Breakdown",
-  viewFrames: "Freeze frames",
   matchScreenName: (matchId) => `Match ${matchId}`,
   matchSignedOut:
     "This match belongs to an account. Sign in through Steam to open it.",
@@ -553,7 +526,6 @@ const en: UiStrings = {
   learnAnswerIncorrect: "Not quite",
   learnExplanation: "Why",
   regionCurriculum: "Game knowledge",
-  regionFreezeFrames: "Freeze-frames",
   damageHeading: "Damage: all ten players",
   damageNoStream:
     "No damage stream was banked for this match. Our parser started recording it on 2026-08-11 and never fills it in backwards, so older matches carry none — this is «nobody looked», not «nobody dealt damage».",
@@ -570,20 +542,6 @@ const en: UiStrings = {
     "Lane creeps, towers and neutrals: every damage entry names the hero it happened on behalf of, and for the units here Valve itself names nobody. Folding them into the nearest hero would invent attribution, so they stay on their own line.",
   damageSourcesLabel: "Biggest sources",
   damagePlainAttack: "Plain attack",
-  freezeFramesHeading: "Freeze-frames: your laning deaths",
-  freezeFrameNoDeaths:
-    "No freeze-frames for this match: either there were no laning deaths, or positions are missing for that moment.",
-  freezeFrameCaption: (clock, leadSeconds) =>
-    `${clock} — ${leadSeconds} seconds before your death`,
-  freezeFrameQuestion: "Where were the enemies at this moment?",
-  freezeFrameReveal: "Reveal",
-  freezeFrameRevealed: "Enemies revealed.",
-  freezeFrameKiller: (name) => `The kill went to ${name}.`,
-  freezeFrameMapLabel: (clock) => `Minimap at ${clock}`,
-  freezeFrameDotSelf: (name) => `${name} (you)`,
-  freezeFrameDotAlly: (name) => `${name} (ally)`,
-  freezeFrameDotEnemy: (name) => `${name} (enemy)`,
-  freezeFrameDotKiller: (name) => `${name} (enemy, took the kill)`,
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Deep replay data is stored for ${captured} of your ${inWindow} games from the last ${windowDays} days (${pct}%).`,
   coverageNoData: (windowDays) =>
@@ -603,7 +561,6 @@ const uk: UiStrings = {
   viewReport: "Звіт",
   viewTimeline: "Хронологія",
   viewBreakdown: "Розгортка",
-  viewFrames: "Стоп-кадри",
   matchScreenName: (matchId) => `Матч ${matchId}`,
   matchSignedOut:
     "Матч належить акаунту. Увійди через Steam, щоб його відкрити.",
@@ -822,7 +779,6 @@ const uk: UiStrings = {
   learnAnswerIncorrect: "Не так",
   learnExplanation: "Чому",
   regionCurriculum: "Знання гри",
-  regionFreezeFrames: "Стоп-кадри",
   damageHeading: "Урон: усі десятеро",
   damageNoStream:
     "Для цього матчу потік урону не забанковано. Парсер почав його писати 11.08.2026 і назад не заповнює, тож старіші матчі його не несуть — це «ніхто не дивився», а не «ніхто не завдав урону».",
@@ -839,25 +795,6 @@ const uk: UiStrings = {
     "Кріпи лінії, вежі та нейтрали: кожен запис урону називає героя, від чийого імені він стався, і для юнітів у цьому списку сама Valve не називає нікого. Приписати їх найближчому герою означало б вигадати атрибуцію, тому вони стоять окремим рядком.",
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
-  freezeFramesHeading: "Стоп-кадри: твої смерті на лінії",
-  freezeFrameNoDeaths:
-    "Стоп-кадрів для цього матчу немає: або смертей на лінії не було, або на той момент бракує позицій.",
-  freezeFrameCaption: (clock, leadSeconds) =>
-    `${clock} — за ${leadSeconds} ${ukPlural(
-      leadSeconds,
-      "секунду",
-      "секунди",
-      "секунд",
-    )} до твоєї смерті`,
-  freezeFrameQuestion: "Де в цей момент були вороги?",
-  freezeFrameReveal: "Показати",
-  freezeFrameRevealed: "Вороги показані.",
-  freezeFrameKiller: (name) => `Вбивство забрав ${name}.`,
-  freezeFrameMapLabel: (clock) => `Мінімапа на ${clock}`,
-  freezeFrameDotSelf: (name) => `${name} (ти)`,
-  freezeFrameDotAlly: (name) => `${name} (союзник)`,
-  freezeFrameDotEnemy: (name) => `${name} (ворог)`,
-  freezeFrameDotKiller: (name) => `${name} (ворог, забрав вбивство)`,
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Глибокі дані реплею збережені для ${captured} з ${inWindow} твоїх ${ukGames(inWindow)} за останні ${windowDays} днів (${pct}%).`,
   coverageNoData: (windowDays) =>

@@ -1,5 +1,5 @@
 import type { PositionSample } from "../domain/playback";
-import { MAP_COORD_MAX, MAP_COORD_MIN } from "./freezeFrames";
+import { MAP_COORD_MAX, MAP_COORD_MIN } from "./positions";
 
 /**
  * Map regions (SPEC-0029): the vocabulary that lets tier-3 findings say WHERE.

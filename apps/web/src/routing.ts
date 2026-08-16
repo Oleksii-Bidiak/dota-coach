@@ -12,12 +12,10 @@ import { useEffect, useState } from "react";
  * it is not. `routing.test.ts` names these four so the room cannot arrive by
  * accident before its spec does.
  */
-export const MATCH_VIEW_IDS = [
-  "report",
-  "timeline",
-  "breakdown",
-  "frames",
-] as const;
+// «frames» died with the freeze-frames layer (SPEC-0072): the reconstruction
+// lives inside the report's episode cards, not as a view of its own. An old
+// `#/match/<id>/frames` bookmark resolves to the report, like any unknown id.
+export const MATCH_VIEW_IDS = ["report", "timeline", "breakdown"] as const;
 export type MatchViewId = (typeof MATCH_VIEW_IDS)[number];
 
 /**

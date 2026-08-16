@@ -1,4 +1,4 @@
-import type { Report } from "@dotacoach/core";
+import type { Report, ReportEpisode } from "@dotacoach/core";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,7 +10,6 @@ import { MatchTimelineView } from "./MatchTimelineView";
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
   requestReport: vi.fn(),
-  fetchFreezeFrames: vi.fn(),
 }));
 
 const report: Report = {
@@ -46,24 +45,23 @@ const report: Report = {
   ],
 };
 
-function frames(list: api.FreezeFrame[] = []): api.FreezeFramesResponse {
-  return { coverage: list.length > 0 ? "ok" : "no-deaths", frames: list };
-}
-
-const snapfireKill: api.FreezeFrame = {
-  deathTimeSeconds: 324,
-  frameTimeSeconds: 319,
-  victimHeroId: 84,
-  victimHeroName: "Ogre Magi",
-  killerHeroId: 104,
-  killerHeroName: "Snapfire",
-  positions: [],
+/** Since SPEC-0072 the killer pairing comes from the report's own episodes. */
+const snapfireKill: ReportEpisode = {
+  clockSeconds: 324,
+  preHorn: false,
+  killer: { kind: "hero", heroId: 128 }, // Snapfire
+  firedRuleIds: [],
+  partial: false,
 };
+
+const withEpisodes = (episodes: ReportEpisode[]): Report => ({
+  ...report,
+  episodes,
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(api.requestReport).mockResolvedValue({ report, stored: true });
-  vi.mocked(api.fetchFreezeFrames).mockResolvedValue(frames());
 });
 
 function renderTimeline() {
@@ -86,12 +84,15 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     expect(rows[2]).toHaveTextContent("10:00");
   });
 
-  it("names a killer only where a freeze-frame stands at that second", async () => {
-    vi.mocked(api.fetchFreezeFrames).mockResolvedValue(frames([snapfireKill]));
+  it("names a killer only where an EPISODE stands at that second", async () => {
+    vi.mocked(api.requestReport).mockResolvedValue({
+      report: withEpisodes([snapfireKill]),
+      stored: true,
+    });
     renderTimeline();
     const axis = await screen.findByRole("region", { name: "Хронологія" });
 
-    // 5:24 is selected first and HAS a frame, so the pairing is available.
+    // 5:24 is selected first and HAS an episode, so the pairing is available.
     expect(screen.getByText("джерело урону: Snapfire")).toBeInTheDocument();
 
     // 7:07 has none. The insight lists Disruptor as one of two killers, and
@@ -116,7 +117,7 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     // finding itself has to be about deaths.
     vi.mocked(api.requestReport).mockResolvedValue({
       report: {
-        ...report,
+        ...withEpisodes([snapfireKill]),
         insights: [
           {
             id: "mid.farm-flatline",
@@ -131,7 +132,6 @@ describe("MatchTimelineView (SPEC-0061)", () => {
       },
       stored: true,
     });
-    vi.mocked(api.fetchFreezeFrames).mockResolvedValue(frames([snapfireKill]));
     renderTimeline();
     await screen.findByRole("region", { name: "Хронологія" });
 
@@ -155,7 +155,10 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     // The stream is banked per MATCH, and the matches carrying it are games
     // whose replays no longer exist. A zero would claim nothing happened; the
     // placeholder says nobody looked, which is the true statement.
-    vi.mocked(api.fetchFreezeFrames).mockResolvedValue(frames([snapfireKill]));
+    vi.mocked(api.requestReport).mockResolvedValue({
+      report: withEpisodes([snapfireKill]),
+      stored: true,
+    });
     renderTimeline();
     await screen.findByRole("region", { name: "Хронологія" });
 

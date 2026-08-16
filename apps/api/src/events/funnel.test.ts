@@ -29,7 +29,7 @@ describe("computeFunnel (SPEC-0008)", () => {
       row(1, "progress_viewed", 0.4),
       row(1, "period_report_generated", 0.5),
       row(1, "feedback_submitted", 0.6, { text: "ок" }),
-      row(1, "freeze_frames_viewed", 0.7, { matchId: 1, frames: 2 }),
+      row(1, "reconstruction_viewed", 0.7, { matchId: 1, episodes: 2 }),
     ]);
     expect(accounts).toEqual([
       expect.objectContaining({
@@ -40,7 +40,7 @@ describe("computeFunnel (SPEC-0008)", () => {
         focusesSet: 2,
         progressViews: 1,
         periodReports: 1,
-        freezeFramesViews: 1,
+        reconstructionViews: 1,
         feedback: 1,
         activated: true,
       }),

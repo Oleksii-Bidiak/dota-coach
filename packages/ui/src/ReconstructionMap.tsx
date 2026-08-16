@@ -1,8 +1,34 @@
-import {
-  toPolygonPoints,
-  toSvgPoint,
-  type MapRegionShape,
-} from "./FreezeFrameMap";
+/**
+ * One contiguous area of the map, in the same normalized space as the dots.
+ * Structural on purpose — `packages/ui` must not depend on `packages/core`
+ * (RN portability), so the geometry arrives as plain data from a caller that
+ * does. `region` names a MEANING; the palette lives here.
+ */
+export interface MapRegionShape {
+  region: string;
+  points: { x: number; y: number }[];
+}
+
+/**
+ * Dota's y grows northward, SVG's downward — the flip lives in exactly one
+ * exported, unit-testable place. (Moved here from the freeze-frame map it
+ * survived — SPEC-0072.)
+ */
+export function toSvgPoint(x: number, y: number): { cx: number; cy: number } {
+  return { cx: x * 100, cy: (1 - y) * 100 };
+}
+
+/** Normalized polygon → an SVG `points` attribute, through the same flip. */
+export function toPolygonPoints(
+  points: readonly { x: number; y: number }[],
+): string {
+  return points
+    .map((point) => {
+      const { cx, cy } = toSvgPoint(point.x, point.y);
+      return `${cx},${cy}`;
+    })
+    .join(" ");
+}
 
 /**
  * The episode reconstruction's map surface (SPEC-0072) — one animation frame
