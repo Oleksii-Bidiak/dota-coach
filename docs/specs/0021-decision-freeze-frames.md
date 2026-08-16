@@ -1,6 +1,17 @@
 # Spec: Decision freeze-frames
 
-- **Status:** implemented 2026-07-31 (approved in-chat 2026-07-30, wave 8 of
+- **Status:** implemented 2026-07-31 — **superseded by SPEC-0072 on
+  2026-08-16** (ADR-0020 §8: the CSS freeze-frame maps were declared a design
+  defect and REPLACED by the animated episode reconstruction, not patched).
+  The whole layer is deleted: the core builder, the api route, the web
+  section, the «frames» match view and the `report:candidates` line. What
+  survives, moved: `lastKnownAt` + the measured `MAP_COORD_MIN/MAX` band
+  (→ `packages/core/src/analysis/positions.ts` — they are the shared read
+  semantics of every position consumer), the golden-capture pin (re-pointed
+  at the reconstruction builder), the honesty rule («де вони були», never
+  «ти мав бачити» — restated in SPEC-0072), and the timeline's killer
+  pairing (now read from the report's own episodes).
+  _Original status:_ (approved in-chat 2026-07-30, wave 8 of
   the tier-3 pivot): reveal-only format, ≤3 laning frames at t−5s,
   playback-only availability, 0 vendor calls
 - **Owner:** Oleksii

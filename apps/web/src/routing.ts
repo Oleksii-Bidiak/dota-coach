@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 
 /**
- * The views a match page offers — «Звіт», «Хронологія», «Розгортка»,
- * «Стоп-кадри» (SPEC-0060, appended by SPEC-0061). The URL grammar did not move
- * when they landed, which is the property that made appending cheap.
+ * The views a match page offers — «Звіт», «Хронологія», «Розгортка»
+ * (SPEC-0060, appended by SPEC-0061; «Стоп-кадри» left with SPEC-0072). The
+ * URL grammar did not move when they landed or left, which is the property
+ * that made both cheap.
  *
  * **«Кімната» is deliberately absent** (founder, 2026-08-13). The room is a
  * large spec of its own and this row appends with no URL migration, so waiting
  * costs nothing — while a shipped tab that does nothing is noise for however
  * long that spec takes. A `proposal` chip is honest inside Design; in a product
- * it is not. `routing.test.ts` names these four so the room cannot arrive by
+ * it is not. `routing.test.ts` names these three so the room cannot arrive by
  * accident before its spec does.
  */
 // «frames» died with the freeze-frames layer (SPEC-0072): the reconstruction

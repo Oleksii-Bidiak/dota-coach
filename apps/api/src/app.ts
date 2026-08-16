@@ -196,7 +196,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     const deps: ReportDeps = {
       ...options.deps,
       reports: options.reports ?? createMemoryReportStore(),
-      // The same store the freeze-frame route reads: reports gain tier-3
+      // The same store the reconstruction route reads: reports gain tier-3
       // findings exactly where playback was captured (SPEC-0028).
       playback: options.playback,
       // …and the duel finding exactly where the replay was parsed
@@ -239,7 +239,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       reply.status(503).send(notConfigured),
     );
     app.get(
-      "/api/players/:steamAccountId/matches/:matchId/freeze-frames",
+      "/api/players/:steamAccountId/matches/:matchId/reconstruction",
       async (_request, reply) => reply.status(503).send(notConfigured),
     );
   }

@@ -152,6 +152,14 @@ Detailed per-view behaviour is written against the founder's screens during
 implementation, and every figure on every one of them traces to the sources
 enumerated above. Nothing here may draw a number the payload does not carry.
 
+_[amended 2026-08-16 by SPEC-0072: «Стоп-кадри» left `MATCH_VIEW_IDS` when
+the freeze-frames layer was deleted — `["report", "timeline", "breakdown"]`
+now; an old `#/match/<id>/frames` bookmark resolves to the report through the
+existing unknown-view rule. «Хронологія»'s killer pairing switched sources in
+the same wave: the report's own episodes carry the death second and the
+killer together, so the frames fetch is gone and the pairing reaches
+parse-covered matches too. The DEATH_INSIGHT_IDS guard is unchanged.]_
+
 _[implemented as: `MATCH_VIEW_IDS = ["report", "timeline", "breakdown",
 "frames"]`, with one component per view in `apps/web/src/match/`.
 **«Хронологія» builds one row per (insight, timestamp) pair**, sorted by

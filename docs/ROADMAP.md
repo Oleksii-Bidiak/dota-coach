@@ -27,14 +27,17 @@ every phase-level shift instead of growing more update blocks below.
   Phase 1 **e2e test** over the real UI.
 - **The tier-3 pivot (2026-07-30, ADR-0013) ran ahead of Phase 1.5**, and its
   wave table is fully closed (waves 0–13, 2026-08-02 — see BACKLOG Done):
-  weekly playback capture + mapping at the edge, decision freeze-frames, the
+  weekly playback capture + mapping at the edge, decision freeze-frames
+  (SPEC-0021 — superseded 2026-08-16 by the SPEC-0072 reconstruction), the
   dead-map and rotation-death coaching detectors, the space-creation
   positional strength, the player's story (cheap half), and structured
   reports rendered at display in the viewer's locale (ADR-0011). Covered
   reports now carry tier-3 «why» mechanisms — the differentiation thesis is
   in the product, not only in the docs.
-- **The floor the founder steers by:** coaching-rate **24.4%** (396/1625,
-  measured 2026-08-15 after SPEC-0070; §1 mechanism 164, 10.1%) — up from
+- **The floor the founder steers by:** coaching-rate **24.6%** (399/1625,
+  re-measured 2026-08-16; §1 mechanism 164, 10.1%; the +3 over the 08-15
+  record is inter-measurement coverage, mechanism split byte-identical —
+  see the SPEC-0071 Done entry) — up from
   the **21.2%** pivot baseline, which stays the fixed reference point. The
   moves through 24.2% were corpus and coverage growth; **the step to 24.4%
   is the first NEW teaching source since the tier-3 detectors —
@@ -71,11 +74,13 @@ every phase-level shift instead of growing more update blocks below.
   report opens with the episode verdict, coherence rule #1 kills the
   praise-vs-verdict contradiction, filler strengths died, the focus is one
   line). The measurement system shipped with it: `docs/DATA-VERDICTS.md`
-  and the TEMPLATE verification protocol. **Row 4 — progress surface v2 —
-  shipped 2026-08-16 (SPEC-0071: the curated catalog groups + the metrics
-  table, plus the `deps.focuses` wiring repair that revived SPEC-0017 §F on
-  the live path). Next: the KB content wave (pool = WK pos3 + the
-  golden-case heroes) and the 2D reconstruction spec (row 5).**
+  and the TEMPLATE verification protocol. **Rows 4 and 5 both shipped
+  2026-08-16 — the episode queue is COMPLETE: SPEC-0071 (the curated
+  catalog groups + the metrics table, plus the `deps.focuses` wiring repair
+  that revived SPEC-0017 §F on the live path) and SPEC-0072 (the animated
+  episode 2D reconstruction; the SPEC-0021 freeze-frames layer deleted as
+  its replacement shipped). Next: the KB content wave (pool = WK pos3 + the
+  golden-case heroes).**
 - **Closed build tracks, in brief** (detail: BACKLOG-ARCHIVE and the
   specs): the tier-3 v2 track SPEC-0032…0035 (story claims answering with
   numbers, waves E1–E3; gifted-space shipped TIGHTENED; the npcId gate

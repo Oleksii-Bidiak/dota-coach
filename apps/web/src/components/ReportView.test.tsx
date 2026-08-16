@@ -1,8 +1,16 @@
 import type { Report } from "@dotacoach/core";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 
+import * as api from "../api";
+import { renderWithProviders } from "../test/renderWithProviders";
 import { ReportView } from "./ReportView";
+
+vi.mock("../api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../api")>()),
+  fetchReconstruction: vi.fn(),
+}));
 
 const report: Report = {
   matchId: 8879735392,
@@ -278,6 +286,39 @@ describe("ReportView — episodes and the one-line focus (SPEC-0070)", () => {
     expect(
       screen.queryByRole("complementary", { name: "Епізоди матчу" }),
     ).toBeNull();
+  });
+
+  it("offers the reconstruction only WITH an account, wired to this match (SPEC-0072)", async () => {
+    // Without an account the card carries no replay offer at all.
+    const bare = render(<ReportView report={withEpisodes} />);
+    expect(
+      screen.queryByRole("button", { name: "Відтворити епізод" }),
+    ).toBeNull();
+    bare.unmount();
+
+    vi.mocked(api.fetchReconstruction).mockResolvedValue({
+      coverage: "no-positions",
+      episodes: [],
+    });
+    renderWithProviders(
+      <ReportView report={withEpisodes} steamAccountId={111} />,
+    );
+    // One offer per episode card, collapsed by default — nothing fetched yet.
+    const offers = screen.getAllByRole("button", {
+      name: "Відтворити епізод",
+    });
+    expect(offers).toHaveLength(2);
+    expect(api.fetchReconstruction).not.toHaveBeenCalled();
+
+    await userEvent.click(offers[0]!);
+    // The expand mounts the view with THIS account and THIS match.
+    expect(
+      await screen.findByText(/позиції не забанковані/),
+    ).toBeInTheDocument();
+    expect(api.fetchReconstruction).toHaveBeenCalledWith(
+      111,
+      withEpisodes.matchId,
+    );
   });
 
   it("renders the focus as ONE line, follow-through included", () => {

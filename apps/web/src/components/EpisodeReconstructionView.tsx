@@ -116,7 +116,12 @@ function ReconstructionPlayer({ episode }: { episode: EpisodeReconstruction }) {
         x: at.x,
         y: at.y,
         faded: at.stale,
-        dead: track.isSelf && timeSeconds >= episode.deathTimeSeconds,
+        // Keyed on the VICTIM the reconstruction names, not on isSelf: today
+        // the two coincide (the service filters to the viewer's deaths), but
+        // that invariant lives two files away and the type carries the id.
+        dead:
+          track.heroId === episode.victimHeroId &&
+          timeSeconds >= episode.deathTimeSeconds,
       },
     ];
   });

@@ -555,7 +555,6 @@ export async function fetchMetricsTable(
   return data.metrics;
 }
 
-
 // --- Match damage (SPEC-0046) ----------------------------------------------
 // A report companion like the frames above, and served only where OUR parser
 // banked a damage stream — which is forward-only, so `no-damage-stream` is the

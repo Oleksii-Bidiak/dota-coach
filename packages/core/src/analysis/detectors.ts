@@ -1573,7 +1573,7 @@ export const CONTEXT_INSIGHT_IDS: readonly string[] = [
  *
  * The distinction has one consumer and it is a correctness one (SPEC-0061): the
  * timeline may name who dealt the damage at a moment, but only from the
- * freeze-frame payload, which carries a death second and its killer together.
+ * report episode (SPEC-0072; the freeze-frame payload until then), which carries a death second and its killer together.
  * Matching on the SECOND alone is not enough — `mid.farm-flatline` marks the
  * start of a window that a death very plausibly caused, so a frame at that same
  * second would print «джерело урону: X» beside «Фарм зупинився» and assert a

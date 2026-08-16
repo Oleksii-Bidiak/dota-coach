@@ -636,7 +636,7 @@ not a gap closed — it is a gap with a named candidate.
 
 | vendor field | replay source                                                                 | status                                                                                      |
 | ------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| all three    | the parser's own position stream (banked, SPEC-0037; freeze-frames run on it) | ✅ — sampling cadence differs and has never been compared side-by-side; noted, not measured |
+| all three    | the parser's own position stream (banked, SPEC-0037; episode reconstructions run on it) | ✅ — sampling cadence differs and has never been compared side-by-side; noted, not measured |
 
 **`csEvents`**
 

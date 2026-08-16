@@ -68,6 +68,8 @@ export async function buildReconstructionForMatch(
   // preference `episodesForMatch` applies internally, repeated here because
   // the reconstruction needs the STREAMS, not just the episodes.
   const positions = parsedReplay?.playback ?? playback;
+  // Unreachable when episodes exist (the same formula decided that above);
+  // kept because the type cannot see across the function boundary.
   if (positions === undefined) return none("no-positions");
 
   return {

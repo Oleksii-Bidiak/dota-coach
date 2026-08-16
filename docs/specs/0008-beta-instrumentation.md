@@ -40,18 +40,22 @@ All events are written by the API itself when a request **succeeds** —
 the SPA's user actions map 1:1 onto API calls, so no browser code is
 needed. Closed vocabulary:
 
-| type                      | logged when                                            | payload                                                                                                                                            |
-| ------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `session_created`         | POST /api/sessions 201                                 | `{}`                                                                                                                                               |
-| `report_generated`        | POST /api/reports 200                                  | `{ matchId, stored, locale, hasFocus, narrativeSource, hasStory }` — `hasStory` since SPEC-0018 (whether the SERVED report carries a player story) |
-| `period_report_generated` | POST /api/period-reports 200                           | `{}`                                                                                                                                               |
-| `progress_viewed`         | progress endpoint 200                                  | `{}`                                                                                                                                               |
-| `feedback_submitted`      | POST /api/feedback 201                                 | `{ text, locale }`                                                                                                                                 |
-| `freeze_frames_viewed`    | freeze-frames GET 200 with `coverage:"ok"` (SPEC-0021) | `{ matchId, frames }`                                                                                                                              |
+| type                      | logged when                                                                                        | payload                                                                                                                                            |
+| ------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session_created`         | POST /api/sessions 201                                                                             | `{}`                                                                                                                                               |
+| `report_generated`        | POST /api/reports 200                                                                              | `{ matchId, stored, locale, hasFocus, narrativeSource, hasStory }` — `hasStory` since SPEC-0018 (whether the SERVED report carries a player story) |
+| `period_report_generated` | POST /api/period-reports 200                                                                       | `{}`                                                                                                                                               |
+| `progress_viewed`         | progress endpoint 200                                                                              | `{}`                                                                                                                                               |
+| `feedback_submitted`      | POST /api/feedback 201                                                                             | `{ text, locale }`                                                                                                                                 |
+| `freeze_frames_viewed`    | RETIRED 2026-08-16 (SPEC-0072) — old rows stay in the append-only log; nothing records it any more | `{ matchId, frames }`                                                                                                                              |
+| `reconstruction_viewed`   | reconstruction GET 200 with `coverage:"ok"` (SPEC-0072)                                            | `{ matchId, episodes }`                                                                                                                            |
 
 Growing this vocabulary is a spec change by design — `freeze_frames_viewed`
 was added with SPEC-0021 because the tier-3 pivot's beta question is
-whether the new format reaches a player at all.
+whether the new format reaches a player at all; `reconstruction_viewed`
+continues exactly that question for the format that replaced it (the funnel
+field is `reconstructionViews` now, counting only the new name — old rows
+are kept, not recounted).
 
 - `stored` is `true` when the reports endpoint served an already-stored
   row (a re-view), `false` when the pipeline ran. `hasFocus` mirrors
@@ -102,7 +106,7 @@ row per steamAccountId plus a totals line:
 - [x] Given a valid session, when POST /api/reports succeeds, then exactly
       one `report_generated` event row exists with that steamAccountId and
       payload `{ matchId, stored, locale, hasFocus, narrativeSource,
-    hasStory }` (`hasStory` since SPEC-0018);
+  hasStory }` (`hasStory` since SPEC-0018);
       `stored` is false on first generation and true on a repeat request.
 - [x] Given the event store throws on insert, when POST /api/reports is
       called, then the response is still 200 with the report and a warning

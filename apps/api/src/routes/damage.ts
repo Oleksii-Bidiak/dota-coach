@@ -13,7 +13,7 @@ const paramsSchema = z.object({
 
 /**
  * The match damage view (SPEC-0046). Session-scoped like every data route and
- * as cheap as the freeze-frame one: zero vendor calls by contract, reading the
+ * as cheap as the reconstruction one (SPEC-0072): zero vendor calls by contract, reading the
  * match cache and `match_replay_derived`, answering `coverage` when either is
  * absent.
  *

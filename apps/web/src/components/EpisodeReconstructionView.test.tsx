@@ -116,15 +116,43 @@ describe("EpisodeReconstructionView", () => {
     expect(screen.getByRole("status")).toHaveTextContent(formatMatchClock(504));
   });
 
-  it("toggles play and pause", async () => {
-    renderView();
-    const play = await screen.findByRole("button", { name: "Відтворити" });
-    await userEvent.click(play);
-    expect(screen.getByRole("button", { name: "Пауза" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Пауза" }));
-    expect(
-      screen.getByRole("button", { name: "Відтворити" }),
-    ).toBeInTheDocument();
+  it("plays through mocked animation frames and pauses cleanly", async () => {
+    // rAF is MOCKED (the spec's own criterion): jsdom's timer-backed real
+    // one firing mid-test is exactly the latent-flake class the per-package
+    // testTimeout exists to fight. Frames are driven by hand instead.
+    let queued: FrameRequestCallback | undefined;
+    const raf = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb) => {
+        queued = cb;
+        return 1;
+      });
+    const caf = vi
+      .spyOn(window, "cancelAnimationFrame")
+      .mockImplementation(() => {});
+    try {
+      renderView();
+      const play = await screen.findByRole("button", { name: "Відтворити" });
+      await userEvent.click(play);
+      expect(screen.getByRole("button", { name: "Пауза" })).toBeInTheDocument();
+
+      // Two hand-driven frames one second apart: 570 → 571 on the clock.
+      const { act } = await import("@testing-library/react");
+      act(() => queued?.(1000));
+      act(() => queued?.(2000));
+      expect(screen.getByRole("status")).toHaveTextContent(
+        formatMatchClock(481),
+      );
+
+      await userEvent.click(screen.getByRole("button", { name: "Пауза" }));
+      expect(
+        screen.getByRole("button", { name: "Відтворити" }),
+      ).toBeInTheDocument();
+      expect(caf).toHaveBeenCalled();
+    } finally {
+      raf.mockRestore();
+      caf.mockRestore();
+    }
   });
 
   it("says why there is nothing to play when positions were never banked", async () => {

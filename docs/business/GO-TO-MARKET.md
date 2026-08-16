@@ -11,7 +11,7 @@
 > handed to Dota-playing friends, no deploy). The differentiator that actually
 > shipped is **tier-3 positional insight from captured playback** — dead-map
 > deaths (SPEC-0028), measured rotation deaths (SPEC-0029), space-creation
-> runs (SPEC-0030), decision freeze-frames (SPEC-0021) — things a stats site
+> runs (SPEC-0030), the animated episode reconstruction (SPEC-0072) — things a stats site
 > structurally cannot compute; §3 below still leads with the drill loop, which
 > is unbuilt Phase-2 work. The quality metric the product steers by today is
 > the **coaching-rate** (24.2% — 394/1625 on 2026-08-15, `pnpm report:candidates`),

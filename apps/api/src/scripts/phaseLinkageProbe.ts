@@ -672,7 +672,7 @@ try {
   };
   console.log(
     `\n  position band against MAP_COORD_MIN=${MAP_COORD_MIN} / MAP_COORD_MAX=${MAP_COORD_MAX}` +
-      ` (freezeFrames.ts, measured on PLAYBACK captures):`,
+      ` (analysis/positions.ts, measured on PLAYBACK captures):`,
   );
   console.log(band("death x", deathX));
   console.log(band("death y", deathY));

@@ -1,6 +1,8 @@
 # Spec: 0072 — Episode 2D reconstruction (the animated map replaces the freeze-frames)
 
-- **Status:** draft 2026-08-16
+- **Status:** implemented 2026-08-16 (approved the same day; core `f5d3ca7`,
+  api `99f916b`, web/ui `9c4cc56`, removal wave `1f74993`). Deviations
+  recorded inline as _[implemented as: …]_
 - **Owner:** founder (format decisions) + session (implementation)
 - **Related:** ADR-0020 decision 8 (the contract seed: «animated 2D map
   reconstruction of an episode (scrubber, clickable timestamped marks) built
@@ -109,6 +111,21 @@ EpisodeReconstruction[] }` — the freeze-frames coverage pattern, absence
   funnel slot `freeze_frames_viewed` occupied, continued under the new
   name (old events stay in the append-only log untouched).
 
+_[implemented as, three notes on §B: the rare «positions exist but NO death
+anchor anywhere» also answers `no-positions` — the closed coverage union
+names the dominant cause, the comment in `reconstructionService.ts` names
+the fold; `coverage: "ok"` with an empty list (the player never died) DOES
+record the view — the contract is «on ok, and only then», not «only when
+episodes exist»; and the composeReport-parity criterion is honored
+STRUCTURALLY (one `episodesForMatch` function serves both callers) with the
+route test asserting the set against the fixture's own deaths — a literal
+two-call diff was not written, and a second honest caveat came out of
+review Q1's hole: a STORED report's episodes are frozen at generation time
+while the reconstruction recomputes from the current bank, so «cannot
+disagree» is exact for a fresh report and a re-computable claim for a
+stored one (an unmatched card degrades to «Відтворення недоступне», never
+to a wrong map).]_
+
 ### C. Web (inside the SPEC-0070 episodes region)
 
 - Each episode card gains «відтворити епізод» — the reconstruction is
@@ -132,6 +149,17 @@ EpisodeReconstruction[] }` — the freeze-frames coverage pattern, absence
 - The component lives in `apps/web` (it drives `window.requestAnimationFrame`
   — web-only per core-portability; the MATH lives in core).
 
+_[implemented as, two notes on §C: playback runs at 1× — real time — as the
+conservative default; a coach mostly scrubs, and speed controls wait for
+someone to want them. And the map component is `ReconstructionMap` in
+`packages/ui`, a GENERALIZATION of the design-system `FreezeFrameMap` it
+replaces (same halves/river/regions/tones, plus the two states a moving view
+needs: `faded` and `dead`) — reuse was practically mandated, because colour
+lives in `packages/ui` and a web component may not pick fills. The
+`toSvgPoint` flip and `MapRegionShape` moved with it; the queued
+design-canvas decision about `FreezeFrameMap`'s divergence is closed as
+moot.]_
+
 ### D. The freeze-frames removal (SPEC-0021 superseded)
 
 Deleted in this wave: `FreezeFramesSection` + tests (web),
@@ -149,6 +177,23 @@ reconstruction builder so the coordinate-band pin over real captures
 survives the deletion. SPEC-0021's status line gains «superseded by
 SPEC-0072»; the design-track BACKLOG row about `FreezeFrameMap` is closed
 as moot (the component's subject no longer exists).
+
+_[implemented as, three finds the removal surfaced:_
+
+1. _«Хронологія» (SPEC-0061) was a hidden CONSUMER — it fetched the frames
+   to pair a death second with a killer. The pairing moved to the report's
+   OWN episodes (`ReportEpisode.killer` at the same clock): one fetch
+   fewer, the same DEATH_INSIGHT_IDS honesty guard, and the pairing now
+   reaches parse-covered matches the playback-only source never did.
+   SPEC-0061 carries the inline amendment._
+2. _The «frames» MATCH VIEW died with the section — `MATCH_VIEW_IDS` is
+   three entries again, and an old `#/match/<id>/frames` bookmark resolves
+   to the report through the existing unknown-view rule._
+3. _`packages/dota-client` had NO `testTimeout` config, and the golden
+   reconstruction test (honest runtime ~5 s over a real multi-MB capture)
+   flaked under turbo's parallel packages exactly the way the closed
+   SPEC-0070 filler predicted — the same 30 s sizing now covers this
+   package too.]_
 
 ### Errors / edge cases
 
@@ -168,33 +213,33 @@ as moot (the component's subject no longer exists).
 
 ## Acceptance criteria (testable)
 
-- [ ] The builder emits one reconstruction per episode, keyed by
+- [x] The builder emits one reconstruction per episode, keyed by
       `clockSeconds`, window `[t−30, t+5]` clamped at 0.
-- [ ] Every track's first sample sits at the window start via `lastKnownAt`;
+- [x] Every track's first sample sits at the window start via `lastKnownAt`;
       samples outside the window never appear.
-- [ ] A player without a position stream produces no track and appears in
+- [x] A player without a position stream produces no track and appears in
       `missingHeroIds`; ten streams → ten tracks and an empty list.
-- [ ] Marks: `death` always; `burst-start` present iff the episode carries
+- [x] Marks: `death` always; `burst-start` present iff the episode carries
       the damage factor; both carry consistent `timeSeconds`/`clockSeconds`.
-- [ ] Coordinates are normalized on the measured band and clamped 0..1 —
+- [x] Coordinates are normalized on the measured band and clamped 0..1 —
       the golden-capture test passes re-pointed at the builder.
-- [ ] The endpoint: 401/403 auth; `"no-match"` / `"no-positions"` /
+- [x] The endpoint: 401/403 auth; `"no-match"` / `"no-positions"` /
       `"ok"`+empty answered as data; zero vendor calls (throwing-mock
       test); the served episode set matches `composeReport`'s for the same
       match (shared assembly, asserted through the route).
-- [ ] `reconstruction_viewed` recorded on ok — and only then.
-- [ ] Web: the reconstruction is collapsed by default and fetched on first
+- [x] `reconstruction_viewed` recorded on ok — and only then.
+- [x] Web: the reconstruction is collapsed by default and fetched on first
       expand; the scrubber is keyboard-operable and announces the match
       clock; clicking a mark moves the scrubber to its time; play/pause
       works (rAF mocked in the test); `missingHeroIds` renders visibly.
-- [ ] No literal palette classes; dots take meaning-tones; both locales
+- [x] No literal palette classes; dots take meaning-tones; both locales
       render; accessible queries only in tests.
-- [ ] The freeze-frames layer is GONE: no route, no section, no builder, no
+- [x] The freeze-frames layer is GONE: no route, no section, no builder, no
       i18n keys, no `report:candidates` line — and `lastKnownAt`'s three
       existing consumers compile and stay green from
       `analysis/positions.ts`.
-- [ ] SPEC-0021 status marked superseded by this spec in the same commit.
-- [ ] No migration; both GDPR manifests untouched.
+- [x] SPEC-0021 status marked superseded by this spec in the same commit.
+- [x] No migration; both GDPR manifests untouched.
 
 ## Fair-play check
 

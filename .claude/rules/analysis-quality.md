@@ -95,10 +95,12 @@ death-attribution 14, episode-rule 5` — the first NEW member of the
   higher data tiers** (ROADMAP, 2026-07-18) — never loosened thresholds,
   never reclassified observations. A rising floor bought by a weaker gate is
   the founding defect wearing a metric as a disguise.
-- Freeze-frames (SPEC-0021) are counted on a separate line, never merged
-  into the coaching-rate (founder decision, 2026-07-30): a question the
+- The separate-line rule for question-format teaching (founder decision,
+  2026-07-30, written for the SPEC-0021 freeze-frames): a question the
   player answers is honest low-certainty coaching, but blending the formats
-  would let the number rise without a single new mechanism.
+  would let the number rise without a single new mechanism. The frames and
+  their line died with SPEC-0072; the RULE outlives them and applies to any
+  successor format the tool ever counts.
 
 ## Detector rules
 

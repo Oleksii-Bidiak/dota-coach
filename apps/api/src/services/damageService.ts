@@ -12,7 +12,7 @@ import { readParsedReplay } from "../corpus/readDerivedPlayback";
 
 /**
  * The match damage view (SPEC-0046 §D) — a report companion with the same hard
- * contract as freeze-frames: **ZERO vendor calls**. The match comes from the
+ * contract as the episode reconstruction (SPEC-0072): **ZERO vendor calls**. The match comes from the
  * Postgres cache, the damage from `match_replay_derived`, and the absence of
  * either is a `coverage` answer rather than a fetch.
  *

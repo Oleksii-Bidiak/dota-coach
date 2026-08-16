@@ -30,9 +30,10 @@ export interface QuizQuestionCardProps {
 
 /**
  * One multiple-choice question with its answer revealed in place (SPEC-0016
- * §B). Presentational and topic-agnostic on purpose: SPEC-0021 renders
- * freeze-frame questions through this same component with stems drawn from a
- * real match, so nothing here may assume static curriculum content.
+ * §B). Presentational and topic-agnostic on purpose: a match-drawn question
+ * source (the SPEC-0021 ambition; its frames never actually used this card
+ * and died with SPEC-0072) must be able to render through it, so nothing
+ * here may assume static curriculum content.
  *
  * Radios in a fieldset rather than buttons: picking one of a set is exactly
  * what a radio group means, it is keyboard-navigable without any code of ours,

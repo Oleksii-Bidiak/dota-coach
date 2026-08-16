@@ -2,7 +2,7 @@
  * Tier-3 playback vocabulary (SPEC-0027): what a captured `playbackData`
  * payload becomes once it crosses the vendor edge. Pure data — the mapper
  * lives in `packages/dota-client`, aggregation (lane inference, distances,
- * freeze-frames) belongs to detectors in later waves.
+ * episode reconstructions) belongs to detectors in later waves.
  *
  * Every event array is sorted ascending by `timeSeconds` — the mapper
  * guarantees it, so no consumer re-sorts.
@@ -100,7 +100,7 @@ export interface ItemPurchase {
  * One player's playback streams. The five streams are all absent together
  * when the vendor served `playbackData: null` for this player (partial
  * coverage is stored as returned — SPEC-0026); the player itself is never
- * dropped. Downstream decides completeness: a 10-player freeze-frame
+ * dropped. Downstream decides completeness: a 10-player reconstruction
  * requires all ten to carry `positions`.
  */
 export interface PlayerPlayback {

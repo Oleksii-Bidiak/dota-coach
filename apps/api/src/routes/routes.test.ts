@@ -931,8 +931,17 @@ describe("without vendor configuration", () => {
       url: "/api/reports",
       payload: { steamAccountId: STEAM_ID, matchId: MATCH_ID },
     });
+    // The stub list must track the live routes: the SPEC-0072 rename left
+    // the reconstruction path answering a bare 404 here until docs-sync
+    // caught it — a not-configured deploy owes the informative envelope.
+    const reconstruction = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/reconstruction`,
+    });
     expect(list.statusCode).toBe(503);
     expect(report.statusCode).toBe(503);
+    expect(reconstruction.statusCode).toBe(503);
     expect(list.json().error.code).toBe("NOT_CONFIGURED");
+    expect(reconstruction.json().error.code).toBe("NOT_CONFIGURED");
   });
 });

@@ -180,7 +180,7 @@ is how a fabricated number reaches a user. The sources that exist today:
 | screen              | source of truth (all 0 vendor calls)                                                                                                                                                        |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | report page         | `pnpm --filter @dotacoach/eval exec tsx dumpCase.ts 8879735392` — the exact template-path report; add `8865035960` so a coaching-rich report is visible next to the observation-only median |
-| freeze-frames       | `buildDeathFreezeFrames` over `eval/cases/data/8890274107.playback.json`, the SPEC-0021 acceptance fixture                                                                                  |
+| episode reconstructions | `buildEpisodeReconstructions` over `eval/cases/data/8890274107.playback.json` — the SPEC-0021 golden pin, re-pointed by SPEC-0072                                                                                  |
 | admin capture panel | live shapes from `GET /api/admin/entitlements` and `GET /api/admin/stats` (SPEC-0036); real coverage via `pnpm playback:capture -- --account <steam32> --dry-run`                           |
 | subscription states | the four the code already has: entitled-with-coverage, entitled-but-`no-data`, expired-plan-named, not-entitled                                                                             |
 

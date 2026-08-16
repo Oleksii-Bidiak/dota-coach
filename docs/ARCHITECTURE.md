@@ -136,8 +136,9 @@ operator CLI run WEEKLY — banks STRATZ `playbackData` into `match_playback`
 window is open; backfill is impossible. `packages/dota-client` maps it once
 (`mapStratzPlayback`, SPEC-0027) into core's `MatchPlayback` streams, on which
 four surfaces ship today: dead-map deaths (SPEC-0028), rotation deaths + map
-regions (SPEC-0029), space-creation runs (SPEC-0030) and decision
-freeze-frames (SPEC-0021). Coverage is a property of a match, not of the
+regions (SPEC-0029), space-creation runs (SPEC-0030) and the
+animated episode reconstruction (SPEC-0072, which superseded the SPEC-0021
+decision freeze-frames). Coverage is a property of a match, not of the
 product: an uncovered match simply keeps its tier-1/2 report.
 
 The **parser lane** (SPEC-0037 → ADR-0019) is its sibling and, by decision,

@@ -206,10 +206,13 @@ explicit order (BACKLOG).
 3. **🔴 stays honest**: until the replay parser exists, these appear only as
    decision **quizzes** (freeze-frame "що ти бачив тут?"), never as
    assertions. _[the quiz format shipped 2026-07-31 as SPEC-0021 decision
-   freeze-frames — reveal-only, on the player's laning deaths; 77.9% of
-   covered reports carry ≥1 frame. And ADR-0013's captured playback has
-   since let three detectors (SPEC-0028/0029/0030) graduate past the quiz
-   format entirely for covered matches — see the 🔴 legend note.]_
+   freeze-frames — reveal-only, on the player's laning deaths. And
+   ADR-0013's captured playback has since let three detectors
+   (SPEC-0028/0029/0030) graduate past the quiz format entirely for covered
+   matches — see the 🔴 legend note. **2026-08-16: the frames themselves are
+   gone — SPEC-0072 replaced them with the animated episode reconstruction
+   inside the report's episode cards, the same low-certainty honesty in a
+   moving form.**]_
 4. **Space creation is the flagship 🔴** — it's exactly the founder's WK
    case (eval/cases/8879735392.md): the metric IMP can't see. When the
    parser lands, this detector is the product's differentiation proof.
