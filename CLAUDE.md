@@ -244,6 +244,9 @@ reading them inline. `/clear` between unrelated tasks.
   a story becomes work only through a spec
 - **What a `.dem` holds** (vs what we bank) → `docs/REPLAY-INVENTORY.md` —
   read it before specifying a detector on a proxy
+- **Full-system audit 2026-08** (parser inventory, unread bank, STRATZ role,
+  blocker report, no-illusions roadmap) → `docs/AUDIT-2026-08.md` — snapshot,
+  numbers do not self-update
 - Architecture & portability seams → `docs/ARCHITECTURE.md`
 - Phased build plan → `docs/ROADMAP.md`
 - Coachable skills ↔ data tiers → `docs/SKILL-CATALOG.md`
