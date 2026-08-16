@@ -37,7 +37,7 @@ worse than none.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
 | 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                                   | **ALL FIVE ROWS SHIPPED + the KB content wave REVIEWED 2026-08-16** (9 shipped, Undying killed; mechanism covered 51.9% → 56.7%, 3.3 pp to the 60% gate) — NEXT: the queue needs its successor session | —                             |
 | 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                                      | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                           | —                             |
-| 3   | **Founder quiz queue — 8 blocks** (0065…0072; 0064 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                     | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
+| 3   | **Founder quiz queue — 7 blocks** (0066…0072; 0064, 0065 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                               | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
 | 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                              | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
 | 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                           | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                                                                    | decision + purchase           |
 | 6   | **Room v0** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                                   | **SPEC-0073 written and APPROVED 2026-08-16 at the sitting** — next: the implementation wave                                                                                                           | —                             |
@@ -408,14 +408,11 @@ kill them) and asks for a player's reading of it. **The §B.1 family review is
 NOT in this queue**: it was a gate in front of §C code, §C was never written,
 and a removals-only review of a list nothing consumes would be ceremony.
 
-**QUEUED 2026-08-15 — SPEC-0065, one block, two questions (thinned 2026-08-15)**
-(`docs/QUIZZES.md`, newest on top). Q1 is a «знайди діру» on the strongest
-sentence in my own probe report — «1.28× more deaths in the flip window, and
-the sign holds in all three duration terciles» — which is true and is undone by
-the placebo printed two lines below it. Q3 is the product half worth his
-time: **a flip window exists in 95.7% of lost games against 34.9% of won
-ones**, so the control was never a neutral population (Q4/Q5 thinned as
-exam types 2026-08-15).
+**CLEARED 2026-08-16 — SPEC-0065 walked.** Q1 and Q3 both «не знаю» →
+пояснено (the placebo moves the WINDOW while terciles slice the SAMPLE, so
+robustness confirmed the confound; and a 95.7%-of-losses feature makes C a
+selected set of strange wins, not a neutral population). Answers in
+`docs/QUIZZES.md`.
 
 **CLEARED 2026-08-16 — SPEC-0064 walked** (started at the parallel sitting,
 closed at this one). Q1: «не знаю» → пояснено (vendor agreement, not truth).
