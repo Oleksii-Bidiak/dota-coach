@@ -44,6 +44,7 @@ import { registerPlayerRoutes } from "./routes/players";
 import { registerFocusRoutes } from "./routes/focuses";
 import { registerMetricsRoutes } from "./routes/metrics";
 import { registerProgressRoutes } from "./routes/progress";
+import { registerReconstructionRoutes } from "./routes/reconstruction";
 import { registerReportRoutes } from "./routes/reports";
 import { registerSessionRoutes } from "./routes/sessions";
 import type { ReportDeps } from "./services/deps";
@@ -216,6 +217,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     registerProgressRoutes(app, deps, requireSession, events);
     registerFocusRoutes(app, deps, focuses, requireSession);
     registerMetricsRoutes(app, deps, focuses, requireSession);
+    registerReconstructionRoutes(app, deps, requireSession, events);
     registerFreezeFrameRoutes(
       app,
       deps,

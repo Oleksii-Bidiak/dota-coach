@@ -14,7 +14,10 @@ export type AppEventType =
   | "period_report_generated"
   | "progress_viewed"
   | "feedback_submitted"
-  | "freeze_frames_viewed";
+  // Superseded by `reconstruction_viewed` (SPEC-0072); the union keeps the
+  // old name because the append-only events table still holds its rows.
+  | "freeze_frames_viewed"
+  | "reconstruction_viewed";
 
 export interface AppEvent {
   steamAccountId: number;

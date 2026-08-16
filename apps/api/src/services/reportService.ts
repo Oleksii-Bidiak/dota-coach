@@ -488,7 +488,7 @@ async function applyLlmNarrative(
  * `undefined` — the report then ships without tier-3 findings, never fails,
  * and never spends a vendor call.
  */
-async function loadPlayback(
+export async function loadPlayback(
   deps: ReportDeps,
   matchId: number,
 ): Promise<MatchPlayback | undefined> {
@@ -521,7 +521,7 @@ async function loadPlayback(
  * hazard `replayDerived.ts` documents for `findSpaceCreationRuns`. The parse
  * enters as its own input instead.
  */
-async function loadParsedReplay(
+export async function loadParsedReplay(
   deps: ReportDeps,
   match: Match,
 ): Promise<ParsedReplay | undefined> {
