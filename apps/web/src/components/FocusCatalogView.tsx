@@ -1,4 +1,9 @@
-import type { FocusOffer } from "@dotacoach/core";
+import type {
+  FocusCatalogGroup,
+  FocusGroupEntry,
+  FocusOffer,
+  Role,
+} from "@dotacoach/core";
 import { Button, Card, Chip, SectionHeading } from "@dotacoach/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -6,8 +11,10 @@ import { chooseFocus, fetchFocusCatalog } from "../api";
 import { useLocale, useUiStrings } from "../i18n";
 
 /**
- * The focus catalog (SPEC-0017 §G): goals the player may take on instead of
- * only the one their last report derived.
+ * The curated focus catalog (SPEC-0017 §G, groups since SPEC-0071 §A): all six
+ * groups are browsable, and only entries carrying an `offer` can be taken —
+ * browse-only is structural, so this screen COULD not render a choose button
+ * for another position's goal even by mistake.
  *
  * Every sentence carrying a NUMBER is rendered by `core` and arrives from the
  * api — `goal.text` and `unavailable.text`. The screen never assembles one, so
@@ -51,25 +58,25 @@ export function FocusCatalog({ steamAccountId }: { steamAccountId: number }) {
       )}
       {catalog.isError && <Problem>{t.errorFallback}</Problem>}
 
-      {catalog.isSuccess &&
-        (catalog.data.role === undefined ? (
-          <p className="text-sm text-muted">{t.focusNoRole}</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {catalog.data.offers.map((entry) => (
-              <li key={entry.metricId}>
-                <OfferCard
-                  offer={entry}
-                  isActive={catalog.data.active.some(
-                    (goal) => goal.metricId === entry.metricId,
-                  )}
-                  busy={choose.isPending}
-                  onChoose={() => choose.mutate(entry.metricId)}
-                />
-              </li>
-            ))}
-          </ul>
-        ))}
+      {catalog.isSuccess && (
+        <>
+          {/* SPEC-0071 §A: no longer an empty screen — the reason renders
+              ABOVE the browse-only groups instead of replacing them. */}
+          {catalog.data.role === undefined && (
+            <p className="text-sm text-muted">{t.focusNoRole}</p>
+          )}
+          {catalog.data.groups.map((group) => (
+            <GroupSection
+              key={group.groupId}
+              group={group}
+              ownRole={catalog.data.role}
+              activeMetricIds={catalog.data.active.map((goal) => goal.metricId)}
+              busy={choose.isPending}
+              onChoose={(metricId) => choose.mutate(metricId)}
+            />
+          ))}
+        </>
+      )}
 
       {choose.isError && <Problem>{t.errorFallback}</Problem>}
     </section>
@@ -87,7 +94,75 @@ function Problem({ children }: { children: string }) {
   );
 }
 
-function OfferCard({
+function GroupSection({
+  group,
+  ownRole,
+  activeMetricIds,
+  busy,
+  onChoose,
+}: {
+  group: FocusCatalogGroup;
+  ownRole: Role | undefined;
+  activeMetricIds: string[];
+  busy: boolean;
+  onChoose: (metricId: string) => void;
+}) {
+  const t = useUiStrings();
+  const label = t.focusGroupLabel(group.groupId);
+
+  return (
+    <section aria-label={label} className="flex flex-col gap-2">
+      <div className="flex items-baseline gap-2">
+        <h3 className="font-mono text-label font-bold uppercase tracking-chip text-dim">
+          {label}
+        </h3>
+        {group.groupId === ownRole && (
+          <Chip tone="neutral">{t.focusYourPosition}</Chip>
+        )}
+      </div>
+      <ul className="flex flex-col gap-3">
+        {group.entries.map((entry) => (
+          <li key={entry.metricId}>
+            <EntryCard
+              entry={entry}
+              isActive={activeMetricIds.includes(entry.metricId)}
+              busy={busy}
+              onChoose={() => onChoose(entry.metricId)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function EntryCard({
+  entry,
+  isActive,
+  busy,
+  onChoose,
+}: {
+  entry: FocusGroupEntry;
+  isActive: boolean;
+  busy: boolean;
+  onChoose: () => void;
+}) {
+  return (
+    <Card padding="md">
+      <p className="text-sm text-muted">{entry.description}</p>
+      {entry.offer !== undefined && (
+        <OfferBody
+          offer={entry.offer}
+          isActive={isActive}
+          busy={busy}
+          onChoose={onChoose}
+        />
+      )}
+    </Card>
+  );
+}
+
+function OfferBody({
   offer,
   isActive,
   busy,
@@ -102,17 +177,15 @@ function OfferCard({
 
   if (offer.goal === undefined) {
     return (
-      <Card padding="md">
-        {/* Listed, not hidden: the player learns the goal exists and what it
-            costs to unlock (SPEC-0017 §B). */}
-        <p className="text-sm text-dim">{offer.unavailable?.text}</p>
-      </Card>
+      /* Listed, not hidden: the player learns the goal exists and what it
+         costs to unlock (SPEC-0017 §B). */
+      <p className="mt-2 text-sm text-dim">{offer.unavailable?.text}</p>
     );
   }
 
   return (
-    <Card padding="md">
-      <p className="text-hi">{offer.goal.text}</p>
+    <>
+      <p className="mt-2 text-hi">{offer.goal.text}</p>
       <div className="mt-3">
         {isActive ? (
           <Chip tone="positive">{t.focusChosenLabel}</Chip>
@@ -122,6 +195,6 @@ function OfferCard({
           </Button>
         )}
       </div>
-    </Card>
+    </>
   );
 }

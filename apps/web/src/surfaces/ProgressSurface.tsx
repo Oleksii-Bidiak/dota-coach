@@ -3,6 +3,7 @@ import { FeedbackBox } from "../components/FeedbackBox";
 import { FocusCatalog } from "../components/FocusCatalogView";
 import { useUiStrings } from "../i18n";
 import { Shell } from "../Shell";
+import { MetricsTableSection } from "./MetricsTableSection";
 import { PeriodSection } from "./PeriodSection";
 import { ProgressSection } from "./ProgressSection";
 
@@ -27,6 +28,8 @@ export function ProgressSurface() {
               the old focus screen did: a goal is offered as soon as there is
               someone to offer it to. */}
           <FocusCatalog steamAccountId={session.steamAccountId} />
+          {/* SPEC-0071 §D: after the catalog, before the period block. */}
+          <MetricsTableSection steamAccountId={steamAccountId} />
           <PeriodSection steamAccountId={steamAccountId} />
           {steamAccountId !== null && (
             <FeedbackBox steamAccountId={steamAccountId} />

@@ -24,21 +24,62 @@ const deathsGoal = {
   basis: { games: 15, achievedShare: 0.4 },
 };
 
+const gpmGoal = {
+  text: "У 6 іграх із 10 — тримати щонайменше 480 золота за хвилину. Ціль із твоїх останніх 15 ігор.",
+  metricId: "gpm",
+  comparator: ">=" as const,
+  target: 480,
+  basis: { games: 15, achievedShare: 0.4 },
+};
+
+/** Groups since SPEC-0071 §A: browse-only entries carry no `offer` at all. */
 const catalog = (over: Partial<FocusCatalogView> = {}): FocusCatalogView => ({
   steamAccountId: STEAM_ID,
   role: "pos1",
   historyGames: 20,
   active: [],
-  offers: [
-    { metricId: "deaths", goal: deathsGoal },
+  groups: [
     {
-      metricId: "laningDeaths",
-      unavailable: {
-        reason: "not-enough-games",
-        games: 3,
-        needed: 8,
-        text: "смерті до 10:00: даних є у 3 ігор з потрібних 8.",
-      },
+      groupId: "general",
+      entries: [
+        {
+          metricId: "deaths",
+          description: "Чому смерті важливі всім.",
+          offer: { metricId: "deaths", goal: deathsGoal },
+        },
+        {
+          metricId: "laningDeaths",
+          description: "Чому лінія важлива всім.",
+          offer: {
+            metricId: "laningDeaths",
+            unavailable: {
+              reason: "not-enough-games",
+              games: 3,
+              needed: 8,
+              text: "смерті до 10:00: даних є у 3 ігор з потрібних 8.",
+            },
+          },
+        },
+      ],
+    },
+    {
+      groupId: "pos1",
+      entries: [
+        {
+          metricId: "gpm",
+          description: "Чому GPM важливий керрі.",
+          offer: { metricId: "gpm", goal: gpmGoal },
+        },
+      ],
+    },
+    {
+      groupId: "pos4",
+      entries: [
+        {
+          metricId: "killParticipation",
+          description: "Чому участь важлива четвірці.",
+        },
+      ],
     },
   ],
   ...over,
@@ -101,27 +142,67 @@ describe("FocusCatalog — the offers", () => {
     expect(
       await screen.findByText(/даних є у 3 ігор з потрібних 8/),
     ).toBeInTheDocument();
-    // Listed, not hidden — and with no way to take it.
+    // Listed, not hidden — and with no way to take it. Two buttons: deaths
+    // (general) and gpm (own group); the unavailable and browse-only entries
+    // offer none.
     const section = screen.getByRole("region", { name: "Каталог фокусів" });
-    expect(within(section).getAllByRole("button")).toHaveLength(1);
+    expect(within(section).getAllByRole("button")).toHaveLength(2);
   });
 
-  it("explains why nothing is offered when the role never resolved", async () => {
+  it("renders every group with its curated description (SPEC-0071 §A)", async () => {
+    renderCatalog();
+    // A browse-only group: heading + description, and structurally no button.
+    const pos4 = await screen.findByRole("region", {
+      name: "Позиція 4 · саппорт",
+    });
+    expect(
+      within(pos4).getByText("Чому участь важлива четвірці."),
+    ).toBeInTheDocument();
+    expect(within(pos4).queryAllByRole("button")).toHaveLength(0);
+    // The player's own group is marked.
+    const pos1 = screen.getByRole("region", { name: "Позиція 1 · керрі" });
+    expect(within(pos1).getByText("твоя позиція")).toBeInTheDocument();
+  });
+
+  it("keeps the groups browsable when the role never resolved", async () => {
+    // SPEC-0071 §A: the reason renders ABOVE the browse-only groups — no
+    // longer instead of them.
     vi.mocked(api.fetchFocusCatalog).mockResolvedValue(
-      catalog({ role: undefined, offers: [] }),
+      catalog({
+        role: undefined,
+        groups: [
+          {
+            groupId: "pos4",
+            entries: [
+              {
+                metricId: "killParticipation",
+                description: "Чому участь важлива четвірці.",
+              },
+            ],
+          },
+        ],
+      }),
     );
     renderCatalog();
     expect(
       await screen.findByText(/Позицію не вдалося визначити/),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText("Чому участь важлива четвірці."),
+    ).toBeInTheDocument();
+    const section = screen.getByRole("region", { name: "Каталог фокусів" });
+    expect(within(section).queryAllByRole("button")).toHaveLength(0);
   });
 });
 
 describe("FocusCatalog — choosing", () => {
   it("sends only the metric, never a target", async () => {
     renderCatalog();
+    const general = await screen.findByRole("region", {
+      name: "Загальні цілі",
+    });
     await userEvent.click(
-      await screen.findByRole("button", { name: "Зробити моїм фокусом" }),
+      within(general).getByRole("button", { name: "Зробити моїм фокусом" }),
     );
     expect(api.chooseFocus).toHaveBeenCalledWith(STEAM_ID, "deaths", "uk");
   });
@@ -132,16 +213,21 @@ describe("FocusCatalog — choosing", () => {
     );
     renderCatalog();
     expect(await screen.findByText("Твій поточний фокус")).toBeInTheDocument();
+    // The other groups' goals stay offerable; the ACTIVE one does not.
+    const general = screen.getByRole("region", { name: "Загальні цілі" });
     expect(
-      screen.queryByRole("button", { name: "Зробити моїм фокусом" }),
+      within(general).queryByRole("button", { name: "Зробити моїм фокусом" }),
     ).toBeNull();
   });
 
   it("surfaces a refusal rather than pretending the goal was set", async () => {
     vi.mocked(api.chooseFocus).mockRejectedValue(new Error("nope"));
     renderCatalog();
+    const general = await screen.findByRole("region", {
+      name: "Загальні цілі",
+    });
     await userEvent.click(
-      await screen.findByRole("button", { name: "Зробити моїм фокусом" }),
+      within(general).getByRole("button", { name: "Зробити моїм фокусом" }),
     );
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
   });

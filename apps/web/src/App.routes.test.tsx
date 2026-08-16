@@ -16,6 +16,7 @@ vi.mock("./api", async (importOriginal) => ({
   requestPeriodReport: vi.fn(),
   exchangeSteamCode: vi.fn(),
   fetchFocusCatalog: vi.fn(),
+  fetchMetricsTable: vi.fn(),
   fetchFreezeFrames: vi.fn(),
   fetchMatchDamage: vi.fn(),
 }));
@@ -46,7 +47,11 @@ beforeEach(() => {
     role: "pos1",
     historyGames: 20,
     active: [],
-    offers: [],
+    groups: [],
+  });
+  vi.mocked(api.fetchMetricsTable).mockResolvedValue({
+    steamAccountId: 1088267496,
+    rows: [],
   });
 });
 

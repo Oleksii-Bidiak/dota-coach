@@ -3,6 +3,7 @@ import type {
   FocusCatalogView,
   Locale,
   MatchSummary,
+  MetricsTableView,
   PeriodReport,
   ProgressReport,
   Report,
@@ -518,6 +519,20 @@ export async function fetchFocusCatalog(
     `/api/players/${steamAccountId}/focuses?locale=${locale}`,
   );
   return data.catalog;
+}
+
+/**
+ * The metrics table (SPEC-0071). No locale in the URL: the response is
+ * numbers and ids — the sentences around them render client-side in core.
+ */
+export async function fetchMetricsTable(
+  steamAccountId: number,
+): Promise<MetricsTableView> {
+  const data = await authedRequest<{ metrics: MetricsTableView }>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/metrics`,
+  );
+  return data.metrics;
 }
 
 // --- Decision freeze-frames (SPEC-0021) ------------------------------------

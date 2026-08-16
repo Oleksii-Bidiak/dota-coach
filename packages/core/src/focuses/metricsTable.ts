@@ -91,8 +91,12 @@ export function formatMetricValue(
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
-/** The metric's short display name — one home for it (i18n/focuses). */
-export function metricLabel(metricId: FocusMetricId, locale: Locale): string {
+/**
+ * The metric's short display name — one home for it (i18n/focuses). Takes any
+ * string because a stored goal's `metricId` is one; an unknown id comes back
+ * verbatim rather than crashing a table cell.
+ */
+export function metricLabel(metricId: string, locale: Locale): string {
   return focusMessages[locale].metricLabel(metricId);
 }
 

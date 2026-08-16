@@ -1,6 +1,7 @@
 import {
   heroName,
   ukPlural,
+  type FocusGroupId,
   type FocusProgress,
   type Locale,
 } from "@dotacoach/core";
@@ -215,6 +216,30 @@ export interface UiStrings {
   focusChooseAction: string;
   focusNoRole: string;
   regionFocusCatalog: string;
+  /**
+   * Progress surface v2 (SPEC-0071): catalog groups + the metrics table.
+   * Chrome only — descriptions, aggregates and coverage sentences render in
+   * core, in the locale of the request.
+   */
+  focusGroupLabel: (groupId: FocusGroupId) => string;
+  focusYourPosition: string;
+  regionMetricsTable: string;
+  metricsHeading: string;
+  metricsLead: string;
+  metricsEmpty: string;
+  metricsAggregateRowLabel: string;
+  metricsPeriodLabel: string;
+  metricsPeriodAll: string;
+  metricsPeriodLast: (n: number) => string;
+  metricsPositionLabel: string;
+  metricsPositionAll: string;
+  metricsColDate: string;
+  metricsColHero: string;
+  metricsColRole: string;
+  metricsColResult: string;
+  metricsColFocus: string;
+  metricsResultWin: string;
+  metricsResultLoss: string;
   learnHeading: string;
   learnIntro: string;
   learnCardsHeading: string;
@@ -461,6 +486,35 @@ const en: UiStrings = {
   focusNoRole:
     "Your position could not be resolved from recent games, so no goals are offered — a role-blind goal would suggest farm targets to a support.",
   regionFocusCatalog: "Focus catalog",
+  focusGroupLabel: (groupId) =>
+    groupId === "general"
+      ? "General goals"
+      : {
+          pos1: "Position 1 · carry",
+          pos2: "Position 2 · mid",
+          pos3: "Position 3 · offlane",
+          pos4: "Position 4 · support",
+          pos5: "Position 5 · hard support",
+        }[groupId],
+  focusYourPosition: "your position",
+  regionMetricsTable: "Metrics table",
+  metricsHeading: "Your metrics, match by match",
+  metricsLead:
+    "The stored games your progress verdicts are computed from. An empty cell means the data does not reach there — never a zero.",
+  metricsEmpty: "No stored ranked games yet — generate a first report.",
+  metricsAggregateRowLabel: "Median of visible",
+  metricsPeriodLabel: "Period",
+  metricsPeriodAll: "all history",
+  metricsPeriodLast: (n) => `last ${n}`,
+  metricsPositionLabel: "Position",
+  metricsPositionAll: "all",
+  metricsColDate: "Date",
+  metricsColHero: "Hero",
+  metricsColRole: "Pos",
+  metricsColResult: "Result",
+  metricsColFocus: "Focus",
+  metricsResultWin: "win",
+  metricsResultLoss: "loss",
   learnHeading: "Game knowledge",
   learnIntro:
     "Rules of the game, not readings of your matches. No account needed — your progress stays in this browser.",
@@ -688,6 +742,35 @@ const uk: UiStrings = {
   focusNoRole:
     "Позицію не вдалося визначити з останніх ігор, тому цілі не пропонуються — ціль без ролі радила б саппорту фармові показники.",
   regionFocusCatalog: "Каталог фокусів",
+  focusGroupLabel: (groupId) =>
+    groupId === "general"
+      ? "Загальні цілі"
+      : {
+          pos1: "Позиція 1 · керрі",
+          pos2: "Позиція 2 · мід",
+          pos3: "Позиція 3 · офлейн",
+          pos4: "Позиція 4 · саппорт",
+          pos5: "Позиція 5 · фул-саппорт",
+        }[groupId],
+  focusYourPosition: "твоя позиція",
+  regionMetricsTable: "Таблиця метрик",
+  metricsHeading: "Твої метрики, матч за матчем",
+  metricsLead:
+    "Збережені ігри, з яких рахуються вердикти прогресу. Порожня клітинка означає, що дані туди не сягають — ніколи не нуль.",
+  metricsEmpty: "Збережених ранкед-ігор ще немає — згенеруй перший звіт.",
+  metricsAggregateRowLabel: "Медіана видимого",
+  metricsPeriodLabel: "Період",
+  metricsPeriodAll: "вся історія",
+  metricsPeriodLast: (n) => `останні ${n}`,
+  metricsPositionLabel: "Позиція",
+  metricsPositionAll: "всі",
+  metricsColDate: "Дата",
+  metricsColHero: "Герой",
+  metricsColRole: "Поз",
+  metricsColResult: "Результат",
+  metricsColFocus: "Фокус",
+  metricsResultWin: "перемога",
+  metricsResultLoss: "поразка",
   learnHeading: "Знання гри",
   learnIntro:
     "Правила гри, а не розбір твоїх матчів. Акаунт не потрібен — прогрес лишається в цьому браузері.",
