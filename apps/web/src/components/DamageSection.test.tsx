@@ -53,7 +53,7 @@ describe("DamageSection", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Урон/ });
+    const section = await screen.findByRole("region", { name: /Шкода/ });
     expect(within(section).getByText("Juggernaut")).toBeInTheDocument();
     expect(within(section).getByText("Lich")).toBeInTheDocument();
   });
@@ -72,9 +72,9 @@ describe("DamageSection", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Урон/ });
+    const section = await screen.findByRole("region", { name: /Шкода/ });
     expect(
-      within(section).getByText(/потік урону не забанковано/),
+      within(section).getByText(/потік шкоди не забанковано/),
     ).toBeInTheDocument();
     expect(within(section).queryByText("Juggernaut")).not.toBeInTheDocument();
   });
@@ -95,7 +95,7 @@ describe("DamageSection", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Урон/ });
+    const section = await screen.findByRole("region", { name: /Шкода/ });
     expect(
       within(section).getByText(/не зараховує жодному герою/),
     ).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe("DamageSection", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Урон/ });
+    const section = await screen.findByRole("region", { name: /Шкода/ });
     expect(within(section).getAllByText(/По собі/)).toHaveLength(1);
     // The separator is the LOCALE's, not ours — uk renders a narrow space —
     // so the assertion tolerates any of them rather than pinning en-US commas.
@@ -146,7 +146,7 @@ describe("DamageSection", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Урон/ });
+    const section = await screen.findByRole("region", { name: /Шкода/ });
     expect(within(section).getAllByText(/По ілюзіях/)).toHaveLength(1);
     expect(within(section).getByText(/2\D007/)).toBeInTheDocument();
   });
@@ -174,7 +174,7 @@ describe("DamageSection", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Урон/ });
+    const section = await screen.findByRole("region", { name: /Шкода/ });
     expect(within(section).getAllByText(/Від його юнітів/)).toHaveLength(1);
     expect(within(section).getByText(/2\D797/)).toBeInTheDocument();
     // And the client's number leads, for both heroes.
@@ -204,7 +204,7 @@ describe("DamageSection", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Урон/ });
+    const section = await screen.findByRole("region", { name: /Шкода/ });
     expect(within(section).getByText(/Blade Dance/)).toBeInTheDocument();
     expect(within(section).getByText(/Blink Dagger/)).toBeInTheDocument();
     expect(within(section).getByText(/not a real key/)).toBeInTheDocument();
@@ -226,10 +226,10 @@ describe("DamageSection", () => {
 
     render();
 
-    expect(screen.queryByRole("region", { name: /Урон/ })).toBeNull();
+    expect(screen.queryByRole("region", { name: /Шкода/ })).toBeNull();
     resolve({ coverage: "ok", heroes: [hero()], unattributed: [], events: 1 });
     await waitFor(() =>
-      expect(screen.getByRole("region", { name: /Урон/ })).toBeDefined(),
+      expect(screen.getByRole("region", { name: /Шкода/ })).toBeDefined(),
     );
   });
 
@@ -242,7 +242,7 @@ describe("DamageSection", () => {
     render();
 
     await waitFor(() =>
-      expect(screen.queryByRole("region", { name: /Урон/ })).toBeNull(),
+      expect(screen.queryByRole("region", { name: /Шкода/ })).toBeNull(),
     );
   });
 });

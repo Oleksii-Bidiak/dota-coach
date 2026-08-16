@@ -29,7 +29,7 @@ describe("MatchBreakdownView (SPEC-0061)", () => {
       <MatchBreakdownView steamAccountId={1088267496} matchId={8879735392} />,
     );
     expect(
-      await screen.findByRole("region", { name: "Розгортка урону" }),
+      await screen.findByRole("region", { name: "Розгортка шкоди" }),
     ).toBeInTheDocument();
   });
 
@@ -42,9 +42,9 @@ describe("MatchBreakdownView (SPEC-0061)", () => {
       <MatchBreakdownView steamAccountId={1088267496} matchId={8879735392} />,
     );
     const section = await screen.findByRole("region", {
-      name: "Розгортка урону",
+      name: "Розгортка шкоди",
     });
-    expect(within(section).getByText("Тип урону")).toBeInTheDocument();
+    expect(within(section).getByText("Тип шкоди")).toBeInTheDocument();
     expect(within(section).getByText("<не названо>")).toBeInTheDocument();
   });
 });

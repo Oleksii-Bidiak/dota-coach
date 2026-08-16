@@ -294,12 +294,12 @@ describe("DataTable", () => {
   it("is a real table, so a figure keeps its column's name", () => {
     render(
       <DataTable
-        label="Урон за матч"
+        label="Шкода за матч"
         columns={[
           { key: "hero", label: "Герой", render: (row) => row.hero },
           {
             key: "damage",
-            label: "Урон",
+            label: "Шкода",
             mono: true,
             align: "right",
             render: (row) => row.damage,
@@ -310,9 +310,9 @@ describe("DataTable", () => {
         empty="Немає рядків"
       />,
     );
-    const table = screen.getByRole("table", { name: "Урон за матч" });
+    const table = screen.getByRole("table", { name: "Шкода за матч" });
     expect(
-      within(table).getByRole("columnheader", { name: "Урон" }),
+      within(table).getByRole("columnheader", { name: "Шкода" }),
     ).toBeInTheDocument();
     expect(
       within(table).getByRole("cell", { name: "12 400" }),
@@ -322,7 +322,7 @@ describe("DataTable", () => {
   it("says there is nothing rather than drawing an empty grid", () => {
     render(
       <DataTable
-        label="Урон за матч"
+        label="Шкода за матч"
         columns={[{ key: "hero", label: "Герой", render: () => null }]}
         rows={[]}
         rowKey={() => "x"}

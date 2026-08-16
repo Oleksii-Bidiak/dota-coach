@@ -80,7 +80,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     action: {
       en: "Make 2 Poison Attack stacks your walk-back trigger, not half HP. And never drink a Salve while the poison is on you — hero damage cancels regen; wait the icon out, then heal.",
-      uk: "Твій сигнал відходити — 2 стаки Poison Attack, а не половина HP. І не пий Salve, поки висить отрута: урон від героя збиває реген — дочекайся, поки іконка згасне, і лікуйся.",
+      uk: "Твій сигнал відходити — 2 стаки Poison Attack, а не половина HP. І не пий Salve, поки висить отрута: шкода від героя збиває реген — дочекайся, поки іконка згасне, і лікуйся.",
     },
     sourceNote:
       "Poison Attack applies a stacking debuff that slows movement speed and reduces magic resistance with a damage-over-time component, and hero-sourced damage cancels Salve/Clarity regen; checked against patch 7.39 as stable mechanics.",
@@ -180,7 +180,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     action: {
       en: "Tombstone lands — turn and hit it: it breaks after a fixed number of attacks, not from damage, so 2 of you kill it twice as fast. Leave when 2 Decay stacks are on you and Tombstone is up.",
-      uk: "Впав Tombstone — бий саме його: він ламається від фіксованої кількості ударів, а не від урону, тож удвох ви зносите вдвічі швидше. Виходь, коли на тобі 2 стаки Decay й стоїть Tombstone.",
+      uk: "Впав Tombstone — бий саме його: він ламається від фіксованої кількості ударів, а не від шкоди, тож удвох ви зносите вдвічі швидше. Виходь, коли на тобі 2 стаки Decay й стоїть Tombstone.",
     },
     sourceNote:
       "Decay transfers max HP from the target to Undying for a duration, Tombstone is destroyed by a fixed number of attacks rather than by damage, and its zombies gain Deathlust bonus speed against low-health targets; checked against patch 7.39 as stable mechanics.",
@@ -248,7 +248,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     contextTag: "deaths-in-lane",
     why: {
       en: "Static Link drains your attack damage onto Razor for its whole duration — the second it attaches, any trade is you hitting weaker against a Razor carrying exactly what he took.",
-      uk: "Static Link перекачує твій урон від атак на Razor на весь час дії — щойно лінк чіпляється, ти б'єш ослабленим, а він ще й твоїм уроном зверху. Такий розмін уже програний.",
+      uk: "Static Link перекачує твою шкоду від атак на Razor на весь час дії — щойно лінк чіпляється, ти б'єш ослабленим, а він ще й твоєю шкодою зверху. Такий розмін уже програний.",
     },
     action: {
       en: "Break Static Link with your feet, not your fists: the instant it attaches, turn and walk until the beam snaps, even if the whole wave dies. Buy 1 Wind Lace on your first trip back.",
@@ -293,7 +293,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     contextTag: "deaths-in-lane",
     why: {
       en: "Ember's kills start with Searing Chains: rooted, you eat a full Sleight of Fist that returns him to where he stood, while Flame Guard eats the magic damage you answer with.",
-      uk: "Ember вбиває через Searing Chains: щойно тебе прикувало, Sleight of Fist б'є всією його атакою і повертає Ember назад, а Flame Guard з'їдає твій магічний урон у відповідь.",
+      uk: "Ember вбиває через Searing Chains: щойно тебе прикувало, Sleight of Fist б'є всією його атакою і повертає Ember назад, а Flame Guard з'їдає твою магічну шкоду у відповідь.",
     },
     action: {
       en: "Only step up for a last hit when Flame Guard is not burning on his model, and buy a Magic Stick before 3:00 — Ember casts on every wave, so the charges are always there.",
@@ -381,7 +381,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     contextTag: "deaths-in-lane",
     why: {
       en: "Mana Break burns mana on every hit AND turns part of what it burns into extra damage — the escape you were saving is gone, and your health fell faster than his attacks alone explain.",
-      uk: "Mana Break з кожним ударом палить ману Й частину спаленого перетворює на додатковий урон — скіл втечі вже недоступний, а здоров'я впало швидше, ніж пояснюють самі удари.",
+      uk: "Mana Break з кожним ударом палить ману Й частину спаленого перетворює на додаткову шкоду — скіл втечі вже недоступний, а здоров'я впало швидше, ніж пояснюють самі удари.",
     },
     action: {
       en: "Leave while you still have mana for 1 escape or disable — it runs out before your health does. Count the hits you take rather than the health bar: each one costs you mana and health at the same time.",
@@ -401,7 +401,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     contextTag: "deaths-in-lane",
     why: {
       en: "Blade Fury is damage in a circle around Juggernaut for a fixed time, and nothing you cast interrupts it — no stun and no slow applies while it spins. The only thing that lowers the damage you take is leaving the circle sooner.",
-      uk: "Blade Fury — це урон у колі навколо Juggernaut на фіксований час, і жоден твій скіл його не перерве: ані стан, ані сповільнення на нього не діють. Урон знижує лише одне — вийти з кола раніше.",
+      uk: "Blade Fury — це шкода в колі навколо Juggernaut на фіксований час, і жоден твій скіл його не перерве: ані стан, ані сповільнення на нього не діють. Шкоду знижує лише одне — вийти з кола раніше.",
     },
     action: {
       en: "Do not answer the spin — you cannot. Buy 1 Wind Lace before you upgrade Boots: against Blade Fury movement speed is the only defence that does anything. Below 50% HP give up the creep and walk out early.",
@@ -422,11 +422,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     contextTag: "deaths-in-lane",
     why: {
       en: "Zeus needs no approach: every point of damage he does in lane is a spell cast from max range, so distance is not safety. From level 6 Thundergod's Wrath reaches the whole map.",
-      uk: "Zeus не мусить підходити: кожна одиниця його урону в лінії — це спел із максимальної дистанції, тож відстань не рятує. А з 6 рівня Thundergod's Wrath дістає всю карту.",
+      uk: "Zeus не мусить підходити: кожна одиниця його шкоди в лінії — це спел із максимальної дистанції, тож відстань не рятує. А з 6 рівня Thundergod's Wrath дістає всю карту.",
     },
     action: {
       en: "Buy 1 Infused Raindrops before your first big item: everything he does is a magic damage instance, which is exactly what the charges eat. Count his mana too — a Zeus without mana kills nobody at any range.",
-      uk: "Візьми 1 Infused Raindrops до першого великого предмета: увесь його урон — це магічні інстанси, а саме їх з'їдають заряди. І рахуй його ману — Zeus без мани не вб'є з жодної відстані.",
+      uk: "Візьми 1 Infused Raindrops до першого великого предмета: уся його шкода — це магічні інстанси, а саме їх з'їдають заряди. І рахуй його ману — Zeus без мани не вб'є з жодної відстані.",
     },
     sourceNote:
       "Zeus's laning damage comes from long-range targeted and chaining spells rather than attacks, and Thundergod's Wrath is a global-range ultimate. Infused Raindrops consumes a charge to block magic damage from instances over a threshold. Authored 2026-07-29 by agent; REWRITTEN 2026-07-30 on founder review — he proposed Raindrops, and it replaces the original advice 'do not sit below 30% HP anywhere on the map', which was formally true and impossible to act on minute by minute.",
@@ -441,7 +441,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     contextTag: "deaths-in-lane",
     why: {
       en: "Maledict ticks quietly while it is on you, then bursts at intervals for an amount set by how much health you have lost since it landed. Staying in the trade after the cast is what turns it into a kill.",
-      uk: "Maledict тихо тікає уроном, поки висить, а потім вибухає через рівні проміжки на суму, яку задає втрачене тобою відтоді здоров'я. Убиває саме розмін, у якому ти лишився після касту.",
+      uk: "Maledict тихо тікає шкодою, поки висить, а потім вибухає через рівні проміжки на суму, яку задає втрачене тобою відтоді здоров'я. Убиває саме розмін, у якому ти лишився після касту.",
     },
     action: {
       en: "The cast is the retreat signal, not the health bar: step out the second Maledict lands and take 0 further hits until it expires. Every hit you eat during it is paid twice.",
@@ -485,7 +485,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     },
     action: {
       en: "Against Necrophos your missing health IS his damage: top up before the trade, not after it. Once he has his ultimate, treat any moment below half HP as lethal and step out — 1 creep is cheaper than the kill.",
-      uk: "Проти Necrophos твоє відсутнє здоров'я — це його урон: доливай HP до розміну, а не після нього. Щойно він узяв ульт, вважай будь-який момент нижче половини смертельним і виходь — 1 крип дешевший за вбивство.",
+      uk: "Проти Necrophos твоє відсутнє здоров'я — це його шкода: доливай HP до розміну, а не після нього. Щойно він узяв ульт, вважай будь-який момент нижче половини смертельним і виходь — 1 крип дешевший за вбивство.",
     },
     sourceNote:
       "Heartstopper Aura applies continuous maximum-health-percentage degeneration to nearby enemies. Reaper's Scythe stuns and then deals damage based on the health the target is missing (`damage_per_health`). Authored 2026-07-29 by agent; REWRITTEN 2026-07-30 on founder review — he asked that the card teach the player to reckon the Scythe damage, which replaced an invented threshold ('drink regen at 70% HP') that no measurement supported. THE SCYTHE CLAUSE IS RESTORED: it was pulled in a425aad because a reviewer said the damage scales with Necrophos's intelligence and neither party could verify it. Valve's datafeed settles it — `damage_per_health` [0.7,0.8,0.9], a flat `stun_duration`, and no mention of intelligence anywhere in the ability. The original author was right and the reviewer was wrong.",
@@ -521,7 +521,7 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     contextTag: "deaths-from-rotation",
     why: {
       en: "Shrapnel is placed on the ground from far outside your vision, so the slow and the damage start before Sniper is anywhere on your screen. By the time he is visible you have already been walking slowly for seconds.",
-      uk: "Shrapnel ставиться на землю здалеку, з-поза твоєї візії — сповільнення й урон починаються ще до того, як Sniper з'явиться на екрані. Коли ти його побачив, ти вже кілька секунд ходиш повільно.",
+      uk: "Shrapnel ставиться на землю здалеку, з-поза твоєї візії — сповільнення й шкода починаються ще до того, як Sniper з'явиться на екрані. Коли ти його побачив, ти вже кілька секунд ходиш повільно.",
     },
     action: {
       en: "The falling shards are the gank, not a nuisance: leave the circle immediately, even mid-animation, instead of finishing the 1 last hit you were standing for. From level 6 also break line of sight — his channel needs to see you.",
@@ -540,11 +540,11 @@ export const MATCHUP_CARDS: readonly MatchupCard[] = [
     contextTag: "deaths-from-rotation",
     why: {
       en: "Ancient Seal comes first and it silences: the TP and the escape you were counting on are gone for its whole duration, and it raises the magic damage everything else then does to you.",
-      uk: "Першим прилітає Ancient Seal — сайленс: TP і скіл втечі, на які ти розраховував, недоступні всю його тривалість. А ще він підвищує магічний урон, який після цього по тобі проходить.",
+      uk: "Першим прилітає Ancient Seal — сайленс: TP і скіл втечі, на які ти розраховував, недоступні всю його тривалість. А ще він підвищує магічну шкоду, яка після цього по тобі проходить.",
     },
     action: {
       en: "While Skywrath is off the minimap, stand only where you could walk out on foot — the silence removes the TP before the damage arrives. Buy 1 Magic Stick: he casts on the wave constantly, so it is charged when the seal lands.",
-      uk: "Поки Skywrath зник з мінікарти, стій лише там, звідки можеш вийти ногами — сайленс забирає TP ще до того, як прилетить урон. І візьми 1 Magic Stick: він кастує по хвилі постійно, тож на момент сілу той уже заряджений.",
+      uk: "Поки Skywrath зник з мінікарти, стій лише там, звідки можеш вийти ногами — сайленс забирає TP ще до того, як прилетить шкода. І візьми 1 Magic Stick: він кастує по хвилі постійно, тож на момент сілу той уже заряджений.",
     },
     sourceNote:
       "Ancient Seal is a unit-target silence that also amplifies magic damage taken by the sealed hero, and Magic Stick gains charges from nearby enemy spell casts. Authored 2026-07-29 by agent; ACCEPTED by founder 2026-07-30 with a caveat he asked to be recorded: he does not consider himself strong at standing against heavy harass, so this card has his approval but not his expertise behind it. Worth re-checking against a player who plays the matchup well.",

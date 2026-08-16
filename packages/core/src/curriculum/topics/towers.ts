@@ -124,7 +124,7 @@ export const TOWER_TOPIC: CurriculumTopic = {
         en: "Backdoor protection",
       },
       body: {
-        uk: "Будівля, поруч з якою немає кріпів атакувальника, отримує менше урону і відновлює здоров'я. Тому пуш без своєї хвилі кріпів іде значно повільніше, ніж здається.",
+        uk: "Будівля, поруч з якою немає кріпів атакувальника, отримує менше шкоди і відновлює здоров'я. Тому пуш без своєї хвилі кріпів іде значно повільніше, ніж здається.",
         en: "A building with none of the attacker's creeps nearby takes reduced damage and regenerates. That is why pushing without your own creep wave is far slower than it looks.",
       },
       provenance: emergent(
@@ -284,7 +284,7 @@ export const TOWER_TOPIC: CurriculumTopic = {
         {
           id: "backdoor",
           text: {
-            uk: "Спрацював захист від бекдору: менше урону і відновлення здоров'я",
+            uk: "Спрацював захист від бекдору: менше шкоди і відновлення здоров'я",
             en: "Backdoor protection: reduced damage and the building regenerates",
           },
         },

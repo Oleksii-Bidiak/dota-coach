@@ -1576,7 +1576,7 @@ export const CONTEXT_INSIGHT_IDS: readonly string[] = [
  * report episode (SPEC-0072; the freeze-frame payload until then), which carries a death second and its killer together.
  * Matching on the SECOND alone is not enough — `mid.farm-flatline` marks the
  * start of a window that a death very plausibly caused, so a frame at that same
- * second would print «джерело урону: X» beside «Фарм зупинився» and assert a
+ * second would print «джерело шкоди: X» beside «Фарм зупинився» and assert a
  * link nothing in the payload makes. Inventing an association is the same
  * defect class as inventing a number.
  *

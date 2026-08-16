@@ -93,7 +93,7 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     const axis = await screen.findByRole("region", { name: "Хронологія" });
 
     // 5:24 is selected first and HAS an episode, so the pairing is available.
-    expect(screen.getByText("джерело урону: Snapfire")).toBeInTheDocument();
+    expect(screen.getByText("джерело шкоди: Snapfire")).toBeInTheDocument();
 
     // 7:07 has none. The insight lists Disruptor as one of two killers, and
     // reading that list positionally would be inventing an association — the
@@ -101,7 +101,7 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     // than by name: a row's accessible name includes its evidence, and that
     // evidence names every second the insight refers to.)
     await userEvent.click(within(axis).getAllByRole("button")[1]!);
-    expect(screen.queryByText(/джерело урону/)).toBeNull();
+    expect(screen.queryByText(/джерело шкоди/)).toBeNull();
     // Deliberately NOT asserting that "Disruptor" is absent from the DOM: the
     // insight's own evidence names both killers as a list, and that sentence is
     // the report's to print. What must not exist is the PAIRING — a line
@@ -135,9 +135,9 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     renderTimeline();
     await screen.findByRole("region", { name: "Хронологія" });
 
-    expect(screen.queryByText(/джерело урону/)).toBeNull();
+    expect(screen.queryByText(/джерело шкоди/)).toBeNull();
     // …and no placeholder breakdown either: that block is the death panel.
-    expect(screen.queryByText("<урон>")).toBeNull();
+    expect(screen.queryByText("<шкода>")).toBeNull();
   });
 
   it("shows a measurement's own numbers, and only those", async () => {
@@ -162,7 +162,7 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     renderTimeline();
     await screen.findByRole("region", { name: "Хронологія" });
 
-    expect(screen.getAllByText("<урон>").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("<шкода>").length).toBeGreaterThan(0);
     expect(screen.getByText("<не названо>")).toBeInTheDocument();
     expect(screen.queryByText("0")).toBeNull();
   });

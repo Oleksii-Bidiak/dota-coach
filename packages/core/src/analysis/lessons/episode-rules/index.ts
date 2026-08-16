@@ -195,7 +195,7 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
     conditions: { minUnionDisabledSeconds: 2 },
     why: {
       en: "Weaver does not die to damage, he dies to locks: Shukuchi and Time Lapse are his whole defense, and neither casts while he is stunned. The first hard control of a fight is the last moment Time Lapse is still his to press — under a control chain, the second chance never arrives.",
-      uk: "Вівер помирає не від урону, а від замка: Shukuchi і Time Lapse — увесь його захист, і жодне з двох не кастується під станом. Перший жорсткий контроль у бою — це останній момент, коли Time Lapse ще його; під ланцюгом контролю другого шансу вже не буде.",
+      uk: "Вівер помирає не від шкоди, а від замка: Shukuchi і Time Lapse — увесь його захист, і жодне з двох не кастується під станом. Перший жорсткий контроль у бою — це останній момент, коли Time Lapse ще його; під ланцюгом контролю другого шансу вже не буде.",
     },
     action: {
       en: "Press Time Lapse on the 1st hard stun the moment it ends — not «save it for later»; against a draft with 2+ reliable stuns, add a dispel item to the build before extending fights.",
@@ -367,7 +367,7 @@ export const EPISODE_GLOSSARY: readonly GlossaryEntry[] = [
     term: "бурст",
     definition: {
       en: "Burst: a large amount of damage landed in a short window, faster than healing or escapes can answer.",
-      uk: "Великий обсяг урону за короткий проміжок — швидше, ніж встигає відповісти лікування чи втеча.",
+      uk: "Великий обсяг шкоди за короткий проміжок — швидше, ніж встигає відповісти лікування чи втеча.",
     },
   },
   {

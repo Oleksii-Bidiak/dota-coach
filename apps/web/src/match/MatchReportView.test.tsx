@@ -54,7 +54,7 @@ describe("MatchReportView", () => {
     await screen.findByRole("region", { name: "Звіт коуча" });
     expect(screen.queryByRole("region", { name: "Стоп-кадри" })).toBeNull();
     expect(
-      screen.queryByRole("region", { name: "Урон: усі десятеро" }),
+      screen.queryByRole("region", { name: "Шкода: усі десятеро" }),
     ).toBeNull();
   });
 

@@ -29,7 +29,7 @@ export interface DataTableProps<Row> {
  * **A real `<table>`, which is where this port departs from the design system
  * most.** The drawn version is a CSS grid of `div`s, which looks identical and
  * tells a screen reader nothing: no row/column relationship, no header
- * association, no way to hear «Урон, 12 400» instead of «12 400». A table of
+ * association, no way to hear «Шкода, 12 400» instead of «12 400». A table of
  * numbers whose headers are invisible to a reader is not a table, it is a
  * picture of one. The grid's other property — a 1px hairline instead of a gap —
  * survives with `border-separate` and `border-spacing`.
