@@ -2,7 +2,7 @@ import type { DuelBenchmark, DuelStanding } from "../domain/duelBenchmark";
 import type { MatchPlayback } from "../domain/playback";
 import type { Bracket } from "../domain/player";
 import type { DerivedCreepDeath } from "../domain/replayDerived";
-import { lastKnownAt } from "./freezeFrames";
+import { lastKnownAt } from "./positions";
 import { LANING_END_SECONDS } from "./phases";
 import { regionAt, type LaneRegion } from "./regions";
 
@@ -335,11 +335,8 @@ export function findLaneCreepDuel(
               (lostOnDenies &&
                 denyRate !== undefined &&
                 bench!.denyRateP10 !== undefined &&
-                standingOf(
-                  denyRate,
-                  bench!.denyRateP10,
-                  bench!.denyRateP05,
-                ) === "twentieth")
+                standingOf(denyRate, bench!.denyRateP10, bench!.denyRateP05) ===
+                  "twentieth")
                 ? "twentieth"
                 : "tenth",
           },

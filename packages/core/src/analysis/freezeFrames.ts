@@ -1,8 +1,4 @@
-import type {
-  MatchPlayback,
-  PlayerPlayback,
-  PositionSample,
-} from "../domain/playback";
+import type { MatchPlayback, PlayerPlayback } from "../domain/playback";
 import { LANING_END_SECONDS } from "./phases";
 
 /**
@@ -24,14 +20,13 @@ export const FRAME_LEAD_SECONDS = 5;
 /** Thin-slice cap (SPEC-0021 scope): laning deaths only, at most three. */
 export const MAX_FRAMES = 3;
 
-/**
- * The occupied band of STRATZ's ~0..255 minimap grid — a measured vendor
- * property, not a game constant: min 60 / max 196 across all nine golden
- * captures, 141,295 position samples, 2026-07-30. Values are clamped after
- * normalization so an outlier can never leave the map.
- */
-export const MAP_COORD_MIN = 60;
-export const MAP_COORD_MAX = 196;
+// Shared position semantics moved to `analysis/positions.ts` (SPEC-0072);
+// re-exported here only until this file dies with the freeze-frames layer.
+export { lastKnownAt, MAP_COORD_MAX, MAP_COORD_MIN } from "./positions";
+import {
+  lastKnownAt as lastKnownAtShared,
+  normalizeMapCoord,
+} from "./positions";
 
 /**
  * One hero's dot on a frame. `x`/`y` are normalized to 0..1 in Dota
@@ -63,41 +58,12 @@ export interface FreezeFrameDeaths {
   deathEvents?: { timeSeconds: number; killerHeroId?: number }[];
 }
 
-function normalize(value: number): number {
-  const scaled = (value - MAP_COORD_MIN) / (MAP_COORD_MAX - MAP_COORD_MIN);
-  return Math.min(1, Math.max(0, scaled));
-}
-
-/**
- * Last sample at or before `timeSeconds` — last-known-position semantics:
- * sample gaps mean the hero stood still (measured: median dt 1 s), so the
- * most recent sample IS the position. Undefined when the frame predates the
- * player's first sample. Exported since SPEC-0028: every tier-3 consumer
- * (freeze-frames, dead-map finder, the calibration probe) must read a
- * position the same way, or two features could disagree about where a hero
- * stood.
- */
-export function lastKnownAt(
-  positions: readonly PositionSample[] | undefined,
-  timeSeconds: number,
-): { x: number; y: number } | undefined {
-  if (positions === undefined || positions.length === 0) return undefined;
-  // Sorted ascending by the SPEC-0027 mapper guarantee — scan from the end.
-  for (let i = positions.length - 1; i >= 0; i -= 1) {
-    const sample = positions[i]!;
-    if (sample.timeSeconds <= timeSeconds) {
-      return { x: sample.x, y: sample.y };
-    }
-  }
-  return undefined;
-}
-
 /** `lastKnownAt` over a player's stream — the shape the frame builder walks. */
 function lastKnownPosition(
   player: PlayerPlayback,
   timeSeconds: number,
 ): { x: number; y: number } | undefined {
-  return lastKnownAt(player.positions, timeSeconds);
+  return lastKnownAtShared(player.positions, timeSeconds);
 }
 
 /**
@@ -135,8 +101,8 @@ export function buildDeathFreezeFrames(
         heroId: player.heroId,
         isRadiant: player.isRadiant,
         isSelf: player.steamAccountId === viewer.steamAccountId,
-        x: normalize(at.x),
-        y: normalize(at.y),
+        x: normalizeMapCoord(at.x),
+        y: normalizeMapCoord(at.y),
       });
     }
     if (positions.length !== playback.players.length) continue;

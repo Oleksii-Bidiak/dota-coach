@@ -1,7 +1,7 @@
 import type { DeathEvent } from "../domain/match";
 import type { MatchPlayback } from "../domain/playback";
 import { OBSERVER_LIFETIME_SECONDS } from "./detectors";
-import { lastKnownAt } from "./freezeFrames";
+import { lastKnownAt } from "./positions";
 import { MAP_WIDTH_GRID_UNITS, regionAt, type MapRegion } from "./regions";
 
 /**
