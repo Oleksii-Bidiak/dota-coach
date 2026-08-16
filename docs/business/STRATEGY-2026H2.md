@@ -11,7 +11,16 @@
 > one sentence and outranks any date: «якщо показувати продукт людям, то
 > нехай там буде дуже мало функціоналу/корисності, ніж варіант, коли продукт
 > не буде працювати, а гірше — вводити в оману. Після останнього користувач
-> ніколи не повернеться».
+> ніколи не повернеться». **(5, added 2026-08-16)** the retention principle,
+> his words: «для утримання користувача потрібно давати користь відразу,
+> тобто відповідати на питання ЩО РОБИТИ; але на першому місці якість
+> продукту — тоді і користувачі теж будуть». The ordering matters and is the
+> same ordering as (4): immediate what-to-do value is HOW retention works,
+> product quality is WHAT earns the right to it — never the reverse. This is
+> the strategy-level restatement of the ADR-0020 direction (the report
+> answers «що робити» through episodes) and of the analysis-quality floor:
+> the coaching-rate measures exactly «how often do we answer що робити», and
+> it rises only by honest paths.
 >
 > Companion docs: `GO-TO-MARKET.md` (ICP, pricing, channels),
 > `docs/ROADMAP.md` (phase plan), `docs/BACKLOG.md` (task queue). One fact,
