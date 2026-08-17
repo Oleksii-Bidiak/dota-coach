@@ -190,7 +190,10 @@ Vertical slices, in order:
 
 - **Gate:** a new user can link account → get a real report → set a focus → see
   progress next game. The path works end-to-end since SPEC-0006 (covered by API
-  integration tests); the **e2e** test over the real UI is still owed.
+  integration tests); the **e2e** test over the real UI is still owed — and
+  `pnpm test:e2e` today runs ZERO tests yet exits green (no package defines
+  the script, no playwright config; measured 2026-08-16), so a green run of
+  that command is not evidence the debt is paid.
 
 ## Phase 1.5 — Closed beta (5–10 testers)
 

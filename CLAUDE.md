@@ -77,7 +77,11 @@ pnpm install              # bootstrap workspace
 pnpm dev                  # run web + api in watch mode (turbo)
 pnpm build                # build all packages
 pnpm test                 # run unit tests (vitest)
-pnpm test:e2e             # playwright e2e
+pnpm test:e2e             # ⚠ ФІКЦІЯ сьогодні (виміряно 2026-08-16, AUDIT §1):
+                          # жоден пакет не визначає test:e2e і playwright не
+                          # налаштований, тож turbo не запускає НІЧОГО і
+                          # виходить зеленим. Успіх цієї команди ≠ покриття;
+                          # e2e Phase-1-гейту досі в боргу (ROADMAP)
 pnpm lint                 # eslint + typecheck across workspace
 pnpm typecheck            # tsc --noEmit across workspace
 pnpm db:migrate           # drizzle migrations
@@ -91,7 +95,11 @@ pnpm corpus:ingest -- --high-mmr --count N    # Immortal etalon (STRATZ ladder)
                           # dev-corpus ingest (SPEC-0004) — operator CLI, never an
                           # endpoint: sequential, budgeted, resumable
 pnpm corpus:stats         # corpus size per cohort + recent vendor-call usage
-pnpm playback:capture -- --entitled            # the whole weekly routine, once
+pnpm playback:capture -- --entitled            # the whole weekly routine, once —
+                          # ⚠ true only once a subscription row exists; today
+                          # the table is empty (measured 2026-08-06) so this
+                          # form covers ONLY the high-MMR etalon. The operator's
+                          # own account is drained by --account (RUNBOOK §1a)
 pnpm playback:capture -- --account <steam32> | --high-mmr [--max-calls N] [--dry-run]
                           # tier-3 playback capture (SPEC-0026) — run WEEKLY
                           # after corpus:ingest; the vendor window is ~2 months
