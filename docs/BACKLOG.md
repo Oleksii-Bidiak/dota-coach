@@ -37,7 +37,7 @@ worse than none.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
 | 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                                   | **ALL FIVE ROWS SHIPPED + the KB content wave REVIEWED 2026-08-16** (9 shipped, Undying killed; mechanism covered 51.9% → 56.7%, 3.3 pp to the 60% gate) — NEXT: the queue needs its successor session | —                             |
 | 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                                      | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                           | —                             |
-| 3   | **Founder quiz queue — 3 blocks** (0070…0072; 0064–0069 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
+| 3   | **Founder quiz queue — 2 blocks** (0071…0072; 0064–0070 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
 | 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                              | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
 | 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                           | Q1 walked 2026-08-16: he answered with the death-cost idea, NOT the purchase — the resourcing decision stays open, needs a direct ask                                                                  | decision + purchase           |
 | 6   | **Room v0** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                                   | **SPEC-0073 written and APPROVED 2026-08-16 at the sitting** — next: the implementation wave                                                                                                           | —                             |
@@ -381,12 +381,18 @@ revived SPEC-0017 §F's dead chosen-focus branch on the live path —
 «підтверджую / переграємо». Q3 is the wording-review hook: the curated
 pos3 GPM description, read as a player.
 
-**QUEUED 2026-08-15 — SPEC-0070, one block, two questions (thinned 2026-08-15)**
-(`docs/QUIZZES.md`, newest on top). The wave that moved the floor honestly.
-Q1 is a «знайди діру» in coherence rule #1's narrowness; Q3 hands him the
-one decision taken FOR him this wave — the eval `minStrengths` 1 → 0 gate
-change — framed as «ослаблення чи ремонт», because that class of edit is
-exactly what his eye exists for.
+**CLEARED 2026-08-16 — SPEC-0070 walked.** Both «не знаю» → пояснено. Q1:
+the narrow coherence rule was right — the AM contradiction was ONE measured
+defect, and the general «praise × related fix» rule needs a semantic map of
+which insight pairs actually contradict, which nobody has measured; a
+guessed general rule would also silence honest praise while thickness is
+already the open defect. Generalization is earned by the second MEASURED
+contradiction (rule of three). Q3: the `minStrengths` 1 → 0 change is a
+REPAIR — the gate demanded ≥1 strength even where no honest one exists,
+satisfiable only by the fabrication the product itself bans; the decision
+stands as committed, the founder's eye passed over it (seen, no objection —
+not recorded as a confirmation), replay is one line if he ever wants it.
+Answers in `docs/QUIZZES.md`.
 
 **CLEARED 2026-08-16 — SPEC-0069 walked.** Q1, his answer, held both halves
 at once: «там грають набагато сильніші гравці» IS the measured verdict
