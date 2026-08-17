@@ -37,7 +37,7 @@ worse than none.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
 | 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                                   | **ALL FIVE ROWS SHIPPED + the KB content wave REVIEWED 2026-08-16** (9 shipped, Undying killed; mechanism covered 51.9% → 56.7%, 3.3 pp to the 60% gate) — NEXT: the queue needs its successor session | —                             |
 | 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                                      | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                           | —                             |
-| 3   | **Founder quiz queue — 2 blocks** (0071…0072; 0064–0070 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
+| 3   | **Founder quiz queue — 1 block** (0072; 0064–0071 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                      | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
 | 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                              | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
 | 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                           | Q1 walked 2026-08-16: he answered with the death-cost idea, NOT the purchase — the resourcing decision stays open, needs a direct ask                                                                  | decision + purchase           |
 | 6   | **Room v0** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                                   | **SPEC-0073 written and APPROVED 2026-08-16 at the sitting** — next: the implementation wave                                                                                                           | —                             |
@@ -371,15 +371,17 @@ the decision taken FOR him: «Хронологія»'s killer pairing switched s
 honesty guard. Q3 is the player question: after replaying his own AM
 episode — is 30 s of approach the right window, and is 1× the right speed?
 
-**QUEUED 2026-08-16 — SPEC-0071, one block, three questions**
-(`docs/QUIZZES.md`, newest on top). Progress surface v2. Q1 is a «знайди
-діру» in the shipped claim «the row marks the focus that was the state at
-match time» — the mark covers chosen focuses only, not the report-derived
-focus the player was actually tracked against before SPEC-0017. Q2 returns
-the one decision taken FOR him: the `deps.focuses` wiring repair that
-revived SPEC-0017 §F's dead chosen-focus branch on the live path —
-«підтверджую / переграємо». Q3 is the wording-review hook: the curated
-pos3 GPM description, read as a player.
+**CLEARED 2026-08-16 — SPEC-0071 walked.** Q1 «не знаю» → пояснено (the
+mark covers chosen focuses only — games tracked against the report-derived
+focus before SPEC-0017 carry none, so «стан на момент матчу» is narrower
+than the state progress actually judged by). Q2: «затверджую» — the
+`deps.focuses` repair is CONFIRMED explicitly; SPEC-0017 §F lives on the
+live path with the founder's word behind it. Q3: his verdict on the pos3
+GPM description — «вцілому напрямок добре, але треба переграти»: pos3 does
+not only farm, it SPACES (farm, chase heroes, open allies' attacks) — the
+line in `packages/core/src/i18n/focuses.ts` was REWRITTEN to his reading in
+the same commit; the rest of the catalog descriptions still await his pass.
+Answers in `docs/QUIZZES.md`.
 
 **CLEARED 2026-08-16 — SPEC-0070 walked.** Both «не знаю» → пояснено. Q1:
 the narrow coherence rule was right — the AM contradiction was ONE measured
