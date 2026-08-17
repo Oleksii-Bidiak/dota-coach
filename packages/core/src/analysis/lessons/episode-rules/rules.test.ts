@@ -181,6 +181,7 @@ describe("glossary coverage", () => {
     "сустейн",
     "розмін",
     "диспел",
+    "канал",
   ] as const;
 
   it("every watched term used by a rule has a glossary entry", () => {

@@ -331,6 +331,172 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
     status: "shipped",
     founderReviewed: "2026-08-16",
   },
+
+  // -------------------------------------------------------------------------
+  // The v3 content wave (2026-08-18) — the first batch AIMED BY MEASUREMENT:
+  // the founder's tier-3-covered matches whose hero carries no rule (counts
+  // over `matches ⋈ (derived ∪ playback)`, 2026-08-18): Undying 19 (pos3),
+  // Juggernaut 8 (pos1), Drow 7 (pos1), Razor 7 (pos3), Shadow Shaman 6
+  // (pos5), Witch Doctor 5 (pos5), Crystal Maiden 5 (pos5), Legion
+  // Commander 4 (pos3). Conditions prefer presence/positioning ON PURPOSE:
+  // the 2026-08-18 coverage probe reads them present on 99.3% of the 96,833
+  // banked episodes, while control/surprise sit at ~17% (forward streams) —
+  // a control-conditioned rule cannot fire on the older covered matches this
+  // batch is aimed at.
+  //
+  // TWO CANDIDATES SELF-DECLINED by the founder's own recorded criterion
+  // (2026-08-16: 1.06x opposite = flat-equivalent, shipped; 1.14x opposite =
+  // killed) — overrule is one word at the review, the numbers are these:
+  // - Juggernaut «spin is not armor» (3+ enemies, ≤1 ally): etalon 33.1% vs
+  //   target 26.1% — 1.27x OPPOSITE. Reference players die crowded-without-
+  //   allies MORE; a carry gets focused because it must stand in the fight.
+  // - Crystal Maiden «aura works from anywhere» (enemy half, alone): etalon
+  //   16.0% vs 8.3% — 1.93x OPPOSITE, the strongest opposite read of any
+  //   candidate to date. Deep solo support play IS reference play for CM —
+  //   the exact worry that killed the wide Undying rule, now measured.
+  // The Undying deep-alone re-author the 2026-08-16 kill left open is CLOSED
+  // the same way (narrowed shape read 1.32x opposite — worse than the wide
+  // 1.14x that died); the rule below carries the shape that survived instead.
+  // ALL DRAFT: inert until his wording review.
+  // -------------------------------------------------------------------------
+  {
+    id: "episode:undying:tombstone-needs-a-fight",
+    heroIds: [85], // Undying
+    positionScope: ["pos3"],
+    conditions: { minEnemiesSameRegion: 3, maxAlliesSameRegion: 1 },
+    why: {
+      en: "Undying's power is paired: Decay steals strength for a fight someone must join, Soul Rip heals harder the more bodies stand around, and a Tombstone is worth exactly the brawl that happens on top of it. Caught by a crowd with no team beside him, he is a slow body with no escape — everything the kit offers exists only where his side is fighting too.",
+      uk: "Сила Андаїнга — парна: Decay краде силу під бій, який хтось має підхопити, Soul Rip лікує тим сильніше, чим більше тіл поруч, а Tombstone вартий рівно стільки, скільки бійки навколо нього. Затиснутий натовпом без своїх, він — повільне тіло без втечі: усе, що дає його набір, існує лише там, де поруч бʼється команда.",
+    },
+    action: {
+      en: "Hold the front no further than 1 region from your nearest ally; when 3+ enemies come at you with none of your team around, drop Tombstone on your RETREAT line and walk to your side — not into the trade.",
+      uk: "Тримай фронт не далі ніж за 1 регіон від найближчого союзника; якщо на тебе вийшли 3+ ворогів без твоїх поруч — став Tombstone на лінію ВІДХОДУ і йди до своїх, а не в розмін.",
+    },
+    sourceNote:
+      "Re-author of the killed episode:undying:strength-is-paired (founder kill 2026-08-16). The kill's own direction was RE-MEASURED first and is CLOSED: the narrowed deep-alone shape (enemy half + 0 allies + 2+ enemies) reads etalon 12.4% vs target 9.4% — 1.32x OPPOSITE, stronger than the 1.14x that killed the wide trigger, so no width of «alone deep» works for Undying. The surviving shape is «crowded without allies»: etalon diagnostic (2026-08-18) 32.6% vs 34.2% — flat, right side (0.95). Kit facts off the datafeed: Decay is a close-range AoE strength steal; Soul Rip scales with nearby units; Tombstone is a stationary summon; no mobility and no escape anywhere in the kit — names only, no numbers; checked against 7.41.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5442, field: "desc" },
+      { kind: "ability", id: 5443, field: "desc" },
+      { kind: "ability", id: 5444, field: "desc" },
+    ],
+    status: "draft",
+  },
+  {
+    id: "episode:drow-ranger:range-is-the-hero",
+    heroIds: [6], // Drow Ranger
+    positionScope: ["pos1"],
+    conditions: { minEnemiesSameRegion: 2, maxAlliesSameRegion: 1 },
+    why: {
+      en: "Drow exists at range: Marksmanship switches off the moment an enemy stands beside her, so a close fight is literally playing without the passive. Gust is the single escape button — one button against everyone who closed in. With enemies already inside your region, half the hero you picked is turned off.",
+      uk: "Дров існує на дистанції: Marksmanship вимикається, щойно ворог стає поруч, тож ближній бій — це буквально гра без пасивки. Gust — єдина кнопка порятунку, і вона одна проти всіх, хто добіг. Коли вороги вже в твоєму регіоні, половина героїні, яку ти обрав, вимкнена.",
+    },
+    action: {
+      en: "Keep at least 1 full screen between you and the nearest enemy; the moment a 2nd enemy enters your region, spend Gust to leave and reposition — not to finish the target.",
+      uk: "Тримай щонайменше 1 повний екран між собою і найближчим ворогом; щойно 2-й ворог зайшов у твій регіон — витрачай Gust на вихід і перестановку, а не на добивання цілі.",
+    },
+    sourceNote:
+      "Kit facts off the datafeed: Marksmanship (the damage passive) is disabled while an enemy hero is nearby; Gust (wave_of_silence) is her only self-peel — knockback plus silence; Multishot casts from full attack range; no other mobility or save in the kit — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-18): 46.5% vs 49.0% — right direction at 0.95, under the behavioral bar; diagnostic only. The first trigger draft (2+ enemies alone) fired on 78.6% of her episodes — the SPEC-0066 base-rate trap — tightened with maxAllies 1 BEFORE review.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5022, field: "desc" },
+      { kind: "ability", id: 5632, field: "desc" },
+      { kind: "ability", id: 343, field: "desc" },
+    ],
+    status: "draft",
+  },
+  {
+    id: "episode:razor:link-drags-both-ways",
+    heroIds: [15], // Razor
+    positionScope: ["pos3"],
+    conditions: { mapHalf: "enemy", minEnemiesSameRegion: 2 },
+    why: {
+      en: "Static Link pays for every second spent beside the target — and that is exactly how it drags Razor through the enemy team: to keep the tether he walks where the target retreats, which is deeper. Eye of the Storm rewards standing in the middle of the fight, and the kit holds no way back out of that middle.",
+      uk: "Static Link платить за кожну секунду поруч із ціллю — і саме цим тягне Разора крізь ворожу команду: щоб утримати звʼязок, він іде туди, куди відходить ціль, тобто вглиб. Eye of the Storm нагороджує за стояння в центрі бою, а дороги назад із цього центру в наборі нема.",
+    },
+    action: {
+      en: "Cast Static Link on a target moving TOWARD you and back off with the tether to your own half; break the chase the moment 2+ of the target's allies stand beside it — the stolen damage keeps working after the link snaps.",
+      uk: "Кастуй Static Link на ціль, що рухається ДО тебе, і відступай зі звʼязком на свою половину; переслідування рви, щойно біля цілі стали 2+ її союзники — вкрадена шкода працює і після розриву.",
+    },
+    sourceNote:
+      "Kit facts off the datafeed: Static Link drains attack damage per second while the tether holds and the stolen damage persists after it breaks; Eye of the Storm strikes the nearest enemies around him; Plasma Field pays most at its edge; no escape in the kit — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-18): 30.8% vs 33.2% — right direction at 0.93, under the behavioral bar; diagnostic only.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5083, field: "desc" },
+      { kind: "ability", id: 5085, field: "desc" },
+      { kind: "ability", id: 5082, field: "desc" },
+    ],
+    status: "draft",
+  },
+  {
+    id: "episode:shadow-shaman:both-hands-busy",
+    heroIds: [27], // Shadow Shaman
+    positionScope: ["pos5"],
+    conditions: { minEnemiesSameRegion: 2, maxAlliesSameRegion: 1 },
+    why: {
+      en: "Both of Shadow Shaman's big buttons hold HIM in place: Shackles is a channel that roots him for exactly as long as the target, and Hex range plus Serpent Ward placement walk him up to the fight. The kit has no escape and no health pool — every cast from the front row is billed in his own life.",
+      uk: "Обидві головні кнопки Шамана тримають на місці його самого: Shackles — це канал, під яким він стоїть нерухомо рівно стільки ж, скільки ціль, а дистанція Hex і установка Serpent Wards заводять його впритул до бою. У наборі нема ні втечі, ні запасу здоровʼя — кожен каст із переднього ряду оплачується його життям.",
+    },
+    action: {
+      en: "Cast from behind a body: keep at least 1 teammate between you and the target before starting Shackles, and drop Serpent Wards on the EDGE of the fight, not in its center.",
+      uk: "Кастуй із-за спини союзника: тримай щонайменше 1 союзника між собою і ціллю, перш ніж починати Shackles, а Serpent Wards став на КРАЙ бою, не в його центр.",
+    },
+    sourceNote:
+      "Kit facts off the datafeed: Shackles is a channeled disable that roots the caster for its duration; Hex is a short-range single-target disable; Mass Serpent Ward is a stationary summon placed at short range; no mobility, no save — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-18): 43.6% vs 47.3% — right direction at 0.92, under the behavioral bar; diagnostic only. The first trigger draft (2+ enemies alone) fired on 80.7% of his episodes — base-rate trap — tightened with maxAllies 1 BEFORE review.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5080, field: "desc" },
+      { kind: "ability", id: 5079, field: "desc" },
+      { kind: "ability", id: 5081, field: "desc" },
+    ],
+    status: "draft",
+  },
+  {
+    id: "episode:witch-doctor:ward-channel-paints-a-target",
+    heroIds: [30], // Witch Doctor
+    positionScope: ["pos5"],
+    conditions: { minEnemiesSameRegion: 2, maxAlliesSameRegion: 1 },
+    why: {
+      en: "Death Ward pays per second of channel — and for exactly that reason the first stun that finds the Doctor takes everything: the channel snaps, and a motionless hero with no escape is already standing in the spotlight. Maledict's short cast range walks him into the fight before the ultimate even starts.",
+      uk: "Death Ward платить за кожну секунду каналу — і рівно тому перший же стан, що знаходить Доктора, забирає все: канал рветься, а нерухомий герой без втечі вже стоїть у центрі уваги. Коротка дистанція Maledict заводить його в бій ще до ульти.",
+    },
+    action: {
+      en: "Start the Death Ward channel only after the enemy jumps and stuns are spent — count them: 2+ of their key buttons must already be in the fight; throw Paralyzing Cask first to buy the channel its window.",
+      uk: "Починай канал Death Ward лише після того, як ворожі стрибки і стани витрачені — рахуй: 2+ їхні ключові кнопки вже мають бути в бою; Paralyzing Cask кидай першим, щоб купити каналу час.",
+    },
+    sourceNote:
+      "Kit facts off the datafeed: Death Ward is a channeled ultimate — the caster stands still and any hard disable ends it; Maledict is a short-range AoE curse; Paralyzing Cask is a bouncing stun; no escape in the kit — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-18): 51.3% vs 48.1% — WEAKLY OPPOSITE (1.07x), the Ogre read: FLAGGED to the founder review rather than silently kept; his 2026-08-16 criterion read 1.06x as flat-equivalent, with the narrowness of the trigger deciding.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5141, field: "desc" },
+      { kind: "ability", id: 5140, field: "desc" },
+      { kind: "ability", id: 5138, field: "desc" },
+    ],
+    status: "draft",
+  },
+  {
+    id: "episode:legion-commander:duel-counts-both-teams",
+    heroIds: [104], // Legion Commander
+    positionScope: ["pos3"],
+    conditions: { minEnemiesSameRegion: 2, maxAlliesSameRegion: 1 },
+    why: {
+      en: "Duel locks both heroes in — and the score is kept by everyone around, not by the pair: while it runs, every enemy in range is free to hit Legion Commander, and the pair fights with whatever backup each side brought. A Duel with no allies nearby is a one-against-all challenge, and Moment of Courage cannot refund that difference.",
+      uk: "Duel замикає обох — а рахунок веде не пара, а всі, хто поруч: поки дуель триває, кожен ворог у радіусі вільно бʼє Легіонку, і пара бʼється тією підтримкою, яку привела кожна сторона. Дуель без своїх поруч — це виклик один-проти-всіх, і Moment of Courage цієї різниці не поверне.",
+    },
+    action: {
+      en: "Throw Duel only when 2+ allies are within one region and already moving to you; facing 2+ enemies with no team around, hold the button, back off, and take the Duel on your own half instead.",
+      uk: "Кидай Duel лише коли 2+ союзники в межах одного регіону і вже рухаються до тебе; проти 2+ ворогів без своїх — притримай кнопку, відійди і забери дуель на своїй половині.",
+    },
+    sourceNote:
+      "Kit facts off the datafeed: Duel forces both heroes to attack each other and neither is protected from third parties; Moment of Courage is a chance-based counter-lifesteal passive; Press the Attack dispels and heals but shortens nothing — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-18): 47.6% vs 48.7% — flat (0.98); diagnostic only.",
+    verifiedBy: "datafeed",
+    dependsOn: [
+      { kind: "ability", id: 5598, field: "desc" },
+      { kind: "ability", id: 5597, field: "desc" },
+      { kind: "ability", id: 5596, field: "desc" },
+    ],
+    status: "draft",
+  },
 ];
 
 /**
@@ -403,6 +569,13 @@ export const EPISODE_GLOSSARY: readonly GlossaryEntry[] = [
     definition: {
       en: "A trade: giving up something of yours (health, a life, an ability) to take something of equal or greater value from the enemy.",
       uk: "Віддати щось своє (здоровʼя, життя, здібність), щоб забрати у ворога рівне або більше.",
+    },
+  },
+  {
+    term: "канал",
+    definition: {
+      en: "A channel: an ability that keeps paying only while its caster stands still doing nothing else — any hard disable on the caster ends it early.",
+      uk: "Здібність, що діє лише поки той, хто кастує, стоїть на місці й не робить нічого іншого — будь-який жорсткий контроль на ньому обриває її достроково.",
     },
   },
   {
