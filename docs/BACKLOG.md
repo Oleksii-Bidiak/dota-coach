@@ -37,9 +37,9 @@ worse than none.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
 | 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                                   | **ALL FIVE ROWS SHIPPED + the KB content wave REVIEWED 2026-08-16** (9 shipped, Undying killed; mechanism covered 51.9% → 56.7%, 3.3 pp to the 60% gate) — NEXT: the queue needs its successor session | —                             |
 | 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                                      | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                           | —                             |
-| 3   | **Founder quiz queue — 6 blocks** (0067…0072; 0064–0066 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
+| 3   | **Founder quiz queue — 5 blocks** (0068…0072; 0064–0067 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
 | 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                              | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
-| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                           | founder resourcing decision (its quiz Q1), then an acquisition wave                                                                                                                                    | decision + purchase           |
+| 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                           | Q1 walked 2026-08-16: he answered with the death-cost idea, NOT the purchase — the resourcing decision stays open, needs a direct ask                                                                  | decision + purchase           |
 | 6   | **Room v0** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                                   | **SPEC-0073 written and APPROVED 2026-08-16 at the sitting** — next: the implementation wave                                                                                                           | —                             |
 | 7   | **Timing-heroes matchup-card batch** (ordered 2026-08-13)                                                                                                                                                                       | ONE batch-2 verdict left (Sniper — the Assassinate-LoS lobby run; 3 of 4 landed 2026-08-03)                                                                                                            | founder's lobby run           |
 | 8   | **UI/UX track — PARALLEL with features (founder direction 2026-08-16: «зараз там дуже багато косяків»)** — light-theme manual walk; the reconstruction map awaits its canvas polish pass; the defect list needs HIS enumeration | walk the screens in light + name the defects (sitting)                                                                                                                                                 | founder's eye                 |
@@ -142,6 +142,20 @@ work this section still owns.
       defect is OURS, not Valve's**, and it would be a hero-death stream that
       silently loses pre-horn deaths (SPEC-0041), which matters far beyond this
       spec. 0 vendor calls; the replay is on disk.
+- [ ] **Death-cost / «недозароблене» — spec candidate (founder idea, SPEC-0067
+      walkthrough Q1, 2026-08-16).** His words: the direct loss «вже самою грою
+      рахується»; what the product should estimate is what the player
+      UNDER-EARNS — gold AND XP — «поки сидить в таверні і поки добирається до
+      джерела золота і досвіду». Shape: banked `m_iGoldLostToDeath` (посадка
+      99.2%, no formula knowledge needed) + dead-time + return-travel, priced
+      against the player's OWN earning rate in the same match — a category-1
+      comparison (patch-resilient by construction), so it needs NO second rank
+      band and does not wait on head row 5. Data path today: heroDeaths
+      timestamps + positions for the walk back; exact dead-time wants
+      `lifeState`, which the parser DECODES but does not BANK (AUDIT §2) — this
+      is the first named consumer for banking it; the XP half rides the tier-2
+      per-minute series. Becomes work only through its own spec with the house
+      protocol (bar + kill rule + control pre-registered).
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
@@ -379,19 +393,26 @@ surprise factor's two holes at once (a 97.8% ceiling — the SPEC-0066 death
 shape — and an unmeasured wire semantic) and asks which one blocks a
 «спіймали з туману» rule.
 
-**QUEUED 2026-08-15 — SPEC-0067, one block, four questions (thinned 2026-08-15)**
-(`docs/QUIZZES.md`, newest on top). This is the first block of the queue where
-the source SURVIVED, so Q1 asks him to separate this failure from the three
-before it and, crucially, to say whether the fix is an idea or a purchase —
-because the answer is «a purchase» and that is a resourcing decision, not a
-technical one. Q2 is the «знайди діру», and it is aimed at my own PROOF: the
-swapped seating scores 9.4% rather than 0%, and I called the result a proof
-anyway — he should push on why 9.4% is not zero. Q4 is the one that most needs
-his judgement: the ±5 s window he personally fixed on 2026-08-13 turned out to
-change nothing (±1 s scores the same), so the question is whether
-pre-registration earned its keep when the pre-registered number was irrelevant.
-A wrong answer here would predict the next spec quietly picking its thresholds
-after the run.
+**CLEARED 2026-08-16 — SPEC-0067 walked** (the block where the source
+SURVIVED). Q1, his answer, reframed the question: the direct loss «вже самою
+грою рахується», and what the product should estimate is the PROJECTED
+under-earning — gold AND XP — while dead and walking back; the purchase
+decision (second rank band) was NOT taken and stays open (head row 5). The
+idea is banked below as the **death-cost candidate** — a category-1
+comparison (vs the player's own rate) that needs no second bracket. Q2
+«не знаю» → пояснено (a swap control is not supposed to score zero: 9.4% is
+the coincidence floor from teamfight-simultaneous deaths, and the
+99.2%-vs-9.4% gap IS the proof — a 0% swap would be the suspicious result).
+Q4, his judgement recorded honestly: he now calls the pre-fixed ±5 с not
+useful — «важливий контекст», windows may need widening per context — with
+the counter-explanation beside it (the window turned out insensitive, which
+is exactly when pre-registration is invisible; per-context widening is legal
+only when declared BEFORE the result asks for it; the standing rule is
+untouched). Q5 «не знаю» → пояснено (the denominator stays whole — trimming
+after seeing the failures is the selected-set trap; the pre-horn question
+already owns its BACKLOG row above, with a <57-day deadline). His off-topic
+addendum recorded: the future synergy scope must include TALENTS and INNATE
+abilities → SPEC-0074 Non-goals amended. Answers in `docs/QUIZZES.md`.
 
 **CLEARED 2026-08-16 — SPEC-0066 walked.** Q1 «не знаю» → пояснено (a
 condition true of everyone always separates nothing — the high-fire-rate

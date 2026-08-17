@@ -173,6 +173,9 @@ the criteria list. The lab's own trustworthiness is guarded by the self-test
 
 - The synergy feature (items/heroes/mechanics) — its own spec, composing
   datafeed flags + modifiers-stream telemetry + ledger-verified claims.
+  Founder addendum (2026-08-16, at the SPEC-0067 walkthrough): the scope must
+  also cover **talents and innate abilities** — «станом на сьогодні існують ще
+  таланти і вроджені здібності, вони теж впливають на гру».
 - The public/marketing form of the custom game («test what you think you
   know») — intent recorded in ADR-0021; shape is a founder decision later.
 - The parser orders stream — candidate, needs its own measured probe.
