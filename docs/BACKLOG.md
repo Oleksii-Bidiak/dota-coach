@@ -37,7 +37,7 @@ worse than none.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
 | 1   | **Episode queue (ADR-0020)** — SPEC-0068 death episodes → SPEC-0069 knowledge base → composition v2 → progress surface v2 → 2D reconstruction                                                                                   | **ALL FIVE ROWS SHIPPED + the KB content wave REVIEWED 2026-08-16** (9 shipped, Undying killed; mechanism covered 51.9% → 56.7%, 3.3 pp to the 60% gate) — NEXT: the queue needs its successor session | —                             |
 | 2   | **Weekly ops** — `playback:capture` + `replay:acquire` ×2 (calendar duty, RUNBOOK §1a/§1c)                                                                                                                                      | next run due ≤2026-08-22 (ran 2026-08-15: 1 ingest, 3 playback, 4/4 replays)                                                                                                                           | —                             |
-| 3   | **Founder quiz queue — 4 blocks** (0069…0072; 0064–0068 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
+| 3   | **Founder quiz queue — 3 blocks** (0070…0072; 0064–0069 + design wave cleared 2026-08-16; canonical counts in `docs/QUIZZES.md`)                                                                                                | the walkthrough is RUNNING (sitting 2026-08-16) — continue oldest-first                                                                                                                                | founder's time                |
 | 4   | **Deadline probes on the on-disk `.dem`** — `damageCategory` 382; Spectre −119; gold-lost pre-horn                                                                                                                              | `pnpm probe:damage-enum` §1 / `--dump-combatlog` 8916184747                                                                                                                                            | dies with the replays (<57 d) |
 | 5   | **SPEC-0067 §C unblock** — a second rank band on disk                                                                                                                                                                           | Q1 walked 2026-08-16: he answered with the death-cost idea, NOT the purchase — the resourcing decision stays open, needs a direct ask                                                                  | decision + purchase           |
 | 6   | **Room v0** (gates the friends-checkpoint → Phase C clause 3)                                                                                                                                                                   | **SPEC-0073 written and APPROVED 2026-08-16 at the sitting** — next: the implementation wave                                                                                                           | —                             |
@@ -158,6 +158,20 @@ work this section still owns.
       is the first named consumer for banking it; the XP half rides the tier-2
       per-minute series. Becomes work only through its own spec with the house
       protocol (bar + kill rule + control pre-registered).
+- [ ] **Do the four refused replay clusters refuse the FILE or the REQUESTER?
+      (founder hypothesis, SPEC-0069 walkthrough sitting, 2026-08-16.)** His
+      words: «це ж треба буде дослідити. можливо треба акаунт саме в іншому
+      регіоні». The measured verdict (2026-08-12, `pnpm replay:reach`) says
+      reach is binary by CLUSTER — 413/414/415/417 refused 190/190 — but every
+      request so far left from ONE vantage point, so «absent from storage» and
+      «refused to this origin» are indistinguishable in our data. Cheapest
+      test: one match from a refused cluster still inside the replay window,
+      fetch its replay URL through a different-region egress (VPN or a
+      friend's machine). A success flips ~13–17% of matches from «unreachable
+      forever» to «reachable with a second vantage» — which would also serve
+      his single-source-of-truth direction (SPEC-0068 Q3). The
+      different-region ACCOUNT idea only matters if the fetch path proves
+      account-bound, which this probe would show first.
 - [ ] **The Spectre −119 residual — Jakiro's HALF IS CLOSED (2026-08-11).**
       Measured by `pnpm probe:ownership-join`, 0 vendor calls: on match
       8916184791 the replay's `m_flHeroDamage` says Jakiro 9,950 while
@@ -374,15 +388,19 @@ one decision taken FOR him this wave — the eval `minStrengths` 1 → 0 gate
 change — framed as «ослаблення чи ремонт», because that class of edit is
 exactly what his eye exists for.
 
-**QUEUED 2026-08-15 — SPEC-0069, one block, two questions (thinned 2026-08-15)**
-(`docs/QUIZZES.md`, newest on top). The founder took every decision of this
-spec LIVE (the hybrid basis, the kill, the ship review), so the block tests
-the traps under them, not the calls: why chain-control deaths GROW with
-bracket, and a find-the-hole in the probe's own evaluability correction
-(the etalon question was thinned as an exam type — the fact lives in the
-spec and DATA-VERDICTS). **The v1 batch
-wording review is ALREADY DONE in-chat («затверджую всі три») — recorded
-here so the walkthrough does not re-open it.**
+**CLEARED 2026-08-16 — SPEC-0069 walked.** Q1, his answer, held both halves
+at once: «там грають набагато сильніші гравці» IS the measured verdict
+(death shape measures the killer's coordination — why rule texts carry no
+bracket claims), AND the mistake, when there is one, lives UPSTREAM of the
+death (farm zone, minimap, vision, the save item not yet farmed) — which is
+what the episode FACTORS probe, not the death form; his «помер = недограв,
+треба виймати урок» is the product thesis in his words. Q3 «не знаю» →
+пояснено (residual selection is real — computability correlates with DATE
+via the forward-only streams; the same-coverage-structure mitigation is
+symmetric but cannot separate a meta shift from a behaviour shift; the flag
+is a rule share that jumps between coverage strata). Side product of the
+sitting: his refused-clusters hypothesis is banked above as a probe row.
+Answers in `docs/QUIZZES.md`.
 
 **CLEARED 2026-08-16 — SPEC-0068 walked.** Q1: he FOUND the hole and its fix
 in one line — the rate must be computed «в момент перед смертю», not as the
