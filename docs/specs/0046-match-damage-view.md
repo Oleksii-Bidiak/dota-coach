@@ -34,7 +34,11 @@ What it is for, exactly:
 
 - **In scope:** a pure summariser in `packages/core`, one API service with a
   session-scoped route, a report-page section, and an operator script that
-  prints the summary for any banked match.
+  prints the summary for any banked match. _[Superseded in part by SPEC-0073
+  (2026-08-18): a match ROOM serves this same view to token-bearing guests
+  with no session — `GET /api/rooms/:token/damage`. The player route keeps
+  its session scope; the supersession is the second door, not a loosening of
+  the first.]_
 - **Out of scope:**
   - **Any coaching insight or lesson.** This is `kind: "observation"` material
     at best, and it does not even enter the report's insight list — it is a
@@ -158,6 +162,12 @@ nobody can look at.
 `GET /api/players/:steamAccountId/matches/:matchId/damage`, session-scoped with
 `assertOwnAccount`, 0 vendor calls, answering `{ coverage }` rather than an
 error when the stream is absent — the `freezeFrames.ts` shape exactly.
+
+_[SPEC-0073 (2026-08-18) adds a second, token-scoped door to the SAME
+service: `GET /api/rooms/:token/damage`, no session, for room guests. The
+response shape and the 0-vendor-calls contract are identical; what the room
+token proves is «someone this match's player invited», which is the scope the
+founder's fair-play test asks for.]_
 
 ## Acceptance criteria (testable)
 

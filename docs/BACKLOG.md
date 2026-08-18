@@ -2733,7 +2733,9 @@ is in the repo and one `grep` away.
       a session-scoped route with 0 vendor calls, a report-page section, and
       `pnpm damage:summary -- --match <id>` — which exists because the stream is
       forward-only, so the only matches carrying it are public-cohort games the
-      founder is not in, and the route is session-scoped by design.
+      founder is not in, and the route is session-scoped by design. _[The
+      session scope gained a recorded second door 2026-08-18: SPEC-0073 rooms
+      serve the same view to token guests.]_
       **It corrected step 1's own probe report before it rendered anything.**
       Comparing per HERO rather than per team: with illusion targets and
       SELF-damage excluded, our number equals Valve's `m_flHeroDamage` EXACTLY

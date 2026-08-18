@@ -20,7 +20,8 @@ const paramsSchema = z.object({
  * The account in the path is checked but is NOT a filter on the response: the
  * view is all ten players, which is what the Dota client shows anybody who
  * loads the replay of a finished match. It gates WHO may ask, not WHAT is
- * returned.
+ * returned. Since SPEC-0073 the same service has a second, token-scoped door
+ * for room guests (`routes/rooms.ts`) — a recorded supersession, not drift.
  */
 export function registerDamageRoutes(
   app: FastifyInstance,

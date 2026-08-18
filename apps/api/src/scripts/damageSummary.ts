@@ -19,9 +19,10 @@ import { loadEnv, loadEnvFiles } from "../env";
  *
  * **Why this exists rather than only the route.** The stream is forward-only,
  * so the matches that carry it today are public-cohort games the operator is
- * not in — and the player route is session-scoped by design. Without this
- * command SPEC-0046 would ship a screen with no way to look at it until the
- * weekly run banks a game the operator actually played.
+ * not in — and the player route is session-scoped by design (a room token is
+ * the second door since SPEC-0073, but a room needs a creator who played the
+ * match). Without this command SPEC-0046 would ship a screen with no way to
+ * look at it until the weekly run banks a game the operator actually played.
  *
  * It prints the same `summariseMatchDamage` output the route serves, so a
  * disagreement between them is a bug in one of two callers rather than two

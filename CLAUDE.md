@@ -141,11 +141,12 @@ pnpm replay:reach [-- --cohort <prefix>] [--since-days N]
                           # kinds, so "skip region 2" is the wrong rule
 pnpm damage:summary -- --match <matchId>
                           # the banked damage stream of one match, per player
-                          # (SPEC-0046) — 0 vendor calls. The only way to LOOK
-                          # at the damage view today: the stream is forward-only,
-                          # so the matches carrying it are public-cohort games
-                          # the operator is not in, and the route is
-                          # session-scoped by design
+                          # (SPEC-0046) — 0 vendor calls. The stream is
+                          # forward-only, so the matches carrying it are
+                          # public-cohort games the operator is not in; the
+                          # player route is session-scoped, and since
+                          # SPEC-0073 a match ROOM serves the same view to
+                          # token guests
 pnpm probe:episodes -- --match <id> | --coverage [--write]
                           # death-episode facts (SPEC-0068, ADR-0020): one
                           # match factor-by-factor, or per-factor coverage over

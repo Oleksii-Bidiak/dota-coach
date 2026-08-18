@@ -34,6 +34,7 @@ import {
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { ACTIVATABLE_ITEMS } from "../corpus/activatableItems";
 import { episodesForMatch, playerEpisodes } from "../corpus/episodeFacts";
+import type { StoredReportPayload } from "../reports/reportStore";
 import type { ReportDeps } from "./deps";
 import { trackLatestFocus } from "./progressService";
 
@@ -151,11 +152,10 @@ export async function generateReport(
       // wrong-language edge is gone for new reports, 0 LLM calls. Legacy
       // rendered rows are served exactly as they were shown (regenerate
       // remains their path to the other language).
-      const report = isStructuredReport(stored.report)
-        ? outwardShape(
-            renderStructuredReport(stored.report, options.locale ?? "en"),
-          )
-        : stored.report;
+      const report = renderStoredReportOutward(
+        stored.report,
+        options.locale ?? "en",
+      );
       return {
         report,
         stored: true,
@@ -235,6 +235,21 @@ function outwardShape(report: Report): Report {
   const { measuredFacts, ...rest } = stripRenderRefs(report);
   void measuredFacts;
   return rest;
+}
+
+/**
+ * A stored row rendered for the wire — the report path's stored branch and
+ * the room's attached-report door (SPEC-0073) share this one implementation,
+ * so a room tab can never disagree with what POST /api/reports would serve.
+ * 0 LLM and 0 vendor calls by construction: everything comes off the row.
+ */
+export function renderStoredReportOutward(
+  payload: StoredReportPayload,
+  locale: Locale,
+): Report {
+  return isStructuredReport(payload)
+    ? outwardShape(renderStructuredReport(payload, locale))
+    : payload;
 }
 
 /**

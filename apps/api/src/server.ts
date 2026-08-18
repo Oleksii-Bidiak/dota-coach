@@ -23,6 +23,7 @@ import { createPostgresEventStore } from "./events/postgresEventStore";
 import { createLocalLlmCoach } from "./llm/localLlm";
 import { createPostgresFocusStore } from "./focuses/postgresFocusStore";
 import { createPostgresReportStore } from "./reports/postgresReportStore";
+import { createPostgresRoomStore } from "./rooms/postgresRoomStore";
 
 type Db = ReturnType<typeof createDb>;
 
@@ -76,6 +77,7 @@ const app = buildApp({
   deps,
   sessions: db !== undefined ? createPostgresSessionStore(db) : undefined,
   reports: db !== undefined ? createPostgresReportStore(db) : undefined,
+  rooms: db !== undefined ? createPostgresRoomStore(db) : undefined,
   focuses: db !== undefined ? createPostgresFocusStore(db) : undefined,
   playback: db !== undefined ? createPostgresPlaybackStore(db) : undefined,
   // Read-only by type (SPEC-0039): the report path reads a banked parse and

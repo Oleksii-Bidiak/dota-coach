@@ -38,6 +38,8 @@ import {
   type EntitlementStore,
 } from "./entitlements/entitlementStore";
 import { registerDamageRoutes } from "./routes/damage";
+import { registerRoomRoutes } from "./routes/rooms";
+import { createMemoryRoomStore, type RoomStore } from "./rooms/roomStore";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
 import { registerFocusRoutes } from "./routes/focuses";
@@ -81,6 +83,8 @@ export interface BuildAppOptions {
   sessions?: SessionStore;
   /** Persisted reports (SPEC-0006). Omit for the in-memory store (dev/tests). */
   reports?: ReportStore;
+  /** Match rooms (SPEC-0073). Omit for the in-memory store (dev/tests). */
+  rooms?: RoomStore;
   /** Chosen focuses (SPEC-0017). Omit for the in-memory store (dev/tests). */
   focuses?: FocusStore;
   /**
@@ -221,6 +225,16 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     // `deps.replays` — the seam SPEC-0039 proved is the one that goes missing
     // on a live request while every unit test stays green.
     registerDamageRoutes(app, deps, requireSession);
+    // SPEC-0073. Reads `deps` for the same reason as damage: the guest doors
+    // serve the reconstruction and damage views off the SAME seams the match
+    // page uses, and 0 vendor calls on every path is asserted by test.
+    registerRoomRoutes(
+      app,
+      deps,
+      options.rooms ?? createMemoryRoomStore(),
+      requireSession,
+      events,
+    );
   } else {
     const notConfigured = envelope(
       "NOT_CONFIGURED",
@@ -241,6 +255,14 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     app.get(
       "/api/players/:steamAccountId/matches/:matchId/reconstruction",
       async (_request, reply) => reply.status(503).send(notConfigured),
+    );
+    // The two room entry doors (SPEC-0073): a guest link and a create click
+    // should say «not configured», not «no such room», on a vendorless boot.
+    app.post("/api/rooms", async (_request, reply) =>
+      reply.status(503).send(notConfigured),
+    );
+    app.get("/api/rooms/:token", async (_request, reply) =>
+      reply.status(503).send(notConfigured),
     );
   }
 

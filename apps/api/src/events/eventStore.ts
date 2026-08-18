@@ -17,7 +17,11 @@ export type AppEventType =
   // Superseded by `reconstruction_viewed` (SPEC-0072); the union keeps the
   // old name because the append-only events table still holds its rows.
   | "freeze_frames_viewed"
-  | "reconstruction_viewed";
+  | "reconstruction_viewed"
+  // SPEC-0073. Guest views are deliberately NOT events: a guest has no
+  // account and the table requires one — the funnel counts owners' acts.
+  | "room_created"
+  | "room_report_attached";
 
 export interface AppEvent {
   steamAccountId: number;
