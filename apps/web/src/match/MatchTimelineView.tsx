@@ -5,7 +5,13 @@ import {
   type CoachInsight,
   type ReportEpisode,
 } from "@dotacoach/core";
-import { Card, Chip, SectionHeading, type ChipTone } from "@dotacoach/ui";
+import {
+  Card,
+  ChronologyAxis,
+  SectionHeading,
+  type AxisMoment,
+  type ChipTone,
+} from "@dotacoach/ui";
 import { useState } from "react";
 
 import { ErrorNote, Loading } from "../components/Notices";
@@ -119,44 +125,30 @@ function Axis({
   const selected =
     moments.find((moment) => moment.key === selectedKey) ?? moments[0]!;
 
+  // The canonical axis (SPEC-0075): tone carries severity (clock ink, rail,
+  // marker), `major` is the headline level, and silences are DRAWN by the
+  // component — the founder's decision 4 superseded the one-sentence gap
+  // note this view used to print instead.
+  const axisMoments: AxisMoment[] = moments.map((moment) => ({
+    key: moment.key,
+    seconds: moment.seconds,
+    clock: formatMatchClock(moment.seconds),
+    tone: SEVERITY_TONES[moment.insight.severity],
+    level: moment.insight.severity === "major" ? "headline" : "supporting",
+    title: moment.insight.title,
+    detail: moment.insight.evidence,
+  }));
+
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-      <ul className="flex flex-1 list-none flex-col gap-px p-0">
-        {moments.map((moment) => {
-          const current = moment.key === selected.key;
-          return (
-            <li key={moment.key}>
-              <button
-                type="button"
-                aria-current={current ? "true" : undefined}
-                onClick={() => setSelectedKey(moment.key)}
-                className={`flex w-full items-baseline gap-3 border border-transparent p-2 text-left transition-colors hover:bg-raised ${
-                  current ? "border-hairline-hi bg-raised" : ""
-                }`}
-              >
-                <span className="w-14 flex-none font-mono text-copy-3xs tabular-nums text-dim">
-                  {formatMatchClock(moment.seconds)}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-copy-sm font-semibold text-hi">
-                    {moment.insight.title}
-                  </span>
-                  <span className="text-copy-2xs text-muted">
-                    {moment.insight.evidence}
-                  </span>
-                </span>
-                <Chip tone={SEVERITY_TONES[moment.insight.severity]}>
-                  {t.severityLabels[moment.insight.severity]}
-                </Chip>
-              </button>
-            </li>
-          );
-        })}
-        {/* A statement, not a computed gap: which stretches count as empty
-            would be a threshold nobody derived, and the axis already shows the
-            clock. What the reader needs to know is that the silence is real. */}
-        <li className="pt-2 text-copy-2xs text-dim">{t.timelineGapNote}</li>
-      </ul>
+      <div className="min-w-0 flex-1">
+        <ChronologyAxis
+          label={t.timelineAxisLabel}
+          moments={axisMoments}
+          selectedKey={selected.key}
+          onSelect={setSelectedKey}
+        />
+      </div>
       <MomentDetail
         moment={selected}
         // The episode is read ONLY for a finding that is itself about deaths.

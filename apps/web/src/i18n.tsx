@@ -46,7 +46,8 @@ export interface UiStrings {
   /** «Хронологія» — the same findings laid out in time, never new ones. */
   regionTimeline: string;
   timelineLead: string;
-  timelineGapNote: string;
+  /** The axis's accessible name (SPEC-0075) — gaps are DRAWN now, not narrated. */
+  timelineAxisLabel: string;
   timelineEmpty: string;
   momentDetailHeading: string;
   momentKiller: (hero: string) => string;
@@ -344,8 +345,7 @@ const en: UiStrings = {
   regionTimeline: "Timeline",
   timelineLead:
     "The same findings, laid out in time. Nothing new is said here — only when it was said.",
-  timelineGapNote:
-    "Empty stretches are information too: there, the product has nothing to say.",
+  timelineAxisLabel: "Match axis",
   timelineEmpty:
     "No finding in this report is tied to a moment, so there is no axis to build.",
   momentDetailHeading: "About this moment",
@@ -628,8 +628,7 @@ const uk: UiStrings = {
   regionTimeline: "Хронологія",
   timelineLead:
     "Ті самі інсайти, розкладені в часі. Нічого нового тут не сказано — лише коли саме це сталося.",
-  timelineGapNote:
-    "Порожні проміжки — теж інформація: там продукту нема чого сказати.",
+  timelineAxisLabel: "Вісь матчу",
   timelineEmpty:
     "Жоден висновок цього звіту не прив'язаний до часу, тож осі нема з чого зібрати.",
   momentDetailHeading: "Про цей момент",

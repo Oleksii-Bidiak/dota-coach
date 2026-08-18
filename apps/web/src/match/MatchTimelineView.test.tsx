@@ -77,7 +77,7 @@ describe("MatchTimelineView (SPEC-0061)", () => {
 
     // Three rows from two insights: an insight that names two seconds names two
     // moments. The clocks are the insight's own numbers, formatted.
-    const rows = within(axis).getAllByRole("button");
+    const rows = within(axis).getAllByRole("option");
     expect(rows).toHaveLength(3);
     expect(rows[0]).toHaveTextContent("5:24");
     expect(rows[1]).toHaveTextContent("7:07");
@@ -100,7 +100,7 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     // same defect class as inventing a number. (Addressed by position rather
     // than by name: a row's accessible name includes its evidence, and that
     // evidence names every second the insight refers to.)
-    await userEvent.click(within(axis).getAllByRole("button")[1]!);
+    await userEvent.click(within(axis).getAllByRole("option")[1]!);
     expect(screen.queryByText(/джерело шкоди/)).toBeNull();
     // Deliberately NOT asserting that "Disruptor" is absent from the DOM: the
     // insight's own evidence names both killers as a list, and that sentence is
@@ -143,7 +143,7 @@ describe("MatchTimelineView (SPEC-0061)", () => {
   it("shows a measurement's own numbers, and only those", async () => {
     renderTimeline();
     const axis = await screen.findByRole("region", { name: "Хронологія" });
-    await userEvent.click(within(axis).getAllByRole("button")[2]!);
+    await userEvent.click(within(axis).getAllByRole("option")[2]!);
 
     // The insight's own `metric` — the only comparison this payload carries for
     // this moment. Nothing else in the DOM reads exactly "23 cs".
@@ -180,7 +180,7 @@ describe("MatchTimelineView (SPEC-0061)", () => {
     });
     renderTimeline();
     const axis = await screen.findByRole("region", { name: "Хронологія" });
-    expect(within(axis).queryAllByRole("button")).toHaveLength(0);
+    expect(within(axis).queryAllByRole("option")).toHaveLength(0);
     expect(
       within(axis).getByText(/осі нема з чого зібрати/),
     ).toBeInTheDocument();

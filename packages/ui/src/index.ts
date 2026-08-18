@@ -53,6 +53,13 @@ export { Select, type SelectOption, type SelectProps } from "./Select";
 export { StatCell, type StatCellProps, type StatCellTone } from "./StatCell";
 export { Switch, type SwitchProps } from "./Switch";
 export { Tabs, type TabItem, type TabsProps } from "./Tabs";
+export {
+  ChronologyAxis,
+  type AxisLevel,
+  type AxisMoment,
+  type AxisSide,
+  type ChronologyAxisProps,
+} from "./ChronologyAxis";
 export { Tag, type TagProps } from "./Tag";
 export { Textarea, type TextareaProps, type TextareaTone } from "./Textarea";
 // `tones.ts` is deliberately NOT exported: a caller that can import the class

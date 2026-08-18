@@ -55,6 +55,9 @@ const IN_USE = [
   "AppShell",
   "Button",
   "Card",
+  // The chronology axis (SPEC-0075) — born used: the match «Хронологія» and
+  // the room chronology adopted it in its landing commit.
+  "ChronologyAxis",
   "Chip",
   "QuizQuestionCard",
   "ReconstructionMap",

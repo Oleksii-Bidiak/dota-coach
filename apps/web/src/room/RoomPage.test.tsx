@@ -122,6 +122,12 @@ describe("RoomPage — the guest view (SPEC-0073)", () => {
     });
     expect(within(chronology).getByText("Lich")).toBeInTheDocument();
     expect(within(chronology).getByText("від Juggernaut")).toBeInTheDocument();
+    // The canonical axis (SPEC-0075), static mode — a list, not a listbox.
+    expect(
+      within(chronology).getByRole("list", {
+        name: "Смерті героїв, усі десятеро",
+      }),
+    ).toBeInTheDocument();
     // The neutral net-worth summary, in the game's own side words.
     expect(
       within(team).getByText(/Фінальна перевага: Radiant \+3/),

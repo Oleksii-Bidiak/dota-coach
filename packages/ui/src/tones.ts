@@ -36,3 +36,19 @@ export const TONE_FILL: Record<Tone, string> = {
   attention: "bg-attention-fill",
   neutral: "bg-neutral-fill",
 };
+
+/** The tone's ink as a SURFACE — the chronology axis marker (SPEC-0075). */
+export const TONE_MARK_BG: Record<Tone, string> = {
+  positive: "bg-positive",
+  negative: "bg-negative",
+  attention: "bg-attention",
+  neutral: "bg-neutral",
+};
+
+/** The tone's line as a SURFACE — the axis rail segment (SPEC-0075). */
+export const TONE_LINE_BG: Record<Tone, string> = {
+  positive: "bg-positive-line",
+  negative: "bg-negative-line",
+  attention: "bg-attention-line",
+  neutral: "bg-neutral-line",
+};

@@ -5,7 +5,13 @@ import {
   type Locale,
   type RoomTeamLayer,
 } from "@dotacoach/core";
-import { Button, SectionHeading, Tabs } from "@dotacoach/ui";
+import {
+  Button,
+  ChronologyAxis,
+  SectionHeading,
+  Tabs,
+  type AxisMoment,
+} from "@dotacoach/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -67,7 +73,12 @@ function RoomContent({ token }: { token: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <TeamLayerSection layer={room.data.teamLayer} />
+      <TeamLayerSection
+        layer={room.data.teamLayer}
+        // The creator's hero anchors the mirrored geometry — attach order
+        // puts the creator first (SPEC-0073).
+        creatorHeroId={room.data.attached[0]?.heroId}
+      />
       <AttachedReports token={token} view={room.data} />
       <RoomDamage token={token} />
     </div>
@@ -79,11 +90,61 @@ function leadSide(lead: number): string {
   return lead >= 0 ? "Radiant" : "Dire";
 }
 
-function TeamLayerSection({ layer }: { layer?: RoomTeamLayer }) {
+/**
+ * The all-ten death chronology as canonical-axis moments (SPEC-0075).
+ * Static, team-mirrored around the creator's side; tone stays NEUTRAL on
+ * purpose — a per-death tone would be a pure function of team, which the
+ * design system forbids (colour means severity, never team). The tones
+ * arrive with fight verdicts (Phase 3), where they will mean something.
+ */
+function deathMoments(
+  layer: RoomTeamLayer,
+  oursIsRadiant: boolean | undefined,
+  killedBy: (killer: string) => string,
+): AxisMoment[] {
+  const sideOf = new Map(
+    layer.lineup.map((entry) => [entry.heroId, entry.isRadiant]),
+  );
+  return layer.deaths.map((death, index) => {
+    const victimRadiant = sideOf.get(death.victimHeroId);
+    const ours =
+      oursIsRadiant === undefined || victimRadiant === undefined
+        ? undefined
+        : victimRadiant === oursIsRadiant;
+    return {
+      key: `${death.timeSeconds}-${death.victimHeroId}-${index}`,
+      seconds: death.timeSeconds,
+      clock: formatMatchClock(death.timeSeconds),
+      tone: "neutral" as const,
+      level: "supporting" as const,
+      title: heroName(death.victimHeroId),
+      ...(death.killerHeroId === undefined
+        ? {}
+        : { detail: killedBy(heroName(death.killerHeroId)) }),
+      ...(ours === undefined
+        ? {}
+        : { side: ours ? ("ours" as const) : ("theirs" as const) }),
+      leading: <HeroPortrait heroId={death.victimHeroId} />,
+    };
+  });
+}
+
+function TeamLayerSection({
+  layer,
+  creatorHeroId,
+}: {
+  layer?: RoomTeamLayer;
+  creatorHeroId?: number;
+}) {
   const t = useUiStrings();
   // The cached match row is gone — the team layer is honestly absent, and the
   // attached reports below still stand on their own rows.
   if (layer === undefined) return null;
+
+  const oursIsRadiant =
+    creatorHeroId === undefined
+      ? undefined
+      : layer.lineup.find((entry) => entry.heroId === creatorHeroId)?.isRadiant;
 
   const swing =
     layer.radiantNetworthLeads === undefined
@@ -149,22 +210,13 @@ function TeamLayerSection({ layer }: { layer?: RoomTeamLayer }) {
           </p>
         )}
         {layer.deaths.length > 0 && (
-          <ul className="mt-2 flex flex-col gap-1 text-sm text-body">
-            {layer.deaths.map((death, index) => (
-              <li key={`${death.timeSeconds}-${death.victimHeroId}-${index}`}>
-                <span className="font-mono text-hi">
-                  {formatMatchClock(death.timeSeconds)}
-                </span>{" "}
-                {heroName(death.victimHeroId)}
-                {death.killerHeroId !== undefined && (
-                  <span className="text-muted">
-                    {" "}
-                    {t.roomKilledBy(heroName(death.killerHeroId))}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <div className="mt-2">
+            <ChronologyAxis
+              label={t.roomChronologyHeading}
+              mirrored={oursIsRadiant !== undefined}
+              moments={deathMoments(layer, oursIsRadiant, t.roomKilledBy)}
+            />
+          </div>
         )}
       </div>
     </section>
