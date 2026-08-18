@@ -276,6 +276,34 @@ describe("the surface navigation (SPEC-0060)", () => {
     expect(api.fetchRecentMatches).not.toHaveBeenCalled();
   });
 
+  it("the progress surface leads with the focus hero when a goal is chosen (SPEC-0075)", async () => {
+    signedIn();
+    window.location.hash = "#/progress";
+    vi.mocked(api.fetchFocusCatalog).mockResolvedValue({
+      steamAccountId: 1088267496,
+      role: "pos1",
+      historyGames: 20,
+      active: [
+        {
+          text: "Щонайбільше 6 смертей за гру",
+          metricId: "deaths",
+          comparator: "<=" as const,
+          target: 6,
+          chosenAt: "2026-08-18T00:00:00Z",
+          basis: { games: 15, achievedShare: 0.6 },
+        },
+      ],
+      groups: [],
+    });
+    renderWithProviders(<App />);
+
+    const hero = await screen.findByRole("region", { name: "Активний фокус" });
+    expect(
+      within(hero).getByText("Щонайбільше 6 смертей за гру"),
+    ).toBeInTheDocument();
+    expect(within(hero).getByText("deaths · <= 6")).toBeInTheDocument();
+  });
+
   it("shows the subscription surface without inventing a plan", async () => {
     window.location.hash = "#/subscription";
     renderWithProviders(<App />);

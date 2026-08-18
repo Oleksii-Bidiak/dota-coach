@@ -336,6 +336,14 @@ export interface UiStrings {
   matchesContextLine: (steamAccountId: number, count: number) => string;
   matchesSignedOutHeadline: string;
   matchesSignedOutNote: string;
+  /** «Прогрес і фокус» focus hero (SPEC-0075 Phase 1c). */
+  focusHeroKicker: string;
+  focusHeroLabel: string;
+  progressContextLine: (
+    metricId: string,
+    comparator: string,
+    target: number,
+  ) => string;
 }
 
 const en: UiStrings = {
@@ -627,6 +635,10 @@ const en: UiStrings = {
   matchesSignedOutHeadline: "First — sign in through Steam",
   matchesSignedOutNote:
     "This is the main state, not an error: matches belong to an account, and Steam is the only honest way to prove one.",
+  focusHeroKicker: "Focus",
+  focusHeroLabel: "Active focus",
+  progressContextLine: (metricId, comparator, target) =>
+    `FOCUS: ${metricId.toUpperCase()} ${comparator}${target}`,
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -919,6 +931,10 @@ const uk: UiStrings = {
   matchesSignedOutHeadline: "Спершу — вхід через Steam",
   matchesSignedOutNote:
     "Це головний стан, а не помилка: матчі належать акаунту, і Steam — єдиний чесний спосіб його підтвердити.",
+  focusHeroKicker: "Фокус",
+  focusHeroLabel: "Активний фокус",
+  progressContextLine: (metricId, comparator, target) =>
+    `ФОКУС: ${metricId.toUpperCase()} ${comparator}${target}`,
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };
