@@ -18,6 +18,8 @@ import {
   matches,
   playerMatchSummaries,
   reports,
+  roomReports,
+  rooms,
   sessions,
 } from "../db/schema";
 
@@ -48,6 +50,8 @@ export interface AccountExport {
   data: {
     history: unknown[];
     reports: unknown[];
+    rooms: unknown[];
+    roomReports: unknown[];
     focusSelections: unknown[];
     events: unknown[];
     matches: unknown[];
@@ -99,6 +103,8 @@ export const EXPORT_EXCLUDED = [
 export const EXPORT_INCLUDED = [
   "player_match_summaries",
   "reports",
+  "rooms",
+  "room_reports",
   "focus_selections",
   "events",
   "matches",
@@ -174,6 +180,21 @@ export async function exportAccount(
       .select()
       .from(reports)
       .where(eq(reports.steamAccountId, steamAccountId));
+    // Never the token: like a session token, a room link is a live credential
+    // granting guest access, not a record of the past (SPEC-0073).
+    const roomRows = await tx
+      .select({
+        id: rooms.id,
+        matchId: rooms.matchId,
+        createdAt: rooms.createdAt,
+        revokedAt: rooms.revokedAt,
+      })
+      .from(rooms)
+      .where(eq(rooms.steamAccountId, steamAccountId));
+    const roomReportRows = await tx
+      .select()
+      .from(roomReports)
+      .where(eq(roomReports.steamAccountId, steamAccountId));
     const focusRows = await tx
       .select()
       .from(focusSelections)
@@ -240,6 +261,16 @@ export async function exportAccount(
           note: "Coach reports generated about you. Derived data — provided for completeness (Art. 15), not because it is data you supplied.",
         },
         {
+          table: "rooms",
+          rows: roomRows.length,
+          note: "Match rooms you created, including revoked ones. The room token is NOT included — it is a live credential granting guest access, like a session token.",
+        },
+        {
+          table: "room_reports",
+          rows: roomReportRows.length,
+          note: "Rooms you attached your personal report to, and when. Only your own attachments — other players' are theirs.",
+        },
+        {
           table: "events",
           rows: eventRows.length,
           note: "Product events recorded for you, including the text of any feedback you sent.",
@@ -285,6 +316,8 @@ export async function exportAccount(
           ...row,
           report: renderExportedReport(row.report as StoredReportPayload),
         })),
+        rooms: roomRows,
+        roomReports: roomReportRows,
         focusSelections: focusRows,
         events: eventRows,
         matches: projected,

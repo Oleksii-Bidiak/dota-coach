@@ -1,4 +1,4 @@
-import { count, eq } from "drizzle-orm";
+import { count, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createDb } from "../db";
@@ -11,6 +11,8 @@ import {
   matches,
   playerMatchSummaries,
   reports,
+  roomReports,
+  rooms,
   sessions,
 } from "../db/schema";
 import { loadEnvFiles } from "../env";
@@ -80,9 +82,39 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
     await db
       .insert(sessions)
       .values({ token: `tok-${steamAccountId}`, steamAccountId });
+    // A room the account created, with their own report attached (SPEC-0073 —
+    // creating a room IS the creator's opt-in).
+    const roomRow = await db
+      .insert(rooms)
+      .values({
+        token: `room-tok-${steamAccountId}`,
+        matchId: MATCH_ID,
+        steamAccountId,
+      })
+      .returning({ id: rooms.id });
+    await db
+      .insert(roomReports)
+      .values({ roomId: roomRow[0]!.id, steamAccountId });
   }
 
   async function wipe(): Promise<void> {
+    const ids = [TARGET, NEIGHBOUR, PREFIXED];
+    // Attachments first (by account AND by room), then the rooms themselves.
+    await db
+      .delete(roomReports)
+      .where(inArray(roomReports.steamAccountId, ids));
+    await db
+      .delete(roomReports)
+      .where(
+        inArray(
+          roomReports.roomId,
+          db
+            .select({ id: rooms.id })
+            .from(rooms)
+            .where(inArray(rooms.steamAccountId, ids)),
+        ),
+      );
+    await db.delete(rooms).where(inArray(rooms.steamAccountId, ids));
     for (const id of [TARGET, NEIGHBOUR, PREFIXED]) {
       await db.delete(reports).where(eq(reports.steamAccountId, id));
       await db
@@ -121,12 +153,35 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
 
   it("erases every personal table and reports what it removed", async () => {
     await seed(TARGET);
+    // Both room directions (SPEC-0073): a neighbour's layer inside TARGET's
+    // room dies with the room, and TARGET's layer inside a neighbour's room is
+    // detached — while the neighbour's room itself survives.
+    const targetRoom = await db
+      .select({ id: rooms.id })
+      .from(rooms)
+      .where(eq(rooms.steamAccountId, TARGET));
+    await db
+      .insert(roomReports)
+      .values({ roomId: targetRoom[0]!.id, steamAccountId: NEIGHBOUR });
+    const neighbourRoom = await db
+      .insert(rooms)
+      .values({
+        token: `room-tok-${NEIGHBOUR}-solo`,
+        matchId: MATCH_ID,
+        steamAccountId: NEIGHBOUR,
+      })
+      .returning({ id: rooms.id });
+    await db
+      .insert(roomReports)
+      .values({ roomId: neighbourRoom[0]!.id, steamAccountId: TARGET });
 
     const report = await deleteAccount(db, TARGET, { dryRun: false });
 
     expect(report.dryRun).toBe(false);
     expect(report.deleted).toEqual({
       reports: 1,
+      roomReports: 3,
+      rooms: 1,
       focusSelections: 1,
       playerMatchSummaries: 1,
       events: 1,
@@ -141,6 +196,17 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
       .from(reports)
       .where(eq(reports.steamAccountId, TARGET));
     expect(left[0]?.value).toBe(0);
+    // The neighbour's room outlives TARGET's erasure; only TARGET's layer left it.
+    const neighbourRooms = await db
+      .select({ value: count() })
+      .from(rooms)
+      .where(eq(rooms.steamAccountId, NEIGHBOUR));
+    expect(neighbourRooms[0]?.value).toBe(1);
+    const neighbourAttachments = await db
+      .select({ value: count() })
+      .from(roomReports)
+      .where(eq(roomReports.roomId, neighbourRoom[0]!.id));
+    expect(neighbourAttachments[0]?.value).toBe(0);
   });
 
   it("leaves the shared match cache alone", async () => {
@@ -161,6 +227,8 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
     const neighbour = await deleteAccount(db, NEIGHBOUR, { dryRun: true });
     expect(neighbour.deleted).toEqual({
       reports: 1,
+      roomReports: 1,
+      rooms: 1,
       focusSelections: 1,
       playerMatchSummaries: 1,
       events: 1,
@@ -207,6 +275,8 @@ describe.skipIf(databaseUrl === undefined)("deleteAccount", () => {
     const report = await deleteAccount(db, TARGET, { dryRun: false });
     expect(report.deleted).toEqual({
       reports: 0,
+      roomReports: 0,
+      rooms: 0,
       focusSelections: 0,
       playerMatchSummaries: 0,
       events: 0,

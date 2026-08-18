@@ -1,4 +1,4 @@
-import { count, eq } from "drizzle-orm";
+import { count, eq, inArray, or } from "drizzle-orm";
 
 import { accountCohort } from "../corpus/ingest";
 import type { createDb } from "../db";
@@ -11,6 +11,8 @@ import {
   ingestRuns,
   playerMatchSummaries,
   reports,
+  roomReports,
+  rooms,
   sessions,
 } from "../db/schema";
 
@@ -28,6 +30,8 @@ import {
 /** Row counts per table, always including zeros — a zero is a fact, a missing key is a bug. */
 export interface DeletionCounts {
   reports: number;
+  roomReports: number;
+  rooms: number;
   focusSelections: number;
   playerMatchSummaries: number;
   events: number;
@@ -57,6 +61,12 @@ export interface DeletionReport {
  */
 export const DELETED_TABLES = [
   "reports",
+  // Attachments first, then the rooms they point at (SPEC-0073). Erasure
+  // covers BOTH directions: rows this account attached to anyone's room, and
+  // every attachment inside rooms this account created — a deleted creator's
+  // room dies whole, it does not linger holding other people's layers.
+  "room_reports",
+  "rooms",
   // Goals the player set for themselves (SPEC-0017) — as personal as a report.
   "focus_selections",
   "player_match_summaries",
@@ -131,6 +141,24 @@ export async function deleteAccount(
       .select({ value: count() })
       .from(reports)
       .where(eq(reports.steamAccountId, steamAccountId));
+    // Both directions (SPEC-0073): the account's own attachments anywhere,
+    // plus every attachment inside rooms the account created.
+    const ownRoomIds = tx
+      .select({ id: rooms.id })
+      .from(rooms)
+      .where(eq(rooms.steamAccountId, steamAccountId));
+    const roomReportsWhere = or(
+      eq(roomReports.steamAccountId, steamAccountId),
+      inArray(roomReports.roomId, ownRoomIds),
+    );
+    const roomReportRows = await tx
+      .select({ value: count() })
+      .from(roomReports)
+      .where(roomReportsWhere);
+    const roomRows = await tx
+      .select({ value: count() })
+      .from(rooms)
+      .where(eq(rooms.steamAccountId, steamAccountId));
     const focusRows = await tx
       .select({ value: count() })
       .from(focusSelections)
@@ -168,6 +196,9 @@ export async function deleteAccount(
       await tx
         .delete(reports)
         .where(eq(reports.steamAccountId, steamAccountId));
+      // room_reports before rooms: the attachment filter reads the rooms rows.
+      await tx.delete(roomReports).where(roomReportsWhere);
+      await tx.delete(rooms).where(eq(rooms.steamAccountId, steamAccountId));
       await tx
         .delete(focusSelections)
         .where(eq(focusSelections.steamAccountId, steamAccountId));
@@ -193,6 +224,8 @@ export async function deleteAccount(
 
     return {
       reports: reportRows[0]?.value ?? 0,
+      roomReports: roomReportRows[0]?.value ?? 0,
+      rooms: roomRows[0]?.value ?? 0,
       focusSelections: focusRows[0]?.value ?? 0,
       playerMatchSummaries: summaryRows[0]?.value ?? 0,
       events: eventRows[0]?.value ?? 0,

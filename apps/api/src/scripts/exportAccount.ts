@@ -59,6 +59,8 @@ try {
   });
   write("history.json", document.data.history);
   write("reports.json", document.data.reports);
+  write("rooms.json", document.data.rooms);
+  write("room-reports.json", document.data.roomReports);
   write("events.json", document.data.events);
   write("matches.json", document.data.matches);
   write("corpus-labels.json", document.data.corpusLabels);
@@ -84,7 +86,7 @@ try {
       "",
       "## Чого тут немає",
       "",
-      "- Токенів сесій — це діючі ключі доступу, а не запис про минуле.",
+      "- Токенів сесій і токенів-посилань кімнат — це діючі ключі доступу, а не запис про минуле.",
       "- Даних інших гравців із ваших матчів, окрім героя і сторони: вони не",
       "  просили передавати їх вам.",
       "- Брекетних середніх і лічильників запитів до вендорів — вони не про вас.",

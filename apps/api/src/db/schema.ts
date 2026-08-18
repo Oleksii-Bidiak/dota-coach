@@ -523,3 +523,60 @@ export const focusSelections = pgTable(
     ),
   ],
 );
+
+/**
+ * Match rooms (SPEC-0073). One room per (creator, match); guests enter by the
+ * unguessable token with no session, strictly read-only. Revoke is a stamp,
+ * not a delete — the token 404s from that moment but the row records that the
+ * room existed (GDPR erasure hard-deletes it).
+ *
+ * The drizzle property is `steamAccountId` (SQL column `creator_account`) on
+ * purpose: the GDPR pin tests key on the property name, so this spelling puts
+ * the table under the "must be in DELETED_TABLES" pin automatically.
+ */
+export const rooms = pgTable(
+  "rooms",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** 256-bit base64url, same mint as session tokens. Never logged. */
+    token: text("token").notNull().unique(),
+    matchId: bigint("match_id", { mode: "number" }).notNull(),
+    /** The creator's steam32. */
+    steamAccountId: bigint("creator_account", { mode: "number" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** Null while live. Set on revoke; a revoked room never comes back. */
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    // Idempotency per (account, match) among LIVE rooms: repeating POST
+    // /api/rooms returns the same token; a revoked room does not block a new
+    // one. Same partial-unique pattern as ingest_runs_single_active_idx.
+    uniqueIndex("rooms_live_creator_match_idx")
+      .on(table.steamAccountId, table.matchId)
+      .where(sql`${table.revokedAt} IS NULL`),
+  ],
+);
+
+/**
+ * Personal reports attached to a room (SPEC-0073, the T2 opt-in). A row exists
+ * only by its owner's act — creating a room attaches the creator's report,
+ * joining teammates attach their own. Detach deletes the row; layers are
+ * views, not copies (the report row itself lives in `reports`).
+ *
+ * Property `steamAccountId` (SQL column `account`) for the same GDPR-pin
+ * reason as `rooms`.
+ */
+export const roomReports = pgTable(
+  "room_reports",
+  {
+    roomId: uuid("room_id").notNull(),
+    /** The attached report's owner — only ever written from their session. */
+    steamAccountId: bigint("account", { mode: "number" }).notNull(),
+    attachedAt: timestamp("attached_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.roomId, table.steamAccountId] })],
+);
