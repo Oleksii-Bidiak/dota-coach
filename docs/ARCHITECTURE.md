@@ -93,9 +93,22 @@ Player → web (React) → apps/api → packages/dota-client → STRATZ / OpenDo
                           ├─ reports (Postgres, SPEC-0006 + SPEC-0031): served reports =
                           │    user data, append-only — structured (v2) rows re-render in
                           │    the REQUESTED locale at serve; legacy rows replay verbatim
+                          ├─ rooms + room_reports (Postgres, SPEC-0073): one match room per
+                          │    (creator, match); attachments = the T2 opt-in, only ever by
+                          │    the report's own owner
                           └─ packages/core: phase split, benchmark, build CoachInsight[]
 web ← Report (JSON) ← apps/api
 ```
+
+**Access comes in three classes since SPEC-0073 (ADR-0022):** a bearer
+session asserting a steam32 (every personal data route), the operator's
+server-held secret (`/api/admin/*`, ADR-0009), and — new — possession of an
+unguessable 256-bit **room token**: read-only, post-match-only guest access
+to one match's room (team layer, opted-in reports with their
+reconstructions, the damage view — SPEC-0046's recorded supersession).
+A room token is a live credential like a session token: never logged, never
+exported, revocable, and the privacy boundary it draws rests entirely on
+its secrecy.
 
 The `reports` table is the only store that holds **generated** output rather
 than cached vendor payloads. Since SPEC-0031 (ADR-0011, option A) a row stores

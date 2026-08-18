@@ -72,7 +72,10 @@ your Steam32 ID and it will be done by hand.
 
 Your reports (together with your "version of the game", if you wrote one),
 match history, chosen goals, events, feedback, corpus labels and sessions —
-all of it, in one transaction. There is no partial deletion.
+all of it, in one transaction. There is no partial deletion. Match rooms
+(SPEC-0073) too, in both directions: rooms you created disappear whole with
+every attachment inside them, and your own attachments disappear from other
+people's rooms — their rooms and their reports stay theirs.
 
 ### What stays, and why
 
@@ -104,11 +107,13 @@ directory of files plus a README explaining each one.
 
 The export includes your history, your reports — rendered as you saw them,
 your "version of the game" included — your chosen goals (retired ones too),
-events and feedback, and the
+events and feedback, the match rooms you created (revoked ones included) and
+your report attachments to rooms, and the
 matches you played — with **your** player record in full and, for the other
 nine players in each game, only which hero they played and which side they
 were on. Their statistics and their Steam IDs are not yours to receive.
-Session tokens are never exported: a token is a live key, not a record.
+Session tokens and room link tokens are never exported: a token is a live
+key, not a record.
 
 ## How long we keep it
 

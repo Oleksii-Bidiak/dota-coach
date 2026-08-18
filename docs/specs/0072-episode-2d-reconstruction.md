@@ -40,7 +40,12 @@ with the trajectory that explains it.
 
 - **In:** the reconstruction view type + builder in core (window, per-hero
   tracks, marks); one session-scoped GET endpoint serving every episode's
-  reconstruction for a match; the web component (SVG map, scrubber,
+  reconstruction for a match _[superseded in part by SPEC-0073 (2026-08-18),
+  the same way SPEC-0046's damage route was: a match ROOM serves the SAME
+  per-owner reconstruction to token-bearing guests with no session, but only
+  for a player whose report is ATTACHED — the opt-in covers the report and
+  its episodes as one act. The player route keeps its session scope]_; the
+  web component (SVG map, scrubber,
   play/pause, clickable marks) inside the SPEC-0070 episode cards; the
   shared position helpers move to `analysis/positions.ts`; full removal of
   the freeze-frames layer (core builder, api route+service, web section,
