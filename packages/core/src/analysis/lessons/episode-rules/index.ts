@@ -357,7 +357,9 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
   // The Undying deep-alone re-author the 2026-08-16 kill left open is CLOSED
   // the same way (narrowed shape read 1.32x opposite — worse than the wide
   // 1.14x that died); the rule below carries the shape that survived instead.
-  // ALL DRAFT: inert until his wording review.
+  // Reviewed and APPROVED whole at the founder sitting 2026-08-18: all six
+  // shipped, both self-declines stood, the WD flag resolved by the Ogre
+  // precedent (narrow trigger deciding).
   // -------------------------------------------------------------------------
   {
     id: "episode:undying:tombstone-needs-a-fight",
@@ -380,7 +382,8 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       { kind: "ability", id: 5443, field: "desc" },
       { kind: "ability", id: 5444, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-18",
   },
   {
     id: "episode:drow-ranger:range-is-the-hero",
@@ -403,7 +406,8 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       { kind: "ability", id: 5632, field: "desc" },
       { kind: "ability", id: 343, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-18",
   },
   {
     id: "episode:razor:link-drags-both-ways",
@@ -426,7 +430,8 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       { kind: "ability", id: 5085, field: "desc" },
       { kind: "ability", id: 5082, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-18",
   },
   {
     id: "episode:shadow-shaman:both-hands-busy",
@@ -449,7 +454,8 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       { kind: "ability", id: 5079, field: "desc" },
       { kind: "ability", id: 5081, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-18",
   },
   {
     id: "episode:witch-doctor:ward-channel-paints-a-target",
@@ -465,14 +471,15 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       uk: "Починай канал Death Ward лише після того, як ворожі стрибки і стани витрачені — рахуй: 2+ їхні ключові кнопки вже мають бути в бою; Paralyzing Cask кидай першим, щоб купити каналу час.",
     },
     sourceNote:
-      "Kit facts off the datafeed: Death Ward is a channeled ultimate — the caster stands still and any hard disable ends it; Maledict is a short-range AoE curse; Paralyzing Cask is a bouncing stun; no escape in the kit — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-18): 51.3% vs 48.1% — WEAKLY OPPOSITE (1.07x), the Ogre read: FLAGGED to the founder review rather than silently kept; his 2026-08-16 criterion read 1.06x as flat-equivalent, with the narrowness of the trigger deciding.",
+      "Kit facts off the datafeed: Death Ward is a channeled ultimate — the caster stands still and any hard disable ends it; Maledict is a short-range AoE curse; Paralyzing Cask is a bouncing stun; no escape in the kit — names only, no numbers; checked against 7.41. Etalon diagnostic (2026-08-18): 51.3% vs 48.1% — WEAKLY OPPOSITE (1.07x), the Ogre read: FLAGGED to the founder review rather than silently kept; his 2026-08-16 criterion read 1.06x as flat-equivalent, with the narrowness of the trigger deciding. Resolved at the review: SHIPPED by the founder's word 2026-08-18 — same narrow trigger shape, the Ogre precedent applied.",
     verifiedBy: "datafeed",
     dependsOn: [
       { kind: "ability", id: 5141, field: "desc" },
       { kind: "ability", id: 5140, field: "desc" },
       { kind: "ability", id: 5138, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-18",
   },
   {
     id: "episode:legion-commander:duel-counts-both-teams",
@@ -495,7 +502,8 @@ export const EPISODE_RULES: readonly EpisodeRule[] = [
       { kind: "ability", id: 5597, field: "desc" },
       { kind: "ability", id: 5596, field: "desc" },
     ],
-    status: "draft",
+    status: "shipped",
+    founderReviewed: "2026-08-18",
   },
 ];
 
