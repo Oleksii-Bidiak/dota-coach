@@ -18,6 +18,7 @@ vi.mock("./api", async (importOriginal) => ({
   fetchFocusCatalog: vi.fn(),
   fetchMetricsTable: vi.fn(),
   fetchMatchDamage: vi.fn(),
+  fetchTeamLayer: vi.fn(),
   fetchRoom: vi.fn(),
   fetchRoomDamage: vi.fn(),
 }));
@@ -41,6 +42,7 @@ beforeEach(() => {
   localStorage.clear();
   window.location.hash = "";
   vi.mocked(api.fetchRecentMatches).mockResolvedValue([]);
+  vi.mocked(api.fetchTeamLayer).mockResolvedValue({ coverage: "no-match" });
   vi.mocked(api.fetchProgress).mockRejectedValue(new Error("not under test"));
   vi.mocked(api.exchangeSteamCode).mockRejectedValue(new Error("spent"));
   vi.mocked(api.fetchFocusCatalog).mockResolvedValue({

@@ -39,6 +39,7 @@ import {
 } from "./entitlements/entitlementStore";
 import { registerDamageRoutes } from "./routes/damage";
 import { registerRoomRoutes } from "./routes/rooms";
+import { registerTeamLayerRoutes } from "./routes/teamLayer";
 import { createMemoryRoomStore, type RoomStore } from "./rooms/roomStore";
 import { registerPeriodReportRoutes } from "./routes/periodReports";
 import { registerPlayerRoutes } from "./routes/players";
@@ -225,6 +226,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     // `deps.replays` — the seam SPEC-0039 proved is the one that goes missing
     // on a live request while every unit test stays green.
     registerDamageRoutes(app, deps, requireSession);
+    // SPEC-0075: the match page's team layer — the room composer's second
+    // home, session-scoped the way damage is (WHO may ask, not WHAT).
+    registerTeamLayerRoutes(app, deps, requireSession);
     // SPEC-0073. Reads `deps` for the same reason as damage: the guest doors
     // serve the reconstruction and damage views off the SAME seams the match
     // page uses, and 0 vendor calls on every path is asserted by test.

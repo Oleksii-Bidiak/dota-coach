@@ -616,6 +616,23 @@ export async function fetchMatchDamage(
   );
 }
 
+// --- Team layer on the match page (SPEC-0075) ------------------------------
+
+export interface TeamLayerResponse {
+  coverage: "ok" | "no-match";
+  teamLayer?: RoomTeamLayer;
+}
+
+export async function fetchTeamLayer(
+  steamAccountId: number,
+  matchId: number,
+): Promise<TeamLayerResponse> {
+  return authedRequest<TeamLayerResponse>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/matches/${matchId}/team-layer`,
+  );
+}
+
 // --- Match room (SPEC-0073) ------------------------------------------------
 // Guest doors use the bare `request`: the token IS the credential, and a room
 // link must work for someone with no session at all. Owner acts (create,

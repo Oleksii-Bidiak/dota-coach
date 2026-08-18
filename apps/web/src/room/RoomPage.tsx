@@ -29,6 +29,7 @@ import { DamageSectionBody } from "../components/DamageSection";
 import { HeroPortrait } from "../components/HeroPortrait";
 import { ErrorNote, Loading } from "../components/Notices";
 import { ReportView } from "../components/ReportView";
+import { TeamLayerHeader } from "../components/TeamLayerHeader";
 import { useLocale, useUiStrings } from "../i18n";
 import { Shell } from "../Shell";
 
@@ -153,34 +154,7 @@ function TeamLayerSection({
 
   return (
     <section aria-label={t.regionRoomTeam} className="flex flex-col gap-3">
-      <SectionHeading>{t.roomResult(layer.didRadiantWin)}</SectionHeading>
-      <p className="text-sm text-body">
-        {t.roomScoreLine(layer.radiantKills, layer.direKills)}
-        {" · "}
-        {t.roomDurationLine(formatMatchClock(layer.durationSeconds))}
-      </p>
-      <div className="flex flex-col gap-2">
-        {[true, false].map((isRadiant) => (
-          <ul
-            key={isRadiant ? "radiant" : "dire"}
-            aria-label={isRadiant ? "Radiant" : "Dire"}
-            className="flex flex-wrap items-center gap-2"
-          >
-            {layer.lineup
-              .filter((entry) => entry.isRadiant === isRadiant)
-              .map((entry) => (
-                <li key={entry.heroId} className="flex items-center gap-1.5">
-                  {/* The portrait's alt is empty BECAUSE the name rides
-                      beside it (HeroPortrait's own contract). */}
-                  <HeroPortrait heroId={entry.heroId} />
-                  <span className="text-sm text-body">
-                    {heroName(entry.heroId)}
-                  </span>
-                </li>
-              ))}
-          </ul>
-        ))}
-      </div>
+      <TeamLayerHeader layer={layer} />
       {swing !== undefined && (
         <div role="group" aria-label={t.roomNetworthHeading}>
           <SectionHeading level="sub">{t.roomNetworthHeading}</SectionHeading>

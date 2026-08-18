@@ -6,6 +6,7 @@ import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
 import { MatchBreakdownView } from "./MatchBreakdownView";
 import { MatchReportView } from "./MatchReportView";
+import { MatchTeamHeader } from "./MatchTeamHeader";
 import { MatchTimelineView } from "./MatchTimelineView";
 
 /**
@@ -60,12 +61,17 @@ export function MatchPage({
           {t.matchSignedOut}
         </p>
       ) : (
-        <MatchView
-          viewId={viewId}
-          steamAccountId={steamAccountId}
-          matchId={matchId}
-          storyForReport={storyForReport}
-        />
+        <>
+          {/* The team layer above every view (SPEC-0075, founder direction
+              2026-08-18): one match, ten players, said once for all lenses. */}
+          <MatchTeamHeader steamAccountId={steamAccountId} matchId={matchId} />
+          <MatchView
+            viewId={viewId}
+            steamAccountId={steamAccountId}
+            matchId={matchId}
+            storyForReport={storyForReport}
+          />
+        </>
       )}
     </Shell>
   );
