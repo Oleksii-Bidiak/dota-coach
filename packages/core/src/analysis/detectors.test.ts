@@ -448,9 +448,7 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
 
   it("renders laning deaths in Ukrainian with the same numbers and clocks", () => {
     const finding = laningDeaths(makePlayer(), ukCtx());
-    expect(finding?.insight.title).toBe(
-      "Лінія програлася на таймері відродження",
-    );
+    expect(finding?.insight.title).toBe("Ранні смерті: лінія грала без тебе");
     expect(finding?.insight.evidence).toBe(
       "3 смерті до 10:00 (о 4:10, 6:20, 9:05).",
     );

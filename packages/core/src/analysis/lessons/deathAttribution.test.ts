@@ -200,7 +200,7 @@ describe("deathAttributionLesson — ≥2 rotations by the same hero (founder 20
           phase: "laning",
           severity: "major",
           kind: "coaching",
-          title: "The lane was lost at the respawn timer",
+          title: "Early deaths left the lane playing without you",
           evidence: "Died 2× before 10:00 (at 4:12, 6:32).",
           lesson,
           timestamps: [252, 392],

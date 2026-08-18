@@ -427,7 +427,11 @@ const en: DetectorMessages = {
   deathlessLaningTitle: "Deathless laning phase",
   deathlessLaningEvidence: "No deaths before 10:00.",
   deathlessLaningFocus: "Keep the laning phase deathless again next game.",
-  laningDeathsTitleMajor: "The lane was lost at the respawn timer",
+  // Retitled 2026-08-18 on the founder's live catch: the trigger counts
+  // DEATHS before 10:00 and never measures the lane's OUTCOME — his match
+  // fired this on trades in a lane his side WON. The title now claims only
+  // what was measured: dead = the lane playing without you.
+  laningDeathsTitleMajor: "Early deaths left the lane playing without you",
   laningDeathsTitleMinor: "Early deaths cost lane momentum",
   laningDeathsEvidence: (count, clocks) =>
     `Died ${count}× before 10:00 (at ${clocks}).`,
@@ -737,7 +741,8 @@ const uk: DetectorMessages = {
   deathlessLaningEvidence: "Жодної смерті до 10:00.",
   deathlessLaningFocus:
     "Знову лайнінг без жодної смерті наступної гри — утримай власний стандарт.",
-  laningDeathsTitleMajor: "Лінія програлася на таймері відродження",
+  // Retitled 2026-08-18 — see the en twin's comment (founder's live catch).
+  laningDeathsTitleMajor: "Ранні смерті: лінія грала без тебе",
   laningDeathsTitleMinor: "Ранні смерті коштували темпу на лінії",
   laningDeathsEvidence: (count, clocks) =>
     `${count} ${deathsUk(count)} до 10:00 (о ${clocks}).`,
