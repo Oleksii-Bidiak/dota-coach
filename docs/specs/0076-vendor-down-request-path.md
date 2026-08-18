@@ -10,8 +10,11 @@
 ## Problem / why
 
 On 2026-08-18 STRATZ answered 503 at its balancer and the app's first screen —
-«Вхід і матчі» — died with it, because the matches list is the one serving
-route that calls a vendor live on every load. The same diagnostic caught
+«Вхід і матчі» — died with it: the matches list calls a vendor live on every
+load. (It is not alone — the progress route does too, unconditionally, and a
+cold-cache period report conditionally; those are stage A2, deliberately not
+this spec, because a progress VERDICT over a knowingly stale window is a
+contract question, not just a fallback.) The same diagnostic caught
 OpenDota's `/health` at 500 simultaneously. A product whose front door is
 keyed to a free third-party API being up is the founder's named defect; this
 spec removes that keying. It deliberately does NOT add any new data source —

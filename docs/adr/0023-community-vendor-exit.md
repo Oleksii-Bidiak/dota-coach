@@ -25,10 +25,18 @@ independently reversible, and names what it loses.
 
 What already exists on our side of the fence (measured at decision time):
 
-- The **single live request-path vendor call** is the matches list
-  (`apps/api/src/routes/players.ts` → `fetchRecentRankedMatches`). Every other
-  serving route is cache-only, asserted by vendorless test clients
-  (SPEC-0073/0075).
+- The matches list (`apps/api/src/routes/players.ts` →
+  `fetchRecentRankedMatches`) makes an unconditional live vendor call on
+  every load — the call that died on the founder's screen. _[Corrected the
+  same day by the docs-sync review: it is NOT the only one. The progress
+  route calls the vendor live and unconditionally too
+  (`loadProgressHistory` → `ingestHistory` → `fetchPlayerMatchHistoryRaw`,
+  no fallback), and period-reports does so conditionally (cold cache or
+  `refresh`). Stage A covers the matches list; progress/period vendor-down
+  behaviour is stage A2 — its own spec, because serving a progress VERDICT
+  off a knowingly stale window is a contract question, not just a fallback.]_
+  The genuinely vendorless serving routes are room/team-layer/damage/
+  reconstruction, asserted by forbidden-client tests (SPEC-0073/0075).
 - `player_match_summaries` holds the ranked-history window per account
   (founder's account: 1631 rows, freshest fetched 2026-08-18) and
   `mapStratzMatchFacts` already maps a stored row to domain facts.
