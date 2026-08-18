@@ -83,7 +83,9 @@ business logic.
 
 ```
 Player → web (React) → apps/api → packages/dota-client → STRATZ / OpenDota
-                          │              │
+                          │              │      (exit in staged progress — ADR-0023:
+                          │              │       vendor-down never takes a serving
+                          │              │       route down; SPEC-0076 = stage A)
                           │              └─ map vendor JSON → core domain types
                           ├─ cache (Postgres, ADR-0006): finished matches = hard cache
                           ├─ match_playback (Postgres, SPEC-0026): tier-3 positions,

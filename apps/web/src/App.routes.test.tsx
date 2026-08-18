@@ -41,7 +41,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   window.location.hash = "";
-  vi.mocked(api.fetchRecentMatches).mockResolvedValue([]);
+  vi.mocked(api.fetchRecentMatches).mockResolvedValue({
+    matches: [],
+    source: "live",
+  });
   vi.mocked(api.fetchTeamLayer).mockResolvedValue({ coverage: "no-match" });
   vi.mocked(api.fetchProgress).mockRejectedValue(new Error("not under test"));
   vi.mocked(api.exchangeSteamCode).mockRejectedValue(new Error("spent"));
@@ -234,18 +237,21 @@ describe("the surface navigation (SPEC-0060)", () => {
 
   it("the matches surface carries the canonical header and keeps its shipped features (SPEC-0075)", async () => {
     signedIn();
-    vi.mocked(api.fetchRecentMatches).mockResolvedValue([
-      {
-        matchId: 8879735392,
-        heroId: 42,
-        won: false,
-        durationSeconds: 2700,
-        startDateTime: 1751500000,
-        kills: 8,
-        deaths: 9,
-        assists: 10,
-      },
-    ]);
+    vi.mocked(api.fetchRecentMatches).mockResolvedValue({
+      matches: [
+        {
+          matchId: 8879735392,
+          heroId: 42,
+          won: false,
+          durationSeconds: 2700,
+          startDateTime: 1751500000,
+          kills: 8,
+          deaths: 9,
+          assists: 10,
+        },
+      ],
+      source: "live",
+    });
     renderWithProviders(<App />);
 
     expect(
@@ -265,6 +271,37 @@ describe("the surface navigation (SPEC-0060)", () => {
     expect(
       screen.getByRole("region", { name: "Твій акаунт" }),
     ).toBeInTheDocument();
+    // SPEC-0076: a live list carries no stored-window note.
+    expect(within(picker).queryByText(/збережене вікно/)).toBeNull();
+  });
+
+  it("names the stored window honestly when the list came from cache (SPEC-0076)", async () => {
+    signedIn();
+    vi.mocked(api.fetchRecentMatches).mockResolvedValue({
+      matches: [
+        {
+          matchId: 8879735392,
+          heroId: 42,
+          won: false,
+          durationSeconds: 2700,
+          startDateTime: 1751500000,
+          kills: 8,
+          deaths: 9,
+          assists: 10,
+        },
+      ],
+      source: "cache",
+    });
+    renderWithProviders(<App />);
+
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
+    // An information note, not an error state: the list itself still renders.
+    expect(
+      within(picker).getByText(
+        "Джерело матчів зараз недоступне — показую збережене вікно.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(picker).getAllByRole("link")).toHaveLength(1);
   });
 
   it("signed out, the matches surface names the main state with the canonical hierarchy", async () => {

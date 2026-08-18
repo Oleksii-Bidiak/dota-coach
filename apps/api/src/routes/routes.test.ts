@@ -132,6 +132,7 @@ function makeApp(client: DotaClient = fakeClient(), llm?: LlmCoach) {
   return {
     app: buildApp({ sessions, deps: { dotaClient: client, cache, llm } }),
     client,
+    cache,
   };
 }
 
@@ -156,7 +157,113 @@ describe("GET /api/players/:steamAccountId/matches", () => {
       headers: await authHeaders(),
     });
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ matches: summaries });
+    expect(response.json()).toEqual({ matches: summaries, source: "live" });
+  });
+
+  /** A raw history row exactly as SPEC-0002 caches it in jsonb. */
+  function rawHistoryRow(matchId: number, rank: number | null = 54) {
+    return {
+      id: matchId,
+      durationSeconds: 2400,
+      startDateTime: 1751400000,
+      rank,
+      players: [
+        {
+          heroId: 14,
+          isVictory: true,
+          position: "POSITION_3",
+          kills: 4,
+          deaths: 2,
+          assists: 11,
+          goldPerMinute: 430,
+          partyId: null,
+        },
+      ],
+    };
+  }
+
+  it("serves the stored window when the vendor fails and rows exist (SPEC-0076)", async () => {
+    const { app, cache } = makeApp(
+      fakeClient({
+        fetchRecentRankedMatches: vi.fn(async () => {
+          throw new DotaClientError(
+            "VENDOR_ERROR",
+            "STRATZ responded with HTTP 503",
+          );
+        }),
+      }),
+    );
+    await cache.putPlayerSummaries(
+      STEAM_ID,
+      [101, 102, 103].map((matchId) => ({
+        matchId,
+        raw: rawHistoryRow(matchId),
+      })),
+    );
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches?limit=2`,
+      headers: await authHeaders(),
+    });
+    expect(response.statusCode).toBe(200);
+    const body = response.json();
+    expect(body.source).toBe("cache");
+    // Newest first (ids grow over time), truncated to the requested limit.
+    expect(body.matches.map((m: MatchSummary) => m.matchId)).toEqual([
+      103, 102,
+    ]);
+    // Mapped through the vendor edge with the same optional enrichment the
+    // live path has: position → role, lobby rank tier → bracket.
+    expect(body.matches[0]).toMatchObject({
+      heroId: 14,
+      won: true,
+      kills: 4,
+      role: "pos3",
+      bracket: "legend",
+    });
+  });
+
+  it("keeps today's vendor error when the stored window is empty (SPEC-0076)", async () => {
+    const { app } = makeApp(
+      fakeClient({
+        fetchRecentRankedMatches: vi.fn(async () => {
+          throw new DotaClientError(
+            "VENDOR_ERROR",
+            "STRATZ responded with HTTP 503",
+          );
+        }),
+      }),
+    );
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches`,
+      headers: await authHeaders(),
+    });
+    expect(response.statusCode).toBe(502);
+    expect(response.json().error.code).toBe("VENDOR_ERROR");
+  });
+
+  it("propagates vendor NOT_FOUND even when stored rows exist — it is an answer about the account, not an outage (SPEC-0076)", async () => {
+    const { app, cache } = makeApp(
+      fakeClient({
+        fetchRecentRankedMatches: vi.fn(async () => {
+          throw new DotaClientError(
+            "NOT_FOUND",
+            "STRATZ has no data for this Steam account — check the id, and make sure the Dota profile is public (Expose Public Match Data)",
+          );
+        }),
+      }),
+    );
+    await cache.putPlayerSummaries(STEAM_ID, [
+      { matchId: 101, raw: rawHistoryRow(101) },
+    ]);
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches`,
+      headers: await authHeaders(),
+    });
+    expect(response.statusCode).toBe(404);
+    expect(response.json().error.code).toBe("NOT_FOUND");
   });
 
   it("rejects a malformed steam id with the validation envelope", async () => {

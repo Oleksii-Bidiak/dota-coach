@@ -150,14 +150,24 @@ async function authedRequest<T>(
   }
 }
 
+/**
+ * SPEC-0076: `source` says who answered — the vendor (`"live"`) or our own
+ * stored window (`"cache"`, served when the vendor is down). The surface owes
+ * the user that distinction, so the envelope carries it instead of the client
+ * flattening it away.
+ */
+export interface MatchListResponse {
+  matches: MatchSummary[];
+  source: "live" | "cache";
+}
+
 export async function fetchRecentMatches(
   steamAccountId: number,
-): Promise<MatchSummary[]> {
-  const data = await authedRequest<{ matches: MatchSummary[] }>(
+): Promise<MatchListResponse> {
+  return authedRequest<MatchListResponse>(
     steamAccountId,
     `/api/players/${steamAccountId}/matches`,
   );
-  return data.matches;
 }
 
 /**

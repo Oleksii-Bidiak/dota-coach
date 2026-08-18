@@ -45,10 +45,7 @@ afterEach(() => {
 
 /** A session in storage, the only way this client has one (SPEC-0014). */
 function storeSession(steamAccountId: number, token = "tok-1"): void {
-  localStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify({ token, steamAccountId }),
-  );
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ token, steamAccountId }));
 }
 
 describe("the error envelope", () => {
@@ -103,7 +100,7 @@ describe("the bearer session", () => {
 
   it("sends the stored token when it matches", async () => {
     storeSession(42, "tok-42");
-    fetchMock.mockResolvedValueOnce(json({ matches: [] }));
+    fetchMock.mockResolvedValueOnce(json({ matches: [], source: "live" }));
 
     await fetchRecentMatches(42);
 

@@ -332,6 +332,8 @@ export interface UiStrings {
   matchesKicker: string;
   matchesHeadline: string;
   matchesWindowNote: string;
+  /** SPEC-0076: shown when the list was served from the stored window. */
+  matchesStoredWindowNote: string;
   matchesInWindowLabel: string;
   matchesContextLine: (steamAccountId: number, count: number) => string;
   matchesSignedOutHeadline: string;
@@ -634,6 +636,8 @@ const en: UiStrings = {
   matchesHeadline: "The matches the app can see",
   matchesWindowNote:
     "The list comes from Steam's match-history window. If a game is missing here, the app did not hide it — the window does not serve it.",
+  matchesStoredWindowNote:
+    "The match source is unavailable right now — showing the stored window.",
   matchesInWindowLabel: "Matches in window",
   matchesContextLine: (steamAccountId, count) =>
     `STEAM ${steamAccountId} · ${count} IN WINDOW`,
@@ -933,6 +937,8 @@ const uk: UiStrings = {
   matchesHeadline: "Матчі, які застосунок бачить",
   matchesWindowNote:
     "Список приходить із вікна Steam-історії. Якщо матчу тут немає — застосунок його не приховав: його не віддає вікно.",
+  matchesStoredWindowNote:
+    "Джерело матчів зараз недоступне — показую збережене вікно.",
   matchesInWindowLabel: "Матчів у вікні",
   matchesContextLine: (steamAccountId, count) =>
     `STEAM ${steamAccountId} · ${count} У ВІКНІ`,

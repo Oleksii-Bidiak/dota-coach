@@ -35,7 +35,7 @@ export function MatchesSurface() {
     queryFn: () => fetchRecentMatches(steamAccountId!),
     enabled: steamAccountId !== null,
   });
-  const count = matches.isSuccess ? matches.data.length : undefined;
+  const count = matches.isSuccess ? matches.data.matches.length : undefined;
 
   return (
     <Shell

@@ -39,6 +39,11 @@ export function MatchPicker({ steamAccountId, onPick }: MatchPickerProps) {
           className="flex flex-col gap-3"
         >
           <SectionHeading>{t.pickMatch}</SectionHeading>
+          {/* SPEC-0076: the stored window is honest data, not an error state —
+              one plain sentence, no tone drama. */}
+          {matches.data.source === "cache" && (
+            <p className="text-sm text-muted">{t.matchesStoredWindowNote}</p>
+          )}
           <label className="flex flex-col gap-1 text-sm text-body">
             {t.storyLabel}
             <textarea
@@ -51,7 +56,7 @@ export function MatchPicker({ steamAccountId, onPick }: MatchPickerProps) {
             />
           </label>
           <MatchList
-            matches={matches.data}
+            matches={matches.data.matches}
             onPick={(matchId) => {
               const story = storyDraft.trim();
               onPick(matchId, story === "" ? undefined : story);

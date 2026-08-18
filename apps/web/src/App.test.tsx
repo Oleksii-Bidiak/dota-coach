@@ -118,7 +118,10 @@ beforeEach(() => {
   // match starts every later one on the match page, and the failures read like
   // anything except what they are.
   window.location.hash = "";
-  vi.mocked(api.fetchRecentMatches).mockResolvedValue([match]);
+  vi.mocked(api.fetchRecentMatches).mockResolvedValue({
+    matches: [match],
+    source: "live",
+  });
   vi.mocked(api.requestReport).mockResolvedValue({ report, stored: false });
   vi.mocked(api.fetchProgress).mockResolvedValue(progress);
   vi.mocked(api.requestPeriodReport).mockResolvedValue(period);
@@ -145,14 +148,14 @@ describe("App — before an account is entered", () => {
 
 describe("App — the matches query", () => {
   it("goes loading, then renders the picker", async () => {
-    const gate = deferred<MatchSummary[]>();
+    const gate = deferred<api.MatchListResponse>();
     vi.mocked(api.fetchRecentMatches).mockReturnValue(gate.promise);
     signedIn();
     renderWithProviders(<App />);
 
     expect(screen.getByText("Завантажую матчі…")).toBeInTheDocument();
 
-    gate.resolve([match]);
+    gate.resolve({ matches: [match], source: "live" });
     expect(
       await screen.findByRole("region", { name: "Вибір матчу" }),
     ).toBeInTheDocument();
@@ -326,7 +329,7 @@ describe("App — the period query", () => {
 
 describe("App — accessibility", () => {
   it("announces every wait instead of only drawing it", async () => {
-    const gate = deferred<MatchSummary[]>();
+    const gate = deferred<api.MatchListResponse>();
     vi.mocked(api.fetchRecentMatches).mockReturnValue(gate.promise);
     signedIn();
     renderWithProviders(<App />);
@@ -339,7 +342,7 @@ describe("App — accessibility", () => {
       .find((el) => el.textContent === "Завантажую матчі…");
     expect(status).toBeDefined();
     expect(status).toHaveAttribute("aria-live", "polite");
-    gate.resolve([match]);
+    gate.resolve({ matches: [match], source: "live" });
   });
 
   it("names its landmarks in the reader’s language, not in English", async () => {

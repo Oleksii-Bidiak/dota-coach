@@ -2,6 +2,7 @@ import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 
 import { assertOwnAccount } from "../auth/requireSession";
+import { serveRecentMatches } from "../services/matchListService";
 import type { ReportDeps } from "../services/reportService";
 import { parseOr400 } from "./validation";
 
@@ -14,7 +15,7 @@ const querySchema = z.object({
 
 export function registerPlayerRoutes(
   app: FastifyInstance,
-  deps: Pick<ReportDeps, "dotaClient">,
+  deps: Pick<ReportDeps, "dotaClient" | "cache">,
   requireSession: preHandlerHookHandler,
 ): void {
   app.get(
@@ -30,11 +31,12 @@ export function registerPlayerRoutes(
       if (!assertOwnAccount(request, reply, params.steamAccountId))
         return reply;
 
-      const matches = await deps.dotaClient.fetchRecentRankedMatches(
+      return serveRecentMatches(
+        deps,
         params.steamAccountId,
         query.limit,
+        (message) => request.log.warn(message),
       );
-      return { matches };
     },
   );
 }

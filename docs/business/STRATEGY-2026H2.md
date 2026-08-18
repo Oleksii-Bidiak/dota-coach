@@ -222,7 +222,11 @@ corpus**). **Three clauses, all required:**
 3. **The ADR-0013 friends-checkpoint has run** and its 2–3 rendered reports
    are accepted. _(Room v0 — its precondition since the 2026-08-12 decision —
    shipped 2026-08-18 (SPEC-0073): the checkpoint is now blocked only on
-   RUNNING it — open a room, hand the link to friends, record verdicts.)_
+   RUNNING it — open a room, hand the link to friends, record verdicts.
+   **Deferred by the founder the same day, verbatim: «friends-checkpoint - ти
+   певно смієшся - там нічого ще показувати»** — his ordering is vendor exit
+   (ADR-0023) → SPEC-0075 Phase-3 specs first; the checkpoint waits until the
+   product is, in his judgment, worth showing. No date.)_
 
 > **Named contradiction — OPEN, on the strategic-session agenda
 > (2026-08-15, `STRATEGY-SESSION-2026-08.md` §1).** Clause 2 demands a NEW,
