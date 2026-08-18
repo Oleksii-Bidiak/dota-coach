@@ -97,6 +97,25 @@ permanent loss, or it does not happen.
   written when its prerequisite lands. Revisit triggers: a stage's replacement
   fails its own measurement → that stage rolls back (the directive's own
   clause); STRATZ/OpenDota terms or reliability change materially.
+- **Steam Web API Terms of Use read in full 2026-08-18** (founder's ask,
+  before minting the key; steamcommunity.com/dev/apiterms). Verdict: **no
+  blocker for stage B — no non-commercial clause exists** — with four real
+  constraints the stage B spec must carry: (1) §2 «retrieve Steam data only
+  as requested by users» — serving a user's own request is clean, but BULK
+  corpus sampling of strangers must never move to this API (already a named
+  stage C loss, now also a terms fact); (2) §2 privacy obligations — a
+  posted privacy policy for nonpublic end-user data naming the storage
+  country becomes a deploy prerequisite (PRIVACY.md exists; the country line
+  does not yet); (3) §10/§11 — Valve may change terms or terminate at will,
+  so the exit swaps community-outage risk for first-party-revocation risk:
+  the parked STRATZ adapter stays the rollback, per this ADR's own design;
+  (4) §2 fair-play mirror — «will not create … any technology … that may
+  give a user an unfair competitive advantage when playing multiplayer
+  versions of any Steam game» — our founding invariant is also a
+  contractual obligation here. 100k calls/day dwarfs our need; the key is
+  confidential, personal, per-application (server-side only — existing
+  house rule); §6 indemnity noted. These terms do NOT govern the GC route —
+  stage C rides the Steam Subscriber Agreement and needs its own risk note.
 
 > ADRs are append-only. To change a decision, write a new ADR that supersedes
 > this one and set this one's status to "superseded by ADR-XXXX".
