@@ -339,6 +339,8 @@ export interface UiStrings {
   /** «Прогрес і фокус» focus hero (SPEC-0075 Phase 1c). */
   focusHeroKicker: string;
   focusHeroLabel: string;
+  /** The «this row is you» chip (SPEC-0075 Phase 2, шкода grouping). */
+  youChip: string;
   progressContextLine: (
     metricId: string,
     comparator: string,
@@ -637,6 +639,7 @@ const en: UiStrings = {
     "This is the main state, not an error: matches belong to an account, and Steam is the only honest way to prove one.",
   focusHeroKicker: "Focus",
   focusHeroLabel: "Active focus",
+  youChip: "you",
   progressContextLine: (metricId, comparator, target) =>
     `FOCUS: ${metricId.toUpperCase()} ${comparator}${target}`,
 };
@@ -933,6 +936,7 @@ const uk: UiStrings = {
     "Це головний стан, а не помилка: матчі належать акаунту, і Steam — єдиний чесний спосіб його підтвердити.",
   focusHeroKicker: "Фокус",
   focusHeroLabel: "Активний фокус",
+  youChip: "ти",
   progressContextLine: (metricId, comparator, target) =>
     `ФОКУС: ${metricId.toUpperCase()} ${comparator}${target}`,
 };

@@ -15,6 +15,14 @@ export interface MatchSummary {
   kills: number;
   deaths: number;
   assists: number;
+  /**
+   * SPEC-0075 Phase 2: the vendor's position and the match's bracket, off the
+   * SAME history call (two cheap fields, no extra quota). Absent when the
+   * vendor did not resolve them — the row renders without the sub-line,
+   * never with a guess.
+   */
+  role?: Role;
+  bracket?: Bracket;
 }
 
 /**

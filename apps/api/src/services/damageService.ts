@@ -29,6 +29,15 @@ export type DamageCoverage =
 /** A hero's row with the display name attached, so the web stays thin. */
 export interface DamageResponseHero extends HeroDamageSummary {
   heroName: string;
+  /**
+   * SPEC-0075 Phase 2: the side, off the same cached match this service
+   * already maps — team GROUPING is presentation the web could not do
+   * without it. Absent only for a hero id the cached roster does not carry
+   * (a malformed row, not a normal state).
+   */
+  isRadiant?: boolean;
+  /** The row's owner, so a signed-in viewer can be shown their own row. */
+  steamAccountId?: number;
 }
 
 export interface MatchDamageResult {
@@ -70,12 +79,24 @@ export async function buildMatchDamage(
     parsed.damage,
     match.players.map((player) => player.heroId),
   );
+  const byHeroId = new Map(
+    match.players.map((player) => [player.heroId, player]),
+  );
   return {
     coverage: "ok",
-    heroes: summary.heroes.map((hero) => ({
-      ...hero,
-      heroName: heroName(hero.heroId),
-    })),
+    heroes: summary.heroes.map((hero) => {
+      const player = byHeroId.get(hero.heroId);
+      return {
+        ...hero,
+        heroName: heroName(hero.heroId),
+        ...(player === undefined
+          ? {}
+          : {
+              isRadiant: player.isRadiant,
+              steamAccountId: player.steamAccountId,
+            }),
+      };
+    }),
     unattributed: [...summary.unattributed],
     events: summary.events,
   };

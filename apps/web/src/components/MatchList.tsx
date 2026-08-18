@@ -42,6 +42,15 @@ export function MatchList({ matches, onPick }: MatchListProps) {
               </Chip>
               <HeroPortrait heroId={match.heroId} />
               <span className="text-hi">{t.heroLabel(match.heroId)}</span>
+              {/* SPEC-0075: role + bracket off the same history call; absent
+                  fields drop from the line, never guessed. */}
+              {(match.role !== undefined || match.bracket !== undefined) && (
+                <span className="font-mono text-copy-3xs tracking-label text-dim uppercase">
+                  {[match.role, match.bracket]
+                    .filter((part) => part !== undefined)
+                    .join(" · ")}
+                </span>
+              )}
             </span>
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
               <span>

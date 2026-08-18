@@ -20,12 +20,16 @@ export const RECENT_RANKED_MATCHES_QUERY = /* GraphQL */ `
         didRadiantWin
         durationSeconds
         startDateTime
+        # SPEC-0075: bracket + position on the same call — two cheap fields,
+        # no extra quota; the picker's sub-line reads them.
+        rank
         players(steamAccountId: $steamAccountId) {
           heroId
           isVictory
           kills
           deaths
           assists
+          position
         }
       }
     }

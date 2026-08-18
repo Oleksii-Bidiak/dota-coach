@@ -576,6 +576,10 @@ export interface DamageSource {
 export interface DamageHero {
   heroId: number;
   heroName: string;
+  /** SPEC-0075: the side, for team grouping; absent on a malformed roster. */
+  isRadiant?: boolean;
+  /** The row's owner — lets a signed-in viewer see their own row named. */
+  steamAccountId?: number;
   /** `dealtToHeroes + fromOwnedUnits` — the number the Dota client shows. */
   total: number;
   dealtToHeroes: number;

@@ -1,5 +1,5 @@
 import { displayNameForKey } from "@dotacoach/core";
-import { Card, SectionHeading } from "@dotacoach/ui";
+import { Card, Chip, SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -45,11 +45,14 @@ function prettifySource(inflictor: string, plainAttack: string): string {
   );
 }
 
-function HeroRow({ hero }: { hero: DamageHero }) {
+function HeroRow({ hero, isViewer }: { hero: DamageHero; isViewer: boolean }) {
   const t = useUiStrings();
   return (
     <li className="border-t border-hairline py-3">
-      <p className="font-medium text-hi">{hero.heroName}</p>
+      <p className="flex items-center gap-2 font-medium text-hi">
+        {hero.heroName}
+        {isViewer && <Chip tone="neutral">{t.youChip}</Chip>}
+      </p>
       <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-body sm:grid-cols-5">
         {/* `total` leads, because it is the number this player saw on their own
             end-of-match screen. `dealtToHeroes` stays beside it rather than
@@ -128,16 +131,50 @@ export function DamageSection({
   });
 
   if (query.isPending || query.isError) return null;
-  return <DamageSectionBody data={query.data} />;
+  return (
+    <DamageSectionBody data={query.data} viewerAccountId={steamAccountId} />
+  );
 }
 
 /**
  * The presentational half, split off so the room (SPEC-0073) can feed it from
  * the token door — the data is viewer-neutral either way, only the fetch
- * differs.
+ * differs. Since SPEC-0075 Phase 2 the rows GROUP BY SIDE (the server names
+ * `isRadiant` off the cached roster); rows the roster could not side render
+ * in one ungrouped list — an honest malformation, not a hidden one.
  */
-export function DamageSectionBody({ data }: { data: MatchDamageResponse }) {
+export function DamageSectionBody({
+  data,
+  viewerAccountId,
+}: {
+  data: MatchDamageResponse;
+  viewerAccountId?: number;
+}) {
   const t = useUiStrings();
+  const radiant = data.heroes.filter((hero) => hero.isRadiant === true);
+  const dire = data.heroes.filter((hero) => hero.isRadiant === false);
+  const unsided = data.heroes.filter((hero) => hero.isRadiant === undefined);
+
+  const sideList = (label: string, heroes: typeof data.heroes) =>
+    heroes.length === 0 ? null : (
+      <div>
+        <p className="font-mono text-label-sm tracking-label-sm text-dim uppercase">
+          {label}
+        </p>
+        <ul aria-label={label}>
+          {heroes.map((hero) => (
+            <HeroRow
+              key={hero.heroId}
+              hero={hero}
+              isViewer={
+                viewerAccountId !== undefined &&
+                hero.steamAccountId === viewerAccountId
+              }
+            />
+          ))}
+        </ul>
+      </div>
+    );
 
   return (
     <section aria-label={t.damageHeading} className="mt-6">
@@ -151,11 +188,17 @@ export function DamageSectionBody({ data }: { data: MatchDamageResponse }) {
         </Card>
       ) : (
         <Card>
-          <ul>
-            {data.heroes.map((hero) => (
-              <HeroRow key={hero.heroId} hero={hero} />
-            ))}
-          </ul>
+          <div className="flex flex-col gap-4">
+            {sideList("Radiant", radiant)}
+            {sideList("Dire", dire)}
+            {unsided.length > 0 && (
+              <ul>
+                {unsided.map((hero) => (
+                  <HeroRow key={hero.heroId} hero={hero} isViewer={false} />
+                ))}
+              </ul>
+            )}
+          </div>
           {data.unattributed.length > 0 && (
             <div className="mt-4 border-t border-hairline pt-3">
               <p className="font-medium text-hi">

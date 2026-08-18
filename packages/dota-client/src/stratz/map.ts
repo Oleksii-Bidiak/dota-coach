@@ -259,6 +259,8 @@ export function mapStratzRecentMatches(raw: unknown): MatchSummary[] {
   }
   return player.matches.map((m) => {
     const self = m.players[0]!;
+    const role = roleFromPosition(self.position);
+    const bracket = bracketFromRankTier(m.rank);
     return {
       matchId: m.id,
       heroId: self.heroId,
@@ -268,6 +270,8 @@ export function mapStratzRecentMatches(raw: unknown): MatchSummary[] {
       kills: self.kills,
       deaths: self.deaths,
       assists: self.assists,
+      ...(role === undefined ? {} : { role }),
+      ...(bracket === undefined ? {} : { bracket }),
     };
   });
 }

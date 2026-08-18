@@ -85,6 +85,7 @@ export const recentMatchesSchema = z.object({
           didRadiantWin: z.boolean(),
           durationSeconds: z.number(),
           startDateTime: z.number(),
+          rank: z.number().nullish(),
           players: z
             .array(
               z.object({
@@ -93,6 +94,7 @@ export const recentMatchesSchema = z.object({
                 kills: z.number(),
                 deaths: z.number(),
                 assists: z.number(),
+                position: z.string().nullish(),
               }),
             )
             .min(1),
