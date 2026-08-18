@@ -61,6 +61,18 @@ personal report belongs to its player; the room shows team layers (draft,
 fights, objectives) and personal layers only opt-in — the session-scoped
 damage view and GDPR self-erasure are the existing patterns.
 
+**Founder direction (2026-08-18, live after opening his first room):** «в
+тому ж і суть командного розбору, що це розбір усіх… я хочу це мати у всіх
+розборах; командний розбір — це просто видимість результату роботи сервісу
+для інших користувачів.» Read as: the TEAM розбір analyses **all ten
+players** off match-public data (Green under the fair-play test — the same
+class as the damage view), the T2 opt-in keeps protecting the PERSONAL
+coaching report only, and the team dimension belongs in **every** match
+view, not only in rooms — because the командний розбір is the product's
+showcase: what a guest sees working before they ever sign in. The v0 team
+layer (lineup, score, chronology, net-worth) is the seed; each widening
+still arrives through its own analysis wave and spec.
+
 ### P3 — the beginner (three sub-scenarios, all real)
 
 1. **New to Dota** — still confusing heroes and items; needs game knowledge
