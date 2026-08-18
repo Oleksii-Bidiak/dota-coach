@@ -328,6 +328,14 @@ export interface UiStrings {
   roomOpen: string;
   roomLinkReady: string;
   roomOpenLink: string;
+  /** «Вхід і матчі» canonical header (SPEC-0075 Phase 1b). */
+  matchesKicker: string;
+  matchesHeadline: string;
+  matchesWindowNote: string;
+  matchesInWindowLabel: string;
+  matchesContextLine: (steamAccountId: number, count: number) => string;
+  matchesSignedOutHeadline: string;
+  matchesSignedOutNote: string;
 }
 
 const en: UiStrings = {
@@ -609,6 +617,16 @@ const en: UiStrings = {
   roomLinkReady:
     "The room is open — send this link to your party. Anyone with the link can view it, no sign-in needed.",
   roomOpenLink: "Go to the room",
+  matchesKicker: "Account",
+  matchesHeadline: "The matches the app can see",
+  matchesWindowNote:
+    "The list comes from Steam's match-history window. If a game is missing here, the app did not hide it — the window does not serve it.",
+  matchesInWindowLabel: "Matches in window",
+  matchesContextLine: (steamAccountId, count) =>
+    `STEAM ${steamAccountId} · ${count} IN WINDOW`,
+  matchesSignedOutHeadline: "First — sign in through Steam",
+  matchesSignedOutNote:
+    "This is the main state, not an error: matches belong to an account, and Steam is the only honest way to prove one.",
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -891,6 +909,16 @@ const uk: UiStrings = {
   roomLinkReady:
     "Кімнату відкрито — надішли це посилання своїй паті. Його достатньо: вхід у Steam для перегляду не потрібен.",
   roomOpenLink: "Перейти в кімнату",
+  matchesKicker: "Акаунт",
+  matchesHeadline: "Матчі, які застосунок бачить",
+  matchesWindowNote:
+    "Список приходить із вікна Steam-історії. Якщо матчу тут немає — застосунок його не приховав: його не віддає вікно.",
+  matchesInWindowLabel: "Матчів у вікні",
+  matchesContextLine: (steamAccountId, count) =>
+    `STEAM ${steamAccountId} · ${count} У ВІКНІ`,
+  matchesSignedOutHeadline: "Спершу — вхід через Steam",
+  matchesSignedOutNote:
+    "Це головний стан, а не помилка: матчі належать акаунту, і Steam — єдиний чесний спосіб його підтвердити.",
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };

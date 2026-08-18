@@ -10,17 +10,16 @@ import { useUiStrings } from "../i18n";
 
 export interface MatchPickerProps {
   steamAccountId: number | null;
-  selectedMatchId: number | null;
-  /** The story is the SNAPSHOT taken at pick time, never the live draft. */
+  /**
+   * The story is the SNAPSHOT taken at pick time, never the live draft.
+   * Navigation is the row's own `href` (SPEC-0075: rows are links —
+   * middle-click and copy work); this callback only records the story.
+   */
   onPick: (matchId: number, story: string | undefined) => void;
 }
 
 /** Choose a match, and optionally say what you thought happened (SPEC-0018). */
-export function MatchPicker({
-  steamAccountId,
-  selectedMatchId,
-  onPick,
-}: MatchPickerProps) {
+export function MatchPicker({ steamAccountId, onPick }: MatchPickerProps) {
   const t = useUiStrings();
   const [storyDraft, setStoryDraft] = useState("");
 
@@ -53,8 +52,7 @@ export function MatchPicker({
           </label>
           <MatchList
             matches={matches.data}
-            selectedMatchId={selectedMatchId}
-            onSelect={(matchId) => {
+            onPick={(matchId) => {
               const story = storyDraft.trim();
               onPick(matchId, story === "" ? undefined : story);
             }}

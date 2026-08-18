@@ -42,7 +42,6 @@ const UNUSED = [
   "Quote",
   "Radio",
   "Select",
-  "StatCell",
   "Switch",
   "Tag",
   "Textarea",
@@ -62,6 +61,8 @@ const IN_USE = [
   "QuizQuestionCard",
   "ReconstructionMap",
   "SectionHeading",
+  // «Вхід і матчі»'s canonical header strip (SPEC-0075 Phase 1b).
+  "StatCell",
   // The room's attached-report tabs (SPEC-0073) — the first switch with no
   // address of its own.
   "Tabs",

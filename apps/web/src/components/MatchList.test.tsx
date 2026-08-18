@@ -23,8 +23,7 @@ describe("MatchList — hero name + portrait (BACKLOG hero icons)", () => {
     render(
       <MatchList
         matches={matches}
-        selectedMatchId={null}
-        onSelect={() => {}}
+        onPick={() => {}}
       />,
     );
     expect(screen.getByText("Wraith King")).toBeDefined();
@@ -35,8 +34,7 @@ describe("MatchList — hero name + portrait (BACKLOG hero icons)", () => {
     const { container } = render(
       <MatchList
         matches={matches}
-        selectedMatchId={null}
-        onSelect={() => {}}
+        onPick={() => {}}
       />,
     );
     const img = container.querySelector("img");
@@ -50,8 +48,7 @@ describe("MatchList — hero name + portrait (BACKLOG hero icons)", () => {
     const { container } = render(
       <MatchList
         matches={matches}
-        selectedMatchId={null}
-        onSelect={() => {}}
+        onPick={() => {}}
       />,
     );
     fireEvent.error(container.querySelector("img")!);

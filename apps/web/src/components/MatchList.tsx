@@ -6,20 +6,17 @@ import {
 import { Chip } from "@dotacoach/ui";
 
 import { useLocale, useUiStrings } from "../i18n";
+import { matchHref } from "../routing";
 import { HeroPortrait } from "./HeroPortrait";
 
 interface MatchListProps {
   matches: MatchSummary[];
-  selectedMatchId: number | null;
-  onSelect: (matchId: number) => void;
+  /** Fires as the row is taken — the story snapshot; the `href` navigates. */
+  onPick: (matchId: number) => void;
 }
 
-/** Recent ranked matches — pick one to generate its report (spec 0001 "list"). */
-export function MatchList({
-  matches,
-  selectedMatchId,
-  onSelect,
-}: MatchListProps) {
+/** Recent ranked matches — a row is a LINK to the match page (SPEC-0075). */
+export function MatchList({ matches, onPick }: MatchListProps) {
   const t = useUiStrings();
   const { locale } = useLocale();
   // One "now" for the whole list: rendering "today" on one row and
@@ -34,24 +31,17 @@ export function MatchList({
     <ul className="flex flex-col gap-2" aria-label={t.listRecentMatches}>
       {matches.map((match) => (
         <li key={match.matchId}>
-          <button
-            type="button"
-            onClick={() => onSelect(match.matchId)}
-            aria-pressed={match.matchId === selectedMatchId}
-            className={`flex w-full flex-col items-start gap-2 border px-4 py-3 text-left transition sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
-              match.matchId === selectedMatchId
-                ? "border-accent bg-panel"
-                : "border-hairline bg-panel hover:border-hairline-hi"
-            }`}
+          <a
+            href={matchHref(match.matchId, "report")}
+            onClick={() => onPick(match.matchId)}
+            className="flex w-full flex-col items-start gap-2 border border-hairline bg-panel px-4 py-3 text-left no-underline transition hover:border-hairline-hi sm:flex-row sm:items-center sm:justify-between sm:gap-4"
           >
             <span className="flex items-center gap-3">
               <Chip tone={match.won ? "positive" : "negative"}>
                 {match.won ? t.winBadge : t.lossBadge}
               </Chip>
               <HeroPortrait heroId={match.heroId} />
-              <span className="text-hi">
-                {t.heroLabel(match.heroId)}
-              </span>
+              <span className="text-hi">{t.heroLabel(match.heroId)}</span>
             </span>
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
               <span>
@@ -60,7 +50,7 @@ export function MatchList({
               <span>{formatMatchClock(match.durationSeconds)}</span>
               <span>{formatMatchDate(match.startDateTime, locale, now)}</span>
             </span>
-          </button>
+          </a>
         </li>
       ))}
     </ul>

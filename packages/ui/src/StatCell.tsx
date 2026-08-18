@@ -23,8 +23,8 @@ export interface StatCellProps {
 /**
  * A mono label over one figure — the cell every stat strip is built from.
  *
- * **No screen uses this yet.** Its API is a proposal transcribed from the
- * design system, which no usage has ever pushed back on (SPEC-0062 §b).
+ * First taken by «Вхід і матчі»'s canonical header strip (SPEC-0075) —
+ * Steam ID beside the matches-in-window count, on the 1px-gap hairline grid.
  *
  * `tabular-nums` is not decoration: a column of figures whose digits are
  * different widths cannot be scanned vertically, which is the only reason to

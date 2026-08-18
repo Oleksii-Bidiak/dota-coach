@@ -198,7 +198,7 @@ describe("App — the report query", () => {
     expect(api.requestReport).not.toHaveBeenCalled();
 
     const picker = screen.getByRole("region", { name: "Вибір матчу" });
-    await user.click(within(picker).getAllByRole("button")[0]!);
+    await user.click(within(picker).getAllByRole("link")[0]!);
     expect(screen.getByText("Аналізую матч…")).toBeInTheDocument();
 
     gate.resolve({ report, stored: false });
@@ -219,7 +219,7 @@ describe("App — the report query", () => {
     renderWithProviders(<App />);
 
     const picker = await screen.findByRole("region", { name: "Вибір матчу" });
-    await user.click(within(picker).getAllByRole("button")[0]!);
+    await user.click(within(picker).getAllByRole("link")[0]!);
 
     const alerts = await screen.findAllByRole("alert");
     expect(
@@ -378,7 +378,7 @@ describe("App — the locale toggle", () => {
     renderWithProviders(<App />);
 
     const picker = await screen.findByRole("region", { name: "Вибір матчу" });
-    await user.click(within(picker).getAllByRole("button")[0]!);
+    await user.click(within(picker).getAllByRole("link")[0]!);
     await screen.findByText("Сильна економіка на лінії");
 
     await user.click(screen.getByRole("button", { name: "eng" }));
@@ -415,7 +415,7 @@ describe("App — the player's story (SPEC-0018)", () => {
       screen.getByLabelText("Як тобі ця гра? (не обов'язково)"),
       "Певно, слабший суперник.",
     );
-    await user.click(within(picker).getAllByRole("button")[0]!);
+    await user.click(within(picker).getAllByRole("link")[0]!);
 
     await waitFor(() => {
       expect(api.requestReport).toHaveBeenLastCalledWith(
@@ -433,7 +433,7 @@ describe("App — the player's story (SPEC-0018)", () => {
     renderWithProviders(<App />);
 
     const picker = await screen.findByRole("region", { name: "Вибір матчу" });
-    await user.click(within(picker).getAllByRole("button")[0]!);
+    await user.click(within(picker).getAllByRole("link")[0]!);
 
     await waitFor(() => {
       expect(api.requestReport).toHaveBeenLastCalledWith(
@@ -462,7 +462,7 @@ describe("App — the player's story (SPEC-0018)", () => {
       screen.getByLabelText("Як тобі ця гра? (не обов'язково)"),
       "Певно, слабший суперник.",
     );
-    await user.click(within(picker).getAllByRole("button")[0]!);
+    await user.click(within(picker).getAllByRole("link")[0]!);
 
     expect(
       await screen.findByText(
@@ -520,7 +520,7 @@ describe("App — the player's story (SPEC-0018)", () => {
     renderWithProviders(<App />);
 
     const picker = await screen.findByRole("region", { name: "Вибір матчу" });
-    await user.click(within(picker).getAllByRole("button")[0]!);
+    await user.click(within(picker).getAllByRole("link")[0]!);
     await screen.findByText("Сильна економіка на лінії");
 
     expect(

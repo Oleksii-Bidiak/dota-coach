@@ -230,6 +230,52 @@ describe("the surface navigation (SPEC-0060)", () => {
     expect(api.fetchRecentMatches).not.toHaveBeenCalled();
   });
 
+  it("the matches surface carries the canonical header and keeps its shipped features (SPEC-0075)", async () => {
+    signedIn();
+    vi.mocked(api.fetchRecentMatches).mockResolvedValue([
+      {
+        matchId: 8879735392,
+        heroId: 42,
+        won: false,
+        durationSeconds: 2700,
+        startDateTime: 1751500000,
+        kills: 8,
+        deaths: 9,
+        assists: 10,
+      },
+    ]);
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Матчі, які застосунок бачить",
+      }),
+    ).toBeInTheDocument();
+    // A match row is a LINK — middle-click and copy work (SPEC-0075).
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
+    const rows = within(picker).getAllByRole("link");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveAttribute("href", "#/match/8879735392/report");
+    // Decision 2: the ports must not lose shipped features — the SPEC-0018
+    // story textarea and the account panel survive the canonical layout.
+    expect(within(picker).getByLabelText(/Як тобі ця гра/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Твій акаунт" }),
+    ).toBeInTheDocument();
+  });
+
+  it("signed out, the matches surface names the main state with the canonical hierarchy", async () => {
+    renderWithProviders(<App />);
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Спершу — вхід через Steam",
+      }),
+    ).toBeInTheDocument();
+    expect(api.fetchRecentMatches).not.toHaveBeenCalled();
+  });
+
   it("shows the subscription surface without inventing a plan", async () => {
     window.location.hash = "#/subscription";
     renderWithProviders(<App />);
