@@ -303,7 +303,7 @@ describe("the surface navigation (SPEC-0060)", () => {
     expect(
       within(hero).getByText("Щонайбільше 6 смертей за гру"),
     ).toBeInTheDocument();
-    expect(within(hero).getByText("deaths · <= 6")).toBeInTheDocument();
+    expect(within(hero).getByText("deaths · <= 6 · n=15")).toBeInTheDocument();
   });
 
   it("shows the subscription surface without inventing a plan", async () => {

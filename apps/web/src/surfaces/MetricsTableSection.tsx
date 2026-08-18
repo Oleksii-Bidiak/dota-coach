@@ -2,6 +2,7 @@ import {
   aggregateMetricsRows,
   formatMatchDate,
   formatMetricValue,
+  goalSatisfied,
   heroName,
   metricLabel,
   METRICS_TABLE_COLUMNS,
@@ -203,13 +204,7 @@ function FilteredTable({
                 })}
                 <td className="py-2">
                   {row.focusActive !== undefined && (
-                    /* The full goal sentence is the accessible title; the cell
-                       stays scannable with the metric's short name. */
-                    <span title={row.focusActive.text}>
-                      <Chip tone="neutral">
-                        {metricLabel(row.focusActive.metricId, locale)}
-                      </Chip>
-                    </span>
+                    <FocusCell row={row} focus={row.focusActive} />
                   )}
                 </td>
               </tr>
@@ -220,6 +215,38 @@ function FilteredTable({
 
       {coverage !== undefined && <p className="text-sm text-dim">{coverage}</p>}
     </>
+  );
+}
+
+/**
+ * The full goal sentence is the accessible title; the cell stays scannable
+ * with the metric's short name. Since SPEC-0075 the cell also prints the
+ * TARGET and, where this row carries the metric, the row's own verdict —
+ * judged by the progress engine's one comparator (`goalSatisfied`), never a
+ * second hand-written one.
+ */
+function FocusCell({
+  row,
+  focus,
+}: {
+  row: MetricsTableRow;
+  focus: NonNullable<MetricsTableRow["focusActive"]>;
+}) {
+  const t = useUiStrings();
+  const { locale } = useLocale();
+  const value = row.metrics[focus.metricId as keyof MetricsTableRow["metrics"]];
+  return (
+    <span title={focus.text} className="flex items-center gap-1.5">
+      <Chip tone="neutral">{metricLabel(focus.metricId, locale)}</Chip>
+      <span className="font-mono text-copy-3xs text-dim">
+        {`${focus.comparator}${focus.target}`}
+      </span>
+      {value !== undefined && (
+        <Chip tone={goalSatisfied(value, focus) ? "positive" : "negative"}>
+          {goalSatisfied(value, focus) ? t.metricsGoalMet : t.metricsGoalMissed}
+        </Chip>
+      )}
+    </span>
   );
 }
 

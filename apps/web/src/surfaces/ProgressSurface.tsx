@@ -2,7 +2,7 @@ import type { ChosenFocus } from "@dotacoach/core";
 import { useQuery } from "@tanstack/react-query";
 
 import { useAccount } from "../account";
-import { fetchFocusCatalog } from "../api";
+import { fetchFocusCatalog, STEAM_LOGIN_URL } from "../api";
 import { FeedbackBox } from "../components/FeedbackBox";
 import { FocusCatalog } from "../components/FocusCatalogView";
 import { useLocale, useUiStrings } from "../i18n";
@@ -51,7 +51,18 @@ export function ProgressSurface() {
       }
     >
       {session === null ? (
-        <p className="text-sm text-muted">{t.focusSignedOut}</p>
+        // The canonical compact signed-out state (SPEC-0075, decision 1): the
+        // sentence keeps its diagnosis, the CONTROL is the Steam sign-in —
+        // never the mockup's Steam-ID input, which shipped auth removed.
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-sm text-muted">{t.focusSignedOut}</p>
+          <a
+            href={STEAM_LOGIN_URL}
+            className="inline-block bg-raised px-4 py-2 font-medium text-hi transition hover:bg-raised"
+          >
+            {t.signInWithSteam}
+          </a>
+        </div>
       ) : (
         <>
           {active !== undefined && <FocusHero active={active} />}
@@ -90,7 +101,11 @@ function FocusHero({ active }: { active: ChosenFocus }) {
       </p>
       <p className="font-serif text-verdict-xl text-hi">{active.text}</p>
       <p className="font-mono text-copy-3xs text-dim">
-        {`${active.metricId} · ${active.comparator} ${active.target}`}
+        {/* Provenance with the SAMPLE printed — a target without its window
+            is a number the player cannot check (SPEC-0017's own rule). A
+            chosen goal has no source insight by construction, so the window
+            IS its provenance. */}
+        {`${active.metricId} · ${active.comparator} ${active.target} · n=${active.basis.games}`}
       </p>
     </section>
   );

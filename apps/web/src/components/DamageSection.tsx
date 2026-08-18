@@ -1,5 +1,7 @@
 import { displayNameForKey } from "@dotacoach/core";
 import { Card, Chip, SectionHeading } from "@dotacoach/ui";
+
+import { HeroPortrait } from "./HeroPortrait";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -50,6 +52,9 @@ function HeroRow({ hero, isViewer }: { hero: DamageHero; isViewer: boolean }) {
   return (
     <li className="border-t border-hairline py-3">
       <p className="flex items-center gap-2 font-medium text-hi">
+        {/* Portrait per the canonical ракурс (SPEC-0075) — alt stays empty
+            because the name rides beside it (HeroPortrait's contract). */}
+        <HeroPortrait heroId={hero.heroId} />
         {hero.heroName}
         {isViewer && <Chip tone="neutral">{t.youChip}</Chip>}
       </p>
@@ -188,6 +193,12 @@ export function DamageSectionBody({
         </Card>
       ) : (
         <Card>
+          {/* The SPEC-0056 hole, said once for the section: the phys/magic/
+              pure split failed its own decode bar, so the type stays UNNAMED
+              — never guessed (the canonical ракурс draws the same hole). */}
+          <p className="mb-3 font-mono text-copy-3xs text-dim">
+            {t.damageTypeHeading}: {t.damageTypeUnnamed}
+          </p>
           <div className="flex flex-col gap-4">
             {sideList("Radiant", radiant)}
             {sideList("Dire", dire)}

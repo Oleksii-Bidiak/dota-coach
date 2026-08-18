@@ -341,6 +341,9 @@ export interface UiStrings {
   focusHeroLabel: string;
   /** The «this row is you» chip (SPEC-0075 Phase 2, шкода grouping). */
   youChip: string;
+  /** Per-row goal verdict in the metrics table (SPEC-0075 Phase 2). */
+  metricsGoalMet: string;
+  metricsGoalMissed: string;
   progressContextLine: (
     metricId: string,
     comparator: string,
@@ -640,6 +643,8 @@ const en: UiStrings = {
   focusHeroKicker: "Focus",
   focusHeroLabel: "Active focus",
   youChip: "you",
+  metricsGoalMet: "met",
+  metricsGoalMissed: "missed",
   progressContextLine: (metricId, comparator, target) =>
     `FOCUS: ${metricId.toUpperCase()} ${comparator}${target}`,
 };
@@ -937,6 +942,8 @@ const uk: UiStrings = {
   focusHeroKicker: "Фокус",
   focusHeroLabel: "Активний фокус",
   youChip: "ти",
+  metricsGoalMet: "виконано",
+  metricsGoalMissed: "ні",
   progressContextLine: (metricId, comparator, target) =>
     `ФОКУС: ${metricId.toUpperCase()} ${comparator}${target}`,
 };

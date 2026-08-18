@@ -123,6 +123,13 @@ const satisfies = (value: number, focus: MeasurableGoal): boolean =>
   focus.comparator === "<=" ? value <= focus.target : value >= focus.target;
 
 /**
+ * The one public door to the goal judgement (SPEC-0075 Phase 2): the metrics
+ * table renders a per-row «виконано/ні» verdict, and a second hand-written
+ * comparator would eventually disagree with the progress engine's.
+ */
+export const goalSatisfied = satisfies;
+
+/**
  * Where a goal's clock starts. A report's focus is judged from the match it was
  * about; a goal the player chose (SPEC-0017) is judged from the moment they
  * chose it, since no match set it. Both mean "only games after this".
