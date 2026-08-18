@@ -8,6 +8,7 @@ import type {
   PeriodReport,
   ProgressReport,
   Report,
+  RoomTeamLayer,
 } from "@dotacoach/core";
 
 /** The api's uniform error envelope, surfaced as a typed error. */
@@ -608,6 +609,105 @@ export async function fetchMatchDamage(
   return authedRequest<MatchDamageResponse>(
     steamAccountId,
     `/api/players/${steamAccountId}/matches/${matchId}/damage`,
+  );
+}
+
+// --- Match room (SPEC-0073) ------------------------------------------------
+// Guest doors use the bare `request`: the token IS the credential, and a room
+// link must work for someone with no session at all. Owner acts (create,
+// attach, detach, revoke) stay behind the bearer session.
+
+/** One attached player: the tab's identity. Absent hero = uncached match. */
+export interface RoomAttachedEntry {
+  steamAccountId: number;
+  heroId?: number;
+}
+
+export interface RoomView {
+  matchId: number;
+  /** Absent when the match cache row is gone — honest absence. */
+  teamLayer?: RoomTeamLayer;
+  /** Attach order, creator first. Detached reports are ABSENT, not greyed. */
+  attached: RoomAttachedEntry[];
+}
+
+export async function fetchRoom(token: string): Promise<RoomView> {
+  return request<RoomView>(`/api/rooms/${token}`);
+}
+
+export async function fetchRoomReport(
+  token: string,
+  steamAccountId: number,
+  locale: Locale,
+): Promise<Report> {
+  const data = await request<{ report: Report }>(
+    `/api/rooms/${token}/reports/${steamAccountId}?locale=${locale}`,
+  );
+  return data.report;
+}
+
+export async function fetchRoomReconstruction(
+  token: string,
+  steamAccountId: number,
+): Promise<ReconstructionResponse> {
+  return request<ReconstructionResponse>(
+    `/api/rooms/${token}/reports/${steamAccountId}/reconstruction`,
+  );
+}
+
+export async function fetchRoomDamage(
+  token: string,
+): Promise<MatchDamageResponse> {
+  return request<MatchDamageResponse>(`/api/rooms/${token}/damage`);
+}
+
+/** Creates (or returns) the caller's live room for the match — `{ token }`. */
+export async function createRoom(
+  steamAccountId: number,
+  matchId: number,
+): Promise<string> {
+  const data = await authedRequest<{ token: string }>(
+    steamAccountId,
+    "/api/rooms",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ matchId }),
+    },
+  );
+  return data.token;
+}
+
+export async function attachRoomReport(
+  steamAccountId: number,
+  token: string,
+): Promise<void> {
+  await authedRequest<{ attached: boolean }>(
+    steamAccountId,
+    `/api/rooms/${token}/my-report`,
+    { method: "POST" },
+  );
+}
+
+export async function detachRoomReport(
+  steamAccountId: number,
+  token: string,
+): Promise<void> {
+  await authedRequest<{ attached: boolean }>(
+    steamAccountId,
+    `/api/rooms/${token}/my-report`,
+    { method: "DELETE" },
+  );
+}
+
+export async function revokeRoom(
+  steamAccountId: number,
+  token: string,
+): Promise<void> {
+  await authedRequest<{ revoked: boolean }>(
+    steamAccountId,
+    `/api/rooms/${token}`,
+    { method: "DELETE" },
   );
 }
 

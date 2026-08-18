@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Match, PlayerPerformance } from "./match";
-import { composeRoomTeamLayer } from "./roomTeamLayer";
+import { composeRoomTeamLayer, neutralNetworthSwing } from "./roomTeamLayer";
 
 function player(
   overrides: Partial<PlayerPerformance> & {
@@ -120,6 +120,15 @@ describe("composeRoomTeamLayer", () => {
     );
     expect(layer.deaths).toEqual([]);
     expect(layer.deathsCoverage).toBe("none");
+  });
+
+  it("summarises the lead series neutrally — peak by absolute size, radiant-signed", () => {
+    expect(neutralNetworthSwing([0, 2_000, -5_000, -3_000])).toEqual({
+      peakLead: -5_000,
+      peakLeadMinute: 2,
+      finalLead: -3_000,
+    });
+    expect(neutralNetworthSwing([])).toBeUndefined();
   });
 
   it("passes the net-worth series through and omits it when absent", () => {

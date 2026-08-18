@@ -11,7 +11,10 @@ import { useEffect, useState } from "react";
  * costs nothing — while a shipped tab that does nothing is noise for however
  * long that spec takes. A `proposal` chip is honest inside Design; in a product
  * it is not. `routing.test.ts` names these three so the room cannot arrive by
- * accident before its spec does.
+ * accident before its spec does. _The spec arrived (SPEC-0073, 2026-08-18):
+ * the room landed as an ADDRESSED PAGE — `#/room/<token>` below — not a match
+ * view, exactly because a room link must work for a guest who has no match
+ * page to stand on. The three-view pin stays._
  */
 // «frames» died with the freeze-frames layer (SPEC-0072): the reconstruction
 // lives inside the report's episode cards, not as a view of its own. An old
@@ -35,6 +38,7 @@ export type SurfaceId = "matches" | "progress" | "subscription";
 export type Route =
   | { name: "surface"; surface: SurfaceId }
   | { name: "match"; matchId: number; viewId: MatchViewId }
+  | { name: "room"; token: string }
   | { name: "admin" }
   | { name: "learn" }
   | { name: "topic"; topicId: string }
@@ -42,6 +46,11 @@ export type Route =
 
 const TOPIC_PATTERN = /^#\/learn\/([a-z0-9-]+)$/;
 const MATCH_PATTERN = /^#\/match\/(\d+)(?:\/([a-z-]+))?$/;
+// Our tokens are 43 chars of base64url; the bounds leave room, not meaning. A
+// fragment that fails the shape is not a room and falls through to the
+// default surface (the no-404 rule below) — a WELL-FORMED but revoked token
+// must reach the page and render the API's 404 in-page instead.
+const ROOM_PATTERN = /^#\/room\/([A-Za-z0-9_-]{20,64})$/;
 
 const MATCHES: Route = { name: "surface", surface: "matches" };
 
@@ -103,6 +112,9 @@ export function parseHashRoute(hash: string): Route {
     return MATCHES;
   }
 
+  const roomToken = ROOM_PATTERN.exec(hash)?.[1];
+  if (roomToken !== undefined) return { name: "room", token: roomToken };
+
   const topicId = TOPIC_PATTERN.exec(hash)?.[1];
   if (topicId !== undefined) return { name: "topic", topicId };
   return MATCHES;
@@ -111,6 +123,11 @@ export function parseHashRoute(hash: string): Route {
 /** The fragment for a match view — one place, so links and tests cannot drift. */
 export function matchHref(matchId: number, viewId: MatchViewId): string {
   return `#/match/${matchId}/${viewId}`;
+}
+
+/** The room link (SPEC-0073) — the same one-place rule as `matchHref`. */
+export function roomHref(token: string): string {
+  return `#/room/${token}`;
 }
 
 /**

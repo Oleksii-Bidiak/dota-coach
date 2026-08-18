@@ -44,7 +44,6 @@ const UNUSED = [
   "Select",
   "StatCell",
   "Switch",
-  "Tabs",
   "Tag",
   "Textarea",
   "Toast",
@@ -60,6 +59,9 @@ const IN_USE = [
   "QuizQuestionCard",
   "ReconstructionMap",
   "SectionHeading",
+  // The room's attached-report tabs (SPEC-0073) — the first switch with no
+  // address of its own.
+  "Tabs",
   "ThemeToggle",
 ];
 

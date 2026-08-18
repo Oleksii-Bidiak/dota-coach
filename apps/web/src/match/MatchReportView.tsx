@@ -6,6 +6,7 @@ import { requestReport } from "../api";
 import { ErrorNote, Loading } from "../components/Notices";
 import { ReportView } from "../components/ReportView";
 import { useLocale, useUiStrings } from "../i18n";
+import { RoomControls } from "../room/RoomControls";
 import { useMatchReport } from "./useMatchReport";
 
 export interface MatchReportViewProps {
@@ -98,6 +99,12 @@ export function MatchReportView({
           report={report.data.report}
           steamAccountId={steamAccountId}
         />
+      )}
+      {/* Below the report on purpose (SPEC-0073): a room is something you
+          open AFTER reading your own report — and a report now exists, so the
+          create call's 409 case cannot arise from here. */}
+      {report.isSuccess && steamAccountId !== null && matchId !== null && (
+        <RoomControls steamAccountId={steamAccountId} matchId={matchId} />
       )}
     </>
   );

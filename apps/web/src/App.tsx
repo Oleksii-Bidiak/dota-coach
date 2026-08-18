@@ -6,6 +6,7 @@ import { CurriculumView } from "./components/CurriculumView";
 import { Loading } from "./components/Notices";
 import { LocaleProvider, useUiStrings } from "./i18n";
 import { MatchPage } from "./match/MatchPage";
+import { RoomPage } from "./room/RoomPage";
 import { DESIGN_PREVIEW_ENABLED, useHashRoute } from "./routing";
 import { Shell } from "./Shell";
 import { MatchesSurface } from "./surfaces/MatchesSurface";
@@ -74,6 +75,9 @@ function RoutedApp() {
     return <CurriculumScreen topicId={route.topicId} />;
   if (route.name === "match")
     return <MatchPage matchId={route.matchId} viewId={route.viewId} />;
+  // An addressed page, not a surface (SPEC-0073) — a guest's room link works
+  // with no session and nothing in the surface row is marked current.
+  if (route.name === "room") return <RoomPage token={route.token} />;
   if (route.name === "surface" && route.surface === "progress")
     return <ProgressSurface />;
   if (route.name === "surface" && route.surface === "subscription")

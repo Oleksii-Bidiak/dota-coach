@@ -18,10 +18,11 @@ export interface TabsProps {
 /**
  * Sections of ONE thing, switched in place.
  *
- * **No screen uses this yet** (SPEC-0062 §b), and the distinction that keeps it
- * unused is the point of SPEC-0060: the match page's ракурси are LINKS, not
- * tabs, because a view is addressable — middle-click, the back button and a
- * copyable URL come free. Tabs are for a switch that has no address.
+ * First taken by the match room's attached-report tabs (SPEC-0073) — and that
+ * use is exactly the distinction SPEC-0060 drew: the match page's ракурси are
+ * LINKS because a view is addressable, while which attached report a guest is
+ * reading has no address of its own. Tabs are for a switch that has no
+ * address.
  *
  * `aria-selected` is what a screen reader reads, and it is on the button rather
  * than expressed only in colour — which is also what lets a test assert the

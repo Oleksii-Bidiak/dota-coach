@@ -2,7 +2,11 @@ import { displayNameForKey } from "@dotacoach/core";
 import { Card, SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 
-import { fetchMatchDamage, type DamageHero } from "../api";
+import {
+  fetchMatchDamage,
+  type DamageHero,
+  type MatchDamageResponse,
+} from "../api";
 import { useUiStrings } from "../i18n";
 
 /**
@@ -53,9 +57,7 @@ function HeroRow({ hero }: { hero: DamageHero }) {
             keeping, and a support whose wards did the work should see that. */}
         <div>
           <dt className="text-muted">{t.damageTotalToHeroes}</dt>
-          <dd className="font-medium text-hi">
-            {hero.total.toLocaleString()}
-          </dd>
+          <dd className="font-medium text-hi">{hero.total.toLocaleString()}</dd>
         </div>
         <div>
           <dt className="text-muted">{t.damageDealtToHeroes}</dt>
@@ -120,14 +122,22 @@ export function DamageSection({
   steamAccountId: number;
   matchId: number;
 }) {
-  const t = useUiStrings();
   const query = useQuery({
     queryKey: ["damage", steamAccountId, matchId],
     queryFn: () => fetchMatchDamage(steamAccountId, matchId),
   });
 
   if (query.isPending || query.isError) return null;
-  const data = query.data;
+  return <DamageSectionBody data={query.data} />;
+}
+
+/**
+ * The presentational half, split off so the room (SPEC-0073) can feed it from
+ * the token door — the data is viewer-neutral either way, only the fetch
+ * differs.
+ */
+export function DamageSectionBody({ data }: { data: MatchDamageResponse }) {
+  const t = useUiStrings();
 
   return (
     <section aria-label={t.damageHeading} className="mt-6">

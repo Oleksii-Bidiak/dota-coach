@@ -120,10 +120,17 @@ function InsightCard({
 export function ReportView({
   report,
   steamAccountId,
+  roomToken,
 }: {
   report: Report;
   /** Enables the episode reconstructions (SPEC-0072); absent = cards only. */
   steamAccountId?: number | null;
+  /**
+   * Present inside a match room (SPEC-0073): reconstructions then fetch
+   * through the room's token door, with `steamAccountId` naming the attached
+   * report's owner rather than the viewer.
+   */
+  roomToken?: string;
 }) {
   const t = useUiStrings();
   const isThin = report.insights.length < MIN_INSIGHTS;
@@ -181,6 +188,7 @@ export function ReportView({
                 episode={episode}
                 matchId={report.matchId}
                 steamAccountId={steamAccountId ?? null}
+                roomToken={roomToken}
               />
             ))}
           </ul>
@@ -228,10 +236,12 @@ function EpisodeRow({
   episode,
   matchId,
   steamAccountId,
+  roomToken,
 }: {
   episode: ReportEpisode;
   matchId: number;
   steamAccountId: number | null;
+  roomToken?: string;
 }) {
   const t = useUiStrings();
   const [expanded, setExpanded] = useState(false);
@@ -293,6 +303,7 @@ function EpisodeRow({
                 steamAccountId={steamAccountId}
                 matchId={matchId}
                 clockSeconds={episode.clockSeconds}
+                roomToken={roomToken}
               />
             )}
           </div>

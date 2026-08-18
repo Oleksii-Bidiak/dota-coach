@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MATCH_VIEW_IDS, matchHref, parseHashRoute } from "./routing";
+import { MATCH_VIEW_IDS, matchHref, parseHashRoute, roomHref } from "./routing";
 
 const MATCHES = { name: "surface", surface: "matches" };
 
@@ -111,13 +111,43 @@ describe("parseHashRoute — the match page (SPEC-0060)", () => {
   });
 });
 
+describe("parseHashRoute — the room page (SPEC-0073)", () => {
+  // What our mint actually emits: 32 random bytes as base64url, 43 chars.
+  const TOKEN = "a".repeat(43);
+
+  it("resolves a room link — an addressed page, not a surface or a view", () => {
+    expect(parseHashRoute(`#/room/${TOKEN}`)).toEqual({
+      name: "room",
+      token: TOKEN,
+    });
+  });
+
+  it("builds the fragment it parses", () => {
+    expect(parseHashRoute(roomHref(TOKEN))).toEqual({
+      name: "room",
+      token: TOKEN,
+    });
+  });
+
+  it("falls back to the default surface when the token fails the shape", () => {
+    // A malformed fragment is not a room. A WELL-FORMED but revoked token is
+    // the page's business — it renders the API's 404 in-page instead.
+    expect(parseHashRoute("#/room/short")).toEqual(MATCHES);
+    expect(parseHashRoute("#/room/has spaces in it aaaaaaaaaa")).toEqual(
+      MATCHES,
+    );
+    expect(parseHashRoute(`#/room/${TOKEN}/extra`)).toEqual(MATCHES);
+    expect(parseHashRoute("#/room/")).toEqual(MATCHES);
+  });
+});
+
 describe("MATCH_VIEW_IDS — the view row (SPEC-0061)", () => {
   it("names exactly the four views that exist", () => {
-    // Named rather than counted, and «room» is the reason. It is the one view
-    // the founder drew and deliberately left out: the room is a spec of its
-    // own, the row appends with no URL migration, and a shipped tab that does
-    // nothing is noise for however long that spec takes. A test that only
-    // counted entries would let it arrive by accident.
+    // Named rather than counted, and «room» is the reason. It was the one
+    // view the founder drew and deliberately left out — and when its spec
+    // landed (SPEC-0073) it arrived as an ADDRESSED PAGE, `#/room/<token>`,
+    // not as a view: a room link must work for a guest who has no match page
+    // to stand on. The pin now guards that it never becomes a view.
     expect(MATCH_VIEW_IDS).toEqual(["report", "timeline", "breakdown"]);
     expect(MATCH_VIEW_IDS).not.toContain("room");
   });
@@ -133,9 +163,9 @@ describe("MATCH_VIEW_IDS — the view row (SPEC-0061)", () => {
   });
 
   it("still lands «Кімната» on the report rather than on a 404", () => {
-    // The no-404 rule, one level down: an unknown view is the report. That is
-    // what makes the room's absence cheap — the address a curious reader tries
-    // works, it just shows the view that exists.
+    // The no-404 rule, one level down: an unknown view is the report. The
+    // room lives at `#/room/<token>` (SPEC-0073), so `#/match/<id>/room`
+    // remains an address that names nothing — and keeps landing somewhere.
     expect(parseHashRoute("#/match/8865035960/room")).toEqual({
       name: "match",
       matchId: 8865035960,

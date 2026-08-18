@@ -18,6 +18,8 @@ vi.mock("./api", async (importOriginal) => ({
   fetchFocusCatalog: vi.fn(),
   fetchMetricsTable: vi.fn(),
   fetchMatchDamage: vi.fn(),
+  fetchRoom: vi.fn(),
+  fetchRoomDamage: vi.fn(),
 }));
 
 function signedIn(): void {
@@ -205,6 +207,27 @@ describe("the surface navigation (SPEC-0060)", () => {
     // highlighting one would be a lie about where you are.
     expect(screen.queryAllByRole("link", { current: "page" })).toHaveLength(0);
     expect(screen.getAllByRole("navigation")).toHaveLength(1);
+  });
+
+  it("serves a room link to a signed-out guest as an addressed page (SPEC-0073)", async () => {
+    // No signedIn() on purpose: the token is the credential, and the rail
+    // must render its constant signed-out shape with nothing marked current.
+    window.location.hash = `#/room/${"a".repeat(43)}`;
+    vi.mocked(api.fetchRoom).mockResolvedValue({ matchId: 42, attached: [] });
+    vi.mocked(api.fetchRoomDamage).mockResolvedValue({
+      coverage: "no-parse",
+      heroes: [],
+      unattributed: [],
+      events: 0,
+    });
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("region", { name: "Розбори гравців" }),
+    ).toBeInTheDocument();
+    expect(screen.queryAllByRole("link", { current: "page" })).toHaveLength(0);
+    expect(screen.getAllByRole("navigation")).toHaveLength(1);
+    expect(api.fetchRecentMatches).not.toHaveBeenCalled();
   });
 
   it("shows the subscription surface without inventing a plan", async () => {

@@ -10,7 +10,7 @@ import { Button, ReconstructionMap } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { fetchReconstruction } from "../api";
+import { fetchReconstruction, fetchRoomReconstruction } from "../api";
 import { ErrorNote, Loading } from "../components/Notices";
 import { useLocale, useUiStrings } from "../i18n";
 
@@ -27,16 +27,29 @@ export function EpisodeReconstructionView({
   steamAccountId,
   matchId,
   clockSeconds,
+  roomToken,
 }: {
   steamAccountId: number;
   matchId: number;
   clockSeconds: number;
+  /**
+   * Present inside a match room (SPEC-0073): the same view fetched through
+   * the room's token door — `steamAccountId` is then the ATTACHED report's
+   * owner, and the viewer may have no session at all.
+   */
+  roomToken?: string;
 }) {
   const t = useUiStrings();
 
   const reconstruction = useQuery({
-    queryKey: ["reconstruction", steamAccountId, matchId],
-    queryFn: () => fetchReconstruction(steamAccountId, matchId),
+    queryKey:
+      roomToken === undefined
+        ? ["reconstruction", steamAccountId, matchId]
+        : ["room-reconstruction", roomToken, steamAccountId],
+    queryFn: () =>
+      roomToken === undefined
+        ? fetchReconstruction(steamAccountId, matchId)
+        : fetchRoomReconstruction(roomToken, steamAccountId),
     retry: false,
     // Banked positions are immutable — a refetch could only answer the same.
     staleTime: Infinity,

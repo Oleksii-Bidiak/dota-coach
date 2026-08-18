@@ -297,6 +297,36 @@ export interface UiStrings {
   ) => string;
   coverageNoData: (windowDays: number) => string;
   coverageNotEntitled: string;
+  /**
+   * The match room (SPEC-0073). The not-found string covers unknown AND
+   * revoked tokens on purpose — a revoked link must be indistinguishable
+   * from one that never existed.
+   */
+  roomScreenName: string;
+  roomNotFound: string;
+  regionRoomTeam: string;
+  roomResult: (didRadiantWin: boolean) => string;
+  roomScoreLine: (radiantKills: number, direKills: number) => string;
+  roomDurationLine: (clock: string) => string;
+  roomNetworthHeading: string;
+  /** Side is «Radiant»/«Dire» verbatim — the game's own words, not ours. */
+  roomNetworthFinal: (side: string, value: string) => string;
+  roomNetworthPeak: (side: string, value: string, minute: number) => string;
+  roomChronologyHeading: string;
+  roomKilledBy: (killer: string) => string;
+  /** Honest gaps: a chronology missing players must say so, never imply calm. */
+  roomDeathsPartial: string;
+  roomDeathsNone: string;
+  regionRoomReports: string;
+  roomReportsHeading: string;
+  roomReportsTabsLabel: string;
+  roomNoAttached: string;
+  roomAttachMine: string;
+  roomDetachMine: string;
+  regionRoomControls: string;
+  roomOpen: string;
+  roomLinkReady: string;
+  roomOpenLink: string;
 }
 
 const en: UiStrings = {
@@ -548,6 +578,37 @@ const en: UiStrings = {
     `No games in the last ${windowDays} days yet, so there is nothing to capture.`,
   coverageNotEntitled:
     "Deep replay data is captured for subscribers only — right now we are not storing it for your games.",
+  roomScreenName: "Match room",
+  roomNotFound:
+    "There is no room here — the link is invalid or the room was closed by its creator.",
+  regionRoomTeam: "Team layer",
+  roomResult: (didRadiantWin) =>
+    didRadiantWin ? "Radiant victory" : "Dire victory",
+  roomScoreLine: (radiantKills, direKills) =>
+    `Kill score ${radiantKills} : ${direKills}`,
+  roomDurationLine: (clock) => `Duration ${clock}`,
+  roomNetworthHeading: "Net-worth swing",
+  roomNetworthFinal: (side, value) => `Final lead: ${side} +${value}`,
+  roomNetworthPeak: (side, value, minute) =>
+    `Peak: ${side} +${value} at minute ${minute}`,
+  roomChronologyHeading: "Hero deaths, all ten players",
+  roomKilledBy: (killer) => `by ${killer}`,
+  roomDeathsPartial:
+    "Some players' deaths are missing from this list — the match data does not carry them.",
+  roomDeathsNone:
+    "The match data carries no per-death events, so the chronology cannot be assembled.",
+  regionRoomReports: "Players' reports",
+  roomReportsHeading: "Players' reports",
+  roomReportsTabsLabel: "Attached reports",
+  roomNoAttached:
+    "No player has opened their personal report to this room yet.",
+  roomAttachMine: "Attach my report",
+  roomDetachMine: "Close my report",
+  regionRoomControls: "Match room",
+  roomOpen: "Open a room",
+  roomLinkReady:
+    "The room is open — send this link to your party. Anyone with the link can view it, no sign-in needed.",
+  roomOpenLink: "Go to the room",
 };
 
 const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор");
@@ -801,6 +862,36 @@ const uk: UiStrings = {
     `За останні ${windowDays} днів немає зіграних ігор — захоплювати нічого.`,
   coverageNotEntitled:
     "Глибокі дані реплею захоплюються лише за підпискою — зараз ми їх для твоїх ігор не зберігаємо.",
+  roomScreenName: "Кімната матчу",
+  roomNotFound:
+    "Кімнати тут немає — посилання недійсне, або творець закрив кімнату.",
+  regionRoomTeam: "Командний шар",
+  roomResult: (didRadiantWin) =>
+    didRadiantWin ? "Перемога Radiant" : "Перемога Dire",
+  roomScoreLine: (radiantKills, direKills) =>
+    `Рахунок за вбивствами ${radiantKills} : ${direKills}`,
+  roomDurationLine: (clock) => `Тривалість ${clock}`,
+  roomNetworthHeading: "Гойдалка мережевої вартості",
+  roomNetworthFinal: (side, value) => `Фінальна перевага: ${side} +${value}`,
+  roomNetworthPeak: (side, value, minute) =>
+    `Пік: ${side} +${value} на ${minute}-й хвилині`,
+  roomChronologyHeading: "Смерті героїв, усі десятеро",
+  roomKilledBy: (killer) => `від ${killer}`,
+  roomDeathsPartial:
+    "Частини смертей у цьому списку немає — дані матчу їх не несуть.",
+  roomDeathsNone:
+    "Дані матчу не несуть посмертних подій, тож хронологію зібрати нема з чого.",
+  regionRoomReports: "Розбори гравців",
+  roomReportsHeading: "Розбори гравців",
+  roomReportsTabsLabel: "Приєднані розбори",
+  roomNoAttached: "Жоден гравець ще не відкрив кімнаті свій особистий розбір.",
+  roomAttachMine: "Приєднати мій розбір",
+  roomDetachMine: "Закрити мій розбір",
+  regionRoomControls: "Кімната матчу",
+  roomOpen: "Відкрити кімнату",
+  roomLinkReady:
+    "Кімнату відкрито — надішли це посилання своїй паті. Його достатньо: вхід у Steam для перегляду не потрібен.",
+  roomOpenLink: "Перейти в кімнату",
 };
 
 export const ui: Record<Locale, UiStrings> = { en, uk };

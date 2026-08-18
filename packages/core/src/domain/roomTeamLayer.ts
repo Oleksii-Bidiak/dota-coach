@@ -51,6 +51,35 @@ export interface RoomTeamLayer {
   deathsCoverage: "full" | "partial" | "none";
 }
 
+/**
+ * The viewer-neutral summary of the lead series — what the room's team layer
+ * prints. Radiant-signed like the series itself: `peakLead > 0` is the
+ * largest Radiant lead of the game, `< 0` the largest Dire one (by absolute
+ * size), `finalLead` the last measured minute. The report's own
+ * `findNetworthSwing` stays viewer-signed and is deliberately not reused —
+ * a team layer has no viewer to sign for.
+ */
+export interface NeutralNetworthSwing {
+  peakLead: number;
+  peakLeadMinute: number;
+  finalLead: number;
+}
+
+export function neutralNetworthSwing(
+  leads: readonly number[],
+): NeutralNetworthSwing | undefined {
+  if (leads.length === 0) return undefined;
+  let peakLead = leads[0]!;
+  let peakLeadMinute = 0;
+  leads.forEach((lead, minute) => {
+    if (Math.abs(lead) > Math.abs(peakLead)) {
+      peakLead = lead;
+      peakLeadMinute = minute;
+    }
+  });
+  return { peakLead, peakLeadMinute, finalLead: leads[leads.length - 1]! };
+}
+
 export function composeRoomTeamLayer(match: Match): RoomTeamLayer {
   let radiantKills = 0;
   let direKills = 0;
