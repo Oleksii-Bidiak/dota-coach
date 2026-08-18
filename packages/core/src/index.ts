@@ -21,6 +21,7 @@ export * from "./domain/killerKindRepair";
 export * from "./domain/creepStream";
 export * from "./domain/heroIcons";
 export * from "./domain/heroNames";
+export * from "./domain/roomTeamLayer";
 export * from "./analysis/phases";
 export * from "./analysis/benchmark";
 export * from "./analysis/detectors";

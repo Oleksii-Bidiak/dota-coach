@@ -1,0 +1,107 @@
+import type { Match } from "./match";
+
+/**
+ * The room's team layer (SPEC-0073): the viewer-neutral facts of one match,
+ * composed ONLY from data the `Match` domain type already carries. No new
+ * analytics — a gap in the source renders as honest absence, never as a new
+ * computation.
+ */
+
+export interface RoomLineupEntry {
+  heroId: number;
+  isRadiant: boolean;
+}
+
+/** One death in the all-ten chronology, killer attributed only when the vendor said so. */
+export interface RoomDeathEntry {
+  timeSeconds: number;
+  victimHeroId: number;
+  killerHeroId?: number;
+}
+
+export interface RoomTeamLayer {
+  matchId: number;
+  didRadiantWin: boolean;
+  durationSeconds: number;
+  /** Unix seconds of the match start. */
+  startDateTime: number;
+  /**
+   * Kill score per side = the sum of the ten players' kill counts. The
+   * in-client counter can differ slightly (a death to towers or neutrals
+   * credits no player), so this is named a composition, not the scoreboard.
+   */
+  radiantKills: number;
+  direKills: number;
+  /** All ten, in the order the vendor listed them. */
+  lineup: RoomLineupEntry[];
+  /**
+   * Radiant net worth minus dire per minute, straight off
+   * `Match.radiantNetworthLeads` — sign-neutral team data by construction.
+   * Absent on matches the vendor did not deep-parse (~30% of the founder's
+   * cohort); absence means «not measured», never «level».
+   */
+  radiantNetworthLeads?: number[];
+  /** Every death of every player, ascending by match clock. */
+  deaths: RoomDeathEntry[];
+  /**
+   * Whether `deaths` covers the whole roster. A player who died but whose
+   * payload predates per-death events would silently vanish from the
+   * chronology — this names that gap instead of hiding it.
+   */
+  deathsCoverage: "full" | "partial" | "none";
+}
+
+export function composeRoomTeamLayer(match: Match): RoomTeamLayer {
+  let radiantKills = 0;
+  let direKills = 0;
+  const deaths: RoomDeathEntry[] = [];
+  let playersMissingDeaths = 0;
+  let playersWithDeaths = 0;
+
+  for (const player of match.players) {
+    if (player.isRadiant) radiantKills += player.kills;
+    else direKills += player.kills;
+
+    if (player.deaths > 0) {
+      playersWithDeaths += 1;
+      if (player.deathEvents === undefined) playersMissingDeaths += 1;
+    }
+    for (const death of player.deathEvents ?? []) {
+      deaths.push({
+        timeSeconds: death.timeSeconds,
+        victimHeroId: player.heroId,
+        ...(death.killerHeroId !== undefined
+          ? { killerHeroId: death.killerHeroId }
+          : {}),
+      });
+    }
+  }
+  deaths.sort(
+    (a, b) => a.timeSeconds - b.timeSeconds || a.victimHeroId - b.victimHeroId,
+  );
+
+  const deathsCoverage =
+    playersMissingDeaths === 0
+      ? "full"
+      : playersMissingDeaths === playersWithDeaths
+        ? "none"
+        : "partial";
+
+  return {
+    matchId: match.matchId,
+    didRadiantWin: match.didRadiantWin,
+    durationSeconds: match.durationSeconds,
+    startDateTime: match.startDateTime,
+    radiantKills,
+    direKills,
+    lineup: match.players.map((player) => ({
+      heroId: player.heroId,
+      isRadiant: player.isRadiant,
+    })),
+    ...(match.radiantNetworthLeads !== undefined
+      ? { radiantNetworthLeads: match.radiantNetworthLeads }
+      : {}),
+    deaths,
+    deathsCoverage,
+  };
+}

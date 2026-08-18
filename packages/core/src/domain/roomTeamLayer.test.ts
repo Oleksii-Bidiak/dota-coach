@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+
+import type { Match, PlayerPerformance } from "./match";
+import { composeRoomTeamLayer } from "./roomTeamLayer";
+
+function player(
+  overrides: Partial<PlayerPerformance> & {
+    heroId: number;
+    isRadiant: boolean;
+  },
+): PlayerPerformance {
+  return {
+    steamAccountId: 100 + overrides.heroId,
+    won: overrides.isRadiant,
+    kills: 0,
+    deaths: 0,
+    assists: 0,
+    goldPerMinute: 400,
+    experiencePerMinute: 500,
+    lastHits: 100,
+    denies: 5,
+    ...overrides,
+  };
+}
+
+function matchWith(
+  players: PlayerPerformance[],
+  extra?: Partial<Match>,
+): Match {
+  return {
+    matchId: 42,
+    didRadiantWin: true,
+    durationSeconds: 2400,
+    startDateTime: 1_700_000_000,
+    players,
+    ...extra,
+  };
+}
+
+describe("composeRoomTeamLayer", () => {
+  it("sums the kill score per side and keeps the vendor's lineup order", () => {
+    const layer = composeRoomTeamLayer(
+      matchWith([
+        player({ heroId: 1, isRadiant: true, kills: 5 }),
+        player({ heroId: 2, isRadiant: true, kills: 3 }),
+        player({ heroId: 3, isRadiant: false, kills: 7 }),
+      ]),
+    );
+    expect(layer.radiantKills).toBe(8);
+    expect(layer.direKills).toBe(7);
+    expect(layer.lineup).toEqual([
+      { heroId: 1, isRadiant: true },
+      { heroId: 2, isRadiant: true },
+      { heroId: 3, isRadiant: false },
+    ]);
+    expect(layer.didRadiantWin).toBe(true);
+    expect(layer.durationSeconds).toBe(2400);
+  });
+
+  it("flattens all players' deaths into one ascending chronology", () => {
+    const layer = composeRoomTeamLayer(
+      matchWith([
+        player({
+          heroId: 1,
+          isRadiant: true,
+          deaths: 2,
+          deathEvents: [
+            { timeSeconds: 600, killerHeroId: 3 },
+            { timeSeconds: 120 },
+          ],
+        }),
+        player({
+          heroId: 3,
+          isRadiant: false,
+          deaths: 1,
+          deathEvents: [{ timeSeconds: 300, killerHeroId: 1 }],
+        }),
+      ]),
+    );
+    expect(layer.deaths).toEqual([
+      { timeSeconds: 120, victimHeroId: 1 },
+      { timeSeconds: 300, victimHeroId: 3, killerHeroId: 1 },
+      { timeSeconds: 600, victimHeroId: 1, killerHeroId: 3 },
+    ]);
+    expect(layer.deathsCoverage).toBe("full");
+  });
+
+  it("a deathless match is full coverage with an empty chronology", () => {
+    const layer = composeRoomTeamLayer(
+      matchWith([player({ heroId: 1, isRadiant: true })]),
+    );
+    expect(layer.deaths).toEqual([]);
+    expect(layer.deathsCoverage).toBe("full");
+  });
+
+  it("names partial coverage when one dead player has no death events", () => {
+    const layer = composeRoomTeamLayer(
+      matchWith([
+        player({
+          heroId: 1,
+          isRadiant: true,
+          deaths: 1,
+          deathEvents: [{ timeSeconds: 90 }],
+        }),
+        // Died, but the payload predates per-death events — the chronology
+        // is silently missing this player without the coverage flag.
+        player({ heroId: 2, isRadiant: false, deaths: 3 }),
+      ]),
+    );
+    expect(layer.deaths).toHaveLength(1);
+    expect(layer.deathsCoverage).toBe("partial");
+  });
+
+  it("names none when every dead player lacks death events", () => {
+    const layer = composeRoomTeamLayer(
+      matchWith([
+        player({ heroId: 1, isRadiant: true, deaths: 2 }),
+        player({ heroId: 2, isRadiant: false, deaths: 1 }),
+      ]),
+    );
+    expect(layer.deaths).toEqual([]);
+    expect(layer.deathsCoverage).toBe("none");
+  });
+
+  it("passes the net-worth series through and omits it when absent", () => {
+    const withSeries = composeRoomTeamLayer(
+      matchWith([player({ heroId: 1, isRadiant: true })], {
+        radiantNetworthLeads: [0, 250, -100],
+      }),
+    );
+    expect(withSeries.radiantNetworthLeads).toEqual([0, 250, -100]);
+
+    const without = composeRoomTeamLayer(
+      matchWith([player({ heroId: 1, isRadiant: true })]),
+    );
+    expect(without.radiantNetworthLeads).toBeUndefined();
+    expect("radiantNetworthLeads" in without).toBe(false);
+  });
+});
