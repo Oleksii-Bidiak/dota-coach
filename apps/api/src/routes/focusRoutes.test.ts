@@ -1,4 +1,4 @@
-import type { DotaClient } from "@dotacoach/dota-client";
+import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app";
@@ -61,12 +61,13 @@ function makeApp(history: Record<string, unknown>[]) {
     ),
   };
   const focuses = createMemoryFocusStore();
+  const cache = createMemoryVendorCache();
   const app = buildApp({
     sessions,
     focuses,
-    deps: { dotaClient: client, cache: createMemoryVendorCache() },
+    deps: { dotaClient: client, cache },
   });
-  return { app, client, focuses };
+  return { app, client, focuses, cache };
 }
 
 const getCatalog = async (
@@ -123,6 +124,26 @@ describe("GET /api/players/:id/focuses", () => {
     ]);
     // A catalog that spends a deep fetch per metric would be a tax on browsing.
     expect(client.fetchMatchRaw).not.toHaveBeenCalled();
+  });
+
+  it("serves the catalog off the stored window when the vendor is down (SPEC-0078)", async () => {
+    const rows = historyRows(FIFTEEN);
+    const { app, client, cache } = makeApp(rows);
+    await cache.putPlayerSummaries(
+      STEAM_ID,
+      rows.map((raw) => ({ matchId: (raw as { id: number }).id, raw })),
+    );
+    vi.mocked(client.fetchPlayerMatchHistoryRaw).mockRejectedValue(
+      new DotaClientError("VENDOR_ERROR", "STRATZ responded with HTTP 503"),
+    );
+
+    const response = await getCatalog(app);
+    expect(response.statusCode).toBe(200);
+    const { catalog } = response.json();
+    // The stored window speaks for itself: the same role resolution and the
+    // honest game count, no vendor required.
+    expect(catalog.role).toBe("pos1");
+    expect(catalog.historyGames).toBe(15);
   });
 
   it("offers a support participation instead of farm", async () => {

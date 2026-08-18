@@ -1,6 +1,6 @@
 import { createMemorySessionStore } from "../auth/sessionStore";
 import { DELTA_WINDOW, type LlmCoach, type Report } from "@dotacoach/core";
-import type { DotaClient } from "@dotacoach/dota-client";
+import { DotaClientError, type DotaClient } from "@dotacoach/dota-client";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app";
@@ -176,11 +176,12 @@ function makeApp(data: Scenario, llm?: LlmCoach) {
         data.history.slice(page.skip, page.skip + page.take),
     ),
   };
+  const cache = createMemoryVendorCache();
   const app = buildApp({
     sessions,
-    deps: { dotaClient: client, cache: createMemoryVendorCache(), llm },
+    deps: { dotaClient: client, cache, llm },
   });
-  return { app, client };
+  return { app, client, cache };
 }
 
 /**
@@ -301,6 +302,33 @@ describe("focus follow-through (SPEC-0006)", () => {
     const report = (await postReport(app, FOCUS_MATCH_ID)).json()
       .report as Report;
     expect(report.focusProgress).toBeUndefined();
+  });
+
+  it("survives on the stored window when the history sync dies (SPEC-0078)", async () => {
+    // Before SPEC-0078 a vendor-down sync made loadFocusProgress DROP the
+    // block; now the stored window a healthy earlier session left behind
+    // carries it. (The first report alone leaves no summaries — its guard
+    // returns before any sync — so the window is seeded the SPEC-0002 way.)
+    const data = scenario(6, [4, 5, 6, 4, 5, 6]);
+    const { app, client, cache } = makeApp(data);
+    await cache.putPlayerSummaries(
+      STEAM_ID,
+      data.history.map((raw) => ({
+        matchId: (raw as { id: number }).id,
+        raw,
+      })),
+    );
+    await focusedReport(app);
+
+    vi.mocked(client.fetchPlayerMatchHistoryRaw).mockRejectedValue(
+      new DotaClientError("VENDOR_ERROR", "STRATZ responded with HTTP 503"),
+    );
+    const next = await postReport(app, FOCUS_MATCH_ID + 6, {});
+    const report = next.json().report as Report;
+
+    expect(report.focusProgress).toBeDefined();
+    expect(report.focusProgress?.gamesConsidered).toBe(6);
+    expect(report.focusProgress?.verdict).toBe("holding");
   });
 });
 
@@ -457,7 +485,12 @@ describe("SPEC-0017 §F — the chosen goal outranks the report focus", () => {
     // SPEC-0071 wave): without it the chosen-focus branch of
     // generateProgressReport was unreachable from a real request and progress
     // silently kept judging the report-derived focus.
-    const { app } = makeApp(scenario(15, Array.from({ length: 15 }, () => 5)));
+    const { app } = makeApp(
+      scenario(
+        15,
+        Array.from({ length: 15 }, () => 5),
+      ),
+    );
     const headers = await authHeaders();
     const chosen = await app.inject({
       method: "POST",
@@ -474,5 +507,68 @@ describe("SPEC-0017 §F — the chosen goal outranks the report focus", () => {
     // Every history game STARTED before the goal was chosen — none may count.
     expect(progress.focusProgress.gamesConsidered).toBe(0);
     expect(progress.focusProgress.verdict).toBe("insufficient-data");
+  });
+});
+
+describe("vendor-down progress (SPEC-0078, ADR-0023 stage A2)", () => {
+  // Only the history sync fails in these tests — the deep-payload and
+  // benchmark doors stay healthy on purpose, isolating the SPEC-0078 path.
+  async function seededVendorDownApp() {
+    const data = scenario(3, [2, 2, 2]);
+    const { app, cache, client } = makeApp(data);
+    // The stored window: what a healthy earlier session left behind.
+    await cache.putPlayerSummaries(
+      STEAM_ID,
+      data.history.map((raw) => ({
+        matchId: (raw as { id: number }).id,
+        raw,
+      })),
+    );
+    return { app, cache, client };
+  }
+
+  it("serves the stored window with the stale line when the sync fails", async () => {
+    const { app, client } = await seededVendorDownApp();
+    vi.mocked(client.fetchPlayerMatchHistoryRaw).mockRejectedValue(
+      new DotaClientError("VENDOR_ERROR", "STRATZ responded with HTTP 503"),
+    );
+
+    const response = await getProgress(app);
+    expect(response.statusCode).toBe(200);
+    const { progress } = response.json();
+    // The verdicts run over the stored games and SAY the window is stale
+    // (the route's default locale is uk).
+    expect(progress.historyGames).toBe(4);
+    expect(progress.dataCoverage).toContain("синхронізація історії недоступна");
+  });
+
+  it("keeps today's vendor error when nothing is stored", async () => {
+    const { app, client } = makeApp(scenario(0, []));
+    vi.mocked(client.fetchPlayerMatchHistoryRaw).mockRejectedValue(
+      new DotaClientError("VENDOR_ERROR", "STRATZ responded with HTTP 503"),
+    );
+
+    const response = await getProgress(app);
+    expect(response.statusCode).toBe(502);
+    expect(response.json().error.code).toBe("VENDOR_ERROR");
+  });
+
+  it("propagates NOT_FOUND even over a stored window — an answer about the account, not an outage", async () => {
+    const { app, client } = await seededVendorDownApp();
+    vi.mocked(client.fetchPlayerMatchHistoryRaw).mockRejectedValue(
+      new DotaClientError("NOT_FOUND", "STRATZ has no data for this account"),
+    );
+
+    const response = await getProgress(app);
+    expect(response.statusCode).toBe(404);
+    expect(response.json().error.code).toBe("NOT_FOUND");
+  });
+
+  it("a healthy sync carries no stale line", async () => {
+    const { app } = makeApp(scenario(3, [2, 2, 2]));
+    const { progress } = (await getProgress(app)).json();
+    expect(progress.dataCoverage ?? "").not.toContain(
+      "синхронізація історії недоступна",
+    );
   });
 });

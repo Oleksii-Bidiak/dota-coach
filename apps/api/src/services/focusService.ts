@@ -48,7 +48,10 @@ export async function buildFocusCatalog(
   steamAccountId: number,
   locale: Locale = "en",
 ): Promise<FocusCatalogView> {
-  const history = await loadProgressHistory(deps, steamAccountId);
+  // SPEC-0078: `.facts` may be the stored window when the vendor is down —
+  // the catalog prints `historyGames` and every verdict its basis, so the
+  // window speaks for itself here.
+  const history = (await loadProgressHistory(deps, steamAccountId)).facts;
   const role = modalRole(history);
   const active = await focuses.listActive(steamAccountId);
 

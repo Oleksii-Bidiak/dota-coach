@@ -14,7 +14,7 @@ import {
   type MatchFacts,
   type ProgressReport,
 } from "@dotacoach/core";
-import { mapStratzMatch } from "@dotacoach/dota-client";
+import { DotaClientError, mapStratzMatch } from "@dotacoach/dota-client";
 
 import { storedFocusView } from "../reports/reportStore";
 import type { ReportDeps } from "./deps";
@@ -26,6 +26,7 @@ const COVERAGE_MESSAGES: Record<
   {
     shortHistory: (games: number, needed: number, window: number) => string;
     heroPoolShift: string;
+    historySyncDown: string;
   }
 > = {
   en: {
@@ -33,12 +34,16 @@ const COVERAGE_MESSAGES: Record<
       `${games} stored ranked games — the trend needs ${needed} (last ${window} vs the ${window} before)`,
     heroPoolShift:
       "a mostly different hero pool in the recent window — the comparison is noisier",
+    historySyncDown:
+      "history sync unavailable — the window has no games played after the last successful sync",
   },
   uk: {
     shortHistory: (games, needed, window) =>
       `${games} збережених ранкед-ігор — тренд потребує ${needed} (останні ${window} проти ${window} попередніх)`,
     heroPoolShift:
       "останнє вікно зіграно здебільшого іншим пулом героїв — порівняння шумніше",
+    historySyncDown:
+      "синхронізація історії недоступна — вікно без ігор, зіграних після останньої вдалої синхронізації",
   },
 };
 
@@ -76,7 +81,7 @@ export async function generateProgressReport(
   locale: Locale = "en",
 ): Promise<ProgressReport> {
   const messages = COVERAGE_MESSAGES[locale];
-  const facts = await loadProgressHistory(deps, steamAccountId);
+  const { facts, synced } = await loadProgressHistory(deps, steamAccountId);
   // A goal the player chose for themselves outranks the one their last report
   // derived (SPEC-0017 §F) — they told us what they are working on. The REPORT
   // still proposes its own; only what we track against changes.
@@ -94,6 +99,11 @@ export async function generateProgressReport(
 
   const statDeltas = computeStatDeltas(facts);
   const coverage: string[] = [];
+  // SPEC-0078: the stored window served without its vendor top-up — named,
+  // never silent; the verdicts below are still honest «over the stored games».
+  if (!synced) {
+    coverage.push(messages.historySyncDown);
+  }
   if (facts.length < DELTA_WINDOW * 2) {
     coverage.push(
       messages.shortHistory(facts.length, DELTA_WINDOW * 2, DELTA_WINDOW),
@@ -195,7 +205,7 @@ export async function trackChosenFocus(
   options: { history?: MatchFacts[]; locale?: Locale } = {},
 ): Promise<FocusProgress> {
   const history =
-    options.history ?? (await loadProgressHistory(deps, steamAccountId));
+    options.history ?? (await loadProgressHistory(deps, steamAccountId)).facts;
   const chosenAtSeconds = Math.floor(Date.parse(focus.chosenAt) / 1000);
 
   const tracked = new Set(
@@ -230,13 +240,14 @@ export async function trackLatestFocus(
   );
   // SPEC-0031: a structured row's focus renders its text here, in the
   // locale that SET it (see storedFocusView).
-  const view = previous === undefined ? undefined : storedFocusView(previous.report);
+  const view =
+    previous === undefined ? undefined : storedFocusView(previous.report);
   const focus = view?.focus;
   if (previous === undefined || focus === undefined || view === undefined)
     return undefined;
 
   const history =
-    options.history ?? (await loadProgressHistory(deps, steamAccountId));
+    options.history ?? (await loadProgressHistory(deps, steamAccountId)).facts;
 
   // Only the games the focus is judged on are worth a deep fetch — and only
   // when the metric isn't already on the summary row.
@@ -265,17 +276,49 @@ export async function trackLatestFocus(
   );
 }
 
+export interface ProgressHistory {
+  facts: MatchFacts[];
+  /** False when the vendor top-up failed and the stored window serves. */
+  synced: boolean;
+}
+
 /**
- * The stored history both progress reads run over. Tops up on every call (one
- * page, immutable rows, idempotent) — without it the games played since the
- * last visit would never count.
+ * The stored history both progress reads run over, with SPEC-0078 (ADR-0023
+ * stage A2) vendor-down semantics: the top-up (one page, immutable rows,
+ * idempotent) runs on every call, but its failure serves the STORED window
+ * instead of dying with the vendor — every verdict is already «over the
+ * stored games», the sync only tops the window up. `synced: false` is the
+ * caller's cue to name the gap in `dataCoverage`.
  */
 export async function loadProgressHistory(
   deps: ReportDeps,
   steamAccountId: number,
-): Promise<MatchFacts[]> {
-  await ingestHistory(deps, steamAccountId, PROGRESS_HISTORY_GAMES);
-  return readHistoryFacts(deps, steamAccountId, PROGRESS_HISTORY_GAMES);
+): Promise<ProgressHistory> {
+  try {
+    await ingestHistory(deps, steamAccountId, PROGRESS_HISTORY_GAMES);
+  } catch (error) {
+    // NOT_FOUND is an answer about the account (profile not public), not an
+    // outage — stored data must not mask it (SPEC-0076's rule, kept here).
+    if (error instanceof DotaClientError && error.code === "NOT_FOUND") {
+      throw error;
+    }
+    const stored = await readHistoryFacts(
+      deps,
+      steamAccountId,
+      PROGRESS_HISTORY_GAMES,
+    );
+    if (stored.length === 0) throw error;
+    deps.warn?.(
+      `history sync failed (${
+        error instanceof Error ? error.message : String(error)
+      }) — serving the stored window (SPEC-0078)`,
+    );
+    return { facts: stored, synced: false };
+  }
+  return {
+    facts: await readHistoryFacts(deps, steamAccountId, PROGRESS_HISTORY_GAMES),
+    synced: true,
+  };
 }
 
 /**

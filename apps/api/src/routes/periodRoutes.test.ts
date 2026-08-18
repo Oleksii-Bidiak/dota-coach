@@ -299,3 +299,64 @@ describe("vendor call budget", () => {
     await expect(budget.consume("stratz")).resolves.toBeUndefined();
   });
 });
+
+describe("vendor-down period report (SPEC-0078, ADR-0023 stage A2)", () => {
+  const vendorDown = () =>
+    vi.fn(async () => {
+      throw new DotaClientError(
+        "VENDOR_ERROR",
+        "STRATZ responded with HTTP 503",
+      );
+    });
+
+  it("serves the stored window with the stale line on a failed refresh", async () => {
+    const rows = contrastedRows();
+    const { deps } = buildDeps(rows, {
+      fetchPlayerMatchHistoryRaw: vendorDown(),
+    });
+    // The stored window a healthy earlier session left behind.
+    await deps.cache.putPlayerSummaries(
+      STEAM_ID,
+      rows.map((raw) => ({ matchId: (raw as { id: number }).id, raw })),
+    );
+    const app = buildApp({ sessions, deps });
+
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      refresh: true,
+      locale: "uk",
+    });
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    expect(report.dataCoverage).toContain("синхронізація історії недоступна");
+    // The analysis itself ran over the stored games, not a stub.
+    expect(report.best.winrate).toBeGreaterThan(report.worst.winrate);
+  });
+
+  it("keeps today's vendor error on a cold cache — below the sample floor nothing is served", async () => {
+    const { deps } = buildDeps([], {
+      fetchPlayerMatchHistoryRaw: vendorDown(),
+    });
+    const app = buildApp({ sessions, deps });
+
+    const response = await post(app, { steamAccountId: STEAM_ID });
+    expect(response.statusCode).toBe(502);
+    expect(response.json().error.code).toBe("VENDOR_ERROR");
+  });
+
+  it("a healthy refresh carries no stale line", async () => {
+    const { deps } = buildDeps(contrastedRows());
+    const app = buildApp({ sessions, deps });
+
+    const response = await post(app, {
+      steamAccountId: STEAM_ID,
+      refresh: true,
+      locale: "uk",
+    });
+    expect(response.statusCode).toBe(200);
+    const { report } = response.json();
+    expect(report.dataCoverage ?? "").not.toContain(
+      "синхронізація історії недоступна",
+    );
+  });
+});
