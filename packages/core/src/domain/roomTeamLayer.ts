@@ -17,6 +17,9 @@ export interface RoomDeathEntry {
   timeSeconds: number;
   victimHeroId: number;
   killerHeroId?: number;
+  /** Vendor map-grid death position (SPEC-0077); absent when unresolved. */
+  positionX?: number;
+  positionY?: number;
 }
 
 export interface RoomTeamLayer {
@@ -101,6 +104,9 @@ export function composeRoomTeamLayer(match: Match): RoomTeamLayer {
         victimHeroId: player.heroId,
         ...(death.killerHeroId !== undefined
           ? { killerHeroId: death.killerHeroId }
+          : {}),
+        ...(death.positionX !== undefined && death.positionY !== undefined
+          ? { positionX: death.positionX, positionY: death.positionY }
           : {}),
       });
     }

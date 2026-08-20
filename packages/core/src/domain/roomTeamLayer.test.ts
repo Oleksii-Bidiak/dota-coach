@@ -85,6 +85,29 @@ describe("composeRoomTeamLayer", () => {
     expect(layer.deathsCoverage).toBe("full");
   });
 
+  it("carries a death position only when the source resolved both axes (SPEC-0077)", () => {
+    const layer = composeRoomTeamLayer(
+      matchWith([
+        player({
+          heroId: 1,
+          isRadiant: true,
+          deaths: 2,
+          deathEvents: [
+            { timeSeconds: 120, positionX: 100, positionY: 140 },
+            { timeSeconds: 300, positionX: 90 }, // half a position is no position
+          ],
+        }),
+      ]),
+    );
+    expect(layer.deaths[0]).toEqual({
+      timeSeconds: 120,
+      victimHeroId: 1,
+      positionX: 100,
+      positionY: 140,
+    });
+    expect(layer.deaths[1]).toEqual({ timeSeconds: 300, victimHeroId: 1 });
+  });
+
   it("a deathless match is full coverage with an empty chronology", () => {
     const layer = composeRoomTeamLayer(
       matchWith([player({ heroId: 1, isRadiant: true })]),

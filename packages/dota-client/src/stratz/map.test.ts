@@ -122,6 +122,32 @@ describe("mapStratzMatch", () => {
     expect(player.deathTimes).toEqual([250, 380]); // still derived, ascending
   });
 
+  it("carries death positions and leaves an unresolved one absent (SPEC-0077)", () => {
+    const match = mapStratzMatch(
+      rawMatch({
+        players: [
+          rawPlayer({
+            stats: {
+              deathEvents: [
+                { time: 380, attacker: 17, positionX: 126, positionY: 118 },
+                { time: 250, attacker: null, positionX: null, positionY: null },
+              ],
+            },
+          }),
+        ],
+      }),
+    );
+    const events = match.players[0]!.deathEvents!;
+    expect(events[0]).toMatchObject({ timeSeconds: 250 });
+    expect(events[0]!.positionX).toBeUndefined();
+    expect(events[0]!.positionY).toBeUndefined();
+    expect(events[1]).toMatchObject({
+      timeSeconds: 380,
+      positionX: 126,
+      positionY: 118,
+    });
+  });
+
   it("accepts pre-0005 cached payloads whose death events carry no attacker", () => {
     const match = mapStratzMatch(rawMatch());
     expect(match.players[0]!.deathEvents).toEqual([

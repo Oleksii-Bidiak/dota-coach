@@ -39,9 +39,21 @@ export const stratzMatchPlayerSchema = z.object({
   stats: z
     .object({
       lastHitsPerMinute: z.array(z.number()).nullish(),
-      /** `attacker` = killer heroId; null/absent on neutral-tower deaths and pre-0005 cached payloads. */
+      /**
+       * `attacker` = killer heroId; null/absent on neutral-tower deaths and
+       * pre-0005 cached payloads. `positionX/Y` (SPEC-0077): fetched and cached
+       * since SPEC-0022, parsed only now — this schema was silently dropping
+       * them; null/absent when the vendor did not resolve a death position.
+       */
       deathEvents: z
-        .array(z.object({ time: z.number(), attacker: z.number().nullish() }))
+        .array(
+          z.object({
+            time: z.number(),
+            attacker: z.number().nullish(),
+            positionX: z.number().nullish(),
+            positionY: z.number().nullish(),
+          }),
+        )
         .nullish(),
       /**
        * Ward `type`: 0 = observer, 1 = sentry — VERIFIED 2026-07-29 from frozen

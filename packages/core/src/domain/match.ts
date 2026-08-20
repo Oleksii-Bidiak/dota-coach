@@ -34,6 +34,13 @@ export interface MatchSummary {
 export interface DeathEvent {
   timeSeconds: number;
   killerHeroId?: number;
+  /**
+   * Vendor map-grid coordinates of the death (SPEC-0077). Absent when the
+   * payload did not resolve a position — fight clustering then falls back to
+   * time alone for that death, never a guessed location.
+   */
+  positionX?: number;
+  positionY?: number;
 }
 
 /**

@@ -165,6 +165,8 @@ function mapPlayer(
     ?.map((event) => ({
       timeSeconds: event.time,
       killerHeroId: event.attacker ?? undefined,
+      positionX: event.positionX ?? undefined,
+      positionY: event.positionY ?? undefined,
     }))
     .sort((a, b) => a.timeSeconds - b.timeSeconds);
   return {
