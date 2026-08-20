@@ -24,6 +24,7 @@
     "replay:reparse-local": "pnpm --filter @dotacoach/api replay:reparse-local",
     "replay:schema-dump": "pnpm --filter @dotacoach/api replay:schema-dump",
     "docs:field-audit": "pnpm --filter @dotacoach/api docs:field-audit",
+    "docs:path-audit": "pnpm --filter @dotacoach/api docs:path-audit",
     "replay:reach": "pnpm --filter @dotacoach/api replay:reach",
     "damage:summary": "pnpm --filter @dotacoach/api damage:summary",
     "probe:death-state": "pnpm --filter @dotacoach/api probe:death-state",

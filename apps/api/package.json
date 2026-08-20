@@ -20,6 +20,7 @@
     "replay:reparse-local": "tsx src/scripts/replayReparseLocal.ts",
     "replay:schema-dump": "tsx src/scripts/replaySchemaDump.ts",
     "docs:field-audit": "tsx src/scripts/docsFieldAudit.ts",
+    "docs:path-audit": "tsx src/scripts/docsPathAudit.ts",
     "replay:reach": "tsx src/scripts/replayReach.ts",
     "damage:summary": "tsx src/scripts/damageSummary.ts",
     "probe:death-state": "tsx src/scripts/deathStateProbe.ts",
