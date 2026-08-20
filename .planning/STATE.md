@@ -2,7 +2,7 @@
 gsd_state_version: "1.0"
 status: planning
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -16,14 +16,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 1 — Deploy & Security Readiness
+**Current focus:** Phase 1 — A Sixth Teaching Source
 
 ## Current Position
 
-Phase: 1 of 5 (Deploy & Security Readiness)
+Phase: 1 of 6 (A Sixth Teaching Source)
 Plan: 0 of TBD in current phase
 Status: Ready to plan
-Last activity: 2026-08-20 — Initial ROADMAP.md, PROJECT.md, REQUIREMENTS.md, STATE.md written from doc ingest (mode: `new-project-from-ingest`), covering the founder-selected full H2 strategy horizon.
+Last activity: 2026-08-20 — Roadmap approved by the founder, then reshaped: a new **Phase 1 "A Sixth Teaching Source"** was inserted ahead of everything and the five ingest-generated phases renumbered 2–6. Reason, in the founder's own words: he does not yet know whether this will be a product he likes, and no phase in the original five answered that question. Deploy (now Phase 2) is BACKLOG head row 10, parked 3× knowingly — dependency order had put it first, which is not the same as importance.
 
 Progress: [░░░░░░░░░░] 0%
 

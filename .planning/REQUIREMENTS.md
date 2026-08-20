@@ -37,6 +37,18 @@ than silently re-plan work that may already be done.
 Requirements for this roadmap's horizon (the founder's chosen "full H2
 strategy" scope). Each maps to exactly one phase in `.planning/ROADMAP.md`.
 
+### A Sixth Teaching Source
+
+Added 2026-08-20 after the ingest, on the founder's own framing: the open
+question is not whether the product can ship but **whether it is one he
+likes**. No other requirement group below answers that — they all assume it.
+`.claude/rules/analysis-quality.md` names the only admissible instruments:
+new teaching sources or higher data tiers, never a loosened threshold.
+
+- [ ] **SOURCE-01**: One route is chosen from the `open` set in `docs/ANALYSIS-ROUTES.md`, with its reach **re-measured at current numbers** before the choice is committed. The candidates group by what blocks them, not by document section: (A) already banked, no parsing — vision/fog `visibleToRadiant`/`visibleToDire`, `targetSource`, pre-horn `clockSeconds`, all tier 3 on `forward`/192; (B) seven routes sharing one precondition, a parser extension plus `pnpm replay:reparse-local` — `PLAYERSTATS`, `HEAL`, `TEAM_BUILDING_KILL`, `ABILITY`, `GOLD`/`XP` with coordinates, team gold by source/sink, camps-stacked/smokes-used; (C) durable cache with no deadline — `stats.itemPurchases` (deep, no detector at all), `stuns`; (D) perishable vendor — buyback timing, rune events (8,060 events, no detector), OpenDota's referee layer. _Source: docs/ANALYSIS-ROUTES.md (`intel/context.md`); its own maintenance rule 4, "re-measure before quoting"._
+- [ ] **SOURCE-02**: The chosen route ships a spec carrying a **pre-registered bar and an explicit kill rule written before any number exists**, plus ≥1 control matched to the claim's failure shape. _Source: `.claude/rules/analysis-quality.md` ("Pre-registered bar + control before any new source ships", rule since 2026-08-15); `docs/specs/TEMPLATE.md`; the four probe-first waves SPEC-0064…0067, three of which closed by killing their own route._
+- [ ] **SOURCE-03**: The bar is answered and the outcome is banked either way — a sixth member added to the `LessonSource` closed union and its `LESSON_SOURCES` runtime mirror and firing on real reports, **or** a `killed` row in `ANALYSIS-ROUTES.md` naming what killed it and the next candidate. `pnpm report:candidates` is re-run and the coaching-rate/mechanism-rate delta stated, including a zero delta. _Source: `packages/core/src/domain/report.ts:29` (the union, five members, last extended by `episode-rule` 2026-08-15); ADR-0020; `.claude/rules/analysis-quality.md` (any wave touching `packages/core/src/analysis` states its delta)._
+
 ### Deploy Readiness
 
 - [ ] **DEPLOY-01**: A deployment artifact and a chosen hosting target exist, so the application can run and be reached outside a developer's own machine — not just boot locally. _Source: docs/AUDIT-2026-08.md (`intel/context.md`, topic "Audit 2026-08", §7 blocker audit); docs/BACKLOG.md (`intel/context.md`, topic "Backlog", head row 10, "deploy — parked 3× knowingly")._
@@ -119,26 +131,29 @@ creep and re-litigating closed decisions.
 
 | Requirement | Phase   | Status  |
 | ----------- | ------- | ------- |
-| DEPLOY-01   | Phase 1 | Pending |
-| DEPLOY-02   | Phase 1 | Pending |
-| MECH-01     | Phase 2 | Pending |
-| MECH-02     | Phase 2 | Pending |
-| MECH-03     | Phase 2 | Pending |
-| VEND-01     | Phase 3 | Pending |
-| VEND-02     | Phase 3 | Pending |
-| VEND-03     | Phase 3 | Pending |
-| VEND-04     | Phase 3 | Pending |
-| VEND-05     | Phase 3 | Pending |
-| BRAND-01    | Phase 4 | Pending |
-| GATE-01     | Phase 4 | Pending |
-| GATE-02     | Phase 4 | Pending |
-| BETA-01     | Phase 5 | Pending |
-| BETA-02     | Phase 5 | Pending |
+| SOURCE-01   | Phase 1 | Pending |
+| SOURCE-02   | Phase 1 | Pending |
+| SOURCE-03   | Phase 1 | Pending |
+| DEPLOY-01   | Phase 2 | Pending |
+| DEPLOY-02   | Phase 2 | Pending |
+| MECH-01     | Phase 3 | Pending |
+| MECH-02     | Phase 3 | Pending |
+| MECH-03     | Phase 3 | Pending |
+| VEND-01     | Phase 4 | Pending |
+| VEND-02     | Phase 4 | Pending |
+| VEND-03     | Phase 4 | Pending |
+| VEND-04     | Phase 4 | Pending |
+| VEND-05     | Phase 4 | Pending |
+| BRAND-01    | Phase 5 | Pending |
+| GATE-01     | Phase 5 | Pending |
+| GATE-02     | Phase 5 | Pending |
+| BETA-01     | Phase 6 | Pending |
+| BETA-02     | Phase 6 | Pending |
 
 **Coverage:**
 
-- v1 requirements: 15 total
-- Mapped to phases: 15
+- v1 requirements: 18 total
+- Mapped to phases: 18
 - Unmapped: 0 ✓
 
 ---
