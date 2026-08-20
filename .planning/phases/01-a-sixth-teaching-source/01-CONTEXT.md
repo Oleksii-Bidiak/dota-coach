@@ -130,6 +130,28 @@ other phases or other routes in the `open` set.
   re-measure anyway, and leaving the other 16 rows stale means the next choice
   starts blind again.
 
+- **D-12a:** **The intersection pass produces a re-runnable coverage artifact,
+  not a one-off printout.** Founder direction, 2026-08-20: «повинні ж бути
+  методи збирання даних, їх обробці, аналізу і тому подібне». Named honestly:
+  the project already has ingestion (budgeted, resumable), raw-vs-derived
+  separation (ADR-0006), versioned reprocessing (`PARSER_VERSION` →
+  `pnpm replay:reparse-local`), a schema catalogue with automated contract
+  enforcement (`docs/generated/replay-schema.json` + `pnpm docs:field-audit`),
+  and pre-registered experiment design. **What it has no layer for is the
+  JOIN** — every stream is banked separately and only `match_episode_facts`
+  puts factors side by side, and only for deaths. So the coverage of signal
+  co-existence must land as a queryable artifact (the `pnpm replay:reach`
+  precedent: one row per match, keyed, re-runnable, 0 vendor calls), so the
+  second swing and every later join start from data instead of blind.
+  — **Reversibility:** reversible — it is a read-only measurement artifact.
+
+- **D-12b:** **The corpus is heterogeneous by parse date and the join must say
+  so.** `hasDerived` was never extended when the newer streams landed, so rows
+  parsed before 2026-08-11 carry none of them (`docs/ANALYSIS-ROUTES.md`,
+  `forward` population). Any coverage figure that does not separate "this match
+  has no such event" from "this match was parsed before we banked that stream"
+  is measuring parse history, not the game.
+
 - **D-13:** **The intersection measurement runs BEFORE the bar is written.**
   Open and unresolved on purpose: whether a per-player gold/XP series of
   sufficient density exists on the same matches that carry deaths. The
