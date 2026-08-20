@@ -37,7 +37,9 @@ export interface DeathEvent {
   /**
    * Vendor map-grid coordinates of the death (SPEC-0077). Absent when the
    * payload did not resolve a position — fight clustering then falls back to
-   * time alone for that death, never a guessed location.
+   * time alone for that death, never a guessed location. The TYPE does not
+   * enforce the pairing; `composeRoomTeamLayer` is where half a position
+   * becomes no position.
    */
   positionX?: number;
   positionY?: number;

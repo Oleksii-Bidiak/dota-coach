@@ -1,6 +1,9 @@
 # Spec: SPEC-0077 — Fights on the chronology: death clusters with the networth swing
 
-- **Status:** draft (awaiting founder approval)
+- **Status:** implemented 2026-08-20 (approved via the session plan the same
+  day — the founder's word deferred the vendor exit and took this as the next
+  step); awaiting the founder's eyeball on ≥3 of his own matches (§Behaviour)
+  and the SPEC-0077 quiz block (`docs/QUIZZES.md`)
 - **Owner:** founder
 - **Related:** SPEC-0075 (Phase-3 queue, the highest-value computation named at
   the wave close), SPEC-0073 (`composeRoomTeamLayer` — the one implementation
@@ -43,6 +46,14 @@ banked data.
   centroid. A death without a position joins by time alone (the honest
   degradation; the payload's position coverage is printed by the probe).
   Chains of one death stay plain moments — a fight needs ≥2.
+  _[implemented as: the radius check applies when the candidate carries a
+  position AND the chain already has a positioned member (the centroid
+  exists); a rejected death CLOSES the open chain and seeds the next — the
+  literal maximal-chain reading, which also guarantees fights are contiguous
+  runs of the sorted chronology, so `RoomFight` carries `[startIndex,
+endIndex]` instead of duplicated entries. Position coverage measured
+  100.0% (168,222/168,222), so the time-alone path is a rarity, not a
+  mode.]_
 - Both constants are ADR-0014 **category 3** and ship with the probe's
   numbers in their comment: the sensitivity table (fights/match and share of
   deaths grouped, at each candidate value) over the banked corpus, and the
@@ -58,6 +69,13 @@ banked data.
   buckets are coarser than a fight; the UI names the number «≈» and the
   provenance is the honest cost of durable data. Leads absent (~39% of cached
   matches) → the fight renders without a swing line, never with a guess.
+  _[implemented as: the after-bucket is `floor(end/60)+1` clamped to the last
+  measured minute; a fight whose clamped window cannot span forward (the
+  final minute) gets NO swing. And the ~39% draft figure measured out
+  differently: every one of the 1,979 death-bearing cached matches carries
+  leads — the no-leads share belongs to the 1,191 cached payloads with no
+  `deathEvents` at all, which produce no chronology and no fights either
+  way.]_
 - Rendering (both homes, one component): a fight is ONE interval moment on
   the axis — stacked clocks (start/end), title
   «N×N смертей · свінг ≈±X» (exact uk wording at the founder's review), the
@@ -66,26 +84,45 @@ banked data.
   favours the viewer's side beyond `SWING_NOISE_FLOOR` (category 3, same
   probe), `attention` when against, `neutral` between or when leads are
   absent. Deaths outside any fight render exactly as today.
+  _[implemented as: one shared builder (`apps/web/src/components/
+teamChronology.tsx`) serves both homes. The room folds fights into its full
+  chronology; the OWN match page renders a compact fights-ONLY strip under
+  the team header — the conservative reading of «deaths outside any fight
+  render exactly as today», because on that page they render not at all
+  today; returned to the founder as quiz Q2. Counts read viewer-first when
+  the viewer's side is known, radiant-first otherwise; with no viewer to
+  sign for, the swing names the side the game's own way («свінг ≈+X
+  (Radiant)») and the tone stays neutral. The team-layer door now names the
+  asker's side (`viewerIsRadiant`) — the layer itself stays viewer-neutral
+  by construction.]_
 - Errors / failure modes: no deaths, no chronology → no fights (layer
   unchanged); `deathsCoverage: "partial" | "none"` propagates as today — a
   fights view over partial deaths says so via the existing coverage line.
 
 ## Acceptance criteria (testable)
 
-- [ ] Core: fixture tests for chain formation (gap join, radius reject,
+- [x] Core: fixture tests for chain formation (gap join, radius reject,
       position-less join, singleton stays out), swing sign for both sides,
       absent-leads fight without swing. 100% of new core logic unit-tested.
-- [ ] Probe: `pnpm probe:fights -- --sweep` prints the pre-registered
+      (`fights.test.ts` — 7 cases — plus the layer-level case in
+      `roomTeamLayer.test.ts`.)
+- [x] Probe: `pnpm probe:fights -- --sweep` prints the pre-registered
       sensitivity table over the banked corpus; the shipped constants'
       comments quote it (fire rate at chosen and rejected values).
-- [ ] Both homes render the same fights (one composer, two doors — pinned the
+- [x] Both homes render the same fights (one composer, two doors — pinned the
       SPEC-0073 way); room guest door needs no session, unchanged.
-- [ ] Web: an interval fight moment shows stacked clocks, member deaths in
+      (`roomRoutes.test.ts`: byte-identical fights through the guest door and
+      the owner's team-layer door.)
+- [x] Web: an interval fight moment shows stacked clocks, member deaths in
       detail, and tone by outcome; a match with zero fights renders the
-      chronology exactly as before (pinned).
-- [ ] Floor delta ZERO by construction (no analysis touch) — measured anyway
-      at close per the standing rule if `packages/core/src/analysis` is
-      touched (it must not be).
+      chronology exactly as before (pinned). (`RoomPage.test.tsx` +
+      `MatchTeamHeader.test.tsx` for clocks, member deaths and the
+      zero-fights pin; tone is asserted at the module level in
+      `teamChronology.test.ts` — colour classes are not an accessible
+      query.)
+- [x] Floor delta ZERO by construction (no analysis touch) — held:
+      `packages/core/src/analysis` untouched by the wave (domain/ only), so
+      the standing re-measure rule does not trigger.
 
 ## Fair-play check
 
@@ -108,6 +145,32 @@ counterfactual claimed, so the KB protocol does not apply. What IS
 pre-registered: the sensitivity sweep above (candidates named before the
 probe runs) and the plateau rule for choosing constants; the probe's table
 lands in the spec at close.
+
+**The sweep ran 2026-08-20** (`pnpm probe:fights -- --sweep`, 0 vendor
+calls): 3,170 cached matches, 1,979 with death events (the rest carry no
+`deathEvents` and can hold no chronology), leads on 100.0% of those, death
+positions 168,222/168,222 (100.0%). The swing-noise-floor candidates
+500/1000/2000 were pre-registered in the probe before its first run.
+
+| gap | radius | fights/match | deaths grouped | swing measured |  >500 | >1000 | >2000 |
+| --: | -----: | -----------: | -------------: | -------------: | ----: | ----: | ----: |
+|  15 |     20 |        18.41 |          68.2% |         100.0% | 69.7% | 48.7% | 26.4% |
+|  15 |     30 |        18.56 |          71.1% |         100.0% | 69.8% | 48.8% | 26.6% |
+|  15 |     40 |        18.66 |          72.1% |         100.0% | 69.8% | 48.9% | 26.7% |
+|  20 |     20 |        18.42 |          70.8% |         100.0% | 69.7% | 48.7% | 26.5% |
+|  20 |     30 |        18.42 |          74.5% |         100.0% | 69.9% | 48.8% | 26.9% |
+|  20 |     40 |        18.48 |          75.8% |         100.0% | 69.9% | 49.0% | 27.0% |
+|  30 |     20 |        18.41 |          73.6% |         100.0% | 69.6% | 48.6% | 26.7% |
+|  30 |     30 |        18.12 |          78.1% |         100.0% | 69.7% | 48.8% | 27.3% |
+|  30 |     40 |        18.02 |          80.0% |         100.0% | 69.8% | 49.1% | 27.7% |
+
+The whole grid is a PLATEAU — fights/match spans 18.02–18.66 and no cell
+sits on a cliff — so the centre ships: **gap 20 s / radius 30** (74.5% of
+deaths grouped; corners 68.2% and 80.0% quoted as the rejected
+neighbours). **`SWING_NOISE_FLOOR` = 1000**: tones 48.8% of fights, where
+500 would tone 69.9% (nearly everything — minute buckets carry ten
+players' farm drift, so a floor that low colours drift, not fights) and
+2000 only 26.9%.
 
 ## Non-goals / future
 
