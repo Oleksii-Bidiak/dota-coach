@@ -12,6 +12,28 @@ import type { RoomDeathEntry, RoomLineupEntry } from "./roomTeamLayer";
  * exact same function at different values.
  */
 
+/**
+ * The shipped clustering pair — ADR-0014 category 3, derived from the
+ * pre-registered `pnpm probe:fights -- --sweep` over 1,979 cached matches
+ * with death events (2026-08-20). The whole 3×3 candidate grid is a plateau
+ * (fights/match 18.02–18.66, deaths grouped 68.2%–80.0%, no cliff), so the
+ * centre is chosen: 20 s/30 units groups 74.5% of the 168,222 deaths into
+ * 18.42 fights/match, where the rejected corners read 68.2% (15/20) and
+ * 80.0% (30/40). Death-position coverage measured 100.0%, so the
+ * time-alone degradation is a rarity, not a mode.
+ */
+export const FIGHT_GAP_SECONDS = 20;
+export const FIGHT_RADIUS_GRID_UNITS = 30;
+
+/**
+ * Below this absolute swing a fight's tone stays neutral — ADR-0014
+ * category 3, same probe: at the shipped clustering pair 48.8% of fights
+ * exceed 1000 gold, where the rejected 500 would tone 69.9% (nearly every
+ * fight — minute-bucket lead deltas carry ten players' farm drift, so a
+ * floor that low colours drift, not fights) and 2000 would tone only 26.9%.
+ */
+export const SWING_NOISE_FLOOR_GOLD = 1000;
+
 export interface FightClusterOptions {
   /** A death more than this many seconds after the chain's last one starts a new chain. */
   gapSeconds: number;

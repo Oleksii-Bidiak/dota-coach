@@ -61,6 +61,41 @@ function rawMatch() {
   };
 }
 
+/**
+ * The fight-bearing variant (SPEC-0077): two chained deaths with positions
+ * and a lead series, enough for exactly one fight with a measurable swing.
+ */
+function rawMatchWithFights() {
+  const base = rawMatch();
+  return {
+    ...base,
+    radiantNetworthLeads: Array.from(
+      { length: 22 },
+      (_, minute) => minute * 300,
+    ),
+    players: [
+      {
+        ...base.players[0]!,
+        deaths: 1,
+        stats: {
+          deathEvents: [
+            { time: 600, attacker: 31, positionX: 100, positionY: 100 },
+          ],
+        },
+      },
+      {
+        ...base.players[1]!,
+        deaths: 1,
+        stats: {
+          deathEvents: [
+            { time: 610, attacker: 8, positionX: 102, positionY: 101 },
+          ],
+        },
+      },
+    ],
+  };
+}
+
 /** A legacy rendered row is served verbatim — the simplest seedable payload. */
 function storedReport(steamAccountId: number): Report {
   return {
@@ -96,6 +131,8 @@ function vendorlessClient(): DotaClient {
 function makeApp(
   seed: {
     cachedMatch?: boolean;
+    /** Seed this exact payload instead of `rawMatch()` (SPEC-0077 fights pin). */
+    cachedRaw?: unknown;
     reportsFor?: number[];
     derived?: unknown;
   } = {},
@@ -110,7 +147,11 @@ function makeApp(
     deps: { dotaClient: vendorlessClient(), cache },
   });
   const ready = (async () => {
-    if (seed.cachedMatch === true) await cache.putMatch(MATCH_ID, rawMatch());
+    if (seed.cachedRaw !== undefined) {
+      await cache.putMatch(MATCH_ID, seed.cachedRaw);
+    } else if (seed.cachedMatch === true) {
+      await cache.putMatch(MATCH_ID, rawMatch());
+    }
     for (const account of seed.reportsFor ?? []) {
       await reports.insert(account, MATCH_ID, storedReport(account));
     }
@@ -230,6 +271,44 @@ describe("GET /api/rooms/:token (guest, no session)", () => {
     // silently serving an empty chronology as if nobody died.
     expect(view.teamLayer.deathsCoverage).toBe("none");
     expect(view.attached).toEqual([{ steamAccountId: CREATOR, heroId: 8 }]);
+  });
+
+  it("serves the SAME fights through the guest door and the owner's team-layer door (SPEC-0077)", async () => {
+    const { app, ready } = makeApp({
+      cachedRaw: rawMatchWithFights(),
+      reportsFor: [CREATOR],
+    });
+    await ready;
+    const token = await createRoom(app);
+
+    const guest = await app.inject({
+      method: "GET",
+      url: `/api/rooms/${token}`,
+    });
+    expect(guest.statusCode).toBe(200);
+    const guestFights = guest.json().teamLayer.fights;
+    expect(guestFights).toEqual([
+      {
+        startSeconds: 600,
+        endSeconds: 610,
+        startIndex: 0,
+        endIndex: 1,
+        radiantDeaths: 1,
+        direDeaths: 1,
+        // leads[11] - leads[10] on the seeded series — «≈» is the UI's word.
+        networthSwing: 300,
+      },
+    ]);
+
+    // One composer, two doors: the owner's match page reads byte-identical
+    // fights, so no home can drift from the other (the SPEC-0073 pin shape).
+    const owner = await app.inject({
+      method: "GET",
+      url: `/api/players/${CREATOR}/matches/${MATCH_ID}/team-layer`,
+      headers: await authHeaders(CREATOR),
+    });
+    expect(owner.statusCode).toBe(200);
+    expect(owner.json().teamLayer.fights).toEqual(guestFights);
   });
 
   it("404s an unknown token in the error envelope", async () => {

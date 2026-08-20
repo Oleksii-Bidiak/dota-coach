@@ -113,7 +113,45 @@ describe("composeRoomTeamLayer", () => {
       matchWith([player({ heroId: 1, isRadiant: true })]),
     );
     expect(layer.deaths).toEqual([]);
+    expect(layer.fights).toEqual([]);
     expect(layer.deathsCoverage).toBe("full");
+  });
+
+  it("clusters chained deaths into fights at the shipped constants (SPEC-0077)", () => {
+    const layer = composeRoomTeamLayer(
+      matchWith(
+        [
+          player({
+            heroId: 1,
+            isRadiant: true,
+            deaths: 2,
+            deathEvents: [
+              { timeSeconds: 600, killerHeroId: 3 },
+              { timeSeconds: 1200 }, // alone — never a fight
+            ],
+          }),
+          player({
+            heroId: 3,
+            isRadiant: false,
+            deaths: 1,
+            deathEvents: [{ timeSeconds: 610, killerHeroId: 1 }],
+          }),
+        ],
+        // Leads for minutes 0..21: swing = leads[11] - leads[10].
+        { radiantNetworthLeads: Array.from({ length: 22 }, (_, m) => m * 300) },
+      ),
+    );
+    expect(layer.fights).toEqual([
+      {
+        startSeconds: 600,
+        endSeconds: 610,
+        startIndex: 0,
+        endIndex: 1,
+        radiantDeaths: 1,
+        direDeaths: 1,
+        networthSwing: 300,
+      },
+    ]);
   });
 
   it("names partial coverage when one dead player has no death events", () => {

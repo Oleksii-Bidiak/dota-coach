@@ -1,3 +1,9 @@
+import {
+  FIGHT_GAP_SECONDS,
+  FIGHT_RADIUS_GRID_UNITS,
+  fightsForChronology,
+  type RoomFight,
+} from "./fights";
 import type { Match } from "./match";
 
 /**
@@ -46,6 +52,12 @@ export interface RoomTeamLayer {
   radiantNetworthLeads?: number[];
   /** Every death of every player, ascending by match clock. */
   deaths: RoomDeathEntry[];
+  /**
+   * Deaths grouped into fights (SPEC-0077) — contiguous runs of `deaths`,
+   * clustered at the shipped gap/radius. Empty when nothing chained; a
+   * chronology without fights renders exactly as before.
+   */
+  fights: RoomFight[];
   /**
    * Whether `deaths` covers the whole roster. A player who died but whose
    * payload predates per-death events would silently vanish from the
@@ -122,6 +134,11 @@ export function composeRoomTeamLayer(match: Match): RoomTeamLayer {
         ? "none"
         : "partial";
 
+  const lineup = match.players.map((player) => ({
+    heroId: player.heroId,
+    isRadiant: player.isRadiant,
+  }));
+
   return {
     matchId: match.matchId,
     didRadiantWin: match.didRadiantWin,
@@ -129,14 +146,22 @@ export function composeRoomTeamLayer(match: Match): RoomTeamLayer {
     startDateTime: match.startDateTime,
     radiantKills,
     direKills,
-    lineup: match.players.map((player) => ({
-      heroId: player.heroId,
-      isRadiant: player.isRadiant,
-    })),
+    lineup,
     ...(match.radiantNetworthLeads !== undefined
       ? { radiantNetworthLeads: match.radiantNetworthLeads }
       : {}),
     deaths,
+    fights: fightsForChronology({
+      deaths,
+      lineup,
+      ...(match.radiantNetworthLeads !== undefined
+        ? { radiantNetworthLeads: match.radiantNetworthLeads }
+        : {}),
+      options: {
+        gapSeconds: FIGHT_GAP_SECONDS,
+        radiusGridUnits: FIGHT_RADIUS_GRID_UNITS,
+      },
+    }),
     deathsCoverage,
   };
 }
