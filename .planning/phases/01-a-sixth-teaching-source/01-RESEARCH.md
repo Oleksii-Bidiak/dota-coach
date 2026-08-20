@@ -420,20 +420,29 @@ export const laningDeaths: Detector = (player, ctx) => {
 
 ## Open Questions
 
+> **All three are RESOLVED at plan time (2026-08-21), each by a named plan and task** — the
+> resolution is annotated under each question's Recommendation line. They are kept here rather
+> than deleted, because the question is what a later reader needs in order to judge whether the
+> answer was a good one. None of the three is resolved by an assumption: two are resolved by a
+> `blocking-human` checkpoint and one by a measurement.
+
 1. **Does a `DetectorContext`-only wiring (no KB rule) satisfy ADR-0020 §9's literal "plus a knowledge-base rule" clause for GATE-01?**
    - What we know: D-09/D-11 assert `trade-outcome` is episode-class and DOES count toward GATE-01 clause 2; D-10 mandates it be citable by any detector (not gated behind `fireEpisodeRules`); ADR-0020 §9's own text says the gate wants "an episode verdict on measured tier-3 factors plus a knowledge-base rule."
    - What's unclear: whether "any detector" wiring alone (e.g., only `laning.deaths` reading a new `DetectorContext` field) satisfies the literal wording, or whether the spec must ALSO ship at least one `EPISODE_RULES` entry consuming the new factor.
    - Recommendation: state this explicitly in the SOURCE-02 spec — either argue the detector-wiring path satisfies "an episode verdict on measured tier-3 factors" on its own terms, or scope in one KB rule alongside the detector wiring so GATE-01 (Phase 5) has an unambiguous answer.
+   - **RESOLVED at plan time, 2026-08-21 — Plan 02 Task 1** (`checkpoint:decision`, `gate="blocking-human"`) puts the fork to the founder as Option A (detector wiring, reading argued in the spec) versus Option B (detector wiring plus one KB rule). Whichever he picks is written into `docs/specs/0079-trade-outcome.md` as a named section by Plan 02 Task 2. Both answers are executable: Option A costs only an appended note on `docs/adr/0020-episodes-are-the-reports-center.md`; Option B is `01-07-PLAN.md`, which extends the closed `EpisodeRuleConditions` vocabulary to the `payoff` factor, ships one `EPISODE_RULES` entry against it, and writes the rule id back into that same spec section. The recommendation is pinned to a number rather than a preference: Option B only when the Plan 01 intersection is large enough for the rule to have a population to fire on.
 
 2. **What precedence rule applies when both `death-attribution` (SPEC-0005 §1) and `trade-outcome` could explain the same `laning.deaths` finding?**
    - What we know: `laningDeaths` today computes its lesson from `ctx.attributedDeaths` alone (rotation-killer pattern). `trade-outcome` adds a second, independent signal (what the death bought).
    - What's unclear: whether they compose (a death can be BOTH a rotation kill AND a paid trade), conflict, or one should take priority when both resolve.
    - Recommendation: the spec should state this explicitly as part of the trigger design, before the probe runs (it affects what "the join must beat its own best single ingredient", D-04, is measured against).
+   - **RESOLVED at plan time, 2026-08-21 — Plan 02 Task 2** writes a named **Precedence** section into `docs/specs/0079-trade-outcome.md`, deciding whether the two sources compose, whether one wins, or whether the detector emits at most one lesson and names which — authored before Plan 03 measures anything, because it changes what D-04’s bar is measured against. **Plan 05 Task 2** then pins the chosen rule with a fixture test named for the precedence case, so it is enforced by a test rather than by prose.
 
 3. **Is `stats.killEvents`/`networthPerMinute` coverage bounded by the same "deep" population as `laneReport`/`itemPurchases`, or independently gated?**
    - What we know: both live under the same `MatchType`/`MatchPlayerStatsType` GraphQL types STRATZ only fills when it parsed the match itself.
    - What's unclear: whether STRATZ fills `stats` on a DIFFERENT (possibly smaller, possibly larger) subset than the "deep" 1,137/2,436 figure quoted for `laneReport`.
    - Recommendation: the intersection probe (D-12a) should measure this as its own bucket, not assume it inherits the existing "deep" figure.
+   - **RESOLVED at plan time, 2026-08-21 — Plan 01 Task 1** measures `killEvents` and `networthSeries` as their OWN buckets in `CANDIDATE_STREAMS` (streams 3 and 4 of six), with the plan text stating outright that neither may inherit the `deep` figure quoted for `laneReport` — that inheritance is the assumption the probe exists to test. **Plan 01 Task 3** writes the measured figures into `docs/ANALYSIS-ROUTES.md` with their own denominators, and its acceptance criteria forbid restating the `deep` figure for them unless the probe measured them equal, in which case the row says the probe measured them equal.
 
 ## Environment Availability
 
