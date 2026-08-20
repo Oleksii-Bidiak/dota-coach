@@ -315,6 +315,17 @@ export interface UiStrings {
   roomNetworthPeak: (side: string, value: string, minute: number) => string;
   roomChronologyHeading: string;
   roomKilledBy: (killer: string) => string;
+  /**
+   * SPEC-0077 — a fight on the chronology. Counts read viewer-first when the
+   * viewer's side is known, radiant-first otherwise; the exact wording is the
+   * founder's to review (spec §Behaviour).
+   */
+  roomFightDeaths: (first: number, second: number) => string;
+  /** Viewer-signed swing; `signed` arrives formatted WITH its sign. «≈» is the honest coarseness of minute buckets. */
+  roomFightSwingViewer: (signed: string) => string;
+  /** No viewer to sign for — the game's own side words, like the net-worth lines. */
+  roomFightSwingNeutral: (side: string, value: string) => string;
+  matchFightsHeading: string;
   /** Honest gaps: a chronology missing players must say so, never imply calm. */
   roomDeathsPartial: string;
   roomDeathsNone: string;
@@ -616,6 +627,10 @@ const en: UiStrings = {
     `Peak: ${side} +${value} at minute ${minute}`,
   roomChronologyHeading: "Hero deaths, all ten players",
   roomKilledBy: (killer) => `by ${killer}`,
+  roomFightDeaths: (first, second) => `${first}×${second} deaths`,
+  roomFightSwingViewer: (signed) => `swing ≈${signed}`,
+  roomFightSwingNeutral: (side, value) => `swing ≈+${value} (${side})`,
+  matchFightsHeading: "Fights",
   roomDeathsPartial:
     "Some players' deaths are missing from this list — the match data does not carry them.",
   roomDeathsNone:
@@ -918,6 +933,10 @@ const uk: UiStrings = {
     `Пік: ${side} +${value} на ${minute}-й хвилині`,
   roomChronologyHeading: "Смерті героїв, усі десятеро",
   roomKilledBy: (killer) => `від ${killer}`,
+  roomFightDeaths: (first, second) => `${first}×${second} смертей`,
+  roomFightSwingViewer: (signed) => `свінг ≈${signed}`,
+  roomFightSwingNeutral: (side, value) => `свінг ≈+${value} (${side})`,
+  matchFightsHeading: "Файти",
   roomDeathsPartial:
     "Частини смертей у цьому списку немає — дані матчу їх не несуть.",
   roomDeathsNone:

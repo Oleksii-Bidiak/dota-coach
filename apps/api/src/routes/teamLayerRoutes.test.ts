@@ -118,6 +118,9 @@ describe("GET /api/players/:id/matches/:matchId/team-layer", () => {
     expect(body.teamLayer.radiantKills).toBe(5);
     expect(body.teamLayer.direKills).toBe(1);
     expect(body.teamLayer.lineup).toHaveLength(2);
+    // The layer stays viewer-neutral; the DOOR names the asker's side so the
+    // owner's page can sign fight outcomes (SPEC-0077).
+    expect(body.viewerIsRadiant).toBe(true);
   });
 
   it("answers coverage no-match for an uncached match — never a fetch", async () => {

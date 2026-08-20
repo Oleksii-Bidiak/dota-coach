@@ -1,17 +1,10 @@
 import {
-  formatMatchClock,
   heroName,
   neutralNetworthSwing,
   type Locale,
   type RoomTeamLayer,
 } from "@dotacoach/core";
-import {
-  Button,
-  ChronologyAxis,
-  SectionHeading,
-  Tabs,
-  type AxisMoment,
-} from "@dotacoach/ui";
+import { Button, ChronologyAxis, SectionHeading, Tabs } from "@dotacoach/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -26,9 +19,9 @@ import {
   type RoomView,
 } from "../api";
 import { DamageSectionBody } from "../components/DamageSection";
-import { HeroPortrait } from "../components/HeroPortrait";
 import { ErrorNote, Loading } from "../components/Notices";
 import { ReportView } from "../components/ReportView";
+import { teamChronologyMoments } from "../components/teamChronology";
 import { TeamLayerHeader } from "../components/TeamLayerHeader";
 import { useLocale, useUiStrings } from "../i18n";
 import { Shell } from "../Shell";
@@ -91,45 +84,6 @@ function leadSide(lead: number): string {
   return lead >= 0 ? "Radiant" : "Dire";
 }
 
-/**
- * The all-ten death chronology as canonical-axis moments (SPEC-0075).
- * Static, team-mirrored around the creator's side; tone stays NEUTRAL on
- * purpose — a per-death tone would be a pure function of team, which the
- * design system forbids (colour means severity, never team). The tones
- * arrive with fight verdicts (Phase 3), where they will mean something.
- */
-function deathMoments(
-  layer: RoomTeamLayer,
-  oursIsRadiant: boolean | undefined,
-  killedBy: (killer: string) => string,
-): AxisMoment[] {
-  const sideOf = new Map(
-    layer.lineup.map((entry) => [entry.heroId, entry.isRadiant]),
-  );
-  return layer.deaths.map((death, index) => {
-    const victimRadiant = sideOf.get(death.victimHeroId);
-    const ours =
-      oursIsRadiant === undefined || victimRadiant === undefined
-        ? undefined
-        : victimRadiant === oursIsRadiant;
-    return {
-      key: `${death.timeSeconds}-${death.victimHeroId}-${index}`,
-      seconds: death.timeSeconds,
-      clock: formatMatchClock(death.timeSeconds),
-      tone: "neutral" as const,
-      level: "supporting" as const,
-      title: heroName(death.victimHeroId),
-      ...(death.killerHeroId === undefined
-        ? {}
-        : { detail: killedBy(heroName(death.killerHeroId)) }),
-      ...(ours === undefined
-        ? {}
-        : { side: ours ? ("ours" as const) : ("theirs" as const) }),
-      leading: <HeroPortrait heroId={death.victimHeroId} />,
-    };
-  });
-}
-
 function TeamLayerSection({
   layer,
   creatorHeroId,
@@ -185,10 +139,12 @@ function TeamLayerSection({
         )}
         {layer.deaths.length > 0 && (
           <div className="mt-2">
+            {/* Fights fold into the chronology as interval moments; deaths
+                outside any fight render exactly as before (SPEC-0077). */}
             <ChronologyAxis
               label={t.roomChronologyHeading}
               mirrored={oursIsRadiant !== undefined}
-              moments={deathMoments(layer, oursIsRadiant, t.roomKilledBy)}
+              moments={teamChronologyMoments(layer, oursIsRadiant, t)}
             />
           </div>
         )}

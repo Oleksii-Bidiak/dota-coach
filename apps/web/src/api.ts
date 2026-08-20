@@ -631,6 +631,8 @@ export async function fetchMatchDamage(
 export interface TeamLayerResponse {
   coverage: "ok" | "no-match";
   teamLayer?: RoomTeamLayer;
+  /** The viewer's side when they played this match (SPEC-0077) — signs fight outcomes. */
+  viewerIsRadiant?: boolean;
 }
 
 export async function fetchTeamLayer(

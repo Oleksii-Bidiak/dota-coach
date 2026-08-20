@@ -41,6 +41,8 @@ function roomView(): api.RoomView {
       ],
       radiantNetworthLeads: [0, 1_000, 3_000],
       deaths: [{ timeSeconds: 300, victimHeroId: 31, killerHeroId: 8 }],
+      // Zero fights: the chronology must render exactly as before SPEC-0077.
+      fights: [],
       deathsCoverage: "full",
     },
     attached: [
@@ -132,6 +134,46 @@ describe("RoomPage — the guest view (SPEC-0073)", () => {
     expect(
       within(team).getByText(/Фінальна перевага: Radiant \+3/),
     ).toBeInTheDocument();
+  });
+
+  it("folds chained deaths into ONE interval fight moment (SPEC-0077)", async () => {
+    const view = roomView();
+    view.teamLayer!.deaths = [
+      { timeSeconds: 300, victimHeroId: 31, killerHeroId: 8 },
+      { timeSeconds: 310, victimHeroId: 8, killerHeroId: 31 },
+    ];
+    view.teamLayer!.fights = [
+      {
+        startSeconds: 300,
+        endSeconds: 310,
+        startIndex: 0,
+        endIndex: 1,
+        radiantDeaths: 1,
+        direDeaths: 1,
+        networthSwing: 800,
+      },
+    ];
+    vi.mocked(api.fetchRoom).mockResolvedValue(view);
+    renderRoom();
+
+    const chronology = await screen.findByRole("group", {
+      name: "Смерті героїв, усі десятеро",
+    });
+    // The creator (Juggernaut, radiant) is the viewer — counts viewer-first,
+    // the swing viewer-signed, «≈» naming the minute-bucket coarseness.
+    expect(
+      within(chronology).getByText("1×1 смертей · свінг ≈+800"),
+    ).toBeInTheDocument();
+    // Member deaths live in the fight's detail — hero, clock, killed-by.
+    expect(
+      within(chronology).getByText(/Lich.*від Juggernaut/),
+    ).toBeInTheDocument();
+    expect(
+      within(chronology).getByText(/Juggernaut.*від Lich/),
+    ).toBeInTheDocument();
+    // The interval moment stacks both clocks.
+    expect(within(chronology).getAllByText("5:00").length).toBeGreaterThan(0);
+    expect(within(chronology).getAllByText("5:10").length).toBeGreaterThan(0);
   });
 
   it("renders one 404 sentence for a dead link — revoked or never real", async () => {

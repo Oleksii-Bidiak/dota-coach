@@ -32,7 +32,11 @@ export function registerTeamLayerRoutes(
       if (!assertOwnAccount(request, reply, params.steamAccountId))
         return reply;
 
-      return buildTeamLayer({ cache: deps.cache }, params.matchId);
+      return buildTeamLayer(
+        { cache: deps.cache },
+        params.matchId,
+        params.steamAccountId,
+      );
     },
   );
 }
