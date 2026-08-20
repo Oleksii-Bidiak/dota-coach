@@ -1,0 +1,19 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0011-structured-findings-render-at-display.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0011. Structured findings, rendered at display time",
+  "summary": "Store structured findings and render template strings at display time for multi-locale support.",
+  "scope": [
+    "structured findings",
+    "template rendering",
+    "locale support",
+    "report persistence",
+    "JSONB storage"
+  ],
+  "cross_refs": ["SPEC-0007", "SPEC-0006", "SPEC-0031", "renderAuditProbe.ts"],
+  "locked": true,
+  "precedence": 0,
+  "notes": ""
+}

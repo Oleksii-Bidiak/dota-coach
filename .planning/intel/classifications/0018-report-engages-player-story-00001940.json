@@ -1,0 +1,31 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/specs/0018-report-engages-player-story.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: Report engages the player's story",
+  "summary": "Specification for a player story input feature on post-match reports with deterministic acknowledgment and gating rules.",
+  "scope": [
+    "player story input",
+    "post-match reports",
+    "narrative acknowledgment",
+    "groundedness gate",
+    "GDPR compliance",
+    "story persistence",
+    "web UI",
+    "API endpoints",
+    "eval system"
+  ],
+  "cross_refs": [
+    "ADR-0004",
+    "SPEC-0006",
+    "SPEC-0007",
+    "SPEC-0008",
+    "SPEC-0010",
+    "SPEC-0013",
+    "eval/cases/README.md"
+  ],
+  "locked": false,
+  "precedence": 1,
+  "notes": ""
+}

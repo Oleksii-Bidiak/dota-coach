@@ -1,0 +1,18 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0007-vendor-call-budget.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0007. Hard daily vendor-call budget; sequential bulk fetch",
+  "summary": "Hard daily budget enforces per-vendor quotas to prevent overruns; calls past cap are refused with 429.",
+  "scope": [
+    "vendor call budgeting",
+    "STRATZ",
+    "OpenDota",
+    "daily quota",
+    "sequential fetch"
+  ],
+  "cross_refs": ["ADR-0006", "SPEC-0002", ".claude/rules/api.md"],
+  "locked": true,
+  "precedence": 0
+}

@@ -1,0 +1,32 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/specs/0053-item-matchup-detector.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: The first item coaching source — matchup-backed itemization, probe-first",
+  "summary": "Probe-first investigation of item matchup knowledge as a coaching source; composition→purchase trigger fails control.",
+  "scope": [
+    "item matchup coaching",
+    "item purchases",
+    "BKB",
+    "composition triggers",
+    "probe methodology",
+    "item benchmarks",
+    "hard disables",
+    "silences"
+  ],
+  "cross_refs": [
+    "SPEC-0042",
+    "SPEC-0044",
+    "SPEC-0045",
+    "ADR-0017",
+    "SPEC-0005",
+    "SPEC-0047",
+    "SPEC-0052",
+    "VENDOR-INVENTORY.md",
+    "analysis-quality.md",
+    "STRATEGY-2026H2"
+  ],
+  "locked": false,
+  "precedence": 1
+}

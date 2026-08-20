@@ -1,0 +1,28 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0021-mechanics-verification-industrialised.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0021. Mechanics verification industrialised: the scripted lab, replay measurement, and the verification ledger",
+  "summary": "Established scripted custom-game lab, replay-measured probes, and verification ledger as M3 verification machinery.",
+  "scope": [
+    "M3 mechanics verification",
+    "scripted custom game",
+    "replay measurement",
+    "verification ledger",
+    "demo-lobby protocols",
+    "Workshop scripting",
+    "patch validation"
+  ],
+  "cross_refs": [
+    "docs/adr/0015-mechanics-knowledge-tiers",
+    "docs/adr/0014-patch-resilience",
+    "docs/specs/0035-community-tables-banned",
+    "docs/specs/0074-mechanics-lab-feature-contract",
+    "docs/protocols/",
+    "CLAUDE.md"
+  ],
+  "locked": true,
+  "precedence": 0,
+  "notes": ""
+}

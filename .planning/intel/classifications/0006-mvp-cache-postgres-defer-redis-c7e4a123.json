@@ -1,0 +1,18 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0006-mvp-cache-postgres-defer-redis.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0006. MVP caching in Postgres; defer Redis",
+  "summary": "Chose PostgreSQL for MVP caching instead of Redis, deferring to a later stage when latency or multi-instance needs justify added complexity.",
+  "scope": [
+    "PostgreSQL",
+    "MVP caching",
+    "vendor responses",
+    "benchmarks",
+    "caching strategy"
+  ],
+  "cross_refs": ["ARCHITECTURE.md", "ADR-0005", ".claude/rules/api.md"],
+  "locked": true,
+  "precedence": 0
+}

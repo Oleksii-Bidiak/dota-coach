@@ -1,0 +1,24 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/VENDOR-INVENTORY.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "What the vendors actually return — and what we read",
+  "summary": "Technical census of vendor APIs (Valve, OpenDota, STRATZ) documenting available fields and consumed selections.",
+  "scope": [
+    "Valve datafeed",
+    "OpenDota REST API",
+    "STRATZ GraphQL",
+    "vendor schemas",
+    "data field inventory"
+  ],
+  "cross_refs": [
+    "docs/REPLAY-INVENTORY.md",
+    "docs/EVENT-SOURCES.md",
+    "docs/adr/ADR-0012.md",
+    "docs/adr/ADR-0015.md",
+    "docs/adr/ADR-0019.md"
+  ],
+  "locked": false,
+  "precedence": 3
+}

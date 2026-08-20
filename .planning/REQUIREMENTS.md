@@ -1,0 +1,147 @@
+# Requirements: DotaCoach (working name)
+
+**Defined:** 2026-08-20
+**Core Value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice.
+
+## Derivation note (read before editing this file)
+
+`.planning/intel/requirements.md` is empty by design — this ingest carries
+**zero PRD-classified documents** (`.planning/intel/SYNTHESIS.md`). Every
+requirement below is therefore derived, not fabricated, from:
+
+- `.planning/intel/constraints.md` — the 15 SPEC contracts, implementation
+  status preserved from each SPEC's own `Status:` line.
+- `.planning/intel/context.md` — `docs/PRODUCT.md` (personas/success
+  criteria) and `docs/BACKLOG.md` (task queue), plus the ADRs in
+  `.planning/intel/decisions.md` where a SPEC alone doesn't cover a decision
+  (e.g. ADR-0018 rebrand, ADR-0023 vendor-exit stages).
+
+Per the founder's explicit instruction this session: SPECs classified
+**"approved / forward work"** in the synthesis (SPEC-0060, 0074, 0076, 0078)
+are treated as requirements still to satisfy below. SPECs classified
+**"implemented / shipped"** (SPEC-0003, 0018 cheap half, 0068, 0069, 0073,
+0075 Phases 1–2, 0077) are treated as existing behaviour to protect, listed
+separately under "Protected — Existing Behaviour", **not** phase-mapped and
+**not** counted in v1 coverage.
+
+**Known caveat, carried forward honestly:** `.planning/codebase/CONCERNS.md`
+("Spec `Status:` is not a reliable index of what is built") measured that
+SPEC-0076 and SPEC-0078 each carry `Status: approved` in their own source
+despite at least partial code already existing under their names (SPEC-0078
+in particular: `apps/api/src/services/progressService.ts:285-320` already
+cites it). VEND-05 below exists specifically to close this ambiguity rather
+than silently re-plan work that may already be done.
+
+## v1 Requirements
+
+Requirements for this roadmap's horizon (the founder's chosen "full H2
+strategy" scope). Each maps to exactly one phase in `.planning/ROADMAP.md`.
+
+### Deploy Readiness
+
+- [ ] **DEPLOY-01**: A deployment artifact and a chosen hosting target exist, so the application can run and be reached outside a developer's own machine — not just boot locally. _Source: docs/AUDIT-2026-08.md (`intel/context.md`, topic "Audit 2026-08", §7 blocker audit); docs/BACKLOG.md (`intel/context.md`, topic "Backlog", head row 10, "deploy — parked 3× knowingly")._
+- [ ] **DEPLOY-02**: The request path is hardened for external exposure — per-IP rate limiting and CORS/security headers — closing the precondition `docs/BACKLOG.md` names for reopening the deploy row. _Source: docs/BACKLOG.md (`intel/context.md`, topic "Backlog", head row 10 precondition); corroborated by `.planning/codebase/CONCERNS.md` ("No rate limiting of any kind on the request path")._
+
+### Mechanics Verification
+
+- [ ] **MECH-01**: A `mechanic_claims` verification ledger exists in Postgres: `id` (slug), `claim` (uk+en), `tier` (M1/M2/M3), `provenance` (datafeed/lobby-protocol/scripted-lab/replay-measured), `status` (verified/awaiting/**unverifiable-by-lab**/stale/refuted — the third a first-class terminal state, not an error), `dependsOn` (jsonb observable), `verifiedOnPatch`, `verifiedAt`, `note`. _Source: SPEC-0074._
+- [ ] **MECH-02**: The `#admin` console (`OPERATOR_TOKEN`-gated) gains a «Механіки» section: counts per status, an oldest-first awaiting queue, the unverifiable-by-lab list, and the timestamp of the last lab run. _Source: SPEC-0074._
+- [ ] **MECH-03**: At least one `docs/protocols/` M3 protocol runs as a scripted, re-runnable custom-game scenario (Workshop Tools, Lua) and produces a `scripted-lab`-provenance verdict recorded in the ledger; a lab self-test failure marks every `scripted-lab` row stale at once. _Source: ADR-0021 (extends ADR-0015 — "nothing in 0015 is superseded")._
+
+### Vendor Independence (ADR-0023 Stages B–E)
+
+- [ ] **VEND-01**: Match/discovery for a new (uncached) match resolves through the official Valve Web API as the primary path (Stage B), with the STRATZ list query retired from that role; named accepted loss = T2 depth for new matches beyond parser reach. _Source: ADR-0023._
+- [ ] **VEND-02**: Replay-acquisition salts are requested through the GC route rather than OpenDota `POST /request` (Stage C), once the founder's account decision is made; named accepted loss = no replacement for `publicMatches` rank-band sampling. _Source: ADR-0023._
+- [ ] **VEND-03**: A dated, numbered decision (sample sizes stated, per bracket pair) exists for whether/when benchmarks move to being recomputed from the own corpus (Stage D, building on the ADR-0017 pattern) — ships only with that decision in front of it, never as a default. _Source: ADR-0023, ADR-0017._
+- [ ] **VEND-04**: A dated, numbered decision exists for whether/when weekly playback capture stops (Stage E); the named loss (permanent tier-3 coverage of refused CDN clusters) is recorded as a conscious, numbered acceptance — "must never happen as a side effect." _Source: ADR-0023._
+- [ ] **VEND-05**: SPEC-0076 (matches-list vendor-down fallback, Stage A) and SPEC-0078 (progress/period vendor-down fallback, Stage A2) are verified against the current codebase, regression-tested, and their `Status:` lines corrected to match reality before Stages B–E build on top of them. _Source: SPEC-0076, SPEC-0078; status-line reliability gap flagged by `.planning/codebase/CONCERNS.md`._
+
+### Rebrand
+
+- [ ] **BRAND-01**: A new product name is chosen (candidates evaluated, domain availability checked) and ready to replace the working name «DotaCoach» on every surface that becomes externally visible. The repo, package names, and internal docs may keep the working name — renaming them is mechanical and carries none of the public-trace cost. _Source: ADR-0018._
+
+### Phase C Gate
+
+- [ ] **GATE-01**: The Phase C external-contact gate is re-measured and confirmed open at execution time: clause 1 (mechanism-rate ≥60% of tier-3-covered reports, per `pnpm report:candidates` — already crossed once, 64.7% on 2026-08-18, but must hold when re-checked); clause 2 as rewritten by ADR-0020 §9 (≥1 NEW teaching source of the episode class — episode-rule already shipped per SPEC-0069, verify it satisfies the clause as written); clause 3 (unchanged), which `docs/BACKLOG.md` ties to Room v0's friends-checkpoint readiness. _Source: ADR-0019, ADR-0020; docs/BACKLOG.md (`intel/context.md`, topic "Backlog", head row 6)._
+- [ ] **GATE-02**: The SPEC-0060 navigation/surfaces route-grammar contract (`#/`, `#/progress`, `#/focus`, `#/subscription`, `#/match/<id>[/<view>]`, `#/learn[/<topic>]`, `#admin`, dev-only `#/design`) is confirmed shipped and matches the spec, closing the doc/code status ambiguity `.planning/codebase/CONCERNS.md` flags for it. _Source: SPEC-0060._
+
+### Closed Beta
+
+- [ ] **BETA-01**: The ADR-0008 closed-beta gate is satisfied in full: SPEC-0003 validation active on every generated report (already true — verify, don't rebuild); `pnpm eval` green on the frozen golden set with ≥10 cases; SPEC-0005 (§1 death attribution, §3 higher-bracket comparison) and SPEC-0006 (progress tracking) shipped; the app deployed with minimal instrumentation (activation, return-within-48h, focus set/held) and a feedback channel. _Source: ADR-0008. Note: SPEC-0005 and SPEC-0006 were not part of this ingest's manifest — their current implementation status must be verified directly against the codebase when this requirement is picked up, not assumed from this document._
+- [ ] **BETA-02**: 5–10 testers are recruited and using the renamed product post-match, once BRAND-01 and GATE-01/GATE-02 are satisfied. _Source: ADR-0008; ADR-0018; docs/business/STRATEGY-2026H2.md (`intel/context.md`, topic "Strategy — H2 2026")._
+
+## Protected — Existing Behaviour
+
+Shipped and confirmed in the codebase. **Not phase-mapped, not counted in v1
+coverage below.** Any phase touching adjacent surface must preserve these
+without regression.
+
+- SPEC-0003 — «Урок або мовчання» quality gate (report shape v2), machine-enforced via `validateReportLessonGate` + `eval/hardChecks.ts`.
+- SPEC-0018 (cheap half) — `playerStory` field on `POST /api/reports`, acknowledged in narrative, persisted, capped at 500 chars. (The "expensive half" — claim-confirming detectors — is out of scope, see below.)
+- SPEC-0068 — Death episodes v1: `EpisodeFacts` computed per death, independently-optional factors, `partial` when a stream is absent.
+- SPEC-0069 — Knowledge base v1: hero/phase rules turning episode facts into verdicts, `episode-rule` as a `LessonSource` member.
+- SPEC-0073 — Room v0: token-capability match room (ADR-0022), creator-attached personal reports, guest reads.
+- SPEC-0075 (Phases 1–2) — Chronology axis component in `packages/ui`, colour-means-severity/geometry-means-team convention.
+- SPEC-0077 — Fights on the chronology (death-cluster + networth-swing detection). **Shipped "as a working version"** — the founder holds an open eyeball reservation tracked in `docs/BACKLOG.md`; this roadmap does not re-open it as a requirement, but a phase touching the chronology should read that BACKLOG entry first.
+
+## Closed / Concluded Investigations (no forward action)
+
+Probe-type SPECs whose verdict is already banked. Listed for traceability
+only — none map to a phase.
+
+- SPEC-0033 — Go/manta replay-parser probe: verdict GO (decision recorded in ADR-0016).
+- SPEC-0034 — "Подарований простір" mirror detector: complete, shipped as `macro.gifted-space`.
+- SPEC-0035 — npcId probe: gate FAILS, the ban on using `npcId` as identity stays.
+- SPEC-0053 — Item-matchup detector: the composition→purchase trigger FORM is closed by founder decision; the classifier survives as an on-demand probe, not a shipped feature.
+
+## v2 Requirements
+
+None. This ingest carries no PRD or explicit v2 backlog beyond the
+exclusions named under "Out of Scope" — there is nothing acknowledged-but-
+deferred with requirement-level shape to list here.
+
+## Out of Scope
+
+Explicitly excluded from this roadmap's v1. Documented to prevent scope
+creep and re-litigating closed decisions.
+
+| Feature                                                            | Reason                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OpenDota as a tier-2 data source                                   | ADR-0012 — permanently rejected; OpenDota's only remaining role is match-id discovery (`/publicMatches`), a corpus-ingest dependency, not a `ReportDeps` source                                                        |
+| Redis caching                                                      | ADR-0006 — Postgres jsonb suffices for MVP; introduce Redis only when a stated latency/short-TTL/multi-instance trigger actually fires                                                                                 |
+| New-player/beginner onboarding (persona P3)                        | ADR-0003 — deferred to a future free, SEO-driven top-of-funnel module; the content model stays curriculum-aware so it can be reused later                                                                              |
+| SPEC-0018 "expensive half" (claim-confirming detectors)            | Explicitly named future work in SPEC-0018 itself; the cheap half is already shipped and protected above                                                                                                                |
+| SPEC-0075 Phase 3 (named future UI specs)                          | Deliberately unshipped per SPEC-0075's own three-phase plan; no successor spec exists yet to derive requirements from                                                                                                  |
+| Productionizing the Go/manta parser as a live request-path service | ADR-0016/ADR-0019 — stays operator-CLI-only (`services/replay-parser`, outside the pnpm workspace); turning it into a live service is a separate, ungated future decision, not part of the ADR-0023 vendor-exit stages |
+| `docs/WORKFLOW.md` as the current workflow authority               | ADR-0024 names it superseded — GSD / `.planning/` is authoritative now; this roadmap does not restate or re-derive its branching/commit content                                                                        |
+
+## Traceability
+
+| Requirement | Phase   | Status  |
+| ----------- | ------- | ------- |
+| DEPLOY-01   | Phase 1 | Pending |
+| DEPLOY-02   | Phase 1 | Pending |
+| MECH-01     | Phase 2 | Pending |
+| MECH-02     | Phase 2 | Pending |
+| MECH-03     | Phase 2 | Pending |
+| VEND-01     | Phase 3 | Pending |
+| VEND-02     | Phase 3 | Pending |
+| VEND-03     | Phase 3 | Pending |
+| VEND-04     | Phase 3 | Pending |
+| VEND-05     | Phase 3 | Pending |
+| BRAND-01    | Phase 4 | Pending |
+| GATE-01     | Phase 4 | Pending |
+| GATE-02     | Phase 4 | Pending |
+| BETA-01     | Phase 5 | Pending |
+| BETA-02     | Phase 5 | Pending |
+
+**Coverage:**
+
+- v1 requirements: 15 total
+- Mapped to phases: 15
+- Unmapped: 0 ✓
+
+---
+
+_Requirements defined: 2026-08-20_
+_Last updated: 2026-08-20 after initial project setup (ingest-driven, mode: `new-project-from-ingest`)_

@@ -1,0 +1,25 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0014-benchmarks-cannot-be-patch-scoped.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0014. Benchmarks cannot be patch-scoped, so we date them instead",
+  "summary": "Decided against patch-scoped benchmarks since STRATZ lacks patch-level aggregation; instead will date benchmarks using fetched_at and GameVersionType.asOfDateTime.",
+  "scope": [
+    "benchmarks",
+    "patch versioning",
+    "temporal comparison",
+    "STRATZ API",
+    "game versioning"
+  ],
+  "cross_refs": [
+    "SPEC-0020",
+    "SPEC-0009",
+    "SPEC-0022",
+    "ADR-0006",
+    ".claude/skills/stratz-graphql/references/query-patterns.md",
+    "packages/dota-client/scripts/probe-stratz-stats.ts"
+  ],
+  "locked": true,
+  "precedence": 0
+}

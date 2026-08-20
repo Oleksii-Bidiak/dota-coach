@@ -1,0 +1,31 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/specs/0074-mechanics-lab-and-ledger.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: The mechanics lab and the verification ledger",
+  "summary": "Infrastructure for verifying Dota mechanics via scripted labs and replay analysis with an admin ledger.",
+  "scope": [
+    "mechanics verification",
+    "custom-game addon",
+    "verification ledger",
+    "mechanic_claims table",
+    "operator CLI",
+    "admin console",
+    "replay-measured probes",
+    "Dota 2",
+    "custom lobby"
+  ],
+  "cross_refs": [
+    "ADR-0021",
+    "ADR-0015",
+    "SPEC-0011",
+    "SPEC-0035",
+    "docs/protocols/",
+    "docs/DATA-VERDICTS.md",
+    "CLAUDE.md",
+    "docs/REPLAY-INVENTORY.md"
+  ],
+  "locked": false,
+  "precedence": 1
+}

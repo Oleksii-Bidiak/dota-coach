@@ -1,0 +1,30 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/specs/0035-npcid-probe.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: 0035 — npcId probe (the last csEvents ban)",
+  "summary": "Technical probe specification for verifying csEvents.npcId identity via offline corpus analysis against independent signals.",
+  "scope": [
+    "npcId field",
+    "csEvents",
+    "playback data",
+    "identity verification",
+    "entity indexing",
+    "lane/neutral/siege classification"
+  ],
+  "cross_refs": [
+    "SPEC-0027",
+    "SPEC-0030",
+    "SPEC-0029",
+    "ADR-0015",
+    "SPEC-0037",
+    "packages/core/src/domain/playback.ts",
+    "packages/core/src/domain/",
+    "regions.ts",
+    "apps/api/src/scripts/npcIdProbe.ts",
+    "apps/api/src/scripts/spaceProbe.ts"
+  ],
+  "locked": false,
+  "precedence": 1
+}

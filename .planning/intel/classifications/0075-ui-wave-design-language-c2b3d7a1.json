@@ -1,0 +1,42 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/specs/0075-ui-wave-design-language.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: The UI wave — the design language lands",
+  "summary": "Specification for implementing UI design language across three phases: porting UI, refining components, and adding computations.",
+  "scope": [
+    "UI design language",
+    "chronology axis component",
+    "surfaces",
+    "accessibility",
+    "design tokens",
+    "presentation",
+    "Shell component",
+    "StatCell",
+    "match views",
+    "progress surface",
+    "damage view"
+  ],
+  "cross_refs": [
+    "Design project 2bda625e",
+    "SPEC-0059",
+    "SPEC-0060",
+    "SPEC-0061",
+    "SPEC-0062",
+    "SPEC-0071",
+    "SPEC-0072",
+    "SPEC-0073",
+    "PRODUCT.md",
+    "docs/WORKFLOW.md",
+    "BACKLOG",
+    "SPEC-0014",
+    "SPEC-0018",
+    "SPEC-0045",
+    "SPEC-0056",
+    "docs/DATA-VERDICTS.md",
+    "SPEC-0007"
+  ],
+  "locked": false,
+  "precedence": 1
+}

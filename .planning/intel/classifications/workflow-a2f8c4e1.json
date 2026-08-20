@@ -1,0 +1,29 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/WORKFLOW.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Workflow (MVP — solo, pre-beta)",
+  "summary": "Solo developer workflow guide covering branching, commits, quality gates, and AI session management.",
+  "scope": [
+    "develop branch",
+    "conventional commits",
+    "quality gates",
+    "spec-first development",
+    "Claude Design",
+    "worktrees",
+    "testing",
+    "documentation"
+  ],
+  "cross_refs": [
+    "docs/BACKLOG.md",
+    "docs/RUNBOOK.md",
+    "docs/CLAUDE.md",
+    ".claude/rules/analysis-quality.md",
+    ".claude/rules/frontend.md",
+    "packages/ui/CLAUDE.md"
+  ],
+  "locked": false,
+  "precedence": 3,
+  "notes": ""
+}

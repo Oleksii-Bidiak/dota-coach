@@ -1,0 +1,23 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0004-valid-advice-grounding-and-eval.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0004. What counts as valid coaching advice (grounding) + how we measure quality",
+  "summary": "Defines validity layers for coaching advice and establishes deterministic analysis plus evaluation framework.",
+  "scope": [
+    "coaching advice",
+    "grounding",
+    "validity layers",
+    "LLM",
+    "deterministic analysis",
+    "heuristics knowledge base",
+    "evaluation",
+    "golden set",
+    "benchmark"
+  ],
+  "cross_refs": ["SPEC-0001", "ADR-0002", "SPEC-0002"],
+  "locked": true,
+  "precedence": 0,
+  "notes": ""
+}

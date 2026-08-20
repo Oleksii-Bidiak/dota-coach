@@ -1,0 +1,19 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0001-record-architecture-decisions.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0001. Record architecture decisions",
+  "summary": "Establish numbered Markdown ADR files in docs/adr/ as the durable record of architectural decisions.",
+  "scope": [
+    "ADRs",
+    "architecture decisions",
+    "documentation",
+    "docs/adr/",
+    "decision records"
+  ],
+  "cross_refs": ["docs/adr/TEMPLATE.md", ".claude/rules/documentation.md"],
+  "locked": true,
+  "precedence": 0,
+  "notes": ""
+}

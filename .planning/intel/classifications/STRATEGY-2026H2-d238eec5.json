@@ -1,0 +1,26 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/business/STRATEGY-2026H2.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Strategy — H2 2026 (competitive landscape → direction)",
+  "summary": "H2 2026 strategy covering competitive landscape, Dota changes, and phased direction (Phases A-D) for quality before beta.",
+  "scope": [
+    "competitive landscape",
+    "AI coaching",
+    "phase planning",
+    "fair-play purity",
+    "teaching sources",
+    "mechanism-rate",
+    "web-first"
+  ],
+  "cross_refs": [
+    "docs/ROADMAP.md",
+    "docs/BACKLOG.md",
+    "GO-TO-MARKET.md",
+    "STRATEGY-SESSION-2026-08.md",
+    ".claude/rules/analysis-quality.md"
+  ],
+  "locked": false,
+  "precedence": 3
+}

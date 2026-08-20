@@ -1,0 +1,30 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/specs/0033-replay-parser-probe.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: 0033 — Go/manta replay-parser probe (the ADR-0013 durable path, probed first)",
+  "summary": "Probe for Go/manta replay-parser viability; measures retention window, parse fidelity, and regional agreement against tier-3 playback data.",
+  "scope": [
+    "replay parser",
+    "Go/manta",
+    "position sampling",
+    "retention measurement",
+    "regional agreement",
+    "tier-3 data",
+    "vendor integration"
+  ],
+  "cross_refs": [
+    "../adr/0016-go-manta-parser-is-viable.md",
+    "ADR-0013",
+    "ADR-0006",
+    "SPEC-0026",
+    "SPEC-0027",
+    "SPEC-0029",
+    "SPEC-0030",
+    ".claude/rules/fair-play.md"
+  ],
+  "locked": false,
+  "precedence": 1,
+  "notes": ""
+}

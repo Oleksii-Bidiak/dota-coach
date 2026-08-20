@@ -1,0 +1,36 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0019-our-parser-as-the-single-source.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0019. Our own parser becomes the single source of truth — behind measured gates",
+  "summary": "Parser becomes single source of truth for replay data with measured gates for reach, rank, parity, Immortal discovery, and vendor dependencies.",
+  "scope": [
+    "parser",
+    "replay data",
+    "vendor dependencies",
+    "STRATZ",
+    "OpenDota",
+    "reach",
+    "rank",
+    "playback capture",
+    "gate system",
+    "m_iRankTier"
+  ],
+  "cross_refs": [
+    "ADR-0013",
+    "docs/REPLAY-INVENTORY.md",
+    "SPEC-0045",
+    "SPEC-0048",
+    "SPEC-0058",
+    "SPEC-0033",
+    "SPEC-0035",
+    "analysis-quality.md",
+    "SPEC-0038",
+    "SPEC-0004",
+    "ADR-0012",
+    "SPEC-0051"
+  ],
+  "locked": true,
+  "precedence": 0
+}

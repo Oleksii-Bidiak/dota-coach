@@ -1,0 +1,32 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/specs/0034-gifted-space-mirror.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: 0034 — «Подарований простір»: the mirror of space creation",
+  "summary": "Technical specification for mirror detector identifying unconverted enemy space-holding in post-match analysis via region-model measurement and observation reporting.",
+  "scope": [
+    "mirror detector",
+    "space holding",
+    "gifted space",
+    "region model",
+    "playback-covered matches",
+    "observation finding",
+    "post-match analysis"
+  ],
+  "cross_refs": [
+    "SPEC-0030",
+    "SPEC-0029",
+    "SPEC-0021",
+    "ADR-0013",
+    "SPEC-0031",
+    "SPEC-0019",
+    "SPEC-0026",
+    "SPEC-0035",
+    "SPEC-0002",
+    ".claude/rules/analysis-quality.md"
+  ],
+  "locked": false,
+  "precedence": 1,
+  "notes": ""
+}

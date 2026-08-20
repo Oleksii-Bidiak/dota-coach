@@ -1,0 +1,32 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/specs/0069-knowledge-base-v1.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: Knowledge base v1 — hero/phase rules that turn episode facts into verdicts",
+  "summary": "Technical specification for knowledge base system implementing hero/phase rules that convert episode facts into coaching verdicts.",
+  "scope": [
+    "Knowledge base v1",
+    "hero/phase rules",
+    "episode facts",
+    "verdicts",
+    "LessonSource",
+    "etalon corpus",
+    "glossary"
+  ],
+  "cross_refs": [
+    "ADR-0020",
+    "SPEC-0068",
+    "SPEC-0005",
+    "SPEC-0016",
+    "ADR-0015",
+    "ADR-0011",
+    "SPEC-0055",
+    "SPEC-0057",
+    ".claude/rules/analysis-quality.md",
+    "docs/DATA-VERDICTS.md",
+    "docs/protocols/"
+  ],
+  "locked": false,
+  "precedence": 1
+}

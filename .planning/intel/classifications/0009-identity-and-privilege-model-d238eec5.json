@@ -1,0 +1,26 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0009-identity-and-privilege-model.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0009. Identity and privilege model",
+  "summary": "Sessions prove claims not identity; irreversible actions require verified identity via CLI, not sessions.",
+  "scope": [
+    "sessions",
+    "identity verification",
+    "privilege model",
+    "operator authentication",
+    "bearer tokens",
+    "account deletion",
+    "Steam OpenID"
+  ],
+  "cross_refs": [
+    "SPEC-0001",
+    "SPEC-0010",
+    "SPEC-0004",
+    "ADR-0007",
+    "BACKLOG P1"
+  ],
+  "locked": true,
+  "precedence": 0
+}

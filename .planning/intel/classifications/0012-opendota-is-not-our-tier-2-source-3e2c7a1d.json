@@ -1,0 +1,32 @@
+{
+  "source_path": "D:/projects/dota-coach/docs/adr/0012-opendota-is-not-our-tier-2-source.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "0012. OpenDota is not our tier-2 source; the call budget becomes per-vendor",
+  "summary": "Rejected OpenDota as tier-2 data source; tier-2 sourced from cached STRATZ data; budget per-vendor.",
+  "scope": [
+    "OpenDota",
+    "STRATZ",
+    "tier-2 data",
+    "call budget",
+    "vendor budget",
+    "parsed-match"
+  ],
+  "cross_refs": [
+    "docs/SKILL-CATALOG.md",
+    "ADR-0005",
+    "ADR-0013",
+    "SPEC-0015",
+    "SPEC-0023",
+    "SPEC-0004",
+    "SPEC-0009",
+    "SPEC-0022",
+    ".claude/rules/analysis-quality.md",
+    "docs/ARCHITECTURE.md",
+    ".claude/skills/stratz-graphql/references/query-patterns.md"
+  ],
+  "locked": true,
+  "precedence": 0,
+  "notes": ""
+}
