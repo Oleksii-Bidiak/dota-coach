@@ -10,7 +10,11 @@
 
 ## Tech Debt
 
-**The built api artifact does not run — and `pnpm build` is green**
+**The built api artifact does not run — and `pnpm build` is green** _[FIXED
+2026-08-20, commit `6ac9629`: tsup now carries `noExternal: [/^@dotacoach//]`,
+and `pnpm build:smoke` fails the build when the artifact cannot serve
+`/api/health`. Kept here because the SHAPE recurs: a green command whose
+success means less than it looks like.]_
 
 - Issue: `apps/api/tsup.config.ts` bundles only `src/server.ts` into a single
   `apps/api/dist/server.js`, leaving `@dotacoach/core` and
@@ -37,6 +41,8 @@ imported from …/packages/dota-client/src/index.ts`. `turbo.json` declares
   executed cannot detect this class again.
 
 **The bundled server looks for `data/` one directory above the repo root**
+_[FIXED 2026-08-20, commit `6ac9629`: the loader walks UP until the committed
+`data/` directory appears, so it resolves from both `src/corpus/` and `dist/`.]_
 
 - Issue: `apps/api/src/corpus/activatableItems.ts` resolves
   `resolve(import.meta.dirname, "../../../../data/mechanics-snapshot.json")` and
