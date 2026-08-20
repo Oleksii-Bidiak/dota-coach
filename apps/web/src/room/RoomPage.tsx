@@ -4,7 +4,7 @@ import {
   type Locale,
   type RoomTeamLayer,
 } from "@dotacoach/core";
-import { Button, ChronologyAxis, SectionHeading, Tabs } from "@dotacoach/ui";
+import { Button, SectionHeading, Tabs } from "@dotacoach/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -21,7 +21,7 @@ import {
 import { DamageSectionBody } from "../components/DamageSection";
 import { ErrorNote, Loading } from "../components/Notices";
 import { ReportView } from "../components/ReportView";
-import { teamChronologyMoments } from "../components/teamChronology";
+import { TeamChronology } from "../components/teamChronology";
 import { TeamLayerHeader } from "../components/TeamLayerHeader";
 import { useLocale, useUiStrings } from "../i18n";
 import { Shell } from "../Shell";
@@ -126,29 +126,7 @@ function TeamLayerSection({
           </p>
         </div>
       )}
-      <div role="group" aria-label={t.roomChronologyHeading}>
-        <SectionHeading level="sub">{t.roomChronologyHeading}</SectionHeading>
-        {/* The gap says its name: a chronology missing players must never
-            render as a calm, complete-looking list (deathsCoverage, core). */}
-        {layer.deathsCoverage !== "full" && (
-          <p role="status" className="mt-1 text-sm text-muted">
-            {layer.deathsCoverage === "none"
-              ? t.roomDeathsNone
-              : t.roomDeathsPartial}
-          </p>
-        )}
-        {layer.deaths.length > 0 && (
-          <div className="mt-2">
-            {/* Fights fold into the chronology as interval moments; deaths
-                outside any fight render exactly as before (SPEC-0077). */}
-            <ChronologyAxis
-              label={t.roomChronologyHeading}
-              mirrored={oursIsRadiant !== undefined}
-              moments={teamChronologyMoments(layer, oursIsRadiant, t)}
-            />
-          </div>
-        )}
-      </div>
+      <TeamChronology layer={layer} oursIsRadiant={oursIsRadiant} />
     </section>
   );
 }

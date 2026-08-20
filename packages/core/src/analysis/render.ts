@@ -109,9 +109,16 @@ export function renderRef(locale: Locale, ref: RenderRef): string {
     throw new Error(`renderRef: unknown ${ref.msg} catalog key "${ref.key}"`);
   }
   if (typeof entry === "string") return entry;
-  const args = (ref.args ?? []).map((arg) =>
-    isRefArg(arg) ? renderRef(locale, arg.$ref) : arg,
-  );
+  const args = (ref.args ?? []).map((arg) => {
+    if (isRefArg(arg)) return renderRef(locale, arg.$ref);
+    // A stored null IS a serialized undefined: jsonb round-trips through
+    // JSON, which has no undefined, so an optional arg that was absent at
+    // generation comes back null — and every optional-arg guard in the
+    // catalogs checks `=== undefined` (no template distinguishes null;
+    // verified 2026-08-20). Without this line a persisted report renders
+    // the wrong branch: the founder's own report printed «~null% мапи».
+    return arg === null ? undefined : arg;
+  });
   return (entry as (...a: unknown[]) => string)(...args);
 }
 

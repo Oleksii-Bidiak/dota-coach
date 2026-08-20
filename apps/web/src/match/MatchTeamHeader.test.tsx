@@ -63,31 +63,36 @@ beforeEach(() => {
 });
 
 describe("MatchTeamHeader (SPEC-0075 Phase 2 + SPEC-0077 fights)", () => {
-  it("renders the fights strip signed for the owner's side", async () => {
+  it("renders the FULL chronology with fights folded in, signed for the owner's side", async () => {
     vi.mocked(api.fetchTeamLayer).mockResolvedValue(teamLayerResponse());
     renderHeader();
 
-    const fights = await screen.findByRole("group", { name: "Файти" });
+    // The founder's walkthrough word (2026-08-20): the room's chronology,
+    // identical, on his own match page — not a fights-only strip.
+    const chronology = await screen.findByRole("group", {
+      name: "Смерті героїв, усі десятеро",
+    });
     // Viewer-first counts, viewer-signed swing — the door said radiant.
     expect(
-      within(fights).getByText("1×1 смертей · свінг ≈+800"),
+      within(chronology).getByText("1×1 смертей · свінг ≈+800"),
     ).toBeInTheDocument();
     // Member deaths in the fight's detail.
     expect(
-      within(fights).getByText(/Lich.*від Juggernaut/),
+      within(chronology).getByText(/Lich.*від Juggernaut/),
     ).toBeInTheDocument();
   });
 
-  it("renders no fights strip when nothing chained — the header exactly as before", async () => {
+  it("with zero fights the chronology still lists the plain deaths", async () => {
     const response = teamLayerResponse();
     response.teamLayer!.fights = [];
     vi.mocked(api.fetchTeamLayer).mockResolvedValue(response);
     renderHeader();
 
-    expect(
-      await screen.findByRole("region", { name: "Командний шар" }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Файти" })).toBeNull();
+    const chronology = await screen.findByRole("group", {
+      name: "Смерті героїв, усі десятеро",
+    });
+    expect(within(chronology).getByText("Lich")).toBeInTheDocument();
+    expect(within(chronology).getByText("Juggernaut")).toBeInTheDocument();
   });
 
   it("stays quiet while loading and on error — context never blocks the report", async () => {

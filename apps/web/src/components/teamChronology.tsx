@@ -5,9 +5,9 @@ import {
   type RoomFight,
   type RoomTeamLayer,
 } from "@dotacoach/core";
-import type { AxisMoment } from "@dotacoach/ui";
+import { ChronologyAxis, SectionHeading, type AxisMoment } from "@dotacoach/ui";
 
-import type { UiStrings } from "../i18n";
+import { useUiStrings, type UiStrings } from "../i18n";
 import { HeroPortrait } from "./HeroPortrait";
 
 /**
@@ -174,17 +174,41 @@ export function teamChronologyMoments(
 }
 
 /**
- * The match-page home: fights only. The full all-ten list lives in the room;
- * above the owner's report the team layer is context, and context stays
- * compact — deaths outside fights render there exactly as today, i.e. not at
- * all (the conservative reading, returned to the founder for his word).
+ * The one team-chronology block BOTH homes render (SPEC-0077, the founder's
+ * walkthrough word 2026-08-20: «переграємо — повна хронологія і там» — the
+ * fights-only match-page strip was the returned decision and he replayed
+ * it). Heading, the honest coverage sentence, and the axis with fights
+ * folded in; mirrored whenever the viewer's side is known.
  */
-export function fightOnlyMoments(
-  layer: RoomTeamLayer,
-  oursIsRadiant: boolean | undefined,
-  t: UiStrings,
-): AxisMoment[] {
-  return layer.fights.map((fight) =>
-    fightMoment(layer, fight, oursIsRadiant, t),
+export function TeamChronology({
+  layer,
+  oursIsRadiant,
+}: {
+  layer: RoomTeamLayer;
+  oursIsRadiant: boolean | undefined;
+}) {
+  const t = useUiStrings();
+  return (
+    <div role="group" aria-label={t.roomChronologyHeading}>
+      <SectionHeading level="sub">{t.roomChronologyHeading}</SectionHeading>
+      {/* The gap says its name: a chronology missing players must never
+          render as a calm, complete-looking list (deathsCoverage, core). */}
+      {layer.deathsCoverage !== "full" && (
+        <p role="status" className="mt-1 text-sm text-muted">
+          {layer.deathsCoverage === "none"
+            ? t.roomDeathsNone
+            : t.roomDeathsPartial}
+        </p>
+      )}
+      {layer.deaths.length > 0 && (
+        <div className="mt-2">
+          <ChronologyAxis
+            label={t.roomChronologyHeading}
+            mirrored={oursIsRadiant !== undefined}
+            moments={teamChronologyMoments(layer, oursIsRadiant, t)}
+          />
+        </div>
+      )}
+    </div>
   );
 }

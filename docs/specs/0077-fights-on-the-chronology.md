@@ -1,9 +1,13 @@
 # Spec: SPEC-0077 — Fights on the chronology: death clusters with the networth swing
 
-- **Status:** implemented 2026-08-20 (approved via the session plan the same
-  day — the founder's word deferred the vendor exit and took this as the next
-  step); awaiting the founder's eyeball on ≥3 of his own matches (§Behaviour)
-  and the SPEC-0077 quiz block (`docs/QUIZZES.md`)
+- **Status:** shipped as a WORKING VERSION 2026-08-20 (approved via the
+  session plan the same day — the founder's word deferred the vendor exit and
+  took this as the next step). The eyeball verdict, verbatim: «нехай буде як
+  робочий варіант, хоча зараз щось не так, поки не можу пояснити» — the
+  acceptance is real and so is the reservation, so the rendering carries an
+  OPEN line: when he names what is off, that naming re-opens this spec's
+  rendering section (tracked in BACKLOG head row 8). Quiz block walked the
+  same sitting (`docs/QUIZZES.md`).
 - **Owner:** founder
 - **Related:** SPEC-0075 (Phase-3 queue, the highest-value computation named at
   the wave close), SPEC-0073 (`composeRoomTeamLayer` — the one implementation
@@ -85,16 +89,20 @@ endIndex]` instead of duplicated entries. Position coverage measured
   probe), `attention` when against, `neutral` between or when leads are
   absent. Deaths outside any fight render exactly as today.
   _[implemented as: one shared builder (`apps/web/src/components/
-teamChronology.tsx`) serves both homes. The room folds fights into its full
-  chronology; the OWN match page renders a compact fights-ONLY strip under
-  the team header — the conservative reading of «deaths outside any fight
-  render exactly as today», because on that page they render not at all
-  today; returned to the founder as quiz Q2. Counts read viewer-first when
-  the viewer's side is known, radiant-first otherwise; with no viewer to
-  sign for, the swing names the side the game's own way («свінг ≈+X
-  (Radiant)») and the tone stays neutral. The team-layer door now names the
-  asker's side (`viewerIsRadiant`) — the layer itself stays viewer-neutral
-  by construction.]_
+teamChronology.tsx`) serves both homes. The fights-only match-page strip
+  was the first, conservative reading and was RETURNED as quiz Q2; the
+  founder REPLAYED it at the 2026-08-20 walkthrough («переграємо — повна
+  хронологія і там»), so both homes now render the identical
+  `TeamChronology` block — full chronology, fights folded in, mirrored
+  around the viewer's side. Counts read viewer-first when the viewer's side
+  is known, radiant-first otherwise; with no viewer to sign for, the swing
+  names the side the game's own way («свінг ≈+X (Radiant)») and the tone
+  stays neutral. The team-layer door names the asker's side
+  (`viewerIsRadiant`) — the layer itself stays viewer-neutral by
+  construction. His Q3 answer flags the tone channel as ILLEGIBLE without a
+  conclusion line («для глядача це просто різні кольори») — that repair is
+  the UI/UX track's named item ⑤, and it absorbs the still-open choice of
+  toning by swing vs by death counts (quiz Q1).]_
 - Errors / failure modes: no deaths, no chronology → no fights (layer
   unchanged); `deathsCoverage: "partial" | "none"` propagates as today — a
   fights view over partial deaths says so via the existing coverage line.

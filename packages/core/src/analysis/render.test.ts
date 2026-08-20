@@ -57,6 +57,29 @@ describe("refRenderer ↔ renderRef (SPEC-0031)", () => {
     );
   });
 
+  it("renders a jsonb-round-tripped ref: a stored null arg IS a serialized undefined", () => {
+    const r = refRenderer("detector", "uk");
+    const rendered = r(
+      "rotationDeathLine",
+      "10:12",
+      "Lycan",
+      "mid",
+      "9:00",
+      17,
+      "dire_jungle",
+      true,
+      undefined, // ally distance not measured — the guarded optional arg
+    );
+    // Persistence path: JSON has no undefined, so jsonb hands null back.
+    const stored = JSON.parse(JSON.stringify(rendered.ref));
+    const reRendered = renderRef("uk", stored);
+    // The founder's own saved report printed «~null% мапи» through this
+    // crack (2026-08-20): the guard checks `=== undefined`, the store says
+    // null. Normalized at the render edge, the absent-branch must win.
+    expect(reRendered).toBe(rendered.text);
+    expect(reRendered).not.toContain("null");
+  });
+
   it("round-trips literals and bilingual card content", () => {
     const lit = litRendered("Pudge ×2, Mirana");
     expect(renderRef("en", lit.ref)).toBe("Pudge ×2, Mirana");

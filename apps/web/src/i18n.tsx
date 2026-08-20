@@ -325,7 +325,6 @@ export interface UiStrings {
   roomFightSwingViewer: (signed: string) => string;
   /** No viewer to sign for — the game's own side words, like the net-worth lines. */
   roomFightSwingNeutral: (side: string, value: string) => string;
-  matchFightsHeading: string;
   /** Honest gaps: a chronology missing players must say so, never imply calm. */
   roomDeathsPartial: string;
   roomDeathsNone: string;
@@ -630,7 +629,6 @@ const en: UiStrings = {
   roomFightDeaths: (first, second) => `${first}×${second} deaths`,
   roomFightSwingViewer: (signed) => `swing ≈${signed}`,
   roomFightSwingNeutral: (side, value) => `swing ≈+${value} (${side})`,
-  matchFightsHeading: "Fights",
   roomDeathsPartial:
     "Some players' deaths are missing from this list — the match data does not carry them.",
   roomDeathsNone:
@@ -936,7 +934,6 @@ const uk: UiStrings = {
   roomFightDeaths: (first, second) => `${first}×${second} смертей`,
   roomFightSwingViewer: (signed) => `свінг ≈${signed}`,
   roomFightSwingNeutral: (side, value) => `свінг ≈+${value} (${side})`,
-  matchFightsHeading: "Файти",
   roomDeathsPartial:
     "Частини смертей у цьому списку немає — дані матчу їх не несуть.",
   roomDeathsNone:

@@ -137,6 +137,17 @@ showing the product works. Caveat that keeps (а) honest: no per-match MMR
 exists in public APIs; windows are winrate/medal-based, ≥15 games, sample
 sizes always shown (`.claude/rules/analysis-quality.md`).
 
+**The money bar (founder, 2026-08-20 walkthrough, verbatim):** «варто
+грошей — це коли поради будуть відповідати на питання "що я зробив не
+так?" і "що робити?" принаймні із тим контекстом, що був у грі, і "що ми
+зробили не так?" і "що нам робити в наступних іграх?" в контексті
+командної гри. тоді і тільки тоді це буде вартувати грошей.» This is the
+paying-user restatement of (б)+(в)+(г): advice must carry the IN-GAME
+context (his named counter-examples: a support's deliberate trades read as
+absence; a rational suicide-to-creeps read as a plain death), and the team
+half is not optional. The ADR-0013 friends-checkpoint judges against THIS
+bar.
+
 ## 5. Anti-stories — what this product will never do
 
 - Live overlays, live suggestions, any in-match edge — fair-play Red,
