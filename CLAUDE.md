@@ -74,6 +74,12 @@ The dump names no MEANINGS — that is `docs/REPLAY-INVENTORY.md`'s job, and eac
 meaning there must be traceable to a dump entry for the field's existence and to
 a measurement for what it holds.
 
+`pnpm docs:field-audit` enforces this over every doc, because a rule with
+nothing to fail is the mistake `.claude/rules/frontend.md` records about its own
+colour rule. First run (2026-08-20): 121 docs, 369 claims, **zero invented
+fields** — the one absent name, `m_fGameTime`, is a field Valve stopped
+networking, and it is allowlisted with that reason, never silently.
+
 ## Quality bar & review
 
 Clean, reusable code per `.claude/rules/code-quality.md`. For any non-trivial
@@ -144,6 +150,10 @@ pnpm replay:schema-dump [-- --replay <file.dem.bz2>]
                           # the artifact is a snapshot of one build, and the
                           # rule «нема в дампі = не існує» is only as honest as
                           # its freshness. Interprets nothing
+pnpm docs:field-audit     # every replay-field claim in docs/ checked against
+                          # that dump — the enforcement arm of the rule below.
+                          # 0 vendor calls. Measured 2026-08-20 over 121 docs
+                          # and 369 claims: ZERO invented fields
 pnpm replay:reparse-local [-- --dry-run]
                           # re-parse the `.dem` files ALREADY on disk and
                           # re-bank their rows: 0 vendor calls, 0 transfer, and
