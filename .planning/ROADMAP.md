@@ -63,13 +63,29 @@ yet exist in this fresh `.planning/` setup).
    **Plans**: 7 plans, branching at three points — never all seven execute. By path: **2** on a coverage kill (01, 06); **4** on a bar kill (01–03, 06); **5** on ship with Option A (01–05); **6** on ship with Option B (01–05, 07). Plan 06 depends on `01-01`, not `01-03`, so the coverage kill — the cheapest honest outcome — is reachable without Plans 02 and 03 ever running.
 
 Plans:
+**Wave 1**
 
 - [ ] 01-01-PLAN.md — Wave 1, tracer: measure the intersection at today's numbers, capture the pre-change metric baseline into `01-BASELINE.md`, and refresh the populations table (SOURCE-01)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 01-02-PLAN.md — Wave 2: `docs/specs/0079-trade-outcome.md` with the pre-registered bar, kill rule and control, written before any number exists (SOURCE-02)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 01-03-PLAN.md — Wave 3: run the bar and its control, bank the verdict, route the phase SHIP or KILL (SOURCE-02, SOURCE-03)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 01-04-PLAN.md — Wave 4, SHIP branch: bank «what the death bought» as `EpisodePayoffFactor` at `EPISODE_FACTS_VERSION` 3 (SOURCE-03)
-- [ ] 01-05-PLAN.md — Wave 5, SHIP branch: the sixth `LessonSource` member fires on `laning.deaths`; state the floor delta with both halves (SOURCE-03)
 - [ ] 01-06-PLAN.md — Wave 4, KILL branch (both flavours): bank the killed row and its transferable rule, withdraw the trade-blind causal claim, authorise swing two (SOURCE-02, SOURCE-03)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 01-05-PLAN.md — Wave 5, SHIP branch: the sixth `LessonSource` member fires on `laning.deaths`; state the floor delta with both halves (SOURCE-03)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
 - [ ] 01-07-PLAN.md — Wave 6, SHIP branch and Option B only: extend the closed episode-rule condition vocabulary to the `payoff` factor and ship one knowledge-base rule against it, so ADR-0020 §9's «plus a knowledge-base rule» clause has a rule id (SOURCE-03)
 
 ### Phase 2: Deploy & Security Readiness
