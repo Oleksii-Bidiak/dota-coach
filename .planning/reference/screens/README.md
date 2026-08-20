@@ -1,37 +1,62 @@
-# What Valve already shows the player, for free
+# What Valve already shows — and what it charges for
 
-**Captured:** 2026-08-20, founder's own client (match: Jakiro pos-?, Radiant win
-48–43, 44:33). Ukrainian client, so the tab names below are Valve's own wording.
+**Captured:** 2026-08-20, founder's own client (Radiant win 48–43, 44:33).
+Ukrainian client, so the tab names below are Valve's own wording.
 
-**Why these are here.** They are the competitive floor. Everything on these eight
-screens is available to every Dota player after every match, at zero cost, with
-no account and no sign-up. `.claude/rules/analysis-quality.md` opens by saying
-stat dashboards are free and that what we sell is judgment — these files are what
-"free" concretely looks like, so a feature can be held against them instead of
-against a memory of them.
+**The line that matters runs through these eight screens, not around them.**
+Valve's post-match tabs are split: three are free to everyone, and the rest carry
+the ⊕ hexagon in the tab bar — they are **Dota Plus**, a paid subscription. The
+distinction was corrected by the founder on 2026-08-20 after a first version of
+this file wrongly called all of it free; the ⊕ marks are visible in every
+screenshot's nav row and settle it.
 
-**How to use them.** Before building any per-match view, find it here first. If
-the answer is "Valve already draws this", the feature is not a feature: either it
-must say something Valve does not say about the same numbers, or it should not
-ship. Two of the eight are already load-bearing in our backlog (04 and 06).
+| Tier                   | Tabs                                      |
+| ---------------------- | ----------------------------------------- |
+| **Free**               | ОГЛЯД · РЕЗУЛЬТАТИ · ДІАГРАМИ · НАЙКРАЩИЙ |
+| **⊕ Dota Plus (paid)** | ПОКАЗНИКИ · ПОДРОБИЦІ · ЕФЕКТИ            |
 
-| File                                | Valve's tab           | What it carries                                                                                                      | Our position                                                                                                                                             |
-| ----------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `01-results-scoreboard.jpg`         | РЕЗУЛЬТАТИ            | K/D/A, net worth, items, neutrals, backpack, XPM/GPM per player                                                      | Free. We must never charge for a scoreboard.                                                                                                             |
-| `02-diagrams-item-timeline.jpg`     | ДІАГРАМИ              | every player's item purchases on one timeline, 0:00 → 30:00+                                                         | Free — and it is a better timeline than ours. Item TIMING questions must add a why.                                                                      |
-| `03-plus-networth-vs-bracket.jpg`   | ПОКАЗНИКИ (Dota Plus) | your gold curve vs the **global average for a chosen rank tier**, plus last hits / denies / kills / deaths / assists | This is our "relative beats absolute" rule, already shipped by Valve. Any comparison that reduces to this picture is not a differentiator.               |
-| `04-effects-disable-durations.jpg`  | ЕФЕКТИ                | disable and buff durations, **per hero pair**, with a duration/count toggle                                          | Direct overlap with SPEC-0049 / SPEC-0057. Read before re-opening that direction.                                                                        |
-| `05-details-damage-and-healing.jpg` | ПОДРОБИЦІ             | damage dealt by ability, per target, with a time slider (−2:00 → 45:00)                                              | Free at this granularity.                                                                                                                                |
-| `06-details-damage-mitigated.jpg`   | ПОДРОБИЦІ             | **ШКОДУ ЗНИЖЕНО** — damage mitigated, attributed by source (36% −2173, 21% −1283, …)                                 | The founder's "dealt vs mitigated" probe row (2026-08-20) — Valve shows the WHAT. Our arc must be the SO-WHAT: which item or talent, and what to change. |
-| `07-details-attack-breakdown.jpg`   | ПОДРОБИЦІ             | attack damage split by source, and mitigation split by the enemy's items                                             | Free.                                                                                                                                                    |
-| `08-details-healing-sources.jpg`    | ПОДРОБИЦІ             | health regeneration by source, ranked                                                                                | Free.                                                                                                                                                    |
+## The files
 
-**The uncomfortable read.** Valve gives away per-match facts, per-hero-pair
-disable durations, an item timeline and a bracket-relative gold curve. Our
-per-match report competes with that for attention. The things on no screen here
-are: WHY a fight was lost, WHAT decision preceded a death, and WHAT to do
-differently next game — which is exactly where `docs/adr/0020-episodes-are-the-
-reports-center.md` points the product.
+| File                                | Tab        | Tier   | What it carries                                                                                                  |
+| ----------------------------------- | ---------- | ------ | ---------------------------------------------------------------------------------------------------------------- |
+| `01-results-scoreboard.jpg`         | РЕЗУЛЬТАТИ | free   | K/D/A, net worth, items, neutrals, backpack, per-player totals                                                   |
+| `02-diagrams-item-timeline.jpg`     | ДІАГРАМИ   | free   | every player's item purchases on one timeline, 0:00 → 30:00+                                                     |
+| `03-plus-networth-vs-bracket.jpg`   | ПОКАЗНИКИ  | ⊕ paid | your gold curve vs the **global average for a chosen rank tier**; also last hits, denies, kills, deaths, assists |
+| `04-effects-disable-durations.jpg`  | ЕФЕКТИ     | ⊕ paid | disable and buff durations **per hero pair**, duration/count toggle                                              |
+| `05-details-damage-and-healing.jpg` | ПОДРОБИЦІ  | ⊕ paid | damage by ability, per target, with a time slider (−2:00 → 45:00)                                                |
+| `06-details-damage-mitigated.jpg`   | ПОДРОБИЦІ  | ⊕ paid | **ШКОДУ ЗНИЖЕНО** — damage mitigated, attributed by source (36% −2173, 21% −1283, …)                             |
+| `07-details-attack-breakdown.jpg`   | ПОДРОБИЦІ  | ⊕ paid | attack damage split by source; mitigation split by the enemy's items                                             |
+| `08-details-healing-sources.jpg`    | ПОДРОБИЦІ  | ⊕ paid | health regeneration by source, ranked                                                                            |
+
+## What this changes for us
+
+1. **The free floor is small: a scoreboard and an item timeline.** A player with
+   no subscription sees far less than the first version of this file claimed.
+   Our per-match report is not competing with all eight screens for a free user
+   — it is competing with two.
+2. **Valve has already proven players pay for post-match depth.** The richest
+   per-match analysis in Dota is behind a subscription, and it sells. That is
+   evidence for the product thesis, not against it: the question was never
+   whether players will pay to understand a finished game.
+3. **But it also names the competitor and its price.** Anything we build that
+   duplicates ПОДРОБИЦІ or ЕФЕКТИ is competing against a Valve feature bundled
+   into a subscription players may already own — with the game's own data, drawn
+   inside the client. Matching it is not a plan.
+4. **What is on NO tab, free or paid:** why a fight was lost, what decision
+   preceded a death, what to do differently next game. Every screen here answers
+   _what happened_. None answers _what to change_. That gap is exactly where
+   `docs/adr/0020-episodes-are-the-reports-center.md` points the product, and
+   these files are the evidence that the gap is real rather than assumed.
+
+## Live overlaps
+
+- `04` (ЕФЕКТИ) overlaps SPEC-0049 / SPEC-0057 — read it before re-opening that
+  direction.
+- `06` (ШКОДУ ЗНИЖЕНО) overlaps the dealt-vs-mitigated probe row opened
+  2026-08-20. Not a reason to stop: Valve shows the WHAT, and the row exists to
+  answer the SO-WHAT — which item or talent, and what to change. But the row has
+  to clear that bar explicitly, because a paying player can already see the
+  number.
 
 **Provenance.** Originals arrived as ten Telegram photos, two pairs of which were
 byte-identical duplicates (verified by md5); the eight unique frames are kept
