@@ -18,6 +18,7 @@
     "playback:capture": "tsx src/scripts/playbackCapture.ts",
     "replay:acquire": "tsx src/scripts/replayAcquire.ts",
     "replay:reparse-local": "tsx src/scripts/replayReparseLocal.ts",
+    "replay:schema-dump": "tsx src/scripts/replaySchemaDump.ts",
     "replay:reach": "tsx src/scripts/replayReach.ts",
     "damage:summary": "tsx src/scripts/damageSummary.ts",
     "probe:death-state": "tsx src/scripts/deathStateProbe.ts",

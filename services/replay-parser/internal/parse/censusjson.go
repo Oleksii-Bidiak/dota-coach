@@ -1,0 +1,221 @@
+package parse
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"reflect"
+
+	"github.com/dotabuff/manta"
+	"github.com/dotabuff/manta/dota"
+)
+
+/**
+ * censusCollector is what ONE pass over a replay saw, shared by all three
+ * census entry points so they cannot disagree with each other.
+ *
+ * The two text renderers and the JSON one answer the same question in
+ * different formats. Collecting twice would be two implementations of one
+ * census — the drift `contract.json` exists to stop — and a census that
+ * contradicts itself is worse than no census, because both halves look
+ * authoritative.
+ */
+type censusCollector struct {
+	byClass map[string]*classCensus
+	/** combat log entry type → how many entries of that type. */
+	entries map[string]int
+	/** entry type → field → how many entries of that type SET the field. */
+	setCount map[string]map[string]int
+	/** entry type → field → the first value seen, rendered. */
+	sample map[string]map[string]string
+}
+
+func newCensusCollector() *censusCollector {
+	return &censusCollector{
+		byClass:  map[string]*classCensus{},
+		entries:  map[string]int{},
+		setCount: map[string]map[string]int{},
+		sample:   map[string]map[string]string{},
+	}
+}
+
+/**
+ * onEntity records a class and samples its property map.
+ *
+ * Sampling rather than reading every update is a cost knob, not a judgement —
+ * see censusSampleEvery. The union of keys is what a census is after, and the
+ * first update of a class is always sampled so a class quieter than the
+ * sampling interval is described rather than merely counted.
+ */
+func (c *censusCollector) onEntity(e *manta.Entity, _ manta.EntityOp) error {
+	class := e.GetClassName()
+	census, seen := c.byClass[class]
+	if !seen {
+		census = &classCensus{
+			entities: map[int32]bool{},
+			keys:     map[string]string{},
+		}
+		c.byClass[class] = census
+	}
+	census.entities[e.GetIndex()] = true
+	census.updates++
+	if census.updates != 1 && census.updates%censusSampleEvery != 0 {
+		return nil
+	}
+	for key, value := range e.Map() {
+		census.keys[key] = fmt.Sprintf("%v (%T)", value, value)
+	}
+	return nil
+}
+
+/**
+ * onCombatLogEntry records which fields the wire populates per entry type.
+ *
+ * `CMsgDOTACombatLogEntry` uses POINTER fields, so "set on the wire" is exactly
+ * "not nil". A field set to zero counts as SET, deliberately: a zero somebody
+ * wrote is a different fact from a field nobody sent, and this parser has been
+ * bitten by exactly that distinction.
+ */
+func (c *censusCollector) onCombatLogEntry(m *dota.CMsgDOTACombatLogEntry) error {
+	kind := m.GetType().String()
+	c.entries[kind]++
+	if c.setCount[kind] == nil {
+		c.setCount[kind] = map[string]int{}
+		c.sample[kind] = map[string]string{}
+	}
+	value := reflect.ValueOf(m).Elem()
+	for i := 0; i < value.NumField(); i++ {
+		field := value.Type().Field(i)
+		if !field.IsExported() || value.Field(i).Kind() != reflect.Ptr {
+			continue
+		}
+		if value.Field(i).IsNil() {
+			continue
+		}
+		name := protoName(field)
+		c.setCount[kind][name]++
+		if _, seen := c.sample[kind][name]; !seen {
+			c.sample[kind][name] = fmt.Sprintf("%v",
+				value.Field(i).Elem().Interface())
+		}
+	}
+	return nil
+}
+
+/** One combat-log field: how many entries of its type carried it, and one value. */
+type censusFieldJSON struct {
+	SetOn  int    `json:"setOn"`
+	Sample string `json:"sample"`
+}
+
+/** One combat-log entry type and every field the wire populated on it. */
+type censusLogTypeJSON struct {
+	Entries int                        `json:"entries"`
+	Fields  map[string]censusFieldJSON `json:"fields"`
+}
+
+/** One entity class and every property key ever sampled on it. */
+type censusClassJSON struct {
+	Entities int `json:"entities"`
+	Updates  int `json:"updates"`
+	/** property name → the last value seen, rendered with its wire type. */
+	Keys map[string]string `json:"keys"`
+}
+
+/** The whole artifact. Generated; never hand-edited. */
+type censusDocumentJSON struct {
+	Comment   []string                     `json:"$comment"`
+	Source    censusSourceJSON             `json:"source"`
+	CombatLog map[string]censusLogTypeJSON `json:"combatLog"`
+	Entities  map[string]censusClassJSON   `json:"entities"`
+}
+
+/** Which replay produced this, so a stale artifact is visible rather than silent. */
+type censusSourceJSON struct {
+	Replay    string `json:"replay"`
+	Container string `json:"container"`
+}
+
+/**
+ * CensusJSON writes the census as a machine-readable artifact.
+ *
+ * The text censuses answer a human reading them once. This one answers the
+ * question that gets asked every session — "does the replay carry field X?" —
+ * and it exists so that question is settled by `grep`, never by recall. A field
+ * absent from this file is absent from the replay.
+ *
+ * It INTERPRETS NOTHING, for the same reason the text censuses do not: this
+ * parser has twice read a field as the thing its name suggested and been wrong
+ * (`value` on a death entry is not gold — 1.1% agreement on 1,415 aligned
+ * events; `is_target_hero` is false on a purchase whose target IS the buying
+ * hero). Names, counts and one sample value per field. No meanings.
+ *
+ * Both halves are collected in ONE pass, which is why the caller passes a
+ * single reader: a replay stream cannot be read twice.
+ */
+func CensusJSON(r io.Reader, w io.Writer, replay, container string) error {
+	parser, err := manta.NewStreamParser(r)
+	if err != nil {
+		return fmt.Errorf("manta: %w", err)
+	}
+
+	collector := newCensusCollector()
+	parser.OnEntity(collector.onEntity)
+	parser.Callbacks.OnCMsgDOTACombatLogEntry(collector.onCombatLogEntry)
+	if err := parser.Start(); err != nil {
+		return err
+	}
+
+	document := censusDocumentJSON{
+		Comment: []string{
+			"GENERATED by `replay-parser <file> --census-json`. Never hand-edited.",
+			"",
+			"This is the inventory of what ONE replay carries on the wire. The rule",
+			"it exists to enforce: a field that is not in this file does not exist,",
+			"and the honest answer to `is there a field for X` is `not in the dump`.",
+			"",
+			"Nothing here is given a MEANING. `setOn` counts entries of that type",
+			"carrying the field at all; a field set on SOME entries is the",
+			"interesting case. `sample` is the first value seen, not a definition.",
+			"",
+			"Entity keys are sampled, not exhaustive per update (see",
+			"censusSampleEvery) — the union of key NAMES is the point, and a class",
+			"is always sampled on its first update so quiet classes are described.",
+		},
+		Source: censusSourceJSON{
+			Replay:    replay,
+			Container: container,
+		},
+		CombatLog: map[string]censusLogTypeJSON{},
+		Entities:  map[string]censusClassJSON{},
+	}
+
+	for kind, count := range collector.entries {
+		fields := map[string]censusFieldJSON{}
+		for name, setOn := range collector.setCount[kind] {
+			fields[name] = censusFieldJSON{
+				SetOn:  setOn,
+				Sample: collector.sample[kind][name],
+			}
+		}
+		document.CombatLog[kind] = censusLogTypeJSON{
+			Entries: count,
+			Fields:  fields,
+		}
+	}
+
+	for class, census := range collector.byClass {
+		document.Entities[class] = censusClassJSON{
+			Entities: len(census.entities),
+			Updates:  census.updates,
+			Keys:     census.keys,
+		}
+	}
+
+	// Indented and map-keyed: `encoding/json` sorts map keys, so two runs over
+	// the same replay produce a byte-identical file and a real change shows up
+	// as a readable diff rather than a reordering.
+	encoder := json.NewEncoder(w)
+	encoder.SetIndent("", "  ")
+	return encoder.Encode(document)
+}

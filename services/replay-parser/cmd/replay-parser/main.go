@@ -34,6 +34,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"dotacoach/replay-parser/internal/dem"
@@ -44,7 +45,7 @@ func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
 	var damageOut, modifiersOut, ranksOut, goldLostOut string
 	var census string
-	var hasCensus, censusLog bool
+	var hasCensus, censusLog, censusJSON bool
 	var dump, dumpClock, dumpCombatLog, dumpGold bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
@@ -65,6 +66,9 @@ func main() {
 		case a == "--census-combatlog":
 			dump = true
 			censusLog = true
+		case a == "--census-json":
+			dump = true
+			censusJSON = true
 		case strings.HasPrefix(a, "--census-entities"):
 			dump = true
 			hasCensus = true
@@ -168,7 +172,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, dumpUnits, census, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, dumpUnits, census, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -211,7 +215,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, dumpUnits, census string, dump, hasCensus, censusLog, dumpClock, dumpCombatLog, dumpGold bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, dumpUnits, census string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -226,6 +230,12 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	}
 	if censusLog {
 		return parse.CensusCombatLog(reader, os.Stdout)
+	}
+	// The same census as the two above, as an artifact instead of a read: it is
+	// generated into docs/generated/replay-schema.json so "does the replay carry
+	// field X" is settled by grep rather than by anybody's recall.
+	if censusJSON {
+		return parse.CensusJSON(reader, os.Stdout, filepath.Base(path), string(container))
 	}
 	if dumpUnits != "" {
 		focus := dumpUnits

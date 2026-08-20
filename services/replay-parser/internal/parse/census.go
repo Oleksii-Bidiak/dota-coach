@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/dotabuff/manta"
-	"github.com/dotabuff/manta/dota"
 )
 
 /**
@@ -67,30 +66,12 @@ func CensusEntities(r io.Reader, w io.Writer, focus string) error {
 		return fmt.Errorf("manta: %w", err)
 	}
 
-	byClass := map[string]*classCensus{}
-	parser.OnEntity(func(e *manta.Entity, _ manta.EntityOp) error {
-		class := e.GetClassName()
-		census, seen := byClass[class]
-		if !seen {
-			census = &classCensus{
-				entities: map[int32]bool{},
-				keys:     map[string]string{},
-			}
-			byClass[class] = census
-		}
-		census.entities[e.GetIndex()] = true
-		census.updates++
-		// The first update of a class is always sampled — a class with fewer
-		// than `censusSampleEvery` updates would otherwise be counted and never
-		// described, which is the silent gap this whole census exists against.
-		if census.updates != 1 && census.updates%censusSampleEvery != 0 {
-			return nil
-		}
-		for key, value := range e.Map() {
-			census.keys[key] = fmt.Sprintf("%v (%T)", value, value)
-		}
-		return nil
-	})
+	// Collection lives in censusCollector so this renderer and the JSON one
+	// describe the same replay the same way; see its TSDoc for why sampling,
+	// and why the first update of a class is always taken.
+	collector := newCensusCollector()
+	byClass := collector.byClass
+	parser.OnEntity(collector.onEntity)
 	if err := parser.Start(); err != nil {
 		return err
 	}
@@ -159,36 +140,15 @@ func CensusCombatLog(r io.Reader, w io.Writer) error {
 		return fmt.Errorf("manta: %w", err)
 	}
 
-	entries := map[string]int{}
-	setCount := map[string]map[string]int{}
-	sample := map[string]map[string]string{}
+	// Same collector as the JSON census — one definition of "set on the wire",
+	// which is the distinction (set-but-zero vs never sent) this parser has
+	// already been bitten by once.
+	collector := newCensusCollector()
+	entries := collector.entries
+	setCount := collector.setCount
+	sample := collector.sample
 
-	parser.Callbacks.OnCMsgDOTACombatLogEntry(
-		func(m *dota.CMsgDOTACombatLogEntry) error {
-			kind := m.GetType().String()
-			entries[kind]++
-			if setCount[kind] == nil {
-				setCount[kind] = map[string]int{}
-				sample[kind] = map[string]string{}
-			}
-			value := reflect.ValueOf(m).Elem()
-			for i := 0; i < value.NumField(); i++ {
-				field := value.Type().Field(i)
-				if !field.IsExported() || value.Field(i).Kind() != reflect.Ptr {
-					continue
-				}
-				if value.Field(i).IsNil() {
-					continue
-				}
-				name := protoName(field)
-				setCount[kind][name]++
-				if _, seen := sample[kind][name]; !seen {
-					sample[kind][name] = fmt.Sprintf("%v",
-						value.Field(i).Elem().Interface())
-				}
-			}
-			return nil
-		})
+	parser.Callbacks.OnCMsgDOTACombatLogEntry(collector.onCombatLogEntry)
 	if err := parser.Start(); err != nil {
 		return err
 	}
