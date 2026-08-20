@@ -11,7 +11,7 @@
 ## Tech Debt
 
 **The built api artifact does not run — and `pnpm build` is green** _[FIXED
-2026-08-20, commit `6ac9629`: tsup now carries `noExternal: [/^@dotacoach//]`,
+2026-08-20, commit `6ac9629`: tsup now carries `noExternal: [/^@dotacoach\//]`,
 and `pnpm build:smoke` fails the build when the artifact cannot serve
 `/api/health`. Kept here because the SHAPE recurs: a green command whose
 success means less than it looks like.]_
