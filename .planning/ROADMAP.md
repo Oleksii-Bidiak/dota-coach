@@ -60,7 +60,16 @@ yet exist in this fresh `.planning/` setup).
 3. The probe runs and the bar is answered. Either: a sixth member is added to the `LessonSource` union and its `LESSON_SOURCES` runtime mirror, and it fires on real corpus reports; or the route is recorded in `ANALYSIS-ROUTES.md`'s `killed` table with what killed it, and the next candidate is named. **On a kill, the second swing runs before the phase closes** (see Goal); the phase closes when a source lands or when both swings are answered, whichever comes first.
 4. `pnpm report:candidates` is re-run and the coaching-rate and mechanism-rate delta is stated in the phase's Done entry — **including when the delta is zero**.
 5. Neither number moved because a threshold was loosened or an observation reclassified. A rising floor bought by a weaker gate is the founding defect wearing a metric as a disguise.
-   **Plans**: TBD
+   **Plans**: 6 plans (branching — at most 5 execute: Plans 01–03 always, then EITHER 04+05 on ship OR 06 on kill)
+
+Plans:
+
+- [ ] 01-01-PLAN.md — Wave 1, tracer: measure the intersection at today's numbers and refresh the populations table (SOURCE-01)
+- [ ] 01-02-PLAN.md — Wave 2: `docs/specs/0079-trade-outcome.md` with the pre-registered bar, kill rule and control, written before any number exists (SOURCE-02)
+- [ ] 01-03-PLAN.md — Wave 3: run the bar and its control, bank the verdict, route the phase SHIP or KILL (SOURCE-02, SOURCE-03)
+- [ ] 01-04-PLAN.md — Wave 4, SHIP branch: bank «what the death bought» as `EpisodePayoffFactor` at `EPISODE_FACTS_VERSION` 3 (SOURCE-03)
+- [ ] 01-05-PLAN.md — Wave 5, SHIP branch: the sixth `LessonSource` member fires on `laning.deaths`; state the floor delta with both halves (SOURCE-03)
+- [ ] 01-06-PLAN.md — Wave 4, KILL branch: bank the killed row and its transferable rule, withdraw the trade-blind causal claim, authorise swing two (SOURCE-03)
 
 ### Phase 2: Deploy & Security Readiness
 
@@ -133,7 +142,7 @@ Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any o
 
 | Phase                                        | Plans Complete | Status      | Completed |
 | -------------------------------------------- | -------------- | ----------- | --------- |
-| 1. A Sixth Teaching Source                   | 0/TBD          | Not started | -         |
+| 1. A Sixth Teaching Source                   | 0/6            | Not started | -         |
 | 2. Deploy & Security Readiness               | 0/TBD          | Not started | -         |
 | 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -         |
 | 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -         |

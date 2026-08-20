@@ -55,18 +55,31 @@ never be cited as one.
 
 ## Per-Task Verification Map
 
-Seeded as `pending`; the planner fills Task IDs / Plan / Wave when PLAN.md files exist.
+Filled by `plan-phase` on 2026-08-21. **The phase branches at `01-03-T3`:** rows for
+plans 04 and 05 run only on SHIP, the rows for plan 06 only on KILL. At most five of the
+six plans execute, so a plan whose precondition names the other verdict is `⬛ not-run`,
+never `❌ red`.
 
-| Task ID | Plan | Wave | Requirement      | Threat Ref | Secure Behavior                                | Test Type          | Automated Command                                                                             | File Exists                                                        | Status     |
-| ------- | ---- | ---- | ---------------- | ---------- | ---------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---------- |
-| TBD     | TBD  | 0    | SOURCE-01        | —          | N/A (operator CLI, `DATABASE_URL` trust class) | script             | `pnpm probe:trade-outcome -- --coverage` (name at planner discretion)                         | ❌ W0 — new script                                                 | ⬜ pending |
-| TBD     | TBD  | TBD  | SOURCE-01        | —          | N/A                                            | doc                | grep-diff of the populations table in `docs/ANALYSIS-ROUTES.md` vs its own maintenance rule 4 | N/A (doc edit)                                                     | ⬜ pending |
-| TBD     | TBD  | TBD  | SOURCE-02        | —          | N/A                                            | doc-review         | checklist match against `docs/specs/TEMPLATE.md` § Verification protocol                      | N/A (process gate)                                                 | ⬜ pending |
-| TBD     | TBD  | TBD  | SOURCE-03 (ship) | —          | N/A                                            | unit               | `pnpm --filter @dotacoach/core exec vitest run src/domain/episodeFacts.test.ts`               | ❌ W0 if a new factor needs fixtures — **confirm existence first** | ⬜ pending |
-| TBD     | TBD  | TBD  | SOURCE-03 (ship) | —          | N/A                                            | unit               | `pnpm --filter @dotacoach/core exec vitest run src/analysis/detectors.test.ts`                | ✅ exists — extend the `laningDeaths` describe block               | ⬜ pending |
-| TBD     | TBD  | TBD  | SOURCE-03 (ship) | —          | N/A                                            | integration/script | `pnpm report:candidates` (before/after)                                                       | ✅ `apps/api/src/scripts/reportCandidates.ts`                      | ⬜ pending |
-| TBD     | TBD  | TBD  | SOURCE-03 (kill) | —          | N/A                                            | doc                | grep-diff against the `killed` table format in `docs/ANALYSIS-ROUTES.md`                      | N/A (doc edit)                                                     | ⬜ pending |
-| TBD     | TBD  | TBD  | SOURCE-03 (kill) | —          | N/A                                            | doc                | grep-diff against the row format in `docs/DATA-VERDICTS.md`                                   | N/A (doc edit)                                                     | ⬜ pending |
+| Task ID  | Plan  | Wave | Requirement          | Threat Ref                  | Secure Behavior                                                                   | Test Type     | Automated Command                                                                                                                | File Exists                                       | Status     |
+| -------- | ----- | ---- | -------------------- | --------------------------- | --------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------- |
+| 01-01-T1 | 01-01 | 1    | SOURCE-01            | T-01-01, T-01-03            | drizzle-parameterised predicates; `jsonb_exists` narrowing, one payload at a time | unit + script | `pnpm --filter @dotacoach/api exec vitest run src/corpus/tradeOutcomeCoverage.test.ts && pnpm probe:trade-outcome -- --coverage` | ❌ W0 — new module + new script                   | ⬜ pending |
+| 01-01-T2 | 01-01 | 1    | SOURCE-01            | T-01-02                     | only aggregate counts keyed by `matchId` reach the committed doc                  | script + doc  | `pnpm probe:trade-outcome -- --coverage --json`                                                                                  | N/A (doc edit) + `pnpm docs:field-audit`          | ⬜ pending |
+| 01-01-T3 | 01-01 | 1    | SOURCE-01            | —                           | `gate="blocking-human"` — never auto-approved                                     | checkpoint    | human-check: population supports a bar, or coverage kill (D-13)                                                                  | N/A                                               | ⬜ pending |
+| 01-02-T1 | 01-02 | 2    | SOURCE-02            | —                           | `gate="blocking-human"` — architecture fork, never auto-selected                  | checkpoint    | human-check: ADR-0020 §9 episode-class reading (D-11)                                                                            | N/A                                               | ⬜ pending |
+| 01-02-T2 | 01-02 | 2    | SOURCE-02            | T-01-05, T-01-06, T-01-07   | pre-registration provable from commit order; post-match-only stated in the spec   | doc           | `pnpm docs:field-audit && pnpm lint`                                                                                             | ❌ W0 — `docs/specs/0079-trade-outcome.md` is new | ⬜ pending |
+| 01-02-T3 | 01-02 | 2    | SOURCE-02            | T-01-05                     | founder approval lands before any number exists                                   | checkpoint    | human-check: `approved` or `reopen`                                                                                              | N/A                                               | ⬜ pending |
+| 01-03-T1 | 01-03 | 3    | SOURCE-02, SOURCE-03 | T-01-09                     | memory-safe corpus iteration; control and real run share one code path            | unit          | `pnpm --filter @dotacoach/api exec vitest run src/corpus/tradeOutcomeBar.test.ts`                                                | ❌ W0 — new module                                | ⬜ pending |
+| 01-03-T2 | 01-03 | 3    | SOURCE-03            | T-01-08, T-01-10            | pre-registered spec text byte-identical to its Plan 02 commit                     | doc           | `pnpm docs:field-audit && pnpm lint`                                                                                             | N/A (doc edit)                                    | ⬜ pending |
+| 01-03-T3 | 01-03 | 3    | SOURCE-03            | T-01-11                     | `gate="blocking-human"` — a kill can never be auto-declined                       | checkpoint    | human-check: `ship` or `kill`, decided by the pre-registered rule                                                                | N/A                                               | ⬜ pending |
+| 01-04-T1 | 01-04 | 4    | SOURCE-03 (ship)     | T-01-12                     | `EPISODE_FACTS_VERSION` bump makes the recompute a visible re-bank                | typecheck     | `pnpm --filter @dotacoach/core exec tsc --noEmit`                                                                                | ✅ `packages/core/src/domain/episodeFacts.ts`     | ⬜ pending |
+| 01-04-T2 | 01-04 | 4    | SOURCE-03 (ship)     | — (prohibition, not STRIDE) | absence stays a claim — never a fabricated zero                                   | unit          | `pnpm --filter @dotacoach/api exec vitest run src/corpus/episodeFacts.test.ts`                                                   | ✅ `apps/api/src/corpus/episodeFacts.test.ts`     | ⬜ pending |
+| 01-04-T3 | 01-04 | 4    | SOURCE-03 (ship)     | T-01-13, T-01-14            | GDPR manifest coverage VERIFIED by a named test, not inherited                    | unit + script | `pnpm --filter @dotacoach/api exec vitest run src/corpus/episodeFacts.test.ts && pnpm probe:episodes -- --coverage`              | ✅ exists                                         | ⬜ pending |
+| 01-05-T1 | 01-05 | 5    | SOURCE-03 (ship)     | T-01-16, T-01-17            | union/mirror drift goes red; gate proven to have teeth                            | unit          | `pnpm --filter @dotacoach/core exec vitest run src/analysis/lessons/tradeOutcome.test.ts src/analysis/lessonGate.test.ts`        | ❌ W0 — `tradeOutcome.test.ts` is new             | ⬜ pending |
+| 01-05-T2 | 01-05 | 5    | SOURCE-03 (ship)     | T-01-17, T-01-19            | «урок або мовчання» — no prescription without a mechanism                         | unit          | `pnpm --filter @dotacoach/core exec vitest run src/analysis/detectors.test.ts`                                                   | ✅ extend the `laningDeaths` describe block       | ⬜ pending |
+| 01-05-T3 | 01-05 | 5    | SOURCE-03 (ship)     | T-01-20                     | every threshold and `kind` reclassification named in the Done entry               | integration   | `pnpm test && pnpm lint` (plus `pnpm report:candidates` before/after)                                                            | ✅ `apps/api/src/scripts/reportCandidates.ts`     | ⬜ pending |
+| 01-06-T1 | 01-06 | 4    | SOURCE-03 (kill)     | T-01-21                     | no `killed` row deleted; transferable rule stated apart from the numbers          | doc           | `pnpm docs:field-audit && pnpm lint`                                                                                             | N/A (doc edit)                                    | ⬜ pending |
+| 01-06-T2 | 01-06 | 4    | SOURCE-03 (kill)     | T-01-22, T-01-23            | both locales change together; a fall is reported with its reason                  | unit          | `pnpm --filter @dotacoach/core exec vitest run src/analysis/detectors.test.ts`                                                   | ✅ exists                                         | ⬜ pending |
+| 01-06-T3 | 01-06 | 4    | SOURCE-03 (kill)     | T-01-SC                     | `gate="blocking-human"` — a parser project is never auto-absorbed into a probe    | checkpoint    | human-check: `shape-a-now` or `shape-b-own-round` (D-07, D-17, D-18)                                                             | N/A                                               | ⬜ pending |
 
 _Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky_
 
@@ -96,11 +109,22 @@ result if it is _evidenced_. The `killed` row in `ANALYSIS-ROUTES.md` and the ve
 
 ## Wave 0 Requirements
 
-- [ ] `apps/api/src/scripts/<tradeOutcomeProbe>.ts` — the intersection/coverage probe. Does not exist.
+- [ ] `apps/api/src/scripts/tradeOutcomeProbe.ts` + `apps/api/src/corpus/tradeOutcomeCoverage.ts`
+      (+ `.test.ts`) — the intersection/coverage probe, split I/O half and pure half. Does not exist.
       Model on `replayReach.ts` (one-row-per-match keyed table), `damageEnumProbe.ts` (memory-safe
       single-pass iteration), `phaseLinkageProbe.ts` (reading raw-but-cached fields the zod mapper drops).
-- [ ] Confirm whether `packages/core/src/domain/episodeFacts.test.ts` exists before assuming a new
-      fixture file is needed — **not confirmed either way in research**; verify, do not guess.
+      Registered as `probe:trade-outcome` in BOTH `apps/api/package.json` and root `package.json`.
+      Plan 01, Task 1.
+- [ ] `apps/api/src/corpus/tradeOutcomeBar.ts` (+ `.test.ts`) — the pure trigger/bar/sweep/control
+      computation behind the `--bar` flag. Does not exist. Plan 03, Task 1.
+- [ ] `packages/core/src/analysis/lessons/tradeOutcome.ts` (+ `.test.ts`) — the lesson-producing
+      function. Does not exist; only needed on the SHIP branch. Plan 05, Task 1.
+- [x] ~~Confirm whether `packages/core/src/domain/episodeFacts.test.ts` exists~~ — **RESOLVED at plan
+      time, 2026-08-21, by `ls packages/core/src/domain/`**: it does NOT exist, and it is not needed.
+      `packages/core/src/domain/episodeFacts.ts` is types-only by its own top-of-file doc comment
+      ("Types only, no extraction"), so there is nothing there to unit-test. The factor's fixtures go
+      in `apps/api/src/corpus/episodeFacts.test.ts`, which DOES exist, and the detector's go in
+      `packages/core/src/analysis/detectors.test.ts`, which also exists.
 - [ ] `docs/specs/00NN-trade-outcome.md` per `docs/specs/TEMPLATE.md`. This IS requirement SOURCE-02,
       not incidental scaffolding, and it must be written **before any number exists**.
 - [ ] Time `pnpm report:candidates` once and record the runtime here (A2 — unmeasured).
