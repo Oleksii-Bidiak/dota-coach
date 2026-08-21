@@ -121,7 +121,7 @@ Merging them is not tidiness: it prices the parser extension **once**, as work, 
 5. Swing two's own question — level investment — is answered against this vocabulary, closing D-07's hard ceiling of two. **Talents may be MEASURED but not NAMED** until the naming precondition clears: `data/mechanics-snapshot.json` at patch 7.41e holds 734 abilities and **zero** `special_bonus_*` entries, and hand-written class→name tables are forbidden (D-17, SPEC-0035, ADR-0015). The twelve `CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic (`Armor_5`, `HP_175`, `Attack_Damage_253`, `Attributes`…), none hero-specific.
 
 **⛔ Fair play**: every field above is Green post-match and **Red live**. A deductive «you could not have survived this» during a running match is the Red list's central case and is _more_ dangerous than a statistical claim, because it is instant and certain. This phase adds no live path and no route.
-**Plans**: 3/7 plans executed — Waves 1 and 2 are complete, and the count is literal: `01.1-01`, `01.1-02` and `01.1-03` each carry a `status: complete` SUMMARY, and the freeze `01.1-02` was halted on was taken by the founder on 2026-08-22 (spec `approved`, frozen at `0c89253`, no bar moved). Wave 1 runs two in parallel — the tracer and the pre-registration — and Waves 2–6 are strictly sequential, because each is gated on the verdict or the decision the one before it produced. Plans 04 and 06 each carry a branch, and **both branches of both plans write a SUMMARY**: every branch here is terminal, and Phase 1 measured both halves of the alternative trap (a SUMMARY on a non-terminal halt retires a branch permanently and silently; its absence on a terminal halt pins a shared requirement at `Pending` forever).
+**Plans**: 4/7 plans executed — **and the honest count is 3½.** Waves 1 and 2 are complete and that part of the count is literal: `01.1-01`, `01.1-02` and `01.1-03` each carry a `status: complete` SUMMARY, and the freeze `01.1-02` was halted on was taken by the founder on 2026-08-22 (spec `approved`, frozen at `0c89253`, no bar moved). The fourth is mechanical only: `01.1-04` is **HALTED** at its Tier-B `checkpoint:decision` and its SUMMARY carries `status: halted`, an empty `requirements-completed` and **no routing token** — the progress table counts SUMMARY files on disk and cannot see that. The caveat is stated here as well as in that SUMMARY, because a caveat living on one side only decays into a wrong number. Wave 1 runs two in parallel — the tracer and the pre-registration — and Waves 2–6 are strictly sequential, because each is gated on the verdict or the decision the one before it produced. Plans 04 and 06 each carry a branch, and **both branches of both plans write a SUMMARY**: every branch here is terminal, and Phase 1 measured both halves of the alternative trap (a SUMMARY on a non-terminal halt retires a branch permanently and silently; its absence on a terminal halt pins a shared requirement at `Pending` forever).
 
 Plans:
 **Wave 1**
@@ -135,7 +135,7 @@ Plans:
 
 **Wave 3** _(blocked on Wave 2 completion)_
 
-- [ ] 01.1-04-PLAN.md — Wave 3, `checkpoint:decision`: Tier B — build, reshape or defer, taken on Plan 03's banked verdict; then the possession stream with its join proven by two independent derivations, or the deferral recorded with its named cost (AVAIL-03)
+- [ ] 01.1-04-PLAN.md — Wave 3, `checkpoint:decision`: Tier B — build, reshape or defer, taken on Plan 03's banked verdict; then the possession stream with its join proven by two independent derivations, or the deferral recorded with its named cost (AVAIL-03). **HALTED 2026-08-22 at Task 1**, its `checkpoint:decision` / `gate="blocking-human"`. **0 of 3 tasks are done** — no code was written, no branch was chosen, and `01.1-04-SUMMARY.md` exists at `status: halted` carrying the decision screen, NOT completion. The box was ticked by `roadmap update-plan-progress` (which counts SUMMARY files) and reset here by hand. **Wave 4 must not start**: `01.1-05` widens the vocabulary against a Tier-B outcome that does not exist yet, and AVAIL-03 stays `Pending` until Task 3 gives it a terminal disposition on whichever branch the founder picks.
 
 **Wave 4** _(blocked on Wave 3 completion)_
 
@@ -223,7 +223,7 @@ Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any o
 | Phase                                        | Plans Complete | Status      | Completed  |
 | -------------------------------------------- | -------------- | ----------- | ---------- |
 | 1. A Sixth Teaching Source                   | 7/7            | Complete    | 2026-08-21 |
-| 1.1 The Availability Layer (INSERTED)        | 3/7 | In Progress|  |
+| 1.1 The Availability Layer (INSERTED)        | 4/7            | In Progress |            |
 | 2. Deploy & Security Readiness               | 0/TBD          | Not started | -          |
 | 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -          |
 | 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -          |

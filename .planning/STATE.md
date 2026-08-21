@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 current_phase: 01.1
 current_phase_name: The Availability Layer (INSERTED 2026-08-21)
 status: executing
-stopped_at: Completed 01.1-03-PLAN.md (§A and §B measured; m_fCooldown VERIFIED, m_flMana a corpse)
-last_updated: "2026-08-21T23:29:50.872Z"
+stopped_at: "01.1-04-PLAN.md Task 1 — checkpoint:decision (blocking-human), NOT answered"
+last_updated: "2026-08-21T23:44:00.373Z"
 last_activity: 2026-08-22
-last_activity_desc: 01.1-03 complete — m_fCooldown VERIFIED as seconds remaining (96.6%), m_flMana a corpse (B4 fired at 64.8%)
-state_head: 557605c769e87ef870bfc43514453dc231e705ac
+last_activity_desc: 01.1-04 HALTED at the Tier-B decision — B4 falsified the build option headline; screen built and awaiting the founder
+state_head: 3559017054908db890819470dab71297e96bbf68
 progress:
   total_phases: 7
   completed_phases: 0
@@ -30,7 +30,11 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 Phase: 01.1 (The Availability Layer (INSERTED 2026-08-21)) — EXECUTING
 Plan: 4 of 7
 Status: Wave 2 measured. `01.1-03` ran SPEC-0080 §§A and B against the bars frozen at `0c89253` and banked four verdicts in `docs/DATA-VERDICTS.md`: **`m_fCooldown` IS seconds remaining** (A4 96.6%, both named alternatives at 0/2,696), **`m_iHealth`/`m_iMaxHealth` VERIFIED** (88.0 pp ±1.1 pp of seeded-placebo separation), **`m_flCooldownLength` NARROWED** (A2b missed 0.99 at 94.0%; a `0` length is not «no cooldown»), and **`m_flMana` a CORPSE for the referee job** (B4 fired at 64.8% — by the silence rule that closes the whole «he had a stun, it was up, and he had the mana» shape, not just the mana half). Nothing above `## Results` moved in the spec.
-Last activity: 2026-08-22 — 01.1-03 completed (§A and §B measured; Plan 04's Tier-B decision is now taken on evidence)
+**⛔ HALTED at `01.1-04` Task 1** — the Tier-B `checkpoint:decision`, `gate="blocking-human"`. **0 of 3 tasks done**; no code written, no branch chosen. `01.1-04-SUMMARY.md` exists at `status: halted` with an empty `requirements-completed` and **no routing token** — Task 1's `<automated>` verify fails by design until the founder answers. **Wave 4 must not start** and **AVAIL-03 stays `Pending`** until Task 3 gives it a terminal disposition.
+
+What the halt is waiting on: `build`, `reshape` or `defer` for Tier B (item possession + cooldown state). The screen re-derived its own numbers and one of them moved the question — **Plan 03's B4 falsified the `build` option's written headline**: «there was no out» is possession ∧ readiness ∧ affordability, and the affordability leg is a banked corpse, so full Tier B does NOT deliver the founder's canonical example for anything that costs mana. Measured boundary: **120 of 179 active items on 7.41e cost ZERO mana** (Blink 0/15 s, Satanic, Linken's, Ghost, Aeon Disk, Greaves) — for that class possession + readiness IS complete. The ability leg is dead twice: **zero owner-ish keys across all 170 `CDOTA_Ability_*` classes** (no falsifier) and only **47 of 530** active abilities cost zero mana. Recommendation given: **`reshape` — items only, claim boundary at the datafeed's zero-mana line**; counter-argument stated (a sunk spend if Plan 06's §C bar reads it as a base rate).
+
+Last activity: 2026-08-22 — 01.1-04 halted at its founder checkpoint (decision screen built on re-derived measurements; gates green)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -61,7 +65,7 @@ _Updated after each plan completion_
 | Phase 01 P06   | n/a (see SUMMARY for bounded accounting) | 3 tasks | 7 files  |
 | Phase 01.1 P01 | ~35 min                                  | 3 tasks | 14 files |
 | Phase 01.1 P02 | ~35 min (2 sessions, halted between)     | 3 tasks | 5 files  |
-| Phase 01.1 P03 | ~59 min | 3 tasks | 9 files |
+| Phase 01.1 P03 | ~59 min                                  | 3 tasks | 9 files  |
 
 ## Accumulated Context
 
