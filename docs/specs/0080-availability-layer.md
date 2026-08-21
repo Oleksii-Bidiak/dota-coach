@@ -1,0 +1,692 @@
+# Spec: The availability layer — «what was AVAILABLE», pre-registered before it is measured
+
+- **Status:** draft — this document is the pre-registration itself. No probe in
+  Phase 1.1 has run against it and **no number produced by this phase exists
+  anywhere below**. Every figure quoted in it comes from an ALREADY-PUBLISHED
+  measurement and names the spec or verdict row it is quoted from. Its
+  integrity is provable only from commit order: this commit lands before the
+  first commit of `01.1-03-PLAN.md`, and `git log --oneline -- docs/specs/0080-availability-layer.md`
+  against that commit is the whole evidence.
+- **Owner:** founder
+- **Related:** ADR-0013 (playback/replay perishability), ADR-0015 (the datafeed
+  is the only sanctioned source of ability/item constants; hand-written
+  class-to-name tables are banned), ADR-0020 (episode facts → rules → the
+  `episode-rule` source and its two validation legs), SPEC-0049 (the
+  cooldown/feasibility check against Valve's datafeed — the control §A reuses
+  rather than invents), SPEC-0066 (the measured base-rate ceiling this shape has
+  already hit), SPEC-0067 (the swapped-assignment control), SPEC-0069 (the
+  knowledge base and its `draft → founderReviewed → shipped` ladder),
+  `.planning/ROADMAP.md` Phase 1.1 and requirements AVAIL-01…AVAIL-06.
+
+## Problem / why
+
+Half of the product's own coaching sentence is unbanked. «Правильно, бо ти зміг
+вийти без втрат» and its mirror «там не було виходу» both require enumerating
+what was AVAILABLE at the moment of a death, and nothing banked today can say
+that.
+
+`EpisodeRuleConditions` (`packages/core/src/analysis/lessons/episodeRules.ts`)
+is a closed set of thirteen knobs — enemies and allies in region, nearest-ally
+distance, region, map half, union disabled seconds, visibility, gold lost,
+downtime — and **every one of them describes an event; none describes a
+resource.** There is no health term, no possession term, no cooldown-state term.
+The one factor that touches availability, `items.activatedInWindow`
+(`apps/api/src/corpus/episodeFacts.ts`), records a PRESS and never a non-press,
+so it cannot say «and it was off cooldown». The founder's own canonical example
+— «340 HP, 2.1 s of enemy disable in range, there was no out» — is not
+expressible.
+
+**Nothing is missing from the replay; the parser simply did not look.** A hero
+entity carries roughly 250 keys in `docs/generated/replay-schema.json`
+(252–256 measured across four heroes); before Phase 1.1 the census extractor
+read five of them, none of which was health, mana, possession or cooldown state.
+
+This spec does not build any of that. **It writes down, before any number
+exists, what each of this phase's four measurements must clear to be believed
+and what outcome closes its direction.** That is a standing rule since
+2026-08-15 (`.claude/rules/analysis-quality.md`, "Pre-registered bar + control
+before any new source ships") and it is the reason four consecutive probe-first
+waves closed for the price of a probe each rather than for the price of a
+shipped falsehood.
+
+## Scope
+
+**In scope.** The bars, kill rules and controls for four measurements, plus the
+order in which each measurement's kill rules are checked:
+
+- **§A** — what `m_fCooldown` and `m_flCooldownLength` actually mean (measured by `01.1-03-PLAN.md`).
+- **§B** — what `m_iHealth` and `m_flMana` actually are (measured by `01.1-03-PLAN.md`).
+- **§C** — the availability rule's fire-rate-vs-base-rate gate (measured by `01.1-06-PLAN.md`).
+- **§D** — level investment, swing two (measured by `01.1-07-PLAN.md`).
+
+**Out of scope, and each has its own plan.** The Go parser extension (Tier A
+shipped in `01.1-01-PLAN.md`; the cooldown dump mode belongs to `01.1-03`;
+Tier B possession is contingent on a founder decision in `01.1-04`), the
+`EpisodeRuleConditions` vocabulary widening (`01.1-05`), the user-facing rule
+text (`01.1-06`), and shipping anything to a reader. This document measures
+nothing and implements nothing; it is the contract the measurements are read
+against.
+
+**Explicitly out of scope: amending a bar after its number exists.** Amendment
+of this file is FREE before the first commit that produces a number for the
+section being amended, and FORBIDDEN after it. Phase 1's precedent is the
+standard to copy: five amendments landed on `docs/specs/0079-trade-outcome.md`
+before its Plan 03's first commit, each recorded inline at the section it
+touched with what was wrong and what replaced it, and `git log` against that
+commit is the whole evidence. A frozen spec that changes without saying why
+cannot be told apart from one that moved its goalposts.
+
+## Behaviour (the contract)
+
+The contract here is not an API. It is **what a later verdict in this phase is
+allowed to say**, and the shape of the silence when it may not say it.
+
+- **Inputs:** banked derived-replay streams (`positions`, `heroDeaths`,
+  `itemPurchases`, `itemUses`, `damage`, `modifiers`, `resourceSamples`), the
+  banked episode corpus (`match_episode_facts`), the `.dem` files still on disk,
+  and `data/mechanics-snapshot.json`. Zero vendor calls, in every section.
+- **Outputs:** a verdict per section, read off the bar written here, appended
+  strictly below the protocol; one row per field verdict in
+  `docs/DATA-VERDICTS.md` in the same commit as its measurement; and — for a
+  DIRECTION that lives or dies — a row in `docs/ANALYSIS-ROUTES.md`.
+- **Failure modes.** A field that does not clear its bar is banked as a
+  **corpse with the specific wrong reading named**, which is what makes a corpse
+  row useful later. A direction that fires above its base-rate ceiling is
+  **closed**, not narrowed until it passes. Neither is a failure of the phase:
+  three of the four prior probe waves closed by killing their route.
+- **Edge cases.** An absent factor is never «behaviour absent» — a condition on
+  an absent factor fails, and the evaluable denominator excludes it. A missing
+  datafeed fact arrives as `n/a` and drops its row; it must never arrive as a
+  silent `0` (`apps/api/src/scripts/deathStateProbe.ts` already holds this
+  discipline and is the pattern to copy).
+
+**The silence rule («урок або мовчання»).** An availability claim is a
+prescription, so it must carry its mechanism: what was available, that it was
+usable, and what the player could have done with it. **A partial availability
+read is worse than silence.** «He had a stun» teaches nothing without «and it
+was up, and he had the mana» — a rule that can express possession but not
+readiness does not ship, at any fire rate.
+
+**No live path.** Every computation defined here runs offline, over banked rows,
+after the match is over. See the fair-play section.
+
+## Acceptance criteria (testable)
+
+Written directly from the five numbered Phase 1.1 Success Criteria in
+`.planning/ROADMAP.md` and mapped one-to-one onto the requirement ids minted
+for this phase.
+
+- [ ] **(AVAIL-01)** Given a field this phase intends to put under a rule, when
+      a rule condition is authored on it, then `docs/DATA-VERDICTS.md` already
+      carries a dated, corpus-scale row for that field — Verified or Corpse —
+      added in the same commit as the measurement that produced it.
+- [ ] **(AVAIL-02)** Given the `.dem` files still on disk, when
+      `pnpm replay:reparse-local` runs at the phase's parser version, then every
+      one of them carries the hero-resource stream and the count is stated as
+      the number it is, never as «the corpus».
+- [ ] **(AVAIL-03)** Given §A's banked verdict, when the Tier-B decision is
+      taken, then it is recorded as an explicit `build` / `reshape` / `defer`
+      with its named cost — and a `defer` closes AVAIL-03 as satisfied, with the
+      reason, rather than leaving it open.
+- [ ] **(AVAIL-04)** Given the widened `EpisodeRuleConditions`, when a condition
+      set expresses possession, then it can also express readiness — a partial
+      availability read must be unrepresentable by the type rather than
+      discouraged by a comment.
+- [ ] **(AVAIL-05)** Given a candidate availability rule, when its fire rate is
+      measured, then the measurement is read against §C's gate in §C's order,
+      and `pnpm report:candidates` is re-run with the coaching-rate and
+      mechanism-rate delta stated in BOTH halves — corpus and covered —
+      including when the delta is zero.
+- [ ] **(AVAIL-06)** Given the level fields, when swing two is answered, then
+      the answer is banked whichever way it goes, and no talent is NAMED in any
+      user-facing text while the datafeed carries no `special_bonus_*` entry.
+
+## Fair-play check
+
+Stated explicitly rather than by reference, because this is the one phase in the
+roadmap where a Red-list case is genuinely adjacent.
+
+**Green, and why.** Every field named in this spec is post-match `.dem` state.
+It passes the founder's own 2026-08-11 test verbatim: «Все, що ти можеш
+дізнатись, дивлячись реплей, або те, що API від Valve дозволяє взяти, — це
+чесно… Якщо це може зробити кожен — використання всіх цих даних абсолютно
+чесне.» Any player can load the same replay and read the same health, mana,
+inventory and cooldown state off it, at their leisure, with the client's own
+tools.
+
+**Red live, and this is the sharper half.** A deductive «you could not have
+survived this» delivered DURING a running match is the Red list's central case,
+and it is **more dangerous than a statistical claim**, because it is instant and
+certain. A live «he has no escape, go now» is an edge no player could obtain
+themselves in that moment, which is precisely what the invariant forbids.
+
+**What this phase therefore adds: no live path, no route, no real-time
+consumer.** Every computation defined here runs offline over banked rows, in an
+operator CLI or in report composition after the match has ended. The parser
+stays operator-CLI-only (`services/replay-parser`, outside the pnpm workspace);
+`.planning/REQUIREMENTS.md` lists productionising it as a live request-path
+service under Out of Scope, and nothing here reopens that. No GSI consumer, no
+overlay, no in-match surface of any kind is created, extended or contemplated by
+this spec.
+
+## Data & dependencies
+
+`docs/DATA-VERDICTS.md` was read before any field below was named, per its own
+maintenance rule. **No field this spec proposes to measure carries a corpse row
+today** — the four cooldown/resource keys carry no row at all, which is exactly
+the gap AVAIL-01 exists to close, and is why §A and §B are measurements rather
+than uses.
+
+| Dependency                                                                  | Role                                                              | Standing today                                                                                                            |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `m_iHealth`, `m_iMaxHealth`, `m_flMana`, `m_flMaxMana` (hero entity)        | §B's population, banked as `resourceSamples` by `01.1-01-PLAN.md` | READ, banked, and **read by nothing** — the stream carries a `*HasNoConsumer` pin until a verdict exists                  |
+| `m_fCooldown`, `m_flCooldownLength`, `m_iLevel` (ability and item entities) | §A's population                                                   | Present on **344 of 348** `CDOTA_Ability_*`/`CDOTA_Item_*` classes; unread by the parser; **meaning unmeasured**          |
+| `m_hItems` slots (hero entity, twenty-five)                                 | Tier B possession, contingent on `01.1-04-PLAN.md`                | Present; handles, not names — resolution needs a per-update index→class read, a mechanism this parser has never built     |
+| `m_iCurrentLevel`, `m_iCurrentXP`, `m_iAbilityPoints` (hero entity)         | §D's population                                                   | Present; unread                                                                                                           |
+| `m_nHeroFacetKey`                                                           | §D, facets                                                        | Present on ABILITY entities and **absent from every `CDOTA_Unit_Hero_*` class** — see §D; a facet read is not a hero read |
+| `data/mechanics-snapshot.json`                                              | §A's and §B's referee — cooldowns and mana costs, per level       | Patch `7.41e`, taken `2026-07-30`. A game constant: the patch it was read on is printed beside any number quoted from it  |
+| `DOTA_COMBATLOG_ITEM` / `DOTA_COMBATLOG_ABILITY`                            | The use events §A's referee case and §B's mana referee key off    | Banked as `itemUses`; carries the item key, the user and the timestamp                                                    |
+| `DOTA_COMBATLOG_DAMAGE`'s own `health` field                                | §B's third, NON-DECIDING reading — a cross-stream corroboration   | Banked on `damage`; **itself unverified**, which is why it is not a bar (see §B)                                          |
+| `match_episode_facts`                                                       | §C's and §D's denominators, via `conditionsEvaluable`             | Banked; `episode_version` names which build wrote a row                                                                   |
+
+**One field is named here only to be excluded.** `damage.value` — whether it is
+damage DEALT or damage MITIGATED is a live open question carried inline at
+`packages/core/src/domain/replayDerived.ts:238`. **No bar in this spec rests on
+it**, because a bar resting on it would fail for a reason that has nothing to do
+with the field under test. `damage.health` is a different field on the same
+stream and is used only as §B's non-deciding third reading.
+
+## Verification protocol (required for any new insight source / detector)
+
+The four house checkboxes, answered for this spec as a whole; then the four
+sections, each with its own bar, its own kill rule and its own control. **One
+shared bar for four questions is not a pre-registration**, which is why §§A–D
+are separate and why each names the plan that will run it.
+
+- [x] **The bar and the kill rule, pre-registered.** Every bar below carries a
+      numeric threshold and the outcome that closes its direction, written into
+      this file before any of this phase's numbers exist.
+- [x] **At least one control, matched to the claim's failure shape.** §A reuses
+      the cooldown/feasibility check against Valve's datafeed (SPEC-0049). §B
+      uses a placebo (random alive seconds, same hero, same match) plus a
+      datafeed mana referee. §C uses a feasibility ENUMERATION plus a
+      discrimination arm this repo has never run. §D uses a stratified
+      team-state control aimed at the one restatement it is most likely to be.
+- [x] **The referee is not a subset of the population under test**, and — the
+      stronger form this repo learned in Phase 1 — **it shares no ARITHMETIC**
+      with what it referees. Argued per section, in each section's own words.
+- [ ] **The verdict lands in `docs/DATA-VERDICTS.md`** (and, for a direction, in
+      `docs/ANALYSIS-ROUTES.md`) in the same commit as the report — pass or
+      fail. Unchecked because it is discharged by the plans that measure, not by
+      this one.
+
+### The adversarial pass over this contract
+
+Run before approval and recorded here in the spec's own voice, because Phase 1
+measured what it is worth: an adversarial review before approval returned
+do-not-approve with two independently-confirmed fatals plus a units error and a
+population reversal — four defects caught for the price of a review, none
+costing a probe run.
+
+Four questions were asked of every bar below, in writing: **(1)** what could
+make this bar PASS while the claim is FALSE; **(2)** what could make it FAIL
+while the claim is TRUE; **(3)** does the referee share ARITHMETIC with its
+defendant; **(4)** are the margin and the noise band stated in the SAME unit.
+
+**What the pass changed before anything was frozen**, stated so the reader can
+see it did work rather than take the claim on trust:
+
+1. **§A's duration bar was moved off exact agreement and onto a bound.**
+   Cooldown reduction — Octarine Core, the Arcane rune, talents, facets — lowers
+   a genuinely-correct duration below the datafeed's base value. An exact-match
+   bar would have FAILED while the seconds-remaining hypothesis was TRUE, on a
+   mechanism the game has. The bar is now `length ≤ base + tolerance`; exact
+   agreement is reported beside it **without a bar**, because this probe cannot
+   yet tell a reduction from a wrong semantic.
+2. **§A gained a fourth branch, because a probe that can only confirm has no
+   verdict to give.** Three candidate semantics are enumerated with the
+   signature each predicts, and the discriminating statistic is named. Without
+   it, «the numbers looked right» would have been the whole finding — the exact
+   shape of both prior misreads in this repo.
+3. **§B's cross-stream reading was demoted from a bar to a reading.** The
+   combat log's own `health` field is an attractive referee — a different wire
+   stream — but it carries **no prior verdict of its own**. Two unverified
+   fields agreeing is mutual corroboration, not proof; and a disagreement would
+   not say which side is wrong. Making it a bar would have let §B pass or fail
+   on a field nobody has measured. It is reported, with that caveat stated in
+   the section rather than in a footnote.
+4. **§C's ceiling was set at one half, not at nine tenths.** A ceiling of 0.90
+   would have been CLEARED by disable presence at 75.4%
+   (`docs/specs/0049-disable-duration-probe.md` §B.2) — a direction this repo
+   has already killed, twice. A bar that the known corpses would have passed is
+   not a bar.
+5. **Every threshold in §§C and D is stated as a RATE or as PERCENTAGE POINTS
+   of a rate, and never as a lift ratio.** This is the `MIN_LIFT_MARGIN` lesson
+   applied at design time: a margin of `0.20` was once defended as «close to
+   double» a `±13.9 pp` noise band it was in fact below, because the two were in
+   different units. The cure is not a better conversion — it is having one unit
+   in the section. The conversion, kept for anyone who needs it:
+   `Δ percentage points = margin × base rate`.
+
+**Per-bar adversarial answers.** Each section below ends with its own
+`Adversarial answers` block covering the four questions for that section's bars.
+
+### §A — what `m_fCooldown` and `m_flCooldownLength` actually mean
+
+**Measured by `01.1-03-PLAN.md`. Zero vendor calls.**
+
+**The hypothesis, stated as a hypothesis.** `m_flCooldownLength` is the
+cooldown's DURATION for the entity's current level, and `m_fCooldown` is the
+SECONDS REMAINING until the entity is ready.
+
+**The prior evidence, quoted with its source so it is visibly prior and not a
+result.** From the one-replay dump `docs/generated/replay-schema.json`
+(replay `8916184747`): `CDOTA_Item_BlinkDagger` samples `m_flCooldownLength`
+at `15.000458` against the datafeed's `item_blink` cooldown of `15`, and
+`CDOTA_Item_TeleportScroll` samples `80.00244` against `item_tpscroll`'s `80` —
+residuals consistent with float32 quantisation of an exact integer. The same two
+entities sample `m_fCooldown` at `4.2999773` and `6.1006427`, each strictly
+below its own length. **That is consistent with seconds-remaining and equally
+consistent with elapsed-since-last-use, so it is not discriminating** — it is
+what makes the hypothesis worth testing, not what settles it.
+`CDOTA_Item_Black_King_Bar` appears in that dump with one entity and one update,
+both fields reading `0`; one sample settles nothing in either direction.
+
+**Population.** Item and ability entity identities keyed `(index << 32) | serial`
+— never by index alone, because Source 2 recycles indices and a table cached once
+would misattribute an item after its slot's occupant changes — sampled from the
+`.dem` files still on disk.
+
+**Gate 0 — the class-to-key correspondence is MEASURED, not assumed.** Joining an
+entity class to a datafeed key with a hand-written table is banned (ADR-0015,
+SPEC-0035, and `services/replay-parser/internal/parse/items.go` already rejects
+the entity-value route for exactly this reason). The join's own resolution rate
+is therefore reported as a measurement — how many distinct `CDOTA_Item_*` classes
+resolved, how many did not, **and which** — cross-checked against the combat log's
+own purchase and use keys for the same match. An unresolved class is dropped from
+the population and NAMED; it is never guessed at. **Kill rule A0:** if fewer than
+three of the four named anchors resolve, §A cannot run at all and says so — the
+semantic is unmeasurable without a banned table, which is itself a result.
+
+**The four anchors, and why four.** `item_black_king_bar` at 95 s, `item_blink`
+at 15 s, `item_tpscroll` at 80 s and `item_cyclone` at 23 s — each pinned
+independently by `data/mechanics-snapshot.json` at patch 7.41e. Each is reported
+separately as well as pooled, because **one anchor agreeing is a coincidence and
+four is a semantic.**
+
+**The bars and their kill rules, in the order they are checked.** Each later
+check is only worth dignifying with a verdict if every earlier one cleared.
+
+| #       | Bar                                                                                                                                                                                                                                        | Threshold                                            | Kill rule                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **A1**  | `bounded` — share of sampled identities where `m_flCooldownLength ≤ datafeed.cooldowns[m_iLevel − 1] + tol`, `tol = max(0.01 s, 0.001 × base)`. `exact` (`\|length − base\| ≤ tol`) is reported beside it **without a bar**.               | `bounded ≥ 0.95` over **≥ 1,000** sampled identities | **A1 fires below 0.95:** a value that routinely EXCEEDS its own base cooldown is not the current-level duration; the direction closes. |
+| **A2**  | `decay` — among consecutive same-identity sample pairs where neither reading is `0` and no upward jump occurred, the share where `prev − curr ∈ [Δt − tol, Δt + tol]`, `tol = max(0.05 s, 0.05 × Δt)`. `Δt`'s own distribution is printed. | `decay ≥ 0.90` over **≥ 5,000** pairs                | **A2 fires below 0.90:** the value does not count down in real time, and the seconds-remaining reading is dead as pre-committed.       |
+| **A2b** | `ceiling` — share of samples where `m_fCooldown ≤ m_flCooldownLength + tol` for the same identity.                                                                                                                                         | `ceiling ≥ 0.99`                                     | Folded into A2: a countdown that exceeds its own duration is not a countdown.                                                          |
+| **A3**  | `startRate` — after a logged `DOTA_COMBATLOG_ITEM` use of item `K` by its owner at `t`, the first sample at or after `t` reads `m_fCooldown ∈ [base − tol_start, base]`, `tol_start = max(0.5 s, Δt)`.                                     | `startRate ≥ 0.90` pooled, **≥ 30 uses per anchor**  | **A3 fires below 0.90 pooled:** the value does not take the datafeed's cooldown on activation; the seconds-remaining semantic closes.  |
+| **A3b** | `endRate` — the same identity reaches `m_fCooldown ≤ 0.5 s` at `t + base ± 2 s`, over uses followed by at least `base + 2` seconds of match.                                                                                               | `endRate ≥ 0.90` pooled                              | Folded into A3.                                                                                                                        |
+
+An anchor with fewer than thirty uses is reported **with its count** and excluded
+from the pooled bar — never silently folded in.
+
+**The fourth branch: if it is NOT seconds-remaining, say what it is.** A probe
+that can only confirm has no verdict to give. Three candidate shapes, and the
+signature each predicts after a logged use at `t` with base cooldown `B`:
+
+| candidate                  | predicted signature                                                                         | discriminating statistic                          |
+| -------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **seconds remaining**      | jumps to ≈ `B` at `t`; falls at ≈ one unit per wall-clock second; reaches zero at ≈ `t + B` | signed slope ≈ `−1`; post-use value ≈ `B`         |
+| **absolute ready-time**    | jumps to ≈ `t + B` at `t` and then holds CONSTANT; grows across the match                   | signed slope ≈ `0`; strong correlation with clock |
+| **elapsed since last use** | resets to ≈ zero at `t` and RISES at ≈ one unit per second thereafter                       | signed slope ≈ `+1`; post-use value ≈ `0`         |
+
+**Kill rule A4:** the semantic whose predicted signature holds on **≥ 0.90** of
+post-use windows is the one named. If no candidate reaches 0.90, §A reports
+«none of the three» and banks a corpse naming what was ruled OUT — which is still
+a verdict, and a more useful one than a shrug.
+
+**The control, and why it is independent.** `data/mechanics-snapshot.json` is a
+**different file, produced by a different pipeline** — Valve's own published
+ability and item constants, snapshotted at a named patch — and it shares **no
+arithmetic** with the replay's networked entity properties. Neither is computed
+from the other, so an agreement between them cannot be an accounting identity.
+**This is precisely the property SPEC-0055's proposed referee lacked**, where
+`radiantNetworthLeads` turned out to be a second view of the same
+`networthPerMinute` series it was meant to judge and agreed with it on 1,792 of
+1,793 matches; had it survived to the probe, the verdict would have been decided
+by arithmetic before any data was read.
+
+**The second control, and why it is second.**
+`apps/api/src/scripts/deathStateProbe.ts` already computes a cooldown state
+HEURISTICALLY, from purchase and use timestamps plus the known duration; it never
+reads `m_fCooldown` off the entity. Its BKB numbers are an independent reading of
+the ENTITY stream and are reported against the direct read as an agreement rate
+with counts. It is **not** independent of the datafeed — it uses the same 95 s —
+which is exactly why it is the second control and never the deciding one.
+Disagreement is a finding to state and quantify, not to reconcile by adjusting
+either side.
+
+**Adversarial answers (§A).**
+
+- **Pass while false.** A1 alone can pass on a value that is a per-cast constant
+  which happens to equal the base cooldown while `m_fCooldown` means something
+  else entirely. A1 is therefore explicitly NECESSARY AND NOT SUFFICIENT, the
+  verdict is not read off it, and A2/A3/A4 carry the discrimination. A3 could
+  also pass spuriously if the value were elapsed-since-some-other-event that
+  happened to sit near `B`; A3b and A4's slope sign together rule that out.
+- **Fail while true.** Cooldown reduction lowers a correct duration below base —
+  handled by bounding A1 rather than requiring exact agreement. Sampling cadence
+  is the second risk: the dump emits on change, so `Δt` is not fixed and a coarse
+  `Δt` inflates A2's tolerance; the tolerance scales with `Δt` and `Δt`'s own
+  distribution is printed so the reader can see whether it did.
+- **Referee arithmetic.** The datafeed shares none with the entity stream
+  (argued above). The heuristic cross-check shares the datafeed constant with
+  A3's `base`, which is stated, and is why it is a second control.
+- **Units.** Every §A bar is a RATE over a stated denominator and every tolerance
+  is in SECONDS. There is no lift and no margin in this section, deliberately, so
+  there are no two units to confuse.
+
+### §B — what `m_iHealth` and `m_flMana` actually are
+
+**Measured by `01.1-03-PLAN.md`. Zero vendor calls.**
+
+Structural bars first, because they need no discriminating number, then one
+discriminating bar with a placebo, then a datafeed referee for mana.
+
+| #       | Bar                                                                                                                       | Threshold | Kill rule                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------- |
+| **B0a** | share of banked `resourceSample` rows satisfying `0 ≤ health ≤ maxHealth`; the `health == 0` count is reported separately | `≥ 0.999` | **B0 fires below 0.999:** the field is not the quantity its name states, and §B stops before its discriminating bar. |
+| **B0b** | share satisfying `0 ≤ mana ≤ maxMana`                                                                                     | `≥ 0.999` | as B0a                                                                                                               |
+
+A row reading exactly zero health in a stream that emits only for ALIVE heroes
+is itself worth counting, which is why it is reported rather than assumed away.
+The stream's schema deliberately bounds nothing, so such a row survives to be
+counted.
+
+**B2 — the discriminating bar, with its placebo.**
+
+- **Treatment arm.** For each hero death, the health FRACTION
+  (`health / maxHealth`) at that victim's last `resourceSample` strictly before
+  the death, requiring the sample to be no older than **2 s** (the parser's own
+  emission period is one second; two is one period of slack).
+- **Placebo arm.** For each treatment episode, one randomly drawn ALIVE second
+  of the SAME hero in the SAME match, excluding seconds within ±5 s of any of
+  that hero's deaths. **The draw is seeded and the seed is printed**, so the
+  arm is reproducible.
+- **Statistic.** `separation = median(placebo) − median(treatment)`, stated in
+  **percentage points of maxHealth**, with the bootstrap 95% half-width over the
+  same draw printed **in the same unit**.
+- **Bar: `separation ≥ 20 pp`** with `n ≥ 500` per arm.
+- **Kill rule B2:** below 20 pp, the sampled `m_iHealth` does not track the
+  victim's state at death closely enough to carry an availability term, and the
+  health leg closes.
+- **Why 20 pp, honestly.** This is an INSTRUMENT floor, not a calibrated
+  detector threshold. A hero's health immediately before dying should sit near
+  the bottom of its own range and a random alive second should not; a field that
+  cannot separate those two by 20 pp is either too stale to use or is not
+  health. The rejected value is **5 pp**, which any field weakly correlated with
+  combat would clear while telling us nothing.
+- **Staleness is reported as a curve, not as a single point.** The separation is
+  printed at 1 s, 2 s and 3 s maximum staleness; the bar is read at 2 s. A burst
+  death can take a hero from full to zero inside one sampling period, which
+  shrinks the separation for a reason that is about the CADENCE and not about
+  the field, and the curve is what makes that visible.
+
+**B3 — the third reading, and it is deliberately NOT a bar.** The combat log's
+own `health` field (`DOTA_COMBATLOG_DAMAGE`, present on every entry in the dump)
+is «the target's health AFTER the entry» and rides a **different wire stream**
+from the entity properties `m_iHealth` rides. Reported: `agree` = share of
+DAMAGE entries against a hero victim where the nearest `resourceSample` for that
+hero within ±1 s reads a health within `max(50, 0.05 × maxHealth)` of the combat
+log's value, with its denominator.
+
+**This is reported at `≥ 0.80` as a reading aid and there is no kill rule on
+it.** Neither side of the comparison carries a prior verdict, so an agreement is
+MUTUAL CORROBORATION of two independently-networked readings rather than proof
+of either, and a DISAGREEMENT does not say which side is wrong. Writing that
+down now is what stops it being promoted to a bar once the number exists. The
+0.80 level is where «the same quantity, sampled apart» is a reasonable reading:
+the two streams are sampled at different instants, so a hero taking heavy damage
+loses a whole tolerance band between entity samples.
+
+**B4 — the mana referee, against the datafeed.** For each logged
+`DOTA_COMBATLOG_ITEM` use of item `K` where `datafeed.items[K].manaCosts[0] > 0`,
+and where the bracketing samples are within 2 s of each other: the user's mana
+at the first sample at or after the use is lower than at the last sample before
+it by at least `manaCosts[0] − tol`, `tol = max(10, 0.1 × manaCosts[0])` mana.
+
+- **Bar: `≥ 0.75`** over **≥ 100** qualifying uses, reported per-anchor and
+  pooled. Anchors the datafeed pins independently: `item_cyclone` 175,
+  `item_force_staff` 150, `item_glimmer_cape` 125, `item_tpscroll` 75,
+  `item_black_king_bar` 50.
+- **Kill rule B4:** below 0.75, `m_flMana` does not respond to a known
+  expenditure and the mana leg cannot carry «and he had the mana» — which, by
+  the silence rule, closes the whole «he had a stun» shape, not just the mana
+  half.
+- **Why 0.75 and not 0.95.** At one-second sampling another spend, a regen tick
+  or a second item in the same second lands inside the bracket. 0.75 is what
+  «the field moves by roughly the right amount when we know what was spent»
+  looks like at this cadence. The rejected value is **0.50**, which a coin flip
+  clears.
+
+**Adversarial answers (§B).**
+
+- **Pass while false.** B2 could pass on a field that merely correlates with
+  combat rather than being health. Mitigation: the placebo is drawn from the SAME
+  hero in the SAME match, so no match-level or hero-level confound can produce
+  the separation; and B4 tests a different property of a different field against
+  an external constant, so both would have to fail in the same direction by
+  coincidence.
+- **Fail while true.** Sample staleness on burst deaths, handled by the staleness
+  curve above. For B4, an ability cast in the same second as the item use
+  inflates the drop rather than deflating it, so B4's error is conservative — it
+  can only make a true field look better on the magnitude and worse on the
+  tolerance, and the tolerance is one-sided (`at least`) for that reason.
+- **Referee arithmetic.** `manaCosts` is the datafeed — a different file, a
+  different pipeline. `damage.health` is a different wire stream, and it is not a
+  bar precisely because it is unverified. The placebo IS drawn from the same
+  stream, deliberately: a placebo's job is to hold the instrument constant and
+  vary only the TARGETING.
+- **Units.** The separation and its noise band are both in percentage points of
+  `maxHealth`; the mana tolerance is in mana points; every rate is a share over
+  a stated denominator. No ratio appears in this section.
+
+### §C — the availability rule's bar, and it is a FIRE RATE
+
+**Measured by `01.1-06-PLAN.md`. Zero vendor calls.**
+
+`.claude/rules/analysis-quality.md` § Deductive lane point 2 is explicit: a
+deductive verdict that fires on most episodes **describes the game, not a
+decision**, and every deductive claim pre-registers the fire rate that would make
+it a base rate and **dies on that FIRST, before anyone asks if it is right**.
+That gate is therefore written first here, with its number.
+
+Let `E` be the episodes on which the candidate condition set is EVALUABLE
+(`conditionsEvaluable` returns true — a coverage gap must never be counted as
+«behaviour absent»), and `F ⊆ E` the episodes on which it FIRES.
+`fireRate = |F| / |E|`.
+
+| #      | Gate                                                                                               | Threshold                                               | What it does                                                                                                                        |
+| ------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **C1** | **the base-rate ceiling — checked FIRST**                                                          | `fireRate < 0.50`                                       | At or above one half the condition describes the game. **The direction CLOSES HERE**: nothing further is measured, no text written. |
+| **C2** | the usefulness floor                                                                               | `fireRate ≥ 0.005` over `\|E\| ≥ 5,000`                 | Below it nothing reaches a reader. `\|E\|` against all banked episodes (the coverage) is printed beside it.                         |
+| **C3** | the threshold sweep — at least three swept values, each with its fire rate                         | inside `[0.005, 0.50)` at **more than one** swept value | A condition inside the band at exactly one point is a **threshold found by looking**, and closes.                                   |
+| **C4** | the discrimination arm — the rule must stay SILENT on the matched case where the out WAS available | false-fire rate `≤ 0.10`                                | Above it the rule is firing on the surrounding conditions and the availability leg is decorative.                                   |
+| **C5** | the feasibility enumeration — a human, reading BLIND                                               | **≤ 3 missed outs of 30** episodes                      | Above it, «there was no out» is not supportable at this vocabulary's resolution.                                                    |
+
+**The order is pre-registered: C1 → C2 → C3 → C4 → C5.** C1 and C2 are
+trigger-unconditional — computable from the evaluable denominator and the fire
+count alone, before any question of whether the claim is RIGHT. Phase 1's route
+closed at its fifth gate, two gates before its bar, so no signal number was ever
+produced, which is precisely what left its pre-registration provable after a
+verdict had been read off it. Same design here, for the same reason.
+
+**Why C1 is one half and not nine tenths.** The three prior deaths on this exact
+ceiling sat at 98.7% versus 99.0% (`docs/specs/0066-bought-but-unused-window.md`),
+69.7% (`docs/specs/0045-replay-damage-and-modifiers.md` §C) and 75.4%
+(`docs/specs/0049-disable-duration-probe.md` §B.2). A ceiling of 0.90 would have
+been cleared by disable presence at 75.4% — a direction this repo has already
+killed. **A bar the known corpses would have passed is not a bar.**
+
+**Why C2 is one in two hundred, and why small is the EXPECTED shape.** The one
+properly-refereed narrow run this repo has is the BKB counterfactual: after
+applying Valve's real 95 s cooldown, the honest residue was **21 deaths — 1.4% of
+all deaths** (`pnpm probe:death-state`, 2026-08-11, over 1,474 deaths in the 16
+banked matches; `docs/ANALYSIS-ROUTES.md`). C2 sits roughly three times BELOW
+that precedent on purpose, so a rule genuinely narrower than the BKB case still
+has room to exist. **State plainly, now and in the results: a fire rate of one or
+two percent is the shape this direction is expected to have, and it is not a null
+result.** The rejected value is 0.05, which would have excluded the only
+comparable refereed run this repo has ever produced.
+
+**The control is a FEASIBILITY ENUMERATION, not a statistical one (C5).** For a
+deductive claim, «there was no out» is checked by a human reading the episode
+evidence **BLIND** — the banked facts with the verdict withheld — naming every
+candidate out they can see, and then checking each named out against banked data
+or the datafeed: was the item owned; was it off cooldown; did the disable pierce
+it; was there a gap in the lock. A **missed out** is one the human named and the
+data confirms was available while the rule said there was none. Sample **n = 30**;
+**bar ≤ 3 missed**. Thirty is the per-side minimum this repo's own validation
+probe already uses; 3/30 is the same one-in-ten tolerance C4 uses, deliberately,
+so the human control and the machine control are held to one standard. The
+rejected value is 6/30 — one claim in five wrong is a confident counterfactual,
+and a confidently wrong counterfactual destroys trust faster than an obvious
+correct fact.
+
+**The discrimination arm (C4) has never been run in this repo.** It is the
+deductive analogue of a placebo window: construct the matched arm by inverting
+ONLY the availability leg — same hero, same phase scope, same positional and
+control conditions, availability leg SATISFIED instead of violated — and require
+the rule to stay silent there.
+
+**The standing instruction this section must obey.** `docs/ANALYSIS-ROUTES.md`
+carries it in the killed table's own column: the next idea for the disable stream
+**must not be a fourth way to ask «were you disabled»**. §C's candidate condition
+must therefore change the POPULATION it fires on — narrow, hero-specific,
+ability-specific, in the shape the eighteen shipped rules already use — rather
+than re-ask the same question wearing a new field.
+
+**The floor-reporting obligation (AVAIL-05).** `pnpm report:candidates` is re-run
+and the delta stated in BOTH halves — corpus AND covered — including a zero
+delta. The most recent published baseline, for reference only: measured
+2026-08-21 over the default cohort with zero vendor calls, coaching-rate
+**428/1,633 = 26.2%** corpus and **139/195 = 71.3%** covered; mechanism-rate
+**258/1,633 = 15.8%** corpus and **128/195 = 65.6%** covered
+(`.planning/phases/01-a-sixth-teaching-source/01-BASELINE.md`). The corpus grows
+weekly, so the measuring run re-derives its own before-number rather than quoting
+these.
+
+**Adversarial answers (§C).**
+
+- **Pass while false.** A condition can land inside `[0.005, 0.50)` because it is
+  NARROW, not because it is RIGHT — narrowness is not correctness. This is
+  exactly why C1 and C2 are gates that can only KILL and never confirm, and why
+  C4 and C5 exist downstream of them. A second route to a false pass:
+  `conditionsEvaluable` scoping the denominator to a tiny unrepresentative subset
+  that carries the new factor. Mitigation: `|E| ≥ 5,000` is part of C2, and the
+  coverage is printed beside the rate.
+- **Fail while true.** The availability legs may land only PARTIALLY — if Tier B
+  is deferred by `01.1-04-PLAN.md`, a genuinely real condition may be
+  inexpressible and fire at zero. **That is a failure of the VOCABULARY, not of
+  the claim**, and it must be reported as such, naming which leg was missing —
+  never as «the availability axis is dead». A power gate kills a DESIGN against a
+  POPULATION, never an idea.
+- **Referee arithmetic.** C4's matched arm is drawn from the same episode corpus
+  but inverts only the availability predicate, so it shares the population and not
+  the predicate — which is the point of a matched arm. C5's referee is a human
+  plus the datafeed, sharing arithmetic with nothing. The one live risk is that
+  the availability leg is derived from the same `EpisodeFacts` the surrounding
+  conditions read; C4 is precisely the check for that, and its failure mode — the
+  leg is decorative — is named.
+- **Units.** C1 through C5 are all rates or counts over stated denominators.
+  There is no lift and no margin in this section, deliberately: the way not to
+  repeat a margin defended against a noise band in a different unit is to have
+  only one unit in the section.
+
+### §D — level investment (swing two)
+
+**Measured by `01.1-07-PLAN.md`. Zero vendor calls.**
+
+The claim under test: **the victim's level or ability-point investment at the
+death instant explains something a report can teach.** It is a deductive claim
+too, so it owes the same first gate as §C.
+
+| #      | Gate                                                                                    | Threshold                    | What it does                                                                                                                           |
+| ------ | --------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **D0** | coverage — computed FIRST, because it needs no signal number                            | **≥ 500** evaluable episodes | Below it, §D reports a COVERAGE corpse: unmeasurable at today's population, and the licensed follow-up is coverage, never a lower bar. |
+| **D1** | the base-rate ceiling                                                                   | `fireRate < 0.50`            | Identical to C1, for the identical reason.                                                                                             |
+| **D2** | the usefulness floor                                                                    | `fireRate ≥ 0.005`           | Identical to C2, for the identical reason.                                                                                             |
+| **D3** | the control that separates the claim from its restatement                               | stratum gap `≤ 10 pp`        | A wider gap means the condition is reading TEAM STATE, and the claim IS «the losing team is behind on levels».                         |
+| **D4** | the unspent-ability-point reading, reported separately whatever the pooled reading says | its own D1/D2 gates          | `m_iAbilityPoints` is the one field here that is a CHOICE rather than a proxy for match state.                                         |
+
+**D3 in full, because it is the one that matters.** «The losing team is behind on
+levels» is a restatement of the RESULT, not a lesson — and it is the specific
+defect this direction is most likely to be. The control is a stratified
+comparison: the same condition evaluated within the stratum where the victim's
+team is AHEAD on net worth and within the stratum where it is BEHIND. **The claim
+survives only if the two strata's fire rates sit within 10 percentage points of
+each other.** Ten is the same tolerance C4 uses for its false-fire rate, in the
+same unit — percentage points of a rate — so §C and §D are held to one standard
+and there is nothing to convert.
+
+**The naming precondition, as a hard constraint and not a caveat.** Talents may
+be **MEASURED but not NAMED**. `data/mechanics-snapshot.json` at patch 7.41e
+holds 734 abilities and **zero** `special_bonus_*` entries, and the twelve
+`CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic —
+`Armor_5`, `Attack_Damage_253`, `Attack_Speed_50`, `Attributes`, `Base`,
+`HP_175`, `HP_200`, `HP_300`, `HP_Regen_4`, `Magic_Resistance_15`,
+`Movement_Speed_15`, `Spell_Lifesteal_8` — none hero-specific. A hand-written
+class-to-name table is banned (D-17, SPEC-0035, ADR-0015). **If a §D finding
+requires naming a talent to be teachable, the finding is BLOCKED on the naming
+precondition and says so.** It does not ship with a guessed name.
+
+**One fact recorded here before §D runs, because the phase's own framing does not
+carry it.** `m_nHeroFacetKey` **does not live on the hero unit entity**. In the
+dump it appears on ABILITY entities and is ABSENT from every
+`CDOTA_Unit_Hero_*` class. A facet reading is therefore an ability-entity read —
+Tier-B-shaped work, not a Tier-A hero-field addition — and anyone planning it as
+the latter is planning the wrong cost.
+
+**Adversarial answers (§D).**
+
+- **Pass while false.** A level condition can clear D1 and D2 purely because
+  being low-level correlates with dying, which is exactly the restatement D3
+  exists to catch — which is why D3 is checked before any claim is written.
+- **Fail while true.** D0's coverage. These fields are forward-only, so a real
+  effect can be invisible at today's population. That closes the direction as a
+  COVERAGE corpse against a POPULATION, and the licensed follow-up is
+  arithmetically fixed — more coverage — never a lower bar.
+- **Referee arithmetic.** D3's strata come from the net-worth series in a
+  different store from the episode facts the condition reads, and
+  `m_iCurrentLevel` / `m_iAbilityPoints` are entity properties not derived from
+  net worth. The check is stated so that a future author who wants to build the
+  strata out of the same series knows it would void the control.
+- **Units.** D3's tolerance is 10 percentage points of a rate, in the same unit
+  as the rates it compares. No ratio appears in this section either.
+
+## Non-goals / future
+
+- **Shipping anything.** This spec measures nothing and implements nothing.
+- **A sixth `LessonSource` union member.** Phase 1's post-close re-read
+  established that no gate in this roadmap requires one: ADR-0020 §9 asks for an
+  episode-class source reaching readers and `episode-rule` has satisfied that
+  since 2026-08-15. This phase widens the CONDITION vocabulary on the existing
+  source.
+- **Validating any rule against the Immortal etalon corpus.** That leg is a
+  logged corpse — the etalon holds zero positional episodes, permanently — and
+  all eighteen shipped rules already take the datafeed lane. Any rule this phase
+  ships takes the mechanics-basis ladder.
+- **Damage mitigation, and anything resting on `damage.value`.** Gated
+  elsewhere and deliberately untouched here.
+- **Naming talents.** Blocked on the datafeed carrying `special_bonus_*`
+  entries. Re-check on a future snapshot, never with a hand-written table.
+- **A live surface for any of this.** Permanently out of scope — see the
+  fair-play section.
+
+## Results
+
+_Empty at approval, by design._ Every verdict this phase produces is appended
+BELOW this line, under a per-section heading, by the plan that measured it.
+**Nothing above this line moves after approval**, so a single
+`git diff <freeze-commit> HEAD -- docs/specs/0080-availability-layer.md` is the
+proof that the bars predate their numbers. If a bar must change, the amendment
+lands in an earlier commit than the first commit that produces a number for that
+section, with both hashes named in the summary that reports it.
