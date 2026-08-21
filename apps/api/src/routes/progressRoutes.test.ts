@@ -41,7 +41,15 @@ function rawDeepMatch(
     numDenies: 5,
     imp: -18,
     stats: {
-      lastHitsPerMinute: [2, 3, 3, 4, 3, 4, 4, 3, 3, 3],
+      // Neutral cs@10 (60 vs a ~63 bracket average, well inside the -10%..+15%
+      // band that fires no finding at all) — 01-06 (D-03/D-08): this fixture's
+      // exercising metric was `laningDeaths`, whose focus is gone now that the
+      // bare-count target is withdrawn. Keeping `laning.last-hits` silent (not
+      // "strength", not "deficit") is what lets `macro.deaths` (a legitimate
+      // bracket comparison, unaffected by this change) surface as the tracked
+      // focus instead, without inventing a farm strength this fixture never
+      // claimed.
+      lastHitsPerMinute: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
       deathEvents: deathTimes.map((time) => ({
         time,
         ...(killerHeroId === undefined ? {} : { attacker: killerHeroId }),
@@ -133,6 +141,15 @@ interface Scenario {
 /**
  * The focus match (9 deaths, 3 of them before 10:00) plus `after` games played
  * since, each with `deathsAfter` deaths and one early death.
+ *
+ * 01-06 (D-03/D-08): `deathTimes` is now fully reconciled with `deaths` (9
+ * entries, not 5) — `macro.deaths` (a bracket-relative total-deaths
+ * comparison, unaffected by this plan) is what sets the tracked focus below,
+ * now that `laning.deaths` no longer offers a bare-count one. The mismatch in
+ * the prior 5-entry array happened to disqualify `macro.deaths` from firing
+ * at all (`deathsUpToMinute`'s reconciled count never matched `player.deaths`
+ * canPraise check), which is exactly why the fixture needs fixing rather than
+ * papering over: the fixture's OWN incidental gap, not this plan's target.
  */
 function scenario(
   after: number,
@@ -140,7 +157,13 @@ function scenario(
   killerHeroId?: number,
 ): Scenario {
   const deep = new Map([
-    [FOCUS_MATCH_ID, { deaths: 9, deathTimes: [250, 380, 545, 900, 1200] }],
+    [
+      FOCUS_MATCH_ID,
+      {
+        deaths: 9,
+        deathTimes: [250, 380, 545, 900, 1200, 1400, 1600, 1800, 2000],
+      },
+    ],
   ]);
   const history: Record<string, unknown>[] = [
     rawHistoryRow(FOCUS_MATCH_ID, 0, 9),
@@ -149,7 +172,8 @@ function scenario(
     const matchId = FOCUS_MATCH_ID + i;
     const deaths = deathsAfter[i - 1]!;
     history.push(rawHistoryRow(matchId, i, deaths));
-    // One death before 10:00, the rest after — a laning-deaths focus of ≤1 holds.
+    // Total deaths stay <= the bracket's 7-death benchmark, so a `deaths`
+    // (macro.deaths) focus of <= 7 holds throughout (01-06, D-03/D-08).
     deep.set(matchId, {
       deaths,
       deathTimes: [420, ...Array.from({ length: deaths - 1 }, () => 1500)],
@@ -270,17 +294,29 @@ describe("persisted reports (SPEC-0006)", () => {
 });
 
 describe("focus follow-through (SPEC-0006)", () => {
-  /** The report the pipeline produces for the focus match sets a laning focus. */
+  /**
+   * The report the pipeline produces for the focus match sets a deaths focus.
+   *
+   * 01-06 (D-03/D-08): this fixture used to exercise `laning.deaths`'s
+   * bare-count `<= 1` focus. That focus is withdrawn (a bare death count
+   * cannot separate a deliberate trade from a mistake, and the route that
+   * would have told them apart — `trade-outcome` — died on its own
+   * pre-registered bar, `docs/DATA-VERDICTS.md` kind rule (v)). With
+   * `laning.deaths` no longer offering one, `macro.deaths` — a real
+   * bracket-relative comparison over the WHOLE match, untouched by this
+   * plan — is what the same fixture now surfaces, and it exercises the same
+   * SPEC-0006 follow-through mechanic just as well.
+   */
   async function focusedReport(app: ReturnType<typeof buildApp>) {
     const response = await postReport(app, FOCUS_MATCH_ID);
     const report = response.json().report as Report;
-    expect(report.focus?.metricId).toBe("laningDeaths");
+    expect(report.focus?.metricId).toBe("deaths");
     return report;
   }
 
   it("embeds the минулий-фокус block in the NEXT report, judged on the games since", async () => {
-    // Six games since, each with exactly one death before 10:00 → the ≤1
-    // laning-deaths focus holds in all six.
+    // Six games since, each with 4-6 total deaths → the <= 7 `deaths`
+    // (macro.deaths, bracket-relative) focus holds in all six.
     const data = scenario(6, [4, 5, 6, 4, 5, 6]);
     const { app } = makeApp(data);
     await focusedReport(app);
@@ -289,7 +325,7 @@ describe("focus follow-through (SPEC-0006)", () => {
     const report = next.json().report as Report;
 
     expect(report.focusProgress).toBeDefined();
-    expect(report.focusProgress?.focus.metricId).toBe("laningDeaths");
+    expect(report.focusProgress?.focus.metricId).toBe("deaths");
     expect(report.focusProgress?.gamesConsidered).toBe(6);
     expect(report.focusProgress?.gamesHit).toBe(6);
     expect(report.focusProgress?.verdict).toBe("holding");
@@ -426,15 +462,25 @@ describe("cross-match death patterns (SPEC-0005 §4)", () => {
   });
 
   it("computes shares over the cached window once payloads carry killers", async () => {
-    // A laning-deaths focus deep-fetches the games since, which caches their
-    // payloads — the patterns then ride along at zero extra vendor cost.
-    const { app } = makeApp(
+    // Pre-01-06, the tracked focus was `laningDeaths` — a metric that can
+    // only be judged from a DEEP payload (it needs death TIMING, absent from
+    // the paged history rows), so tracking it deep-fetched every game since
+    // as a side effect and death patterns rode along at zero extra cost. The
+    // tracked focus is now `deaths` (macro.deaths, 01-06/D-03/D-08), which is
+    // computable straight off the paged history row's own `deaths` field —
+    // correctly no deep fetch is needed to judge it, so this test populates
+    // the cache itself, the way an earlier session's own reports would have.
+    const { app, client, cache } = makeApp(
       scenario(
         20,
         Array.from({ length: 20 }, () => 5),
         EMBER,
       ),
     );
+    for (let i = 1; i <= 20; i += 1) {
+      const matchId = FOCUS_MATCH_ID + i;
+      await cache.putMatch(matchId, await client.fetchMatchRaw(matchId));
+    }
     await postReport(app, FOCUS_MATCH_ID);
 
     const { progress } = (await getProgress(app)).json();
