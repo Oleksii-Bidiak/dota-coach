@@ -79,7 +79,8 @@
     "probe:episode-rules": "tsx src/scripts/episodeRulesProbe.ts",
     "probe:episodes": "tsx src/scripts/episodesProbe.ts",
     "probe:fights": "tsx src/scripts/fightsProbe.ts",
-    "probe:gold-lost": "tsx src/scripts/goldLostProbe.ts"
+    "probe:gold-lost": "tsx src/scripts/goldLostProbe.ts",
+    "probe:trade-outcome": "tsx src/scripts/tradeOutcomeProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",

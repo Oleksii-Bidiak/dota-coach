@@ -80,7 +80,8 @@
     "probe:episode-rules": "pnpm --filter @dotacoach/api probe:episode-rules",
     "probe:episodes": "pnpm --filter @dotacoach/api probe:episodes",
     "probe:fights": "pnpm --filter @dotacoach/api probe:fights",
-    "probe:gold-lost": "pnpm --filter @dotacoach/api probe:gold-lost"
+    "probe:gold-lost": "pnpm --filter @dotacoach/api probe:gold-lost",
+    "probe:trade-outcome": "pnpm --filter @dotacoach/api probe:trade-outcome"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
