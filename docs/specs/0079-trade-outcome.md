@@ -6,6 +6,24 @@
   "A Sixth Teaching Source". Its integrity is provable only from commit
   order: this commit lands before the Plan 03 probe, and `git log` on this
   file's path shows that order.
+- **Fourth amendment (2026-08-21).** Two textual defects — the `price`
+  fallback's inverted construction (§Behaviour, "The join has two halves")
+  and the `PAYOFF_WINDOW_SECONDS` sweep asking for a resolution the
+  once-per-minute `networthPerMinute` series cannot give (§The bar sweep) —
+  were found by the Plan 03 executor during Task 1's mandatory read of this
+  spec, **before any code was written and before any number was computed**:
+  `grep -cE "lift|placebo|shuffle|delta|seed"` over
+  `apps/api/src/scripts/tradeOutcomeProbe.ts` returns 0, `tradeOutcomeBar.ts`
+  does not exist, and the executor made no commits and no file changes
+  before halting on the read. The founder authorised unfreezing this spec to
+  resolve both defects on 2026-08-21. This keeps the pre-registration intact
+  by the same proof every prior amendment to this file has stood on: this
+  commit lands before Plan 03's first commit, and `git log --oneline --
+docs/specs/0079-trade-outcome.md` shows that order. A frozen spec that
+  changes without saying why cannot be told apart from one that moved its
+  goalposts — both defects, why they were wrong, and what replaces them are
+  recorded inline at the sections they touch (§Behaviour, §The bar sweep)
+  rather than silently corrected.
 - **Owner:** founder
 - **Related:**
   - `01-CONTEXT.md` (D-01…D-18, the phase's own decisions) and
@@ -104,10 +122,59 @@ join has two halves:
   `docs/specs/0032-story-claim-engagement.md:493-502` (1,793/1,793 matches
   read as levels, 0 as increments) before writing this sentence, per this
   codebase's own recorded failure mode of reading a field as its name
-  suggests. `price`'s fallback DIFFERENCES this level series across the
-  window — the victim's own `nw` at the window's end minus its start — a
-  window swept in the same pass that sweeps `PAYOFF_WINDOW_SECONDS` below.
-  This fallback is itself a category-3 calibrated threshold
+  suggests. **`price`'s fallback is corrected here (fourth amendment,
+  2026-08-21 — see Status above for the discovery record).** The superseded
+  text read `nw[end] − nw[start]` across the window — a GROWTH, not a cost.
+  A dead player still accrues passive gold, so that quantity is normally
+  POSITIVE, and a LARGER value meant the victim did BETTER — the opposite of
+  what `PRICE_THRESHOLD` (§The bar sweep, below) needs: SPEC-0067's own
+  convention, which `PRICE_THRESHOLD` explicitly reuses rather than
+  re-invents, compares a positive COST against a same-minute median of THAT
+  SAME positive quantity (`0067:266-268`, gold LOST vs. the median of gold
+  lost) — a growth reading inverts the comparison it was built to mirror.
+  **Rejected alternative, considered and set aside for a stated reason:**
+  `EpisodeFacts.price.unfarmedGoldEstimate` (`episodeFacts.ts:161-165`,
+  `downtimeSeconds × own GPM / 60`) is already banked, already a positive
+  cost, and already the proxy §The bar sweep below reaches for
+  (`price.unfarmedGoldEstimate` against the same-minute median) — but it
+  depends on `downtimeSeconds`, which needs a POSITION SAMPLE (vendor
+  `playbackData` capture or our own replay parse, `match_replay_derived` —
+  the same thin tier `goldLostSteps` reaches, per the Data & dependencies
+  table above), a categorically different and narrower store than the
+  "deep" `matches.raw` cache tier `networthPerMinute` reaches at 62.4%.
+  Adopting it as `price`'s ACTUAL fallback (not merely its coverage-read
+  proxy) would silently shrink the 685-match mechanism population this spec
+  already committed to — exactly the "touch the populations" this amendment
+  does not do. **The corrected construction stays on the same series and
+  the same population**: the victim's own growth-rate SHORTFALL across the
+  death — the growth in the `W`-second window immediately BEFORE the death
+  (`nw[death] − nw[death − W]`) minus the growth in the equal-length window
+  immediately AFTER it (`nw[death + W] − nw[death]`) — a within-player,
+  before/after comparison, the same SHAPE `payoff` already uses for an
+  ally's acceleration (below), read here as a DROP on the victim rather than
+  a RISE on an ally. This is deliberately **not** "the victim's growth minus
+  the population's median growth": that construction is degenerate by
+  construction — a shortfall defined against a population's own median has
+  a median of ~0 (`median(M − x) = M − median(x) = 0` when `M` is that same
+  population's median), so "1.5× the median shortfall" would be 1.5 × ~0.
+  The corrected construction never subtracts a population statistic from
+  itself; it subtracts the SAME player's own two windows, so its value
+  carries real, non-degenerate spread across episodes — a player already
+  earning little before the death reads a small or near-zero cost, a player
+  cut off mid-farm reads a large one — the same kind of spread `goldLost`
+  itself has, and the same-population, same-minute median `PRICE_THRESHOLD`
+  compares it against is a median of THAT spread, never of a self-cancelling
+  difference. **The data requirement is unchanged**: the corrected
+  construction reads the identical `networthPerMinute` series on the
+  identical population (1,979/3,170, 62.4%, above) — only the ARITHMETIC
+  changes, so no population figure downstream of this section (the
+  685-match mechanism population, the projected `n1`/`n2` bucket sizes, the
+  power-gate estimates) moves. Neither window mixes `networthPerMinute`
+  with `radiantNetworthLeads` (see the +1-offset note under `payoff`,
+  below, which already covers this fallback). The window `W` is still swept
+  in the same pass that sweeps `PAYOFF_WINDOW_SECONDS` below — **that sweep
+  is itself corrected by this same amendment; see §The bar sweep.** This
+  fallback is itself a category-3 calibrated threshold
   (`.claude/rules/analysis-quality.md`) and inherits that category's
   obligation — the probe reports the fire rate it produces and the rate
   the rejected window would have produced, same as `PAYOFF_WINDOW_SECONDS`.
@@ -769,7 +836,7 @@ fires regardless of whether the marginal-contribution bar above passes.
 ("expensive") is swept at **1.25× / 1.5× / 2.0×** the same-population,
 same-minute median (the SPEC-0067 §B.2 convention, reused rather than
 re-invented), with **1.5×** as the voting value. `PAYOFF_WINDOW_SECONDS` is
-swept at **30 / 60 / 90 / 120** seconds following the death, with **60 s**
+swept at **60 / 90 / 120** seconds following the death, with **60 s**
 as the voting value — the same order of magnitude as the shipped grace
 period `GIFTED_CONVERSION_GRACE_SECONDS` (`giftedSpace.ts`) and the
 SPEC-0066 killing-window convention, both already calibrated in this
@@ -777,6 +844,39 @@ codebase. The probe report states the fire rate each
 swept value produces, per `.claude/rules/analysis-quality.md`'s category-3
 obligation: a threshold whose comment cannot say what rate it produces and
 what rate the rejected value produced is a guess wearing a number.
+
+**The sweep drops its fourth point, 30 s (fourth amendment, 2026-08-21 —
+see Status above for the discovery record).** `networthPerMinute` is
+sampled once per game-MINUTE (verified above, `0032:493-502`): there is no
+sub-minute sample to read for a 30 s window except the SAME single
+minute-index a 60 s window already reads, so a window shorter than 60
+seconds cannot be realised against this series at all. This governs
+`price`'s corrected fallback directly (§Behaviour above) — the ingredient
+carrying ~96%+ of the mechanism population (`goldLostSteps` reaches only
+28/3,170, 0.9%) — for which 30 s and 60 s produce byte-identical results,
+episode for episode. **`payoff`'s own kill-event ingredient is not equally
+blind**: `stats.killEvents` carries second-resolution timestamps, so an
+ally kill landing between 31 s and 60 s after the death DOES flip
+`payoff`'s firing predicate between the two windows, even though `payoff`'s
+OWN net-worth-acceleration half (built from the same once-per-minute
+series) is exactly as blind as `price`'s fallback. Handled explicitly
+rather than silently: `price`'s fallback window is tied to
+`PAYOFF_WINDOW_SECONDS` "in the same pass" (§Behaviour above) — one shared
+parameter, not two independently tunable ones — so splitting them into
+separate swept sets would be a structural change this amendment does not
+make. Kept as one shared parameter, the honest sweep is the one whose every
+point is a genuinely distinguishable reading for the ingredient carrying
+the population's volume: dropping 30 s costs `payoff`'s kill-event half one
+point it could, in principle, have told apart from 60 s, but a sweep that
+silently repeats itself for 96%+ of episodes while counting as two
+independent points toward a "≥3 of 4" pass condition would make a marginal
+pass look steadier than the data supports — the same unearned-unanimity
+shape this whole sweep discipline exists to catch (`0065:219`, cited
+below). **Corrected: sweep 60 / 90 / 120 seconds, PASS requires
+`delta > 0` at ≥2 of the 3** — less strict than the disguised "3 of 3 real
+points" the superseded 4-point sweep was silently enforcing, and more
+honest than a nominal "3 of 4" that always included one guaranteed
+duplicate.
 
 **The sweep is a `delta` sweep, not only a fire-rate log.** SPEC-0053's
 three triggers each cleared their own bar and were killed by their own
@@ -790,7 +890,7 @@ fire rate says nothing about whether the join beats its ingredients.
 
 1. `delta >= MIN_LIFT_MARGIN` at the voting pair (1.5× / 60 s) — unchanged.
 2. `delta > 0` at **≥ 2 of the 3** swept `PRICE_THRESHOLD` values.
-3. `delta > 0` at **≥ 3 of the 4** swept `PAYOFF_WINDOW_SECONDS` values.
+3. `delta > 0` at **≥ 2 of the 3** swept `PAYOFF_WINDOW_SECONDS` values.
 
 A pass at the voting value whose neighbours go negative is **kill rule
 (i)**, not a near miss reported alongside a pass — SPEC-0065 already wrote
@@ -953,7 +1053,7 @@ next, and each reported as itself, not folded into "it failed".**
   **mechanism read** (pooled `account:`+`public:` core join, all ten
   players — primary since the third amendment; §The bar (D-04), above),
   OR the sweep/tercile/bracket sign conditions above (voting-pair pass
-  plus ≥2/3 `PRICE_THRESHOLD`, ≥3/4 `PAYOFF_WINDOW_SECONDS`, ≥2/3
+  plus ≥2/3 `PRICE_THRESHOLD`, ≥2/3 `PAYOFF_WINDOW_SECONDS`, ≥2/3
   game-minute tercile, ≥2/3 duration tercile, ≥3/4 public rank band) fail
   even though the voting pair itself clears `MIN_LIFT_MARGIN` — the join
   is decoration, or a construction artefact of one particular threshold or
