@@ -121,7 +121,33 @@ Merging them is not tidiness: it prices the parser extension **once**, as work, 
 5. Swing two's own question — level investment — is answered against this vocabulary, closing D-07's hard ceiling of two. **Talents may be MEASURED but not NAMED** until the naming precondition clears: `data/mechanics-snapshot.json` at patch 7.41e holds 734 abilities and **zero** `special_bonus_*` entries, and hand-written class→name tables are forbidden (D-17, SPEC-0035, ADR-0015). The twelve `CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic (`Armor_5`, `HP_175`, `Attack_Damage_253`, `Attributes`…), none hero-specific.
 
 **⛔ Fair play**: every field above is Green post-match and **Red live**. A deductive «you could not have survived this» during a running match is the Red list's central case and is _more_ dangerous than a statistical claim, because it is instant and certain. This phase adds no live path and no route.
-**Plans**: TBD
+**Plans**: 7 plans. Wave 1 runs two in parallel — the tracer and the pre-registration — and Waves 2–6 are strictly sequential, because each is gated on the verdict or the decision the one before it produced. Plans 04 and 06 each carry a branch, and **both branches of both plans write a SUMMARY**: every branch here is terminal, and Phase 1 measured both halves of the alternative trap (a SUMMARY on a non-terminal halt retires a branch permanently and silently; its absence on a terminal halt pins a shared requirement at `Pending` forever).
+
+Plans:
+**Wave 1**
+
+- [ ] 01.1-01-PLAN.md — Wave 1, tracer: the hero-resource stream end to end, `.dem` → Go → contract → TypeScript → zod → banked, re-banked on all 16 replays on disk and read by nothing (AVAIL-02)
+- [ ] 01.1-02-PLAN.md — Wave 1: mint AVAIL-01…AVAIL-06, then `docs/specs/0080-availability-layer.md` with four bars, four kill rules and four controls written before any number exists; founder-approved freeze (AVAIL-01, AVAIL-05, AVAIL-06)
+
+**Wave 2** _(blocked on Wave 1 completion)_
+
+- [ ] 01.1-03-PLAN.md — Wave 2: the `m_fCooldown` referee and the health/mana referee, run against the frozen bars; both verdicts banked in `docs/DATA-VERDICTS.md` in the same commit as the measurement (AVAIL-01, AVAIL-02)
+
+**Wave 3** _(blocked on Wave 2 completion)_
+
+- [ ] 01.1-04-PLAN.md — Wave 3, `checkpoint:decision`: Tier B — build, reshape or defer, taken on Plan 03's banked verdict; then the possession stream with its join proven by two independent derivations, or the deferral recorded with its named cost (AVAIL-03)
+
+**Wave 4** _(blocked on Wave 3 completion)_
+
+- [ ] 01.1-05-PLAN.md — Wave 4: `EpisodeFacts.resources` and the availability knobs, with a partial availability read made unrepresentable by the type rather than discouraged by a comment; re-banked at `EPISODE_FACTS_VERSION` 3 (AVAIL-04)
+
+**Wave 5** _(blocked on Wave 4 completion)_
+
+- [ ] 01.1-06-PLAN.md — Wave 5: measure the candidate condition's fire rate against its base-rate gate FIRST, then one `datafeed`-ladder rule or a `killed` row; the floor delta stated in both halves including zero (AVAIL-05)
+
+**Wave 6** _(blocked on Wave 5 completion)_
+
+- [ ] 01.1-07-PLAN.md — Wave 6: swing two — level, XP, ability points and facet key on the same stream; answered against the §D bar, given the direction's first-ever route row, talents pinned as unnameable, D-07's budget recorded as spent (AVAIL-06)
 
 ### Phase 2: Deploy & Security Readiness
 
@@ -196,8 +222,8 @@ Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any o
 
 | Phase                                        | Plans Complete | Status      | Completed  |
 | -------------------------------------------- | -------------- | ----------- | ---------- |
-| 1. A Sixth Teaching Source                   | 7/7 | Complete    | 2026-08-21 |
-| 1.1 The Availability Layer (INSERTED)        | 0/TBD          | Not started | -          |
+| 1. A Sixth Teaching Source                   | 7/7            | Complete    | 2026-08-21 |
+| 1.1 The Availability Layer (INSERTED)        | 0/7            | Planned     | -          |
 | 2. Deploy & Security Readiness               | 0/TBD          | Not started | -          |
 | 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -          |
 | 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -          |
