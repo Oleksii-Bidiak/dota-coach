@@ -274,14 +274,37 @@ Twelve is the enumerable number — ten in `onHero` and two in `slotFor`
 (`internal/parse/positions.go`) — and it is written that way so the next reader
 can check it instead of trusting it.
 
-**Their standing is the OPPOSITE of `m_iGoldLostToDeath`'s above: these four are
-READ but NOT YET MEASURED.** No row in `docs/DATA-VERDICTS.md` says what any of
-them is worth, and until one does nothing may rest a claim on them —
-`apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` fails if a route, a
-service or an analyzer reads the stream. Plausible names are exactly the
-standing `m_iTPScrollsPurchased` had two sections below before it was measured
-and found to read 0 for all ten players of a match whose combat log records 16
-scroll purchases.
+~~**Their standing is the OPPOSITE of `m_iGoldLostToDeath`'s above: these four
+are READ but NOT YET MEASURED.**~~ — struck 2026-08-22: they were measured, and
+the verdict is SPLIT, so one sentence can no longer cover all four.
+
+**`m_iHealth` / `m_iMaxHealth` are VERIFIED** (SPEC-0080 §B, 2026-08-22,
+`pnpm probe:cooldown-referee -- --all`, 0 vendor calls). Every one of the
+373,119 banked rows satisfies `0 <= health <= maxHealth` (100.0%), and the
+health fraction at a victim's last living sample separates from a randomly drawn
+ALIVE second of the SAME hero in the SAME match by **88.0 pp of maxHealth
+±1.1 pp**, n = 1,474 per arm, against a pre-registered 20 pp bar — flat at 1, 2
+and 3 s of staleness, so the cadence is not carrying it. That is a stronger
+standing than `m_iGoldLostToDeath`'s, not a weaker one.
+
+**`m_flMana` is a CORPSE for the one job it was wanted for.** It is in bounds
+on all 373,119 rows (100.0%, with `mana == 0` a real reading on 1.7%), but as a
+referee for a KNOWN expenditure it fired its kill rule: after a logged item use
+whose datafeed mana cost is non-zero, the user's mana drops by at least that cost
+on only **64.8% (1,962/3,026)** of qualifying uses against a 0.75 bar. The drop
+is present and close rather than absent — `item_force_staff` 144 of a pinned
+150 — and it is one-second sampling plus a datafeed whose single pinned value for
+`item_tpscroll` (40.8% of the denominator) the matches did not apply. By
+SPEC-0080's silence rule that closes the whole «he had a stun, it was up, and he
+had the mana» shape, not just the mana half. See `docs/DATA-VERDICTS.md`.
+
+`apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` still fails if a
+route, a service or an analyzer reads the stream: a verdict opens the gate for
+the plan that widens the vocabulary, it does not open it retroactively for
+everything. The warning that earned the original sentence stands unchanged —
+plausible names were exactly the standing `m_iTPScrollsPurchased` had two
+sections below before it was measured and found to read 0 for all ten players of
+a match whose combat log records 16 scroll purchases.
 
 ### `CDOTA_PlayerResource` — the rank is in the replay
 

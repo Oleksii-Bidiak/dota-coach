@@ -751,3 +751,152 @@ BELOW this line, under a per-section heading, by the plan that measured it.
 proof that the bars predate their numbers. If a bar must change, the amendment
 lands in an earlier commit than the first commit that produces a number for that
 section, with both hashes named in the summary that reports it.
+---
+
+### §A results — measured 2026-08-22 by `01.1-03-PLAN.md`
+
+**Reproduce with `pnpm probe:cooldown-referee -- --all`** over the 16 `.dem`
+still on disk. 0 vendor calls. Datafeed `data/mechanics-snapshot.json`, patch
+`7.41e`, taken `2026-07-30` — the patch rides every number quoted from it.
+
+**Gate 0 — the class-to-key correspondence, measured.** The join is read out of
+the replay's OWN `EntityNames` string table rather than written by hand, which
+is a stronger form of what this gate asked for: `CDOTA_Item_BlinkDagger` resolves
+to `item_blink` and `CDOTA_Item_TeleportScroll` to `item_tpscroll`, neither of
+which any string transformation produces. **987 of 989** classes carry a name
+(99.8%); **2,160 of 2,767** resolved item keys also appear in the same match's
+own purchase/use stream (78.1%), the remainder being recipes, rune spawners, the
+aegis and neutral enhancements — entities that exist but are never BOUGHT under
+that key, named in the output rather than dropped silently. Four classes resolve
+to two keys and are named (`CDOTA_Ability_Special_Bonus_Base`,
+`CDOTA_Item_Dagon_Upgraded`, `CDOTA_Item_Recipe_Dagon`,
+`CDOTA_Item_Recipe_BootsOfTravel`). **All four anchors resolve, so kill rule A0
+does not fire.**
+
+| #       | Threshold                     | Measured                                   | Kill rule                                    |
+| ------- | ----------------------------- | ------------------------------------------ | -------------------------------------------- |
+| **A1**  | `bounded >= 0.95`, n >= 1,000 | **99.0%** (80,535/81,372)                  | does NOT fire                                |
+| **A2**  | `decay >= 0.90`, n >= 5,000   | **99.8%** (6,775,570/6,786,178)            | does NOT fire                                |
+| **A2b** | `ceiling >= 0.99`             | **94.0%** (6,684,278/7,108,050) — MISSED   | cell reads "Folded into A2"; A2 did not fire |
+| **A3**  | `startRate >= 0.90` pooled    | **96.6%** (2,610/2,702)                    | does NOT fire                                |
+| **A3b** | `endRate >= 0.90` pooled      | **89.1%** (1,834/2,059) — MISSED           | cell reads "Folded into A3"; A3 did not fire |
+| **A4**  | a candidate at >= 0.90        | **seconds remaining, 96.6%** (2,604/2,696) | names the semantic                           |
+
+**A2b and A3b MISSED their thresholds, and both sentences must travel
+together.** The frozen table gives each of them a threshold and, in the
+kill-rule column, the words "Folded into A2" / "Folded into A3" — neither
+carries a `fires` clause of its own, and the only §A rows that state one are A1,
+A2, A3 and A4, all four of which cleared. That is what the frozen text says,
+quoted rather than recalled; it is **not** a re-scoping, and "A2b missed 0.99 by
+5 pp" may never be dropped from a quotation of this section.
+
+Composition, disclosed BESIDE the miss and not instead of it: **417,577 of the
+423,772 ceiling misses (98.5%) sat against a `m_flCooldownLength` the wire read
+as `0`** — a running countdown whose DURATION the wire had not (or no longer)
+published. That is a statement about `m_flCooldownLength`'s publication, not
+about the countdown, and it is why `m_flCooldownLength` earns a NARROWER verdict
+than `m_fCooldown` in `docs/DATA-VERDICTS.md`.
+
+**A4, the fourth branch — the field is what its name says, and the two
+alternatives are dead at zero.** Pooled over 2,696 post-use windows on the four
+anchors: seconds-remaining **96.6%**, absolute ready-tick **0.0% (0/2,696)**,
+elapsed-since-last-use **0.0% (0/2,696)**, none-of-the-three 3.4%. Three
+corroborations, none of which needed the anchors: the per-window slope sits at
+**-1.003/s** at the median; the correlation of `m_fCooldown` with the clock is
+**r = -0.0263** over 7,108,050 readings, where an absolute ready-tick would need
+a strong positive one; and the largest `m_fCooldown` ever seen is **480.0 s**
+against a clock reaching **3,725 s**, which an absolute tick could not be.
+
+**The controls.** The datafeed shares no arithmetic with the entity stream, as
+argued before the run. The SECOND control — `deathStateProbe.ts`'s
+purchase-and-use heuristic — agrees with the direct entity read on **112 of 112**
+deaths (100.0%), with zero disagreements in either direction; it shares the
+datafeed's 95 s with A3's `base`, which is why it is second and never deciding.
+The owner join A3 rests on is itself reported as a measurement: **8,606 of 9,524
+votes (90.4%)** agree with their player's winner, 159 players mapped, **2
+ambiguous and DROPPED rather than guessed**, and the purchase-to-entity-creation
+residual (an independent check on two clocks off two streams) is **0.033 s p50 /
+1.200 s p90**.
+
+**Where the datafeed, not the field, is the weaker side.** A1's largest single
+outlier is **160 identities of `CDOTA_Item_TeleportScroll` reading a length of
+100.0 s against the datafeed's single pinned 80**. The same key is also §B.4's
+worst anchor. Two independent measurements, one in seconds and one in mana, say
+the one value the datafeed pins for `item_tpscroll` is not the value these
+matches applied. This run cannot say which side is wrong and does not claim to.
+
+### §B results — measured 2026-08-22 by `01.1-03-PLAN.md`
+
+Same command, same population, 0 vendor calls. Population: the **373,119**
+banked `resourceSample` rows of the 16 replays on disk.
+
+| #       | Threshold                           | Measured                                | Kill rule       |
+| ------- | ----------------------------------- | --------------------------------------- | --------------- |
+| **B0a** | `>= 0.999`                          | **100.0%** (373,119/373,119)            | does NOT fire   |
+| **B0b** | `>= 0.999`                          | **100.0%** (373,119/373,119)            | does NOT fire   |
+| **B2**  | separation `>= 20 pp`, n >= 500/arm | **88.0 pp +-1.1 pp**, n = 1,474 per arm | does NOT fire   |
+| **B3**  | reported at `>= 0.80`, NO kill rule | **77.3%** (156,367/202,163)             | none, by design |
+| **B4**  | `>= 0.75` over >= 100 uses          | **64.8%** (1,962/3,026)                 | **FIRES**       |
+
+**B0.** Every row satisfies both bounds. `health == 0` occurs **0/373,119** times
+— the stream emits only for ALIVE heroes, so the reading Plan 01 deliberately
+left unbounded never arrives — while `mana == 0` occurs **6,195/373,119 (1.7%)**,
+which is an emptied pocket and a real reading.
+
+**B2.** At the bar's 2 s staleness: treatment median **11.5 pp** of maxHealth
+against a placebo median of **99.6 pp**, separation **88.0 pp** with a bootstrap
+95% half-width of **+-1.1 pp** in the same unit. The staleness curve is flat —
+88.5 pp at 1 s, 88.0 pp at 2 s, 88.5 pp at 3 s — so the cadence is not carrying
+the result. The placebo is seeded (`mulberry32`, seed **20260822**, printed by
+the run) and drawn from the SAME hero in the SAME match, so no match-level or
+hero-level confound can produce it. This is **4.4x the 20 pp bar** and the first
+discrimination-style arm this repo has run.
+
+**B3 came in at 77.3%, below the 0.80 reading level, and there is no kill rule
+on it — in either direction.** The spec pre-committed that neither side carries a
+prior verdict, so this may not be promoted to a bar now that the number exists,
+and it may not be read as evidence against `m_iHealth` either. It is recorded and
+left where it was put.
+
+**B4 FIRES, and its consequence is the frozen one.** Quoted from the contract:
+"below 0.75, `m_flMana` does not respond to a known expenditure and the mana leg
+cannot carry «and he had the mana» — which, by the silence rule, closes the whole
+«he had a stun» shape, not just the mana half." **The mana leg is closed and the
+composite availability shape with it.** Per anchor:
+
+| anchor                | cost | rate                  | observed drop p50 |
+| --------------------- | ---: | --------------------- | ----------------: |
+| `item_force_staff`    |  150 | **88.4%** (76/86)     |        144.0 mana |
+| `item_glimmer_cape`   |  125 | **86.1%** (143/166)   |        119.0 mana |
+| `item_black_king_bar` |   50 | **71.4%** (95/133)    |         45.0 mana |
+| `item_cyclone`        |  175 | **44.7%** (17/38)     |        152.5 mana |
+| `item_tpscroll`       |   75 | **37.9%** (468/1,234) |         57.0 mana |
+
+Composition, again beside the fire and not instead of it: two of five anchors
+clear 0.75 and three do not; `item_tpscroll` alone supplies **1,234 of the 3,026
+qualifying uses (40.8%)** and its observed drop sits 18 mana under the datafeed's
+pinned cost — the same key whose cooldown A1 found 20 s over. The observed drop
+is in every case CLOSE to the pinned cost rather than absent, so the failure is
+one of MAGNITUDE against a one-sided tolerance, not of a field that does not
+move. **None of that reverses the fire.** The spec chose 0.75 rather than 0.95
+explicitly because "another spend, a regen tick or a second item in the same
+second lands inside the bracket" — regen was already priced into the bar, and
+64.8% is below the bar that priced it.
+
+**What would license a retry** (arithmetically fixed, never a lower bar): a
+datafeed whose per-key values are verified against the game these matches were
+played on, or a resource stream sampled faster than one second so the bracket
+stops containing a regen tick. Both are coverage, not thresholds.
+
+### What this licenses, and what it does not
+
+- **Licensed:** a readiness term on `m_fCooldown` — «the ability was up» —
+  refereed by A1/A2/A3/A4 and by a 112/112 heuristic agreement. Licensed too: a
+  health term on `m_iHealth`/`m_iMaxHealth`, at 88.0 pp of placebo separation.
+- **NOT licensed:** anything resting on `m_flMana`, and therefore — by the
+  silence rule quoted above — the composite «he had a stun, it was up, and he
+  had the mana» shape as a whole. `01.1-04-PLAN.md`'s Tier-B decision is taken
+  against that, not against a hoped-for version of it.
+- **Narrowed:** `m_flCooldownLength` is the duration where the wire publishes
+  one, and it publishes `0` often enough that 98.5% of the ceiling misses sit
+  there. A rule may not read a `0` length as «no cooldown».

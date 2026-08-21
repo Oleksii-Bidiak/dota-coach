@@ -502,6 +502,13 @@ async function learnNames(file: string): Promise<void> {
 
 interface MatchDumpResult {
   gameStartTime: number;
+  /**
+   * The classes THIS match showed. Kept per match and never pooled, because
+   * Gate 0 checks a resolved key against the combat log of the SAME match —
+   * checking a pooled class set against one match log counts every OTHER
+   * match hero ability as a miss.
+   */
+  matchClasses: Set<string>;
   firstSight: Map<
     number,
     { cls: string; ownerId: number | null; tick: number }
@@ -524,6 +531,7 @@ async function scanDump(
     { cls: string; ownerId: number | null; tick: number }
   >();
   const tracked = new Map<number, DumpRow[]>();
+  const matchClasses = new Set<string>();
   let gameStartTime = 0;
 
   await streamDump(file, (line) => {
@@ -544,6 +552,7 @@ async function scanDump(
     const row = parseDumpRow(line);
     if (row === undefined) return;
     classesSeen.add(row.cls);
+    matchClasses.add(row.cls);
 
     if (!firstSight.has(row.identity)) {
       firstSight.set(row.identity, {
@@ -654,7 +663,7 @@ async function scanDump(
     }
   }
 
-  return { gameStartTime, firstSight, tracked };
+  return { gameStartTime, matchClasses, firstSight, tracked };
 }
 
 /**
@@ -1135,8 +1144,18 @@ function reportA(): void {
       `and not about the countdown`,
   );
   console.log(
-    `bar: ceiling >= ${A2B_BAR} — ` +
+    `threshold: ceiling >= ${A2B_BAR} — ` +
       verdict(a2bWithinCeiling / a2bSamples >= A2B_BAR),
+  );
+  console.log(
+    `  what the FROZEN table says about this row, quoted rather than recalled: ` +
+      `its kill-rule cell reads "Folded into A2: a countdown that exceeds its own ` +
+      `duration is not a countdown." A2b carries a THRESHOLD but no "fires" ` +
+      `clause of its own; the only §A rows stating a fires clause are A1, A2, A3 ` +
+      `and A4. The parent kill rule is decay >= ${A2_BAR}, and decay came in at ` +
+      `${((a2Decayed / a2Pairs) * 100).toFixed(1)}%. BOTH readings are printed on ` +
+      `purpose: the threshold was MISSED, and the parent it folds into did not ` +
+      `fire. Neither sentence may be quoted without the other.`,
   );
 
   console.log(
@@ -1175,6 +1194,16 @@ function reportA(): void {
   console.log(
     `bar: startRate >= ${A3_BAR} pooled — ` +
       verdict(pooledStart / pooledUses >= A3_BAR),
+  );
+  console.log(
+    `threshold: endRate >= ${A3_BAR} pooled — ` +
+      verdict(pooledEnd / pooledEndEligible >= A3_BAR),
+  );
+  console.log(
+    `  the same two-reading treatment A2b gets, for the same reason: the A3b ` +
+      `kill-rule cell reads "Folded into A3." It carries a threshold and no fires ` +
+      `clause; the parent kill rule is startRate >= ${A3_BAR} pooled, which came ` +
+      `in at ${((pooledStart / pooledUses) * 100).toFixed(1)}%.`,
   );
 
   console.log(
@@ -1439,7 +1468,7 @@ async function run(files: string[]): Promise<void> {
     for (const purchase of streams.itemPurchases) logKeys.add(purchase.item);
     for (const use of streams.itemUses) logKeys.add(use.item);
     const seenKeys = new Set<string>();
-    for (const cls of classesSeen) {
+    for (const cls of result.matchClasses) {
       const key = classKey.get(cls);
       if (key !== undefined && cls.startsWith("CDOTA_Item_")) seenKeys.add(key);
     }
