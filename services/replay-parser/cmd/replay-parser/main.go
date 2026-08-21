@@ -9,6 +9,9 @@
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //	replay-parser <file> --dump-gold                     # one line per GOLD entry
+//	replay-parser <file> --dump-cooldowns[=ClassSubstring]
+//	                                # one line per CHANGE of an ability's or
+//	                                # item's cooldown state (Phase 1.1 §A)
 //
 // Emits one JSON line per alive hero per second of match clock,
 // {timeSeconds, heroId, x, y}, normalized to the STRATZ playback grid, and —
@@ -49,9 +52,9 @@ import (
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
 	var damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut string
-	var census string
+	var census, cooldownFocus string
 	var hasCensus, censusLog, censusJSON bool
-	var dump, dumpClock, dumpCombatLog, dumpGold bool
+	var dump, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
 	// and Go's flag package stops at the first positional argument.
 	args := os.Args[1:]
@@ -82,6 +85,16 @@ func main() {
 			// every class whose name contains "Item".
 			if value, found := strings.CutPrefix(a, "--census-entities="); found {
 				census = value
+			}
+		case strings.HasPrefix(a, "--dump-cooldowns"):
+			dump = true
+			dumpCooldowns = true
+			// `--dump-cooldowns` alone watches every ability and item class;
+			// `--dump-cooldowns=BlinkDagger` narrows to the classes whose name
+			// contains that substring. An empty value stays "every class",
+			// which is what an operator who typed a trailing `=` meant.
+			if value, found := strings.CutPrefix(a, "--dump-cooldowns="); found {
+				cooldownFocus = value
 			}
 		case strings.HasPrefix(a, "--dump-units"):
 			dump = true
@@ -185,7 +198,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, dumpUnits, census, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -228,7 +241,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, dumpUnits, census string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -256,6 +269,9 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 			focus = ""
 		}
 		return parse.DumpUnits(reader, os.Stdout, focus)
+	}
+	if dumpCooldowns {
+		return parse.DumpCooldowns(reader, os.Stdout, cooldownFocus)
 	}
 	if dumpGold {
 		return parse.DumpGold(reader, os.Stdout)
