@@ -39,6 +39,7 @@ yet exist in this fresh `.planning/` setup).
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
 - [ ] **Phase 1: A Sixth Teaching Source** - Ship a mechanism the report structurally cannot teach today — or kill the route on its own pre-registered evidence and name the next one
+- [ ] **Phase 1.1: The Availability Layer** (INSERTED 2026-08-21) - Widen the closed episode-rule condition vocabulary from «what happened» to «what was available», so swing two has a vocabulary to be expressed in
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
 - [ ] **Phase 3: Mechanics Verification Ledger** - Industrialise M3 mechanic-claim verification with a scripted custom-game lab and a queryable ledger, replacing memory and ad-hoc protocols
 - [ ] **Phase 4: Vendor Independence (ADR-0023 Stages B–E)** - Reduce dependence on STRATZ/OpenDota one measured, rollback-able stage at a time
@@ -57,7 +58,7 @@ yet exist in this fresh `.planning/` setup).
 
 1. **A route is chosen, and a "route" here is a JOIN across banked signals — not one row of the `open` set** (founder ruling, 2026-08-20, amending this criterion's original "One route is chosen from the `open` set"). His reason, verbatim: «One route is chosen from the open set — не відкриє всього контексту гри. потрібно комплексний аналіз і навчання бази даних для максимально точних висновків». The `open` set in `docs/ANALYSIS-ROUTES.md` is the supply catalogue the join draws from, not a menu to pick one item off. The join's own reach — the **intersection**, i.e. which signals actually co-exist on the same match — is **measured at today's numbers before the choice is committed**, because that file's maintenance rule 4 says its figures are cited at their measurement dates (2026-08-08…08-15) and are not maintained as current. The chosen join is `trade-outcome` («розмін»): a lesson that exists only when a discrete event that already cost something is joined to what it bought or failed to buy (`.planning/phases/01-a-sixth-teaching-source/01-CONTEXT.md`, D-01…D-03).
 2. A spec exists in `docs/specs/` carrying a **pre-registered bar and an explicit kill rule, both written before any number exists**, plus at least one control matched to the claim's failure shape (`docs/specs/TEMPLATE.md`).
-3. The probe runs and the bar is answered. Either: a sixth member is added to the `LessonSource` union and its `LESSON_SOURCES` runtime mirror, and it fires on real corpus reports; or the route is recorded in `ANALYSIS-ROUTES.md`'s `killed` table with what killed it, and the next candidate is named. **On a kill, the second swing runs before the phase closes** (see Goal); the phase closes when a source lands or when both swings are answered, whichever comes first.
+3. The probe runs and the bar is answered. Either: a sixth member is added to the `LessonSource` union and its `LESSON_SOURCES` runtime mirror, and it fires on real corpus reports; or the route is recorded in `ANALYSIS-ROUTES.md`'s `killed` table with what killed it, and the next candidate is named. ~~**On a kill, the second swing runs before the phase closes** (see Goal); the phase closes when a source lands or when both swings are answered, whichever comes first.~~ **Amended 2026-08-21 by founder ruling** at `01-06-PLAN.md` Task 3 (`checkpoint:decision`, `blocking-human`, resolved `shape-b-own-round`): swing two — level investment — is authorised in shape but runs as its **own planning round**, not inside this phase. So this phase closes when a source lands, **or when swing one is answered and swing two is scoped**, whichever comes first. His verbatim answer was «приймаю твою рекомендацію» to a recommendation whose Shape B text stated plainly that the phase closes on the `trade-outcome` kill plus the `laningDeaths` correction — he accepted a recommendation rather than independently naming a shape, and `01-06-SUMMARY.md` records both halves. The swing budget is unchanged: D-07's ceiling is hard at two, and **1 of 2 is spent**. The struck clause is struck rather than deleted because a success criterion that silently changes after the work is done is indistinguishable from one that was never met. Swing two is now **Phase 1.1**, re-aimed — see below.
 4. `pnpm report:candidates` is re-run and the coaching-rate and mechanism-rate delta is stated in the phase's Done entry — **including when the delta is zero**.
 5. Neither number moved because a threshold was loosened or an observation reclassified. A rising floor bought by a weaker gate is the founding defect wearing a metric as a disguise.
 
@@ -90,6 +91,37 @@ Plans:
 **Wave 6** _(blocked on Wave 5 completion)_
 
 - [ ] 01-07-PLAN.md — Wave 6, SHIP branch and Option B only: extend the closed episode-rule condition vocabulary to the `payoff` factor and ship one knowledge-base rule against it, so ADR-0020 §9's «plus a knowledge-base rule» clause has a rule id (SOURCE-03)
+
+### Phase 1.1: The Availability Layer (INSERTED 2026-08-21)
+
+**Goal**: The knowledge base can express «what was AVAILABLE», not only «what HAPPENED». `EpisodeRuleConditions` (`packages/core/src/analysis/lessons/episodeRules.ts:31-57`) is a closed set of thirteen knobs — enemies/allies in region, nearest-ally distance, region, map half, union disabled seconds, visibility, gold lost, downtime — and **every one of them describes an event, none describes a resource**. There is no HP term, no possession term, no cooldown-state term. The founder's own canonical example, «340 HP, 2.1 s of enemy disable in range, there was no out», is not expressible today; nor is its mirror, «correct, because you had an out and took it». This phase widens that vocabulary and ships rules against it.
+
+**Why this phase exists, and why it absorbs swing two.** Phase 1's post-close re-read (2026-08-21, founder instruction) asked whether this roadmap wants new SOURCES or new RULES. The measured answer is neither, exactly: **it wants a wider condition vocabulary**, and both of the roadmap's pending "next" items turn out to be that same work.
+
+- Swing two as originally framed — level investment (skill build / talents / facets) — is blocked on the parser reading `m_iCurrentLevel`, `m_iCurrentXP`, `m_iAbilityPoints`, `m_nHeroFacetKey` and the ability entities. All are present in `docs/generated/replay-schema.json`; the parser reads **none** of them.
+- The availability-layer BACKLOG row is blocked on the parser reading `m_iHealth`, `m_flMana`, `m_hItems.NNNN`, `m_fCooldown`, `m_flCooldownLength`. Same file, same absence.
+- A hero entity carries roughly 250 keys in the dump (252–256 measured across four heroes). The census extractor reads **5** (`internal/parse/positions.go:749`) — none of them health, mana, possession or cooldown. **Nothing is missing from the replay; the parser simply does not look.**
+
+Merging them is not tidiness: it prices the parser extension **once**, as work, instead of twice, hidden inside two separate probes. Phase 1 measured what hiding it costs — a source route consumed four plans, three checkpoints and five pre-registration amendments before dying on power, and that was the design's _cheap_ outcome.
+
+**What the re-read established, for the record** (all verified 2026-08-21, not recalled):
+
+1. **A sixth `LessonSource` member is not required by any gate in this roadmap.** ADR-0020 §9 rewrote Phase C gate clause 2 to «≥1 NEW teaching source of the EPISODE class — an episode verdict on measured tier-3 factors plus a knowledge-base rule — reaching readers on forward-covered reports». `episode-rule` satisfies that and has since 2026-08-15. Phase 1's criterion 3 was stricter than the gate Phase 5 re-measures; nothing downstream depended on it.
+2. **The roadmap asked for new sources because one validation leg is dead.** ADR-0020 clause 4 gave knowledge-base rules two: the Valve datafeed / M3 demo lobby for mechanics facts, and the Immortal etalon corpus for behavioural rules. The etalon leg is a logged corpse — the etalon holds zero positional episodes, permanently (`docs/DATA-VERDICTS.md`). **18 of 18 shipped `EPISODE_RULES` carry `verifiedBy: "datafeed"`; zero carry `"etalon-corpus"`** (`packages/core/src/analysis/lessons/episode-rules/index.ts`). That ratio is not a preference — it is the only passable lane.
+3. **Eighteen rules is roughly what the current vocabulary can carry.** They took covered mechanism-rate 51.9% → 64.7%, crossing the Phase C 60% gate for the first time. The next move does not come from a nineteenth rule on the same thirteen knobs.
+
+**Depends on**: Phase 1 (its kill and its re-read are what scoped this). Independent of Phases 2–4.
+**Requirements**: TBD — derived when this phase is planned. It inherits SOURCE-03's intent (a teaching mechanism reaching real reports) without inheriting criterion 3's «sixth union member» framing, which finding 1 above retired.
+**Success Criteria** (what must be TRUE):
+
+1. The parser reads at least the resource keys the founder's canonical example needs — health, mana, item possession, cooldown state — and `pnpm replay:reparse-local` re-banks the `.dem` files still on disk against them. **Retroactivity is near zero and must be stated as such, not assumed**: 16 `.dem` files remain on disk (855.6 MB, measured 2026-08-21); everything else is forward-only on replays that die inside 57 days, so weekly ops discipline IS the data strategy here, not a chore.
+2. `EpisodeRuleConditions` gains availability terms, and **the legs land together** — «he had a stun» teaches nothing without «and it was up, and he had the mana». A partial availability read is worse than silence («урок або мовчання»).
+3. Before any availability term enters a rule, the field it rests on carries a corpus-scale verdict in `docs/DATA-VERDICTS.md`. `m_fCooldown` / `m_flCooldownLength` are the named next trap: present on 344 of 348 ability+item classes, with names that read exactly like the answer, and whether the value is remaining-time, absolute-ready-time or last-started must be refereed against a known case — the datafeed already pins BKB at 95 s. This repo has twice read a field as the thing its name suggested and been wrong.
+4. At least one shipped rule fires on an availability condition, and `pnpm report:candidates` is re-run with the coaching-rate and mechanism-rate delta stated in both halves, corpus and covered, **including when the delta is zero**.
+5. Swing two's own question — level investment — is answered against this vocabulary, closing D-07's hard ceiling of two. **Talents may be MEASURED but not NAMED** until the naming precondition clears: `data/mechanics-snapshot.json` at patch 7.41e holds 734 abilities and **zero** `special_bonus_*` entries, and hand-written class→name tables are forbidden (D-17, SPEC-0035, ADR-0015). The twelve `CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic (`Armor_5`, `HP_175`, `Attack_Damage_253`, `Attributes`…), none hero-specific.
+
+**⛔ Fair play**: every field above is Green post-match and **Red live**. A deductive «you could not have survived this» during a running match is the Red list's central case and is _more_ dangerous than a statistical claim, because it is instant and certain. This phase adds no live path and no route.
+**Plans**: TBD
 
 ### Phase 2: Deploy & Security Readiness
 
@@ -138,7 +170,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
 
 1. A new product name is chosen (candidates evaluated, domain availability checked) and ready to replace "DotaCoach" on any surface that becomes externally visible.
-2. The Phase C external-contact gate (mechanism-rate ≥60% of covered reports; ≥1 new episode-class teaching source per ADR-0020 §9; the unchanged clause 3, including Room v0's friends-checkpoint readiness) is re-measured at execution time and confirmed open, not read off a stale prior number.
+2. The Phase C external-contact gate (mechanism-rate ≥60% of covered reports; ≥1 new episode-class teaching source per ADR-0020 §9; the unchanged clause 3, including Room v0's friends-checkpoint readiness) is re-measured at execution time and confirmed open, not read off a stale prior number. **Note added 2026-08-21, from Phase 1's post-close re-read:** clause 2 of that gate is **already satisfied** — ADR-0020 §9 asks for «≥1 NEW teaching source of the EPISODE class — an episode verdict on measured tier-3 factors plus a knowledge-base rule — reaching readers on forward-covered reports», which `episode-rule` has been since 2026-08-15. It does **not** ask for a sixth `LessonSource` union member; that stricter reading was Phase 1's own framing and was retired with it. So what this criterion re-measures for clause 2 is whether that source still **reaches readers** on forward-covered reports, never whether a new union member has appeared. Clause 1 (≥60%) still needs a live re-measurement: it was crossed for the first time on 2026-08-18 at 64.7% covered, and `.claude/rules/analysis-quality.md` requires the tool be re-run before any figure is quoted.
 3. The SPEC-0060 navigation/surfaces route-grammar contract is confirmed actually shipped and matching the spec, closing the doc/code status ambiguity flagged in the codebase map.
    **Plans**: TBD
    **UI hint**: yes
@@ -158,11 +190,14 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any order or in parallel; Phase 5 requires Phase 2; Phase 6 requires Phases 2 and 5. Numeric order (1 → 2 → 3 → 4 → 5 → 6) is the default sequencing absent a reason to reorder. **Phase 1 leads deliberately**: it answers whether the product is one the founder wants to ship at all, and every later phase is an investment that assumes the answer is yes.
+Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any order or in parallel; **Phase 1.1 requires Phase 1** (its kill and its post-close re-read are what scoped it) but is independent of 2–4; Phase 5 requires Phase 2; Phase 6 requires Phases 2 and 5. Numeric order (1 → 1.1 → 2 → 3 → 4 → 5 → 6) is the default sequencing absent a reason to reorder. **Phase 1 leads deliberately**: it answers whether the product is one the founder wants to ship at all, and every later phase is an investment that assumes the answer is yes.
+
+**Phase 1.1 is not urgent in the sense the decimal convention above names.** The convention reserves decimals for urgent insertions; this one is an insertion of a different kind — swing two, re-aimed by Phase 1's post-close re-read, which belongs immediately after Phase 1 in sequence and nowhere else in the numbering. Recorded here so the deviation from the stated convention is visible rather than inferred.
 
 | Phase                                        | Plans Complete | Status      | Completed |
 | -------------------------------------------- | -------------- | ----------- | --------- |
-| 1. A Sixth Teaching Source                   | 4/7 | In Progress|  |
+| 1. A Sixth Teaching Source                   | 4/7            | In Progress |           |
+| 1.1 The Availability Layer (INSERTED)        | 0/TBD          | Not started | -         |
 | 2. Deploy & Security Readiness               | 0/TBD          | Not started | -         |
 | 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -         |
 | 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -         |
