@@ -29,7 +29,14 @@ affects: [01-04, 01-05, 01-06, 01-07]
 
 # Actuals (#2632)
 actuals:
-  tokens: 84000
+  # tokens: deliberately ABSENT, not zero and not guessed. The 84000 that stood
+  # here until 2026-08-21 was the PLAN's estimate copied across, not a
+  # measurement — this plan's Tasks 1-2 ran in an earlier session and Task 3
+  # resolved across a checkpoint pause, so no honest total was ever captured.
+  # `estimate-calibrate` skips a phase missing either side, which is the correct
+  # treatment; a fabricated sample steers every future estimate, and this one was
+  # steering the factor toward 1.0 (i.e. toward "estimates are accurate") purely
+  # because it was a number copied onto itself.
   tasks: 3
   commits: 3
 
