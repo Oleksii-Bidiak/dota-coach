@@ -111,7 +111,13 @@ const CORE_ECONOMIC_STREAMS: readonly CandidateStream[] = [
   "goldLostSteps",
 ];
 
-function coreJoinPresent(row: TradeOutcomeCoverageRow): boolean {
+/**
+ * D-13's actual join, exported for reuse by `tradeOutcomeProbe.ts --bar`
+ * (Plan 03): the pre-registered bar's mechanism population reuses THIS
+ * exact select, so it is measured on the same intersection Plan 01
+ * published rather than on a differently-derived one.
+ */
+export function coreJoinPresent(row: TradeOutcomeCoverageRow): boolean {
   return (
     bucketOfStream(row, "deaths") === "present" &&
     bucketOfStream(row, "episodes") === "present" &&
