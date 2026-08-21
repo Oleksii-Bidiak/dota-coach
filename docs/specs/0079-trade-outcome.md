@@ -1330,6 +1330,127 @@ false, or unmeasured, for the report's actual subject is not the
 mechanism this spec exists to teach. No verdict is ever recorded in one
 document and left stale in the other.
 
+## Results (Plan 03, 2026-08-21)
+
+**Read this section against the pre-registered text above, never the other
+way around.** Everything above this line is byte-identical to its Plan 02
+commit — `git diff` between that commit and this one touches nothing above
+§Rule id. The pre-registration stands; this section reports what it
+produced.
+
+`pnpm probe:trade-outcome -- --bar` (0 vendor calls, `apps/api/src/corpus/tradeOutcomeBar.ts`
+
+- `apps/api/src/scripts/tradeOutcomeProbe.ts`), run against the pooled
+  `account:`+`public:` core-join population — the SAME 702-match select
+  `01-01-SUMMARY.md`/`docs/ANALYSIS-ROUTES.md` already publish, extended with
+  the `< 600 s` laning-phase filter (`laningDeaths`, this route's first
+  consumer).
+
+### The population and the referee
+
+702 core-join matches yielded **11,154** laning-phase (`< 600 s`) episodes
+across all ten players. Of those, **10,403** carry BOTH a computable
+`price` (`goldLost` when a step is paired, else the victim's own
+growth-rate shortfall at the voting window) and a computable `payoff`
+(an ally kill or an ally net-worth acceleration inside the voting window)
+— the mechanism population §The bar (D-04) names. **10,146** are the
+referee population (the trigger does NOT fire) — the same intersection's
+complement, never a pre-filtered "clean" slice (§The referee is not a
+subset).
+
+### (ii) Coverage — checked first, from bucket sizes alone
+
+| bucket                     |      n | floor |
+| -------------------------- | -----: | ----: |
+| `S_joint` fires ("wasted") |    257 |   100 |
+| `S_joint` does not fire    | 10,146 |   100 |
+
+Both buckets clear the 100-death floor by a wide margin. **Coverage
+PASSES.**
+
+### (v) Power — checked second, before any lift was computed
+
+`p = rate(Y | population) = 4,756/10,403 (45.7%)` — close to a coin flip,
+exactly as §The minimum separation predicted for a match-terminal referee.
+
+```
+MDE_pp   = 2.80 * sqrt(0.457 * 0.543 * (1/257 + 1/10,146)) ≈ 8.8 percentage points
+MDE_lift = MDE_pp / p                                       ≈ 0.193
+```
+
+`MDE_lift ≈ 0.193` is **1.93× `MIN_LIFT_MARGIN` (0.10)**. **Power FAILS —
+kill rule (v) fires.** No `delta`, no lift, no sweep, no tercile/bracket
+arm, and neither control was ever computed — the master instruction this
+plan was executed under, and the checking order this spec itself
+pre-registered (`(ii) → (v) → (iii) → (i) → (iv)`): coverage cleared, but
+the design could not distinguish the bar's own effect size from noise at
+this population's actual bucket sizes, so no signal number from this route
+was ever produced.
+
+### The base rate and the fire rate — printed because neither needs a lift
+
+`rate(Y | population)` and the `S_joint` fire rate are population facts,
+not trigger-conditional outcomes, and are reported regardless of the kill
+above (D-06):
+
+- base rate: **4,756/10,403 (45.7%)**
+- fire rate ("wasted"): **257/10,403 (2.5%)** — comfortably under the
+  50% base-rate-kill ceiling (iii), which was never reached because (v)
+  closed the route first.
+
+### The projection was wrong, and loudly — a proxy-versus-real gap, named
+
+`01-CONTEXT.md`'s own pre-run estimate projected `n1 ≈ 2,205` (an 18.5%
+fire rate) on this same mechanism population, giving a projected
+`MDE_lift ≈ 0.063` — comfortably UNDER the margin, i.e. a projected PASS
+on power. **The measured fire rate is 257/10,403 (2.5%), roughly 7.5×
+smaller than projected**, and the measured `MDE_lift` (0.193) is roughly
+3× the projected one. This is exactly the gap the plan warned about: the
+proxy used `price.unfarmedGoldEstimate` (a downtime-based, always-positive
+estimate reaching a much thinner, playback-gated population) as its
+"price high" trigger, never this spec's own `price` definition. The two
+quantities are not the same shape — this spec's `price` fallback is a
+**signed** growth-rate shortfall (negative when a death was followed by
+accelerated farming, which respawn/passive-gold mechanics make common
+early), and the threshold is read against the SAME-minute median of that
+signed quantity. A minute whose median shortfall sits at or below zero
+gates its own "high" bucket shut for that minute entirely (`price >=
+threshold * median` is never asked to fire against a non-positive
+median) — a deliberate, conservative reading of a convention SPEC-0067
+built for an always-positive quantity, extended here rather than
+re-invented, and the most likely single reason the real fire rate lands
+far under the proxy's. No part of that reading was chosen to help the bar
+pass or fail — it was fixed in `tradeOutcomeBar.ts` before this probe ever
+ran, and is documented as a deviation in `01-03-SUMMARY.md`.
+
+### What more coverage would look like — the licensed follow-up, never a lower margin
+
+`MDE_lift` scales as `1 / sqrt(n)` at a fixed fire rate and base rate.
+Closing the gap from 0.193 to the 0.10 margin needs roughly `(0.193 /
+0.10)² ≈ 3.7×` today's firing-bucket size — `n1 ≈ 950` at the same 2.5%
+fire rate implies a population on the order of **38,000 mechanism
+episodes**, i.e. roughly **2,600 pooled `account:`+`public:` core-join
+matches** at today's density (10,403 episodes / 702 matches ≈ 14.8
+episodes/match) — an ESTIMATE, not a target the corpus is anywhere near
+today (702 matches on record). This is the only licensed follow-up
+(`docs/specs/0079-trade-outcome.md` §The power gate): more coverage,
+never a lower `MIN_LIFT_MARGIN`.
+
+### The reading
+
+**The bar was killed by kill rule (v) — power.** Coverage cleared
+(n1=257, n2=10,146, both ≥100), so this is not a coverage fact in the
+SPEC-0067 §B.2 sense — the join's two ingredients genuinely co-exist on
+enough episodes. But at this population's actual bucket sizes, no value of
+`delta` this design could produce would be distinguishable, at conventional
+power, from the effect size the bar requires. **This is a fact about the
+design and the population, not a truth about whether the join mechanism is
+real** — the same distinction kill rule (ii) draws for coverage, extended
+here to power. No lift, sweep, tercile/bracket arm or control was ever
+computed, so the generalisation-assumption consistency check (whether the
+`account:`-only coverage read agrees in sign with the mechanism read) was
+never reached either — there was no sign to compare.
+
 ## Rule id (Option B, filled by Plan 07)
 
 _(intentionally empty — a marker, not a guess. `01-07-PLAN.md` fills this
