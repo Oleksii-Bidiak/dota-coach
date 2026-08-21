@@ -111,7 +111,7 @@ Merging them is not tidiness: it prices the parser extension **once**, as work, 
 3. **Eighteen rules is roughly what the current vocabulary can carry.** They took covered mechanism-rate 51.9% → 64.7%, crossing the Phase C 60% gate for the first time. The next move does not come from a nineteenth rule on the same thirteen knobs.
 
 **Depends on**: Phase 1 (its kill and its re-read are what scoped this). Independent of Phases 2–4.
-**Requirements**: TBD — derived when this phase is planned. It inherits SOURCE-03's intent (a teaching mechanism reaching real reports) without inheriting criterion 3's «sixth union member» framing, which finding 1 above retired.
+**Requirements**: AVAIL-01, AVAIL-02, AVAIL-03, AVAIL-04, AVAIL-05, AVAIL-06 — derived 2026-08-22 at planning time, one per numbered Success Criterion below plus the Tier-A/Tier-B split criterion 1 carries. They inherit SOURCE-03's intent (a teaching mechanism reaching real reports) without inheriting criterion 3's «sixth union member» framing, which finding 1 above retired.
 **Success Criteria** (what must be TRUE):
 
 1. The parser reads at least the resource keys the founder's canonical example needs — health, mana, item possession, cooldown state — and `pnpm replay:reparse-local` re-banks the `.dem` files still on disk against them. **Retroactivity is near zero and must be stated as such, not assumed**: 16 `.dem` files remain on disk (855.6 MB, measured 2026-08-21); everything else is forward-only on replays that die inside 57 days, so weekly ops discipline IS the data strategy here, not a chore.
@@ -223,7 +223,7 @@ Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any o
 | Phase                                        | Plans Complete | Status      | Completed  |
 | -------------------------------------------- | -------------- | ----------- | ---------- |
 | 1. A Sixth Teaching Source                   | 7/7            | Complete    | 2026-08-21 |
-| 1.1 The Availability Layer (INSERTED)        | 1/7 | In Progress|  |
+| 1.1 The Availability Layer (INSERTED)        | 1/7            | In Progress |            |
 | 2. Deploy & Security Readiness               | 0/TBD          | Not started | -          |
 | 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -          |
 | 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -          |

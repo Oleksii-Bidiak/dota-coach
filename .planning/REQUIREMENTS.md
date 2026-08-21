@@ -50,6 +50,27 @@ new teaching sources or higher data tiers, never a loosened threshold.
 - [x] **SOURCE-02**: The chosen route ships a spec carrying a **pre-registered bar and an explicit kill rule written before any number exists**, plus ≥1 control matched to the claim's failure shape. _Source: `.claude/rules/analysis-quality.md` ("Pre-registered bar + control before any new source ships", rule since 2026-08-15); `docs/specs/TEMPLATE.md`; the four probe-first waves SPEC-0064…0067, three of which closed by killing their own route._
 - [x] **SOURCE-03**: The bar is answered and the outcome is banked either way — a sixth member added to the `LessonSource` closed union and its `LESSON_SOURCES` runtime mirror and firing on real reports, **or** a `killed` row in `ANALYSIS-ROUTES.md` naming what killed it and the next candidate. `pnpm report:candidates` is re-run and the coaching-rate/mechanism-rate delta stated, including a zero delta. _Source: `packages/core/src/domain/report.ts:29` (the union, five members, last extended by `episode-rule` 2026-08-15); ADR-0020; `.claude/rules/analysis-quality.md` (any wave touching `packages/core/src/analysis` states its delta)._
 
+### The Availability Layer
+
+Derived 2026-08-22 at planning time from the five numbered Phase 1.1 Success
+Criteria in `.planning/ROADMAP.md`, which say outright that this phase's ids
+are derived when it is planned rather than inherited. They carry SOURCE-03's
+**intent** — a teaching mechanism reaching real reports — and deliberately do
+**not** carry Phase 1 criterion 3's «a sixth `LessonSource` union member»
+framing. That framing was retired by Phase 1's post-close re-read: ADR-0020 §9
+rewrote the Phase C gate to ask for an episode-class source reaching readers,
+`episode-rule` has satisfied it since 2026-08-15, and **no gate in this roadmap
+requires a sixth union member**. What the re-read found the roadmap actually
+wants is a wider CONDITION vocabulary — `EpisodeRuleConditions` is thirteen
+knobs and every one of them describes what HAPPENED, none what was AVAILABLE.
+
+- [ ] **AVAIL-01**: Before any availability term enters a rule, the field it rests on carries a corpus-scale verdict in `docs/DATA-VERDICTS.md`. `m_fCooldown` / `m_flCooldownLength` are the named trap: present on **344 of 348** `CDOTA_Ability_*`/`CDOTA_Item_*` classes (re-verified against `docs/generated/replay-schema.json` 2026-08-22), carrying names that read exactly like the answer, and whether the sampled value is remaining-time, absolute ready-time or last-started is **unread**. This repo has twice read a field as the thing its name suggested and been wrong — `value` on a death entry is not gold (1.1% agreement over 1,415 aligned events), and `is_target_hero` is false on a purchase whose target IS the buying hero. The referee is Valve's own datafeed, which pins `item_black_king_bar` at 95 s. A verdict of «not what the name says» closes this requirement as satisfied: banking the corpse is the deliverable, not confirming the guess. _Source: ROADMAP Phase 1.1 criterion 3; CLAUDE.md § "Generated facts are not written facts"; `docs/DATA-VERDICTS.md` maintenance rule._
+- [ ] **AVAIL-02**: The parser reads the hero-resource keys (`m_iHealth`, `m_iMaxHealth`, `m_flMana`, `m_flMaxMana`) and `pnpm replay:reparse-local` re-banks the `.dem` files still on disk against them. **The retroactive population is 16 files and no more** — everything else is forward-only, on replays that die inside 57 days and cannot be re-requested, so weekly ops discipline IS the data strategy for this requirement rather than a chore around it. _Source: ROADMAP Phase 1.1 criterion 1; ADR-0013._
+- [ ] **AVAIL-03**: Tier B — item possession (`m_hItems.NNNN`, 25 slots per hero) and cooldown state — is extracted, **contingent on a founder decision taken against AVAIL-01's banked verdict**. This is stated in the requirement rather than left implied because Tier B is the expensive half and has no precedent in this codebase: resolving an inventory-slot handle to an item entity and reading that entity's own state is a mechanism the parser has never built (`01.1-PATTERNS.md` records NO ANALOG for its three files). A requirement that can legitimately resolve as «decided not to build, and here is the reason and the named cost» must say so at the point it is written, not at the point it is closed. _Source: ROADMAP Phase 1.1 criterion 1; `01.1-RESEARCH.md` Open Question 4._
+- [ ] **AVAIL-04**: `EpisodeRuleConditions` gains availability terms, and **the legs land together**: «he had a stun» teaches nothing without «and it was up, and he had the mana». A partial availability read is worse than silence («урок або мовчання»), so a condition set that can express possession without expressing readiness does not satisfy this requirement. _Source: ROADMAP Phase 1.1 criterion 2; `.claude/rules/analysis-quality.md` § Detector rules._
+- [ ] **AVAIL-05**: At least one shipped rule fires on an availability condition, carrying a **pre-registered fire-rate-vs-base-rate bar and its kill rule written before the number exists**; `pnpm report:candidates` is re-run and the coaching-rate and mechanism-rate delta stated in **both halves, corpus and covered, including when the delta is zero**. The direction closing on its own pre-registered gate is a legitimate way to satisfy this requirement — a kill is a result, and three of the four prior probe waves closed that way. _Source: ROADMAP Phase 1.1 criterion 4; `.claude/rules/analysis-quality.md` § The floor and § Deductive lane point 2._
+- [ ] **AVAIL-06**: Swing two — level investment — is answered against this vocabulary, closing D-07's hard ceiling of two swings. **Talents may be MEASURED but not NAMED** until the naming precondition clears: `data/mechanics-snapshot.json` at patch 7.41e holds 734 abilities and **zero** `special_bonus_*` entries (re-verified 2026-08-22), the twelve `CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic (`Armor_5`, `HP_175`, `Attack_Damage_253`, `Attributes`…), and hand-written class-to-name tables are forbidden. _Source: ROADMAP Phase 1.1 criterion 5; D-17; SPEC-0035; ADR-0015._
+
 ### Deploy Readiness
 
 - [ ] **DEPLOY-01**: A deployment artifact and a chosen hosting target exist, so the application can run and be reached outside a developer's own machine — not just boot locally. _Source: docs/AUDIT-2026-08.md (`intel/context.md`, topic "Audit 2026-08", §7 blocker audit); docs/BACKLOG.md (`intel/context.md`, topic "Backlog", head row 10, "deploy — parked 3× knowingly")._
@@ -130,34 +151,41 @@ creep and re-litigating closed decisions.
 
 ## Traceability
 
-| Requirement | Phase   | Status  |
-| ----------- | ------- | ------- |
-| SOURCE-01   | Phase 1 | Complete |
-| SOURCE-02   | Phase 1 | Complete |
-| SOURCE-03   | Phase 1 | Complete |
-| DEPLOY-01   | Phase 2 | Pending |
-| DEPLOY-02   | Phase 2 | Pending |
-| MECH-01     | Phase 3 | Pending |
-| MECH-02     | Phase 3 | Pending |
-| MECH-03     | Phase 3 | Pending |
-| VEND-01     | Phase 4 | Pending |
-| VEND-02     | Phase 4 | Pending |
-| VEND-03     | Phase 4 | Pending |
-| VEND-04     | Phase 4 | Pending |
-| VEND-05     | Phase 4 | Pending |
-| BRAND-01    | Phase 5 | Pending |
-| GATE-01     | Phase 5 | Pending |
-| GATE-02     | Phase 5 | Pending |
-| BETA-01     | Phase 6 | Pending |
-| BETA-02     | Phase 6 | Pending |
+| Requirement | Phase     | Status   |
+| ----------- | --------- | -------- |
+| SOURCE-01   | Phase 1   | Complete |
+| SOURCE-02   | Phase 1   | Complete |
+| SOURCE-03   | Phase 1   | Complete |
+| AVAIL-01    | Phase 1.1 | Pending  |
+| AVAIL-02    | Phase 1.1 | Pending  |
+| AVAIL-03    | Phase 1.1 | Pending  |
+| AVAIL-04    | Phase 1.1 | Pending  |
+| AVAIL-05    | Phase 1.1 | Pending  |
+| AVAIL-06    | Phase 1.1 | Pending  |
+| DEPLOY-01   | Phase 2   | Pending  |
+| DEPLOY-02   | Phase 2   | Pending  |
+| MECH-01     | Phase 3   | Pending  |
+| MECH-02     | Phase 3   | Pending  |
+| MECH-03     | Phase 3   | Pending  |
+| VEND-01     | Phase 4   | Pending  |
+| VEND-02     | Phase 4   | Pending  |
+| VEND-03     | Phase 4   | Pending  |
+| VEND-04     | Phase 4   | Pending  |
+| VEND-05     | Phase 4   | Pending  |
+| BRAND-01    | Phase 5   | Pending  |
+| GATE-01     | Phase 5   | Pending  |
+| GATE-02     | Phase 5   | Pending  |
+| BETA-01     | Phase 6   | Pending  |
+| BETA-02     | Phase 6   | Pending  |
 
 **Coverage:**
 
-- v1 requirements: 18 total
-- Mapped to phases: 18
+- v1 requirements: 24 total
+- Mapped to phases: 24
 - Unmapped: 0 ✓
 
 ---
 
 _Requirements defined: 2026-08-20_
 _Last updated: 2026-08-20 after initial project setup (ingest-driven, mode: `new-project-from-ingest`)_
+_Last updated: 2026-08-22 — AVAIL-01…AVAIL-06 minted for Phase 1.1, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 18 → 24._
