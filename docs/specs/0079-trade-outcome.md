@@ -24,6 +24,25 @@ docs/specs/0079-trade-outcome.md` shows that order. A frozen spec that
   goalposts — both defects, why they were wrong, and what replaces them are
   recorded inline at the sections they touch (§Behaviour, §The bar sweep)
   rather than silently corrected.
+- **Fifth amendment (2026-08-21).** The fourth amendment's own fix to the
+  `PAYOFF_WINDOW_SECONDS` sweep — dropping 30 s and settling on
+  `60 / 90 / 120` — corrected the sweep one step short: **90 s is not an
+  integer multiple of the once-per-minute `networthPerMinute` sample
+  interval either**, so it cannot be read without flooring, ceiling or
+  rounding `1.5` minutes to `1` or `2`, which duplicates 60 s or 120 s
+  outright — the identical defect the fourth amendment diagnosed for 30 s,
+  found one step over. Found by the Plan 03 executor during the same
+  mandatory read of this spec, still **before any code was written and
+  before any number was computed**: `tradeOutcomeBar.ts` still does not
+  exist, `grep -cE "lift|placebo|shuffle|delta|seed"` over
+  `apps/api/src/scripts/tradeOutcomeProbe.ts` still returns 0, and the
+  executor made no commits and no file changes before halting on the read
+  a second time. Resolved here, in the same commit as its own discovery,
+  by the same proof every prior amendment has stood on: this commit lands
+  before Plan 03's first commit, and `git log --oneline --
+docs/specs/0079-trade-outcome.md` shows that order. The corrected sweep
+  and the general rule it forces are recorded inline at §The bar sweep,
+  immediately after the fourth amendment's own correction.
 - **Owner:** founder
 - **Related:**
   - `01-CONTEXT.md` (D-01…D-18, the phase's own decisions) and
@@ -836,7 +855,7 @@ fires regardless of whether the marginal-contribution bar above passes.
 ("expensive") is swept at **1.25× / 1.5× / 2.0×** the same-population,
 same-minute median (the SPEC-0067 §B.2 convention, reused rather than
 re-invented), with **1.5×** as the voting value. `PAYOFF_WINDOW_SECONDS` is
-swept at **60 / 90 / 120** seconds following the death, with **60 s**
+swept at **60 / 120 / 180** seconds following the death, with **60 s**
 as the voting value — the same order of magnitude as the shipped grace
 period `GIFTED_CONVERSION_GRACE_SECONDS` (`giftedSpace.ts`) and the
 SPEC-0066 killing-window convention, both already calibrated in this
@@ -877,6 +896,62 @@ below). **Corrected: sweep 60 / 90 / 120 seconds, PASS requires
 points" the superseded 4-point sweep was silently enforcing, and more
 honest than a nominal "3 of 4" that always included one guaranteed
 duplicate.
+
+**That correction still carried a duplicate — 90 s is not a multiple of
+the sample interval either (fifth amendment, 2026-08-21 — see Status
+above for the discovery record).** The fourth amendment's own diagnosis —
+"there is no sub-minute sample to read... except the SAME single
+minute-index a 60 s window already reads" — correctly rules out any
+window SHORTER than the 60-second sample interval, but stops one step
+short of the full requirement: a window LONGER than the interval and
+still not an integer multiple of it fails for the identical reason.
+`networthPerMinute` carries one sample per game-minute — index 0, 1, 2,
+… — and nothing between them. `price`'s corrected fallback (§Behaviour,
+above) reads `nw[death − W]` and `nw[death + W]`; at `W = 90 s` neither
+offset lands on a minute index, so any realisation must floor, ceil or
+round `1.5` minutes to `1` or `2`, which reads the identical sample
+`60 s` or `120 s` already reads. `payoff`'s own once-per-minute
+net-worth-acceleration half (§Behaviour, above) is exactly as blind at
+`90 s` as `price`'s fallback is, for the same reason the fourth amendment
+already recorded for `payoff`'s net-worth half at `30 s`. Only `payoff`'s
+kill-event half (second-resolution `stats.killEvents` timestamps) can
+tell `90 s` apart from its neighbours — one ingredient's HALF, not the
+~96%+-of-the-population ingredient the sweep exists to validate. So the
+corrected `60 / 90 / 120` sweep still carried only **two** genuinely
+distinguishable points for that ingredient, and the `≥2 of the 3` pass
+condition the fourth amendment set silently became `2 of 2` — unanimity
+again, the identical unearned-steadiness shape (`0065:219`) the fourth
+amendment's own fix exists to prevent, reproduced one step over rather
+than eliminated.
+
+**The general rule, stated once so a third recurrence is structurally
+prevented: every swept window value must be an integer multiple of the
+underlying series' sample interval.** A value that is not cannot be read
+without an unstated rounding or interpolation rule, and either one turns
+a nominal sweep point into a silent duplicate of a neighbouring point.
+This governs any fixed-interval series `price` or `payoff` might ever
+read, not `networthPerMinute` specifically. Interpolating the level
+series between minute samples is **not** an available escape from this
+rule: it is an unstated modelling choice, and this spec's own discipline
+(§Behaviour, above) already forbids inventing one late — the same
+"rejected alternative" and "not an available escape" standard applied
+here to the sweep's own resolution rather than to `price`'s construction.
+
+**Corrected: sweep 60 / 120 / 180 seconds (1, 2 and 3 minute spans), PASS
+requires `delta > 0` at ≥2 of the 3 — the voting value stays 60 s,
+unchanged.** All three swept points are integer multiples of the
+60-second sample interval, so all three are genuinely, independently
+distinguishable readings for the ~96%+-of-the-population ingredient — no
+nominal point conceals a forced duplicate. The `≥2 of the 3`
+pass-condition COUNT does not change from the fourth amendment's own
+correction; what changes is that the count now means what it states,
+because none of the three swept values is a forced duplicate of another.
+`180 s` is chosen as the outer bound, over any other multiple of 60, for
+two reasons: it stays inside the "what the death bought" window
+§Behaviour describes — a death's payoff read minutes, not tens of
+minutes, later — and it gives `payoff`'s second-resolution kill-event
+half three genuinely separated readings instead of two, one more than
+the withdrawn 90 s point ever gave it.
 
 **The sweep is a `delta` sweep, not only a fire-rate log.** SPEC-0053's
 three triggers each cleared their own bar and were killed by their own
