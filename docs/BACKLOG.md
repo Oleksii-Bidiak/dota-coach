@@ -90,12 +90,12 @@ the second half is: yes, but it does not reach what he means.
 **The measurement.** Our own parser has banked 1178 of the 3170-match corpus. What it
 extracted depends entirely on WHICH version parsed it:
 
-| key | matches | added |
-| --- | ---: | --- |
-| `heroDeaths` | 1110 | 2026-08-08 |
-| `itemPurchases` | 637 | 2026-08-09 |
-| `damage` | 204 | 2026-08-12 |
-| `goldLostSteps` | 28 | 2026-08-15 |
+| key             | matches | added      |
+| --------------- | ------: | ---------- |
+| `heroDeaths`    |    1110 | 2026-08-08 |
+| `itemPurchases` |     637 | 2026-08-09 |
+| `damage`        |     204 | 2026-08-12 |
+| `goldLostSteps` |      28 | 2026-08-15 |
 
 Versions in the bank: 473 `hero-deaths`, 433 `item-purchases`, 176 `player-rank`,
 68 unnamed, 28 `gold-lost-to-death`. **1155 of the 1178 are still inside the 57-day
@@ -141,7 +141,60 @@ is our own parser. This row is the reason that escape is currently narrower than
 looks: not because the parser is weak, but because most of what it already parsed was
 parsed before it learned to read the economy.
 
+### ⏳ Availability gap — the product's own «could have survived» half is unbanked (measured 2026-08-21, founder direction «отже, потрібно працювати і в цьому напрямі також»)
 
+**The gap.** Half the product's own coaching sentence — «правильно, бо ти зміг вийти
+без втрат» — needs to enumerate what was AVAILABLE at the moment of death, and nothing
+banked today can say that.
+
+**The vocabulary is closed and it is entirely HAPPENED, never AVAILABLE.**
+`EpisodeRuleConditions` (`packages/core/src/analysis/lessons/episodeRules.ts:31-57`) is
+a closed set: presence (living enemies/allies in region), nearest-ally distance, region,
+map half, union disabled seconds, visibility, gold lost, downtime. No HP term, no
+possession term, no cooldown-state term, no per-enemy distance. The one factor that
+touches availability, `items.activatedInWindow` (`episodeFacts.ts:142`), records a PRESS
+and never a non-press — it cannot say «and it was off cooldown». The founder's own
+example — «340 HP, 2.1 s of enemy disable in range, there was no out» — is not
+expressible today.
+
+**Nothing is missing from the replay.** `m_iHealth`, `m_iMaxHealth`, `m_flMana`,
+`m_hItems.NNNN` (25 slots), `m_vecAbilities.NNNN`, `m_fCooldown`, `m_flCooldownLength`,
+`m_iCurrentLevel`, `m_flPhysicalArmorValue`, `m_flMagicalResistanceValue` are all in
+`docs/generated/replay-schema.json`. A grep over `services/replay-parser/**` returns
+**ZERO hits for every one of them** (verified 2026-08-21). A hero entity carries
+roughly 250 keys in the dump (252–256 measured across four heroes); the census
+extractor reads **5** needles (`m_cellX`, `m_vecX`, `m_lifeState`, `m_iPlayerID`,
+`m_hReplicatingOtherHeroModel` — `internal/parse/positions.go:749`), none of which is
+health, mana or cooldown state.
+
+**Two unpriced costs inside it.** `m_hItems.NNNN` are entity HANDLES, so «what he
+held» needs a handle→entity→class-name join the census has never done for a hero's
+own inventory (the `ownedUnits` census below already solves the shape of this join for
+damage-owning entities — the pattern transfers, it does not need reinventing). And
+possession is not purchases: that proxy is already a logged corpse — 56 of 137
+no-boots hero-slots bought ZERO scrolls and all 56 teleported
+(`docs/ANALYSIS-ROUTES.md`, TP discipline row).
+
+**Retroactivity is near zero, measured, not assumed.** The 16 `.dem` files that remain
+on disk (855.6 MB, see the parser-drift row above) are the only retroactive reach;
+everything else is forward-only, on replays that die in <57 days. Weekly ops
+discipline IS the data strategy for this row, not a chore.
+
+**Legs must land together.** «He had a stun» teaches nothing without «and it was up,
+and he had the mana» — a partial availability read is worse than silence, per «урок
+або мовчання».
+
+**⛔ FAIR PLAY.** All of this is Green post-match, Red live — a deductive «you cannot
+survive this» during a running match is the Red list's central case, and it is MORE
+dangerous than a statistical claim because it is instant and certain
+(`.claude/rules/fair-play.md`). Any spec on this row states, in the spec, that the
+computation runs offline over banked rows.
+
+Becomes work only through its own spec with the house verification protocol
+(`docs/specs/TEMPLATE.md`) — see the new **Deductive lane** section of
+`.claude/rules/analysis-quality.md` for the bar and control this row's claims would
+need (fire-rate-vs-base-rate, not lift-vs-margin; a feasibility enumeration, not a
+shuffle).
 
 The 2026-08-13 route sitting and its four specs are CLOSED as of 2026-08-15;
 the narrative — the five-point plan, the sitting record and the four spec

@@ -22,7 +22,11 @@ stats has no future).
    widens coverage, it is no longer the precondition._
 4. **Counterfactual judgment** ("you should have rotated") → only on tier-3
    data plus an explicit rule or higher-bracket comparison. Never on tier-1/2
-   data alone.
+   data alone. **The higher-bracket door is now DEAD** (`docs/DATA-VERDICTS.md`:
+   the Immortal etalon holds zero positional episodes, permanently; death-shape-
+   by-bracket is a logged corpse) — today rung 4 has exactly one door, an
+   explicit rule refereed by game mechanics rather than population. See
+   "Deductive lane" below for what that door owes.
 
 A confidently wrong counterfactual destroys trust faster than an obvious
 correct fact. When certainty is low: **downgrade the claim** (state the
@@ -171,6 +175,66 @@ death-attribution 14, episode-rule 5` — the first NEW member of the
   supplying BULK on games where the product has little to say. That number is
   a defect logged in BACKLOG, not a threshold to tune — the coaching-rate did
   not move (24.0% before and after).
+
+## Deductive lane — mechanics as the referee, not population (2026-08-21)
+
+A teaching source may be refereed by GAME MECHANICS — Valve's own datafeed
+(`data/mechanics-snapshot.json`) or a demo-lobby protocol under
+`docs/protocols/` — instead of by a population correlation. A mechanics claim
+is true or false about ONE episode; it does not need recurrence to be said.
+Written now because it already ships and moved the floor: **18 of 18 shipped
+`EPISODE_RULES` carry `verifiedBy: "datafeed"`, zero carry
+`verifiedBy: "etalon-corpus"`** — the first new `LessonSource` since the union
+was defined, and it took covered mechanism-rate 51.9% → 64.7%, crossing the
+Phase C 60% gate. Meanwhile `docs/ANALYSIS-ROUTES.md`'s `killed` table holds
+ten measured directions and not one says "this coaching question wasn't worth
+answering" — every kill names a broken CONTROL, BAR or REFEREE. Sharpest case:
+the census-join route's own control reproduced its run to the unit (100.0%,
+SPEC-0055 §B) — the INSTRUMENT was wrong, not the idea, which shipped anyway
+through a different instrument (`damageSource`, SPEC-0058). A statistical dead
+end is sometimes a wrong-instrument question, not a wrong topic.
+
+**This is an ADDITIONAL admissible lane, never an exemption.** Everything else
+here — the pre-registered bar, the required control, "урок або мовчання", the
+floor metric, relative-beats-absolute, the three threshold categories — stays
+exactly as written and applies in full. "Deductive" changes WHAT referees the
+claim, not whether it must be refereed:
+
+1. **The input still needs a corpus-scale verdict before use.** A deduction is
+   only as sound as the field it reads, and this repo has been burned twice
+   reading a field as the thing its name suggested (`value` on a death entry
+   is not gold, 1.1% agreement; `is_target_hero` false on a purchase whose
+   target IS the buyer). `packages/core/src/domain/replayDerived.ts:238`
+   carries the live instance of this warning, on `damage.value`.
+   `m_fCooldown`/`m_flCooldownLength` are the next one waiting: present on 344
+   of 348 ability+item classes, with names that read exactly like the answer
+   — whether the value is remaining-time, absolute-ready-time or
+   last-started must be refereed against a known case (the datafeed already
+   pins BKB at 95 s) BEFORE it enters a spec.
+2. **The bar moves from "lift vs margin" to "fire rate vs base rate".** A
+   deductive verdict that fires on most episodes describes the game, not a
+   decision — disable presence is 69.7% at 5 s / 75.4% ACTIVE, and three
+   attempts died on that ceiling (`docs/ANALYSIS-ROUTES.md`: "the next idea
+   for this stream must not be a fourth way to ask 'were you disabled'").
+   Every deductive claim pre-registers the fire rate that would make it a
+   base rate, and dies on that FIRST, before anyone asks if it is right.
+3. **The control becomes a feasibility enumeration.** "There was no out" is
+   checked by a human reading the evidence BLIND and naming an out, then
+   checking every named out against banked data or the datafeed (item owned?
+   off cooldown? did the disable pierce it? a gap in the lock?). The kill rule
+   is a pre-registered count of missed outs. `docs/specs/TEMPLATE.md` already
+   licenses "a cooldown/feasibility check against Valve's datafeed" — this is
+   that check, generalised past one item.
+4. **Discrimination replaces statistical power.** The claim must stay SILENT
+   on the matched case where the out WAS available — the deductive analogue
+   of a placebo window, unrun in this repo so far.
+
+The 2026-08-15 hybrid decision that opened this lane lives in
+`packages/core/src/analysis/lessons/episodeRules.ts:59-78` — read it there for
+the full ladder (`draft` → `founderReviewed` → `shipped`); its one-line
+consequence: mechanics-basis rules never claim "higher brackets do this less",
+statistical-basis rules must still clear the etalon bar, and only `shipped`
+fires on either path.
 
 ## Relative beats absolute — the patch-resilience rule
 
