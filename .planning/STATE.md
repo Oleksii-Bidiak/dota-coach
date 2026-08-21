@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.1
 current_phase_name: The Availability Layer (INSERTED 2026-08-21)
 status: executing
-stopped_at: Completed 01.1-02-PLAN.md (founder freeze taken; SPEC-0080 approved at 0c89253)
-last_updated: "2026-08-21T22:23:54.717Z"
+stopped_at: Completed 01.1-03-PLAN.md (§A and §B measured; m_fCooldown VERIFIED, m_flMana a corpse)
+last_updated: "2026-08-21T23:29:50.872Z"
 last_activity: 2026-08-22
-last_activity_desc: 01.1-02 complete — founder froze SPEC-0080 at 0c89253, Wave 2 unblocked
-state_head: 50414a9a043054e873ad61945796496f031f5faf
+last_activity_desc: 01.1-03 complete — m_fCooldown VERIFIED as seconds remaining (96.6%), m_flMana a corpse (B4 fired at 64.8%)
+state_head: 557605c769e87ef870bfc43514453dc231e705ac
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 14
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.1 (The Availability Layer (INSERTED 2026-08-21)) — EXECUTING
-Plan: 3 of 7
-Status: Wave 1 complete. The 01.1-02 freeze checkpoint was taken by the founder on 2026-08-22 — `docs/specs/0080-availability-layer.md` reads `approved`, frozen at `0c89253`, no bar moved. Wave 2 (`01.1-03`) is unblocked: its §§A and B bars are genuinely frozen now.
-Last activity: 2026-08-22 — 01.1-02 completed (founder freeze taken)
+Plan: 4 of 7
+Status: Wave 2 measured. `01.1-03` ran SPEC-0080 §§A and B against the bars frozen at `0c89253` and banked four verdicts in `docs/DATA-VERDICTS.md`: **`m_fCooldown` IS seconds remaining** (A4 96.6%, both named alternatives at 0/2,696), **`m_iHealth`/`m_iMaxHealth` VERIFIED** (88.0 pp ±1.1 pp of seeded-placebo separation), **`m_flCooldownLength` NARROWED** (A2b missed 0.99 at 94.0%; a `0` length is not «no cooldown»), and **`m_flMana` a CORPSE for the referee job** (B4 fired at 64.8% — by the silence rule that closes the whole «he had a stun, it was up, and he had the mana» shape, not just the mana half). Nothing above `## Results` moved in the spec.
+Last activity: 2026-08-22 — 01.1-03 completed (§A and §B measured; Plan 04's Tier-B decision is now taken on evidence)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -61,6 +61,7 @@ _Updated after each plan completion_
 | Phase 01 P06   | n/a (see SUMMARY for bounded accounting) | 3 tasks | 7 files  |
 | Phase 01.1 P01 | ~35 min                                  | 3 tasks | 14 files |
 | Phase 01.1 P02 | ~35 min (2 sessions, halted between)     | 3 tasks | 5 files  |
+| Phase 01.1 P03 | ~59 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,9 @@ Recent decisions affecting current work:
 - [Phase 01.1]: 01.1-02: §C's usefulness floor is 0.005, ~3x BELOW the BKB counterfactual's 1.4% (21 deaths) — so a rule genuinely narrower than the only comparable refereed run this repo has still has room to exist. The spec states in its own text that a 1–2% fire rate is the EXPECTED shape, not a null.
 - [Phase 01.1]: 01.1-02 Task 3 (blocking-human): founder FROZE SPEC-0080 unchanged («approved — заморозити», 2026-08-22, freeze point `0c89253`). He declined the offered amendment on all three surfaced questions: §C's fire-rate gate stays as written («Так, планка лишається як є»), a «поле не те, що обіцяє ім'я» verdict on `m_fCooldown` is a RESULT TO BANK rather than a failure to route around («Результат, який банкуємо» — so Plan 03 may stop on the negative), and «talents measured but never named» is an acceptable shipped state («Так, прийнятно»). — The three were surfaced rather than decided because auto-approving the convenient option is the failure mode a pre-registration exists to prevent. The freeze hash was re-derived from `git log` AFTER the approval commit existed; one commit earlier the same command answers `0db0862`, the authoring commit and the WRONG freeze point — the class of error Phase 1 made and only its verifier caught.
 - [Phase 01.1]: 01.1-02: m_nHeroFacetKey does NOT live on the hero unit entity — it is on ABILITY entities and absent from every CDOTA_Unit_Hero_* class. The ROADMAP Phase 1.1 text lists it as though it were a hero-entity read; a facet read is Tier-B-shaped work, not a Tier-A hero-field addition. Recorded in SPEC-0080 §D before §D runs.
+- [Phase 01.1]: 01.1-03: m_fCooldown IS seconds remaining — A4 96.6% (2,604/2,696) with absolute-ready-tick 0/2,696 and elapsed-since-use 0/2,696; slope p50 -1.003/s, r with the clock -0.0263 over 7,108,050 readings, max 480 s against a clock reaching 3,725 s. The purchase-and-use heuristic agrees 112/112. — Criterion 3 named this pair as the next trap; it is now refereed against Valve's datafeed on four independent anchors and cannot be read as a plausible name any more.
+- [Phase 01.1]: 01.1-03: m_flMana is a CORPSE for the referee job — B4 fired at 64.8% (1,962/3,026) against 0.75, which by SPEC-0080's silence rule closes the whole «he had a stun, it was up, and he had the mana» shape, not just the mana half. — Banked under the founder's freeze ruling («Результат, який банкуємо»). The drops are close rather than absent and item_tpscroll is 40.8% of the denominator, but this run cannot say whether the datafeed or the field is the wrong side, and regen was already priced into choosing 0.75 over 0.95.
+- [Phase 01.1]: 01.1-03: m_flCooldownLength is NARROWED rather than verified — the duration only where the wire publishes one. A2b missed its 0.99 threshold at 94.0% and 98.5% of the misses sat against a wire-0 length, so a rule may not read a 0 length as «no cooldown». — A2b carries a threshold but no fires clause of its own (its cell reads «Folded into A2»), and A2's own kill rule cleared at 99.8% — both readings are recorded together and neither may be quoted alone.
 
 ### Pending Todos
 
@@ -103,6 +107,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-21T22:23:54.618Z
-Stopped at: Completed 01.1-02-PLAN.md (founder freeze taken; SPEC-0080 approved at 0c89253)
+Last session: 2026-08-21T23:29:35.446Z
+Stopped at: Completed 01.1-03-PLAN.md (§A and §B measured; m_fCooldown VERIFIED, m_flMana a corpse)
 Resume file: None
