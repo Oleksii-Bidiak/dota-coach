@@ -64,6 +64,14 @@ type heroTrack struct {
 	x, y  float64
 	alive bool
 	seen  bool
+
+	// Phase 1.1 Tier A. The hero's own resources, cached the same way the
+	// position is — and `resourcesSeen` is not a convenience: it is what keeps
+	// «the wire said 0» apart from «the wire said nothing», exactly as
+	// `goldSeen` and `rankSeen` do below. A hero at 0 health is a real reading;
+	// a slot whose resources were never observed must emit no row at all.
+	health, maxHealth int32
+	resourcesSeen     bool
 }
 
 // Ticks per second of Dota's server clock. MEASURED on the probe replay
@@ -81,6 +89,9 @@ const maxMatchSeconds = 6 * 60 * 60
 type extractor struct {
 	parser *manta.Parser
 	emit   func(Sample) error
+	// Phase 1.1 Tier A — the resource stream, emitted from the SAME flush loop
+	// as `emit` above, one row per alive hero per second.
+	emitResource func(ResourceSample) error
 
 	heroID        [playerSlots]int32
 	selectedIndex [playerSlots]int32 // entity index of m_hSelectedHero; -1 until known
@@ -174,6 +185,12 @@ func (x *extractor) verifyHandleDecoding() error {
 // pause-on-death, which is what the diff's dead-window rule (SPEC-0033
 // Stage 1.4) leans on.
 //
+// emitResourceSample rides that same per-second alive-hero cadence, one row
+// beside each positional Sample, for every slot whose resources the wire has
+// actually shown (Phase 1.1 Tier A). Sharing the loop is what gives it corpse
+// rejection for free; a slot with no observed resources emits nothing rather
+// than a zero.
+//
 // emitCreepDeath receives the hero-credited unit deaths of the same match,
 // after the samples, in combat-log order. Both streams come out of ONE manta
 // pass on purpose: a second pass would double a per-match cost the acquisition
@@ -193,16 +210,18 @@ func Extract(
 	emitModifier func(ModifierEvent) error,
 	emitPlayerRank func(PlayerRank) error,
 	emitGoldLostStep func(GoldLostStep) error,
+	emitResourceSample func(ResourceSample) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return Result{}, fmt.Errorf("manta: %w", err)
 	}
 	x := &extractor{
-		parser:      parser,
-		emit:        emitSample,
-		lastEmitted: -1,
-		ownership:   newOwnershipCollector(),
+		parser:       parser,
+		emit:         emitSample,
+		emitResource: emitResourceSample,
+		lastEmitted:  -1,
+		ownership:    newOwnershipCollector(),
 	}
 	for i := range x.selectedIndex {
 		x.selectedIndex[i] = -1
@@ -436,6 +455,25 @@ func (x *extractor) onHero(e entity) {
 	if team, ok := getUint(e, "m_iTeamNum"); ok {
 		x.heroTeam[p] = uint32(team)
 	}
+	// Phase 1.1 Tier A, and these sit HERE — above the position gate — for the
+	// same stated reason the two reads above do: an update carrying no cell has
+	// no new POSITION to record, which says nothing about whether it carried a
+	// new health. Reading below the gate would silently drop every
+	// resource-only delta, and the drop would surface as staleness rather than
+	// as a crash; `resources_test.go` pins that it does not happen.
+	//
+	// A property absent from THIS update leaves the cached value untouched, so
+	// the field reads the last real observation rather than a fabricated zero.
+	// `resourcesSeen` is what keeps «the wire said 0» apart from «the wire said
+	// nothing», exactly as `goldSeen` and `rankSeen` do.
+	if health, ok := getInt(e, "m_iHealth"); ok {
+		x.track[p].health = int32(health)
+		x.track[p].resourcesSeen = true
+	}
+	if maxHealth, ok := getInt(e, "m_iMaxHealth"); ok {
+		x.track[p].maxHealth = int32(maxHealth)
+		x.track[p].resourcesSeen = true
+	}
 	cellX, okX := getUint(e, "CBodyComponent.m_cellX")
 	cellY, okY := getUint(e, "CBodyComponent.m_cellY")
 	if !okX || !okY {
@@ -444,12 +482,15 @@ func (x *extractor) onHero(e entity) {
 	vecX, _ := getFloat(e, "CBodyComponent.m_vecX")
 	vecY, _ := getFloat(e, "CBodyComponent.m_vecY")
 	life, _ := getUint(e, "m_lifeState")
-	x.track[p] = heroTrack{
-		x:     grid.FromCell(cellX, vecX),
-		y:     grid.FromCell(cellY, vecY),
-		alive: life == 0,
-		seen:  true,
-	}
+	// Field-wise rather than a whole-struct literal, and the change is
+	// load-bearing: a literal here would reset `health`, `maxHealth` and
+	// `resourcesSeen` to their zero values on every positional update, which is
+	// precisely the silent regression the reads above exist to prevent. The
+	// position fields are the only ones this branch knows anything about.
+	x.track[p].x = grid.FromCell(cellX, vecX)
+	x.track[p].y = grid.FromCell(cellY, vecY)
+	x.track[p].alive = life == 0
+	x.track[p].seen = true
 }
 
 // slotFor pins the REAL hero for a slot. Primary: the entity index
@@ -597,6 +638,22 @@ func (x *extractor) maybeEmit() error {
 				Y:           t.y,
 			}
 			if err := x.emit(sample); err != nil {
+				return err
+			}
+			// Phase 1.1 Tier A. Inside the same guard, so a corpse never
+			// reaches here and no consumer has to re-derive a staleness rule —
+			// and skipped when the wire has never shown this slot's resources,
+			// because a row of zeroes would be a fabricated reading rather
+			// than a missing one.
+			if !t.resourcesSeen {
+				continue
+			}
+			if err := x.emitResource(ResourceSample{
+				TimeSeconds: x.lastEmitted,
+				HeroID:      x.heroID[p],
+				Health:      t.health,
+				MaxHealth:   t.maxHealth,
+			}); err != nil {
 				return err
 			}
 		}

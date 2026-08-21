@@ -134,6 +134,7 @@ describe("createGoReplayParser", () => {
     modifiers = "",
     ranks = "",
     goldLost = "",
+    resources = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -173,6 +174,15 @@ describe("createGoReplayParser", () => {
     await writeFile(
       join(outDir, "positions.jsonl.gold-lost"),
       goldLost,
+      "utf8",
+    );
+    // Phase 1.1 Tier A, on the same terms as all seven above. An absent file
+    // read as `[]` would say the parse looked and saw every hero at no health
+    // at all — and this stream rides the POSITION cadence, so «empty» is a
+    // claim about a match in which nobody was ever alive.
+    await writeFile(
+      join(outDir, "positions.jsonl.resources"),
+      resources,
       "utf8",
     );
   }
@@ -232,6 +242,7 @@ describe("createGoReplayParser", () => {
       modifiers: [],
       playerRanks: [],
       goldLostSteps: [],
+      resourceSamples: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -271,6 +282,11 @@ describe("createGoReplayParser", () => {
       // and the banked payload (SPEC-0067 §A).
       '{"slot":7,"heroId":42,"timeSeconds":601.5,"clockSeconds":601,' +
         '"from":0,"to":213}\n',
+      // And one resource sample carrying THIS stream's dangerous reading:
+      // `health: 0` is what dying looks like, so it is the value an
+      // `omitempty`, a zod guard or a falsy check would each delete on its own
+      // (Phase 1.1 Tier A).
+      '{"timeSeconds":901,"heroId":8,"health":0,"maxHealth":2200}\n',
     );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
@@ -372,6 +388,13 @@ describe("createGoReplayParser", () => {
           from: 0,
           to: 213,
         },
+      ],
+      // Entity state a third time (Phase 1.1 Tier A) — and this stream is
+      // emitted from the POSITION flush loop, so it survives the creep verdict
+      // for an even more direct reason than the two above: it is finished
+      // before the verdict is reached. The `health: 0` survives with it.
+      resourceSamples: [
+        { timeSeconds: 901, heroId: 8, health: 0, maxHealth: 2200 },
       ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });

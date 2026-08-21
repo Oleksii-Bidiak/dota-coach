@@ -170,6 +170,13 @@ const sampleValues: Record<string, unknown> = {
   // step off that zero, so the pair also proves the two fields do not collapse.
   from: 0,
   to: 213,
+  // Phase 1.1 Tier A. `health` is already above (the damage stream names it
+  // too, and the two mean the same thing — the target's health), so only the
+  // denominator is new here. It is deliberately LARGER than that 566: a row
+  // whose `health <= maxHealth` is the invariant the tracer asserts on a real
+  // replay, and a fixture that violated it would make this test agree with a
+  // parser that had the two fields swapped.
+  maxHealth: 2200,
 };
 
 /** A death the parser could not place — the only input the repair reads. */
@@ -438,6 +445,58 @@ describe("the parser contract", () => {
     ).toEqual([]);
   });
 
+  it("carries every resource field through the read path", async () => {
+    // Phase 1.1 Tier A. The whole point of the tracer: a payload carrying
+    // exactly the contract's required fields survives the REAL read path with
+    // every field intact — Go struct tag → contract.json → zod → typed row.
+    const { readDerivedResourceSamples } =
+      await import("./readDerivedPlayback");
+    const stream = contract.streams.resourceSample!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const samples = readDerivedResourceSamples(
+      { positions: [], resourceSamples: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(samples).toHaveLength(1);
+    for (const field of fields) {
+      expect(samples?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("keeps a hero at 0 health as 0, and an absent resource stream absent", async () => {
+    // The two readings a guard would each delete on its own. `health: 0` is
+    // what DYING looks like — a real observation, not a missing one — so a
+    // `.positive()` or a falsy check at the read edge would silently remove
+    // exactly the rows an availability question is about. And `[]` (the parse
+    // looked, the wire named no slot) must stay distinct from `undefined` (the
+    // parse never looked), because collapsing them fabricates «the parser saw
+    // full health» on every row banked before this stream existed.
+    const { readDerivedResourceSamples } =
+      await import("./readDerivedPlayback");
+
+    expect(
+      readDerivedResourceSamples({ positions: [] }, match.matchId),
+    ).toBeUndefined();
+    expect(
+      readDerivedResourceSamples(
+        { positions: [], resourceSamples: [] },
+        match.matchId,
+      ),
+    ).toEqual([]);
+    const dying = readDerivedResourceSamples(
+      {
+        positions: [],
+        resourceSamples: [
+          { timeSeconds: 1204, heroId: 14, health: 0, maxHealth: 2200 },
+        ],
+      },
+      match.matchId,
+    );
+    expect(dying?.[0]?.health).toBe(0);
+  });
+
   it("keeps a rank tier of 0 as 0, and maps it to no bracket", async () => {
     // SPEC-0050 acceptance criterion 2. `0` means «no rank on record» and it
     // happens to REAL players, not only to the empty slot — so it has to survive
@@ -603,7 +662,7 @@ describe("the parser contract", () => {
       ...stream.required,
       ...stream.optional,
     ]);
-    expect(Object.keys(contract.streams).length).toBe(10);
+    expect(Object.keys(contract.streams).length).toBe(11);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

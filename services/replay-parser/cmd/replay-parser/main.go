@@ -5,6 +5,7 @@
 //	      [--items-out items.jsonl] [--item-uses-out item-uses.jsonl]
 //	      [--damage-out damage.jsonl] [--modifiers-out modifiers.jsonl]
 //	      [--ranks-out ranks.jsonl] [--gold-lost-out gold-lost.jsonl]
+//	      [--resources-out resources.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //	replay-parser <file> --dump-gold                     # one line per GOLD entry
@@ -23,8 +24,12 @@
 // only stream here that comes from entity state rather than the combat log),
 // and with --gold-lost-out one line per positive step of a player's
 // `m_iGoldLostToDeath` — the steps verbatim, never the per-death deltas, so the
-// ±5 s alignment stays revisable long after the replay is gone (SPEC-0067).
-// All nine streams come out of ONE manta pass.
+// ±5 s alignment stays revisable long after the replay is gone (SPEC-0067),
+// and with --resources-out one line per ALIVE hero per second carrying that
+// hero's own `m_iHealth`/`m_iMaxHealth` — the third stream read off entity
+// state, and the first that rides the position stream's own cadence rather
+// than the combat log's (Phase 1.1 Tier A).
+// All ten streams come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
 
@@ -43,7 +48,7 @@ import (
 
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
-	var damageOut, modifiersOut, ranksOut, goldLostOut string
+	var damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut string
 	var census string
 	var hasCensus, censusLog, censusJSON bool
 	var dump, dumpClock, dumpCombatLog, dumpGold bool
@@ -161,6 +166,14 @@ func main() {
 			goldLostOut = args[i]
 		case strings.HasPrefix(a, "--gold-lost-out="):
 			goldLostOut = strings.TrimPrefix(a, "--gold-lost-out=")
+		case a == "--resources-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			resourcesOut = args[i]
+		case strings.HasPrefix(a, "--resources-out="):
+			resourcesOut = strings.TrimPrefix(a, "--resources-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -172,7 +185,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, dumpUnits, census, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, dumpUnits, census, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -215,7 +228,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, dumpUnits, census string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, dumpUnits, census string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -355,6 +368,18 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		}
 		emitGoldLostStep = func(g parse.GoldLostStep) error { return goldLost.encode(g) }
 	}
+	// Phase 1.1 Tier A — the third stream read off entity state, and the first
+	// that rides the POSITION stream's cadence rather than the combat log's:
+	// one line per alive hero per second, so its size tracks match length the
+	// way the positions do rather than tracking events.
+	emitResourceSample := func(parse.ResourceSample) error { return nil }
+	var resources *jsonlSink
+	if resourcesOut != "" {
+		if resources, err = openSink(resourcesOut); err != nil {
+			return err
+		}
+		emitResourceSample = func(s parse.ResourceSample) error { return resources.encode(s) }
+	}
 
 	result, parseErr := parse.Extract(
 		reader,
@@ -367,6 +392,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		emitModifier,
 		emitPlayerRank,
 		emitGoldLostStep,
+		emitResourceSample,
 	)
 	// Every sink closes whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -401,6 +427,13 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	// hide a stream that is actually there.
 	if goldLost != nil {
 		fmt.Fprintf(os.Stderr, "gold-lost steps: %d → %s\n", goldLost.lines, goldLostOut)
+	}
+	// Same placement and the same reason again: this stream is flushed inline
+	// with the positions, long before the parser reaches the creep verdict, so
+	// reporting it after the withheld-stream branch would hide a stream that is
+	// actually there.
+	if resources != nil {
+		fmt.Fprintf(os.Stderr, "resource samples: %d → %s\n", resources.lines, resourcesOut)
 	}
 	if unavailable {
 		fmt.Printf("%s%s\n", creepDeathsUnavailablePrefix,

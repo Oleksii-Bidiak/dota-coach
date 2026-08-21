@@ -10,6 +10,7 @@ import {
   type DerivedOwnedUnit,
   type DerivedGoldLostStep,
   type DerivedPlayerRank,
+  type DerivedResourceSample,
   type Match,
   type MatchPlayback,
   type ParsedReplay,
@@ -290,6 +291,29 @@ const goldLostStepsSchema = z.object({
     .optional(),
 });
 
+const resourceSamplesSchema = z.object({
+  resourceSamples: z
+    .array(
+      z.object({
+        // All four listed and NONE bounded, for the reason the two schemas
+        // above give and one this stream adds. `health` and `maxHealth` are
+        // plain `z.number()` — not `.int()`, not `.positive()`, not
+        // `.nonnegative()` — because a guard here would delete exactly the rows
+        // a later probe exists to characterise, on a corpus that cannot be
+        // re-parsed once the replay expires (ADR-0013). `health: 0` is a real
+        // reading: it is what dying looks like. The four keys carry NO verdict
+        // yet, which is precisely why nothing may be assumed about their range:
+        // the only honest schema for an unmeasured field is one that keeps
+        // whatever the wire said.
+        timeSeconds: z.number(),
+        heroId: z.number(),
+        health: z.number(),
+        maxHealth: z.number(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -341,6 +365,7 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     modifiersSchema,
     playerRanksSchema,
     goldLostStepsSchema,
+    resourceSamplesSchema,
   ]) {
     const stream = schema.safeParse(raw);
     if (!stream.success) {
@@ -573,6 +598,31 @@ export function readDerivedGoldLostSteps(
 }
 
 /**
+ * Per-second hero resources as the parser banked them (Phase 1.1 Tier A).
+ *
+ * Same absence contract as every stream beside it, with the addition this one
+ * turns on: a PRESENT row may say `health: 0`, which is what dying looks like
+ * and never a missing value — while a slot the wire never showed resources for
+ * has no row at all, because the parser omits rather than zero-fills. The two
+ * absences say different things and neither may be turned into the other.
+ *
+ * No consumer reads this yet, by design: the four keys are read but not
+ * measured, and nothing may reach a reader before a corpus-scale verdict lands
+ * in `docs/DATA-VERDICTS.md`. `resourceSampleHasNoConsumer.test.ts` is what
+ * enforces that ordering.
+ */
+export function readDerivedResourceSamples(
+  raw: unknown,
+  matchId: number,
+): DerivedResourceSample[] | undefined {
+  const parsed = resourceSamplesSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.resourceSamples;
+}
+
+/**
  * The ONE absence rule for turning a stored row into the analyzer's
  * `ParsedReplay` — shared by the live path (`reportService.loadParsedReplay`)
  * and the measurement harness (`reportCandidates`), because the two diverged
@@ -584,10 +634,10 @@ export function readDerivedGoldLostSteps(
  * The rule: any one stream present ⇒ a `ParsedReplay`. `creepDeaths` degrades
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
  * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`,
- * `modifiers`, `playerRanks` and `goldLostSteps` stay ABSENT when never
- * written — "this parse never looked" must not read as "nothing happened". All
- * eight absent ⇒ `undefined`. Throws `DerivedReplayShapeError` on a malformed row: the
- * degradation policy belongs to the caller.
+ * `modifiers`, `playerRanks`, `goldLostSteps` and `resourceSamples` stay ABSENT
+ * when never written — "this parse never looked" must not read as "nothing
+ * happened". All nine absent ⇒ `undefined`. Throws `DerivedReplayShapeError` on
+ * a malformed row: the degradation policy belongs to the caller.
  */
 export function readParsedReplay(
   raw: unknown,
@@ -601,6 +651,7 @@ export function readParsedReplay(
   const modifiers = readDerivedModifiers(raw, match.matchId);
   const playerRanks = readDerivedPlayerRanks(raw, match.matchId);
   const goldLostSteps = readDerivedGoldLostSteps(raw, match.matchId);
+  const resourceSamples = readDerivedResourceSamples(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
@@ -609,7 +660,8 @@ export function readParsedReplay(
     damage === undefined &&
     modifiers === undefined &&
     playerRanks === undefined &&
-    goldLostSteps === undefined
+    goldLostSteps === undefined &&
+    resourceSamples === undefined
   ) {
     return undefined;
   }
@@ -623,5 +675,6 @@ export function readParsedReplay(
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(playerRanks === undefined ? {} : { playerRanks }),
     ...(goldLostSteps === undefined ? {} : { goldLostSteps }),
+    ...(resourceSamples === undefined ? {} : { resourceSamples }),
   };
 }

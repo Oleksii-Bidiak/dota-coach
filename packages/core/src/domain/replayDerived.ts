@@ -448,6 +448,41 @@ export interface DerivedGoldLostStep {
   to: number;
 }
 
+/**
+ * One hero-second of RESOURCE state — what a hero had LEFT, beside the
+ * `DerivedPositionSample` that says where they stood (Phase 1.1 Tier A).
+ *
+ * The THIRD stream read off entity state rather than the combat log, and the
+ * first of the three that rides the POSITION stream's own cadence: one row per
+ * ALIVE hero per integer second of match clock, emitted from the same flush
+ * loop. Two consequences a reader must not re-derive:
+ *
+ * - **corpse rejection is free.** A dead hero never reaches the emit line, so
+ *   no consumer needs the `SAMPLE_MAX_AGE_SECONDS` staleness rule the
+ *   combat-log streams need (`apps/api/src/corpus/disableCrowd.ts`).
+ * - **a slot with no observed resources emits no row**, rather than a row of
+ *   zeroes. Absence is omission here, never a fabricated reading — and the
+ *   mirror of that rule is that `health: 0` IS a real reading: it is what
+ *   dying looks like.
+ *
+ * **These four keys are read but not yet MEASURED.** No row in
+ * `docs/DATA-VERDICTS.md` says what they are worth, and this repo has twice
+ * read a field as the thing its name suggested and been wrong. Nothing may
+ * consume this stream until that verdict exists;
+ * `apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` is what makes the
+ * ordering enforceable rather than remembered.
+ */
+export interface DerivedResourceSample {
+  /** Match clock, 0:00 = the horn — the same integer second the positions carry. */
+  timeSeconds: number;
+  /** The hero this second belongs to. Never 0: the emit gate skips unresolved slots. */
+  heroId: number;
+  /** `m_iHealth` as the wire states it. `0` is a real reading, not a missing one. */
+  health: number;
+  /** `m_iMaxHealth` — the denominator without which `health` is not a fraction. */
+  maxHealth: number;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -534,6 +569,16 @@ export interface DerivedReplay {
    * the ones we already hold.
    */
   goldLostSteps?: DerivedGoldLostStep[];
+  /**
+   * Per-second hero resources (Phase 1.1 Tier A), on the same forward-only
+   * terms as the six streams above — absent on every row parsed before it, and
+   * `hasDerived` is not extended, so no banked row is re-queued for a download
+   * it does not need. Like the gold-lost steps it is ENTITY state, so no banked
+   * combat-log stream can recover it: the population is exactly the `.dem`
+   * still on disk plus every future acquisition, and
+   * `pnpm replay:reparse-local` is the only door to the first group.
+   */
+  resourceSamples?: DerivedResourceSample[];
 }
 
 /**
@@ -595,6 +640,16 @@ export interface ParsedReplay {
    * alignment and the bracket comparison. A test pins that nothing does.
    */
   goldLostSteps?: readonly DerivedGoldLostStep[];
+  /**
+   * Per-second hero resources (Phase 1.1 Tier A), on the same absence terms as
+   * every stream above: absent when the parse never looked, `[]` when it looked
+   * and the wire named no slot — and the two must stay distinct, because a
+   * fabricated «the parser saw full health» is exactly the shape that withdrew
+   * `items.tp-discipline`. **No detector, report or benchmark may read it**
+   * until the four keys carry a corpus-scale verdict in
+   * `docs/DATA-VERDICTS.md`. A test pins that nothing does.
+   */
+  resourceSamples?: readonly DerivedResourceSample[];
 }
 
 /**

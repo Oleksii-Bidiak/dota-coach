@@ -368,6 +368,43 @@
         "to"
       ],
       "optional": []
+    },
+    "resourceSample": {
+      "$comment": [
+        "Phase 1.1 Tier A. One row per ALIVE hero per integer second of match",
+        "clock, carrying that hero's own `m_iHealth` / `m_iMaxHealth`. The",
+        "THIRD stream read off ENTITY state rather than the combat log (after",
+        "`playerRank` and `goldLostStep`), and the first of the three that",
+        "rides the POSITION stream's cadence rather than an event's.",
+        "",
+        "Three facts a reader will otherwise be bitten by:",
+        "  - it is emitted from the SAME `maybeEmit` flush loop as",
+        "    `positionSample`, inside the same `!seen || !alive || heroId <= 0`",
+        "    guard. Corpse rejection is therefore FREE by construction — a dead",
+        "    hero never reaches the emit line — and a consumer must NOT",
+        "    re-derive a staleness rule for it the way the combat-log streams",
+        "    need one (`apps/api/src/corpus/disableCrowd.ts` is that pattern);",
+        "  - a slot whose resources the wire never showed emits NO ROW rather",
+        "    than a zero row. Absent means omitted, never invented — which is",
+        "    also why no field carries `omitempty`: a hero at 0 health is a",
+        "    REAL reading (it is what dying looks like), and dropping the key",
+        "    would arrive downstream as «never on the wire», a different",
+        "    statement about a corpus nobody can re-parse;",
+        "  - it is a PARALLEL stream and not four more fields on",
+        "    `positionSample`, deliberately. That shape is the vendor-comparable",
+        "    one SPEC-0033 pinned against STRATZ playback (P95 1.20 grid units)",
+        "    and `pnpm replay:compare` still diffs; widening it would change",
+        "    what a comparison is comparing.",
+        "",
+        "Nothing consumes this stream —",
+        "`apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` pins that.",
+        "The four keys are READ but not yet MEASURED: no row in",
+        "`docs/DATA-VERDICTS.md` says what they are worth, and this repo has",
+        "twice read a field as the thing its name suggested and been wrong."
+      ],
+      "goType": "parse.ResourceSample",
+      "required": ["timeSeconds", "heroId", "health", "maxHealth"],
+      "optional": []
     }
   }
 }
