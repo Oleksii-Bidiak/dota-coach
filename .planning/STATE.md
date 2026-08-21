@@ -1,19 +1,19 @@
 ---
 gsd_state_version: 1.0
-current_phase: 01
-current_phase_name: A Sixth Teaching Source
-status: executing
-stopped_at: "Completed 01-06-PLAN.md (KILL-BAR branch: trade-outcome killed, laningDeaths withdrawn, swing two scoped as own round)"
-last_updated: "2026-08-21T14:38:06.634Z"
+current_phase: 1.1
+current_phase_name: The Availability Layer (INSERTED 2026-08-21)
+status: planning
+stopped_at: Phase 1 complete, ready to plan Phase 1.1
+last_updated: "2026-08-21T16:13:52.789Z"
 last_activity: 2026-08-21
-last_activity_desc: Phase 01 execution started
-state_head: 28418db9865128227bbc1b796f6fa7f962554e4a
+last_activity_desc: Phase 1 complete, transitioned to Phase 1.1
+state_head: dd0dd02eead013a45c8960c60a3f48cfcba274a8
 progress:
-  total_phases: 6
-  completed_phases: 0
+  total_phases: 7
+  completed_phases: 1
   total_plans: 7
-  completed_plans: 4
-  percent: 0
+  completed_plans: 7
+  percent: 14
 ---
 
 # Project State
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 01 (A Sixth Teaching Source) — EXECUTING
-Plan: 2 of 7
-Status: Ready to execute
-Last activity: 2026-08-21 — Phase 01 execution started
+Phase: 1.1 — The Availability Layer (INSERTED 2026-08-21)
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-08-21 — Phase 1 complete, transitioned to Phase 1.1
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -38,7 +38,7 @@ Progress: [░░░░░░░░░░] 0%
 
 **Velocity:**
 
-- Total plans completed: 0
+- Total plans completed: 7
 - Average duration: N/A
 - Total execution time: 0 hours
 
@@ -46,7 +46,7 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 | ----- | ----- | ----- | -------- |
-| -     | -     | -     | -        |
+| 1 | 7 | - | - |
 
 **Recent Trend:**
 
@@ -94,5 +94,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-08-21T14:38:06.619Z
-Stopped at: Completed 01-06-PLAN.md (KILL-BAR branch: trade-outcome killed, laningDeaths withdrawn, swing two scoped as own round)
+Stopped at: Phase 1 complete, ready to plan Phase 1.1
 Resume file: None

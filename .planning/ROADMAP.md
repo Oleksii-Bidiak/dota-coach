@@ -38,7 +38,7 @@ yet exist in this fresh `.planning/` setup).
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: A Sixth Teaching Source** - Ship a mechanism the report structurally cannot teach today — or kill the route on its own pre-registered evidence and name the next one
+- [x] **Phase 1: A Sixth Teaching Source** - Ship a mechanism the report structurally cannot teach today — or kill the route on its own pre-registered evidence and name the next one (completed 2026-08-21)
 - [ ] **Phase 1.1: The Availability Layer** (INSERTED 2026-08-21) - Widen the closed episode-rule condition vocabulary from «what happened» to «what was available», so swing two has a vocabulary to be expressed in
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
 - [ ] **Phase 3: Mechanics Verification Ledger** - Industrialise M3 mechanic-claim verification with a scripted custom-game lab and a queryable ledger, replacing memory and ad-hoc protocols
@@ -64,7 +64,7 @@ yet exist in this fresh `.planning/` setup).
 
 **Post-close note** (planted 2026-08-21, founder direct instruction): when this phase closes — ship or kill — re-read this roadmap against measured evidence that criterion 1's lever (a sixth `LessonSource` union member) may not be the one that actually moves the floor: what crossed the Phase C 60% gate for the first time was widening the closed episode-rule condition vocabulary with new RULES on the existing `episode-rule` source (covered mechanism-rate 51.9%→64.7%), not a new SOURCE. See `docs/BACKLOG.md` head-table row 13 and `.claude/rules/analysis-quality.md` §Deductive lane. This does not change criterion 1 — it is a question for AFTER the phase closes, not an edit to it.
 
-**Plans**: 4/7 plans executed, branching at three points — never all seven execute. By path: **2** on a coverage kill (01, 06); **4** on a bar kill (01–03, 06); **5** on ship with Option A (01–05); **6** on ship with Option B (01–05, 07). Plan 06 depends on `01-01`, not `01-03`, so the coverage kill — the cheapest honest outcome — is reachable without Plans 02 and 03 ever running.
+**Plans**: 7/7 plans complete, branching at three points — never all seven execute. By path: **2** on a coverage kill (01, 06); **4** on a bar kill (01–03, 06); **5** on ship with Option A (01–05); **6** on ship with Option B (01–05, 07). Plan 06 depends on `01-01`, not `01-03`, so the coverage kill — the cheapest honest outcome — is reachable without Plans 02 and 03 ever running.
 
 Plans:
 **Wave 1**
@@ -81,16 +81,16 @@ Plans:
 
 **Wave 4** _(blocked on Wave 3 completion)_
 
-- [ ] 01-04-PLAN.md — Wave 4, SHIP branch: bank «what the death bought» as `EpisodePayoffFactor` at `EPISODE_FACTS_VERSION` 3 (SOURCE-03)
+- [x] 01-04-PLAN.md — Wave 4, SHIP branch: bank «what the death bought» as `EpisodePayoffFactor` at `EPISODE_FACTS_VERSION` 3 (SOURCE-03)
 - [x] 01-06-PLAN.md — Wave 4, KILL branch (both flavours): bank the killed row and its transferable rule, withdraw the trade-blind causal claim, authorise swing two (SOURCE-02, SOURCE-03)
 
 **Wave 5** _(blocked on Wave 4 completion)_
 
-- [ ] 01-05-PLAN.md — Wave 5, SHIP branch: the sixth `LessonSource` member fires on `laning.deaths`; state the floor delta with both halves (SOURCE-03)
+- [x] 01-05-PLAN.md — Wave 5, SHIP branch: the sixth `LessonSource` member fires on `laning.deaths`; state the floor delta with both halves (SOURCE-03)
 
 **Wave 6** _(blocked on Wave 5 completion)_
 
-- [ ] 01-07-PLAN.md — Wave 6, SHIP branch and Option B only: extend the closed episode-rule condition vocabulary to the `payoff` factor and ship one knowledge-base rule against it, so ADR-0020 §9's «plus a knowledge-base rule» clause has a rule id (SOURCE-03)
+- [x] 01-07-PLAN.md — Wave 6, SHIP branch and Option B only: extend the closed episode-rule condition vocabulary to the `payoff` factor and ship one knowledge-base rule against it, so ADR-0020 §9's «plus a knowledge-base rule» clause has a rule id (SOURCE-03)
 
 ### Phase 1.1: The Availability Layer (INSERTED 2026-08-21)
 
@@ -194,12 +194,14 @@ Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any o
 
 **Phase 1.1 is not urgent in the sense the decimal convention above names.** The convention reserves decimals for urgent insertions; this one is an insertion of a different kind — swing two, re-aimed by Phase 1's post-close re-read, which belongs immediately after Phase 1 in sequence and nowhere else in the numbering. Recorded here so the deviation from the stated convention is visible rather than inferred.
 
-| Phase                                        | Plans Complete | Status      | Completed |
-| -------------------------------------------- | -------------- | ----------- | --------- |
-| 1. A Sixth Teaching Source                   | 4/7            | In Progress |           |
-| 1.1 The Availability Layer (INSERTED)        | 0/TBD          | Not started | -         |
-| 2. Deploy & Security Readiness               | 0/TBD          | Not started | -         |
-| 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -         |
-| 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -         |
-| 5. External-Contact Readiness                | 0/TBD          | Not started | -         |
-| 6. Closed Beta Launch                        | 0/TBD          | Not started | -         |
+| Phase                                        | Plans Complete | Status      | Completed  |
+| -------------------------------------------- | -------------- | ----------- | ---------- |
+| 1. A Sixth Teaching Source                   | 7/7 | Complete    | 2026-08-21 |
+| 1.1 The Availability Layer (INSERTED)        | 0/TBD          | Not started | -          |
+| 2. Deploy & Security Readiness               | 0/TBD          | Not started | -          |
+| 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -          |
+| 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -          |
+| 5. External-Contact Readiness                | 0/TBD          | Not started | -          |
+| 6. Closed Beta Launch                        | 0/TBD          | Not started | -          |
+
+\* **Phase 1's 7/7 is a file count, not an execution count.** Four plans executed — 01-01, 01-02, 01-03, 01-06. Three never ran and carry `status: superseded` terminal dispositions: 01-04 and 01-05 (SHIP branch) and 01-07 (SHIP branch, Option B only), all retired by the founder's `kill` verdict at `01-03-PLAN.md` Task 3. They were given SUMMARYs deliberately, because `execute-phase` skips on `has_summary` and requirement SOURCE-03 is tagged on all three — without a terminal disposition it would have stayed `Pending` forever with the phase's actual question already answered and banked. This phase was always designed to branch (see Phase 1's own **Plans** line: "never all seven execute"), so 7/7 is the expected shape of a completed run, not a sign that every plan was worked. Stated here because each of the three retired SUMMARYs promises this file states it — a caveat that lives on only one side drifts.
