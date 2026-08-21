@@ -245,13 +245,43 @@ claimed beyond that until a join is measured.
 | `CDOTAPlayerPawn`                      |         11 |    148 |                                                    |
 | `CDOTA_Item_*`                         | 1 per item |    101 |                                                    |
 
-The extractor reads **5 hero keys of ~253**, 4 `PlayerResource` keys of 856
+The extractor reads **12 hero keys of ~253**, 4 `PlayerResource` keys of 856
 — `m_iRankTier` joined the other three on 2026-08-12 (SPEC-0050) — and, since
 2026-08-15, **one key of the ~1,285 on `CDOTA_Data*`**: `m_iGoldLostToDeath`
 (SPEC-0067). That one is the first evidence any of this class's counters is
 sound: 1,289 of 1,299 banked steps pair with a hero death of the same hero at a
 residual of 0.000 s p50, which is a very different standing from
 `m_iTPScrollsPurchased` two sections below.
+
+### `CDOTA_Unit_Hero_*` — what a hero HAD, not only where they stood
+
+**On 2026-08-21 the hero count moved to 12** (Phase 1.1 Tier A), when the
+extractor gained four keys it had never read:
+
+- `m_iHealth` — sampled `4058 (int32)` in the dump
+- `m_iMaxHealth` — sampled `4058 (int32)`
+- `m_flMana` — sampled `824.0008 (float32)`
+- `m_flMaxMana` — sampled `824.0008 (float32)`
+
+They ride the position stream's own per-second alive-hero cadence as a parallel
+`resourceSample` stream — 25,778 rows on 8916184747, exactly the position count
+— and are banked on all 16 replays still on disk.
+
+**The count says 12 rather than 9 because the old «5» was already an
+undercount**, and this is the correction rather than the addition: `m_iTeamNum`,
+`m_hReplicatingOtherHeroModel` and `m_iPlayerID` were being read when it said 5.
+Twelve is the enumerable number — ten in `onHero` and two in `slotFor`
+(`internal/parse/positions.go`) — and it is written that way so the next reader
+can check it instead of trusting it.
+
+**Their standing is the OPPOSITE of `m_iGoldLostToDeath`'s above: these four are
+READ but NOT YET MEASURED.** No row in `docs/DATA-VERDICTS.md` says what any of
+them is worth, and until one does nothing may rest a claim on them —
+`apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` fails if a route, a
+service or an analyzer reads the stream. Plausible names are exactly the
+standing `m_iTPScrollsPurchased` had two sections below before it was measured
+and found to read 0 for all ten players of a match whose combat log records 16
+scroll purchases.
 
 ### `CDOTA_PlayerResource` — the rank is in the replay
 
