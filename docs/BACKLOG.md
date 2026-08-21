@@ -81,6 +81,58 @@ one migration-bearing item per wave.**
 
 ## Data & probe rows — open (what the closed queues left behind)
 
+### ⏳ Parser-version drift — 1127 matches whose replays are still alive and unreachable (measured 2026-08-21, Phase 1 Plan 01-01)
+
+**Founder proposal, 2026-08-21:** «можливо варто перепарсити матчі після виконання
+запланованого? чи є команда для цього?» Banked here so it is not lost. The answer to
+the second half is: yes, but it does not reach what he means.
+
+**The measurement.** Our own parser has banked 1178 of the 3170-match corpus. What it
+extracted depends entirely on WHICH version parsed it:
+
+| key | matches | added |
+| --- | ---: | --- |
+| `heroDeaths` | 1110 | 2026-08-08 |
+| `itemPurchases` | 637 | 2026-08-09 |
+| `damage` | 204 | 2026-08-12 |
+| `goldLostSteps` | 28 | 2026-08-15 |
+
+Versions in the bank: 473 `hero-deaths`, 433 `item-purchases`, 176 `player-rank`,
+68 unnamed, 28 `gold-lost-to-death`. **1155 of the 1178 are still inside the 57-day
+replay window; 1127 of those sit on an older version.** Their replays are still alive
+at Valve. Also: 504 matches are parsed by us but SHALLOW at STRATZ — we are the only
+source there — and only 18 of those carry `damage`, 17 `goldLostSteps`.
+
+**Why neither weekly door reaches them** (both facts already documented in CLAUDE.md;
+this row is the first time their INTERSECTION has been measured):
+
+- `replay:reparse-local` reaches only `.dem` still on disk. Measured 2026-08-21:
+  **16 files, 855.6 MB, and all 16 are already on `2026-08-15.gold-lost-to-death`** —
+  the current `PARSER_VERSION` (`apps/api/src/corpus/replayParse.ts:107`). A dry run
+  confirms it would re-parse all 16 and re-bank identical rows. **Zero recovery.**
+- `replay:acquire` **skips any match that already has a derived row** (grep-pinned).
+  So a match parsed by an old version is invisible to the weekly loop forever.
+
+**Why it is urgent rather than merely open.** The window eats the backlog on a clock:
+the 433 `item-purchases` matches and 456 `hero-deaths` matches leave it over the coming
+weeks, and a replay that leaves cannot be re-requested (ADR-0013). Every week of delay
+is matches permanently frozen at whatever their parser version happened to extract —
+even though the replay was in our hands at the moment we parsed it.
+
+**What it would take** (not a spec — the shape, for whoever writes one):
+a re-acquisition path keyed on `parser_version < PARSER_VERSION AND still-in-window`,
+which means the acquire skip-rule needs a documented exception rather than a removal.
+It costs vendor calls (salt requests + download), so it is a budget decision, not a
+free run. A `--dry-run` plan first, per the house pattern.
+
+**Why this is bigger than one route.** Phase 1 measured that `trade-outcome` is bounded
+by STRATZ deep-parse coverage — a vendor ceiling ADR-0023 exists to escape. The escape
+is our own parser. This row is the reason that escape is currently narrower than it
+looks: not because the parser is weak, but because most of what it already parsed was
+parsed before it learned to read the economy.
+
+
+
 The 2026-08-13 route sitting and its four specs are CLOSED as of 2026-08-15;
 the narrative — the five-point plan, the sitting record and the four spec
 verdicts — moved to `BACKLOG-ARCHIVE.md` on 2026-08-15, and the verdicts also

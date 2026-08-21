@@ -18,6 +18,41 @@ closed beta), **післябета**.
 > статистикою. Оверлеї — це взагалі табу. Мрію, що після нашого сервісу люди
 > будуть обігрувати чітерів.» (2026-08-11)
 
+> «ціль проекту така - витягати із ігор максимум знань - що ти зробив
+> правильно, що ні, що можна було б щробити і які з цього були б наслідки,
+> так само індивідуально про союзників/ворогів, окремих пар гравців і команд
+> в цілому.» (2026-08-21 — his words, verbatim, typo included)
+
+**What the second statement adds to the first**, in his own framing rather than
+a paraphrase of it. The 2026-08-11 vision named what the product must NOT be
+(another stats service). This one names what it must DO, and it widens the
+subject on two axes at once:
+
+- **From fact to counterfactual.** «що можна було б зробити і які з цього були
+  б наслідки» is tier 4 of the insight ladder — the rung
+  `.claude/rules/analysis-quality.md` allows only on tier-3 data plus an
+  explicit rule or a higher-bracket comparison, and bars outright on tier-1/2.
+  So the goal is reachable, but only through the data tiers, never around them.
+- **From one player to five, and to pairs.** Today every report has exactly one
+  subject. «індивідуально про союзників/ворогів, окремих пар гравців і команд в
+  цілому» is a different unit of analysis, not a bigger version of the same one.
+
+**The game that produced it (2026-08-20), because the evidence is the point.**
+What worked was a COMBINATION: Earth Spirit petrifies the Shadow Fiend, throws
+him into the enemy team, and SF casts his ult mid-flight while still stone —
+«дуже сильно», and none of it is legible from either hero's own stat line.
+What failed was MACRO, and every failure named is a coordination failure rather
+than a mechanical one: teammates were hard to call for stacks; after Roshan the
+SF went farming while holding every resource the team needed to push; the
+Tormentor call never landed; and «часто було важко зрозуміти, що без них
+робити» — not knowing what to do alone when the team will not group. The
+enemies were strong «як індивідуально, так і командно», which is the same
+observation from the other side.
+
+That pairing — a composition win that no single stat line shows, next to macro
+losses that are all about other people — is why the goal names pairs and teams
+explicitly. A report that only ever grades its own subject cannot see either half.
+
 Three standing constraints frame every story:
 
 - **Fair play** (`.claude/rules/fair-play.md`): post-match only, no live
