@@ -517,6 +517,17 @@ try {
   const mechCovered = candidates.filter(
     (c) => c.mech && (c.hasPlayback || c.hasParse),
   ).length;
+  // The coaching-rate's own covered slice (Phase 1 "A Sixth Teaching Source",
+  // Plan 01 Task 2 — 01-BASELINE.md needs this as its own figure, and this
+  // tool printed the corpus half plus BOTH mechanism halves but never this
+  // one). Same denominator and same "covered" definition as `mechCovered`
+  // above, applied to the floor metric instead of the mechanism metric.
+  const coachingCovered = candidates.filter(
+    (c) =>
+      c.kinds !== "—" &&
+      !c.kinds.startsWith("0C") &&
+      (c.hasPlayback || c.hasParse),
+  ).length;
   // Reports per feeding source. Shares sum to MORE than the metric: one report
   // can carry two sources, and that overlap is the interesting part — it says
   // whether a new source reached reports the old ones already covered.
@@ -538,6 +549,7 @@ try {
       "",
       `${candidates.length} analyzed (${pooled ? "POOLED benchmarks — pre-SPEC-0009 population" : "role-aware benchmarks"}), 0 vendor calls made.`,
       `coaching-rate: ${coachingReports}/${candidates.length} (${pct(coachingReports, candidates.length)}) reports with ≥1 coaching insight — the floor metric`,
+      `             ${coachingCovered}/${tier3Covered} (${pct(coachingCovered, tier3Covered)}) of the tier-3-covered reports — the coaching-rate's own covered slice, same "covered" definition as the mechanism line below`,
       // The Phase C trigger metric (2026-08-11). Printed on BOTH denominators
       // every run, because quoting the covered one alone is the flattering
       // half of exactly the pair `analysis-quality.md` says to quote whole.
