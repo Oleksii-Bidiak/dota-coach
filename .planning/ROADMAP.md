@@ -121,12 +121,12 @@ Merging them is not tidiness: it prices the parser extension **once**, as work, 
 5. Swing two's own question — level investment — is answered against this vocabulary, closing D-07's hard ceiling of two. **Talents may be MEASURED but not NAMED** until the naming precondition clears: `data/mechanics-snapshot.json` at patch 7.41e holds 734 abilities and **zero** `special_bonus_*` entries, and hand-written class→name tables are forbidden (D-17, SPEC-0035, ADR-0015). The twelve `CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic (`Armor_5`, `HP_175`, `Attack_Damage_253`, `Attributes`…), none hero-specific.
 
 **⛔ Fair play**: every field above is Green post-match and **Red live**. A deductive «you could not have survived this» during a running match is the Red list's central case and is _more_ dangerous than a statistical claim, because it is instant and certain. This phase adds no live path and no route.
-**Plans**: 7 plans. Wave 1 runs two in parallel — the tracer and the pre-registration — and Waves 2–6 are strictly sequential, because each is gated on the verdict or the decision the one before it produced. Plans 04 and 06 each carry a branch, and **both branches of both plans write a SUMMARY**: every branch here is terminal, and Phase 1 measured both halves of the alternative trap (a SUMMARY on a non-terminal halt retires a branch permanently and silently; its absence on a terminal halt pins a shared requirement at `Pending` forever).
+**Plans**: 1/7 plans executed. Wave 1 runs two in parallel — the tracer and the pre-registration — and Waves 2–6 are strictly sequential, because each is gated on the verdict or the decision the one before it produced. Plans 04 and 06 each carry a branch, and **both branches of both plans write a SUMMARY**: every branch here is terminal, and Phase 1 measured both halves of the alternative trap (a SUMMARY on a non-terminal halt retires a branch permanently and silently; its absence on a terminal halt pins a shared requirement at `Pending` forever).
 
 Plans:
 **Wave 1**
 
-- [ ] 01.1-01-PLAN.md — Wave 1, tracer: the hero-resource stream end to end, `.dem` → Go → contract → TypeScript → zod → banked, re-banked on all 16 replays on disk and read by nothing (AVAIL-02)
+- [x] 01.1-01-PLAN.md — Wave 1, tracer: the hero-resource stream end to end, `.dem` → Go → contract → TypeScript → zod → banked, re-banked on all 16 replays on disk and read by nothing (AVAIL-02)
 - [ ] 01.1-02-PLAN.md — Wave 1: mint AVAIL-01…AVAIL-06, then `docs/specs/0080-availability-layer.md` with four bars, four kill rules and four controls written before any number exists; founder-approved freeze (AVAIL-01, AVAIL-05, AVAIL-06)
 
 **Wave 2** _(blocked on Wave 1 completion)_
@@ -223,7 +223,7 @@ Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any o
 | Phase                                        | Plans Complete | Status      | Completed  |
 | -------------------------------------------- | -------------- | ----------- | ---------- |
 | 1. A Sixth Teaching Source                   | 7/7            | Complete    | 2026-08-21 |
-| 1.1 The Availability Layer (INSERTED)        | 0/7            | Planned     | -          |
+| 1.1 The Availability Layer (INSERTED)        | 1/7 | In Progress|  |
 | 2. Deploy & Security Readiness               | 0/TBD          | Not started | -          |
 | 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -          |
 | 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -          |

@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-current_phase: 1.1
+current_phase: 01.1
 current_phase_name: The Availability Layer (INSERTED 2026-08-21)
 status: executing
-stopped_at: Phase 1 complete, ready to plan Phase 1.1
-last_updated: "2026-08-21T17:59:00.552Z"
-last_activity: 2026-08-21
-last_activity_desc: Phase 1.1 planning complete
-state_head: f251966f753a6aaf2053c18b68ad8a9e74a11c38
+stopped_at: Completed 01.1-01-PLAN.md
+last_updated: "2026-08-21T21:39:36.718Z"
+last_activity: 2026-08-22
+last_activity_desc: Phase 01.1 execution started
+state_head: 9b836aad2d29cfb349f6f1ebd07e1cab487d7518
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 0
   total_plans: 14
   completed_plans: 7
   percent: 0
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01 — A Sixth Teaching Source
+**Current focus:** Phase 01.1 — The Availability Layer (INSERTED 2026-08-21)
 
 ## Current Position
 
-Phase: 1.1 (The Availability Layer (INSERTED 2026-08-21)) — READY TO EXECUTE
-Plan: Not started
+Phase: 01.1 (The Availability Layer (INSERTED 2026-08-21)) — EXECUTING
+Plan: 2 of 7
 Status: Ready to execute
-Last activity: 2026-08-21 — Phase 1.1 planning complete
+Last activity: 2026-08-22 — Phase 01.1 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -46,7 +46,7 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 | ----- | ----- | ----- | -------- |
-| 1 | 7 | - | - |
+| 1     | 7     | -     | -        |
 
 **Recent Trend:**
 
@@ -56,9 +56,10 @@ Progress: [░░░░░░░░░░] 0%
 _Updated after each plan completion_
 **Per-Plan Metrics:**
 
-| Plan | Duration | Tasks | Files |
-|------|----------|-------|-------|
-| Phase 01 P06 | n/a (see SUMMARY for bounded accounting) | 3 tasks | 7 files |
+| Plan           | Duration                                 | Tasks   | Files    |
+| -------------- | ---------------------------------------- | ------- | -------- |
+| Phase 01 P06   | n/a (see SUMMARY for bounded accounting) | 3 tasks | 7 files  |
+| Phase 01.1 P01 | ~35 min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,9 @@ Recent decisions affecting current work:
 - REQUIREMENTS.md derivation followed the founder's explicit classification: SPEC-0060/0074/0076/0078 = forward work (phase-mapped v1 requirements); SPEC-0003/0018-cheap-half/0068/0069/0073/0075-Phases-1-2/0077 = protected existing behaviour (not phase-mapped).
 - [Phase 01]: 01-06: laningDeaths withdraws its trade-blind causal title and bare-count focus (D-03/D-08); report:candidates delta measured ZERO on all four figures (title/focus withdrawn, kind/lesson.source untouched).
 - [Phase 01]: 01-06 Task 3 (blocking-human): founder accepted the recommendation ("приймаю твою рекомендацію") -> shape-b-own-round. Swing two (level investment) scoped as its own future planning round, not run inside Phase 1; 1 of 2 swings used (D-07).
+- [Phase 01.1]: 01-01: the hero-resource stream is a PARALLEL `resourceSample` stream rather than four more fields on `Sample` — `Sample` is the shape SPEC-0033 pinned against STRATZ playback (P95 1.20 grid units) and `pnpm replay:compare` still diffs, so widening it would change what a comparison is comparing. — Reversible: it can be folded into `Sample` later with a PARSER_VERSION bump and a free re-parse of the files that stay on disk.
+- [Phase 01.1]: 01-01: Pitfall 3 SETTLED by measurement, not assumption — manta delivers a hero resources on the same tick as position on this build: positions 25778 vs resources 25778 on 8916184747, exact. The reads still sit ABOVE the position early-return and a Go test fails if they move below. — Research Open Question 1 asked for this before the Tier-A code shape was finalised; the counts are equal today, but the ordering is what keeps the stream safe if a future build changes that.
+- [Phase 01.1]: 01-01: docs/REPLAY-INVENTORY.md hero-key count set to 12, not 9 — the old "5 hero keys" was already an undercount (`m_iTeamNum`, `m_hReplicatingOtherHeroModel` and `m_iPlayerID` were being read when it said 5). Twelve is enumerable from source, so the next reader can check it rather than trust it.
 
 ### Pending Todos
 
@@ -93,6 +97,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-21T14:38:06.619Z
-Stopped at: Phase 1 complete, ready to plan Phase 1.1
+Last session: 2026-08-21T21:39:10.584Z
+Stopped at: Completed 01.1-01-PLAN.md
 Resume file: None
