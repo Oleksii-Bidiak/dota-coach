@@ -78,6 +78,7 @@
     "probe:gold-entry": "tsx src/scripts/goldEntryProbe.ts",
     "probe:episode-rules": "tsx src/scripts/episodeRulesProbe.ts",
     "probe:episodes": "tsx src/scripts/episodesProbe.ts",
+    "probe:cooldown-referee": "tsx src/scripts/cooldownRefereeProbe.ts",
     "probe:fights": "tsx src/scripts/fightsProbe.ts",
     "probe:gold-lost": "tsx src/scripts/goldLostProbe.ts",
     "probe:trade-outcome": "tsx src/scripts/tradeOutcomeProbe.ts"

@@ -79,6 +79,7 @@
     "probe:damage-enum": "pnpm --filter @dotacoach/api probe:damage-enum",
     "probe:episode-rules": "pnpm --filter @dotacoach/api probe:episode-rules",
     "probe:episodes": "pnpm --filter @dotacoach/api probe:episodes",
+    "probe:cooldown-referee": "pnpm --filter @dotacoach/api probe:cooldown-referee",
     "probe:fights": "pnpm --filter @dotacoach/api probe:fights",
     "probe:gold-lost": "pnpm --filter @dotacoach/api probe:gold-lost",
     "probe:trade-outcome": "pnpm --filter @dotacoach/api probe:trade-outcome"
