@@ -215,7 +215,7 @@ No condition, caveat, or amendment was attached to this answer. He read the corr
 
 The founder's answer was the two words above and nothing more. The following two points are the **orchestrator's own recommendation**, carried into Plan 02 as input, NOT a condition the founder attached to his verdict:
 
-1. **Measure the bar on the `account:` cohort separately, not only corpus-wide.** 83.6% of the core 702-match population is public games with no subject player, and `reportCandidates.ts:331` resolves the subject as `steamAccountId === account`, running only on `account:` cohorts. A bar that passes on 702 but has only 160 matches behind the part that can reach an actual report would overstate what shipped.
+1. **Measure the bar on the `account:` cohort separately, not only corpus-wide.** 77.2% (542/702) of the core 702-match population is public games with no subject player — corrected here from an earlier 83.6% (941/1,126), a figure computed before the LAX-mode `jsonb_path_exists` fix superseded the 1,126-match pass it was measured against — and `reportCandidates.ts:331` resolves the subject as `steamAccountId === account`, running only on `account:` cohorts. A bar that passes on 702 but has only 160 matches behind the part that can reach an actual report would overstate what shipped.
 2. **State the vendor ceiling as a spec constraint, not a footnote.** This route is bounded by STRATZ's deep-parse coverage (Open Question 3, above) — the spec should say so explicitly.
 
 ## Decisions Made

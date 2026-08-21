@@ -96,25 +96,42 @@ join has two halves:
   match. `goldLostSteps` reaches **28 of 3,170 matches (0.9%)** today
   (`01-01-SUMMARY.md`'s corrected table) — far too thin to carry the join
   alone, so `price` must also be computable from the vendor's own
-  `stats.networthPerMinute` series (present on **1,979/3,170, 62.5%**) as a
-  fallback: the drop in the victim's own per-minute net-worth growth rate
-  across the death, over a window swept in the same pass that sweeps
-  `PAYOFF_WINDOW_SECONDS` below. This fallback is itself a category-3
-  calibrated threshold (`.claude/rules/analysis-quality.md`) and inherits
-  that category's obligation — the probe reports the fire rate it produces
-  and the rate the rejected window would have produced, same as
-  `PAYOFF_WINDOW_SECONDS`.
+  `stats.networthPerMinute` series (present on **1,979/3,170, 62.4%** —
+  corrected from an earlier 62.5%, which was `laneReport`'s own rounding
+  of 1,980/3,170 misapplied to this series' 1,979) as a fallback.
+  **`networthPerMinute[t]` is a per-player net-worth LEVEL at minute `t`,
+  not itself a growth rate** — verified against
+  `docs/specs/0032-story-claim-engagement.md:493-502` (1,793/1,793 matches
+  read as levels, 0 as increments) before writing this sentence, per this
+  codebase's own recorded failure mode of reading a field as its name
+  suggests. `price`'s fallback DIFFERENCES this level series across the
+  window — the victim's own `nw` at the window's end minus its start — a
+  window swept in the same pass that sweeps `PAYOFF_WINDOW_SECONDS` below.
+  This fallback is itself a category-3 calibrated threshold
+  (`.claude/rules/analysis-quality.md`) and inherits that category's
+  obligation — the probe reports the fire rate it produces and the rate
+  the rejected window would have produced, same as `PAYOFF_WINDOW_SECONDS`.
 - **`payoff`** — what the death bought (or failed to buy). Not banked
   anywhere today; this is the new factor D-09 requires. Computed from two
   already-cached vendor fields — `stats.killEvents` (did an ally on the
   victim's team secure a kill within the window following the death) and
-  `stats.networthPerMinute` (did an ally's per-minute net-worth growth
-  accelerate in the window following the death, relative to the equal-length
-  window preceding it). Both fields are already selected by the existing
-  match query and already sit in the Postgres cache (`matches.raw`) —
-  reading them costs no new vendor call, only a mapping change at the zod
-  boundary (currently dropped, per the `trade-outcome` row in
-  `docs/ANALYSIS-ROUTES.md`).
+  `stats.networthPerMinute` (did an ally's own `nw` LEVEL rise faster in
+  the window following the death than in the equal-length window
+  preceding it — a DIFFERENCE of levels, never `nw[t]` read alone as a
+  rate). Both fields are already selected by the existing match query and
+  already sit in the Postgres cache (`matches.raw`) — reading them costs no
+  new vendor call, only a mapping change at the zod boundary (currently
+  dropped, per the `trade-outcome` row in `docs/ANALYSIS-ROUTES.md`).
+  **The universal +1 index offset between this series and
+  `radiantNetworthLeads`** (`nw[t] ↔ leads[t + 1]`, 1,793/1,793,
+  `0032:498-500`) no longer bears on `Y` — the referee fix below retires
+  `radiantNetworthLeads` from this spec entirely — but it stays a recorded
+  fact for Plan 05's implementation: `price` and `payoff` both read
+  `networthPerMinute` and never mix it with `radiantNetworthLeads`, so the
+  offset cannot silently misalign this route's own two ingredients against
+  each other. Named here so the next reader who reaches for
+  `radiantNetworthLeads` for any other purpose does not rediscover the
+  offset the hard way.
 
 ### The first consumer and its acceptance test (D-03)
 
@@ -212,8 +229,13 @@ no population to fire on is a bounded, pre-planned failure (`01-07-PLAN.md`
 Task 3 names a fall-back), while an ambiguous ADR reading at the
 external-contact gate is not bounded at all.
 
-**Under Option B, this source satisfies ADR-0020 §9 clause 2 through BOTH
-halves the clause names, literally:**
+**Under Option B, this source engages ADR-0020 §9 clause 2's full text —
+not "BOTH halves" as an earlier draft of this section claimed. The clause
+names THREE parts, not two**
+(`docs/adr/0020-episodes-are-the-reports-center.md:83-86`): "an episode
+verdict on measured tier-3 factors" **plus** "a knowledge-base rule"
+**reaching readers on forward-covered reports**. The earlier draft
+satisfied the first two and silently dropped the third:
 
 1. **"An episode verdict on measured tier-3 factors"** — the `payoff` factor
    (this spec, new) plus the existing `price` factor
@@ -228,38 +250,65 @@ halves the clause names, literally:**
    factor, extending the closed `EpisodeRuleConditions` vocabulary to it.
    This is `01-07-PLAN.md`'s job (wave 6, `depends_on: [01-05]`), which runs
    on this branch because Option B was chosen.
+3. **"Reaching readers on forward-covered reports"** — the part this spec
+   cannot satisfy by writing a factor and a rule alone, and the part the
+   parked deploy and the thin `account:`-cohort population (160 of 702
+   core-join matches, `01-01-SUMMARY.md`) make hardest: a rule that fires
+   needs a REPORT to fire on, and the population that ever reaches one is
+   exactly the population this spec's own bar is measured against. Not
+   resolved here — named as the open third part rather than silently
+   assumed satisfied, so Phase 5's GATE-01 re-measurement of this clause
+   finds an honest gap instead of a claim that assumed it away.
 
-**Rule id:** _(intentionally empty — a marker, not a guess. `01-07-PLAN.md`
-fills this line with the shipped rule's `id` once it ships. A section that
-already named an id nobody authored would be the invented-field defect in
-prose form, applied to a rule instead of a replay field.)_
+**Rule id:** recorded under `## Rule id` at the end of §Verification
+protocol below, not here — `01-07-PLAN.md:29` requires everything Plan 07
+writes into this file to sit below §Verification protocol, while
+`01-07-PLAN.md:28` requires it to fill this marker; the two could not both
+be satisfied with the marker in its original position above §Verification
+protocol, so this amendment relocates the marker rather than leaving Plan
+07 to resolve a contradiction its own plan file already names.
 
 `docs/adr/0020-episodes-are-the-reports-center.md` is **not** amended by this
 plan — the appended-note path is Option A's, and Option A was not chosen.
 
 ## Acceptance criteria (testable)
 
-- [ ] `EpisodeFacts` gains a `payoff` factor (Plan 05) whose presence/absence
-      follows the same independently-optional contract every other factor
-      keeps — `partial` derives from it, never drifts from it.
-- [ ] `LessonSource` gains `trade-outcome` as its sixth member, with
-      `LESSON_SOURCES`'s runtime mirror updated in the same change (Plan 05).
-- [ ] `laningDeaths` excludes "traded" deaths from its severity count and
-      composes with `death-attribution` per the precedence rule above (Plan
-      05); a fixture test exists for: (a) a traded death excluded from
-      count, (b) a wasted death carrying `kind: "coaching"`, source
-      `trade-outcome`, (c) a death where both sources could apply and
-      `trade-outcome` wins, (d) missing `payoff` data falling back to
-      today's behavior unchanged.
-- [ ] One `EPISODE_RULES` entry consumes `payoff` (Plan 07, Option-B branch
-      only), authored against the closed `EpisodeRuleConditions` vocabulary
-      this spec extends.
+**Criteria 1-4 below are licensed _only if_ Plan 03's probe (§Verification
+protocol below) returns a PASS** — the same "Licensed only if …" gate
+SPEC-0067 §C already uses for its own conditional insight
+(`0067:283-284`). Before this amendment these four checkboxes were
+unconditional, so shipping them after a kill would satisfy the letter of
+this spec while contradicting its whole purpose. **On any kill — rule (i),
+(ii), (iii), or (iv) — nothing ships, in any form, including `kind:
+"observation"` and including the traded-death `laningDeaths` exclusion
+presented as a correctness fix.** A demotion from `kind: "coaching"` to
+`kind: "observation"` after a kill is this kill with a softer word, not a
+lesser version of the feature — the join itself, not only its coaching
+claim, is what the kill rules test.
+
+- [ ] **(Licensed only on PASS.)** `EpisodeFacts` gains a `payoff` factor
+      (Plan 05) whose presence/absence follows the same
+      independently-optional contract every other factor keeps — `partial`
+      derives from it, never drifts from it.
+- [ ] **(Licensed only on PASS.)** `LessonSource` gains `trade-outcome` as
+      its sixth member, with `LESSON_SOURCES`'s runtime mirror updated in
+      the same change (Plan 05).
+- [ ] **(Licensed only on PASS.)** `laningDeaths` excludes "traded" deaths
+      from its severity count and composes with `death-attribution` per the
+      precedence rule above (Plan 05); a fixture test exists for: (a) a
+      traded death excluded from count, (b) a wasted death carrying source
+      `trade-outcome` and `kind: "coaching"`, (c) a death where both
+      sources could apply and `trade-outcome` wins, (d) missing `payoff`
+      data falling back to today's behavior unchanged.
+- [ ] **(Licensed only on PASS.)** One `EPISODE_RULES` entry consumes
+      `payoff` (Plan 07, Option-B branch only), authored against the closed
+      `EpisodeRuleConditions` vocabulary this spec extends.
 - [ ] The bar, kill rule and control below are run by Plan 03 exactly as
       written here — no threshold in this spec is edited after Plan 03's
       probe produces its first number.
-- [ ] The verdict (pass, coverage-kill, base-rate-kill, or bar-fail) is
-      written into `docs/DATA-VERDICTS.md` and `docs/ANALYSIS-ROUTES.md` in
-      the same commit as the probe report, pass or fail.
+- [ ] The verdict (pass, kill rule (i), (ii), (iii), or (iv)) is written
+      into `docs/DATA-VERDICTS.md` and `docs/ANALYSIS-ROUTES.md` in the
+      same commit as the probe report, pass or fail.
 
 ## Fair-play check
 
@@ -290,8 +339,8 @@ past what Valve's own client already shows a player who goes looking.
 
 | field                            | store                                            | already cached / banked?                                                                 | new vendor call? |
 | -------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------- | ---------------- |
-| `stats.killEvents`               | STRATZ `matches.raw` (**cache**/**deep**)        | yes — 1,979/3,170 (62.5%), dropped at the zod boundary today (`docs/ANALYSIS-ROUTES.md`) | no               |
-| `stats.networthPerMinute`        | STRATZ `matches.raw` (**cache**/**deep**)        | yes — 1,979/3,170 (62.5%), same boundary                                                 | no               |
+| `stats.killEvents`               | STRATZ `matches.raw` (**cache**/**deep**)        | yes — 1,979/3,170 (62.4%), dropped at the zod boundary today (`docs/ANALYSIS-ROUTES.md`) | no               |
+| `stats.networthPerMinute`        | STRATZ `matches.raw` (**cache**/**deep**)        | yes — 1,979/3,170 (62.4%), same boundary                                                 | no               |
 | `goldLostSteps` (our own stream) | `match_replay_derived` (**derived**/**forward**) | yes — 28/3,170 (0.9%), SPEC-0067                                                         | no               |
 | `match_episode_facts` row        | `match_episode_facts` (**derived**)              | yes — 1,126/3,170 present (SPEC-0068)                                                    | no               |
 
@@ -322,27 +371,98 @@ reversibility note).
 Precisely, on the intersection population Plan 01 measured — the core join
 of 702/3,170 (22.1%) corpus-wide, and **160/1,633 (9.8%) on the `account:`
 cohort separately**, per the orchestrator's recommendation carried into this
-spec (`01-01-SUMMARY.md`; 83.6% of the 702-match core population is public
-games with no subject player, and `reportCandidates.ts:331` resolves the
-subject as `steamAccountId === account`, so only `account:`-cohort matches
-ever reach an actual report):
+spec (`01-01-SUMMARY.md`; **77.2% (542/702)** of the core population is
+public games with no subject player — corrected by this amendment from an
+earlier **83.6% (941/1,126)**, a figure computed before the LAX-mode
+`jsonb_path_exists` fix superseded the 1,126-match pass it was measured
+against; `docs/ANALYSIS-ROUTES.md`'s own `trade-outcome` row already
+carries the corrected 542/702 split, and this spec did not — and
+`reportCandidates.ts:331` resolves the subject as `steamAccountId ===
+account`, so only `account:`-cohort matches ever reach an actual report):
 
 - **The single-ingredient candidates**, each computed independently on the
   same intersection: `S_price` (a "high-price" trigger on `price` alone —
   the SPEC-0067-shaped observation with no consequence attached), `S_payoff`
   (a "payoff-present" trigger on `payoff` alone — whether an ally benefited,
   with no cost attached).
-- **The joint signal `S_joint`**: the price × payoff join this spec
-  describes — "wasted" (price high, payoff absent) vs "traded" (price high,
-  payoff present).
-- **The external criterion `Y`**: whether the team's net-worth lead
-  (`radiantNetworthLeads`, viewer-signed via `findNetworthSwing`'s existing
-  convention — a field this codebase already trusts, and whose CENSUS
-  survived SPEC-0065's kill even though that spec's own "flip window"
-  direction did not) trends **up** over the `K` minutes following the death
-  relative to the `K` minutes preceding it. `Y` is external to both
-  ingredients: it is a TEAM-aggregate minute-indexed field, distinct from
-  the per-player `killEvents`/`networthPerMinute` `payoff` reads.
+- **The joint signal `S_joint`**, named as ONE binary predicate rather than
+  the contrast an earlier draft of this bullet described — the lift ratio
+  below is defined over one predicate, and leaving `S_joint` as "wasted vs
+  traded" let Plan 03's author pick whichever branch had the better numbers
+  once they existed. **`S_joint` is the "wasted" predicate: price high
+  (the sweep below) AND `payoff` does not fire.** This is the only branch
+  §Behaviour licenses to carry `kind: "coaching"` (lines 158-171 above); the
+  "traded" branch stays `kind: "observation"` by this spec's own
+  §Non-goals ("Any coaching claim on the 'traded' … branch" is explicitly
+  deferred), so it is not a candidate for the bar this section exists to
+  clear — the bar tests whether the CLAIM this route intends to ship (a
+  wasted trade predicts a worse team outcome) beats its own ingredients,
+  not whether the join is informative in general.
+- **The external criterion `Y`.** The independence claim previously written
+  here — that `radiantNetworthLeads` "is external to both ingredients …
+  distinct from the per-player `killEvents`/`networthPerMinute` `payoff`
+  reads" — **is false, and this repo already measured it false.**
+  Verbatim, `packages/core/src/domain/match.ts:144-148`:
+
+  > "The per-player `networthPerMinute` series is a SECOND view of the same
+  > number and is deliberately not mapped: the two agree bit for bit on
+  > 1,792 of 1,793 matches and cover the same rows, so mapping both would be
+  > two sources for one feature (SPEC-0042 constraint (a))."
+
+  Same finding at `packages/dota-client/src/stratz/map.ts:229-235`. `Y` as
+  originally defined (`radiantNetworthLeads` trending up around the death)
+  is arithmetically downstream of the exact `networthPerMinute` series
+  `payoff` reads: an ally's `nw` accelerating (a `payoff` fire) is a
+  positive summand of a net-worth lead trending toward the death's team;
+  the `price` fallback's `nw` drop is a negative summand of the same lead.
+  **`delta` would have been decided by an accounting identity before the
+  probe ran** — SPEC-0056's "referee is not a subset" failure, one level
+  up: not a subset of rows, a subset of ARITHMETIC.
+
+  **The test a replacement must pass: it shares no summand with either
+  ingredient.** Two candidates were measured (0 vendor calls, orchestrator
+  pass, type-safe predicates) against that test:
+
+  - **`towerDeaths`** — 1,980/3,170 non-empty arrays (the same deep-parse
+    population `laneReport` covers), median 25 towers/match. Shares no
+    summand with `killEvents`/`networthPerMinute`. But **only 638 of 1,980
+    (32.2%) matches have any tower falling before 600 s at all**, and the
+    median FIRST tower falls at 664 s (11:04, p10 466 s) — well after the
+    laning-phase window `trade-outcome`'s first consumer (`laningDeaths`)
+    fires on. A referee that has essentially not happened yet for the
+    population under test is not usable at this granularity, whatever its
+    independence.
+  - **`didRadiantWin`** — 3,170/3,170, universal, shares no summand with
+    either ingredient (the match's terminal result, not a windowed
+    economic series). But it is coarse to the point of near-irrelevance for
+    a single laning-phase death: one early trade is a small fraction of a
+    ~40-minute game's variance, and a `K`-minute windowed "trend" has no
+    meaning against one terminal boolean.
+
+  **Neither candidate is both clean and usable at the `K`-minute-windowed
+  granularity this bullet originally proposed — that is a structural
+  finding about this route, stated plainly rather than patched over with an
+  invented third field.** It forces a change of unit, not a kill: `Y`
+  becomes the coarser, match-terminal statistic — **whether the death's own
+  team (not Radiant specifically) ultimately wins the match**:
+  `Y = (didRadiantWin === isDeathTeamRadiant)`. The windowed `K` this
+  bullet used to reference twice with no value, no voting value and no
+  sweep (an earlier defect in this same section) is **retired along with
+  the windowed definition it belonged to** — there is no window left to
+  give it a value for. The lift formula below is unchanged in SHAPE —
+  SPEC-0053/0065/0066's own comparator — only in what `Y` measures.
+
+  **This is a materially weaker referee than the one the bar's own
+  noise-band justification below was written against**: a windowed
+  net-worth trend responds within minutes of the death, while a match's
+  eventual winner is a function of everything that happens after it too.
+  Plan 03 reports `Y`'s own base rate and the resulting lift alongside the
+  bar's pass/fail for exactly this reason — a marginal pass against a
+  near-50%-base-rate, low-power referee carries less weight than the same
+  number would against a tighter one, and that tradeoff is the founder's
+  own read to make on the actual number, not a threshold this amendment
+  presumes to set.
+
 - **The separation statistic**: a lift ratio, the same shape SPEC-0053,
   SPEC-0065 and SPEC-0066 already use and the codebase already trusts —
   `lift(trigger) = rate(Y | trigger fires) / rate(Y | population)`, computed
@@ -364,23 +484,61 @@ ever reach an actual report):
   step below, `delta = 0.10`: **FAILS**, kill rule (i) fires. One step
   above, `delta = 0.30`: **PASSES**, and the margin is printed alongside the
   pass as evidence the bar was not merely scraped.
+- **`n`'s unit, stated before it is used anywhere else in this spec.** `n`
+  is a DEATH/EPISODE count in a bucket, never a match count — the same unit
+  `DUEL_MIN_SAMPLE` and SPEC-0067 §B.2 already use (`0067:264-265`, "100
+  deaths per (bracket × bucket) cell"). An earlier draft of this paragraph
+  imported that floor's NUMBER while silently reading it as MATCHES
+  ("barely 1.6× the per-cell floor" = 160 matches / 100) — this amendment
+  corrects the unit rather than inheriting the error.
+- **What the population looks like, on the corrected unit.** Measured on
+  the banked corpus (0 vendor calls, orchestrator pass): the `account:`
+  cohort carries **185 episode-bearing matches, 17,096 episodes, 3,219
+  laning-phase (< 600 s) episodes across all ten players** in those
+  matches. A price-high PROXY (`price.unfarmedGoldEstimate` against the
+  same-minute median — NOT `S_joint`, which additionally requires `payoff`
+  absent, so this is a proxy on ONE ingredient, not the join) fires on 996
+  of 3,219 at 1.25×, **596 (18.5%) at the voting 1.5×**, 113 (3.5%) at
+  2.0×, over ALL TEN PLAYERS. Only the subject's own deaths ever reach a
+  report (`reportCandidates.ts:331`), and the subject occupies roughly one
+  slot of ten, so the population this bar is actually read against is on
+  the order of **~370 subject-only laning deaths**, not 3,219. Scaling the
+  proxy rate to subject-only gives roughly **50-60 fires** — reported as a
+  PROXY, not a measurement of `S_joint`, because it used
+  `unfarmedGoldEstimate` (not this spec's `price` definition), all ten
+  players (not subject-restricted), and the 185-match set (not the
+  economic-ingredient-restricted core join). Plan 03 computes the real
+  number; this proxy exists only to state the coverage band honestly
+  before that number exists.
+- **The admissible fire-rate band.** With `n ≥ 100` DEATHS required on
+  BOTH the "`S_joint` fires" and "`S_joint` does not fire" buckets, and a
+  subject-only universe on the order of ~370 laning episodes, the "fires"
+  bucket must sit between roughly **27% (100/370) and 73% (270/370)** of
+  that universe for both buckets to clear the floor at all — and kill rule
+  (iii)'s 50% base-rate cap independently forbids anything above half.
+  **The two constraints together leave an admissible band of roughly
+  27-50%.** The proxy figure above (18.5%, on price alone, over all ten
+  players) sits BELOW that band, which is exactly why it is reported as a
+  proxy rather than read as a verdict: it under-counts the subject-only,
+  join-restricted population this bar is actually about.
 - **The minimum separation, justified from the denominator Plan 01
   produced.** `MIN_LIFT_MARGIN = 0.20` is proposed — not asserted — against
-  the `account:` cohort's 160-match core join, the population that actually
-  reaches a report. With a per-cell floor of `n ≥ 100` (the same floor
-  `DUEL_MIN_SAMPLE` and SPEC-0067 §B.2 already use in this codebase), a
-  two-proportion comparison at `n ≈ 100` per side carries roughly ±10-12
-  percentage points of sampling noise at conventional confidence. A required
-  20-point margin between the joint lift and the best single-ingredient lift
-  is therefore close to double that noise band — deliberately conservative,
-  given how thin the `account:` population is (barely 1.6× the per-cell
-  floor) and given this codebase's own recent history: SPEC-0065 measured a
-  1.28× lift against a 1.5× bar and its placebo reproduced 1.30× — a margin
-  smaller than 0.20 turned out to be pure noise on a population of
-  comparable order of magnitude. **This exact number is what Task 3 asks the
-  founder to bless or correct** — it is Claude's proposal, not a settled
-  fact, and the founder's answer to "what would make this bar impossible to
-  fail" is recorded against it.
+  the `account:` cohort's core join, the population that actually reaches a
+  report. With a per-cell floor of `n ≥ 100` DEATHS, a two-proportion
+  comparison at `n ≈ 100` per side carries roughly ±10-12 percentage
+  points of sampling noise at conventional confidence. A required 20-point
+  margin between the joint lift and the best single-ingredient lift is
+  therefore close to double that noise band — deliberately conservative,
+  given how thin the `account:` population is at this floor (the
+  admissible band above tops out at roughly 270 qualifying deaths before
+  the "does not fire" bucket itself starts to starve) and given this
+  codebase's own recent history: SPEC-0065 measured a 1.28× lift against a
+  1.5× bar and its placebo reproduced 1.30× — a margin smaller than 0.20
+  turned out to be pure noise on a population of comparable order of
+  magnitude. **This exact number is what Task 3 asks the founder to bless
+  or correct** — it is Claude's proposal, not a settled fact, and the
+  founder's answer to "what would make this bar impossible to fail" is
+  recorded against it.
 
 **The rounding and display contract.** Every rate in this spec, in the probe
 report, and in any Done entry is computed from an **integer numerator and
@@ -419,23 +577,85 @@ swept value produces, per `.claude/rules/analysis-quality.md`'s category-3
 obligation: a threshold whose comment cannot say what rate it produces and
 what rate the rejected value produced is a guess wearing a number.
 
-**The kill rule — three ways this route closes, each checked before the
+**The sweep is a `delta` sweep, not only a fire-rate log.** SPEC-0053's
+three triggers each cleared their own bar and were killed by their own
+sweep — LIFT went negative at every swept bar (`0053:320-332`: ① −6.9…
+−30.3 pp, ② −6.2…−10.5 pp, ③ −1.3…+0.3…−4.4 pp) — which a fire-rate-only
+sweep obligation (the paragraph above) would never have caught, because a
+fire rate says nothing about whether the join beats its ingredients.
+`delta` is therefore recomputed at **every** swept `PRICE_THRESHOLD` and
+`PAYOFF_WINDOW_SECONDS` value, not only the voting pair. PASS requires
+**all** of:
+
+1. `delta >= MIN_LIFT_MARGIN` at the voting pair (1.5× / 60 s) — unchanged.
+2. `delta > 0` at **≥ 2 of the 3** swept `PRICE_THRESHOLD` values.
+3. `delta > 0` at **≥ 3 of the 4** swept `PAYOFF_WINDOW_SECONDS` values.
+
+A pass at the voting value whose neighbours go negative is **kill rule
+(i)**, not a near miss reported alongside a pass — SPEC-0065 already wrote
+this shape for its own tercile check (`0065:219`, "the lift keeps the same
+sign in ≥ 2 of the 3 duration terciles") and 0079 dropped it when it
+copied 0065's control instead of its sweep discipline.
+
+**Two more arms, on top of the sweep — the ones SPEC-0053 actually died
+on.** SPEC-0053's trigger ③ (Dispel) SURVIVED its own bar sweep (+0.3 pp
+at one swept value, `0053:325`) and was only killed by matching on the
+thing a bar sweep cannot see — the trigger stopped separating once HERO
+was held constant (`0053:332-339`, −1.2 pp, positive on 23 of 47, "a coin
+flip"). `duration` and `hero` are each named exactly once in this spec
+before this amendment (inside the shuffle control's worry list below) and
+never run as an arm — closed here:
+
+4. `delta > 0` in **≥ 2 of 3 terciles of the death's own game-minute**
+   (WHEN in the game the death happened, not how long the match ran).
+5. `delta > 0` in **≥ 2 of 3 terciles of match duration**.
+6. `delta` reported (not gated — two cells cannot support a "2 of 3" rule)
+   within **coarse role** (core / support, this codebase's existing
+   classification) — SPEC-0053's own hero-match arm, scaled to a cell this
+   population can fill. A same-sign result on both cells is expected; an
+   opposite-sign "coin flip" (SPEC-0053's own outcome for its hero arm) is
+   printed as a caveat on any pass, not silently absorbed into it.
+
+Conditions 4 and 5 are part of kill rule (i)'s pass condition, alongside
+conditions 1-3 above — a `delta` sign that only holds in one tercile or one
+threshold is the shape that already burned this codebase once (SPEC-0053).
+Condition 6 is reported, not gating, and is read alongside the verdict.
+Cells under the `n ≥ 100`-DEATHS floor (stated above) are **printed and
+not read**, the same ambiguity-ledger discipline SPEC-0053 used for its
+own thin cells.
+
+**The kill rule — four ways this route closes, each checked before the
 next, and each reported as itself, not folded into "it failed".**
 
 - **(i) Marginal-contribution fail.** `delta < MIN_LIFT_MARGIN` on the
-  `account:`-cohort read (primary) — the join is decoration, the strongest
-  single ingredient already explains what the join claims to add. Recorded
-  as **killed** in `docs/ANALYSIS-ROUTES.md`, with `S_price`'s and
-  `S_payoff`'s own lifts printed so the reader can see which single
-  ingredient would have sufficed.
-- **(ii) Coverage kill (D-13, the SPEC-0067 §B.2 shape).** If the
-  `account:`-cohort population cannot produce `n ≥ 100` in **both** the
-  "`S_joint` fires" and "`S_joint` does not fire" buckets simultaneously —
-  and the corpus-wide 702-match population also cannot — the comparison
-  cannot be run at all. Recorded as **coverage**, not as truth, exactly the
-  distinction SPEC-0067 §B.2 kill rule (ii) drew: this is a fact about what
-  is on disk/in cache today, and the only licensed follow-up is more
-  coverage, never a lower `n` floor.
+  `account:`-cohort read (primary), OR the sweep/tercile sign conditions
+  above (voting-pair pass plus ≥2/3 `PRICE_THRESHOLD`, ≥3/4
+  `PAYOFF_WINDOW_SECONDS`, ≥2/3 game-minute tercile, ≥2/3 duration tercile)
+  fail even though the voting pair itself clears `MIN_LIFT_MARGIN` — the
+  join is decoration, or a construction artefact of one particular
+  threshold choice, and the strongest single ingredient already explains
+  what the join claims to add. Recorded as **killed** in
+  `docs/ANALYSIS-ROUTES.md`, with `S_price`'s and `S_payoff`'s own lifts,
+  the full sweep table, and both tercile tables printed so the reader can
+  see which single ingredient would have sufficed and at which swept
+  values or terciles the sign held or broke.
+- **(ii) Coverage kill (D-13, the SPEC-0067 §B.2 shape).** `n` is a
+  DEATH/EPISODE count in each bucket — the same unit `DUEL_MIN_SAMPLE` and
+  SPEC-0067 §B.2 use (`0067:264-265`), never a match count (an earlier
+  draft of the paragraph above imported this floor's number while reading
+  it as matches — corrected there). If the `account:`-cohort population —
+  the only population `reportCandidates.ts` ever resolves a subject
+  against, and therefore the only one whose read can ever reach an actual
+  report — cannot produce `n ≥ 100` DEATHS in **both** the "`S_joint`
+  fires" and "`S_joint` does not fire" buckets, the comparison cannot be
+  run at all on the population this bar is about. Recorded as
+  **coverage**, not as truth, exactly the distinction SPEC-0067 §B.2 kill
+  rule (ii) drew: this is a fact about what is on disk/in cache today, and
+  the only licensed follow-up is more coverage, never a lower `n` floor.
+  **The corpus-wide 702-match population's own read, even where it clears
+  this floor, does NOT rescue an `account:`-cohort coverage failure** — see
+  §The verdict lands in the docs, below, which this amendment closes
+  rather than leaves open as a mixed result with no ruling.
 - **(iii) Base-rate kill (D-06).** If the "wasted" trigger's fire rate
   exceeds 50% of qualifying deaths in the intersection population — even if
   `delta >= 0.20` — the route is killed on the base-rate trap, because a
@@ -444,12 +664,26 @@ next, and each reported as itself, not folded into "it failed".**
   whatever its measured lift. This check runs **before** (i) is read as a
   pass — a `delta >= 0.20` pass on a >50%-firing trigger is not a pass, it
   is (iii).
+- **(iv) Control fail.** Either control below — SHUFFLED/SWAPPED
+  ASSIGNMENT or PLACEBO WINDOW — failing its own numeric pass condition,
+  independently of whether `delta` clears `MIN_LIFT_MARGIN` at the voting
+  pair. An earlier draft of this spec folded a control failure into rule
+  (i) ("Either control failing … it is kill rule (i)") even though (i) is
+  defined solely as a `delta`/sweep-sign condition — a route can clear (i)
+  on the real data and still be a construction artefact the controls
+  catch, which is exactly what this separate, fourth rule exists to name.
+  Recorded as **killed (control)**, with the failing control's own number
+  (the shuffled `delta`, or the placebo `delta`) printed as the reason —
+  never folded into "it failed" generically.
 
-**Kill rules are checked in order (ii) → (iii) → (i).** Coverage is
-checked first because a comparison that cannot run has nothing to report on;
-base rate is checked second because a comparison that CAN run but is
+**Kill rules are checked in order (ii) → (iii) → (i) → (iv).** Coverage is
+checked first because a comparison that cannot run has nothing to report
+on; base rate is checked second because a comparison that CAN run but is
 measuring the wrong thing should not be dignified with a marginal-
-contribution verdict.
+contribution verdict; controls are checked last because they test whether
+a result that already cleared (i)-(iii) survives adversarial
+reconstruction — there is nothing to control for in a result that was
+already dead on its own numbers.
 
 ### At least one control, matched to the claim's failure shape
 
@@ -458,34 +692,68 @@ the same episode. Per `docs/DATA-VERDICTS.md` §Controls, checked before
 either reusable control below was chosen:
 
 - **Primary control: SHUFFLED/SWAPPED ASSIGNMENT (SPEC-0055's shape).** The
-  join's specific risk is that it "scores high by construction" — if `price`
-  and `payoff` are both driven by some common cause (match duration, hero
-  power spike, bracket) rather than by any real relationship between THIS
-  death's cost and THIS death's payoff, then pairing a random episode's
-  `price` with a DIFFERENT random episode's `payoff` (shuffled within the
-  same match, seed fixed and stated in the probe report) would score nearly
-  as well as the real pairing. This is exactly SPEC-0055's failure shape —
-  its shuffled control reproduced the real run to the unit (100.0% against
-  an 80% ceiling) and that reproduction was the kill. Chosen as PRIMARY
-  because the join, not a window, is this route's central construction.
+  join's specific risk is that it "scores high by construction" — if
+  `price` and `payoff` are both driven by some common cause (match
+  duration, hero power spike, bracket) rather than by any real
+  relationship between THIS death's cost and THIS death's payoff, then
+  pairing a random episode's `price` with a DIFFERENT random episode's
+  `payoff` would score nearly as well as the real pairing. This is exactly
+  SPEC-0055's failure shape — its shuffled control reproduced the real run
+  to the unit (100.0% against an 80% ceiling) and that reproduction was
+  the kill.
+
+  **Numeric pass condition, on the verdict statistic, not a fire rate.**
+  The shuffle re-runs the WHOLE pipeline — `S_joint`, `Y`, `delta` — on the
+  shuffled pairing, seed fixed and stated in the probe report. PASS
+  requires `delta(shuffled) <= 0.80 * delta(real)` — the same 80% ceiling
+  SPEC-0055 pre-registered for its own shuffle (`0055:104`, "if the
+  shuffled control performs within 20% of the real assignment, the referee
+  cannot discriminate"), applied here to `delta` because `delta`, not a
+  bare residual, is this spec's own comparator. A prose fire-rate
+  comparison ("would score nearly as well") is exactly the shape this
+  spec's own header (`0079:25-26`) claims to reuse from SPEC-0065 and, in
+  the pre-amendment draft, did not: SPEC-0065 was killed by a NUMBER
+  (`0065:489`, 1.28× vs a 1.5× bar, placebo 1.30×) invisible in a fire rate
+  and visible only once both sides were read as numbers against a stated
+  bar.
+
+  **The shuffle's own artefact, fixed before it runs.** An unconstrained
+  within-match shuffle that swaps `price` and `payoff` between two
+  episodes also breaks the death's TIME alignment with `Y` — if `Y` (the
+  match-terminal, team-relative statistic per the referee fix above) or
+  any future windowed variant of it trends with the minute of the match, a
+  shuffled pairing could beat or lose to the real one for reasons that
+  have nothing to do with trade quality. The shuffle draws `payoff` labels
+  **within the same minute-bucket** as the episode being paired, or, where
+  that leaves too few candidates per match, permutes only the `payoff`
+  label while keeping `Y` and `price` anchored to the real death — never
+  an unconstrained within-match shuffle.
+
 - **Secondary control: PLACEBO WINDOW (SPEC-0065's shape), on `payoff`'s
   window specifically.** `payoff` is itself window-shaped — it reads
   `PAYOFF_WINDOW_SECONDS` after the death — which carries the separate risk
   SPEC-0065 named: "we localised something that is really just how often
-  something happens in this game overall". The placebo re-runs `payoff`'s
-  computation over a window of the SAME length placed at a random offset
-  elsewhere in the same match (SPEC-0065's exact seeding convention,
-  `20260813`-shaped, restated with a fresh seed stated in the probe report).
-  If the placebo's `payoff`-fire rate approaches the real window's, `payoff`
-  is measuring "how often good things happen to this team in this game",
-  not "what this specific death bought".
+  something happens in this game overall". The placebo re-runs the ENTIRE
+  pipeline — `payoff`, `S_joint`, `Y`, `delta` — at a same-length random
+  offset elsewhere in the same match (SPEC-0065's exact seeding
+  convention, restated with a fresh seed stated in the probe report), not
+  only `payoff`'s fire rate in isolation.
+
+  **Numeric pass condition, on `delta`.** PASS requires
+  `delta(placebo) < MIN_LIFT_MARGIN` — the placebo's own margin over its
+  own single-ingredient baselines must not itself clear the bar the real
+  run has to clear. SPEC-0065 died on exactly this shape stated as numbers
+  (`lift(placebo)` 1.30× against a `< 1.2×` requirement, `0065:489`)
+  rather than a fire-rate comparison, which is the form this spec's own
+  header claims to have reused and, before this amendment, had not.
+
 - **Both run**, per 01-CONTEXT's own instruction ("if both failure shapes
   are live, run both") — the join risk and the window risk are both live
   here, and they are independent failure modes: a join could pass the
   shuffle control while its window still fails the placebo, or vice versa.
-  **Either control failing is sufficient to kill the route** — passing one
-  and failing the other is not a partial credit, it is kill rule (i) with
-  the failing control's number printed as the reason.
+  **Either control failing its own numeric pass condition above is its own
+  kill rule — kill rule (iv), above** — passing one and failing the other
+  is not a partial credit.
 
 ### The referee is not a subset
 
@@ -509,13 +777,29 @@ nested inside the other.
 
 ### The verdict lands in the docs
 
-Committed, in this spec: the outcome — pass, kill rule (i), (ii), or (iii),
-or a mixed result where the corpus-wide read passes while the `account:`-
-cohort read fails coverage — is written into `docs/DATA-VERDICTS.md` (a new
-row under Verified or Corpses, matching whichever it is) and
-`docs/ANALYSIS-ROUTES.md` (the `trade-outcome` row's status cell) **in the
-same commit as Plan 03's probe report**, pass or fail. No verdict is ever
+Committed, in this spec: the outcome — pass, kill rule (i), (ii), (iii), or
+(iv) — is written into `docs/DATA-VERDICTS.md` (a new row under Verified or
+Corpses, matching whichever it is) and `docs/ANALYSIS-ROUTES.md` (the
+`trade-outcome` row's status cell) **in the same commit as Plan 03's probe
+report**, pass or fail. **The mixed result — corpus-wide read passes while
+the `account:`-cohort read fails coverage — is not a fifth outcome with its
+own ruling; it IS kill rule (ii)**, per the amendment to that rule above:
+the `account:`-cohort read is the only one that can ever reach a report, so
+a corpus-wide pass cannot rescue it, and this spec previously left that
+conjunction open with no ruling attached — closed here. No verdict is ever
 recorded in one document and left stale in the other.
+
+## Rule id (Option B, filled by Plan 07)
+
+_(intentionally empty — a marker, not a guess. `01-07-PLAN.md` fills this
+line with the shipped rule's `id` once it ships. A section that already
+named an id nobody authored would be the invented-field defect in prose
+form, applied to a rule instead of a replay field. Placed here, below
+§Verification protocol, per the `01-07-PLAN.md:28-29` constraint — see
+§Episode-class reading above, where this marker previously sat and where a
+pointer to this location now stands instead.)_
+
+**Rule id:**
 
 ## Non-goals / future
 
