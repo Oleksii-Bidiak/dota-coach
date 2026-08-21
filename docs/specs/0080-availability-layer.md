@@ -14,8 +14,15 @@
   verbatim at § The freeze — what the founder ruled, below the adversarial
   pass and above §A, so they are read before the protocol rather than after a
   result.
-- **Frozen at:** _(re-derived from `git log` in the commit immediately after
-  approval — see § The freeze)_
+- **Frozen at:** commit **`0c89253`** — the approval commit, **re-derived with
+  `git log --oneline -1 -- docs/specs/0080-availability-layer.md` after that
+  commit existed**, never guessed and never remembered. Run one commit earlier
+  the same command answers `0db0862`, which is Task 2's authoring commit and
+  the WRONG freeze point — Phase 1 cited exactly that class of hash and only
+  its verifier caught it. Amendment was free until `0c89253` and is forbidden
+  after the first commit of `01.1-03-PLAN.md`; `git diff 0c89253 -- docs/specs/0080-availability-layer.md`
+  is what any later reader runs to see whether a bar moved after a number
+  existed.
 - **Owner:** founder
 - **Related:** ADR-0013 (playback/replay perishability), ADR-0015 (the datafeed
   is the only sanctioned source of ability/item constants; hand-written
