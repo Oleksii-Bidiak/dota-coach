@@ -3,6 +3,11 @@ import { parseArgs } from "node:util";
 import { and, eq, like, sql } from "drizzle-orm";
 
 import {
+  anyPlayerStatsArrayNonEmpty,
+  anyPlayerStatsKeyPresent,
+  jsonbArrayFieldNonEmpty,
+} from "../corpus/jsonbArrayPresence";
+import {
   bucketOfStream,
   CANDIDATE_STREAMS,
   formatTradeOutcomeTable,
@@ -96,24 +101,55 @@ try {
       matchId: corpusLabels.matchId,
       cohort: corpusLabels.cohort,
       // --- deaths: cache half (matches.raw, per-player deathEvents) --------
-      deathsCachePresent: sql<boolean>`coalesce(jsonb_path_exists(${matches.raw}, '$.players[*].stats.deathEvents[0]'), false)`,
-      deathsCacheKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matches.raw}, '$.players[0].stats.deathEvents'), false)`,
+      // Fixed 2026-08-21 (adversarial verification pass): the previous
+      // `jsonb_path_exists(x, '$.players[*].stats.deathEvents[0]')` form
+      // reads a JSON null as present under PostgreSQL's default LAX
+      // jsonpath mode — see `jsonbArrayPresence.ts` for the proof. The
+      // keyKnown half also moves off `$.players[0]...` (player index 0
+      // only) to "any player", per the same review.
+      deathsCachePresent: anyPlayerStatsArrayNonEmpty(
+        matches.raw,
+        "deathEvents",
+      ),
+      deathsCacheKeyKnown: anyPlayerStatsKeyPresent(matches.raw, "deathEvents"),
       // --- deaths: derived half (match_replay_derived.raw.heroDeaths) ------
-      deathsDerivedPresent: sql<boolean>`coalesce(jsonb_path_exists(${matchReplayDerived.raw}, '$.heroDeaths[0]'), false)`,
+      deathsDerivedPresent: jsonbArrayFieldNonEmpty(
+        matchReplayDerived.raw,
+        "heroDeaths",
+      ),
       deathsDerivedKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matchReplayDerived.raw}, '$.heroDeaths'), false)`,
       // --- episodes: a match_episode_facts row exists -----------------------
+      // keyKnown is its OWN signal (2026-08-21 fix, D-12b): a match with a
+      // match_replay_derived row (we looked — computeMatchEpisodes had
+      // input to try) but no match_episode_facts row is `absent`, not
+      // `pre-stream`. Previously this reused `episodesPresent` for both
+      // fields, which made `bucketOfStream` structurally unable to ever
+      // return `absent` for episodes — its printed `absent: 0` was a
+      // definition, not a measurement.
       episodesPresent: sql<boolean>`(${matchEpisodeFacts.matchId} IS NOT NULL)`,
+      episodesKeyKnown: sql<boolean>`(${matchReplayDerived.matchId} IS NOT NULL)`,
       // --- killEvents: matches.raw, per-player stats.killEvents -------------
-      killEventsPresent: sql<boolean>`coalesce(jsonb_path_exists(${matches.raw}, '$.players[*].stats.killEvents[0]'), false)`,
-      killEventsKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matches.raw}, '$.players[0].stats.killEvents'), false)`,
+      killEventsPresent: anyPlayerStatsArrayNonEmpty(matches.raw, "killEvents"),
+      killEventsKeyKnown: anyPlayerStatsKeyPresent(matches.raw, "killEvents"),
       // --- networthSeries: matches.raw, per-player stats.networthPerMinute -
-      networthPresent: sql<boolean>`coalesce(jsonb_path_exists(${matches.raw}, '$.players[*].stats.networthPerMinute[0]'), false)`,
-      networthKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matches.raw}, '$.players[0].stats.networthPerMinute'), false)`,
+      networthPresent: anyPlayerStatsArrayNonEmpty(
+        matches.raw,
+        "networthPerMinute",
+      ),
+      networthKeyKnown: anyPlayerStatsKeyPresent(
+        matches.raw,
+        "networthPerMinute",
+      ),
       // --- laneReport: matches.raw, top-level field (STRATZ's own parse) ---
+      // Unaffected by the LAX-mode bug: `->>'laneReport'` and `jsonb_exists`
+      // never navigate an array-index accessor into a scalar. Left as-is.
       laneReportPresent: sql<boolean>`((${matches.raw}->>'laneReport') IS NOT NULL)`,
       laneReportKeyKnown: sql<boolean>`jsonb_exists(${matches.raw}, 'laneReport')`,
       // --- goldLostSteps: match_replay_derived.raw.goldLostSteps (SPEC-0067)
-      goldLostPresent: sql<boolean>`coalesce(jsonb_path_exists(${matchReplayDerived.raw}, '$.goldLostSteps[0]'), false)`,
+      goldLostPresent: jsonbArrayFieldNonEmpty(
+        matchReplayDerived.raw,
+        "goldLostSteps",
+      ),
       goldLostKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matchReplayDerived.raw}, '$.goldLostSteps'), false)`,
     })
     .from(corpusLabels)
@@ -159,7 +195,10 @@ try {
         present: row.deathsCachePresent || row.deathsDerivedPresent,
         keyKnown: row.deathsCacheKeyKnown || row.deathsDerivedKeyKnown,
       },
-      episodes: { present: row.episodesPresent, keyKnown: row.episodesPresent },
+      episodes: {
+        present: row.episodesPresent,
+        keyKnown: row.episodesKeyKnown || row.episodesPresent,
+      },
       killEvents: {
         present: row.killEventsPresent,
         keyKnown: row.killEventsKeyKnown,

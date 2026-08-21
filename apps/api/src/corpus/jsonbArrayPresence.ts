@@ -1,4 +1,4 @@
-import { sql, type SQL } from "drizzle-orm";
+import { sql, type SQL, type SQLWrapper } from "drizzle-orm";
 
 /**
  * The correct "does this jsonb array field carry an event" predicate — a
@@ -30,7 +30,7 @@ import { sql, type SQL } from "drizzle-orm";
  * propagating into an `and`/`or` chain.
  */
 export function jsonbArrayFieldNonEmpty(
-  container: SQL,
+  container: SQLWrapper,
   field: string,
 ): SQL<boolean> {
   return sql<boolean>`coalesce(jsonb_typeof(${container} -> ${field}) = 'array' and (${container} -> ${field}) <> '[]'::jsonb, false)`;
@@ -46,7 +46,7 @@ export function jsonbArrayFieldNonEmpty(
  * entirely rather than working around it.
  */
 export function anyPlayerStatsArrayNonEmpty(
-  container: SQL,
+  container: SQLWrapper,
   field: string,
 ): SQL<boolean> {
   return sql<boolean>`exists (
@@ -70,7 +70,7 @@ export function anyPlayerStatsArrayNonEmpty(
  * player 3 has it (null or otherwise) must not be misclassified `pre-stream`.
  */
 export function anyPlayerStatsKeyPresent(
-  container: SQL,
+  container: SQLWrapper,
   field: string,
 ): SQL<boolean> {
   return sql<boolean>`exists (
