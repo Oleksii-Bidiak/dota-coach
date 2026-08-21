@@ -97,14 +97,31 @@ describe("laningDeaths", () => {
     expect(finding?.insight.phase).toBe("laning");
     expect(finding?.insight.timestamps).toEqual([250, 380, 545]);
     expect(finding?.insight.evidence).toContain("4:10");
-    expect(finding?.focus).toEqual({
-      text: "Die at most once before the 10:00 mark next game.",
-      // SPEC-0031: the focus text also carries the ref it renders from.
-      textRef: { msg: "detector", key: "laningDeathsFocus" },
-      metricId: "laningDeaths",
-      comparator: "<=",
-      target: 1,
-    });
+  });
+
+  // 01-06 (D-03/D-08): the trade-outcome route that would have separated a
+  // deliberate trade from a mistake died on its own pre-registered bar
+  // (docs/DATA-VERDICTS.md, kill rule (v)) — so a bare death count can no
+  // longer carry a causal title or a bare-count focus target.
+  it("no longer emits a bare-count focus (01-06, D-03/D-08)", () => {
+    const major = laningDeaths(makePlayer(), makeCtx());
+    expect(major?.focus).toBeUndefined();
+    const minor = laningDeaths(
+      makePlayer({ deathTimes: [250, 380] }),
+      makeCtx(),
+    );
+    expect(minor?.insight.severity).toBe("minor");
+    expect(minor?.focus).toBeUndefined();
+  });
+
+  it("titles no longer assert a cause the count alone cannot support (en)", () => {
+    const major = laningDeaths(makePlayer(), makeCtx());
+    expect(major?.insight.title).toBe("Multiple deaths in the laning phase");
+    const minor = laningDeaths(
+      makePlayer({ deathTimes: [250, 380] }),
+      makeCtx(),
+    );
+    expect(minor?.insight.title).toBe("Two deaths in the laning phase");
   });
 
   it("becomes coaching when ≥2 laning deaths trace to the same rotating hero (SPEC-0005 §1)", () => {
@@ -448,16 +465,13 @@ describe("SPEC-0007 — Ukrainian catalog twins", () => {
 
   it("renders laning deaths in Ukrainian with the same numbers and clocks", () => {
     const finding = laningDeaths(makePlayer(), ukCtx());
-    expect(finding?.insight.title).toBe("Ранні смерті: лінія грала без тебе");
+    // 01-06 (D-03/D-08): the title states only the count — no causal claim —
+    // and no bare-count focus is emitted (see the en tests above).
+    expect(finding?.insight.title).toBe("Кілька смертей на лінії");
     expect(finding?.insight.evidence).toBe(
       "3 смерті до 10:00 (о 4:10, 6:20, 9:05).",
     );
-    expect(finding?.focus?.text).toBe(
-      "Щонайбільше 1 смерть до позначки 10:00 наступної гри.",
-    );
-    // Structure is locale-invariant: same metric id, comparator, target.
-    expect(finding?.focus?.metricId).toBe("laningDeaths");
-    expect(finding?.focus?.target).toBe(1);
+    expect(finding?.focus).toBeUndefined();
   });
 
   it("keeps English hero names inside Ukrainian evidence and lessons", () => {
