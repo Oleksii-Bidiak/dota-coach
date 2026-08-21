@@ -11,6 +11,7 @@ requirement below is therefore derived, not fabricated, from:
 
 - `.planning/intel/constraints.md` — the 15 SPEC contracts, implementation
   status preserved from each SPEC's own `Status:` line.
+
 - `.planning/intel/context.md` — `docs/PRODUCT.md` (personas/success
   criteria) and `docs/BACKLOG.md` (task queue), plus the ADRs in
   `.planning/intel/decisions.md` where a SPEC alone doesn't cover a decision
@@ -46,7 +47,7 @@ likes**. No other requirement group below answers that — they all assume it.
 new teaching sources or higher data tiers, never a loosened threshold.
 
 - [ ] **SOURCE-01**: A route is chosen, where **a "route" is a JOIN across banked signals, not one row of the `open` set** — founder ruling 2026-08-20, amending this requirement's original wording («One route is chosen from the open set — не відкриє всього контексту гри. потрібно комплексний аналіз і навчання бази даних для максимально точних висновків»). The join's reach is the **intersection** — which signals actually co-exist on the same match — and it is **measured at current numbers before the choice is committed**; the same pass refreshes the populations table, since every figure in it is cited at 2026-08-12/08-13. The chosen join is `trade-outcome` («розмін»), with a pre-authorised second swing on level investment if it dies (ceiling: two). The `open` set below is the supply catalogue the join draws from, and its candidates group by what blocks them, not by document section: (A) already banked, no parsing — vision/fog `visibleToRadiant`/`visibleToDire`, `targetSource`, pre-horn `clockSeconds`, all tier 3 on `forward`/192; (B) seven routes sharing one precondition, a parser extension plus `pnpm replay:reparse-local` — `PLAYERSTATS`, `HEAL`, `TEAM_BUILDING_KILL`, `ABILITY`, `GOLD`/`XP` with coordinates, team gold by source/sink, camps-stacked/smokes-used; (C) durable cache with no deadline — `stats.itemPurchases` (deep, no detector at all), `stuns`; (D) perishable vendor — buyback timing, rune events (8,060 events, no detector), OpenDota's referee layer. _Source: docs/ANALYSIS-ROUTES.md (`intel/context.md`); its own maintenance rule 4, "re-measure before quoting"._
-- [ ] **SOURCE-02**: The chosen route ships a spec carrying a **pre-registered bar and an explicit kill rule written before any number exists**, plus ≥1 control matched to the claim's failure shape. _Source: `.claude/rules/analysis-quality.md` ("Pre-registered bar + control before any new source ships", rule since 2026-08-15); `docs/specs/TEMPLATE.md`; the four probe-first waves SPEC-0064…0067, three of which closed by killing their own route._
+- [x] **SOURCE-02**: The chosen route ships a spec carrying a **pre-registered bar and an explicit kill rule written before any number exists**, plus ≥1 control matched to the claim's failure shape. _Source: `.claude/rules/analysis-quality.md` ("Pre-registered bar + control before any new source ships", rule since 2026-08-15); `docs/specs/TEMPLATE.md`; the four probe-first waves SPEC-0064…0067, three of which closed by killing their own route._
 - [ ] **SOURCE-03**: The bar is answered and the outcome is banked either way — a sixth member added to the `LessonSource` closed union and its `LESSON_SOURCES` runtime mirror and firing on real reports, **or** a `killed` row in `ANALYSIS-ROUTES.md` naming what killed it and the next candidate. `pnpm report:candidates` is re-run and the coaching-rate/mechanism-rate delta stated, including a zero delta. _Source: `packages/core/src/domain/report.ts:29` (the union, five members, last extended by `episode-rule` 2026-08-15); ADR-0020; `.claude/rules/analysis-quality.md` (any wave touching `packages/core/src/analysis` states its delta)._
 
 ### Deploy Readiness
@@ -132,7 +133,7 @@ creep and re-litigating closed decisions.
 | Requirement | Phase   | Status  |
 | ----------- | ------- | ------- |
 | SOURCE-01   | Phase 1 | Pending |
-| SOURCE-02   | Phase 1 | Pending |
+| SOURCE-02   | Phase 1 | Complete |
 | SOURCE-03   | Phase 1 | Pending |
 | DEPLOY-01   | Phase 2 | Pending |
 | DEPLOY-02   | Phase 2 | Pending |
