@@ -1,12 +1,21 @@
 # Spec: The availability layer — «what was AVAILABLE», pre-registered before it is measured
 
-- **Status:** draft — this document is the pre-registration itself. No probe in
+- **Status:** approved — founder, 2026-08-22, in-chat («approved —
+  заморозити»). This document is the pre-registration itself. No probe in
   Phase 1.1 has run against it and **no number produced by this phase exists
   anywhere below**. Every figure quoted in it comes from an ALREADY-PUBLISHED
   measurement and names the spec or verdict row it is quoted from. Its
   integrity is provable only from commit order: this commit lands before the
   first commit of `01.1-03-PLAN.md`, and `git log --oneline -- docs/specs/0080-availability-layer.md`
   against that commit is the whole evidence.
+  **NO BAR MOVED AT THE FREEZE.** The founder was offered the amendment and
+  declined it: §§A–D are frozen exactly as they were written, before any
+  number existed. His three rulings on the questions put to him are recorded
+  verbatim at § The freeze — what the founder ruled, below the adversarial
+  pass and above §A, so they are read before the protocol rather than after a
+  result.
+- **Frozen at:** _(re-derived from `git log` in the commit immediately after
+  approval — see § The freeze)_
 - **Owner:** founder
 - **Related:** ADR-0013 (playback/replay perishability), ADR-0015 (the datafeed
   is the only sanctioned source of ability/item constants; hand-written
@@ -270,6 +279,51 @@ see it did work rather than take the claim on trust:
 
 **Per-bar adversarial answers.** Each section below ends with its own
 `Adversarial answers` block covering the four questions for that section's bars.
+
+### The freeze — what the founder ruled (2026-08-22)
+
+The four bars below were put to the founder in full while **no number produced
+by this phase existed anywhere**, together with the three judgements this
+document deliberately refused to make on his behalf. He was told plainly that
+this was the last moment amendment was free, and that after the first commit of
+`01.1-03-PLAN.md` an amendment is indistinguishable from a result-shaped bar.
+His answers, in his own words:
+
+1. **Is §C worth shipping if it fires on roughly one death in fifty?**
+   — **«Так, планка лишається як є».**
+   The `fireRate ∈ [0.005, 0.50)` gate is frozen UNCHANGED. What he accepted
+   with it: the 0.5% floor is not tuned to a result — it sits BELOW the 1.4%
+   honest prior (the BKB counterfactual, 21 deaths), so it admits even a
+   weaker signal than the one comparable refereed run this repo has produced;
+   and the real cost question is `01.1-04-PLAN.md`'s decision — whether to
+   build Tier B at all — not this bar. A floor set below the prior cannot be
+   accused later of having been fitted to what arrived.
+
+2. **If `m_fCooldown` is NOT «seconds remaining», is that a result or a
+   failure?** — **«Результат, який банкуємо».**
+   A verdict of «поле не те, що обіцяє ім'я» is **a result to bank**, and
+   explicitly not a failure to route around. `01.1-03-PLAN.md` is therefore
+   authorised to STOP on the negative and bank the corpse in
+   `docs/DATA-VERDICTS.md`; §A's fourth branch — the alternative-semantics
+   discriminator, which names WHAT the field is instead of merely reporting
+   that it is not what was hoped — is what makes that corpse useful rather
+   than merely closed. This is the ruling that makes §A's kill rule real: a
+   kill rule nobody has agreed to pay for is a bar with an exit.
+
+3. **Is «talents measured but never named» an acceptable shipped state?**
+   — **«Так, прийнятно».**
+   §D's naming ban is frozen as written. His reasoning, accepted with it:
+   «ти протримав вільне очко таланту 4 хвилини» is a lesson that needs no
+   talent name, and a hand-written class-to-name table would violate ADR-0015
+   and rot at the first patch. The precondition for naming stays where §D put
+   it — a datafeed that carries the entries, not a table we type.
+
+4. **The freeze itself.** — **«approved — заморозити».**
+
+**Nothing above or below this section was rewritten to record these rulings.**
+They are a decision ABOUT the bars, taken before the bars were run; the bars
+themselves are byte-identical to the commit that wrote them, and the two
+commits on this file's path prove it.
 
 ### §A — what `m_fCooldown` and `m_flCooldownLength` actually mean
 
