@@ -60,31 +60,34 @@ yet exist in this fresh `.planning/` setup).
 3. The probe runs and the bar is answered. Either: a sixth member is added to the `LessonSource` union and its `LESSON_SOURCES` runtime mirror, and it fires on real corpus reports; or the route is recorded in `ANALYSIS-ROUTES.md`'s `killed` table with what killed it, and the next candidate is named. **On a kill, the second swing runs before the phase closes** (see Goal); the phase closes when a source lands or when both swings are answered, whichever comes first.
 4. `pnpm report:candidates` is re-run and the coaching-rate and mechanism-rate delta is stated in the phase's Done entry — **including when the delta is zero**.
 5. Neither number moved because a threshold was loosened or an observation reclassified. A rising floor bought by a weaker gate is the founding defect wearing a metric as a disguise.
-   **Plans**: 7 plans, branching at three points — never all seven execute. By path: **2** on a coverage kill (01, 06); **4** on a bar kill (01–03, 06); **5** on ship with Option A (01–05); **6** on ship with Option B (01–05, 07). Plan 06 depends on `01-01`, not `01-03`, so the coverage kill — the cheapest honest outcome — is reachable without Plans 02 and 03 ever running.
+
+**Post-close note** (planted 2026-08-21, founder direct instruction): when this phase closes — ship or kill — re-read this roadmap against measured evidence that criterion 1's lever (a sixth `LessonSource` union member) may not be the one that actually moves the floor: what crossed the Phase C 60% gate for the first time was widening the closed episode-rule condition vocabulary with new RULES on the existing `episode-rule` source (covered mechanism-rate 51.9%→64.7%), not a new SOURCE. See `docs/BACKLOG.md` head-table row 13 and `.claude/rules/analysis-quality.md` §Deductive lane. This does not change criterion 1 — it is a question for AFTER the phase closes, not an edit to it.
+
+**Plans**: 7 plans, branching at three points — never all seven execute. By path: **2** on a coverage kill (01, 06); **4** on a bar kill (01–03, 06); **5** on ship with Option A (01–05); **6** on ship with Option B (01–05, 07). Plan 06 depends on `01-01`, not `01-03`, so the coverage kill — the cheapest honest outcome — is reachable without Plans 02 and 03 ever running.
 
 Plans:
 **Wave 1**
 
 - [ ] 01-01-PLAN.md — Wave 1, tracer: measure the intersection at today's numbers, capture the pre-change metric baseline into `01-BASELINE.md`, and refresh the populations table (SOURCE-01)
 
-**Wave 2** *(blocked on Wave 1 completion)*
+**Wave 2** _(blocked on Wave 1 completion)_
 
 - [ ] 01-02-PLAN.md — Wave 2: `docs/specs/0079-trade-outcome.md` with the pre-registered bar, kill rule and control, written before any number exists (SOURCE-02)
 
-**Wave 3** *(blocked on Wave 2 completion)*
+**Wave 3** _(blocked on Wave 2 completion)_
 
 - [ ] 01-03-PLAN.md — Wave 3: run the bar and its control, bank the verdict, route the phase SHIP or KILL (SOURCE-02, SOURCE-03)
 
-**Wave 4** *(blocked on Wave 3 completion)*
+**Wave 4** _(blocked on Wave 3 completion)_
 
 - [ ] 01-04-PLAN.md — Wave 4, SHIP branch: bank «what the death bought» as `EpisodePayoffFactor` at `EPISODE_FACTS_VERSION` 3 (SOURCE-03)
 - [ ] 01-06-PLAN.md — Wave 4, KILL branch (both flavours): bank the killed row and its transferable rule, withdraw the trade-blind causal claim, authorise swing two (SOURCE-02, SOURCE-03)
 
-**Wave 5** *(blocked on Wave 4 completion)*
+**Wave 5** _(blocked on Wave 4 completion)_
 
 - [ ] 01-05-PLAN.md — Wave 5, SHIP branch: the sixth `LessonSource` member fires on `laning.deaths`; state the floor delta with both halves (SOURCE-03)
 
-**Wave 6** *(blocked on Wave 5 completion)*
+**Wave 6** _(blocked on Wave 5 completion)_
 
 - [ ] 01-07-PLAN.md — Wave 6, SHIP branch and Option B only: extend the closed episode-rule condition vocabulary to the `payoff` factor and ship one knowledge-base rule against it, so ADR-0020 §9's «plus a knowledge-base rule» clause has a rule id (SOURCE-03)
 
