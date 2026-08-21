@@ -71,6 +71,7 @@ type heroTrack struct {
 	// `goldSeen` and `rankSeen` do below. A hero at 0 health is a real reading;
 	// a slot whose resources were never observed must emit no row at all.
 	health, maxHealth int32
+	mana, maxMana     float64
 	resourcesSeen     bool
 }
 
@@ -474,6 +475,14 @@ func (x *extractor) onHero(e entity) {
 		x.track[p].maxHealth = int32(maxHealth)
 		x.track[p].resourcesSeen = true
 	}
+	if mana, ok := getFloat(e, "m_flMana"); ok {
+		x.track[p].mana = mana
+		x.track[p].resourcesSeen = true
+	}
+	if maxMana, ok := getFloat(e, "m_flMaxMana"); ok {
+		x.track[p].maxMana = maxMana
+		x.track[p].resourcesSeen = true
+	}
 	cellX, okX := getUint(e, "CBodyComponent.m_cellX")
 	cellY, okY := getUint(e, "CBodyComponent.m_cellY")
 	if !okX || !okY {
@@ -653,6 +662,8 @@ func (x *extractor) maybeEmit() error {
 				HeroID:      x.heroID[p],
 				Health:      t.health,
 				MaxHealth:   t.maxHealth,
+				Mana:        t.mana,
+				MaxMana:     t.maxMana,
 			}); err != nil {
 				return err
 			}

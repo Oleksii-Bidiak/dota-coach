@@ -61,15 +61,19 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
- * - `2026-08-21.hero-health` — the per-second hero-resource stream (Phase 1.1
- *   Tier A). One new stream and nothing else moves: `m_iHealth` and
- *   `m_iMaxHealth`, one row per ALIVE hero per second, off the SAME flush loop
- *   the positions ride. It is the THIRD stream read off entity state and the
- *   first of those three whose size tracks match LENGTH rather than events or
- *   slots — so a banked row grows by roughly the position stream again.
+ * - `2026-08-21.hero-resources` — the per-second hero-resource stream (Phase 1.1
+ *   Tier A). One new stream and nothing else moves: `m_iHealth`, `m_iMaxHealth`,
+ *   `m_flMana` and `m_flMaxMana`, one row per ALIVE hero per second, off the
+ *   SAME flush loop the positions ride. It is the THIRD stream read off entity
+ *   state and the first of those three whose size tracks match LENGTH rather
+ *   than events or slots — measured on 8916184747 at 25,778 rows, exactly the
+ *   position count, so a banked row grows by roughly the position stream again.
  *   Reachable only from a `.dem`, so the population is the replays still on
  *   disk plus every future acquisition; `hasDerived` stays unextended and
  *   `pnpm replay:reparse-local` is the door to the ones we already hold.
+ *   (It passed through `2026-08-21.hero-health` mid-flight — health alone, as
+ *   the tracer that walked the nine files before mana widened the struct. No
+ *   row was ever banked under that string: the single re-bank happens here.)
  * - `2026-08-15.gold-lost-to-death` — the gold-lost step stream (SPEC-0067 §A).
  *   One new stream and nothing else moves. It is the SECOND read off entity
  *   state and the first that is a time series rather than a final total, so it
@@ -114,7 +118,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-21.hero-health";
+export const PARSER_VERSION = "2026-08-21.hero-resources";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves

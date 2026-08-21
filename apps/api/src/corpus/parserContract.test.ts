@@ -177,6 +177,10 @@ const sampleValues: Record<string, unknown> = {
   // replay, and a fixture that violated it would make this test agree with a
   // parser that had the two fields swapped.
   maxHealth: 2200,
+  // Fractional on purpose: `m_flMana` is a `float32` on the wire, so a fixture
+  // of whole numbers would agree with a read edge that had quietly rounded it.
+  mana: 137.5,
+  maxMana: 824.0008,
 };
 
 /** A death the parser could not place — the only input the repair reads. */
@@ -489,12 +493,22 @@ describe("the parser contract", () => {
       {
         positions: [],
         resourceSamples: [
-          { timeSeconds: 1204, heroId: 14, health: 0, maxHealth: 2200 },
+          {
+            timeSeconds: 1204,
+            heroId: 14,
+            health: 0,
+            maxHealth: 2200,
+            mana: 0,
+            maxMana: 824.0008,
+          },
         ],
       },
       match.matchId,
     );
     expect(dying?.[0]?.health).toBe(0);
+    // And the same for mana, which reads 0 far more often than health does —
+    // a hero who just spent their last spell is at 0 mana and very much alive.
+    expect(dying?.[0]?.mana).toBe(0);
   });
 
   it("keeps a rank tier of 0 as 0, and maps it to no bracket", async () => {

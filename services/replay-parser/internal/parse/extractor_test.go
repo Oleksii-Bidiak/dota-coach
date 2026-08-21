@@ -45,9 +45,10 @@ const (
 )
 
 type scriptedMatch struct {
-	t       *testing.T
-	x       *extractor
-	samples []Sample
+	t         *testing.T
+	x         *extractor
+	samples   []Sample
+	resources []ResourceSample
 }
 
 func newScriptedMatch(t *testing.T) *scriptedMatch {
@@ -62,6 +63,14 @@ func newScriptedMatch(t *testing.T) *scriptedMatch {
 	}
 	match.x.emit = func(s Sample) error {
 		match.samples = append(match.samples, s)
+		return nil
+	}
+	// Collected rather than left nil, and that is not tidiness: `maybeEmit`
+	// calls this the moment a fixture's hero update carries a resource
+	// property, so a nil here would turn the next test that adds `m_iHealth`
+	// to `hero()` into a panic in production code that is fine.
+	match.x.emitResource = func(s ResourceSample) error {
+		match.resources = append(match.resources, s)
 		return nil
 	}
 	return match

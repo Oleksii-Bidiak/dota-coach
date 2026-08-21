@@ -36,6 +36,10 @@ type ResourceSample struct {
 	Health int32 `json:"health"`
 	/** `m_iMaxHealth` — the denominator without which `health` is not a fraction. */
 	MaxHealth int32 `json:"maxHealth"`
+	/** `m_flMana`, `float32` on the wire and widened here rather than rounded. */
+	Mana float64 `json:"mana"`
+	/** `m_flMaxMana` — the denominator, on the same terms as `MaxHealth`. */
+	MaxMana float64 `json:"maxMana"`
 }
 
 // The reads that fill this struct live in `onHero` (`positions.go`) rather than

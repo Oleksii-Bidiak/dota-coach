@@ -481,6 +481,10 @@ export interface DerivedResourceSample {
   health: number;
   /** `m_iMaxHealth` — the denominator without which `health` is not a fraction. */
   maxHealth: number;
+  /** `m_flMana`, `float32` on the wire. `0` is a real reading, not a missing one. */
+  mana: number;
+  /** `m_flMaxMana` — the denominator, on the same terms as `maxHealth`. */
+  maxMana: number;
 }
 
 /** The `match_replay_derived` payload as our parser writes it. */

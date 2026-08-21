@@ -295,7 +295,7 @@ const resourceSamplesSchema = z.object({
   resourceSamples: z
     .array(
       z.object({
-        // All four listed and NONE bounded, for the reason the two schemas
+        // All six listed and NONE bounded, for the reason the two schemas
         // above give and one this stream adds. `health` and `maxHealth` are
         // plain `z.number()` — not `.int()`, not `.positive()`, not
         // `.nonnegative()` — because a guard here would delete exactly the rows
@@ -304,11 +304,15 @@ const resourceSamplesSchema = z.object({
         // reading: it is what dying looks like. The four keys carry NO verdict
         // yet, which is precisely why nothing may be assumed about their range:
         // the only honest schema for an unmeasured field is one that keeps
-        // whatever the wire said.
+        // whatever the wire said. `mana` is the same again with one addition:
+        // it is a `float32` on the wire, so `.int()` would delete every row of
+        // a stream that is fractional by construction.
         timeSeconds: z.number(),
         heroId: z.number(),
         health: z.number(),
         maxHealth: z.number(),
+        mana: z.number(),
+        maxMana: z.number(),
       }),
     )
     .optional(),

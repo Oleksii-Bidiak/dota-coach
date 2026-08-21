@@ -282,11 +282,12 @@ describe("createGoReplayParser", () => {
       // and the banked payload (SPEC-0067 §A).
       '{"slot":7,"heroId":42,"timeSeconds":601.5,"clockSeconds":601,' +
         '"from":0,"to":213}\n',
-      // And one resource sample carrying THIS stream's dangerous reading:
-      // `health: 0` is what dying looks like, so it is the value an
-      // `omitempty`, a zod guard or a falsy check would each delete on its own
-      // (Phase 1.1 Tier A).
-      '{"timeSeconds":901,"heroId":8,"health":0,"maxHealth":2200}\n',
+      // And one resource sample carrying THIS stream's dangerous readings:
+      // `health: 0` is what dying looks like and `mana: 0` is what an emptied
+      // pocket looks like, so both are values an `omitempty`, a zod guard or a
+      // falsy check would each delete on its own (Phase 1.1 Tier A).
+      '{"timeSeconds":901,"heroId":8,"health":0,"maxHealth":2200,' +
+        '"mana":0,"maxMana":824.0008}\n',
     );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
@@ -394,7 +395,14 @@ describe("createGoReplayParser", () => {
       // for an even more direct reason than the two above: it is finished
       // before the verdict is reached. The `health: 0` survives with it.
       resourceSamples: [
-        { timeSeconds: 901, heroId: 8, health: 0, maxHealth: 2200 },
+        {
+          timeSeconds: 901,
+          heroId: 8,
+          health: 0,
+          maxHealth: 2200,
+          mana: 0,
+          maxMana: 824.0008,
+        },
       ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });

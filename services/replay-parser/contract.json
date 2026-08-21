@@ -372,7 +372,8 @@
     "resourceSample": {
       "$comment": [
         "Phase 1.1 Tier A. One row per ALIVE hero per integer second of match",
-        "clock, carrying that hero's own `m_iHealth` / `m_iMaxHealth`. The",
+        "clock, carrying that hero's own `m_iHealth` / `m_iMaxHealth` and",
+        "`m_flMana` / `m_flMaxMana`. The",
         "THIRD stream read off ENTITY state rather than the combat log (after",
         "`playerRank` and `goldLostStep`), and the first of the three that",
         "rides the POSITION stream's cadence rather than an event's.",
@@ -403,7 +404,14 @@
         "twice read a field as the thing its name suggested and been wrong."
       ],
       "goType": "parse.ResourceSample",
-      "required": ["timeSeconds", "heroId", "health", "maxHealth"],
+      "required": [
+        "timeSeconds",
+        "heroId",
+        "health",
+        "maxHealth",
+        "mana",
+        "maxMana"
+      ],
       "optional": []
     }
   }
