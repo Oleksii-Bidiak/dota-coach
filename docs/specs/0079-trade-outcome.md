@@ -376,24 +376,118 @@ reversibility note).
 
 ### The bar and the kill rule, pre-registered
 
-**The bar (D-04): the join must beat its own best single ingredient.**
-Precisely, on the intersection population Plan 01 measured — the core join
-of 702/3,170 (22.1%) corpus-wide, and **160/1,633 (9.8%) on the `account:`
-cohort separately**, per the orchestrator's recommendation carried into this
-spec (`01-01-SUMMARY.md`; **77.2% (542/702)** of the core population is
-public games with no subject player — corrected by this amendment from an
-earlier **83.6% (941/1,126)**, a figure computed before the LAX-mode
-`jsonb_path_exists` fix superseded the 1,126-match pass it was measured
-against; `docs/ANALYSIS-ROUTES.md`'s own `trade-outcome` row already
-carries the corrected 542/702 split, and this spec did not — and
-`reportCandidates.ts:331` resolves the subject as `steamAccountId ===
-account`, so only `account:`-cohort matches ever reach an actual report):
+**The reversal, recorded honestly (third amendment, 2026-08-21).** The
+paragraph this amendment rewrites below previously named the `account:`
+cohort — **160/1,633 (9.8%)**, subject-player population — as the bar's
+own population, on the strength of an orchestrator recommendation carried
+into this spec from `01-01-SUMMARY.md` ("measure the bar on the
+`account:` cohort separately, because only `account:`-cohort matches
+reach a report"). **That recommendation was right about what reaches a
+report and wrong as the population for the mechanism question** — the
+orchestrator has said so to the founder and owns the error. At the ~159
+Y-measurable matches that population's own base-rate reading uses (`76/159`
+below), roughly 277 qualifying laning deaths, this population's own power
+gate returns `MDE_lift ≈ 0.45` against `MIN_LIFT_MARGIN = 0.10` (§The power
+gate, below) — 4.5× the margin the second amendment re-derived. Nothing
+could ever be detected there, independent of whether the join is real.
+The founder accepted the correction on 2026-08-21. **No signal number
+existed at the time of this change** — Plan 03's probe has not run and
+`tradeOutcomeProbe.ts` still computes no lift — so the pre-registration
+this spec exists to provide is intact, and the proof is the same one every
+prior amendment to this file has stood on: `git log --oneline --
+docs/specs/0079-trade-outcome.md` shows this commit landing before Plan
+03's first commit. A spec that silently changed its primary population
+after seeing numbers would be indistinguishable from one that moved its
+goalposts; recording the reversal in the spec's own voice, with the
+reasoning that forced it, is what keeps the two apart.
 
-- **The single-ingredient candidates**, each computed independently on the
-  same intersection: `S_price` (a "high-price" trigger on `price` alone —
-  the SPEC-0067-shaped observation with no consequence attached), `S_payoff`
-  (a "payoff-present" trigger on `payoff` alone — whether an ally benefited,
-  with no cost attached).
+**The bar (D-04): the join must beat its own best single ingredient — and
+on which population.** Two separate reads exist below, and neither is
+optional decoration on the other:
+
+- **The mechanism read (PRIMARY — what kill rules (i), (ii) and (v)
+  govern, from this amendment forward).** All ten players, `account:` and
+  `public:` core-join matches pooled — the population Plan 01 measured as
+  **702/3,170 (22.1%) corpus-wide**, of which **685/3,170 (21.6%)**
+  excludes the `goldLostSteps` ingredient (`01-01-SUMMARY.md`;
+  `docs/ANALYSIS-ROUTES.md`'s `trade-outcome` row; **77.2% (542/702)** of
+  the core population is public games with no subject player — corrected
+  by the second amendment from an earlier **83.6% (941/1,126)**, a figure
+  computed before the LAX-mode `jsonb_path_exists` fix superseded the
+  1,126-match pass it was measured against). This answers «does a death's
+  price-versus-payoff join predict the match outcome better than its best
+  single ingredient» — a question about the JOIN as a mechanism, not
+  about who it can currently be shown to.
+- **The coverage read (a statement, NOT a bar).** Subject-only, on the
+  `account:` cohort alone — **159 matches** (the same Y-measurable
+  denominator this spec's own base-rate reading already uses, `76/159`
+  below; one fewer than the cohort's 160-match core join stated elsewhere
+  in this spec and in `docs/ANALYSIS-ROUTES.md` — a pre-existing
+  one-match discrepancy this amendment did not introduce and does not
+  resolve, reported as-is rather than silently reconciled), **~277
+  qualifying laning deaths**. This answers «how often could this lesson
+  fire on the founder's own games» — the number `reportCandidates.ts:331`'s
+  subject resolution (`steamAccountId === account`) actually gates. **It
+  can never pass or fail the bar; it can only make a passing bar mean less
+  in practice**, which is the founder's own read to make on the number,
+  reported beside the verdict rather than folded into it.
+
+**Why pooling for the mechanism read does not contradict "relative beats
+absolute."** `.claude/rules/analysis-quality.md`'s rule governs numbers
+**shown to a player** — the patch-resilience argument is that both sides
+of a shown comparison move together when the game changes, so nobody has
+to edit anything. The mechanism question — does this join predict
+anything at all, on data nobody sees — is not a number shown to anybody;
+it is a design check that decides whether a route is buildable at all.
+Pooling brackets for POWER on that question is legitimate for exactly the
+reason a shown bracket-relative number would still be required
+downstream: this distinction does not touch what `laningDeaths`'
+eventual lesson compares against, only whether the underlying join is
+worth building in the first place. Stated here explicitly so it reads as
+a distinction the rule already draws, not as an exemption reached for
+because the account-only population could not clear its own bar.
+
+**Bound, because pooling can hide a bracket inversion this repo has
+already caught twice.** SPEC-0057 measured a tail that GREW with bracket
+(9.1% → 12.8%) rather than shrinking, and a knowledge-base rule was
+killed on this same rules file's own gate because higher brackets did the
+condemned behaviour MORE often, not less (9.5% vs 5.8%). A `delta`
+averaged across brackets that disagree in sign would report a number
+nobody's own bracket actually experiences. **Kill rule (i) therefore
+gains a seventh arm** (§Two more arms, below) — `delta`'s sign, not its
+magnitude, must hold in **≥3 of the 4** public rank bands. Magnitude is
+not gated per band because a single band's own power does not reach the
+margin — at roughly 2,279 deaths per band (an ESTIMATE; §The power gate,
+below), `MDE_lift ≈ 0.14`, above `MIN_LIFT_MARGIN = 0.10`. Asking only for
+sign, not magnitude, is exactly why the arm is runnable at this
+population's actual bucket sizes rather than a demand no band could ever
+satisfy — stated with the number so the weaker demand reads as
+calibrated to this population, not as laziness.
+
+**The generalisation assumption, load-bearing since this amendment.** The
+mechanism read is measured mostly on players who are NOT the report's
+subject — `public:` matches have no subject at all, and the `account:`
+cohort's other nine players on each match are not him. This spec states
+plainly what it is assuming: that a trade's price-versus-payoff
+relationship is a property of the GAME (how Dota's economy and combat
+convert a death's cost into a teammate's benefit) rather than of the
+INDIVIDUAL player experiencing it, and **that assumption is untested by
+this amendment.** What would test it: the coverage read's own ~277
+subject-only deaths, read for **sign only** against `S_joint`'s `delta`
+— it has no power for the margin (`MDE_lift ≈ 0.45`, §The power gate,
+below), so it is never asked to clear `0.10`, only to agree in direction
+with the pooled mechanism read. **What disagreement would mean:** if the
+subject-only sign opposes the pooled sign, the mechanism this route
+teaches would be true of the corpus in general and untrue, or unmeasured,
+of the one player the report is written for — grounds to reopen this
+spec before Plan 05 implements anything, not grounds to average the two
+away.
+
+- **The single-ingredient candidates**, each computed independently on
+  the mechanism population: `S_price` (a "high-price" trigger on `price`
+  alone — the SPEC-0067-shaped observation with no consequence attached),
+  `S_payoff` (a "payoff-present" trigger on `payoff` alone — whether an
+  ally benefited, with no cost attached).
 - **The joint signal `S_joint`**, named as ONE binary predicate rather than
   the contrast an earlier draft of this bullet described — the lift ratio
   below is defined over one predicate, and leaving `S_joint` as "wasted vs
@@ -501,39 +595,59 @@ account`, so only `account:`-cohort matches ever reach an actual report):
   imported that floor's NUMBER while silently reading it as MATCHES
   ("barely 1.6× the per-cell floor" = 160 matches / 100) — this amendment
   corrects the unit rather than inheriting the error.
-- **What the population looks like, on the corrected unit.** Measured on
-  the banked corpus (0 vendor calls, orchestrator pass): the `account:`
-  cohort carries **185 episode-bearing matches, 17,096 episodes, 3,219
-  laning-phase (< 600 s) episodes across all ten players** in those
-  matches. A price-high PROXY (`price.unfarmedGoldEstimate` against the
-  same-minute median — NOT `S_joint`, which additionally requires `payoff`
-  absent, so this is a proxy on ONE ingredient, not the join) fires on 996
-  of 3,219 at 1.25×, **596 (18.5%) at the voting 1.5×**, 113 (3.5%) at
-  2.0×, over ALL TEN PLAYERS. Only the subject's own deaths ever reach a
-  report (`reportCandidates.ts:331`), and the subject occupies roughly one
-  slot of ten, so the population this bar is actually read against is on
-  the order of **~370 subject-only laning deaths**, not 3,219. Scaling the
-  proxy rate to subject-only gives roughly **50-60 fires** — reported as a
-  PROXY, not a measurement of `S_joint`, because it used
-  `unfarmedGoldEstimate` (not this spec's `price` definition), all ten
-  players (not subject-restricted), and the 185-match set (not the
-  economic-ingredient-restricted core join). Plan 03 computes the real
-  number; this proxy exists only to state the coverage band honestly
-  before that number exists.
-- **The admissible fire-rate band.** With `n ≥ 100` DEATHS required on
+- **What the coverage-read population looks like, on the corrected unit
+  (no longer the bar's own population — §The bar (D-04), above).**
+  Measured on the banked corpus (0 vendor calls, orchestrator pass): the
+  `account:` cohort carries **185 episode-bearing matches, 17,096
+  episodes, 3,219 laning-phase (< 600 s) episodes across all ten players**
+  in those matches. A price-high PROXY (`price.unfarmedGoldEstimate`
+  against the same-minute median — NOT `S_joint`, which additionally
+  requires `payoff` absent, so this is a proxy on ONE ingredient, not the
+  join) fires on 996 of 3,219 at 1.25×, **596 (18.5%) at the voting
+  1.5×**, 113 (3.5%) at 2.0×, over ALL TEN PLAYERS. Only the subject's own
+  deaths ever reach a report (`reportCandidates.ts:331`), and the subject
+  occupies roughly one slot of ten, so the coverage read's own universe is
+  on the order of **~370 subject-only laning deaths**, not 3,219 — a
+  separate, rougher estimate than this spec's own base-rate reading, which
+  uses the exact **159**-match / **~277**-death denominator (§The base
+  rates this conversion needs, below). Scaling the proxy rate to
+  subject-only gives roughly **50-60 fires** — reported as a PROXY, not a
+  measurement of `S_joint`, because it used `unfarmedGoldEstimate` (not
+  this spec's `price` definition), all ten players (not
+  subject-restricted), and the 185-match set (not the
+  economic-ingredient-restricted core join). **This bullet describes the
+  coverage read only** — since the third amendment it does not feed kill
+  rules (ii) or (v); see the mechanism population immediately below for
+  the population those rules now govern.
+- **The mechanism population, pooled (added by the third amendment,
+  2026-08-21) — an ESTIMATE, not Plan 03's own count.** Applying the same
+  laning-episode density measured above (17.4 episodes/match, all ten
+  players, `3,219/185`) and the same price-high proxy fire rate (18.5% at
+  the voting 1.5×) to the mechanism read's **685** pooled
+  `account:`+`public:` core-join matches (this spec's `S_joint`-eligible
+  population, excluding `goldLostSteps`-only matches) projects roughly
+  **11,919 deaths** (`685 × 17.4`), split roughly **2,205 / 9,714** at
+  18.5%. **This is a projection from a proxy measured on one cohort,
+  applied to a larger, different population — not a measurement of
+  `S_joint`.** Plan 03's own coverage+power step computes the real
+  `n1`/`n2` before any lift is read; these numbers exist only so Task 3's
+  review is not blindsided by a coverage/power verdict arriving only after
+  Plan 03 has already run — the same reason the second amendment's
+  illustrative power-gate points existed.
+- **The admissible fire-rate band — now checked against the mechanism
+  population, not the coverage read.** With `n ≥ 100` DEATHS required on
   BOTH the "`S_joint` fires" and "`S_joint` does not fire" buckets, and a
-  subject-only universe on the order of ~370 laning episodes, the "fires"
-  bucket must sit between roughly **27% (100/370) and 73% (270/370)** of
-  that universe for both buckets to clear the floor at all — and kill rule
-  (iii)'s 50% base-rate cap independently forbids anything above half.
-  **The two constraints together leave an admissible band of roughly
-  27-50%.** The proxy figure above (18.5%, on price alone, over all ten
-  players) sits BELOW that band, which is exactly why it is reported as a
-  proxy rather than read as a verdict: it under-counts the subject-only,
-  join-restricted population this bar is actually about. Whether a `delta`
-  computed anywhere in this band could ever be told apart from noise at
-  the bar below is a separate question, answered by the power gate —
-  checked as kill rule (v), before any lift is computed.
+  projected mechanism universe of ~11,919 laning deaths, the floor clears
+  at essentially any fire rate above **0.8% (100/11,919)**, independently
+  capped at 50% by kill rule (iii). The projected 18.5% fire rate sits
+  comfortably inside that band. The narrow **27-50%** band the
+  `account:`-only coverage read's own ~370-death universe implies is
+  specific to that population's small size, not to the join itself, and
+  is retained below as coverage-read context, not as a gate: **the
+  coverage read's own projected buckets — `n1 ≈ 51` (18.5% of 277),
+  `n2 ≈ 225` — feed the power-gate consistency check (the generalisation
+  assumption above); since the third amendment they no longer gate kill
+  rules (ii) or (v).**
 - **The minimum separation — re-derived from an effect worth teaching, not
   from a noise band (second amendment, 2026-08-21).** The prior text here
   set `MIN_LIFT_MARGIN` from a SAMPLING-NOISE figure while stating the
@@ -559,10 +673,11 @@ account`, so only `account:`-cohort matches ever reach an actual report):
   calls, no trigger involved — population facts only, so no signal leak),
   measured 2026-08-21 on `Y = (didRadiantWin === isDeathTeamRadiant)`
   against the core join: `account:` **76/159 (47.8%)**, `public:`
-  **281/526 (53.4%)**, `high-mmr` 0/0. `Y` is close to a coin flip on the
-  cohort that actually reaches a report — unsurprising for a
-  match-terminal referee applied to one laning-phase death among many
-  events across a 40-minute match.
+  **281/526 (53.4%)**, `high-mmr` 0/0, **pooled (`account:` + `public:`,
+  the mechanism population's own base rate since the third amendment)
+  357/685 (52.1%)**. `Y` is close to a coin flip on every one of these
+  readings — unsurprising for a match-terminal referee applied to one
+  laning-phase death among many events across a 40-minute match.
 
   **At the `account:` cohort's 47.8%, the superseded `MIN_LIFT_MARGIN =
 0.20` converts to a required raw margin of `0.20 × 0.478 ≈ 9.6`
@@ -609,6 +724,22 @@ rate(Y|S_payoff))` — not a raw effect against the whole population. A
   the superseded draft leaned on. Whether `0.10` is even achievable given
   this population's actual bucket sizes is the power gate's question, not
   this bullet's — see below.
+
+  **Restated at the mechanism population's base rate (third amendment,
+  2026-08-21) — `MIN_LIFT_MARGIN` itself is unchanged.** The conversion
+  above (`0.05 / 0.478 ≈ 0.105`) was computed at the `account:` cohort's
+  47.8% base rate, which this amendment no longer treats as the bar's own
+  population (§The bar (D-04), above). At the mechanism population's own
+  base rate — `p = 52.1% (357/685)` — the SAME `MIN_LIFT_MARGIN = 0.10`
+  converts to `Δpp = 0.10 × 0.521 ≈ 5.2` percentage points, not the ≈4.78
+  pp the 0.478 base rate implied. **The number this section proposes does
+  not move — only the base rate it is read against does**, and the new
+  reading lands almost exactly on the plain-English 5-percentage-point
+  target this whole derivation started from, marginally cleaner than the
+  original 4.78 pp it produced at the superseded population. This is
+  still Claude's proposal, unchanged from above: `0.10`, proposed not
+  asserted, Task 3's call to bless or correct — never lowered by this
+  amendment.
 
 **The rounding and display contract.** Every rate in this spec, in the probe
 report, and in any Done entry is computed from an **integer numerator and
@@ -685,10 +816,25 @@ never run as an arm — closed here:
    population can fill. A same-sign result on both cells is expected; an
    opposite-sign "coin flip" (SPEC-0053's own outcome for its hero arm) is
    printed as a caveat on any pass, not silently absorbed into it.
+7. **(Added by the third amendment, 2026-08-21 — the bracket arm binding
+   the pooled mechanism read.)** `delta`'s SIGN (not magnitude) holds in
+   **≥ 3 of the 4** public rank bands, `delta` recomputed independently
+   within each band on the mechanism population's own episodes. Magnitude
+   is not gated per band because a single band's own power does not reach
+   the margin — at roughly 2,279 deaths per band (ESTIMATE; §The power
+   gate, below), `MDE_lift ≈ 0.14`, above `MIN_LIFT_MARGIN = 0.10` — so
+   asking a band to clear the margin on its own would fail by design, not
+   by evidence. Sign is what this population's own bucket sizes can
+   actually support, and sign is exactly the shape the SPEC-0057 tail and
+   the killed bracket-inverted KB rule (§Why pooling for the mechanism
+   read does not contradict "relative beats absolute", above) would break
+   first.
 
-Conditions 4 and 5 are part of kill rule (i)'s pass condition, alongside
-conditions 1-3 above — a `delta` sign that only holds in one tercile or one
-threshold is the shape that already burned this codebase once (SPEC-0053).
+Conditions 4, 5 and 7 are part of kill rule (i)'s pass condition, alongside
+conditions 1-3 above — a `delta` sign that only holds in one tercile, one
+threshold, or one bracket band is the shape that already burned this
+codebase once (SPEC-0053) and, separately, the shape SPEC-0057 and the
+killed KB rule both measured moving the WRONG way across brackets.
 Condition 6 is reported, not gating, and is read alongside the verdict.
 Cells under the `n ≥ 100`-DEATHS floor (stated above) are **printed and
 not read**, the same ambiguity-ledger discipline SPEC-0053 used for its
@@ -698,28 +844,32 @@ own thin cells.
 
 **The bar above (`MIN_LIFT_MARGIN`) names the smallest effect worth
 teaching. This subsection asks a different, prior question: given the
-bucket sizes this population can actually produce, could ANY value of
-`delta` this population might return ever be told apart from sampling
+bucket sizes a population can actually produce, could ANY value of
+`delta` that population might return ever be told apart from sampling
 noise at that effect size?** Confusing the two questions is exactly the
-defect the re-derivation above fixes — the noise band belongs here, as a
-DESIGN check that runs before a single lift is computed on real trigger
-data, never as the bar's own justification.
+defect the second amendment's re-derivation fixed — the noise band
+belongs here, as a DESIGN check that runs before a single lift is
+computed on real trigger data, never as the bar's own justification.
+**This amendment changes WHICH population the gate is computed against**
+— the mechanism read (pooled, primary since this amendment), not the
+`account:`-only population the gate was checked against before — for the
+reason stated in §The reversal, recorded honestly, above.
 
 **Inputs — bucket sizes and a base rate, nothing conditional on the
 trigger's outcome.** `n1` = the "`S_joint` fires" bucket size, `n2` = the
 "`S_joint` does not fire" bucket size — the same two counts kill rule
-(ii)'s coverage check already produces — and `p = rate(Y | population)`,
-the `account:` cohort's **47.8% (76/159)** measured above. No lift, no
-`delta`, no trigger-conditional `Y` reading enters this calculation — it
-is a fact about the design and the population, computable the moment
-coverage clears, before `S_joint`/`S_price`/`S_payoff` are ever evaluated
-against `Y`.
+(ii)'s coverage check already produces, now on the mechanism population —
+and `p = rate(Y | population)`. **On the mechanism population, `p = 52.1%
+(357/685)`** (`account:` 76/159 plus `public:` 281/526, pooled; §The base
+rates this conversion needs, above). No lift, no `delta`, no
+trigger-conditional `Y` reading enters this calculation — it is a fact
+about the design and the population, computable the moment coverage
+clears, before `S_joint`/`S_price`/`S_payoff` are ever evaluated against
+`Y`.
 
 **The minimum detectable effect (MDE), at 80% power / 95% two-sided
-confidence** — the conventional pairing; nothing in this repo
-pre-establishes a different one, since this is the first power gate this
-codebase has needed, so it is named explicitly rather than assumed
-silently:
+confidence** — unchanged from the second amendment's formula, the
+conventional pairing this codebase's first power gate named explicitly:
 
 ```
 MDE_pp(n1, n2)   = (z_0.025 + z_0.20) * sqrt(p*(1-p) * (1/n1 + 1/n2))
@@ -728,96 +878,127 @@ MDE_lift(n1, n2) = MDE_pp(n1, n2) / p
 ```
 
 **The gate: PASS requires `MDE_lift(n1, n2) <= MIN_LIFT_MARGIN`, computed
-at Plan 03's ACTUAL bucket sizes.** If `MDE_lift > MIN_LIFT_MARGIN`, no
-`delta` this design could produce would be distinguishable, at
-conventional power, from the effect size the bar requires — this is
-**kill rule (v)**, a fact about the design and the population, exactly as
-kill rule (ii) is a fact about coverage rather than a truth about the
-route. **The only licensed follow-up is more coverage** — more
-`account:`-cohort matches carrying both a computable `price` and a
-computable `payoff` — **never a lower `MIN_LIFT_MARGIN`.** Lowering the
-margin to fit an achievable MDE sets the bar to whatever noise permits,
-which is the "threshold moved after the fact" defect
-`.claude/rules/analysis-quality.md` names, wearing a statistical costume.
+at Plan 03's ACTUAL bucket sizes on the mechanism population.** If
+`MDE_lift > MIN_LIFT_MARGIN`, no `delta` this design could produce would
+be distinguishable, at conventional power, from the effect size the bar
+requires — this is **kill rule (v)**, a fact about the design and the
+population, exactly as kill rule (ii) is a fact about coverage rather
+than a truth about the route. **The only licensed follow-up is more
+coverage** — more `account:`-plus-`public:` core-join matches carrying
+both a computable `price` and a computable `payoff` — **never a lower
+`MIN_LIFT_MARGIN`.** Lowering the margin to fit an achievable MDE sets the
+bar to whatever noise permits, which is the "threshold moved after the
+fact" defect `.claude/rules/analysis-quality.md` names, wearing a
+statistical costume.
 
-**Read against the two illustrative points this spec can already
-compute** (bucket sizes Plan 03 has not yet measured; these bracket the
-admissible band above, they do not replace Plan 03's own number):
+**Read against three illustrative points this spec can already compute**
+(bucket sizes are ESTIMATES — projected from the price-high proxy rate
+onto each population, §The mechanism population, pooled and §What the
+coverage-read population looks like, above; Plan 03 computes the real
+`n1`/`n2` on each and that number is what rules):
 
-- **At the pre-registered floor, `n1 = n2 = 100`:**
-  `MDE_pp(100,100) = 2.80 * sqrt(0.478*0.522*0.02) ≈ 19.8` percentage
-  points; `MDE_lift ≈ 0.41`.
-- **At the generous end of the admissible band, `n1 = n2 ≈ 185`** (half of
-  the ~370-episode subject-only universe — the point where kill rule
-  (iii)'s 50%-firing cap would itself start to bind):
-  `MDE_pp(185,185) = 2.80 * sqrt(0.478*0.522*(2/185)) ≈ 14.5` percentage
-  points; `MDE_lift ≈ 0.30`.
+- **The mechanism population, pooled — `n1 ≈ 2,205`, `n2 ≈ 9,714`,
+  `p = 0.521`:** `MDE_pp(2205,9714) = 2.80 * sqrt(0.521*0.479*(1/2205 +
+1/9714)) ≈ 3.3` percentage points; `MDE_lift ≈ 0.063` — **under
+  `MIN_LIFT_MARGIN = 0.10`.** At this projection, the mechanism read would
+  be POWERED: a `delta` at or above the margin would be distinguishable
+  from noise at conventional power. This is the reverse of this same
+  gate's verdict against the superseded `account:`-only population, and
+  it is the whole reason this amendment exists — the power problem the
+  second amendment found was created by the UNIT OF ANALYSIS, not by the
+  route.
+- **A single public rank band — `n1 ≈ 422`, `n2 ≈ 1,857`, `p = 0.521`**
+  (one quarter of the pooled projection, ~2,279 deaths per band):
+  `MDE_pp(422,1857) ≈ 7.5` percentage points; `MDE_lift ≈ 0.145` — this
+  executor's own recomputation, fractionally above the task briefing's
+  own estimate of `≈ 0.142` (a ~2% gap from intermediate rounding,
+  immaterial to the conclusion) — ABOVE `MIN_LIFT_MARGIN` either way. A
+  single band cannot be asked to clear the margin on its own, which is
+  exactly why the bracket arm added above (condition 7) gates on SIGN,
+  never magnitude, per band.
+- **The `account:`-only coverage read — `n1 ≈ 51`, `n2 ≈ 225`, `p = 0.478
+(76/159)`:** `MDE_pp(51,225) ≈ 21.7` percentage points (`2.80 *
+sqrt(0.478*0.522*(1/51 plus 1/225))`); `MDE_lift ≈ 0.45` — 4.5× the
+  margin. This is the number that killed the population's usefulness as a
+  BAR (§The reversal, recorded honestly, above) and it is unchanged by
+  this amendment, because the coverage read's own population is
+  unchanged — only its ROLE changed, from bar to sign-only consistency
+  check.
 
-**Both ends exceed `MIN_LIFT_MARGIN = 0.10` (re-derived above) by roughly
-3-4×, and both would still exceed the superseded `0.20`.** This is not
-sensitive to which margin the founder blesses at Task 3 — at every bucket
-size this bar's own admissible-fire-rate-band paragraph already computed,
-the population looks underpowered for an effect worth teaching, before
-Plan 03 computes a single lift. Plan 03 still runs this gate on the
-ACTUAL `n1`/`n2` it measures, and that number — not these two
-illustrative points — is what rules.
-
-**The honest consequence, stated plainly.** `Y` is close to a coin flip
-at this cohort's own measured base rate, and the buckets this route can
-ever fill sit in the 100-185-per-side range the admissible band above
-computes. At every point in that range, the power gate's own MDE
-(0.30-0.41 in lift-ratio terms) sits well above either candidate margin
-(0.10 or the superseded 0.20). Read plainly: the arithmetic already
-visible today, before Plan 03 runs, points at a power kill — not because
-the join is false, and not because `delta` will necessarily be small, but
-because no `delta` this population could produce would be distinguishable
-from noise at the effect size worth teaching about, anywhere in the
-admissible band. This is not a foregone verdict; Plan 03 still computes
-the actual `n1`/`n2` and the actual MDE against them, and that number is
-what rules. Stating the direction here means Task 3's founder review is
-not blindsided by a coverage/design verdict arriving only after Plan 03
-has already run.
+**The honest consequence, stated plainly — and reversed from the second
+amendment's own conclusion, for a stated reason.** At the mechanism
+population's projected bucket sizes, `MDE_lift ≈ 0.063` sits comfortably
+under `MIN_LIFT_MARGIN = 0.10`: the arithmetic already visible today,
+before Plan 03 runs, points at a PASS on power, not a kill — the opposite
+of what this same gate found against the `account:`-only population.
+Nothing about the join itself changed between the two amendments; only
+the population the gate is checked against did, and that population was
+always where the mechanism question should have been asked. The coverage
+read (`MDE_lift ≈ 0.45`) and any single public band (`MDE_lift ≈ 0.14`)
+remain individually underpowered for the margin, which is why neither is
+asked to clear it: the coverage read is read for SIGN only (the
+generalisation-assumption consistency check above), and the bracket arm
+is read for SIGN only, per band. This is not a foregone verdict — Plan 03
+still computes the actual `n1`/`n2` on the actual mechanism population and
+the actual per-band and coverage-read counts, and those numbers are what
+rule. Stating the direction here means Task 3's founder review is not
+blindsided by a coverage/design verdict arriving only after Plan 03 has
+already run — the same reason the second amendment stated its own
+(opposite) direction in advance.
 
 **The kill rule — five ways this route closes, each checked before the
 next, and each reported as itself, not folded into "it failed".**
 
 - **(i) Marginal-contribution fail.** `delta < MIN_LIFT_MARGIN` on the
-  `account:`-cohort read (primary), OR the sweep/tercile sign conditions
-  above (voting-pair pass plus ≥2/3 `PRICE_THRESHOLD`, ≥3/4
-  `PAYOFF_WINDOW_SECONDS`, ≥2/3 game-minute tercile, ≥2/3 duration tercile)
-  fail even though the voting pair itself clears `MIN_LIFT_MARGIN` — the
-  join is decoration, or a construction artefact of one particular
-  threshold choice, and the strongest single ingredient already explains
+  **mechanism read** (pooled `account:`+`public:` core join, all ten
+  players — primary since the third amendment; §The bar (D-04), above),
+  OR the sweep/tercile/bracket sign conditions above (voting-pair pass
+  plus ≥2/3 `PRICE_THRESHOLD`, ≥3/4 `PAYOFF_WINDOW_SECONDS`, ≥2/3
+  game-minute tercile, ≥2/3 duration tercile, ≥3/4 public rank band) fail
+  even though the voting pair itself clears `MIN_LIFT_MARGIN` — the join
+  is decoration, or a construction artefact of one particular threshold or
+  bracket choice, and the strongest single ingredient already explains
   what the join claims to add. Recorded as **killed** in
   `docs/ANALYSIS-ROUTES.md`, with `S_price`'s and `S_payoff`'s own lifts,
-  the full sweep table, and both tercile tables printed so the reader can
-  see which single ingredient would have sufficed and at which swept
-  values or terciles the sign held or broke.
+  the full sweep table, all tercile/band tables, and the coverage read's
+  own sign (per the generalisation-assumption consistency check above)
+  printed so the reader can see which single ingredient would have
+  sufficed, at which swept values, terciles or bands the sign held or
+  broke, and whether the subject-only population agreed in direction.
 - **(ii) Coverage kill (D-13, the SPEC-0067 §B.2 shape).** `n` is a
   DEATH/EPISODE count in each bucket — the same unit `DUEL_MIN_SAMPLE` and
-  SPEC-0067 §B.2 use (`0067:264-265`), never a match count (an earlier
-  draft of the paragraph above imported this floor's number while reading
-  it as matches — corrected there). If the `account:`-cohort population —
-  the only population `reportCandidates.ts` ever resolves a subject
-  against, and therefore the only one whose read can ever reach an actual
-  report — cannot produce `n ≥ 100` DEATHS in **both** the "`S_joint`
+  SPEC-0067 §B.2 use (`0067:264-265`), never a match count. **This rule
+  governs the mechanism read's buckets** (pooled `account:`+`public:` core
+  join, all ten players — the population §The bar (D-04) names as primary
+  since the third amendment) — not the coverage read's. If that pooled
+  population cannot produce `n ≥ 100` DEATHS in **both** the "`S_joint`
   fires" and "`S_joint` does not fire" buckets, the comparison cannot be
-  run at all on the population this bar is about. Recorded as
+  run at all on the mechanism population, and it is recorded as
   **coverage**, not as truth, exactly the distinction SPEC-0067 §B.2 kill
-  rule (ii) drew: this is a fact about what is on disk/in cache today, and
-  the only licensed follow-up is more coverage, never a lower `n` floor.
-  **The corpus-wide 702-match population's own read, even where it clears
-  this floor, does NOT rescue an `account:`-cohort coverage failure** — see
-  §The verdict lands in the docs, below, which this amendment closes
-  rather than leaves open as a mixed result with no ruling.
+  rule (ii) drew: a fact about what is on disk/in cache today, and the
+  only licensed follow-up is more coverage, never a lower `n` floor. At
+  the ESTIMATED bucket sizes above (`n1 ≈ 2,205`, `n2 ≈ 9,714`) this floor
+  clears comfortably — Plan 03's own coverage step still runs and rules on
+  the actual counts. **The `account:`-cohort-only coverage read's own
+  bucket sizes (`n1 ≈ 51`, `n2 ≈ 225`) do not gate this rule at all, in
+  either direction** — a thin coverage read cannot fail this kill rule now
+  that the mechanism read is what it governs, and a healthy coverage read
+  could not rescue a mechanism-read coverage failure either. See §The
+  verdict lands in the docs, below, for how this reads against the second
+  amendment's mixed-result ruling.
 - **(v) Power kill.** `MDE_lift(n1, n2) > MIN_LIFT_MARGIN` at Plan 03's
-  actual bucket sizes — the power gate above, run immediately after
-  coverage clears and before any lift is computed on real trigger data.
-  Recorded as **underpowered**, not as truth about the route — the same
-  distinction kill rule (ii) draws for coverage: a fact about what this
-  population's bucket sizes can and cannot distinguish today, and the
-  only licensed follow-up is more coverage, never a lower
-  `MIN_LIFT_MARGIN`.
+  actual bucket sizes, **computed on the mechanism population** (pooled
+  `account:`+`public:` core join, all ten players) — the power gate above,
+  run immediately after coverage clears and before any lift is computed
+  on real trigger data. Recorded as **underpowered**, not as truth about
+  the route — the same distinction kill rule (ii) draws for coverage: a
+  fact about what this population's bucket sizes can and cannot
+  distinguish today, and the only licensed follow-up is more coverage,
+  never a lower `MIN_LIFT_MARGIN`. At the ESTIMATED bucket sizes above,
+  this gate would PASS (`MDE_lift ≈ 0.063`, well under `0.10`) — the
+  reverse of this same rule's verdict against the superseded
+  `account:`-only population (`MDE_lift ≈ 0.45`); Plan 03's own number
+  still rules.
 - **(iii) Base-rate kill (D-06).** If the "wasted" trigger's fire rate
   exceeds 50% of qualifying deaths in the intersection population — even if
   `delta >= MIN_LIFT_MARGIN` — the route is killed on the base-rate trap,
@@ -945,16 +1126,34 @@ nested inside the other.
 ### The verdict lands in the docs
 
 Committed, in this spec: the outcome — pass, kill rule (i), (ii), (iii),
-(iv), or (v) — is written into `docs/DATA-VERDICTS.md` (a new row under Verified or
-Corpses, matching whichever it is) and `docs/ANALYSIS-ROUTES.md` (the
-`trade-outcome` row's status cell) **in the same commit as Plan 03's probe
-report**, pass or fail. **The mixed result — corpus-wide read passes while
-the `account:`-cohort read fails coverage — is not a fifth outcome with its
-own ruling; it IS kill rule (ii)**, per the amendment to that rule above:
-the `account:`-cohort read is the only one that can ever reach a report, so
-a corpus-wide pass cannot rescue it, and this spec previously left that
-conjunction open with no ruling attached — closed here. No verdict is ever
-recorded in one document and left stale in the other.
+(iv), or (v) — is written into `docs/DATA-VERDICTS.md` (a new row under
+Verified or Corpses, matching whichever it is) and `docs/ANALYSIS-ROUTES.md`
+(the `trade-outcome` row's status cell) **in the same commit as Plan 03's
+probe report**, pass or fail.
+
+**The "mixed result" ruling this section carried after the second
+amendment is superseded by this one, and the reversal is recorded here
+rather than silently overwritten.** The second amendment ruled that a
+corpus-wide pass alongside an `account:`-cohort coverage failure "is not a
+fifth outcome with its own ruling; it IS kill rule (ii)" — because at that
+point the `account:`-cohort read was the bar's own population, and a pass
+measured elsewhere could not rescue a failure on the population that
+mattered. **This amendment changes which population the bar is read
+against** (§The bar (D-04) and §The reversal, recorded honestly, above):
+the mechanism read (pooled) is now what kill rules (i), (ii) and (v)
+govern, and the `account:`-only coverage read is reported beside the
+verdict, never rescuing or vetoing it. The "does a passing population
+rescue a failing one" question the second amendment closed no longer
+arises, because only one population is ever read against the bar. The
+question that replaces it: **whether the coverage read's own sign, at
+Plan 03's actual numbers, agrees with the mechanism read's.** Per the
+generalisation assumption above, agreement is not required for the
+verdict to stand, but disagreement is written into the probe report as an
+explicit caveat and is grounds to reopen this spec before Plan 05
+implements anything — a mechanism true of the corpus in general and
+false, or unmeasured, for the report's actual subject is not the
+mechanism this spec exists to teach. No verdict is ever recorded in one
+document and left stale in the other.
 
 ## Rule id (Option B, filled by Plan 07)
 
