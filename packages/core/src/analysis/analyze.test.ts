@@ -29,13 +29,11 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
     expect(report.insights.length).toBeLessThanOrEqual(7);
     // The fallback strength died with SPEC-0070 («похвала має заробити
     // місце»): this fixture earns none, and none is fabricated.
-    expect(
-      report.insights.filter((i) => i.severity === "strength"),
-    ).toEqual([]);
-    expect(report.insights.map((i) => i.id)).not.toContain("macro.victory");
-    expect(report.insights.map((i) => i.id)).not.toContain(
-      "macro.persistence",
+    expect(report.insights.filter((i) => i.severity === "strength")).toEqual(
+      [],
     );
+    expect(report.insights.map((i) => i.id)).not.toContain("macro.victory");
+    expect(report.insights.map((i) => i.id)).not.toContain("macro.persistence");
   });
 
   it("orders insights strengths → major → minor", () => {
@@ -47,17 +45,25 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
   it("has one machine-checkable focus, taken from the worst gap (SPEC-0003 rule 6)", () => {
     const report = analyzeFixture();
     // The focus comes from the highest-ranked insight that OFFERS one, not
-    // from detector declaration order. mid.farm outranks it on gap size but
-    // deliberately carries no focus (SPEC-0009 §C: a last-hit target depends
-    // on how long the game runs), so the laning goal is the honest choice.
+    // from detector declaration order. mid.farm outranks the rest on gap
+    // size but deliberately carries no focus (SPEC-0009 §C: a last-hit
+    // target depends on how long the game runs). laning.deaths ALSO carries
+    // no focus as of 01-06 (D-03/D-08): the trade-outcome route that would
+    // have separated a deliberate trade from a mistake died on its own
+    // pre-registered bar (docs/DATA-VERDICTS.md, kill rule (v)), so a bare
+    // death count can no longer carry a calibrated target — the player's own
+    // history already offers this exact goal, calibrated, via the focus
+    // catalog (SPEC-0017). laning.last-hits is next in report order among
+    // the major insights and DOES offer one (a real bracket comparison), so
+    // it is the honest choice.
     expect(report.focus).toEqual({
-      text: "Die at most once before the 10:00 mark next game.",
+      text: "Hit 63 last hits by 10:00 next game.",
       // SPEC-0031: the focus text also carries the ref it renders from.
-      textRef: { msg: "detector", key: "laningDeathsFocus" },
-      metricId: "laningDeaths",
-      comparator: "<=",
-      target: 1,
-      insightId: "laning.deaths",
+      textRef: { msg: "detector", key: "lastHitsFocus", args: [63] },
+      metricId: "csAtTen",
+      comparator: ">=",
+      target: 63,
+      insightId: "laning.last-hits",
     });
     expect(
       report.insights.find((i) => i.id === report.focus?.insightId)?.severity,
@@ -364,9 +370,9 @@ describe("analyzeMatch — the IMP headline is gone (SPEC-0051)", () => {
     expect(report.insights.map((i) => i.id)).not.toContain("macro.imp");
     // SPEC-0070 killed the fallback: the rough-game fixture now carries no
     // strength at all, and that is the honest report.
-    expect(
-      report.insights.filter((i) => i.severity === "strength"),
-    ).toEqual([]);
+    expect(report.insights.filter((i) => i.severity === "strength")).toEqual(
+      [],
+    );
   });
 });
 
@@ -947,7 +953,9 @@ describe("analyzeMatch — episodes and verdicts (SPEC-0070)", () => {
   it("coherence rule #1: a verdict drops the kill-participation strength", () => {
     // Rebuild the AM contradiction: high kill participation (strength) next
     // to a death-pattern verdict. Team kills 10, the player in 8 of them.
-    const withParticipation = (episodes: import("../domain/episodeFacts").EpisodeFacts[]) => {
+    const withParticipation = (
+      episodes: import("../domain/episodeFacts").EpisodeFacts[],
+    ) => {
       const player = makePlayer();
       player.kills = 7;
       player.assists = 2;
@@ -978,8 +986,7 @@ describe("analyzeMatch — episodes and verdicts (SPEC-0070)", () => {
     const withVerdict = withParticipation([episode(700), episode(900)]);
     expect(
       withVerdict.insights.find(
-        (i) =>
-          i.id === "macro.kill-participation" && i.severity === "strength",
+        (i) => i.id === "macro.kill-participation" && i.severity === "strength",
       ),
     ).toBeUndefined();
   });
@@ -1019,9 +1026,9 @@ describe("analyzeMatch — episodes and verdicts (SPEC-0070)", () => {
   it("no episodes input ⇒ no block, no verdicts — the pre-episode pipeline byte for byte", () => {
     const report = analyzeFixture();
     expect(report.episodes).toBeUndefined();
-    expect(
-      report.insights.some((i) => i.id.startsWith("episode:")),
-    ).toBe(false);
+    expect(report.insights.some((i) => i.id.startsWith("episode:"))).toBe(
+      false,
+    );
   });
 });
 

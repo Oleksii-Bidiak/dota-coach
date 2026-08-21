@@ -271,8 +271,14 @@ export const laningDeaths: Detector = (player, ctx) => {
       ? undefined
       : laningKillersSummary(ctx.attributedDeaths, ctx.locale);
   const evidence = r("laningDeathsEvidence", laning.length, clocks);
-  const focusText = r("laningDeathsFocus");
 
+  // No focus here (01-06, D-03/D-08): `target: 1` was a bare-count threshold
+  // with no derivation behind it — no fire rate stated, no rejected value
+  // stated (`.claude/rules/analysis-quality.md` category-3 obligation) — and
+  // it actively taught a position-4 player not to trade. The player's own
+  // history already offers this exact goal, calibrated per-player, via the
+  // focus catalog (`focusOffersFor` in `focuses/catalog.ts`, SPEC-0017); a
+  // second, uncalibrated version here would just contradict it.
   return {
     insight: insightWith(
       {
@@ -290,13 +296,6 @@ export const laningDeaths: Detector = (player, ctx) => {
         : evidence,
       lesson,
     ),
-    focus: {
-      text: focusText.text,
-      textRef: focusText.ref,
-      metricId: "laningDeaths",
-      comparator: "<=",
-      target: 1,
-    },
   };
 };
 

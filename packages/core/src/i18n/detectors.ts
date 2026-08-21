@@ -22,6 +22,16 @@ export interface DetectorMessages {
   laningDeathsTitleMajor: string;
   laningDeathsTitleMinor: string;
   laningDeathsEvidence: (count: number, clocks: string) => string;
+  /**
+   * LEGACY, RENDER-ONLY (01-06, D-03/D-08): `laningDeaths` no longer emits a
+   * `focus` referencing this key — a bare death-count target could not
+   * separate a deliberate trade from a mistake, and the route that would
+   * have told them apart (`trade-outcome`) died on its own pre-registered
+   * bar (docs/DATA-VERDICTS.md, kill rule (v)). The key stays so ADR-0011's
+   * store-a-ref/render-at-display-time contract keeps working for reports
+   * persisted before this change — deleting it would throw
+   * `renderRef: unknown detector catalog key` on every one of them.
+   */
   laningDeathsFocus: string;
   lastHitsTitleMajor: string;
   lastHitsTitleMinor: string;
@@ -427,12 +437,15 @@ const en: DetectorMessages = {
   deathlessLaningTitle: "Deathless laning phase",
   deathlessLaningEvidence: "No deaths before 10:00.",
   deathlessLaningFocus: "Keep the laning phase deathless again next game.",
-  // Retitled 2026-08-18 on the founder's live catch: the trigger counts
-  // DEATHS before 10:00 and never measures the lane's OUTCOME — his match
-  // fired this on trades in a lane his side WON. The title now claims only
-  // what was measured: dead = the lane playing without you.
-  laningDeathsTitleMajor: "Early deaths left the lane playing without you",
-  laningDeathsTitleMinor: "Early deaths cost lane momentum",
+  // Retitled 2026-08-18 on the founder's live catch, then AGAIN 2026-08-21
+  // (01-06, D-03/D-08): "left the lane playing without you" still asserted a
+  // cause the count alone cannot support — the trade-outcome route that would
+  // have distinguished a deliberate trade (his own pos-4 example) from a
+  // mistake died on its own pre-registered bar (docs/DATA-VERDICTS.md, kill
+  // rule (v)). The title now states only the count; the killer facts (who,
+  // and whether it repeats) still reach evidence via `attributedDeaths`.
+  laningDeathsTitleMajor: "Multiple deaths in the laning phase",
+  laningDeathsTitleMinor: "Two deaths in the laning phase",
   laningDeathsEvidence: (count, clocks) =>
     `Died ${count}× before 10:00 (at ${clocks}).`,
   laningDeathsFocus: "Die at most once before the 10:00 mark next game.",
@@ -741,9 +754,10 @@ const uk: DetectorMessages = {
   deathlessLaningEvidence: "Жодної смерті до 10:00.",
   deathlessLaningFocus:
     "Знову лайнінг без жодної смерті наступної гри — утримай власний стандарт.",
-  // Retitled 2026-08-18 — see the en twin's comment (founder's live catch).
-  laningDeathsTitleMajor: "Ранні смерті: лінія грала без тебе",
-  laningDeathsTitleMinor: "Ранні смерті коштували темпу на лінії",
+  // Retitled 2026-08-18, then AGAIN 2026-08-21 — see the en twin's comment
+  // (01-06, D-03/D-08: the causal claim outran what a bare count supports).
+  laningDeathsTitleMajor: "Кілька смертей на лінії",
+  laningDeathsTitleMinor: "Дві смерті на лінії",
   laningDeathsEvidence: (count, clocks) =>
     `${count} ${deathsUk(count)} до 10:00 (о ${clocks}).`,
   laningDeathsFocus: "Щонайбільше 1 смерть до позначки 10:00 наступної гри.",
