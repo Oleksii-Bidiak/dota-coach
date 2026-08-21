@@ -53,6 +53,57 @@ That pairing — a composition win that no single stat line shows, next to macro
 losses that are all about other people — is why the goal names pairs and teams
 explicitly. A report that only ever grades its own subject cannot see either half.
 
+**Two rulings from the same sitting (2026-08-21), both his words.**
+
+**(a) The team layer is not a surface. It dissolves into the ordinary report.**
+
+> «командний шар скоріше за все розмиється в звичайному звіті - я бачу, що є
+> сенс робити повний розбір матчу, оскільки ми і так прагнемо аналізувати
+> повністю матч, немає сенсу приховувати навчання на чужих помилках або
+> хорошій грі.»
+
+This settles a contradiction the docs were carrying: §2 put the team layer on
+the «now» horizon while `docs/ROADMAP.md` put synergy/draft in Phase 3. His
+ruling resolves it by REFRAMING rather than by picking a side — there is no
+separate team surface to schedule. The report already reads the whole match;
+withholding what the other nine players did is a self-imposed limit with no
+reason behind it. A lesson drawn from an ally's mistake or an enemy's good play
+is the same product as a lesson drawn from your own — the fair-play line runs
+through WHEN it is delivered, never through WHOSE play it describes.
+
+**(b) The paid thing is a measured verdict that contradicts the consensus.**
+
+> «потрібно прагнути саме до аналітичної складової сервісу, а не скатуватись до
+> перефразування статистики (хоча її показувати теж треба): навіть якщо ітем у
+> білді буде незвичним для певного героя, або "забороненим" або "неправильним"
+> спільнотою гравців але виміряним і доведеним нашим сервісом, що в конкретній
+> грі і ситуації має конкретні переваги і ідеальний для тої ділянки гри - за це
+> будуть платити.»
+
+This is the sharpest statement of the product's value yet, and it is stricter
+than «decisions over stats», not a restatement of it. It names three things:
+
+- **Stats stay, but as the floor.** «хоча її показувати теж треба» — the base
+  layer is necessary and never sufficient, exactly as
+  `.claude/rules/analysis-quality.md` already has it.
+- **Consensus is not evidence.** An item the community calls wrong is not
+  thereby wrong. The product's job is to be able to say so — and the only thing
+  that licenses saying so is a measurement, never a hunch and never a
+  frequency table (a popular build is a popularity fact, not a correctness one).
+- **The claim is situated, not general.** «в конкретній грі і ситуації … ідеальний
+  для тої ділянки гри» — the unit is a segment of one match under stated
+  conditions, not a global «best build». That is a tier-3/4 claim by the insight
+  ladder and inherits its whole burden of proof.
+
+**The trap this sets, named here so it is not discovered later.** A verdict
+that contradicts the consensus is exactly the verdict that is most expensive to
+get wrong: it has no crowd to hide behind, and a player who follows it and loses
+will never trust the product again. So the pre-registered bar and the matched
+control (`.claude/rules/analysis-quality.md`, `docs/specs/TEMPLATE.md`) are not
+bureaucracy on this road — they are the only thing that makes it sellable.
+A confidently wrong counterfactual destroys trust faster than an obvious correct
+fact; the same file has said so since 2026-07.
+
 Three standing constraints frame every story:
 
 - **Fair play** (`.claude/rules/fair-play.md`): post-match only, no live

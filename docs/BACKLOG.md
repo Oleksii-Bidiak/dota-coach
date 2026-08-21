@@ -119,6 +119,16 @@ weeks, and a replay that leaves cannot be re-requested (ADR-0013). Every week of
 is matches permanently frozen at whatever their parser version happened to extract —
 even though the replay was in our hands at the moment we parsed it.
 
+**Founder authorisation, 2026-08-21:** «використовуй вендорні виклики до opendota,
+якщо потрібно, у межах безкоштовного, звісно» — vendor calls to OpenDota are
+authorised for this row, inside the free tier. That removes the budget question but
+NOT the design question: the per-vendor cap in `src/budget/callBudget.ts` still
+refuses calls past its limit and refuses a vendor with no configured cap outright
+(`.claude/rules/api.md`), so the run must be sequential and budgeted like every
+other bulk loop, never burst-parallel against a free tier. Whoever writes the spec
+states the expected call count per match BEFORE running, and `--dry-run` plans it
+at zero calls first.
+
 **What it would take** (not a spec — the shape, for whoever writes one):
 a re-acquisition path keyed on `parser_version < PARSER_VERSION AND still-in-window`,
 which means the acquire skip-rule needs a documented exception rather than a removal.
