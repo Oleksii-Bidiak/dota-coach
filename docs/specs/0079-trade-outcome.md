@@ -279,7 +279,7 @@ SPEC-0067 §C already uses for its own conditional insight
 (`0067:283-284`). Before this amendment these four checkboxes were
 unconditional, so shipping them after a kill would satisfy the letter of
 this spec while contradicting its whole purpose. **On any kill — rule (i),
-(ii), (iii), or (iv) — nothing ships, in any form, including `kind:
+(ii), (iii), (iv), or (v) — nothing ships, in any form, including `kind:
 "observation"` and including the traded-death `laningDeaths` exclusion
 presented as a correctness fix.** A demotion from `kind: "coaching"` to
 `kind: "observation"` after a kill is this kill with a softer word, not a
@@ -306,9 +306,18 @@ claim, is what the kill rules test.
 - [ ] The bar, kill rule and control below are run by Plan 03 exactly as
       written here — no threshold in this spec is edited after Plan 03's
       probe produces its first number.
-- [ ] The verdict (pass, kill rule (i), (ii), (iii), or (iv)) is written
-      into `docs/DATA-VERDICTS.md` and `docs/ANALYSIS-ROUTES.md` in the
-      same commit as the probe report, pass or fail.
+- [ ] **Plan 03 runs coverage (kill rule (ii)) and the power gate (kill
+      rule (v)) as their own standalone step, before computing a single
+      lift.** That step's output is `n1`, `n2` (the two bucket sizes),
+      `rate(Y | population)` with its raw count pair, `MDE_pp` and
+      `MDE_lift` at those actual bucket sizes, and the coverage/power
+      verdict — nothing conditional on whether `S_joint`, `S_price`, or
+      `S_payoff` fires. If either kill rule fires at this step, Plan 03
+      stops there: no lift is computed and no signal number from this
+      route is ever produced.
+- [ ] The verdict (pass, kill rule (i), (ii), (iii), (iv), or (v)) is
+      written into `docs/DATA-VERDICTS.md` and `docs/ANALYSIS-ROUTES.md`
+      in the same commit as the probe report, pass or fail.
 
 ## Fair-play check
 
@@ -473,17 +482,18 @@ account`, so only `account:`-cohort matches ever reach an actual report):
 
   ```
   delta = lift(S_joint) - max(lift(S_price), lift(S_payoff))
-  PASS iff delta >= MIN_LIFT_MARGIN, where MIN_LIFT_MARGIN = 0.20
+  PASS iff delta >= MIN_LIFT_MARGIN, where MIN_LIFT_MARGIN = 0.10 (re-derived below)
   ```
 
 - **The tie rule, stated for the exact-equality case and one step either
   side.** The comparator is inclusive (`>=`, not `>`): at exactly
-  `delta = 0.20` (rounded to the one-decimal-place display precision the
-  rounding contract below fixes) the bar **PASSES** — deliberately, so the
-  bar is never missed by an unmeasurable, sub-display-precision amount. One
-  step below, `delta = 0.10`: **FAILS**, kill rule (i) fires. One step
-  above, `delta = 0.30`: **PASSES**, and the margin is printed alongside the
-  pass as evidence the bar was not merely scraped.
+  `delta = 0.10` (`MIN_LIFT_MARGIN`, re-derived below; rounded to the
+  one-decimal-place display precision the rounding contract below fixes)
+  the bar **PASSES** — deliberately, so the bar is never missed by an
+  unmeasurable, sub-display-precision amount. One step below, `delta =
+0.00`: **FAILS**, kill rule (i) fires. One step above, `delta = 0.20`:
+  **PASSES**, and the margin is printed alongside the pass as evidence the
+  bar was not merely scraped.
 - **`n`'s unit, stated before it is used anywhere else in this spec.** `n`
   is a DEATH/EPISODE count in a bucket, never a match count — the same unit
   `DUEL_MIN_SAMPLE` and SPEC-0067 §B.2 already use (`0067:264-265`, "100
@@ -520,25 +530,85 @@ account`, so only `account:`-cohort matches ever reach an actual report):
   27-50%.** The proxy figure above (18.5%, on price alone, over all ten
   players) sits BELOW that band, which is exactly why it is reported as a
   proxy rather than read as a verdict: it under-counts the subject-only,
-  join-restricted population this bar is actually about.
-- **The minimum separation, justified from the denominator Plan 01
-  produced.** `MIN_LIFT_MARGIN = 0.20` is proposed — not asserted — against
-  the `account:` cohort's core join, the population that actually reaches a
-  report. With a per-cell floor of `n ≥ 100` DEATHS, a two-proportion
-  comparison at `n ≈ 100` per side carries roughly ±10-12 percentage
-  points of sampling noise at conventional confidence. A required 20-point
-  margin between the joint lift and the best single-ingredient lift is
-  therefore close to double that noise band — deliberately conservative,
-  given how thin the `account:` population is at this floor (the
-  admissible band above tops out at roughly 270 qualifying deaths before
-  the "does not fire" bucket itself starts to starve) and given this
-  codebase's own recent history: SPEC-0065 measured a 1.28× lift against a
-  1.5× bar and its placebo reproduced 1.30× — a margin smaller than 0.20
-  turned out to be pure noise on a population of comparable order of
-  magnitude. **This exact number is what Task 3 asks the founder to bless
-  or correct** — it is Claude's proposal, not a settled fact, and the
-  founder's answer to "what would make this bar impossible to fail" is
-  recorded against it.
+  join-restricted population this bar is actually about. Whether a `delta`
+  computed anywhere in this band could ever be told apart from noise at
+  the bar below is a separate question, answered by the power gate —
+  checked as kill rule (v), before any lift is computed.
+- **The minimum separation — re-derived from an effect worth teaching, not
+  from a noise band (second amendment, 2026-08-21).** The prior text here
+  set `MIN_LIFT_MARGIN` from a SAMPLING-NOISE figure while stating the
+  comparison in PERCENTAGE-POINT units and treating it as already a
+  lift-ratio-unit quantity — a units conflation, not a judgement call.
+  `delta` is a difference of two dimensionless ratios
+  (`lift = rate(Y|trigger) / rate(Y|population)`), never itself a
+  percentage-point quantity. The conversion between the two units is
+  exact, not approximate — shown here rather than asserted:
+
+  ```
+  delta = lift(S_joint) - max(lift(S_price), lift(S_payoff))
+  delta * rate(Y|pop) = rate(Y|S_joint) - max(rate(Y|S_price), rate(Y|S_payoff))
+  ```
+
+  i.e. **`Δ percentage points = MIN_LIFT_MARGIN × rate(Y | population)`** —
+  a `MIN_LIFT_MARGIN` of `0.20` does not mean "20 percentage points of
+  sampling noise cleared"; it means a raw win-rate gap of
+  `0.20 × rate(Y | population)` between the joint trigger's conditional
+  win rate and its best single ingredient's.
+
+  **The base rates this conversion needs** (orchestrator pass, 0 vendor
+  calls, no trigger involved — population facts only, so no signal leak),
+  measured 2026-08-21 on `Y = (didRadiantWin === isDeathTeamRadiant)`
+  against the core join: `account:` **76/159 (47.8%)**, `public:`
+  **281/526 (53.4%)**, `high-mmr` 0/0. `Y` is close to a coin flip on the
+  cohort that actually reaches a report — unsurprising for a
+  match-terminal referee applied to one laning-phase death among many
+  events across a 40-minute match.
+
+  **At the `account:` cohort's 47.8%, the superseded `MIN_LIFT_MARGIN =
+0.20` converts to a required raw margin of `0.20 × 0.478 ≈ 9.6`
+  percentage points — not the ±10-12-point noise band the superseded text
+  compared it against, and BELOW the corrected ±13.9-point 95%
+  sampling-noise half-width at `n = 100` per side
+  (`SE = sqrt(0.05² + 0.05²) ≈ 7.1` pp, `1.96 × SE ≈ 13.9` pp). The
+  superseded claim — "close to double that noise band" — had the
+  relationship backwards: the margin sat BELOW the noise band, not above
+  it. A marginal pass at the superseded bar would have been
+  indistinguishable from noise, which is exactly how SPEC-0065 died (real
+  lift 1.28×, placebo 1.30×). This paragraph does not re-derive the bar
+  from that noise figure either — that is the mistake being fixed, not a
+  mistake to repeat with a different number attached. The noise question
+  is answered separately, below, by the power gate: a bar states what is
+  worth teaching; power states whether this population could ever tell it
+  apart from noise.**
+
+  **Re-derived from what's worth teaching.** Once converted, `delta` is
+  the INCREMENTAL raw win-rate contribution of the JOIN over its own best
+  single ingredient — `rate(Y|S_joint) − max(rate(Y|S_price),
+rate(Y|S_payoff))` — not a raw effect against the whole population. A
+  join whose incremental value is too small isn't worth teaching as its
+  OWN mechanism: price alone or payoff alone would already say almost as
+  much, which is exactly the D-04 bar this section opens with ("the join
+  must beat its own best single ingredient"). **Proposed: the smallest
+  incremental win-rate contribution worth telling a player about is 5
+  percentage points** — large enough that "this joint pattern moved your
+  odds five points further than either half alone" is new information,
+  and small enough to be a plausible contribution from ONE early-game
+  trade to a match's terminal outcome (the same "small fraction of
+  variance" the referee-fix section above already grants a windowed
+  metric, let alone a match-terminal one). No established in-repo anchor
+  exists for "incremental win-rate points worth teaching" — this is the
+  first route built on a match-terminal referee, so this is a domain
+  judgement call, stated as such rather than dressed as a statistical
+  derivation.
+
+  Converted: `MIN_LIFT_MARGIN = 0.05 / 0.478 ≈ 0.105`, **proposed at
+  `0.10`** (rounded to the same two-decimal display convention `0.20`
+  used). **This exact number, like the superseded one, is what Task 3
+  asks the founder to bless or correct** — it is Claude's proposal, not a
+  settled fact, derived from teaching-worth and never from the noise band
+  the superseded draft leaned on. Whether `0.10` is even achievable given
+  this population's actual bucket sizes is the power gate's question, not
+  this bullet's — see below.
 
 **The rounding and display contract.** Every rate in this spec, in the probe
 report, and in any Done entry is computed from an **integer numerator and
@@ -624,7 +694,91 @@ Cells under the `n ≥ 100`-DEATHS floor (stated above) are **printed and
 not read**, the same ambiguity-ledger discipline SPEC-0053 used for its
 own thin cells.
 
-**The kill rule — four ways this route closes, each checked before the
+### The power gate — computed before any lift, pre-registered here
+
+**The bar above (`MIN_LIFT_MARGIN`) names the smallest effect worth
+teaching. This subsection asks a different, prior question: given the
+bucket sizes this population can actually produce, could ANY value of
+`delta` this population might return ever be told apart from sampling
+noise at that effect size?** Confusing the two questions is exactly the
+defect the re-derivation above fixes — the noise band belongs here, as a
+DESIGN check that runs before a single lift is computed on real trigger
+data, never as the bar's own justification.
+
+**Inputs — bucket sizes and a base rate, nothing conditional on the
+trigger's outcome.** `n1` = the "`S_joint` fires" bucket size, `n2` = the
+"`S_joint` does not fire" bucket size — the same two counts kill rule
+(ii)'s coverage check already produces — and `p = rate(Y | population)`,
+the `account:` cohort's **47.8% (76/159)** measured above. No lift, no
+`delta`, no trigger-conditional `Y` reading enters this calculation — it
+is a fact about the design and the population, computable the moment
+coverage clears, before `S_joint`/`S_price`/`S_payoff` are ever evaluated
+against `Y`.
+
+**The minimum detectable effect (MDE), at 80% power / 95% two-sided
+confidence** — the conventional pairing; nothing in this repo
+pre-establishes a different one, since this is the first power gate this
+codebase has needed, so it is named explicitly rather than assumed
+silently:
+
+```
+MDE_pp(n1, n2)   = (z_0.025 + z_0.20) * sqrt(p*(1-p) * (1/n1 + 1/n2))
+                 = 2.80 * sqrt(p*(1-p) * (1/n1 + 1/n2))
+MDE_lift(n1, n2) = MDE_pp(n1, n2) / p
+```
+
+**The gate: PASS requires `MDE_lift(n1, n2) <= MIN_LIFT_MARGIN`, computed
+at Plan 03's ACTUAL bucket sizes.** If `MDE_lift > MIN_LIFT_MARGIN`, no
+`delta` this design could produce would be distinguishable, at
+conventional power, from the effect size the bar requires — this is
+**kill rule (v)**, a fact about the design and the population, exactly as
+kill rule (ii) is a fact about coverage rather than a truth about the
+route. **The only licensed follow-up is more coverage** — more
+`account:`-cohort matches carrying both a computable `price` and a
+computable `payoff` — **never a lower `MIN_LIFT_MARGIN`.** Lowering the
+margin to fit an achievable MDE sets the bar to whatever noise permits,
+which is the "threshold moved after the fact" defect
+`.claude/rules/analysis-quality.md` names, wearing a statistical costume.
+
+**Read against the two illustrative points this spec can already
+compute** (bucket sizes Plan 03 has not yet measured; these bracket the
+admissible band above, they do not replace Plan 03's own number):
+
+- **At the pre-registered floor, `n1 = n2 = 100`:**
+  `MDE_pp(100,100) = 2.80 * sqrt(0.478*0.522*0.02) ≈ 19.8` percentage
+  points; `MDE_lift ≈ 0.41`.
+- **At the generous end of the admissible band, `n1 = n2 ≈ 185`** (half of
+  the ~370-episode subject-only universe — the point where kill rule
+  (iii)'s 50%-firing cap would itself start to bind):
+  `MDE_pp(185,185) = 2.80 * sqrt(0.478*0.522*(2/185)) ≈ 14.5` percentage
+  points; `MDE_lift ≈ 0.30`.
+
+**Both ends exceed `MIN_LIFT_MARGIN = 0.10` (re-derived above) by roughly
+3-4×, and both would still exceed the superseded `0.20`.** This is not
+sensitive to which margin the founder blesses at Task 3 — at every bucket
+size this bar's own admissible-fire-rate-band paragraph already computed,
+the population looks underpowered for an effect worth teaching, before
+Plan 03 computes a single lift. Plan 03 still runs this gate on the
+ACTUAL `n1`/`n2` it measures, and that number — not these two
+illustrative points — is what rules.
+
+**The honest consequence, stated plainly.** `Y` is close to a coin flip
+at this cohort's own measured base rate, and the buckets this route can
+ever fill sit in the 100-185-per-side range the admissible band above
+computes. At every point in that range, the power gate's own MDE
+(0.30-0.41 in lift-ratio terms) sits well above either candidate margin
+(0.10 or the superseded 0.20). Read plainly: the arithmetic already
+visible today, before Plan 03 runs, points at a power kill — not because
+the join is false, and not because `delta` will necessarily be small, but
+because no `delta` this population could produce would be distinguishable
+from noise at the effect size worth teaching about, anywhere in the
+admissible band. This is not a foregone verdict; Plan 03 still computes
+the actual `n1`/`n2` and the actual MDE against them, and that number is
+what rules. Stating the direction here means Task 3's founder review is
+not blindsided by a coverage/design verdict arriving only after Plan 03
+has already run.
+
+**The kill rule — five ways this route closes, each checked before the
 next, and each reported as itself, not folded into "it failed".**
 
 - **(i) Marginal-contribution fail.** `delta < MIN_LIFT_MARGIN` on the
@@ -656,14 +810,22 @@ next, and each reported as itself, not folded into "it failed".**
   this floor, does NOT rescue an `account:`-cohort coverage failure** — see
   §The verdict lands in the docs, below, which this amendment closes
   rather than leaves open as a mixed result with no ruling.
+- **(v) Power kill.** `MDE_lift(n1, n2) > MIN_LIFT_MARGIN` at Plan 03's
+  actual bucket sizes — the power gate above, run immediately after
+  coverage clears and before any lift is computed on real trigger data.
+  Recorded as **underpowered**, not as truth about the route — the same
+  distinction kill rule (ii) draws for coverage: a fact about what this
+  population's bucket sizes can and cannot distinguish today, and the
+  only licensed follow-up is more coverage, never a lower
+  `MIN_LIFT_MARGIN`.
 - **(iii) Base-rate kill (D-06).** If the "wasted" trigger's fire rate
   exceeds 50% of qualifying deaths in the intersection population — even if
-  `delta >= 0.20` — the route is killed on the base-rate trap, because a
-  trigger that fires on a majority of deaths cannot be the "unambiguous"
-  conservative trigger `.claude/rules/analysis-quality.md` requires,
-  whatever its measured lift. This check runs **before** (i) is read as a
-  pass — a `delta >= 0.20` pass on a >50%-firing trigger is not a pass, it
-  is (iii).
+  `delta >= MIN_LIFT_MARGIN` — the route is killed on the base-rate trap,
+  because a trigger that fires on a majority of deaths cannot be the
+  "unambiguous" conservative trigger `.claude/rules/analysis-quality.md`
+  requires, whatever its measured lift. This check runs **before** (i) is
+  read as a pass — a `delta >= MIN_LIFT_MARGIN` pass on a >50%-firing
+  trigger is not a pass, it is (iii).
 - **(iv) Control fail.** Either control below — SHUFFLED/SWAPPED
   ASSIGNMENT or PLACEBO WINDOW — failing its own numeric pass condition,
   independently of whether `delta` clears `MIN_LIFT_MARGIN` at the voting
@@ -676,14 +838,19 @@ next, and each reported as itself, not folded into "it failed".**
   (the shuffled `delta`, or the placebo `delta`) printed as the reason —
   never folded into "it failed" generically.
 
-**Kill rules are checked in order (ii) → (iii) → (i) → (iv).** Coverage is
-checked first because a comparison that cannot run has nothing to report
-on; base rate is checked second because a comparison that CAN run but is
-measuring the wrong thing should not be dignified with a marginal-
-contribution verdict; controls are checked last because they test whether
-a result that already cleared (i)-(iii) survives adversarial
-reconstruction — there is nothing to control for in a result that was
-already dead on its own numbers.
+**Kill rules are checked in order (ii) → (v) → (iii) → (i) → (iv).**
+Coverage is checked first because a comparison that cannot run has
+nothing to report on; power is checked second, immediately after
+coverage and before any lift is computed, because a comparison that CAN
+run but could never distinguish the bar's own effect size from noise
+should not be allowed to produce a number at all, let alone one
+dignified with a base-rate or marginal-contribution verdict; base rate is
+checked third because a comparison that CAN run and IS powered but is
+measuring the wrong thing should not be dignified with a
+marginal-contribution verdict either; controls are checked last because
+they test whether a result that already cleared (ii), (v), (iii) and (i)
+survives adversarial reconstruction — there is nothing to control for in
+a result that was already dead on its own numbers.
 
 ### At least one control, matched to the claim's failure shape
 
@@ -777,8 +944,8 @@ nested inside the other.
 
 ### The verdict lands in the docs
 
-Committed, in this spec: the outcome — pass, kill rule (i), (ii), (iii), or
-(iv) — is written into `docs/DATA-VERDICTS.md` (a new row under Verified or
+Committed, in this spec: the outcome — pass, kill rule (i), (ii), (iii),
+(iv), or (v) — is written into `docs/DATA-VERDICTS.md` (a new row under Verified or
 Corpses, matching whichever it is) and `docs/ANALYSIS-ROUTES.md` (the
 `trade-outcome` row's status cell) **in the same commit as Plan 03's probe
 report**, pass or fail. **The mixed result — corpus-wide read passes while
