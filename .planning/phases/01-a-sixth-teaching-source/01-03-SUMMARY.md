@@ -56,7 +56,7 @@ key-decisions:
   - "`SHIP` was reported to the founder as arithmetically impossible on this evidence, not merely unattractive: `SHIP` means the bar was met, and no lift ever existed to meet it. The routing was therefore a confirmation that the reading is honest, which is what the plan asks of him, rather than a choice between two live outcomes."
   - "Kill rule (v) is a fact about the design and the population, NOT a finding that the price-versus-payoff join is false. Coverage cleared with room to spare — the two ingredients genuinely co-exist on 10,403 laning episodes — so this is not a SPEC-0067 §B.2 coverage corpse. The distinction is stated in the spec's own Results section and in the banked verdict row."
   - "The only licensed follow-up is more coverage (≈2,600 pooled `account:`+`public:` core-join matches against today's 702, an ESTIMATE at today's 14.8 episodes/match density), never a lower `MIN_LIFT_MARGIN`. This is the spec's own pre-registered text, quoted rather than re-derived."
-  - "The spec was NOT amended after the number arrived. Every threshold, population, control and definition above §Results is byte-identical to its Plan 02 commit (`320b7ff`), and the results section sits strictly below §Verification protocol so that `git diff 320b7ff 812d51b -- docs/specs/0079-trade-outcome.md` shows changes only below that line. That commit ordering is the whole proof the bar was not fitted to the result, and it is the reason a fifth amendment (`28033c7`) had to land BEFORE the probe rather than after it."
+  - "The spec was NOT amended after the number arrived. **Citation corrected 2026-08-21, found by the phase verifier:** this entry originally named `320b7ff` (the THIRD amendment) as the freeze point. That was wrong and self-contradictory — the same sentence goes on to name a fifth amendment, `28033c7`, which necessarily landed later. The correct byte-identical reference is **`28033c7`**, the last amendment before Plan 03's first commit: `git diff 28033c7 812d51b -- docs/specs/0079-trade-outcome.md` touches nothing above §Results, whereas the same diff against `320b7ff` shows 312 changed lines because it sweeps in amendments four and five. **The pre-registration itself is unaffected, and was re-verified rather than assumed:** `git merge-base --is-ancestor 28033c7 f402c6d` passes, so all five amendments precede the first Plan 03 commit and no threshold moved after a number existed. Only the citation was wrong. It is corrected in place rather than quietly, because a broken commit hash inside the one claim this whole phase rests on is precisely what a later reader would check first."
 
 patterns-established:
   - "Compute the gates that need no signal number before computing any signal number. Coverage (bucket sizes) and power (bucket sizes + population base rate) are both trigger-unconditional; running them first is what lets a route close at probe price with its pre-registration still provably intact."
@@ -92,7 +92,7 @@ coverage:
     requirement: "SOURCE-02"
     verification:
       - kind: other
-        ref: "git diff 320b7ff 812d51b -- docs/specs/0079-trade-outcome.md (changes only below §Verification protocol)"
+        ref: "git diff 28033c7 812d51b -- docs/specs/0079-trade-outcome.md (changes only below §Verification protocol; 28033c7 is the LAST pre-run amendment — corrected from 320b7ff on 2026-08-21)"
         status: pass
     human_judgment: false
   - id: D4
@@ -212,7 +212,7 @@ Recorded here because a kill in this codebase is a terminal result with delivera
 
 1. **Task 1: Implement the bar** — `f402c6d` feat(01-03): implement and run the pre-registered trade-outcome bar
 2. **Task 2: Bank the result** — `812d51b` docs(01-03): bank the trade-outcome bar's result — killed by power, not coverage
-3. **Task 3: Founder routes the phase** — this commit (SUMMARY.md only; no code, no spec text changed — the spec is frozen as of `320b7ff` for everything above §Results).
+3. **Task 3: Founder routes the phase** — this commit (SUMMARY.md only; no code, no spec text changed — the spec is frozen as of `28033c7` for everything above §Results — corrected from `320b7ff` on 2026-08-21, see the key-decisions entry).
 
 ## Files Created/Modified
 
