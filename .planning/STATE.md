@@ -1,18 +1,19 @@
 ---
 gsd_state_version: 1.0
-current_phase: 01.1
-current_phase_name: The Availability Layer (INSERTED 2026-08-21)
+current_phase: 1.2
+current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: executing
 stopped_at: Completed 01.1-07-PLAN.md — all 7 plans executed; phase NOT yet verified
-last_updated: "2026-08-22T11:07:25.926Z"
+last_updated: "2026-08-22T16:39:59.552Z"
 last_activity: 2026-08-22
-state_head: 3916247f9e8deaeb3c9b3f0f2848b826ff300583
+last_activity_desc: Phase 1.2 planning complete
+state_head: 51f1cc1ecbb9c115891e9ae043abe4a72c444e9b
 progress:
-  total_phases: 7
+  total_phases: 8
   completed_phases: 0
-  total_plans: 14
+  total_plans: 21
   completed_plans: 14
-  percent: 0
+  percent: 13
 ---
 
 # Project State
@@ -26,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 01.1 (The Availability Layer (INSERTED 2026-08-21)) — EXECUTING
+Phase: 1.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — READY TO EXECUTE
 Plan: 7 of 7
 Status: **PHASE 1.1 COMPLETE — 7/7 plans, verified 2026-08-22.** Goal split on its two clauses: «widens that vocabulary» MET (`EpisodeRuleConditions` 13 → 17 knobs, banked on 1,440/1,474 of 97,677 episodes); «and ships rules against it» NOT MET — ZERO rules authored, because BOTH candidate routes closed on bars frozen before their numbers existed (§C at 59.6% vs a 0.50 ceiling; §D on a control absent 16/16). Founder struck SC4 in place with its reason; **AVAIL-05 stays `Pending`** — a `gated` row is a deferral, not a close. Floor delta ZERO in both halves of both metrics, and nothing was reclassified or loosened to avoid saying so. Previously: `01.1-07` put the hero's LEVEL INVESTMENT on the `resourceSample` rows that already existed — `m_iCurrentLevel`, `m_iCurrentXP`, `m_iAbilityPoints`, `m_iHeroFacetKey`, four columns rather than a fifth stream — and answered swing two against SPEC-0080 §D's frozen bar. **AVAIL-06 is `Complete`; AVAIL-05 is still `Pending` and was not touched.**
 
@@ -46,7 +47,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-22
+Last activity: 2026-08-22 — Phase 1.2 planning complete
 
 Progress: [░░░░░░░░░░] 0%
 

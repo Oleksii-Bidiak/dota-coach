@@ -64,18 +64,25 @@ The declaration is the `**Visible:**` line in each phase entry below.
 
 - [x] **Phase 1: A Sixth Teaching Source** - Ship a mechanism the report structurally cannot teach today — or kill the route on its own pre-registered evidence and name the next one (completed 2026-08-21)
       **Visible:** NONE, and that was correct — the route closed on its own pre-registered bar, so there was nothing earned to show. Declared retroactively 2026-08-22.
+
 - [x] **Phase 1.1: The Availability Layer** (INSERTED 2026-08-21) - Widen the closed episode-rule condition vocabulary from «what happened» to «what was available», so swing two has a vocabulary to be expressed in (completed 2026-08-22 — vocabulary 13→17 knobs and banked; BOTH rule routes closed on their own pre-registered bars, SC4 struck in place by founder ruling, AVAIL-05 stays Pending)
       **Visible:** NONE — 0 commits in `apps/web`/`packages/ui`. Correct for the goal (both rule routes closed on their bars), but it was never stated in advance. This phase is why the rule above exists. Declared retroactively 2026-08-22.
+
 - [ ] **Phase 1.2: The Report Worth Returning To** (INSERTED 2026-08-22) - Fix the three defects that make the report untrustworthy, then rebuild its information architecture mobile-first and platform-neutral
       **Visible:** YES — the report itself, which IS the product. First real use of the visibility rule above.
+
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
+
 - [ ] **Phase 3: Mechanics Verification Ledger** - Industrialise M3 mechanic-claim verification with a scripted custom-game lab and a queryable ledger, replacing memory and ad-hoc protocols
       **Visible:** PARTIAL — a «Механіки» section in the `#admin` console (counts per status, oldest-first awaiting queue, unverifiable-by-lab list, last lab run). The lab itself and the ledger table are under the hood. Nothing changes on any player-facing surface.
+
 - [ ] **Phase 4: Vendor Independence (ADR-0023 Stages B–E)** - Reduce dependence on STRATZ/OpenDota one measured, rollback-able stage at a time
       **Visible:** NEARLY NONE by design — the point is that nothing changes for the reader when a vendor dies. The one visible artifact is the existing `source: live|cache` sentence (SPEC-0076) appearing more often, which is the feature working, not a defect.
+
 - [ ] **Phase 5: External-Contact Readiness** - Choose the beta name and re-confirm the Phase C quality gate is genuinely open, not just once-crossed
       **Visible:** YES — the product carries its beta NAME everywhere the old working name appears. A rename is visible on every surface by construction.
+
 - [ ] **Phase 6: Closed Beta Launch** - Satisfy the ADR-0008 gate in full and put the renamed product in front of 5–10 real testers
       **Visible:** YES — and for the first time, visible TO SOMEONE ELSE: 5–10 real testers reach the product. This is the only phase whose visible consequence is not the founder looking at his own screen.
 
@@ -153,6 +160,7 @@ Merging them is not tidiness: it prices the parser extension **once**, as work, 
 4. ~~At least one shipped rule fires on an availability condition~~, and `pnpm report:candidates` is re-run with the coaching-rate and mechanism-rate delta stated in both halves, corpus and covered, **including when the delta is zero**. — **The first clause is STRUCK 2026-08-22 by founder ruling; the second was SATISFIED.** Struck in place with its reason rather than deleted, because a success criterion that silently changes after the work is done is indistinguishable from one that was never met (the same discipline Phase 1 applied to its own criterion 3).
 
    **What struck it: both candidate routes closed on bars frozen before their numbers existed, and neither can be reopened by more work.**
+
    - **§C** (`01.1-06`): the candidate fired at **59.6% (31/52)** against a frozen ceiling of **0.50** — C1 closed the direction at the first gate, so no user-facing text was ever written. It is a BASE-RATE failure and **more coverage cannot lower it**; the identical condition over every other hero fires at **59.0% (819/1,388)**, 0.6 pp away, so the hero scope bought nothing. Each leg alone: `hp≤0.50` is 96.3% corpus-wide (health at a death is near-tautological — §B2's 88.0 pp read correctly, not contradicted), and `onCd≥1` is 73.7%, the **fourth** number in the 69.7%/75.4% band that killed disable presence twice. C2 is independently unmeetable today: `|E| ≤ 1,474` against a frozen floor of **5,000**, and it opens only on the calendar (forward-only acquisition, ADR-0013).
    - **§D** (`01.1-07`): D0/D1/D2 pass; **D3 is UNREADABLE** — `Match.radiantNetworthLeads` is absent on **16/16** covered matches, so 0 episodes land in either stratum. A control that cannot be read is not a control that failed.
    - Three sweep cells sat inside the passing band (26.9%, 9.6%). **They were named in writing and refused** — taking one would be a threshold moved after its number.
@@ -226,7 +234,6 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
 
 **Consequence for planning.** Do NOT generate a fresh UI-SPEC before reading these — `gsd-ui-researcher` would re-derive a design that already exists and was already paid for, which is the third time this material would be produced and dropped. The honest sequence is: read the existing artifacts → identify what the 2026-08-22 inventory INVALIDATES (mobile-first is new; the room re-scope is new; «Подробиці» over «розгортка» is new) → then decide whether a contract is still missing. `docs/BACKLOG.md` row 8 item ③ — the founder's standing order for a competitor UI analysis and an app-wide correction — is the same track, not a separate one.
 
-
 **Success Criteria** (what must be TRUE):
 
 1. **The three trust defects are closed, each with a diagnosis before a fix.**
@@ -254,12 +261,12 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
    **The damage half was written as a trap and is corrected here, before planning.** The first draft of this criterion said the damage view «must not be poorer than Dota Plus». Parity with Dota Plus requires naming the damage TYPE — and that is a **banked corpse**: SPEC-0056 shipped 2026-08-13 with its decode FAILED at its own pre-registered bar, «both enums stay numbers», and `damageCategory` carries **382 distinct values including `uint32 −1`** — «either not an enum or read off a wrong shape» (`docs/DATA-VERDICTS.md`). An unconditional deliverable standing in front of a gate that has ALREADY refused is the same defect as Phase 1.1's SC4 and Phase 3's criterion 3. **Third occurrence; this one was caught by the founder asking what the criterion meant.**
 
    The founder's request decomposes into three halves in three different states, and the criterion binds only what is reachable:
+
    - **Damage TYPE — DEAD, and stays dead here.** No wording, threshold or framing reopens it. Reopening needs a different instrument, not a different bar.
    - **The contribution of DOMINATED CREEPS — REACHABLE and verified.** `damage_source_name` names the owning hero on every damage entry and illusions credit their owner (`docs/DATA-VERDICTS.md`); SPEC-0058 implemented it 2026-08-13. **This is what must replace the shrug** currently printed as «Шкода, яку Valve не зараховує жодному герою» — a bucket that names its own ignorance where an owner is in fact known.
    - **«Не тільки нанесена шкода» — REACHABLE, unbuilt.** The founder's parenthetical points at the dealt-vs-mitigated row already in `docs/BACKLOG.md`; `m_flPhysicalArmorValue` and `m_flMagicalResistanceValue` are in the dump. Whether it lands in THIS phase is a scoping decision, not a promise made here.
 
    **What this criterion therefore requires:** the shrug bucket is replaced wherever ownership is actually known, and wherever it is NOT known the report says what it does not know instead of implying Valve is at fault. The founder asked for a separate brainstorm on this — it is scoped there, not decided here.
-
 
 **Explicitly OUT of scope, by founder decision 2026-08-22 — each with its reason, because a deferral without one decays into a gap nobody re-opens:**
 
@@ -326,6 +333,7 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
    **The contradiction the research must resolve, not paper over.** ADR-0021 § Consequences point 4 states that the custom game is **«also a marketing surface, by design and not by accident»** — a deliberate coupling to the product's public face. The founder now asks for the opposite: keep it decoupled so a ban cannot take the service with it. **Both cannot hold.** The founder's clarified intent (2026-08-22) is that a public custom game would be a _pleasant bonus_ — free advertising, a genuinely useful free training lobby with settings, and a testing polygon — not a load-bearing part of the plan.
 
    **Recommendation carried into planning** (the founder agreed 2026-08-22): build the lab **as a lab**; treat publication as a separate, later, REVOCABLE decision that must clear its own bar. Do not design the lab for public consumption now — that changes every early decision (UX, settings, i18n) for a speculative payoff and a permanent per-patch maintenance burden. Two arguments decided it, and the second is the founder's own:
+
    - Dota custom games are a discovery graveyard; the advertising value is far lower than it feels from inside.
    - **A broken published custom game is worse than none** — which is exactly the founder's own argument about not exposing a raw product («такі користувачі не повертаються»), applied to a surface that breaks on Valve's schedule rather than ours, and whose breakage he would not even hear about.
 
