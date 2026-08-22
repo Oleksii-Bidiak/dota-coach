@@ -205,10 +205,10 @@ Plans:
 
 **Goal**: The report a founder would open again without being asked. Two things are wrong with it and they are not the same kind of wrong: it is **untrustworthy** in three named places, and its information architecture does not hold what it already knows. This phase fixes the first, then rebuilds the second — mobile-first and platform-neutral, because the founder reads reports on a phone and intends React Native later.
 **Depends on**: Nothing. Deliberately ordered BEFORE Phases 2 and 3 — both serve a report that currently misfires.
-**Requirements**: TBD — derived at planning time from the inventory in `docs/BACKLOG.md` row 8.
+**Requirements**: REPORT-01, REPORT-02, REPORT-03, REPORT-04, REPORT-05, REPORT-06, REPORT-07
 **Visible**: YES — the report itself, which IS the product.
 
-**Why this exists, and why now.** On 2026-08-22 the founder walked the live app for the first time in 25 days (measured: `sessions` held 2 rows, newest 2026-07-28) and dictated a defect list. One finding outranks the rest: on an Undying game the report said **«Економіка лайнінгу відстала — 24 cs@10 проти ~34»**, and his answer was *«а коли ж добивати крипів, якщо я в цей час добивав ворожих героїв?»*. The detector read a low creep score as a farm failure without asking what he was doing instead. That is the **third** hit of the same class — `laning.deaths` trade-blindness was caught 2026-08-18 and again 2026-08-20 — and `.claude/rules/analysis-quality.md` opens by saying a confidently wrong claim destroys trust faster than an obvious correct fact.
+**Why this exists, and why now.** On 2026-08-22 the founder walked the live app for the first time in 25 days (measured: `sessions` held 2 rows, newest 2026-07-28) and dictated a defect list. One finding outranks the rest: on an Undying game the report said **«Економіка лайнінгу відстала — 24 cs@10 проти ~34»**, and his answer was _«а коли ж добивати крипів, якщо я в цей час добивав ворожих героїв?»_. The detector read a low creep score as a farm failure without asking what he was doing instead. That is the **third** hit of the same class — `laning.deaths` trade-blindness was caught 2026-08-18 and again 2026-08-20 — and `.claude/rules/analysis-quality.md` opens by saying a confidently wrong claim destroys trust faster than an obvious correct fact.
 
 **The finding that reframed the plan.** That defect is an ANALYSIS defect, but it was discoverable only by LOOKING. The orchestrator had framed «make the product usable» and «make the product say more» as competing tracks; the Undying case shows they are not. **Looking is how analysis defects are found.** 25 days without a sign-in were 25 days of these accumulating invisibly.
 
@@ -216,14 +216,14 @@ Plans:
 
 Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly already answered, in a place the planner cannot see: the **Claude Design project «DotaCoach — Screens»** (`2bda625e-ea42-49a7-9413-1010b4111926`), with its design system at `1dddff03-01c8-4698-9ef1-4c261f43555c`. These are NOT in the repo. `docs/BACKLOG.md` row 8 has said since 2026-08-18 that they were never implemented; that is still true.
 
-| artifact | size | what it holds |
-| --- | ---: | --- |
-| `Match.dc.html` | 80,961 B | the match screen — the largest artifact in the project |
+| artifact                          |     size | what it holds                                                                               |
+| --------------------------------- | -------: | ------------------------------------------------------------------------------------------- |
+| `Match.dc.html`                   | 80,961 B | the match screen — the largest artifact in the project                                      |
 | `study-Report-Directions.dc.html` | 28,557 B | report directions, incl. the canonical «Хронологія матчу» UI row 8 records as «never taken» |
-| `sketch-Overview.dc.html` | 19,817 B | overview surface — «NOT implemented (Overview also not computed)» |
-| `sketch-Match-Room.dc.html` | 18,448 B | room sketch — read against the 2026-08-22 re-scope, since the room now only SHARES |
-| `ux-audit.md` | 4,227 B | numbered UX directions with measurements |
-| `cleanup-checklist.md` | 6,587 B | — |
+| `sketch-Overview.dc.html`         | 19,817 B | overview surface — «NOT implemented (Overview also not computed)»                           |
+| `sketch-Match-Room.dc.html`       | 18,448 B | room sketch — read against the 2026-08-22 re-scope, since the room now only SHARES          |
+| `ux-audit.md`                     |  4,227 B | numbered UX directions with measurements                                                    |
+| `cleanup-checklist.md`            |  6,587 B | —                                                                                           |
 
 **`ux-audit.md` (2026-08-12) already answers questions this phase was about to re-ask.** Its own framing is «напрями для екранів, НЕ вимоги; продукт вирішується в коді й спеках» — so it is a seed, not a contract, and it does not override anything decided since. But it holds four things that bear directly on the criteria above:
 

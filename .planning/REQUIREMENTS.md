@@ -71,6 +71,83 @@ knobs and every one of them describes what HAPPENED, none what was AVAILABLE.
 - [ ] **AVAIL-05**: At least one shipped rule fires on an availability condition, carrying a **pre-registered fire-rate-vs-base-rate bar and its kill rule written before the number exists**; `pnpm report:candidates` is re-run and the coaching-rate and mechanism-rate delta stated in **both halves, corpus and covered, including when the delta is zero**. The direction closing on its own pre-registered gate is a legitimate way to satisfy this requirement — a kill is a result, and three of the four prior probe waves closed that way. _Source: ROADMAP Phase 1.1 criterion 4; `.claude/rules/analysis-quality.md` § The floor and § Deductive lane point 2._
 - [x] **AVAIL-06**: Swing two — level investment — is answered against this vocabulary, closing D-07's hard ceiling of two swings. **Talents may be MEASURED but not NAMED** until the naming precondition clears: `data/mechanics-snapshot.json` at patch 7.41e holds 734 abilities and **zero** `special_bonus_*` entries (re-verified 2026-08-22), the twelve `CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic (`Armor_5`, `HP_175`, `Attack_Damage_253`, `Attributes`…), and hand-written class-to-name tables are forbidden. _Source: ROADMAP Phase 1.1 criterion 5; D-17; SPEC-0035; ADR-0015._
 
+### The Report Worth Returning To
+
+Derived 2026-08-22 at planning time from the ROADMAP's five numbered Phase
+1.2 Success Criteria and from `docs/BACKLOG.md` row 8 ⑦'s Tier 0/Tier 1
+inventory, because the ROADMAP entry carried `Requirements: TBD`. Tier 2
+(the shell) is OUT by founder decision and has no id here on purpose — a
+deferral without a home decays into a gap nobody reopens, and its home is
+`docs/BACKLOG.md` row 8.
+
+- [ ] **REPORT-01**: The laning cs@10 verdict (`laningLastHits`,
+      `packages/core/src/analysis/detectors.ts:318`, the bracket-benchmark
+      branch that actually fired on the founder's Undying game) and
+      `laneCsDiff` (`:612`, the lane-opponent framing with the identical gap)
+      do not fire a "fell behind" framing on a low creep score without
+      accounting for trades — kills/assists/hero-damage the player earned
+      instead of farming — during the same window. Any fix addresses the
+      CLASS (both the bracket-benchmark and lane-opponent framings), never
+      one hero. A WITHDRAWAL — the `945feda` shape, a bare fact with the
+      «fell behind» framing stripped — satisfies this requirement; it is not
+      an unconditional promise to ship a trade-aware detector. _Source:
+      ROADMAP Phase 1.2 SC1①._
+- [ ] **REPORT-02**: An array that disagrees with the player's own `deaths`
+      scalar, and an entry attributed to its own victim, are each repaired
+      at the `packages/dota-client/src/stratz/map.ts` mapping edge, refereed
+      by the vendor's own scalar rather than by a hero id, with the
+      root-cause hypothesis measured before the length arm ships. Written by
+      SHAPE, not by hero: measured at planning time over the thirteen cached
+      payloads in `eval/cases/data`, seven affected players appear and SIX
+      of them are neither Tinker nor Meepo — heroIds 27, 54, 137, 84 and 21
+      in `8576582862` and heroId 86 in `8901170402` each carry `deaths +
+selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
+      length; Meepo: correct length, wrong attacker») is too narrow.
+      _Source: ROADMAP Phase 1.2 SC1②; `docs/specs/0081-death-events-shape.md`._
+- [ ] **REPORT-03**: The `macro.data-coverage` finding
+      (`packages/core/src/i18n/analyze.ts:111-112`, `noGapsTitle`/
+      `noGapsEvidence`) is rendered in a distinct slot from lesson-bearing
+      insights — the existing `Callout` pattern already used for
+      `isThin`/`hasNoBracket` in
+      `apps/web/src/components/ReportView.tsx:158-159` is the precedent to
+      extend. No change to the underlying `Finding`'s `kind`/`severity` —
+      this is a render-placement fix, not a data fix. _Source: ROADMAP Phase
+      1.2 SC1③._
+- [ ] **REPORT-04**: The report's information architecture is rebuilt with
+      visible hierarchy (not "all piled in one heap"), each lesson states
+      what specific knowledge it delivers, and in-report navigation does not
+      require scrolling past content to find what was clicked (the concrete
+      mechanism found this session: no scroll-reset exists anywhere in
+      `apps/web/src` on route change). The target information architecture
+      is a founder decision taken against the existing Claude Design
+      artifacts before any component is rewritten, not a design re-derived
+      at implementation time. _Source: ROADMAP Phase 1.2 SC2._
+- [ ] **REPORT-05**: Report components identified as movable (no
+      `window`/`document`, no web-only charting library) land in
+      `packages/ui`; components needing a web-only wrapper are named and
+      wrapped rather than blocked; the mobile design is evaluated as its own
+      layout, not a breakpoint reflow of the desktop one. «Mobile-first» is
+      satisfied by a phone-shaped layout decision, not by adding breakpoint
+      prefixes to the desktop one, and building React Native is explicitly
+      NOT part of it. _Source: ROADMAP Phase 1.2 SC3._
+- [ ] **REPORT-06**: `TeamChronology`
+      (`apps/web/src/components/teamChronology.tsx`) survives the rebuild
+      unbroken, and its dependency on `composeRoomTeamLayer`
+      (`packages/core/src/domain/roomTeamLayer.ts:113`, itself dependent on
+      the Trust Defect ② fix) is confirmed intact after REPORT-02 ships.
+      _Source: ROADMAP Phase 1.2 SC4._
+- [ ] **REPORT-07**: "Розгортка" is renamed to "Подробиці" everywhere it
+      appears (8 occurrences found); the damage shrug bucket
+      (`t.damageUnattributedHeading`, `apps/web/src/i18n.tsx:908`) is
+      replaced wherever `heroNamesFromStream` in
+      `packages/core/src/analysis/damageSummary.ts` can resolve an owner,
+      and states what it does not know (rather than implying Valve is at
+      fault) where it cannot. The dominated-creep time-aware ownership fix
+      is explicitly NOT promised here (no analog, Go-parser-level,
+      `docs/BACKLOG.md` already names the correct shape as «a TIME-AWARE
+      owner, not another name table»), and damage TYPE stays permanently
+      closed (SPEC-0056 corpse). _Source: ROADMAP Phase 1.2 SC5._
+
 ### Deploy Readiness
 
 - [ ] **DEPLOY-01**: A deployment artifact and a chosen hosting target exist, so the application can run and be reached outside a developer's own machine — not just boot locally. _Source: docs/AUDIT-2026-08.md (`intel/context.md`, topic "Audit 2026-08", §7 blocker audit); docs/BACKLOG.md (`intel/context.md`, topic "Backlog", head row 10, "deploy — parked 3× knowingly")._
@@ -162,6 +239,13 @@ creep and re-litigating closed decisions.
 | AVAIL-04    | Phase 1.1 | Complete |
 | AVAIL-05    | Phase 1.1 | Pending  |
 | AVAIL-06    | Phase 1.1 | Complete |
+| REPORT-01   | Phase 1.2 | Pending  |
+| REPORT-02   | Phase 1.2 | Pending  |
+| REPORT-03   | Phase 1.2 | Pending  |
+| REPORT-04   | Phase 1.2 | Pending  |
+| REPORT-05   | Phase 1.2 | Pending  |
+| REPORT-06   | Phase 1.2 | Pending  |
+| REPORT-07   | Phase 1.2 | Pending  |
 | DEPLOY-01   | Phase 2   | Pending  |
 | DEPLOY-02   | Phase 2   | Pending  |
 | MECH-01     | Phase 3   | Pending  |
@@ -180,8 +264,8 @@ creep and re-litigating closed decisions.
 
 **Coverage:**
 
-- v1 requirements: 24 total
-- Mapped to phases: 24
+- v1 requirements: 31 total
+- Mapped to phases: 31
 - Unmapped: 0 ✓
 
 ---
@@ -189,3 +273,4 @@ creep and re-litigating closed decisions.
 _Requirements defined: 2026-08-20_
 _Last updated: 2026-08-20 after initial project setup (ingest-driven, mode: `new-project-from-ingest`)_
 _Last updated: 2026-08-22 — AVAIL-01…AVAIL-06 minted for Phase 1.1, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 18 → 24._
+_Last updated: 2026-08-22 — REPORT-01…REPORT-07 minted for Phase 1.2, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 24 → 31._
