@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.1
 current_phase_name: The Availability Layer (INSERTED 2026-08-21)
 status: executing
-stopped_at: Completed 01.1-06-PLAN.md
-last_updated: "2026-08-22T08:23:02.655Z"
+stopped_at: Completed 01.1-07-PLAN.md — all 7 plans executed; phase NOT yet verified
+last_updated: "2026-08-22T09:13:15.206Z"
 last_activity: 2026-08-22
-last_activity_desc: 01.1-06 COMPLETE — C1 closed the availability CANDIDATE at 59.6% vs a frozen 0.50, and the founder ruled the ROUTE `gated` not `killed` («не вбивати на покритті»); AVAIL-05 stays Pending
-state_head: 71cf026dd0cab1f334188ccb9d136052e39cb34c
+last_activity_desc: 01.1-07 COMPLETE — swing two answered (D0/D1/D2 pass, D3 UNREADABLE at 0/606), the direction filed `gated` in its FIRST-EVER route row, talents pinned unnameable by test, D-07's budget SPENT 2/2; AVAIL-06 Complete, AVAIL-05 still Pending
+state_head: 766a95681f1a64befa51c0f6163cc62f183310e1
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 14
-  completed_plans: 13
+  completed_plans: 14
   percent: 0
 ---
 
@@ -28,18 +28,24 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.1 (The Availability Layer (INSERTED 2026-08-21)) — EXECUTING
-Plan: 6 of 7
-Status: **Wave 4 shipped.** `01.1-05` widened the closed vocabulary from thirteen knobs to seventeen and AVAIL-04 is `Complete`. `EpisodeFacts` gained `resources` (health and mana as FRACTIONS of the hero's own maxima) and `availability` (an option type with three non-optional legs), `EPISODE_FACTS_VERSION` went 2 → 3 and the re-bank ran: `match_episode_facts` **1,126 rows at v2 → 1,134 at v3**. No rule was authored — Plan 06 owns that against §C's frozen bar.
+Plan: 7 of 7
+Status: **Wave 6 shipped — all 7 plans executed, phase NOT yet verified.** `01.1-07` put the hero's LEVEL INVESTMENT on the `resourceSample` rows that already existed — `m_iCurrentLevel`, `m_iCurrentXP`, `m_iAbilityPoints`, `m_iHeroFacetKey`, four columns rather than a fifth stream — and answered swing two against SPEC-0080 §D's frozen bar. **AVAIL-06 is `Complete`; AVAIL-05 is still `Pending` and was not touched.**
 
-**Two knobs the plan asked for did NOT land, and that is the result.** (1) No mana knob: SPEC-0080 §B4 fired at 64.8% and the frozen licensing reads «NOT licensed: anything resting on `m_flMana`», so `manaFraction` is banked as a FACT and judged on by nothing — pinned type-level, so re-opening it fails `pnpm typecheck`. (2) The option knobs are `minItemsOnCooldown`/`maxItemsOnCooldown`, not «ready options»: «out» implies affordability (closed), and the off-cooldown complement would silently count passive items as ready, because separating actives from passives needs a class→Valve-key table ADR-0015/SPEC-0035 ban. **«There was no out» is INEXPRESSIBLE in this vocabulary**, and Plan 06 must write its rule for what the knobs say.
+**The §D verdict: every gate that measures the SIGNAL passes, and the one that measures the CLAIM cannot be read.** D0 **606/97,677** evaluable (≥ 500) PASS · D1 **157/606 (25.9%)** vs a 0.50 ceiling PASS · D2 PASS · **D3 UNREADABLE** — its stratum source `Match.radiantNetworthLeads` is absent on **13/13 (100.0%)** covered matches, so **0 of 606** episodes land in either stratum. §D's frozen «survives only if the two strata sit within 10 pp» is not met by two rates that do not exist, so **no user-facing text was written** and the direction is filed **`gated`** — the first row this direction has EVER had in `docs/ANALYSIS-ROUTES.md`. Both candidates were frozen at `6bd4d99` in a commit carrying no fire count.
 
-AVAIL-04's own test is met structurally: there is **no possession-only knob**. An availability option is built only from a slot carrying `m_iPlayerOwnerID`, which no ability class carries — so the UNFALSIFIED ability-ownership verdict is enforced by construction, not by a comment.
+**The transferable asset is a rule, not the numbers:** a control refereeing a REPLAY-derived claim with a VENDOR-derived series inherits the intersection of the two populations as its ceiling, and that ceiling must be checked BEFORE the control is declared. Replay-covered and vendor-parsed are near-disjoint here (public 526/1,237 vs account 1,154/1,633). **The base rate is what a reopening must answer**: the pooled level condition separates a death from a random ALIVE second of the same victim by only **2.2 pp**; the unspent-ability-point half by **4.6 pp** and is the half worth carrying.
 
-**The one blocker in front of Plan 06 is an operator step, not code.** `availability` covers **0 of 97,677 episodes (0.0%)** because nothing has been re-parsed since Tier B landed: `match_replay_derived` carries `itemStates` on **0** matches against `resourceSamples` on **16**. `pnpm replay:reparse-local --dry-run` says all 16 `.dem` would re-parse. `resources` covers **1,440/97,677 (1.5%)** — forward-only coverage (ADR-0013), not a defect. Note the arithmetic before choosing a knob: even after the re-parse the reachable population is ~1,440 episodes, **below §C's C2 floor of `|E| ≥ 5,000`**.
+**D-07's swing budget is SPENT — two of two — recorded in the ROADMAP in writing.** No third swing exists.
 
-Wave 2/3 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp ±1.1 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`** with the item leg VERIFIED (two derivations, 99.8%) and the ability leg under a new **UNFALSIFIED** heading — the 100.0% serial check falsifies the RESOLUTION, not the OWNERSHIP. Operator facts that do not self-announce: the payload grows **~105.7 MB per match**, and `PARSER_VERSION` is `2026-08-22.item-possession`.
+**Two operator facts that do not self-announce.** (1) `PARSER_VERSION` is now `2026-08-21.hero-level-investment` — its date reads a day EARLIER than the string it supersedes, deliberately, because the plan pinned it and the version is matched by EQUALITY only. (2) **The re-bank reached 13 of 16, not 16 of 16**: Windows Application Control blocks the freshly linked Go binary on this machine and still does. `8916185426`, `8916185530`, `8916185554` hold pre-bump rows (288 episodes, 0.3%); re-run `pnpm replay:reparse-local` when the policy relents, while those `.dem` are still on disk.
 
-Last activity: 2026-08-22 — 01.1-05 closed the same day (3 tasks, 6 commits, all gates green; two knobs withheld on a frozen spec)
+That block also exposed a real bug, now fixed: the read schema had made the four columns REQUIRED, which would throw on any row an EXPIRED replay leaves un-upgradable forever. They are `.optional()` in the read schema (about the BANK) and `required` in `contract.json` (about the PARSER).
+
+**Floor delta ZERO in both halves of both metrics**, as expected for a wave that shipped no rule: coaching **428/1,633 (26.2%)** / **139/195 (71.3%)**; mechanism **258/1,633 (15.8%)** / **128/195 (65.6%)**.
+
+Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
+
+Last activity: 2026-08-22 — 01.1-07 closed the same day (3 tasks, 6 commits, all gates green; one acceptance criterion genuinely unmet and reported)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -74,6 +80,7 @@ _Updated after each plan completion_
 | Phase 01.1 P04 | 2h                                       | 3 tasks | 19 files |
 | Phase 01.1 P05 | 35 min                                   | 3 tasks | 8 files  |
 | Phase 01.1 P06 | ~85 min | 3 tasks | 5 files |
+| Phase 01.1 P07 | 44 min | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -103,6 +110,10 @@ Recent decisions affecting current work:
 - [Phase 01.1]: The option knobs are minItemsOnCooldown/maxItemsOnCooldown, not minReadyOptions/maxReadyOptions — Option/out implies affordability, whose leg is closed by B4. The off-cooldown complement would silently count passive items as ready, and separating actives from passives needs a class-to-Valve-key table that ADR-0015/SPEC-0035 ban and the banked stream does not carry. A passive never carries a RUNNING cooldown, so the on-cooldown reading is clean by construction. «There was no out» stays inexpressible, stated plainly for Plan 06.
 - [Phase 01.1]: 01.1-06 Task 3 (blocking-human): the founder ruled `hold`, NOT `kill` — «Не вбивати на покритті — рядок має бути `gated`, не `killed`.» The availability route is filed in ANALYSIS-ROUTES’ `gated` table with the two failures SEPARATED: C2/coverage IS the gate (1,474 evaluable vs a frozen floor of 5,000, forward-only, opens on the calendar), while C1’s 59.6% against a 0.50 ceiling is NOT a gate and no amount of coverage lowers it (the 59.0% complement is the proof). His own distinction: ««напрям мертвий» і «напрям ще не вимірюваний» — різні записи».
 - [Phase 01.1]: 01.1-06: AVAIL-05 stays `Pending`, decided by reading the requirement rather than copying the plan’s frontmatter claim. Its headline demand is a SHIPPED rule (none was authored) and its escape clause needs the direction to CLOSE — ANALYSIS-ROUTES defines `killed` as «measured and closed» and `gated` as «blocked on a named condition», so a gated route is a deferral, not a close. Third time in this phase a plan’s own requirement claim did not survive inspection.
+- [Phase 01.1]: Swing two answered: D0/D1/D2 pass, D3 UNREADABLE — the direction is gated, not killed, and D-07's budget of two swings is SPENT
+- [Phase 01.1]: facetKey is banked as the decimal digits of a uint64 in a string, never a number (SPEC-0066's lesson applied before it cost anything)
+- [Phase 01.1]: A widened stream's new columns are required in contract.json (about the PARSER) but optional in the read schema (about the BANK) — an expired replay leaves rows no re-parse can ever reach
+- [Phase 01.1]: A control refereeing a REPLAY-derived claim with a VENDOR-derived series inherits the two populations' intersection as its ceiling — check it BEFORE declaring the control
 
 ### Pending Todos
 
@@ -115,6 +126,7 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - VEND-05 (Phase 3): SPEC-0076 and SPEC-0078 carry `Status: approved` in their own source despite `.planning/codebase/CONCERNS.md` measuring that code already exists under both names — this status ambiguity must be resolved as part of Phase 3, not assumed either way.
 - ~~Phase 01.1 Wave 2 is BLOCKED: 01.1-02 halted at Task 3...~~ **CLEARED 2026-08-22.** The founder took the freeze checkpoint; `docs/specs/0080-availability-layer.md` reads `Status: approved`, frozen at `0c89253`, with no bar moved. Plan 03's «frozen by Plan 02» reading of §§A and B is now true, so Wave 2 may start.
 - ~~01.1-06 HALTED at its founder checkpoint...~~ **CLEARED 2026-08-22.** The founder answered `hold`, not `kill`: «Не вбивати на покритті — рядок має бути `gated`, не `killed`.» C1 closed the CANDIDATE (31/52 = 59.6% against a frozen 0.50; complement 819/1,388 = 59.0%), but the ROUTE is filed `gated` in `docs/ANALYSIS-ROUTES.md` with the two failures separated — C2/coverage is the gate (1,474 evaluable vs a floor of 5,000, forward-only), C1 is not and no coverage lowers it. Plan 06 is COMPLETE. **AVAIL-05 remains `Pending`** — its escape clause needs a CLOSED direction and a gated one is blocked, not closed.
+- 3 of 16 replays (8916185426, 8916185530, 8916185554) could not be re-parsed at PARSER_VERSION 2026-08-21.hero-level-investment — Windows Application Control blocks the freshly linked Go binary on this machine. 288 episodes (0.3%) hold pre-bump rows. Re-run pnpm replay:reparse-local when the policy relents; the .dem are still on disk but expire in <57 days.
 
 ## Deferred Items
 
@@ -126,6 +138,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-22T08:23:01.458Z
-Stopped at: Completed 01.1-06-PLAN.md
+Last session: 2026-08-22T09:12:51.929Z
+Stopped at: Completed 01.1-07-PLAN.md — Phase 1.1 complete (7/7)
 Resume file: None
