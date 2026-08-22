@@ -5,7 +5,7 @@
 //	      [--items-out items.jsonl] [--item-uses-out item-uses.jsonl]
 //	      [--damage-out damage.jsonl] [--modifiers-out modifiers.jsonl]
 //	      [--ranks-out ranks.jsonl] [--gold-lost-out gold-lost.jsonl]
-//	      [--resources-out resources.jsonl]
+//	      [--resources-out resources.jsonl] [--item-state-out item-state.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //	replay-parser <file> --dump-gold                     # one line per GOLD entry
@@ -32,7 +32,7 @@
 // hero's own `m_iHealth`/`m_iMaxHealth` — the third stream read off entity
 // state, and the first that rides the position stream's own cadence rather
 // than the combat log's (Phase 1.1 Tier A).
-// All ten streams come out of ONE manta pass.
+// All eleven streams come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
 
@@ -51,7 +51,7 @@ import (
 
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
-	var damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut string
+	var damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut string
 	var census, cooldownFocus string
 	var hasCensus, censusLog, censusJSON bool
 	var dump, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool
@@ -187,6 +187,14 @@ func main() {
 			resourcesOut = args[i]
 		case strings.HasPrefix(a, "--resources-out="):
 			resourcesOut = strings.TrimPrefix(a, "--resources-out=")
+		case a == "--item-state-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			itemStateOut = args[i]
+		case strings.HasPrefix(a, "--item-state-out="):
+			itemStateOut = strings.TrimPrefix(a, "--item-state-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -198,7 +206,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -241,7 +249,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -396,6 +404,20 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		}
 		emitResourceSample = func(s parse.ResourceSample) error { return resources.encode(s) }
 	}
+	// Phase 1.1 Tier B — possession and readiness, on the same per-second
+	// cadence again. It is the WIDEST stream this parser writes: a row carries
+	// every occupied slot of both handle arrays, so its size tracks match
+	// length AND inventory depth. Bounded by construction all the same — 10
+	// heroes × at most 51 occupied slots × match seconds, inside the existing
+	// `maxMatchSeconds` ceiling.
+	emitItemStateSample := func(parse.ItemStateSample) error { return nil }
+	var itemState *jsonlSink
+	if itemStateOut != "" {
+		if itemState, err = openSink(itemStateOut); err != nil {
+			return err
+		}
+		emitItemStateSample = func(s parse.ItemStateSample) error { return itemState.encode(s) }
+	}
 
 	result, parseErr := parse.Extract(
 		reader,
@@ -409,6 +431,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		emitPlayerRank,
 		emitGoldLostStep,
 		emitResourceSample,
+		emitItemStateSample,
 	)
 	// Every sink closes whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -450,6 +473,16 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	// actually there.
 	if resources != nil {
 		fmt.Fprintf(os.Stderr, "resource samples: %d → %s\n", resources.lines, resourcesOut)
+	}
+	if itemState != nil {
+		fmt.Fprintf(os.Stderr, "item-state samples: %d → %s\n", itemState.lines, itemStateOut)
+	}
+	// The join audit, on the same terms as the unresolved-buyer lines below:
+	// printed ALWAYS rather than only on disagreement, because «0 disagreed» is
+	// a claim about the resolution and a silent parse is not. Printed before
+	// the withheld-stream branch, like every entity-state line above it.
+	if result.PossessionJoin != nil {
+		fmt.Fprintln(os.Stderr, parse.DescribePossessionJoin(*result.PossessionJoin))
 	}
 	if unavailable {
 		fmt.Printf("%s%s\n", creepDeathsUnavailablePrefix,

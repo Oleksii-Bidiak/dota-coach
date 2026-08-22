@@ -58,6 +58,15 @@ type Result struct {
 	 * tell those apart.
 	 */
 	UnresolvedItemUsers []string `json:"unresolvedItemUsers,omitempty"`
+	/**
+	 * Phase 1.1 Tier B. Whether the handle-to-entity resolution this parse
+	 * performed is TRUE, audited against derivations that share no arithmetic
+	 * with it — reported rather than assumed, on the same terms as the two
+	 * unresolved lists above: a zero disagreement count is the CLAIM «every
+	 * handle agreed», and a non-zero one names the classes to go look at.
+	 * Absent on a parse that read no slots at all.
+	 */
+	PossessionJoin *PossessionJoin `json:"possessionJoin,omitempty"`
 }
 
 type heroTrack struct {
@@ -73,6 +82,20 @@ type heroTrack struct {
 	health, maxHealth int32
 	mana, maxMana     float64
 	resourcesSeen     bool
+
+	// Phase 1.1 Tier B. The hero's two handle ARRAYS, cached exactly as the
+	// resources above are — an absent property leaves the previous handle
+	// untouched — and resolved to entities only at emit time. Caching the
+	// resolved ENTITIES here instead would be the prohibited snapshot: Source 2
+	// recycles an index, so a handle must be resolved at the moment of read.
+	//
+	// Both arrays start at `invalidHandle` rather than at Go's zero value,
+	// which is set in `Extract`: handle 0 decodes to entity index 0, so a
+	// zero-valued array would claim every hero holds 25 items pointing at
+	// whatever entity 0 happens to be.
+	itemHandles    [heroItemSlots]uint32
+	abilityHandles [heroAbilitySlots]uint32
+	slotsSeen      bool
 }
 
 // Ticks per second of Dota's server clock. MEASURED on the probe replay
@@ -93,6 +116,9 @@ type extractor struct {
 	// Phase 1.1 Tier A — the resource stream, emitted from the SAME flush loop
 	// as `emit` above, one row per alive hero per second.
 	emitResource func(ResourceSample) error
+	// Phase 1.1 Tier B — possession and readiness, off the same flush loop
+	// again, so a corpse never carries an inventory.
+	emitItemState func(ItemStateSample) error
 
 	heroID        [playerSlots]int32
 	selectedIndex [playerSlots]int32 // entity index of m_hSelectedHero; -1 until known
@@ -100,6 +126,7 @@ type extractor struct {
 	heroTeam      [playerSlots]uint32
 	track         [playerSlots]heroTrack
 	ownership     *ownershipCollector
+	possession    *possessionTable
 
 	// SPEC-0050 §A. ELEVEN slots, because m_vecPlayerData is a different array
 	// from the m_vecPlayerTeamData the four arrays above index — and `rankSeen`
@@ -212,20 +239,35 @@ func Extract(
 	emitPlayerRank func(PlayerRank) error,
 	emitGoldLostStep func(GoldLostStep) error,
 	emitResourceSample func(ResourceSample) error,
+	emitItemStateSample func(ItemStateSample) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return Result{}, fmt.Errorf("manta: %w", err)
 	}
 	x := &extractor{
-		parser:       parser,
-		emit:         emitSample,
-		emitResource: emitResourceSample,
-		lastEmitted:  -1,
-		ownership:    newOwnershipCollector(),
+		parser:        parser,
+		emit:          emitSample,
+		emitResource:  emitResourceSample,
+		emitItemState: emitItemStateSample,
+		lastEmitted:   -1,
+		ownership:     newOwnershipCollector(),
+		possession:    newPossessionTable(),
 	}
 	for i := range x.selectedIndex {
 		x.selectedIndex[i] = -1
+	}
+	// Phase 1.1 Tier B. `invalidHandle` is what an EMPTY slot reads on the
+	// wire, and Go's zero value is not it — handle 0 is entity index 0. Without
+	// this every hero would appear to hold 25 items and 26 abilities from the
+	// first second, all pointing at the same entity.
+	for p := range x.track {
+		for slot := range x.track[p].itemHandles {
+			x.track[p].itemHandles[slot] = invalidHandle
+		}
+		for slot := range x.track[p].abilityHandles {
+			x.track[p].abilityHandles[slot] = invalidHandle
+		}
 	}
 	creeps := &creepCollector{parser: parser, clock: x}
 	creeps.register()
@@ -247,6 +289,13 @@ func Extract(
 		return Result{}, err
 	}
 	result := Result{OwnedUnits: x.ownership.resolve(x.selectedIndex, x.heroID)}
+	// Phase 1.1 Tier B, and it is taken HERE — before the two refusal branches
+	// below — for the reason the census above is: the audit is most useful
+	// precisely on the match the parse went on to refuse, because it is the
+	// evidence for whether the resolution itself was sound.
+	if join := x.possession.join(); join.Resolved > 0 || join.Unresolved > 0 {
+		result.PossessionJoin = &join
+	}
 	// SPEC-0037 §D: refuse the match rather than ship samples whose hero
 	// attribution rests on a branch nothing has validated. Failing here is
 	// deliberately worse for coverage and better for trust — a wrong position
@@ -381,6 +430,23 @@ func (x *extractor) onEntity(e entity) error {
 		// entity has no owner, so nothing that reaches it here could ever have
 		// reached the census.
 		readGoldLost(e, class, &x.goldLast, &x.goldSeen, x.effectiveTicks(), &x.goldLost)
+	case slotKindOf(class) != "":
+		// Phase 1.1 Tier B. The third routing case, and the first that keeps an
+		// entity's own INTERNAL state rather than its owner or its position.
+		x.possession.observe(e)
+		// **And then hands it on to the census anyway**, which is the opposite
+		// of what the `CDOTA_Data` case above does — deliberately, and on a
+		// measurement rather than a preference. SPEC-0067 was allowed to take
+		// its four classes AWAY from the census only because it was measured
+		// that none of them carries `m_hOwnerNPC` or `m_hOwnerEntity`, the two
+		// properties `ownershipCollector.observe` reads. Here the dump says the
+		// opposite: 4 of the 178 `CDOTA_Item_*` classes — `CDOTA_Item_Physical`,
+		// `CDOTA_Item_Rune` and the two rune spawners — DO carry
+		// `m_hOwnerEntity` (measured 2026-08-22 against
+		// `docs/generated/replay-schema.json`). So this case ADDS a read
+		// instead of moving one, and the census is byte-identical to what it
+		// was before Tier B existed.
+		x.ownership.observe(e)
 	default:
 		// Every other entity is a candidate hero-owned unit. The collector
 		// answers that in two property reads, so no class filter is needed —
@@ -482,6 +548,39 @@ func (x *extractor) onHero(e entity) {
 	if maxMana, ok := getFloat(e, "m_flMaxMana"); ok {
 		x.track[p].maxMana = maxMana
 		x.track[p].resourcesSeen = true
+	}
+	// Phase 1.1 Tier B, ABOVE the position gate for the third time and the same
+	// stated reason: an update carrying no cell has no new POSITION, which says
+	// nothing about whether it carried a new inventory. Reading below the gate
+	// would drop every slot-only delta — an item bought while standing still is
+	// exactly that — and the drop would surface as staleness rather than as a
+	// crash.
+	//
+	// Inline here rather than in `possession.go` for the reason `resources.go`
+	// states about its own reads: what decides where a read lives is which
+	// ENTITY it comes off. `readGoldLost` and `readPlayerRanks` walk arrays on a
+	// SEPARATE entity that `onEntity` dispatches to them; these two are plain
+	// properties of the very hero update `onHero` is already holding, exactly
+	// like `m_iHealth` above and `CBodyComponent.m_cellX` below. Splitting them
+	// out would put the position gate and the reads that must precede it in two
+	// files, which is precisely the ordering a future edit must not get wrong.
+	//
+	// Both arities are GREPPED, never recalled (`possession.go` records the
+	// commands and the per-hero recount): `m_hItems` runs 0000…0024 on all ten
+	// hero classes, `m_vecAbilities` runs 0000…0025 as a UNION over ten heroes
+	// and stops at 0023 on seven of them. Reading to 0025 inclusive is not
+	// optional — the probe replay's own highest FILLED ability slot is 25.
+	for slot := 0; slot < heroItemSlots; slot++ {
+		if h, ok := getUint(e, fmt.Sprintf("m_hItems.%04d", slot)); ok {
+			x.track[p].itemHandles[slot] = uint32(h)
+			x.track[p].slotsSeen = true
+		}
+	}
+	for slot := 0; slot < heroAbilitySlots; slot++ {
+		if h, ok := getUint(e, fmt.Sprintf("m_vecAbilities.%04d", slot)); ok {
+			x.track[p].abilityHandles[slot] = uint32(h)
+			x.track[p].slotsSeen = true
+		}
 	}
 	cellX, okX := getUint(e, "CBodyComponent.m_cellX")
 	cellY, okY := getUint(e, "CBodyComponent.m_cellY")
@@ -635,6 +734,15 @@ func (x *extractor) maybeEmit() error {
 	}
 	for x.lastEmitted < target {
 		x.lastEmitted++
+		// Phase 1.1 Tier B. The ability leg's cross-check needs the OTHER nine
+		// heroes' names as well as this one's, because the falsification it
+		// looks for is «this slot resolved to somebody else's ability». Built
+		// here rather than once per call: this loop body runs about once per
+		// match second, while `maybeEmit` itself runs on every entity update.
+		var heroInfixes [playerSlots]string
+		for p := 0; p < playerSlots; p++ {
+			heroInfixes[p] = heroInfix(x.heroClass[p])
+		}
 		for p := 0; p < playerSlots; p++ {
 			t := x.track[p]
 			if !t.seen || !t.alive || x.heroID[p] <= 0 {
@@ -654,16 +762,37 @@ func (x *extractor) maybeEmit() error {
 			// and skipped when the wire has never shown this slot's resources,
 			// because a row of zeroes would be a fabricated reading rather
 			// than a missing one.
-			if !t.resourcesSeen {
+			if t.resourcesSeen {
+				if err := x.emitResource(ResourceSample{
+					TimeSeconds: x.lastEmitted,
+					HeroID:      x.heroID[p],
+					Health:      t.health,
+					MaxHealth:   t.maxHealth,
+					Mana:        t.mana,
+					MaxMana:     t.maxMana,
+				}); err != nil {
+					return err
+				}
+			}
+			// Phase 1.1 Tier B, inside the same guard once more — so possession
+			// inherits corpse rejection by construction and a dead hero never
+			// carries an inventory. Gated on its OWN `slotsSeen` rather than on
+			// `resourcesSeen`, because the two streams answer different
+			// questions and a hero whose health arrived before his slot arrays
+			// did must not be silently credited with an empty inventory.
+			//
+			// An EMPTY `slots` on a `slotsSeen` hero is a real reading — the
+			// first seconds of a match, before anything is bought and while the
+			// ability array is still filling — and stays distinct from the no
+			// row at all that an unobserved hero gets.
+			if !t.slotsSeen {
 				continue
 			}
-			if err := x.emitResource(ResourceSample{
+			if err := x.emitItemState(ItemStateSample{
 				TimeSeconds: x.lastEmitted,
 				HeroID:      x.heroID[p],
-				Health:      t.health,
-				MaxHealth:   t.maxHealth,
-				Mana:        t.mana,
-				MaxMana:     t.maxMana,
+				Slots: x.possession.resolve(
+					p, x.heroClass[p], heroInfixes, t.itemHandles, t.abilityHandles),
 			}); err != nil {
 				return err
 			}
