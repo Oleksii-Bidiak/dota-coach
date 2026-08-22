@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: executing
-stopped_at: Completed 01.2-01-PLAN.md
-last_updated: "2026-08-22T17:48:44.526Z"
+stopped_at: Completed 01.2-02-PLAN.md
+last_updated: "2026-08-22T18:14:08.667Z"
 last_activity: 2026-08-22
 last_activity_desc: Phase 01.2 execution started
-state_head: e592d514e8547b3e2133f17764bc2c03b5964a5a
+state_head: da660a96c56136b7b305e0e8ce4de0a11230bc39
 progress:
   total_phases: 8
   completed_phases: 1
   total_plans: 21
-  completed_plans: 15
+  completed_plans: 16
   percent: 13
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — EXECUTING
-Plan: 2 of 7
+Plan: 3 of 7
 Status: Ready to execute
 
 **The §D verdict: every gate that measures the SIGNAL passes, and the one that measures the CLAIM cannot be read.** D0 **742/97,677** evaluable (≥ 500) PASS · D1 **193/742 (26.0%)** vs a 0.50 ceiling PASS · D2 PASS · **D3 UNREADABLE** — its stratum source `Match.radiantNetworthLeads` is absent on **16/16 (100.0%)** covered matches, so **0 of 742** episodes land in either stratum. §D's frozen «survives only if the two strata sit within 10 pp» is not met by two rates that do not exist, so **no user-facing text was written** and the direction is filed **`gated`** — the first row this direction has EVER had in `docs/ANALYSIS-ROUTES.md`. Both candidates were frozen at `6bd4d99` in a commit carrying no fire count.
@@ -84,6 +84,7 @@ _Updated after each plan completion_
 | Phase 01.1 P06 | ~85 min                                  | 3 tasks | 5 files  |
 | Phase 01.1 P07 | 44 min                                   | 3 tasks | 16 files |
 | Phase 01.2 P01 | ~13 min                                  | 3 tasks | 5 files  |
+| Phase 01.2 P02 | ~50 min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -120,6 +121,8 @@ Recent decisions affecting current work:
 - [Phase 01.2]: 01.2-01: REPORT-02 stays Pending despite this plan's own frontmatter naming it — its body demands both arms (self-attribution shipped, length arm only pre-registered) plus a measured root-cause hypothesis (still UNCONFIRMED); requirements.mark-complete correctly not run for it, same precedent as 01.1-02's AVAIL-01/05/06 handling.
 - [Phase 01.2]: 01.2-01: the deathEvents self-attribution guard is refereed by arithmetic (mapped.length - selfCount === deaths), never a hero id — six of seven affected players in the on-disk fixtures (8576582862.json, 8901170402.json) are neither Tinker nor Meepo.
 - [Phase 01.2]: 01.2-01: Plan 02's length arm is pre-registered as REFUSABLE in docs/specs/0081-death-events-shape.md — usefulness ceiling 2.0% of player-slots, necessity floor >=100 player-slots, control (lastHitsPerMinute vs numLastHits) kill threshold <0.5%; if any clause misses, the self-attribution arm shipped in Plan 01 stands alone and still satisfies REPORT-02 per the phase's branch inventory.
+- [Phase 01.2]: The deathEvents length arm is REFUSED, not shipped (01.2-02): pnpm probe:death-events measured 34/19,840 (0.171%) player-slots still disagreeing with `deaths` after the self-attribution arm - under the 2.0% usefulness ceiling but below the pre-registered 100-slot necessity floor. Control passes at 0.000%. Self-attribution arm (Plan 01) stands alone. — Necessity floor is the deciding clause per 0081's own kill rule - a single failing clause is sufficient to refuse even though usefulness ceiling and control both pass.
+- [Phase 01.2]: REPORT-02 stays read as NOT fully satisfied by 01.2-02 - the requirement body demands the array-length defect be REPAIRED, and a measured refusal is not a repair. This plan does not edit .planning/REQUIREMENTS.md (Plan 07 Task 3 owns all seven dispositions). — Flags the tension between REQUIREMENTS.md's literal body text and the phase branch-inventory framing (01.2-01-SUMMARY.md) that a refusal is a first-class close, for a human to resolve at Plan 07 rather than silently picking a side.
 
 ### Pending Todos
 
@@ -144,6 +147,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-22T17:48:44.325Z
-Stopped at: Completed 01.2-01-PLAN.md
+Last session: 2026-08-22T18:14:08.462Z
+Stopped at: Completed 01.2-02-PLAN.md
 Resume file: None
