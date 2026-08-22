@@ -1110,3 +1110,46 @@ at 96.6%, §B2 `m_iHealth` VERIFIED at 88.0 pp) all survive intact and remain
 reusable. What died is **this condition's fire rate**, on the first gate of a bar
 frozen before it existed — not the availability layer, and not the idea that
 what a player still held at the moment of death can teach.
+
+### §C — the founder's ruling on how this result is FILED (2026-08-22)
+
+The §C reading above is unchanged by this section: no number was re-measured, no
+bar moved, and §C's pre-registered text is still byte-identical to its freeze at
+`0c89253`. What the founder ruled is where the result is **filed**, and he ruled
+it at the `gate="blocking-human"` checkpoint of `01.1-06-PLAN.md`.
+
+**His verdict was `hold`, not `kill`** — «щось треба змінити» before this became
+a record. Asked what specifically, he answered verbatim:
+
+> **«Не вбивати на покритті — рядок має бути `gated`, не `killed`.»**
+
+with this caveat visible on screen as part of the option he selected:
+
+> «C2 провалюється на 1,474 проти 5,000 тому, що покриття мале й forward-only —
+> воно РОСТЕ щотижня. "Напрям мертвий" і "напрям ще не вимірюваний" — різні
+> записи. Але C1 (59.6% проти 0.50) провалився НЕ на покритті — це треба
+> розвести в рядку.»
+
+**The distinction he is drawing, stated once so nothing later blurs it.** Two
+clauses of §C failed, and they fail for reasons of opposite character:
+
+| clause                            | what failed                                        | does coverage growth change it?                                                                                                                           |
+| --------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **C2** — `\|E\| >= 5,000`         | the POPULATION: 1,474 evaluable episodes today     | **Yes.** Forward-only and growing one weekly acquisition wave at a time. This is «not yet measurable», and it is the GATE                                 |
+| **C1** — `fireRate < 0.50`        | the CONDITION: 59.6% against a ceiling of 0.50     | **No. Never.** A larger `\|E\|` makes 59.6% more PRECISE, not smaller — a base rate is a property of the population, not an artefact of its sample size |
+
+**C1 is therefore not gated and is not waiting for anything.** The complement is
+the proof rather than a corroboration: the identical condition over every hero
+that is NOT Ogre Magi fires at **819/1,388 (59.0%)**, 0.6 pp away. A quantity
+that lands within 0.6 pp of itself on a disjoint population is measuring the
+population, and more of that population measures it again.
+
+**What this ruling does NOT license.** It is not a re-reading of the numbers and
+it does not revive the candidate. The three swept cells inside the passing band
+(26.9% at `onCd>=2`, 9.6% at `onCd>=3`) stay **REFUSED** — the refusal was
+written at `ae32f2c`, before the founder saw anything, and a `hold` on the filing
+does not reopen a threshold. Nor does opening C2's gate rescue C1: a reopened
+attempt needs a different condition **shape**, not the same shape on more rows.
+
+**Filed accordingly:** `docs/ANALYSIS-ROUTES.md` § Routes — `gated`, with the two
+failures separated inside the row as he instructed.
