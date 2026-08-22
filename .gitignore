@@ -44,3 +44,6 @@ exports/
 
 # Built Go parser binary — see apps/api/src/corpus/replayParse.ts (2026-08-22)
 services/replay-parser/.bin/
+
+# Working screenshots from walkthrough sittings — large, and not project source
+screens/

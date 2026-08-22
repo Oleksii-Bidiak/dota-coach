@@ -38,13 +38,44 @@ yet exist in this fresh `.planning/` setup).
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
+**Visible consequence — every phase declares one (founder ruling, 2026-08-22).**
+
+Every phase must state, in its own entry, EITHER what the founder will see on
+screen when it closes, OR plainly that it is under-the-hood work with **zero**
+visible output. Both are legitimate; only silence is not. A phase that turns out
+invisible must have said so at planning time, so it is a chosen trade rather
+than a surprise discovered at the end.
+
+**What produced this rule, measured rather than felt.** Phase 1.1 passed
+verification at `status: passed` with **zero commits** touching `apps/web` or
+`packages/ui`. That was correct for its goal — and nothing anywhere required it
+to be said out loud beforehand. On 2026-08-22 a database check found **2 web
+sessions total, the newest 2026-07-28**: the product had gone **25 days without
+a single sign-in**, developed entirely through CLIs and tests. No success
+criterion in any phase of this roadmap is checked BY EYE, so no gate could have
+caught that. The founder found it, not the process.
+
+This rule does NOT require UI work where none is earned — Phase 1.1 shipping no
+screen was right, because both its rule routes closed on their own pre-registered
+bars and there was nothing to show. It requires only that the answer be stated
+in advance.
+
+The declaration is the `**Visible:**` line in each phase entry below.
+
 - [x] **Phase 1: A Sixth Teaching Source** - Ship a mechanism the report structurally cannot teach today — or kill the route on its own pre-registered evidence and name the next one (completed 2026-08-21)
+      **Visible:** NONE, and that was correct — the route closed on its own pre-registered bar, so there was nothing earned to show. Declared retroactively 2026-08-22.
 - [x] **Phase 1.1: The Availability Layer** (INSERTED 2026-08-21) - Widen the closed episode-rule condition vocabulary from «what happened» to «what was available», so swing two has a vocabulary to be expressed in (completed 2026-08-22 — vocabulary 13→17 knobs and banked; BOTH rule routes closed on their own pre-registered bars, SC4 struck in place by founder ruling, AVAIL-05 stays Pending)
+      **Visible:** NONE — 0 commits in `apps/web`/`packages/ui`. Correct for the goal (both rule routes closed on their bars), but it was never stated in advance. This phase is why the rule above exists. Declared retroactively 2026-08-22.
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
+      **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
 - [ ] **Phase 3: Mechanics Verification Ledger** - Industrialise M3 mechanic-claim verification with a scripted custom-game lab and a queryable ledger, replacing memory and ad-hoc protocols
+      **Visible:** PARTIAL — a «Механіки» section in the `#admin` console (counts per status, oldest-first awaiting queue, unverifiable-by-lab list, last lab run). The lab itself and the ledger table are under the hood. Nothing changes on any player-facing surface.
 - [ ] **Phase 4: Vendor Independence (ADR-0023 Stages B–E)** - Reduce dependence on STRATZ/OpenDota one measured, rollback-able stage at a time
+      **Visible:** NEARLY NONE by design — the point is that nothing changes for the reader when a vendor dies. The one visible artifact is the existing `source: live|cache` sentence (SPEC-0076) appearing more often, which is the feature working, not a defect.
 - [ ] **Phase 5: External-Contact Readiness** - Choose the beta name and re-confirm the Phase C quality gate is genuinely open, not just once-crossed
+      **Visible:** YES — the product carries its beta NAME everywhere the old working name appears. A rename is visible on every surface by construction.
 - [ ] **Phase 6: Closed Beta Launch** - Satisfy the ADR-0008 gate in full and put the renamed product in front of 5–10 real testers
+      **Visible:** YES — and for the first time, visible TO SOMEONE ELSE: 5–10 real testers reach the product. This is the only phase whose visible consequence is not the founder looking at his own screen.
 
 ## Phase Details
 
@@ -190,7 +221,25 @@ Plans:
    - The first task touching MECH-03 is a `user_setup` step with a **`blocking-human` precondition** (toolchain installed, an addon that launches at all). Per `per-plan-executor-routing.md` an unmet precondition always surfaces to a human in every mode, including auto — that is correct here and must not be worked around.
    - **MECH-01 and MECH-02 have NO Workshop Tools dependency** — the ledger table and the `#admin` «Механіки» section are ordinary Postgres/TypeScript work. They must be planned so they ship independently of the addon, so a blocked toolchain costs the phase one criterion and not three.
    - Mirror the Phase 1.1 tracer: the first addon task is «an addon that launches AT ALL», walked end to end before any protocol logic rests on it. The seam nobody in this repo has walked is the expensive one to discover late (`01.1-01-PLAN.md`).
-     **Plans**: TBD
+
+5. **RESEARCH REQUIRED before any addon code — Valve policy, and a contradiction inside our own ADR** (founder instruction, 2026-08-22).
+
+   The founder asked that the lab be «невразливою до політики Valve» and not tightly bound to the main service, «бо її можуть і забанити». He flagged his own wording as possibly imprecise, so the research must separate the three risks that phrase can mean — they have different answers and only one is real:
+
+   | risk                                      | reachable?            | answer today                                                                                                                                                             |
+   | ----------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | Published Workshop item moderated/removed | **only if published** | The ledger lab needs NO publication — it runs locally via Workshop Tools in our own lobby. No publication, no moderation surface.                                        |
+   | Steam account banned                      | not applicable        | ADR-0021: «Everything runs in our own lobby — Green by construction; nothing here touches live matches.» This is the one zone the FAIR PLAY invariant explicitly allows. |
+   | Valve moves the scripting API             | **yes, and it will**  | Already priced in: the lab carries a self-test, and a lab that cannot run marks the whole M3 ledger `stale` rather than silently green.                                  |
+
+   **The contradiction the research must resolve, not paper over.** ADR-0021 § Consequences point 4 states that the custom game is **«also a marketing surface, by design and not by accident»** — a deliberate coupling to the product's public face. The founder now asks for the opposite: keep it decoupled so a ban cannot take the service with it. **Both cannot hold.** The founder's clarified intent (2026-08-22) is that a public custom game would be a _pleasant bonus_ — free advertising, a genuinely useful free training lobby with settings, and a testing polygon — not a load-bearing part of the plan.
+
+   **Recommendation carried into planning** (the founder agreed 2026-08-22): build the lab **as a lab**; treat publication as a separate, later, REVOCABLE decision that must clear its own bar. Do not design the lab for public consumption now — that changes every early decision (UX, settings, i18n) for a speculative payoff and a permanent per-patch maintenance burden. Two arguments decided it, and the second is the founder's own:
+   - Dota custom games are a discovery graveyard; the advertising value is far lower than it feels from inside.
+   - **A broken published custom game is worse than none** — which is exactly the founder's own argument about not exposing a raw product («такі користувачі не повертаються»), applied to a surface that breaks on Valve's schedule rather than ours, and whose breakage he would not even hear about.
+
+   **Coupling contract to hold in the implementation:** the flow is one-way — lab → human → ledger. The service must never depend on the addon being alive, installed, or published. This is already the shape ADR-0021 describes («run by a human, read by a human»); the requirement is not to break it under convenience pressure.
+   **Plans**: TBD
 
 ### Phase 4: Vendor Independence (ADR-0023 Stages B–E)
 
