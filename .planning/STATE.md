@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.1
 current_phase_name: The Availability Layer (INSERTED 2026-08-21)
 status: executing
-stopped_at: Completed 01.1-04-PLAN.md
-last_updated: "2026-08-22T00:42:06.052Z"
+stopped_at: Completed 01.1-05-PLAN.md
+last_updated: "2026-08-22T01:24:21.504Z"
 last_activity: 2026-08-22
 last_activity_desc: 01.1-04 CLOSED on the founder-s build — full Tier B shipped; item join VERIFIED (99.8%), ability ownership banked UNFALSIFIED (0 of 170 classes carry an owner key)
-state_head: 814b046e96f80a9e6bc5f12b6bb2280b6a550f41
+state_head: 2e4a018b6f5c87390980d38bd1289fda93a3726d
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 14
-  completed_plans: 11
+  completed_plans: 12
   percent: 0
 ---
 
@@ -28,17 +28,18 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.1 (The Availability Layer (INSERTED 2026-08-21)) — EXECUTING
-Plan: 5 of 7
-Status: Wave 3 shipped; Wave 2 recorded below for context. `01.1-03` ran SPEC-0080 §§A and B against the bars frozen at `0c89253` and banked four verdicts in `docs/DATA-VERDICTS.md`: **`m_fCooldown` IS seconds remaining** (A4 96.6%, both named alternatives at 0/2,696), **`m_iHealth`/`m_iMaxHealth` VERIFIED** (88.0 pp ±1.1 pp of seeded-placebo separation), **`m_flCooldownLength` NARROWED** (A2b missed 0.99 at 94.0%; a `0` length is not «no cooldown»), and **`m_flMana` a CORPSE for the referee job** (B4 fired at 64.8% — by the silence rule that closes the whole «he had a stun, it was up, and he had the mana» shape, not just the mana half). Nothing above `## Results` moved in the spec.
-**Wave 3 shipped.** `01.1-04`'s halt is CLEARED: the founder answered its Tier-B `checkpoint:decision` on 2026-08-22 with **`build`** — the full Tier B, both handle arrays, items AND abilities — against the executor's own `reshape` recommendation, and having been shown the B4 falsification of the `build` option's written headline and the ability leg's missing falsifier. All 3 tasks complete, AVAIL-03 `Complete`, `status: complete`.
+Plan: 6 of 7
+Status: **Wave 4 shipped.** `01.1-05` widened the closed vocabulary from thirteen knobs to seventeen and AVAIL-04 is `Complete`. `EpisodeFacts` gained `resources` (health and mana as FRACTIONS of the hero's own maxima) and `availability` (an option type with three non-optional legs), `EPISODE_FACTS_VERSION` went 2 → 3 and the re-bank ran: `match_episode_facts` **1,126 rows at v2 → 1,134 at v3**. No rule was authored — Plan 06 owns that against §C's frozen bar.
 
-What the build produced that the plan could not have specified: **a falsifier for the leg everyone expected to have none.** A Source 2 handle carries the entity's serial in the bits ABOVE `handleIndexMask` while resolution uses only the index, so the handle's serial against the entity's own `GetSerial()` is a check whose two sides share NO arithmetic — the property SPEC-0055's control lacked when it reproduced its own run to 100.0%. It reads **100.0% (537,028/537,028)**. But it falsifies the RESOLUTION, not the OWNERSHIP: an exhaustive re-search over all **170** `CDOTA_Ability_*` classes still returns **(NONE)** for any owner key, against 174/178 item classes. So the item leg is **VERIFIED** (two derivations, 99.8%, 137,284/137,556, against a slot→owner mapping that was MEASURED as twice-the-slot rather than assumed) and the ability leg is banked under a **new UNFALSIFIED heading** in `docs/DATA-VERDICTS.md` — neither verified nor a corpse, because the measurement it wanted cannot be taken. Also banked: the class→Valve-key correspondence ADR-0015 bans hand-writing, measured off Valve's OWN `EntityNames` table (items **144/144**, abilities **56/74**).
+**Two knobs the plan asked for did NOT land, and that is the result.** (1) No mana knob: SPEC-0080 §B4 fired at 64.8% and the frozen licensing reads «NOT licensed: anything resting on `m_flMana`», so `manaFraction` is banked as a FACT and judged on by nothing — pinned type-level, so re-opening it fails `pnpm typecheck`. (2) The option knobs are `minItemsOnCooldown`/`maxItemsOnCooldown`, not «ready options»: «out» implies affordability (closed), and the off-cooldown complement would silently count passive items as ready, because separating actives from passives needs a class→Valve-key table ADR-0015/SPEC-0035 ban. **«There was no out» is INEXPRESSIBLE in this vocabulary**, and Plan 06 must write its rule for what the knobs say.
 
-Two operator facts that do not self-announce: the banked payload grows by **~105.7 MB per match** (25,778 rows / 537,028 slot entries), stated in the `PARSER_VERSION` changelog before anyone re-parses on it; and `PARSER_VERSION` is now `2026-08-22.item-possession`, so `pnpm replay:reparse-local` is the door to the 16 `.dem` still on disk.
+AVAIL-04's own test is met structurally: there is **no possession-only knob**. An availability option is built only from a slot carrying `m_iPlayerOwnerID`, which no ability class carries — so the UNFALSIFIED ability-ownership verdict is enforced by construction, not by a comment.
 
-Wave 4 (`01.1-05`) may start: the vocabulary now has a possession leg to express AND a written boundary — items are safe to condition on, abilities may be OBSERVED but not claimed as owned, and nothing is yet licensed about WORTH (Plan 06 §C's frozen fire-rate bar decides that).
+**The one blocker in front of Plan 06 is an operator step, not code.** `availability` covers **0 of 97,677 episodes (0.0%)** because nothing has been re-parsed since Tier B landed: `match_replay_derived` carries `itemStates` on **0** matches against `resourceSamples` on **16**. `pnpm replay:reparse-local --dry-run` says all 16 `.dem` would re-parse. `resources` covers **1,440/97,677 (1.5%)** — forward-only coverage (ADR-0013), not a defect. Note the arithmetic before choosing a knob: even after the re-parse the reachable population is ~1,440 episodes, **below §C's C2 floor of `|E| ≥ 5,000`**.
 
-Last activity: 2026-08-22 — 01.1-04 resumed on the founder's `build` and closed the same day (3 tasks, 3 commits, all gates green)
+Wave 2/3 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp ±1.1 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`** with the item leg VERIFIED (two derivations, 99.8%) and the ability leg under a new **UNFALSIFIED** heading — the 100.0% serial check falsifies the RESOLUTION, not the OWNERSHIP. Operator facts that do not self-announce: the payload grows **~105.7 MB per match**, and `PARSER_VERSION` is `2026-08-22.item-possession`.
+
+Last activity: 2026-08-22 — 01.1-05 closed the same day (3 tasks, 6 commits, all gates green; two knobs withheld on a frozen spec)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -70,7 +71,8 @@ _Updated after each plan completion_
 | Phase 01.1 P01 | ~35 min                                  | 3 tasks | 14 files |
 | Phase 01.1 P02 | ~35 min (2 sessions, halted between)     | 3 tasks | 5 files  |
 | Phase 01.1 P03 | ~59 min                                  | 3 tasks | 9 files  |
-| Phase 01.1 P04 | 2h | 3 tasks | 19 files |
+| Phase 01.1 P04 | 2h                                       | 3 tasks | 19 files |
+| Phase 01.1 P05 | 35 min                                   | 3 tasks | 8 files  |
 
 ## Accumulated Context
 
@@ -96,6 +98,8 @@ Recent decisions affecting current work:
 - [Phase 01.1]: 01.1-03: m_flCooldownLength is NARROWED rather than verified — the duration only where the wire publishes one. A2b missed its 0.99 threshold at 94.0% and 98.5% of the misses sat against a wire-0 length, so a rule may not read a 0 length as «no cooldown». — A2b carries a threshold but no fires clause of its own (its cell reads «Folded into A2»), and A2's own kill rule cleared at 99.8% — both readings are recorded together and neither may be quoted alone.
 - [Phase 01.1]: 01.1-04: founder answered the Tier-B checkpoint with `build` — the full Tier B, BOTH handle arrays, items AND abilities — against the executor recommendation of `reshape`. — He was shown the 1.4% yield prior, the measured cost, what is reachable without Tier B, the B4 falsification of the build option own headline, and the 91.1%-dead abilities leg — and chose the full build anyway. Recorded verbatim, not re-litigated.
 - [Phase 01.1]: 01.1-04: the ability-OWNERSHIP join is banked as UNFALSIFIED — a third DATA-VERDICTS category, neither verified nor a corpse. The handle-serial check (100.0%, 537,028/537,028) falsifies the RESOLUTION only; no ability entity carries an owner property (0 of 170 classes). — Calling it verified would quote a 100.0% without saying what it was OF. The limit is enforced structurally — null playerOwnerId on every ability slot, a contract comment, and the no-consumer pin — rather than as a sentence in a SUMMARY.
+- [Phase 01.1]: No mana knob in EpisodeRuleConditions — m_flMana is banked as a FACT (resources.manaFraction) and judged on by nothing — SPEC-0080 §B4 fired at 64.8% against a 0.75 bar and the frozen licensing reads «NOT licensed: anything resting on m_flMana». Docs lead, code follows; the plan predates the measurement. Split at the plan threat-model boundary 3 — a knob is where a measurement becomes a claim about a player. Pinned type-level, so re-opening it fails typecheck.
+- [Phase 01.1]: The option knobs are minItemsOnCooldown/maxItemsOnCooldown, not minReadyOptions/maxReadyOptions — Option/out implies affordability, whose leg is closed by B4. The off-cooldown complement would silently count passive items as ready, and separating actives from passives needs a class-to-Valve-key table that ADR-0015/SPEC-0035 ban and the banked stream does not carry. A passive never carries a RUNNING cooldown, so the on-cooldown reading is clean by construction. «There was no out» stays inexpressible, stated plainly for Plan 06.
 
 ### Pending Todos
 
@@ -118,6 +122,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-22T00:41:08.248Z
-Stopped at: Completed 01.1-04-PLAN.md
+Last session: 2026-08-22T01:23:50.475Z
+Stopped at: Completed 01.1-05-PLAN.md
 Resume file: None

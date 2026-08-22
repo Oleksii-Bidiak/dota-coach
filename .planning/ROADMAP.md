@@ -121,7 +121,7 @@ Merging them is not tidiness: it prices the parser extension **once**, as work, 
 5. Swing two's own question — level investment — is answered against this vocabulary, closing D-07's hard ceiling of two. **Talents may be MEASURED but not NAMED** until the naming precondition clears: `data/mechanics-snapshot.json` at patch 7.41e holds 734 abilities and **zero** `special_bonus_*` entries, and hand-written class→name tables are forbidden (D-17, SPEC-0035, ADR-0015). The twelve `CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic (`Armor_5`, `HP_175`, `Attack_Damage_253`, `Attributes`…), none hero-specific.
 
 **⛔ Fair play**: every field above is Green post-match and **Red live**. A deductive «you could not have survived this» during a running match is the Red list's central case and is _more_ dangerous than a statistical claim, because it is instant and certain. This phase adds no live path and no route.
-**Plans**: 4/7 plans executed, and the count is now literal on all four. `01.1-01`, `01.1-02`, `01.1-03` and `01.1-04` each carry a `status: complete` SUMMARY. Both of the phase's founder checkpoints have been answered: `01.1-02`'s freeze on 2026-08-22 (spec `approved` at `0c89253`, no bar moved) and `01.1-04`'s Tier-B routing decision on the same day (**`build`** — the full Tier B, both arrays). The «honest count is 3½» caveat that stood here while `01.1-04` was halted is retired, not deleted from the record: it lives in that plan's SUMMARY and in the git history of this line. Wave 1 runs two in parallel — the tracer and the pre-registration — and Waves 2–6 are strictly sequential, because each is gated on the verdict or the decision the one before it produced. Plans 04 and 06 each carry a branch, and **both branches of both plans write a SUMMARY**: every branch here is terminal, and Phase 1 measured both halves of the alternative trap (a SUMMARY on a non-terminal halt retires a branch permanently and silently; its absence on a terminal halt pins a shared requirement at `Pending` forever).
+**Plans**: 5/7 plans executed, and the count is literal on all five. `01.1-01`, `01.1-02`, `01.1-03`, `01.1-04` and `01.1-05` each carry a `status: complete` SUMMARY. Both of the phase's founder checkpoints have been answered: `01.1-02`'s freeze on 2026-08-22 (spec `approved` at `0c89253`, no bar moved) and `01.1-04`'s Tier-B routing decision on the same day (**`build`** — the full Tier B, both arrays). The «honest count is 3½» caveat that stood here while `01.1-04` was halted is retired, not deleted from the record: it lives in that plan's SUMMARY and in the git history of this line. Wave 1 runs two in parallel — the tracer and the pre-registration — and Waves 2–6 are strictly sequential, because each is gated on the verdict or the decision the one before it produced. Plans 04 and 06 each carry a branch, and **both branches of both plans write a SUMMARY**: every branch here is terminal, and Phase 1 measured both halves of the alternative trap (a SUMMARY on a non-terminal halt retires a branch permanently and silently; its absence on a terminal halt pins a shared requirement at `Pending` forever).
 
 Plans:
 **Wave 1**
@@ -139,7 +139,7 @@ Plans:
 
 **Wave 4** _(blocked on Wave 3 completion)_
 
-- [ ] 01.1-05-PLAN.md — Wave 4: `EpisodeFacts.resources` and the availability knobs, with a partial availability read made unrepresentable by the type rather than discouraged by a comment; re-banked at `EPISODE_FACTS_VERSION` 3 (AVAIL-04)
+- [x] 01.1-05-PLAN.md — Wave 4: `EpisodeFacts.resources` and the availability knobs, with a partial availability read made unrepresentable by the type rather than discouraged by a comment; re-banked at `EPISODE_FACTS_VERSION` 3 (AVAIL-04)
 
 **Wave 5** _(blocked on Wave 4 completion)_
 
@@ -223,7 +223,7 @@ Phases 1, 2, 3 and 4 have no dependency on each other and can be worked in any o
 | Phase                                        | Plans Complete | Status      | Completed  |
 | -------------------------------------------- | -------------- | ----------- | ---------- |
 | 1. A Sixth Teaching Source                   | 7/7            | Complete    | 2026-08-21 |
-| 1.1 The Availability Layer (INSERTED)        | 4/7 | In Progress|  |
+| 1.1 The Availability Layer (INSERTED)        | 5/7            | In Progress |            |
 | 2. Deploy & Security Readiness               | 0/TBD          | Not started | -          |
 | 3. Mechanics Verification Ledger             | 0/TBD          | Not started | -          |
 | 4. Vendor Independence (ADR-0023 Stages B–E) | 0/TBD          | Not started | -          |
