@@ -1,5 +1,6 @@
-import { spawn, type ChildProcessByStdio } from "node:child_process";
+import { spawn, spawnSync, type ChildProcessByStdio } from "node:child_process";
 import { readFile, rm } from "node:fs/promises";
+import { join } from "node:path";
 import type { Readable } from "node:stream";
 
 import type {
@@ -25,16 +26,30 @@ import type {
  * there (a parse that throws must still delete the file) is precisely the one
  * that is impossible to exercise with a real parser that works.
  *
- * **Invoked through `go run`, not as a built binary** (2026-08-05). Windows 11
- * Smart App Control is in ENFORCEMENT on the operator machine
- * (`VerifiedAndReputablePolicyState = 1`) and refuses every freshly built
- * executable of this repo: 13 CodeIntegrity 3077 blocks in one afternoon, on
- * both drives, unaffected by renaming (same hash) or by waiting. Signing does
- * not help — SAC judges reputation, not the presence of a signature, and its
- * policy is Microsoft's own with no room for our signer. `go run` is not
- * blocked, measured over repeated runs, and costs **0.23 s** per match against
- * a 56 MB download, so the parser is spawned that way and the machine keeps a
- * protection that can only be switched off one-way.
+ * **Built binary first, `go run` as the fallback — and the choice is MEASURED,
+ * not assumed** (2026-08-22, superseding the 2026-08-05 note below).
+ *
+ * The 2026-08-05 reading was: Smart App Control refuses every freshly built
+ * executable of this repo (13 CodeIntegrity 3077 blocks in one afternoon, both
+ * drives, unaffected by renaming or waiting), while `go run` is not blocked —
+ * so the parser was spawned through `go run`.
+ *
+ * **That inverted.** Measured 2026-08-22 on the same machine: `go run` is now
+ * refused 16/16, at `fork/exec`, and moving the link target off `%TEMP%` does
+ * not help — for `go run` the block is not path-dependent. A `go build`
+ * binary, meanwhile, runs fine, from `D:\tmp` and from inside the module. So
+ * SAC's verdict on this repo's executables is not stable across time, and any
+ * code that hardcodes ONE launch mode is one policy refresh from a parser that
+ * cannot start.
+ *
+ * Hence: build once, **smoke-test the result**, and fall back to `go run` when
+ * the built binary will not exec. The smoke test is what makes this a
+ * measurement — a clean link proves nothing, because the failure happens after
+ * it. Neither mode is trusted on reputation; the one that runs is the one used.
+ *
+ * `go test` is a THIRD case with its own answer: its binaries are refused from
+ * `%TEMP%` and allowed from a `D:` path, so `GOTMPDIR` fixes those where it
+ * does nothing for `go run` (see `docs/RUNBOOK.md`).
  */
 
 export interface ReplayParser {
@@ -492,11 +507,89 @@ export type SpawnParser = (
   // it a pipe nobody writes to is a handle waiting to be forgotten.
 ) => ChildProcessByStdio<null, Readable, Readable>;
 
-const spawnGoParser: SpawnParser = (moduleDir, parserArgs) =>
-  spawn("go", ["run", "./cmd/replay-parser", ...parserArgs], {
-    cwd: moduleDir,
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+/**
+ * Where the built parser lands. Inside the module, on the same drive as the
+ * repo, and gitignored — NOT `os.tmpdir()`, which is the one location the
+ * blocking policy is known to treat differently (`go test` binaries are
+ * refused from `%TEMP%` and allowed from a `D:` path, measured 2026-08-22).
+ */
+const BUILT_PARSER_RELATIVE = join(".bin", "replay-parser.exe");
+
+/**
+ * Which launch mode works on THIS machine, decided once per process by
+ * measurement rather than by assumption, then reused.
+ *
+ * `null` means "not yet decided". Deliberately process-scoped: the answer is a
+ * property of the machine's current policy, and re-deciding it per replay
+ * would pay a build per match on a loop whose whole point is bulk.
+ */
+let launchMode: "built" | "go-run" | null = null;
+
+/**
+ * The string the parser prints when asked how to be used. Proof that OUR
+ * binary answered — the only thing a smoke test can honestly check.
+ */
+const PARSER_USAGE_MARKER = "usage: replay-parser";
+
+/**
+ * Did the smoke run prove the built binary is allowed to execute?
+ *
+ * Pure, and split out from the spawning for one reason: this predicate is
+ * where the mistake lives. The first version demanded `status === 0` — but
+ * `--help` prints usage and exits **2**, so the check failed on a working
+ * binary, every run silently fell back to `go run`, and the output was
+ * indistinguishable from the policy still blocking. An exit code cannot
+ * answer «were you allowed to run»; only output that could not exist unless
+ * our code ran can.
+ */
+export function smokeRunProvesBinaryRuns(smoke: {
+  error?: unknown;
+  stdout?: string | null;
+  stderr?: string | null;
+}): boolean {
+  if (smoke.error !== undefined) return false;
+  return `${smoke.stdout ?? ""}${smoke.stderr ?? ""}`.includes(
+    PARSER_USAGE_MARKER,
+  );
+}
+
+/**
+ * Build the parser and prove the result actually runs.
+ *
+ * The smoke test is the point: the failure mode is at `fork/exec`, AFTER a
+ * clean link, so a successful build says nothing. Without running it, a
+ * blocked binary would be discovered once per replay, mid-bulk-run.
+ */
+function builtParserWorks(moduleDir: string): boolean {
+  const built = spawnSync(
+    "go",
+    ["build", "-o", BUILT_PARSER_RELATIVE, "./cmd/replay-parser"],
+    {
+      cwd: moduleDir,
+      stdio: "ignore",
+    },
+  );
+  if (built.status !== 0) return false;
+  return smokeRunProvesBinaryRuns(
+    spawnSync(join(moduleDir, BUILT_PARSER_RELATIVE), ["--help"], {
+      cwd: moduleDir,
+      encoding: "utf8",
+    }),
+  );
+}
+
+const spawnGoParser: SpawnParser = (moduleDir, parserArgs) => {
+  launchMode ??= builtParserWorks(moduleDir) ? "built" : "go-run";
+  return launchMode === "built"
+    ? spawn(join(moduleDir, BUILT_PARSER_RELATIVE), parserArgs, {
+        cwd: moduleDir,
+        stdio: ["ignore", "pipe", "pipe"],
+      })
+    : spawn("go", ["run", "./cmd/replay-parser", ...parserArgs], {
+        cwd: moduleDir,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+};
 
 /** Resolves with whatever the parser said on stdout beyond its two files. */
 function runParser(

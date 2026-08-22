@@ -41,3 +41,6 @@ backups/
 
 # GDPR exports: one persons complete data, one commit away from the repo.
 exports/
+
+# Built Go parser binary — see apps/api/src/corpus/replayParse.ts (2026-08-22)
+services/replay-parser/.bin/
