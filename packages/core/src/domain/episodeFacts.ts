@@ -26,8 +26,16 @@ import type { MapRegion } from "../analysis/regions";
  * VISIBLE re-bank (`parserVersion`'s reasoning, applied to a derived store):
  * facts computed under different rules must never sit in one table looking
  * interchangeable.
+ *
+ * - **2** — SPEC-0068's eight factors.
+ * - **3** (2026-08-22, Phase 1.1) — adds `resources` and `availability`, the
+ *   first two factors read off per-second ENTITY state rather than off the
+ *   combat log. A version-2 row cannot be told from a version-3 row by looking
+ *   at its factors, because an absent factor is a legitimate version-3 answer;
+ *   the column is the only thing that can tell them apart, which is the whole
+ *   reason it exists.
  */
-export const EPISODE_FACTS_VERSION = 2;
+export const EPISODE_FACTS_VERSION = 3;
 
 /**
  * Control state in the victim's final seconds — SPEC-0049's union semantics,
@@ -183,6 +191,114 @@ export interface EpisodePhaseFactor {
   spikeAtSeconds?: number;
 }
 
+/**
+ * What the victim had LEFT at the death instant — Phase 1.1 Tier A, read off
+ * the per-second hero-resource stream rather than off the combat log.
+ *
+ * **Fractions of the hero's OWN maximum, never absolute points.** A comparison
+ * self-normalises when Valve moves a hero's base health or a patch re-prices
+ * strength; an absolute «died under 400 HP» is a hardcoded number that rots
+ * silently and nothing in the code would notice
+ * (`.claude/rules/analysis-quality.md` § Relative beats absolute, category 1
+ * against category 2). Both fields land together or the factor is ABSENT: the
+ * denominator is the reading, so a sample this module cannot divide is not a
+ * partial answer, it is no answer.
+ */
+export interface EpisodeResourceFactor {
+  /**
+   * `m_iHealth / m_iMaxHealth` at the death instant, clamped to `[0, 1]`.
+   * VERIFIED as a death-state signal — SPEC-0080 §B2 separated a death from a
+   * random ALIVE second of the SAME hero in the SAME match by 88.0 pp ±1.1 pp
+   * against a 20 pp bar, with a seeded placebo.
+   */
+  healthFraction: number;
+  /**
+   * `m_flMana / m_flMaxMana` at the death instant, clamped to `[0, 1]`.
+   *
+   * **Banked as a fact; NO rule condition reads it, deliberately.** SPEC-0080
+   * §B4 measured `m_flMana` against a KNOWN expenditure at 64.8% (1,962/3,026)
+   * on a 0.75 bar and banked it as a corpse for the referee job, and the
+   * spec's frozen licensing line reads «NOT licensed: anything resting on
+   * `m_flMana`». So it may be observed and it may not be judged on: there is
+   * no `manaFraction` knob in `EpisodeRuleConditions`, and re-opening one
+   * needs what the corpse row licenses — a per-key-verified datafeed or a
+   * sub-second resource stream — never a lower bar.
+   */
+  manaFraction: number;
+}
+
+/**
+ * One thing the victim HELD that the vocabulary is allowed to call an option,
+ * with every leg of the availability question it can prove and none it cannot.
+ *
+ * **Three non-optional fields, and that is the mechanism rather than a style
+ * choice.** «He had a stun» teaches nothing without «and it was up»
+ * (AVAIL-04). An option whose legs cannot ALL be read is DROPPED by the
+ * extraction and counted, never emitted with a hole — so a partial
+ * availability read is unconstructible rather than merely discouraged.
+ *
+ * **ITEMS ONLY, and the exclusion of abilities is structural.** An option is
+ * built only from a slot whose entity independently names its own owner
+ * (`m_iPlayerOwnerID`), which every real inventory class carries and NO
+ * ability class carries — 0 of 170, searched exhaustively. «This hero owned
+ * this ability» is banked UNFALSIFIED in `docs/DATA-VERDICTS.md`: the handle
+ * resolves (100.0%, 537,028/537,028) but nothing corroborates OWNERSHIP and
+ * nothing can. An ability therefore cannot become an option at all, which is
+ * what that verdict requires of a consumer.
+ */
+export interface EpisodeAvailabilityOption {
+  /**
+   * The entity's class VERBATIM, as the wire spells it —
+   * `CDOTA_Item_BlinkDagger`. **Never a resolved Valve item key**: a
+   * hand-written class-to-key table is banned (ADR-0015, SPEC-0035), and the
+   * measured correspondence lives at the parser's read edge, not here.
+   */
+  className: string;
+  /** The inventory slot the handle came from — the possession leg's own
+   * coordinate, on a join with two independent derivations (99.8%). */
+  slot: number;
+  /**
+   * `m_fCooldown` at the death instant — seconds REMAINING, VERIFIED
+   * (SPEC-0080 §A4: 96.6%, with the ready-tick and elapsed readings at exactly
+   * 0/2,696 each). `0` means ready now.
+   *
+   * `m_flCooldownLength` is deliberately NOT carried: its wire `0` is a
+   * reading rather than «no cooldown» (98.5% of §A2b's ceiling misses sat
+   * against one), so a length here would be an invitation to the one mistake
+   * that field is known for.
+   */
+  cooldownSecondsRemaining: number;
+}
+
+/**
+ * What the victim could and could not still have used — Phase 1.1 Tier B.
+ *
+ * **This is a possession ∧ readiness factor, and it is named for that.** The
+ * third leg of the full availability shape — «and he had the mana» — is CLOSED
+ * by SPEC-0080 §B4, so nothing here counts «outs» or claims one existed. The
+ * counted quantity is the one both surviving legs answer between them: how
+ * much of what the victim was carrying was, at that instant, still running its
+ * cooldown.
+ *
+ * The two skip counters are not bookkeeping: «he held nothing» and «he held
+ * things this stream could not read» are different answers, and a factor that
+ * merged them would be the partial-availability problem wearing a zero.
+ */
+export interface EpisodeAvailabilityFactor {
+  /** Every item slot whose legs ALL read, ascending by slot. Empty is a real
+   * answer: the stream spoke and the hero was carrying nothing readable. */
+  options: EpisodeAvailabilityOption[];
+  /** Options whose cooldown was still RUNNING (`> 0`) at the death instant.
+   * `0` is a real answer — everything he had was off cooldown. */
+  onCooldownCount: number;
+  /** Item candidates dropped because a leg did not read (no cooldown on the
+   * wire, or no second ownership derivation). */
+  unreadableCandidates: number;
+  /** Ability slots seen and never turned into options — the UNFALSIFIED
+   * ownership claim, counted rather than silently filtered. */
+  abilityCandidatesExcluded: number;
+}
+
 /** One death, with every factor the banked streams could honestly state. */
 export interface EpisodeFacts {
   /** Ordinal of this death among the victim's deaths, from 0, ascending. */
@@ -205,6 +321,8 @@ export interface EpisodeFacts {
   items?: EpisodeItemsFactor;
   price?: EpisodePriceFactor;
   phase?: EpisodePhaseFactor;
+  resources?: EpisodeResourceFactor;
+  availability?: EpisodeAvailabilityFactor;
   /** True when at least one factor group is absent — derived from the factors
    * at construction so it cannot drift from them. */
   partial: boolean;

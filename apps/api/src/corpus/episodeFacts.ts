@@ -9,8 +9,12 @@ import {
   type DerivedGoldLostStep,
   type DerivedHeroDeath,
   type DerivedItemPurchase,
+  type DerivedItemStateSample,
   type DerivedItemUse,
   type DerivedModifierEvent,
+  type DerivedResourceSample,
+  type EpisodeAvailabilityFactor,
+  type EpisodeAvailabilityOption,
   type EpisodeControlFactor,
   type EpisodeDamageFactor,
   type EpisodeFacts,
@@ -19,6 +23,7 @@ import {
   type EpisodePositioningFactor,
   type EpisodePresenceFactor,
   type EpisodePriceFactor,
+  type EpisodeResourceFactor,
   type EpisodeSurpriseFactor,
   type GoldLostPair,
   type HeroSpike,
@@ -38,6 +43,7 @@ import {
   type DisableInterval,
 } from "./disableIntervals";
 import {
+  lastRowAtOrBefore,
   livingSampleAt,
   freshSampleAt,
   type FreshSample,
@@ -125,6 +131,19 @@ export interface EpisodeExtractionInput {
   itemPurchases?: readonly DerivedItemPurchase[];
   itemUses?: readonly DerivedItemUse[];
   goldLostSteps?: readonly DerivedGoldLostStep[];
+  /**
+   * Per-second hero RESOURCE state (Phase 1.1 Tier A). Absent ⇒ the
+   * `resources` factor is absent on every episode of this match; it is never
+   * defaulted to `[]`, which would claim the parse looked and found every hero
+   * at nothing — the same distinction `goldLostSteps` and `itemUses` keep.
+   */
+  resourceSamples?: readonly DerivedResourceSample[];
+  /**
+   * Per-second hero POSSESSION state (Phase 1.1 Tier B), on the same absence
+   * contract. ~105.7 MB per match: it is indexed once below and never scanned
+   * inside the per-death loop.
+   */
+  itemStates?: readonly DerivedItemStateSample[];
   /** Valve keys the `behavior` bitmask calls activatable (SPEC-0066 §A) —
    * supplied by the caller because the datafeed snapshot is I/O. */
   activatableItems?: ReadonlySet<string>;
@@ -201,6 +220,11 @@ export function computeMatchEpisodes(
   const involvedOf = groupInvolved(input.damage, input.modifiers);
   const purchasesOf = groupBy(input.itemPurchases, (row) => row.buyerHeroId);
   const usesOf = groupBy(input.itemUses, (row) => row.userHeroId);
+  // Both entity-state streams are indexed here too, for the same reason: the
+  // possession stream alone carries ~537,000 slot entries per match, so a scan
+  // per death would be a scan per death of the whole match.
+  const resourcesOf = groupByTime(input.resourceSamples, (row) => row.heroId);
+  const itemStatesOf = groupByTime(input.itemStates, (row) => row.heroId);
   const goldPairs = pairGold(input.goldLostSteps, input.heroDeaths);
   const spikeAtOf = computeSpikes(input, purchasesOf);
 
@@ -303,6 +327,19 @@ export function computeMatchEpisodes(
       input.durationSeconds,
     );
     const phase = phaseFactor(spikeAtOf?.get(victim), at);
+    // Same `?? []` distinction as `control` above, one layer down: an absent
+    // STREAM means the factor cannot speak, while a present stream holding no
+    // row for this hero at this instant means the hero was not being sampled
+    // there — which for an alive-only per-second stream is itself an absence,
+    // never a zero. Both paths return undefined, and the factors say why.
+    const resources = resourceFactor(
+      resourcesOf === undefined ? undefined : (resourcesOf.get(victim) ?? []),
+      at,
+    );
+    const availability = availabilityFactor(
+      itemStatesOf === undefined ? undefined : (itemStatesOf.get(victim) ?? []),
+      at,
+    );
 
     const episode: EpisodeFacts = {
       deathIndex,
@@ -320,6 +357,8 @@ export function computeMatchEpisodes(
       ...(items === undefined ? {} : { items }),
       ...(price === undefined ? {} : { price }),
       ...(phase === undefined ? {} : { phase }),
+      ...(resources === undefined ? {} : { resources }),
+      ...(availability === undefined ? {} : { availability }),
       // `phase` is deliberately not part of this: its absence means the
       // knowledge base has no spike definition yet (SPEC-0069), not that a
       // stream was missing — folding it in would mark every v1 episode partial
@@ -331,7 +370,9 @@ export function computeMatchEpisodes(
         surprise === undefined ||
         damage === undefined ||
         items === undefined ||
-        price === undefined,
+        price === undefined ||
+        resources === undefined ||
+        availability === undefined,
     };
     episodes.push(episode);
   }
@@ -430,6 +471,102 @@ function controlFactor(
     ),
     disableCount: inWindow.length,
     kinds: [...new Set(inWindow.map((interval) => interval.kind))],
+  };
+}
+
+/**
+ * What the victim had LEFT — Phase 1.1 Tier A.
+ *
+ * Same distinction `controlFactor` opens with, and it lands differently here.
+ * The stream absent ⇒ absent. The stream present but this hero carrying no
+ * FRESH row at the instant ⇒ also absent, because the parser emits one row per
+ * ALIVE hero-second: a stale row is a hero who was not being sampled, and a
+ * fraction computed off it would be a reading from another moment wearing this
+ * one's timestamp. There is no «zeros are the real answer» path here — unlike
+ * a disable count, a resource level has no honest default.
+ */
+function resourceFactor(
+  rows: readonly DerivedResourceSample[] | undefined,
+  at: number,
+): EpisodeResourceFactor | undefined {
+  if (rows === undefined) return undefined;
+  const row = lastRowAtOrBefore(rows, at);
+  if (row === undefined) return undefined;
+  // A maximum of zero is not a denominator. Both fields land together or the
+  // factor does not exist (the type has no optional field to hide it in).
+  if (row.maxHealth <= 0 || row.maxMana <= 0) return undefined;
+  const fraction = (value: number, max: number): number =>
+    Math.min(1, Math.max(0, value / max));
+  return {
+    healthFraction: fraction(row.health, row.maxHealth),
+    manaFraction: fraction(row.mana, row.maxMana),
+  };
+}
+
+/**
+ * What the victim could and could not still have used — Phase 1.1 Tier B.
+ *
+ * On the same absence terms as `resourceFactor`. Inside a fresh row, the
+ * per-candidate rule is the one AVAIL-04 asks for: an option is CONSTRUCTED
+ * only when every leg reads, and a candidate that fails any leg is dropped and
+ * counted rather than emitted with a hole. The counters keep the two answers
+ * apart — «he held nothing» and «he held things this stream could not read»
+ * are different facts, and merging them is the partial-availability problem
+ * wearing a zero.
+ *
+ * Three legs are checked and the third is the one worth explaining:
+ *
+ * 1. **kind** — an ability is never an option. Its ownership claim is banked
+ *    UNFALSIFIED (`docs/DATA-VERDICTS.md`): 0 of 170 `CDOTA_Ability_*` classes
+ *    carry an owner property, so «the hero owned this ability» rests on one
+ *    derivation and has no falsifier. Counted apart from the unreadable ones,
+ *    because this exclusion is a verdict rather than a gap in a payload.
+ * 2. **ownership** — `m_iPlayerOwnerID` must be present: the item leg's
+ *    SECOND, independent derivation (99.8%, 137,284/137,556).
+ * 3. **readiness** — `m_fCooldown` must be present. VERIFIED as seconds
+ *    remaining (§A4 96.6%). `m_flCooldownLength` is not consulted at all: its
+ *    wire `0` is a reading and not «no cooldown», and the surest way not to
+ *    make that mistake is not to read the field.
+ *
+ * `m_bFrozenCooldown` / `m_bInIndefiniteCooldown` are deliberately unread —
+ * neither carries a verdict row, and the error they would fix runs in the safe
+ * direction: an item frozen at `cooldown: 0` is counted as OFF cooldown, which
+ * can only make a later «everything was down» rule quieter, never louder.
+ */
+function availabilityFactor(
+  rows: readonly DerivedItemStateSample[] | undefined,
+  at: number,
+): EpisodeAvailabilityFactor | undefined {
+  if (rows === undefined) return undefined;
+  const row = lastRowAtOrBefore(rows, at);
+  if (row === undefined) return undefined;
+
+  const options: EpisodeAvailabilityOption[] = [];
+  let unreadableCandidates = 0;
+  let abilityCandidatesExcluded = 0;
+  for (const slot of row.slots) {
+    if (slot.kind !== "item") {
+      abilityCandidatesExcluded += 1;
+      continue;
+    }
+    if (slot.playerOwnerId === null || slot.cooldown === null) {
+      unreadableCandidates += 1;
+      continue;
+    }
+    options.push({
+      className: slot.className,
+      slot: slot.slot,
+      cooldownSecondsRemaining: slot.cooldown,
+    });
+  }
+  options.sort((a, b) => a.slot - b.slot);
+  return {
+    options,
+    onCooldownCount: options.filter(
+      (option) => option.cooldownSecondsRemaining > 0,
+    ).length,
+    unreadableCandidates,
+    abilityCandidatesExcluded,
   };
 }
 
@@ -834,6 +971,25 @@ export function groupInvolved(
   return byHero;
 }
 
+/**
+ * `groupBy` with each group sorted ascending by `timeSeconds` — what
+ * `lastRowAtOrBefore`'s binary search assumes. Stated in code rather than
+ * trusted from the writer: a search over an out-of-order group returns a
+ * plausible row instead of failing, which is the worst shape a bug can take
+ * in a facts layer.
+ */
+function groupByTime<T extends { timeSeconds: number }>(
+  rows: readonly T[] | undefined,
+  key: (row: T) => number,
+): Map<number, T[]> | undefined {
+  const grouped = groupBy(rows, key);
+  if (grouped === undefined) return undefined;
+  for (const list of grouped.values()) {
+    list.sort((a, b) => a.timeSeconds - b.timeSeconds);
+  }
+  return grouped;
+}
+
 function groupBy<T>(
   rows: readonly T[] | undefined,
   key: (row: T) => number,
@@ -921,6 +1077,12 @@ export function episodesForMatch(args: {
     ...(parsedReplay?.goldLostSteps === undefined
       ? {}
       : { goldLostSteps: parsedReplay.goldLostSteps }),
+    ...(parsedReplay?.resourceSamples === undefined
+      ? {}
+      : { resourceSamples: parsedReplay.resourceSamples }),
+    ...(parsedReplay?.itemStates === undefined
+      ? {}
+      : { itemStates: parsedReplay.itemStates }),
     activatableItems: args.activatableItems,
     spikes: HERO_SPIKES,
   };
@@ -934,7 +1096,5 @@ export function playerEpisodes(
   heroId: number,
 ): readonly EpisodeFacts[] | undefined {
   if (episodes === undefined) return undefined;
-  return episodes.episodes.filter(
-    (episode) => episode.victimHeroId === heroId,
-  );
+  return episodes.episodes.filter((episode) => episode.victimHeroId === heroId);
 }

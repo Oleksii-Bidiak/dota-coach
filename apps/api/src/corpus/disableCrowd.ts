@@ -58,27 +58,33 @@ export const SAMPLE_MAX_AGE_SECONDS = 1;
 export const PROXIMITY_RADIUS_UNITS = 16;
 
 /**
- * The sample at or before `at`, if it is fresh enough to describe the present.
+ * The row at or before `at`, if it is fresh enough to describe the present.
  *
- * Binary search: `positions` is ascending by the mapper's contract, this runs
- * six times per death across a corpus of ~17,000 deaths, and building a
- * per-second track per hero would allocate millions of entries to answer
- * questions at a few thousand instants.
+ * Binary search: every per-second stream is ascending by its mapper's
+ * contract, this runs a handful of times per death across a corpus of ~17,000
+ * deaths, and building a per-second track per hero would allocate millions of
+ * entries to answer questions at a few thousand instants.
+ *
+ * Generic over the row because Phase 1.1 added two more streams on the SAME
+ * cadence — hero resources and possession — and `SAMPLE_MAX_AGE_SECONDS` is a
+ * property of the parser's emission period, not of positions. One staleness
+ * rule, one search; a second copy is how two callers end up disagreeing about
+ * what «fresh» means at a boundary.
  */
-export function freshSampleAt(
-  positions: readonly PositionSample[] | undefined,
+export function lastRowAtOrBefore<T extends { timeSeconds: number }>(
+  rows: readonly T[] | undefined,
   at: number,
   maxAgeSeconds = SAMPLE_MAX_AGE_SECONDS,
-): FreshSample | undefined {
-  if (positions === undefined || positions.length === 0) return undefined;
+): T | undefined {
+  if (rows === undefined || rows.length === 0) return undefined;
   let low = 0;
-  let high = positions.length - 1;
-  let found: PositionSample | undefined;
+  let high = rows.length - 1;
+  let found: T | undefined;
   while (low <= high) {
     const mid = (low + high) >> 1;
-    const sample = positions[mid]!;
-    if (sample.timeSeconds <= at) {
-      found = sample;
+    const row = rows[mid]!;
+    if (row.timeSeconds <= at) {
+      found = row;
       low = mid + 1;
     } else {
       high = mid - 1;
@@ -87,6 +93,21 @@ export function freshSampleAt(
   if (found === undefined || at - found.timeSeconds > maxAgeSeconds) {
     return undefined;
   }
+  return found;
+}
+
+/**
+ * The position sample at or before `at`, if it is fresh enough to describe the
+ * present — `lastRowAtOrBefore` narrowed to the three fields a position
+ * consumer may read.
+ */
+export function freshSampleAt(
+  positions: readonly PositionSample[] | undefined,
+  at: number,
+  maxAgeSeconds = SAMPLE_MAX_AGE_SECONDS,
+): FreshSample | undefined {
+  const found = lastRowAtOrBefore(positions, at, maxAgeSeconds);
+  if (found === undefined) return undefined;
   return { timeSeconds: found.timeSeconds, x: found.x, y: found.y };
 }
 
