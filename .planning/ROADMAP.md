@@ -204,6 +204,29 @@ Plans:
 
 **The finding that reframed the plan.** That defect is an ANALYSIS defect, but it was discoverable only by LOOKING. The orchestrator had framed «make the product usable» and «make the product say more» as competing tracks; the Undying case shows they are not. **Looking is how analysis defects are found.** 25 days without a sign-in were 25 days of these accumulating invisibly.
 
+**THE DESIGN ALREADY EXISTS AND WAS NEVER TAKEN — read it before planning anything (found 2026-08-22).**
+
+Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly already answered, in a place the planner cannot see: the **Claude Design project «DotaCoach — Screens»** (`2bda625e-ea42-49a7-9413-1010b4111926`), with its design system at `1dddff03-01c8-4698-9ef1-4c261f43555c`. These are NOT in the repo. `docs/BACKLOG.md` row 8 has said since 2026-08-18 that they were never implemented; that is still true.
+
+| artifact | size | what it holds |
+| --- | ---: | --- |
+| `Match.dc.html` | 80,961 B | the match screen — the largest artifact in the project |
+| `study-Report-Directions.dc.html` | 28,557 B | report directions, incl. the canonical «Хронологія матчу» UI row 8 records as «never taken» |
+| `sketch-Overview.dc.html` | 19,817 B | overview surface — «NOT implemented (Overview also not computed)» |
+| `sketch-Match-Room.dc.html` | 18,448 B | room sketch — read against the 2026-08-22 re-scope, since the room now only SHARES |
+| `ux-audit.md` | 4,227 B | numbered UX directions with measurements |
+| `cleanup-checklist.md` | 6,587 B | — |
+
+**`ux-audit.md` (2026-08-12) already answers questions this phase was about to re-ask.** Its own framing is «напрями для екранів, НЕ вимоги; продукт вирішується в коді й спеках» — so it is a seed, not a contract, and it does not override anything decided since. But it holds four things that bear directly on the criteria above:
+
+- **§D — the damage expander is already designed, INCLUDING the corpse.** «Рядок героя → розгортається в список джерел (`bySource` вже є в даних). ВАЖЛИВО: фіз/магія/чиста ПОКИ НЕ малювати як дані — enum типу урону ще не декодований (спершу проба); можна закласти МІСЦЕ під нього з плейсхолдером.» Written **2026-08-12, one day BEFORE** SPEC-0056 ran the probe and its decode failed. The design independently reached the same verdict criterion 5 above reaches, and it already prescribes the honest shape: a placeholder holding the space, never numbers pretending to be a damage type. **This is the answer to the founder's Dota Plus comparison** — the reachable half was designed, and never built.
+- **§A — the thin-report state is designed.** «Чесно тонкий звіт не має виглядати зламаним»: 195 of 1,410 reports carry exactly 2 insights (13.8%) and read as «щось не завантажилось». Directly relevant to «все навалено на кучу» — the opposite failure, same missing hierarchy.
+- **§B — the no-rank state is designed** (SPEC-0054): missing benchmarks get their OWN dataCoverage-style line rather than silently vanishing.
+- **§C — the current page order is recorded WITH its reasons**, including two deliberate decisions a rebuild must not casually undo: frames sit ABOVE damage («кадр ставить питання, урон лише показує числа»), and the report header is EMPTY by founder decision after IMP was removed («ніщо краще за число, яким заборонено користуватись»).
+
+**Consequence for planning.** Do NOT generate a fresh UI-SPEC before reading these — `gsd-ui-researcher` would re-derive a design that already exists and was already paid for, which is the third time this material would be produced and dropped. The honest sequence is: read the existing artifacts → identify what the 2026-08-22 inventory INVALIDATES (mobile-first is new; the room re-scope is new; «Подробиці» over «розгортка» is new) → then decide whether a contract is still missing. `docs/BACKLOG.md` row 8 item ③ — the founder's standing order for a competitor UI analysis and an app-wide correction — is the same track, not a separate one.
+
+
 **Success Criteria** (what must be TRUE):
 
 1. **The three trust defects are closed, each with a diagnosis before a fix.**
