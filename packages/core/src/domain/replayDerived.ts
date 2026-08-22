@@ -488,25 +488,34 @@ export interface DerivedResourceSample {
   /**
    * `m_iCurrentLevel` — the hero's level, 1…30 (Phase 1.1 swing two).
    *
-   * Measured on 8916184747: 0 of 25,778 rows carry `0`, so the entity baseline
-   * supplies it before the first emit. That is a measurement about ONE replay,
-   * not a guarantee about the column — treat `0` as «never observed» if it ever
-   * appears rather than as a hero below level 1, which does not exist.
+   * **`undefined` means «banked before the parser read this», never «level
+   * zero»**, and the two are far apart: a hero below level 1 does not exist.
+   * The parser always writes it (`contract.json` `required`), so absence is a
+   * statement about the ROW's age. A `.dem` dies in under 57 days and cannot be
+   * re-requested (ADR-0013), so a row banked before 2026-08-22 whose replay has
+   * expired stays six-key forever — this is not a transient state that a
+   * re-parse will finish clearing.
+   *
+   * Measured on 8916184747 at the bump: 0 of 25,778 NEW rows carry `0`, so the
+   * entity baseline supplies it before the first emit.
    */
-  level: number;
+  level?: number;
   /**
    * `m_iCurrentXP` — cumulative experience. `0` is a real reading: it is what
-   * every hero carries at 0:00, and 25,778-row parse of 8916184747 has it.
+   * every hero carries at 0:00, and the 25,778-row parse of 8916184747 has it.
+   * `undefined` is the row-age statement above, on the same terms.
    */
-  xp: number;
+  xp?: number;
   /**
    * `m_iAbilityPoints` — points EARNED and not yet SPENT.
    *
    * The one field in this group that is a CHOICE rather than a proxy for match
    * state, which is why SPEC-0080 §D4 reads it on its own line whatever the
-   * pooled reading says.
+   * pooled reading says. `0` is the reading «every point spent»; `undefined` is
+   * the row-age statement above. A consumer that conflates them turns an old
+   * row into a disciplined player.
    */
-  abilityPoints: number;
+  abilityPoints?: number;
   /**
    * `m_iHeroFacetKey` as the decimal DIGITS of a `uint64`, never a number.
    *
@@ -522,8 +531,13 @@ export interface DerivedResourceSample {
    * correspondence exists to write down — and a hand-written table is banned
    * (D-17, SPEC-0035, ADR-0015). `apps/api/src/corpus/talentsAreNeverNamed.test.ts`
    * is the enforcement.
+   *
+   * Three levels of absence, and they are three different statements:
+   * `undefined` is «banked before the parser read this» (the row's age),
+   * `""` is «the parser looked and the wire said nothing on this hero», and
+   * `"0"` would be a wire reading of zero.
    */
-  facetKey: string;
+  facetKey?: string;
 }
 
 /**

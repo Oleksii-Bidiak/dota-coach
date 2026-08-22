@@ -326,10 +326,27 @@ const resourceSamplesSchema = z.object({
         // DIGITS of a `uint64`. A `z.number()` here would be the SPEC-0066
         // mistake re-imported at the read edge after the parser had avoided
         // it, and `z.coerce.number()` would be it silently.
-        level: z.number(),
-        xp: z.number(),
-        abilityPoints: z.number(),
-        facetKey: z.string(),
+        //
+        // **`.optional()`, and the reason is ADR-0013 rather than tidiness.**
+        // They are `required` in `contract.json` — the parser always writes
+        // them — and that is a statement about the PARSER. This schema reads
+        // the BANK, which holds rows written by every parser version this repo
+        // has ever run. A row banked before 2026-08-22 carries six keys, and
+        // `pnpm replay:reparse-local` can only reach the replays still on
+        // DISK: a `.dem` dies in under 57 days and cannot be re-requested, so
+        // old-shape rows become permanently un-upgradable rather than
+        // temporarily stale. Requiring the four would turn every such row into
+        // a thrown `DerivedReplayShapeError` for every consumer of that match.
+        //
+        // This is the contract `readDerivedHeroDeaths` already states one
+        // stream over — «`undefined` for a row written before the parser read
+        // hero targets — data, not error». Absence here means «banked before
+        // the parser read these», which is what a coverage denominator is
+        // made of, and it is a different answer from a wire zero.
+        level: z.number().optional(),
+        xp: z.number().optional(),
+        abilityPoints: z.number().optional(),
+        facetKey: z.string().optional(),
       }),
     )
     .optional(),
