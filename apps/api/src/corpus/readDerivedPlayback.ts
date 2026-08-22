@@ -314,6 +314,22 @@ const resourceSamplesSchema = z.object({
         maxHealth: z.number(),
         mana: z.number(),
         maxMana: z.number(),
+        // Phase 1.1 swing two, and the SAME unbounded treatment for the same
+        // reason: these four carry no verdict at the moment this schema is
+        // written, so the only honest schema is one that keeps whatever the
+        // wire said. `level` is not `.min(1)` even though a hero below level 1
+        // does not exist — a bound here would silently delete the very rows a
+        // reader would need to discover that the read had stopped landing.
+        // `xp: 0` is a real reading (every hero at 0:00).
+        //
+        // `facetKey` is `z.string()` because the parser banks the decimal
+        // DIGITS of a `uint64`. A `z.number()` here would be the SPEC-0066
+        // mistake re-imported at the read edge after the parser had avoided
+        // it, and `z.coerce.number()` would be it silently.
+        level: z.number(),
+        xp: z.number(),
+        abilityPoints: z.number(),
+        facetKey: z.string(),
       }),
     )
     .optional(),

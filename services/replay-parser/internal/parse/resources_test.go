@@ -74,6 +74,13 @@ func fullHeroUpdate() fakeEntity {
 		"m_iMaxHealth":           int32(2200),
 		"m_flMana":               float32(300.5),
 		"m_flMaxMana":            float32(825),
+		// Phase 1.1 swing two. `m_iHeroFacetKey` is given as a genuine `uint64`
+		// because that is what the wire type is — a fixture of `int32` would
+		// agree with a read that had used `getInt` and truncated.
+		"m_iCurrentLevel":  int32(7),
+		"m_iCurrentXP":     int32(3620),
+		"m_iAbilityPoints": int32(1),
+		"m_iHeroFacetKey":  uint64(60129542144),
 	})
 }
 
@@ -96,6 +103,14 @@ func TestOnHeroRecordsPositionAndResourcesFromOneUpdate(t *testing.T) {
 	}
 	if got.mana != 300.5 || got.maxMana != 825 {
 		t.Errorf("mana = %v/%v, want 300.5/825", got.mana, got.maxMana)
+	}
+	if got.level != 7 || got.xp != 3620 || got.abilityPoints != 1 {
+		t.Errorf("level investment = %d/%d/%d, want 7/3620/1",
+			got.level, got.xp, got.abilityPoints)
+	}
+	if got.facetKey != "60129542144" {
+		t.Errorf("facetKey = %q, want %q — a uint64 read through the wrong "+
+			"coercion loses digits silently", got.facetKey, "60129542144")
 	}
 }
 
@@ -133,6 +148,77 @@ func TestOnHeroRecordsResourcesOnAPositionQuietUpdate(t *testing.T) {
 	// And the position is untouched, which is what the early-return is FOR.
 	if got.x != 127.5 || got.y != 127 {
 		t.Errorf("position = (%v, %v), want the cached (127.5, 127)", got.x, got.y)
+	}
+}
+
+// (b2) The same pitfall, one field group over, and it is NOT redundant with
+// (b): a level-up is the archetypal position-quiet update. Experience arrives
+// when a creep dies, not when the hero moves, so reads placed below the
+// position gate would drop precisely the ticks where the level CHANGED and
+// keep every tick where it did not — a stream that is stale exactly at the
+// instants it is about.
+//
+// Case (b) would still pass with the level reads below the gate, because it
+// only sends health and mana. This one is what fails.
+func TestOnHeroRecordsLevelInvestmentOnAPositionQuietUpdate(t *testing.T) {
+	x := newResourceExtractor(t)
+	x.onHero(fullHeroUpdate())
+
+	// A level-up: the level, the experience and the freshly-earned point moved,
+	// nothing about position was sent.
+	x.onHero(heroUpdate(map[string]any{
+		"m_iCurrentLevel":  int32(8),
+		"m_iCurrentXP":     int32(4400),
+		"m_iAbilityPoints": int32(2),
+	}))
+
+	got := x.track[0]
+	if got.level != 8 || got.xp != 4400 || got.abilityPoints != 2 {
+		t.Errorf("level investment = %d/%d/%d after a position-quiet update, "+
+			"want 8/4400/2 — the level read is below the position early-return",
+			got.level, got.xp, got.abilityPoints)
+	}
+	// Absent from THIS update, so it keeps its last real reading rather than
+	// being overwritten with an empty string.
+	if got.facetKey != "60129542144" {
+		t.Errorf("facetKey = %q, want the cached %q — an absent property "+
+			"overwrote a real observation", got.facetKey, "60129542144")
+	}
+	if got.x != 127.5 || got.y != 127 {
+		t.Errorf("position = (%v, %v), want the cached (127.5, 127)", got.x, got.y)
+	}
+}
+
+// (b3) A level of 1 and an ability-point count of 0 are REAL readings, and they
+// are the pair every hero carries at 0:00 — so they are exactly what a
+// `.positive()`, an `omitempty` or a falsy check would each delete on its own.
+//
+// The second half is the one that would otherwise be invisible: the four level
+// reads must NOT set `resourcesSeen`. If they did, a level-only update on a
+// hero whose health the wire has never shown would emit a row reading
+// `health: 0, maxHealth: 0` — a hero standing at zero health with a zero
+// maximum, which is a fabricated observation of the exact kind `resources.go`
+// says this stream never produces.
+func TestOnHeroTreatsLevelOneAndZeroPointsAsRealAndNeverCreatesARow(t *testing.T) {
+	x := newResourceExtractor(t)
+
+	x.onHero(heroUpdate(map[string]any{
+		"m_iCurrentLevel":  int32(1),
+		"m_iCurrentXP":     int32(0),
+		"m_iAbilityPoints": int32(0),
+		"m_iHeroFacetKey":  uint64(528280977408),
+	}))
+
+	got := x.track[0]
+	if got.level != 1 {
+		t.Errorf("level = %d, want 1 — a level of 1 is a real reading", got.level)
+	}
+	if got.facetKey != "528280977408" {
+		t.Errorf("facetKey = %q, want %q", got.facetKey, "528280977408")
+	}
+	if got.resourcesSeen {
+		t.Error("a level-only update set resourcesSeen — the row gate now lets " +
+			"a hero with no observed health emit health: 0, maxHealth: 0")
 	}
 }
 
@@ -194,6 +280,13 @@ func aliveWithResources(x, y float64) heroTrack {
 	track.health, track.maxHealth = 1200, 2200
 	track.mana, track.maxMana = 300.5, 825
 	track.resourcesSeen = true
+	// Phase 1.1 swing two, on the shared fixture so every emission test below
+	// carries the level columns rather than agreeing with an emitter that
+	// silently dropped them. The facet key is a real one from the parse of
+	// 8916184747 and it is 12 digits: a `float64` round-trip would survive it,
+	// which is why the assertion in (d) compares the STRING.
+	track.level, track.xp, track.abilityPoints = 7, 3620, 1
+	track.facetKey = "60129542144"
 	return track
 }
 
@@ -218,10 +311,22 @@ func TestMaybeEmitSkipsASlotWhoseResourcesWereNeverObserved(t *testing.T) {
 
 	got := collectResources(t, observed)
 	want := []ResourceSample{
-		{TimeSeconds: 0, HeroID: 14, Health: 1200, MaxHealth: 2200, Mana: 300.5, MaxMana: 825},
+		{
+			TimeSeconds: 0, HeroID: 14,
+			Health: 1200, MaxHealth: 2200, Mana: 300.5, MaxMana: 825,
+			Level: 7, XP: 3620, AbilityPoints: 1, FacetKey: "60129542144",
+		},
 	}
 	if len(got) != 1 || got[0] != want[0] {
 		t.Errorf("emitted %+v, want %+v", got, want)
+	}
+	// Stated separately from the struct comparison above, because that
+	// comparison would still pass if BOTH sides were the zero value — which is
+	// exactly what happens when the emit site forgets to carry a field. This
+	// asserts the digits arrived, not merely that the two sides agree.
+	if got[0].FacetKey != "60129542144" {
+		t.Errorf("emitted facetKey %q, want %q — the emit site is not carrying "+
+			"the field, or a coercion lost digits", got[0].FacetKey, "60129542144")
 	}
 }
 

@@ -181,6 +181,26 @@ const sampleValues: Record<string, unknown> = {
   // of whole numbers would agree with a read edge that had quietly rounded it.
   mana: 137.5,
   maxMana: 824.0008,
+  // Phase 1.1 swing two. `level` is NOT here — `itemStateSlot` already
+  // contributes it (`level: 1`, below), this map is keyed by FIELD NAME across
+  // every stream, and a second `level:` would silently shadow it exactly as the
+  // Tier B `slot: 15` once shadowed SPEC-0050's deliberately dangerous
+  // `slot: 10`. A level of 1 is a valid hero level as well as a valid ability
+  // level, so the shared fixture is a true reading on both streams.
+  //
+  // `xp: 0` is chosen on the same principle `from: 0` and `rankTier: 0` are:
+  // every hero carries it at 0:00, so it is the reading an `omitempty`, a zod
+  // `.positive()` or a falsy check would each delete on its own.
+  xp: 0,
+  // Non-zero on purpose, and the pair with `xp: 0` is deliberate: a fixture
+  // where both were 0 would agree with a read path that had collapsed the two
+  // columns into one.
+  abilityPoints: 3,
+  // A MEASURED facet key from the shipped parse of 8916184747, as a STRING —
+  // the whole point of the field. A numeric fixture here would pass against a
+  // read path that had quietly widened a `uint64` into a JavaScript number,
+  // which is the SPEC-0066 mistake this column exists to avoid.
+  facetKey: "60129542144",
   // Phase 1.1 Tier B. `slots` is the whole nested payload, and its element is
   // pinned separately through the `itemStateSlot` contract entry below — a
   // fixture here that invented its own shape would agree with a read path that
@@ -668,6 +688,17 @@ describe("the parser contract", () => {
             maxHealth: 2200,
             mana: 0,
             maxMana: 824.0008,
+            // Phase 1.1 swing two. Present because the read schema requires
+            // them, and that requirement is itself a measured decision rather
+            // than a default: every one of the 16 banked rows that carries a
+            // resource stream sits at the version this bump supersedes and
+            // every one of their `.dem` is on disk (queried 2026-08-22), so
+            // `pnpm replay:reparse-local` leaves NO row behind in the older
+            // six-key shape for a strict schema to throw on.
+            level: 16,
+            xp: 11_000,
+            abilityPoints: 0,
+            facetKey: "60129542144",
           },
         ],
       },
@@ -677,6 +708,14 @@ describe("the parser contract", () => {
     // And the same for mana, which reads 0 far more often than health does —
     // a hero who just spent their last spell is at 0 mana and very much alive.
     expect(dying?.[0]?.mana).toBe(0);
+    // `abilityPoints: 0` is the third reading on this row a falsy check would
+    // delete, and the one that means something specific: the hero has spent
+    // every point they earned. «Nothing unspent» is the reading SPEC-0080 §D4
+    // compares against, so it may never arrive as an absence.
+    expect(dying?.[0]?.abilityPoints).toBe(0);
+    // And the facet key survives as DIGITS. A read path that widened the
+    // `uint64` would return a number here and pass every other assertion.
+    expect(dying?.[0]?.facetKey).toBe("60129542144");
   });
 
   it("keeps a rank tier of 0 as 0, and maps it to no bracket", async () => {

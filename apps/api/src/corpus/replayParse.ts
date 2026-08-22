@@ -62,6 +62,47 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-21.hero-level-investment` — the hero's LEVEL INVESTMENT, and it is
+ *   the first bump in this list that adds NO stream: `m_iCurrentLevel`,
+ *   `m_iCurrentXP`, `m_iAbilityPoints` and `m_iHeroFacetKey` ride the
+ *   `resourceSample` rows that already existed, four more columns on 25,778
+ *   rows rather than a fifth stream duplicating their keys. Phase 1.1 swing
+ *   two.
+ *
+ *   **Its date reads EARLIER than the entry below it, and that is not a typo.**
+ *   The string was pinned in `01.1-07-PLAN.md` on 2026-08-21 and the plan ran
+ *   on 2026-08-22, by which time `2026-08-22.item-possession` had taken the
+ *   later date. The string is kept as pinned rather than silently re-dated,
+ *   because the version is stamped onto banked rows and matched by EQUALITY
+ *   only — nothing in this repo orders it — so re-dating it would buy tidiness
+ *   in a comment at the price of a plan's frozen identifier no longer matching
+ *   the code it names. Read this list top-down as newest-first regardless; the
+ *   dates in the strings are authoring dates, not a sort key, and this entry is
+ *   the one place that has ever mattered.
+ *
+ *   **The size note that matters is the one that is NOT alarming.** The entry
+ *   below this one records 105.7 MB of banked payload for one match; these four
+ *   columns add roughly 55 bytes to each of ~25,800 resource rows — on the
+ *   order of 1.4 MB a match, about 1.3% on top. Stated because the previous
+ *   bump's cost was discovered rather than decided, and the same question
+ *   deserved an answer here even when the answer is «small».
+ *
+ *   **`facetKey` is a decimal STRING.** `m_iHeroFacetKey` is a `uint64`; the
+ *   ten values the probe replay carries run 60,129,542,144 to 528,280,977,408,
+ *   all safe as JavaScript numbers today and none guaranteed to stay so.
+ *   SPEC-0066 §A paid for this lesson once with the `behavior` bitmask.
+ *
+ *   Measured on 8916184747 at the bump: 25,778 resource rows, level 1…30,
+ *   xp 0…64,400, ability points up to 8, ten distinct facet keys, and **0 rows
+ *   carrying `level: 0` or an empty `facetKey`** — the entity baseline supplies
+ *   all four before the first emit.
+ *
+ *   Reachable only from a `.dem`, so the population is the replays still on
+ *   disk plus every future acquisition; `hasDerived` stays unextended and
+ *   `pnpm replay:reparse-local` is the door to the ones we already hold. All
+ *   16 rows that carry a resource stream sit at the version below and every one
+ *   of their `.dem` is on disk (queried 2026-08-22), so the re-bank leaves no
+ *   row behind in the older six-key shape.
  * - `2026-08-22.item-possession` — the per-second POSSESSION stream (Phase 1.1
  *   Tier B). One new stream and nothing else moves: every occupied slot of a
  *   hero's `m_hItems` (25) and `m_vecAbilities` (26) handle arrays, resolved to
@@ -145,7 +186,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-22.item-possession";
+export const PARSER_VERSION = "2026-08-21.hero-level-investment";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves

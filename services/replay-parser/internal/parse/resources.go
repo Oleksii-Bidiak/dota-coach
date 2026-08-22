@@ -11,8 +11,10 @@ package parse
 // the emit line — so no consumer has to re-derive a staleness rule the way
 // `apps/api/src/corpus/disableCrowd.ts` does for the combat-log streams.
 //
-// **A parallel stream rather than four more fields on `Sample`**, and that is a
-// decision rather than a shrug: `Sample` is the vendor-comparable shape
+// **A parallel stream rather than eight more fields on `Sample`** (four since
+// 2026-08-22, when swing two put the hero's level investment on this same
+// stream), and that is a decision rather than a shrug: `Sample` is the
+// vendor-comparable shape
 // SPEC-0033 pinned against STRATZ playback (P95 1.20 grid units) and
 // `pnpm replay:compare` still diffs, so widening it would change what a
 // comparison is comparing.
@@ -40,6 +42,42 @@ type ResourceSample struct {
 	Mana float64 `json:"mana"`
 	/** `m_flMaxMana` — the denominator, on the same terms as `MaxHealth`. */
 	MaxMana float64 `json:"maxMana"`
+	/**
+	 * `m_iCurrentLevel` — the hero's level, 1…30. Phase 1.1 swing two.
+	 * Verified present on all TEN `CDOTA_Unit_Hero_*` classes of
+	 * `docs/generated/replay-schema.json` (2026-08-22), never assumed.
+	 */
+	Level int32 `json:"level"`
+	/** `m_iCurrentXP` — cumulative experience. Monotonic within a hero; that is a CHECK, not an assumption. */
+	XP int32 `json:"xp"`
+	/**
+	 * `m_iAbilityPoints` — points earned and NOT yet spent. The one field in
+	 * this group that is a CHOICE rather than a proxy for match state: it is
+	 * what the player did not do.
+	 */
+	AbilityPoints int32 `json:"abilityPoints"`
+	/**
+	 * `m_iHeroFacetKey` as a decimal STRING, not a number, and the string is
+	 * the decision rather than the shrug.
+	 *
+	 * The wire type is `uint64` and the sampled values run 60,129,542,144 to
+	 * 528,280,977,408 across the ten hero classes in the dump — all inside
+	 * JavaScript's safe-integer range TODAY, which is exactly the trap: the
+	 * next one need not be. SPEC-0066 §A already paid for this once, when the
+	 * `behavior` bitmask exceeded 32 bits and needed BigInt. Bank the digits
+	 * the wire gave and let the read edge decide what to do with them.
+	 *
+	 * `""` means the property never arrived on this hero; `"0"` would be a
+	 * wire reading of zero. Same distinction `resourcesSeen` draws for health,
+	 * expressed in the one type that can carry it without a pointer.
+	 *
+	 * **The spelling is `m_iHeroFacetKey`, the hero's.** `m_nHeroFacetKey` is
+	 * a different property on a different entity — 344 `CDOTA_Ability_*` /
+	 * `CDOTA_Item_*` classes carry it and ZERO hero units do (grepped
+	 * 2026-08-22). Reading the wrong one returns absent and banks nothing,
+	 * silently, for a whole corpus.
+	 */
+	FacetKey string `json:"facetKey"`
 }
 
 // The reads that fill this struct live in `onHero` (`positions.go`) rather than

@@ -485,6 +485,45 @@ export interface DerivedResourceSample {
   mana: number;
   /** `m_flMaxMana` — the denominator, on the same terms as `maxHealth`. */
   maxMana: number;
+  /**
+   * `m_iCurrentLevel` — the hero's level, 1…30 (Phase 1.1 swing two).
+   *
+   * Measured on 8916184747: 0 of 25,778 rows carry `0`, so the entity baseline
+   * supplies it before the first emit. That is a measurement about ONE replay,
+   * not a guarantee about the column — treat `0` as «never observed» if it ever
+   * appears rather than as a hero below level 1, which does not exist.
+   */
+  level: number;
+  /**
+   * `m_iCurrentXP` — cumulative experience. `0` is a real reading: it is what
+   * every hero carries at 0:00, and 25,778-row parse of 8916184747 has it.
+   */
+  xp: number;
+  /**
+   * `m_iAbilityPoints` — points EARNED and not yet SPENT.
+   *
+   * The one field in this group that is a CHOICE rather than a proxy for match
+   * state, which is why SPEC-0080 §D4 reads it on its own line whatever the
+   * pooled reading says.
+   */
+  abilityPoints: number;
+  /**
+   * `m_iHeroFacetKey` as the decimal DIGITS of a `uint64`, never a number.
+   *
+   * The parser formats rather than widens because the wire type is `uint64`;
+   * the ten sampled values sit inside JavaScript's safe-integer range today and
+   * the next one need not. SPEC-0066 §A paid for this lesson once with the
+   * `behavior` bitmask. `""` means the property never arrived on this hero;
+   * `"0"` would be a wire reading of zero.
+   *
+   * **Nothing here turns this key into a facet NAME.** The datafeed at 7.41e
+   * carries no `special_bonus_*` entries and the dump's twelve
+   * `CDOTA_Ability_Special_Bonus_*` classes are all generic, so no
+   * correspondence exists to write down — and a hand-written table is banned
+   * (D-17, SPEC-0035, ADR-0015). `apps/api/src/corpus/talentsAreNeverNamed.test.ts`
+   * is the enforcement.
+   */
+  facetKey: string;
 }
 
 /**

@@ -753,11 +753,27 @@ function resourceRows(
     maxHealth: number;
     mana: number;
     maxMana: number;
-  },
+  } & Partial<
+    Pick<DerivedResourceSample, "level" | "xp" | "abilityPoints" | "facetKey">
+  >,
 ): DerivedResourceSample[] {
   const rows: DerivedResourceSample[] = [];
   for (let t = from; t <= to; t += 1) {
-    rows.push({ timeSeconds: t, heroId, ...reading });
+    rows.push({
+      timeSeconds: t,
+      heroId,
+      // Phase 1.1 swing two widened the stream, and these defaults are chosen
+      // rather than zeroed: `level: 0` does not exist in Dota, so a fixture
+      // carrying it would be a reading no replay can produce, and a test that
+      // asserts against impossible input proves nothing about real input.
+      // Overridable, so a test ABOUT the level columns states them explicitly
+      // instead of inheriting a default it did not choose.
+      level: 12,
+      xp: 8000,
+      abilityPoints: 0,
+      facetKey: "60129542144",
+      ...reading,
+    });
   }
   return rows;
 }

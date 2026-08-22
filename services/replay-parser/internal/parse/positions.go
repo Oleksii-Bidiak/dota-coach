@@ -12,6 +12,7 @@ import (
 	"io"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/dotabuff/manta"
@@ -82,6 +83,24 @@ type heroTrack struct {
 	health, maxHealth int32
 	mana, maxMana     float64
 	resourcesSeen     bool
+
+	// Phase 1.1 swing two — the hero's LEVEL INVESTMENT, cached on exactly the
+	// same terms as the resources above: an absent property leaves the previous
+	// reading untouched.
+	//
+	// These four deliberately do NOT set `resourcesSeen`, and the asymmetry is
+	// the contract rather than an oversight. `resourcesSeen` decides whether the
+	// ROW exists at all, and a row's health and mana are its primary payload; a
+	// level-only update on a hero whose health the wire has never shown would
+	// otherwise emit `health: 0, maxHealth: 0` — a fabricated reading of exactly
+	// the kind `resources.go` says this stream must never produce. So level
+	// rides an EXISTING row and never creates one.
+	//
+	// `facetKey` is a string because `m_iHeroFacetKey` is a `uint64` (see
+	// `ResourceSample.FacetKey`); `""` is «never arrived», which is why it is
+	// not a number with a companion bool.
+	level, xp, abilityPoints int32
+	facetKey                 string
 
 	// Phase 1.1 Tier B. The hero's two handle ARRAYS, cached exactly as the
 	// resources above are — an absent property leaves the previous handle
@@ -549,6 +568,32 @@ func (x *extractor) onHero(e entity) {
 		x.track[p].maxMana = maxMana
 		x.track[p].resourcesSeen = true
 	}
+	// Phase 1.1 swing two, ABOVE the position gate for the same stated reason as
+	// every read since Tier A: an update carrying no cell has no new POSITION,
+	// which says nothing about whether it carried a level-up. A level read below
+	// the gate would drop exactly the deltas that matter — levelling happens on
+	// experience arrival, not on movement — and the loss would surface as
+	// staleness rather than as a crash. `resources_test.go` pins it.
+	//
+	// Not one of these sets `resourcesSeen`: see `heroTrack` for why a
+	// level-only update must not be allowed to create a row.
+	if level, ok := getInt(e, "m_iCurrentLevel"); ok {
+		x.track[p].level = int32(level)
+	}
+	if xp, ok := getInt(e, "m_iCurrentXP"); ok {
+		x.track[p].xp = int32(xp)
+	}
+	if points, ok := getInt(e, "m_iAbilityPoints"); ok {
+		x.track[p].abilityPoints = int32(points)
+	}
+	// `m_iHeroFacetKey` — the HERO's spelling. `m_nHeroFacetKey` is a different
+	// property on 344 ability and item classes and on zero hero units; reading
+	// it here would return absent forever and bank an empty column silently.
+	// Formatted rather than widened: the wire type is uint64 and this is the
+	// SPEC-0066 lesson applied before it costs anything.
+	if facet, ok := getUint(e, "m_iHeroFacetKey"); ok {
+		x.track[p].facetKey = strconv.FormatUint(facet, 10)
+	}
 	// Phase 1.1 Tier B, ABOVE the position gate for the third time and the same
 	// stated reason: an update carrying no cell has no new POSITION, which says
 	// nothing about whether it carried a new inventory. Reading below the gate
@@ -770,6 +815,13 @@ func (x *extractor) maybeEmit() error {
 					MaxHealth:   t.maxHealth,
 					Mana:        t.mana,
 					MaxMana:     t.maxMana,
+					// Phase 1.1 swing two. Carried on the row rather than
+					// gating it: see `heroTrack` for why these four never set
+					// `resourcesSeen`.
+					Level:         t.level,
+					XP:            t.xp,
+					AbilityPoints: t.abilityPoints,
+					FacetKey:      t.facetKey,
 				}); err != nil {
 					return err
 				}
