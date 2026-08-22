@@ -279,7 +279,15 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
 
 **The SHELL defects** — header, personal cabinet, pagination, filtering, footer, the misplaced feedback box with no submit button, the «вікно» concept that shows 10 of 1,638 matches — are real and banked in `docs/BACKLOG.md` row 8, but they are a separate wave. The report is what the founder attacked hardest and what the product IS.
 
-**Plans:** 7 plans, in 4 waves. **Ordering is an INTEGRITY constraint, not a convenience**: the `deathEvents` guard (Plans 01–02) lands before the laning trade-context work (Plan 03), because a detector calibrated against corrupted death counts is wrong in a way that passes its own tests, and before the chronology verification (Plan 07), because `composeRoomTeamLayer` reads the same field.
+**Plans:** 1/7 plans executed, in 4 waves. **Ordering is an INTEGRITY constraint, not a convenience**: the `deathEvents` guard (Plans 01–02) lands before the laning trade-context work (Plan 03), because a detector calibrated against corrupted death counts is wrong in a way that passes its own tests, and before the chronology verification (Plan 07), because `composeRoomTeamLayer` reads the same field.
+
+- [x] 01.2-01-PLAN.md
+- [ ] 01.2-02-PLAN.md
+- [ ] 01.2-03-PLAN.md
+- [ ] 01.2-04-PLAN.md
+- [ ] 01.2-05-PLAN.md
+- [ ] 01.2-06-PLAN.md
+- [ ] 01.2-07-PLAN.md
 
 - [ ] `01.2-01-PLAN.md` — wave 1 · tracer: drop the self-attributed death entries the vendor's own `deaths` scalar says are extra; mint REPORT-01…07; pre-register the length arm's bar
 - [ ] `01.2-02-PLAN.md` — wave 2 · measure the array shape corpus-wide (0 vendor calls), ship or refuse the length arm against that frozen bar, pin `TeamChronology` against the defect

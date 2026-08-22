@@ -1,18 +1,18 @@
 ---
 gsd_state_version: 1.0
-current_phase: 1.2
+current_phase: 01.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: executing
-stopped_at: Completed 01.1-07-PLAN.md — all 7 plans executed; phase NOT yet verified
-last_updated: "2026-08-22T16:39:59.552Z"
+stopped_at: Completed 01.2-01-PLAN.md
+last_updated: "2026-08-22T17:48:44.526Z"
 last_activity: 2026-08-22
-last_activity_desc: Phase 1.2 planning complete
-state_head: 51f1cc1ecbb9c115891e9ae043abe4a72c444e9b
+last_activity_desc: Phase 01.2 execution started
+state_head: e592d514e8547b3e2133f17764bc2c03b5964a5a
 progress:
   total_phases: 8
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 21
-  completed_plans: 14
+  completed_plans: 15
   percent: 13
 ---
 
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01.1 — The Availability Layer (INSERTED 2026-08-21)
+**Current focus:** Phase 01.2 — The Report Worth Returning To (INSERTED 2026-08-22)
 
 ## Current Position
 
-Phase: 1.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — READY TO EXECUTE
-Plan: 7 of 7
-Status: **PHASE 1.1 COMPLETE — 7/7 plans, verified 2026-08-22.** Goal split on its two clauses: «widens that vocabulary» MET (`EpisodeRuleConditions` 13 → 17 knobs, banked on 1,440/1,474 of 97,677 episodes); «and ships rules against it» NOT MET — ZERO rules authored, because BOTH candidate routes closed on bars frozen before their numbers existed (§C at 59.6% vs a 0.50 ceiling; §D on a control absent 16/16). Founder struck SC4 in place with its reason; **AVAIL-05 stays `Pending`** — a `gated` row is a deferral, not a close. Floor delta ZERO in both halves of both metrics, and nothing was reclassified or loosened to avoid saying so. Previously: `01.1-07` put the hero's LEVEL INVESTMENT on the `resourceSample` rows that already existed — `m_iCurrentLevel`, `m_iCurrentXP`, `m_iAbilityPoints`, `m_iHeroFacetKey`, four columns rather than a fifth stream — and answered swing two against SPEC-0080 §D's frozen bar. **AVAIL-06 is `Complete`; AVAIL-05 is still `Pending` and was not touched.**
+Phase: 01.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — EXECUTING
+Plan: 2 of 7
+Status: Ready to execute
 
 **The §D verdict: every gate that measures the SIGNAL passes, and the one that measures the CLAIM cannot be read.** D0 **742/97,677** evaluable (≥ 500) PASS · D1 **193/742 (26.0%)** vs a 0.50 ceiling PASS · D2 PASS · **D3 UNREADABLE** — its stratum source `Match.radiantNetworthLeads` is absent on **16/16 (100.0%)** covered matches, so **0 of 742** episodes land in either stratum. §D's frozen «survives only if the two strata sit within 10 pp» is not met by two rates that do not exist, so **no user-facing text was written** and the direction is filed **`gated`** — the first row this direction has EVER had in `docs/ANALYSIS-ROUTES.md`. Both candidates were frozen at `6bd4d99` in a commit carrying no fire count.
 
@@ -47,9 +47,9 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-22 — Phase 1.2 planning complete
+Last activity: 2026-08-22 — Phase 01.2 execution started
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 13%
 
 ## Performance Metrics
 
@@ -83,6 +83,7 @@ _Updated after each plan completion_
 | Phase 01.1 P05 | 35 min                                   | 3 tasks | 8 files  |
 | Phase 01.1 P06 | ~85 min                                  | 3 tasks | 5 files  |
 | Phase 01.1 P07 | 44 min                                   | 3 tasks | 16 files |
+| Phase 01.2 P01 | ~13 min                                  | 3 tasks | 5 files  |
 
 ## Accumulated Context
 
@@ -116,6 +117,9 @@ Recent decisions affecting current work:
 - [Phase 01.1]: facetKey is banked as the decimal digits of a uint64 in a string, never a number (SPEC-0066's lesson applied before it cost anything)
 - [Phase 01.1]: A widened stream's new columns are required in contract.json (about the PARSER) but optional in the read schema (about the BANK) — an expired replay leaves rows no re-parse can ever reach
 - [Phase 01.1]: A control refereeing a REPLAY-derived claim with a VENDOR-derived series inherits the two populations' intersection as its ceiling — check it BEFORE declaring the control
+- [Phase 01.2]: 01.2-01: REPORT-02 stays Pending despite this plan's own frontmatter naming it — its body demands both arms (self-attribution shipped, length arm only pre-registered) plus a measured root-cause hypothesis (still UNCONFIRMED); requirements.mark-complete correctly not run for it, same precedent as 01.1-02's AVAIL-01/05/06 handling.
+- [Phase 01.2]: 01.2-01: the deathEvents self-attribution guard is refereed by arithmetic (mapped.length - selfCount === deaths), never a hero id — six of seven affected players in the on-disk fixtures (8576582862.json, 8901170402.json) are neither Tinker nor Meepo.
+- [Phase 01.2]: 01.2-01: Plan 02's length arm is pre-registered as REFUSABLE in docs/specs/0081-death-events-shape.md — usefulness ceiling 2.0% of player-slots, necessity floor >=100 player-slots, control (lastHitsPerMinute vs numLastHits) kill threshold <0.5%; if any clause misses, the self-attribution arm shipped in Plan 01 stands alone and still satisfies REPORT-02 per the phase's branch inventory.
 
 ### Pending Todos
 
@@ -140,6 +144,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-22T09:12:51.929Z
-Stopped at: Completed 01.1-07-PLAN.md — Phase 1.1 complete (7/7)
+Last session: 2026-08-22T17:48:44.325Z
+Stopped at: Completed 01.2-01-PLAN.md
 Resume file: None
