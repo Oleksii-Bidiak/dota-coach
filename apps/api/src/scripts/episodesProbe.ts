@@ -453,11 +453,18 @@ function printCoverage(coverage: Coverage, write: boolean): void {
   console.log(
     `\n${coverage.episodes} episodes; partial ${pct(coverage.partial, coverage.episodes)}`,
   );
-  console.log("per-factor presence:");
+  // Every factor as `n/denominator (pct)`. The denominator is printed rather
+  // than implied because a share alone cannot be checked, and because the two
+  // Phase 1.1 factors are expected to be a small share of a large denominator
+  // — the shape a bare percentage makes look like a defect.
+  console.log("per-factor presence (present/episodes):");
   for (const key of FACTOR_KEYS) {
     const present = coverage.factorPresent[key] ?? 0;
     console.log(
-      `  ${key.padEnd(12)} ${String(present).padStart(7)}  (${pct(present, coverage.episodes)})`,
+      `  ${key.padEnd(12)} ${`${present}/${coverage.episodes}`.padStart(14)}  (${pct(
+        present,
+        coverage.episodes,
+      )})`,
     );
   }
 
