@@ -54,6 +54,30 @@ export interface EpisodeRuleConditions {
   /** price — what the death cost, the player's own numbers. */
   minGoldLost?: number;
   minDowntimeSeconds?: number;
+  /** resources — the victim's health as a fraction of THEIR OWN maximum, so
+   * the bound self-normalises when a patch moves a hero's base health, which
+   * an absolute «under 400 HP» would not (`.claude/rules/analysis-quality.md`
+   * § Relative beats absolute). VERIFIED: SPEC-0080 §B2, 88.0 pp ±1.1 pp of
+   * placebo separation against a 20 pp bar.
+   *
+   * There is deliberately no MANA knob beside it: §B4 measured `m_flMana` at
+   * 64.8% against a 0.75 bar and the spec's frozen licensing reads «NOT
+   * licensed: anything resting on `m_flMana`». `resources.manaFraction` is
+   * banked as a fact and judged on by nothing. */
+  minHealthFraction?: number;
+  maxHealthFraction?: number;
+  /** availability — how many of the ITEMS the victim was carrying still had a
+   * cooldown running at the death instant (`availability.onCooldownCount`).
+   *
+   * Named for what it measures, which is possession ∧ readiness and NOT «he
+   * had an out»: the third leg of that shape — «and he had the mana» — is
+   * closed by §B4, and abilities cannot enter the count at all because their
+   * ownership is banked UNFALSIFIED. There is no possession-only knob here,
+   * and that is AVAIL-04 made structural: the two surviving legs are welded
+   * into one term, so a rule cannot say «he had a Blink» without also saying
+   * what its cooldown was doing. */
+  minItemsOnCooldown?: number;
+  maxItemsOnCooldown?: number;
 }
 
 /**
@@ -251,6 +275,14 @@ export function conditionsEvaluable(
   ) {
     return false;
   }
+  const needsResources =
+    conditions.minHealthFraction !== undefined ||
+    conditions.maxHealthFraction !== undefined;
+  if (needsResources && episode.resources === undefined) return false;
+  const needsAvailability =
+    conditions.minItemsOnCooldown !== undefined ||
+    conditions.maxItemsOnCooldown !== undefined;
+  if (needsAvailability && episode.availability === undefined) return false;
   return true;
 }
 
@@ -260,7 +292,15 @@ export function conditionsHold(
   episode: EpisodeFacts,
   ctx: Pick<EpisodeRuleContext, "isRadiant">,
 ): boolean {
-  const { presence, positioning, control, surprise, price } = episode;
+  const {
+    presence,
+    positioning,
+    control,
+    surprise,
+    price,
+    resources,
+    availability,
+  } = episode;
 
   const bounds = (
     value: number | undefined,
@@ -330,6 +370,24 @@ export function conditionsHold(
   }
   if (
     !bounds(price?.downtimeSeconds, conditions.minDowntimeSeconds, undefined)
+  ) {
+    return false;
+  }
+  if (
+    !bounds(
+      resources?.healthFraction,
+      conditions.minHealthFraction,
+      conditions.maxHealthFraction,
+    )
+  ) {
+    return false;
+  }
+  if (
+    !bounds(
+      availability?.onCooldownCount,
+      conditions.minItemsOnCooldown,
+      conditions.maxItemsOnCooldown,
+    )
   ) {
     return false;
   }
