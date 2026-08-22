@@ -136,7 +136,7 @@ async function printMatch(matchId: number): Promise<void> {
   const mark = (present: unknown): string =>
     present === undefined ? "·" : "✓";
   console.log(
-    "clock    victim slot ctl pos prs srp dmg itm prc  killer / price",
+    "clock    victim slot ctl pos prs srp dmg itm prc res avl  killer / price / left / held",
   );
   for (const episode of result.episodes) {
     const clock = `${Math.floor(Math.abs(episode.clockSeconds) / 60)}:${String(
@@ -148,6 +148,20 @@ async function printMatch(matchId: number): Promise<void> {
         : `gold ${episode.price.goldLost ?? "—"} · down ${
             episode.price.downtimeSeconds?.toFixed(1) ?? "—"
           }s · ~${episode.price.unfarmedGoldEstimate ?? "—"} unfarmed`;
+    // Fractions, never absolute points — the vocabulary's own unit, printed in
+    // the unit a reader will quote.
+    const left =
+      episode.resources === undefined
+        ? ""
+        : ` · hp ${(episode.resources.healthFraction * 100).toFixed(0)}%` +
+          ` mp ${(episode.resources.manaFraction * 100).toFixed(0)}%`;
+    const held =
+      episode.availability === undefined
+        ? ""
+        : ` · held ${episode.availability.options.length}` +
+          ` (${episode.availability.onCooldownCount} on cd,` +
+          ` ${episode.availability.unreadableCandidates} unreadable,` +
+          ` ${episode.availability.abilityCandidatesExcluded} abilities excluded)`;
     console.log(
       `${(episode.preHorn ? "-" : " ") + clock}  h${String(episode.victimHeroId).padEnd(4)} ${String(
         episode.slot,
@@ -157,11 +171,13 @@ async function printMatch(matchId: number): Promise<void> {
         episode.presence,
       )}   ${mark(episode.surprise)}   ${mark(episode.damage)}   ${mark(
         episode.items,
-      )}   ${mark(episode.price)}   ${
+      )}   ${mark(episode.price)}   ${mark(episode.resources)}   ${mark(
+        episode.availability,
+      )}   ${
         episode.killer === undefined
           ? "—"
           : `${episode.killer.kind}${episode.killer.heroId === undefined ? "" : ` h${episode.killer.heroId}`}`
-      }  ${price}`,
+      }  ${price}${left}${held}`,
     );
   }
 }
@@ -190,6 +206,15 @@ interface Coverage {
   goldLostPresent: number;
   phasePresent: number;
   downtimePresent: number;
+  /** Availability, reported as counts rather than as one share: «no options»
+   * and «options existed and could not be read» are different answers, and a
+   * table that merged them would be the partial-availability problem wearing
+   * a percentage. */
+  availabilityOptions: number;
+  availabilityOnCooldown: number;
+  availabilityUnreadable: number;
+  availabilityAbilityExcluded: number;
+  availabilityEmpty: number;
   written: number;
 }
 
@@ -201,6 +226,11 @@ const FACTOR_KEYS = [
   "damage",
   "items",
   "price",
+  // Phase 1.1 — the two entity-state factors. Their share is EXPECTED to be
+  // small: they exist only on matches re-parsed by a parser that reads entity
+  // state, which is forward-only (ADR-0013) rather than a defect.
+  "resources",
+  "availability",
 ] as const;
 
 async function runCoverage(write: boolean): Promise<void> {
@@ -236,6 +266,11 @@ async function runCoverage(write: boolean): Promise<void> {
     goldLostPresent: 0,
     phasePresent: 0,
     downtimePresent: 0,
+    availabilityOptions: 0,
+    availabilityOnCooldown: 0,
+    availabilityUnreadable: 0,
+    availabilityAbilityExcluded: 0,
+    availabilityEmpty: 0,
     written: 0,
   };
 
@@ -384,6 +419,17 @@ function accumulate(
     if (episode.price?.downtimeSeconds !== undefined) {
       coverage.downtimePresent += 1;
     }
+    if (episode.availability !== undefined) {
+      coverage.availabilityOptions += episode.availability.options.length;
+      coverage.availabilityOnCooldown += episode.availability.onCooldownCount;
+      coverage.availabilityUnreadable +=
+        episode.availability.unreadableCandidates;
+      coverage.availabilityAbilityExcluded +=
+        episode.availability.abilityCandidatesExcluded;
+      if (episode.availability.options.length === 0) {
+        coverage.availabilityEmpty += 1;
+      }
+    }
   }
 }
 
@@ -459,6 +505,30 @@ function printCoverage(coverage: Coverage, write: boolean): void {
   );
   console.log(
     `phase (SPEC-0069 spikes): present on ${coverage.phasePresent} episodes — grows with the spike table`,
+  );
+
+  const availabilityCovered = coverage.factorPresent["availability"] ?? 0;
+  console.log(
+    `\nresources / availability (Phase 1.1 entity-state factors):\n` +
+      `  resources    ${coverage.factorPresent["resources"] ?? 0}/${coverage.episodes} (${pct(
+        coverage.factorPresent["resources"] ?? 0,
+        coverage.episodes,
+      )})\n` +
+      `  availability ${availabilityCovered}/${coverage.episodes} (${pct(
+        availabilityCovered,
+        coverage.episodes,
+      )})\n` +
+      `  on the covered episodes: ${coverage.availabilityOptions} options, of which ` +
+      `${coverage.availabilityOnCooldown} still on cooldown (${pct(
+        coverage.availabilityOnCooldown,
+        coverage.availabilityOptions,
+      )})\n` +
+      `  dropped candidates: ${coverage.availabilityUnreadable} unreadable · ` +
+      `${coverage.availabilityAbilityExcluded} ability slots excluded (ownership UNFALSIFIED)\n` +
+      `  episodes with an EMPTY option list: ${coverage.availabilityEmpty} — «held nothing readable»,\n` +
+      `  which is a different answer from the ${coverage.episodes - availabilityCovered} episodes with no factor at all.\n` +
+      `  A SMALL share here is the expected shape: both streams exist only on matches parsed by a\n` +
+      `  parser that reads entity state, and replay acquisition is forward-only (ADR-0013).`,
   );
   if (write) {
     console.log(
