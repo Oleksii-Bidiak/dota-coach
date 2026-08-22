@@ -329,6 +329,47 @@ is present and close rather than absent — `item_force_staff` 144 of a pinned
 SPEC-0080's silence rule that closes the whole «he had a stun, it was up, and he
 had the mana» shape, not just the mana half. See `docs/DATA-VERDICTS.md`.
 
+**On 2026-08-22 it moved a third and last time this phase, to 67** (Phase 1.1
+swing two), when the extractor gained the hero's LEVEL INVESTMENT — four keys on
+the `resourceSample` rows that already existed rather than on a fifth stream:
+
+- `m_iCurrentLevel` — sampled `18 (int32)` on Pudge in the dump
+- `m_iCurrentXP` — sampled `19253 (int32)`
+- `m_iAbilityPoints` — sampled `0 (int32)`
+- `m_iHeroFacetKey` — sampled `60129542144 (uint64)`
+
+All four were grepped present on **all ten** `CDOTA_Unit_Hero_*` classes before
+the read was written, never recalled. **`m_nHeroFacetKey` is a DIFFERENT
+property** — it sits on 344 `CDOTA_Ability_*`/`CDOTA_Item_*` classes and on
+**zero** hero units, so reading that spelling here would bank an empty column
+with a clean exit code.
+
+**Their verdict, measured the same day** (SPEC-0080 §D,
+`pnpm probe:cooldown-referee -- --level-investment`, 0 vendor calls):
+
+- **`m_iCurrentLevel` and `m_iCurrentXP` are VERIFIED on the one axis that could
+  have falsified them cheaply** — within a hero, experience never falls and a
+  level never drops: **299,966/299,966 (100.0%)** on both, over consecutive
+  same-hero pairs. Range on 8916184747 is level 1…30 and xp 0…64,400, with **0
+  of 25,778 rows carrying `level: 0`**.
+- **`m_iAbilityPoints` is the one that is a CHOICE** rather than a proxy for
+  match state, and it separates a death from a random alive second of the same
+  victim by **4.6 pp** (17.0% vs 12.4%).
+- **`m_iHeroFacetKey` is banked as a decimal STRING**, not a number — the wire
+  type is `uint64` and SPEC-0066 already paid for treating a >32-bit wire value
+  as a JavaScript number. Ten distinct keys, 0 empty.
+- **What none of them licenses is a LESSON.** §D's D3 control could not be read
+  at all — its stratum source is absent on 13/13 covered matches — so the
+  direction is `gated` in `docs/ANALYSIS-ROUTES.md` and no user-facing text
+  exists.
+
+**And a talent is never NAMED from any of them.** The datafeed at 7.41e holds
+734 abilities and **zero** `special_bonus_*` entries, and the twelve
+`CDOTA_Ability_Special_Bonus_*` classes in the dump are all generic — `Armor_5`,
+`Attack_Damage_253`, `HP_175`, `Attributes` and the rest — so the dump cannot
+say WHOSE talent a class is. `apps/api/src/corpus/talentsAreNeverNamed.test.ts`
+fails if that changes.
+
 `apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` still fails if a
 route, a service or an analyzer reads the stream: a verdict opens the gate for
 the plan that widens the vocabulary, it does not open it retroactively for
