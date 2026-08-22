@@ -81,7 +81,8 @@
     "probe:cooldown-referee": "tsx src/scripts/cooldownRefereeProbe.ts",
     "probe:fights": "tsx src/scripts/fightsProbe.ts",
     "probe:gold-lost": "tsx src/scripts/goldLostProbe.ts",
-    "probe:trade-outcome": "tsx src/scripts/tradeOutcomeProbe.ts"
+    "probe:trade-outcome": "tsx src/scripts/tradeOutcomeProbe.ts",
+    "probe:death-events": "tsx src/scripts/deathEventsProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",

@@ -82,7 +82,8 @@
     "probe:cooldown-referee": "pnpm --filter @dotacoach/api probe:cooldown-referee",
     "probe:fights": "pnpm --filter @dotacoach/api probe:fights",
     "probe:gold-lost": "pnpm --filter @dotacoach/api probe:gold-lost",
-    "probe:trade-outcome": "pnpm --filter @dotacoach/api probe:trade-outcome"
+    "probe:trade-outcome": "pnpm --filter @dotacoach/api probe:trade-outcome",
+    "probe:death-events": "pnpm --filter @dotacoach/api probe:death-events"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

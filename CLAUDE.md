@@ -194,6 +194,12 @@ pnpm probe:episode-rules -- --list | --validate
                           # numbers its status rests on, and the pre-registered
                           # reference comparison (Divine — the Immortal etalon
                           # holds no positional episodes, ever). 0 vendor calls
+pnpm probe:death-events   # the deathEvents array-LENGTH defect (SPEC-0081,
+                          # REPORT-02) read against the bar frozen before any
+                          # number existed — usefulness ceiling, necessity
+                          # floor, and the lastHitsPerMinute-vs-numLastHits
+                          # control. 0 vendor calls, batched reads of
+                          # matches.raw
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —

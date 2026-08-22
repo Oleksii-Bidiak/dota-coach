@@ -1,6 +1,10 @@
 # Spec: The deathEvents array-length disagreement — the LENGTH arm, pre-registered before it is measured
 
-- **Status:** draft
+- **Status:** REFUSED — measured 2026-08-22 (`01.2-02-PLAN.md` Task 1,
+  `pnpm probe:death-events`): necessity floor FAILS (34 disagreeing
+  player-slots < the pre-registered 100-slot floor), usefulness ceiling and
+  the control both PASS. The self-attribution arm (Plan 01) stands alone;
+  see § Results below for the full reading.
 - **Owner:** founder
 - **Related:** ADR-0006 (the jsonb cache is immutable, which is why this fix
   is retroactive at zero vendor cost); `.planning/ROADMAP.md` Phase 1.2
@@ -207,6 +211,64 @@ and the self-attribution arm stands alone as REPORT-02's satisfying fix.
 
 ## Results
 
-_Empty at pre-registration time, by design._ The plan that measures the
-length arm appends its corpus-wide verdict below this line, per bar,
-whichever way it goes.
+**Measured 2026-08-22, `01.2-02-PLAN.md` Task 1** —
+`pnpm probe:death-events` (`apps/api/src/scripts/deathEventsProbe.ts`), 0
+vendor calls, over the whole banked corpus at that moment: **19,840
+player-slots carrying `stats.deathEvents`, across 3,175 matches examined.**
+
+**Self-attribution.** 120 player-slots carry ≥1 self-attributed entry, 1,878
+self-attributed entries total (the same total `docs/BACKLOG.md`'s cited
+figure names). 34 of those 120 slots CLOSE — Plan 01's self-attribution arm
+already fixes these. 86 do NOT close (1,843 self-attributed entries) — some
+of the 86 are genuine self-kills whose raw length already agrees with
+`deaths` (Pudge's Rot) and need no guard at all.
+
+**§ Usefulness ceiling (≤ 2.0% of player-slots) — PASS.** After the
+self-attribution arm has run, **34/19,840 (0.171%)** player-slots still
+disagree with `deaths` in length — 28 from a self-attributed, not-closing
+slot, 6 with no self-attribution at all (a length mismatch unrelated to the
+Tinker/Meepo shape). 0.171% ≤ 2.0%.
+
+**§ Necessity floor (≥ 100 disagreeing player-slots) — FAIL.** 34 < 100. The
+length arm would reach fewer than a third of the pre-registered floor — not
+worth the cost of losing whole matches' rotation analysis.
+
+**§ Control — lastHitsPerMinute vs numLastHits — PASS (does not fire), on
+the comparison that can be read exactly.** The natural sum-reconciliation
+(`sum(lastHitsPerMinute) === numLastHits`, the same arithmetic
+`lastHitsAtTen`/`lastHitsByMinute` already run) disagrees on **40.7%**
+(11,765/19,840 exact) — but this reconciliation **cannot be made exact**:
+`map.ts`'s own comment already documents a partial tail (75/120 exact on the
+frozen case set, "the shortfall trends with the incomplete trailing minute"),
+so reporting 40.7% as the deciding control would be exactly the fudged rate
+this spec's own Verification protocol instructs against. Falling back to the
+comparison that CAN be read exactly, per this spec's own escape hatch:
+`lastHitsPerMinute.length === floor(durationSeconds / 60)` reconciles on
+**100.0% (19,840/19,840)**, 0.000% disagreement — well under the < 0.5% kill
+threshold. **PASS.**
+
+**§ Blast-radius cost (not a bar, printed as the measured price).**
+32/3,175 (1.008%) of all banked matches carry ≥1 slot the length arm would
+drop to `undefined`. Of the 1,984 matches that are rotation-eligible TODAY
+(all ten players already carry a `deathEvents` array), 32/1,984 (1.613%)
+would LOSE `rotationKills` entirely under the length arm.
+
+**§ Hero distribution of the non-closing group (a description, not a rule).**
+Tinker (34): 1,485 entries; Meepo (82): 315; Chen (66): 19; Alchemist (73):
+12; Pugna (45): 5; Rubick (86): 4; Techies (105), Enigma (33), Oracle (111):
+1 each — 9 distinct heroes. Tinker carries 1,485/1,843 (80.6%) of the
+non-closing entries — the SAME numerator `docs/BACKLOG.md` cited (1,485),
+and within 2 points of its cited 79.1% share. **Reproduces.**
+
+**§ Duplicate (time, attacker) pairs within non-closing arrays.** 27 —
+direct evidence about the vendor's mechanism, matching
+`eval/cases/data/8901170402.json`'s shape on heroId 34.
+
+**Verdict: the length arm is NOT shipped.** Usefulness ceiling PASSES and
+the control PASSES, but the **necessity floor decides this outcome**: 34
+disagreeing player-slots is below the pre-registered 100-slot floor. Per this
+spec's own kill rule, a single failing clause is sufficient to refuse — the
+self-attribution arm (Plan 01) stands alone, and the remaining non-closing
+population stays visible in the report as it is today. `docs/DATA-VERDICTS.md`
+and `docs/ANALYSIS-ROUTES.md` are updated in the same commit as this
+Results section, per this spec's own Verification protocol checklist.
