@@ -349,19 +349,30 @@ with a clean exit code.
 
 - **`m_iCurrentLevel` and `m_iCurrentXP` are VERIFIED on the one axis that could
   have falsified them cheaply** — within a hero, experience never falls and a
-  level never drops: **299,966/299,966 (100.0%)** on both, over consecutive
+  level never drops: **372,959/372,959 (100.0%)** on both, over consecutive
   same-hero pairs. Range on 8916184747 is level 1…30 and xp 0…64,400, with **0
   of 25,778 rows carrying `level: 0`**.
 - **`m_iAbilityPoints` is the one that is a CHOICE** rather than a proxy for
   match state, and it separates a death from a random alive second of the same
-  victim by **4.6 pp** (17.0% vs 12.4%).
+  victim by **6.1 pp** (19.4% vs 13.3%).
 - **`m_iHeroFacetKey` is banked as a decimal STRING**, not a number — the wire
   type is `uint64` and SPEC-0066 already paid for treating a >32-bit wire value
   as a JavaScript number. Ten distinct keys, 0 empty.
 - **What none of them licenses is a LESSON.** §D's D3 control could not be read
-  at all — its stratum source is absent on 13/13 covered matches — so the
+  at all — its stratum source is absent on 16/16 covered matches — so the
   direction is `gated` in `docs/ANALYSIS-ROUTES.md` and no user-facing text
   exists.
+
+**Every figure in the three bullets above was RE-READ on 2026-08-22, and it
+moved because the population grew rather than because anything was
+re-measured.** `b976649` unblocked the parser on 3 of the 16 replays on disk
+(Windows Application Control refused the launch mode the parser used), so the
+covered set went **13 → 16 matches** and the evaluable set **606 → 742**. The
+superseded 13-match readings were monotonicity 299,966/299,966, the ability-point
+separation **4.6 pp** (17.0% vs 12.4%), and D3 unreadable on 13/13 — they are
+named here rather than deleted, because a number that changes silently is
+indistinguishable from one that was tuned. **The verdict did not move and is
+STRONGER:** unreadable on a larger population.
 
 **And a talent is never NAMED from any of them.** The datafeed at 7.41e holds
 734 abilities and **zero** `special_bonus_*` entries, and the twelve
