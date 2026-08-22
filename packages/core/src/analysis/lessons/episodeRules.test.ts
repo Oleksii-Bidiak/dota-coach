@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import type { EpisodeFacts } from "../../domain/episodeFacts";
 import { mapHalfOf, regionAt } from "../regions";
 import {
+  conditionsEvaluable,
   conditionsHold,
   fireEpisodeRules,
   spikeFor,
   type EpisodeRule,
+  type EpisodeRuleConditions,
 } from "./episodeRules";
-import { HERO_SPIKES } from "./episode-rules";
+import { EPISODE_RULES, HERO_SPIKES } from "./episode-rules";
 
 /** A fully-covered episode fixture; tests strip factors to model absence. */
 function episode(overrides: Partial<EpisodeFacts> = {}): EpisodeFacts {
@@ -27,6 +29,19 @@ function episode(overrides: Partial<EpisodeFacts> = {}): EpisodeFacts {
     },
     positioning: { x: 170, y: 170, region: regionAt(170, 170) },
     control: { unionDisabledSeconds: 3, disableCount: 2, kinds: ["stun"] },
+    resources: { healthFraction: 0.2, manaFraction: 0.5 },
+    availability: {
+      options: [
+        {
+          className: "CDOTA_Item_BlinkDagger",
+          slot: 0,
+          cooldownSecondsRemaining: 4.5,
+        },
+      ],
+      onCooldownCount: 1,
+      unreadableCandidates: 0,
+      abilityCandidatesExcluded: 0,
+    },
     partial: false,
     ...overrides,
   };
@@ -175,5 +190,110 @@ describe("spikeFor", () => {
   it("finds the Anti-Mage spike and answers absence honestly", () => {
     expect(spikeFor(1, HERO_SPIKES)?.items).toContain("item_bfury");
     expect(spikeFor(999, HERO_SPIKES)).toBeUndefined();
+  });
+});
+
+describe("the availability knobs (Phase 1.1)", () => {
+  const ctx = { heroId: 1, isRadiant: true } as const;
+
+  it("does not fire a health-bounded rule on an episode with no resources", () => {
+    const bare = episode({ resources: undefined, partial: true });
+    expect(conditionsHold({ maxHealthFraction: 0.35 }, bare, ctx)).toBe(false);
+    expect(conditionsEvaluable({ maxHealthFraction: 0.35 }, bare)).toBe(false);
+    // …and the SAME rule is evaluable, and holds, once the factor is there.
+    expect(conditionsEvaluable({ maxHealthFraction: 0.35 }, episode())).toBe(
+      true,
+    );
+  });
+
+  it("bounds the health fraction inclusively, like every other numeric knob", () => {
+    const at = (healthFraction: number) =>
+      episode({ resources: { healthFraction, manaFraction: 0.5 } });
+    expect(conditionsHold({ maxHealthFraction: 0.35 }, at(0.2), ctx)).toBe(
+      true,
+    );
+    expect(conditionsHold({ maxHealthFraction: 0.35 }, at(0.5), ctx)).toBe(
+      false,
+    );
+    expect(conditionsHold({ maxHealthFraction: 0.35 }, at(0.35), ctx)).toBe(
+      true,
+    );
+    expect(conditionsHold({ minHealthFraction: 0.35 }, at(0.35), ctx)).toBe(
+      true,
+    );
+    expect(conditionsHold({ minHealthFraction: 0.35 }, at(0.2), ctx)).toBe(
+      false,
+    );
+  });
+
+  it("reads the on-cooldown count, and absence is «we could not tell» — never «nothing was down»", () => {
+    const nothingDown = episode({
+      availability: {
+        options: [],
+        onCooldownCount: 0,
+        unreadableCandidates: 0,
+        abilityCandidatesExcluded: 0,
+      },
+    });
+    expect(conditionsHold({ maxItemsOnCooldown: 0 }, nothingDown, ctx)).toBe(
+      true,
+    );
+    expect(conditionsHold({ maxItemsOnCooldown: 0 }, episode(), ctx)).toBe(
+      false,
+    );
+    const blind = episode({ availability: undefined, partial: true });
+    expect(conditionsHold({ maxItemsOnCooldown: 0 }, blind, ctx)).toBe(false);
+    expect(conditionsEvaluable({ maxItemsOnCooldown: 0 }, blind)).toBe(false);
+    expect(conditionsHold({ minItemsOnCooldown: 1 }, episode(), ctx)).toBe(
+      true,
+    );
+  });
+
+  it("leaves every SHIPPED rule firing identically with and without the new factors", () => {
+    const withFactors = episode();
+    const withoutFactors = episode({
+      resources: undefined,
+      availability: undefined,
+      partial: true,
+    });
+    for (const shipped of EPISODE_RULES) {
+      const before = fireEpisodeRules(
+        withFactors,
+        { heroId: shipped.heroIds[0] ?? 1, isRadiant: true },
+        [shipped],
+      ).length;
+      const after = fireEpisodeRules(
+        withoutFactors,
+        { heroId: shipped.heroIds[0] ?? 1, isRadiant: true },
+        [shipped],
+      ).length;
+      expect(`${shipped.id}:${after}`).toBe(`${shipped.id}:${before}`);
+    }
+    // Anti-vacuity: the loop above proves nothing over an empty knowledge base.
+    expect(EPISODE_RULES.length).toBeGreaterThan(10);
+  });
+
+  it("carries NO mana knob — `m_flMana` is a banked corpse, not a condition", () => {
+    // SPEC-0080 §B4 (64.8% against a 0.75 bar) and its frozen licensing line,
+    // «NOT licensed: anything resting on `m_flMana`». The fraction is BANKED
+    // as a fact; nothing may judge a player on it.
+    //
+    // Pinned in the TYPE because a runtime check cannot see a knob that does
+    // not exist: adding one makes `ManaKnobs` inhabited, which flips the
+    // conditional to `false` and fails `pnpm typecheck` at this line.
+    type ManaKnobs = Extract<
+      keyof EpisodeRuleConditions,
+      `${string}Mana${string}`
+    >;
+    const manaKnobsAreAbsent: [ManaKnobs] extends [never] ? true : false = true;
+    expect(manaKnobsAreAbsent).toBe(true);
+    // Anti-vacuity: the same machinery over a knob that DOES exist reads false.
+    type HealthKnobs = Extract<
+      keyof EpisodeRuleConditions,
+      `${string}Health${string}`
+    >;
+    const healthKnobsAreAbsent: [HealthKnobs] extends [never] ? true : false =
+      false;
+    expect(healthKnobsAreAbsent).toBe(false);
   });
 });
