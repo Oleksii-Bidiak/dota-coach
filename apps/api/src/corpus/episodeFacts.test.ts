@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import type {
   DerivedDamageEvent,
   DerivedHeroDeath,
+  DerivedItemStateSample,
   DerivedModifierEvent,
+  DerivedResourceSample,
+  DerivedSlotState,
   MatchPlayback,
 } from "@dotacoach/core";
 
@@ -730,5 +733,318 @@ describe("partial", () => {
     expect(episode?.items).toBeUndefined();
     expect(episode?.positioning).toBeDefined();
     expect(episode?.presence).toBeDefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Phase 1.1 — the availability layer's two factors
+// ---------------------------------------------------------------------------
+
+/**
+ * One row per ALIVE hero-second — the cadence BOTH entity-state streams ride,
+ * the same one the positions ride.
+ */
+function resourceRows(
+  heroId: number,
+  from: number,
+  to: number,
+  reading: {
+    health: number;
+    maxHealth: number;
+    mana: number;
+    maxMana: number;
+  },
+): DerivedResourceSample[] {
+  const rows: DerivedResourceSample[] = [];
+  for (let t = from; t <= to; t += 1) {
+    rows.push({ timeSeconds: t, heroId, ...reading });
+  }
+  return rows;
+}
+
+/**
+ * One slot entry, overridable a field at a time. Absence is `null` here and
+ * never a missing key — the parser's own contract (SPEC-0080 Tier B).
+ */
+function slotState(
+  overrides: Partial<DerivedSlotState> & { slot: number },
+): DerivedSlotState {
+  return {
+    kind: "item",
+    className: "CDOTA_Item_BlinkDagger",
+    cooldown: 0,
+    cooldownLength: null,
+    level: 1,
+    manaCost: 0,
+    frozenCooldown: false,
+    indefiniteCooldown: false,
+    playerOwnerId: 0,
+    ...overrides,
+  };
+}
+
+function itemStateRows(
+  heroId: number,
+  from: number,
+  to: number,
+  slots: readonly DerivedSlotState[],
+): DerivedItemStateSample[] {
+  const rows: DerivedItemStateSample[] = [];
+  for (let t = from; t <= to; t += 1) {
+    rows.push({ timeSeconds: t, heroId, slots: [...slots] });
+  }
+  return rows;
+}
+
+describe("resources factor", () => {
+  it("is ABSENT on every episode when the stream was never banked", () => {
+    const episode = computeMatchEpisodes(baseInput())?.episodes[0];
+    expect(episode?.resources).toBeUndefined();
+    expect(episode?.partial).toBe(true);
+  });
+
+  it("states the victim's own fractions from the last sample at or before the death", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resourceRows(RADIANT_HERO, 0, 99, {
+          health: 340,
+          maxHealth: 2000,
+          mana: 90,
+          maxMana: 900,
+        }),
+      }),
+    )?.episodes[0];
+    expect(episode?.resources).toEqual({
+      healthFraction: 0.17,
+      manaFraction: 0.1,
+    });
+  });
+
+  it("reads a full-health victim as exactly 1 — a real answer, not an absence", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resourceRows(RADIANT_HERO, 0, 99, {
+          health: 2000,
+          maxHealth: 2000,
+          mana: 0,
+          maxMana: 900,
+        }),
+      }),
+    )?.episodes[0];
+    expect(episode?.resources).not.toBeUndefined();
+    expect(episode?.resources?.healthFraction).toBe(1);
+    // An emptied pocket reads `0`, and `0 !== undefined` is the contract.
+    expect(episode?.resources?.manaFraction).toBe(0);
+    expect(episode?.resources?.manaFraction).not.toBeUndefined();
+  });
+
+  it("is absent for THAT episode only when the victim's sample is stale there", () => {
+    const result = computeMatchEpisodes(
+      baseInput({
+        heroDeaths: [
+          heroDeath(RADIANT_HERO, 100, DIRE_HERO),
+          heroDeath(RADIANT_HERO, 400, DIRE_HERO),
+        ],
+        playback: {
+          matchId: 1,
+          durationSeconds: 1800,
+          players: [
+            samples(RADIANT_HERO, 0, 500, 100, 100),
+            samples(DIRE_HERO, 0, 500, 101, 101),
+            samples(DIRE_HERO_B, 0, 500, 200, 60),
+          ],
+        },
+        // Nothing inside the freshness window of the FIRST death (t=100): the
+        // last row before it is 3 s old. The second death is covered.
+        resourceSamples: [
+          ...resourceRows(RADIANT_HERO, 0, 97, {
+            health: 500,
+            maxHealth: 2000,
+            mana: 450,
+            maxMana: 900,
+          }),
+          ...resourceRows(RADIANT_HERO, 390, 400, {
+            health: 1000,
+            maxHealth: 2000,
+            mana: 450,
+            maxMana: 900,
+          }),
+        ],
+      }),
+    );
+    expect(result?.episodes[0]?.resources).toBeUndefined();
+    expect(result?.episodes[1]?.resources).toEqual({
+      healthFraction: 0.5,
+      manaFraction: 0.5,
+    });
+  });
+
+  it("clamps a reading above the hero's own maximum rather than publishing >1", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resourceRows(RADIANT_HERO, 0, 99, {
+          health: 2400,
+          maxHealth: 2000,
+          mana: 900,
+          maxMana: 900,
+        }),
+      }),
+    )?.episodes[0];
+    expect(episode?.resources?.healthFraction).toBe(1);
+  });
+
+  it("is absent when the hero's own maximum is not a usable denominator", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resourceRows(RADIANT_HERO, 0, 99, {
+          health: 0,
+          maxHealth: 0,
+          mana: 0,
+          maxMana: 0,
+        }),
+      }),
+    )?.episodes[0];
+    expect(episode?.resources).toBeUndefined();
+  });
+});
+
+describe("availability factor", () => {
+  const resources = resourceRows(RADIANT_HERO, 0, 99, {
+    health: 340,
+    maxHealth: 2000,
+    mana: 90,
+    maxMana: 900,
+  });
+
+  it("is ABSENT when the possession stream was never banked, resources or not", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({ resourceSamples: resources }),
+    )?.episodes[0];
+    expect(episode?.resources).not.toBeUndefined();
+    expect(episode?.availability).toBeUndefined();
+  });
+
+  it("counts the options whose cooldown was RUNNING; 0 is a real answer", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resources,
+        itemStates: itemStateRows(RADIANT_HERO, 0, 99, [
+          slotState({
+            slot: 0,
+            className: "CDOTA_Item_BlinkDagger",
+            cooldown: 4.5,
+          }),
+          slotState({
+            slot: 1,
+            className: "CDOTA_Item_ForceStaff",
+            cooldown: 0,
+          }),
+        ]),
+      }),
+    )?.episodes[0];
+    expect(episode?.availability?.options).toEqual([
+      {
+        className: "CDOTA_Item_BlinkDagger",
+        slot: 0,
+        cooldownSecondsRemaining: 4.5,
+      },
+      {
+        className: "CDOTA_Item_ForceStaff",
+        slot: 1,
+        cooldownSecondsRemaining: 0,
+      },
+    ]);
+    expect(episode?.availability?.onCooldownCount).toBe(1);
+
+    const noneDown = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resources,
+        itemStates: itemStateRows(RADIANT_HERO, 0, 99, [
+          slotState({ slot: 0, cooldown: 0 }),
+        ]),
+      }),
+    )?.episodes[0];
+    expect(noneDown?.availability?.onCooldownCount).toBe(0);
+    expect(noneDown?.availability?.onCooldownCount).not.toBeUndefined();
+  });
+
+  it("DROPS a candidate whose readiness leg the wire never published, and counts it", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resources,
+        itemStates: itemStateRows(RADIANT_HERO, 0, 99, [
+          slotState({ slot: 0, cooldown: 3 }),
+          slotState({ slot: 1, cooldown: null }),
+        ]),
+      }),
+    )?.episodes[0];
+    expect(episode?.availability?.options).toHaveLength(1);
+    expect(episode?.availability?.options[0]?.slot).toBe(0);
+    expect(episode?.availability?.unreadableCandidates).toBe(1);
+  });
+
+  it("DROPS an item slot whose second ownership derivation is absent", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resources,
+        itemStates: itemStateRows(RADIANT_HERO, 0, 99, [
+          slotState({ slot: 0, playerOwnerId: null, cooldown: 0 }),
+        ]),
+      }),
+    )?.episodes[0];
+    expect(episode?.availability?.options).toEqual([]);
+    expect(episode?.availability?.unreadableCandidates).toBe(1);
+  });
+
+  it("never makes an ABILITY slot an option, and counts the exclusion apart", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resources,
+        itemStates: itemStateRows(RADIANT_HERO, 0, 99, [
+          slotState({ slot: 0, cooldown: 2 }),
+          slotState({
+            slot: 15,
+            kind: "ability",
+            className: "CDOTA_Ability_Pudge_Dismember",
+            cooldown: 0,
+            playerOwnerId: null,
+          }),
+        ]),
+      }),
+    )?.episodes[0];
+    expect(episode?.availability?.options).toHaveLength(1);
+    expect(episode?.availability?.options[0]?.className).toBe(
+      "CDOTA_Item_BlinkDagger",
+    );
+    expect(episode?.availability?.abilityCandidatesExcluded).toBe(1);
+    expect(episode?.availability?.unreadableCandidates).toBe(0);
+  });
+
+  it("is absent for THAT episode when the victim has no fresh possession row", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resources,
+        itemStates: itemStateRows(RADIANT_HERO, 0, 97, [
+          slotState({ slot: 0, cooldown: 0 }),
+        ]),
+      }),
+    )?.episodes[0];
+    expect(episode?.availability).toBeUndefined();
+    expect(episode?.resources).not.toBeUndefined();
+  });
+
+  it("a hero who genuinely held nothing gets an EMPTY option list, not an absence", () => {
+    const episode = computeMatchEpisodes(
+      baseInput({
+        resourceSamples: resources,
+        itemStates: itemStateRows(RADIANT_HERO, 0, 99, []),
+      }),
+    )?.episodes[0];
+    expect(episode?.availability).toEqual({
+      options: [],
+      onCooldownCount: 0,
+      unreadableCandidates: 0,
+      abilityCandidatesExcluded: 0,
+    });
   });
 });
