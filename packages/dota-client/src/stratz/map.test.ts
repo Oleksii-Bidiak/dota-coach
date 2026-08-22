@@ -608,6 +608,66 @@ describe("deathEvents — self-attributed entries, refereed by `deaths` (REPORT-
   });
 });
 
+describe("the LENGTH arm — REFUSED, SPEC-0081 (01.2-02, necessity floor)", () => {
+  // `pnpm probe:death-events` (0 vendor calls, corpus-wide) measured, after
+  // Plan 01's self-attribution arm above: 34/19,840 (0.171%) player-slots
+  // still disagree with `deaths` in length — under the 2.0% usefulness
+  // ceiling and the control's 0.5% kill threshold, but BELOW the
+  // pre-registered >=100-slot necessity floor. Per 0081's kill rule the
+  // length arm is NOT shipped: `deathEvents()` still returns whatever the
+  // self-attribution arm left it with, even when that still disagrees with
+  // `deaths`. A future change that makes this test fail is the length arm
+  // shipping — which must not happen without a fresh probe run clearing all
+  // three of 0081's clauses first.
+  const mapOne = (over: Record<string, unknown>) =>
+    mapStratzMatch(rawMatch({ players: [rawPlayer(over)] })).players[0]!;
+
+  it("leaves an array intact when it disagrees with `deaths` and carries NO self-attribution at all", () => {
+    // The probe's own §3 split: 6 of the 34 post-arm-disagreeing slots carry
+    // no self-attributed entry whatsoever — a length mismatch the
+    // self-attribution arm was never going to touch, and the refused length
+    // arm does not touch it either. deaths: 4, three entries, none
+    // self-attributed -> selfCount 0, array returned unchanged.
+    const player = mapOne({
+      heroId: 1,
+      deaths: 4,
+      stats: {
+        deathEvents: [
+          { time: 100, attacker: 9 },
+          { time: 200, attacker: 12 },
+          { time: 300, attacker: 15 },
+        ],
+      },
+    });
+    expect(player.deathEvents).toHaveLength(3);
+    expect(player.deathEvents!.map((event) => event.timeSeconds)).toEqual([
+      100, 200, 300,
+    ]);
+  });
+
+  it("leaves the Tinker-shaped non-closing array (25 of 42 self-attributed) intact — the length arm's own target population, refused", () => {
+    // The same fixture shape as the "does not close" case above, restated
+    // here under this describe block's own name so a future length-arm
+    // implementation shows as a diff on the REFUSAL, not just on the
+    // self-attribution arm's own untouched-array test.
+    const selfAttributed = Array.from({ length: 25 }, (_, i) => ({
+      time: i * 10 + 1,
+      attacker: 34,
+    }));
+    const other = Array.from({ length: 17 }, (_, i) => ({
+      time: i * 10 + 2,
+      attacker: 5,
+    }));
+    const player = mapOne({
+      heroId: 34,
+      deaths: 5,
+      stats: { deathEvents: [...selfAttributed, ...other] },
+    });
+    expect(player.deathEvents).toBeDefined();
+    expect(player.deathEvents).toHaveLength(42);
+  });
+});
+
 describe("the vendor's observed lane and role (SPEC-0040)", () => {
   const mapOne = (over: Record<string, unknown>) =>
     mapStratzMatch(rawMatch({ players: [rawPlayer(over)] })).players[0]!;
