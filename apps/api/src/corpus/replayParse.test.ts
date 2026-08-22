@@ -135,6 +135,7 @@ describe("createGoReplayParser", () => {
     ranks = "",
     goldLost = "",
     resources = "",
+    itemState = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -183,6 +184,17 @@ describe("createGoReplayParser", () => {
     await writeFile(
       join(outDir, "positions.jsonl.resources"),
       resources,
+      "utf8",
+    );
+    // Phase 1.1 Tier B, on the same terms as all eight above, and the
+    // fabrication it prevents is the sharpest of them: an absent file read as
+    // `[]` would say the parse looked and found every hero holding NOTHING —
+    // no items, no abilities, for the whole match. That is the same shape that
+    // withdrew `items.tp-discipline`, aimed at a stream whose entire purpose is
+    // answering «did he have it».
+    await writeFile(
+      join(outDir, "positions.jsonl.item-state"),
+      itemState,
       "utf8",
     );
   }
@@ -243,6 +255,7 @@ describe("createGoReplayParser", () => {
       playerRanks: [],
       goldLostSteps: [],
       resourceSamples: [],
+      itemStates: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -288,6 +301,24 @@ describe("createGoReplayParser", () => {
       // falsy check would each delete on its own (Phase 1.1 Tier A).
       '{"timeSeconds":901,"heroId":8,"health":0,"maxHealth":2200,' +
         '"mana":0,"maxMana":824.0008}\n',
+      // And one possession row carrying THIS stream's dangerous readings
+      // (Phase 1.1 Tier B). Two slots, and each is a value some plausible guard
+      // would delete on its own:
+      //   - the item's `cooldownLength: 0` is the MEASURED wire-0 case — a
+      //     Teleport Scroll 52.6 s from ready whose length the wire published
+      //     as a literal zero. Anything reading that 0 as «no cooldown» is
+      //     wrong about an item that is most of a minute away.
+      //   - the ability's `playerOwnerId: null` is not a gap: NO ability entity
+      //     carries an owner property, so a `?? 0` anywhere on this path would
+      //     credit every ability in every match to player slot 0.
+      '{"timeSeconds":901,"heroId":8,"slots":[' +
+        '{"kind":"item","slot":15,"className":"CDOTA_Item_TeleportScroll",' +
+        '"cooldown":52.6,"cooldownLength":0,"level":1,"manaCost":75,' +
+        '"frozenCooldown":false,"indefiniteCooldown":false,"playerOwnerId":16},' +
+        '{"kind":"ability","slot":0,"className":"CDOTA_Ability_Pudge_Dismember",' +
+        '"cooldown":0,"cooldownLength":30,"level":2,"manaCost":150,' +
+        '"frozenCooldown":false,"indefiniteCooldown":false,"playerOwnerId":null}' +
+        "]}\n",
     );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
@@ -402,6 +433,44 @@ describe("createGoReplayParser", () => {
           maxHealth: 2200,
           mana: 0,
           maxMana: 824.0008,
+        },
+      ],
+      // Entity state a FOURTH time (Phase 1.1 Tier B), on the same flush loop
+      // and surviving the creep verdict for the same reason. The two readings
+      // that had to survive the whole path intact are the item slot's
+      // `cooldownLength: 0` — a wire zero on something 52.6 s from ready — and
+      // the ability slot's `playerOwnerId: null`, which is absence rather
+      // than player 0.
+      itemStates: [
+        {
+          timeSeconds: 901,
+          heroId: 8,
+          slots: [
+            {
+              kind: "item",
+              slot: 15,
+              className: "CDOTA_Item_TeleportScroll",
+              cooldown: 52.6,
+              cooldownLength: 0,
+              level: 1,
+              manaCost: 75,
+              frozenCooldown: false,
+              indefiniteCooldown: false,
+              playerOwnerId: 16,
+            },
+            {
+              kind: "ability",
+              slot: 0,
+              className: "CDOTA_Ability_Pudge_Dismember",
+              cooldown: 0,
+              cooldownLength: 30,
+              level: 2,
+              manaCost: 150,
+              frozenCooldown: false,
+              indefiniteCooldown: false,
+              playerOwnerId: null,
+            },
+          ],
         },
       ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",

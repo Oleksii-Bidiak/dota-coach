@@ -10,6 +10,7 @@ import {
   type DerivedOwnedUnit,
   type DerivedGoldLostStep,
   type DerivedPlayerRank,
+  type DerivedItemStateSample,
   type DerivedResourceSample,
   type Match,
   type MatchPlayback,
@@ -318,6 +319,54 @@ const resourceSamplesSchema = z.object({
     .optional(),
 });
 
+const itemStatesSchema = z.object({
+  itemStates: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        heroId: z.number(),
+        slots: z.array(
+          z.object({
+            kind: z.string(),
+            slot: z.number(),
+            className: z.string(),
+            // Every state field is `z.number().nullable()` or
+            // `z.boolean().nullable()`, and the `.nullable()` is the entire
+            // point rather than defensive slack. The parser marshals «the wire
+            // said nothing» as an explicit `null` and a wire zero as `0`, and
+            // those are DIFFERENT ANSWERS — `.optional()` here would collapse
+            // the first into a missing key, which is what «never on the wire»
+            // means downstream, and a `.default(0)` would collapse it into the
+            // second and fabricate a reading.
+            //
+            // The field that makes this load-bearing is `cooldownLength`.
+            // SPEC-0080 §A2b measured that it publishes a literal `0` often and
+            // that 98.5% of that plan's ceiling misses sat against one; the
+            // shipped parse of 8916184747 found 64 slot-seconds carrying
+            // `cooldownLength: 0` while `cooldown` was above 50 s. **A `0`
+            // length is a reading about an item on cooldown, never «this has no
+            // cooldown».** Nothing is bounded here for the same reason nothing
+            // is bounded above: what these keys are WORTH carries no verdict,
+            // and the only honest schema for an unmeasured field is one that
+            // keeps whatever the wire said.
+            cooldown: z.number().nullable(),
+            cooldownLength: z.number().nullable(),
+            level: z.number().nullable(),
+            manaCost: z.number().nullable(),
+            frozenCooldown: z.boolean().nullable(),
+            indefiniteCooldown: z.boolean().nullable(),
+            // `null` on EVERY ability slot, always — no ability entity carries
+            // an owner property of any kind. Not a gap in the parse: the
+            // ability leg of this join genuinely has one derivation where the
+            // item leg has two, and this null is where a reader meets that.
+            playerOwnerId: z.number().nullable(),
+          }),
+        ),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -370,6 +419,7 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     playerRanksSchema,
     goldLostStepsSchema,
     resourceSamplesSchema,
+    itemStatesSchema,
   ]) {
     const stream = schema.safeParse(raw);
     if (!stream.success) {
@@ -627,6 +677,41 @@ export function readDerivedResourceSamples(
 }
 
 /**
+ * Per-second hero possession and cooldown state as the parser banked it
+ * (Phase 1.1 Tier B).
+ *
+ * Same absence contract as every stream beside it, with two additions this one
+ * turns on:
+ *
+ * - **`null` is not `0` on any slot field.** The parser marshals «the wire said
+ *   nothing» as an explicit `null` and a wire zero as `0`, and the schema keeps
+ *   them apart with `.nullable()` rather than `.optional()`. The field that
+ *   makes it matter is `cooldownLength`, whose literal `0` is a reading about
+ *   an item ON cooldown — 64 such slot-seconds in the parse of 8916184747, one
+ *   of them a Teleport Scroll 52.6 s from ready. Never «no cooldown».
+ * - **The two legs of the join are not equally proven.** Items carry two
+ *   independent owner derivations (99.8% agreement); abilities carry one, and
+ *   the 100.0% serial check that stands beside it falsifies the RESOLUTION, not
+ *   the OWNERSHIP. `playerOwnerId` is `null` on every ability slot, which is
+ *   where that asymmetry becomes visible in the data.
+ *
+ * No consumer reads this, by design: the JOIN has a verdict in
+ * `docs/DATA-VERDICTS.md`, but what the fields are WORTH as a coaching signal
+ * does not, and nothing may reach a reader before that second verdict exists.
+ * `resourceSampleHasNoConsumer.test.ts` is what enforces the ordering.
+ */
+export function readDerivedItemStates(
+  raw: unknown,
+  matchId: number,
+): DerivedItemStateSample[] | undefined {
+  const parsed = itemStatesSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.itemStates;
+}
+
+/**
  * The ONE absence rule for turning a stored row into the analyzer's
  * `ParsedReplay` — shared by the live path (`reportService.loadParsedReplay`)
  * and the measurement harness (`reportCandidates`), because the two diverged
@@ -638,10 +723,11 @@ export function readDerivedResourceSamples(
  * The rule: any one stream present ⇒ a `ParsedReplay`. `creepDeaths` degrades
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
  * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`,
- * `modifiers`, `playerRanks`, `goldLostSteps` and `resourceSamples` stay ABSENT
- * when never written — "this parse never looked" must not read as "nothing
- * happened". All nine absent ⇒ `undefined`. Throws `DerivedReplayShapeError` on
- * a malformed row: the degradation policy belongs to the caller.
+ * `modifiers`, `playerRanks`, `goldLostSteps`, `resourceSamples` and
+ * `itemStates` stay ABSENT when never written — "this parse never looked" must
+ * not read as "nothing happened". All ten absent ⇒ `undefined`. Throws
+ * `DerivedReplayShapeError` on a malformed row: the degradation policy belongs
+ * to the caller.
  */
 export function readParsedReplay(
   raw: unknown,
@@ -656,6 +742,7 @@ export function readParsedReplay(
   const playerRanks = readDerivedPlayerRanks(raw, match.matchId);
   const goldLostSteps = readDerivedGoldLostSteps(raw, match.matchId);
   const resourceSamples = readDerivedResourceSamples(raw, match.matchId);
+  const itemStates = readDerivedItemStates(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
@@ -665,7 +752,8 @@ export function readParsedReplay(
     modifiers === undefined &&
     playerRanks === undefined &&
     goldLostSteps === undefined &&
-    resourceSamples === undefined
+    resourceSamples === undefined &&
+    itemStates === undefined
   ) {
     return undefined;
   }
@@ -680,5 +768,6 @@ export function readParsedReplay(
     ...(playerRanks === undefined ? {} : { playerRanks }),
     ...(goldLostSteps === undefined ? {} : { goldLostSteps }),
     ...(resourceSamples === undefined ? {} : { resourceSamples }),
+    ...(itemStates === undefined ? {} : { itemStates }),
   };
 }

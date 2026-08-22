@@ -487,6 +487,107 @@ export interface DerivedResourceSample {
   maxMana: number;
 }
 
+/**
+ * One OCCUPIED slot of a hero's two handle arrays, resolved to the entity that
+ * slot's handle points at and carrying that entity's own state (Phase 1.1
+ * Tier B).
+ *
+ * **`null` and `0` are different answers on every state field here, and the
+ * difference is load-bearing rather than tidy.** `null` is «the wire said
+ * nothing»; `0` is a reading. The case that makes it matter is
+ * `cooldownLength`: SPEC-0080 §A2b measured that a literal wire `0` is common
+ * and that 98.5% of its ceiling misses sat against one, and the shipped parse
+ * of match 8916184747 found 64 slot-seconds carrying `cooldownLength: 0` while
+ * `cooldown` was above 50 s. **A `cooldownLength` of `0` therefore never means
+ * «this has no cooldown».** Anything reading it that way is wrong about an item
+ * that was, at that instant, more than fifty seconds from being usable.
+ */
+export interface DerivedSlotState {
+  /** `"item"` or `"ability"` — which of the two arrays this slot came from. */
+  kind: string;
+  /** The array index: 0…24 for items, 0…25 for abilities. */
+  slot: number;
+  /**
+   * The entity's class VERBATIM, as the wire spells it —
+   * `CDOTA_Item_BlinkDagger`, `CDOTA_Ability_Pudge_Dismember`. Never a resolved
+   * Valve item key: a hand-written class-to-key table is banned (ADR-0015,
+   * SPEC-0035), and what that correspondence is worth is a measurement taken at
+   * the read edge, not a mapping typed here.
+   */
+  className: string;
+  /**
+   * `m_fCooldown` — VERIFIED as seconds REMAINING (SPEC-0080 §A4: 96.6%
+   * agreement, with the ready-tick and elapsed-seconds readings at exactly
+   * 0/2,696 each). `null` when the wire said nothing.
+   */
+  cooldown: number | null;
+  /**
+   * `m_flCooldownLength` — NOT verified, and its wire `0` is a READING. See the
+   * interface comment: this is the one field in the stream whose obvious
+   * reading is measurably wrong.
+   */
+  cooldownLength: number | null;
+  /** `m_iLevel` as the wire states it. */
+  level: number | null;
+  /** `m_iManaCost` as the wire states it — the entity's own, not the datafeed's. */
+  manaCost: number | null;
+  /** `m_bFrozenCooldown`. `false` is a reading; `null` is not. */
+  frozenCooldown: boolean | null;
+  /** `m_bInIndefiniteCooldown`, on the same terms. */
+  indefiniteCooldown: boolean | null;
+  /**
+   * `m_iPlayerOwnerID` — the item leg's SECOND, independent owner derivation,
+   * and **`null` on every ability slot, always**. No ability entity carries an
+   * owner property of any kind: an exhaustive search across all 170
+   * `CDOTA_Ability_*` classes in `docs/generated/replay-schema.json` returns
+   * nothing. That `null` is the ability leg's missing derivation made visible
+   * in the data rather than only in prose.
+   */
+  playerOwnerId: number | null;
+}
+
+/**
+ * One ALIVE hero-second of POSSESSION state — what a hero HAD, beside the
+ * `DerivedResourceSample` that says what they had LEFT and the
+ * `DerivedPositionSample` that says where they stood (Phase 1.1 Tier B).
+ *
+ * The FOURTH stream read off entity state and the second that rides the
+ * position stream's cadence, so the same two consequences hold and must not be
+ * re-derived: corpse rejection is free (a dead hero never reaches the emit
+ * line), and a hero whose slot arrays the wire never showed emits NO ROW rather
+ * than an empty one. A hero who genuinely holds nothing emits a row with an
+ * empty `slots` — a true statement, and a different one.
+ *
+ * **The two legs of this join are NOT equally proven, and a consumer may not
+ * treat them as if they were.**
+ *
+ * - **Items — two independent derivations.** The hero's own `m_hItems` handle,
+ *   and that item entity's own `m_iPlayerOwnerID`. Measured on match
+ *   8916184747: 99.8% agreement (137,284/137,556) against a measured
+ *   one-to-one slot-to-owner mapping.
+ * - **Abilities — one.** The handle alone. What exists in its place is a
+ *   RESOLUTION check, not an ownership check: a Source 2 handle carries the
+ *   entity's serial in the bits above the index mask, resolution uses only the
+ *   index, and comparing the two agreed 100.0% (537,028/537,028). That proves
+ *   the handle named the entity the wire said it named. It does NOT prove that
+ *   a hero's ability array is a statement of OWNERSHIP — nothing in the replay
+ *   carries that second claim, and none can be manufactured.
+ *
+ * **These keys are read but not yet MEASURED as a coaching signal.** The JOIN
+ * carries a verdict in `docs/DATA-VERDICTS.md`; what the fields are WORTH does
+ * not. Nothing may consume this stream until that second verdict exists —
+ * `apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` enforces the
+ * ordering rather than leaving it remembered.
+ */
+export interface DerivedItemStateSample {
+  /** Match clock, 0:00 = the horn — the same integer second the positions carry. */
+  timeSeconds: number;
+  /** The hero this second belongs to. Never 0: the emit gate skips unresolved slots. */
+  heroId: number;
+  /** Every OCCUPIED slot, items first then abilities, each in array order. */
+  slots: DerivedSlotState[];
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -583,6 +684,23 @@ export interface DerivedReplay {
    * `pnpm replay:reparse-local` is the only door to the first group.
    */
   resourceSamples?: DerivedResourceSample[];
+  /**
+   * Per-second hero POSSESSION and cooldown state (Phase 1.1 Tier B), on the
+   * same forward-only terms as the seven streams above — absent on every row
+   * parsed before it, and `hasDerived` is not extended, so no banked row is
+   * re-queued for a download it does not need. Entity state again, so no banked
+   * combat-log stream can recover it: the population is exactly the `.dem`
+   * still on disk plus every future acquisition, and `pnpm
+   * replay:reparse-local` is the only door to the first group.
+   *
+   * **It is by far the widest stream this parser writes.** A row carries every
+   * occupied slot of BOTH handle arrays, so its size tracks match length AND
+   * inventory depth: match 8916184747 produced 25,778 rows holding 537,028 slot
+   * entries — 105.7 MB of JSONL, roughly two orders of magnitude past its
+   * siblings. Measured on 2026-08-22, not estimated, and stated in the type
+   * because that is where an operator meets it before a disk alert does.
+   */
+  itemStates?: DerivedItemStateSample[];
 }
 
 /**
@@ -654,6 +772,19 @@ export interface ParsedReplay {
    * `docs/DATA-VERDICTS.md`. A test pins that nothing does.
    */
   resourceSamples?: readonly DerivedResourceSample[];
+  /**
+   * Per-second hero possession and cooldown state (Phase 1.1 Tier B), on the
+   * same absence terms as every stream above: absent when the parse never
+   * looked, `[]` when it looked and the wire named no slot — and the two must
+   * stay distinct, because a fabricated «the parser saw an empty inventory» is
+   * exactly the shape that withdrew `items.tp-discipline`.
+   *
+   * **No detector, report or benchmark may read it.** The JOIN carries a
+   * verdict in `docs/DATA-VERDICTS.md`; what the fields are worth as a coaching
+   * signal does not, and the ability leg's OWNERSHIP claim has no falsifier at
+   * all. A test pins that nothing reads this.
+   */
+  itemStates?: readonly DerivedItemStateSample[];
 }
 
 /**

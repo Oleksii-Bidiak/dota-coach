@@ -13,6 +13,7 @@ import type {
   DerivedOwnedUnit,
   DerivedPlayerRank,
   DerivedPositionSample,
+  DerivedItemStateSample,
   DerivedResourceSample,
 } from "@dotacoach/core";
 
@@ -61,6 +62,32 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-22.item-possession` — the per-second POSSESSION stream (Phase 1.1
+ *   Tier B). One new stream and nothing else moves: every occupied slot of a
+ *   hero's `m_hItems` (25) and `m_vecAbilities` (26) handle arrays, resolved to
+ *   the entity the handle points at and carrying that entity's own cooldown
+ *   state, off the SAME flush loop the positions ride. It is the FOURTH stream
+ *   read off entity state.
+ *
+ *   **Two things about this bump have no precedent among the entries below and
+ *   must be read before re-parsing a corpus.**
+ *
+ *   First, the SIZE. A row carries every occupied slot of both arrays, so it
+ *   tracks match length AND inventory depth: 8916184747 produced 25,778 rows
+ *   holding 537,028 slot entries — **105.7 MB of JSONL for one match**, roughly
+ *   two orders of magnitude past the stream above it. Measured 2026-08-22 on
+ *   the probe replay, not estimated. A full `pnpm replay:reparse-local` over
+ *   the 16 `.dem` on disk therefore adds on the order of a gigabyte of banked
+ *   jsonb, and that is a decision to take deliberately rather than discover.
+ *
+ *   Second, the ASYMMETRY of what it proves. The item leg carries two
+ *   independent owner derivations and measured 99.8% agreement; the ability leg
+ *   carries one, and the 100.0% handle-serial check beside it falsifies the
+ *   RESOLUTION, not the OWNERSHIP. `docs/DATA-VERDICTS.md` holds both rows.
+ *
+ *   Reachable only from a `.dem`, so the population is the replays still on
+ *   disk plus every future acquisition; `hasDerived` stays unextended and
+ *   `pnpm replay:reparse-local` is the door to the ones we already hold.
  * - `2026-08-21.hero-resources` — the per-second hero-resource stream (Phase 1.1
  *   Tier A). One new stream and nothing else moves: `m_iHealth`, `m_iMaxHealth`,
  *   `m_flMana` and `m_flMaxMana`, one row per ALIVE hero per second, off the
@@ -118,7 +145,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-21.hero-resources";
+export const PARSER_VERSION = "2026-08-22.item-possession";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -187,6 +214,7 @@ export function createGoReplayParser(
       const ranksPath = `${positionsPath}.ranks`;
       const goldLostPath = `${positionsPath}.gold-lost`;
       const resourcesPath = `${positionsPath}.resources`;
+      const itemStatePath = `${positionsPath}.item-state`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
@@ -215,6 +243,8 @@ export function createGoReplayParser(
                 goldLostPath,
                 "--resources-out",
                 resourcesPath,
+                "--item-state-out",
+                itemStatePath,
               ],
               spawnParser,
             ),
@@ -271,6 +301,17 @@ export function createGoReplayParser(
         // this line, withheld creep stream or not.
         const resourceSamples =
           await readJsonl<DerivedResourceSample>(resourcesPath);
+        // And once more for Phase 1.1 Tier B, on the same emit loop and the
+        // same terms — with one fact that has no precedent among its siblings:
+        // it is by far the WIDEST stream this parser writes. Match 8916184747
+        // banks 25,778 rows holding 537,028 slot entries, 105.7 MB of JSONL,
+        // because a row carries every occupied slot of BOTH handle arrays.
+        // Read whole rather than streamed, like every stream above it, so the
+        // memory cost of a parse now tracks inventory depth as well as match
+        // length. Measured 2026-08-22 and stated here rather than discovered
+        // later on a disk alert.
+        const itemStates =
+          await readJsonl<DerivedItemStateSample>(itemStatePath);
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
@@ -283,6 +324,7 @@ export function createGoReplayParser(
               playerRanks,
               goldLostSteps,
               resourceSamples,
+              itemStates,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
@@ -296,6 +338,7 @@ export function createGoReplayParser(
               playerRanks,
               goldLostSteps,
               resourceSamples,
+              itemStates,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -311,6 +354,7 @@ export function createGoReplayParser(
         await rm(ranksPath, { force: true });
         await rm(goldLostPath, { force: true });
         await rm(resourcesPath, { force: true });
+        await rm(itemStatePath, { force: true });
       }
     },
   };
