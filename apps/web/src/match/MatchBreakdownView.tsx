@@ -4,7 +4,7 @@ import { DamageSection } from "../components/DamageSection";
 import { useUiStrings } from "../i18n";
 
 /**
- * The «Розгортка» view (SPEC-0046, given its own address by SPEC-0061):
+ * The «Подробиці» view (SPEC-0046, given its own address by SPEC-0061):
  * who dealt how much over the whole game.
  *
  * It is a separate view rather than a section of the report because it answers

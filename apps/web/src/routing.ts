@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * The views a match page offers — «Звіт», «Хронологія», «Розгортка»
+ * The views a match page offers — «Звіт», «Хронологія», «Подробиці»
  * (SPEC-0060, appended by SPEC-0061; «Стоп-кадри» left with SPEC-0072). The
  * URL grammar did not move when they landed or left, which is the property
  * that made both cheap.

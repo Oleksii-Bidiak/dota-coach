@@ -53,7 +53,7 @@ export interface UiStrings {
   momentKiller: (hero: string) => string;
   momentYou: string;
   momentBracketAverage: string;
-  /** «Розгортка» — the whole match's damage, by source. */
+  /** «Подробиці» — the whole match's damage, by source. */
   regionBreakdown: string;
   breakdownLead: string;
   /**
@@ -600,9 +600,9 @@ const en: UiStrings = {
   damageToOther: "To creeps and everything else",
   damageSelfInflicted: "To themselves",
   damageToIllusions: "To illusions",
-  damageUnattributedHeading: "Damage Valve credits to no hero",
+  damageUnattributedHeading: "Damage we cannot credit to a hero",
   damageUnattributedNote:
-    "Lane creeps, towers and neutrals: every damage entry names the hero it happened on behalf of, and for the units here Valve itself names nobody. Folding them into the nearest hero would invent attribution, so they stay on their own line.",
+    "Illusions and owned wards already credit their owner (SPEC-0058) — this line no longer holds every entry the vendor itself leaves blank. What remains is mostly a unit whose ownership changed mid-match faster than our current join can follow, most often a dominated neutral creep: rather than guess who owned it at that moment, we leave it unnamed here instead of crediting the wrong hero.",
   damageSourcesLabel: "Biggest sources",
   damagePlainAttack: "Plain attack",
   coverageLine: (captured, inWindow, pct, windowDays) =>
@@ -676,7 +676,7 @@ const uk: UiStrings = {
   surfaceSubscription: "Підписка",
   viewReport: "Звіт",
   viewTimeline: "Хронологія",
-  viewBreakdown: "Розгортка",
+  viewBreakdown: "Подробиці",
   matchScreenName: (matchId) => `Матч ${matchId}`,
   matchSignedOut:
     "Матч належить акаунту. Увійди через Steam, щоб його відкрити.",
@@ -690,7 +690,7 @@ const uk: UiStrings = {
   momentKiller: (hero) => `джерело шкоди: ${hero}`,
   momentYou: "ти",
   momentBracketAverage: "середнє брекету",
-  regionBreakdown: "Розгортка шкоди",
+  regionBreakdown: "Подробиці про шкоду",
   breakdownLead:
     "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",
   damageTypeHeading: "Тип шкоди",
@@ -905,9 +905,9 @@ const uk: UiStrings = {
   damageToOther: "По кріпах та іншому",
   damageSelfInflicted: "По собі",
   damageToIllusions: "По ілюзіях",
-  damageUnattributedHeading: "Шкода, яку Valve не зараховує жодному герою",
+  damageUnattributedHeading: "Шкода, яку ми не можемо приписати герою",
   damageUnattributedNote:
-    "Кріпи лінії, вежі та нейтрали: кожен запис шкоди називає героя, від чийого імені він стався, і для юнітів у цьому списку сама Valve не називає нікого. Приписати їх найближчому герою означало б вигадати атрибуцію, тому вони стоять окремим рядком.",
+    "Ілюзії та варди вже зараховані власнику (SPEC-0058) — цей рядок більше не тримає все, що вендор лишає без імені. Що залишилось — здебільшого юніт, чиє володіння змінювалось усередині матчу швидше, ніж встигає простежити наше поточне зіставлення, найчастіше — домінований нейтрал: замість вгадувати, кому він належав у той момент, ми лишаємо рядок без імені, а не приписуємо не тому герою.",
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
   coverageLine: (captured, inWindow, pct, windowDays) =>

@@ -79,11 +79,13 @@ describe("DamageSection", () => {
     expect(within(section).queryByText("Juggernaut")).not.toBeInTheDocument();
   });
 
-  it("shows what Valve credits to no hero, with the reason", async () => {
+  it("shows what we cannot credit to a hero, with the reason (REPORT-07)", async () => {
     // The honesty block, on the page rather than in a comment. Since SPEC-0058
-    // it is not a statement about OUR reach at all: every entry names the hero
-    // it happened on behalf of, and these are the ones Valve itself leaves
-    // unnamed.
+    // illusions and owned wards already credit their owner, so this is no
+    // longer a statement about the vendor's own reach — it names what OUR
+    // join still cannot follow (chiefly a dominated neutral creep whose
+    // owner changed mid-match), rather than blaming the vendor for a bucket
+    // it has already mostly resolved.
     vi.mocked(api.fetchMatchDamage).mockResolvedValue({
       coverage: "ok",
       heroes: [hero()],
@@ -97,13 +99,13 @@ describe("DamageSection", () => {
 
     const section = await screen.findByRole("region", { name: /Шкода/ });
     expect(
-      within(section).getByText(/не зараховує жодному герою/),
+      within(section).getByText(/не можемо приписати герою/),
     ).toBeInTheDocument();
     expect(
       within(section).getByText(/creep badguys melee/),
     ).toBeInTheDocument();
     expect(
-      within(section).getByText(/сама Valve не називає нікого/),
+      within(section).getByText(/домінований нейтрал/),
     ).toBeInTheDocument();
   });
 

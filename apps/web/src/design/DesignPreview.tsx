@@ -227,7 +227,7 @@ function PendingLens({ name, note }: { name: string; note: string }) {
 const LENSES = [
   { id: "report", label: "Звіт" },
   { id: "timeline", label: "Хронологія" },
-  { id: "overview", label: "Розгортка" },
+  { id: "overview", label: "Подробиці" },
   { id: "frames", label: "Стоп-кадри" },
 ];
 
@@ -255,7 +255,7 @@ export function DesignPreview() {
       {lens === "timeline" && <TimelineLens />}
       {lens === "overview" && (
         <PendingLens
-          name="Розгортка шкоди"
+          name="Подробиці про шкоду"
           note="Пласт із SPEC-0045/0046: рука, кожен скіл окремо, кожен юніт окремо, і скільки з цього дісталося кожному супернику — плюс майбутні «Ефекти» (потік модифікаторів). Відкрите питання: окремий ракурс чи панель деталей, що відкривається з моменту на хронології."
         />
       )}

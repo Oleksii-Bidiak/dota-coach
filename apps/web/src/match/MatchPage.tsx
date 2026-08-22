@@ -10,12 +10,14 @@ import { MatchTeamHeader } from "./MatchTeamHeader";
 import { MatchTimelineView } from "./MatchTimelineView";
 
 /**
- * One match, four ways to look at it (SPEC-0060, filled in by SPEC-0061).
+ * One match, three ways to look at it (SPEC-0060, filled in by SPEC-0061; a
+ * fourth lens this comment used to name retired with SPEC-0072 — see
+ * `routing.ts`'s own comment for the full history).
  *
  * The views are LENSES on one subject, not pages: «Хронологія» lays the
- * report's own findings out in time, «Розгортка» answers "who dealt how much"
- * for the whole game, «Стоп-кадри» asks the player a question about a death.
- * None of them introduces a fact the report does not already carry.
+ * report's own findings out in time, «Подробиці» answers "who dealt how much"
+ * for the whole game. None of them introduces a fact the report does not
+ * already carry.
  *
  * «Кімната» is not here and that is a decision, not an omission — see
  * `MATCH_VIEW_IDS`.
