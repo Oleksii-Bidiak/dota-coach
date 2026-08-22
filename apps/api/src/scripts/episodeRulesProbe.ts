@@ -73,6 +73,7 @@ const args = parseArgs({
     reference: { type: "string" },
     "avail-coverage": { type: "boolean" },
     "avail-fire": { type: "boolean" },
+    "avail-postmortem": { type: "boolean" },
   },
 });
 
@@ -559,6 +560,74 @@ async function runAvailabilityFire(): Promise<void> {
   }
 }
 
+/**
+ * The POST-MORTEM, and it is not a gate reading.
+ *
+ * Run only after a gate has already closed the direction, and it can rescue
+ * nothing by construction: it evaluates each leg of the closed candidate ALONE,
+ * which is a strictly WEAKER condition than the conjunction that just failed
+ * its ceiling. Its whole job is to say WHICH leg carried the base rate, because
+ * `docs/ANALYSIS-ROUTES.md`'s killed table asks every row for the rule it
+ * leaves behind, and «the conjunction was too common» leaves nothing behind
+ * while «this specific leg is near-tautological at a death» leaves a rule the
+ * next author can use.
+ */
+async function runFirePostMortem(): Promise<void> {
+  const idRows = await db.execute<{ id: string }>(
+    sql`select match_id::text as id from match_episode_facts order by id`,
+  );
+  const legs: readonly { label: string; conditions: EpisodeRuleConditions }[] =
+    [
+      { label: "hp<=0.25 alone", conditions: { maxHealthFraction: 0.25 } },
+      { label: "hp<=0.50 alone", conditions: { maxHealthFraction: 0.5 } },
+      { label: "onCd>=1 alone", conditions: { minItemsOnCooldown: 1 } },
+      { label: "onCd>=2 alone", conditions: { minItemsOnCooldown: 2 } },
+    ];
+  const scoped = legs.map(() => ({ evaluable: 0, fired: 0 }));
+  const corpus = legs.map(() => ({ evaluable: 0, fired: 0 }));
+
+  for (const row of idRows) {
+    const matchId = Number(row.id);
+    const bank = await db.execute<{ raw: unknown }>(
+      sql`select raw from match_episode_facts where match_id = ${matchId} limit 1`,
+    );
+    const banked = bank[0]?.raw as MatchEpisodes | undefined;
+    if (banked === undefined) continue;
+    for (const episode of banked.episodes) {
+      const ctx = { isRadiant: true };
+      const inScope = CANDIDATE.heroIds.includes(episode.victimHeroId as 84);
+      legs.forEach((leg, index) => {
+        if (!conditionsEvaluable(leg.conditions, episode)) return;
+        const holds = conditionsHold(leg.conditions, episode, ctx);
+        const wide = corpus[index];
+        if (wide !== undefined) {
+          wide.evaluable += 1;
+          if (holds) wide.fired += 1;
+        }
+        if (!inScope) return;
+        const cell = scoped[index];
+        if (cell === undefined) return;
+        cell.evaluable += 1;
+        if (holds) cell.fired += 1;
+      });
+    }
+  }
+
+  const rate = (n: number, d: number): string =>
+    `${n}/${d} (${d === 0 ? "—" : pctOf(n / d)})`;
+  console.log(
+    "post-mortem — each leg ALONE, after the gate closed. Weaker than the conjunction that failed; rescues nothing.\n",
+  );
+  legs.forEach((leg, index) => {
+    const cell = scoped[index];
+    const wide = corpus[index];
+    if (cell === undefined || wide === undefined) return;
+    console.log(
+      `  ${leg.label.padEnd(16)} Ogre ${rate(cell.fired, cell.evaluable).padEnd(18)} corpus-wide ${rate(wide.fired, wide.evaluable)}`,
+    );
+  });
+}
+
 try {
   if (args.values.list === true) {
     printList();
@@ -568,9 +637,11 @@ try {
     await runAvailabilityCoverage();
   } else if (args.values["avail-fire"] === true) {
     await runAvailabilityFire();
+  } else if (args.values["avail-postmortem"] === true) {
+    await runFirePostMortem();
   } else {
     console.log(
-      "usage: pnpm probe:episode-rules -- --list | --validate | --avail-coverage | --avail-fire",
+      "usage: pnpm probe:episode-rules -- --list | --validate | --avail-coverage | --avail-fire | --avail-postmortem",
     );
   }
 } finally {

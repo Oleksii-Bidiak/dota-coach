@@ -999,3 +999,105 @@ both computable from it with no fire count anywhere near them — which is why
 reading it first commits nobody to a threshold, and why choosing a scope the
 vocabulary can speak about at all is a scoping decision rather than a fishing
 expedition.
+
+### §C results — the fire rate, measured 2026-08-22 by `01.1-06-PLAN.md`
+
+**Reproduce with `pnpm probe:episode-rules -- --avail-fire` and
+`-- --avail-postmortem`.** 0 vendor calls; reads `match_episode_facts` only, one
+match at a time. The bar is frozen at `0c89253`; the candidate is frozen at
+`dd32dec`; this reading is the commit after both, and `git log` on either file
+is the evidence that neither end moved.
+
+**Verdict: the direction CLOSES at C1, the first gate.**
+
+| quantity                                            | measured                    |
+| --------------------------------------------------- | --------------------------- |
+| `\|E\|` — evaluable, Ogre Magi                       | **52/97,677 (0.1%)**        |
+| `\|F\|` — fired                                      | **31/52**                   |
+| **fireRate**                                        | **59.6%**                   |
+| base rate — the same conditions over every OTHER hero | **819/1,388 (59.0%)**       |
+
+**C1 — `fireRate < 0.50`: FAILED at 59.6%.** At or above one half the condition
+describes the game rather than a decision, and §C's pre-registered consequence
+is that the direction closes there, nothing further is measured and no
+user-facing text is written. It was not written.
+
+**The complement is the diagnosis, not a footnote.** The identical condition
+over every hero that is NOT Ogre Magi fires at **59.0%** — **0.6 percentage
+points** from the scoped figure. The hero scope, chosen for a real kit fact,
+buys essentially nothing: this condition is a property of DYING, not a property
+of Ogre Magi dying. That is the SPEC-0055 complement lesson arriving through a
+different door.
+
+**The sweep, and why it is reported but not read as C3.** All six cells were
+computed in the same single pass as the fire count, so they exist; C3 sits
+downstream of a gate that closed, so they are not a gate reading:
+
+| swept cell            | fire rate over `\|E\|` = 52 |
+| --------------------- | -------------------------- |
+| `hp≤0.15 & onCd≥1`    | 24/52 (46.2%)              |
+| `hp≤0.25 & onCd≥1` ← the declared candidate | **31/52 (59.6%)** |
+| `hp≤0.35 & onCd≥1`    | 37/52 (71.2%)              |
+| `hp≤0.50 & onCd≥1`    | 37/52 (71.2%)              |
+| `hp≤0.25 & onCd≥2`    | 14/52 (26.9%)              |
+| `hp≤0.25 & onCd≥3`    | 5/52 (9.6%)                |
+
+**A numerical rescue exists in that table and is FORBIDDEN, and it would not
+have worked anyway.** Three cells sit inside `[0.005, 0.50)`. Re-declaring one
+of them as «the candidate» after seeing the numbers is a threshold moved after
+its number — the precise defect the freeze of `0c89253` and the candidate freeze
+of `dd32dec` exist to make impossible. It is recorded here rather than left
+unsaid, because a rescue nobody names is a rescue somebody takes later. And it
+is doubly dead: **C2's denominator clause fails independently** — `|E|` for this
+condition set is 52 for Ogre and **1,440 corpus-wide against a frozen floor of
+5,000**, so even a permitted re-declaration would close one gate later.
+
+**The C2 coverage arithmetic, stated in full because it outlives this
+candidate.** `conditionsEvaluable` requires the `availability` factor for ANY
+condition set that touches an availability knob, and availability is present on
+**1,474/97,677 (1.5%)** of banked episodes. `|E| ≤ 1,474` is therefore an
+arithmetic ceiling on **every** availability condition set at today's
+population — **3.4× below C2's frozen floor of 5,000** — before a single hero,
+role or phase scope narrows it further. This is a COVERAGE corpse in §D0's exact
+sense, and the licensed follow-up is fixed by that arithmetic: **more coverage,
+never a lower bar.** Replay coverage is forward-only and grows one weekly
+acquisition wave at a time.
+
+**The post-mortem — which leg carried the base rate.** Run after the gate
+closed, on each leg ALONE, which is strictly weaker than the conjunction that
+had already failed, so it can rescue nothing by construction:
+
+| leg alone      | Ogre Magi          | corpus-wide                |
+| -------------- | ------------------ | -------------------------- |
+| `hp ≤ 0.25`    | 42/52 (80.8%)      | 1,117/1,440 (77.6%)        |
+| `hp ≤ 0.50`    | 52/52 (100.0%)     | **1,386/1,440 (96.3%)**    |
+| `onCd ≥ 1`     | 37/52 (71.2%)      | **1,086/1,474 (73.7%)**    |
+| `onCd ≥ 2`     | 18/52 (34.6%)      | 621/1,474 (42.1%)          |
+
+**Both legs are base rates independently, and each fails for its own reason.**
+
+1. **Health at a death is near-tautological.** 96.3% of banked deaths happened
+   at or under half the victim's own bar; for Ogre it is 52 of 52. And this is
+   §B2's verdict read correctly rather than contradicted: §B2 separated a DEATH
+   from a random ALIVE second of the same hero in the same match by 88.0 pp,
+   which is a statement that health is nearly CONSTANT across deaths. **A field
+   verified as a death-state signal is thereby disqualified as a between-deaths
+   discriminator** — the same property that makes it a good detector of «this is
+   a death» makes it a bad one of «this death differs from that death». That
+   generalises past this route and past this field.
+2. **«Something of yours was on cooldown» is the disable question wearing item
+   clothes.** 73.7% lands inside the 69.7% / 75.4% band that already killed
+   disable presence twice, making it the **fourth** measurement in that band.
+   `docs/ANALYSIS-ROUTES.md`'s standing instruction — the next idea for this
+   stream must not be a fourth way to ask «were you disabled» — was obeyed at
+   the level of the FIELD and broken at the level of the QUESTION. The
+   availability leg did not escape that family; it rejoined it through a
+   different stream.
+
+**What this reading does NOT kill.** The vocabulary (four knobs, three-legged
+option type, ability exclusion by construction), the parser extension (the Tier
+B possession join at 99.8%), and both field verdicts (§A4 `m_fCooldown` VERIFIED
+at 96.6%, §B2 `m_iHealth` VERIFIED at 88.0 pp) all survive intact and remain
+reusable. What died is **this condition's fire rate**, on the first gate of a bar
+frozen before it existed — not the availability layer, and not the idea that
+what a player still held at the moment of death can teach.
