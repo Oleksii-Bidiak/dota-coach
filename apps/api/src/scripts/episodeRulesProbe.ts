@@ -70,6 +70,7 @@ const args = parseArgs({
     list: { type: "boolean" },
     validate: { type: "boolean" },
     reference: { type: "string" },
+    "avail-coverage": { type: "boolean" },
   },
 });
 
@@ -285,13 +286,93 @@ async function runValidate(reference: string): Promise<void> {
   }
 }
 
+/**
+ * SPEC-0080 §C, stage 1 — COVERAGE, and nothing else.
+ *
+ * Run BEFORE a candidate condition set exists, deliberately. §C's C2 carries
+ * two clauses and one of them — `|E| ≥ 5,000` — is computable from the
+ * denominator alone, with no fire count and no threshold anywhere near it;
+ * §D's D0 says the same thing in its own words («computed FIRST, because it
+ * needs no signal number»). Printing the availability population's SIZE and
+ * its hero distribution therefore commits nobody to anything: it reports which
+ * heroes the vocabulary can speak about at all, which is what makes a
+ * candidate choice a scoping decision rather than a fishing expedition.
+ *
+ * It reads no condition, evaluates no rule and computes no share. One match at
+ * a time (the `probe:attribution` OOM lesson).
+ */
+async function runAvailabilityCoverage(): Promise<void> {
+  const idRows = await db.execute<{ id: string }>(
+    sql`select match_id::text as id from match_episode_facts order by id`,
+  );
+
+  let episodes = 0;
+  let withAvailability = 0;
+  let withResources = 0;
+  let withBoth = 0;
+  const byHero = new Map<number, { total: number; avail: number }>();
+
+  for (const row of idRows) {
+    const matchId = Number(row.id);
+    const bank = await db.execute<{ raw: unknown }>(
+      sql`select raw from match_episode_facts where match_id = ${matchId} limit 1`,
+    );
+    const banked = bank[0]?.raw as MatchEpisodes | undefined;
+    if (banked === undefined) continue;
+    for (const episode of banked.episodes) {
+      episodes += 1;
+      const hasAvail = episode.availability !== undefined;
+      const hasRes = episode.resources !== undefined;
+      if (hasAvail) withAvailability += 1;
+      if (hasRes) withResources += 1;
+      if (hasAvail && hasRes) withBoth += 1;
+      const cell = byHero.get(episode.victimHeroId) ?? { total: 0, avail: 0 };
+      cell.total += 1;
+      if (hasAvail) cell.avail += 1;
+      byHero.set(episode.victimHeroId, cell);
+    }
+  }
+
+  const rate = (n: number, d: number): string =>
+    `${n}/${d} (${d === 0 ? "—" : pctOf(n / d)})`;
+
+  console.log(
+    `${idRows.length} banked match rows · ${episodes} episodes · COVERAGE ONLY (no condition, no fire count)\n`,
+  );
+  console.log(`resources present:    ${rate(withResources, episodes)}`);
+  console.log(`availability present: ${rate(withAvailability, episodes)}`);
+  console.log(`both present:         ${rate(withBoth, episodes)}`);
+  console.log(
+    `\nSPEC-0080 §C2 denominator floor: |E| >= 5000. ` +
+      `An availability condition set makes \`conditionsEvaluable\` require ` +
+      `\`availability\`, so |E| <= ${withAvailability} for ANY such set, before ` +
+      `a single further scope narrows it.\n`,
+  );
+
+  const heroes = [...byHero.entries()]
+    .filter(([, cell]) => cell.avail > 0)
+    .sort((a, b) => b[1].avail - a[1].avail);
+  console.log(
+    `heroes carrying at least one availability-covered episode: ${heroes.length}`,
+  );
+  for (const [heroId, cell] of heroes) {
+    console.log(
+      `  ${HERO_NAMES[heroId] ?? `hero ${heroId}`} (${heroId}): ${rate(cell.avail, cell.total)}`,
+    );
+  }
+}
+
 try {
   if (args.values.list === true) {
     printList();
   } else if (args.values.validate === true) {
     await runValidate(args.values.reference ?? DEFAULT_REFERENCE_COHORT);
+  } else if (args.values["avail-coverage"] === true) {
+    await runAvailabilityCoverage();
   } else {
-    console.log("usage: pnpm probe:episode-rules -- --list | --validate");
+    console.log(
+      "usage: pnpm probe:episode-rules -- --list | --validate | --avail-coverage",
+    );
   }
 } finally {
   await db.$client.end();
