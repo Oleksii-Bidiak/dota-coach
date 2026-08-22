@@ -1231,22 +1231,46 @@ calls; reads `match_episode_facts`, the `resourceSamples` key of
 `0c89253`; the two conditions are frozen at `6bd4d99`; this reading is the
 commit after both.
 
+> **⚠ RE-READ 2026-08-22 ON A LARGER POPULATION — every figure in this section
+> is the re-read, and the superseded one is named beside it.** The first reading
+> ran on **13** covered matches: Windows Application Control had blocked the
+> parser on 3 of the 16 replays sitting on disk, so their rows stayed pre-bump.
+> `b976649` chose the launch mode by measurement instead of belief, those 3
+> re-parsed, and the population became **16/16** — evaluable **606 → 742**.
+> **The numbers moved because the DATA grew, not because a measurement was
+> redone until it read better**, and the distinction is the whole reason the old
+> figures are kept in view rather than overwritten.
+>
+> **Nothing above this section moved.** The bars, the kill rules and the
+> controls are frozen at `0c89253` and still are; this is the RESULTS section
+> and only results were touched. **The verdict is unchanged and is strictly
+> STRONGER:** D3 is unreadable on **16/16** covered matches rather than 13/13,
+> and **0 of 742** episodes land in a stratum rather than 0 of 606. A bigger
+> population did not rescue the control — it widened the hole.
+
 **Verdict: D0, D1 and D2 all PASS for both candidates — and the direction does
 not survive, because D3 CANNOT BE READ AT ALL.**
 
-| gate                            | D-pooled                 | D-points                 |
-| ------------------------------- | ------------------------ | ------------------------ |
-| **D0** — evaluable ≥ 500        | **606/97,677 (0.6%)** ✅ | **606/97,677 (0.6%)** ✅ |
-| **D1** — fireRate < 0.50        | **157/606 (25.9%)** ✅   | **103/606 (17.0%)** ✅   |
-| **D2** — fireRate ≥ 0.005       | ✅                        | ✅                        |
-| **D3** — stratum gap ≤ 10 pp    | **UNREADABLE**           | **UNREADABLE**           |
+| gate                         | D-pooled                 | D-points                 |
+| ---------------------------- | ------------------------ | ------------------------ |
+| **D0** — evaluable ≥ 500     | **742/97,677 (0.8%)** ✅ | **742/97,677 (0.8%)** ✅ |
+| **D1** — fireRate < 0.50     | **193/742 (26.0%)** ✅   | **144/742 (19.4%)** ✅   |
+| **D2** — fireRate ≥ 0.005    | ✅                       | ✅                       |
+| **D3** — stratum gap ≤ 10 pp | **UNREADABLE**           | **UNREADABLE**           |
+
+_Superseded 13-match reading (`606/97,677` evaluable; D-pooled `157/606`, 25.9%;
+D-points `103/606`, 17.0%). Every gate landed on the same side of its bar then
+as now._
 
 **D3 is unreadable for a structural reason, and the reason is the finding.**
 The stratum source declared at `6bd4d99` is `Match.radiantNetworthLeads` from
 the cached STRATZ match — deliberately a different store from the replay, which
-is what §D's adversarial answers required. Measured: **13/13 (100.0%) of the
-covered matches carry NO net-worth series at all**, so **606 of 606** evaluable
-episodes land in neither stratum. STRATZ never parsed these games.
+is what §D's adversarial answers required. Measured: **16/16 (100.0%) of the
+covered matches carry NO net-worth series at all**, so **742 of 742** evaluable
+episodes land in neither stratum. STRATZ never parsed these games. _(The
+superseded 13-match reading said 13/13 and 606 of 606 — the three replays
+`b976649` unblocked brought no net-worth series with them either, so growing the
+population widened the hole rather than closing it.)_
 
 **The two populations barely intersect, and that is the general lesson.** The
 replay corpus on disk is public-cohort draws, and the vendor parses almost none
@@ -1267,45 +1291,61 @@ user-facing text is written, and none was.**
 here by its own terms.** D3 failed on **COVERAGE of the control**, not on the
 condition:
 
-| clause                        | what failed                                                   | does coverage growth change it?                                                                                                                                             |
-| ----------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **D0/D1/D2**                  | nothing — all three passed                                    | —                                                                                                                                                                          |
-| **D3** — stratum gap ≤ 10 pp  | the POPULATION of the CONTROL: 0 episodes in either stratum   | **Yes, but only through one specific acquisition** — a match that is BOTH vendor-parsed AND has a replay we obtained. That is not «wait»; it is a named kind of ingest. |
+| clause                       | what failed                                                 | does coverage growth change it?                                                                                                                                         |
+| ---------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **D0/D1/D2**                 | nothing — all three passed                                  | —                                                                                                                                                                       |
+| **D3** — stratum gap ≤ 10 pp | the POPULATION of the CONTROL: 0 episodes in either stratum | **Yes, but only through one specific acquisition** — a match that is BOTH vendor-parsed AND has a replay we obtained. That is not «wait»; it is a named kind of ingest. |
 
 **The base-rate reading, which is a READING and not a gate** (§D's gates are
 D0–D4 and a fifth invented now would be a bar chosen with a number in view).
 Each evaluable episode draws ONE alive second of the SAME victim in the SAME
 match and evaluates the identical condition there:
 
-| candidate    | at the death   | at a random alive second | separation  |
-| ------------ | -------------- | ------------------------ | ----------- |
-| **D-pooled** | 157/606 (25.9%) | 143/604 (23.7%)          | **2.2 pp** |
-| **D-points** | 103/606 (17.0%) | 75/606 (12.4%)           | **4.6 pp** |
+| candidate    | at the death    | at a random alive second | separation |
+| ------------ | --------------- | ------------------------ | ---------- |
+| **D-pooled** | 193/742 (26.0%) | 165/739 (22.3%)          | **3.7 pp** |
+| **D-points** | 144/742 (19.4%) | 99/742 (13.3%)           | **6.1 pp** |
 
-**D-pooled's 2.2 pp is the number a future attempt has to answer.** «Outlevelled
+_Superseded 13-match reading: D-pooled 157/606 (25.9%) vs 143/604 (23.7%), **2.2
+pp**; D-points 103/606 (17.0%) vs 75/606 (12.4%), **4.6 pp**. Both separations
+came out WIDER on the larger population, which is the direction that matters
+here: a future attempt now has a harder number to beat, not an easier one, and
+quoting the old pair would hand it a bar 40–70% too low._
+
+**D-pooled's 3.7 pp is the number a future attempt has to answer.** «Outlevelled
 by two against the enemy median» is very nearly as true of a random second the
 victim survived as of the second they died — it describes the MATCH, not the
 death. This is §B2's lesson arriving from the other side: a field can fail to
 discriminate between deaths (health), and a condition can fail to discriminate a
-death from a non-death (this one). D-points separates twice as far and is the
-half worth carrying forward — and it is also the half that needs no talent name.
+death from a non-death (this one). D-points separates **1.6× as far** (6.1 pp
+against 3.7 pp) and is the half worth carrying forward — and it is also the half
+that needs no talent name. _On the 13-match reading that ratio read 2.1× (4.6
+against 2.2); the ORDER survived the population growing but the MARGIN did not,
+which is exactly why the ratio is stated with both figures beside it rather than
+as «twice as far»._
 
-**The two free internal consistency checks, both clean.** Over 299,966
-consecutive same-hero pairs: **experience never falls, 299,966/299,966
-(100.0%)**, and **level never falls, 299,966/299,966 (100.0%)**. A violation of
+**The two free internal consistency checks, both clean.** Over 372,959
+consecutive same-hero pairs: **experience never falls, 372,959/372,959
+(100.0%)**, and **level never falls, 372,959/372,959 (100.0%)** _(superseded
+13-match reading: 299,966/299,966 on both — three more replays added 72,993
+pairs and not one violation)_. A violation of
 either would have been a field-MEANING finding; there is none, so
 `m_iCurrentLevel` and `m_iCurrentXP` behave exactly as their names claim on the
 one axis that could have falsified them cheaply.
 
 **Coverage, stated as the number it is rather than as «the corpus».** Of 97,677
 banked episodes: **96,203 (98.5%) sit on a match with no resource stream at
-all**, **288 (0.3%) on a PRE-BUMP resource stream** — three matches whose
-re-parse was blocked by Windows Application Control mid-run and which still hold
-six-key rows — and **606 (0.6%) are evaluable**. 0 episodes were dropped for a
-roster/slot disagreement, and 0 had a victim reading without an enemy reading.
+all**, **0 (0.0%) on a PRE-BUMP resource stream** — the three matches that held
+six-key rows were re-parsed by `b976649`, so that row of the probe's coverage
+block is now empty — and **742 (0.8%) are evaluable**. 0 episodes were dropped
+for a roster/slot disagreement, and 0 had a victim reading without an enemy
+reading. _(Superseded 13-match reading: 288 (0.3%) pre-bump, 606 (0.6%)
+evaluable. The 96,203 with no resource stream at all did not move, and will not
+until acquisition waves widen it — see the `gated` row in
+`docs/ANALYSIS-ROUTES.md`.)_
 
-**The naming ban held and cost nothing.** Talents were MEASURED — 606 episodes
-carry an unspent-point count, and 103 of them are non-zero — and not one talent,
+**The naming ban held and cost nothing.** Talents were MEASURED — 742 episodes
+carry an unspent-point count, and 144 of them are non-zero — and not one talent,
 facet or ability was NAMED anywhere. `data/mechanics-snapshot.json` at 7.41e was
 re-derived this session: **734 abilities, ZERO `special_bonus_*` entries**, and
 the dump's twelve `CDOTA_Ability_Special_Bonus_*` classes are all generic.
