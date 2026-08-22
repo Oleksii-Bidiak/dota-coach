@@ -952,3 +952,50 @@ slot in the banked payload, and no consumer may read this stream at all.
   that is decided. A 15-second cooldown is up most of the time, so «he had a
   Blink and it was ready» risks being a base rate — the ceiling that already
   killed disable-presence (69.7%/75.4%) and non-activation (98.7%/99.0%).
+
+### §C results — the candidate, declared 2026-08-22 by `01.1-06-PLAN.md` BEFORE its number
+
+**This section is written in a commit that contains no fire count.** §C's bar is
+frozen at `0c89253` and this is the mirror obligation on the other side of the
+measurement: the CONDITION is fixed in writing before it is counted, so neither
+end of the comparison can be adjusted after the other is known.
+`git log --oneline -- apps/api/src/scripts/episodeRulesProbe.ts` and
+`git log --oneline -- docs/specs/0080-availability-layer.md` are the evidence.
+
+**The candidate.** Ogre Magi (hero 84), support (`pos4`/`pos5`), any phase,
+`{ maxHealthFraction: 0.25, minItemsOnCooldown: 1 }` — the victim died at or
+under a quarter of his own health bar with at least one carried item still
+running a cooldown.
+
+**Why this candidate and not a wider one.** The datafeed says Ogre's kit holds
+no mobility and no save: Fireblast is a single-target stun, Bloodlust an
+ally-cast buff, Multicast a passive amplifier. The knowledge base already ships
+that fact as `episode:ogre-magi:hp-is-not-an-escape`. A hero whose KIT contains
+no out has only ITEMS for outs, which is the one hero shape where the
+possession ∧ readiness term the vocabulary actually carries
+(`availability.onCooldownCount`) is load-bearing rather than decorative. It also
+obeys the standing instruction `docs/ANALYSIS-ROUTES.md` carries in its killed
+table — it changes the POPULATION the claim fires on rather than re-asking «were
+you disabled» through a new field.
+
+The health leg is a FRACTION and never an absolute: §B2 verified
+`m_iHealth`/`m_iMaxHealth` at 88.0 pp of placebo separation, and
+`.claude/rules/analysis-quality.md` § Relative beats absolute puts «died under
+400 HP» in the category that rots silently when a patch moves a base pool.
+
+**The pre-registered sweep (C3).** Six cells, both legs swept, because sweeping
+one leg with the other pinned would hide exactly the coupling C3 exists to
+expose: `maxHealthFraction` ∈ {0.15, 0.25, 0.35, 0.50} at `minItemsOnCooldown`
+≥ 1, and `minItemsOnCooldown` ∈ {1, 2, 3} at `maxHealthFraction` ≤ 0.25.
+
+**The coverage reading, taken before the candidate was chosen** (`pnpm
+probe:episode-rules -- --avail-coverage`, commit `6fbfd3f`, 0 vendor calls, no
+condition evaluated and no share computed). Over 1,134 banked match rows and
+**97,677 episodes**: `resources` present on **1,440/97,677 (1.5%)**,
+`availability` on **1,474/97,677 (1.5%)**, both on **1,440/97,677 (1.5%)**;
+**79 heroes** carry at least one availability-covered episode. Coverage is the
+one quantity §C treats as pre-signal — C2's denominator clause and §D's D0 are
+both computable from it with no fire count anywhere near them — which is why
+reading it first commits nobody to a threshold, and why choosing a scope the
+vocabulary can speak about at all is a scoping decision rather than a fishing
+expedition.

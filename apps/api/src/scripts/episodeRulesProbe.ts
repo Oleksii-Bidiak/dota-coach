@@ -9,6 +9,7 @@ import {
   HERO_NAMES,
   type EpisodeFacts,
   type EpisodeRule,
+  type EpisodeRuleConditions,
   type MatchEpisodes,
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
@@ -71,6 +72,7 @@ const args = parseArgs({
     validate: { type: "boolean" },
     reference: { type: "string" },
     "avail-coverage": { type: "boolean" },
+    "avail-fire": { type: "boolean" },
   },
 });
 
@@ -362,6 +364,201 @@ async function runAvailabilityCoverage(): Promise<void> {
   }
 }
 
+/**
+ * SPEC-0080 §C, stage 2 — THE CANDIDATE, written down before its fire count
+ * exists.
+ *
+ * Declared in commit `6fbfd3f`'s successor and measured only in the commit
+ * after that, so `git log --oneline -- apps/api/src/scripts/episodeRulesProbe.ts`
+ * is the evidence that the condition set predates the number, the way §C's own
+ * freeze hash is the evidence that the BAR predates it.
+ *
+ * **Ogre Magi (84), support, died under a quarter of his own health bar with at
+ * least one carried item still running a cooldown.**
+ *
+ * Chosen on MECHANISM, not on a count. The datafeed says Ogre's kit holds no
+ * mobility and no save — Fireblast is a single-target stun, Bloodlust an
+ * ally-cast buff, Multicast a passive amplifier — which the knowledge base
+ * already ships as `episode:ogre-magi:hp-is-not-an-escape`. A hero whose kit
+ * contains no out has only ITEMS for outs, which is the one hero shape where
+ * the possession ∧ readiness term the vocabulary actually carries
+ * (`onCooldownCount`) is load-bearing rather than decorative. It also satisfies
+ * the standing instruction in `docs/ANALYSIS-ROUTES.md`'s killed table — it
+ * changes the POPULATION rather than re-asking «were you disabled» through a
+ * new field.
+ *
+ * The health leg is a FRACTION, never an absolute: SPEC-0080 §B2 verified
+ * `m_iHealth`/`m_iMaxHealth` at 88.0 pp of placebo separation, and
+ * `.claude/rules/analysis-quality.md` § Relative beats absolute puts «died
+ * under 400 HP» in the category that rots silently.
+ */
+const CANDIDATE = {
+  heroIds: [84] as const,
+  positionScope: ["pos4", "pos5"] as const,
+  phaseScope: undefined,
+  conditions: {
+    maxHealthFraction: 0.25,
+    minItemsOnCooldown: 1,
+  } satisfies EpisodeRuleConditions,
+};
+
+/**
+ * The pre-registered sweep. §C's C3 needs at least three swept values, each
+ * with its own fire rate, so a condition that only works at one point is
+ * visible as a threshold found by looking (the SPEC-0053 shape). Both legs are
+ * swept, because a sweep of one leg with the other pinned would hide exactly
+ * the coupling C3 exists to expose.
+ */
+const SWEEP: readonly { label: string; conditions: EpisodeRuleConditions }[] = [
+  {
+    label: "hp<=0.15 & onCd>=1",
+    conditions: { maxHealthFraction: 0.15, minItemsOnCooldown: 1 },
+  },
+  {
+    label: "hp<=0.25 & onCd>=1",
+    conditions: { maxHealthFraction: 0.25, minItemsOnCooldown: 1 },
+  },
+  {
+    label: "hp<=0.35 & onCd>=1",
+    conditions: { maxHealthFraction: 0.35, minItemsOnCooldown: 1 },
+  },
+  {
+    label: "hp<=0.50 & onCd>=1",
+    conditions: { maxHealthFraction: 0.5, minItemsOnCooldown: 1 },
+  },
+  {
+    label: "hp<=0.25 & onCd>=2",
+    conditions: { maxHealthFraction: 0.25, minItemsOnCooldown: 2 },
+  },
+  {
+    label: "hp<=0.25 & onCd>=3",
+    conditions: { maxHealthFraction: 0.25, minItemsOnCooldown: 3 },
+  },
+];
+
+/**
+ * SPEC-0080 §C, stage 3 — the fire rate, read against a bar frozen at
+ * `0c89253`.
+ *
+ * No `matches` join and no side resolution, unlike `runValidate`: the guard
+ * there exists so a roster mismatch cannot mis-side a `mapHalf` condition, and
+ * this candidate states no `mapHalf`. Not joining is therefore the honest
+ * version rather than the cheap one — there is nothing for the join to protect.
+ *
+ * `positionScope` is NOT applied, exactly as `--validate` states for itself:
+ * roles are unresolved corpus-wide, hero scope carries the narrowing, and the
+ * consequence is that the printed denominator is WIDER than the shipped rule's
+ * would be. Stated rather than hidden — and it can only help the candidate,
+ * never hurt it, since a rule firing on two of Ogre's five possible positions
+ * would have a smaller |E| still.
+ */
+async function runAvailabilityFire(): Promise<void> {
+  const idRows = await db.execute<{ id: string }>(
+    sql`select match_id::text as id from match_episode_facts order by id`,
+  );
+
+  let allEpisodes = 0;
+  // The candidate's own cells.
+  let scopedEvaluable = 0;
+  let scopedFired = 0;
+  // The complement — every OTHER hero, same conditions. This is what «the
+  // condition describes the game rather than a decision» means concretely:
+  // the disable-presence corpse was exactly a condition whose complement
+  // looked the same as its scope.
+  let complementEvaluable = 0;
+  let complementFired = 0;
+  const sweepCells = SWEEP.map(() => ({ evaluable: 0, fired: 0 }));
+
+  for (const row of idRows) {
+    const matchId = Number(row.id);
+    const bank = await db.execute<{ raw: unknown }>(
+      sql`select raw from match_episode_facts where match_id = ${matchId} limit 1`,
+    );
+    const banked = bank[0]?.raw as MatchEpisodes | undefined;
+    if (banked === undefined) continue;
+    for (const episode of banked.episodes) {
+      allEpisodes += 1;
+      const ctx = { isRadiant: true };
+      const inScope = CANDIDATE.heroIds.includes(episode.victimHeroId as 84);
+      if (conditionsEvaluable(CANDIDATE.conditions, episode)) {
+        const holds = conditionsHold(CANDIDATE.conditions, episode, ctx);
+        if (inScope) {
+          scopedEvaluable += 1;
+          if (holds) scopedFired += 1;
+        } else {
+          complementEvaluable += 1;
+          if (holds) complementFired += 1;
+        }
+      }
+      if (!inScope) continue;
+      SWEEP.forEach((variant, index) => {
+        if (!conditionsEvaluable(variant.conditions, episode)) return;
+        const cell = sweepCells[index];
+        if (cell === undefined) return;
+        cell.evaluable += 1;
+        if (conditionsHold(variant.conditions, episode, ctx)) cell.fired += 1;
+      });
+    }
+  }
+
+  const rate = (n: number, d: number): string =>
+    `${n}/${d} (${d === 0 ? "—" : pctOf(n / d)})`;
+
+  console.log(
+    `${idRows.length} banked match rows · ${allEpisodes} episodes\n` +
+      `candidate: hero ${CANDIDATE.heroIds.join(",")} (${HERO_NAMES[84] ?? "?"}) · ` +
+      `roles ${CANDIDATE.positionScope.join(",")} (NOT applied — roles unresolved corpus-wide) · ` +
+      `conditions ${JSON.stringify(CANDIDATE.conditions)}\n` +
+      `bar frozen at 0c89253, before this probe existed\n`,
+  );
+  console.log(
+    `|E| evaluable (scoped):   ${rate(scopedEvaluable, allEpisodes)} of all banked episodes`,
+  );
+  console.log(
+    `|F| fired:                ${rate(scopedFired, scopedEvaluable)}  <- fireRate`,
+  );
+  console.log(
+    `base rate (complement):   ${rate(complementFired, complementEvaluable)}`,
+  );
+  console.log("\nthreshold sweep (C3):");
+  SWEEP.forEach((variant, index) => {
+    const cell = sweepCells[index];
+    if (cell === undefined) return;
+    console.log(
+      `  ${variant.label.padEnd(22)} ${rate(cell.fired, cell.evaluable)}`,
+    );
+  });
+
+  const fireRate = scopedEvaluable === 0 ? 0 : scopedFired / scopedEvaluable;
+  console.log(
+    "\ngate, in §C's pre-registered order C1 -> C2 -> C3 -> C4 -> C5:",
+  );
+  const c1 = fireRate < 0.5;
+  console.log(
+    `  C1 base-rate ceiling (fireRate < 0.50): ${c1 ? "PASS" : "CLOSES HERE"} — ${pctOf(fireRate)}`,
+  );
+  if (!c1) {
+    console.log("  nothing further is measured; no text is written.");
+    return;
+  }
+  const c2rate = fireRate >= 0.005;
+  const c2den = scopedEvaluable >= 5000;
+  console.log(
+    `  C2 usefulness floor (fireRate >= 0.005 over |E| >= 5000): ` +
+      `rate ${c2rate ? "PASS" : "FAIL"} (${pctOf(fireRate)}), ` +
+      `denominator ${c2den ? "PASS" : "FAIL"} (|E| = ${scopedEvaluable}) — ` +
+      `${c2rate && c2den ? "PASS" : "CLOSES HERE"}`,
+  );
+  if (!(c2rate && c2den)) {
+    console.log(
+      "  the direction closes at C2; C3, C4 and C5 are not read, per the pre-registered order.",
+    );
+    console.log(
+      "  the honest prior for scale: the BKB counterfactual's residue was 21 deaths — 1.4% of all deaths.",
+    );
+  }
+}
+
 try {
   if (args.values.list === true) {
     printList();
@@ -369,9 +566,11 @@ try {
     await runValidate(args.values.reference ?? DEFAULT_REFERENCE_COHORT);
   } else if (args.values["avail-coverage"] === true) {
     await runAvailabilityCoverage();
+  } else if (args.values["avail-fire"] === true) {
+    await runAvailabilityFire();
   } else {
     console.log(
-      "usage: pnpm probe:episode-rules -- --list | --validate | --avail-coverage",
+      "usage: pnpm probe:episode-rules -- --list | --validate | --avail-coverage | --avail-fire",
     );
   }
 } finally {
