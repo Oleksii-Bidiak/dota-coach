@@ -39,6 +39,28 @@ const HISTORICAL: Record<string, string> = {
     "the candidate-path probe in internal/parse/positions.go",
 };
 
+/**
+ * Names a doc spells in order to say they do NOT exist — a different claim from
+ * HISTORICAL above, and it needs its own home rather than a borrowed one.
+ *
+ * «Нема в дампі = не існує» is only a checkable rule if a doc is allowed to
+ * write down WHICH name it checked and found missing. Without this category the
+ * audit gives a doc two bad options: fail the gate for telling the truth, or
+ * hide inside HISTORICAL under a reason that is false. The map's own comment
+ * above says why the second is worse.
+ *
+ * **Entries here are falsifiable, unlike an ordinary allowlist.** The check
+ * below FAILS if the dump ever starts carrying one of these names, because at
+ * that moment the doc's negative claim has become wrong and silence is exactly
+ * the failure this file exists to prevent.
+ */
+const ABSENT_BY_RECORD: Record<string, string> = {
+  m_hAbilities:
+    "does not exist on any class; named in REPLAY-INVENTORY.md precisely to " +
+    "record that, because two Phase 1.1 planning documents looked for it " +
+    "before m_vecAbilities was found. Re-verified 2026-08-22: grep -c returns 0",
+};
+
 if (!existsSync(dumpPath)) {
   console.error(
     `${dumpPath} is missing — run \`pnpm replay:schema-dump\` first.`,
@@ -64,6 +86,21 @@ for (const entityClass of Object.values(dump.entities)) {
 }
 const types = new Set(Object.keys(dump.combatLog));
 
+// The falsifiable half of ABSENT_BY_RECORD: a name recorded as absent that the
+// dump now CARRIES makes a doc's negative claim false, and the whole point of
+// this script is that such a thing never passes quietly.
+const resurrected = Object.keys(ABSENT_BY_RECORD).filter((name) =>
+  properties.has(name),
+);
+if (resurrected.length > 0) {
+  console.error(
+    `\nABSENT_BY_RECORD names the dump NOW CARRIES: ${resurrected.join(", ")}` +
+      "\nA doc says these do not exist and the dump disagrees. Fix the doc " +
+      "and drop the entry — do not widen the allowlist.",
+  );
+  process.exit(1);
+}
+
 const docFiles: string[] = [];
 for (const dir of ["docs", "docs/specs", "docs/adr"]) {
   for (const name of readdirSync(join(repoRoot, dir))) {
@@ -83,7 +120,7 @@ for (const relative of docFiles) {
     const isType = /^DOTA_COMBATLOG_[A-Z_]+$/.test(name);
     if (!isProperty && !isType) continue;
     claims++;
-    if (name in HISTORICAL) continue;
+    if (name in HISTORICAL || name in ABSENT_BY_RECORD) continue;
     if (isProperty ? properties.has(name) : types.has(name)) continue;
     const seen = findings.get(name) ?? new Set<string>();
     seen.add(relative);

@@ -900,3 +900,55 @@ stops containing a regen tick. Both are coverage, not thresholds.
 - **Narrowed:** `m_flCooldownLength` is the duration where the wire publishes
   one, and it publishes `0` often enough that 98.5% of the ceiling misses sit
   there. A rule may not read a `0` length as «no cooldown».
+
+### Tier B shipped — the possession leg, and what its join is worth (2026-08-22)
+
+Appended strictly below the protocol; nothing above this line moved. Recorded
+by `01.1-04-PLAN.md` after the founder answered its Task-1 checkpoint with
+**`build`** — the full Tier B, both arrays, items AND abilities — against a
+screen that showed him the 1.4% yield prior, the B4 falsification of the
+`build` option's own headline, and the ability leg's missing falsifier.
+
+Measured on match 8916184747, 0 vendor calls, one `.dem` already on disk.
+
+| what was checked                                              | result                            |
+| ------------------------------------------------------------- | --------------------------------- |
+| item-state rows emitted (one per ALIVE hero-second)            | **25,778** — exactly the position count |
+| occupied slot entries inside them                              | **537,028** across **218** distinct classes |
+| classes outside `CDOTA_Item_` / `CDOTA_Ability_`               | **0**                             |
+| handle resolution vs the entity's own serial (BOTH legs)       | **100.0%** (537,028/537,028)      |
+| item ownership vs `m_iPlayerOwnerID` (ITEM leg only)           | **99.8%** (137,284/137,556), 0 absent, mapping one-to-one |
+| ability class infix vs the owning hero's class (ABILITY leg)   | **100.0%** (152,301/152,301), 0 neutral-creep classes |
+| …of which the infix route cannot judge                         | 247,171 resolutions over **15** classes, all named |
+| entity class → Valve item key, via Valve's OWN name table      | items **144/144 (100.0%)**; abilities **56/74 (75.7%)** |
+| unresolved slots                                               | 232,002, **all** ability slots 15–25; 229,630 point at an index nothing was networked at, 2,372 at `CDOTA_Item_IronwoodBranch` |
+
+**The ability leg's second derivation does not exist and cannot be
+manufactured.** No ability entity carries an owner property of any kind — 0 of
+170 classes, searched exhaustively for
+`owner|caster|m_hHero|m_hUnit|m_iPlayerID|m_nPlayer|player` — against 174 of 178
+item classes that carry `m_iPlayerOwnerID`. The 100.0% serial check falsifies
+the RESOLUTION, not the OWNERSHIP: it proves the handle named the entity the
+wire said it named, and says nothing about whether a hero's ability array is a
+statement of ownership. That is banked in `docs/DATA-VERDICTS.md` under a new
+**UNFALSIFIED** heading rather than under Verified, and it is enforced
+structurally rather than by prose — `playerOwnerId` is `null` on every ability
+slot in the banked payload, and no consumer may read this stream at all.
+
+### What Tier B adds to «what this licenses»
+
+- **Licensed:** a possession term for ITEMS — «he had it in a slot» — on a join
+  with two independent derivations. Combined with the readiness term already
+  licensed above, `possession ∧ readiness` is a COMPLETE availability claim for
+  any item Valve's datafeed prices at **zero mana** (120 of 179 active items on
+  7.41e, headed by Blink Dagger), because there is no third leg to be silent
+  about.
+- **NOT licensed:** «the hero owned this ABILITY» as a measured fact, and
+  anything resting on `m_flMana` — unchanged by this plan. Only **47 of 530**
+  active abilities cost zero mana, so the dead affordability leg bites across
+  91.1% of the ability population regardless of the ownership question.
+- **Not yet asked:** what any of it is WORTH. The join has a verdict; the fire
+  rate does not, and §C's pre-registered fire-rate-vs-base-rate bar is where
+  that is decided. A 15-second cooldown is up most of the time, so «he had a
+  Blink and it was ready» risks being a base rate — the ceiling that already
+  killed disable-presence (69.7%/75.4%) and non-activation (98.7%/99.0%).

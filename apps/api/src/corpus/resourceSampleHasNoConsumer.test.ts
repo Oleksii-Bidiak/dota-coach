@@ -5,13 +5,25 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /**
- * **Nothing reads the hero-resource stream** (Phase 1.1 Tier A).
+ * **Nothing reads EITHER per-second entity-state stream** — the hero-resource
+ * stream (Phase 1.1 Tier A) or the possession stream (Tier B). One file, two
+ * streams since 2026-08-22, because the pin has one meaning and duplicating it
+ * would let the two copies drift apart.
  *
- * The four keys — `m_iHealth`, `m_iMaxHealth`, `m_flMana`, `m_flMaxMana` — are
- * READ by the parser and NOT YET MEASURED. No row in `docs/DATA-VERDICTS.md`
- * says what they are worth, and until one does, nothing may rest a claim on
- * them. That ordering is Criterion 3 of this phase, and it exists because this
- * repo has twice read a field as the thing its name suggested and been wrong:
+ * Their standings differ, and neither reaches «a consumer may read this»:
+ *
+ * - **Tier A.** `m_iHealth`/`m_iMaxHealth` are now VERIFIED (SPEC-0080 §B,
+ *   88.0 pp of placebo separation) and `m_flMana` is a banked CORPSE for the
+ *   referee job (B4, 64.8% against a 0.75 bar). A stream half of whose keys
+ *   failed their referee is not one a detector may reach for.
+ * - **Tier B.** The JOIN carries a verdict; what the fields are WORTH does not,
+ *   and §C of the same spec holds the pre-registered fire-rate bar that would
+ *   decide it. Worse for the ability half: its ownership claim has NO
+ *   falsifier — 0 of 170 `CDOTA_Ability_*` classes carry an owner property —
+ *   and is banked as UNFALSIFIED rather than verified.
+ *
+ * That ordering is Criterion 3 of this phase, and it exists because this repo
+ * has twice read a field as the thing its name suggested and been wrong:
  * `value` on a death entry is not gold (1.1% agreement), and `is_target_hero`
  * reads false on a purchase whose target IS the buying hero.
  *
@@ -35,9 +47,23 @@ import { describe, expect, it } from "vitest";
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../../..");
 
-/** The reader, and the payload key it returns rows out of. */
-const READER = "readDerivedResourceSamples";
-const PAYLOAD_KEY = "resourceSamples";
+/**
+ * Each stream as its reader and the payload key it returns rows out of. Both
+ * are scanned by the SAME assertions below, so a stream added here is covered
+ * everywhere at once and cannot be half-pinned.
+ */
+const STREAMS = [
+  {
+    name: "hero-resource stream (Tier A)",
+    reader: "readDerivedResourceSamples",
+    payloadKey: "resourceSamples",
+  },
+  {
+    name: "possession stream (Tier B)",
+    reader: "readDerivedItemStates",
+    payloadKey: "itemStates",
+  },
+] as const;
 
 function sourcesIn(
   dir: string,
@@ -51,15 +77,15 @@ function sourcesIn(
     }));
 }
 
-describe("the hero-resource stream", () => {
+describe.each(STREAMS)("the $name", ({ reader, payloadKey }) => {
   it("is not read by any HTTP route or service", () => {
     const offenders = [
       join(repoRoot, "apps/api/src/routes"),
       join(repoRoot, "apps/api/src/services"),
     ].flatMap((dir) =>
       sourcesIn(dir)
-        .filter(({ source }) => source.includes(READER))
-        .map(({ file }) => `${dir}/${file} reads ${READER}`),
+        .filter(({ source }) => source.includes(reader))
+        .map(({ file }) => `${dir}/${file} reads ${reader}`),
     );
 
     expect(offenders).toEqual([]);
@@ -70,8 +96,8 @@ describe("the hero-resource stream", () => {
     // not a consumer — the analysis directory is where a detector would be
     // written, and that is what this scans.
     const offenders = sourcesIn(join(repoRoot, "packages/core/src/analysis"))
-      .filter(({ source }) => source.includes(PAYLOAD_KEY))
-      .map(({ file }) => `analysis/${file} reads ${PAYLOAD_KEY}`);
+      .filter(({ source }) => source.includes(payloadKey))
+      .map(({ file }) => `analysis/${file} reads ${payloadKey}`);
 
     expect(offenders).toEqual([]);
   });
@@ -91,8 +117,8 @@ describe("the hero-resource stream", () => {
       "utf8",
     );
 
-    expect(readEdge).toContain(READER);
-    expect(readEdge).toContain(PAYLOAD_KEY);
+    expect(readEdge).toContain(reader);
+    expect(readEdge).toContain(payloadKey);
     expect(
       sourcesIn(join(repoRoot, "apps/api/src/routes")).length,
     ).toBeGreaterThan(5);

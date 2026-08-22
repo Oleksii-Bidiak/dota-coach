@@ -243,9 +243,23 @@ claimed beyond that until a join is measured.
 | `CDOTA_Unit_Hero_*`                    |     1 each |   ~253 | position, `m_hItems`, mana/health/regen            |
 | `CDOTA_BaseNPC`                        |        138 |    202 |                                                    |
 | `CDOTAPlayerPawn`                      |         11 |    148 |                                                    |
-| `CDOTA_Item_*`                         | 1 per item |    101 |                                                    |
+| `CDOTA_Item_*`                         | 1 per item |    101 | READ since 2026-08-22: cooldown state + its OWNER  |
 
-The extractor reads **12 hero keys of ~253**, 4 `PlayerResource` keys of 856
+`CDOTA_Item_*` stopped being a blank row on 2026-08-22 (Phase 1.1 Tier B). Six
+keys are read off each item and ability entity — `m_fCooldown`,
+`m_flCooldownLength`, `m_iLevel`, `m_iManaCost`, `m_bFrozenCooldown`,
+`m_bInIndefiniteCooldown` — plus `m_iPlayerOwnerID` on items, which is the
+SECOND, independent derivation that makes the item-possession join provable
+(99.8%, 137,284/137,556) rather than assumed. **Ability entities carry no owner
+property at all** — 0 of 170 classes, searched exhaustively — so that leg has
+one derivation and is banked as UNFALSIFIED in `docs/DATA-VERDICTS.md`, not as
+verified. The reads reach those entities through the hero's own handle arrays,
+which is why the hero row above names `m_hItems`; `m_vecAbilities` is its
+sibling and reaches slot `0025`.
+
+The extractor reads **63 hero keys of ~253** — 12 scalars plus BOTH handle
+arrays, `m_hItems.0000`…`0024` (25) and `m_vecAbilities.0000`…`0025` (26), which
+is where the jump from 12 came from on 2026-08-22 — 4 `PlayerResource` keys of 856
 — `m_iRankTier` joined the other three on 2026-08-12 (SPEC-0050) — and, since
 2026-08-15, **one key of the ~1,285 on `CDOTA_Data*`**: `m_iGoldLostToDeath`
 (SPEC-0067). That one is the first evidence any of this class's counters is
@@ -273,6 +287,23 @@ undercount**, and this is the correction rather than the addition: `m_iTeamNum`,
 Twelve is the enumerable number — ten in `onHero` and two in `slotFor`
 (`internal/parse/positions.go`) — and it is written that way so the next reader
 can check it instead of trusting it.
+
+**On 2026-08-22 it moved again, to 63** (Phase 1.1 Tier B), and the jump is
+two ARRAYS rather than 51 decisions:
+
+- `m_hItems.0000`…`m_hItems.0024` — **25** slots, and the arity is fixed: all
+  ten hero classes of the probe replay carry `0024`.
+- `m_vecAbilities.0000`…`m_vecAbilities.0025` — **26** as a UNION over those
+  ten heroes, and NOT a fixed arity: seven of them stop at `0023`, Centaur
+  reaches `0024`, only Hoodwink and Techies reach `0025`. A hero absent from
+  that replay could carry more, so the parser records the highest slot it
+  actually filled — 25 on this match — instead of trusting the constant.
+- `m_hAbilities` does NOT exist. `grep -c` returns 0, and two planning
+  documents looked for it before `m_vecAbilities` was found.
+
+Both hold uint32 handles in the encoding the parser already decodes: the index
+in the low 14 bits under `handleIndexMask`, `16777215` for an empty slot. What
+they point AT is an item or ability entity, which is the row two tables up.
 
 ~~**Their standing is the OPPOSITE of `m_iGoldLostToDeath`'s above: these four
 are READ but NOT YET MEASURED.**~~ — struck 2026-08-22: they were measured, and
