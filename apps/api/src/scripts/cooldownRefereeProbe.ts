@@ -13,9 +13,11 @@ import type {
   DerivedItemPurchase,
   DerivedItemUse,
   DerivedResourceSample,
+  MatchEpisodes,
   MechanicFacts,
   MechanicSnapshot,
 } from "@dotacoach/core";
+import { mapStratzMatch } from "@dotacoach/dota-client";
 
 import {
   readDerivedDamage,
@@ -285,6 +287,8 @@ const args = parseArgs({
   options: {
     replay: { type: "string" },
     all: { type: "boolean" },
+    /** SPEC-0080 §D, swing two. Reads banked rows only — no dump, no replay. */
+    "level-investment": { type: "boolean" },
   },
 });
 
@@ -1498,6 +1502,430 @@ async function run(files: string[]): Promise<void> {
   );
 }
 
+// --- §D — level investment (swing two) ---------------------------------------
+//
+// The bars below are transcribed from SPEC-0080 §D, frozen at `0c89253`; the
+// two CONDITIONS are transcribed from the §D declaration committed at `6bd4d99`,
+// which contains no fire count. Nothing here was chosen after a number existed.
+//
+// Reads `match_episode_facts`, `match_replay_derived` (the `resourceSamples`
+// key alone) and `matches`, ONE match at a time — the `probe:attribution` OOM
+// lesson. 0 vendor calls: no vendor client is constructed in this file.
+
+/** D0: below this many evaluable episodes, §D is a COVERAGE corpse. */
+const D0_MIN_EPISODES = 500;
+/** D1: the base-rate ceiling. Identical to C1, for the identical reason. */
+const D1_CEILING = 0.5;
+/** D2: the usefulness floor. Identical to C2's rate clause. */
+const D2_FLOOR = 0.005;
+/** D3: a wider stratum gap means the condition is reading TEAM STATE. */
+const D3_MAX_STRATUM_GAP_PP = 10;
+/** D-pooled: how far below the enemy median counts as outlevelled. */
+const D_POOLED_LEVEL_MARGIN = 2;
+/** D-points: at least this many unspent points counts as «power not taken». */
+const D_POINTS_MIN = 1;
+
+/** `n/denominator (pct)`, the one format §D reports every figure in. */
+function rate(n: number, denominator: number): string {
+  if (denominator === 0) return `${n}/0 (n/a)`;
+  return `${n}/${denominator} (${((100 * n) / denominator).toFixed(1)}%)`;
+}
+
+function medianOf(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length === 0) return NaN;
+  return sorted.length % 2 === 1
+    ? sorted[mid]!
+    : (sorted[mid - 1]! + sorted[mid]!) / 2;
+}
+
+interface LevelReading {
+  level: number;
+  abilityPoints: number;
+  xp: number;
+}
+
+/** A fire/evaluable tally, so every figure below carries its own denominator. */
+interface Gate {
+  evaluable: number;
+  fired: number;
+}
+const gate = (): Gate => ({ evaluable: 0, fired: 0 });
+
+async function runLevelInvestment(): Promise<void> {
+  console.log(
+    "SPEC-0080 §D — level investment (swing two), read against bars frozen at " +
+      "0c89253 and conditions declared at 6bd4d99.\n" +
+      `D0 coverage >= ${D0_MIN_EPISODES} · D1 fireRate < ${D1_CEILING} · ` +
+      `D2 fireRate >= ${D2_FLOOR} · D3 stratum gap <= ${D3_MAX_STRATUM_GAP_PP} pp\n` +
+      "Gates are read in §D's own order and the FIRST failure closes the " +
+      "direction — the coverage gates need no signal number, which is what " +
+      "lets this close at probe price with the pre-registration still provable.\n",
+  );
+
+  const idRows = await db.execute<{ id: string }>(
+    sql`select match_id::text as id from match_episode_facts order by id`,
+  );
+
+  /** Every episode the bank holds — the honest outermost denominator. */
+  let episodesSeen = 0;
+  /** Episodes on a match whose replay carries no resource stream at all. */
+  let noResourceStream = 0;
+  /** Episodes on a match whose resource stream predates the level columns. */
+  let preBumpStream = 0;
+  /** Episodes dropped because the banked slot and hero disagree. */
+  let rosterMismatch = 0;
+  /** Episodes whose victim has a row but no enemy does at that second. */
+  let noEnemyReading = 0;
+
+  const pooled = gate();
+  const points = gate();
+  /** D3: the same conditions inside each net-worth stratum. */
+  const aheadPooled = gate();
+  const behindPooled = gate();
+  const aheadPoints = gate();
+  const behindPoints = gate();
+  let noStratum = 0;
+  /** Covered matches whose CACHED row carries no net-worth series at all. */
+  let coveredMatches = 0;
+  let coveredMatchesWithoutLeads = 0;
+
+  /**
+   * The base rate, and it is a PLACEBO rather than a complement — §C's
+   * complement was available because its candidate was hero-scoped and these
+   * are not. Each evaluable episode draws ONE alive second of the SAME victim
+   * in the SAME match and evaluates the identical condition there, which asks
+   * the question that matters: does this condition describe DYING, or does it
+   * describe the match?
+   *
+   * **It is a READING, not a gate.** §D's gates are D0-D4 and they are frozen;
+   * adding a fifth after the fact would be a bar invented once a number was in
+   * view. It is reported for the same reason §B demoted its cross-stream
+   * reading to a reading — it is informative and it is not a bar.
+   */
+  const placeboPooled = gate();
+  const placeboPoints = gate();
+  const random = seededRandom(B2_PLACEBO_SEED);
+
+  /** The two free internal consistency checks, over the stream itself. */
+  let xpPairs = 0;
+  let xpMonotonic = 0;
+  let levelPairs = 0;
+  let levelMonotonic = 0;
+
+  for (const row of idRows) {
+    const matchId = Number(row.id);
+    const bank = await db.execute<{ raw: unknown }>(
+      sql`select raw from match_episode_facts where match_id = ${matchId} limit 1`,
+    );
+    const banked = bank[0]?.raw as MatchEpisodes | undefined;
+    if (banked === undefined) continue;
+
+    // `jsonb_strip_nulls` is load-bearing, not tidiness. `jsonb_build_object`
+    // materialises an ABSENT key as a JSON `null`, and the read schema says
+    // `.optional()` — «the key may be missing» — which is a different thing
+    // from «the key is present and null». Without the strip, every one of the
+    // ~1,100 banked episode matches that has no resource stream throws a
+    // shape error instead of reading as absence. Same undefined-versus-null
+    // trap SPEC-0073's referee counters hit.
+    const derived = await db.execute<{ raw: unknown }>(sql`
+      select jsonb_strip_nulls(
+        jsonb_build_object('resourceSamples', raw->'resourceSamples')
+      ) as raw
+      from match_replay_derived where match_id = ${matchId}
+    `);
+    const samples =
+      derived[0]?.raw === undefined
+        ? []
+        : (readDerivedResourceSamples(derived[0].raw, matchId) ?? []);
+
+    if (samples.length === 0) {
+      episodesSeen += banked.episodes.length;
+      noResourceStream += banked.episodes.length;
+      continue;
+    }
+    if (samples[0]?.level === undefined) {
+      // The stream is there but PRE-BUMP: banked by a parser that had not
+      // learned to read these four. Counted apart from «no resource stream at
+      // all», because the two are different coverage facts and lumping them
+      // would hide which one a re-parse can fix.
+      episodesSeen += banked.episodes.length;
+      preBumpStream += banked.episodes.length;
+      continue;
+    }
+
+    // (heroId, second) -> reading, plus the per-hero alive seconds the placebo
+    // draws from. One pass, never a `.filter` over the whole array per episode:
+    // 25,778 rows x ~100 episodes is the shape that has OOMed this repo before.
+    const bySecond = new Map<string, LevelReading>();
+    const secondsByHero = new Map<number, number[]>();
+    const lastByHero = new Map<number, LevelReading>();
+    for (const sample of samples) {
+      // A row banked before 2026-08-22 carries six keys and none of these.
+      // That is the ROW'S AGE, not a zero, and a `?? 0` here would turn every
+      // pre-bump row into a level-0 hero who had spent every point — inventing
+      // exactly the population §D is trying to count. Skipped, and counted as
+      // uncovered by the denominator below.
+      if (
+        sample.level === undefined ||
+        sample.abilityPoints === undefined ||
+        sample.xp === undefined
+      )
+        continue;
+      const reading: LevelReading = {
+        level: sample.level,
+        abilityPoints: sample.abilityPoints,
+        xp: sample.xp,
+      };
+      bySecond.set(`${sample.heroId}:${sample.timeSeconds}`, reading);
+      const seconds = secondsByHero.get(sample.heroId);
+      if (seconds === undefined)
+        secondsByHero.set(sample.heroId, [sample.timeSeconds]);
+      else seconds.push(sample.timeSeconds);
+      // Consistency: within a hero, experience never falls and a level never
+      // drops. A violation is a FIELD-MEANING finding, not a rounding issue.
+      const previous = lastByHero.get(sample.heroId);
+      if (previous !== undefined) {
+        xpPairs += 1;
+        if (reading.xp >= previous.xp) xpMonotonic += 1;
+        levelPairs += 1;
+        if (reading.level >= previous.level) levelMonotonic += 1;
+      }
+      lastByHero.set(sample.heroId, reading);
+    }
+
+    const cached = await db.execute<{ raw: unknown }>(
+      sql`select raw from matches where match_id = ${matchId} limit 1`,
+    );
+    const match =
+      cached[0]?.raw === undefined ? undefined : mapStratzMatch(cached[0].raw);
+
+    // Counted at the MATCH level, because «no episode landed in a stratum» and
+    // «no covered match has a net-worth series at all» are different findings
+    // and only the second one names the reason.
+    coveredMatches += 1;
+    if (
+      match?.radiantNetworthLeads === undefined ||
+      match.radiantNetworthLeads.length === 0
+    )
+      coveredMatchesWithoutLeads += 1;
+
+    for (const episode of banked.episodes) {
+      episodesSeen += 1;
+      const player = match?.players[episode.slot];
+      if (
+        match === undefined ||
+        player === undefined ||
+        player.heroId !== episode.victimHeroId
+      ) {
+        // The same guard `episodeRulesProbe` uses: a slot/hero disagreement
+        // means the roster order this bank assumed does not hold, so counting
+        // it would mis-side every enemy lookup below.
+        rosterMismatch += 1;
+        continue;
+      }
+      const second = Math.round(episode.timeSeconds);
+      const victim = bySecond.get(`${episode.victimHeroId}:${second}`);
+      if (victim === undefined) continue;
+
+      // D-points is evaluable on the victim's own row alone.
+      points.evaluable += 1;
+      const pointsFires = victim.abilityPoints >= D_POINTS_MIN;
+      if (pointsFires) points.fired += 1;
+
+      const enemyLevels: number[] = [];
+      for (const other of match.players) {
+        if (other.isRadiant === player.isRadiant) continue;
+        const reading = bySecond.get(`${other.heroId}:${second}`);
+        if (reading !== undefined) enemyLevels.push(reading.level);
+      }
+      let pooledFires: boolean | undefined;
+      if (enemyLevels.length === 0) noEnemyReading += 1;
+      else {
+        pooled.evaluable += 1;
+        pooledFires =
+          victim.level <= medianOf(enemyLevels) - D_POOLED_LEVEL_MARGIN;
+        if (pooledFires) pooled.fired += 1;
+      }
+
+      // D3's strata: the CACHED match's net-worth series, a different store
+      // from the replay the conditions read and sharing no arithmetic with
+      // `m_iCurrentLevel`. A minute with no lead, or a lead of exactly 0, is
+      // in neither stratum.
+      const lead = match.radiantNetworthLeads?.[Math.floor(second / 60)];
+      if (lead === undefined || lead === 0) noStratum += 1;
+      else {
+        const victimAhead = player.isRadiant ? lead > 0 : lead < 0;
+        const pooledSide = victimAhead ? aheadPooled : behindPooled;
+        const pointsSide = victimAhead ? aheadPoints : behindPoints;
+        if (pooledFires !== undefined) {
+          pooledSide.evaluable += 1;
+          if (pooledFires) pooledSide.fired += 1;
+        }
+        pointsSide.evaluable += 1;
+        if (pointsFires) pointsSide.fired += 1;
+      }
+
+      // The placebo: ONE alive second of the same victim in the same match.
+      const aliveSeconds = secondsByHero.get(episode.victimHeroId) ?? [];
+      if (aliveSeconds.length === 0) continue;
+      const drawn = aliveSeconds[Math.floor(random() * aliveSeconds.length)]!;
+      const placeboVictim = bySecond.get(`${episode.victimHeroId}:${drawn}`);
+      if (placeboVictim === undefined) continue;
+      placeboPoints.evaluable += 1;
+      if (placeboVictim.abilityPoints >= D_POINTS_MIN) placeboPoints.fired += 1;
+      const placeboEnemyLevels: number[] = [];
+      for (const other of match.players) {
+        if (other.isRadiant === player.isRadiant) continue;
+        const reading = bySecond.get(`${other.heroId}:${drawn}`);
+        if (reading !== undefined) placeboEnemyLevels.push(reading.level);
+      }
+      if (placeboEnemyLevels.length === 0) continue;
+      placeboPooled.evaluable += 1;
+      if (
+        placeboVictim.level <=
+        medianOf(placeboEnemyLevels) - D_POOLED_LEVEL_MARGIN
+      )
+        placeboPooled.fired += 1;
+    }
+  }
+
+  // --- the report, in §D's own order -----------------------------------------
+
+  console.log(`\n${idRows.length} banked episode row(s) read.\n`);
+
+  console.log(
+    "D0 — COVERAGE, computed FIRST because it needs no signal number",
+  );
+  console.log(
+    `  episodes banked                    ${rate(episodesSeen, episodesSeen)}`,
+  );
+  console.log(
+    `  on a match with no resource stream ${rate(noResourceStream, episodesSeen)}`,
+  );
+  console.log(
+    `  on a PRE-BUMP resource stream      ${rate(preBumpStream, episodesSeen)}` +
+      "  (banked before the parser read these four; re-parsable only while the .dem is on disk)",
+  );
+  console.log(
+    `  dropped, roster/slot disagreement   ${rate(rosterMismatch, episodesSeen)}`,
+  );
+  console.log(
+    `  evaluable, D-points (victim's row)  ${rate(points.evaluable, episodesSeen)}`,
+  );
+  console.log(
+    `  evaluable, D-pooled (+ an enemy)    ${rate(pooled.evaluable, episodesSeen)}`,
+  );
+  console.log(
+    `  victim read but no enemy read       ${rate(noEnemyReading, episodesSeen)}`,
+  );
+  console.log(
+    "  These fields are FORWARD-ONLY: they exist on the replays parsed since\n" +
+      "  the parser learned to read them and on nothing earlier, and replays die\n" +
+      "  in under 57 days (ADR-0013). The number is small because the population\n" +
+      "  is young, not because the read failed.",
+  );
+
+  const pooledD0 = pooled.evaluable >= D0_MIN_EPISODES;
+  const pointsD0 = points.evaluable >= D0_MIN_EPISODES;
+  console.log(
+    `  D0 (>= ${D0_MIN_EPISODES}): D-pooled ${pooledD0 ? "PASSES" : "FAILS"} at ` +
+      `${pooled.evaluable}, D-points ${pointsD0 ? "PASSES" : "FAILS"} at ${points.evaluable}\n`,
+  );
+
+  const pooledRate =
+    pooled.evaluable === 0 ? NaN : pooled.fired / pooled.evaluable;
+  const pointsRate =
+    points.evaluable === 0 ? NaN : points.fired / points.evaluable;
+
+  console.log("D1/D2 — the fire rate against its ceiling and its floor");
+  console.log(
+    `  D-pooled  fired ${rate(pooled.fired, pooled.evaluable)}  ` +
+      `— D1 (< ${D1_CEILING}) ${pooledRate < D1_CEILING ? "PASSES" : "FAILS"}, ` +
+      `D2 (>= ${D2_FLOOR}) ${pooledRate >= D2_FLOOR ? "PASSES" : "FAILS"}`,
+  );
+  console.log(
+    `  base rate — the SAME condition at a random ALIVE second of the same ` +
+      `victim in the same match: ${rate(placeboPooled.fired, placeboPooled.evaluable)}`,
+  );
+  console.log(
+    "  (a READING, not a gate: §D's gates are frozen and a fifth invented now\n" +
+      "   would be a bar chosen with a number already in view.)\n",
+  );
+
+  console.log(
+    "D4 — the unspent-ability-point reading, on its own line whatever the " +
+      "pooled reading says",
+  );
+  console.log(
+    `  D-points  fired ${rate(points.fired, points.evaluable)}  ` +
+      `— D1 (< ${D1_CEILING}) ${pointsRate < D1_CEILING ? "PASSES" : "FAILS"}, ` +
+      `D2 (>= ${D2_FLOOR}) ${pointsRate >= D2_FLOOR ? "PASSES" : "FAILS"}`,
+  );
+  console.log(
+    `  base rate — same placebo draw: ${rate(placeboPoints.fired, placeboPoints.evaluable)}`,
+  );
+  console.log(
+    "  `m_iAbilityPoints` is the one field here that is a CHOICE and not a\n" +
+      "  proxy for match state, which is why §D4 reads it separately.\n",
+  );
+
+  console.log(
+    "D3 — the control that separates the claim from «the losing team was " +
+      "behind on levels»",
+  );
+  console.log(
+    `  strata from Match.radiantNetworthLeads[minute] — the CACHED match, a ` +
+      `different store from the replay, sharing no arithmetic with m_iCurrentLevel`,
+  );
+  console.log(
+    `  covered matches carrying NO net-worth series at all: ` +
+      `${rate(coveredMatchesWithoutLeads, coveredMatches)}`,
+  );
+  console.log(
+    `  episodes in NEITHER stratum (no lead, or a lead of exactly 0): ${noStratum}`,
+  );
+  for (const [name, ahead, behind] of [
+    ["D-pooled", aheadPooled, behindPooled],
+    ["D-points", aheadPoints, behindPoints],
+  ] as const) {
+    const aheadRate =
+      ahead.evaluable === 0 ? NaN : ahead.fired / ahead.evaluable;
+    const behindRate =
+      behind.evaluable === 0 ? NaN : behind.fired / behind.evaluable;
+    const gapPp = Math.abs(aheadRate - behindRate) * 100;
+    console.log(
+      `  ${name}: team AHEAD ${rate(ahead.fired, ahead.evaluable)} · ` +
+        `team BEHIND ${rate(behind.fired, behind.evaluable)} · ` +
+        `gap ${Number.isNaN(gapPp) ? "n/a" : `${gapPp.toFixed(1)} pp`} ` +
+        `— D3 (<= ${D3_MAX_STRATUM_GAP_PP} pp) ${
+          Number.isNaN(gapPp)
+            ? "UNREADABLE"
+            : gapPp <= D3_MAX_STRATUM_GAP_PP
+              ? "PASSES"
+              : "FAILS — the claim IS the restatement"
+        }`,
+    );
+  }
+
+  console.log(
+    "\nthe two free internal consistency checks over the stream itself " +
+      "(a violation of either is a field-MEANING finding, not a rounding issue):",
+  );
+  console.log(
+    `  experience never falls within a hero: ${rate(xpMonotonic, xpPairs)}`,
+  );
+  console.log(
+    `  level never falls within a hero:      ${rate(levelMonotonic, levelPairs)}`,
+  );
+
+  console.log("\n0 vendor calls made.");
+  console.log(
+    "nothing was written: no --write mode exists here, and none is wanted.",
+  );
+}
+
 let onDisk: string[] = [];
 try {
   onDisk = readdirSync(replayDir).filter((name) => name.endsWith(".dem.bz2"));
@@ -1507,7 +1935,9 @@ try {
 onDisk.sort();
 
 try {
-  if (args.values.replay !== undefined) {
+  if (args.values["level-investment"] === true) {
+    await runLevelInvestment();
+  } else if (args.values.replay !== undefined) {
     await run([args.values.replay]);
   } else if (args.values.all === true) {
     if (onDisk.length === 0) {
@@ -1519,7 +1949,8 @@ try {
     }
   } else {
     console.log(
-      "usage: pnpm probe:cooldown-referee -- --all | --replay <file.dem.bz2>",
+      "usage: pnpm probe:cooldown-referee -- --all | --replay <file.dem.bz2> " +
+        "| --level-investment",
     );
   }
 } finally {
