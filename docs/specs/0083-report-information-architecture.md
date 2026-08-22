@@ -1,6 +1,6 @@
 # Spec: Report information architecture — the rebuild contract
 
-- **Status:** draft
+- **Status:** approved
 - **Owner:** founder (Task 1 decision) + `01.2-05` execution session
 - **Related:** ROADMAP Phase 1.2 SC2, SC3, SC4; REPORT-04, REPORT-05, REPORT-06;
   SPEC-0059 (token layer); SPEC-0060 (surfaces vs views); SPEC-0054 (no-rank
@@ -316,9 +316,30 @@ halves, per `.claude/rules/analysis-quality.md`.
 - **The whole Tier-2 shell** (header, особистий кабінет, pagination,
   filtering, footer, the misplaced feedback box) — `docs/BACKLOG.md` row 8
   is its only home, by founder decision.
-- **The damage TYPE decode** — dead, permanently, per SPEC-0056's own
-  pre-registered bar (`damageCategory` carries 382 values including `-1`).
-  Reopening it needs a different instrument, not a different report layout.
+- **The damage TYPE decode is REOPENED by founder ruling (2026-08-23) — it
+  is not dead.** SPEC-0056's own numbers are the failure of an INSTRUMENT,
+  at a bar that still stands: referee 1 (plain attacks) gave 98.00%/97.38%
+  against a pre-registered ≥99% bar — one point short, not a rout — and
+  referee 2 clears at 99.92%/100% but names nothing, because it is a
+  SUBSET of referee 1 that excludes precisely the entries breaking it
+  (`docs/specs/0056-damage-type-enum-decode.md`). `docs/ANALYSIS-ROUTES.md`
+  files the question `open`, not `killed`, with a <57-day disk deadline and
+  its own reopening condition in the repo's words: «What would move it is
+  a referee that is NOT a subset of «attacks»» — never a narrower
+  population; entry point `pnpm probe:damage-enum` §1 and the
+  `--census-combatlog` dump. A reopening clears that FRESH pre-registered
+  bar with such a referee — it does not reuse SPEC-0056's failed one, and
+  it stays OUT OF SCOPE for SPEC-0083 itself: this is a report-LAYOUT
+  contract, and the decode is parser/data work that must carry its own
+  pre-registered bar and control, becoming its own spec and its own plan
+  rather than an addition to this spec's `## Scope`, acceptance criteria,
+  or `## Data & dependencies`. Until such a decode ships, the report draws
+  NOTHING as phys/magic/pure data — `ux-audit.md` §D is explicit: «фіз/
+  магія/чиста ПОКИ НЕ малювати як дані — enum типу урону ще не декодований
+  (спершу проба); можна закласти МІСЦЕ під нього з плейсхолдером.» The
+  damage drill-down itself lives in the `breakdown` view («Подробиці»), not
+  in the «Звіт» bands this spec governs — the placeholder slot is that
+  view's business, named here, not specified here.
 - **The dealt-vs-mitigated parser extension**
   (`m_flPhysicalArmorValue`/`m_flMagicalResistanceValue`) — DEFERRED to its
   own spec after Phase 1.2 closes, per the founder's `defer` at
@@ -335,10 +356,23 @@ reconciliations above (view-count mismatch, vocabulary, room re-scope,
 mobile-first gap, the now-moot frames-above-damage ordering, the
 empty-header carry-forward) are evidence-forced corrections against the
 design's own material and against what changed after it was drawn — not
-founder preferences he stated. The four Claude Design source files
-(`Match.dc.html`, `study-Report-Directions.dc.html`, `sketch-Overview.dc.html`,
-`ux-audit.md`) were not reachable this session — no Design MCP bridge was
-available — so this spec is built from the in-repo transcription
-(`DesignPreview.tsx`) plus the ROADMAP's own citations of those files'
-content (§«THE DESIGN ALREADY EXISTS AND WAS NEVER TAKEN»), never from an
-assumption about what they say beyond what the ROADMAP already quotes.
+founder preferences he stated.
+
+**Provenance — corrected 2026-08-23.** Of the four Claude Design source
+files, the session that froze this spec DID reach the canonical project
+«DotaCoach — Screens» (`2bda625e-ea42-49a7-9413-1010b4111926`) and read
+two: `ux-audit.md` and `README.md`. **Not read:** `Match.dc.html`
+(80,961 B), `study-Report-Directions.dc.html`, `sketch-Overview.dc.html`.
+Two facts came from that read, attributed to it rather than to the
+ROADMAP's own citations: (a) `study-Report-Directions.dc.html` and
+`sketch-Overview.dc.html` are **ARCHIVE**, not current screens — the
+project's own README says so, and direction 1c was taken into
+«Хронологія»; the current canonical screen is `Match.dc.html` (already
+named above). (b) `ux-audit.md` §D is the source of the «reserve the slot,
+draw no data» rule cited in the damage-type-decode non-goal above. Where
+this spec might cite `ux-audit.md`, its §A figure «195 із 1410 звітів
+мають рівно 2 інсайти (13.8%)» is a 2026-08-12 snapshot against a corpus
+now at 1,633 — flagged here rather than quoted, precisely because it is
+stale. Nothing in this spec is built from an assumption about what the
+three unread files say beyond what the ROADMAP already quotes
+(§«THE DESIGN ALREADY EXISTS AND WAS NEVER TAKEN»).
