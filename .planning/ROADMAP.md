@@ -272,7 +272,15 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
 
 **The SHELL defects** — header, personal cabinet, pagination, filtering, footer, the misplaced feedback box with no submit button, the «вікно» concept that shows 10 of 1,638 matches — are real and banked in `docs/BACKLOG.md` row 8, but they are a separate wave. The report is what the founder attacked hardest and what the product IS.
 
-**Plans**: TBD
+**Plans:** 7 plans, in 4 waves. **Ordering is an INTEGRITY constraint, not a convenience**: the `deathEvents` guard (Plans 01–02) lands before the laning trade-context work (Plan 03), because a detector calibrated against corrupted death counts is wrong in a way that passes its own tests, and before the chronology verification (Plan 07), because `composeRoomTeamLayer` reads the same field.
+
+- [ ] `01.2-01-PLAN.md` — wave 1 · tracer: drop the self-attributed death entries the vendor's own `deaths` scalar says are extra; mint REPORT-01…07; pre-register the length arm's bar
+- [ ] `01.2-02-PLAN.md` — wave 2 · measure the array shape corpus-wide (0 vendor calls), ship or refuse the length arm against that frozen bar, pin `TeamChronology` against the defect
+- [ ] `01.2-03-PLAN.md` — wave 3 · the laning cs@10 trade-blindness, third hit of the class: a pre-registered bar with a placebo-window control, then a context branch or the `945feda` withdrawal, on BOTH `laningLastHits` and `laneCsDiff`
+- [ ] `01.2-04-PLAN.md` — wave 2 · the completeness note out of the lesson band; «Подробиці»; the damage shrug names what WE do not know; founder checkpoint on dealt-vs-mitigated scope
+- [ ] `01.2-05-PLAN.md` — wave 2 · the founder decides the target information architecture in front of the already-built `#/design` lens, then it becomes SPEC-0083 and is frozen
+- [ ] `01.2-06-PLAN.md` — wave 3 · rebuild the report to SPEC-0083: bands, findings that open in place, a phone-first base layout, scroll reset on a view change
+- [ ] `01.2-07-PLAN.md` — wave 4 · founder-scoped `packages/ui` extraction, «Хронологія» verified end to end, every REPORT id's disposition read from its own body
 
 ### Phase 2: Deploy & Security Readiness
 
