@@ -1017,6 +1017,15 @@ is the evidence that neither end moved.
 | **fireRate**                                        | **59.6%**                   |
 | base rate — the same conditions over every OTHER hero | **819/1,388 (59.0%)**       |
 
+**The honest prior, quoted beside the measurement because it reframes which
+failure this is.** §C pre-registered that small is the EXPECTED shape here and
+named the scale: the BKB counterfactual, the one properly-refereed narrow run
+this repo has, left a residue of **21 deaths — 1.4% of all deaths**. The
+measured 59.6% is **roughly forty times that prior**. So this is not the failure
+§C spent a paragraph warning against — it is the opposite one. The direction did
+not die of being too rare to matter; it died of being too common to mean
+anything. That distinction is the whole reason C1 is checked before C2.
+
 **C1 — `fireRate < 0.50`: FAILED at 59.6%.** At or above one half the condition
 describes the game rather than a decision, and §C's pre-registered consequence
 is that the direction closes there, nothing further is measured and no
