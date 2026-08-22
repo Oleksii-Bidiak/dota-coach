@@ -4,10 +4,9 @@ current_phase: 01.1
 current_phase_name: The Availability Layer (INSERTED 2026-08-21)
 status: executing
 stopped_at: Completed 01.1-07-PLAN.md — all 7 plans executed; phase NOT yet verified
-last_updated: "2026-08-22T09:13:15.206Z"
+last_updated: "2026-08-22T11:07:25.926Z"
 last_activity: 2026-08-22
-last_activity_desc: 01.1-07 COMPLETE — swing two answered (D0/D1/D2 pass, D3 UNREADABLE at 0/742 after the re-read on 16 covered matches), the direction filed `gated` in its FIRST-EVER route row, talents pinned unnameable by test, D-07's budget SPENT 2/2; AVAIL-06 Complete, AVAIL-05 still Pending
-state_head: 766a95681f1a64befa51c0f6163cc62f183310e1
+state_head: 3916247f9e8deaeb3c9b3f0f2848b826ff300583
 progress:
   total_phases: 7
   completed_phases: 0
@@ -47,7 +46,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-22 — 01.1-07 closed the same day (3 tasks, 6 commits, all gates green; one acceptance criterion genuinely unmet and reported)
+Last activity: 2026-08-22
 
 Progress: [░░░░░░░░░░] 0%
 
