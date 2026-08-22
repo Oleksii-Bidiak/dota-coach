@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 current_phase: 01.1
 current_phase_name: The Availability Layer (INSERTED 2026-08-21)
 status: executing
-stopped_at: HALTED mid 01.1-06-PLAN.md — Task 3 founder checkpoint (gate=blocking-human) unanswered; Tasks 1 done, 2 skipped on a false precondition, 4 blocked
-last_updated: "2026-08-22T01:58:41.257Z"
+stopped_at: Completed 01.1-06-PLAN.md
+last_updated: "2026-08-22T08:23:02.655Z"
 last_activity: 2026-08-22
-last_activity_desc: 01.1-04 CLOSED on the founder-s build — full Tier B shipped; item join VERIFIED (99.8%), ability ownership banked UNFALSIFIED (0 of 170 classes carry an owner key)
-state_head: 29ba594be636195b77cbc529aaa936e1c8620ee0
+last_activity_desc: 01.1-06 COMPLETE — C1 closed the availability CANDIDATE at 59.6% vs a frozen 0.50, and the founder ruled the ROUTE `gated` not `killed` («не вбивати на покритті»); AVAIL-05 stays Pending
+state_head: 71cf026dd0cab1f334188ccb9d136052e39cb34c
 progress:
   total_phases: 7
   completed_phases: 0
@@ -73,6 +73,7 @@ _Updated after each plan completion_
 | Phase 01.1 P03 | ~59 min                                  | 3 tasks | 9 files  |
 | Phase 01.1 P04 | 2h                                       | 3 tasks | 19 files |
 | Phase 01.1 P05 | 35 min                                   | 3 tasks | 8 files  |
+| Phase 01.1 P06 | ~85 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -100,6 +101,8 @@ Recent decisions affecting current work:
 - [Phase 01.1]: 01.1-04: the ability-OWNERSHIP join is banked as UNFALSIFIED — a third DATA-VERDICTS category, neither verified nor a corpse. The handle-serial check (100.0%, 537,028/537,028) falsifies the RESOLUTION only; no ability entity carries an owner property (0 of 170 classes). — Calling it verified would quote a 100.0% without saying what it was OF. The limit is enforced structurally — null playerOwnerId on every ability slot, a contract comment, and the no-consumer pin — rather than as a sentence in a SUMMARY.
 - [Phase 01.1]: No mana knob in EpisodeRuleConditions — m_flMana is banked as a FACT (resources.manaFraction) and judged on by nothing — SPEC-0080 §B4 fired at 64.8% against a 0.75 bar and the frozen licensing reads «NOT licensed: anything resting on m_flMana». Docs lead, code follows; the plan predates the measurement. Split at the plan threat-model boundary 3 — a knob is where a measurement becomes a claim about a player. Pinned type-level, so re-opening it fails typecheck.
 - [Phase 01.1]: The option knobs are minItemsOnCooldown/maxItemsOnCooldown, not minReadyOptions/maxReadyOptions — Option/out implies affordability, whose leg is closed by B4. The off-cooldown complement would silently count passive items as ready, and separating actives from passives needs a class-to-Valve-key table that ADR-0015/SPEC-0035 ban and the banked stream does not carry. A passive never carries a RUNNING cooldown, so the on-cooldown reading is clean by construction. «There was no out» stays inexpressible, stated plainly for Plan 06.
+- [Phase 01.1]: 01.1-06 Task 3 (blocking-human): the founder ruled `hold`, NOT `kill` — «Не вбивати на покритті — рядок має бути `gated`, не `killed`.» The availability route is filed in ANALYSIS-ROUTES’ `gated` table with the two failures SEPARATED: C2/coverage IS the gate (1,474 evaluable vs a frozen floor of 5,000, forward-only, opens on the calendar), while C1’s 59.6% against a 0.50 ceiling is NOT a gate and no amount of coverage lowers it (the 59.0% complement is the proof). His own distinction: ««напрям мертвий» і «напрям ще не вимірюваний» — різні записи».
+- [Phase 01.1]: 01.1-06: AVAIL-05 stays `Pending`, decided by reading the requirement rather than copying the plan’s frontmatter claim. Its headline demand is a SHIPPED rule (none was authored) and its escape clause needs the direction to CLOSE — ANALYSIS-ROUTES defines `killed` as «measured and closed» and `gated` as «blocked on a named condition», so a gated route is a deferral, not a close. Third time in this phase a plan’s own requirement claim did not survive inspection.
 
 ### Pending Todos
 
@@ -111,7 +114,7 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - BETA-01 (Phase 5): SPEC-0005 and SPEC-0006, cited by ADR-0008's closed-beta gate, were not part of this ingest's manifest — their current implementation status is unverified and must be checked directly against the codebase before Phase 5 is planned.
 - VEND-05 (Phase 3): SPEC-0076 and SPEC-0078 carry `Status: approved` in their own source despite `.planning/codebase/CONCERNS.md` measuring that code already exists under both names — this status ambiguity must be resolved as part of Phase 3, not assumed either way.
 - ~~Phase 01.1 Wave 2 is BLOCKED: 01.1-02 halted at Task 3...~~ **CLEARED 2026-08-22.** The founder took the freeze checkpoint; `docs/specs/0080-availability-layer.md` reads `Status: approved`, frozen at `0c89253`, with no bar moved. Plan 03's «frozen by Plan 02» reading of §§A and B is now true, so Wave 2 may start.
-- 01.1-06 HALTED at its founder checkpoint (Task 3, gate=blocking-human). SPEC-0080 §C's first gate C1 closed the availability direction: the declared candidate fires at 31/52 (59.6%) against a frozen ceiling of 0.50, and the complement over every other hero is 819/1,388 (59.0%). No rule was authored; Task 4's killed row is blocked on a review token that must come from the founder, not from the executor. Answer with a bare 'kill' or 'hold' on its own line in .planning/phases/01.1-the-availability-layer-inserted-2026-08-21/01.1-06-SUMMARY.md ('ship' is unavailable — no rule exists).
+- ~~01.1-06 HALTED at its founder checkpoint...~~ **CLEARED 2026-08-22.** The founder answered `hold`, not `kill`: «Не вбивати на покритті — рядок має бути `gated`, не `killed`.» C1 closed the CANDIDATE (31/52 = 59.6% against a frozen 0.50; complement 819/1,388 = 59.0%), but the ROUTE is filed `gated` in `docs/ANALYSIS-ROUTES.md` with the two failures separated — C2/coverage is the gate (1,474 evaluable vs a floor of 5,000, forward-only), C1 is not and no coverage lowers it. Plan 06 is COMPLETE. **AVAIL-05 remains `Pending`** — its escape clause needs a CLOSED direction and a gated one is blocked, not closed.
 
 ## Deferred Items
 
@@ -123,6 +126,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-22T01:58:41.156Z
-Stopped at: HALTED mid 01.1-06-PLAN.md — Task 3 founder checkpoint (gate=blocking-human) unanswered; Tasks 1 done, 2 skipped on a false precondition, 4 blocked
-Resume file: .planning/phases/01.1-the-availability-layer-inserted-2026-08-21/01.1-06-SUMMARY.md
+Last session: 2026-08-22T08:23:01.458Z
+Stopped at: Completed 01.1-06-PLAN.md
+Resume file: None
