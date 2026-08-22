@@ -1,4 +1,4 @@
-import type { Report } from "@dotacoach/core";
+import type { CoachInsight, Report } from "@dotacoach/core";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -180,22 +180,40 @@ describe("ReportView — the player's story block (SPEC-0018)", () => {
   });
 });
 
+/** The `macro.data-coverage` shape `coverageNote()` produces (analyze.ts:809-851). */
+const COVERAGE_INSIGHT: CoachInsight = {
+  id: "macro.data-coverage",
+  phase: "macro",
+  severity: "minor",
+  kind: "observation",
+  title: "Повні дані по цьому матчу",
+  evidence: "Джерело даних віддало всі відстежувані метрики цього матчу.",
+  timestamps: [],
+};
+
 /**
  * A report of N insights that is otherwise identical — the only thing under
- * test is the count, so nothing else may vary with it.
+ * test is the count, so nothing else may vary with it. `withCoverage` appends
+ * the `macro.data-coverage` entry on top of the N fillers (REPORT-03), so a
+ * caller can build the exact "N substantive + note" shape without hand-rolling
+ * the insights array.
  */
-function reportOf(count: number): Report {
+function reportOf(
+  count: number,
+  options: { withCoverage?: boolean } = {},
+): Report {
+  const filler = Array.from({ length: count }, (_, index) => ({
+    id: `filler.${index}`,
+    phase: "macro" as const,
+    severity: "minor" as const,
+    kind: "observation" as const,
+    title: `Finding ${index}`,
+    evidence: `Evidence ${index}.`,
+    timestamps: [],
+  }));
   return {
     ...report,
-    insights: Array.from({ length: count }, (_, index) => ({
-      id: `filler.${index}`,
-      phase: "macro" as const,
-      severity: "minor" as const,
-      kind: "observation" as const,
-      title: `Finding ${index}`,
-      evidence: `Evidence ${index}.`,
-      timestamps: [],
-    })),
+    insights: options.withCoverage ? [...filler, COVERAGE_INSIGHT] : filler,
   };
 }
 
@@ -346,5 +364,45 @@ describe("ReportView — episodes and the one-line focus (SPEC-0070)", () => {
     expect(
       screen.queryByRole("heading", { name: "Фокус на наступну гру" }),
     ).toBeNull();
+  });
+});
+
+describe("ReportView — the coverage note lives in its own slot, not the lesson band (REPORT-03)", () => {
+  it("renders the coverage note as a Callout outside the insights list", () => {
+    render(<ReportView report={reportOf(2, { withCoverage: true })} />);
+    const section = screen.getByRole("region", { name: "Звіт коуча" });
+    const list = within(section).getByRole("list");
+    // Not among the lesson-bearing cards...
+    expect(within(list).queryByText(COVERAGE_INSIGHT.title)).toBeNull();
+    // ...but visible in the report as its own notice.
+    expect(
+      within(section).getByText(COVERAGE_INSIGHT.title),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(COVERAGE_INSIGHT.evidence),
+    ).toBeInTheDocument();
+  });
+
+  it("still renders the coverage note at insights.length === 4, where isThin reads false", () => {
+    // Three substantive insights + the note === four total, so isThin (keyed
+    // on the UNFILTERED count) is false here — the case that fails if the
+    // note's visibility is folded into the isThin Callout instead of kept on
+    // its own presence.
+    const withCoverage = reportOf(3, { withCoverage: true });
+    expect(withCoverage.insights).toHaveLength(4);
+    render(<ReportView report={withCoverage} />);
+    const section = screen.getByRole("region", { name: "Звіт коуча" });
+    expect(
+      within(section).getByText(COVERAGE_INSIGHT.title),
+    ).toBeInTheDocument();
+    expect(within(section).queryByText("Чому висновків так мало")).toBeNull();
+  });
+
+  it("renders no coverage Callout and an unchanged list when the entry is absent", () => {
+    render(<ReportView report={reportOf(4)} />);
+    const section = screen.getByRole("region", { name: "Звіт коуча" });
+    const list = within(section).getByRole("list");
+    expect(within(list).getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.queryByText(COVERAGE_INSIGHT.title)).toBeNull();
   });
 });
