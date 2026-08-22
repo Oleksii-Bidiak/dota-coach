@@ -182,8 +182,15 @@ Plans:
 
 1. A `mechanic_claims` table exists and is populated for the claims currently made in content, including tier, provenance, and status — with `unverifiable-by-lab` rendering as a real, visible terminal state rather than an error or a gap.
 2. The `#admin` console shows a «Механіки» section: counts per status, an oldest-first awaiting queue, the unverifiable-by-lab list, and when the lab last ran.
-3. At least one M3 protocol has been run end-to-end as a scripted custom-game scenario, and its ledger row reflects that verdict.
-   **Plans**: TBD
+3. At least one M3 protocol has been run end-to-end as a scripted custom-game scenario, and its ledger row reflects that verdict. — **CLARIFIED 2026-08-22 by founder ruling, BEFORE planning: «будь-який термінальний вердикт, вкл. `unverifiable-by-lab`» satisfies this criterion.** The lab is proven by the fact that it **produces an answer and records it**, not by the answer being convenient. `verified`, `refuted` and `unverifiable-by-lab` all satisfy it; only «the scenario never ran» fails it.
+
+   **Why this was clarified before a plan existed, rather than struck after one.** As originally written this criterion had the exact shape Phase 1.1's SC4 turned out to have — an UNCONDITIONAL deliverable standing in front of a gate empowered to refuse it. MECH-01 makes `unverifiable-by-lab` a **first-class terminal state**, so the phase's own requirement admits a protocol can honestly come back unverifiable; had the first chosen protocol landed there, criterion 3 would have been unsatisfiable by any amount of work and would have needed striking after the fact. `01.1-LEARNINGS.md` § Lessons names that pattern as a PLANNING mismatch. This is that lesson applied one phase later, at the point where it is still free.
+
+4. **PRECONDITION, recorded 2026-08-22: Dota 2 Workshop Tools are NOT installed and the founder has never worked with them.** No addon and no line of Lua exists anywhere in this repo — `01.1-PATTERNS.md`-style, this is a NO ANALOG subsystem built from zero. Consequences the plan must carry rather than discover:
+   - The first task touching MECH-03 is a `user_setup` step with a **`blocking-human` precondition** (toolchain installed, an addon that launches at all). Per `per-plan-executor-routing.md` an unmet precondition always surfaces to a human in every mode, including auto — that is correct here and must not be worked around.
+   - **MECH-01 and MECH-02 have NO Workshop Tools dependency** — the ledger table and the `#admin` «Механіки» section are ordinary Postgres/TypeScript work. They must be planned so they ship independently of the addon, so a blocked toolchain costs the phase one criterion and not three.
+   - Mirror the Phase 1.1 tracer: the first addon task is «an addon that launches AT ALL», walked end to end before any protocol logic rests on it. The seam nobody in this repo has walked is the expensive one to discover late (`01.1-01-PLAN.md`).
+     **Plans**: TBD
 
 ### Phase 4: Vendor Independence (ADR-0023 Stages B–E)
 
