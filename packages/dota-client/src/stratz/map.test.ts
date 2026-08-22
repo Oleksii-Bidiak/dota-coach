@@ -464,6 +464,150 @@ describe("mapStratzHeroBenchmark", () => {
   });
 });
 
+describe("deathEvents — self-attributed entries, refereed by `deaths` (REPORT-02)", () => {
+  const mapOne = (over: Record<string, unknown>) =>
+    mapStratzMatch(rawMatch({ players: [rawPlayer(over)] })).players[0]!;
+
+  it("leaves an array with no self-attributed entry unchanged, sorted ascending", () => {
+    // The default rawPlayer() fixture (heroId 1, deaths 4, two entries with no
+    // attacker at all) must keep passing byte-identically — asserted already
+    // above in "maps the vendor payload to the core Match" and "accepts
+    // pre-0005 cached payloads...". This test adds a THIRD shape: attacker set,
+    // but never equal to the victim's own heroId.
+    const player = mapOne({
+      heroId: 1,
+      deaths: 2,
+      stats: {
+        deathEvents: [
+          { time: 500, attacker: 9 },
+          { time: 100, attacker: 3 },
+        ],
+      },
+    });
+    expect(player.deathEvents).toEqual([
+      { timeSeconds: 100, killerHeroId: 3 },
+      { timeSeconds: 500, killerHeroId: 9 },
+    ]);
+    expect(player.deathTimes).toEqual([100, 500]);
+  });
+
+  it("drops one self-attributed entry when doing so closes the gap to `deaths`", () => {
+    // deaths: 5, six entries, exactly one self-attributed (heroId 34) ->
+    // 6 - 1 = 5 = deaths, closes, the self-attributed entry is dropped.
+    const player = mapOne({
+      heroId: 34,
+      deaths: 5,
+      stats: {
+        deathEvents: [
+          { time: 100, attacker: 34 }, // self-attributed
+          { time: 200, attacker: 7 },
+          { time: 300, attacker: 7 },
+          { time: 400, attacker: 12 },
+          { time: 500, attacker: 12 },
+          { time: 600, attacker: 88 },
+        ],
+      },
+    });
+    expect(player.deathEvents).toHaveLength(5);
+    expect(player.deathEvents!.some((event) => event.killerHeroId === 34)).toBe(
+      false,
+    );
+    expect(player.deathEvents!.map((event) => event.timeSeconds)).toEqual([
+      200, 300, 400, 500, 600,
+    ]);
+  });
+
+  it("drops two self-attributed entries when doing so closes the gap to `deaths`", () => {
+    // deaths: 2, four entries, two self-attributed (heroId 86, the Meepo
+    // shape from eval/cases/data/8901170402.json) -> 4 - 2 = 2 = deaths, closes.
+    const player = mapOne({
+      heroId: 86,
+      deaths: 2,
+      stats: {
+        deathEvents: [
+          { time: 150, attacker: 86 }, // self-attributed clone death
+          { time: 400, attacker: 21 },
+          { time: 900, attacker: 86 }, // self-attributed clone death
+          { time: 1200, attacker: 21 },
+        ],
+      },
+    });
+    expect(player.deathEvents).toEqual([
+      { timeSeconds: 400, killerHeroId: 21 },
+      { timeSeconds: 1200, killerHeroId: 21 },
+    ]);
+    expect(player.deathTimes).toEqual([400, 1200]);
+  });
+
+  it("leaves the array untouched when twenty-five of forty-two self-attributed entries do NOT close the gap", () => {
+    // deaths: 5, forty-two entries, twenty-five self-attributed (the Tinker
+    // shape from eval/cases/data/8901170402.json, heroId 34) ->
+    // 42 - 25 = 17 !== 5, does NOT close. Nothing is dropped in this plan —
+    // Plan 02's length arm is what handles this shape. Built programmatically:
+    // a representative array of the right SHAPE, not a transcription.
+    const selfAttributed = Array.from({ length: 25 }, (_, i) => ({
+      time: i * 10 + 1,
+      attacker: 34,
+    }));
+    const other = Array.from({ length: 17 }, (_, i) => ({
+      time: i * 10 + 2,
+      attacker: 5,
+    }));
+    const player = mapOne({
+      heroId: 34,
+      deaths: 5,
+      stats: { deathEvents: [...selfAttributed, ...other] },
+    });
+    expect(player.deathEvents).toHaveLength(42);
+    expect(
+      player.deathEvents!.filter((event) => event.killerHeroId === 34),
+    ).toHaveLength(25);
+  });
+
+  it("leaves a genuinely self-caused death alone when the gap does not close (Pudge's Rot)", () => {
+    // deaths: 3, three entries, one self-attributed -> 3 - 1 = 2 !== 3, does
+    // NOT close. This is the genuine self-caused death (Pudge's Rot can kill
+    // its own owner and Valve's `deaths` counts it) and it must survive.
+    const player = mapOne({
+      heroId: 14,
+      deaths: 3,
+      stats: {
+        deathEvents: [
+          { time: 100, attacker: 7 },
+          { time: 200, attacker: 14 }, // genuine self-kill via Rot
+          { time: 300, attacker: 9 },
+        ],
+      },
+    });
+    expect(player.deathEvents).toHaveLength(3);
+    expect(player.deathEvents!.some((event) => event.killerHeroId === 14)).toBe(
+      true,
+    );
+  });
+
+  it("never treats a null/absent attacker as self-attribution", () => {
+    // attacker null means "the vendor did not resolve a killer" — a
+    // different fact from self-attribution, and it must never be read as one
+    // even when the victim's own heroId happens to equal a sentinel-like
+    // value. deaths: 2, two entries, neither attacker set -> selfCount 0,
+    // array returned unchanged regardless of the (irrelevant) arithmetic.
+    const player = mapOne({
+      heroId: 0,
+      deaths: 2,
+      stats: {
+        deathEvents: [
+          { time: 100, attacker: null },
+          { time: 200 }, // attacker absent entirely
+        ],
+      },
+    });
+    expect(player.deathEvents).toEqual([
+      { timeSeconds: 100, killerHeroId: undefined },
+      { timeSeconds: 200, killerHeroId: undefined },
+    ]);
+  });
+});
+
 describe("the vendor's observed lane and role (SPEC-0040)", () => {
   const mapOne = (over: Record<string, unknown>) =>
     mapStratzMatch(rawMatch({ players: [rawPlayer(over)] })).players[0]!;

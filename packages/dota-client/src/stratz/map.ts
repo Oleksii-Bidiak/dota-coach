@@ -2,6 +2,7 @@ import {
   type BenchmarkMinute,
   bracketFromRankTier,
   type Bracket,
+  type DeathEvent,
   type HeroBenchmark,
   type Match,
   type MatchFacts,
@@ -157,18 +158,82 @@ function wardEvents(
   return mapped.sort((a, b) => a.timeSeconds - b.timeSeconds);
 }
 
-function mapPlayer(
-  raw: z.infer<typeof stratzMatchPlayerSchema>,
-  durationSeconds: number,
-): PlayerPerformance {
-  const deathEvents = raw.stats?.deathEvents
-    ?.map((event) => ({
+/**
+ * Deaths, ascending, with a self-attributed entry dropped — but ONLY when the
+ * vendor's own `deaths` scalar says the drop is correct. Some STRATZ
+ * `stats.deathEvents` arrays carry an entry whose `attacker` equals the
+ * victim's own heroId; on the reference match (`docs/BACKLOG.md`) Tinker's
+ * `deaths` scalar read 6 while the array held 140 entries, 128 of them
+ * self-attributed — almost certainly a hero-owned summon's death counted
+ * under the owning player, not a real self-kill. Left uncorrected, that entry
+ * reaches `attributeDeaths` (`lessons/deathAttribution.ts:161`, the shipped
+ * `death-attribution` `LessonSource`) as a phantom kill credited to a real
+ * hero, and `composeRoomTeamLayer` (`roomTeamLayer.ts:113`, feeding
+ * `TeamChronology`) prints "Tinker — від Tinker".
+ *
+ * The referee is arithmetic, never a hero id, for the same reason
+ * `wardEvents()` above drops the whole array rather than guess a kind: a
+ * genuinely self-caused death exists (Pudge's Rot can kill its own owner and
+ * Valve's `deaths` counts it), and an unconditional self-attribution filter
+ * would delete that real death alongside the phantom ones. So this guard
+ * counts the self-attributed entries and drops them ONLY when doing so makes
+ * the array's length agree EXACTLY with `deaths` — never on a tolerance,
+ * which would be a calibrated threshold with no derivation behind it
+ * (`.claude/rules/analysis-quality.md` category 3). On any other outcome — no
+ * self-attributed entries, or removing them still disagrees with `deaths` —
+ * the array is returned untouched. That "does not close" case is real and
+ * left alone here on purpose: `eval/cases/data/8901170402.json` carries it on
+ * heroId 34 (`deaths` 5, forty-two entries, twenty-five self-attributed,
+ * 42 − 25 = 17 ≠ 5), and Plan 02's length arm is what handles it.
+ *
+ * Evidence this shape was chosen on, reproducible at 0 vendor calls and 0 DB
+ * access: `eval/cases/data/8576582862.json` carries the self-attribution
+ * shape on five ordinary heroes — heroIds 27, 54, 137, 84, 21, each with
+ * exactly one self-attributed entry and `entries − 1 === deaths`, closing
+ * exactly — and `eval/cases/data/8901170402.json` carries it on heroId 86
+ * (`deaths` 2, four entries, two self-attributed, `entries − 2 === deaths`,
+ * closing exactly), alongside heroId 34 above, which does not close. Six of
+ * the seven affected players in these on-disk fixtures are neither Tinker nor
+ * Meepo — the reason this guard is refereed by arithmetic and not by a hero
+ * id.
+ */
+function deathEvents(
+  events:
+    | {
+        time: number;
+        attacker?: number | null;
+        positionX?: number | null;
+        positionY?: number | null;
+      }[]
+    | null
+    | undefined,
+  victimHeroId: number,
+  deaths: number,
+): DeathEvent[] | undefined {
+  if (events == null) return undefined;
+  const mapped: DeathEvent[] = events
+    .map((event) => ({
       timeSeconds: event.time,
       killerHeroId: event.attacker ?? undefined,
       positionX: event.positionX ?? undefined,
       positionY: event.positionY ?? undefined,
     }))
     .sort((a, b) => a.timeSeconds - b.timeSeconds);
+
+  const selfCount = mapped.filter(
+    (event) => event.killerHeroId === victimHeroId,
+  ).length;
+  if (selfCount > 0 && mapped.length - selfCount === deaths) {
+    return mapped.filter((event) => event.killerHeroId !== victimHeroId);
+  }
+  return mapped;
+}
+
+function mapPlayer(
+  raw: z.infer<typeof stratzMatchPlayerSchema>,
+  durationSeconds: number,
+): PlayerPerformance {
+  const events = deathEvents(raw.stats?.deathEvents, raw.heroId, raw.deaths);
   return {
     steamAccountId: raw.steamAccountId,
     heroId: raw.heroId,
@@ -200,8 +265,8 @@ function mapPlayer(
       raw.stats?.lastHitsPerMinute,
       raw.numLastHits,
     ),
-    deathTimes: deathEvents?.map((event) => event.timeSeconds),
-    deathEvents,
+    deathTimes: events?.map((event) => event.timeSeconds),
+    deathEvents: events,
     wardEvents: wardEvents(raw.stats?.wards),
   };
 }
