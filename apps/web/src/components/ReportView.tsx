@@ -19,6 +19,9 @@ import { useState } from "react";
 import { EpisodeReconstructionView } from "./EpisodeReconstructionView";
 import { useUiStrings } from "../i18n";
 
+/** The id `coverageNote()` (analyze.ts:809-851) attaches to its `Finding`. */
+const COVERAGE_INSIGHT_ID = "macro.data-coverage";
+
 const SEVERITY_TONES: Record<CoachInsight["severity"], ChipTone> = {
   strength: "positive",
   major: "negative",
@@ -133,8 +136,24 @@ export function ReportView({
   roomToken?: string;
 }) {
   const t = useUiStrings();
+  // Computed from the UNFILTERED length, BEFORE the coverage-entry split
+  // below: coverageNote() (analyze.ts) is pushed when substantive(insights)
+  // < MIN_INSIGHTS, which counts only non-context insights, while isThin
+  // here counts every insight including the note. A report can therefore
+  // carry the note and still have insights.length === 4 (isThin === false) —
+  // so `compact`/gap-px stay driven by the count the engine actually judged
+  // on, not by a count that changes depending on whether this component
+  // decided to filter the note out first.
   const isThin = report.insights.length < MIN_INSIGHTS;
   const hasNoBracket = report.bracket === undefined;
+  // A statement about the report's OWN completeness — not a lesson, not a
+  // fact about the match — so it renders in the notice band above the
+  // findings (with hasNoBracket/isThin), never inside the insights list.
+  // Keyed on the entry's own presence, never on isThin: folding it into the
+  // isThin Callout would hide it in exactly the three-substantive-plus-note
+  // case above, where isThin already reads false.
+  const coverage = report.insights.find((i) => i.id === COVERAGE_INSIGHT_ID);
+  const insights = report.insights.filter((i) => i.id !== COVERAGE_INSIGHT_ID);
   return (
     <section aria-label={t.regionCoachReport} className="flex flex-col gap-4">
       <header>
@@ -159,6 +178,9 @@ export function ReportView({
       {isThin && (
         <Callout label={t.thinReportLabel}>{t.thinReportNote}</Callout>
       )}
+      {coverage !== undefined && (
+        <Callout label={coverage.title}>{coverage.evidence}</Callout>
+      )}
       {report.playerStory !== undefined && (
         // A Card, not a second hand-written copy of one: the tone table is
         // allowed to decide colour exactly once (.claude/rules/frontend.md).
@@ -169,11 +191,11 @@ export function ReportView({
           </Card>
         </aside>
       )}
-      {report.insights.length === 0 ? (
+      {insights.length === 0 ? (
         <p className="text-sm text-muted">{t.emptyInsights}</p>
       ) : (
         <ul className={`flex flex-col ${isThin ? "gap-px" : "gap-3"}`}>
-          {report.insights.map((insight) => (
+          {insights.map((insight) => (
             <InsightCard key={insight.id} insight={insight} compact={isThin} />
           ))}
         </ul>
