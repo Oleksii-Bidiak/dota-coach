@@ -1153,3 +1153,72 @@ attempt needs a different condition **shape**, not the same shape on more rows.
 
 **Filed accordingly:** `docs/ANALYSIS-ROUTES.md` § Routes — `gated`, with the two
 failures separated inside the row as he instructed.
+
+### §D results — the two candidates, declared 2026-08-22 by `01.1-07-PLAN.md` BEFORE their numbers
+
+**This section is written in a commit that contains no fire count**, the same
+mirror obligation §C discharged at `dd32dec`: §D's bar is frozen at `0c89253`
+and the CONDITIONS are fixed in writing before they are counted, so neither end
+of the comparison can be adjusted once the other is known.
+`git log --oneline -- docs/specs/0080-availability-layer.md` and
+`git log --oneline -- apps/api/src/scripts/cooldownRefereeProbe.ts` are the
+evidence.
+
+**§D names a claim, not a condition** — «the victim's level or ability-point
+investment at the death instant explains something a report can teach» — and it
+splits that claim across a pooled reading (D1–D3) and a separate
+ability-point reading (D4). Two conditions are therefore declared, one for each.
+
+**Candidate D-pooled — «you were outlevelled by the side that killed you».**
+The victim's level at the death second was **at least 2 below the MEDIAN level
+of the enemy heroes alive at that same second**.
+
+Why this shape and not a simpler one, argued before the number:
+
+- **Relative, never absolute** (`.claude/rules/analysis-quality.md` § Relative
+  beats absolute, category 1). «Died under level 10» is a hardcoded number that
+  a patch moves silently; a comparison against the heroes actually on the map
+  self-normalises and needs no re-tuning, ever.
+- **Against the ENEMY, not against the victim's own team.** «Below your own
+  team's median» is a statement about your team's level DISTRIBUTION, which is
+  much closer to the restatement D3 exists to catch. The enemy median is the
+  matchup the victim actually lost, and it is the reading a lesson could be
+  built on.
+- **A margin of 2 levels, chosen for the mechanism rather than for a rate.**
+  One level is inside the noise of a single creep wave; two is roughly the gap
+  at which Dota's own level-scaled damage and durability separate two heroes.
+  It is declared here because after a number exists it could not be.
+
+**Candidate D-points — «you died holding power you had not taken».** The victim
+died with **`m_iAbilityPoints >= 1`** — at least one earned and unspent ability
+point.
+
+This is §D4's field and it is read on its own line whatever D-pooled says,
+because it is the one quantity in this group that is a CHOICE and not a proxy
+for match state: every other field here moves because the match moved, and this
+one moves because the player did not act. It is also the founder's own accepted
+example of a lesson that needs no talent name — «ти протримав вільне очко
+таланту 4 хвилини» — which is why it can be teachable while §D's naming ban
+holds.
+
+**Evaluability, declared with the conditions.** An episode is evaluable for
+D-pooled when a banked resource row exists for the victim at the death second
+AND at least one enemy hero has one at that second; for D-points when the
+victim's own row exists. An episode missing either is EXCLUDED from the
+denominator rather than counted as a non-fire — the standing rule that an
+absent factor is never «behaviour absent».
+
+**D3's strata, and the store they come from.** The stratum is
+`Match.radiantNetworthLeads[minute]` — radiant net worth minus dire at each
+match minute, from the CACHED STRATZ match, signed against the victim's own
+side. It is deliberately a different store from the replay the condition reads
+and shares no arithmetic with `m_iCurrentLevel`, which is the requirement §D's
+adversarial answers wrote down. An episode whose minute has no lead, or whose
+lead is exactly 0, is in neither stratum.
+
+**What would make each gate fire, stated now so no reading can be re-narrated
+later:** D0 fails below 500 evaluable episodes and the direction is a COVERAGE
+corpse whose only licensed follow-up is more coverage; D1 fails at or above a
+fire rate of 0.50 and the direction CLOSES there with nothing further measured
+and no user-facing text written; D2 fails below 0.005; D3 fails above a 10 pp
+gap between the two strata and the claim IS the restatement.
