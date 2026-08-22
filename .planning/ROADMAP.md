@@ -143,7 +143,7 @@ Plans:
 
 **Wave 5** _(blocked on Wave 4 completion)_
 
-- [ ] 01.1-06-PLAN.md — Wave 5: measure the candidate condition's fire rate against its base-rate gate FIRST, then one `datafeed`-ladder rule or a `killed` row; the floor delta stated in both halves including zero (AVAIL-05)
+- [ ] 01.1-06-PLAN.md — Wave 5: measure the candidate condition's fire rate against its base-rate gate FIRST, then one `datafeed`-ladder rule or a `killed` row; the floor delta stated in both halves including zero (AVAIL-05). **HALTED 2026-08-22 at its founder checkpoint, and the box stays unticked on purpose** — a `*-SUMMARY.md` exists but carries `status: halted`, because Task 3 is a `gate="blocking-human"` review that has not been answered. Task 1 is done and banked: the candidate (Ogre Magi, `hp≤0.25 ∧ ≥1 item on cooldown`, frozen in `dd32dec` before it was counted) fires at **31/52 — 59.6%** against §C's ceiling of 0.50, so **C1 closes the direction at the first gate** and no user-facing text was written. The complement over every other hero is **819/1,388 (59.0%)**, 0.6 pp away, so the condition is a property of dying rather than of this hero. Task 2 did not run — its `<precondition>` is false — and Task 4's route row is blocked on the review token it reads out of the SUMMARY. The floor is measured and **ZERO in both halves of both metrics** (coaching 428/1,633 and 139/195; mechanism 258/1,633 and 128/195; by-source identical), which is the correct result when no rule was authored.
 
 **Wave 6** _(blocked on Wave 5 completion)_
 

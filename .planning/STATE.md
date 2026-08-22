@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.1
 current_phase_name: The Availability Layer (INSERTED 2026-08-21)
 status: executing
-stopped_at: Completed 01.1-05-PLAN.md
-last_updated: "2026-08-22T01:24:21.504Z"
+stopped_at: HALTED mid 01.1-06-PLAN.md — Task 3 founder checkpoint (gate=blocking-human) unanswered; Tasks 1 done, 2 skipped on a false precondition, 4 blocked
+last_updated: "2026-08-22T01:58:41.257Z"
 last_activity: 2026-08-22
 last_activity_desc: 01.1-04 CLOSED on the founder-s build — full Tier B shipped; item join VERIFIED (99.8%), ability ownership banked UNFALSIFIED (0 of 170 classes carry an owner key)
-state_head: 2e4a018b6f5c87390980d38bd1289fda93a3726d
+state_head: 29ba594be636195b77cbc529aaa936e1c8620ee0
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 14
-  completed_plans: 12
+  completed_plans: 13
   percent: 0
 ---
 
@@ -111,6 +111,7 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - BETA-01 (Phase 5): SPEC-0005 and SPEC-0006, cited by ADR-0008's closed-beta gate, were not part of this ingest's manifest — their current implementation status is unverified and must be checked directly against the codebase before Phase 5 is planned.
 - VEND-05 (Phase 3): SPEC-0076 and SPEC-0078 carry `Status: approved` in their own source despite `.planning/codebase/CONCERNS.md` measuring that code already exists under both names — this status ambiguity must be resolved as part of Phase 3, not assumed either way.
 - ~~Phase 01.1 Wave 2 is BLOCKED: 01.1-02 halted at Task 3...~~ **CLEARED 2026-08-22.** The founder took the freeze checkpoint; `docs/specs/0080-availability-layer.md` reads `Status: approved`, frozen at `0c89253`, with no bar moved. Plan 03's «frozen by Plan 02» reading of §§A and B is now true, so Wave 2 may start.
+- 01.1-06 HALTED at its founder checkpoint (Task 3, gate=blocking-human). SPEC-0080 §C's first gate C1 closed the availability direction: the declared candidate fires at 31/52 (59.6%) against a frozen ceiling of 0.50, and the complement over every other hero is 819/1,388 (59.0%). No rule was authored; Task 4's killed row is blocked on a review token that must come from the founder, not from the executor. Answer with a bare 'kill' or 'hold' on its own line in .planning/phases/01.1-the-availability-layer-inserted-2026-08-21/01.1-06-SUMMARY.md ('ship' is unavailable — no rule exists).
 
 ## Deferred Items
 
@@ -122,6 +123,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-22T01:23:50.475Z
-Stopped at: Completed 01.1-05-PLAN.md
-Resume file: None
+Last session: 2026-08-22T01:58:41.156Z
+Stopped at: HALTED mid 01.1-06-PLAN.md — Task 3 founder checkpoint (gate=blocking-human) unanswered; Tasks 1 done, 2 skipped on a false precondition, 4 blocked
+Resume file: .planning/phases/01.1-the-availability-layer-inserted-2026-08-21/01.1-06-SUMMARY.md
