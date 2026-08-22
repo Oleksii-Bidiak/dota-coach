@@ -586,9 +586,15 @@ func (x *extractor) onHero(e entity) {
 	if points, ok := getInt(e, "m_iAbilityPoints"); ok {
 		x.track[p].abilityPoints = int32(points)
 	}
-	// `m_iHeroFacetKey` — the HERO's spelling. `m_nHeroFacetKey` is a different
-	// property on 344 ability and item classes and on zero hero units; reading
-	// it here would return absent forever and bank an empty column silently.
+	// `m_iHeroFacetKey` — and the SPELLING is the whole trap. A near-identical
+	// property with an `m_n` prefix lives on 344 ability and item classes and on
+	// ZERO hero units, so reading that one here would return absent forever and
+	// bank an empty column with a clean exit code. `ResourceSample.FacetKey`
+	// carries the full warning with both names spelled out; THIS file is kept
+	// deliberately grep-clean of the wrong spelling, so that finding it here at
+	// all — in a read or in prose — is itself the failure signal.
+	// `talentsAreNeverNamed.test.ts` asserts exactly that, on both files.
+	//
 	// Formatted rather than widened: the wire type is uint64 and this is the
 	// SPEC-0066 lesson applied before it costs anything.
 	if facet, ok := getUint(e, "m_iHeroFacetKey"); ok {
