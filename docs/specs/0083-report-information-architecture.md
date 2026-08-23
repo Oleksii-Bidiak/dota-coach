@@ -232,7 +232,7 @@ split, not a new one.
 
 - [x] The «Звіт» view renders one labelled region whose `aria-label` matches a new `t.regionVerdict` string, containing the verdict headline, the narrative paragraph and the stat strip — addressable by `getByRole("region", { name: ... })`.
 - [x] Inside that region, the headline text equals the highest-severity `major` insight's `title`; when no insight is `major`, the FIRST insight's `title` renders instead — the adopted lens's own fallback, never a synthetic score or grade.
-- [ ] **UNMET, 2026-08-23 (Plan 07 Task 3).** The stat strip renders between 2 and 4 `StatCell`s, one per measured fact the report actually carries (K/D/A, CS@10, deaths-before-threshold, kill participation); a fact absent from `report` renders no cell for it — never a fabricated value, mirroring SPEC-0075's "two cells, honestly" rule. The "never a fabricated value" half holds, but the "between 2 and 4" bound is not enforced in code: `statCellsFor()` (`ReportView.tsx`) can return 0 cells (no report carries any of the three wired insight ids with a `metric`) and never returns more than 3 (the K/D/A cell was declined in Plan 06 — `01.2-06-SUMMARY.md`'s own recorded deviation — so the fourth candidate never ships). `StatStrip` (`packages/ui`) itself renders nothing at all on 0 cells, by design, rather than a placeholder. Closing this needs either the K/D/A `packages/core` widening this spec's own `## Data & dependencies` already names, or a corrected bound in this criterion — neither is this task's to decide.
+- [ ] **UNMET, 2026-08-23 (Plan 07 Task 3); bound corrected 2026-08-23 (CR-02, 01.2 code review, iteration 1).** The stat strip renders between 2 and 4 `StatCell`s, one per measured fact the report actually carries (K/D/A, CS@10, deaths-before-threshold, kill participation); a fact absent from `report` renders no cell for it — never a fabricated value, mirroring SPEC-0075's "two cells, honestly" rule. The "never a fabricated value" half holds, but the "between 2 and 4" bound is not enforced in code and is now known to be **unreachable as originally scoped**: `statCellsFor()` (`ReportView.tsx`) can return 0 cells (no report carries either of the two wired insight ids with a `metric`) and never returns more than **2** — CS@10 and deaths. The K/D/A cell was declined in Plan 06 pending a `packages/core` widening (`01.2-06-SUMMARY.md`'s own recorded deviation). The kill-participation cell, believed reachable at Plan 06's close, was found to be a DIFFERENT and permanent kind of gap during the CR-02 fix: `macro.kill-participation`'s detector was given a `.metric` so its cell could render, but `HeroBenchmark` carries no per-bracket kill/assist data anywhere, so the only available "benchmark" was the detector's own flat calibrated cutoff — attaching it broke `reportUncalibrated.test.ts`'s SPEC-0054 proxy-prohibition check (no insight may carry `.metric` implying a bracket comparison that was never measured), and the attempt was reverted. Closing the K/D/A half needs the `packages/core` widening this spec's own `## Data & dependencies` already names; closing the kill-participation half needs a NEW per-bracket kill-participation benchmark source that does not exist today — until then the honest bound is 0–2, not 2–4.
 - [x] The existing no-rank, thin-report and `macro.data-coverage` `Callout`s (SPEC-0054, SPEC-0061, REPORT-03) still shows in unchanged order directly below the verdict region — this spec does not reorder or hide them.
 - [x] The findings band renders as a labelled region (`aria-label` matching a new `t.regionFindings`); each finding is a `<details>` row, collapsed by default, that expands IN PLACE via its own `<summary>` — never by scrolling to the end of the page.
 - [x] An expanded `kind: "coaching"` finding shows `lesson.why` under one heading and `lesson.action` under a second, distinct heading — both present as visible text.
@@ -258,15 +258,26 @@ Reads existing `packages/core` domain types only — `Report`, `CoachInsight`,
 (`packages/core/src/domain/report.ts`, `progress.ts`) — no schema change to
 any of them is proposed by this spec.
 
-**One real data-availability gap, named rather than guessed around.** The
+**Two real data-availability gaps, named rather than guessed around.** The
 adopted lens's K/D/A cell has no field on `Report` today: `kills`/`deaths`/
 `assists` exist on the analyzer's input (`MatchFacts`,
 `packages/core/src/domain/match.ts:15-17`) but are never carried through to
-the served `Report`. Every other stat-strip candidate (CS@10,
-deaths-before-threshold, kill participation) already reaches a client as a
-`CoachInsight.metric` on an existing insight (`laning.lane-cs-diff`,
-`macro.deaths`, `macro.kill-participation` in the frozen fixture) — K/D/A
-does not. Plan 06 must add a narrow `Report` widening (one field, e.g. `kda:
+the served `Report`. Two other stat-strip candidates (CS@10,
+deaths-before-threshold) already reach a client as a `CoachInsight.metric` on
+an existing insight (`laning.lane-cs-diff`, `macro.deaths`). **The fourth
+candidate, kill participation, is a SEPARATE and permanent gap, not a
+scheduling one** (corrected 2026-08-23, CR-02, 01.2 code review, iteration
+1): `macro.kill-participation` fires from a flat calibrated share threshold,
+never from a bracket comparison, and `HeroBenchmark`
+(`packages/core/src/analysis/benchmark.ts`) carries no per-bracket kill/assist
+data at all — there is no honest value `MetricComparison.benchmark` could
+hold for this ratio. It cannot reach a `StatCell` via `.metric` without
+fabricating a bracket comparison that was never measured (confirmed the hard
+way: an attempt to do so broke `reportUncalibrated.test.ts`'s SPEC-0054
+proxy-prohibition check). Closing it needs a genuine per-bracket
+kill-participation benchmark source, which does not exist in any vendor
+payload this project reads today — it is not a one-field widening the way
+K/D/A is. Plan 06 must add a narrow `Report` widening (one field, e.g. `kda:
 {kills, deaths, assists}`) in the same one-field-widening sense SPEC-0075
 Phase 2 used for `role`/`bracket` on `MatchSummary` — not a new subsystem,
 not a Rule-4-scale architectural change.

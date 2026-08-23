@@ -49,12 +49,13 @@ function metricSecondary(metric: MetricComparison): string {
 }
 
 /**
- * The verdict band's stat strip (SPEC-0083): 2-4 cells, one per measured fact
- * this report actually carries, in `@dotacoach/ui`'s own `StatCellProps`
- * shape (the tone comes from the SAME `SEVERITY_TONES` table `FindingRow`
- * uses below — one severity→tone mapping, not two). Every candidate is read
- * from an existing `CoachInsight.metric` by a fixed id — no `packages/core`
- * change, per this plan's own file scope.
+ * The verdict band's stat strip (SPEC-0083): up to 2 cells today (CS@10,
+ * deaths), one per measured fact this report actually carries, in
+ * `@dotacoach/ui`'s own `StatCellProps` shape (the tone comes from the SAME
+ * `SEVERITY_TONES` table `FindingRow` uses below — one severity→tone
+ * mapping, not two). Every candidate is read from an existing
+ * `CoachInsight.metric` by a fixed id — no `packages/core` change, per this
+ * plan's own file scope.
  *
  * **The K/D/A cell is deliberately absent.** SPEC-0083's own `## Data &
  * dependencies` asks for a narrow `Report` widening to carry it — but that is
@@ -63,6 +64,25 @@ function metricSecondary(metric: MetricComparison): string {
  * criterion allows this: "a fact absent from THIS report renders no cell for
  * it — never a fabricated value." Recorded as a deviation in
  * `01.2-06-SUMMARY.md`, not resolved silently in either direction.
+ *
+ * **The kill-participation cell is ALSO deliberately absent — for a
+ * different reason than K/D/A, and permanently rather than pending a future
+ * plan** (CR-02, 01.2 code review, corrected). `macro.kill-participation`'s
+ * detector never attaches a `.metric`, and it never honestly can:
+ * `HeroBenchmark` (`packages/core/src/analysis/benchmark.ts`) carries no
+ * per-bracket kill/assist data at all, so there is no real benchmark to
+ * compare against — only the detector's own flat calibrated cutoff (50%,
+ * already stated to the player via `killParticipationFocus`). An earlier
+ * attempt at this fix attached that cutoff as `metric.benchmark` to make
+ * this exact cell render; it broke `reportUncalibrated.test.ts`'s
+ * proxy-prohibition check (SPEC-0054: no insight may carry `.metric` when
+ * the player's bracket is unresolved) — the real signal that a flat
+ * threshold standing in for `metric.benchmark` (documented as "the
+ * bracket+role benchmark") is exactly the fabricated comparison
+ * `.claude/rules/analysis-quality.md` bars. The stat strip reaches at most 2
+ * cells until `packages/core` gains a real kill-participation benchmark
+ * source (SPEC-0083's own acceptance criteria and 01.2-06-SUMMARY.md are
+ * corrected to say so).
  */
 function statCellsFor(report: Report, t: UiStrings): StatCellProps[] {
   const byId = new Map(report.insights.map((insight) => [insight.id, insight]));
@@ -85,16 +105,6 @@ function statCellsFor(report: Report, t: UiStrings): StatCellProps[] {
       value: String(deaths.metric.value),
       secondary: metricSecondary(deaths.metric),
       tone: SEVERITY_TONES[deaths.severity],
-    });
-  }
-
-  const killParticipation = byId.get("macro.kill-participation");
-  if (killParticipation?.metric !== undefined) {
-    cells.push({
-      label: t.statKillParticipation,
-      value: `${killParticipation.metric.value}%`,
-      secondary: metricSecondary(killParticipation.metric),
-      tone: SEVERITY_TONES[killParticipation.severity],
     });
   }
 

@@ -128,7 +128,10 @@ export interface UiStrings {
   /** Stat-strip cell labels (SPEC-0083) — generic, so no patch-volatile threshold is baked into a label. */
   statCsAtTen: string;
   statDeaths: string;
-  statKillParticipation: string;
+  // No statKillParticipation: removed (CR-02, 01.2 code review) — the stat
+  // cell it labelled can never honestly render (no bracket-based
+  // kill-participation benchmark exists anywhere in the data model), so the
+  // key became genuinely unreachable rather than reserved for future use.
   /** SPEC-0070 — the episodes block and the one-line focus. */
   regionEpisodes: string;
   episodesHeading: string;
@@ -463,7 +466,6 @@ const en: UiStrings = {
     "Observation — there is no mechanism, so there is no prescription either.",
   statCsAtTen: "CS @10",
   statDeaths: "Deaths",
-  statKillParticipation: "Kill participation",
   regionEpisodes: "Episodes of this match",
   episodesHeading: "Episodes",
   episodePattern: "pattern",
@@ -772,7 +774,6 @@ const uk: UiStrings = {
   noMechanismNote: "Спостереження — механізму немає, тож припису теж немає.",
   statCsAtTen: "CS @10",
   statDeaths: "Смерті",
-  statKillParticipation: "Участь у вбивствах",
   regionEpisodes: "Епізоди матчу",
   episodesHeading: "Епізоди",
   episodePattern: "патерн",

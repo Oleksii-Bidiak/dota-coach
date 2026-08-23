@@ -431,10 +431,13 @@ describe("ReportView — the verdict band and expand-in-place findings (REPORT-0
         kind: "observation",
         title: "Map moved without you",
         evidence: "Participated in 23 of 50 team kills (46%).",
-        // benchmark: 50 matches the real killParticipation detector's own
-        // shape (CR-02, 01.2 code review) — its calibrated "half the team's
-        // kills" cutoff, not a fabricated bracket figure.
-        metric: { value: 46, benchmark: 50, unit: "%" },
+        // No `.metric` — matching the real detector (CR-02, 01.2 code
+        // review, corrected): `HeroBenchmark` carries no per-bracket kill/
+        // assist data, so there is no honest benchmark to attach. An earlier
+        // attempt at this fix invented `benchmark: 50` (the detector's own
+        // calibrated cutoff) and broke `reportUncalibrated.test.ts`'s
+        // proxy-prohibition check (SPEC-0054) — a real signal that this
+        // would have been a fabricated bracket comparison, not a real one.
         timestamps: [],
       },
     ],
@@ -485,11 +488,14 @@ describe("ReportView — the verdict band and expand-in-place findings (REPORT-0
     expect(within(region).getByText("23")).toBeInTheDocument();
     expect(within(region).getByText("Смерті")).toBeInTheDocument();
     expect(within(region).getByText("9")).toBeInTheDocument();
-    expect(within(region).getByText("Участь у вбивствах")).toBeInTheDocument();
-    expect(within(region).getByText("46%")).toBeInTheDocument();
     // K/D/A has no home on `Report` today (SPEC-0083 § Data & dependencies) —
     // a deliberate, recorded deviation (01.2-06-SUMMARY.md), not a silent gap.
     expect(within(region).queryByText(/K \/ D \/ A/)).toBeNull();
+    // Kill participation has no cell either (CR-02, 01.2 code review,
+    // corrected) — `HeroBenchmark` carries no per-bracket kill/assist data,
+    // so a metric here would fabricate a benchmark that was never measured.
+    // The stat strip reaches at most 2 cells today: CS@10 and deaths.
+    expect(within(region).queryByText("Участь у вбивствах")).toBeNull();
   });
 
   it("renders the findings band as a labelled region of collapsed detail rows", () => {

@@ -775,15 +775,21 @@ export const killParticipation: Detector = (player, ctx) => {
         phase: "macro",
         severity,
         kind: "observation",
-        // No bracket-based kill-participation benchmark exists here (unlike
-        // macro.deaths/laneCsDiff/farmSpeed above, this detector never reads
-        // ctx.benchmark) — 50 is this detector's OWN calibrated "half the
-        // team's kills" cutoff (the `share < 0.5` line above), the exact
-        // number `killParticipationFocus` already states to the player.
-        // Reusing it here rather than fabricating a bracket figure that was
-        // never measured (CR-02, 01.2 code review — this field was missing
-        // entirely, so ReportView.tsx's stat cell could never render).
-        metric: { value: sharePct, benchmark: 50, unit: "%" },
+        // Deliberately NO `.metric` (CR-02, 01.2 code review, corrected).
+        // Unlike macro.deaths/laneCsDiff/farmSpeed above, this detector never
+        // reads ctx.benchmark, because `HeroBenchmark`
+        // (analysis/benchmark.ts) carries no per-bracket kill/assist data at
+        // all — there is no real benchmark to compare `share` against, ever.
+        // A first attempt at this fix attached the detector's own calibrated
+        // 50% cutoff as `metric.benchmark` so ReportView.tsx's stat cell
+        // could render; it broke `reportUncalibrated.test.ts`'s
+        // proxy-prohibition check (SPEC-0054: no insight may carry `.metric`
+        // on an unresolved-bracket report) — the real signal that a flat
+        // threshold standing in for `metric.benchmark` (documented on
+        // `MetricComparison` as "the bracket+role benchmark") is exactly the
+        // fabricated comparison `.claude/rules/analysis-quality.md` bars.
+        // The share is still stated in plain text via `killParticipationEvidence`
+        // below; it just cannot honestly become a `StatCell` today.
         timestamps: [],
       },
       severity === "strength"

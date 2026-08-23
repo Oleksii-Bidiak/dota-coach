@@ -430,21 +430,23 @@ describe("killParticipation", () => {
     ).toBeUndefined();
   });
 
-  it("carries a metric so ReportView's stat cell can actually render it (CR-02, 01.2 code review)", () => {
-    // Before this fix, killParticipation never attached `.metric` at all —
-    // ReportView.tsx's `statCellsFor()` reads `macro.kill-participation`'s
-    // `.metric`, so the "kill participation" stat cell was dead code that
-    // could never fire on a real report (only a hand-built test fixture
-    // exercised it).
+  it("never attaches a metric — there is no bracket-based benchmark for this ratio (CR-02, 01.2 code review)", () => {
+    // `statCellsFor()` in ReportView.tsx reads `macro.kill-participation`'s
+    // `.metric` to decide whether to render a stat cell, and this detector
+    // never sets one — that WAS the CR-02 defect (the cell was permanently
+    // dead code). The fix is not to invent one: `HeroBenchmark` carries no
+    // per-bracket kill/assist data at all, so there is no honest comparison
+    // value to attach. A first attempt used the detector's own 50%
+    // calibrated cutoff as a stand-in `benchmark` and broke
+    // `reportUncalibrated.test.ts`'s SPEC-0054 proxy-prohibition check — a
+    // flat threshold is not a bracket comparison, and `MetricComparison` is
+    // documented as carrying exactly that. This test pins the corrected,
+    // honest shape so the mistake is not repeated.
     const finding = killParticipation(
       makePlayer({ kills: 4, assists: 6 }),
       makeCtx(),
     );
-    expect(finding?.insight.metric).toEqual({
-      value: 36, // 10/28, rounded
-      benchmark: 50,
-      unit: "%",
-    });
+    expect(finding?.insight.metric).toBeUndefined();
   });
 });
 
