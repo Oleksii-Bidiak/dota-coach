@@ -3,17 +3,17 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: discussing
-stopped_at: Session resumed — Phase 1.3 chosen and unplanned, routing to discuss-phase
-last_updated: "2026-08-23T13:10:00.000Z"
+stopped_at: Phase 1.3 context gathered
+last_updated: "2026-08-23T14:47:01.669Z"
 last_activity: 2026-08-23
 last_activity_desc: Phase 01.2 closed 7/7; read gap measured; Phase 01.3 inserted
-state_head: 1fc7c66
+state_head: b2b76a275feee42c86be428727fe61a0e8bcccdf
 progress:
-  total_phases: 8
+  total_phases: 9
   completed_phases: 1
   total_plans: 21
   completed_plans: 21
-  percent: 13
+  percent: 11
 ---
 
 # Project State
@@ -188,13 +188,15 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-23T13:10:00.000Z
-Stopped at: Session resumed from HANDOFF.json (Phase 1.3 chosen, unplanned). Founder
-chose to gather context first — routing to `/gsd-core:gsd-discuss-phase 1.3` to
-produce `01.3-CONTEXT.md` before planning. HANDOFF.json consumed and deleted; its
-content is preserved above (Current Position, Decisions, Blockers).
-Resume file: `.planning/.continue-here.md` — still current, carries the required-
-reading order and the anti-pattern table. Supersede it when planning starts.
+Last session: 2026-08-23T14:47:01.422Z
+Stopped at: Phase 1.3 context gathered — 24 decisions captured over eight gray areas, committed at `b2b76a2`. Next action is `/gsd-core:gsd-plan-phase 1.3`.
+Resume file: .planning/phases/01.3-the-complete-read-inserted-2026-08-23/01.3-CONTEXT.md
+
+`.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
+its **Critical Anti-Patterns table is still live** — above all the `blocking` row:
+`gsd-tools phase add/remove` silently corrupts this ROADMAP by decrementing numbers
+across the whole file. Edit the ROADMAP only with a targeted script, then assert the
+diff is additions-only (`git diff | grep -c "^-[^-]"` must be 0).
 
 **Required reading before planning, in order:** (1) `docs/REPLAY-INVENTORY.md`
 § «The READ GAP, measured 2026-08-23» — the whole basis of the phase, with the
