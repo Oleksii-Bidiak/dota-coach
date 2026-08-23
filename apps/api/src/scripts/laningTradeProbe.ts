@@ -151,6 +151,11 @@ async function benchmarkFor(
 // Running tallies
 // =============================================================================
 let matchesExamined = 0;
+// A cached `raw` payload the current `mapStratzMatch` cannot read — tracked
+// separately from `analyzeErrors` below (a different failure mode: this one
+// never reaches `matchesExamined`, so a silent drop here would be invisible
+// in every count downstream) (WR-03, 01.2 code review).
+let mapErrors = 0;
 
 // B1 — base rate over every core-role, lastHitsAtTen-carrying player-slot.
 let b1Population = 0;
@@ -203,6 +208,7 @@ for (let start = 0; start < ids.length; start += BATCH) {
     try {
       match = mapStratzMatch(row.raw);
     } catch {
+      mapErrors += 1;
       continue;
     }
     matchesExamined += 1;
@@ -470,5 +476,8 @@ if (b1Ok && b2Ok && b3Ok && b4Ok) {
 }
 
 console.log(`\n(analyzeMatch threw on ${analyzeErrors} slot(s), skipped.)`);
+console.log(
+  `(mapStratzMatch threw on ${mapErrors} cached match(es), skipped.)`,
+);
 
 await db.$client.end();
