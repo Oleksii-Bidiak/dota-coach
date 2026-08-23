@@ -47,27 +47,32 @@ describe("analyzeMatch — report invariants (spec 0001)", () => {
     // The focus comes from the highest-ranked insight that OFFERS one, not
     // from detector declaration order. mid.farm outranks the rest on gap
     // size but deliberately carries no focus (SPEC-0009 §C: a last-hit
-    // target depends on how long the game runs). laning.deaths ALSO carries
-    // no focus as of 01-06 (D-03/D-08): the trade-outcome route that would
-    // have separated a deliberate trade from a mistake died on its own
-    // pre-registered bar (docs/DATA-VERDICTS.md, kill rule (v)), so a bare
-    // death count can no longer carry a calibrated target — the player's own
-    // history already offers this exact goal, calibrated, via the focus
-    // catalog (SPEC-0017). laning.last-hits is next in report order among
-    // the major insights and DOES offer one (a real bracket comparison), so
+    // target depends on how long the game runs). laning.deaths carries no
+    // focus as of 01-06 (D-03/D-08): the trade-outcome route that would have
+    // separated a deliberate trade from a mistake died on its own
+    // pre-registered bar (docs/DATA-VERDICTS.md, kill rule (v)). laning.last-hits
+    // ALSO carries no focus as of 01.2-03 (REPORT-01, the class's third hit):
+    // the laningKills trade-context predicate that would have told a
+    // deliberate trade apart from a mistake failed its own pre-registered
+    // bar on two of four clauses (docs/specs/0082-laning-trade-context.md,
+    // docs/DATA-VERDICTS.md) — a bracket-average target could not separate
+    // the two, and the player's own history already offers this exact goal,
+    // calibrated, via the focus catalog (SPEC-0017). No MAJOR insight in this
+    // fixture offers a focus, so `pickFocus` falls through to MINOR severity
+    // — macro.deaths DOES offer one there (a bracket-average deaths cap), so
     // it is the honest choice.
     expect(report.focus).toEqual({
-      text: "Hit 63 last hits by 10:00 next game.",
+      text: "Keep it to at most 7 deaths by 35:00 next game.",
       // SPEC-0031: the focus text also carries the ref it renders from.
-      textRef: { msg: "detector", key: "lastHitsFocus", args: [63] },
-      metricId: "csAtTen",
-      comparator: ">=",
-      target: 63,
-      insightId: "laning.last-hits",
+      textRef: { msg: "detector", key: "deathsFocus", args: [7, "35:00"] },
+      metricId: "deaths",
+      comparator: "<=",
+      target: 7,
+      insightId: "macro.deaths",
     });
     expect(
       report.insights.find((i) => i.id === report.focus?.insightId)?.severity,
-    ).toBe("major");
+    ).toBe("minor");
     // rule 6: the focus source insight is IN the report
     expect(report.insights.map((i) => i.id)).toContain(report.focus?.insightId);
   });

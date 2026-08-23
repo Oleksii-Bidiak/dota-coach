@@ -378,6 +378,22 @@ export const laningLastHits: Detector = (player, ctx) => {
     evidence = r("lastHitsEvidence", cs, ctx.role);
   }
 
+  // No focus here (01.2-03, REPORT-01 — the THIRD hit of the trade-blindness
+  // class, after laningDeaths' two: 2026-08-18's retitle and 945feda's
+  // 2026-08-21 withdrawal). `docs/specs/0082-laning-trade-context.md`
+  // pre-registered a laningKills trade-context predicate and measured it
+  // against the corpus (`pnpm probe:laning-trade`, 2026-08-23): it FIRED on
+  // two of four clauses — B1 (base rate) at 73.1% >= a 0.70 ceiling, and B3
+  // (usefulness ceiling) at 69.0% > a 50.0% ceiling on `laningLastHits`'s
+  // own firing population (docs/DATA-VERDICTS.md's `laningKills` row). A
+  // target derived from the bracket average cannot separate a genuine farm
+  // deficit from a lane spent trading kills for last hits when more than two
+  // in three of the detector's own worst cases already scored a kill before
+  // 10:00 — that is not a special case to route around, it is the median
+  // shape of this data. The player's own history already offers this exact
+  // cs@10 goal, calibrated per-player, via the focus catalog
+  // (`focusOffersFor` in `focuses/catalog.ts`, SPEC-0017); a second,
+  // uncalibrated one here would just contradict it.
   return {
     insight: insightWith(
       {
@@ -390,14 +406,6 @@ export const laningLastHits: Detector = (player, ctx) => {
       title,
       evidence,
     ),
-    focus:
-      severity === "strength"
-        ? undefined
-        : focusWith(r("lastHitsFocus", target), {
-            metricId: "csAtTen",
-            comparator: ">=",
-            target,
-          }),
   };
 };
 

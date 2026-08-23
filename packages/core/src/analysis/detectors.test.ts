@@ -182,7 +182,6 @@ describe("laningLastHits", () => {
     expect(finding?.insight.evidence).toContain("cs@10");
     expect(finding?.insight.evidence).toContain("Legend+Ancient");
     expect(finding?.insight.evidence).toContain("n=4000");
-    expect(finding?.focus?.target).toBe(63);
     expect(
       laningLastHits(makePlayer({ lastHitsAtTen: 75 }), makeCtx())?.insight
         .severity,
@@ -192,6 +191,36 @@ describe("laningLastHits", () => {
     expect(
       laningLastHits(makePlayer({ lastHitsAtTen: 63 }), makeCtx()),
     ).toBeUndefined();
+  });
+
+  it("withdraws the trade-blind verdict on the non-strength path (01.2-03, REPORT-01): a bare comparison, no focus", () => {
+    // The laningKills trade-context predicate (docs/specs/0082-laning-trade-context.md)
+    // failed its own pre-registered bar (docs/DATA-VERDICTS.md), so the
+    // major/minor titles now state only the comparison — no verb of
+    // failure — and neither carries a focus, on ANY non-strength slot,
+    // regardless of whether the player traded kills for farm or simply had
+    // a quiet lane.
+    const major = laningLastHits(makePlayer({ lastHitsAtTen: 32 }), makeCtx());
+    expect(major?.insight.title).toBe("Cs@10 well below the bracket average");
+    expect(major?.insight.title?.toLowerCase()).not.toContain("fell behind");
+    expect(major?.focus).toBeUndefined();
+
+    const minor = laningLastHits(makePlayer({ lastHitsAtTen: 55 }), makeCtx());
+    expect(minor?.insight.severity).toBe("minor"); // 55 vs 63 = -13%
+    expect(minor?.insight.title).toBe("Cs@10 below the bracket average");
+    expect(minor?.focus).toBeUndefined();
+  });
+
+  it("keeps the strength path unchanged — the shape that must NOT change", () => {
+    // The withdrawal only touches the non-strength framing and its focus;
+    // a genuine strength keeps its own title and still carries none.
+    const strength = laningLastHits(
+      makePlayer({ lastHitsAtTen: 75 }),
+      makeCtx(),
+    );
+    expect(strength?.insight.title).toBe("Strong lane economy");
+    expect(strength?.insight.kind).toBe("observation");
+    expect(strength?.focus).toBeUndefined();
   });
 
   it("falls back to the role-aware thresholds when the bracket has no minute-10 bucket", () => {
@@ -834,6 +863,25 @@ describe("laneCsDiff", () => {
     expect(insight?.evidence).toContain("30");
     expect(insight?.evidence).toContain("52");
     expect(insight?.evidence).toContain("Pudge"); // heroId 14
+  });
+
+  it("withdraws the trade-blind verdict on the behind branch (01.2-03, REPORT-01): a bare comparison, same class fix as laningLastHits", () => {
+    // The CLASS fix, not a per-hero one: the same laningKills predicate that
+    // withdrew laningLastHits's framing also withdraws laneCsDiff's, on
+    // BOTH severities the "behind" title covers.
+    const minor = laneCsDiff(
+      makePlayer({ lastHitsAtTen: 30 }),
+      makeCtx({ laneOpponent: opponent(52) }),
+    )?.insight;
+    expect(minor?.title).toBe("Cs@10 below your lane opponent");
+    expect(minor?.title?.toLowerCase()).not.toContain("lost");
+
+    const major = laneCsDiff(
+      makePlayer({ lastHitsAtTen: 20 }),
+      makeCtx({ laneOpponent: opponent(55) }),
+    )?.insight;
+    expect(major?.severity).toBe("major");
+    expect(major?.title).toBe("Cs@10 below your lane opponent");
   });
 
   it("escalates to major only when the lane was truly lost", () => {

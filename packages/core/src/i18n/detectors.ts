@@ -46,6 +46,20 @@ export interface DetectorMessages {
     sample: number,
     deltaPct: number,
   ) => string;
+  /**
+   * LEGACY, RENDER-ONLY (01.2-03, REPORT-01 — the third hit of the
+   * trade-blindness class): `laningLastHits` no longer emits a `focus`
+   * referencing this key on its non-strength path — a cs@10 target derived
+   * from the bracket average could not separate a genuine farm deficit from
+   * a lane spent trading kills for last hits, and the `laningKills`
+   * trade-context predicate that would have told them apart failed its own
+   * pre-registered bar on two of four clauses
+   * (`docs/specs/0082-laning-trade-context.md`, `docs/DATA-VERDICTS.md`).
+   * The key stays so ADR-0011's store-a-ref/render-at-display-time contract
+   * keeps working for reports persisted before this change — deleting it
+   * would throw `renderRef: unknown detector catalog key` on every one of
+   * them.
+   */
   lastHitsFocus: (target: number) => string;
   farmTitleStrength: string;
   farmTitleDeficit: string;
@@ -449,8 +463,17 @@ const en: DetectorMessages = {
   laningDeathsEvidence: (count, clocks) =>
     `Died ${count}× before 10:00 (at ${clocks}).`,
   laningDeathsFocus: "Die at most once before the 10:00 mark next game.",
-  lastHitsTitleMajor: "Laning economy fell behind",
-  lastHitsTitleMinor: "Last hits at 10:00 have room",
+  // Withdrawn 2026-08-23 (01.2-03, REPORT-01 — the third hit of the
+  // trade-blindness class, on `laning.deaths`'s siblings this time): "fell
+  // behind" asserted a verdict the comparison alone cannot support, because
+  // it never accounted for kills the player scored instead of farming. The
+  // `laningKills` trade-context predicate that would have told a deliberate
+  // trade apart from a mistake failed its own pre-registered bar on two of
+  // four clauses (`docs/specs/0082-laning-trade-context.md`,
+  // `docs/DATA-VERDICTS.md`). The titles now state only the comparison; the
+  // exact numbers still reach evidence via `lastHitsBenchmarkEvidence`.
+  lastHitsTitleMajor: "Cs@10 well below the bracket average",
+  lastHitsTitleMinor: "Cs@10 below the bracket average",
   lastHitsTitleStrength: "Strong lane economy",
   lastHitsEvidence: (cs, role) => `${cs} last hits by 10:00 as ${role}.`,
   lastHitsBenchmarkEvidence: (cs, bench, pairLabel, role, sample, deltaPct) =>
@@ -470,7 +493,9 @@ const en: DetectorMessages = {
     `over the same minutes` +
     `${deathClocks === undefined ? "" : ` — you died at ${deathClocks.join(", ")}`}.`,
   laneCsDiffTitleAhead: "You won the lane on creeps",
-  laneCsDiffTitleBehind: "You lost the lane on creeps",
+  // Withdrawn 2026-08-23, same reason as `lastHitsTitleMajor`/`Minor` above —
+  // this is the CLASS fix, both detectors resolved by the same verdict.
+  laneCsDiffTitleBehind: "Cs@10 below your lane opponent",
   laneCsDiffEvidence: (mine, theirs, hero) =>
     `${mine} cs@10 against ${theirs} for ${hero}, your lane opponent.`,
   laneDuelTitle: (lostBothHalves) =>
@@ -761,8 +786,9 @@ const uk: DetectorMessages = {
   laningDeathsEvidence: (count, clocks) =>
     `${count} ${deathsUk(count)} до 10:00 (о ${clocks}).`,
   laningDeathsFocus: "Щонайбільше 1 смерть до позначки 10:00 наступної гри.",
-  lastHitsTitleMajor: "Економіка лайнінгу відстала",
-  lastHitsTitleMinor: "Ластхіти на 10:00 мають запас",
+  // Withdrawn 2026-08-23 — see the en twin's comment (01.2-03, REPORT-01).
+  lastHitsTitleMajor: "Кс@10 значно нижчі за середнє в брекеті",
+  lastHitsTitleMinor: "Кс@10 нижчі за середнє в брекеті",
   lastHitsTitleStrength: "Сильна економіка на лінії",
   lastHitsEvidence: (cs, role) =>
     `${cs} ${lastHitsUk(cs)} до 10:00 на ролі ${role}.`,
@@ -784,7 +810,8 @@ const uk: DetectorMessages = {
     `у твоєму брекеті за ті самі хвилини` +
     `${deathClocks === undefined ? "" : ` — смерті на ${deathClocks.join(", ")}`}.`,
   laneCsDiffTitleAhead: "Ти виграв лінію по крипах",
-  laneCsDiffTitleBehind: "Ти програв лінію по крипах",
+  // Withdrawn 2026-08-23 — see the en twin's comment.
+  laneCsDiffTitleBehind: "Кс@10 нижчі, ніж у опонента по лінії",
   laneCsDiffEvidence: (mine, theirs, hero) =>
     `${mine} cs@10 проти ${theirs} у ${hero} — твого опонента по лінії.`,
   laneDuelTitle: (lostBothHalves) =>
