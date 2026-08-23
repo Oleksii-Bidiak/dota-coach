@@ -1,6 +1,8 @@
 # Spec: the damage-type enum decoded by a referee that is not a subset of attacks
 
-- **Status:** draft — awaiting founder approval before any probe runs
+- **Status:** approved 2026-08-23 (founder: «затверджую спеку») — frozen before
+  any number exists; the bar in §B and the kill rules in §B/§C may not be moved
+  by the implementing session
 - **Owner:** founder (reopening ruling) + the executing session
 - **Related:** SPEC-0056 (the first attempt — its bar stands, its instrument
   failed); SPEC-0045/0046 (the damage stream banks `damageType` and
