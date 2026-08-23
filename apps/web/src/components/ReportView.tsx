@@ -13,6 +13,7 @@ import {
   Card,
   Chip,
   type ChipTone,
+  InsightCard,
   SectionHeading,
 } from "@dotacoach/ui";
 import { useState } from "react";
@@ -131,7 +132,15 @@ function statCellsFor(report: Report, t: UiStrings): StatCellSpec[] {
   return cells;
 }
 
-function InsightCard({
+/**
+ * Wraps `@dotacoach/ui`'s `InsightCard` in the `<li>` its own list semantics
+ * need (`packages/ui/CLAUDE.md`: no HTML tag names in the API — the caller
+ * supplies the element, matching the `FindingRow` precedent named there),
+ * and performs the boundary mapping the moved primitive cannot do itself:
+ * `CoachInsight` (a `packages/core` domain type) → presentational props, and
+ * `useUiStrings()` (a web-only hook) → an already-resolved `labels` prop.
+ */
+function FindingRow({
   insight,
   compact = false,
 }: {
@@ -139,72 +148,31 @@ function InsightCard({
   compact?: boolean;
 }) {
   const t = useUiStrings();
+  const metricLine =
+    insight.metric !== undefined
+      ? `${insight.metric.value} vs ${insight.metric.benchmark} ${insight.metric.unit} ${t.bracketAverage}`
+      : undefined;
   return (
     <li>
-      <Card padding={compact ? "sm" : "md"}>
-        {/* Expand IN PLACE (SPEC-0083): the lesson/no-mechanism content lives
-            inside this same `<details>`, never at the end of the page. No
-            `useState` — the native element needs none of it, is keyboard-
-            reachable by construction, and that is what lets Plan 07 move it
-            into `packages/ui` unchanged. */}
-        <details>
-          <summary className="flex cursor-pointer list-none flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <Chip tone={SEVERITY_TONES[insight.severity]}>
-                {t.severityLabels[insight.severity]}
-              </Chip>
-              <span className="font-mono text-label uppercase tracking-label text-dim">
-                {insight.phase}
-              </span>
-            </div>
-            {/* The serif states conclusions. A finding's title IS the conclusion,
-                so it sits at the 26px floor — below that the serif loses its
-                stroke contrast and starts reading as a caption.
-                A short report is drawn DENSER, not smaller-serif: the language's
-                own rule is that below the floor a verdict switches to the grotesk
-                at 600, never to a smaller serif. */}
-            <h3
-              className={
-                compact
-                  ? "mt-2 text-lead font-semibold text-hi"
-                  : "mt-2 font-serif text-verdict-min text-hi"
-              }
-            >
-              {insight.title}
-            </h3>
-            <p className="mt-1 text-sm text-body">{insight.evidence}</p>
-            {insight.metric !== undefined && (
-              <p className="mt-1 text-sm text-muted">
-                {insight.metric.value} vs {insight.metric.benchmark}{" "}
-                {insight.metric.unit} {t.bracketAverage}
-              </p>
-            )}
-          </summary>
-          <div className="mt-2 flex flex-col gap-2 text-sm">
-            {insight.kind === "coaching" && insight.lesson !== undefined ? (
-              <>
-                <div>
-                  <p className="font-mono text-label font-medium uppercase tracking-label text-dim">
-                    {t.whyHappened}
-                  </p>
-                  <p className="mt-0.5 text-body">{insight.lesson.why}</p>
-                </div>
-                <div>
-                  <p className="font-mono text-label font-medium uppercase tracking-label text-dim">
-                    {t.whatToChange}
-                  </p>
-                  <p className="mt-0.5 text-body">{insight.lesson.action}</p>
-                </div>
-              </>
-            ) : (
-              // «Урок або мовчання», expressed in layout: an observation
-              // states outright that there is no mechanism, never blank
-              // space and never lesson-shaped text pretending one exists.
-              <p className="text-sm text-dim">{t.noMechanismNote}</p>
-            )}
-          </div>
-        </details>
-      </Card>
+      <InsightCard
+        title={insight.title}
+        evidence={insight.evidence}
+        tone={SEVERITY_TONES[insight.severity]}
+        phase={insight.phase}
+        metricLine={metricLine}
+        compact={compact}
+        lesson={
+          insight.kind === "coaching" && insight.lesson !== undefined
+            ? insight.lesson
+            : undefined
+        }
+        labels={{
+          severity: t.severityLabels[insight.severity],
+          why: t.whyHappened,
+          action: t.whatToChange,
+          noMechanism: t.noMechanismNote,
+        }}
+      />
     </li>
   );
 }
@@ -350,11 +318,7 @@ export function ReportView({
         ) : (
           <ul className={`flex flex-col ${isThin ? "gap-px" : "gap-3"}`}>
             {insights.map((insight) => (
-              <InsightCard
-                key={insight.id}
-                insight={insight}
-                compact={isThin}
-              />
+              <FindingRow key={insight.id} insight={insight} compact={isThin} />
             ))}
           </ul>
         )}

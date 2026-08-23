@@ -15,6 +15,11 @@ export { Chip, type ChipProps, type ChipTone } from "./Chip";
 export { DataTable, type DataColumn, type DataTableProps } from "./DataTable";
 export { Dialog, type DialogProps } from "./Dialog";
 export {
+  InsightCard,
+  type InsightCardLabels,
+  type InsightCardProps,
+} from "./InsightCard";
+export {
   ReconstructionMap,
   toSvgPoint,
   type MapRegionShape,
