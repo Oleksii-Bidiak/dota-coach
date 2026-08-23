@@ -647,6 +647,84 @@ Each carries hero-damage volume in the stream (`centaur_khan` 15,027 events,
 you» is answerable from banked data today. **Whose neutral it was is not** —
 that is the edge SPEC-0055 §B failed to build.
 
+## The READ GAP, measured 2026-08-23 — the founder's standing complaint, with numbers
+
+> «постійно ігнорується загально можлива картина даних і висновки на ній не робляться, а
+> лише на частині цих даних» — founder, 2026-08-23. He is right, and this section is the
+> measurement he asked for. Everything below is `grep`/`node` over
+> `docs/generated/replay-schema.json` and `services/replay-parser/contract.json`, 0 vendor calls.
+
+| Layer | The replay carries | The parser reads | Never read |
+| ----- | -----------------: | ---------------: | ---------: |
+| Combat-log event TYPES | 20 | 9 | **11** |
+| Hero-entity properties (`CDOTA_Unit_Hero_*`, 10 classes) | 272 | 19 | **253** |
+| Entity classes | 426 | a handful | — |
+| Class×property pairs across the dump | 45,920 | 43 property NAMES | — |
+
+**Read today (9):** `DAMAGE`, `DEATH`, `GOLD`, `ITEM`, `MODIFIER_ADD`, `MODIFIER_REMOVE`,
+`MODIFIER_STACK_EVENT`, `PURCHASE`, `XP`.
+
+### The eleven unread event types, and what each one is the foundation for
+
+| Event type | Fields | What it would answer |
+| ---------- | -----: | -------------------- |
+| **`HEAL`** | 26 | The healing matrix Dota Plus sells (`08-details-healing-sources.jpg`) — and BETTER, because it separates `heal_from_lifesteal` from `heal_from_regen` as distinct fields. Currently **nothing** reads it. |
+| **`ABILITY`** | 20 | Every cast, with `ability_level`, `is_ability_toggle_on`/`off`, `uses_charges`, `inflictor_name`, `target_name`. This is the foundation for MICROCONTROL and for «how items and abilities were USED», as distinct from bought. |
+| **`ABILITY_TRIGGER`** | 17 | Procs — passive and triggered effects firing. |
+| **`CRITICAL_DAMAGE`** | 16 | Crits, with `damage_source_name`. Named nowhere in the codebase. |
+| **`PLAYERSTATS`** | 13 | Carries `stun_duration`, `slow_duration`, `obs_wards_placed`. **This is the raw source behind Dota Plus's ЕФЕКТИ tab** (`04-effects-disable-durations.jpg`), and it is unread. |
+| **`TEAM_BUILDING_KILL`** | 8 | Objectives, with `total_unit_death_count`. |
+| **`KILLSTREAK`** | 7 | Streaks. |
+| **`MULTIKILL`** | 7 | Multikills. |
+| **`BUYBACK`** | 4 | Buyback timing — a real macro decision with a real cost. |
+| **`FIRST_BLOOD`** | 4 | First blood. |
+| **`GAME_STATE`** | 4 | Game-state transitions. |
+
+### The streams that ARE read, but thinly
+
+- **`heroDeath` emits 7 fields; `DOTA_COMBATLOG_DEATH` carries 35.** Unread on a death:
+  `event_location` (WHERE it happened, from the combat log itself), `long_range_kill`,
+  `neutral_camp_team`, `neutral_camp_type`, `will_reincarnate`, `networth`, `health`,
+  `inflictor_name`, `damage_source_name`, `at_night_time`, `is_ultimate_ability`,
+  `total_unit_death_count`.
+- **`itemUse` emits 4 fields** (`timeSeconds`, `clockSeconds`, `item`, `userHeroId`);
+  `DOTA_COMBATLOG_ITEM` carries 16.
+- **`ownedUnit` emits 4 fields** (`class`, `ownerHeroId`, `instances`, `label`) — an
+  AGGREGATE census, not a time-aware attribution. This is precisely why «the impact of
+  dominated creeps» has no answer: the owner EDGE exists, the per-tick attribution does not.
+- **`damage` is the exception and the counter-example: 32 fields against DAMAGE's 29.**
+  Where a stream was designed against the question, coverage is complete. The gap is not
+  technical difficulty; it is that most streams were never designed against a question.
+
+### `damage` carries no mitigation field — «хто і як резистив» is DERIVED, not read
+
+All 29 `DAMAGE` fields describe damage DEALT (`value`). There is no `prevented`,
+`mitigated` or `pre_reduction` field anywhere in the combat log. Dota Plus's «ШКОДУ
+ЗНИЖЕНО» panel (`06-details-damage-mitigated.jpg`) is therefore a DERIVATION: expected raw
+damage versus landed damage, using the target's armour and resistance at that instant.
+
+Every input exists and none is read. On the hero entity, unread:
+`m_flPhysicalArmorValue`, `m_flMagicalResistanceValue`, `m_nTotalDamageTaken`,
+`m_iRecentDamage`, `m_iBaseDamageMin`/`Max`, `m_iDamageMin`/`Max`, `m_iDamageBonus`,
+`m_flHealthRegen`, `m_flManaRegen`, `m_flBaseAttackTime`, `m_flLastAttackTime`,
+`m_iAttackRange`, `m_iMoveSpeed`, `m_iGoldBountyMin`/`Max`, `m_bTakesDamage`.
+
+The first two are the pair `01.2-04` deferred to its own spec on the founder's `defer`
+(2026-08-23). This measurement says that deferral is what stands between the product and a
+mitigation view — not a decode, not a vendor, not coverage.
+
+### The rule this section must not be read as licensing
+
+**45,920 class×property pairs exist. Banking them is not a plan.** Phase 1.1 ended with a
+widened stream whose knobs no rule read, and said so plainly in its own SUMMARY. Widening by
+AVAILABILITY swaps one defect for another: reasoning on a fraction becomes banking without a
+consumer, and the payload is not free — broken window 2 records the Tier-B jsonb at ~21 MB
+per row, 337 MB over 16 matches, having crashed the Postgres backend mid-reparse.
+
+**A field earns banking by naming the QUESTION it answers, before it is added.** That is the
+same standard `.claude/rules/analysis-quality.md` applies to a threshold, and the same one
+`docs/specs/TEMPLATE.md` applies to a claim.
+
 ## What this changes
 
 Stated as consequences, each of which is a decision to take rather than a fact
