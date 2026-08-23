@@ -4,10 +4,10 @@ current_phase: 01.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: verifying
 stopped_at: Completed 01.2-07-PLAN.md — Phase 1.2 closed
-last_updated: "2026-08-23T11:36:09.194Z"
+last_updated: "2026-08-23T12:23:56.360Z"
 last_activity: 2026-08-22
 last_activity_desc: Phase 01.2 execution started
-state_head: f3ac8753d477e888c02a4d9408c4e29c4494f84d
+state_head: ded7d6f91a52194e02a646402ae8067f2ae3ae18
 progress:
   total_phases: 8
   completed_phases: 1
@@ -143,6 +143,7 @@ Recent decisions affecting current work:
 - [Phase 01.2]: REPORT-05 stays Pending: packages/ui extraction complete under full, but the mobile-as-own-layout clause remains undesigned per SPEC-0083's own non-goals
 - [Phase 01.2]: [Phase 01.2] REPORT-02 stays OPEN by founder ruling — not accepted-as-closed — The length arm was measured and REFUSED at 34/19,840 disagreeing slots against a pre-registered 100-slot necessity floor. Asked to choose between accepting the refusal as the requirement's close and holding it open, he held it open until the corpus grows past that floor. Nothing is owed to code — the measurement already said the repair is not warranted. What is owed is a re-run of pnpm probe:death-events (0 vendor calls) after any acquisition wave; reopening is automatic against the frozen SPEC-0081 bar. Do not re-litigate the refusal on a smaller corpus.
 - [Phase 01.2]: [Phase 01.2] REPORT-05 accepted as a GAP; Claude Design is drivable from Claude Code (measured) — Founder: «05 - прогалина». Mobile-first is recorded as named-and-unmet rather than read off SC3's weaker 'no NEW web-only barrier'. He opened a route in the same breath, and it was MEASURED this session rather than assumed: the claude-design MCP bridge carries read (list_files/read_file), write (write_files, copy_files server-side past the 256 KiB cap, delete_files), render_preview (short-lived serve URL a headless browser can screenshot at phone width) and the comment round-trip (list_comments/ack_comments). So a phone artboard can be drawn AND verified in the canonical DotaCoach — Screens project instead of generated a third time. Operational limit, also measured: the bridge was present in the orchestrator session and ABSENT in the 01.2-05 subagent, which fell back to the in-repo transcription and mis-read the design/product divergence as a stale label when it was three dead or renamed views. Design work against canonical artifacts must be driven from the main session, never delegated.
+- [Phase 01.2]: [Post-1.2] Founder sequencing: Dota-Plus-grade ПОДРОБИЦІ first, then the value phase — UNDECIDED pending three surfaced facts — He answered «Хочу бачити подробиці як в dota plus, тому це варте великої роботи… після — твій варіант Фаза на ЦІННІСТЬ». Three facts reached him only after: (1) his own cohort carries a banked damage stream on 12 of 1,633 matches (0.7%) and the rest is permanently unreachable — those replays are past ADR-0013's 57-day window; (2) .planning/reference/screens/README.md, which HE corrected on 2026-08-20, says ПОДРОБИЦІ is paid Dota Plus and that 'Matching it is not a plan', naming the real gap as what is on no tab — why a fight was lost, what to change; (3) the matrix IS buildable from banked bySource/damageSource/inflictor/timestamps, so this is a coverage and differentiation problem, not a data-invention one. Left undecided on purpose: the instruction predates the facts. Do not start on the pre-facts version, and do not quietly swap in the value phase either.
 
 ### Pending Todos
 

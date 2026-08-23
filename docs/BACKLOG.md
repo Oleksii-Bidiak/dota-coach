@@ -96,6 +96,42 @@ complaint. Recorded verbatim because it re-aims the queue, not because it is a d
 | W-3 | **Хронологія: «подробиці моменту не скролиться, при великій кількості епізодів картка лишається зверху»** | NEW DEFECT. Phase 1.2 did not touch it and no test covers it. Expanding an episode deep in a long list leaves the detail card pinned at the top instead of bringing it into view. Adjacent to but NOT the same as `useScrollResetOnRoute` (SPEC-0083 / `01.2-06`), which resets on a route-IDENTITY change; this is intra-view scroll-into-view on expand. | **open, unowned** |
 | W-4 | «Подробиці — Для цього матчу потік шкоди не забанковано… парсер почав його писати 11.08.2026 і назад не заповнює» | The message is HONEST and correct. **The SCALE was never measured until now and is worse than the wording implies: `account:1088267496` carries a banked damage stream on 12 of 1,633 matches — 0.7%.** Corpus-wide `match_replay_derived` holds 204/1,178 rows with `damage`; public cohorts run 14–19% (HERALD_GUARDIAN 59/310, CRUSADER_ARCHON 45/311, DIVINE 43/311, LEGEND_ANCIENT 45/305); **high-mmr is 0/300**. So «Подробиці» is empty on ~99% of the matches he actually opens. Measured 2026-08-23 by direct query, 0 vendor calls. | **open — the binding constraint on the damage view is COVERAGE, not type** |
 
+### FOUNDER SEQUENCING 2026-08-23, and the tension it must be read against
+
+Asked to aim the next phase, he answered: **«Хочу бачити подробиці як в dota plus, тому це
+варте великої роботи… після — твій варіант Фаза на ЦІННІСТЬ.»** So: the Dota-Plus-grade damage
+detail FIRST, the deductive-value phase AFTER. Recorded verbatim, undecided, because three
+facts were surfaced to him only after he said it and he has not yet answered them.
+
+**What ПОДРОБИЦІ actually is** (`.planning/reference/screens/05-details-damage-and-healing.jpg`,
+his own client, 2026-08-20): a MATRIX — rows are the player's damage sources (attack, each
+spell, each item), columns are each enemy hero, cells are damage dealt, with a totals row and
+column, a parallel healing matrix, a mitigation panel (ЗНИЖЕННЯ), and a time slider
+(−2:00 → 45:00) that refilters the whole grid.
+
+**Wall 1 — coverage, and it is permanent.** `account:1088267496` carries a banked damage stream
+on **12 of 1,633 matches (0.7%)**. The matrix would be empty on 99.3% of the matches he opens,
+and retroactively UNREACHABLE — those replays are past the <57-day window (ADR-0013) and the
+stream cannot be backfilled. It fills forward only.
+
+**Wall 2 — his own recorded strategic finding, three days older than this instruction.**
+`.planning/reference/screens/README.md`, written 2026-08-20 AFTER he corrected its first
+version, says ПОДРОБИЦІ is ⊕ paid Dota Plus and then: «Anything we build that duplicates
+ПОДРОБИЦІ or ЕФЕКТИ is competing against a Valve feature bundled into a subscription players
+may already own — with the game's own data, drawn inside the client. **Matching it is not a
+plan.**» The same file names the gap: «What is on NO tab, free or paid: why a fight was lost,
+what decision preceded a death, what to do differently next game.»
+
+**Wall 3 — buildability, the one that is GOOD news.** The matrix shape is reachable from what
+is already banked: `bySource`, `damageSource`/`damage_source_name` (SPEC-0058, verified),
+`inflictor`, and per-entry timestamps. This is not a data-invention problem. It is a coverage
+problem and a differentiation problem.
+
+**Undecided, and deliberately left so.** He said «варте великої роботи» before seeing 12/1,633
+and before the README quote was put in front of him. If he reaffirms, the instruction stands
+and this row becomes the brief. Do not start the work on the strength of the pre-facts version
+of the instruction, and do not quietly substitute the value phase for it either.
+
 **Consequence for SPEC-0084** (approved, frozen `e9f012f` — the damage-type decode). It decodes
 a field on a stream his own games almost never carry. The spec stays valid and cheap — a data
 verdict at 0 vendor calls, and forward matches accrue the stream — but it must not be sold as a
