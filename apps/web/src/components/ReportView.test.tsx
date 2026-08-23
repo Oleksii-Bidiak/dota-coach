@@ -431,7 +431,10 @@ describe("ReportView — the verdict band and expand-in-place findings (REPORT-0
         kind: "observation",
         title: "Map moved without you",
         evidence: "Participated in 23 of 50 team kills (46%).",
-        metric: { value: 46, benchmark: 60, unit: "%" },
+        // benchmark: 50 matches the real killParticipation detector's own
+        // shape (CR-02, 01.2 code review) — its calibrated "half the team's
+        // kills" cutoff, not a fabricated bracket figure.
+        metric: { value: 46, benchmark: 50, unit: "%" },
         timestamps: [],
       },
     ],

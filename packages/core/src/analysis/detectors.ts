@@ -763,6 +763,7 @@ export const killParticipation: Detector = (player, ctx) => {
   if (ctx.teamKills < 10) return undefined; // low-kill games make the ratio noise
   const involved = player.kills + player.assists;
   const share = involved / ctx.teamKills;
+  const sharePct = Math.round(share * 100);
   let severity: CoachInsight["severity"];
   if (share >= 0.7) severity = "strength";
   else if (share < 0.4) severity = "major";
@@ -775,17 +776,21 @@ export const killParticipation: Detector = (player, ctx) => {
         phase: "macro",
         severity,
         kind: "observation",
+        // No bracket-based kill-participation benchmark exists here (unlike
+        // macro.deaths/laneCsDiff/farmSpeed above, this detector never reads
+        // ctx.benchmark) — 50 is this detector's OWN calibrated "half the
+        // team's kills" cutoff (the `share < 0.5` line above), the exact
+        // number `killParticipationFocus` already states to the player.
+        // Reusing it here rather than fabricating a bracket figure that was
+        // never measured (CR-02, 01.2 code review — this field was missing
+        // entirely, so ReportView.tsx's stat cell could never render).
+        metric: { value: sharePct, benchmark: 50, unit: "%" },
         timestamps: [],
       },
       severity === "strength"
         ? r("killParticipationTitleStrength")
         : r("killParticipationTitleDeficit"),
-      r(
-        "killParticipationEvidence",
-        involved,
-        ctx.teamKills,
-        Math.round(share * 100),
-      ),
+      r("killParticipationEvidence", involved, ctx.teamKills, sharePct),
     ),
     focus:
       severity === "strength"
