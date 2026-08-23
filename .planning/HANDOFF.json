@@ -1,0 +1,113 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-08-23T12:24:24.343Z",
+  "phase": "01.2",
+  "phase_name": "The Report Worth Returning To (INSERTED 2026-08-22)",
+  "phase_dir": ".planning/phases/01.2-the-report-worth-returning-to-inserted-2026-08-22",
+  "plan": 7,
+  "task": null,
+  "total_tasks": 7,
+  "status": "paused",
+  "context_kind": "between-phases",
+  "completed_tasks": [
+    {
+      "id": 1,
+      "name": "01.2-01 deathEvents self-attribution guard + REPORT ids + SPEC-0081 bar",
+      "status": "done",
+      "commit": "b73935b"
+    },
+    {
+      "id": 2,
+      "name": "01.2-02 deathEvents length arm — MEASURED and REFUSED (34/19,840 < 100 floor)",
+      "status": "done",
+      "commit": "f297374"
+    },
+    {
+      "id": 3,
+      "name": "01.2-04 coverage-note slot, «Подробиці», damage shrug, founder `defer`",
+      "status": "done",
+      "commit": "6297464"
+    },
+    {
+      "id": 4,
+      "name": "01.2-05 SPEC-0083 written and FROZEN at e96469f",
+      "status": "done",
+      "commit": "9ae622e"
+    },
+    {
+      "id": 5,
+      "name": "01.2-03 laning trade-context — MEASURED and WITHDRAWN (73.1% base rate)",
+      "status": "done",
+      "commit": "15fac5a"
+    },
+    {
+      "id": 6,
+      "name": "01.2-06 ReportView rebuilt to SPEC-0083's six bands + scroll reset",
+      "status": "done",
+      "commit": "7bae25c"
+    },
+    {
+      "id": 7,
+      "name": "01.2-07 packages/ui extraction (founder `full`) + REPORT dispositions + BACKLOG",
+      "status": "done",
+      "commit": "3d81c3a"
+    }
+  ],
+  "remaining_tasks": [],
+  "phase_gates": {
+    "code_review": "2 Critical + 3 Warning, all five fixed (b73a751, c9c8d6b, 194d8c9, 71db110, 1035396)",
+    "regression_gate": "PASSED on a forced zero-cache run — 6/6 packages",
+    "verification": "gaps_found — 5/7 must-haves (01.2-VERIFICATION.md)",
+    "floor": "MEASURED: coaching 432/1633 (26.5%), covered 139/195 (71.3%), mechanism 258/1633 (15.8%), §1 165 (10.1%)"
+  },
+  "blockers": [
+    {
+      "description": "Broken window 2 (from Phase 1.1, still open): Tier B replay payload is ~21 MB/row jsonb, 337 MB over 16 matches, and crashed the Postgres backend mid-reparse. Survivable but scales with every acquisition wave.",
+      "type": "technical",
+      "workaround": "retries carried the run to a correct final state"
+    }
+  ],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {
+      "action": "Decide the next phase's aim: Dota-Plus-grade ПОДРОБИЦІ first (his stated instruction) vs the deductive-value phase",
+      "context": "He instructed ПОДРОБИЦІ-first BEFORE three facts reached him — 0.7% damage coverage on his own cohort and its permanence, his own README saying 'Matching it is not a plan', and the fact the matrix is buildable from banked data. Logged UNDECIDED in docs/BACKLOG.md § FOUNDER SEQUENCING 2026-08-23.",
+      "blocking": true
+    },
+    {
+      "action": "Two REPORT gaps are accepted, not closed — no code is owed for either",
+      "context": "REPORT-02 stays OPEN until the corpus grows past the 100 disagreeing-slot floor (re-run `pnpm probe:death-events`, reopening is automatic). REPORT-05 is an accepted gap; mobile-first is named-and-unmet.",
+      "blocking": false
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "REPORT-02 stays OPEN rather than accepted-as-closed",
+      "rationale": "Founder chose to hold it open until the corpus clears the 100-slot necessity floor its measurement missed at 34/19,840. Nothing owed to code; a probe re-run is owed after any acquisition wave.",
+      "phase": "01.2"
+    },
+    {
+      "decision": "REPORT-05 accepted as a GAP («05 - прогалина»)",
+      "rationale": "Mobile-first named-and-unmet rather than read off SC3's weaker 'no NEW web-only barrier'. Route opened: drive Claude Design remotely from Claude Code.",
+      "phase": "01.2"
+    },
+    {
+      "decision": "packages/ui extraction scope = `full`, against the recommendation of `primitives-only`",
+      "rationale": "Founder's explicit token. It came through clean — ReportView.test.tsx is byte-identical since 7bae25c, i.e. the seam was correct.",
+      "phase": "01.2"
+    },
+    {
+      "decision": "SPEC-0084 approved and frozen at e9f012f before any number exists",
+      "rationale": "Damage-type decode reopened on a referee that is not a subset of «attacks». SPEC-0056's 99% bar is UNCHANGED; only the instrument differs.",
+      "phase": "post-01.2"
+    },
+    {
+      "decision": "Claude Design is drivable from Claude Code — MEASURED, with a limit",
+      "rationale": "read/write/render_preview/comments all available. The bridge reached the orchestrator and NOT the 01.2-05 subagent, so design work against canonical artifacts must never be delegated to an executor.",
+      "phase": "post-01.2"
+    }
+  ],
+  "uncommitted_files": [],
+  "next_action": "Answer the ПОДРОБИЦІ-vs-value sequencing question in docs/BACKLOG.md § FOUNDER SEQUENCING 2026-08-23, then add the chosen phase to ROADMAP with /gsd-core:gsd-phase and plan it in a FRESH session.",
+  "context_notes": "Phase 1.2 ran end to end in one long session — seven plans, four founder checkpoints, a code review with two Criticals, and a verification. Context is deep; the founder flagged it himself and asked for this handoff. Everything decided is written to disk (REQUIREMENTS.md, BACKLOG.md, STATE.md, the specs) precisely so the next session does not need this conversation. The one live question is the sequencing one, and it is deliberately left open because the instruction predates the facts that bear on it."
+}
