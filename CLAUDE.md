@@ -200,6 +200,11 @@ pnpm probe:death-events   # the deathEvents array-LENGTH defect (SPEC-0081,
                           # floor, and the lastHitsPerMinute-vs-numLastHits
                           # control. 0 vendor calls, batched reads of
                           # matches.raw
+pnpm probe:laning-trade   # the laning cs@10 trade-context predicate (SPEC-0082,
+                          # REPORT-01, third hit of the trade-blindness class)
+                          # read against its frozen bar — base rate, usefulness
+                          # floor/ceiling, a placebo-window control. 0 vendor
+                          # calls, reads matches.raw + the benchmarks cache
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —

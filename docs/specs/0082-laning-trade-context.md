@@ -241,3 +241,66 @@ appended BELOW this line, labelled PASS or FAIL against its own number, by
 above this line moves after this spec's first commit; `git log --oneline --
 docs/specs/0082-laning-trade-context.md` read AFTER that commit exists is the
 whole evidence that the bars predate their numbers._
+
+---
+
+### Measured 2026-08-23 by `01.2-03-PLAN.md` Task 2
+
+**Reproduce with `pnpm probe:laning-trade`** over the whole banked `matches`
+cache (3,175 matches, 11,904 core-role player-slots carrying a
+`lastHitsAtTen` reading). 0 vendor calls. `git log --oneline -1 -- docs/specs/0082-laning-trade-context.md`
+confirms this spec's pre-registering commit (`01b89da`) is an ancestor of the
+probe-report commit.
+
+| #      | Threshold                                                             | Measured                                                                                                | Kill rule                                |
+| ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| **B1** | fires at `>= 0.70`                                                    | **73.1%** (8,701/11,904)                                                                                | **FIRES** — 73.1% >= 70.0%               |
+| **B2** | must be `>= 5.0%`                                                     | **69.0%** (2,848/4,130 pooled; major 66.2% (1,385/2,093), minor 71.8% (1,463/2,037))                    | does NOT fire (passes)                   |
+| **B3** | must be `<= 50.0%`                                                    | **69.0%** (same pooled figure as B2)                                                                    | **FIRES** — 69.0% > 50.0%                |
+| **B4** | placebo must sit `> 5.0 percentage points` from B2/B3's pooled figure | placebo (600–1200 s) **77.4%** (3,198/4,130) vs laning-window **69.0%** — signed difference **+8.5 pp** | does NOT fire (passes) — `\|8.5\| > 5.0` |
+
+**Overall verdict: `withdraw`.** Two of the four clauses fire (B1 and B3), and
+per the spec's own kill rule, any one failing clause is sufficient. The
+`laningKills >= 1` predicate is **not a rare, discriminating signal on this
+corpus — it is closer to the median outcome.** 73.1% of ALL core-role
+player-slots with a cs@10 reading score at least one own-side kill before
+10:00, and — read narrowly at the exact population `laningLastHits` fires
+on — 69.0% of the players it currently tells "your economy fell behind" ALSO
+scored at least one kill in the same window. A predicate that reclassifies
+more than two in three of the detector's own firing population is not
+discriminating a special case; it is describing how laning phases usually go.
+
+**The placebo (B4) makes the shape of the failure sharper, not softer.** The
+identical predicate computed on minutes 10–20 fires at **77.4%** — HIGHER
+than the real laning window's 69.0%, not merely comparable to it. The
+pre-registered kill rule is symmetric by design (`\|gap\| <= 5.0 pp` fires,
+regardless of sign), and an 8.5 pp gap in EITHER direction clears it — so B4
+alone does not kill this direction. But the direction of the gap is worth
+recording plainly: `laningKills >= 1` is not even the MOST common shape of
+"got a kill in a 10-minute window" restricted to the laning phase specifically
+— minute 10–20 produces it slightly more often, consistent with kill counts
+rising as items and levels come online. This corroborates, rather than
+rescues, B1's finding: the binary predicate is closer to "this player is
+active in fights" than to "this player traded a specific lane for a specific
+lull in farm."
+
+**`laneCsDiff` coverage — the CLASS reading, not assumed to transfer.**
+`laneCsDiff` fires non-strength (behind) on 2,523 core-role slots; of those,
+**62.2%** (1,569/2,523) also carry `laningKills >= 1`. This sits BELOW the
+`laningLastHits` pooled figure (69.0%) but is still far above B3's 50.0%
+ceiling on its own terms — the class-level conclusion holds on both
+detectors independently, not by assumption.
+
+**Clause 5, `deathEvents.assist` — descriptive, and its own finding.**
+33,089 deathEvents entries carry a non-null `assist` inside the laning
+window corpus-wide. The header comment's working hypothesis — that `assist`
+is shaped like its sibling `attacker` (a nullable heroId) — is **REFUTED,
+not merely unconfirmed**: 0 of the 33,089 non-null values match ANY of the
+match's own ten heroIds. This rules out the cheapest guess about the field's
+shape; its actual encoding is undetermined, and per this spec's Non-goals,
+nothing above rests on it. Reported because the check cost nothing.
+
+**Kill rule applied mechanically, per the spec's own text:** B1 fires
+(`73.1% >= 70.0%`) and B3 fires (`69.0% > 50.0%`) ⇒ routing token
+**`withdraw`**. B2 and B4 do not change this — a single failing clause is
+sufficient, and this measurement has two.

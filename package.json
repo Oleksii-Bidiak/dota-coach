@@ -83,7 +83,8 @@
     "probe:fights": "pnpm --filter @dotacoach/api probe:fights",
     "probe:gold-lost": "pnpm --filter @dotacoach/api probe:gold-lost",
     "probe:trade-outcome": "pnpm --filter @dotacoach/api probe:trade-outcome",
-    "probe:death-events": "pnpm --filter @dotacoach/api probe:death-events"
+    "probe:death-events": "pnpm --filter @dotacoach/api probe:death-events",
+    "probe:laning-trade": "pnpm --filter @dotacoach/api probe:laning-trade"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
