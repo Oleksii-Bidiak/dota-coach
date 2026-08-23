@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * The views a match page offers — «Звіт», «Хронологія», «Подробиці»
@@ -151,4 +151,65 @@ export function useHashRoute(): Route {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   return route;
+}
+
+/**
+ * A route's IDENTITY — the fields that name a genuinely different place to
+ * be, as opposed to the same place reached by a different fragment spelling.
+ * `useHashRoute`'s own comment already records that the fragment can change
+ * without the place changing (the sign-in exchange's `replaceState`), which
+ * is exactly the case `useScrollResetOnRoute` below must not fire on.
+ */
+function routeIdentity(route: Route): string {
+  switch (route.name) {
+    case "surface":
+      return `surface:${route.surface}`;
+    case "match":
+      return `match:${route.matchId}:${route.viewId}`;
+    case "room":
+      return `room:${route.token}`;
+    case "topic":
+      return `topic:${route.topicId}`;
+    case "admin":
+    case "learn":
+    case "design":
+      return route.name;
+  }
+}
+
+/**
+ * Scrolls to the top on a change of the route's IDENTITY (SPEC-0083,
+ * REPORT-04) — a different `name`, `surface`, `matchId`, `viewId`, `token` or
+ * `topicId`. This is the structural fix for the founder's «розгортка
+ * відкривається в КІНЦІ сторінки» complaint's other half: expand-in-place
+ * (`ReportView.tsx`'s `<details>` rows) removes the in-page scroll entirely;
+ * this hook handles the other case — switching between a match's views
+ * (`#/match/<id>/report` ↔ `.../timeline` ↔ `.../breakdown`) used to leave the
+ * reader wherever the previous view's scroll position happened to be.
+ *
+ * Not keyed on every `hashchange`: the sign-in exchange rewrites the fragment
+ * with `replaceState` (see `useHashRoute`'s own comment), and scrolling on
+ * that would fight a flow that never asked to move. The very FIRST render is
+ * skipped entirely — there is nothing to reset on arrival, and scrolling on
+ * mount would fight a deep link a reader followed on purpose.
+ *
+ * **Known limitation, by design, not an oversight: browser back/forward is
+ * NOT handled.** The browser already restores scroll position on a history
+ * pop, and overriding that would trade one navigation annoyance for a worse
+ * one. Distinguishing a push from a pop needs a `popstate` listener, which is
+ * a bigger change than this complaint justifies — recorded as an open line in
+ * `docs/specs/0083-report-information-architecture.md` § Non-goals.
+ */
+export function useScrollResetOnRoute(route: Route): void {
+  const identity = routeIdentity(route);
+  const previousIdentity = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (
+      previousIdentity.current !== undefined &&
+      previousIdentity.current !== identity
+    ) {
+      window.scrollTo({ top: 0 });
+    }
+    previousIdentity.current = identity;
+  }, [identity]);
 }

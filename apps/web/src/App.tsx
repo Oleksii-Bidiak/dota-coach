@@ -7,7 +7,11 @@ import { Loading } from "./components/Notices";
 import { LocaleProvider, useUiStrings } from "./i18n";
 import { MatchPage } from "./match/MatchPage";
 import { RoomPage } from "./room/RoomPage";
-import { DESIGN_PREVIEW_ENABLED, useHashRoute } from "./routing";
+import {
+  DESIGN_PREVIEW_ENABLED,
+  useHashRoute,
+  useScrollResetOnRoute,
+} from "./routing";
 import { Shell } from "./Shell";
 import { MatchesSurface } from "./surfaces/MatchesSurface";
 import { ProgressSurface } from "./surfaces/ProgressSurface";
@@ -62,6 +66,9 @@ function AdminScreen() {
 
 function RoutedApp() {
   const route = useHashRoute();
+  // Installed once, here, next to the route it reads (SPEC-0083, REPORT-04):
+  // a view switch on the match page must not leave the reader mid-page.
+  useScrollResetOnRoute(route);
   if (route.name === "admin") return <AdminScreen />;
   if (route.name === "design" && DesignPreview !== null) {
     return (

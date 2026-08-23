@@ -1,6 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MATCH_VIEW_IDS, matchHref, parseHashRoute, roomHref } from "./routing";
+import {
+  MATCH_VIEW_IDS,
+  matchHref,
+  parseHashRoute,
+  roomHref,
+  useScrollResetOnRoute,
+  type MatchViewId,
+  type Route,
+} from "./routing";
 
 const MATCHES = { name: "surface", surface: "matches" };
 
@@ -171,5 +180,65 @@ describe("MATCH_VIEW_IDS — the view row (SPEC-0061)", () => {
       matchId: 8865035960,
       viewId: "report",
     });
+  });
+});
+
+describe("useScrollResetOnRoute (SPEC-0083, REPORT-04)", () => {
+  const matchRoute = (viewId: MatchViewId): Route => ({
+    name: "match",
+    matchId: 8865035960,
+    viewId,
+  });
+  const surfaceRoute = (surface: "matches" | "progress"): Route => ({
+    name: "surface",
+    surface,
+  });
+
+  beforeEach(() => {
+    // jsdom does not implement layout, so nothing genuinely scrolls — this
+    // stubs the call itself rather than pretending a real scroll happened.
+    window.scrollTo = vi.fn();
+  });
+
+  it("does not scroll on the very first render — there is nothing to reset on arrival", () => {
+    renderHook(({ route }) => useScrollResetOnRoute(route), {
+      initialProps: { route: matchRoute("report") },
+    });
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("scrolls to the top on a route identity change", () => {
+    const { rerender } = renderHook(
+      ({ route }) => useScrollResetOnRoute(route),
+      { initialProps: { route: matchRoute("report") } },
+    );
+    rerender({ route: matchRoute("timeline") });
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not scroll when the fragment changes without the identity changing", () => {
+    const { rerender } = renderHook(
+      ({ route }) => useScrollResetOnRoute(route),
+      { initialProps: { route: matchRoute("report") } },
+    );
+    // A fresh object with the same matchId/viewId — the identity a route
+    // change actually names, not the object reference (`useHashRoute`'s own
+    // comment: the sign-in exchange rewrites the fragment via `replaceState`
+    // without the place changing).
+    rerender({ route: matchRoute("report") });
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("scrolls on a surface change and stays quiet across a same-surface rerender", () => {
+    const { rerender } = renderHook(
+      ({ route }) => useScrollResetOnRoute(route),
+      { initialProps: { route: surfaceRoute("matches") } },
+    );
+    rerender({ route: surfaceRoute("matches") });
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    rerender({ route: surfaceRoute("progress") });
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
   });
 });

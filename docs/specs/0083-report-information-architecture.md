@@ -347,6 +347,18 @@ halves, per `.claude/rules/analysis-quality.md`.
 - **«Хронологія»'s own analysis** — SC4 requires the view survive this
   rebuild unchanged structurally; improving what it teaches is Plan 03's
   territory, not this spec's.
+- **Browser back/forward is NOT handled by `useScrollResetOnRoute`
+  (Plan 06 Task 3).** The hook resets scroll to the top on a change of the
+  route's identity — a different match view, surface, room token or topic —
+  which removes the OTHER half of the founder's navigation complaint (the
+  first half, expand-in-place findings, is Task 1's). A browser history POP
+  already restores its own prior scroll position, and overriding that would
+  trade one navigation annoyance for a worse one. Distinguishing a push from
+  a pop needs a `popstate` listener, which is a bigger change than this
+  complaint justifies — left as a known, named limitation rather than
+  shipped silently. `01.2-06-SUMMARY.md` carries this line for
+  `docs/BACKLOG.md` row 8 to pick up (Plan 07 Task 3, the phase's single
+  writer of that file).
 
 ---
 
