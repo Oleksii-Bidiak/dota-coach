@@ -83,6 +83,26 @@ one migration-bearing item per wave.**
 
 ## Data & probe rows — open (what the closed queues left behind)
 
+### ⚠ FOUNDER WALKTHROUGH 2026-08-23 (post-Phase-1.2, first eyes on the rebuilt report)
+
+His verdict in one line: **«мобільна версія поки не болить — болить цінність продукту»** —
+which retires mobile-first as the next thing to chase and names VALUE as the binding
+complaint. Recorded verbatim because it re-aims the queue, not because it is a defect.
+
+| # | what he saw | measured follow-up | status |
+| - | ----------- | ------------------ | ------ |
+| W-1 | «на головній нічого не змінилось» | CORRECT and by design — Phase 1.2 took only the report; the whole Tier-2 shell (header, кабінет, the matches window, pagination, filtering, footer, misplaced feedback box) was named OUT of its scope and lives on row 8 above. A scope boundary he is now feeling, not a defect. | open, row 8 |
+| W-2 | «звіт — перемикається» | The rebuild works: six bands, expand-in-place findings, route-identity scroll reset. No action. | ✓ |
+| W-3 | **Хронологія: «подробиці моменту не скролиться, при великій кількості епізодів картка лишається зверху»** | NEW DEFECT. Phase 1.2 did not touch it and no test covers it. Expanding an episode deep in a long list leaves the detail card pinned at the top instead of bringing it into view. Adjacent to but NOT the same as `useScrollResetOnRoute` (SPEC-0083 / `01.2-06`), which resets on a route-IDENTITY change; this is intra-view scroll-into-view on expand. | **open, unowned** |
+| W-4 | «Подробиці — Для цього матчу потік шкоди не забанковано… парсер почав його писати 11.08.2026 і назад не заповнює» | The message is HONEST and correct. **The SCALE was never measured until now and is worse than the wording implies: `account:1088267496` carries a banked damage stream on 12 of 1,633 matches — 0.7%.** Corpus-wide `match_replay_derived` holds 204/1,178 rows with `damage`; public cohorts run 14–19% (HERALD_GUARDIAN 59/310, CRUSADER_ARCHON 45/311, DIVINE 43/311, LEGEND_ANCIENT 45/305); **high-mmr is 0/300**. So «Подробиці» is empty on ~99% of the matches he actually opens. Measured 2026-08-23 by direct query, 0 vendor calls. | **open — the binding constraint on the damage view is COVERAGE, not type** |
+
+**Consequence for SPEC-0084** (approved, frozen `e9f012f` — the damage-type decode). It decodes
+a field on a stream his own games almost never carry. The spec stays valid and cheap — a data
+verdict at 0 vendor calls, and forward matches accrue the stream — but it must not be sold as a
+product-value move while coverage sits at 0.7% on the founder's own cohort. On his own stated
+priority, whatever raises damage-stream COVERAGE outranks decoding what the stream says.
+
+
 ### ⏳ Parser-version drift — 1127 matches whose replays are still alive and unreachable (measured 2026-08-21, Phase 1 Plan 01-01)
 
 **Founder proposal, 2026-08-21:** «можливо варто перепарсити матчі після виконання
