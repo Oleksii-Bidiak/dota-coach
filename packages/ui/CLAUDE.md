@@ -27,6 +27,22 @@ package exists, so it constrains everything here.
   duplication. The same amendment lives in `docs/WORKFLOW.md` §«Claude Design →
   `packages/ui`» item 4; changing one and not the other is the drift
   `docs-sync-reviewer` exists to catch.
+- **A MIGRATED component is a different case from a transcribed one, and the
+  exemption above does not cover it** (Phase 1.2 Plan 07, 2026-08-23 — the
+  repo's first `apps/web` → `packages/ui` component migration;
+  `01.2-PATTERNS.md` § No Analog Found confirmed no prior commit of this
+  shape existed to model on). The exemption exists because a transcribed
+  component's API is copied from an already-drawn design, so the guess the
+  rule-of-three protects against never happens — and it arrives with **no
+  screen using it yet**, which is exactly what earns the mark. A component
+  MIGRATED out of `apps/web` is the opposite: it arrives WITH a call site,
+  because the whole point of the move is that `apps/web` was already
+  rendering it. `InsightCard`, `VerdictBand`, `FindingsBand` and `StatStrip`
+  are this repo's first four — none carries the mark, and
+  `unusedComponents.test.ts`'s `IN_USE` list names all four so the test fails
+  if one is ever marked stale. A future migration follows this shape: move
+  the file, invert its `packages/core`/`useUiStrings()` dependencies into the
+  caller, add it to `IN_USE` (never `UNUSED`) in the same commit.
 
 ## The token layer (SPEC-0059)
 
