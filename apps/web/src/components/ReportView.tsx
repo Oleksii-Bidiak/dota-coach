@@ -3,6 +3,7 @@ import {
   describeFocusProgress,
   formatMatchClock,
   type CoachInsight,
+  type MetricComparison,
   type Report,
   type ReportEpisode,
 } from "@dotacoach/core";
@@ -17,7 +18,7 @@ import {
 import { useState } from "react";
 
 import { EpisodeReconstructionView } from "./EpisodeReconstructionView";
-import { useUiStrings } from "../i18n";
+import { useUiStrings, type UiStrings } from "../i18n";
 
 /** The id `coverageNote()` (analyze.ts:809-851) attaches to its `Finding`. */
 const COVERAGE_INSIGHT_ID = "macro.data-coverage";
@@ -27,6 +28,108 @@ const SEVERITY_TONES: Record<CoachInsight["severity"], ChipTone> = {
   major: "negative",
   minor: "attention",
 };
+
+/** The same three severities, as a text-ink class rather than a Chip tone. */
+const SEVERITY_INK: Record<CoachInsight["severity"], string> = {
+  strength: "text-positive",
+  major: "text-negative",
+  minor: "text-attention",
+};
+
+/**
+ * The verdict band's stat cell (SPEC-0083) — a mono label over a value, with
+ * an optional comparison line beneath it. Presentational shape only, drawn
+ * from `apps/web/src/design/DesignPreview.tsx`'s `StatCell` (the adopted
+ * lens) so a future move into `packages/ui` (Plan 07) starts from a shape
+ * that already has no domain type or i18n hook baked into it.
+ */
+interface StatCellSpec {
+  label: string;
+  value: string;
+  secondary?: string;
+  ink?: string;
+}
+
+function StatCell({ label, value, secondary, ink = "text-hi" }: StatCellSpec) {
+  return (
+    <div className="flex flex-col gap-1 bg-panel px-4 py-3">
+      <span className="font-mono text-label-sm tracking-label-sm text-dim uppercase">
+        {label}
+      </span>
+      <span className={`font-mono text-num tabular-nums ${ink}`}>{value}</span>
+      {secondary !== undefined && (
+        <span className="font-mono text-label-sm text-dim">{secondary}</span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A metric's benchmark, as an honest secondary line: the real number this
+ * match's value was judged against, with its own unit — never a guessed
+ * "vs bracket"/"vs opponent" framing, because `metric.benchmark` means
+ * different things across detectors (the lane opponent for
+ * `laning.lane-cs-diff`, the bracket average elsewhere) and nothing on
+ * `CoachInsight` says which, so this stays generic rather than risk stating
+ * a comparison type the insight never claimed.
+ */
+function metricSecondary(metric: MetricComparison): string {
+  return metric.unit === "%"
+    ? `${metric.benchmark}%`
+    : `${metric.benchmark} ${metric.unit}`;
+}
+
+/**
+ * The verdict band's stat strip (SPEC-0083): 2-4 cells, one per measured fact
+ * this report actually carries. Every candidate is read from an existing
+ * `CoachInsight.metric` by a fixed id — no `packages/core` change, per this
+ * plan's own file scope and its Task 1 verify gate, which fails the build if
+ * `packages/core` is touched.
+ *
+ * **The K/D/A cell is deliberately absent.** SPEC-0083's own `## Data &
+ * dependencies` asks for a narrow `Report` widening to carry it — but that is
+ * a `packages/core` change, and this plan's `files_modified` frontmatter (and
+ * Task 1's own automated verify) do not permit one. The spec's own acceptance
+ * criterion allows this: "a fact absent from THIS report renders no cell for
+ * it — never a fabricated value." Recorded as a deviation in
+ * `01.2-06-SUMMARY.md`, not resolved silently in either direction.
+ */
+function statCellsFor(report: Report, t: UiStrings): StatCellSpec[] {
+  const byId = new Map(report.insights.map((insight) => [insight.id, insight]));
+  const cells: StatCellSpec[] = [];
+
+  const csDiff = byId.get("laning.lane-cs-diff");
+  if (csDiff?.metric !== undefined) {
+    cells.push({
+      label: t.statCsAtTen,
+      value: String(csDiff.metric.value),
+      secondary: metricSecondary(csDiff.metric),
+      ink: SEVERITY_INK[csDiff.severity],
+    });
+  }
+
+  const deaths = byId.get("macro.deaths");
+  if (deaths?.metric !== undefined) {
+    cells.push({
+      label: t.statDeaths,
+      value: String(deaths.metric.value),
+      secondary: metricSecondary(deaths.metric),
+      ink: SEVERITY_INK[deaths.severity],
+    });
+  }
+
+  const killParticipation = byId.get("macro.kill-participation");
+  if (killParticipation?.metric !== undefined) {
+    cells.push({
+      label: t.statKillParticipation,
+      value: `${killParticipation.metric.value}%`,
+      secondary: metricSecondary(killParticipation.metric),
+      ink: SEVERITY_INK[killParticipation.severity],
+    });
+  }
+
+  return cells;
+}
 
 function InsightCard({
   insight,
@@ -39,59 +142,79 @@ function InsightCard({
   return (
     <li>
       <Card padding={compact ? "sm" : "md"}>
-        <div className="flex items-center gap-2">
-          <Chip tone={SEVERITY_TONES[insight.severity]}>
-            {t.severityLabels[insight.severity]}
-          </Chip>
-          <span className="font-mono text-label uppercase tracking-label text-dim">
-            {insight.phase}
-          </span>
-        </div>
-        {/* The serif states conclusions. A finding's title IS the conclusion,
-            so it sits at the 26px floor — below that the serif loses its
-            stroke contrast and starts reading as a caption.
-            A short report is drawn DENSER, not smaller-serif: the language's
-            own rule is that below the floor a verdict switches to the grotesk
-            at 600, never to a smaller serif. */}
-        <h3
-          className={
-            compact
-              ? "mt-2 text-lead font-semibold text-hi"
-              : "mt-2 font-serif text-verdict-min text-hi"
-          }
-        >
-          {insight.title}
-        </h3>
-        <p className="mt-1 text-sm text-body">{insight.evidence}</p>
-        {insight.metric !== undefined && (
-          <p className="mt-1 text-sm text-muted">
-            {insight.metric.value} vs {insight.metric.benchmark}{" "}
-            {insight.metric.unit} {t.bracketAverage}
-          </p>
-        )}
-        {insight.kind === "coaching" && insight.lesson !== undefined && (
+        {/* Expand IN PLACE (SPEC-0083): the lesson/no-mechanism content lives
+            inside this same `<details>`, never at the end of the page. No
+            `useState` — the native element needs none of it, is keyboard-
+            reachable by construction, and that is what lets Plan 07 move it
+            into `packages/ui` unchanged. */}
+        <details>
+          <summary className="flex cursor-pointer list-none flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Chip tone={SEVERITY_TONES[insight.severity]}>
+                {t.severityLabels[insight.severity]}
+              </Chip>
+              <span className="font-mono text-label uppercase tracking-label text-dim">
+                {insight.phase}
+              </span>
+            </div>
+            {/* The serif states conclusions. A finding's title IS the conclusion,
+                so it sits at the 26px floor — below that the serif loses its
+                stroke contrast and starts reading as a caption.
+                A short report is drawn DENSER, not smaller-serif: the language's
+                own rule is that below the floor a verdict switches to the grotesk
+                at 600, never to a smaller serif. */}
+            <h3
+              className={
+                compact
+                  ? "mt-2 text-lead font-semibold text-hi"
+                  : "mt-2 font-serif text-verdict-min text-hi"
+              }
+            >
+              {insight.title}
+            </h3>
+            <p className="mt-1 text-sm text-body">{insight.evidence}</p>
+            {insight.metric !== undefined && (
+              <p className="mt-1 text-sm text-muted">
+                {insight.metric.value} vs {insight.metric.benchmark}{" "}
+                {insight.metric.unit} {t.bracketAverage}
+              </p>
+            )}
+          </summary>
           <div className="mt-2 flex flex-col gap-2 text-sm">
-            <div>
-              <p className="font-mono text-label font-medium uppercase tracking-label text-dim">
-                {t.whyHappened}
-              </p>
-              <p className="mt-0.5 text-body">{insight.lesson.why}</p>
-            </div>
-            <div>
-              <p className="font-mono text-label font-medium uppercase tracking-label text-dim">
-                {t.whatToChange}
-              </p>
-              <p className="mt-0.5 text-body">{insight.lesson.action}</p>
-            </div>
+            {insight.kind === "coaching" && insight.lesson !== undefined ? (
+              <>
+                <div>
+                  <p className="font-mono text-label font-medium uppercase tracking-label text-dim">
+                    {t.whyHappened}
+                  </p>
+                  <p className="mt-0.5 text-body">{insight.lesson.why}</p>
+                </div>
+                <div>
+                  <p className="font-mono text-label font-medium uppercase tracking-label text-dim">
+                    {t.whatToChange}
+                  </p>
+                  <p className="mt-0.5 text-body">{insight.lesson.action}</p>
+                </div>
+              </>
+            ) : (
+              // «Урок або мовчання», expressed in layout: an observation
+              // states outright that there is no mechanism, never blank
+              // space and never lesson-shaped text pretending one exists.
+              <p className="text-sm text-dim">{t.noMechanismNote}</p>
+            )}
           </div>
-        )}
+        </details>
       </Card>
     </li>
   );
 }
 
 /**
- * The post-match coach report (spec 0001 output), in its three states.
+ * The post-match coach report (spec 0001 output), rebuilt to
+ * `docs/specs/0083-report-information-architecture.md` (SPEC-0083, REPORT-04):
+ * a verdict band (headline + narrative + stat strip), the notices band, the
+ * optional player-story band, the findings band (expand-in-place rows), the
+ * episodes band, and the one-line focus — in that order.
  *
  * **Thin and no-rank are STATES of this screen, not screens of their own**
  * (SPEC-0061). Both exist because an honest report currently looks _broken_
@@ -154,21 +277,50 @@ export function ReportView({
   // case above, where isThin already reads false.
   const coverage = report.insights.find((i) => i.id === COVERAGE_INSIGHT_ID);
   const insights = report.insights.filter((i) => i.id !== COVERAGE_INSIGHT_ID);
+  // The verdict headline (SPEC-0083): the highest-severity `major` insight's
+  // own title, falling back to the FIRST insight's title when none is major
+  // — read off the RAW, unfiltered array, matching the spec's own wording
+  // ("the highest-severity major insight in report.insights"). Never a
+  // synthetic score or grade — this carries forward the founder's post-IMP
+  // ruling that the header stays empty of any invented number.
+  const verdictInsight =
+    report.insights.find((i) => i.severity === "major") ?? report.insights[0];
+  const statCells = statCellsFor(report, t);
+
   return (
     <section aria-label={t.regionCoachReport} className="flex flex-col gap-4">
-      <header>
-        <h2 className="font-serif text-verdict-min text-hi">
+      <section aria-label={t.regionVerdict} className="flex flex-col gap-4">
+        <header className="flex flex-col gap-2">
+          <SectionHeading level="sub">{t.regionVerdict}</SectionHeading>
           {/* The rank state is STATED, never silently dropped (SPEC-0054), and
-              this header is the ONE place it is guaranteed to appear — the
-              coverage note is a `minor` and is not. */}
-          {t.matchHeader(
-            report.matchId,
-            report.role,
-            report.bracket ?? t.noRankOnRecord,
+              this line is the ONE place it is guaranteed to appear — the
+              coverage note is a `minor` and is not. Kept as its own heading,
+              distinct from the insight-derived headline below it. */}
+          <h2 className="font-serif text-verdict-min text-hi">
+            {t.matchHeader(
+              report.matchId,
+              report.role,
+              report.bracket ?? t.noRankOnRecord,
+            )}
+          </h2>
+          {/* Edge case (SPEC-0083): when `report.insights` is empty there is
+              no insight to headline from — the narrative below carries the
+              band alone rather than rendering `undefined` text. */}
+          {verdictInsight !== undefined && (
+            <h1 className="max-w-[24ch] font-serif text-verdict text-hi">
+              {verdictInsight.title}
+            </h1>
           )}
-        </h2>
-        <p className="mt-2 text-body">{report.narrative}</p>
-      </header>
+          <p className="mt-1 text-body">{report.narrative}</p>
+        </header>
+        {statCells.length > 0 && (
+          <div className="dc-hairline-grid grid-cols-2 sm:grid-cols-4">
+            {statCells.map((cell) => (
+              <StatCell key={cell.label} {...cell} />
+            ))}
+          </div>
+        )}
+      </section>
       {/* Said BEFORE the findings in both states, because both are answers to
           the question a reader is already asking by the time they reach them:
           "is this all?" and "where are the comparisons?" */}
@@ -191,15 +343,22 @@ export function ReportView({
           </Card>
         </aside>
       )}
-      {insights.length === 0 ? (
-        <p className="text-sm text-muted">{t.emptyInsights}</p>
-      ) : (
-        <ul className={`flex flex-col ${isThin ? "gap-px" : "gap-3"}`}>
-          {insights.map((insight) => (
-            <InsightCard key={insight.id} insight={insight} compact={isThin} />
-          ))}
-        </ul>
-      )}
+      <section aria-label={t.regionFindings} className="flex flex-col gap-2">
+        <SectionHeading level="sub">{t.regionFindings}</SectionHeading>
+        {insights.length === 0 ? (
+          <p className="text-sm text-muted">{t.emptyInsights}</p>
+        ) : (
+          <ul className={`flex flex-col ${isThin ? "gap-px" : "gap-3"}`}>
+            {insights.map((insight) => (
+              <InsightCard
+                key={insight.id}
+                insight={insight}
+                compact={isThin}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
       {report.episodes !== undefined && report.episodes.length > 0 && (
         <aside aria-label={t.regionEpisodes}>
           <SectionHeading level="sub">{t.episodesHeading}</SectionHeading>

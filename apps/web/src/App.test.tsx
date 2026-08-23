@@ -205,9 +205,12 @@ describe("App — the report query", () => {
     expect(screen.getByText("Аналізую матч…")).toBeInTheDocument();
 
     gate.resolve({ report, stored: false });
+    // SPEC-0083: with exactly one insight, its title is legitimately both
+    // the verdict headline and the finding row's own title — a plural wait
+    // is what "the report has rendered" means now, not a single-node find.
     expect(
-      await screen.findByText("Сильна економіка на лінії"),
-    ).toBeInTheDocument();
+      await screen.findAllByText("Сильна економіка на лінії"),
+    ).not.toHaveLength(0);
   });
 
   it("surfaces a report failure and leaves the way back in the rail", async () => {
@@ -382,7 +385,9 @@ describe("App — the locale toggle", () => {
 
     const picker = await screen.findByRole("region", { name: "Вибір матчу" });
     await user.click(within(picker).getAllByRole("link")[0]!);
-    await screen.findByText("Сильна економіка на лінії");
+    // SPEC-0083: the title can legitimately appear twice (verdict headline +
+    // finding row) when a report has one insight — a plural wait either way.
+    await screen.findAllByText("Сильна економіка на лінії");
 
     await user.click(screen.getByRole("button", { name: "eng" }));
 
@@ -524,7 +529,9 @@ describe("App — the player's story (SPEC-0018)", () => {
 
     const picker = await screen.findByRole("region", { name: "Вибір матчу" });
     await user.click(within(picker).getAllByRole("link")[0]!);
-    await screen.findByText("Сильна економіка на лінії");
+    // SPEC-0083: the title can legitimately appear twice (verdict headline +
+    // finding row) when a report has one insight — a plural wait either way.
+    await screen.findAllByText("Сильна економіка на лінії");
 
     expect(
       screen.queryByText(

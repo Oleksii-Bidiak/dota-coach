@@ -114,6 +114,21 @@ export interface UiStrings {
   whyHappened: string;
   whatToChange: string;
   nextGameFocus: string;
+  /**
+   * The report's band accessible names (SPEC-0083). The verdict region holds
+   * the headline (an insight's own title, never a synthetic score) plus the
+   * stat strip; the findings region holds the expand-in-place rows. Reused as
+   * each band's visible kicker text too, the way `regionEpisodes` differs
+   * from `episodesHeading` elsewhere — here one string plays both parts.
+   */
+  regionVerdict: string;
+  regionFindings: string;
+  /** An observation's expanded body (SPEC-0083): «урок або мовчання» in layout. */
+  noMechanismNote: string;
+  /** Stat-strip cell labels (SPEC-0083) — generic, so no patch-volatile threshold is baked into a label. */
+  statCsAtTen: string;
+  statDeaths: string;
+  statKillParticipation: string;
   /** SPEC-0070 — the episodes block and the one-line focus. */
   regionEpisodes: string;
   episodesHeading: string;
@@ -442,6 +457,13 @@ const en: UiStrings = {
   whyHappened: "Why it happened",
   whatToChange: "What to change",
   nextGameFocus: "Next game focus",
+  regionVerdict: "Verdict",
+  regionFindings: "Findings, by importance",
+  noMechanismNote:
+    "Observation — there is no mechanism, so there is no prescription either.",
+  statCsAtTen: "CS @10",
+  statDeaths: "Deaths",
+  statKillParticipation: "Kill participation",
   regionEpisodes: "Episodes of this match",
   episodesHeading: "Episodes",
   episodePattern: "pattern",
@@ -745,6 +767,12 @@ const uk: UiStrings = {
   whyHappened: "Чому це сталось",
   whatToChange: "Що змінити",
   nextGameFocus: "Фокус на наступну гру",
+  regionVerdict: "Вердикт",
+  regionFindings: "Розбір · за важливістю",
+  noMechanismNote: "Спостереження — механізму немає, тож припису теж немає.",
+  statCsAtTen: "CS @10",
+  statDeaths: "Смерті",
+  statKillParticipation: "Участь у вбивствах",
   regionEpisodes: "Епізоди матчу",
   episodesHeading: "Епізоди",
   episodePattern: "патерн",

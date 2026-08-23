@@ -367,6 +367,197 @@ describe("ReportView — episodes and the one-line focus (SPEC-0070)", () => {
   });
 });
 
+/**
+ * Finds the `<li>` row whose SUMMARY carries `title` — a plain array `.find`
+ * over an accessible-role query, never a raw DOM traversal or a CSS-class
+ * lookup (`.claude/rules/frontend.md`; this file's own acceptance gate greps
+ * for exactly that kind of assertion).
+ */
+function rowFor(region: HTMLElement, title: string): HTMLElement {
+  const rows = within(region).getAllByRole("listitem");
+  const match = rows.find((row) => within(row).queryByText(title) !== null);
+  if (match === undefined) {
+    throw new Error(`no finding row found for "${title}"`);
+  }
+  return match;
+}
+
+describe("ReportView — the verdict band and expand-in-place findings (REPORT-04, SPEC-0083)", () => {
+  const verdictReport: Report = {
+    ...report,
+    insights: [
+      {
+        id: "laning.last-hits",
+        phase: "laning",
+        severity: "strength",
+        kind: "observation",
+        title: "Strong lane economy",
+        evidence: "58 last hits by 10:00 as pos3.",
+        timestamps: [],
+      },
+      {
+        id: "laning.lane-cs-diff",
+        phase: "laning",
+        severity: "minor",
+        kind: "observation",
+        title: "Lane economy fell slightly behind",
+        evidence: "23 cs@10 vs 30 for the lane opponent.",
+        metric: { value: 23, benchmark: 30, unit: "cs@10" },
+        timestamps: [],
+      },
+      {
+        id: "macro.deaths",
+        phase: "macro",
+        severity: "major",
+        kind: "coaching",
+        title: "Deaths fed the enemy's tempo",
+        evidence: "9 deaths vs ~5 average for crusader on this hero.",
+        metric: { value: 9, benchmark: 5, unit: "deaths" },
+        lesson: {
+          why: "All 3 laning deaths came from the enemy mid rotating after 4:00.",
+          action:
+            "Place an observer on the river flank before 2:00 against a roamer.",
+          source: "explicit-rule",
+        },
+        timestamps: [250, 380, 545],
+      },
+      {
+        id: "macro.kill-participation",
+        phase: "macro",
+        severity: "minor",
+        kind: "observation",
+        title: "Map moved without you",
+        evidence: "Participated in 23 of 50 team kills (46%).",
+        metric: { value: 46, benchmark: 60, unit: "%" },
+        timestamps: [],
+      },
+    ],
+    focus: undefined,
+  };
+
+  it("renders one labelled verdict region whose headline is the highest-severity major insight's title", () => {
+    render(<ReportView report={verdictReport} />);
+    const region = screen.getByRole("region", { name: "Вердикт" });
+    expect(
+      within(region).getByRole("heading", {
+        name: "Deaths fed the enemy's tempo",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(region).getByText(verdictReport.narrative),
+    ).toBeInTheDocument();
+  });
+
+  it("falls back to the FIRST insight's title when no insight is major — never a synthetic score", () => {
+    const noMajor: Report = {
+      ...verdictReport,
+      insights: verdictReport.insights.map((i) => ({
+        ...i,
+        severity: "minor",
+      })),
+    };
+    render(<ReportView report={noMajor} />);
+    const region = screen.getByRole("region", { name: "Вердикт" });
+    expect(
+      within(region).getByRole("heading", { name: "Strong lane economy" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders no headline (and no `undefined` text) when the report has no insights", () => {
+    render(<ReportView report={{ ...verdictReport, insights: [] }} />);
+    const region = screen.getByRole("region", { name: "Вердикт" });
+    expect(within(region).queryByText("undefined")).toBeNull();
+    expect(
+      within(region).getByText(verdictReport.narrative),
+    ).toBeInTheDocument();
+  });
+
+  it("renders one stat cell per measured fact the report actually carries — never a fabricated one", () => {
+    render(<ReportView report={verdictReport} />);
+    const region = screen.getByRole("region", { name: "Вердикт" });
+    expect(within(region).getByText("CS @10")).toBeInTheDocument();
+    expect(within(region).getByText("23")).toBeInTheDocument();
+    expect(within(region).getByText("Смерті")).toBeInTheDocument();
+    expect(within(region).getByText("9")).toBeInTheDocument();
+    expect(within(region).getByText("Участь у вбивствах")).toBeInTheDocument();
+    expect(within(region).getByText("46%")).toBeInTheDocument();
+    // K/D/A has no home on `Report` today (SPEC-0083 § Data & dependencies) —
+    // a deliberate, recorded deviation (01.2-06-SUMMARY.md), not a silent gap.
+    expect(within(region).queryByText(/K \/ D \/ A/)).toBeNull();
+  });
+
+  it("renders the findings band as a labelled region of collapsed detail rows", () => {
+    render(<ReportView report={verdictReport} />);
+    const region = screen.getByRole("region", {
+      name: "Розбір · за важливістю",
+    });
+    expect(within(region).getAllByRole("listitem")).toHaveLength(4);
+  });
+
+  it("expands a coaching finding IN PLACE — lesson.why and lesson.action live inside the same row as its summary", () => {
+    render(<ReportView report={verdictReport} />);
+    const region = screen.getByRole("region", {
+      name: "Розбір · за важливістю",
+    });
+    const row = rowFor(region, "Deaths fed the enemy's tempo");
+    expect(
+      within(row).getByText("Deaths fed the enemy's tempo"),
+    ).toBeInTheDocument();
+    expect(within(row).getByText("Чому це сталось")).toBeInTheDocument();
+    expect(within(row).getByText("Що змінити")).toBeInTheDocument();
+    const coaching = verdictReport.insights.find(
+      (i) => i.id === "macro.deaths",
+    )!;
+    expect(within(row).getByText(coaching.lesson!.why)).toBeInTheDocument();
+    expect(within(row).getByText(coaching.lesson!.action)).toBeInTheDocument();
+  });
+
+  it("expands an observation finding IN PLACE — an explicit no-mechanism sentence, never blank space or lesson-shaped text", () => {
+    render(<ReportView report={verdictReport} />);
+    const region = screen.getByRole("region", {
+      name: "Розбір · за важливістю",
+    });
+    const row = rowFor(region, "Map moved without you");
+    expect(
+      within(row).getByText(
+        "Спостереження — механізму немає, тож припису теж немає.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(row).queryByText("Чому це сталось")).toBeNull();
+    expect(within(row).queryByText("Що змінити")).toBeNull();
+  });
+
+  it("keeps the empty-insights sentence inside the findings region", () => {
+    render(<ReportView report={{ ...verdictReport, insights: [] }} />);
+    const region = screen.getByRole("region", {
+      name: "Розбір · за важливістю",
+    });
+    expect(
+      within(region).getByText(/не знайшлося нічого, що варто записати/),
+    ).toBeInTheDocument();
+  });
+
+  it("renders the verdict and findings bands' English names inside an en LocaleProvider", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      const { LocaleProvider } = await import("../i18n");
+      render(
+        <LocaleProvider>
+          <ReportView report={verdictReport} />
+        </LocaleProvider>,
+      );
+      expect(
+        screen.getByRole("region", { name: "Verdict" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("region", { name: "Findings, by importance" }),
+      ).toBeInTheDocument();
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
+  });
+});
+
 describe("ReportView — the coverage note lives in its own slot, not the lesson band (REPORT-03)", () => {
   it("renders the coverage note as a Callout outside the insights list", () => {
     render(<ReportView report={reportOf(2, { withCoverage: true })} />);
