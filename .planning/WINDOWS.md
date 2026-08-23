@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 1
+open_count: 2
 waived_count: 0
 fixed_count: 1
-total_count: 2
-last_updated: 2026-08-22T10:10:36.090Z
+total_count: 3
+last_updated: 2026-08-23T09:04:07.565Z
 ---
 
 # Broken Windows Ledger
@@ -17,6 +17,7 @@ last_updated: 2026-08-22T10:10:36.090Z
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|
 | 1 | 01.1 | unrun-verify | apps/api/src/scripts/replayReparseLocal.ts |  | replay:reparse-local reached 13 of 16 (not the required 16/0) — Windows Application Control blocks the freshly linked Go parser; 3 matches hold pre-bump resourceSamples rows (288 episodes, 0.3%) | fixed |  | 2026-08-22T09:15:03.053Z | 2026-08-22T10:09:59.764Z |
 | 2 | 01.1 | unmet-truth | apps/api/src/corpus/replayParse.ts |  | Tier B payload crashes Postgres: match_replay_derived is 337 MB over 16 matches (~21 MB/row jsonb) and the backend died mid-reparse with 'terminating connection because of crash of another server process'. Retries carried the run to a correct final state, so this is survivable, not data loss - but Plan 04's PROJECTED payload cost is now a MEASURED backend crash, and it scales with every acquisition wave. | open |  | 2026-08-22T10:10:36.090Z |  |
+| 3 | 01.2 | unrun-verify | apps/api/src/scripts/reportCandidates.ts |  | pnpm report:candidates could not run this session (local Postgres unreachable, ECONNREFUSED 127.0.0.1:5433); floor delta is expected/guaranteed ZERO by construction (zero packages/core files touched across 01.2-06's three commits — confirmed via git diff --stat 15fac5a HEAD), but the quantitative re-run against the last known reading (01.2-03-SUMMARY.md: coaching-rate 432/1633, mechanism 258/1633) is deferred to Plan 07's phase-close re-run. | open |  | 2026-08-23T09:04:07.565Z |  |
 
 ````json
 [
@@ -42,6 +43,18 @@ last_updated: 2026-08-22T10:10:36.090Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-22T10:10:36.090Z",
+    "resolved_at": null
+  },
+  {
+    "id": 3,
+    "kind": "unrun-verify",
+    "phase": "01.2",
+    "file": "apps/api/src/scripts/reportCandidates.ts",
+    "line": null,
+    "description": "pnpm report:candidates could not run this session (local Postgres unreachable, ECONNREFUSED 127.0.0.1:5433); floor delta is expected/guaranteed ZERO by construction (zero packages/core files touched across 01.2-06's three commits — confirmed via git diff --stat 15fac5a HEAD), but the quantitative re-run against the last known reading (01.2-03-SUMMARY.md: coaching-rate 432/1633, mechanism 258/1633) is deferred to Plan 07's phase-close re-run.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-23T09:04:07.565Z",
     "resolved_at": null
   }
 ]
