@@ -214,14 +214,18 @@ export function ReportView({
   // case above, where isThin already reads false.
   const coverage = report.insights.find((i) => i.id === COVERAGE_INSIGHT_ID);
   const insights = report.insights.filter((i) => i.id !== COVERAGE_INSIGHT_ID);
-  // The verdict headline (SPEC-0083): the highest-severity `major` insight's
-  // own title, falling back to the FIRST insight's title when none is major
-  // — read off the RAW, unfiltered array, matching the spec's own wording
-  // ("the highest-severity major insight in report.insights"). Never a
-  // synthetic score or grade — this carries forward the founder's post-IMP
-  // ruling that the header stays empty of any invented number.
+  // The verdict headline (SPEC-0083, amended by WR-02 / 01.2 code review):
+  // the highest-severity `major` insight's own title, falling back to the
+  // FIRST insight's title when none is major — read off the COVERAGE-FILTERED
+  // `insights` array (the same one the findings band uses), never the raw
+  // `report.insights`. Reading the raw array let the all-quiet case (0
+  // substantive insights, `report.insights = [coverageNote]`) pick the
+  // coverage note as BOTH the verdict headline above and the `Callout` a few
+  // lines below it — the same "report completeness" sentence said twice.
+  // Never a synthetic score or grade — this carries forward the founder's
+  // post-IMP ruling that the header stays empty of any invented number.
   const verdictInsight =
-    report.insights.find((i) => i.severity === "major") ?? report.insights[0];
+    insights.find((i) => i.severity === "major") ?? insights[0];
   const statCells = statCellsFor(report, t);
 
   return (
@@ -229,9 +233,12 @@ export function ReportView({
       {/* The rank state is STATED, never silently dropped (SPEC-0054) —
           `matchHeaderText` is the ONE place it is guaranteed to appear, since
           the coverage note below is a `minor` and is not. Edge case
-          (SPEC-0083): when `report.insights` is empty there is no insight to
-          headline from, so `headlineText` is left `undefined` rather than
-          rendering `undefined` text — `VerdictBand` already handles that. */}
+          (SPEC-0083, amended by WR-02): when `insights` (the coverage-filtered
+          array) is empty — including the all-quiet case where
+          `report.insights` holds only the coverage note — there is no
+          substantive insight to headline from, so `headlineText` is left
+          `undefined` rather than rendering `undefined` text or the coverage
+          note's own title — `VerdictBand` already handles that. */}
       <VerdictBand
         label={t.regionVerdict}
         matchHeaderText={t.matchHeader(

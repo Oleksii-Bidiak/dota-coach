@@ -602,6 +602,27 @@ describe("ReportView — the coverage note lives in its own slot, not the lesson
     expect(within(list).getAllByRole("listitem")).toHaveLength(4);
     expect(screen.queryByText(COVERAGE_INSIGHT.title)).toBeNull();
   });
+
+  it("never doubles the coverage note as the verdict headline (WR-02, all-quiet case)", () => {
+    // The all-quiet edge case: 0 substantive insights fired, so
+    // `report.insights` holds ONLY the coverage note. Reading the RAW,
+    // unfiltered array for the verdict headline let `?? report.insights[0]`
+    // pick the coverage note when no insight was `major` — rendering the
+    // report's own "completeness" statement twice: once as the verdict
+    // band's big headline, once as the `Callout` a few lines below it.
+    const allQuiet = reportOf(0, { withCoverage: true });
+    expect(allQuiet.insights).toHaveLength(1);
+    render(<ReportView report={allQuiet} />);
+
+    const verdict = screen.getByRole("region", { name: "Вердикт" });
+    expect(within(verdict).queryByText(COVERAGE_INSIGHT.title)).toBeNull();
+
+    const section = screen.getByRole("region", { name: "Звіт коуча" });
+    // Still shown exactly once, as its own Callout notice.
+    expect(within(section).getAllByText(COVERAGE_INSIGHT.title)).toHaveLength(
+      1,
+    );
+  });
 });
 
 describe("ReportView — mobile-first base layout (SPEC-0083, Task 2)", () => {

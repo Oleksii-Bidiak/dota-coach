@@ -80,9 +80,16 @@ A single labelled region (`aria-label` matching a new `t.regionVerdict`
 string) containing:
 
 - a headline: the `title` of the highest-severity `major` insight in
-  `report.insights`; when no insight is `major`, the FIRST insight's `title`
-  renders instead (the adopted lens's own fallback — `verdict ?? insights[0]`).
-  The headline is always an INSIGHT's own text, **never a synthetic score or
+  `report.insights`, **excluding the `macro.data-coverage` entry** — the same
+  coverage-filtered list already computed for the findings band (amended
+  2026-08-23, WR-02 / 01.2 code review: reading the raw, unfiltered array let
+  the all-quiet case, where `report.insights` holds only the coverage note,
+  pick that note as BOTH the verdict headline and the `Callout` rendered a
+  few lines below it — the report's own "completeness" statement, said
+  twice). When no _substantive_ insight is `major`, the FIRST substantive
+  insight's `title` renders instead (the adopted lens's own fallback —
+  `verdict ?? insights[0]`, both reads now against the filtered list). The
+  headline is always an INSIGHT's own text, **never a synthetic score or
   grade** — this carries forward the founder's decision that the report
   header stays empty of any invented number after IMP was removed («ніщо
   краще за число, яким заборонено користуватись»). No numeric replacement
@@ -96,7 +103,9 @@ string) containing:
   for the lane-opponent pivot. See `## Data & dependencies` for the one real
   gap (K/D/A has no field on `Report` today).
 
-**Edge case:** when `report.insights` is empty, the headline falls back to
+**Edge case:** when the coverage-filtered `insights` list is empty — either
+because `report.insights` is empty, or because it holds only the
+`macro.data-coverage` entry (the all-quiet case) — the headline falls back to
 `report.narrative` alone with no cell claiming a finding that does not
 exist — this must not regress into rendering `undefined` text.
 
