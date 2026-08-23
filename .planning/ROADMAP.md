@@ -71,6 +71,9 @@ The declaration is the `**Visible:**` line in each phase entry below.
 - [ ] **Phase 1.2: The Report Worth Returning To** (INSERTED 2026-08-22) - Fix the three defects that make the report untrustworthy, then rebuild its information architecture mobile-first and platform-neutral
       **Visible:** YES — the report itself, which IS the product. First real use of the visibility rule above.
 
+- [ ] **Phase 1.3: The Complete Read** (INSERTED 2026-08-23) - Read everything the replay carries that answers a named question, make the inventory a generated and enforced source of truth, and redesign storage so the payload stops being a crash risk
+      **Visible:** NO — and declared so in advance, which is the point. The founder chose this shape with the cost stated to him («жодної видимої зміни… максимальний удар по payload»), because conclusions drawn on a fraction of the data «майже нівелює більшість роботи». The visible consequence lands in the phase AFTER this one, and this roadmap now says so rather than discovering it retroactively the way Phase 1.1 did.
+
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
 
@@ -296,6 +299,93 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
 - [ ] `01.2-05-PLAN.md` — wave 2 · the founder decides the target information architecture in front of the already-built `#/design` lens, then it becomes SPEC-0083 and is frozen
 - [ ] `01.2-06-PLAN.md` — wave 3 · rebuild the report to SPEC-0083: bands, findings that open in place, a phone-first base layout, scroll reset on a view change
 - [ ] `01.2-07-PLAN.md` — wave 4 · founder-scoped `packages/ui` extraction, «Хронологія» verified end to end, every REPORT id's disposition read from its own body
+
+### Phase 1.3: The Complete Read (INSERTED 2026-08-23)
+
+**Goal**: The product stops reasoning on a fraction of the data it already owns. Everything the
+replay carries is INVENTORIED — generated, not remembered — the parser reads everything that
+answers a named question, a mechanism detects when a Dota patch changes the picture, and storage
+is redesigned so adding a stream is no longer a database risk.
+
+**Depends on**: Nothing. Deliberately ordered before Phases 2–6, all of which serve analysis
+built on the fraction this phase closes.
+
+**Requirements**: TBD — derived at planning time from the read-gap table in
+`docs/REPLAY-INVENTORY.md` § «The READ GAP, measured 2026-08-23».
+
+**Visible**: NO, declared in advance. See the list entry above for why that was accepted.
+
+**Why this exists.** The founder has been saying for months that «постійно ігнорується загально
+можлива картина даних і висновки на ній не робляться, а лише на частині цих даних». On
+2026-08-23 it was measured instead of debated, at 0 vendor calls, against
+`docs/generated/replay-schema.json` and `services/replay-parser/contract.json`:
+
+| Layer | The replay carries | The parser reads | Never read |
+| ----- | -----------------: | ---------------: | ---------: |
+| Combat-log event types | 20 | 9 | **11** |
+| Hero-entity properties | 272 | 19 | **253** |
+| Class×property pairs | 45,920 | 43 names | — |
+
+He is right, and the unread half is not marginal — it is his own feature list. `HEAL` (26
+fields, unread) is the healing matrix Dota Plus sells, and it separates `heal_from_lifesteal`
+from `heal_from_regen`. `ABILITY` (20, unread) is every cast with level, toggle state and
+charges — the foundation for MICROCONTROL and for how items were USED rather than bought.
+`PLAYERSTATS` (13, unread) carries `stun_duration` and `slow_duration`, the raw source behind
+Dota Plus's ЕФЕКТИ tab. `heroDeath` emits 7 fields where `DEATH` carries 35, including
+`event_location`. `ownedUnit` emits an aggregate census, not the time-aware attribution that
+«вплив задомінованих кріпів» needs.
+
+**The counter-example that removes the difficulty excuse:** the `damage` stream emits 32 fields
+against 29 available. Where a stream was designed against a question, coverage is already
+complete. The gap is not difficulty — it is that most streams were never designed against one.
+
+**«Хто і як резистив» is a DERIVATION, not a read.** No combat-log event carries a mitigation
+field. Dota Plus's «ШКОДУ ЗНИЖЕНО» is expected-versus-landed damage against the target's armour
+and resistance at that instant. Every input exists unread on the hero entity
+(`m_flPhysicalArmorValue`, `m_flMagicalResistanceValue`, `m_nTotalDamageTaken`,
+`m_iRecentDamage`, `m_iBaseDamageMin`/`Max`, `m_iDamageBonus`). The first two are the pair
+`01.2-04` deferred on the founder's `defer` the same day — so that deferral, not a decode and
+not a vendor, is what stands between the product and a mitigation view.
+
+**Success Criteria** (what must be TRUE):
+
+1. **The inventory is COMPLETE and GENERATED, and it is the source.** Every field the replay
+   carries is recorded by a tool, not by a person — extending today's `pnpm replay:schema-dump`
+   past its one-replay snapshot. «Зафіксувати УСЕ, що несе в собі реплей. Генерувати документ і
+   зробити його джерелом» (founder, 2026-08-23). `pnpm docs:field-audit` already enforces «not
+   in the dump = does not exist»; this criterion makes the dump itself complete rather than a
+   sample of one build.
+2. **A drift mechanism detects when the client changes the picture.** «Побудувати механізм
+   перевірки, щоб контролювати зміни в клієнті.» Today the dump's freshness is a REMEMBERED
+   obligation — `CLAUDE.md` says re-run it after a patch, and nothing fails if nobody does. A
+   patch that adds, removes or renames a field must be surfaced by a check, not discovered by a
+   wrong answer. This is the same defect class `.claude/rules/frontend.md` records about its own
+   colour rule: a rule with nothing to fail it is not enforced.
+3. **Every unread event type is either read or carries a written reason.** Silence is not an
+   answer; «we never got to it» is not a reason. A type left unread names what question it would
+   have answered and why that question is not being asked yet.
+4. **Entity-property selection is made BY QUESTION and recorded as such.** 45,920 class×property
+   pairs exist and banking them is not a plan — Phase 1.1 ended with a widened stream whose knobs
+   no rule read and said so in its own SUMMARY. Each property added names the question it answers
+   BEFORE it is added (`docs/REPLAY-INVENTORY.md` § «The rule this section must not be read as
+   licensing»).
+5. **Storage is redesigned and broken window 2 is CLOSED.** Founder ruling 2026-08-23:
+   «Перепроєктувати зберігання в тій же фазі.» The Tier-B payload is ~21 MB per jsonb row, 337 MB
+   over 16 matches, and it has already crashed the Postgres backend mid-reparse. Adding five
+   streams to that shape multiplies a known failure. The phase closes with a storage design that
+   makes adding a stream ordinary.
+6. **The floor delta is stated in both halves of both metrics, and is expected to be ZERO.** This
+   phase ships no teaching source and no detector by construction. A non-zero delta here means
+   something was changed that should not have been.
+
+**What this phase does NOT decide.** What to BUILD on the completed read. The founder was
+explicit: «і тільки після цього планувати наступний крок: можливо отримані дані перевернуть усю
+роботу.» Candidate consumers already named and deliberately NOT scoped here — the damage/
+mitigation matrix, the healing matrix, microcontrol, dominated-creep impact, meta heroes and item
+builds, hero/item/talent compatibility, a retention dashboard, and SPEC-0084's damage-type decode
+(approved, frozen `e9f012f`, unstarted).
+
+Plans: TBD
 
 ### Phase 2: Deploy & Security Readiness
 
