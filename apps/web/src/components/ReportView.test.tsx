@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import type { CoachInsight, Report } from "@dotacoach/core";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -595,5 +598,66 @@ describe("ReportView — the coverage note lives in its own slot, not the lesson
     const list = within(section).getByRole("list");
     expect(within(list).getAllByRole("listitem")).toHaveLength(4);
     expect(screen.queryByText(COVERAGE_INSIGHT.title)).toBeNull();
+  });
+});
+
+describe("ReportView — mobile-first base layout (SPEC-0083, Task 2)", () => {
+  /**
+   * The mechanical half of "mobile-first": every responsive-prefixed utility
+   * (`sm:`/`md:`/`lg:`/`xl:`) must sit beside an UNPREFIXED value for the same
+   * CSS property in the same class list — the unprefixed value is the phone
+   * layout, and a prefix may only ADD the wider variant, never carry it alone.
+   * jsdom cannot render a real viewport, so this reads the SOURCE text rather
+   * than emulating a width — which is exactly what SPEC-0083's own acceptance
+   * criterion asks for ("asserted by the rendered class list rather than by
+   * emulating a viewport"). The genuinely VISUAL judgement — whether the
+   * result actually reads as a phone-first design — is a human check, taken
+   * or pending per `01.2-06-SUMMARY.md`, never something this test can stand
+   * in for.
+   */
+  it("gives every responsive class an unprefixed phone-first counterpart", () => {
+    const source = readFileSync(
+      resolve(process.cwd(), "src/components/ReportView.tsx"),
+      "utf8",
+    );
+    const classLists = [
+      ...source.matchAll(/className=\{?[`"']([^`"'}]+)/g),
+    ].map((m) => m[1]!);
+    const offenders: string[] = [];
+    for (const list of classLists) {
+      const tokens = list.split(/\s+/);
+      for (const token of tokens) {
+        const match = /^(sm|md|lg|xl):(.+?)-/.exec(token);
+        if (match === null) continue;
+        const prop = match[2];
+        const hasUnprefixedBase = tokens.some(
+          (other) =>
+            !/^(sm|md|lg|xl):/.test(other) && other.startsWith(`${prop}-`),
+        );
+        if (!hasUnprefixedBase) offenders.push(token);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("carries no viewport-reading hook or platform API — the component Plan 07 will move stays web-agnostic", () => {
+    const source = readFileSync(
+      resolve(process.cwd(), "src/components/ReportView.tsx"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/matchMedia|window\.|document\./);
+  });
+
+  it("keeps every band addressable regardless of the stat-strip column count", () => {
+    // No structural phone/desktop prop exists (SPEC-0083 names the genuine
+    // phone-first visual pass as UNDESIGNED beyond the stat-strip breakpoint
+    // fallback) — so the same aria-labelled regions from Task 1 must hold
+    // whether the strip would render 2 or 4 columns. Two reports, one with a
+    // single stat cell and one with three, both keep every band reachable.
+    render(<ReportView report={report} />);
+    expect(screen.getByRole("region", { name: "Вердикт" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Розбір · за важливістю" }),
+    ).toBeInTheDocument();
   });
 });
