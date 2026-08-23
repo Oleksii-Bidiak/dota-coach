@@ -13,8 +13,11 @@ import {
   Card,
   Chip,
   type ChipTone,
+  FindingsBand,
   InsightCard,
   SectionHeading,
+  type StatCellProps,
+  VerdictBand,
 } from "@dotacoach/ui";
 import { useState } from "react";
 
@@ -29,41 +32,6 @@ const SEVERITY_TONES: Record<CoachInsight["severity"], ChipTone> = {
   major: "negative",
   minor: "attention",
 };
-
-/** The same three severities, as a text-ink class rather than a Chip tone. */
-const SEVERITY_INK: Record<CoachInsight["severity"], string> = {
-  strength: "text-positive",
-  major: "text-negative",
-  minor: "text-attention",
-};
-
-/**
- * The verdict band's stat cell (SPEC-0083) — a mono label over a value, with
- * an optional comparison line beneath it. Presentational shape only, drawn
- * from `apps/web/src/design/DesignPreview.tsx`'s `StatCell` (the adopted
- * lens) so a future move into `packages/ui` (Plan 07) starts from a shape
- * that already has no domain type or i18n hook baked into it.
- */
-interface StatCellSpec {
-  label: string;
-  value: string;
-  secondary?: string;
-  ink?: string;
-}
-
-function StatCell({ label, value, secondary, ink = "text-hi" }: StatCellSpec) {
-  return (
-    <div className="flex flex-col gap-1 bg-panel px-4 py-3">
-      <span className="font-mono text-label-sm tracking-label-sm text-dim uppercase">
-        {label}
-      </span>
-      <span className={`font-mono text-num tabular-nums ${ink}`}>{value}</span>
-      {secondary !== undefined && (
-        <span className="font-mono text-label-sm text-dim">{secondary}</span>
-      )}
-    </div>
-  );
-}
 
 /**
  * A metric's benchmark, as an honest secondary line: the real number this
@@ -82,10 +50,11 @@ function metricSecondary(metric: MetricComparison): string {
 
 /**
  * The verdict band's stat strip (SPEC-0083): 2-4 cells, one per measured fact
- * this report actually carries. Every candidate is read from an existing
- * `CoachInsight.metric` by a fixed id — no `packages/core` change, per this
- * plan's own file scope and its Task 1 verify gate, which fails the build if
- * `packages/core` is touched.
+ * this report actually carries, in `@dotacoach/ui`'s own `StatCellProps`
+ * shape (the tone comes from the SAME `SEVERITY_TONES` table `FindingRow`
+ * uses below — one severity→tone mapping, not two). Every candidate is read
+ * from an existing `CoachInsight.metric` by a fixed id — no `packages/core`
+ * change, per this plan's own file scope.
  *
  * **The K/D/A cell is deliberately absent.** SPEC-0083's own `## Data &
  * dependencies` asks for a narrow `Report` widening to carry it — but that is
@@ -95,9 +64,9 @@ function metricSecondary(metric: MetricComparison): string {
  * it — never a fabricated value." Recorded as a deviation in
  * `01.2-06-SUMMARY.md`, not resolved silently in either direction.
  */
-function statCellsFor(report: Report, t: UiStrings): StatCellSpec[] {
+function statCellsFor(report: Report, t: UiStrings): StatCellProps[] {
   const byId = new Map(report.insights.map((insight) => [insight.id, insight]));
-  const cells: StatCellSpec[] = [];
+  const cells: StatCellProps[] = [];
 
   const csDiff = byId.get("laning.lane-cs-diff");
   if (csDiff?.metric !== undefined) {
@@ -105,7 +74,7 @@ function statCellsFor(report: Report, t: UiStrings): StatCellSpec[] {
       label: t.statCsAtTen,
       value: String(csDiff.metric.value),
       secondary: metricSecondary(csDiff.metric),
-      ink: SEVERITY_INK[csDiff.severity],
+      tone: SEVERITY_TONES[csDiff.severity],
     });
   }
 
@@ -115,7 +84,7 @@ function statCellsFor(report: Report, t: UiStrings): StatCellSpec[] {
       label: t.statDeaths,
       value: String(deaths.metric.value),
       secondary: metricSecondary(deaths.metric),
-      ink: SEVERITY_INK[deaths.severity],
+      tone: SEVERITY_TONES[deaths.severity],
     });
   }
 
@@ -125,7 +94,7 @@ function statCellsFor(report: Report, t: UiStrings): StatCellSpec[] {
       label: t.statKillParticipation,
       value: `${killParticipation.metric.value}%`,
       secondary: metricSecondary(killParticipation.metric),
-      ink: SEVERITY_INK[killParticipation.severity],
+      tone: SEVERITY_TONES[killParticipation.severity],
     });
   }
 
@@ -257,38 +226,23 @@ export function ReportView({
 
   return (
     <section aria-label={t.regionCoachReport} className="flex flex-col gap-4">
-      <section aria-label={t.regionVerdict} className="flex flex-col gap-4">
-        <header className="flex flex-col gap-2">
-          <SectionHeading level="sub">{t.regionVerdict}</SectionHeading>
-          {/* The rank state is STATED, never silently dropped (SPEC-0054), and
-              this line is the ONE place it is guaranteed to appear — the
-              coverage note is a `minor` and is not. Kept as its own heading,
-              distinct from the insight-derived headline below it. */}
-          <h2 className="font-serif text-verdict-min text-hi">
-            {t.matchHeader(
-              report.matchId,
-              report.role,
-              report.bracket ?? t.noRankOnRecord,
-            )}
-          </h2>
-          {/* Edge case (SPEC-0083): when `report.insights` is empty there is
-              no insight to headline from — the narrative below carries the
-              band alone rather than rendering `undefined` text. */}
-          {verdictInsight !== undefined && (
-            <h1 className="max-w-[24ch] font-serif text-verdict text-hi">
-              {verdictInsight.title}
-            </h1>
-          )}
-          <p className="mt-1 text-body">{report.narrative}</p>
-        </header>
-        {statCells.length > 0 && (
-          <div className="dc-hairline-grid grid-cols-2 sm:grid-cols-4">
-            {statCells.map((cell) => (
-              <StatCell key={cell.label} {...cell} />
-            ))}
-          </div>
+      {/* The rank state is STATED, never silently dropped (SPEC-0054) —
+          `matchHeaderText` is the ONE place it is guaranteed to appear, since
+          the coverage note below is a `minor` and is not. Edge case
+          (SPEC-0083): when `report.insights` is empty there is no insight to
+          headline from, so `headlineText` is left `undefined` rather than
+          rendering `undefined` text — `VerdictBand` already handles that. */}
+      <VerdictBand
+        label={t.regionVerdict}
+        matchHeaderText={t.matchHeader(
+          report.matchId,
+          report.role,
+          report.bracket ?? t.noRankOnRecord,
         )}
-      </section>
+        headlineText={verdictInsight?.title}
+        narrative={report.narrative}
+        cells={statCells}
+      />
       {/* Said BEFORE the findings in both states, because both are answers to
           the question a reader is already asking by the time they reach them:
           "is this all?" and "where are the comparisons?" */}
@@ -311,18 +265,16 @@ export function ReportView({
           </Card>
         </aside>
       )}
-      <section aria-label={t.regionFindings} className="flex flex-col gap-2">
-        <SectionHeading level="sub">{t.regionFindings}</SectionHeading>
-        {insights.length === 0 ? (
-          <p className="text-sm text-muted">{t.emptyInsights}</p>
-        ) : (
-          <ul className={`flex flex-col ${isThin ? "gap-px" : "gap-3"}`}>
-            {insights.map((insight) => (
-              <FindingRow key={insight.id} insight={insight} compact={isThin} />
-            ))}
-          </ul>
-        )}
-      </section>
+      <FindingsBand
+        label={t.regionFindings}
+        isEmpty={insights.length === 0}
+        emptyText={t.emptyInsights}
+        compact={isThin}
+      >
+        {insights.map((insight) => (
+          <FindingRow key={insight.id} insight={insight} compact={isThin} />
+        ))}
+      </FindingsBand>
       {report.episodes !== undefined && report.episodes.length > 0 && (
         <aside aria-label={t.regionEpisodes}>
           <SectionHeading level="sub">{t.episodesHeading}</SectionHeading>

@@ -14,6 +14,7 @@ export { Checkbox, type CheckboxProps } from "./Checkbox";
 export { Chip, type ChipProps, type ChipTone } from "./Chip";
 export { DataTable, type DataColumn, type DataTableProps } from "./DataTable";
 export { Dialog, type DialogProps } from "./Dialog";
+export { FindingsBand, type FindingsBandProps } from "./FindingsBand";
 export {
   InsightCard,
   type InsightCardLabels,
@@ -56,6 +57,7 @@ export { Radio, type RadioProps } from "./Radio";
 export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
 export { Select, type SelectOption, type SelectProps } from "./Select";
 export { StatCell, type StatCellProps, type StatCellTone } from "./StatCell";
+export { StatStrip, type StatStripProps } from "./StatStrip";
 export { Switch, type SwitchProps } from "./Switch";
 export { Tabs, type TabItem, type TabsProps } from "./Tabs";
 export {
@@ -67,6 +69,7 @@ export {
 } from "./ChronologyAxis";
 export { Tag, type TagProps } from "./Tag";
 export { Textarea, type TextareaProps, type TextareaTone } from "./Textarea";
+export { VerdictBand, type VerdictBandProps } from "./VerdictBand";
 // `tones.ts` is deliberately NOT exported: a caller that can import the class
 // maps is a caller that can pick its own colour, which is the thing
 // `.claude/rules/frontend.md` bans. Components take a tone; only they know what

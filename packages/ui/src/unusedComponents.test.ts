@@ -58,15 +58,28 @@ const IN_USE = [
   // the room chronology adopted it in its landing commit.
   "ChronologyAxis",
   "Chip",
+  // Phase 1.2 Plan 07 — the report's findings band, MIGRATED (not
+  // transcribed) from `apps/web/src/components/ReportView.tsx`, so the
+  // rule-of-three exemption's "no screen uses this yet" mark never applied
+  // (`packages/ui/CLAUDE.md` § Rules): it arrived with a call site.
+  "FindingsBand",
+  // Same migration, same reasoning — the report's finding row.
+  "InsightCard",
   "QuizQuestionCard",
   "ReconstructionMap",
   "SectionHeading",
   // «Вхід і матчі»'s canonical header strip (SPEC-0075 Phase 1b).
   "StatCell",
+  // Phase 1.2 Plan 07 — the stat-strip container, migrated alongside
+  // `VerdictBand` below.
+  "StatStrip",
   // The room's attached-report tabs (SPEC-0073) — the first switch with no
   // address of its own.
   "Tabs",
   "ThemeToggle",
+  // Phase 1.2 Plan 07 — the report's verdict band, migrated (not
+  // transcribed) with a call site from its first commit.
+  "VerdictBand",
 ];
 
 const SRC = resolve(process.cwd(), "src");
