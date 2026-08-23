@@ -279,11 +279,11 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
 
 **The SHELL defects** — header, personal cabinet, pagination, filtering, footer, the misplaced feedback box with no submit button, the «вікно» concept that shows 10 of 1,638 matches — are real and banked in `docs/BACKLOG.md` row 8, but they are a separate wave. The report is what the founder attacked hardest and what the product IS.
 
-**Plans:** 4/7 plans executed, in 4 waves. **Ordering is an INTEGRITY constraint, not a convenience**: the `deathEvents` guard (Plans 01–02) lands before the laning trade-context work (Plan 03), because a detector calibrated against corrupted death counts is wrong in a way that passes its own tests, and before the chronology verification (Plan 07), because `composeRoomTeamLayer` reads the same field.
+**Plans:** 5/7 plans executed, in 4 waves. **Ordering is an INTEGRITY constraint, not a convenience**: the `deathEvents` guard (Plans 01–02) lands before the laning trade-context work (Plan 03), because a detector calibrated against corrupted death counts is wrong in a way that passes its own tests, and before the chronology verification (Plan 07), because `composeRoomTeamLayer` reads the same field.
 
 - [x] 01.2-01-PLAN.md
 - [x] 01.2-02-PLAN.md
-- [ ] 01.2-03-PLAN.md
+- [x] 01.2-03-PLAN.md
 - [x] 01.2-04-PLAN.md
 - [x] 01.2-05-PLAN.md
 - [ ] 01.2-06-PLAN.md

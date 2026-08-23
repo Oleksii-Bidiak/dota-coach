@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: executing
-stopped_at: Completed 01.2-05-PLAN.md
-last_updated: "2026-08-23T00:05:15.055Z"
+stopped_at: Completed 01.2-03-PLAN.md
+last_updated: "2026-08-23T00:44:08.608Z"
 last_activity: 2026-08-22
 last_activity_desc: Phase 01.2 execution started
-state_head: e96469fb7a3cbf5bd4406cc706240b05d2a38412
+state_head: d66904bc305548a9b4fda43bc2d5122ff780e6ac
 progress:
   total_phases: 8
   completed_phases: 1
   total_plans: 21
-  completed_plans: 18
+  completed_plans: 19
   percent: 13
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — EXECUTING
-Plan: 5 of 7
+Plan: 6 of 7
 Status: Ready to execute
 
 **The §D verdict: every gate that measures the SIGNAL passes, and the one that measures the CLAIM cannot be read.** D0 **742/97,677** evaluable (≥ 500) PASS · D1 **193/742 (26.0%)** vs a 0.50 ceiling PASS · D2 PASS · **D3 UNREADABLE** — its stratum source `Match.radiantNetworthLeads` is absent on **16/16 (100.0%)** covered matches, so **0 of 742** episodes land in either stratum. §D's frozen «survives only if the two strata sit within 10 pp» is not met by two rates that do not exist, so **no user-facing text was written** and the direction is filed **`gated`** — the first row this direction has EVER had in `docs/ANALYSIS-ROUTES.md`. Both candidates were frozen at `6bd4d99` in a commit carrying no fire count.
@@ -87,6 +87,7 @@ _Updated after each plan completion_
 | Phase 01.2 P02 | ~50 min                                  | 3 tasks | 8 files  |
 | Phase 01.2 P04 | ~15 min                                  | 3 tasks | 10 files |
 | Phase 01.2 P05 | ~85 min (across two sessions)            | 3 tasks | 3 files  |
+| Phase 01.2 P03 | 22 min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -131,6 +132,7 @@ Recent decisions affecting current work:
 - [Phase 01.2]: 01.2-04 Task 3 (blocking-human): founder answered dealt-vs-mitigated with defer -- selected the option presented as "defer -- окрема спека (рекомендація)", no further words of his own, recorded as a selected option rather than a fabricated quotation. Deferral text (both field names, Tier-A pattern, ADR-0013 window forward cost) recorded in 01.2-04-SUMMARY.md for Plan 07 Task 3 to lift verbatim into docs/BACKLOG.md; docs/BACKLOG.md has exactly one writer in this phase (Plan 07 Task 3) and this plan did not touch it.
 - [Phase 01.2]: 01.2-05 Task 3 (blocking-human freeze): founder answered `approve` with one named amendment -- "все апрув окрім Декод типу шкоди │ мертвий назавжди за власною планкою - це треба реалізувати" -- rejecting SPEC-0083's "dead, permanently" damage-type-decode non-goal and ruling it is to be implemented. — Verified before writing (not merely transcribed): docs/ANALYSIS-ROUTES.md files the damageCategory question `open`, not `killed`, with a named reopening condition (a referee that is NOT a subset of "attacks"); SPEC-0056's own numbers show referee 1 missed a >=99% bar at 98.00%/97.38% -- the INSTRUMENT failed, the question was never closed. The rewritten non-goal records the reopening as a documentation correction and keeps the decode out of SPEC-0083's own scope -- it becomes its own future spec and plan.
 - [Phase 01.2]: 01.2-05: SPEC-0083 is Status: approved, frozen at commit e96469f (re-derived AFTER the approving commit existed, per the Phase 1.1 lesson). The spec's provenance closing paragraph is corrected: ux-audit.md and README.md WERE read from the canonical Claude Design project this session; Match.dc.html, study-Report-Directions.dc.html and sketch-Overview.dc.html were not.
+- [Phase 01.2]: 01.2-03: laning trade-context predicate measured (pnpm probe:laning-trade) — B1 base rate 73.1%>=0.70 and B3 usefulness ceiling 69.0%>50.0% both fired, so laningLastHits and laneCsDiff were withdrawn (945feda shape) to bare cs@10 comparisons on both detectors
 
 ### Pending Todos
 
@@ -155,6 +157,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-23T00:05:14.847Z
-Stopped at: Completed 01.2-05-PLAN.md
+Last session: 2026-08-23T00:44:08.367Z
+Stopped at: Completed 01.2-03-PLAN.md
 Resume file: None
