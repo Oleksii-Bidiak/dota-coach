@@ -1921,6 +1921,31 @@ ideas himself. Design drafts ideas; `packages/ui` stays the source of truth.
       only; a browser history POP already restores its own prior scroll
       position, and distinguishing a push from a pop needs a `popstate`
       listener this complaint did not justify building yet.
+      **Mobile-first stays UNMET and the founder accepted it as a gap,
+      2026-08-23 («05 - прогалина») — with a ROUTE he opened in the same
+      breath.** SPEC-0083 § Non-goals concedes the one shipped phone
+      accommodation (the stat strip `grid-cols-2 sm:grid-cols-4`) is an
+      honest INTERIM, «never a claim that mobile-first is satisfied»; his
+      own 2026-08-22 ruling is «це різні дизайни, а не різні брекпойнти».
+      The route: **drive Claude Design remotely from Claude Code.**
+      MEASURED in that session rather than assumed — the `claude-design`
+      MCP bridge carries read (`list_files`/`read_file`, used to pull
+      `ux-audit.md` and the Screens `README.md`), write (`write_files`,
+      `copy_files` server-side past the 256 KiB read cap, `delete_files`),
+      `render_preview` (a short-lived serve URL a headless browser can
+      screenshot at phone width — so a phone artboard can be VERIFIED, not
+      argued about) and the comment round-trip (`list_comments`,
+      `ack_comments`, closing the loop the Screens README still describes
+      as manual «Send to Claude»). This makes the phone layout drawable in
+      the canonical «DotaCoach — Screens» project instead of generated
+      fresh a THIRD time, which is the outcome the ROADMAP tells this
+      phase to avoid. **⚠ Operational limit, measured not assumed: the
+      bridge was present in the orchestrator session and ABSENT in the
+      `01.2-05` subagent, which said so and fell back to the in-repo
+      transcription — a fallback that cost a hand-correction when its
+      «stale label» reading of the design/product divergence turned out to
+      be three dead or renamed views. Design work against the canonical
+      artifacts must be driven from the MAIN session, never delegated.**
       Vocabulary: «розгортка» — «неочевидний термін, треба змінити» → his
       instruction is to take «Подробиці» from Dota Plus — **CLOSED
       2026-08-22, see Done** (Plan 04, `0d10619`; route id, `MatchViewId`

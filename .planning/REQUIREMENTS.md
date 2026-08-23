@@ -119,6 +119,15 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       ordinary corpus growth (no new spec needed). The root-cause-hypothesis
       clause is conditional on the length arm shipping, which it did not, so
       it stays unconfirmed rather than closed either way.]_
+      _[2026-08-23, FOUNDER RULING: stays OPEN, not accepted-as-closed. Asked
+      to choose between accepting the refusal as this requirement’s close and
+      holding it open, he chose to hold it open until the corpus grows past
+      the 100 disagreeing-slot necessity floor. Nothing is owed to code: the
+      measurement already said the repair is not warranted at 34/19,840. What
+      is owed is a RE-RUN of `pnpm probe:death-events` (0 vendor calls) after
+      any acquisition wave, and the reopening is automatic — no new spec, no
+      new bar, the frozen one in `docs/specs/0081-death-events-shape.md`
+      still applies. Do not re-litigate the refusal on a smaller corpus.]_
 - [x] **REPORT-03**: The `macro.data-coverage` finding
       (`packages/core/src/i18n/analyze.ts:111-112`, `noGapsTitle`/
       `noGapsEvidence`) is rendered in a distinct slot from lesson-bearing
@@ -169,6 +178,23 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       phone-first visual pass stays undesigned. SC3's own weaker promise ("no
       NEW web-only barrier", not "the report is portable today") is met by
       the extraction; the stronger clause in THIS body is not.]_
+      _[2026-08-23, FOUNDER RULING: ACCEPTED AS A GAP — «05 - прогалина».
+      Recorded as named-and-unmet rather than quietly satisfied, so the
+      stronger clause stays visible instead of being read off SC3’s weaker
+      one. He additionally opened a ROUTE for it: driving Claude Design
+      remotely from Claude Code. MEASURED this session, not assumed — the
+      `claude-design` MCP bridge exposes read (`list_files`, `read_file`),
+      write (`write_files`, `copy_files`, `delete_files`), `render_preview`
+      (a short-lived serve URL a headless browser can screenshot at phone
+      width) and the comment round-trip (`list_comments`, `ack_comments`).
+      So the phone layout can be drawn AND verified in the canonical
+      «DotaCoach — Screens» project rather than generated fresh a third
+      time. **Operational limit, measured rather than assumed: the bridge
+      was present in the orchestrator session and ABSENT in the `01.2-05`
+      subagent, which reported it and fell back to the in-repo
+      transcription.** Design work against the canonical artifacts must
+      therefore be driven from the main session, never delegated to an
+      executor.]_
 - [x] **REPORT-06**: `TeamChronology`
       (`apps/web/src/components/teamChronology.tsx`) survives the rebuild
       unbroken, and its dependency on `composeRoomTeamLayer`

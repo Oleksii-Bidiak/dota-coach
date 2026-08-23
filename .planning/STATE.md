@@ -4,10 +4,10 @@ current_phase: 01.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: verifying
 stopped_at: Completed 01.2-07-PLAN.md — Phase 1.2 closed
-last_updated: "2026-08-23T09:55:17.971Z"
+last_updated: "2026-08-23T11:36:09.194Z"
 last_activity: 2026-08-22
 last_activity_desc: Phase 01.2 execution started
-state_head: e24f0b31faeb92d784796fcf421057843547c286
+state_head: f3ac8753d477e888c02a4d9408c4e29c4494f84d
 progress:
   total_phases: 8
   completed_phases: 1
@@ -141,6 +141,8 @@ Recent decisions affecting current work:
 - [Phase 01.2]: REPORT-02 set Deferred (not Complete, not Pending): self-attribution arm shipped, length-mismatch arm refused under its own necessity floor — a refusal is not a repair per the requirement's own body text
 - [Phase 01.2]: REPORT-07's body claim 'damage TYPE stays permanently closed' struck in place as false, per the founder's 2026-08-23 ruling reopening the damage-type decode
 - [Phase 01.2]: REPORT-05 stays Pending: packages/ui extraction complete under full, but the mobile-as-own-layout clause remains undesigned per SPEC-0083's own non-goals
+- [Phase 01.2]: [Phase 01.2] REPORT-02 stays OPEN by founder ruling — not accepted-as-closed — The length arm was measured and REFUSED at 34/19,840 disagreeing slots against a pre-registered 100-slot necessity floor. Asked to choose between accepting the refusal as the requirement's close and holding it open, he held it open until the corpus grows past that floor. Nothing is owed to code — the measurement already said the repair is not warranted. What is owed is a re-run of pnpm probe:death-events (0 vendor calls) after any acquisition wave; reopening is automatic against the frozen SPEC-0081 bar. Do not re-litigate the refusal on a smaller corpus.
+- [Phase 01.2]: [Phase 01.2] REPORT-05 accepted as a GAP; Claude Design is drivable from Claude Code (measured) — Founder: «05 - прогалина». Mobile-first is recorded as named-and-unmet rather than read off SC3's weaker 'no NEW web-only barrier'. He opened a route in the same breath, and it was MEASURED this session rather than assumed: the claude-design MCP bridge carries read (list_files/read_file), write (write_files, copy_files server-side past the 256 KiB cap, delete_files), render_preview (short-lived serve URL a headless browser can screenshot at phone width) and the comment round-trip (list_comments/ack_comments). So a phone artboard can be drawn AND verified in the canonical DotaCoach — Screens project instead of generated a third time. Operational limit, also measured: the bridge was present in the orchestrator session and ABSENT in the 01.2-05 subagent, which fell back to the in-repo transcription and mis-read the design/product divergence as a stale label when it was three dead or renamed views. Design work against canonical artifacts must be driven from the main session, never delegated.
 
 ### Pending Todos
 
