@@ -80,7 +80,7 @@ inventory, because the ROADMAP entry carried `Requirements: TBD`. Tier 2
 deferral without a home decays into a gap nobody reopens, and its home is
 `docs/BACKLOG.md` row 8.
 
-- [ ] **REPORT-01**: The laning cs@10 verdict (`laningLastHits`,
+- [x] **REPORT-01**: The laning cs@10 verdict (`laningLastHits`,
       `packages/core/src/analysis/detectors.ts:318`, the bracket-benchmark
       branch that actually fired on the founder's Undying game) and
       `laneCsDiff` (`:612`, the lane-opponent framing with the identical gap)
@@ -104,7 +104,22 @@ deferral without a home decays into a gap nobody reopens, and its home is
 selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       length; Meepo: correct length, wrong attacker») is too narrow.
       _Source: ROADMAP Phase 1.2 SC1②; `docs/specs/0081-death-events-shape.md`._
-- [ ] **REPORT-03**: The `macro.data-coverage` finding
+      _[2026-08-23, Plan 07: DEFERRED, not complete. The self-attribution
+      clause ("an entry attributed to its own victim... repaired") shipped in
+      Plan 01 (`55b5c18`), refereed by the vendor's own `deaths` scalar. The
+      length-mismatch clause ("an array that disagrees with the player's own
+      `deaths` scalar... repaired") did NOT ship — Plan 02 measured it at
+      34/19,840 (0.171%) disagreeing player-slots, below the pre-registered
+      100-slot necessity floor (`docs/specs/0081-death-events-shape.md` §
+      Results), and REFUSED it rather than repair it. A refusal under a
+      pre-registered necessity floor is not a repair, whatever this body's
+      own "each repaired" wording might be read to excuse — unlike REPORT-01,
+      this body carries no clause naming a refusal as an acceptable close.
+      Filed `gated` in `docs/ANALYSIS-ROUTES.md`, reopening automatically on
+      ordinary corpus growth (no new spec needed). The root-cause-hypothesis
+      clause is conditional on the length arm shipping, which it did not, so
+      it stays unconfirmed rather than closed either way.]_
+- [x] **REPORT-03**: The `macro.data-coverage` finding
       (`packages/core/src/i18n/analyze.ts:111-112`, `noGapsTitle`/
       `noGapsEvidence`) is rendered in a distinct slot from lesson-bearing
       insights — the existing `Callout` pattern already used for
@@ -113,7 +128,7 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       extend. No change to the underlying `Finding`'s `kind`/`severity` —
       this is a render-placement fix, not a data fix. _Source: ROADMAP Phase
       1.2 SC1③._
-- [ ] **REPORT-04**: The report's information architecture is rebuilt with
+- [x] **REPORT-04**: The report's information architecture is rebuilt with
       visible hierarchy (not "all piled in one heap"), each lesson states
       what specific knowledge it delivers, and in-report navigation does not
       require scrolling past content to find what was clicked (the concrete
@@ -122,6 +137,16 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       is a founder decision taken against the existing Claude Design
       artifacts before any component is rewritten, not a design re-derived
       at implementation time. _Source: ROADMAP Phase 1.2 SC2._
+      _[2026-08-23, Plan 07: COMPLETE on this body's own clauses — Plan 05's
+      `adopt` decision (SPEC-0083, frozen `e96469f`) preceded any component
+      rewrite, and Plan 06 rebuilt `ReportView.tsx` into six labelled bands
+      with expand-in-place findings and a route-identity scroll reset. The
+      founder's OWN live walkthrough — this repo's canonical validation
+      format per `01.2-VALIDATION.md` § Manual-Only Verifications — could not
+      run this session (local Postgres unreachable, `ECONNREFUSED
+127.0.0.1:5433`, same environment limitation `01.2-06-SUMMARY.md`
+      recorded); that confirmation is a distinct, still-outstanding step from
+      this body's own textual clauses.]_
 - [ ] **REPORT-05**: Report components identified as movable (no
       `window`/`document`, no web-only charting library) land in
       `packages/ui`; components needing a web-only wrapper are named and
@@ -130,13 +155,40 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       satisfied by a phone-shaped layout decision, not by adding breakpoint
       prefixes to the desktop one, and building React Native is explicitly
       NOT part of it. _Source: ROADMAP Phase 1.2 SC3._
-- [ ] **REPORT-06**: `TeamChronology`
+      _[2026-08-23, Plan 07: PENDING, partial. The extraction clause is MET
+      on the founder's `full` token — `InsightCard`, `VerdictBand`,
+      `FindingsBand` and `StatStrip` all land in `packages/ui` with no
+      `window`/`document`/i18n hook, and the web-only piece (`ReportView.tsx`
+      itself, plus its `FindingRow` wrapper) is named and wrapped rather than
+      blocked, per this clause's own second half. The "mobile design is
+      evaluated as its own layout, not a breakpoint reflow" clause is NOT
+      MET: `docs/specs/0083-report-information-architecture.md` § Non-goals
+      names the one shipped mobile accommodation (the stat strip's
+      `grid-cols-2 sm:grid-cols-4` fallback) an honest INTERIM, explicitly
+      "never a claim that mobile-first is satisfied" — the genuine
+      phone-first visual pass stays undesigned. SC3's own weaker promise ("no
+      NEW web-only barrier", not "the report is portable today") is met by
+      the extraction; the stronger clause in THIS body is not.]_
+- [x] **REPORT-06**: `TeamChronology`
       (`apps/web/src/components/teamChronology.tsx`) survives the rebuild
       unbroken, and its dependency on `composeRoomTeamLayer`
       (`packages/core/src/domain/roomTeamLayer.ts:113`, itself dependent on
       the Trust Defect ② fix) is confirmed intact after REPORT-02 ships.
       _Source: ROADMAP Phase 1.2 SC4._
-- [ ] **REPORT-07**: "Розгортка" is renamed to "Подробиці" everywhere it
+      _[2026-08-23, Plan 07: COMPLETE. `teamChronology.tsx` is untouched by
+      every plan in this phase after Plan 02 — still imports its primitive
+      (`ChronologyAxis`) from `@dotacoach/ui`, no platform API entered it —
+      and its regression suite (`teamChronology.test.ts`, 6/6, including the
+      `composeRoomTeamLayer` cases Plan 02 added for both the fixed and the
+      refused `deathEvents` shape) passes unedited. "After REPORT-02 ships"
+      reads as sequencing (verify once Plan 02's work has landed, whatever
+      its outcome), which the ROADMAP's own ordering note already states —
+      not "after REPORT-02 reaches Complete", which REPORT-02's own Deferred
+      disposition above would make impossible to satisfy. The founder's own
+      live walkthrough — this repo's canonical validation format — could not
+      run this session (Postgres unreachable); the structural/test
+      confirmation above is what this session could establish.]_
+- [x] **REPORT-07**: "Розгортка" is renamed to "Подробиці" everywhere it
       appears (8 occurrences found); the damage shrug bucket
       (`t.damageUnattributedHeading`, `apps/web/src/i18n.tsx:908`) is
       replaced wherever `heroNamesFromStream` in
@@ -145,8 +197,25 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       fault) where it cannot. The dominated-creep time-aware ownership fix
       is explicitly NOT promised here (no analog, Go-parser-level,
       `docs/BACKLOG.md` already names the correct shape as «a TIME-AWARE
-      owner, not another name table»), and damage TYPE stays permanently
-      closed (SPEC-0056 corpse). _Source: ROADMAP Phase 1.2 SC5._
+      owner, not another name table»), and ~~damage TYPE stays permanently
+      closed (SPEC-0056 corpse)~~. _Source: ROADMAP Phase 1.2 SC5._
+      _[2026-08-23, Plan 07: COMPLETE on the two clauses this phase actually
+      owed. The vocabulary rename shipped (Plan 04, `0d10619`; route id,
+      `MatchViewId` union and URL grammar byte-identical). The shrug-bucket
+      wording shipped, grounded in a `pnpm damage:summary` measurement across
+      6 banked matches (pooled: 7.05% of damage unattributed, 26.93% of that
+      the dominated-creep proxy) rather than an assumption. The
+      dominated-creep time-aware fix stays correctly unbuilt, exactly as this
+      clause anticipates. **The struck clause above is now FALSE and is
+      struck in place, not deleted** — the founder's 2026-08-23 ruling
+      (`01.2-05-SUMMARY.md` § Handoff) REOPENED the damage-type decode,
+      because SPEC-0056's own numbers are a failed INSTRUMENT at a bar that
+      still stands (referee 1: 98.00%/97.38% against a pre-registered ≥99%
+      bar — one point short, not a rout), not a closed topic. This does not
+      reopen work for THIS phase: `docs/specs/0083-report-information-architecture.md`
+      § Non-goals keeps the reopened decode explicitly out of the report's
+      own layout contract, and its own future spec/plan is `docs/BACKLOG.md`
+      row 8's job, not this requirement's.]_
 
 ### Deploy Readiness
 
@@ -239,13 +308,13 @@ creep and re-litigating closed decisions.
 | AVAIL-04    | Phase 1.1 | Complete |
 | AVAIL-05    | Phase 1.1 | Pending  |
 | AVAIL-06    | Phase 1.1 | Complete |
-| REPORT-01   | Phase 1.2 | Pending  |
-| REPORT-02   | Phase 1.2 | Pending  |
-| REPORT-03   | Phase 1.2 | Pending  |
-| REPORT-04   | Phase 1.2 | Pending  |
+| REPORT-01   | Phase 1.2 | Complete |
+| REPORT-02   | Phase 1.2 | Deferred |
+| REPORT-03   | Phase 1.2 | Complete |
+| REPORT-04   | Phase 1.2 | Complete |
 | REPORT-05   | Phase 1.2 | Pending  |
-| REPORT-06   | Phase 1.2 | Pending  |
-| REPORT-07   | Phase 1.2 | Pending  |
+| REPORT-06   | Phase 1.2 | Complete |
+| REPORT-07   | Phase 1.2 | Complete |
 | DEPLOY-01   | Phase 2   | Pending  |
 | DEPLOY-02   | Phase 2   | Pending  |
 | MECH-01     | Phase 3   | Pending  |
@@ -274,3 +343,4 @@ _Requirements defined: 2026-08-20_
 _Last updated: 2026-08-20 after initial project setup (ingest-driven, mode: `new-project-from-ingest`)_
 _Last updated: 2026-08-22 — AVAIL-01…AVAIL-06 minted for Phase 1.1, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 18 → 24._
 _Last updated: 2026-08-22 — REPORT-01…REPORT-07 minted for Phase 1.2, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 24 → 31._
+_Last updated: 2026-08-23 — Phase 1.2 dispositions set by `01.2-07-PLAN.md` Task 3, reading each body clause-by-clause against what shipped across Plans 01–07: REPORT-01/03/04/06/07 Complete, REPORT-02 Deferred (self-attribution shipped, length-mismatch refused under its own necessity floor), REPORT-05 Pending (extraction complete under the founder's `full` token, the mobile-as-own-layout clause still undesigned). Coverage unchanged at 31; no id added or removed._
