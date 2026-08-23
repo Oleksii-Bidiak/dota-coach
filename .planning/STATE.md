@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 current_phase: 01.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
-status: executing
-stopped_at: Completed 01.2-06-PLAN.md
-last_updated: "2026-08-23T09:07:14.042Z"
+status: verifying
+stopped_at: Completed 01.2-07-PLAN.md — Phase 1.2 closed
+last_updated: "2026-08-23T09:55:17.971Z"
 last_activity: 2026-08-22
 last_activity_desc: Phase 01.2 execution started
-state_head: 5ccdfaa3e9cbec0f138636bcf42cbec32c61af72
+state_head: e24f0b31faeb92d784796fcf421057843547c286
 progress:
   total_phases: 8
   completed_phases: 1
   total_plans: 21
-  completed_plans: 20
+  completed_plans: 21
   percent: 13
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 Phase: 01.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — EXECUTING
 Plan: 7 of 7
-Status: Ready to execute
+Status: Phase complete — ready for verification
 
 **The §D verdict: every gate that measures the SIGNAL passes, and the one that measures the CLAIM cannot be read.** D0 **742/97,677** evaluable (≥ 500) PASS · D1 **193/742 (26.0%)** vs a 0.50 ceiling PASS · D2 PASS · **D3 UNREADABLE** — its stratum source `Match.radiantNetworthLeads` is absent on **16/16 (100.0%)** covered matches, so **0 of 742** episodes land in either stratum. §D's frozen «survives only if the two strata sit within 10 pp» is not met by two rates that do not exist, so **no user-facing text was written** and the direction is filed **`gated`** — the first row this direction has EVER had in `docs/ANALYSIS-ROUTES.md`. Both candidates were frozen at `6bd4d99` in a commit carrying no fire count.
 
@@ -89,6 +89,7 @@ _Updated after each plan completion_
 | Phase 01.2 P05 | ~85 min (across two sessions)            | 3 tasks | 3 files  |
 | Phase 01.2 P03 | 22 min | 3 tasks | 11 files |
 | Phase 01.2 P06 | ~15 min | 3 tasks | 9 files |
+| Phase 01.2 P07 | ~2h 10min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -136,6 +137,10 @@ Recent decisions affecting current work:
 - [Phase 01.2]: 01.2-03: laning trade-context predicate measured (pnpm probe:laning-trade) — B1 base rate 73.1%>=0.70 and B3 usefulness ceiling 69.0%>50.0% both fired, so laningLastHits and laneCsDiff were withdrawn (945feda shape) to bare cs@10 comparisons on both detectors
 - [Phase 01.2]: K/D/A stat cell declined in 01.2-06: spec asked for a packages/core Report widening, but the plan's own file scope and verify gate forbid touching packages/core — shipped 0-3 cells (CS@10, deaths, kill participation) instead, never a fabricated K/D/A value.
 - [Phase 01.2]: 01.2-06: expand-in-place findings implemented via native <details>/<summary> (no useState), and useScrollResetOnRoute added keyed on route IDENTITY (not object reference) — both halves of the founder's navigation complaint closed; browser back/forward left unhandled by design, recorded in SPEC-0083 Non-goals.
+- [Phase 01.2]: Founder chose full for the packages/ui platform boundary scope (Task 1 checkpoint), wider than the executor's own primitives-only recommendation — InsightCard, VerdictBand, FindingsBand and StatStrip all moved
+- [Phase 01.2]: REPORT-02 set Deferred (not Complete, not Pending): self-attribution arm shipped, length-mismatch arm refused under its own necessity floor — a refusal is not a repair per the requirement's own body text
+- [Phase 01.2]: REPORT-07's body claim 'damage TYPE stays permanently closed' struck in place as false, per the founder's 2026-08-23 ruling reopening the damage-type decode
+- [Phase 01.2]: REPORT-05 stays Pending: packages/ui extraction complete under full, but the mobile-as-own-layout clause remains undesigned per SPEC-0083's own non-goals
 
 ### Pending Todos
 
@@ -160,6 +165,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-23T09:07:13.811Z
-Stopped at: Completed 01.2-06-PLAN.md
+Last session: 2026-08-23T09:55:17.728Z
+Stopped at: Completed 01.2-07-PLAN.md — Phase 1.2 closed
 Resume file: None
