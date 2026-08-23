@@ -374,7 +374,6 @@ export const laningLastHits: Detector = (player, ctx) => {
     } else {
       return undefined;
     }
-    target = t.strength;
     evidence = r("lastHitsEvidence", cs, ctx.role);
   }
 
