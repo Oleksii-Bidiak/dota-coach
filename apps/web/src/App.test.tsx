@@ -213,6 +213,26 @@ describe("App — the report query", () => {
     ).not.toHaveLength(0);
   });
 
+  it("renders exactly one page-level heading once the report lands (CR-01 regression)", async () => {
+    // AppShell.tsx documents its `screenName` heading, verbatim, as "the
+    // document's only h1" — `AppShell.test.tsx` asserts it, but only with
+    // AppShell rendered in isolation. `VerdictBand` used to render a SECOND
+    // `<h1>` for its insight-derived headline, and nothing in this phase
+    // rendered MatchPage/ReportView together inside the real app shell to
+    // catch it (01.2 code review, CR-01). This renders the whole `App`, the
+    // way a browser actually would reach the match report, and counts every
+    // level-1 heading on the resulting page.
+    const user = userEvent.setup();
+    signedIn();
+    renderWithProviders(<App />);
+
+    const picker = await screen.findByRole("region", { name: "Вибір матчу" });
+    await user.click(within(picker).getAllByRole("link")[0]!);
+    await screen.findAllByText("Сильна економіка на лінії");
+
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
   it("surfaces a report failure and leaves the way back in the rail", async () => {
     // Since SPEC-0060 the picker is a different surface, so a failed report can
     // no longer be "next to" it. What must survive instead is the way back —

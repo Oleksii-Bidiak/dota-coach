@@ -36,13 +36,20 @@ export function VerdictBand({
     <section aria-label={label} className="flex flex-col gap-4">
       <header className="flex flex-col gap-2">
         <SectionHeading level="sub">{label}</SectionHeading>
-        <h2 className="font-serif text-verdict-min text-hi">
+        {/* Neither line here is the document's `<h1>` — `AppShell.tsx`'s
+            `screenName` already holds that role (documented verbatim as "the
+            document's only h1"). This band used to render `headlineText` as a
+            second `<h1>`, giving every report page two top-level headings
+            (CR-01, 01.2 code review). Demoted one level each: `matchHeaderText`
+            to `<h3>` (alongside the `<SectionHeading level="sub">` `<h3>`
+            above it), `headlineText` to `<h2>`. */}
+        <h3 className="font-serif text-verdict-min text-hi">
           {matchHeaderText}
-        </h2>
+        </h3>
         {headlineText !== undefined && (
-          <h1 className="max-w-[24ch] font-serif text-verdict text-hi">
+          <h2 className="max-w-[24ch] font-serif text-verdict text-hi">
             {headlineText}
-          </h1>
+          </h2>
         )}
         <p className="mt-1 text-body">{narrative}</p>
       </header>
