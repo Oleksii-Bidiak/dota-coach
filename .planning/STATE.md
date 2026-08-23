@@ -1,13 +1,13 @@
 ---
 gsd_state_version: 1.0
-current_phase: 01.2
-current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
-status: verifying
-stopped_at: Completed 01.2-07-PLAN.md — Phase 1.2 closed
-last_updated: "2026-08-23T12:23:56.360Z"
-last_activity: 2026-08-22
-last_activity_desc: Phase 01.2 execution started
-state_head: ded7d6f91a52194e02a646402ae8067f2ae3ae18
+current_phase: 01.3
+current_phase_name: The Complete Read (INSERTED 2026-08-23)
+status: discussing
+stopped_at: Session resumed — Phase 1.3 chosen and unplanned, routing to discuss-phase
+last_updated: "2026-08-23T13:10:00.000Z"
+last_activity: 2026-08-23
+last_activity_desc: Phase 01.2 closed 7/7; read gap measured; Phase 01.3 inserted
+state_head: 1fc7c66
 progress:
   total_phases: 8
   completed_phases: 1
@@ -23,13 +23,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01.2 — The Report Worth Returning To (INSERTED 2026-08-22)
+**Current focus:** Phase 01.3 — The Complete Read (INSERTED 2026-08-23)
 
 ## Current Position
 
-Phase: 01.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — EXECUTING
-Plan: 7 of 7
-Status: Phase complete — ready for verification
+Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — CHOSEN, UNPLANNED
+Plan: — (no plans yet; Requirements are `TBD` and get derived at planning time
+from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
+2026-08-23»)
+Status: gathering context (discuss-phase) before planning
+
+**Phase 1.2 closed 7/7 on 2026-08-23.** Gates at close: code review **2 Critical + 3 Warning, all five fixed** (`b73a751`, `c9c8d6b`, `194d8c9`, `71db110`, `1035396`); regression gate **PASSED on a forced zero-cache run**, 6/6 packages; verification **`gaps_found` — 5/7 must-haves** (`01.2-VERIFICATION.md`), both gaps ruled on by the founder — **REPORT-02 stays OPEN** until the corpus clears the 100-slot necessity floor its measurement missed at 34/19,840 (nothing owed to code; a `pnpm probe:death-events` re-run is owed after any acquisition wave), **REPORT-05 accepted as a GAP** («05 — прогалина»), mobile-first named-and-unmet rather than read off SC3's weaker «no NEW web-only barrier». Floor at close: coaching **432/1,633 (26.5%)** / covered **139/195 (71.3%)**; mechanism **258/1,633 (15.8%)**; §1 **165 (10.1%)**.
+
+**Why Phase 1.3 exists.** The founder's months-old complaint — «постійно ігнорується загально можлива картина даних і висновки на ній не робляться, а лише на частині цих даних» — was MEASURED on 2026-08-23 rather than argued (`9acaa39`), at 0 vendor calls, against `docs/generated/replay-schema.json` and `services/replay-parser/contract.json`: the replay carries **20** combat-log event types and the parser reads **9**; hero entities expose **272** properties and the parser reads **19**; **45,920** class×property pairs exist. He was right, and the unread half is his own feature list (`HEAL` = the healing matrix, `ABILITY` = microcontrol and how items were USED, `PLAYERSTATS` = `stun_duration`/`slow_duration` behind Dota Plus ЕФЕКТИ). The counter-example that removes the difficulty excuse: the `damage` stream emits **32 fields against 29 available** — where a stream was designed against a QUESTION, coverage is already complete. The gap is design, not difficulty.
+
+**Shape chosen by the founder, with the cost stated in advance: SWEEP, not a vertical slice.** Shown that it ends with no visible change, takes the maximum payload hit immediately, and that Phase 1.1 already ended that way and recorded it as unsatisfying, he answered «погоджуюсь. але саме це і гальмує прогрес… це майже нівелює більшість роботи». The ROADMAP entry declares **`Visible: NO` in advance** — the correction Phase 1.1 earned. **Storage is redesigned IN-phase** by his ruling, closing broken window 2. What to BUILD on the completed read is explicitly out of scope: «і тільки після цього планувати наступний крок: можливо отримані дані перевернуть усю роботу».
 
 **The §D verdict: every gate that measures the SIGNAL passes, and the one that measures the CLAIM cannot be read.** D0 **742/97,677** evaluable (≥ 500) PASS · D1 **193/742 (26.0%)** vs a 0.50 ceiling PASS · D2 PASS · **D3 UNREADABLE** — its stratum source `Match.radiantNetworthLeads` is absent on **16/16 (100.0%)** covered matches, so **0 of 742** episodes land in either stratum. §D's frozen «survives only if the two strata sit within 10 pp» is not met by two rates that do not exist, so **no user-facing text was written** and the direction is filed **`gated`** — the first row this direction has EVER had in `docs/ANALYSIS-ROUTES.md`. Both candidates were frozen at `6bd4d99` in a commit carrying no fire count.
 
@@ -87,9 +95,9 @@ _Updated after each plan completion_
 | Phase 01.2 P02 | ~50 min                                  | 3 tasks | 8 files  |
 | Phase 01.2 P04 | ~15 min                                  | 3 tasks | 10 files |
 | Phase 01.2 P05 | ~85 min (across two sessions)            | 3 tasks | 3 files  |
-| Phase 01.2 P03 | 22 min | 3 tasks | 11 files |
-| Phase 01.2 P06 | ~15 min | 3 tasks | 9 files |
-| Phase 01.2 P07 | ~2h 10min | 3 tasks | 15 files |
+| Phase 01.2 P03 | 22 min                                   | 3 tasks | 11 files |
+| Phase 01.2 P06 | ~15 min                                  | 3 tasks | 9 files  |
+| Phase 01.2 P07 | ~2h 10min                                | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -144,6 +152,16 @@ Recent decisions affecting current work:
 - [Phase 01.2]: [Phase 01.2] REPORT-02 stays OPEN by founder ruling — not accepted-as-closed — The length arm was measured and REFUSED at 34/19,840 disagreeing slots against a pre-registered 100-slot necessity floor. Asked to choose between accepting the refusal as the requirement's close and holding it open, he held it open until the corpus grows past that floor. Nothing is owed to code — the measurement already said the repair is not warranted. What is owed is a re-run of pnpm probe:death-events (0 vendor calls) after any acquisition wave; reopening is automatic against the frozen SPEC-0081 bar. Do not re-litigate the refusal on a smaller corpus.
 - [Phase 01.2]: [Phase 01.2] REPORT-05 accepted as a GAP; Claude Design is drivable from Claude Code (measured) — Founder: «05 - прогалина». Mobile-first is recorded as named-and-unmet rather than read off SC3's weaker 'no NEW web-only barrier'. He opened a route in the same breath, and it was MEASURED this session rather than assumed: the claude-design MCP bridge carries read (list_files/read_file), write (write_files, copy_files server-side past the 256 KiB cap, delete_files), render_preview (short-lived serve URL a headless browser can screenshot at phone width) and the comment round-trip (list_comments/ack_comments). So a phone artboard can be drawn AND verified in the canonical DotaCoach — Screens project instead of generated a third time. Operational limit, also measured: the bridge was present in the orchestrator session and ABSENT in the 01.2-05 subagent, which fell back to the in-repo transcription and mis-read the design/product divergence as a stale label when it was three dead or renamed views. Design work against canonical artifacts must be driven from the main session, never delegated.
 - [Phase 01.2]: [Post-1.2] Founder sequencing: Dota-Plus-grade ПОДРОБИЦІ first, then the value phase — UNDECIDED pending three surfaced facts — He answered «Хочу бачити подробиці як в dota plus, тому це варте великої роботи… після — твій варіант Фаза на ЦІННІСТЬ». Three facts reached him only after: (1) his own cohort carries a banked damage stream on 12 of 1,633 matches (0.7%) and the rest is permanently unreachable — those replays are past ADR-0013's 57-day window; (2) .planning/reference/screens/README.md, which HE corrected on 2026-08-20, says ПОДРОБИЦІ is paid Dota Plus and that 'Matching it is not a plan', naming the real gap as what is on no tab — why a fight was lost, what to change; (3) the matrix IS buildable from banked bySource/damageSource/inflictor/timestamps, so this is a coverage and differentiation problem, not a data-invention one. Left undecided on purpose: the instruction predates the facts. Do not start on the pre-facts version, and do not quietly swap in the value phase either.
+- [Post-01.2]: **The sequencing question above is RESOLVED — neither option won.** Shown the read-gap measurement, the founder chose a THIRD thing: read everything first. Phase 1.3 «The Complete Read» was inserted (`1fc7c66`) and its four demands are his own words — (1) «зафіксувати УСЕ, що несе в собі реплей» (a COMPLETE inventory), (2) «генерувати документ і зробити його джерелом» (generated, not remembered), (3) «побудувати механізм перевірки, щоб контролювати зміни в клієнті» (drift detection — a patch must fail a check, not produce a wrong answer quietly), (4) «і тільки після цього планувати наступний крок». ПОДРОБИЦІ is not cancelled; it is downstream of the read.
+- [Post-01.2]: **Phase 1.3 shape = SWEEP, not a vertical slice — chosen with the cost stated in advance.** He was shown that it ends with no visible change, takes the maximum payload hit immediately, and that Phase 1.1 already ended in that shape and recorded it as unsatisfying. He answered «погоджуюсь. але саме це і гальмує прогрес… це майже нівелює більшість роботи». The ROADMAP entry therefore declares `Visible: NO` **in advance** — that declaration IS the correction Phase 1.1 earned, and it must not be quietly re-litigated into a slice at planning time.
+- [Post-01.2]: **Storage redesigned INSIDE Phase 1.3 (founder ruling), closing broken window 2.** Tier-B payload is ~21 MB per jsonb row, 337 MB over 16 matches, and has already crashed the Postgres backend mid-reparse. «Перепроєктувати зберігання в тій же фазі.» Adding five streams to that shape multiplies a known failure, so this is not a follow-up.
+- [Post-01.2]: **Coverage accepted as forward-only** — «дотабафу вже років з 15 і він якось теж починав». Re-parse is fine, the laptop is on, OpenDota is free. **Quality is the constraint, not throughput** — which is why criterion 4 exists: 45,920 class×property pairs are available and banking by availability is NOT a plan (Phase 1.1 ended with a widened stream whose knobs no rule read, and said so in its own SUMMARY). Every property added names the QUESTION it answers BEFORE it is added.
+- [Post-01.2]: **«Хто і як резистив» is a DERIVATION, not a read.** No combat-log event carries a mitigation field; Dota Plus's «ШКОДУ ЗНИЖЕНО» is expected-versus-landed against armour and resistance at that instant. Every input exists UNREAD on the hero entity (`m_flPhysicalArmorValue`, `m_flMagicalResistanceValue`, `m_nTotalDamageTaken`, `m_iRecentDamage`, `m_iBaseDamageMin`/`Max`, `m_iDamageBonus`). The first two are exactly the pair `01.2-04` deferred on the founder's `defer` the same day — so that deferral, not a decode and not a vendor, is what stands between the product and a mitigation view.
+- [Post-01.2]: **Dominated-creep ownership is «критично необхідно»** — and today `ownedUnit` emits an aggregate census, not the time-aware attribution that «вплив задомінованих кріпів» needs. A Dotabuff/STRATZ-style dashboard is a stated retention direction («ще 1 елемент утримання… ми будуємо дані, то чому б їх не показати окремо») and is scoped NOWHERE yet — both are named consumers of the completed read, deliberately not scoped in Phase 1.3.
+- [Post-01.2]: **SPEC-0084 approved and frozen at `e9f012f`, UNSTARTED, and repriced.** It reopens the damage-type decode on a referee that is not a subset of «attacks»; SPEC-0056's 99% bar is UNCHANGED and only the instrument differs. Reprice: it decodes a field on a stream the founder's own cohort carries on **12 of 1,633 matches (0.7%)**, permanently — those replays are past ADR-0013's window. Valid and cheap; **not a value move on its own.**
+- [tooling]: **`gsd-tools phase add` / `phase remove` SILENTLY CORRUPTS this ROADMAP — do not use them here.** Run on 2026-08-23, `phase remove 7` performed a numeric decrement across the WHOLE file and corrupted three unrelated values: a date (`2026-08-08…08-15` → `…07-15`), a line reference (`episodeRules.ts:31-57` → `:30-57`) and the **Claude Design project UUID** (`2bda625e-ea42-…` → `2bda625e-ea41-…`). It also injected a false `Total Phases: 3` line into STATE.md. Reverted; caught only by reading the diff. Edit this ROADMAP with a targeted script and assert the diff is additions-only (`git diff | grep -c "^-[^-]"` must be 0) — which is how Phase 1.3's own entry was added.
+- [tooling]: **Never delegate canonical-design work to a subagent.** The `claude-design` MCP bridge reached the orchestrator session and was ABSENT in the `01.2-05` executor, which silently fell back to the in-repo transcription and mis-read three dead or renamed views as «one stale label». Drive Claude Design from the MAIN session.
+- [tooling]: **Never trust a plan's own requirement claim.** Five times across Phases 1.1 and 1.2, a plan's frontmatter claim about a requirement did not survive reading the requirement's BODY. Read the body. Related: scope every commit with the PLAN id, never the task number — `01.2-01`'s executor emitted `docs(01.2-02)`/`docs(01.2-03)`, task numbers sitting in the plan-id slot and colliding with real plan ids.
 
 ### Pending Todos
 
@@ -157,6 +175,8 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - ~~Phase 01.1 Wave 2 is BLOCKED: 01.1-02 halted at Task 3...~~ **CLEARED 2026-08-22.** The founder took the freeze checkpoint; `docs/specs/0080-availability-layer.md` reads `Status: approved`, frozen at `0c89253`, with no bar moved. Plan 03's «frozen by Plan 02» reading of §§A and B is now true, so Wave 2 may start.
 - ~~01.1-06 HALTED at its founder checkpoint...~~ **CLEARED 2026-08-22.** The founder answered `hold`, not `kill`: «Не вбивати на покритті — рядок має бути `gated`, не `killed`.» C1 closed the CANDIDATE (31/52 = 59.6% against a frozen 0.50; complement 819/1,388 = 59.0%), but the ROUTE is filed `gated` in `docs/ANALYSIS-ROUTES.md` with the two failures separated — C2/coverage is the gate (1,474 evaluable vs a floor of 5,000, forward-only), C1 is not and no coverage lowers it. Plan 06 is COMPLETE. **AVAIL-05 remains `Pending`** — its escape clause needs a CLOSED direction and a gated one is blocked, not closed.
 - ~~3 of 16 replays (8916185426, 8916185530, 8916185554) could not be re-parsed at PARSER_VERSION 2026-08-21.hero-level-investment — Windows Application Control blocks the freshly linked Go binary on this machine. 288 episodes (0.3%) hold pre-bump rows. Re-run pnpm replay:reparse-local when the policy relents; the .dem are still on disk but expire in <57 days.~~ **CLEARED 2026-08-22 by `b976649` — this blocker was FALSE from the moment that commit landed, and stood here for a day after it.** The diagnosis was incomplete, not wrong: Smart App Control's verdict is not stable across time and had inverted since the 2026-08-05 note — `go run` is now refused 16/16 while a `go build` binary runs fine, and `go run` was the one mode the parser used. `replayParse.ts` now builds, smoke-tests and falls back, after which all three re-parsed. **The database, not a claim:** `parser_version = 2026-08-21.hero-level-investment` on **16 rows**; `jsonb_path_exists(raw, '$.resourceSamples[0].level')` true on **16/16**. The struck text stays because a blocker that silently stops applying is indistinguishable from one that was never real.
+- **Broken window 2 — OPEN, and now IN SCOPE of Phase 1.3 by founder ruling.** The Tier-B replay payload is **~21 MB per jsonb row, 337 MB over 16 matches**, and it crashed the Postgres backend mid-reparse (retries carried that run to a correct final state, so it is survivable — but it scales with every acquisition wave, and the payload grows ~105.7 MB per match). Phase 1.3 closes it with a storage redesign that makes adding a stream ordinary; this is criterion 5, not a follow-up.
+- Postgres on `127.0.0.1:5433` — up at last check, but it was DOWN for most of Phase 1.2. Verify before any probe or re-parse rather than reading a connection error as a data verdict.
 
 ## Deferred Items
 
@@ -168,6 +188,19 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-23T09:55:17.728Z
-Stopped at: Completed 01.2-07-PLAN.md — Phase 1.2 closed
-Resume file: None
+Last session: 2026-08-23T13:10:00.000Z
+Stopped at: Session resumed from HANDOFF.json (Phase 1.3 chosen, unplanned). Founder
+chose to gather context first — routing to `/gsd-core:gsd-discuss-phase 1.3` to
+produce `01.3-CONTEXT.md` before planning. HANDOFF.json consumed and deleted; its
+content is preserved above (Current Position, Decisions, Blockers).
+Resume file: `.planning/.continue-here.md` — still current, carries the required-
+reading order and the anti-pattern table. Supersede it when planning starts.
+
+**Required reading before planning, in order:** (1) `docs/REPLAY-INVENTORY.md`
+§ «The READ GAP, measured 2026-08-23» — the whole basis of the phase, with the
+per-event-type table; (2) `.planning/ROADMAP.md` § Phase 1.3 — goal and the six
+success criteria; (3) `docs/BACKLOG.md` §§ «FOUNDER WALKTHROUGH 2026-08-23» and
+«FOUNDER SEQUENCING 2026-08-23»; (4) `.planning/reference/screens/README.md` —
+what Valve ships free vs paid, and its warning that «Matching it is not a plan»;
+(5) `.claude/rules/analysis-quality.md` — always loaded, and it settles more
+arguments here than any other file.
