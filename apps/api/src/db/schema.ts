@@ -85,6 +85,57 @@ export const matchReplayDerived = pgTable("match_replay_derived", {
    * of bumping a constant.
    */
   parserVersion: text("parser_version"),
+  /**
+   * Per-stream storage (ADR-0026, SPEC-0085, 01.3-07). Thirteen nullable
+   * `jsonb` columns, one per array stream the parser writes, so a query
+   * needing only `creepDeaths` stops detoasting `damage`, `modifiers` and
+   * `itemStates` with it (SC5 — the mechanical cause of the three OOM tools
+   * RUNBOOK calls "обхід, а не полагодження").
+   *
+   * `raw` still holds the WHOLE payload for every row banked before this
+   * migration, and holds only the non-stream residue for a row banked after
+   * it — `creepDeathsUnavailable` and anything not a known stream.
+   *
+   * A NULL stream column on a DECOMPOSED row means "the parser version
+   * attempted this stream and this match had no such event" — a different
+   * statement from the same NULL on a LEGACY row, where it means "this row
+   * predates the column". `streamManifest` (below) is what tells the two
+   * apart.
+   */
+  positions: jsonb("positions"),
+  creepDeaths: jsonb("creep_deaths"),
+  heroDeaths: jsonb("hero_deaths"),
+  ownedUnits: jsonb("owned_units"),
+  itemPurchases: jsonb("item_purchases"),
+  itemUses: jsonb("item_uses"),
+  damage: jsonb("damage"),
+  modifiers: jsonb("modifiers"),
+  playerRanks: jsonb("player_ranks"),
+  goldLostSteps: jsonb("gold_lost_steps"),
+  resourceSamples: jsonb("resource_samples"),
+  itemStates: jsonb("item_states"),
+  itemStateDescriptors: jsonb("item_state_descriptors"),
+  /**
+   * The stream manifest (ADR-0026, SPEC-0085, 01.3-07).
+   *
+   * 1. **What it is** — the list of stream keys the WRITING parser version
+   *    ATTEMPTED to write, plus that version's string, as a jsonb object.
+   * 2. **What NULL means** — "banked before this column existed", which is a
+   *    true and useful statement rather than missing data — `parserVersion`'s
+   *    own wording, repeated verbatim because the convention IS the point.
+   * 3. **Why the question arrived** — `hasDerived` is a key-existence test
+   *    that was never extended when the newer streams landed, so a coverage
+   *    figure could not separate "this match had no such event" from "this
+   *    match was parsed before we banked that stream": the corpus is 974 rows
+   *    at ~0.5 MB against 16 at 21 MB. Provenance can only be recorded at
+   *    write time.
+   * 4. **What it is deliberately NOT** — a record of what came out non-empty
+   *    (D-20), and not a re-parse trigger, for the same reason `parserVersion`
+   *    is not one: re-queueing every row below the current manifest would put
+   *    the whole corpus back in the download queue, which is an operator's
+   *    decision, not a side effect of bumping a constant.
+   */
+  streamManifest: jsonb("stream_manifest"),
 });
 
 /**
