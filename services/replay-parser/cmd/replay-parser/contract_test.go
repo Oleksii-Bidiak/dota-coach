@@ -82,10 +82,13 @@ func TestJSONTagsMatchTheContract(t *testing.T) {
 		"goldLostStep":   reflect.TypeOf(parse.GoldLostStep{}),
 		"resourceSample": reflect.TypeOf(parse.ResourceSample{}),
 		"itemState":      reflect.TypeOf(parse.ItemStateSample{}),
-		// Not a file-backed stream: the ELEMENT type of `itemState.slots`. It is
-		// covered here because `tagsOf` reflects over TOP-LEVEL tags only, so a
+		// Neither is a file-backed stream: they are the ELEMENT types of
+		// `itemState.slots`'s two halves since SPEC-0085 (01.3-06) — the
+		// static descriptor and the volatile per-tick delta. Both are covered
+		// here because `tagsOf` reflects over TOP-LEVEL tags only, so a
 		// nested struct left out of this map is held in sync by nothing.
-		"itemStateSlot": reflect.TypeOf(parse.SlotState{}),
+		"itemStateDescriptor": reflect.TypeOf(parse.SlotDescriptor{}),
+		"itemStateDelta":      reflect.TypeOf(parse.SlotDelta{}),
 	}
 	if len(types) != len(c.Streams) {
 		t.Fatalf("contract names %d streams, this test covers %d", len(c.Streams), len(types))

@@ -108,36 +108,57 @@ func (o optBool) MarshalJSON() ([]byte, error) {
 	return json.Marshal(o.Value)
 }
 
-// SlotState is one OCCUPIED slot of a hero's two handle arrays, resolved to the
-// entity that slot's handle points at and carrying that entity's own state.
+// descriptorKey packages the STATIC fields of one occupied slot into a single
+// comparable value, so `possessionTable.byDescriptor` can dedupe by VALUE
+// rather than by a separately-maintained identity. Every field here is also a
+// SlotDescriptor field, and the two are kept in lockstep by construction —
+// `internDescriptor` builds one from the other and nothing else writes either.
+//
+// A `null` static value and a zero static value produce DIFFERENT keys —
+// `optInt`/`optFloat` compare on both `OK` and `Value`, so absence and a wire
+// `0` never collapse into one descriptor. SPEC-0085 (01.3-06).
+type descriptorKey struct {
+	heroID         int32
+	kind           string
+	slot           int
+	class          string
+	level          optInt
+	manaCost       optInt
+	cooldownLength optFloat
+	playerOwnerID  optInt
+}
+
+// SlotDescriptor is the STATIC half of one occupied slot of a hero's two
+// handle arrays — the fields that do not change for a given occupant within
+// one match. SPEC-0085 (01.3-06): minted once per DISTINCT tuple (heroId,
+// kind, slot, className, level, manaCost, cooldownLength, playerOwnerId) per
+// hero, and a descriptor is NEVER MUTATED once written. Where a field this
+// tuple claims is static actually CHANGES mid-match — an ability levelling
+// up, an item swapped between slots, a purchase into an empty slot — the
+// change mints a NEW descriptor with a NEW `Ref`, and every sample written
+// afterward points at the new one; nothing edits the old one in place.
 //
 // `className` is the wire's spelling and nothing else. Turning it into a Valve
 // item key by hand is banned; what that correspondence is WORTH is a
 // measurement taken at the read edge against the combat log's own purchase and
 // use keys, and it is reported as a rate with the unresolved classes named.
-//
-// Every state field is an `opt*`, so a reader cannot collapse «absent» into
-// «zero» by accident — see optFloat's comment for the wire-`0` cooldown length
-// that makes this load-bearing rather than tidy.
-type SlotState struct {
+type SlotDescriptor struct {
+	/** Assigned in mint order, unique within one match's parse. What a SlotDelta.Ref points at. */
+	Ref int `json:"ref"`
+	/** The hero this descriptor belongs to — part of the mint tuple, so two heroes holding the same item class in the same slot get DIFFERENT descriptors. */
+	HeroID int32 `json:"heroId"`
 	/** "item" or "ability" — which of the two arrays this slot came from. */
 	Kind string `json:"kind"`
 	/** The array index: 0…24 for items, 0…25 for abilities. */
 	Slot int `json:"slot"`
 	/** The entity's class, VERBATIM. Never a resolved item name. */
-	Class string `json:"className"`
-	/** `m_fCooldown`. VERIFIED as seconds REMAINING (SPEC-0080 §A4, 96.6%). */
-	Cooldown optFloat `json:"cooldown"`
-	/** `m_flCooldownLength`. A wire `0` is a READING, never «no cooldown». */
-	CooldownLength optFloat `json:"cooldownLength"`
+	ClassName string `json:"className"`
 	/** `m_iLevel` as the wire states it. */
 	Level optInt `json:"level"`
 	/** `m_iManaCost` as the wire states it — the entity's own, not the datafeed's. */
 	ManaCost optInt `json:"manaCost"`
-	/** `m_bFrozenCooldown`. */
-	FrozenCooldown optBool `json:"frozenCooldown"`
-	/** `m_bInIndefiniteCooldown`. */
-	IndefiniteCooldown optBool `json:"indefiniteCooldown"`
+	/** `m_flCooldownLength`. A wire `0` is a READING, never «no cooldown». */
+	CooldownLength optFloat `json:"cooldownLength"`
 	/**
 	 * `m_iPlayerOwnerID` — present on ITEM entities and on no ability entity at
 	 * all (measured exhaustively: 174/178 item classes, 0/170 ability classes).
@@ -145,6 +166,26 @@ type SlotState struct {
 	 * makes that join provable rather than assumed.
 	 */
 	PlayerOwnerID optInt `json:"playerOwnerId"`
+}
+
+// SlotDelta is the VOLATILE half of one occupied slot — the per-tick values
+// that DO change while the slot's static identity (SlotDescriptor) stays put.
+// SPEC-0085 (01.3-06): `Ref` points at the descriptor written EARLIER in the
+// same parse; a sample carrying a ref with no matching descriptor is
+// corruption, never an absent reading.
+//
+// Every state field is an `opt*`, so a reader cannot collapse «absent» into
+// «zero» by accident — see optFloat's comment for the wire-`0` cooldown length
+// that makes this load-bearing rather than tidy.
+type SlotDelta struct {
+	/** The SlotDescriptor this tick's volatile values belong to. */
+	Ref int `json:"ref"`
+	/** `m_fCooldown`. VERIFIED as seconds REMAINING (SPEC-0080 §A4, 96.6%). */
+	Cooldown optFloat `json:"cooldown"`
+	/** `m_bFrozenCooldown`. */
+	FrozenCooldown optBool `json:"frozenCooldown"`
+	/** `m_bInIndefiniteCooldown`. */
+	IndefiniteCooldown optBool `json:"indefiniteCooldown"`
 }
 
 // ItemStateSample is one ALIVE hero-second of POSSESSION state — what a hero
@@ -162,8 +203,12 @@ type ItemStateSample struct {
 	TimeSeconds int `json:"timeSeconds"`
 	/** The hero this second belongs to. Never 0: the emit gate skips unresolved slots. */
 	HeroID int32 `json:"heroId"`
-	/** Every OCCUPIED slot, items first then abilities, each in array order. */
-	Slots []SlotState `json:"slots"`
+	/**
+	 * Every OCCUPIED slot, items first then abilities, each in array order —
+	 * the VOLATILE half only, since SPEC-0085 (01.3-06). See SlotDescriptor
+	 * for the static half each entry's `Ref` points at.
+	 */
+	Slots []SlotDelta `json:"slots"`
 }
 
 // slotEntity is what one item or ability entity last said about ITSELF.
@@ -303,6 +348,15 @@ type possessionTable struct {
 	abilityInfixUnnamedClasses                                   map[string]bool
 
 	highestItemSlot, highestAbilitySlot int
+
+	// SPEC-0085 (01.3-06). The static-descriptor half of the re-encoding:
+	// every distinct tuple ever minted, keyed so a repeat resolves to the SAME
+	// ref, plus the descriptors minted since the last drain. Never evicted —
+	// small by construction, since a match holds at most a few hundred
+	// distinct (hero, slot, class, level, manaCost, cooldownLength, owner)
+	// tuples across its whole span, against tens of thousands of ticks.
+	byDescriptor       map[descriptorKey]int
+	pendingDescriptors []SlotDescriptor
 }
 
 func newPossessionTable() *possessionTable {
@@ -316,6 +370,7 @@ func newPossessionTable() *possessionTable {
 		abilityInfixUnnamedClasses:  map[string]bool{},
 		highestItemSlot:             -1,
 		highestAbilitySlot:          -1,
+		byDescriptor:                map[descriptorKey]int{},
 	}
 }
 
@@ -381,30 +436,35 @@ func slotKindOf(class string) string {
 // resolve turns one hero's two cached handle arrays into the occupied slots
 // they point at, auditing each resolution as it goes.
 //
-// `heroSlot` and `heroClass` are the two independent cross-check inputs: the
-// slot for the item leg's owner comparison, the class for the ability leg's
-// infix comparison. Neither participates in finding the entity.
+// `heroID` is the SPEC-0085 (01.3-06) mint-tuple input — the identity a
+// descriptor is minted per, and the field every emitted SlotDescriptor
+// carries. `heroSlot` and `heroClass` remain the two independent cross-check
+// inputs `resolveArray` always had: the slot for the item leg's owner
+// comparison, the class for the ability leg's infix comparison. Neither
+// participates in finding the entity, and neither participates in minting.
 func (t *possessionTable) resolve(
+	heroID int32,
 	heroSlot int,
 	heroClass string,
 	heroInfixes [playerSlots]string,
 	items [heroItemSlots]uint32,
 	abilities [heroAbilitySlots]uint32,
-) []SlotState {
-	slots := make([]SlotState, 0, 12)
-	slots = t.resolveArray(slots, slotKindItem, heroSlot, heroClass, heroInfixes, items[:])
-	slots = t.resolveArray(slots, slotKindAbility, heroSlot, heroClass, heroInfixes, abilities[:])
+) []SlotDelta {
+	slots := make([]SlotDelta, 0, 12)
+	slots = t.resolveArray(slots, slotKindItem, heroID, heroSlot, heroClass, heroInfixes, items[:])
+	slots = t.resolveArray(slots, slotKindAbility, heroID, heroSlot, heroClass, heroInfixes, abilities[:])
 	return slots
 }
 
 func (t *possessionTable) resolveArray(
-	slots []SlotState,
+	slots []SlotDelta,
 	kind string,
+	heroID int32,
 	heroSlot int,
 	heroClass string,
 	heroInfixes [playerSlots]string,
 	handles []uint32,
-) []SlotState {
+) []SlotDelta {
 	for slot, handle := range handles {
 		if handle == invalidHandle {
 			continue
@@ -451,20 +511,63 @@ func (t *possessionTable) resolveArray(
 		} else {
 			t.auditAbilityInfix(heroClass, heroInfixes, occupant)
 		}
-		slots = append(slots, SlotState{
-			Kind:               occupant.kind,
-			Slot:               slot,
-			Class:              occupant.class,
+		ref := t.internDescriptor(descriptorKey{
+			heroID:         heroID,
+			kind:           occupant.kind,
+			slot:           slot,
+			class:          occupant.class,
+			level:          occupant.level,
+			manaCost:       occupant.manaCost,
+			cooldownLength: occupant.cooldownLength,
+			playerOwnerID:  occupant.playerOwnerID,
+		})
+		slots = append(slots, SlotDelta{
+			Ref:                ref,
 			Cooldown:           occupant.cooldown,
-			CooldownLength:     occupant.cooldownLength,
-			Level:              occupant.level,
-			ManaCost:           occupant.manaCost,
 			FrozenCooldown:     occupant.frozen,
 			IndefiniteCooldown: occupant.indefinite,
-			PlayerOwnerID:      occupant.playerOwnerID,
 		})
 	}
 	return slots
+}
+
+// internDescriptor returns the ref for the given static tuple, minting a NEW
+// descriptor — and queuing it in `pendingDescriptors` for the caller to drain
+// — on first sight. SPEC-0085 (01.3-06): a descriptor is never mutated once
+// written. If the tuple's own VALUES differ from what is already stored under
+// a key, the KEY itself differs (every static field participates in it), so a
+// "mutation" is always a brand-new key and never an edit to an old value.
+func (t *possessionTable) internDescriptor(key descriptorKey) int {
+	if ref, known := t.byDescriptor[key]; known {
+		return ref
+	}
+	ref := len(t.byDescriptor)
+	t.byDescriptor[key] = ref
+	t.pendingDescriptors = append(t.pendingDescriptors, SlotDescriptor{
+		Ref:            ref,
+		HeroID:         key.heroID,
+		Kind:           key.kind,
+		Slot:           key.slot,
+		ClassName:      key.class,
+		Level:          key.level,
+		ManaCost:       key.manaCost,
+		CooldownLength: key.cooldownLength,
+		PlayerOwnerID:  key.playerOwnerID,
+	})
+	return ref
+}
+
+// takePendingDescriptors returns every SlotDescriptor minted since the last
+// call and clears the pending slice. SPEC-0085 (01.3-06): the emitter drains
+// this BEFORE the sample that references it, so a truncated run never leaves
+// a sample whose ref resolves to nothing.
+func (t *possessionTable) takePendingDescriptors() []SlotDescriptor {
+	if len(t.pendingDescriptors) == 0 {
+		return nil
+	}
+	pending := t.pendingDescriptors
+	t.pendingDescriptors = nil
+	return pending
 }
 
 // auditItemOwner records one (hero slot, m_iPlayerOwnerID) observation. The

@@ -28,6 +28,14 @@ const (
 	possessionAbilSerial  = 335
 	possessionSecondHero  = 1393
 	possessionOtherSerial = 900
+
+	// SPEC-0085 (01.3-06). The mint tuple's `heroId` needs a real Dota hero
+	// id, not a player slot — `possessionHeroEntity` above is an ENTITY
+	// index and cannot serve. Real ids (Pudge, Spectre) rather than
+	// arbitrary integers, so a test failure reads as a hero rather than a
+	// magic number.
+	possessionHeroID        = 14  // Pudge
+	possessionSpectreHeroID = 126 // Spectre
 )
 
 // handleFor builds a Source 2 handle out of an index and a serial the same way
@@ -90,14 +98,23 @@ func TestAnEmptySlotIsSkippedRatherThanResolved(t *testing.T) {
 	}
 	items[3] = handleFor(possessionItemIndex, possessionItemSerial)
 
-	slots := table.resolve(0, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{},
-		items, abilities)
+	slots := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	descriptors := table.takePendingDescriptors()
 
 	if len(slots) != 1 {
 		t.Fatalf("resolved %d slots, want exactly the one occupied slot", len(slots))
 	}
-	if slots[0].Slot != 3 || slots[0].Class != "CDOTA_Item_BlackKingBar" {
-		t.Errorf("resolved %+v, want slot 3 holding the Black King Bar", slots[0])
+	if len(descriptors) != 1 {
+		t.Fatalf("minted %d descriptors, want exactly 1 for the one occupied slot",
+			len(descriptors))
+	}
+	if descriptors[0].Slot != 3 || descriptors[0].ClassName != "CDOTA_Item_BlackKingBar" {
+		t.Errorf("descriptor %+v, want slot 3 holding the Black King Bar", descriptors[0])
+	}
+	if slots[0].Ref != descriptors[0].Ref {
+		t.Errorf("delta ref %d does not point at the minted descriptor's ref %d",
+			slots[0].Ref, descriptors[0].Ref)
 	}
 	join := table.join()
 	if join.Unresolved != 0 {
@@ -135,10 +152,12 @@ func TestADestroyedAndReplacedOccupantResolvesToTheNewEntity(t *testing.T) {
 	}
 	items[0] = handleFor(possessionItemIndex, possessionOtherSerial)
 
-	slots := table.resolve(0, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{},
-		items, abilities)
-	if len(slots) != 1 || slots[0].Class != "CDOTA_Item_BlackKingBar" {
-		t.Fatalf("resolved %+v, want the NEW occupant of the recycled index", slots)
+	slots := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	descriptors := table.takePendingDescriptors()
+	if len(slots) != 1 || len(descriptors) != 1 || descriptors[0].ClassName != "CDOTA_Item_BlackKingBar" {
+		t.Fatalf("resolved slots %+v descriptors %+v, want the NEW occupant of the recycled index",
+			slots, descriptors)
 	}
 	if !slots[0].Cooldown.OK || slots[0].Cooldown.Value != 42.5 {
 		t.Errorf("cooldown = %+v, want the new occupant's 42.5", slots[0].Cooldown)
@@ -157,7 +176,8 @@ func TestADestroyedAndReplacedOccupantResolvesToTheNewEntity(t *testing.T) {
 	stale.observe(itemEntity(possessionItemIndex, possessionOtherSerial,
 		"CDOTA_Item_BlackKingBar", map[string]any{}))
 	items[0] = handleFor(possessionItemIndex, possessionItemSerial)
-	stale.resolve(0, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{}, items, abilities)
+	stale.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
 	join := stale.join()
 	if join.SerialDisagree != 1 {
 		t.Errorf("serial disagreements = %d, want 1 — a stale handle must be caught",
@@ -191,14 +211,16 @@ func TestTwoEntitiesSharingASerialResolveSeparately(t *testing.T) {
 	items[0] = handleFor(possessionItemIndex, possessionItemSerial)
 	items[1] = handleFor(possessionItemIndex+1, possessionItemSerial)
 
-	slots := table.resolve(0, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{},
-		items, abilities)
-	if len(slots) != 2 {
-		t.Fatalf("resolved %d slots, want 2", len(slots))
+	slots := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	descriptors := table.takePendingDescriptors()
+	if len(slots) != 2 || len(descriptors) != 2 {
+		t.Fatalf("resolved %d slots / %d descriptors, want 2/2", len(slots), len(descriptors))
 	}
-	if slots[0].Class != "CDOTA_Item_BlackKingBar" || slots[1].Class != "CDOTA_Item_BlinkDagger" {
+	if descriptors[0].ClassName != "CDOTA_Item_BlackKingBar" ||
+		descriptors[1].ClassName != "CDOTA_Item_BlinkDagger" {
 		t.Errorf("resolved %s and %s, want the BKB then the Blink",
-			slots[0].Class, slots[1].Class)
+			descriptors[0].ClassName, descriptors[1].ClassName)
 	}
 	if join := table.join(); join.SerialDisagree != 0 {
 		t.Errorf("serial disagreements = %d, want 0", join.SerialDisagree)
@@ -234,16 +256,17 @@ func TestAnAbilitySlotResolvesWithoutInventingAnOwner(t *testing.T) {
 
 	var infixes [playerSlots]string
 	infixes[0] = "Pudge"
-	slots := table.resolve(0, "CDOTA_Unit_Hero_Pudge", infixes, items, abilities)
+	slots := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge", infixes, items, abilities)
+	descriptors := table.takePendingDescriptors()
 
-	if len(slots) != 1 || slots[0].Kind != slotKindAbility {
-		t.Fatalf("resolved %+v, want one ability slot", slots)
+	if len(slots) != 1 || len(descriptors) != 1 || descriptors[0].Kind != slotKindAbility {
+		t.Fatalf("resolved slots %+v descriptors %+v, want one ability slot", slots, descriptors)
 	}
-	if slots[0].PlayerOwnerID.OK {
+	if descriptors[0].PlayerOwnerID.OK {
 		t.Errorf("playerOwnerId = %+v, want ABSENT — no ability entity carries one",
-			slots[0].PlayerOwnerID)
+			descriptors[0].PlayerOwnerID)
 	}
-	encoded, err := json.Marshal(slots[0])
+	encoded, err := json.Marshal(descriptors[0])
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -288,18 +311,19 @@ func TestAWireZeroCooldownLengthIsAReadingAndNotAnAbsence(t *testing.T) {
 	items[0] = handleFor(possessionItemIndex, possessionItemSerial)
 	items[1] = handleFor(possessionItemIndex+1, possessionItemSerial)
 
-	slots := table.resolve(9, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{},
-		items, abilities)
-	if len(slots) != 2 {
-		t.Fatalf("resolved %d slots, want 2", len(slots))
+	slots := table.resolve(possessionHeroID, 9, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	descriptors := table.takePendingDescriptors()
+	if len(slots) != 2 || len(descriptors) != 2 {
+		t.Fatalf("resolved %d slots / %d descriptors, want 2/2", len(slots), len(descriptors))
 	}
-	if !slots[0].CooldownLength.OK || slots[0].CooldownLength.Value != 0 {
-		t.Errorf("wire-0 length came back as %+v, want a PRESENT 0", slots[0].CooldownLength)
+	if !descriptors[0].CooldownLength.OK || descriptors[0].CooldownLength.Value != 0 {
+		t.Errorf("wire-0 length came back as %+v, want a PRESENT 0", descriptors[0].CooldownLength)
 	}
-	if slots[1].CooldownLength.OK {
-		t.Errorf("absent length came back as %+v, want absent", slots[1].CooldownLength)
+	if descriptors[1].CooldownLength.OK {
+		t.Errorf("absent length came back as %+v, want absent", descriptors[1].CooldownLength)
 	}
-	encoded, err := json.Marshal(slots)
+	encoded, err := json.Marshal(descriptors)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -370,7 +394,7 @@ func TestTheInfixCheckDoesNotCreditANeutralCreepsAbilityToAHero(t *testing.T) {
 	infixes[0] = "Pudge"
 	infixes[1] = "Spectre"
 
-	table.resolve(0, "CDOTA_Unit_Hero_Pudge", infixes, items, abilities)
+	table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge", infixes, items, abilities)
 	join := table.join()
 	if join.AbilityInfixMismatch != 1 || join.AbilityInfixAgree != 0 {
 		t.Errorf("infix audit = %d agree / %d mismatch, want 0/1",
@@ -405,8 +429,8 @@ func TestAKindMismatchIsCountedApartFromAnEmptyIndex(t *testing.T) {
 	// Slot 1: an index nothing was ever observed at.
 	abilities[1] = handleFor(possessionAbilIndex+99, possessionAbilSerial)
 
-	slots := table.resolve(0, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{},
-		items, abilities)
+	slots := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
 	if len(slots) != 0 {
 		t.Fatalf("resolved %+v, want neither slot resolved", slots)
 	}
@@ -450,8 +474,8 @@ func TestAnOwnerMappingThatIsNotOneToOneIsNotReportedAsProof(t *testing.T) {
 
 	// The SAME item entity claimed by two different hero slots — which is what a
 	// broken join looks like.
-	table.resolve(1, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{}, items, abilities)
-	table.resolve(7, "CDOTA_Unit_Hero_Spectre", [playerSlots]string{}, items, abilities)
+	table.resolve(possessionHeroID, 1, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{}, items, abilities)
+	table.resolve(possessionSpectreHeroID, 7, "CDOTA_Unit_Hero_Spectre", [playerSlots]string{}, items, abilities)
 
 	if join := table.join(); join.ItemOwnerBijective {
 		t.Error("two hero slots modal on owner id 4 were reported as a bijection")
@@ -464,9 +488,9 @@ func TestAnOwnerMappingThatIsNotOneToOneIsNotReportedAsProof(t *testing.T) {
 	honest.observe(itemEntity(possessionSecondHero, possessionOtherSerial,
 		"CDOTA_Item_BlackKingBar", map[string]any{"m_iPlayerOwnerID": uint32(14)}))
 	items[0] = handleFor(possessionItemIndex, possessionItemSerial)
-	honest.resolve(1, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{}, items, abilities)
+	honest.resolve(possessionHeroID, 1, "CDOTA_Unit_Hero_Pudge", [playerSlots]string{}, items, abilities)
 	items[0] = handleFor(possessionSecondHero, possessionOtherSerial)
-	honest.resolve(7, "CDOTA_Unit_Hero_Spectre", [playerSlots]string{}, items, abilities)
+	honest.resolve(possessionSpectreHeroID, 7, "CDOTA_Unit_Hero_Spectre", [playerSlots]string{}, items, abilities)
 	join := honest.join()
 	if !join.ItemOwnerBijective {
 		t.Errorf("mapping %v was not reported as a bijection", join.ItemOwnerMapping)
@@ -549,6 +573,12 @@ func TestAHeroWithNoObservedSlotsEmitsNoRowAtAll(t *testing.T) {
 	if emitted[0].HeroID != 14 {
 		t.Errorf("heroId = %d, want 14", emitted[0].HeroID)
 	}
+	// SPEC-0085 (01.3-06). An empty inventory has no occupied slot to describe,
+	// so it mints no descriptor — a true statement, and a different one from
+	// the empty-slots row above.
+	if descriptors := x.possession.takePendingDescriptors(); len(descriptors) != 0 {
+		t.Errorf("an empty inventory minted %d descriptors, want 0", len(descriptors))
+	}
 }
 
 // The routing case, end to end through `onEntity`: an item entity must reach
@@ -587,6 +617,275 @@ func TestAnItemEntityReachesPossessionWithoutLeavingTheCensus(t *testing.T) {
 	if len(owned) != 1 || owned[0].Class != "CDOTA_Item_Rune" {
 		t.Errorf("census = %+v, want the item still counted — the new routing case "+
 			"must ADD a read, not move one", owned)
+	}
+}
+
+// SPEC-0085 (01.3-06) — the static-descriptor/volatile-delta re-encoding.
+// Every case below is named for the behaviour it pins, per the plan's own
+// instruction, rather than for the function it exercises.
+
+// A slot whose static tuple was already seen for that hero mints NOTHING and
+// reuses the existing ref — the whole point of separating the static half
+// from the volatile one: a cooldown ticking down every second must not mint
+// a new descriptor every second.
+func TestAnUnchangedStaticTupleReusesItsDescriptor(t *testing.T) {
+	table := newPossessionTable()
+	table.observe(itemEntity(possessionItemIndex, possessionItemSerial,
+		"CDOTA_Item_BlackKingBar", map[string]any{"m_fCooldown": float32(95)}))
+
+	var items [heroItemSlots]uint32
+	var abilities [heroAbilitySlots]uint32
+	for i := range abilities {
+		abilities[i] = invalidHandle
+	}
+	for i := range items {
+		items[i] = invalidHandle
+	}
+	items[0] = handleFor(possessionItemIndex, possessionItemSerial)
+
+	first := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	firstDescriptors := table.takePendingDescriptors()
+	if len(first) != 1 || len(firstDescriptors) != 1 {
+		t.Fatalf("first resolve produced %d deltas / %d descriptors, want 1/1",
+			len(first), len(firstDescriptors))
+	}
+
+	// The occupant's cooldown ticks down but nothing STATIC changes — the same
+	// tuple, seen a second time.
+	table.observe(itemEntity(possessionItemIndex, possessionItemSerial,
+		"CDOTA_Item_BlackKingBar", map[string]any{"m_fCooldown": float32(80)}))
+	second := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	secondDescriptors := table.takePendingDescriptors()
+
+	if len(secondDescriptors) != 0 {
+		t.Errorf("an unchanged static tuple minted %d NEW descriptors, want 0",
+			len(secondDescriptors))
+	}
+	if len(second) != 1 || second[0].Ref != first[0].Ref {
+		t.Errorf("second delta = %+v, want the SAME ref as the first tick (%d)",
+			second, first[0].Ref)
+	}
+	if !second[0].Cooldown.OK || second[0].Cooldown.Value != 80 {
+		t.Errorf("second cooldown = %+v, want the ticked-down 80", second[0].Cooldown)
+	}
+}
+
+// A static field that CHANGES mid-match mints a NEW descriptor with a NEW
+// ref rather than mutating the old one — a level-up, an item swap, or a
+// purchase into an empty slot all look like this at the wire. Reverting the
+// SAME slot to the FIRST tuple's values proves the original descriptor was
+// never rewritten in place: it must still be there to be found again.
+func TestAChangedStaticFieldMintsANewDescriptorRatherThanMutatingTheOldOne(t *testing.T) {
+	table := newPossessionTable()
+	table.observe(itemEntity(possessionAbilIndex, possessionAbilSerial,
+		"CDOTA_Ability_Pudge_Dismember", map[string]any{"m_iLevel": int32(1)}))
+
+	var items [heroItemSlots]uint32
+	var abilities [heroAbilitySlots]uint32
+	for i := range items {
+		items[i] = invalidHandle
+	}
+	for i := range abilities {
+		abilities[i] = invalidHandle
+	}
+	abilities[0] = handleFor(possessionAbilIndex, possessionAbilSerial)
+	var infixes [playerSlots]string
+	infixes[0] = "Pudge"
+
+	first := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge", infixes, items, abilities)
+	firstDescriptors := table.takePendingDescriptors()
+	if len(first) != 1 || len(firstDescriptors) != 1 {
+		t.Fatalf("first resolve produced %d deltas / %d descriptors, want 1/1",
+			len(first), len(firstDescriptors))
+	}
+
+	// The ability levels up — a STATIC field changes.
+	table.observe(itemEntity(possessionAbilIndex, possessionAbilSerial,
+		"CDOTA_Ability_Pudge_Dismember", map[string]any{"m_iLevel": int32(2)}))
+	second := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge", infixes, items, abilities)
+	secondDescriptors := table.takePendingDescriptors()
+
+	if len(secondDescriptors) != 1 {
+		t.Fatalf("a level-up minted %d new descriptors, want 1", len(secondDescriptors))
+	}
+	if second[0].Ref == first[0].Ref {
+		t.Error("a level-up reused the OLD descriptor's ref rather than minting a new one")
+	}
+	if !secondDescriptors[0].Level.OK || secondDescriptors[0].Level.Value != 2 {
+		t.Errorf("new descriptor level = %+v, want 2", secondDescriptors[0].Level)
+	}
+
+	// Reverting to the ORIGINAL level-1 tuple, at the SAME slot, must resolve
+	// to the ORIGINAL ref — proof the first descriptor was never mutated when
+	// the level-up happened.
+	table.observe(itemEntity(possessionAbilIndex, possessionAbilSerial,
+		"CDOTA_Ability_Pudge_Dismember", map[string]any{"m_iLevel": int32(1)}))
+	third := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge", infixes, items, abilities)
+	thirdDescriptors := table.takePendingDescriptors()
+	if len(thirdDescriptors) != 0 {
+		t.Fatalf("re-seeing the ORIGINAL level-1 tuple minted %d more descriptors, want 0 "+
+			"(the original must still be intact)", len(thirdDescriptors))
+	}
+	if len(third) != 1 || third[0].Ref != first[0].Ref {
+		t.Errorf("reverting to the original tuple got %+v, want the ORIGINAL ref %d — "+
+			"proof the first descriptor was never mutated", third, first[0].Ref)
+	}
+}
+
+// Two heroes holding the same item class in the same slot index get
+// DIFFERENT descriptors, because heroId is part of the mint tuple.
+func TestTwoHeroesHoldingTheSameItemInTheSameSlotMintDifferentDescriptors(t *testing.T) {
+	table := newPossessionTable()
+	table.observe(itemEntity(possessionItemIndex, possessionItemSerial,
+		"CDOTA_Item_TangoSingle", map[string]any{}))
+	table.observe(itemEntity(possessionSecondHero, possessionOtherSerial,
+		"CDOTA_Item_TangoSingle", map[string]any{}))
+
+	var items [heroItemSlots]uint32
+	var abilities [heroAbilitySlots]uint32
+	for i := range abilities {
+		abilities[i] = invalidHandle
+	}
+	for i := range items {
+		items[i] = invalidHandle
+	}
+	items[0] = handleFor(possessionItemIndex, possessionItemSerial)
+	pudge := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	pudgeDescriptors := table.takePendingDescriptors()
+
+	items[0] = handleFor(possessionSecondHero, possessionOtherSerial)
+	spectre := table.resolve(possessionSpectreHeroID, 0, "CDOTA_Unit_Hero_Spectre",
+		[playerSlots]string{}, items, abilities)
+	spectreDescriptors := table.takePendingDescriptors()
+
+	if len(pudgeDescriptors) != 1 || len(spectreDescriptors) != 1 {
+		t.Fatalf("minted %d and %d descriptors, want exactly one each",
+			len(pudgeDescriptors), len(spectreDescriptors))
+	}
+	if pudgeDescriptors[0].Ref == spectreDescriptors[0].Ref {
+		t.Error("two different heroes' identical (item, slot) got the SAME descriptor ref")
+	}
+	if len(pudge) != 1 || len(spectre) != 1 || pudge[0].Ref == spectre[0].Ref {
+		t.Error("two different heroes' deltas point at the same ref")
+	}
+}
+
+// A `null` static value and a zero static value produce DIFFERENT tuples and
+// therefore different descriptors — collapsing the two would fabricate a
+// reading, the same rule that makes `cooldownLength` load-bearing elsewhere
+// in this stream.
+func TestANullStaticValueAndAZeroStaticValueMintDifferentDescriptors(t *testing.T) {
+	table := newPossessionTable()
+	table.observe(itemEntity(possessionItemIndex, possessionItemSerial,
+		"CDOTA_Item_Black_King_Bar", map[string]any{}))
+
+	var items [heroItemSlots]uint32
+	var abilities [heroAbilitySlots]uint32
+	for i := range abilities {
+		abilities[i] = invalidHandle
+	}
+	for i := range items {
+		items[i] = invalidHandle
+	}
+	items[0] = handleFor(possessionItemIndex, possessionItemSerial)
+
+	first := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	firstDescriptors := table.takePendingDescriptors()
+	if len(first) != 1 || len(firstDescriptors) != 1 || firstDescriptors[0].CooldownLength.OK {
+		t.Fatalf("first descriptors = %+v, want exactly one with cooldownLength ABSENT",
+			firstDescriptors)
+	}
+
+	// The SAME slot, the SAME class — but the wire now publishes a literal 0.
+	table.observe(itemEntity(possessionItemIndex, possessionItemSerial,
+		"CDOTA_Item_Black_King_Bar", map[string]any{"m_flCooldownLength": float32(0)}))
+	second := table.resolve(possessionHeroID, 0, "CDOTA_Unit_Hero_Pudge",
+		[playerSlots]string{}, items, abilities)
+	secondDescriptors := table.takePendingDescriptors()
+
+	if len(secondDescriptors) != 1 {
+		t.Fatalf("a wire-0 cooldownLength minted %d new descriptors, want 1 — "+
+			"absent and 0 are DIFFERENT tuples", len(secondDescriptors))
+	}
+	if !secondDescriptors[0].CooldownLength.OK || secondDescriptors[0].CooldownLength.Value != 0 {
+		t.Errorf("second descriptor cooldownLength = %+v, want a PRESENT 0",
+			secondDescriptors[0].CooldownLength)
+	}
+	if len(second) != 1 || second[0].Ref == first[0].Ref {
+		t.Error("a wire-0 cooldownLength reused the ABSENT tuple's ref — null and 0 collapsed")
+	}
+}
+
+// Descriptors reach their sink BEFORE the sample that references them, end
+// to end through `onEntity` and `maybeEmit` — a truncated run must never
+// leave a sample whose ref resolves to nothing.
+func TestItemStateDescriptorsAreEmittedBeforeTheSampleThatReferencesThem(t *testing.T) {
+	x := &extractor{
+		parser:       &manta.Parser{NetTick: hornTick},
+		startTime:    hornStartTime,
+		lastEmitted:  -1,
+		ownership:    newOwnershipCollector(),
+		possession:   newPossessionTable(),
+		emit:         func(Sample) error { return nil },
+		emitResource: func(ResourceSample) error { return nil },
+	}
+	for i := range x.selectedIndex {
+		x.selectedIndex[i] = -1
+	}
+	for p := range x.track {
+		for slot := range x.track[p].itemHandles {
+			x.track[p].itemHandles[slot] = invalidHandle
+		}
+		for slot := range x.track[p].abilityHandles {
+			x.track[p].abilityHandles[slot] = invalidHandle
+		}
+	}
+	x.selectedIndex[0] = possessionHeroEntity
+	x.heroID[0] = possessionHeroID
+	x.heroClass[0] = "CDOTA_Unit_Hero_Pudge"
+
+	var order []string
+	x.emitItemStateDescriptor = func(SlotDescriptor) error {
+		order = append(order, "descriptor")
+		return nil
+	}
+	var samples []ItemStateSample
+	x.emitItemState = func(s ItemStateSample) error {
+		order = append(order, "sample")
+		samples = append(samples, s)
+		return nil
+	}
+
+	// The item enters the possession table BEFORE the hero update that
+	// resolves a slot to it — the ordinary order entity updates arrive in.
+	x.onEntity(fakeEntity{
+		class: "CDOTA_Item_TangoSingle", index: possessionItemIndex,
+		serial: possessionItemSerial, props: map[string]any{},
+	})
+
+	props := map[string]any{
+		"CBodyComponent.m_cellX": uint64(101),
+		"CBodyComponent.m_cellY": uint64(101),
+		"m_lifeState":            uint64(0),
+	}
+	for slot := 0; slot < heroItemSlots; slot++ {
+		props[slotPath("m_hItems", slot)] = uint64(invalidHandle)
+	}
+	props[slotPath("m_hItems", 0)] = uint64(handleFor(possessionItemIndex, possessionItemSerial))
+	x.parser.NetTick = hornTick + ticksPerSecond
+	x.onEntity(fakeEntity{
+		class: "CDOTA_Unit_Hero_Pudge", index: possessionHeroEntity, props: props,
+	})
+
+	if len(order) != 2 || order[0] != "descriptor" || order[1] != "sample" {
+		t.Fatalf("emission order = %v, want [descriptor sample]", order)
+	}
+	if len(samples) != 1 || len(samples[0].Slots) != 1 {
+		t.Fatalf("emitted %+v, want exactly one sample carrying one slot", samples)
 	}
 }
 

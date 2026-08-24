@@ -6,6 +6,7 @@
 //	      [--damage-out damage.jsonl] [--modifiers-out modifiers.jsonl]
 //	      [--ranks-out ranks.jsonl] [--gold-lost-out gold-lost.jsonl]
 //	      [--resources-out resources.jsonl] [--item-state-out item-state.jsonl]
+//	      [--item-state-descriptors-out item-state-descriptors.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //	replay-parser <file> --dump-gold                     # one line per GOLD entry
@@ -31,7 +32,12 @@
 // and with --resources-out one line per ALIVE hero per second carrying that
 // hero's own `m_iHealth`/`m_iMaxHealth` — the third stream read off entity
 // state, and the first that rides the position stream's own cadence rather
-// than the combat log's (Phase 1.1 Tier A).
+// than the combat log's (Phase 1.1 Tier A), and with
+// --item-state-descriptors-out the STATIC half of the possession stream —
+// one row per DISTINCT (hero, slot, class, level, manaCost, cooldownLength,
+// owner) tuple, minted once and referenced by `ref` from every item-state
+// sample that needs it (SPEC-0085, 01.3-06). Passing --item-state-out without
+// this flag is refused: a sample's refs would resolve to nothing.
 // All eleven streams come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
@@ -52,6 +58,7 @@ import (
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
 	var damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut string
+	var itemStateDescriptorsOut string
 	var census, cooldownFocus string
 	var hasCensus, censusLog, censusJSON bool
 	var dump, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool
@@ -195,6 +202,14 @@ func main() {
 			itemStateOut = args[i]
 		case strings.HasPrefix(a, "--item-state-out="):
 			itemStateOut = strings.TrimPrefix(a, "--item-state-out=")
+		case a == "--item-state-descriptors-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			itemStateDescriptorsOut = args[i]
+		case strings.HasPrefix(a, "--item-state-descriptors-out="):
+			itemStateDescriptorsOut = strings.TrimPrefix(a, "--item-state-descriptors-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -206,7 +221,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -249,7 +264,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -410,6 +425,14 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	// length AND inventory depth. Bounded by construction all the same — 10
 	// heroes × at most 51 occupied slots × match seconds, inside the existing
 	// `maxMatchSeconds` ceiling.
+	// A run that asks for the samples but not their descriptors would write
+	// refs that resolve to nothing — the two files are one stream
+	// (SPEC-0085, 01.3-06).
+	if itemStateOut != "" && itemStateDescriptorsOut == "" {
+		return fmt.Errorf(
+			"--item-state-out requires --item-state-descriptors-out: without it, " +
+				"every slot's ref would resolve to nothing")
+	}
 	emitItemStateSample := func(parse.ItemStateSample) error { return nil }
 	var itemState *jsonlSink
 	if itemStateOut != "" {
@@ -417,6 +440,19 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 			return err
 		}
 		emitItemStateSample = func(s parse.ItemStateSample) error { return itemState.encode(s) }
+	}
+	// SPEC-0085 (01.3-06). The static-descriptor half of the same stream —
+	// one row per distinct tuple, minted once and referenced by `ref` from
+	// every item-state sample above that needs it.
+	emitItemStateDescriptorSample := func(parse.SlotDescriptor) error { return nil }
+	var itemStateDescriptors *jsonlSink
+	if itemStateDescriptorsOut != "" {
+		if itemStateDescriptors, err = openSink(itemStateDescriptorsOut); err != nil {
+			return err
+		}
+		emitItemStateDescriptorSample = func(d parse.SlotDescriptor) error {
+			return itemStateDescriptors.encode(d)
+		}
 	}
 
 	result, parseErr := parse.Extract(
@@ -432,6 +468,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		emitGoldLostStep,
 		emitResourceSample,
 		emitItemStateSample,
+		emitItemStateDescriptorSample,
 	)
 	// Every sink closes whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -476,6 +513,10 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	}
 	if itemState != nil {
 		fmt.Fprintf(os.Stderr, "item-state samples: %d → %s\n", itemState.lines, itemStateOut)
+	}
+	if itemStateDescriptors != nil {
+		fmt.Fprintf(os.Stderr, "item-state descriptors: %d → %s\n",
+			itemStateDescriptors.lines, itemStateDescriptorsOut)
 	}
 	// The join audit, on the same terms as the unresolved-buyer lines below:
 	// printed ALWAYS rather than only on disagreement, because «0 disagreed» is

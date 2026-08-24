@@ -147,6 +147,11 @@ type extractor struct {
 	// Phase 1.1 Tier B — possession and readiness, off the same flush loop
 	// again, so a corpse never carries an inventory.
 	emitItemState func(ItemStateSample) error
+	// SPEC-0085 (01.3-06). The static-descriptor half of the same stream,
+	// drained and emitted BEFORE emitItemState on every flush — a sample
+	// referencing a ref that has not been written yet is a dangling reference
+	// a truncated run would leave behind.
+	emitItemStateDescriptor func(SlotDescriptor) error
 
 	heroID        [playerSlots]int32
 	selectedIndex [playerSlots]int32 // entity index of m_hSelectedHero; -1 until known
@@ -268,19 +273,21 @@ func Extract(
 	emitGoldLostStep func(GoldLostStep) error,
 	emitResourceSample func(ResourceSample) error,
 	emitItemStateSample func(ItemStateSample) error,
+	emitItemStateDescriptorSample func(SlotDescriptor) error,
 ) (Result, error) {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return Result{}, fmt.Errorf("manta: %w", err)
 	}
 	x := &extractor{
-		parser:        parser,
-		emit:          emitSample,
-		emitResource:  emitResourceSample,
-		emitItemState: emitItemStateSample,
-		lastEmitted:   -1,
-		ownership:     newOwnershipCollector(),
-		possession:    newPossessionTable(),
+		parser:                  parser,
+		emit:                    emitSample,
+		emitResource:            emitResourceSample,
+		emitItemState:           emitItemStateSample,
+		emitItemStateDescriptor: emitItemStateDescriptorSample,
+		lastEmitted:             -1,
+		ownership:               newOwnershipCollector(),
+		possession:              newPossessionTable(),
 	}
 	for i := range x.selectedIndex {
 		x.selectedIndex[i] = -1
@@ -873,11 +880,22 @@ func (x *extractor) maybeEmit() error {
 			if !t.slotsSeen {
 				continue
 			}
+			slots := x.possession.resolve(
+				x.heroID[p], p, x.heroClass[p], heroInfixes, t.itemHandles, t.abilityHandles)
+			// SPEC-0085 (01.3-06). Descriptors reach their sink BEFORE the
+			// sample that references them — the descriptor file is read back
+			// independently of the sample file, and a sample referencing a
+			// ref that has not been written yet is a dangling reference a
+			// truncated run would leave behind.
+			for _, d := range x.possession.takePendingDescriptors() {
+				if err := x.emitItemStateDescriptor(d); err != nil {
+					return err
+				}
+			}
 			if err := x.emitItemState(ItemStateSample{
 				TimeSeconds: x.lastEmitted,
 				HeroID:      x.heroID[p],
-				Slots: x.possession.resolve(
-					p, x.heroClass[p], heroInfixes, t.itemHandles, t.abilityHandles),
+				Slots:       slots,
 			}); err != nil {
 				return err
 			}
