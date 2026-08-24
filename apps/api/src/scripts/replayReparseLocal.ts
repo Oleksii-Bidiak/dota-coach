@@ -100,17 +100,29 @@ async function printCoveragePairs(
   db: ReturnType<typeof createDb>,
 ): Promise<void> {
   const rawColumn = rawResidueColumn();
+  const presenceOf = (key: (typeof DERIVED_STREAMS)[number]["key"]): SQL =>
+    sql`(${derivedStreamColumn(key)} is not null or jsonb_exists(${rawColumn}, ${key}::text))`;
+
+  // Stream-independent second denominator: rows that carry AT LEAST ONE
+  // registered stream, whichever it is. Built as one OR across every
+  // stream's own presence test, so it is provably a SUPERSET of every
+  // individual `banked` count below — `parser_version IS NOT NULL` was
+  // tried first and rejected: measured live (01.3-07 Task 5), 68 rows carry
+  // `positions` (present since before `parser_version` existed) but have
+  // `parser_version IS NULL`, which would have printed `1,178 of 1,178
+  // banked positions / 1,110 of 1,178 in total` — the numerator EXCEEDING
+  // its own second denominator, which is not a fact about the corpus, it is
+  // a bug in the query.
+  const anyStreamPresent = DERIVED_STREAMS.map((s) => presenceOf(s.key)).reduce(
+    (acc, cond) => sql`(${acc} or ${cond})`,
+  );
   const selection: Record<string, SQL<number>> = {
     population: sql<number>`count(*)::int`,
-    // Stream-independent second denominator: rows this parser has EVER
-    // touched at all, whatever it banked. `parser_version` is the column
-    // that already answers "has this row been through our parser".
-    bankedAny: sql<number>`count(*) filter (where parser_version is not null)::int`,
+    bankedAny: sql<number>`count(*) filter (where ${anyStreamPresent})::int`,
   };
   for (const { key } of DERIVED_STREAMS) {
-    const column = derivedStreamColumn(key);
     selection[key] =
-      sql<number>`count(*) filter (where ${column} is not null or jsonb_exists(${rawColumn}, ${key}))::int`;
+      sql<number>`count(*) filter (where ${presenceOf(key)})::int`;
   }
   const [row] = await db.select(selection).from(matchReplayDerived);
   if (row === undefined) return;

@@ -97,8 +97,15 @@ export function rawResidueColumn(): AnyPgColumn {
  */
 export function derivedPayload(): SQL<unknown> {
   return DERIVED_STREAM_COLUMNS.reduce<SQL<unknown>>(
+    // The key parameter is cast to `::text` explicitly. Without it, Postgres
+    // cannot always determine a bind parameter's type when its only use is
+    // as an untyped argument to a variadic function (`jsonb_build_object`)
+    // nested several `||`/`case` levels deep — measured live (01.3-07 Task
+    // 5): "could not determine data type of parameter $1" on the exact
+    // shape below, with no cast. The cast costs nothing (the value is
+    // always a string literal) and removes the ambiguity outright.
     (composed, { key, column }) =>
-      sql`(${composed} || case when ${column} is null then '{}'::jsonb else jsonb_build_object(${key}, ${column}) end)`,
+      sql`(${composed} || case when ${column} is null then '{}'::jsonb else jsonb_build_object(${key}::text, ${column}) end)`,
     sql`${matchReplayDerived.raw}`,
   );
 }
