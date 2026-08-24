@@ -146,3 +146,143 @@ design.
 _Empty at approval, by design. Every verdict this spec's implementing plans
 produce is appended below this line, under a per-section heading, by the plan
 that measured it. Nothing above this line moves after approval._
+
+### `itemStates` re-encoding — Plan 06 (01.3-06), measured 2026-08-24
+
+**0 vendor calls.** `pnpm db:backup` (741 MB dump, pruned one older dump) ran
+first; the re-parse spent no network transfer, no STRATZ/OpenDota quota, and
+deleted no replay.
+
+**Method, named precisely enough to re-run.** One match at a time
+(`match_id = 8916185554`), filtered in SQL — never a scan of the table, per
+the `damageEnumProbe.ts:498` doctrine. Per-stream size: `jsonb_each(raw)` to
+walk the top-level keys, then `pg_column_size(e.value)` on the extracted
+jsonb VALUE. Row totals: `pg_column_size(raw)` for the stored (TOAST) figure,
+and the sum of the per-stream reading for the decompressed total.
+
+**A method correction found and recorded, not silently fixed.** This task's
+own action text named `octet_length(value::text)` (the JSON-text
+serialization length) as the technique. Run against this row, it produced
+`itemStates` ≈ 99.29 MB — 17% smaller than D-19's recorded 113.47 MB, and it
+did **not** reproduce D-19 within rounding on any stream. Diagnosed by
+comparing three variants (`octet_length(text)`, `pg_column_size(value)`,
+`pg_column_size` summed over unnested array elements) against a hand-read
+sample row: `pg_column_size(e.value)` on the value **extracted via
+`jsonb_each` and never cast to text** reproduced D-19 to within 0.005% on
+`itemStates` (118,980,652 vs the 118,974,825 implied by "6,047 bytes ×
+19,675"), because jsonb's binary container carries per-key/per-element offset
+metadata that flat JSON text does not — the two are legitimately different
+"decompressed" readings of the same value, and only one of them is the
+reading D-19 was taken with. `pg_column_size(e.value)` is the method used
+below, identically for BEFORE and AFTER, in this one session.
+
+**Reproduction check against D-19 (`01.3-CONTEXT.md`, measured 2026-08-23),
+BEFORE any re-parse:**
+
+| Stream                 | D-19 recorded | This reading              | Agrees?                   |
+| ---------------------- | ------------- | ------------------------- | ------------------------- |
+| `itemStates`           | 113.47 MB     | 113.46 MB (118,980,652 B) | yes                       |
+| `damage`               | 7.66 MB       | 7.66 MB (8,032,338 B)     | yes                       |
+| `modifiers`            | 7.57 MB       | 7.57 MB (7,934,956 B)     | yes                       |
+| `positions`            | 2.01 MB       | 2.01 MB (2,103,744 B)     | yes                       |
+| `creepDeaths`          | 0.26 MB       | 0.264 MB (277,050 B)      | yes                       |
+| `resourceSamples`      | 4.90 MB       | 6.10 MB (6,392,052 B)     | **no — see below**        |
+| total (sum of streams) | ~136 MB       | 137.19 MB (143,855,160 B) | yes, given the line above |
+
+`resourceSamples` is the one stream that does not reproduce, and the +1.2 MB
+gap is not noise: Plan 04 (01.3-04) landed on 2026-08-24, between D-19's
+measurement and this one, and added exactly two `float64` columns
+(`physicalArmor`, `magicalResistance`) to this exact stream, on this exact
+match's 19,675 rows — its own PARSER_VERSION changelog entry estimates "on
+the order of 1.3 MB a match" for that addition, which is what the observed
+delta is. The total's own +1.2 MB gap is the same fact counted once more.
+Every other stream, including the one this task exists to fix, reproduced to
+three significant figures. The method is trusted on this basis.
+
+**Per-stream reading, BEFORE (`match_id = 8916185554`, `parser_version =
+2026-08-24.hero-armour-and-resistance`):**
+
+| Stream                         | Bytes           | MB         | Samples |
+| ------------------------------ | --------------- | ---------- | ------- |
+| `itemStates`                   | 118,980,652     | 113.46     | 19,675  |
+| `damage`                       | 8,032,338       | 7.66       | 13,158  |
+| `modifiers`                    | 7,934,956       | 7.57       | 12,909  |
+| `resourceSamples`              | 6,392,052       | 6.10       | 19,675  |
+| `positions`                    | 2,103,744       | 2.01       | 19,675  |
+| `creepDeaths`                  | 277,050         | 0.26       | 943     |
+| `itemUses`                     | 71,176          | 0.07       | 564     |
+| `itemPurchases`                | 40,472          | 0.04       | 317     |
+| `heroDeaths`                   | 12,664          | 0.01       | 57      |
+| `goldLostSteps`                | 7,456           | 0.01       | 49      |
+| `ownedUnits`                   | 2,072           | 0.00       | 21      |
+| `playerRanks`                  | 528             | 0.00       | 10      |
+| **sum**                        | **143,855,160** | **137.19** | —       |
+| stored (`pg_column_size(raw)`) | 16,541,687      | 15.78      | —       |
+
+**Step 2 — the re-parse.** `pnpm replay:reparse-local -- --dry-run` named all
+sixteen files at `2026-08-24.item-state-descriptors` first. The real run then
+re-parsed **16, failed 0, deleted 0** — no replay lost, no partial re-bank.
+Match `8916185554` banked `itemStates 19675` (the identical sample count as
+before — zero data loss) and the new `itemStateDescriptors 1029`.
+
+**Step 3 — the AFTER reading, identical query, same session
+(`parser_version = 2026-08-24.item-state-descriptors`):**
+
+| Stream                          | Bytes          | MB        | Samples |
+| ------------------------------- | -------------- | --------- | ------- |
+| `itemStates` (delta)            | 45,583,120     | 43.47     | 19,675  |
+| `itemStateDescriptors` (static) | 244,954        | 0.23      | 1,029   |
+| `damage`                        | 8,032,338      | 7.66      | 13,158  |
+| `modifiers`                     | 7,934,956      | 7.57      | 12,909  |
+| `resourceSamples`               | 6,392,052      | 6.10      | 19,675  |
+| `positions`                     | 2,103,744      | 2.01      | 19,675  |
+| `creepDeaths`                   | 277,050        | 0.26      | 943     |
+| `itemUses`                      | 71,176         | 0.07      | 564     |
+| `itemPurchases`                 | 40,472         | 0.04      | 317     |
+| `heroDeaths`                    | 12,664         | 0.01      | 57      |
+| `goldLostSteps`                 | 7,456          | 0.01      | 49      |
+| `ownedUnits`                    | 2,072          | 0.00      | 21      |
+| `playerRanks`                   | 528            | 0.00      | 10      |
+| **sum**                         | **70,702,582** | **67.43** | —       |
+| stored (`pg_column_size(raw)`)  | 5,117,644      | 4.88      | —       |
+
+Every stream OTHER than the possession pair is **byte-identical** to the
+BEFORE reading — direct evidence the re-encoding touched nothing else, matching
+the domain-type-unchanged guarantee Task 3 verified independently in code.
+
+**The compared figure, as the sum the split key demands.** `itemStates`
+BEFORE (113.46 MB / 118,980,652 B) vs `itemStates + itemStateDescriptors`
+AFTER (43.71 MB / 45,828,074 B):
+
+- **Ratio: AFTER is 38.5% of BEFORE — a 61.5% reduction**, decompressed.
+- Stored (TOAST-compressed) column size: 15.78 MB → 4.88 MB, a **69.1%
+  reduction**.
+- Whole-row decompressed sum: 137.19 MB → 67.43 MB, a **50.9% reduction**,
+  even though the possession pair is no longer the dominant stream in the row
+  (it now sits behind `damage` and `modifiers` in absolute size).
+
+**SPEC-0085's kill rule: the after IS smaller than the before. The
+re-encoding ships.**
+
+**Descriptor and slot-entry counts, this match:** 1,029 descriptors minted
+for 439,001 slot entries across 19,675 samples — one descriptor per ~427
+slot entries, comfortably under Task 2's own kill-rule budget (fewer than one
+per twenty) and consistent with the probe replay's independent measurement
+(1,035 descriptors / 537,028 slot entries ≈ 1 per 519, `services/replay-parser`
+built binary, before any database row was touched).
+
+**D-22's coverage pair, read from the database rather than the run's own
+log:** `itemStateDescriptors` is present, at `parser_version =
+2026-08-24.item-state-descriptors`, on **16 of 1,178 rows** — the same
+sixteen rows that have ever carried this stream. `jsonb_exists(raw,
+'itemStates')` alone (either shape) is also 16 of 1,178: the population did
+not change, only the encoding of the rows already in it.
+
+**What this section does NOT close.** The `stream_manifest` column and the
+per-stream jsonb COLUMNS (ADR-0026's granularity decision) are Plan 07's
+`[BLOCKING]` migration task and are not touched by this plan — `itemStates`
+and `itemStateDescriptors` are both still keys inside the single `raw`
+column, per this plan's own explicit scope boundary. The three OOM tools
+(`probe:attribution`, `duel:benchmarks`, `item:benchmarks`) are **already
+converted** — that closed in Plan 03 (01.3-03), before this plan ran, not
+after it.
