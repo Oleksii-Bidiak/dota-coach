@@ -40,32 +40,58 @@ func newCensusCollector() *censusCollector {
 }
 
 /**
- * onEntity records a class and samples its property map.
- *
- * Sampling rather than reading every update is a cost knob, not a judgement —
- * see censusSampleEvery. The union of keys is what a census is after, and the
- * first update of a class is always sampled so a class quieter than the
- * sampling interval is described rather than merely counted.
+ * onEntity is a manta-facing SHIM (Task 1, 01.3-11) — the counting logic
+ * lives in observeEntity below, which is reachable from a test with a
+ * literal map and no manta entity anywhere. `e.Map` is passed as a METHOD
+ * VALUE, not its result: the map is allocated only when observeEntity's own
+ * sampling decision says this update is actually sampled.
  */
 func (c *censusCollector) onEntity(e *manta.Entity, _ manta.EntityOp) error {
-	class := e.GetClassName()
+	c.observeEntity(e.GetClassName(), e.GetIndex(), e.Map)
+	return nil
+}
+
+/**
+ * observeEntity is the testable core onEntity shims to (Task 1, 01.3-11). It
+ * holds every counter this plan touches: the entity set, the update count,
+ * the sampling decision, the key union (`census.keys`, last value seen per
+ * key), `census.samples` (how many times the map was actually sampled —
+ * the `ofSamples` denominator every property row's signature carries, never
+ * `updates`), and one `props[key].observe(value)` per key of the snapshot.
+ *
+ * Sampling rather than reading every update is a cost knob, not a
+ * judgement — see censusSampleEvery. The union of keys is what a census is
+ * after, and the first update of a class is always sampled so a class
+ * quieter than the sampling interval is described rather than merely
+ * counted.
+ */
+func (c *censusCollector) observeEntity(
+	class string, index int32, snapshot func() map[string]any,
+) {
 	census, seen := c.byClass[class]
 	if !seen {
 		census = &classCensus{
 			entities: map[int32]bool{},
 			keys:     map[string]string{},
+			props:    map[string]*propertySignature{},
 		}
 		c.byClass[class] = census
 	}
-	census.entities[e.GetIndex()] = true
+	census.entities[index] = true
 	census.updates++
 	if census.updates != 1 && census.updates%censusSampleEvery != 0 {
-		return nil
+		return
 	}
-	for key, value := range e.Map() {
+	census.samples++
+	for key, value := range snapshot() {
 		census.keys[key] = fmt.Sprintf("%v (%T)", value, value)
+		prop, known := census.props[key]
+		if !known {
+			prop = newPropertySignature()
+			census.props[key] = prop
+		}
+		prop.observe(value)
 	}
-	return nil
 }
 
 /**
@@ -129,6 +155,37 @@ func (c *censusCollector) onCombatLogEntry(m *dota.CMsgDOTACombatLogEntry) error
 type censusFieldJSON struct {
 	SetOn  int    `json:"setOn"`
 	Sample string `json:"sample"`
+}
+
+/**
+ * censusPropertySignatureJSON is one entity property's D-08 statistical
+ * signature (Task 1, 01.3-11) — built by renderPropertySignature
+ * (censussignature.go) from a propertySignature accumulator.
+ *
+ * `PresentOn`/`OfSamples` are the fill-rate PAIR; no percentage is ever
+ * precomputed into this type (`rate()`, possession.go:721, is what a human
+ * renderer calls). `ValueSet` (rendered through sortedCounts, never a bare
+ * map) and `DistinctAtLeast` are MUTUALLY EXCLUSIVE — an overflowed
+ * property carries the latter and omits the former, so a truncated list can
+ * never be mistaken for a complete one. `Min`/`Max` are emitted only when
+ * every observed value parsed as numeric; otherwise both are nil and
+ * `RangeUnavailable` names the reason.
+ *
+ * Interprets nothing: a bounded value set is a value set and is never
+ * called an enum; a numeric range is a range and is never called a unit —
+ * this parser has twice read a field as the thing its name suggested and
+ * been wrong (`value` on a death entry is not gold at 1.1% agreement;
+ * `is_target_hero` is false on a purchase whose target IS the buying hero).
+ */
+type censusPropertySignatureJSON struct {
+	PresentOn        int      `json:"presentOn"`
+	OfSamples        int      `json:"ofSamples"`
+	Sample           string   `json:"sample"`
+	ValueSet         []string `json:"valueSet,omitempty"`
+	DistinctAtLeast  int      `json:"distinctAtLeast,omitempty"`
+	Min              *float64 `json:"min,omitempty"`
+	Max              *float64 `json:"max,omitempty"`
+	RangeUnavailable string   `json:"rangeUnavailable,omitempty"`
 }
 
 /** One combat-log entry type and every field the wire populated on it. */

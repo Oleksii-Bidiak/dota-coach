@@ -38,11 +38,36 @@ import (
  */
 const censusSampleEvery = 500
 
+/**
+ * Bound how many distinct rendered values one property's signature (D-08,
+ * Task 1 01.3-11) may hold before the census marks it OVERFLOWED rather than
+ * listing it.
+ *
+ * Not a threshold about the game and it owes no fire rate: it is a COST
+ * KNOB, in `censusSampleEvery`'s own register. It bounds the size of the
+ * generated artifact rather than judging the game, and it is the reason an
+ * overflow is MARKED rather than hidden. 32 buys a small enum or a handful
+ * of team/state values surviving whole, while a coordinate or a handle
+ * overflows almost immediately — which is itself the useful fact: an
+ * overflow marks a property as high-cardinality rather than silently
+ * truncating its list into something that looks complete and is not.
+ */
+const censusValueSetCap = 32
+
 type classCensus struct {
 	entities map[int32]bool
 	updates  int
 	/** key → the LAST value seen, rendered with its wire type. */
 	keys map[string]string
+	// props and samples are Task 1's addition (D-08, 01.3-11): the per-
+	// property statistical signature, and how many times THIS class was
+	// actually sampled (as opposed to `updates`, which counts every OnEntity
+	// call regardless of whether that update was sampled). `ofSamples` on
+	// every property row below is `samples`, never `updates` — the two are
+	// different denominators and only one of them is the count of times a
+	// property's map was actually read.
+	props   map[string]*propertySignature
+	samples int
 }
 
 /**

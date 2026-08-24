@@ -50,7 +50,9 @@ var BankedReadFiles = map[string]string{
 var InventoryAndDumpFiles = map[string]string{
 	"census.go":     "CensusEntities/CensusCombatLog — human-readable operator dumps, bank nothing",
 	"censusjson.go": "the census collector itself — the inventory's own reads, not a banked stream",
-	"combatlog.go":  "DumpCombatLog/DumpGold — operator dumps, bank nothing",
+	"censussignature.go": "D-08's per-property statistical signature (Task 1, 01.3-11) — " +
+		"operates on entity property maps, not *dota.CMsgDOTACombatLogEntry; no combat-log reads of its own",
+	"combatlog.go": "DumpCombatLog/DumpGold — operator dumps, bank nothing",
 	"combatlogdeclared.go": "the DECLARED column, reflected out of the pinned library — " +
 		"no combat-log reads of its own",
 	"combatlogreads.go": "this file — the READ-column SCANNER itself. Scanning is not reading; " +
