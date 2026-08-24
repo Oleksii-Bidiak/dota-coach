@@ -80,7 +80,8 @@ acquisition wave turns 16 rows at 21 MB into hundreds.
 
 - [ ] Given the same match id, when the derived payload is measured before and
       after the `itemStates` re-encoding, then both decompressed-jsonb byte
-      figures are recorded in `## Results` and the after figure is smaller.
+      figures are recorded in the Results section (below) and the after
+      figure is smaller.
       (No target percentage is pre-committed — the measurement is the
       deliverable, and pre-committing to a percentage would invite the number
       to be chosen rather than found.)
@@ -119,13 +120,14 @@ This spec introduces no new insight source and no detector — it is a storage
 and wire-format change — so it carries no fire-rate bar or kill rule in the
 detector sense described by this section's usual protocol. Stated explicitly
 rather than leaving the section empty: the obligations that DO apply are the
-before/after payload figures (measured and recorded in `## Results`), the
-GDPR manifest tests staying green through the migration, and the three OOM
-tools running to completion under the default heap. **The one kill rule that
-does apply:** if the re-encoded payload is not measurably smaller than the
-current encoding for the same match, the re-encoding does not ship and the
-reason is recorded in `## Results` — a representation change that costs a
-re-parse and buys nothing is a regression wearing a design.
+before/after payload figures (measured and recorded in the Results section
+below), the GDPR manifest tests staying green through the migration, and the
+three OOM tools running to completion under the default heap. **The one kill
+rule that does apply:** if the re-encoded payload is not measurably smaller
+than the current encoding for the same match, the re-encoding does not ship
+and the reason is recorded in the Results section below — a representation
+change that costs a re-parse and buys nothing is a regression wearing a
+design.
 
 ## Non-goals / future
 
