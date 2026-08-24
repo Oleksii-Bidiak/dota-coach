@@ -1,0 +1,1627 @@
+{
+  "$comment": [
+    "GENERATED (Task 3, 01.3-10) by apps/api/src/corpus/inventoryMerge.ts.",
+    "Never hand-edited. Re-render with `pnpm replay:inventory`.",
+    "",
+    "Three columns per name: `declared` (the pinned manta proto) x",
+    "`observed` (accumulated across every replay merged into this",
+    "artifact, keyed by game build, never erasing) x `read`",
+    "(services/replay-parser/contract.json's `reads` block).",
+    "",
+    "`observed: null` means: never observed on any replay merged into this artifact.",
+    "It is NOT a statement that the field does",
+    "not exist -- a name Valve stops sending becomes \"last seen build N\"",
+    "instead of silently vanishing (D-02, ADR-0013: replays die in under",
+    "57 days and cannot be re-acquired).",
+    "",
+    "Nothing here is given a MEANING. Names, counts, builds and dates --",
+    "the standing rule this parser has been bitten by twice already",
+    "(`value` on a death entry is not gold; `is_target_hero` is false on",
+    "a purchase whose target IS the buying hero). Meanings are",
+    "SPEC-0090's, behind a provenance tag."
+  ],
+  "generatedOn": "2026-08-24",
+  "types": {
+    "DOTA_COMBATLOG_ABILITY": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 27320,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_ABILITY_TRIGGER": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 10,
+            "entries": 1432,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_AEGIS_TAKEN": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_ALLIED_GOLD": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_ATTACK_EVADE": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_BLOODSTONE_CHARGE": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_BOTTLE_HEAL_ALLY": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_BUYBACK": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 14,
+            "entries": 49,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_CRITICAL_DAMAGE": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 14,
+            "entries": 643,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_DAMAGE": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 512963,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_DEATH": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 60021,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_ENDGAME_STATS": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_END_KILLSTREAK": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_FIRST_BLOOD": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 16,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_GAME_STATE": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 139,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_GOLD": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 43096,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": false
+    },
+    "DOTA_COMBATLOG_HEAL": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 129236,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_HERO_LEVELUP": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_HERO_SAVED": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_INTERRUPT_CHANNEL": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_ITEM": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 14370,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_KILLSTREAK": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 495,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_KILL_EATER_EVENT": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_LOCATION": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_MANA_DAMAGE": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_MANA_RESTORED": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_MODIFIER_ADD": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 169482,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_MODIFIER_REMOVE": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 168641,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_MODIFIER_STACK_EVENT": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 135981,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_MULTIKILL": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 215,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_NEUTRAL_CAMP_STACK": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_NEUTRAL_ITEM_EARNED": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_PICKUP_RUNE": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_PLAYERSTATS": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 5962,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_PURCHASE": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 7328,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_REVEALED_INVISIBLE": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_SPELL_ABSORB": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_STAT_TRACKER_PLAYER": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_SUCCESSFUL_SCAN": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_TEAM_BUILDING_KILL": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 416,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "DOTA_COMBATLOG_TREE_CUT": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_UNIT_SUMMONED": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_UNIT_TELEPORTED": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "DOTA_COMBATLOG_XP": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "entries": 65016,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": false
+    }
+  },
+  "fields": {
+    "ability_level": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 43122,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "armor_debuff_modifier": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 3722,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "assist_player0": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "assist_player1": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "assist_player2": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "assist_player3": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "assist_players": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 205843,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": false
+    },
+    "at_night_time": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 572984,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "attacker_has_scepter": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 572984,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "attacker_hero_level": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "attacker_name": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1201928,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "attacker_team": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1152566,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "aura_modifier": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 53486,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "building_type": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 68049,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "damage_category": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 572984,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "damage_source_name": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1133415,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "damage_type": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 572984,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "event_location": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 60021,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "gold_reason": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 43096,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": false
+    },
+    "gpm": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "heal_from_lifesteal": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 129236,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "heal_from_regen": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 129236,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "health": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1191269,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "hidden_modifier": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 474104,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "inflictor_is_stolen_ability": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 1,
+            "setOn": 290,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": false
+    },
+    "inflictor_name": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 896430,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "invisibility_modifier": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 3130,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_ability_toggle_off": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 12,
+            "setOn": 1711,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_ability_toggle_on": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 12,
+            "setOn": 1711,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_attacker_hero": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1195256,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_attacker_illusion": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1195256,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_heal_save": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "is_target_building": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 702863,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_target_hero": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1191269,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_target_illusion": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1191269,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_ultimate_ability": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 379088,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_visible_dire": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1049908,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "is_visible_radiant": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1042725,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "kill_eater_event": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "last_hits": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 751304,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "location_x": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 108112,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": false
+    },
+    "location_y": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 108112,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": false
+    },
+    "long_range_kill": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1747,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "modifier_ability": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 424457,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "modifier_duration": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 298920,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "modifier_elapsed_duration": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 168641,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "modifier_hidden": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 474104,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "modifier_purge_ability": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 896,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "modifier_purge_npc": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 896,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "modifier_purged": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 168641,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "modifier_purged_duration": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 900,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "motion_controller_modifier": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 17095,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "networth": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 715510,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "neutral_camp_team": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 43593,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "neutral_camp_type": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 43593,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "no_physical_damage_modifier": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 10,
+            "setOn": 226,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "obs_wards_placed": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 5962,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "regenerated_health": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "root_modifier": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1314,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "rune_type": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "silence_modifier": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 3298,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "slow_duration": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 34147,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "spell_evaded": {
+      "declared": true,
+      "observed": null,
+      "read": true
+    },
+    "spell_generated_attack": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 324679,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "stack_count": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 474104,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "stun_duration": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 16494,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "target_hero_level": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "target_is_self": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1219446,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "target_name": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1313797,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "target_source_name": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 709535,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "target_team": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1177383,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "timestamp": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1342821,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "timestamp_raw": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1342821,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "total_unit_death_count": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 478,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "tracked_stat_id": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    },
+    "type": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1342821,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "unit_status_label": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 32941,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "uses_charges": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 14,
+            "setOn": 1281,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "value": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 1302826,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "will_reincarnate": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 60021,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": true
+    },
+    "xp_reason": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 6869,
+            "replays": 16,
+            "setOn": 65016,
+            "firstSeen": "2026-08-24",
+            "lastSeen": "2026-08-24"
+          }
+        ]
+      },
+      "read": false
+    },
+    "xpm": {
+      "declared": true,
+      "observed": null,
+      "read": false
+    }
+  },
+  "observed": {
+    "replays": [
+      {
+        "replay": "8916184747.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916184791.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916184798.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916184844.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916184904.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916184908.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185036.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185054.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185070.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185088.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185131.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185367.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185416.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185426.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185530.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      },
+      {
+        "replay": "8916185554.dem.bz2",
+        "gameBuild": 6869,
+        "mergedAt": "2026-08-24"
+      }
+    ]
+  }
+}

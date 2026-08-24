@@ -1,0 +1,30 @@
+{
+  "$comment": [
+    "GENERATED (Task 3, 01.3-10, D-05) — the summary numbers across all",
+    "three inventory layers. A layer with no artifact yet carries an",
+    "explicit `state` string rather than being omitted from this list."
+  ],
+  "generatedOn": "2026-08-24",
+  "layers": [
+    {
+      "layer": "combatLog",
+      "file": "docs/generated/replay-inventory-combatlog.json",
+      "declaredTypes": 45,
+      "observedTypes": 20,
+      "readTypes": 18,
+      "declaredFields": 82,
+      "observedFields": 68,
+      "readFields": 63
+    },
+    {
+      "layer": "entities",
+      "file": "docs/generated/replay-inventory-entities.json",
+      "state": "not yet emitted — see ADR-0025 § the three layers"
+    },
+    {
+      "layer": "messages",
+      "file": "docs/generated/replay-inventory-messages.json",
+      "state": "not yet emitted — see ADR-0025 § the three layers"
+    }
+  ]
+}

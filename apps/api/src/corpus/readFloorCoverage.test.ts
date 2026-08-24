@@ -102,6 +102,25 @@ const CARRIED_OTHERWISE: Record<string, string> = {
     "measured identical to timestamp on every entry of every one of the eleven",
 };
 
+/**
+ * Fields the dump now OBSERVES that this comparison must not treat as a
+ * read-floor gap (Task 2, 01.3-10). `assist_players` became visible in
+ * `docs/generated/replay-schema.json` only because the census collector's
+ * pointer-only field loop gained a slice branch — it is a fact about the
+ * INVENTORY becoming honest, not a new field this parser was ever asked to
+ * bank into `heal`/`firstBlood`/etc. Banking it would need its own D-16
+ * question named first; this plan (01.3-10) deliberately writes none, so
+ * the field stays excluded from THIS per-stream-struct comparison until a
+ * future plan decides to bank it.
+ */
+const OBSERVED_BUT_NOT_READ_FLOOR_SCOPE: Record<string, string> = {
+  assist_players:
+    "newly OBSERVABLE (01.3-10 Task 2 fixed the census collector's " +
+    "pointer-only blind spot on this one repeated field), not newly BANKED " +
+    "— no read-floor struct claims it, and none should without its own " +
+    "D-16 question",
+};
+
 /** snake_case -> camelCase, the generic rule every non-renamed field takes. */
 function snakeToCamel(field: string): string {
   return field.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
@@ -140,6 +159,13 @@ describe("the read floor — dump vs contract, field for field", () => {
           if (wireField in CARRIED_OTHERWISE) {
             it(`${wireField} is carried otherwise (${CARRIED_OTHERWISE[wireField]})`, () => {
               expect(CARRIED_OTHERWISE[wireField]).toBeTruthy();
+            });
+            continue;
+          }
+
+          if (wireField in OBSERVED_BUT_NOT_READ_FLOOR_SCOPE) {
+            it(`${wireField} is out of this comparison's scope (${OBSERVED_BUT_NOT_READ_FLOOR_SCOPE[wireField]})`, () => {
+              expect(OBSERVED_BUT_NOT_READ_FLOOR_SCOPE[wireField]).toBeTruthy();
             });
             continue;
           }
