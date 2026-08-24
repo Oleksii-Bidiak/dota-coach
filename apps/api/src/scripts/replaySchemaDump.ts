@@ -1,8 +1,9 @@
-import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+
+import { spawnGoParser } from "../corpus/goParserLauncher";
 
 /**
  * ```
@@ -60,13 +61,10 @@ if (chosen === undefined) {
 const demPath = join(replayDir, chosen);
 console.log(`censusing ${chosen} → docs/generated/replay-schema.json`);
 
-// `go run`, not a built binary, for the reason documented in
-// apps/api/src/corpus/replayParse.ts: Smart App Control blocks our own builds.
-const child = spawn(
-  "go",
-  ["run", "./cmd/replay-parser", demPath, "--census-json"],
-  { cwd: parserDir, stdio: ["ignore", "pipe", "inherit"] },
-);
+// The launch mode (built binary vs `go run`) is decided by measurement in
+// goParserLauncher.ts, once per process, shared with replayParse.ts's bulk
+// acquisition loop — this script no longer has an opinion about it.
+const child = spawnGoParser(parserDir, [demPath, "--census-json"]);
 
 let stdout = "";
 child.stdout.setEncoding("utf8");
@@ -74,9 +72,23 @@ child.stdout.on("data", (chunk: string) => {
   stdout += chunk;
 });
 
+// The shared launcher pipes stderr where this script used to inherit it
+// (`stdio: ["ignore", "pipe", "inherit"]`). An unread pipe is bounded —
+// roughly 64 KB — and a child blocks once it fills, so stderr must be
+// DRAINED rather than left unread. This is prevention, not a measured
+// deadlock: census mode prints only a container line to stderr today.
+let stderr = "";
+child.stderr.setEncoding("utf8");
+child.stderr.on("data", (chunk: string) => {
+  stderr += chunk;
+});
+
 child.on("close", (code) => {
   if (code !== 0) {
     console.error(`replay-parser exited ${code ?? "unknown"}`);
+    if (stderr.trim() !== "") {
+      console.error(stderr.trim());
+    }
     process.exit(1);
   }
   // Parsed before writing so a truncated or non-JSON stdout fails here rather
