@@ -336,7 +336,7 @@ binary «done».
       `m_fGameTime` standard. Everything else stands as «not observed on N
       replays of build X». _Source: D-17; SC3._
 
-- [ ] **READ-09**: The QUESTION a field answers lives NEXT TO the field in
+- [x] **READ-09**: The QUESTION a field answers lives NEXT TO the field in
       `services/replay-parser/contract.json`, and the contract test in BOTH
       languages FAILS on an empty one, so adding a field without naming its
       question is physically impossible rather than merely discouraged.
@@ -501,7 +501,7 @@ creep and re-litigating closed decisions.
 | READ-06     | Phase 1.3 | Pending  |
 | READ-07     | Phase 1.3 | Pending  |
 | READ-08     | Phase 1.3 | Pending  |
-| READ-09     | Phase 1.3 | Pending  |
+| READ-09     | Phase 1.3 | Complete |
 | READ-10     | Phase 1.3 | Pending  |
 | READ-11     | Phase 1.3 | Pending  |
 | READ-12     | Phase 1.3 | Pending  |
