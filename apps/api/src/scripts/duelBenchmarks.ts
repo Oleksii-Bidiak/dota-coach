@@ -16,7 +16,7 @@ import {
   type PlayerPerformance,
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
-import { eq } from "drizzle-orm";
+import { eq, or, sql } from "drizzle-orm";
 
 import {
   readDerivedCreepDeaths,
@@ -105,14 +105,22 @@ function laneOpponentOf(
 const db = createDb(env.DATABASE_URL);
 
 try {
-  const rows = await db
-    .select({
-      matchId: matchReplayDerived.matchId,
-      derived: matchReplayDerived.raw,
-      matchRaw: matches.raw,
-    })
+  // Filtered in SQL: reading every raw payload to discover which carry the
+  // streams this tool needs is what exhausts the heap — a stored row
+  // averages 21.09 MB across the corpus (2,015 MB over 1,178 rows at the
+  // current parser version). This tool reads `creepDeaths` directly and
+  // `positions` through `readDerivedPlayback`, so a candidate needs EITHER
+  // (a row that only carries one still has to be visited, so the same
+  // skip-or-count-unreadable decision the loop below already makes runs
+  // unchanged). NODE_OPTIONS=--max-old-space-size=12288 was the workaround
+  // this replaces.
+  const creepDeathsPresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'creepDeaths')`;
+  const positionsPresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'positions')`;
+  const candidates = await db
+    .select({ matchId: matchReplayDerived.matchId })
     .from(matchReplayDerived)
-    .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId));
+    .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
+    .where(or(creepDeathsPresent, positionsPresent));
 
   const byPair = new Map<Bracket, PairSamples>();
   let parsedMatches = 0;
@@ -120,14 +128,38 @@ try {
   let unreadable = 0;
   let duels = 0;
 
-  for (const row of rows) {
+  // ONE row's PROJECTED payload in memory at a time — only `creepDeaths` and
+  // `positions` off `matchReplayDerived.raw`; `matches.raw` stays whole
+  // because `mapStratzMatch` validates the full vendor shape.
+  for (const { matchId: storedId } of candidates) {
+    const matchId = Number(storedId);
+    const [record] = await db
+      .select({
+        creepDeaths: sql<unknown>`${matchReplayDerived.raw} -> 'creepDeaths'`,
+        positions: sql<unknown>`${matchReplayDerived.raw} -> 'positions'`,
+        matchRaw: matches.raw,
+      })
+      .from(matchReplayDerived)
+      .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
+      .where(eq(matchReplayDerived.matchId, storedId))
+      .limit(1);
+    if (record === undefined) continue;
+
     let match: Match;
     let creeps;
     let ours;
     try {
-      match = mapStratzMatch(row.matchRaw);
-      creeps = readDerivedCreepDeaths(row.derived, Number(row.matchId));
-      ours = readDerivedPlayback(row.derived, match);
+      match = mapStratzMatch(record.matchRaw);
+      // `-> 'field'` reads SQL NULL for an absent key, which becomes JS
+      // `null` — not the `undefined` each schema's absence contract needs.
+      // Folded back to `undefined` so a row missing a stream reads exactly
+      // as it did when the whole object was passed in.
+      const derived = {
+        creepDeaths: record.creepDeaths ?? undefined,
+        positions: record.positions ?? undefined,
+      };
+      creeps = readDerivedCreepDeaths(derived, matchId);
+      ours = readDerivedPlayback(derived, match);
     } catch {
       unreadable += 1;
       continue;
@@ -164,7 +196,7 @@ try {
         gap: duel.gap,
         ...(duel.denyRate === undefined ? {} : { denyRate: duel.denyRate }),
       });
-      samples.matches.add(Number(row.matchId));
+      samples.matches.add(matchId);
       byPair.set(pair, samples);
     }
   }

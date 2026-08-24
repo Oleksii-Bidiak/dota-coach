@@ -15,7 +15,7 @@ import {
   type Match,
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { readDerivedItemPurchases } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
@@ -78,14 +78,18 @@ const TABLE_PATH = join(
 const db = createDb(env.DATABASE_URL);
 
 try {
-  const rows = await db
-    .select({
-      matchId: matchReplayDerived.matchId,
-      derived: matchReplayDerived.raw,
-      matchRaw: matches.raw,
-    })
+  // Filtered in SQL: reading every raw payload to discover which carry an
+  // itemPurchases stream is what exhausts the heap — a stored row averages
+  // 21.09 MB across the corpus (2,015 MB over 1,178 rows at the current
+  // parser version), and this tool reads nothing off `matchReplayDerived.raw`
+  // but `itemPurchases`. NODE_OPTIONS=--max-old-space-size=12288 was the
+  // workaround this replaces.
+  const itemPurchasesPresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'itemPurchases')`;
+  const candidates = await db
+    .select({ matchId: matchReplayDerived.matchId })
     .from(matchReplayDerived)
-    .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId));
+    .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
+    .where(itemPurchasesPresent);
 
   const cells = new Map<string, CellSamples>();
   const key = (pair: Bracket, role: CoarseRole): string => `${pair}:${role}`;
@@ -94,13 +98,34 @@ try {
   let noBracket = 0;
   let longSlots = 0;
 
-  for (const row of rows) {
-    const matchId = Number(row.matchId);
+  // ONE row's PROJECTED payload in memory at a time — `itemPurchases` only
+  // off `matchReplayDerived.raw`; `matches.raw` stays whole because
+  // `mapStratzMatch` validates the full vendor shape, not a slice of it.
+  for (const { matchId: storedId } of candidates) {
+    const matchId = Number(storedId);
+    const [record] = await db
+      .select({
+        itemPurchases: sql<unknown>`${matchReplayDerived.raw} -> 'itemPurchases'`,
+        matchRaw: matches.raw,
+      })
+      .from(matchReplayDerived)
+      .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
+      .where(eq(matchReplayDerived.matchId, storedId))
+      .limit(1);
+    if (record === undefined) continue;
+
     let purchases;
     let match: Match;
     try {
-      purchases = readDerivedItemPurchases(row.derived, matchId);
-      match = mapStratzMatch(row.matchRaw);
+      // `-> 'itemPurchases'` reads SQL NULL for an absent key, which becomes
+      // JS `null` — not the `undefined` the schema's `.optional()` needs.
+      // Folded back to `undefined` so a row that never carried the stream
+      // reads exactly as it did when the whole object was passed in.
+      purchases = readDerivedItemPurchases(
+        { itemPurchases: record.itemPurchases ?? undefined },
+        matchId,
+      );
+      match = mapStratzMatch(record.matchRaw);
     } catch {
       unreadable += 1;
       continue;
