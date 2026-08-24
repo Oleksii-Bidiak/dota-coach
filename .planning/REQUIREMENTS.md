@@ -243,6 +243,137 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       own layout contract, and its own future spec/plan is `docs/BACKLOG.md`
       row 8's job, not this requirement's.]_
 
+### The Complete Read
+
+Derived 2026-08-23 at planning time from the six numbered Phase 1.3 Success
+Criteria in `.planning/ROADMAP.md` and from the read-gap table in
+`docs/REPLAY-INVENTORY.md` § «The READ GAP, measured 2026-08-23», because the
+ROADMAP entry carried `Requirements: TBD`. The ROADMAP's own table
+UNDERSTATES the gap it names: it reads 20/9/11 (types carried / read / never
+read), but the full accounting is wider — the proto declares **45** combat-log
+types against the one-replay dump's **20** observed and the parser's **9**
+read, so the gap is **25** types and **16** never-observed declared FIELDS
+wider than the ROADMAP's own table says. EXISTENCE coverage and DESCRIPTION
+coverage are two different completenesses, counted separately (D-14): READ-01
+can close in full while READ-10 reports a rate that keeps rising rather than a
+binary «done».
+
+- [ ] **READ-01**: The inventory is GENERATED and carries three columns per
+      type and per field: `declared` (the proto) × `observed` (accumulating,
+      keyed by game BUILD, with counts and the date and replay count it was
+      last seen on) × `read` (`contract.json`). For entity properties the
+      `declared` column reads «unavailable — manta does not export the
+      serializer» rather than a silent blank, and the entity key union is
+      made exhaustive or near, with the old and new counts printed side by
+      side so the sampling step's contribution to the gap is visible. The
+      artifact is SPLIT by layer into three files plus a generated index.
+      _Source: D-01, D-02, D-03, D-05; ROADMAP Phase 1.3 SC1._
+- [ ] **READ-02**: The THIRD layer (demo/net messages and game events) is
+      inventoried in full, types AND fields, at parity with the other two
+      layers, with engine-plumbing messages SEGREGATED from Dota-domain ones
+      rather than dropped, and the 282 registrations code-generated from
+      manta's own source rather than hand-written. _Source: D-04; SC1._
+- [ ] **READ-03**: The generation tool actually runs on the operator machine
+      and the stream is read ONCE: `replaySchemaDump.ts` reuses
+      `replayParse.ts`'s build→smoke-test→fallback launcher instead of
+      hardcoding `go run`, and the census collector is folded into the
+      extraction pass so every banked replay contributes to the inventory
+      with no second read and no separate command. _Source: D-10, D-11a;
+      SC1._
+- [ ] **READ-04**: The inventory runs on a DESIGNED sample: greedy by
+      coverage over the cached corpus at 0 vendor calls and 0 parses, with
+      the founder's named families (summoners, dominators, illusionists —
+      searched by ITEM as well as by hero, because Helm of the Dominator
+      makes the pool far larger than Chen's two in-window matches) as a
+      guaranteed floor, a pre-registered stopping rule, and the achieved
+      coverage reported as «X of 127 heroes, Y of 8 brackets». _Source:
+      D-23; SC1._
+- [ ] **READ-05**: Drift is detected in three legs and firing HALTS with a
+      recorded acknowledgement rather than failing the build: static (CI,
+      declared set vs the pinned manta), live (every newly parsed replay
+      censused against the accumulated artifact), and patch identity
+      (Valve's unquota'd datafeed). Drift is NAMES plus a per-field
+      statistical SIGNATURE, and that signature's threshold is a category-3
+      calibrated threshold under `.claude/rules/analysis-quality.md` —
+      admissible only with a comment stating the fire rate it produces and
+      the rate the rejected value produced. _Source: D-07, D-08, D-09,
+      D-11; SC2._
+- [ ] **READ-06**: «Exists» means `declared OR observed`, and every doc must
+      say WHICH: naming a declared-but-never-sent type is allowed, claiming
+      the replay carries it is not. `ABSENT_BY_RECORD` keeps its
+      falsifiability across the change and gains coverage of
+      `DOTA_COMBATLOG_*` type names, which it did not have. `CLAUDE.md`'s
+      always-loaded rule is edited in the same commit as the semantics.
+      _Source: D-06; SC2._
+- [ ] **READ-07**: The committed read FLOOR lands in full: all eleven
+      observed-but-unread combat-log types (`HEAL`, `ABILITY`,
+      `ABILITY_TRIGGER`, `CRITICAL_DAMAGE`, `PLAYERSTATS`,
+      `TEAM_BUILDING_KILL`, `KILLSTREAK`, `MULTIKILL`, `BUYBACK`,
+      `FIRST_BLOOD`, `GAME_STATE`), `heroDeath` widened from 7 fields to 35,
+      `ownedUnit` with TIME-AWARE attribution rather than an aggregate
+      census, and `m_flPhysicalArmorValue` + `m_flMagicalResistanceValue`
+      on the hero entity. The cost story is measured, not feared: all
+      eleven together are +16.0% of entries and `HEAL` alone is 83% of
+      that. _Source: D-13; SC3._
+- [ ] **READ-08**: Each of the 25 declared-but-never-observed types and the
+      16 never-observed declared fields carries a verdict written against a
+      rule pre-registered BEFORE any number exists: a universal / common /
+      rare classification per type with a different threshold per class,
+      and «dead» writable only with external confirmation to the
+      `m_fGameTime` standard. Everything else stands as «not observed on N
+      replays of build X». _Source: D-17; SC3._
+- [ ] **READ-09**: The QUESTION a field answers lives NEXT TO the field in
+      `services/replay-parser/contract.json`, and the contract test in BOTH
+      languages FAILS on an empty one, so adding a field without naming its
+      question is physically impossible rather than merely discouraged.
+      _Source: D-16; SC4._
+- [ ] **READ-10**: Every distinct field name carries a prose DESCRIPTION
+      with a machine-checkable PROVENANCE tag drawn from exactly four
+      permitted inputs (Valve's proto comments, the datafeed, our own
+      parser code, the generated value profile). Where none of them says
+      anything the description says exactly that. An `inferred` description
+      may never be cited as evidence, and `docs:field-audit` fails on such
+      a citation. Description coverage is reported as a RATE that keeps
+      rising, never as a binary «complete» — the ~4,002 distinct names
+      across two layers cannot be described in one phase and the
+      requirement does not pretend otherwise. _Source: D-14, D-15; SC1,
+      SC3._
+- [ ] **READ-11**: `itemStates` is re-encoded to separate the STATIC slot
+      descriptor from the VOLATILE per-tick value, with the measured
+      before/after payload STATED, and it lands BEFORE any new stream is
+      banked. The window is now: `itemStates` is 83.4% of a 136 MB row and
+      is carried by 16 of 1,178 rows, so the fix costs a re-parse of
+      sixteen replays today and hundreds of 21 MB rows after the next
+      acquisition wave. _Source: D-19, D-18's hard ordering; SC5._
+- [ ] **READ-12**: Storage is decomposed and every row carries a STREAM
+      MANIFEST naming which streams that parser version ATTEMPTED to
+      write, not which came out non-empty; rows banked before the column
+      get NULL, which is a true and useful statement. Every coverage figure
+      prints the PAIR («N of M banked this stream / K of M in total»), and
+      the 1,162 permanently-frozen rows stay — 1,082 of them carry episode
+      facts and episodes are the report's centre. _Source: D-18, D-20,
+      D-22; SC5._
+- [ ] **READ-13**: The three OOM tools (`pnpm probe:attribution`, `pnpm
+duel:benchmarks`, `pnpm item:benchmarks`) run to completion under
+      the DEFAULT heap, with no
+      `NODE_OPTIONS=--max-old-space-size=12288`. RUNBOOK already calls the
+      flag «обхід, а не полагодження»; this closes it. _Source: D-21;
+      SC5._
+- [ ] **READ-14**: The floor delta is stated in BOTH halves of BOTH
+      metrics from a SAME-SESSION before/after pair of `pnpm
+report:candidates`, and is expected to be ZERO by construction: this
+      phase ships no `LessonSource` member and no detector, so a non-zero
+      delta means something changed that should not have. _Source: ROADMAP
+      Phase 1.3 SC6; `.claude/rules/analysis-quality.md`._
+- [ ] **READ-15**: Two ADRs (① the read model, ② storage) plus a spec per
+      implementation slice exist and PRECEDE their code, provable by
+      commit order; ADRs are append-only. The `pnpm docs:field-audit`
+      ordering trap is resolved deliberately and the choice is recorded —
+      silently weakening the gate to get a document committed is the one
+      move D-24 forbids, and it is forbidden because it is this phase's
+      own defect performed on this phase's own gate. _Source: D-24;
+      `.claude/rules/documentation.md`._
+
 ### Deploy Readiness
 
 - [ ] **DEPLOY-01**: A deployment artifact and a chosen hosting target exist, so the application can run and be reached outside a developer's own machine — not just boot locally. _Source: docs/AUDIT-2026-08.md (`intel/context.md`, topic "Audit 2026-08", §7 blocker audit); docs/BACKLOG.md (`intel/context.md`, topic "Backlog", head row 10, "deploy — parked 3× knowingly")._
@@ -341,6 +472,21 @@ creep and re-litigating closed decisions.
 | REPORT-05   | Phase 1.2 | Pending  |
 | REPORT-06   | Phase 1.2 | Complete |
 | REPORT-07   | Phase 1.2 | Complete |
+| READ-01     | Phase 1.3 | Pending  |
+| READ-02     | Phase 1.3 | Pending  |
+| READ-03     | Phase 1.3 | Pending  |
+| READ-04     | Phase 1.3 | Pending  |
+| READ-05     | Phase 1.3 | Pending  |
+| READ-06     | Phase 1.3 | Pending  |
+| READ-07     | Phase 1.3 | Pending  |
+| READ-08     | Phase 1.3 | Pending  |
+| READ-09     | Phase 1.3 | Pending  |
+| READ-10     | Phase 1.3 | Pending  |
+| READ-11     | Phase 1.3 | Pending  |
+| READ-12     | Phase 1.3 | Pending  |
+| READ-13     | Phase 1.3 | Pending  |
+| READ-14     | Phase 1.3 | Pending  |
+| READ-15     | Phase 1.3 | Pending  |
 | DEPLOY-01   | Phase 2   | Pending  |
 | DEPLOY-02   | Phase 2   | Pending  |
 | MECH-01     | Phase 3   | Pending  |
@@ -359,8 +505,8 @@ creep and re-litigating closed decisions.
 
 **Coverage:**
 
-- v1 requirements: 31 total
-- Mapped to phases: 31
+- v1 requirements: 46 total
+- Mapped to phases: 46
 - Unmapped: 0 ✓
 
 ---
@@ -370,3 +516,4 @@ _Last updated: 2026-08-20 after initial project setup (ingest-driven, mode: `new
 _Last updated: 2026-08-22 — AVAIL-01…AVAIL-06 minted for Phase 1.1, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 18 → 24._
 _Last updated: 2026-08-22 — REPORT-01…REPORT-07 minted for Phase 1.2, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 24 → 31._
 _Last updated: 2026-08-23 — Phase 1.2 dispositions set by `01.2-07-PLAN.md` Task 3, reading each body clause-by-clause against what shipped across Plans 01–07: REPORT-01/03/04/06/07 Complete, REPORT-02 Deferred (self-attribution shipped, length-mismatch refused under its own necessity floor), REPORT-05 Pending (extraction complete under the founder's `full` token, the mobile-as-own-layout clause still undesigned). Coverage unchanged at 31; no id added or removed._
+_Last updated: 2026-08-23 — READ-01…READ-15 minted for Phase 1.3, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 31 → 46._

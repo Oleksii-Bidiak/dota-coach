@@ -310,8 +310,9 @@ is redesigned so adding a stream is no longer a database risk.
 **Depends on**: Nothing. Deliberately ordered before Phases 2–6, all of which serve analysis
 built on the fraction this phase closes.
 
-**Requirements**: TBD — derived at planning time from the read-gap table in
-`docs/REPLAY-INVENTORY.md` § «The READ GAP, measured 2026-08-23».
+**Requirements**: READ-01, READ-02, READ-03, READ-04, READ-05, READ-06,
+READ-07, READ-08, READ-09, READ-10, READ-11, READ-12, READ-13, READ-14,
+READ-15
 
 **Visible**: NO, declared in advance. See the list entry above for why that was accepted.
 
@@ -320,11 +321,11 @@ built on the fraction this phase closes.
 2026-08-23 it was measured instead of debated, at 0 vendor calls, against
 `docs/generated/replay-schema.json` and `services/replay-parser/contract.json`:
 
-| Layer | The replay carries | The parser reads | Never read |
-| ----- | -----------------: | ---------------: | ---------: |
-| Combat-log event types | 20 | 9 | **11** |
-| Hero-entity properties | 272 | 19 | **253** |
-| Class×property pairs | 45,920 | 43 names | — |
+| Layer                  | The replay carries | The parser reads | Never read |
+| ---------------------- | -----------------: | ---------------: | ---------: |
+| Combat-log event types |                 20 |                9 |     **11** |
+| Hero-entity properties |                272 |               19 |    **253** |
+| Class×property pairs   |             45,920 |         43 names |          — |
 
 He is right, and the unread half is not marginal — it is his own feature list. `HEAL` (26
 fields, unread) is the healing matrix Dota Plus sells, and it separates `heal_from_lifesteal`
@@ -385,7 +386,27 @@ mitigation matrix, the healing matrix, microcontrol, dominated-creep impact, met
 builds, hero/item/talent compatibility, a retention dashboard, and SPEC-0084's damage-type decode
 (approved, frozen `e9f012f`, unstarted).
 
-Plans: TBD
+**Plans:** 17 plans in 13 waves. Plan 06's `itemStates` re-encoding is a HARD
+ordering constraint that precedes Plans 08 and 09 — otherwise the phase would
+bank new streams into the very payload shape it came to fix (D-18).
+
+- [ ] `01.3-01-PLAN.md` — wave 1 · falsifiable audit gate for the 25 declared-but-unseen combat-log types, mint READ-01…15 in both homes, ADR-0025 (the read model) recorded before any code implements it
+- [ ] `01.3-02-PLAN.md` — wave 1 · ADR-0026 (storage) plus SPEC-0085 (derived replay storage) and SPEC-0086 (the read floor), written before either line of code exists
+- [ ] `01.3-03-PLAN.md` — wave 1 · the three OOM probes (`probe:attribution`, `duel:benchmarks`, `item:benchmarks`) converted to the memory-safe streaming pattern already proven by `damageEnumProbe.ts`
+- [ ] `01.3-04-PLAN.md` — wave 2 · `goParserLauncher.ts` extracted and reused by the schema dump, a `question` field lands on every existing `contract.json` stream entry, armour/resistance fields ride the existing `resourceSample` rows
+- [ ] `01.3-05-PLAN.md` — wave 2 · SPEC-0087 (D-09's drift signature bar) and SPEC-0088 (D-17's universal/common/rare verdict rule) frozen before any number that could bend them exists
+- [ ] `01.3-06-PLAN.md` — wave 3 · `itemStates` re-encoded into a static descriptor plus a volatile delta, with the measured before/after payload stated; `checkpoint:decision` on the concrete encoding shape
+- [ ] `01.3-07-PLAN.md` — wave 4 · the storage schema change lands on `match_replay_derived` (per-stream jsonb columns + `stream_manifest`), on the shape Plan 06's checkpoint decided
+- [ ] `01.3-08-PLAN.md` — wave 5 · the eleven observed-but-unread combat-log types (`HEAL`, `ABILITY`, `ABILITY_TRIGGER`, `CRITICAL_DAMAGE`, `PLAYERSTATS`, `TEAM_BUILDING_KILL`, `KILLSTREAK`, `MULTIKILL`, `BUYBACK`, `FIRST_BLOOD`, `GAME_STATE`) read
+- [ ] `01.3-09-PLAN.md` — wave 6 · `heroDeath` widened 7 → 35 fields, `ownedUnit` turned time-aware
+- [ ] `01.3-10-PLAN.md` — wave 7 · the census folded into the single extraction pass; the combat-log layer of the inventory emitted with all three columns (`declared` × `observed` × `read`) real
+- [ ] `01.3-11-PLAN.md` — wave 8 · the entity-property layer of the inventory answered with three columns, and D-03's sampling-step contribution to the gap settled by measurement
+- [ ] `01.3-12-PLAN.md` — wave 9 · the third layer closed — manta's 282 message callbacks and `OnGameEvent` inventoried at parity with the other two, plus the generated index summarising all three
+- [ ] `01.3-13-PLAN.md` — wave 10 · the drift mechanism's static and live legs (`declared.go`, `replayDriftCheck.ts`, `pnpm replay:drift`) make a client/patch change FAIL instead of silently drifting
+- [ ] `01.3-14-PLAN.md` — wave 10 · D-06's read-model semantics land in `docsFieldAudit.ts` and `CLAUDE.md` in the same commit
+- [ ] `01.3-15-PLAN.md` — wave 11 · the designed sample selected (`replaySampleSelect.ts`) and run, answering the 25 types' verdicts against SPEC-0088
+- [ ] `01.3-16-PLAN.md` — wave 12 · the field description layer — provenance-tagged prose per distinct field name, `pnpm replay:describe --coverage`
+- [ ] `01.3-17-PLAN.md` — wave 13 · phase close on its own numbers: the criterion-6 floor delta, requirement dispositions read clause-by-clause, RUNBOOK synced to every changed CLI
 
 ### Phase 2: Deploy & Security Readiness
 
