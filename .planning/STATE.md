@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-06-PLAN.md
-last_updated: "2026-08-24T13:43:15.281Z"
+stopped_at: Completed 01.3-07-PLAN.md
+last_updated: "2026-08-24T15:00:56.980Z"
 last_activity: 2026-08-24
 last_activity_desc: Phase 01.3 execution started
-state_head: 1190fdc3f080e675dd40a00b4b9be5e9e501c8ea
+state_head: bd33b8e5bfb5c33d14f69c6f20eb07d275302256
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 27
+  completed_plans: 28
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 7 of 17
+Plan: 8 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -104,6 +104,7 @@ _Updated after each plan completion_
 | Phase 01.3 P04 | ~50 min | 3 tasks | 13 files |
 | Phase 01.3 P05 | ~20 min | 2 tasks | 2 files |
 | Phase 01.3 P06 | ~60 min | 4 tasks | 13 files |
+| Phase 01.3 P07 | ~85 min | 5 tasks | 41 files |
 
 ## Accumulated Context
 
@@ -190,6 +191,10 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3]: 01.3-06 Task 1 (blocking-human checkpoint): founder answered `columns-and-descriptors` -- per-stream jsonb columns + static-descriptor/ref/delta encoding, the RECOMMENDED option and a confirmation of what ADR-0026 already recorded. Binds Plan 07's migration as well as this plan's encoding, per the plan's own instruction.
 - [Phase 01.3]: [Phase 01.3]: 01.3-06: itemStates re-encoded into SlotDescriptor (static, minted once per distinct tuple per hero) + SlotDelta (volatile, ref-keyed) -- measured on match 8916185554: itemStates 113.46 MB before, itemStates+itemStateDescriptors 43.71 MB after, a 61.5% reduction; stored column 15.78 MB -> 4.88 MB. All 16 on-disk replays re-banked at PARSER_VERSION 2026-08-24.item-state-descriptors, 0 failed, 0 deleted. READ-11 marked Complete.
 - [Phase 01.3]: [Phase 01.3]: 01.3-06: found and corrected a method error before trusting a number -- Task 4's own prose named octet_length(value::text) for the decompressed-bytes reading, which does not reproduce D-19's recorded figures (17% short on itemStates). pg_column_size(e.value) on the value extracted via jsonb_each, never cast to text, reproduces D-19 to within 0.005%; used identically for BEFORE and AFTER.
+- [Phase 01.3]: 01.3-07: founder's columns-and-descriptors answer implemented as written -- fourteen nullable jsonb columns (13 stream columns + stream_manifest) on match_replay_derived, no new PgTable
+- [Phase 01.3]: 01.3-07: Task 5's literal ordering (baseline BEFORE the migration) is not executable -- Task 3's own derivedIsComplete()/derivedPayload() already reference the new columns and Postgres refuses a query naming a column that does not exist. Baseline taken immediately AFTER the (data-free) migration instead, proven substance-equivalent by direct query (zero rows carried any new-column value right after ADD COLUMN).
+- [Phase 01.3]: 01.3-07: two live-database-only bugs found and fixed by Task 5's own run, invisible to typecheck or a DB-less unit test -- derivedPayload()'s untyped jsonb_build_object key parameter (cast to ::text), and replayReparseLocal.ts's bankedAny denominator not being a true superset of every per-stream banked count (fixed to the OR of every stream's own presence test).
+- [Phase 01.3]: 01.3-07: alreadyParsed identical before/after the migration across all six corpus cohorts; 16/16 replays re-banked into the decomposed shape, 0 failed; READ-12 marked Complete (last of its two declaring siblings, 01.3-02 and 01.3-07, to finish).
 
 ### Pending Todos
 
@@ -216,8 +221,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T13:43:15.042Z
-Stopped at: Completed 01.3-06-PLAN.md
+Last session: 2026-08-24T15:00:56.719Z
+Stopped at: Completed 01.3-07-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

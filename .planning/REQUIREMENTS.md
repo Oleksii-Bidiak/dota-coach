@@ -362,7 +362,7 @@ binary «done».
       sixteen replays today and hundreds of 21 MB rows after the next
       acquisition wave. _Source: D-19, D-18's hard ordering; SC5._
 
-- [ ] **READ-12**: Storage is decomposed and every row carries a STREAM
+- [x] **READ-12**: Storage is decomposed and every row carries a STREAM
       MANIFEST naming which streams that parser version ATTEMPTED to
       write, not which came out non-empty; rows banked before the column
       get NULL, which is a true and useful statement. Every coverage figure
@@ -504,7 +504,7 @@ creep and re-litigating closed decisions.
 | READ-09     | Phase 1.3 | Complete |
 | READ-10     | Phase 1.3 | Pending  |
 | READ-11     | Phase 1.3 | Complete |
-| READ-12     | Phase 1.3 | Pending  |
+| READ-12     | Phase 1.3 | Complete |
 | READ-13     | Phase 1.3 | Complete |
 | READ-14     | Phase 1.3 | Pending  |
 | READ-15     | Phase 1.3 | Complete |
