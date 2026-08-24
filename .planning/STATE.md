@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-01-PLAN.md
-last_updated: "2026-08-24T10:06:13.450Z"
+stopped_at: Completed 01.3-02-PLAN.md
+last_updated: "2026-08-24T10:20:01.002Z"
 last_activity: 2026-08-24
 last_activity_desc: Phase 01.3 execution started
-state_head: 0b5ca6110314d924a3feda1e495dbe1a8b97fbe4
+state_head: 8fc551f441a10c93f14def88eebb7a634e1c97bb
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 22
+  completed_plans: 23
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 2 of 17
+Plan: 3 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -99,6 +99,7 @@ _Updated after each plan completion_
 | Phase 01.2 P06 | ~15 min                                  | 3 tasks | 9 files  |
 | Phase 01.2 P07 | ~2h 10min                                | 3 tasks | 15 files |
 | Phase 01.3 P01 | ~25 min | 3 tasks | 4 files |
+| Phase 01.3 P02 | ~15 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -167,6 +168,10 @@ Recent decisions affecting current work:
 - [Phase 01.3]: 01.3-01: took D-24's SECOND legal order deliberately -- the 25 types recorded as falsifiable ABSENT_BY_RECORD entries in Task 1 BEFORE ADR-0025 was written in Task 3, so the ADR could name the types without pnpm docs:field-audit failing. No code implementing the three-column read model itself exists yet; Task 1 is prerequisite gate tooling, not read-model implementation.
 - [Phase 01.3]: 01.3-01: READ-06/READ-14/READ-15 stay Pending after this plan -- each is shared with a later sibling plan (01.3-14, 01.3-17, 01.3-02/05) with no SUMMARY yet; requirements ready-ids confirmed 0/3 ready, so mark-complete correctly not run.
 - [Phase 01.3]: 01.3-01: criterion-6 BEFORE reading captured same-session, identical to the Phase-1.2-close reference in STATE.md -- coaching 432/1,633 (26.5%) / 139/195 (71.3%); mechanism 258/1,633 (15.8%) / 128/195 (65.6%); by source matchup-knowledge 150, explicit-rule 82, episode-rule 78, death-attribution 15; section1 165 (10.1%). This is the frozen baseline Plan 17's AFTER reading is diffed against, expected delta ZERO.
+- [Phase 01.3]: 01.3-02: ADR-0026 chose per-stream jsonb COLUMNS on match_replay_derived, never a new PgTable -- the GDPR table-vs-column asymmetry read directly out of accountDeletion.test.ts/accountExport.test.ts is the mechanical reason, satisfying both D-18's decomposition ruling and CONCERNS.md's caution against reflexive decomposition.
+- [Phase 01.3]: 01.3-02: SPEC-0085 (storage) and SPEC-0086 (read floor) both committed with empty ## Results before any code in apps/, packages/ or services/ changed -- SPEC-0086 names all 11 unread combat-log types, heroDeath's 12 widened fields, time-aware ownedUnit, and the 2 armour/resistance floats, each with its own written question per D-16.
+- [Phase 01.3]: 01.3-02: found and fixed two bugs in the plan's own verify tooling -- a double-escaped '&amp;' heading string in the plan's automated checks (documented, not chased), and a self-reference bug where an inline backtick mention of '## Results' above the real heading could short-circuit the empty-Results check (fixed in both specs by rewording to 'the Results section (below)').
+- [Phase 01.3]: 01.3-02: all five declared requirements (READ-07, READ-09, READ-11, READ-12, READ-15) stay Pending -- requirements.ready-ids confirmed 0/5 ready, each shared with a sibling plan (01.3-04/05/06/07/08/09) that has no SUMMARY yet.
 
 ### Pending Todos
 
@@ -193,8 +198,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T10:06:13.226Z
-Stopped at: Completed 01.3-01-PLAN.md
+Last session: 2026-08-24T10:20:00.764Z
+Stopped at: Completed 01.3-02-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
