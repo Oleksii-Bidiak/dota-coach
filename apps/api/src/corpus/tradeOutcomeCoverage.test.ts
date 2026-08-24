@@ -191,6 +191,56 @@ describe("formatTradeOutcomeTable", () => {
     );
     expect(table).not.toContain("COVERAGE KILL");
   });
+
+  // SPEC-0085 (01.3-07): D-22's coverage pair, for the two
+  // match_replay_derived-backed streams, through the one renderer.
+
+  it("prints D-22's coverage pair through formatCoveragePair for deaths and goldLostSteps", () => {
+    const rows = [
+      makeRow(1),
+      makeRow(2, { deaths: { present: false, keyKnown: true } }),
+      makeRow(3, { goldLostSteps: { present: false, keyKnown: false } }),
+    ];
+    const table = formatTradeOutcomeTable(summarizeTradeOutcomeCoverage(rows));
+    expect(table).toContain("D-22 coverage pair");
+    // deaths: 2 present, 1 absent, 0 pre-stream -> banked 2, bankedAny 3, population 3
+    expect(table).toContain(
+      "deaths: 2 of 3 rows banked deaths / 3 of 3 in total",
+    );
+    // goldLostSteps: 2 present, 0 absent, 1 pre-stream -> banked 2, bankedAny 2, population 3
+    expect(table).toContain(
+      "goldLostSteps: 2 of 3 rows banked goldLostSteps / 2 of 3 in total",
+    );
+  });
+
+  it("prints the pair for a stream with zero present rows too — silence is not an answer", () => {
+    const rows = [
+      makeRow(1, { deaths: { present: false, keyKnown: true } }),
+      makeRow(2, { deaths: { present: false, keyKnown: true } }),
+    ];
+    const table = formatTradeOutcomeTable(summarizeTradeOutcomeCoverage(rows));
+    expect(table).toContain(
+      "deaths: 0 of 2 rows banked deaths / 2 of 2 in total",
+    );
+  });
+
+  it("prints the pair even on the empty report (population zero)", () => {
+    const table = formatTradeOutcomeTable(summarizeTradeOutcomeCoverage([]));
+    expect(table).toContain(
+      "deaths: 0 of 0 rows banked deaths / 0 of 0 in total",
+    );
+    expect(table).toContain(
+      "goldLostSteps: 0 of 0 rows banked goldLostSteps / 0 of 0 in total",
+    );
+  });
+
+  it("never prints a percentage over a derived-stream population", () => {
+    const table = formatTradeOutcomeTable(
+      summarizeTradeOutcomeCoverage([makeRow(1)]),
+    );
+    const pairSection = table.slice(table.indexOf("D-22 coverage pair"));
+    expect(pairSection).not.toMatch(/\d+(\.\d+)?%/);
+  });
 });
 
 // Exercises the exported CandidateStream literal union stays in sync with

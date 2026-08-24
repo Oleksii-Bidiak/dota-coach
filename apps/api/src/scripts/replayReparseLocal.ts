@@ -3,9 +3,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { createGoReplayParser, PARSER_VERSION } from "../corpus/replayParse";
+import { sql, type SQL } from "drizzle-orm";
+
 import { createPostgresReplayStore } from "../corpus/postgresReplayStore";
+import { DERIVED_STREAMS, formatCoveragePair } from "../corpus/streamManifest";
+import { createGoReplayParser, PARSER_VERSION } from "../corpus/replayParse";
 import { createDb } from "../db";
+import { derivedStreamColumn, rawResidueColumn } from "../db/derivedPayload";
+import { matchReplayDerived } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
 /**
@@ -81,6 +86,47 @@ function sizes(derived: unknown): string {
     .join(", ");
 }
 
+/**
+ * D-22's coverage pair, printed per stream, READ FROM THE DATABASE after the
+ * run rather than counted from this run's own accumulator (SPEC-0085,
+ * 01.3-07). A run's log says what THIS run did; the question a coverage
+ * figure answers is what the CORPUS holds. Sixteen rows out of 1,178 is the
+ * shape of this corpus — the other 1,162 are past ADR-0013's window and can
+ * never be re-parsed, and a summary that counted only what it touched would
+ * print `16 of 16`: the flattering half, quoted alone, exactly the defect
+ * D-22 exists to name.
+ */
+async function printCoveragePairs(
+  db: ReturnType<typeof createDb>,
+): Promise<void> {
+  const rawColumn = rawResidueColumn();
+  const selection: Record<string, SQL<number>> = {
+    population: sql<number>`count(*)::int`,
+    // Stream-independent second denominator: rows this parser has EVER
+    // touched at all, whatever it banked. `parser_version` is the column
+    // that already answers "has this row been through our parser".
+    bankedAny: sql<number>`count(*) filter (where parser_version is not null)::int`,
+  };
+  for (const { key } of DERIVED_STREAMS) {
+    const column = derivedStreamColumn(key);
+    selection[key] =
+      sql<number>`count(*) filter (where ${column} is not null or jsonb_exists(${rawColumn}, ${key}))::int`;
+  }
+  const [row] = await db.select(selection).from(matchReplayDerived);
+  if (row === undefined) return;
+  console.log("\nD-22 coverage pair, read from the database:");
+  for (const { key } of DERIVED_STREAMS) {
+    console.log(
+      `  ${formatCoveragePair({
+        stream: key,
+        banked: (row[key] ?? 0) as number,
+        bankedAny: row.bankedAny ?? 0,
+        population: row.population ?? 0,
+      })}`,
+    );
+  }
+}
+
 let parsed = 0;
 let failed = 0;
 for (const file of files) {
@@ -109,6 +155,8 @@ for (const file of files) {
     console.log(`  ${matchId}: FAILED — ${message}`);
   }
 }
+
+await printCoveragePairs(db);
 
 console.log(`\nre-parsed ${parsed}, failed ${failed}, deleted 0`);
 process.exit(failed > 0 ? 1 : 0);

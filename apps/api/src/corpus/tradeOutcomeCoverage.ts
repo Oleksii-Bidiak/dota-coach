@@ -23,7 +23,18 @@
  * over `absent` whenever the two would otherwise be ambiguous, because the
  * honest statement about a row we never had the opportunity to check is "we
  * cannot tell", not "we checked and there was nothing".
+ *
+ * **Since SPEC-0085 (01.3-07), `keyKnown` for the two `match_replay_derived`-
+ * backed streams (`deaths`, `goldLostSteps`) is a MANIFEST READ rather than
+ * an inference.** `tradeOutcomeProbe.ts`'s two derived `keyKnown` predicates
+ * now consult `stream_manifest` first and fall back to the payload-key test
+ * only for rows banked before that column existed. `pre-stream` therefore
+ * stops being the best guess this module could make from a jsonb key test
+ * and becomes a recorded fact about what the writing parser version
+ * attempted.
  */
+
+import { formatCoveragePair } from "./streamManifest";
 
 /**
  * The six join ingredients this plan measures, in print order. A declared
@@ -221,6 +232,18 @@ function renderRows(rows: string[][]): string[] {
 }
 
 /**
+ * The two candidate streams that are actually columns on
+ * `match_replay_derived` (SPEC-0085, 01.3-07) — the ones D-22's coverage
+ * pair applies to. The other four (`episodes`, `killEvents`,
+ * `networthSeries`, `laneReport`) are the vendor cache or a derived-fact
+ * table and keep their existing bucket-only line.
+ */
+const DERIVED_BACKED_STREAMS: readonly CandidateStream[] = [
+  "deaths",
+  "goldLostSteps",
+];
+
+/**
  * The report, rendered once so a CLI run and a re-run of the same rows in
  * shuffled order cannot describe the intersection differently. Never returns
  * an empty string — even the empty report prints one line per entry of
@@ -245,6 +268,22 @@ export function formatTradeOutcomeTable(
     ];
   });
 
+  // D-22's pair, for the two match_replay_derived-backed streams, through
+  // the ONE renderer — never a local template. `bankedAny` is `present +
+  // absent`: the rows this measurement could actually answer for, whether
+  // it found the stream or not, as distinct from `pre-stream` rows it never
+  // had the opportunity to check. Printed even when `present` is zero — a
+  // stream banked on nothing still gets its pair, not silence.
+  const coveragePairs = DERIVED_BACKED_STREAMS.map((stream) => {
+    const counts = report.streams[stream];
+    return `  ${stream}: ${formatCoveragePair({
+      stream,
+      banked: counts.present,
+      bankedAny: counts.present + counts.absent,
+      population: report.denominator,
+    })}`;
+  });
+
   return [
     `Trade-outcome intersection coverage — ${report.denominator} matches, one row per match, 0 vendor calls.`,
     "",
@@ -253,6 +292,9 @@ export function formatTradeOutcomeTable(
     `core join (deaths ∩ episodes ∩ [killEvents ∪ networthSeries ∪ goldLostSteps]): ` +
       `${report.coreIntersectionSize} of ${report.denominator} ` +
       `(${rate(report.coreIntersectionSize, report.denominator)})`,
+    "",
+    "D-22 coverage pair (match_replay_derived-backed streams):",
+    ...coveragePairs,
     ...(report.emptyIntersection ? ["", coverageKillLine(report)] : []),
   ].join("\n");
 }

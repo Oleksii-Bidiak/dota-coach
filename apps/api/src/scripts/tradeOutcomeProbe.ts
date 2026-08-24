@@ -211,7 +211,12 @@ async function selectBarMatchIds(): Promise<number[]> {
         derivedPayload(),
         "heroDeaths",
       ),
-      deathsDerivedKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${derivedPayload()}, '$.heroDeaths'), false)`,
+      // Manifest-first (SPEC-0085, 01.3-07): true when `stream_manifest`
+      // names `heroDeaths`, whatever the column holds. A legacy row (no
+      // manifest) can only answer from its own keys, so it falls back to
+      // the payload-key test — "we cannot tell" is still the honest output
+      // when even that is absent.
+      deathsDerivedKeyKnown: sql<boolean>`coalesce((${matchReplayDerived.streamManifest} -> 'streams') ? 'heroDeaths', jsonb_path_exists(${derivedPayload()}, '$.heroDeaths'), false)`,
       episodesPresent: sql<boolean>`(${matchEpisodeFacts.matchId} IS NOT NULL)`,
       episodesKeyKnown: sql<boolean>`(${matchReplayDerived.matchId} IS NOT NULL)`,
       killEventsPresent: anyPlayerStatsArrayNonEmpty(matches.raw, "killEvents"),
@@ -228,7 +233,8 @@ async function selectBarMatchIds(): Promise<number[]> {
         derivedPayload(),
         "goldLostSteps",
       ),
-      goldLostKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${derivedPayload()}, '$.goldLostSteps'), false)`,
+      // Manifest-first, same reasoning as deathsDerivedKeyKnown above.
+      goldLostKeyKnown: sql<boolean>`coalesce((${matchReplayDerived.streamManifest} -> 'streams') ? 'goldLostSteps', jsonb_path_exists(${derivedPayload()}, '$.goldLostSteps'), false)`,
     })
     .from(corpusLabels)
     .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))
@@ -428,7 +434,12 @@ async function runCoverage(): Promise<void> {
         derivedPayload(),
         "heroDeaths",
       ),
-      deathsDerivedKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${derivedPayload()}, '$.heroDeaths'), false)`,
+      // Manifest-first (SPEC-0085, 01.3-07): true when `stream_manifest`
+      // names `heroDeaths`, whatever the column holds. A legacy row (no
+      // manifest) can only answer from its own keys, so it falls back to
+      // the payload-key test — "we cannot tell" is still the honest output
+      // when even that is absent.
+      deathsDerivedKeyKnown: sql<boolean>`coalesce((${matchReplayDerived.streamManifest} -> 'streams') ? 'heroDeaths', jsonb_path_exists(${derivedPayload()}, '$.heroDeaths'), false)`,
       // --- episodes: a match_episode_facts row exists -----------------------
       // keyKnown is its OWN signal (2026-08-21 fix, D-12b): a match with a
       // match_replay_derived row (we looked — computeMatchEpisodes had
@@ -461,7 +472,8 @@ async function runCoverage(): Promise<void> {
         derivedPayload(),
         "goldLostSteps",
       ),
-      goldLostKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${derivedPayload()}, '$.goldLostSteps'), false)`,
+      // Manifest-first, same reasoning as deathsDerivedKeyKnown above.
+      goldLostKeyKnown: sql<boolean>`coalesce((${matchReplayDerived.streamManifest} -> 'streams') ? 'goldLostSteps', jsonb_path_exists(${derivedPayload()}, '$.goldLostSteps'), false)`,
     })
     .from(corpusLabels)
     .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))
