@@ -115,11 +115,14 @@ func (s *propertySignature) foldNumeric(v float64) {
  * `distinctAtLeast` are mutually exclusive, and `min`/`max` are emitted only
  * when EVERY observed value parsed as numeric.
  */
-func renderPropertySignature(s *propertySignature, ofSamples int) censusPropertySignatureJSON {
+func renderPropertySignature(
+	s *propertySignature, ofSamples int, mode censusKeyUnionMode,
+) censusPropertySignatureJSON {
 	out := censusPropertySignatureJSON{
-		PresentOn: s.presentOn,
-		OfSamples: ofSamples,
-		Sample:    s.firstSample,
+		PresentOn:     s.presentOn,
+		OfSamples:     ofSamples,
+		Sample:        s.firstSample,
+		SignatureMode: mode.String(),
 	}
 	if s.valuesOverflowed {
 		out.DistinctAtLeast = censusValueSetCap

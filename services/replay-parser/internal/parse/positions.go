@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/dotabuff/manta"
 
@@ -369,10 +370,14 @@ func Extract(
 	// writer is configured, so a caller that did not ask pays nothing.
 	var census *censusCollector
 	if options.census != nil {
-		census = newCensusCollector()
+		// Task 2 (01.3-11, D-03). The folded pass always runs the SHIPPED
+		// DEFAULT — censusKeyUnionAdaptive; exhaustive is a measurement mode
+		// nothing routine, including this fold, runs in.
+		census = newCensusCollector(censusKeyUnionAdaptive)
 		parser.OnEntity(census.onEntity)
 		parser.Callbacks.OnCMsgDOTACombatLogEntry(census.onCombatLogEntry)
 	}
+	censusStarted := time.Now()
 	creeps := &creepCollector{parser: parser, clock: x}
 	creeps.register()
 	// The bridge from manta's concrete callback to the `entity` seam. One line,
@@ -418,7 +423,8 @@ func Extract(
 	// AFTER the (nil) parse error above so a parse failure is never masked.
 	if census != nil {
 		document := BuildCensusDocument(
-			census, options.censusReplay, options.censusContainer, parser.GameBuild)
+			census, options.censusReplay, options.censusContainer, parser.GameBuild,
+			"", time.Since(censusStarted).Seconds())
 		if err := WriteCensusDocument(options.census, document); err != nil {
 			return Result{}, err
 		}

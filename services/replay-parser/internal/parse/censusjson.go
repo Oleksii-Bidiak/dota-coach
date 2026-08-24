@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"reflect"
+	"time"
 
 	"github.com/dotabuff/manta"
 	"github.com/dotabuff/manta/dota"
@@ -28,14 +30,20 @@ type censusCollector struct {
 	setCount map[string]map[string]int
 	/** entry type → field → the first value seen, rendered. */
 	sample map[string]map[string]string
+	// mode is Task 2's addition (01.3-11, D-03): which of the three
+	// predicates observeEntity samples entities under. Set once at
+	// construction; censusKeyUnionAdaptive is the shipped default every
+	// existing caller passes.
+	mode censusKeyUnionMode
 }
 
-func newCensusCollector() *censusCollector {
+func newCensusCollector(mode censusKeyUnionMode) *censusCollector {
 	return &censusCollector{
 		byClass:  map[string]*classCensus{},
 		entries:  map[string]int{},
 		setCount: map[string]map[string]int{},
 		sample:   map[string]map[string]string{},
+		mode:     mode,
 	}
 }
 
@@ -52,18 +60,29 @@ func (c *censusCollector) onEntity(e *manta.Entity, _ manta.EntityOp) error {
 }
 
 /**
- * observeEntity is the testable core onEntity shims to (Task 1, 01.3-11). It
- * holds every counter this plan touches: the entity set, the update count,
- * the sampling decision, the key union (`census.keys`, last value seen per
- * key), `census.samples` (how many times the map was actually sampled —
- * the `ofSamples` denominator every property row's signature carries, never
- * `updates`), and one `props[key].observe(value)` per key of the snapshot.
+ * observeEntity is the testable core onEntity shims to (Task 1/2, 01.3-11).
+ * It holds every counter this plan touches: the entity set, the update
+ * count, the sampling decision (one of three predicates, keyed by
+ * `c.mode`), the key union (`census.keys`, last value seen per key),
+ * `census.samples` (how many times the map was actually sampled — the
+ * `ofSamples` denominator every property row's signature carries, never
+ * `updates`), and one `props[key].observe(value)` per key of each sampled
+ * snapshot.
  *
- * Sampling rather than reading every update is a cost knob, not a
- * judgement — see censusSampleEvery. The union of keys is what a census is
- * after, and the first update of a class is always sampled so a class
- * quieter than the sampling interval is described rather than merely
- * counted.
+ * The three predicates are evaluated against the SAME `census.updates`
+ * counter so the three unions they produce are comparable by construction
+ * (D-03):
+ *
+ *   - censusKeyUnionSampled: TODAY's rule, unchanged — the collector's OWN
+ *     `keys`/`props` are gated on it directly, and no simulation runs.
+ *   - censusKeyUnionAdaptive: the shipped default — dense while the class
+ *     keeps surprising us, decaying to the sampled interval once quiet.
+ *     Also gates `keys`/`props` directly; `keysSampled`/`keysAdaptive` stay
+ *     nil (unmeasured, not zero).
+ *   - censusKeyUnionExhaustive: `keys`/`props` are fed on EVERY update (a
+ *     MEASUREMENT mode, not a routine one), and the other two predicates
+ *     are SIMULATED over the same stream into `keysSampled`/`keysAdaptive`
+ *     — one pass yields three exactly comparable counts.
  */
 func (c *censusCollector) observeEntity(
 	class string, index int32, snapshot func() map[string]any,
@@ -71,19 +90,57 @@ func (c *censusCollector) observeEntity(
 	census, seen := c.byClass[class]
 	if !seen {
 		census = &classCensus{
-			entities: map[int32]bool{},
-			keys:     map[string]string{},
-			props:    map[string]*propertySignature{},
+			entities:     map[int32]bool{},
+			keys:         map[string]string{},
+			props:        map[string]*propertySignature{},
+			keysSampled:  map[string]bool{},
+			keysAdaptive: map[string]bool{},
 		}
 		c.byClass[class] = census
 	}
 	census.entities[index] = true
 	census.updates++
-	if census.updates != 1 && census.updates%censusSampleEvery != 0 {
-		return
+	sampledNow := sampledPredicate(census.updates)
+
+	switch c.mode {
+	case censusKeyUnionSampled:
+		if !sampledNow {
+			return
+		}
+		census.samples++
+		observeSnapshotInto(census, snapshot())
+
+	case censusKeyUnionAdaptive:
+		if !adaptiveShouldSample(census, sampledNow) {
+			return
+		}
+		census.samples++
+		snap := snapshot()
+		grew := unionGrew(census.keysAdaptive, snap)
+		observeSnapshotInto(census, snap)
+		adaptiveObserveResult(census, grew)
+
+	case censusKeyUnionExhaustive:
+		census.samples++
+		snap := snapshot()
+		observeSnapshotInto(census, snap)
+		if sampledNow {
+			for key := range snap {
+				census.keysSampled[key] = true
+			}
+		}
+		if adaptiveShouldSample(census, sampledNow) {
+			grew := unionGrew(census.keysAdaptive, snap)
+			adaptiveObserveResult(census, grew)
+		}
 	}
-	census.samples++
-	for key, value := range snapshot() {
+}
+
+// observeSnapshotInto folds one sampled snapshot into the class's key union
+// (last value seen), its per-property signature, and the sample count. The
+// LAST-value-seen semantics of `keys` are unchanged from before Task 1/2.
+func observeSnapshotInto(census *classCensus, snap map[string]any) {
+	for key, value := range snap {
 		census.keys[key] = fmt.Sprintf("%v (%T)", value, value)
 		prop, known := census.props[key]
 		if !known {
@@ -92,6 +149,52 @@ func (c *censusCollector) observeEntity(
 		}
 		prop.observe(value)
 	}
+}
+
+/**
+ * KeyUnionNotNestedError is returned by verifyKeyUnionNesting (Task 2,
+ * 01.3-11) when a run's own three simulated unions violate `sampled ⊆
+ * adaptive ⊆ exhaustive`. This is a BUG in the predicates, not a fact about
+ * the replay — a measurement whose two halves are not nested is measuring
+ * its own predicates, and must not be reported as a finding about the game.
+ */
+type KeyUnionNotNestedError struct {
+	Class string
+	Key   string
+	// Leg names which nesting failed: "sampled-in-adaptive" or
+	// "adaptive-in-exhaustive".
+	Leg string
+}
+
+func (e *KeyUnionNotNestedError) Error() string {
+	return fmt.Sprintf(
+		"key union not nested: class %s key %s failed %s — the predicates disagree with each other",
+		e.Class, e.Key, e.Leg)
+}
+
+// verifyKeyUnionNesting checks sampled ⊆ adaptive ⊆ exhaustive per class,
+// and is a no-op outside censusKeyUnionExhaustive mode — the other two
+// modes never populate keysSampled/keysAdaptive, so there is nothing to
+// check. Deterministic class/key iteration order via units.go's sortedKeys
+// so a failure names the SAME offender on every run over the same replay.
+func (c *censusCollector) verifyKeyUnionNesting() error {
+	if c.mode != censusKeyUnionExhaustive {
+		return nil
+	}
+	for _, class := range sortedKeys(c.byClass) {
+		census := c.byClass[class]
+		for _, key := range sortedKeys(census.keysSampled) {
+			if !census.keysAdaptive[key] {
+				return &KeyUnionNotNestedError{Class: class, Key: key, Leg: "sampled-in-adaptive"}
+			}
+		}
+		for _, key := range sortedKeys(census.keysAdaptive) {
+			if _, ok := census.keys[key]; !ok {
+				return &KeyUnionNotNestedError{Class: class, Key: key, Leg: "adaptive-in-exhaustive"}
+			}
+		}
+	}
+	return nil
 }
 
 /**
@@ -178,9 +281,18 @@ type censusFieldJSON struct {
  * `is_target_hero` is false on a purchase whose target IS the buying hero).
  */
 type censusPropertySignatureJSON struct {
-	PresentOn        int      `json:"presentOn"`
-	OfSamples        int      `json:"ofSamples"`
-	Sample           string   `json:"sample"`
+	PresentOn int    `json:"presentOn"`
+	OfSamples int    `json:"ofSamples"`
+	Sample    string `json:"sample"`
+	/**
+	 * SignatureMode (Task 2, 01.3-11) names which predicate produced
+	 * `PresentOn`/`OfSamples` on THIS row — "sampled", "adaptive" or
+	 * "exhaustive". A fill rate over 50 samples and one over 25,000 are
+	 * different quantities wearing one name: a drift comparison across a
+	 * mode change is VOID, and a consumer must refuse to compare two rows
+	 * whose SignatureMode differs rather than silently diffing them.
+	 */
+	SignatureMode    string   `json:"signatureMode"`
 	ValueSet         []string `json:"valueSet,omitempty"`
 	DistinctAtLeast  int      `json:"distinctAtLeast,omitempty"`
 	Min              *float64 `json:"min,omitempty"`
@@ -200,6 +312,25 @@ type censusClassJSON struct {
 	Updates  int `json:"updates"`
 	/** property name → the last value seen, rendered with its wire type. */
 	Keys map[string]string `json:"keys"`
+	/**
+	 * Properties is Task 1/2's addition (D-08, 01.3-11): every sampled
+	 * property's statistical signature, keyed by property name. Populated
+	 * from `census.props`, which accumulates under WHICHEVER predicate
+	 * `census.samples` (the `ofSamples` denominator) also counts —
+	 * `SignatureMode` on each entry names which one.
+	 */
+	Properties map[string]censusPropertySignatureJSON `json:"properties"`
+	/**
+	 * KeysSampled/KeysAdaptive (Task 2, 01.3-11) are the SIMULATED per-class
+	 * key-NAME unions, sorted — populated ONLY when this document's
+	 * `sampling.mode` is "exhaustive" (every update was already
+	 * snapshotted, so simulating the other two predicates costs no extra
+	 * replay read). Omitted (nil) in the other two modes: an UNMEASURED
+	 * union, never an empty one. In "exhaustive" mode `Keys`'s own key set
+	 * IS the exhaustive union for this class, so no third list is needed.
+	 */
+	KeysSampled  []string `json:"keysSampled,omitempty"`
+	KeysAdaptive []string `json:"keysAdaptive,omitempty"`
 }
 
 /**
@@ -232,6 +363,39 @@ type CensusDocument struct {
 	Declared  censusDeclaredJSON           `json:"declared"`
 	CombatLog map[string]censusLogTypeJSON `json:"combatLog"`
 	Entities  map[string]censusClassJSON   `json:"entities"`
+	// Sampling is Task 2's addition (01.3-11, D-03) — the sampling-step
+	// measurement, absent from a document built before this task existed.
+	Sampling censusSamplingJSON `json:"sampling"`
+}
+
+/**
+ * censusKeyUnionCountsJSON carries the three TOTAL (deduplicated property
+ * NAME, summed across every class this run touched) key-union counts.
+ * Task 2, 01.3-11, D-03: a pointer field is nil — never 0 — for a union
+ * this run's mode did not measure, so a caller can never read an
+ * unmeasured union as a zero one.
+ */
+type censusKeyUnionCountsJSON struct {
+	Sampled    *int `json:"sampled"`
+	Adaptive   *int `json:"adaptive"`
+	Exhaustive *int `json:"exhaustive"`
+}
+
+/**
+ * censusSamplingJSON is Task 2's sampling-step measurement (01.3-11, D-03):
+ * how much of the declared-vs-observed gap for entity properties was
+ * `censusSampleEvery`'s own cost knob, answered with a number rather than
+ * deferred to taste. `Scope` is the focus substring this run was narrowed
+ * to, or the literal "all classes" — so a scoped number can never be quoted
+ * as a whole-replay one.
+ */
+type censusSamplingJSON struct {
+	CensusSampleEvery int                      `json:"censusSampleEvery"`
+	Mode              string                   `json:"mode"`
+	KeyUnion          censusKeyUnionCountsJSON `json:"keyUnion"`
+	Scope             string                   `json:"scope"`
+	ElapsedSeconds    float64                  `json:"elapsedSeconds"`
+	Replay            string                   `json:"replay"`
 }
 
 /** Which replay produced this, so a stale artifact is visible rather than silent. */
@@ -256,9 +420,14 @@ type censusSourceJSON struct {
  * folded pass (Task 1, 01.3-10, D-10) so the two entry points cannot describe
  * one replay two ways. `gameBuild` must be read from `parser.GameBuild` AFTER
  * `parser.Start()` has returned; see `censusSourceJSON.GameBuild`.
+ *
+ * `scope` and `elapsedSeconds` are Task 2's addition (01.3-11, D-03) — the
+ * focus this run was narrowed to (or "all classes") and the wall clock of
+ * this ONE pass, both folded into the `sampling` block below.
  */
 func BuildCensusDocument(
 	collector *censusCollector, replay, container string, gameBuild uint32,
+	scope string, elapsedSeconds float64,
 ) CensusDocument {
 	document := CensusDocument{
 		Comment: []string{
@@ -310,12 +479,46 @@ func BuildCensusDocument(
 		}
 	}
 
+	// Task 2 (01.3-11, D-03): the total (deduplicated NAME, across every
+	// class) key-union counts — nil for a union this run's mode did not
+	// measure, per censusKeyUnionCountsJSON's own doc comment.
+	sampledNames := map[string]struct{}{}
+	adaptiveNames := map[string]struct{}{}
+	exhaustiveNames := map[string]struct{}{}
+
 	for class, census := range collector.byClass {
-		document.Entities[class] = censusClassJSON{
-			Entities: len(census.entities),
-			Updates:  census.updates,
-			Keys:     census.keys,
+		entry := censusClassJSON{
+			Entities:   len(census.entities),
+			Updates:    census.updates,
+			Keys:       census.keys,
+			Properties: map[string]censusPropertySignatureJSON{},
 		}
+		for key, prop := range census.props {
+			entry.Properties[key] = renderPropertySignature(prop, census.samples, collector.mode)
+		}
+		switch collector.mode {
+		case censusKeyUnionSampled:
+			for key := range census.keys {
+				sampledNames[key] = struct{}{}
+			}
+		case censusKeyUnionAdaptive:
+			for key := range census.keys {
+				adaptiveNames[key] = struct{}{}
+			}
+		case censusKeyUnionExhaustive:
+			entry.KeysSampled = sortedKeys(census.keysSampled)
+			entry.KeysAdaptive = sortedKeys(census.keysAdaptive)
+			for key := range census.keysSampled {
+				sampledNames[key] = struct{}{}
+			}
+			for key := range census.keysAdaptive {
+				adaptiveNames[key] = struct{}{}
+			}
+			for key := range census.keys {
+				exhaustiveNames[key] = struct{}{}
+			}
+		}
+		document.Entities[class] = entry
 	}
 
 	document.Declared = censusDeclaredJSON{
@@ -324,7 +527,48 @@ func BuildCensusDocument(
 		Fields: DeclaredCombatLogFields(),
 	}
 
+	document.Sampling = censusSamplingJSON{
+		CensusSampleEvery: censusSampleEvery,
+		Mode:              collector.mode.String(),
+		KeyUnion:          keyUnionCounts(collector.mode, sampledNames, adaptiveNames, exhaustiveNames),
+		Scope:             samplingScopeLabel(scope),
+		ElapsedSeconds:    elapsedSeconds,
+		Replay:            replay,
+	}
+
 	return document
+}
+
+// samplingScopeLabel names the sampling block's scope — "all classes" when
+// this run touched every class in the replay (CensusJSON collects
+// unfiltered), or the literal focus substring when the caller narrowed it —
+// so a scoped number can never be quoted as a whole-replay one.
+func samplingScopeLabel(scope string) string {
+	if scope == "" {
+		return "all classes"
+	}
+	return scope
+}
+
+// keyUnionCounts turns the three deduplicated-name sets into the nullable
+// wire triple — only the set(s) this mode actually measures become
+// non-nil pointers; the other(s) stay nil (unmeasured, never zero).
+func keyUnionCounts(
+	mode censusKeyUnionMode, sampledNames, adaptiveNames, exhaustiveNames map[string]struct{},
+) censusKeyUnionCountsJSON {
+	counts := censusKeyUnionCountsJSON{}
+	switch mode {
+	case censusKeyUnionSampled:
+		n := len(sampledNames)
+		counts.Sampled = &n
+	case censusKeyUnionAdaptive:
+		n := len(adaptiveNames)
+		counts.Adaptive = &n
+	case censusKeyUnionExhaustive:
+		s, a, e := len(sampledNames), len(adaptiveNames), len(exhaustiveNames)
+		counts.Sampled, counts.Adaptive, counts.Exhaustive = &s, &a, &e
+	}
+	return counts
 }
 
 /**
@@ -361,23 +605,90 @@ func WriteCensusDocument(w io.Writer, doc CensusDocument) error {
  * `BuildCensusDocument` (Task 1, 01.3-10, D-10) — so a replay walked once
  * answers both questions it was ever asked, and the two entry points cannot
  * describe one replay two ways.
+ *
+ * `mode` is Task 2's addition (01.3-11, D-03): `censusKeyUnionExhaustive`
+ * calls `Map()` on every entity update — millions per match, each
+ * allocating — and is a MEASUREMENT mode, never one anything routine runs
+ * in. If an exhaustive pass on one replay does not finish inside a wall
+ * clock the operator is willing to spend, the documented fallback is to
+ * re-run it narrower — `--census-entities=<substring>` first, to confirm
+ * which classes are expensive, since this function itself always covers
+ * every class in the replay (its `sampling.scope` is always "all classes").
  */
-func CensusJSON(r io.Reader, w io.Writer, replay, container string) error {
+func CensusJSON(r io.Reader, w io.Writer, replay, container string, mode censusKeyUnionMode) error {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return fmt.Errorf("manta: %w", err)
 	}
 
-	collector := newCensusCollector()
+	collector := newCensusCollector(mode)
 	parser.OnEntity(collector.onEntity)
 	parser.Callbacks.OnCMsgDOTACombatLogEntry(collector.onCombatLogEntry)
+	started := time.Now()
 	if err := parser.Start(); err != nil {
+		return err
+	}
+	elapsed := time.Since(started).Seconds()
+
+	// Task 2 (01.3-11): a measurement whose two halves are not nested is
+	// measuring its own predicates, not the game, and must not be reported.
+	if err := collector.verifyKeyUnionNesting(); err != nil {
 		return err
 	}
 
 	// Read AFTER Start() returns — manta fills p.GameBuild from
 	// CSVCMsg_ServerInfo DURING the pass (class.go:48-63); reading it earlier
 	// yields 0 on every replay.
-	document := BuildCensusDocument(collector, replay, container, parser.GameBuild)
+	document := BuildCensusDocument(collector, replay, container, parser.GameBuild, "", elapsed)
+	printSamplingReport(os.Stderr, document.Sampling, collector)
 	return WriteCensusDocument(w, document)
+}
+
+/**
+ * printSamplingReport is the stderr TEXT half of Task 2's sampling-step
+ * measurement (01.3-11, D-03) — the JSON `sampling` block carries the same
+ * numbers for a machine; this is for an operator reading the run live.
+ * Printed to STDERR, never stdout: stdout carries the JSON and is piped
+ * straight into a file by the generator (replaySchemaDump.ts and its
+ * successors), so anything printed here must not land in that file.
+ *
+ * Per-class AND total, so the reader can see which classes drove the
+ * total — the "272 hero properties" figure in circulation was never a
+ * whole-replay number, and a report that only prints the total would
+ * repeat that mistake in a different place. Shares are printed through
+ * rate() (possession.go:721) wherever a proportion is stated, never as a
+ * bare percentage.
+ */
+func printSamplingReport(w io.Writer, sampling censusSamplingJSON, collector *censusCollector) {
+	fmt.Fprintf(w, "sampling: censusSampleEvery=%d mode=%s scope=%q elapsed=%.1fs replay=%s\n",
+		sampling.CensusSampleEvery, sampling.Mode, sampling.Scope,
+		sampling.ElapsedSeconds, sampling.Replay)
+	fmt.Fprintf(w, "  key union (total, deduplicated names): sampled=%s adaptive=%s exhaustive=%s\n",
+		keyUnionCountLabel(sampling.KeyUnion.Sampled),
+		keyUnionCountLabel(sampling.KeyUnion.Adaptive),
+		keyUnionCountLabel(sampling.KeyUnion.Exhaustive))
+	if sampling.KeyUnion.Sampled != nil && sampling.KeyUnion.Exhaustive != nil {
+		fmt.Fprintf(w, "  sampled found %s of exhaustive's total\n",
+			rate(*sampling.KeyUnion.Sampled, *sampling.KeyUnion.Exhaustive))
+	}
+	if sampling.KeyUnion.Adaptive != nil && sampling.KeyUnion.Exhaustive != nil {
+		fmt.Fprintf(w, "  adaptive found %s of exhaustive's total\n",
+			rate(*sampling.KeyUnion.Adaptive, *sampling.KeyUnion.Exhaustive))
+	}
+	for _, class := range sortedKeys(collector.byClass) {
+		census := collector.byClass[class]
+		if collector.mode == censusKeyUnionExhaustive {
+			fmt.Fprintf(w, "  %-52s exhaustive=%4d sampled-sim=%4d adaptive-sim=%4d\n",
+				class, len(census.keys), len(census.keysSampled), len(census.keysAdaptive))
+			continue
+		}
+		fmt.Fprintf(w, "  %-52s %s=%4d\n", class, sampling.Mode, len(census.keys))
+	}
+}
+
+func keyUnionCountLabel(n *int) string {
+	if n == nil {
+		return "not measured"
+	}
+	return fmt.Sprintf("%d", *n)
 }

@@ -14,7 +14,7 @@ func TestPropertySignatureFillRateIsAPairNeverAPercentage(t *testing.T) {
 	s.observe(int64(1))
 	s.observe(int64(1))
 	s.observe(int64(1))
-	rendered := renderPropertySignature(s, 50)
+	rendered := renderPropertySignature(s, 50, censusKeyUnionAdaptive)
 	if rendered.PresentOn != 3 {
 		t.Errorf("presentOn = %d, want 3", rendered.PresentOn)
 	}
@@ -40,7 +40,7 @@ func TestPropertySignatureRendersASortedValueSetWithRange(t *testing.T) {
 	for _, v := range []int64{1, 2, 1, 3} {
 		s.observe(v)
 	}
-	rendered := renderPropertySignature(s, 4)
+	rendered := renderPropertySignature(s, 4, censusKeyUnionAdaptive)
 	want := []string{"1=2", "2=1", "3=1"}
 	if len(rendered.ValueSet) != len(want) {
 		t.Fatalf("valueSet = %v, want %v", rendered.ValueSet, want)
@@ -72,7 +72,7 @@ func TestPropertySignatureMarksOverflowInsteadOfTruncating(t *testing.T) {
 	for i := 0; i < censusValueSetCap+5; i++ {
 		s.observe(int64(i))
 	}
-	rendered := renderPropertySignature(s, censusValueSetCap+5)
+	rendered := renderPropertySignature(s, censusValueSetCap+5, censusKeyUnionAdaptive)
 	if rendered.ValueSet != nil {
 		t.Errorf("valueSet = %v, want nil (omitted) when overflowed", rendered.ValueSet)
 	}
@@ -90,7 +90,7 @@ func TestPropertySignatureRefusesRangeOnAllStringValues(t *testing.T) {
 	s := newPropertySignature()
 	s.observe("Radiant")
 	s.observe("Dire")
-	rendered := renderPropertySignature(s, 2)
+	rendered := renderPropertySignature(s, 2, censusKeyUnionAdaptive)
 	if rendered.Min != nil || rendered.Max != nil {
 		t.Errorf("min/max = %v/%v, want both nil", rendered.Min, rendered.Max)
 	}
@@ -108,7 +108,7 @@ func TestPropertySignatureOneNonNumericValueVoidsTheWholeRange(t *testing.T) {
 	s.observe(int64(2))
 	s.observe("unexpected")
 	s.observe(int64(3))
-	rendered := renderPropertySignature(s, 4)
+	rendered := renderPropertySignature(s, 4, censusKeyUnionAdaptive)
 	if rendered.Min != nil || rendered.Max != nil {
 		t.Errorf("min/max = %v/%v, want both nil — one non-numeric value must void the range", rendered.Min, rendered.Max)
 	}
@@ -124,7 +124,7 @@ func TestPropertySignatureBoolIsNotANumber(t *testing.T) {
 	s.observe(true)
 	s.observe(false)
 	s.observe(true)
-	rendered := renderPropertySignature(s, 3)
+	rendered := renderPropertySignature(s, 3, censusKeyUnionAdaptive)
 	want := []string{"false=1", "true=2"}
 	if len(rendered.ValueSet) != len(want) {
 		t.Fatalf("valueSet = %v, want %v", rendered.ValueSet, want)
@@ -152,7 +152,7 @@ func TestPropertySignatureRenderIsDeterministicAcrossRuns(t *testing.T) {
 		{"m_iHealth": int64(500), "m_flMana": float64(80.25)},
 	}
 	run := func() []byte {
-		collector := newCensusCollector()
+		collector := newCensusCollector(censusKeyUnionAdaptive)
 		for _, snapshot := range updates {
 			snap := snapshot
 			collector.observeEntity("CDOTA_Unit_Hero_Pudge", 1, func() map[string]any { return snap })
@@ -160,7 +160,7 @@ func TestPropertySignatureRenderIsDeterministicAcrossRuns(t *testing.T) {
 		census := collector.byClass["CDOTA_Unit_Hero_Pudge"]
 		rendered := map[string]censusPropertySignatureJSON{}
 		for key, prop := range census.props {
-			rendered[key] = renderPropertySignature(prop, census.samples)
+			rendered[key] = renderPropertySignature(prop, census.samples, censusKeyUnionAdaptive)
 		}
 		encoded, err := json.Marshal(rendered)
 		if err != nil {
@@ -178,7 +178,7 @@ func TestPropertySignatureRenderIsDeterministicAcrossRuns(t *testing.T) {
 // observeEntity called with a literal map and no manta entity produces the
 // same counters onEntity would, so the core is testable without a replay.
 func TestObserveEntityIsTestableWithALiteralMap(t *testing.T) {
-	collector := newCensusCollector()
+	collector := newCensusCollector(censusKeyUnionAdaptive)
 	collector.observeEntity("CDOTA_Unit_Hero_Pudge", 7, func() map[string]any {
 		return map[string]any{"m_iHealth": int64(600)}
 	})

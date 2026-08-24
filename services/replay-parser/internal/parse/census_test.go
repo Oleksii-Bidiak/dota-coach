@@ -3,7 +3,9 @@ package parse
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/dotabuff/manta/dota"
@@ -75,12 +77,12 @@ func TestCensusFocusIsACaseInsensitiveSubstring(t *testing.T) {
 // (apps/api/src/corpus/inventoryMerge.ts) refuses a zero-keyed observation,
 // so a wrong key here would poison every row keyed by it.
 func TestBuildCensusDocumentCarriesTheGameBuildVerbatim(t *testing.T) {
-	collector := newCensusCollector()
+	collector := newCensusCollector(censusKeyUnionAdaptive)
 	collector.entries["DOTA_COMBATLOG_DEATH"] = 1
 	collector.setCount["DOTA_COMBATLOG_DEATH"] = map[string]int{"value": 1}
 	collector.sample["DOTA_COMBATLOG_DEATH"] = map[string]string{"value": "42"}
 
-	doc := BuildCensusDocument(collector, "8916184747.dem.bz2", "bzip2", 6869)
+	doc := BuildCensusDocument(collector, "8916184747.dem.bz2", "bzip2", 6869, "", 0)
 	if doc.Source.GameBuild != 6869 {
 		t.Errorf("gameBuild = %d, want 6869", doc.Source.GameBuild)
 	}
@@ -88,7 +90,7 @@ func TestBuildCensusDocumentCarriesTheGameBuildVerbatim(t *testing.T) {
 		t.Errorf("source = %+v, want replay/container carried verbatim", doc.Source)
 	}
 
-	zero := BuildCensusDocument(collector, "x.dem", "raw", 0)
+	zero := BuildCensusDocument(collector, "x.dem", "raw", 0, "", 0)
 	if zero.Source.GameBuild != 0 {
 		t.Errorf("gameBuild = %d, want 0 written as 0, never defaulted", zero.Source.GameBuild)
 	}
@@ -100,7 +102,7 @@ func TestBuildCensusDocumentCarriesTheGameBuildVerbatim(t *testing.T) {
 // never see it. A non-empty slice must count as SET on the same terms a
 // non-nil pointer would; a nil or empty one must not.
 func TestOnCombatLogEntryRecordsAssistPlayersWhenNonEmpty(t *testing.T) {
-	c := newCensusCollector()
+	c := newCensusCollector(censusKeyUnionAdaptive)
 	nonEmpty := &dota.CMsgDOTACombatLogEntry{
 		Type:          dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH.Enum(),
 		AssistPlayers: []int32{1, 3},
@@ -142,7 +144,7 @@ func TestOnCombatLogEntryRecordsAssistPlayersWhenNonEmpty(t *testing.T) {
 // property of the pinned library — reflected, never transcribed — and today
 // that is 45 types and 82 fields (the D-01 measured basis).
 func TestBuildCensusDocumentDeclaredSectionIsReflected(t *testing.T) {
-	doc := BuildCensusDocument(newCensusCollector(), "x.dem", "raw", 1)
+	doc := BuildCensusDocument(newCensusCollector(censusKeyUnionAdaptive), "x.dem", "raw", 1, "", 0)
 	if len(doc.Declared.Types) != 45 {
 		t.Errorf("declared.types = %d, want 45", len(doc.Declared.Types))
 	}
@@ -158,8 +160,8 @@ func TestBuildCensusDocumentDeclaredSectionIsReflected(t *testing.T) {
 // merge (Task 3, 01.3-10) reads — a smoke test at the Go level, cheaper than
 // the built-binary fold-equality proof this task's <verify> already runs.
 func TestWriteCensusDocumentProducesValidJSON(t *testing.T) {
-	collector := newCensusCollector()
-	doc := BuildCensusDocument(collector, "x.dem", "raw", 100)
+	collector := newCensusCollector(censusKeyUnionAdaptive)
+	doc := BuildCensusDocument(collector, "x.dem", "raw", 100, "", 0)
 
 	var buf bytes.Buffer
 	if err := WriteCensusDocument(&buf, doc); err != nil {
@@ -175,5 +177,206 @@ func TestWriteCensusDocumentProducesValidJSON(t *testing.T) {
 	}
 	if source["gameBuild"] != float64(100) {
 		t.Errorf("written gameBuild = %v, want 100", source["gameBuild"])
+	}
+}
+
+// --- Task 2 (01.3-11, D-03): the sampling-step measurement ------------------
+
+// In sampled mode the collector samples exactly the updates
+// updates == 1 || updates%censusSampleEvery == 0 selects — TODAY's rule,
+// byte-identical to what observeEntity did before this task.
+func TestKeyUnionSampledModeMatchesTodaysRule(t *testing.T) {
+	collector := newCensusCollector(censusKeyUnionSampled)
+	for i := 1; i <= censusSampleEvery+1; i++ {
+		n := i
+		collector.observeEntity("CDOTA_Unit_Hero_Pudge", 1, func() map[string]any {
+			return map[string]any{"m_iHealth": int64(n)}
+		})
+	}
+	census := collector.byClass["CDOTA_Unit_Hero_Pudge"]
+	if census.samples != 2 {
+		t.Errorf("samples = %d, want 2 (update 1 and update %d)", census.samples, censusSampleEvery)
+	}
+	if census.updates != censusSampleEvery+1 {
+		t.Errorf("updates = %d, want %d", census.updates, censusSampleEvery+1)
+	}
+	if census.keysSampled != nil && len(census.keysSampled) != 0 {
+		t.Error("sampled mode must not populate the simulated keysSampled union")
+	}
+}
+
+// In exhaustive mode the collector samples EVERY update AND simulates the
+// other two predicates over the same stream, so one run yields three
+// counts that are exactly comparable.
+func TestKeyUnionExhaustiveModeSamplesEveryUpdateAndSimulatesTheOtherTwo(t *testing.T) {
+	collector := newCensusCollector(censusKeyUnionExhaustive)
+	for i := 1; i <= censusSampleEvery+1; i++ {
+		n := i
+		collector.observeEntity("CDOTA_Unit_Hero_Pudge", 1, func() map[string]any {
+			return map[string]any{"m_iHealth": int64(n)}
+		})
+	}
+	census := collector.byClass["CDOTA_Unit_Hero_Pudge"]
+	if census.samples != censusSampleEvery+1 {
+		t.Errorf("samples = %d, want every update sampled (%d)", census.samples, censusSampleEvery+1)
+	}
+	if len(census.keysSampled) == 0 {
+		t.Error("keysSampled was never simulated in exhaustive mode")
+	}
+	if len(census.keysAdaptive) == 0 {
+		t.Error("keysAdaptive was never simulated in exhaustive mode")
+	}
+	if len(census.keys) == 0 {
+		t.Error("keys (the exhaustive union) is empty")
+	}
+}
+
+// The three unions are nested by construction on any stream: sampled ⊆
+// adaptive ⊆ exhaustive — checked here by measurement, not assumed.
+func TestKeyUnionsAreNestedByConstruction(t *testing.T) {
+	collector := newCensusCollector(censusKeyUnionExhaustive)
+	for i := 1; i <= censusSampleEvery*2; i++ {
+		n := i
+		collector.observeEntity("CDOTA_Unit_Hero_Pudge", 1, func() map[string]any {
+			m := map[string]any{"m_iHealth": int64(n)}
+			if n == 7 {
+				// A key that appears only off the censusSampleEvery grid —
+				// the case a purely-sampled union would have missed.
+				m["m_iOffGridKey"] = int64(1)
+			}
+			return m
+		})
+	}
+	if err := collector.verifyKeyUnionNesting(); err != nil {
+		t.Fatalf("nesting invariant failed on a stream that should nest: %v", err)
+	}
+	census := collector.byClass["CDOTA_Unit_Hero_Pudge"]
+	if len(census.keysSampled) > len(census.keysAdaptive) {
+		t.Error("sampled union is larger than adaptive — not nested")
+	}
+	if len(census.keysAdaptive) > len(census.keys) {
+		t.Error("adaptive union is larger than exhaustive — not nested")
+	}
+}
+
+// A run where the nesting invariant fails is a bug in the predicates, and
+// verifyKeyUnionNesting must say so with a named error rather than silently
+// reporting the (broken) counts — proven here by violating it deliberately.
+func TestVerifyKeyUnionNestingCatchesAViolation(t *testing.T) {
+	collector := newCensusCollector(censusKeyUnionExhaustive)
+	collector.observeEntity("CDOTA_Unit_Hero_Pudge", 1, func() map[string]any {
+		return map[string]any{"m_iHealth": int64(1)}
+	})
+	// Deliberately corrupt: a key sampled but never folded into the
+	// adaptive union.
+	collector.byClass["CDOTA_Unit_Hero_Pudge"].keysSampled["m_bogus"] = true
+	err := collector.verifyKeyUnionNesting()
+	var nestErr *KeyUnionNotNestedError
+	if err == nil || !errors.As(err, &nestErr) {
+		t.Fatalf("want a *KeyUnionNotNestedError, got %v", err)
+	}
+	if nestErr.Class != "CDOTA_Unit_Hero_Pudge" || nestErr.Key != "m_bogus" {
+		t.Errorf("error names %s/%s, want CDOTA_Unit_Hero_Pudge/m_bogus", nestErr.Class, nestErr.Key)
+	}
+}
+
+// The case that matters most: a class whose key set grows once LATE, after
+// it has already decayed to the sampled interval, which the adaptive
+// predicate must therefore RE-DENSIFY to catch. A test that omits this case
+// would pass on a rule that decays and never re-densifies, which is wrong.
+func TestAdaptivePredicateRedensifiesOnLateGrowthAfterDecay(t *testing.T) {
+	collector := newCensusCollector(censusKeyUnionAdaptive)
+	// The new key first appears exactly at the next point the SAMPLED
+	// predicate's own grid would sample anyway (update censusSampleEvery) —
+	// after the dense phase (updates 1..201) has long since decayed
+	// (censusAdaptiveQuietUpdates = 200 quiet samples clears it around
+	// update 201), so this key can only be caught if the adaptive predicate
+	// re-densifies on it.
+	lateKeyFrom := censusSampleEvery
+	for i := 1; i <= censusSampleEvery+50; i++ {
+		n := i
+		collector.observeEntity("CDOTA_Unit_Hero_Pudge", 1, func() map[string]any {
+			m := map[string]any{"m_iHealth": int64(n)}
+			if n >= lateKeyFrom {
+				m["m_iLateKey"] = int64(1)
+			}
+			return m
+		})
+	}
+	census := collector.byClass["CDOTA_Unit_Hero_Pudge"]
+	if _, ok := census.keys["m_iLateKey"]; !ok {
+		t.Fatal("the late-arriving key was never observed — the adaptive predicate missed the re-densify case")
+	}
+	if !census.adaptiveDense {
+		t.Error("adaptiveDense should be true again — the late key must have re-densified sampling")
+	}
+	// A purely-sampled run over the same length would take exactly 2
+	// samples (update 1 and update censusSampleEvery); re-densification
+	// after the late key must have taken meaningfully more.
+	if census.samples <= 2 {
+		t.Errorf("samples = %d, want > 2 — re-densification after update %d should have kept sampling dense",
+			census.samples, lateKeyFrom)
+	}
+}
+
+// samplingScopeLabel names the sampling block's scope — "all classes" when
+// unnarrowed, or the literal focus substring — so a scoped number can never
+// be quoted as a whole-replay one.
+func TestSamplingScopeLabelNamesTheNarrowingSubstring(t *testing.T) {
+	if got := samplingScopeLabel(""); got != "all classes" {
+		t.Errorf("empty scope = %q, want %q", got, "all classes")
+	}
+	if got := samplingScopeLabel("CDOTA"); got != "CDOTA" {
+		t.Errorf("scope = %q, want the substring verbatim", got)
+	}
+}
+
+// The stderr report names censusSampleEvery, the scope, the elapsed wall
+// clock and all three counts, with shares printed through rate() — never a
+// bare percentage.
+func TestPrintSamplingReportNamesTheKnobScopeElapsedAndCounts(t *testing.T) {
+	sampled, adaptive, exhaustive := 10, 15, 20
+	sampling := censusSamplingJSON{
+		CensusSampleEvery: censusSampleEvery,
+		Mode:              "exhaustive",
+		KeyUnion: censusKeyUnionCountsJSON{
+			Sampled: &sampled, Adaptive: &adaptive, Exhaustive: &exhaustive,
+		},
+		Scope:          "all classes",
+		ElapsedSeconds: 12.5,
+		Replay:         "x.dem",
+	}
+	collector := newCensusCollector(censusKeyUnionExhaustive)
+	var buf bytes.Buffer
+	printSamplingReport(&buf, sampling, collector)
+	out := buf.String()
+	for _, want := range []string{
+		"censusSampleEvery=500", `scope="all classes"`, "elapsed=12.5s",
+		"sampled=10", "adaptive=15", "exhaustive=20", "%",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("stderr report missing %q, got:\n%s", want, out)
+		}
+	}
+}
+
+// ParseCensusKeyUnionMode refuses an unrecognised value with a named error
+// rather than silently falling back to the default.
+func TestParseCensusKeyUnionModeRefusesAnUnrecognisedValue(t *testing.T) {
+	for value, want := range map[string]censusKeyUnionMode{
+		"sampled":    censusKeyUnionSampled,
+		"adaptive":   censusKeyUnionAdaptive,
+		"exhaustive": censusKeyUnionExhaustive,
+	} {
+		got, err := ParseCensusKeyUnionMode(value)
+		if err != nil {
+			t.Errorf("%s: unexpected error %v", value, err)
+		}
+		if got != want {
+			t.Errorf("%s: got mode %v, want %v", value, got, want)
+		}
+	}
+	if _, err := ParseCensusKeyUnionMode("bogus"); err == nil {
+		t.Error("an unrecognised value must be refused, not silently defaulted")
 	}
 }

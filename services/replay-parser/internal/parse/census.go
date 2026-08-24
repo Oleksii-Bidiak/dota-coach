@@ -68,6 +68,157 @@ type classCensus struct {
 	// property's map was actually read.
 	props   map[string]*propertySignature
 	samples int
+
+	// Task 2 (01.3-11). keysSampled/keysAdaptive are SIMULATED unions: what
+	// the sampled/adaptive predicates would each have unioned, evaluated
+	// over the SAME update stream. Populated only when the collector's mode
+	// is censusKeyUnionExhaustive (every update is already snapshotted, so
+	// simulating the other two predicates costs no extra replay read). In
+	// censusKeyUnionSampled/Adaptive mode these stay nil — an UNMEASURED
+	// union, never a zero one — and `keys`/`props` above are what that
+	// mode's OWN sampling decision governs directly.
+	keysSampled  map[string]bool
+	keysAdaptive map[string]bool
+	// adaptiveQuiet/adaptiveDense are the adaptive predicate's own state,
+	// shared by the two contexts it can run in: driving the census
+	// directly (mode = censusKeyUnionAdaptive) or SIMULATED for measurement
+	// inside an exhaustive pass. Dense while the key set is still growing;
+	// after censusAdaptiveQuietUpdates consecutive adaptive samples add
+	// nothing new, it decays to censusSampleEvery's own interval — and a
+	// later sample that DOES add a key re-densifies it.
+	adaptiveQuiet int
+	adaptiveDense bool
+}
+
+/**
+ * censusKeyUnionMode selects which predicate(s) an entity census pass
+ * samples under (Task 2, 01.3-11, D-03) — the instrument that measures how
+ * much of the declared-vs-observed gap is `censusSampleEvery`'s own cost,
+ * never Valve's and never manta's.
+ */
+type censusKeyUnionMode int
+
+const (
+	// censusKeyUnionSampled is TODAY's rule, unchanged: `updates == 1 ||
+	// updates%censusSampleEvery == 0`. The default for every caller that
+	// predates this task (Task 2's own constructor default is Adaptive, not
+	// this one — see newCensusCollector).
+	censusKeyUnionSampled censusKeyUnionMode = iota
+	// censusKeyUnionAdaptive samples densely while a class's key set is
+	// still growing and decays to the sampled interval once it has been
+	// quiet for censusAdaptiveQuietUpdates samples. The shipped default.
+	censusKeyUnionAdaptive
+	// censusKeyUnionExhaustive samples every update. A MEASUREMENT mode,
+	// never a routine one: `Map()` on every entity update is millions of
+	// allocations per match. Simulates the other two predicates over the
+	// SAME pass so all three unions come from one read of the stream.
+	censusKeyUnionExhaustive
+)
+
+func (m censusKeyUnionMode) String() string {
+	switch m {
+	case censusKeyUnionSampled:
+		return "sampled"
+	case censusKeyUnionAdaptive:
+		return "adaptive"
+	case censusKeyUnionExhaustive:
+		return "exhaustive"
+	default:
+		return "unknown"
+	}
+}
+
+/**
+ * ParseCensusKeyUnionMode is the exported door into the otherwise-
+ * unexported censusKeyUnionMode (Task 2, 01.3-11) — cmd/replay-parser's
+ * `--census-key-union` flag calls this rather than the CLI layer holding
+ * its own copy of the three mode strings. An unrecognised value is REFUSED
+ * with a named error rather than silently falling back to the default; a
+ * flag that quietly accepts a typo is worse than one that fails loudly.
+ */
+func ParseCensusKeyUnionMode(value string) (censusKeyUnionMode, error) {
+	switch value {
+	case "sampled":
+		return censusKeyUnionSampled, nil
+	case "adaptive":
+		return censusKeyUnionAdaptive, nil
+	case "exhaustive":
+		return censusKeyUnionExhaustive, nil
+	default:
+		return 0, fmt.Errorf(
+			"unrecognised --census-key-union value %q (want sampled, adaptive or exhaustive)",
+			value)
+	}
+}
+
+/**
+ * censusAdaptiveQuietUpdates bounds how many consecutive adaptive samples
+ * may add NOTHING new before a class decays from dense sampling back to
+ * censusSampleEvery's interval.
+ *
+ * A COST KNOB, in censusSampleEvery's own register — it owes no fire rate
+ * and is not a threshold about the game. It trades dense sampling until a
+ * class stops surprising us against a bounded worst case (censusSampleEvery
+ * itself) when a class never stops growing.
+ */
+const censusAdaptiveQuietUpdates = 200
+
+// sampledPredicate is TODAY's rule, unchanged and never edited by Task 2:
+// the first update of a class is always sampled so a class quieter than the
+// sampling interval is described rather than merely counted.
+func sampledPredicate(updates int) bool {
+	return updates == 1 || updates%censusSampleEvery == 0
+}
+
+// adaptiveShouldSample decides whether THIS update should be sampled under
+// the adaptive predicate: true while the class is DENSE (still surprising
+// us), otherwise the sampled predicate as a floor — a decayed class is
+// never silent for longer than censusSampleEvery already allows.
+func adaptiveShouldSample(census *classCensus, sampledNow bool) bool {
+	if census.adaptiveDense {
+		return true
+	}
+	return sampledNow
+}
+
+// adaptiveObserveResult folds one adaptive sample's outcome — whether it
+// added a NEW key to the adaptive union — into the dense/quiet state.
+// Called ONLY when adaptiveShouldSample said yes for this update.
+func adaptiveObserveResult(census *classCensus, grew bool) {
+	if grew {
+		census.adaptiveQuiet = 0
+		census.adaptiveDense = true
+		return
+	}
+	census.adaptiveQuiet++
+	if census.adaptiveQuiet >= censusAdaptiveQuietUpdates {
+		census.adaptiveDense = false
+	}
+}
+
+// unionGrew reports whether snap carries any key not already in union, and
+// adds every key of snap into union — the adaptive predicate's own growth
+// test, real (mode = censusKeyUnionAdaptive) or simulated (mode =
+// censusKeyUnionExhaustive).
+func unionGrew(union map[string]bool, snap map[string]any) bool {
+	grew := false
+	for key := range snap {
+		if !union[key] {
+			grew = true
+			union[key] = true
+		}
+	}
+	return grew
+}
+
+// mapKeys returns m's keys, unordered — callers that need determinism sort
+// afterward (sortedSet/sortedCounts, possession.go).
+func mapKeys[K comparable, V any](m map[K]V) []K {
+	keys := make([]K, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	return keys
 }
 
 /**
@@ -85,7 +236,7 @@ type classCensus struct {
  * agreement), and `is_target_hero` is false on a purchase whose target IS the
  * hero. A census that guessed would manufacture exactly that mistake at scale.
  */
-func CensusEntities(r io.Reader, w io.Writer, focus string) error {
+func CensusEntities(r io.Reader, w io.Writer, focus string, mode censusKeyUnionMode) error {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return fmt.Errorf("manta: %w", err)
@@ -94,7 +245,7 @@ func CensusEntities(r io.Reader, w io.Writer, focus string) error {
 	// Collection lives in censusCollector so this renderer and the JSON one
 	// describe the same replay the same way; see its TSDoc for why sampling,
 	// and why the first update of a class is always taken.
-	collector := newCensusCollector()
+	collector := newCensusCollector(mode)
 	byClass := collector.byClass
 	parser.OnEntity(collector.onEntity)
 	if err := parser.Start(); err != nil {
@@ -167,8 +318,11 @@ func CensusCombatLog(r io.Reader, w io.Writer) error {
 
 	// Same collector as the JSON census — one definition of "set on the wire",
 	// which is the distinction (set-but-zero vs never sent) this parser has
-	// already been bitten by once.
-	collector := newCensusCollector()
+	// already been bitten by once. The key-union mode is irrelevant here —
+	// this function reads only the combat-log half of the collector — so it
+	// passes the shipped default rather than growing a parameter nothing
+	// downstream of it would use.
+	collector := newCensusCollector(censusKeyUnionAdaptive)
 	entries := collector.entries
 	setCount := collector.setCount
 	sample := collector.sample
