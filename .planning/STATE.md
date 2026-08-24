@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
-status: discussing
-stopped_at: Phase 1.3 context gathered
-last_updated: "2026-08-24T09:01:19.867Z"
-last_activity: 2026-08-23
-last_activity_desc: Phase 01.2 closed 7/7; read gap measured; Phase 01.3 inserted
-state_head: c106ecbee836971a1df9dbfd225880f62d75c87f
+status: executing
+stopped_at: Completed 01.3-01-PLAN.md
+last_updated: "2026-08-24T10:06:13.450Z"
+last_activity: 2026-08-24
+last_activity_desc: Phase 01.3 execution started
+state_head: 0b5ca6110314d924a3feda1e495dbe1a8b97fbe4
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 21
+  completed_plans: 22
   percent: 11
 ---
 
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — READY TO EXECUTE
-Plan: — (no plans yet; Requirements are `TBD` and get derived at planning time
+Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
+Plan: 2 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
-Status: gathering context (discuss-phase) before planning
+Status: Ready to execute
 
 **Phase 1.2 closed 7/7 on 2026-08-23.** Gates at close: code review **2 Critical + 3 Warning, all five fixed** (`b73a751`, `c9c8d6b`, `194d8c9`, `71db110`, `1035396`); regression gate **PASSED on a forced zero-cache run**, 6/6 packages; verification **`gaps_found` — 5/7 must-haves** (`01.2-VERIFICATION.md`), both gaps ruled on by the founder — **REPORT-02 stays OPEN** until the corpus clears the 100-slot necessity floor its measurement missed at 34/19,840 (nothing owed to code; a `pnpm probe:death-events` re-run is owed after any acquisition wave), **REPORT-05 accepted as a GAP** («05 — прогалина»), mobile-first named-and-unmet rather than read off SC3's weaker «no NEW web-only barrier». Floor at close: coaching **432/1,633 (26.5%)** / covered **139/195 (71.3%)**; mechanism **258/1,633 (15.8%)**; §1 **165 (10.1%)**.
 
@@ -55,9 +55,9 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-22 — Phase 01.2 execution started
+Last activity: 2026-08-24 — Phase 01.3 execution started
 
-Progress: [█░░░░░░░░░] 13%
+Progress: [█░░░░░░░░░] 11%
 
 ## Performance Metrics
 
@@ -98,6 +98,7 @@ _Updated after each plan completion_
 | Phase 01.2 P03 | 22 min                                   | 3 tasks | 11 files |
 | Phase 01.2 P06 | ~15 min                                  | 3 tasks | 9 files  |
 | Phase 01.2 P07 | ~2h 10min                                | 3 tasks | 15 files |
+| Phase 01.3 P01 | ~25 min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -162,6 +163,10 @@ Recent decisions affecting current work:
 - [tooling]: **`gsd-tools phase add` / `phase remove` SILENTLY CORRUPTS this ROADMAP — do not use them here.** Run on 2026-08-23, `phase remove 7` performed a numeric decrement across the WHOLE file and corrupted three unrelated values: a date (`2026-08-08…08-15` → `…07-15`), a line reference (`episodeRules.ts:31-57` → `:30-57`) and the **Claude Design project UUID** (`2bda625e-ea42-…` → `2bda625e-ea41-…`). It also injected a false `Total Phases: 3` line into STATE.md. Reverted; caught only by reading the diff. Edit this ROADMAP with a targeted script and assert the diff is additions-only (`git diff | grep -c "^-[^-]"` must be 0) — which is how Phase 1.3's own entry was added.
 - [tooling]: **Never delegate canonical-design work to a subagent.** The `claude-design` MCP bridge reached the orchestrator session and was ABSENT in the `01.2-05` executor, which silently fell back to the in-repo transcription and mis-read three dead or renamed views as «one stale label». Drive Claude Design from the MAIN session.
 - [tooling]: **Never trust a plan's own requirement claim.** Five times across Phases 1.1 and 1.2, a plan's frontmatter claim about a requirement did not survive reading the requirement's BODY. Read the body. Related: scope every commit with the PLAN id, never the task number — `01.2-01`'s executor emitted `docs(01.2-02)`/`docs(01.2-03)`, task numbers sitting in the plan-id slot and colliding with real plan ids.
+- [Phase 01.3]: 01.3-01: closed the ABSENT_BY_RECORD resurrection-check asymmetry (properties-only -> properties OR types) before recording the 25 D-17 declared-but-unseen combat-log types, per D-24's ordering rule -- adding 25 entries to a check that could not falsify type names would have been the silent weakening the gate exists to prevent.
+- [Phase 01.3]: 01.3-01: took D-24's SECOND legal order deliberately -- the 25 types recorded as falsifiable ABSENT_BY_RECORD entries in Task 1 BEFORE ADR-0025 was written in Task 3, so the ADR could name the types without pnpm docs:field-audit failing. No code implementing the three-column read model itself exists yet; Task 1 is prerequisite gate tooling, not read-model implementation.
+- [Phase 01.3]: 01.3-01: READ-06/READ-14/READ-15 stay Pending after this plan -- each is shared with a later sibling plan (01.3-14, 01.3-17, 01.3-02/05) with no SUMMARY yet; requirements ready-ids confirmed 0/3 ready, so mark-complete correctly not run.
+- [Phase 01.3]: 01.3-01: criterion-6 BEFORE reading captured same-session, identical to the Phase-1.2-close reference in STATE.md -- coaching 432/1,633 (26.5%) / 139/195 (71.3%); mechanism 258/1,633 (15.8%) / 128/195 (65.6%); by source matchup-knowledge 150, explicit-rule 82, episode-rule 78, death-attribution 15; section1 165 (10.1%). This is the frozen baseline Plan 17's AFTER reading is diffed against, expected delta ZERO.
 
 ### Pending Todos
 
@@ -188,9 +193,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-23T14:47:01.422Z
-Stopped at: Phase 1.3 context gathered — 24 decisions captured over eight gray areas, committed at `b2b76a2`. Next action is `/gsd-core:gsd-plan-phase 1.3`.
-Resume file: .planning/phases/01.3-the-complete-read-inserted-2026-08-23/01.3-CONTEXT.md
+Last session: 2026-08-24T10:06:13.226Z
+Stopped at: Completed 01.3-01-PLAN.md
+Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
 its **Critical Anti-Patterns table is still live** — above all the `blocking` row:

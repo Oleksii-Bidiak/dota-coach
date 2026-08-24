@@ -356,25 +356,30 @@ not a vendor, is what stands between the product and a mitigation view.
    зробити його джерелом» (founder, 2026-08-23). `pnpm docs:field-audit` already enforces «not
    in the dump = does not exist»; this criterion makes the dump itself complete rather than a
    sample of one build.
+
 2. **A drift mechanism detects when the client changes the picture.** «Побудувати механізм
    перевірки, щоб контролювати зміни в клієнті.» Today the dump's freshness is a REMEMBERED
    obligation — `CLAUDE.md` says re-run it after a patch, and nothing fails if nobody does. A
    patch that adds, removes or renames a field must be surfaced by a check, not discovered by a
    wrong answer. This is the same defect class `.claude/rules/frontend.md` records about its own
    colour rule: a rule with nothing to fail it is not enforced.
+
 3. **Every unread event type is either read or carries a written reason.** Silence is not an
    answer; «we never got to it» is not a reason. A type left unread names what question it would
    have answered and why that question is not being asked yet.
+
 4. **Entity-property selection is made BY QUESTION and recorded as such.** 45,920 class×property
    pairs exist and banking them is not a plan — Phase 1.1 ended with a widened stream whose knobs
    no rule read and said so in its own SUMMARY. Each property added names the question it answers
    BEFORE it is added (`docs/REPLAY-INVENTORY.md` § «The rule this section must not be read as
    licensing»).
+
 5. **Storage is redesigned and broken window 2 is CLOSED.** Founder ruling 2026-08-23:
    «Перепроєктувати зберігання в тій же фазі.» The Tier-B payload is ~21 MB per jsonb row, 337 MB
    over 16 matches, and it has already crashed the Postgres backend mid-reparse. Adding five
    streams to that shape multiplies a known failure. The phase closes with a storage design that
    makes adding a stream ordinary.
+
 6. **The floor delta is stated in both halves of both metrics, and is expected to be ZERO.** This
    phase ships no teaching source and no detector by construction. A non-zero delta here means
    something was changed that should not have been.
@@ -386,7 +391,26 @@ mitigation matrix, the healing matrix, microcontrol, dominated-creep impact, met
 builds, hero/item/talent compatibility, a retention dashboard, and SPEC-0084's damage-type decode
 (approved, frozen `e9f012f`, unstarted).
 
-**Plans:** 17 plans in 13 waves. Plan 06's `itemStates` re-encoding is a HARD
+**Plans:** 1/17 plans executed in 13 waves. Plan 06's `itemStates` re-encoding is a HARD
+
+- [x] 01.3-01-PLAN.md
+- [ ] 01.3-02-PLAN.md
+- [ ] 01.3-03-PLAN.md
+- [ ] 01.3-04-PLAN.md
+- [ ] 01.3-05-PLAN.md
+- [ ] 01.3-06-PLAN.md
+- [ ] 01.3-07-PLAN.md
+- [ ] 01.3-08-PLAN.md
+- [ ] 01.3-09-PLAN.md
+- [ ] 01.3-10-PLAN.md
+- [ ] 01.3-11-PLAN.md
+- [ ] 01.3-12-PLAN.md
+- [ ] 01.3-13-PLAN.md
+- [ ] 01.3-14-PLAN.md
+- [ ] 01.3-15-PLAN.md
+- [ ] 01.3-16-PLAN.md
+- [ ] 01.3-17-PLAN.md
+
 ordering constraint that precedes Plans 08 and 09 — otherwise the phase would
 bank new streams into the very payload shape it came to fix (D-18).
 
