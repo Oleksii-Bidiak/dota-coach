@@ -693,16 +693,26 @@ full per-type entry counts across all sixteen.
 
 ### The streams that ARE read, but thinly
 
-- **`heroDeath` emits 7 fields; `DOTA_COMBATLOG_DEATH` carries 35.** Unread on a death:
-  `event_location` (WHERE it happened, from the combat log itself), `long_range_kill`,
-  `neutral_camp_team`, `neutral_camp_type`, `will_reincarnate`, `networth`, `health`,
-  `inflictor_name`, `damage_source_name`, `at_night_time`, `is_ultimate_ability`,
-  `total_unit_death_count`.
+- **`heroDeath` now emits 38 tags, every one of `DOTA_COMBATLOG_DEATH`'s 35
+  fields accounted for** (2026-08-24, SPEC-0086 Task 1, 01.3-09): 34 mapped
+  one-for-one, the 35th (`type`) named as the stream's own discriminator
+  rather than a tag. `classify()` is unchanged — same four parameters, same
+  six cases, asserted from source. See `docs/specs/0086-the-read-floor.md`
+  § Results Part 2 for the field-by-field mapping and the measured coverage
+  pair.
 - **`itemUse` emits 4 fields** (`timeSeconds`, `clockSeconds`, `item`, `userHeroId`);
   `DOTA_COMBATLOG_ITEM` carries 16.
-- **`ownedUnit` emits 4 fields** (`class`, `ownerHeroId`, `instances`, `label`) — an
-  AGGREGATE census, not a time-aware attribution. This is precisely why «the impact of
-  dominated creeps» has no answer: the owner EDGE exists, the per-tick attribution does not.
+- **`ownedUnit` (the aggregate) still emits 4 fields** (`class`, `ownerHeroId`,
+  `instances`, `label`) — «class X, hero Y, N instances, some time during the
+  match» — and stays banked unchanged beside a NEW time-aware sibling,
+  `ownedUnitSample` (2026-08-24, SPEC-0086 Task 2, 01.3-09): one row per
+  owned unit per emitted second, off the same per-second flush loop as
+  `positions`/`resourceSample`. This is the first answer «the impact of
+  dominated creeps» has had — the owner EDGE existed before, the per-second
+  ATTRIBUTION now does too, though nothing reads it yet
+  (`ownedUnitSampleHasNoConsumer.test.ts` pins that). See
+  `docs/specs/0086-the-read-floor.md` § Results Part 3 for the measured row
+  counts and coverage pair.
 - **`damage` is the exception and the counter-example: 32 fields against DAMAGE's 29.**
   Where a stream was designed against the question, coverage is complete. The gap is not
   technical difficulty; it is that most streams were never designed against a question.

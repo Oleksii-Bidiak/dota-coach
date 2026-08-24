@@ -307,3 +307,168 @@ fields) and the time-aware `ownedUnit` (`ownedUnitSample`) half of
 SPEC-0086's four-part scope (parts 2–4). This plan (08) closes only part 1 —
 the eleven combat-log types — and parts 2–4 remain unwritten below this line
 until Plan 09 measures them.
+
+### Part 2: `heroDeath` widened 7 → 38 tags, all 35 `DOTA_COMBATLOG_DEATH` fields read (01.3-09)
+
+**Measured 2026-08-24, 0 vendor calls.** Method, re-runnable: `pnpm
+replay:reparse-local` over the same sixteen `.dem` files (16 re-parsed, 0
+failed, 0 deleted), banked at `PARSER_VERSION =
+"2026-08-24.death-fields-and-owned-units"`.
+
+**The arithmetic.** `docs/generated/replay-schema.json`'s
+`DOTA_COMBATLOG_DEATH` entry carries exactly **35 field names** across 4,265
+entries. 34 map to a `heroDeath` json tag one-for-one; the 35th, `type`, is
+the stream's own discriminator (the `is_target_hero` branch that routes an
+entry into this stream in the first place) and is named, not tagged. Plus
+the four tags that were already derived rather than literal (`timeSeconds`,
+`victimHeroId`, `killerKind`, `killerHeroId`) makes **38 tags total** — 27
+required, 11 optional (the 10 fields the dump shows on a SUBSET of entries,
+plus `killerHeroId`). `classify()` is asserted byte-identical from source:
+same four parameters, same six cases in the same order.
+
+**The coverage pair, read from the database, never a scan of a payload.**
+A bare `hero_deaths is not null` count answers a DIFFERENT, older question
+— which rows carry ANY shape of the stream, decomposed column or legacy
+`raw` residue, a fact this plan did not change: **1,110 of 1,178**. The
+question this plan's widening actually asks — how many rows carry the NEW
+fields — is answered by testing for one of the 31 added tags
+(`jsonb_path_exists(hero_deaths, '$[*].victimUnit')`) against the
+DECOMPOSED column, rendered through `formatCoveragePair`:
+
+```
+16 of 1,178 rows banked heroDeaths (widened) / 1,178 of 1,178 in total
+```
+
+Exactly the sixteen rows this plan's own re-parse touched — the finding this
+section's own `## Behaviour` predicted («Sixteen of 1,178 is what this plan
+expects»), reached by a DIFFERENT query than the mechanical stream-presence
+one every other pair in Part 1 renders, because `heroDeaths` is a WIDENED
+existing stream and not a new one. Recorded here as a deviation from the
+plan's own embedded verify script, which asked for the mechanical query and
+would have reported 1,110 — a finding about instrument choice, not about the
+widening.
+
+**Legacy rows still read.** A `heroDeaths` row banked in the original 7-tag
+shape parses without throwing and yields `undefined` for every one of the 31
+new fields — pinned by a vitest case in `parserContract.test.ts` (Task 3) —
+so the 1,094 rows this plan's re-parse cannot reach (1,110 minus the 16
+freshly widened) keep reading exactly as they did before this plan.
+
+### Part 3: time-aware ownership — `ownedUnitSample`, and `EPISODE_FACTS_VERSION` (01.3-09)
+
+**`ownedUnitSample` is a NEW per-second stream**, registered once in
+`DERIVED_STREAMS` (the aggregate `ownedUnit` stream, its `goType`, and its
+`owned-units: ` stdout marker are unchanged, asserted from the contract
+rather than assumed). Measured on the probe replay (8916184747), through the
+built binary directly, before any database row was touched: **43,336 rows,
+4.36 MB of JSONL** — against `positions`' **1.74 MB over 25,778 samples** on
+the SAME replay, measured the SAME way (`fs.statSync` on the raw JSONL file,
+not a database column). Both numbers are fresh, not carried over from this
+spec's earlier draft: the plan text's own "positions 2.01 MB / 19,675
+samples" figure is a different replay's reading and is not the comparison
+this section makes.
+
+Summed across all sixteen re-parsed replays (read from the parser's own
+per-replay entry counts, printed by `pnpm replay:reparse-local`, never
+estimated): **399,196 `ownedUnitSample` rows** — from 11,990 on the smallest
+replay (8916185070) to 43,336 on the probe replay.
+
+**The coverage pair**, rendered through `formatCoveragePair`:
+
+```
+16 of 1,178 rows banked ownedUnitSamples / 1,178 of 1,178 in total
+```
+
+**The `alreadyParsed` control** (step 7), six cohorts, dry-run before the
+migration/re-parse and again after — IDENTICAL both times:
+`account:1088267496` 141/141 (queued 0), `public:CRUSADER_ARCHON` 261/261
+(queued 0), `public:DIVINE` 247/247 (queued 1, unchanged), `public:HERALD_
+GUARDIAN` 257/257 (queued 0), `public:LEGEND_ANCIENT` 237/237 (queued 0),
+`high-mmr` 0/0. `derivedIsComplete()` still recognises the re-banked rows;
+no row is re-queued for a download it does not need.
+
+**`episode_version` (`EPISODE_FACTS_VERSION`) stays 3 — measured, not
+assumed.** The primary
+evidence is a proof by exhaustion over the closed `EpisodeFacts` type: every
+one of the 31 new `heroDeath` field names and `ownedUnitSamples` was
+searched for in both `packages/core/src/domain/episodeFacts.ts` and
+`apps/api/src/corpus/episodeFacts.ts`. A naive substring search over the
+COMMENT-STRIPPED source reports **7 hits** (a raw, unstripped search reports
+9 — two of those are inside prose comments, not code, and disappear once
+comments are stripped), and every one of the 7 is a FALSE POSITIVE, verified
+by reading each in context: `targetIsSelf`, `damageSource`,
+`visibleToRadiant` and `visibleToDire` are read off
+`DerivedDamageEvent`/`DerivedModifierEvent` (pre-existing reads, unrelated
+to this plan's widening, in `groupIncoming`/`groupInvolved`); `value` is
+inside a prose comment even in the "stripped" pass (`packages/core`'s module
+doc); `health` is a substring of `healthFraction`, itself read off
+`DerivedResourceSample.health` in `resourceFactor`, never off
+`DerivedHeroDeath`. `DerivedHeroDeath` itself is touched in exactly one
+place, `collectAnchors`, reading only the six ORIGINAL fields
+(`victimHeroId`, `timeSeconds`, `clockSeconds`, `killerKind`, `killerUnit`,
+`killerHeroId`) plus its own identity as a `Map` key in `pairGold` — never
+any of the 31 new ones. `ownedUnitSamples` has zero occurrences anywhere in
+either file. **Zero genuine hits ⇒ the version stays 3**, and
+`packages/core/src/domain/episodeFacts.ts` is not edited — which is also the
+reading that avoids re-banking `match_episode_facts` for nothing: D-22 names
+1,082 of its 1,134 rows as computed from derived rows that can never be
+regenerated from a replay, and a version bump those rows cannot possibly
+justify would have re-stamped all 1,134 as "recomputed under new rules" that
+1,082 of them structurally cannot carry.
+
+**A third instrument finding in this plan's own verify scripts.** The
+plan's own embedded Step 5 node script, run literally (even after fixing an
+unrelated `\b`-regex/bash-escaping issue on this machine by switching to
+`.includes()`), reports these same 7 hits and its own stated logic —
+`hits.length>0 && version!==4 → throw` — cannot tell a field name that
+merely APPEARS in the file from one that is READ OFF `DerivedHeroDeath`
+specifically: `targetIsSelf`/`damageSource`/`value`/`health`/
+`visibleToRadiant`/`visibleToDire` are all field names SHARED with
+`DerivedDamageEvent`/`DerivedModifierEvent`/`DerivedResourceSample`, streams
+this file has read since long before this plan. A string-presence check
+cannot distinguish the two without reading which TYPE the access is on —
+exactly what the paragraph above did by hand. Recorded as a deviation from
+the plan's own script rather than silently patched: the gate as WRITTEN
+would have forced an unwarranted version bump on any stream sharing a field
+name with an already-read one, which every stream in this file does.
+
+Corroborated: `pnpm probe:episodes -- --match <id>` captured before and
+after the re-parse for match 8916184791 (48 episodes, `deathSource:
+"derived"`, `episodeVersion: 3` both times) — **byte-identical**, diffed
+with `diff(1)`.
+
+**Step ordering could not follow the plan's literal text, on the identical
+shape Plan 07's (01.3-07) own Task 5 hit and resolved.** "BEFORE any DDL,
+capture the episode reading" is not executable once `derivedPayload()`
+references the new `owned_unit_samples` column (a Postgres `42703 column …
+does not exist` error on the composed query) — the column has to exist
+before ANY composed read of it can run, regardless of implementation
+approach. Resolved the same way Plan 07 resolved its own version: the
+BEFORE capture was taken immediately AFTER the migration (a bare nullable
+`ADD COLUMN`, proven metadata-only by direct query — `count(*) filter
+(where owned_unit_samples is not null)` returned 0 immediately after) but
+BEFORE the re-parse, which is the substance the "before" in "before/after"
+actually needs to mean here: the migration itself moves zero row data, so
+a capture taken right after it reads identically to one taken strictly
+before.
+
+**A second, more serious instrument finding, deferred rather than fixed
+here.** `apps/api/src/scripts/episodesProbe.ts` (the `--match`/`--coverage`
+CLI this corroboration was meant to run unmodified) reads
+`match_replay_derived` via a bare `select raw ...` — pre-dating SPEC-0085's
+(01.3-07) storage decomposition, and never updated when every other read
+site moved to `derivedPayload()`. Since the decomposition, `raw` alone holds
+only the non-stream residue, so this script silently reads every decomposed
+row as `no-positions`. Attempting the direct fix (swap to
+`derivedPayload()`, the pattern `postgresReplayStore.ts`/
+`reportCandidates.ts` already use) surfaced something worse: `derivedPayload
+()`'s single giant `||`-concatenated `jsonb_build_object` expression across
+all 25 stream columns **OOM-killed the Postgres container** (`signal 9`,
+three times in a row, on three different match ids, on a container with a
+5.788 GiB limit) — an auto-recovering crash (WAL replay each time, zero data
+lost) but a real one. Both issues predate this plan (introduced by 01.3-07)
+and are OUT OF SCOPE to fix here per this plan's own file list; this
+plan's own corroboration capture used a SAFE per-column read (N separate
+column projections, no SQL-side concatenation) in a throwaway script,
+never committed. Logged to `.planning/phases/01.3-the-complete-read-inserted-2026-08-23/01.3-09-deferred-items.md`
+and to `.planning/WINDOWS.md`.

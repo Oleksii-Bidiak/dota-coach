@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 1
+open_count: 3
 waived_count: 0
 fixed_count: 2
-total_count: 3
-last_updated: 2026-08-23T11:26:25.714Z
+total_count: 5
+last_updated: 2026-08-24T18:04:38.681Z
 ---
 
 # Broken Windows Ledger
@@ -18,6 +18,8 @@ last_updated: 2026-08-23T11:26:25.714Z
 | 1 | 01.1 | unrun-verify | apps/api/src/scripts/replayReparseLocal.ts |  | replay:reparse-local reached 13 of 16 (not the required 16/0) — Windows Application Control blocks the freshly linked Go parser; 3 matches hold pre-bump resourceSamples rows (288 episodes, 0.3%) | fixed |  | 2026-08-22T09:15:03.053Z | 2026-08-22T10:09:59.764Z |
 | 2 | 01.1 | unmet-truth | apps/api/src/corpus/replayParse.ts |  | Tier B payload crashes Postgres: match_replay_derived is 337 MB over 16 matches (~21 MB/row jsonb) and the backend died mid-reparse with 'terminating connection because of crash of another server process'. Retries carried the run to a correct final state, so this is survivable, not data loss - but Plan 04's PROJECTED payload cost is now a MEASURED backend crash, and it scales with every acquisition wave. | open |  | 2026-08-22T10:10:36.090Z |  |
 | 3 | 01.2 | unrun-verify | apps/api/src/scripts/reportCandidates.ts |  | pnpm report:candidates could not run this session (local Postgres unreachable, ECONNREFUSED 127.0.0.1:5433); floor delta is expected/guaranteed ZERO by construction (zero packages/core files touched across 01.2-06's three commits — confirmed via git diff --stat 15fac5a HEAD), but the quantitative re-run against the last known reading (01.2-03-SUMMARY.md: coaching-rate 432/1633, mechanism 258/1633) is deferred to Plan 07's phase-close re-run. | fixed |  | 2026-08-23T09:04:07.565Z | 2026-08-23T11:26:25.714Z |
+| 4 | 01.3 | deviation | apps/api/src/scripts/episodesProbe.ts |  | Reads match_replay_derived via a bare 'select raw' predating SPEC-0085's storage decomposition (01.3-07) -- silently reads every decomposed row as no-positions. Not fixed here (out of this plan's scope); this plan's own corroboration used a safe per-column throwaway workaround instead. | open |  | 2026-08-24T18:04:38.348Z |  |
+| 5 | 01.3 | deviation | apps/api/src/db/derivedPayload.ts |  | derivedPayload()'s single jsonb_build_object concatenation across all 25 stream columns OOM-killed the Postgres container (signal 9) three times in a row on this machine reading one row for match 8916184791/8916185131 -- auto-recovered via WAL replay each time, zero data lost, but a real crash risk for any future caller (route/service) reading a full composed payload. | open |  | 2026-08-24T18:04:38.681Z |  |
 
 ````json
 [
@@ -56,6 +58,30 @@ last_updated: 2026-08-23T11:26:25.714Z
     "reason": "",
     "recorded_at": "2026-08-23T09:04:07.565Z",
     "resolved_at": "2026-08-23T11:26:25.714Z"
+  },
+  {
+    "id": 4,
+    "kind": "deviation",
+    "phase": "01.3",
+    "file": "apps/api/src/scripts/episodesProbe.ts",
+    "line": null,
+    "description": "Reads match_replay_derived via a bare 'select raw' predating SPEC-0085's storage decomposition (01.3-07) -- silently reads every decomposed row as no-positions. Not fixed here (out of this plan's scope); this plan's own corroboration used a safe per-column throwaway workaround instead.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-24T18:04:38.348Z",
+    "resolved_at": null
+  },
+  {
+    "id": 5,
+    "kind": "deviation",
+    "phase": "01.3",
+    "file": "apps/api/src/db/derivedPayload.ts",
+    "line": null,
+    "description": "derivedPayload()'s single jsonb_build_object concatenation across all 25 stream columns OOM-killed the Postgres container (signal 9) three times in a row on this machine reading one row for match 8916184791/8916185131 -- auto-recovered via WAL replay each time, zero data lost, but a real crash risk for any future caller (route/service) reading a full composed payload.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-24T18:04:38.681Z",
+    "resolved_at": null
   }
 ]
 ````
