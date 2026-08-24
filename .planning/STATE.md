@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-10-PLAN.md
-last_updated: "2026-08-24T19:52:21.932Z"
+stopped_at: Completed 01.3-11-PLAN.md
+last_updated: "2026-08-24T22:35:42.294Z"
 last_activity: 2026-08-24
 last_activity_desc: Phase 01.3 execution started
-state_head: 7b668b7094cc008dff8c9f5915f03851bec0254e
+state_head: 21412b296be1b65a5c38325978a3b9717fd7acb9
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 31
+  completed_plans: 32
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 11 of 17
+Plan: 12 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -108,6 +108,7 @@ _Updated after each plan completion_
 | Phase 01.3 P08 | ~59 min | 4 tasks | 24 files |
 | Phase 01.3 P09 | 1h30m | 4 tasks | 29 files |
 | Phase 01.3 P10 | 1h32m | 5 tasks | 22 files |
+| Phase 01.3 P11 | ~2h (across 3 sessions) | 4 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -208,6 +209,9 @@ Recent decisions affecting current work:
 - [Phase 01.3]: 01.3-10: the census collector's one structural blind spot (pointer-only field loop, blind to the single repeated field assist_players among 82) measured at exactly 1 of 82, fixed, and measured observed: 205,843 setOn across all 16 replays of build 6869, summed across DAMAGE/DEATH/FIRST_BLOOD/HEAL.
 - [Phase 01.3]: 01.3-10: sixteen-replay census pass (pnpm replay:reparse-local -- --census-only, 0 db connections) found NONE of D-17's 25 declared-but-unseen combat-log types on any replay of build 6869, including PHYSICAL_DAMAGE_PREVENTED and SPELL_ABSORB -- a real negative finding, no verdict written, handed to Plan 15 against SPEC-0088's pre-registered rule.
 - [Phase 01.3]: 01.3-10: READ-03 and READ-01 left Pending despite gsd-tools requirements ready-ids reporting READ-03 mechanically ready (all four frontmatter-declaring plans now summarized) -- this plan's own must_haves and Plan 17's own must_haves both state, in those words, that neither plan may report READ-03 satisfied on its own and that Plan 17 dispositions it at phase close reading the body clause-by-clause.
+- [Phase 01.3]: [Phase 01.3]: 01.3-11: signatureScope narrowed TWICE from the plan's literal text to a CLOSED twelve-class set (ten probe-replay heroes + CDOTA_PlayerResource + CDOTAGamerulesProxy) — a literal CDOTA-prefix rule renders one replay to 31.5 MB (5x the 6 MB bound); a CDOTA_Unit_Hero_* prefix rule is still unbounded across a multi-replay corpus (replay 3 of 16 pushed a write attempt to 7,941,777 bytes). namesOnly classes carry no per-property presentOn/ofSamples at all, only class-level aggregates — measured necessary at ~25.8 MB pretty for the mandatory per-row shape alone across ~42,500 namesOnly pairs.
+- [Phase 01.3]: [Phase 01.3]: 01.3-11: the sampling-step measurement — sampled = adaptive = exhaustive = 272 on the probe replay's ten hero classes, censusSampleEvery=500 cost the entity KEY-NAME gap nothing (Entity.Map() returns the same key set regardless of sampling density). The residual between manta's unreachable declared set and 272 stays unmeasurable without forking manta; no fork decision taken, CONTEXT.md's deferral stands.
+- [Phase 01.3]: [Phase 01.3]: 01.3-11 was interrupted twice — an accidental user kill mid-Task-3 (da557fe, 905211e predate it), then a second executor that finished Task 4's substantive work but stalled without committing, waiting on a nonexistent background-task notification (39f1a8e is its one landed commit). A third session waited out a LEGITIMATE background census-reparse process (verified via process inspection, not assumed), completed the missing SPEC-0087 Results append, deleted a throwaway scratch script (__manualEntitySeed.mts), and ran the full gate set before committing Task 4 (772678e). Layer 2 merged 11 of 16 on-disk replays before its own 6 MB halt correctly refused the rest; report:candidates delta ZERO against the Plan 10 baseline.
 
 ### Pending Todos
 
@@ -234,8 +238,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T19:52:21.674Z
-Stopped at: Completed 01.3-10-PLAN.md
+Last session: 2026-08-24T22:35:42.021Z
+Stopped at: Completed 01.3-11-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
