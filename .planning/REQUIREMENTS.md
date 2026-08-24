@@ -317,7 +317,7 @@ binary «done».
       always-loaded rule is edited in the same commit as the semantics.
       _Source: D-06; SC2._
 
-- [ ] **READ-07**: The committed read FLOOR lands in full: all eleven
+- [x] **READ-07**: The committed read FLOOR lands in full: all eleven
       observed-but-unread combat-log types (`HEAL`, `ABILITY`,
       `ABILITY_TRIGGER`, `CRITICAL_DAMAGE`, `PLAYERSTATS`,
       `TEAM_BUILDING_KILL`, `KILLSTREAK`, `MULTIKILL`, `BUYBACK`,
@@ -499,7 +499,7 @@ creep and re-litigating closed decisions.
 | READ-04     | Phase 1.3 | Pending  |
 | READ-05     | Phase 1.3 | Pending  |
 | READ-06     | Phase 1.3 | Pending  |
-| READ-07     | Phase 1.3 | Pending  |
+| READ-07     | Phase 1.3 | Complete |
 | READ-08     | Phase 1.3 | Pending  |
 | READ-09     | Phase 1.3 | Complete |
 | READ-10     | Phase 1.3 | Pending  |

@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-08-PLAN.md
-last_updated: "2026-08-24T16:23:03.997Z"
+stopped_at: Completed 01.3-09-PLAN.md
+last_updated: "2026-08-24T18:16:37.439Z"
 last_activity: 2026-08-24
 last_activity_desc: Phase 01.3 execution started
-state_head: 9f48db399d273840b7cc59b2f407aa75f7abb23d
+state_head: afc4c645f6f24402c8051d84e41e3a5b4de53c9a
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 29
+  completed_plans: 30
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 9 of 17
+Plan: 10 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -106,6 +106,7 @@ _Updated after each plan completion_
 | Phase 01.3 P06 | ~60 min | 4 tasks | 13 files |
 | Phase 01.3 P07 | ~85 min | 5 tasks | 41 files |
 | Phase 01.3 P08 | ~59 min | 4 tasks | 24 files |
+| Phase 01.3 P09 | 1h30m | 4 tasks | 29 files |
 
 ## Accumulated Context
 
@@ -198,6 +199,9 @@ Recent decisions affecting current work:
 - [Phase 01.3]: 01.3-07: alreadyParsed identical before/after the migration across all six corpus cohorts; 16/16 replays re-banked into the decomposed shape, 0 failed; READ-12 marked Complete (last of its two declaring siblings, 01.3-02 and 01.3-07, to finish).
 - [Phase 01.3]: [Phase 01.3]: 01.3-08: the D-13 prediction (+16.0% of entries, HEAL 83% of that) was measured and HOLDS on the probe replay -- eleven-sum 11,708 / already-read-nine 73,369 = 15.96% ≈ +16.0%, HEAL share 83.32% ≈ 83%. Summed across all sixteen re-parsed replays: 165,923 entries total, read from the database one stream at a time. All eleven registered in all four homes (DERIVED_STREAMS, schema column, migration, assertDerivedShape); resourceSampleHasNoConsumer.test.ts pins all eleven as consumerless. READ-07 stays Pending -- its body demands all four D-13 parts, this plan closes only part 1 (the eleven types); Plan 09 owes the heroDeath widening and time-aware ownedUnit.
 - [Phase 01.3]: [Phase 01.3]: 01.3-08: found and fixed two plan-authored bugs before they shipped -- Task 1's coverage-gate threshold expected >=120 wire fields but the measured total (node against docs/generated/replay-schema.json) is exactly 93, the mathematical maximum; documented in combatlogfloor.go's own comment rather than silently patched, since readFloorCoverage.test.ts (164 assertions, new pin) independently and more strongly verifies the same completeness. Also caught an internal naming inconsistency in my own first draft (AttackerIsHero subject-first vs IsTargetHero verb-first on the same structs) via that same new test failing before the commit landed -- standardised on literal wire-case per the plan's own naming instruction, fixed across Go, contract.json and the TS read edge together.
+- [Phase 01.3]: heroDeath widened 7->38 json tags: all booleans get omitempty regardless of dump presence rate (matching damage.go), not a presence-rate-only split
+- [Phase 01.3]: episode_version measured (not assumed) to stay at 3 after heroDeath widening + new ownedUnitSample stream, via structural proof-by-exhaustion + before/after capture diff
+- [Phase 01.3]: Two pre-existing bugs from 01.3-07's storage decomposition (episodesProbe.ts stale raw read; derivedPayload() jsonb-concat query OOM-killing Postgres) discovered but deliberately left unfixed, logged to WINDOWS.md as open
 
 ### Pending Todos
 
@@ -224,8 +228,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T16:23:03.739Z
-Stopped at: Completed 01.3-08-PLAN.md
+Last session: 2026-08-24T18:16:37.176Z
+Stopped at: Completed 01.3-09-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
