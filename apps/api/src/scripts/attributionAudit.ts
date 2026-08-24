@@ -1,6 +1,6 @@
 import { heroName, type Match } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { readDerivedCreepDeaths } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
@@ -65,14 +65,27 @@ function heroNamedBy(unit: string, match: Match): number | undefined {
 const db = createDb(env.DATABASE_URL);
 
 try {
-  const rows = await db
-    .select({
-      matchId: matchReplayDerived.matchId,
-      derived: matchReplayDerived.raw,
-      matchRaw: matches.raw,
-    })
+  // The total joined population, UNCHANGED by the SQL filter below — this is
+  // what "N parsed matches" prints. Selecting a count costs nothing like the
+  // old bulk read did: no jsonb crosses into Node for this query at all.
+  const [totalRow] = await db
+    .select({ total: sql<number>`count(*)::int` })
     .from(matchReplayDerived)
     .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId));
+  const total = totalRow?.total ?? 0;
+
+  // Filtered in SQL: reading every raw payload to discover which carry a
+  // creepDeaths stream is what exhausts the heap — a stored row averages
+  // 21.09 MB across the corpus (2,015 MB over 1,178 rows at the current
+  // parser version), and this tool reads nothing off `matchReplayDerived.raw`
+  // but `creepDeaths`. NODE_OPTIONS=--max-old-space-size=12288 was the
+  // workaround this replaces.
+  const creepDeathsPresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'creepDeaths')`;
+  const candidates = await db
+    .select({ matchId: matchReplayDerived.matchId })
+    .from(matchReplayDerived)
+    .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
+    .where(creepDeathsPresent);
 
   let unitEvents = 0;
   let named = 0;
@@ -82,12 +95,35 @@ try {
     { events: number; matches: Set<number>; sample: string }
   >();
 
-  for (const row of rows) {
+  // ONE row's PROJECTED payload in memory at a time — `creepDeaths` only off
+  // `matchReplayDerived.raw`; `matches.raw` stays whole because
+  // `mapStratzMatch` validates the full vendor shape, not a slice of it.
+  for (const { matchId: storedId } of candidates) {
+    const matchId = Number(storedId);
+    const [record] = await db
+      .select({
+        creepDeaths: sql<unknown>`${matchReplayDerived.raw} -> 'creepDeaths'`,
+        matchRaw: matches.raw,
+      })
+      .from(matchReplayDerived)
+      .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
+      .where(eq(matchReplayDerived.matchId, storedId))
+      .limit(1);
+    if (record === undefined) continue;
+
     let match: Match;
     let creeps;
     try {
-      match = mapStratzMatch(row.matchRaw);
-      creeps = readDerivedCreepDeaths(row.derived, Number(row.matchId));
+      match = mapStratzMatch(record.matchRaw);
+      // `raw -> 'creepDeaths'` reads SQL NULL for an absent key, which
+      // becomes JS `null` here — not the `undefined` the schema's
+      // `.optional()` needs. Folded back to `undefined` so a row that never
+      // carried the stream reads exactly as it did when the whole object was
+      // passed in.
+      creeps = readDerivedCreepDeaths(
+        { creepDeaths: record.creepDeaths ?? undefined },
+        matchId,
+      );
     } catch {
       continue;
     }
@@ -110,14 +146,14 @@ try {
         sample: `${heroName(namedHero)} is the hero its NAME points at`,
       };
       seen.events += 1;
-      seen.matches.add(Number(row.matchId));
+      seen.matches.add(matchId);
       disagreements.set(key, seen);
     }
   }
 
   console.log("# Owned-unit attribution vs Valve's own naming\n");
   console.log(
-    `${rows.length} parsed matches. **${unitEvents}** creep kills were made by ` +
+    `${total} parsed matches. **${unitEvents}** creep kills were made by ` +
       `a unit rather than a hero; **${named}** of those carry a hero's name ` +
       `inside the unit key, which is the only subset this audit can judge. ` +
       `0 vendor calls.\n`,
@@ -136,7 +172,12 @@ try {
     );
     console.log("| --- | ---: | ---: | --- |");
     for (const [key, seen] of [...disagreements].sort(
-      (a, b) => b[1].events - a[1].events,
+      // Tie-broken by key, alphabetically — a latent nondeterminism the bulk
+      // read never surfaced (one query, one row order, every run). Two
+      // candidate queries with different WHERE clauses are not guaranteed the
+      // same row order by Postgres, so a tie on `events` needs its own
+      // deterministic rule now that the fix can change which query runs.
+      (a, b) => b[1].events - a[1].events || a[0].localeCompare(b[0]),
     )) {
       console.log(
         `| ${key} | ${seen.events} | ${seen.matches.size} | ${seen.sample} |`,
