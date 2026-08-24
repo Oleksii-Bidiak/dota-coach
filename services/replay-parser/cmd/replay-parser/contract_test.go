@@ -73,15 +73,17 @@ func TestJSONTagsMatchTheContract(t *testing.T) {
 		"positionSample": reflect.TypeOf(parse.Sample{}),
 		"creepDeath":     reflect.TypeOf(parse.CreepDeath{}),
 		"ownedUnit":      reflect.TypeOf(parse.OwnedUnit{}),
-		"heroDeath":      reflect.TypeOf(parse.HeroDeath{}),
-		"itemPurchase":   reflect.TypeOf(parse.ItemPurchase{}),
-		"itemUse":        reflect.TypeOf(parse.ItemUse{}),
-		"damage":         reflect.TypeOf(parse.DamageEvent{}),
-		"modifierEvent":  reflect.TypeOf(parse.ModifierEvent{}),
-		"playerRank":     reflect.TypeOf(parse.PlayerRank{}),
-		"goldLostStep":   reflect.TypeOf(parse.GoldLostStep{}),
-		"resourceSample": reflect.TypeOf(parse.ResourceSample{}),
-		"itemState":      reflect.TypeOf(parse.ItemStateSample{}),
+		// SPEC-0086 Task 2 (01.3-09). The time-aware sibling of ownedUnit.
+		"ownedUnitSample": reflect.TypeOf(parse.OwnedUnitSample{}),
+		"heroDeath":       reflect.TypeOf(parse.HeroDeath{}),
+		"itemPurchase":    reflect.TypeOf(parse.ItemPurchase{}),
+		"itemUse":         reflect.TypeOf(parse.ItemUse{}),
+		"damage":          reflect.TypeOf(parse.DamageEvent{}),
+		"modifierEvent":   reflect.TypeOf(parse.ModifierEvent{}),
+		"playerRank":      reflect.TypeOf(parse.PlayerRank{}),
+		"goldLostStep":    reflect.TypeOf(parse.GoldLostStep{}),
+		"resourceSample":  reflect.TypeOf(parse.ResourceSample{}),
+		"itemState":       reflect.TypeOf(parse.ItemStateSample{}),
 		// Neither is a file-backed stream: they are the ELEMENT types of
 		// `itemState.slots`'s two halves since SPEC-0085 (01.3-06) — the
 		// static descriptor and the volatile per-tick delta. Both are covered

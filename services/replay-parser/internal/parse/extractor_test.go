@@ -45,10 +45,11 @@ const (
 )
 
 type scriptedMatch struct {
-	t         *testing.T
-	x         *extractor
-	samples   []Sample
-	resources []ResourceSample
+	t          *testing.T
+	x          *extractor
+	samples    []Sample
+	resources  []ResourceSample
+	ownedUnits []OwnedUnitSample
 }
 
 func newScriptedMatch(t *testing.T) *scriptedMatch {
@@ -73,6 +74,13 @@ func newScriptedMatch(t *testing.T) *scriptedMatch {
 		match.resources = append(match.resources, s)
 		return nil
 	}
+	// SPEC-0086 Task 2 (01.3-09). Collected on emitResource's own terms and
+	// for its own stated reason: a nil here would turn the next fixture that
+	// owns a unit into a panic in production code that is fine.
+	match.x.emitOwnedUnit = func(s OwnedUnitSample) error {
+		match.ownedUnits = append(match.ownedUnits, s)
+		return nil
+	}
 	return match
 }
 
@@ -86,6 +94,19 @@ func (m *scriptedMatch) send(e entity) *scriptedMatch {
 	m.t.Helper()
 	if err := m.x.onEntity(e); err != nil {
 		m.t.Fatalf("onEntity: %v", err)
+	}
+	return m
+}
+
+// remove drives a DELETION from a fixture — `retire`, then `maybeEmit` on
+// retire's own terms, mirroring positions.go's real wiring: `x.onEntity(e)`
+// runs first in production and is not repeated here, since every existing
+// caller of `remove` has already `send`-ed the entity it is now deleting.
+func (m *scriptedMatch) remove(e entity) *scriptedMatch {
+	m.t.Helper()
+	m.x.ownership.retire(e)
+	if err := m.x.maybeEmit(); err != nil {
+		m.t.Fatalf("maybeEmit after remove: %v", err)
 	}
 	return m
 }
@@ -442,5 +463,268 @@ func TestOwnershipDropsUnitsOwnedByANonHero(t *testing.T) {
 	if owned := match.x.ownership.resolve(match.x.selectedIndex, match.x.heroID); len(owned) != 0 {
 		t.Errorf("resolved %d owned classes from a non-hero owner, want 0: %+v",
 			len(owned), owned)
+	}
+}
+
+// --- SPEC-0086 Task 2 (01.3-09): the live-ownership view --------------------
+
+// ownedUnitFixture builds a generic hero-owned non-hero entity, on ward()'s
+// own shape, with the two extra knobs the live view reads: `hasLifeState`
+// (whether m_lifeState is present on this update at all) and `lifeState`
+// (its value when it is) — the `resourcesSeen` discipline made explicit.
+func ownedUnitFixture(index, serial int32, owner uint32, class, label string, hasLifeState bool, lifeState uint32) fakeEntity {
+	props := map[string]any{
+		"m_hOwnerNPC":   owner,
+		"m_szUnitLabel": label,
+		"m_iTeamNum":    uint32(2),
+	}
+	if hasLifeState {
+		props["m_lifeState"] = lifeState
+	}
+	return fakeEntity{class: class, index: index, serial: serial, props: props}
+}
+
+// twoHeroMatch sets up a match with two named, alive, seen heroes, ready for
+// ownership fixtures to be sent against.
+func twoHeroMatch(t *testing.T, heroAEntity, heroBEntity int32) *scriptedMatch {
+	t.Helper()
+	match := newScriptedMatch(t)
+	match.send(gameRules()).
+		send(playerResource(map[int]struct{ heroID, handle uint32 }{
+			0: {heroID: 14, handle: uint32(heroAEntity)},
+			1: {heroID: 26, handle: uint32(heroBEntity)},
+		})).
+		send(hero("CDOTA_Unit_Hero_Pudge", heroAEntity, 128, 128, 0, 0)).
+		send(hero("CDOTA_Unit_Hero_Lion", heroBEntity, 128, 128, 0, 0))
+	return match
+}
+
+func aggregateOwners(owned []OwnedUnit) map[int32]bool {
+	owners := map[int32]bool{}
+	for _, u := range owned {
+		owners[u.OwnerHeroID] = true
+	}
+	return owners
+}
+
+// A unit whose owner handle CHANGES moves in the live view: counted for the
+// NEW owner and no longer for the old, from the second the change is
+// observed — while the AGGREGATE keeps counting it for BOTH, because that is
+// what the aggregate has always meant. This is also the test that matters
+// most: the aggregate must not regress silently under the live-view
+// bookkeeping.
+func TestALiveUnitMovesWhenItsOwnerChangesAndTheAggregateCountsBoth(t *testing.T) {
+	const heroA, heroB int32 = 40, 41
+	match := twoHeroMatch(t, heroA, heroB)
+
+	creep := ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "enchanted_creep", false, 0)
+	match.send(creep)
+	if got := match.x.ownership.ownedAt(heroA); len(got) != 1 {
+		t.Fatalf("owner A owns %d live units, want 1: %+v", len(got), got)
+	}
+	if got := match.x.ownership.ownedAt(heroB); len(got) != 0 {
+		t.Fatalf("owner B already owns %d live units before the switch", len(got))
+	}
+
+	creep.props["m_hOwnerNPC"] = uint32(heroB)
+	match.send(creep)
+
+	if got := match.x.ownership.ownedAt(heroA); len(got) != 0 {
+		t.Fatalf("owner A still owns %d live units after the switch: %+v", len(got), got)
+	}
+	if got := match.x.ownership.ownedAt(heroB); len(got) != 1 {
+		t.Fatalf("owner B owns %d live units, want 1: %+v", len(got), got)
+	}
+
+	owned := match.x.ownership.resolve(match.x.selectedIndex, match.x.heroID)
+	owners := aggregateOwners(owned)
+	if !owners[14] || !owners[26] {
+		t.Fatalf("aggregate lost an owner after the live view moved the unit: %+v", owned)
+	}
+}
+
+// `retire` (the EntityOpDeleted path) drops an identity from the live view
+// ONLY — the aggregate still counts it, because a unit leaving the match for
+// good does not retroactively un-happen its aggregate membership.
+func TestRetireDropsFromTheLiveViewOnlyAndTheAggregateIsUnchanged(t *testing.T) {
+	const heroA int32 = 40
+	match := twoHeroMatch(t, heroA, 41)
+	creep := ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "", false, 0)
+	match.send(creep)
+	before := match.x.ownership.resolve(match.x.selectedIndex, match.x.heroID)
+
+	match.remove(creep)
+
+	if got := match.x.ownership.ownedAt(heroA); len(got) != 0 {
+		t.Errorf("retire did not drop the unit from the live view: %+v", got)
+	}
+	after := match.x.ownership.resolve(match.x.selectedIndex, match.x.heroID)
+	if !aggregateOwners(after)[14] || len(before) != len(after) {
+		t.Errorf("retire changed the aggregate: before %+v, after %+v", before, after)
+	}
+}
+
+// An ORDINARY update — what an `EntityOpLeft` without `EntityOpDeleted` looks
+// like from `observe`'s own perspective, since `observe` is never told which
+// op fired — does NOT retire a live unit. Only `retire` (wired to
+// `EntityOpDeleted` in positions.go) and the two branches inside `observe`
+// itself (a wire-dead unit, an invalidated owner handle) ever remove one.
+func TestAnOrdinaryUpdateDoesNotRetireALiveUnit(t *testing.T) {
+	const heroA int32 = 40
+	match := twoHeroMatch(t, heroA, 41)
+	creep := ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "", false, 0)
+	match.send(creep)
+	match.send(creep) // the same update again — no op-flag ever reaches observe
+
+	if got := match.x.ownership.ownedAt(heroA); len(got) != 1 {
+		t.Fatalf("an ordinary repeat update changed live ownership: %+v", got)
+	}
+}
+
+// An owner handle that stops resolving — invalid on THIS update, having been
+// valid before — retires the identity from the live view only. The aggregate
+// already counted it under its last valid owner and is unaffected.
+func TestAnInvalidatedOwnerHandleRetiresFromTheLiveViewOnly(t *testing.T) {
+	const heroA int32 = 40
+	match := twoHeroMatch(t, heroA, 41)
+	creep := ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "", false, 0)
+	match.send(creep)
+	before := match.x.ownership.resolve(match.x.selectedIndex, match.x.heroID)
+
+	invalidated := creep
+	invalidated.props = map[string]any{
+		"m_hOwnerNPC": uint32(invalidHandle),
+		"m_iTeamNum":  uint32(2),
+	}
+	match.send(invalidated)
+
+	if got := match.x.ownership.ownedAt(heroA); len(got) != 0 {
+		t.Errorf("an invalidated owner handle left the unit live: %+v", got)
+	}
+	after := match.x.ownership.resolve(match.x.selectedIndex, match.x.heroID)
+	if !aggregateOwners(after)[14] || len(before) != len(after) {
+		t.Errorf("invalidating the owner handle changed the aggregate: before %+v, after %+v", before, after)
+	}
+}
+
+// A unit the wire has SHOWN dead (m_lifeState != 0) is dropped from the live
+// view. The aggregate already counted it — deliberately: it belonged to this
+// owner at some point in the match, which is what the aggregate has always
+// meant, and death does not un-happen that.
+func TestAWireObservedDeadUnitIsDroppedFromTheLiveView(t *testing.T) {
+	const heroA int32 = 40
+	match := twoHeroMatch(t, heroA, 41)
+	creep := ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "", false, 0)
+	match.send(creep)
+	before := match.x.ownership.resolve(match.x.selectedIndex, match.x.heroID)
+
+	dead := ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "", true, 1)
+	match.send(dead)
+
+	if got := match.x.ownership.ownedAt(heroA); len(got) != 0 {
+		t.Errorf("a wire-dead unit stayed live: %+v", got)
+	}
+	after := match.x.ownership.resolve(match.x.selectedIndex, match.x.heroID)
+	if !aggregateOwners(after)[14] || len(before) != len(after) {
+		t.Errorf("a death changed the aggregate: before %+v, after %+v", before, after)
+	}
+}
+
+// A unit whose `m_lifeState` the wire has NEVER shown is counted — absence is
+// not death, and inventing a death is the mistake this repo does not make.
+func TestANeverObservedLifeStateStaysLive(t *testing.T) {
+	const heroA int32 = 40
+	match := twoHeroMatch(t, heroA, 41)
+	// hasLifeState=false on every send — the wire never carries the property.
+	creep := ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "", false, 0)
+	match.send(creep).send(creep).send(creep)
+
+	if got := match.x.ownership.ownedAt(heroA); len(got) != 1 {
+		t.Errorf("a unit with no observed life state was dropped: %+v", got)
+	}
+}
+
+// A dead hero emits NO `OwnedUnitSample` rows at all, without any code in
+// this stream testing for death — the outer corpse-rejection guard
+// `maybeEmit` already applies to positions/resources/item-state is the only
+// test, and this stream inherits it for free.
+func TestADeadHeroEmitsNoOwnedUnitSamples(t *testing.T) {
+	const heroA int32 = 40
+	match := newScriptedMatch(t)
+	match.send(gameRules()).
+		send(playerResource(map[int]struct{ heroID, handle uint32 }{
+			0: {heroID: 14, handle: uint32(heroA)},
+		})).
+		send(hero("CDOTA_Unit_Hero_Pudge", heroA, 128, 128, 0, 0)).
+		send(ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "", false, 0))
+
+	// Second 1: hero still alive, creep still live -> a row must come out.
+	match.at(1).send(ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "", false, 0))
+	if len(match.ownedUnits) == 0 {
+		t.Fatalf("no owned-unit sample emitted while the hero was alive and owned a live unit")
+	}
+	for _, s := range match.ownedUnits {
+		if s.TimeSeconds != 1 {
+			t.Fatalf("unexpected sample at second %d before the hero died: %+v", s.TimeSeconds, s)
+		}
+	}
+
+	// Second 2: the hero dies. The creep is STILL live in the ownership
+	// collector, but no sample may come out — the outer guard is the only
+	// test this stream relies on.
+	dead := hero("CDOTA_Unit_Hero_Pudge", heroA, 128, 128, 0, 0)
+	dead.props["m_lifeState"] = uint32(1)
+	match.at(2).send(dead)
+
+	for _, s := range match.ownedUnits {
+		if s.TimeSeconds == 2 {
+			t.Fatalf("a dead hero emitted an owned-unit sample: %+v", s)
+		}
+	}
+}
+
+// A hero who owns nothing emits no row for that second — `ownedAt` returns
+// nil and the emit loop is a no-op, never an empty marker row.
+func TestAHeroWhoOwnsNothingEmitsNoRow(t *testing.T) {
+	match := twoHeroMatch(t, 40, 41)
+	if len(match.ownedUnits) != 0 {
+		t.Fatalf("emitted %d owned-unit samples for heroes owning nothing: %+v",
+			len(match.ownedUnits), match.ownedUnits)
+	}
+}
+
+// Two parses of one replay must produce the same bytes: `ownedAt` sorts by
+// class then identity, so two owned classes come out in a fixed order
+// regardless of map iteration.
+func TestOwnedAtOrdersDeterministicallyByClassThenIdentity(t *testing.T) {
+	const heroA int32 = 40
+	o := newOwnershipCollector()
+	o.observe(ownedUnitFixture(91, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "b", false, 0))
+	o.observe(ownedUnitFixture(90, 1, uint32(heroA), "CDOTA_BaseNPC_Creep_Neutral", "a", false, 0))
+	o.observe(ownedUnitFixture(92, 1, uint32(heroA), "CDOTA_BaseNPC_Additive", "c", false, 0))
+
+	got := o.ownedAt(heroA)
+	if len(got) != 3 {
+		t.Fatalf("got %d refs, want 3: %+v", len(got), got)
+	}
+	// "CDOTA_BaseNPC_Additive" sorts before "CDOTA_BaseNPC_Creep_Neutral";
+	// within the Creep_Neutral pair, identity(index 90) sorts before identity
+	// (index 91), since the index occupies the high bits.
+	wantClasses := []string{"CDOTA_BaseNPC_Additive", "CDOTA_BaseNPC_Creep_Neutral", "CDOTA_BaseNPC_Creep_Neutral"}
+	for i, want := range wantClasses {
+		if got[i].Class != want {
+			t.Errorf("ref %d class = %q, want %q (full: %+v)", i, got[i].Class, want, got)
+		}
+	}
+	if got[1].UnitID >= got[2].UnitID {
+		t.Errorf("within one class, identities are not ascending: %+v", got[1:])
+	}
+
+	// Deterministic across repeated calls, not just within one.
+	got2 := o.ownedAt(heroA)
+	for i := range got {
+		if got[i] != got2[i] {
+			t.Fatalf("ownedAt is not stable across calls: %+v vs %+v", got, got2)
+		}
 	}
 }

@@ -117,6 +117,40 @@
         "label": "What human-readable name, if any, does this owned-unit class carry beyond its raw entity name, for a report that should not print a raw NPC string?"
       }
     },
+    "ownedUnitSample": {
+      "$comment": [
+        "SPEC-0086 Task 2 (01.3-09). One row per unit an ALIVE hero currently",
+        "owns, per second — the time-aware sibling of the `ownedUnit`",
+        "aggregate above, which this entry does NOT replace: `ownedUnit`",
+        "answers «across the whole match», this answers «at this second», and",
+        "both are banked.",
+        "",
+        "Emitted from the SAME `maybeEmit` flush loop as `positionSample` and",
+        "`resourceSample`, and inside the SAME per-hero guard, so corpse",
+        "rejection is free by construction and no consumer re-derives a",
+        "staleness rule.",
+        "",
+        "The ABSENCE of a row for a hero-second means that hero owned nothing",
+        "at that second, and is readable only against the positional row of",
+        "the same second — a dead hero has neither.",
+        "",
+        "`unitId` is `identity()`'s entity index shifted left 32 bits with the",
+        "serial in the low bits, so it is stable WITHIN one parse and",
+        "meaningless ACROSS parses. Its magnitude stays inside JavaScript's",
+        "safe-integer range because an entity index is bounded by",
+        "`handleIndexMask`."
+      ],
+      "goType": "parse.OwnedUnitSample",
+      "required": ["timeSeconds", "ownerHeroId", "class", "unitId"],
+      "optional": ["label"],
+      "questions": {
+        "timeSeconds": "At which second of match time did this hero own this specific unit, so the census answers «right now» rather than only «at some point»?",
+        "ownerHeroId": "Which hero owned this specific unit at this second — the identity a dominated-creep-impact reading needs per second, not per match?",
+        "class": "Which unit class was this — the entity type behind a dominated creep, a summon, or an illusion, at this second?",
+        "unitId": "Which SPECIFIC entity, distinct from any other of the same class, did this hero own at this second — the identity that lets a re-dominated creep be told apart from a fresh one?",
+        "label": "What human-readable name, if any, does this owned unit carry beyond its raw entity name, on OwnedUnit.label's own terms?"
+      }
+    },
     "heroDeath": {
       "$comment": [
         "SPEC-0041, widened by SPEC-0086 Task 1 (01.3-09). `killerHeroId` is",

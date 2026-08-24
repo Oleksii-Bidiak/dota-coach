@@ -152,6 +152,10 @@ type extractor struct {
 	// referencing a ref that has not been written yet is a dangling reference
 	// a truncated run would leave behind.
 	emitItemStateDescriptor func(SlotDescriptor) error
+	// SPEC-0086 Task 2 (01.3-09). The time-aware ownership stream, off the
+	// same flush loop again — corpse rejection free by construction, on
+	// emitItemState's own terms.
+	emitOwnedUnit func(OwnedUnitSample) error
 
 	heroID        [playerSlots]int32
 	selectedIndex [playerSlots]int32 // entity index of m_hSelectedHero; -1 until known
@@ -252,6 +256,11 @@ func (x *extractor) verifyHandleDecoding() error {
 // rejection for free; a slot with no observed resources emits nothing rather
 // than a zero.
 //
+// emitOwnedUnitSample rides the same cadence again (SPEC-0086 Task 2,
+// 01.3-09): one row per unit an alive hero currently owns, so "which unit,
+// right now" is answerable where the aggregate `OwnedUnit` census can only
+// say "at some point in the match".
+//
 // emitCreepDeath receives the hero-credited unit deaths of the same match,
 // after the samples, in combat-log order. Both streams come out of ONE manta
 // pass on purpose: a second pass would double a per-match cost the acquisition
@@ -274,6 +283,7 @@ func Extract(
 	emitResourceSample func(ResourceSample) error,
 	emitItemStateSample func(ItemStateSample) error,
 	emitItemStateDescriptorSample func(SlotDescriptor) error,
+	emitOwnedUnitSample func(OwnedUnitSample) error,
 	floor FloorSinks,
 ) (Result, error) {
 	floor = floor.withDefaults()
@@ -287,6 +297,7 @@ func Extract(
 		emitResource:            emitResourceSample,
 		emitItemState:           emitItemStateSample,
 		emitItemStateDescriptor: emitItemStateDescriptorSample,
+		emitOwnedUnit:           emitOwnedUnitSample,
 		lastEmitted:             -1,
 		ownership:               newOwnershipCollector(),
 		possession:              newPossessionTable(),
@@ -310,7 +321,23 @@ func Extract(
 	creeps.register()
 	// The bridge from manta's concrete callback to the `entity` seam. One line,
 	// and it is what lets every function below be driven by a test fixture.
-	parser.OnEntity(func(e *manta.Entity, _ manta.EntityOp) error { return x.onEntity(e) })
+	//
+	// SPEC-0086 Task 2 (01.3-09). `op` is no longer discarded: on
+	// `manta.EntityOpDeleted` the live-ownership view retires this identity,
+	// AFTER `x.onEntity(e)` runs on the same final update. `Deleted`, never
+	// `Left`, is the test — manta's own `entity.go` states `Left` means the
+	// entity left the PVS and STILL EXISTS, while `Deleted` is the branch
+	// that nils the parser's own entity slot. Retiring on `Left` would drop
+	// every unit that merely walked out of view.
+	parser.OnEntity(func(e *manta.Entity, op manta.EntityOp) error {
+		if err := x.onEntity(e); err != nil {
+			return err
+		}
+		if op.Flag(manta.EntityOpDeleted) {
+			x.ownership.retire(e)
+		}
+		return nil
+	})
 	if err := parser.Start(); err != nil {
 		// An EMPTY Result here, unlike every other error path in this function,
 		// and deliberately so (reviewed 2026-08-08). The census could be
@@ -925,27 +952,58 @@ func (x *extractor) maybeEmit() error {
 			// first seconds of a match, before anything is bought and while the
 			// ability array is still filling — and stays distinct from the no
 			// row at all that an unobserved hero gets.
-			if !t.slotsSeen {
-				continue
-			}
-			slots := x.possession.resolve(
-				x.heroID[p], p, x.heroClass[p], heroInfixes, t.itemHandles, t.abilityHandles)
-			// SPEC-0085 (01.3-06). Descriptors reach their sink BEFORE the
-			// sample that references them — the descriptor file is read back
-			// independently of the sample file, and a sample referencing a
-			// ref that has not been written yet is a dangling reference a
-			// truncated run would leave behind.
-			for _, d := range x.possession.takePendingDescriptors() {
-				if err := x.emitItemStateDescriptor(d); err != nil {
+			if t.slotsSeen {
+				slots := x.possession.resolve(
+					x.heroID[p], p, x.heroClass[p], heroInfixes, t.itemHandles, t.abilityHandles)
+				// SPEC-0085 (01.3-06). Descriptors reach their sink BEFORE the
+				// sample that references them — the descriptor file is read
+				// back independently of the sample file, and a sample
+				// referencing a ref that has not been written yet is a
+				// dangling reference a truncated run would leave behind.
+				for _, d := range x.possession.takePendingDescriptors() {
+					if err := x.emitItemStateDescriptor(d); err != nil {
+						return err
+					}
+				}
+				if err := x.emitItemState(ItemStateSample{
+					TimeSeconds: x.lastEmitted,
+					HeroID:      x.heroID[p],
+					Slots:       slots,
+				}); err != nil {
 					return err
 				}
 			}
-			if err := x.emitItemState(ItemStateSample{
-				TimeSeconds: x.lastEmitted,
-				HeroID:      x.heroID[p],
-				Slots:       slots,
-			}); err != nil {
-				return err
+			// SPEC-0086 Task 2 (01.3-09). The live-ownership stream, AFTER the
+			// item-state emit and still inside the outer corpse-rejection
+			// guard above — so it inherits corpse rejection by construction,
+			// on possession's own terms. Deliberately NOT gated on
+			// `slotsSeen`: ownership answers a different question than the
+			// item arrays do (`m_hOwnerNPC`/`m_hOwnerEntity` on the OWNED
+			// unit's own entity, never the hero's item/ability arrays), so a
+			// hero whose slot arrays have not arrived yet may already own a
+			// dominated creep, and that row must not wait on an unrelated
+			// stream. A hero owning nothing emits no row at all — the
+			// `ownedAt` call returns nil and the loop below is a no-op.
+			//
+			// Guarded on `x.ownership != nil` for the same reason
+			// `positions_test.go`'s `collect` helper is allowed to call
+			// `maybeEmit` on a bare `&extractor{}`: `Extract` always
+			// constructs a real collector, and a unit test that drives
+			// `maybeEmit` directly without going through `onEntity` first
+			// (and therefore never through `newOwnershipCollector`) must not
+			// be made to know about a stream it never touches.
+			if x.ownership != nil {
+				for _, ref := range x.ownership.ownedAt(x.selectedIndex[p]) {
+					if err := x.emitOwnedUnit(OwnedUnitSample{
+						TimeSeconds: x.lastEmitted,
+						OwnerHeroID: x.heroID[p],
+						Class:       ref.Class,
+						Label:       ref.Label,
+						UnitID:      ref.UnitID,
+					}); err != nil {
+						return err
+					}
+				}
 			}
 		}
 	}

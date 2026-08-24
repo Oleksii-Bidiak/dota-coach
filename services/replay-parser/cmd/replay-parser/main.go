@@ -7,6 +7,7 @@
 //	      [--ranks-out ranks.jsonl] [--gold-lost-out gold-lost.jsonl]
 //	      [--resources-out resources.jsonl] [--item-state-out item-state.jsonl]
 //	      [--item-state-descriptors-out item-state-descriptors.jsonl]
+//	      [--owned-unit-samples-out owned-unit-samples.jsonl]
 //	      [--heal-out heal.jsonl] [--ability-out ability.jsonl]
 //	      [--ability-trigger-out ability-trigger.jsonl]
 //	      [--critical-damage-out critical-damage.jsonl]
@@ -46,6 +47,13 @@
 // owner) tuple, minted once and referenced by `ref` from every item-state
 // sample that needs it (SPEC-0085, 01.3-06). Passing --item-state-out without
 // this flag is refused: a sample's refs would resolve to nothing, and with
+// --owned-unit-samples-out one line per ALIVE hero per second naming which
+// specific unit(s), by identity, that hero currently owns — the time-aware
+// sibling of the aggregate --dump-units census, off the SAME per-second
+// cadence as --resources-out and --item-state-out (SPEC-0086 Task 2,
+// 01.3-09). Not named --owned-units-out: that flag-shaped name already
+// belongs to the STDOUT `owned-units: ` marker for the aggregate, which is
+// unchanged and stays findable. And with
 // --heal-out / --ability-out / --ability-trigger-out / --critical-damage-out /
 // --player-stats-out / --team-building-kill-out / --killstreak-out /
 // --multikill-out / --buyback-out / --first-blood-out / --game-state-out the
@@ -84,6 +92,7 @@ func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
 	var damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut string
 	var itemStateDescriptorsOut string
+	var ownedUnitSamplesOut string
 	var floor floorPaths
 	var census, cooldownFocus string
 	var hasCensus, censusLog, censusJSON bool
@@ -236,6 +245,16 @@ func main() {
 			itemStateDescriptorsOut = args[i]
 		case strings.HasPrefix(a, "--item-state-descriptors-out="):
 			itemStateDescriptorsOut = strings.TrimPrefix(a, "--item-state-descriptors-out=")
+		// SPEC-0086 Task 2 (01.3-09). Deliberately NOT --owned-units-out:
+		// that name already belongs to the aggregate's STDOUT marker.
+		case a == "--owned-unit-samples-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			ownedUnitSamplesOut = args[i]
+		case strings.HasPrefix(a, "--owned-unit-samples-out="):
+			ownedUnitSamplesOut = strings.TrimPrefix(a, "--owned-unit-samples-out=")
 		// SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor flags, in
 		// both shapes the loop above already parses.
 		case a == "--heal-out":
@@ -337,7 +356,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, floor, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, floor, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -380,7 +399,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut string, floor floorPaths, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut string, floor floorPaths, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -570,6 +589,16 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 			return itemStateDescriptors.encode(d)
 		}
 	}
+	// SPEC-0086 Task 2 (01.3-09). The third per-second sink, on
+	// emitResourceSample/emitItemStateSample's own terms.
+	emitOwnedUnitSample := func(parse.OwnedUnitSample) error { return nil }
+	var ownedUnitSamples *jsonlSink
+	if ownedUnitSamplesOut != "" {
+		if ownedUnitSamples, err = openSink(ownedUnitSamplesOut); err != nil {
+			return err
+		}
+		emitOwnedUnitSample = func(s parse.OwnedUnitSample) error { return ownedUnitSamples.encode(s) }
+	}
 
 	// SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor sinks, opened
 	// through one table iterated once rather than eleven copy-pasted blocks.
@@ -636,6 +665,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		emitResourceSample,
 		emitItemStateSample,
 		emitItemStateDescriptorSample,
+		emitOwnedUnitSample,
 		floorSinks,
 	)
 	// Every sink closes whatever the parse did — the first error wins, so a
@@ -685,6 +715,13 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	if itemStateDescriptors != nil {
 		fmt.Fprintf(os.Stderr, "item-state descriptors: %d → %s\n",
 			itemStateDescriptors.lines, itemStateDescriptorsOut)
+	}
+	// SPEC-0086 Task 2 (01.3-09). Same placement and the same reason as the
+	// entity-state streams above: this stream is flushed inline with the
+	// positions, long before the parser reaches the creep verdict.
+	if ownedUnitSamples != nil {
+		fmt.Fprintf(os.Stderr, "owned-unit samples: %d → %s\n",
+			ownedUnitSamples.lines, ownedUnitSamplesOut)
 	}
 	// SPEC-0086, D-13 part 1 (01.3-08). Same placement and the same reason as
 	// the entity-state streams above: the eleven read-floor streams are
