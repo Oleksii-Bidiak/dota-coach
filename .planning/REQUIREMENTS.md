@@ -92,6 +92,7 @@ deferral without a home decays into a gap nobody reopens, and its home is
       «fell behind» framing stripped — satisfies this requirement; it is not
       an unconditional promise to ship a trade-aware detector. _Source:
       ROADMAP Phase 1.2 SC1①._
+
 - [ ] **REPORT-02**: An array that disagrees with the player's own `deaths`
       scalar, and an entry attributed to its own victim, are each repaired
       at the `packages/dota-client/src/stratz/map.ts` mapping edge, refereed
@@ -128,6 +129,7 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       any acquisition wave, and the reopening is automatic — no new spec, no
       new bar, the frozen one in `docs/specs/0081-death-events-shape.md`
       still applies. Do not re-litigate the refusal on a smaller corpus.]_
+
 - [x] **REPORT-03**: The `macro.data-coverage` finding
       (`packages/core/src/i18n/analyze.ts:111-112`, `noGapsTitle`/
       `noGapsEvidence`) is rendered in a distinct slot from lesson-bearing
@@ -137,6 +139,7 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       extend. No change to the underlying `Finding`'s `kind`/`severity` —
       this is a render-placement fix, not a data fix. _Source: ROADMAP Phase
       1.2 SC1③._
+
 - [x] **REPORT-04**: The report's information architecture is rebuilt with
       visible hierarchy (not "all piled in one heap"), each lesson states
       what specific knowledge it delivers, and in-report navigation does not
@@ -156,6 +159,7 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
 127.0.0.1:5433`, same environment limitation `01.2-06-SUMMARY.md`
       recorded); that confirmation is a distinct, still-outstanding step from
       this body's own textual clauses.]_
+
 - [ ] **REPORT-05**: Report components identified as movable (no
       `window`/`document`, no web-only charting library) land in
       `packages/ui`; components needing a web-only wrapper are named and
@@ -195,6 +199,7 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       transcription.** Design work against the canonical artifacts must
       therefore be driven from the main session, never delegated to an
       executor.]_
+
 - [x] **REPORT-06**: `TeamChronology`
       (`apps/web/src/components/teamChronology.tsx`) survives the rebuild
       unbroken, and its dependency on `composeRoomTeamLayer`
@@ -214,6 +219,7 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       live walkthrough — this repo's canonical validation format — could not
       run this session (Postgres unreachable); the structural/test
       confirmation above is what this session could establish.]_
+
 - [x] **REPORT-07**: "Розгортка" is renamed to "Подробиці" everywhere it
       appears (8 occurrences found); the damage shrug bucket
       (`t.damageUnattributedHeading`, `apps/web/src/i18n.tsx:908`) is
@@ -268,11 +274,13 @@ binary «done».
       side so the sampling step's contribution to the gap is visible. The
       artifact is SPLIT by layer into three files plus a generated index.
       _Source: D-01, D-02, D-03, D-05; ROADMAP Phase 1.3 SC1._
+
 - [ ] **READ-02**: The THIRD layer (demo/net messages and game events) is
       inventoried in full, types AND fields, at parity with the other two
       layers, with engine-plumbing messages SEGREGATED from Dota-domain ones
       rather than dropped, and the 282 registrations code-generated from
       manta's own source rather than hand-written. _Source: D-04; SC1._
+
 - [ ] **READ-03**: The generation tool actually runs on the operator machine
       and the stream is read ONCE: `replaySchemaDump.ts` reuses
       `replayParse.ts`'s build→smoke-test→fallback launcher instead of
@@ -280,6 +288,7 @@ binary «done».
       extraction pass so every banked replay contributes to the inventory
       with no second read and no separate command. _Source: D-10, D-11a;
       SC1._
+
 - [ ] **READ-04**: The inventory runs on a DESIGNED sample: greedy by
       coverage over the cached corpus at 0 vendor calls and 0 parses, with
       the founder's named families (summoners, dominators, illusionists —
@@ -288,6 +297,7 @@ binary «done».
       guaranteed floor, a pre-registered stopping rule, and the achieved
       coverage reported as «X of 127 heroes, Y of 8 brackets». _Source:
       D-23; SC1._
+
 - [ ] **READ-05**: Drift is detected in three legs and firing HALTS with a
       recorded acknowledgement rather than failing the build: static (CI,
       declared set vs the pinned manta), live (every newly parsed replay
@@ -298,6 +308,7 @@ binary «done».
       admissible only with a comment stating the fire rate it produces and
       the rate the rejected value produced. _Source: D-07, D-08, D-09,
       D-11; SC2._
+
 - [ ] **READ-06**: «Exists» means `declared OR observed`, and every doc must
       say WHICH: naming a declared-but-never-sent type is allowed, claiming
       the replay carries it is not. `ABSENT_BY_RECORD` keeps its
@@ -305,6 +316,7 @@ binary «done».
       `DOTA_COMBATLOG_*` type names, which it did not have. `CLAUDE.md`'s
       always-loaded rule is edited in the same commit as the semantics.
       _Source: D-06; SC2._
+
 - [ ] **READ-07**: The committed read FLOOR lands in full: all eleven
       observed-but-unread combat-log types (`HEAL`, `ABILITY`,
       `ABILITY_TRIGGER`, `CRITICAL_DAMAGE`, `PLAYERSTATS`,
@@ -315,6 +327,7 @@ binary «done».
       on the hero entity. The cost story is measured, not feared: all
       eleven together are +16.0% of entries and `HEAL` alone is 83% of
       that. _Source: D-13; SC3._
+
 - [ ] **READ-08**: Each of the 25 declared-but-never-observed types and the
       16 never-observed declared fields carries a verdict written against a
       rule pre-registered BEFORE any number exists: a universal / common /
@@ -322,11 +335,13 @@ binary «done».
       and «dead» writable only with external confirmation to the
       `m_fGameTime` standard. Everything else stands as «not observed on N
       replays of build X». _Source: D-17; SC3._
+
 - [ ] **READ-09**: The QUESTION a field answers lives NEXT TO the field in
       `services/replay-parser/contract.json`, and the contract test in BOTH
       languages FAILS on an empty one, so adding a field without naming its
       question is physically impossible rather than merely discouraged.
       _Source: D-16; SC4._
+
 - [ ] **READ-10**: Every distinct field name carries a prose DESCRIPTION
       with a machine-checkable PROVENANCE tag drawn from exactly four
       permitted inputs (Valve's proto comments, the datafeed, our own
@@ -338,6 +353,7 @@ binary «done».
       across two layers cannot be described in one phase and the
       requirement does not pretend otherwise. _Source: D-14, D-15; SC1,
       SC3._
+
 - [ ] **READ-11**: `itemStates` is re-encoded to separate the STATIC slot
       descriptor from the VOLATILE per-tick value, with the measured
       before/after payload STATED, and it lands BEFORE any new stream is
@@ -345,6 +361,7 @@ binary «done».
       is carried by 16 of 1,178 rows, so the fix costs a re-parse of
       sixteen replays today and hundreds of 21 MB rows after the next
       acquisition wave. _Source: D-19, D-18's hard ordering; SC5._
+
 - [ ] **READ-12**: Storage is decomposed and every row carries a STREAM
       MANIFEST naming which streams that parser version ATTEMPTED to
       write, not which came out non-empty; rows banked before the column
@@ -353,18 +370,22 @@ binary «done».
       the 1,162 permanently-frozen rows stay — 1,082 of them carry episode
       facts and episodes are the report's centre. _Source: D-18, D-20,
       D-22; SC5._
-- [ ] **READ-13**: The three OOM tools (`pnpm probe:attribution`, `pnpm
+
+- [x] **READ-13**: The three OOM tools (`pnpm probe:attribution`, `pnpm
+
 duel:benchmarks`, `pnpm item:benchmarks`) run to completion under
       the DEFAULT heap, with no
       `NODE_OPTIONS=--max-old-space-size=12288`. RUNBOOK already calls the
       flag «обхід, а не полагодження»; this closes it. _Source: D-21;
       SC5._
+
 - [ ] **READ-14**: The floor delta is stated in BOTH halves of BOTH
       metrics from a SAME-SESSION before/after pair of `pnpm
 report:candidates`, and is expected to be ZERO by construction: this
       phase ships no `LessonSource` member and no detector, so a non-zero
       delta means something changed that should not have. _Source: ROADMAP
       Phase 1.3 SC6; `.claude/rules/analysis-quality.md`._
+
 - [ ] **READ-15**: Two ADRs (① the read model, ② storage) plus a spec per
       implementation slice exist and PRECEDE their code, provable by
       commit order; ADRs are append-only. The `pnpm docs:field-audit`
@@ -484,7 +505,7 @@ creep and re-litigating closed decisions.
 | READ-10     | Phase 1.3 | Pending  |
 | READ-11     | Phase 1.3 | Pending  |
 | READ-12     | Phase 1.3 | Pending  |
-| READ-13     | Phase 1.3 | Pending  |
+| READ-13     | Phase 1.3 | Complete |
 | READ-14     | Phase 1.3 | Pending  |
 | READ-15     | Phase 1.3 | Pending  |
 | DEPLOY-01   | Phase 2   | Pending  |

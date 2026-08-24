@@ -391,11 +391,11 @@ mitigation matrix, the healing matrix, microcontrol, dominated-creep impact, met
 builds, hero/item/talent compatibility, a retention dashboard, and SPEC-0084's damage-type decode
 (approved, frozen `e9f012f`, unstarted).
 
-**Plans:** 2/17 plans executed in 13 waves. Plan 06's `itemStates` re-encoding is a HARD
+**Plans:** 3/17 plans executed in 13 waves. Plan 06's `itemStates` re-encoding is a HARD
 
 - [x] 01.3-01-PLAN.md
 - [x] 01.3-02-PLAN.md
-- [ ] 01.3-03-PLAN.md
+- [x] 01.3-03-PLAN.md
 - [ ] 01.3-04-PLAN.md
 - [ ] 01.3-05-PLAN.md
 - [ ] 01.3-06-PLAN.md

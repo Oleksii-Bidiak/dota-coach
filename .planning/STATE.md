@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-02-PLAN.md
-last_updated: "2026-08-24T10:20:01.002Z"
+stopped_at: Completed 01.3-03-PLAN.md
+last_updated: "2026-08-24T11:17:27.751Z"
 last_activity: 2026-08-24
 last_activity_desc: Phase 01.3 execution started
-state_head: 8fc551f441a10c93f14def88eebb7a634e1c97bb
+state_head: 92c19dd5bfcebf73ed8638ea78ac1a85acbf7c08
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 23
+  completed_plans: 24
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 3 of 17
+Plan: 4 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -100,6 +100,7 @@ _Updated after each plan completion_
 | Phase 01.2 P07 | ~2h 10min                                | 3 tasks | 15 files |
 | Phase 01.3 P01 | ~25 min | 3 tasks | 4 files |
 | Phase 01.3 P02 | ~15 min | 3 tasks | 3 files |
+| Phase 01.3 P03 | ~65min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -172,6 +173,8 @@ Recent decisions affecting current work:
 - [Phase 01.3]: 01.3-02: SPEC-0085 (storage) and SPEC-0086 (read floor) both committed with empty ## Results before any code in apps/, packages/ or services/ changed -- SPEC-0086 names all 11 unread combat-log types, heroDeath's 12 widened fields, time-aware ownedUnit, and the 2 armour/resistance floats, each with its own written question per D-16.
 - [Phase 01.3]: 01.3-02: found and fixed two bugs in the plan's own verify tooling -- a double-escaped '&amp;' heading string in the plan's automated checks (documented, not chased), and a self-reference bug where an inline backtick mention of '## Results' above the real heading could short-circuit the empty-Results check (fixed in both specs by rewording to 'the Results section (below)').
 - [Phase 01.3]: 01.3-02: all five declared requirements (READ-07, READ-09, READ-11, READ-12, READ-15) stay Pending -- requirements.ready-ids confirmed 0/5 ready, each shared with a sibling plan (01.3-04/05/06/07/08/09) that has no SUMMARY yet.
+- [Phase 01.3]: 01.3-03: all three OOM tools (probe:attribution, duel:benchmarks, item:benchmarks) converted to the damageEnumProbe.ts jsonb_exists + select-id-only + per-row-fetch shape; byte-identical output verified against a NODE_OPTIONS=12288 baseline on the full 1,178-row corpus, including duel:benchmarks --write. — READ-13 / SC5; attributionAudit.ts needed a separate unfiltered count(*) query since its own printed denominator is the total joined row count, not a stream-conditioned subset; duelBenchmarks.ts filters on OR(creepDeaths, positions) since it needs either to correctly reproduce its unreadable/parsedMatches counters; itemBenchmarks.ts filters on itemPurchases alone, verified safe since mapStratzMatch never throws on this corpus. Rule-of-three: no shared helper extracted, the three tools need non-uniform stream sets.
+- [Phase 01.3]: 01.3-03: found and fixed a latent tie-break nondeterminism in attributionAudit.ts's disagreements table (Rule 1) -- no secondary sort key meant equal-events rows depended on unordered SQL row return order; two runs of the UNMODIFIED original script were byte-identical, proving the divergence was caused by this plan's own query-shape change, not a pre-existing flake. Fixed with an alphabetical tiebreak. — Verified via sorted-diff content-equivalence before the fix, byte-identical after -- documented in 01.3-03-SUMMARY.md.
 
 ### Pending Todos
 
@@ -198,8 +201,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T10:20:00.764Z
-Stopped at: Completed 01.3-02-PLAN.md
+Last session: 2026-08-24T11:17:27.520Z
+Stopped at: Completed 01.3-03-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
