@@ -21,9 +21,10 @@ import (
 // because the two stdout marker prefixes live in package main.
 
 type streamContract struct {
-	GoType   string   `json:"goType"`
-	Required []string `json:"required"`
-	Optional []string `json:"optional"`
+	GoType    string            `json:"goType"`
+	Required  []string          `json:"required"`
+	Optional  []string          `json:"optional"`
+	Questions map[string]string `json:"questions"`
 }
 
 type contract struct {
@@ -145,6 +146,55 @@ func assertSameFields(t *testing.T, kind string, got, want []string) {
 	sort.Strings(sortedWant)
 	if !reflect.DeepEqual(sortedGot, sortedWant) {
 		t.Errorf("%s fields = %v, contract says %v", kind, sortedGot, sortedWant)
+	}
+}
+
+// Every field in every stream names the QUESTION it answers (D-16), so adding
+// a field without stating why it is banked is impossible rather than merely
+// discouraged. The TypeScript mirror is
+// apps/api/src/corpus/parserContract.test.ts's "names the question every
+// field answers" — neither half is worth much alone, same as every other
+// check in this file.
+func TestEveryFieldNamesItsQuestion(t *testing.T) {
+	c := loadContract(t)
+	distinct := map[string]struct{}{}
+	for name, stream := range c.Streams {
+		fields := append(append([]string(nil), stream.Required...), stream.Optional...)
+		fieldSet := map[string]struct{}{}
+		for _, field := range fields {
+			fieldSet[field] = struct{}{}
+			question, has := stream.Questions[field]
+			trimmed := strings.TrimSpace(question)
+			if !has || trimmed == "" {
+				t.Errorf("%s.%s has no question", name, field)
+				continue
+			}
+			if !strings.HasSuffix(trimmed, "?") {
+				t.Errorf("%s.%s is not phrased as a question: %q", name, field, trimmed)
+			}
+			if len(trimmed) < 25 {
+				t.Errorf("%s.%s is too short to be one: %q", name, field, trimmed)
+			}
+			distinct[trimmed] = struct{}{}
+		}
+		// A key naming no field of this stream is a gate that silently stopped
+		// covering it — the rename-or-orphan case a totality check alone misses.
+		for key := range stream.Questions {
+			if _, named := fieldSet[key]; !named {
+				t.Errorf("%s.%s is an orphan question naming no field", name, key)
+			}
+		}
+	}
+	// The anti-vacuity floor, in TestTheContractIsNotEmpty's own register. 13 is
+	// what one sentence pasted per stream would produce (one distinct string per
+	// stream); 138 is what one-per-field authoring produces. 40 sits far above
+	// the paste while leaving honest, policy-named grouping (SPEC-0045 §A.1's
+	// "every field, no filtering" flags on `damage`/`modifierEvent`) room to
+	// spare — a stream whose fields genuinely serve one policy question is the
+	// case this floor allows for, not a loophole it closes.
+	if len(distinct) < 40 {
+		t.Fatalf("contract.json names only %d distinct questions — too close to "+
+			"one sentence pasted per stream to be the real thing", len(distinct))
 	}
 }
 

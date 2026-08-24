@@ -69,7 +69,13 @@
     "positionSample": {
       "goType": "parse.Sample",
       "required": ["timeSeconds", "heroId", "x", "y"],
-      "optional": []
+      "optional": [],
+      "questions": {
+        "timeSeconds": "At what point in match time did this hero occupy this position, so a position can be read against the game clock rather than only against other positions?",
+        "heroId": "Which hero occupied this position, so movement can be attributed to one player rather than read as an unowned point on the map?",
+        "x": "Where on the map's X axis did this hero stand at this second — the horizontal half of the position SPEC-0033 pinned against STRATZ playback (P95 1.20 grid units)?",
+        "y": "Where on the map's Y axis did this hero stand at this second — the vertical half of the same pinned position comparison?"
+      }
     },
     "creepDeath": {
       "goType": "parse.CreepDeath",
@@ -85,12 +91,31 @@
         "eventLocation",
         "neutralCampType"
       ],
-      "optional": ["attackerUnit"]
+      "optional": ["attackerUnit"],
+      "questions": {
+        "timeSeconds": "When in match time did this creep die, so the death can be placed on the same clock every other stream uses?",
+        "clockSeconds": "What did the in-game clock read when this creep died, so a lane trade can be read against the number a player themselves would have seen?",
+        "target": "Which creep died — the unit NAME the log carries, resolved without a hand-written class table (ADR-0015)?",
+        "attackerHeroId": "Which hero, if any, is credited with this creep kill, so last-hits can be attributed to a player rather than left as an anonymous event?",
+        "attackerIsIllusion": "Was the credited kill actually landed by an illusion rather than the hero themselves — a distinction a last-hit count would otherwise silently blur?",
+        "isDeny": "Was this creep denied rather than killed by the enemy — the flag that separates a deny from a last-hit in the same combat-log entry shape?",
+        "value": "What gold or last-hit value did the log itself attach to this creep death, read as the wire's own number rather than assumed from the creep's type?",
+        "lastHits": "What was the credited hero's running last-hit count at the moment of this kill, so a creep-score curve can be built without re-deriving it from raw kills?",
+        "eventLocation": "Where on the map did this creep die, read from the combat log's own location field rather than reconstructed from position samples?",
+        "neutralCampType": "Which neutral camp, if any, did this creep belong to — the identity a jungle-farming or camp-stacking analysis needs?",
+        "attackerUnit": "Which specific unit — not just which hero — landed this creep kill, so a summon's or illusion's last-hit stays attributable when time-aware ownership arrives?"
+      }
     },
     "ownedUnit": {
       "goType": "parse.OwnedUnit",
       "required": ["class", "ownerHeroId", "instances"],
-      "optional": ["label"]
+      "optional": ["label"],
+      "questions": {
+        "class": "Which unit class does a hero own one or more of — the entity type behind a dominated creep, a summon, or an illusion?",
+        "ownerHeroId": "Which hero owns this class of unit, so a dominated Chen golem or a Meepo clone can be attributed to the player who controls it?",
+        "instances": "How many of this unit class does the hero currently own — the count behind «how many clones/golems does this Meepo/Chen have right now»?",
+        "label": "What human-readable name, if any, does this owned-unit class carry beyond its raw entity name, for a report that should not print a raw NPC string?"
+      }
     },
     "heroDeath": {
       "$comment": [
@@ -109,7 +134,16 @@
         "killerTeam",
         "killerUnit"
       ],
-      "optional": ["killerHeroId"]
+      "optional": ["killerHeroId"],
+      "questions": {
+        "timeSeconds": "When in match time did this hero die, so the death can be placed on the same clock every other stream uses?",
+        "clockSeconds": "What did the in-game clock read at this hero's death, the number a player themselves would recall when asked when they died?",
+        "victimHeroId": "Which hero died — the identity every downstream episode and death-attribution reading is keyed on?",
+        "killerKind": "What KIND of thing killed this hero — a hero, a dominated neutral, a summon, a wild neutral, a lane creep, a tower, or something else (SPEC-0041), so a death is never silently credited to hero 0?",
+        "killerTeam": "Which team's unit killed this hero, so a death can be read even on the entries this stream deliberately refuses to name a killer HERO for?",
+        "killerUnit": "What specific unit NAME delivered the killing blow, the raw wire identity a killer's kind and hero attribution are both derived from?",
+        "killerHeroId": "If the killer resolves to a hero, which one — deliberately absent rather than 0 when a wild neutral or lane creep, which belongs to nobody, made the kill (SPEC-0041)?"
+      }
     },
     "itemPurchase": {
       "$comment": [
@@ -129,7 +163,13 @@
       ],
       "goType": "parse.ItemPurchase",
       "required": ["timeSeconds", "clockSeconds", "item", "buyerHeroId"],
-      "optional": []
+      "optional": [],
+      "questions": {
+        "timeSeconds": "When in match time was this item bought, so a purchase can be placed on the same clock every other stream uses?",
+        "clockSeconds": "What did the in-game clock read for this purchase — deliberately kept negative before the horn, because a strategy-window buy is a starting-item decision worth its own row (SPEC-0042)?",
+        "item": "Which item, by Valve's own key rather than a replay-local index, was bought — the identity that needs no decode table and cannot repeat the value-as-gold mistake?",
+        "buyerHeroId": "Which hero bought this item, resolved WITHOUT filtering on `is_target_hero` — a flag measured false on every purchase entry even when the target IS the buyer?"
+      }
     },
     "itemUse": {
       "$comment": [
@@ -152,7 +192,13 @@
       ],
       "goType": "parse.ItemUse",
       "required": ["timeSeconds", "clockSeconds", "item", "userHeroId"],
-      "optional": []
+      "optional": [],
+      "questions": {
+        "timeSeconds": "When in match time was this item used, so a USE — not a purchase — can be placed on the same clock every other stream uses?",
+        "clockSeconds": "What did the in-game clock read when this item was used, the tempo-cost number behind a real macro decision like a TP or a buyback?",
+        "item": "Which item, by Valve's own key, was USED — the event that says a player HAD an item, the distinction that withdrew items.tp-discipline (SPEC-0044)?",
+        "userHeroId": "Which hero used this item, resolved WITHOUT filtering on `is_attacker_hero` — the same flag class that cost 76 hero-matches their summon last-hits elsewhere?"
+      }
     },
     "damage": {
       "$comment": [
@@ -224,7 +270,41 @@
         "buildingType",
         "spellEvaded",
         "longRangeKill"
-      ]
+      ],
+      "questions": {
+        "timeSeconds": "When in match time did this hit land, so damage can be placed on the same clock every other stream uses?",
+        "clockSeconds": "What did the in-game clock read for this hit, the number that lets a burst of damage be read against the moment a player actually experienced it?",
+        "attackerUnit": "Which specific unit dealt this damage — the raw wire NAME, banked so a summon's or creep's damage stays attributable when ownership is resolved later, per SPEC-0045 §A.1's unfiltered banking?",
+        "targetUnit": "Which specific unit received this damage, the raw wire NAME behind every downstream health-curve or mitigation reading?",
+        "attackerTeam": "Which team dealt this damage — needed to tell a trade from friendly fire and to split damage by side in a fight?",
+        "targetTeam": "Which team received this damage — the other half of the team split every fight-level reading needs?",
+        "value": "How much damage did this single hit deal, the raw wire number a damage-output or a burst-timing reading is built on?",
+        "health": "What was the target's health immediately AFTER this hit, the reading that lets a death be judged against a health curve rather than only against the fact of dying?",
+        "damageType": "What Valve damage-TYPE code is attached to this hit — banked as an opaque uint32 nobody has decoded yet (SPEC-0056), never assumed to be physical, magical or pure?",
+        "damageCategory": "What Valve damage-CATEGORY code is attached to this hit — banked as an opaque uint32 alongside damageType, with the same refusal to guess its meaning?",
+        "networth": "What was the TARGET's net worth at the moment of this hit, the input a «how far behind was this hero when they took this damage» reading needs?",
+        "lastHits": "What was the ATTACKER's running last-hit count at the moment of this hit, letting a damage entry be cross-read against the same hero's farm curve?",
+        "damageSource": "Which unit is credited as the ultimate SOURCE of this damage — distinct from the attacker unit when a modifier or a proc, not the attack itself, is what actually hit?",
+        "targetSource": "Which unit is credited as the ultimate TARGET-SIDE source context for this hit, the counterpart field to damageSource on the receiving end?",
+        "attackerHeroId": "If the attacker resolves to a hero, which one — deliberately absent rather than 0 when the unit is a creep, summon or tower, so damage is never credited to hero 0?",
+        "targetHeroId": "If the target resolves to a hero, which one — the same absent-not-zero rule, needed so a hero's damage TAKEN can be summed without crediting non-hero targets to hero 0?",
+        "inflictor": "Which specific ability or item delivered this hit, the wire field that lets damage be attributed to a build choice rather than only to a unit?",
+        "attackerIsHero": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "attackerIsIllusion": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "attackerHasScepter": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "targetIsHero": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "targetIsIllusion": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "targetIsBuilding": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "targetIsSelf": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "atNightTime": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "isUltimateAbility": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "spellGeneratedAttack": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "visibleToRadiant": "Could Radiant see this hit land — a post-match fog-of-war reading (Green under the founder's own replay test), counted BY NAME after the pair was once written transposed?",
+        "visibleToDire": "Could Dire see this hit land — the same post-match fog reading for the other side, counted separately from visibleToRadiant for the same transposition reason?",
+        "buildingType": "If the target was a structure, what type of building was it, so tower, rax and ancient damage can be told apart without a name-string parse?",
+        "spellEvaded": "What participant or environmental condition (hero, illusion, scepter, self, night, ultimate, spell-generated, evaded) held at this hit, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "longRangeKill": "Did this hit land from long range — a positioning-failure signature distinct from a close-range trade, the same field heroDeath's own longRangeKill widening reuses?"
+      }
     },
     "modifierEvent": {
       "$comment": [
@@ -296,7 +376,50 @@
         "neutralCampTeam",
         "neutralCampType",
         "unitStatusLabel"
-      ]
+      ],
+      "questions": {
+        "timeSeconds": "When in match time did this modifier event (add/remove/stack) happen, so it can be placed on the same clock every other stream uses?",
+        "clockSeconds": "What did the in-game clock read for this modifier event, the number a player would recall for when a buff or debuff started, ended or stacked?",
+        "event": "Was this modifier ADDED, REMOVED, or did it STACK — our own closed-switch value, so a future modifier type does not silently join the stream under a name nothing knows?",
+        "modifier": "Which specific modifier fired — the internal name behind a buff, debuff, or passive state a hero carried?",
+        "bearerUnit": "Which unit CARRIED this modifier — the BEARER, read from the field that travels with is_target_hero on the wire rather than assumed from the attacker?",
+        "sourceUnit": "Which unit was the SOURCE of this modifier — read from the field that travels with attacker_name on the wire, the opposite of a purchase's own field layout?",
+        "bearerTeam": "Which team did the modifier's bearer belong to, needed to tell an ally buff from an enemy debuff in the same stream?",
+        "sourceTeam": "Which team did the modifier's source belong to, the other half of the team split a buff/debuff reading needs?",
+        "health": "What was the bearer's health at the moment of this modifier event, letting a stun or slow be read against how close its target was to dying?",
+        "stackCount": "How many stacks of this modifier did the bearer carry at this event, the number a stacking-debuff or aura reading is built on?",
+        "bearerHeroId": "If the bearer resolves to a hero, which one — deliberately absent rather than 0 when the bearer is a creep or building, so a modifier is never credited to hero 0?",
+        "sourceHeroId": "If the source resolves to a hero, which one — the same absent-not-zero rule for the modifier's origin side?",
+        "bearerIsHero": "What participant or visibility condition (hero, illusion, self-cast, hidden) held for this modifier, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "bearerIsIllusion": "What participant or visibility condition (hero, illusion, self-cast, hidden) held for this modifier, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "bearerIsSelf": "What participant or visibility condition (hero, illusion, self-cast, hidden) held for this modifier, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "sourceIsHero": "What participant or visibility condition (hero, illusion, self-cast, hidden) held for this modifier, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "sourceIsIllusion": "What participant or visibility condition (hero, illusion, self-cast, hidden) held for this modifier, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "hiddenModifier": "What participant or visibility condition (hero, illusion, self-cast, hidden) held for this modifier, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "modifierHidden": "What participant or visibility condition (hero, illusion, self-cast, hidden) held for this modifier, banked unfiltered under SPEC-0045 §A.1 because filtering by exactly this kind of flag has twice deleted true rows?",
+        "modifierAbility": "Which ability or item granted this modifier, the build-choice attribution a buff or debuff needs beyond its own internal name?",
+        "damageSource": "Which unit is credited as the damage source tied to this modifier event, the same cross-reference the damage stream's own damageSource carries?",
+        "modifierDuration": "How long was this modifier's DECLARED duration on the wire, distinct from how long it actually lasted — and never read as a length when it reads `-1`, which this contract does not name?",
+        "stunDuration": "How long did this modifier disable its bearer, the input an availability or disable-window reading (SPEC-0080) is built on?",
+        "slowDuration": "How long did this modifier slow its bearer, the movement-impairment counterpart to stunDuration — and `-1` here is a real, unnamed reading too?",
+        "modifierElapsedDuration": "How long did this modifier ACTUALLY last, read directly off the wire on every REMOVE entry without an ADD-to-REMOVE join the inventory never listed?",
+        "modifierPurged": "Was this modifier purged rather than expiring naturally, the flag that tells a dispel from a timeout in the same removal entry?",
+        "modifierPurgeAbility": "If purged, which ability did the purging — the build-choice attribution behind a successful dispel?",
+        "modifierPurgeNpc": "If purged, which unit cast the purging ability — the actor attribution alongside modifierPurgeAbility?",
+        "modifierPurgedDuration": "How much of this modifier's remaining duration was cut short by the purge — the counterfactual «how much longer would this have lasted» number?",
+        "silenceModifier": "Does this modifier carry a silence, root, invisibility, armor-debuff, motion-control, aura or no-physical-damage effect — its own wire-declared boolean, banked unfiltered under SPEC-0045 §A.1 so a future disable-availability rule can classify it without us pre-judging?",
+        "rootModifier": "Does this modifier carry a silence, root, invisibility, armor-debuff, motion-control, aura or no-physical-damage effect — its own wire-declared boolean, banked unfiltered under SPEC-0045 §A.1 so a future disable-availability rule can classify it without us pre-judging?",
+        "invisibilityModifier": "Does this modifier carry a silence, root, invisibility, armor-debuff, motion-control, aura or no-physical-damage effect — its own wire-declared boolean, banked unfiltered under SPEC-0045 §A.1 so a future disable-availability rule can classify it without us pre-judging?",
+        "armorDebuffModifier": "Does this modifier carry a silence, root, invisibility, armor-debuff, motion-control, aura or no-physical-damage effect — its own wire-declared boolean, banked unfiltered under SPEC-0045 §A.1 so a future disable-availability rule can classify it without us pre-judging?",
+        "motionControllerModifier": "Does this modifier carry a silence, root, invisibility, armor-debuff, motion-control, aura or no-physical-damage effect — its own wire-declared boolean, banked unfiltered under SPEC-0045 §A.1 so a future disable-availability rule can classify it without us pre-judging?",
+        "auraModifier": "Does this modifier carry a silence, root, invisibility, armor-debuff, motion-control, aura or no-physical-damage effect — its own wire-declared boolean, banked unfiltered under SPEC-0045 §A.1 so a future disable-availability rule can classify it without us pre-judging?",
+        "noPhysicalDamageModifier": "Does this modifier carry a silence, root, invisibility, armor-debuff, motion-control, aura or no-physical-damage effect — its own wire-declared boolean, banked unfiltered under SPEC-0045 §A.1 so a future disable-availability rule can classify it without us pre-judging?",
+        "visibleToRadiant": "Could Radiant see this modifier's bearer at this event — a post-match fog reading, the same field the damage stream carries and counts BY NAME after the pair was once written transposed?",
+        "visibleToDire": "Could Dire see this modifier's bearer at this event — the other side of the same post-match fog reading?",
+        "neutralCampTeam": "If this modifier's bearer belongs to a neutral camp, which team currently controls that camp — the ownership half a jungle-focused reading needs?",
+        "neutralCampType": "If this modifier's bearer belongs to a neutral camp, which specific camp — the identity half alongside neutralCampTeam?",
+        "unitStatusLabel": "What index does the wire attach to this modifier's unit-status label — banked as OPAQUE and possibly replay-LOCAL, never consumed before that is measured?"
+      }
     },
     "playerRank": {
       "$comment": [
@@ -324,7 +447,11 @@
       ],
       "goType": "parse.PlayerRank",
       "required": ["slot", "rankTier"],
-      "optional": []
+      "optional": [],
+      "questions": {
+        "slot": "Which of the eleven m_vecPlayerData slots does this rank belong to — including the always-empty index 10, which exists and reads 0 and must not be treated as an error?",
+        "rankTier": "What is this slot's Valve rank tier (medal times 10 plus stars), read as 0 meaning «no rank on record» rather than an error, so it can be compared bracket-for-bracket against vendor labels (§C)?"
+      }
     },
     "goldLostStep": {
       "$comment": [
@@ -367,7 +494,15 @@
         "from",
         "to"
       ],
-      "optional": []
+      "optional": [],
+      "questions": {
+        "slot": "Which of the ten m_vecDataTeam per-team slots produced this gold-loss step, under the seating hypothesis pnpm probe:gold-lost validates against the death-pairing rate?",
+        "heroId": "Which hero, if any, does this slot resolve to — 0 meaning the slot never resolved to a hero, banked rather than dropped and excluded by the probe as outside the population?",
+        "timeSeconds": "When in match time did this player's banked gold lost-to-death change, so a step can be placed on the same clock every other stream uses?",
+        "clockSeconds": "What did the in-game clock read for this gold-loss step, the number a death-cost reading is judged against?",
+        "from": "What was this player's gold-lost-to-death total BEFORE this step — deliberately including the real `0` reading of a player's very first loss, never dropped as absent?",
+        "to": "What was this player's gold-lost-to-death total AFTER this step, the value whose difference from `from` is the gold a single death actually cost?"
+      }
     },
     "resourceSample": {
       "$comment": [
@@ -449,7 +584,19 @@
         "abilityPoints",
         "facetKey"
       ],
-      "optional": []
+      "optional": [],
+      "questions": {
+        "timeSeconds": "At which integer second of match clock was this ALIVE hero's resource state sampled, on the same per-second cadence positionSample rides?",
+        "heroId": "Which hero's resource state does this row describe, the identity every downstream health, mana or level reading is keyed on?",
+        "health": "What was this hero's current health at this second — `0` is a REAL reading (what dying looks like), never dropped as though the wire said nothing?",
+        "maxHealth": "What was this hero's maximum health at this second, the denominator a health-fraction or a «how close to death» reading needs beside the numerator above?",
+        "mana": "What was this hero's current mana at this second — `0` is common and real (a hero who just spent their last spell), never treated as a missing value?",
+        "maxMana": "What was this hero's maximum mana at this second, the denominator an ability-affordability reading needs beside the current-mana numerator?",
+        "level": "What hero level had this hero reached at this second, the LEVEL half of the level-investment swing (Phase 1.1) riding these same rows?",
+        "xp": "How much experience had this hero accumulated at this second — `0` at 0:00 is the real starting reading, never dropped as absent?",
+        "abilityPoints": "How many unspent ability points did this hero hold at this second — `0` means every earned point was spent, the reading SPEC-0080 §D4 compares an availability rule against?",
+        "facetKey": "Which hero facet was selected, banked as the decimal digits of a uint64 STRING rather than a number, so a future value never silently overflows JavaScript's safe-integer range (SPEC-0066's lesson)?"
+      }
     },
     "itemState": {
       "$comment": [
@@ -508,7 +655,12 @@
       ],
       "goType": "parse.ItemStateSample",
       "required": ["timeSeconds", "heroId", "slots"],
-      "optional": []
+      "optional": [],
+      "questions": {
+        "timeSeconds": "At which integer second of match clock was this ALIVE hero's item/ability possession state sampled, on the same per-second cadence resourceSample rides?",
+        "heroId": "Which hero's possession state does this row describe, the identity every downstream item-availability reading is keyed on?",
+        "slots": "What did every OCCUPIED item and ability slot look like for this hero at this second — the full snapshot an availability rule (SPEC-0080) reads to ask «did they have it, and was it ready»?"
+      }
     },
     "itemStateSlot": {
       "$comment": [
@@ -540,7 +692,19 @@
         "indefiniteCooldown",
         "playerOwnerId"
       ],
-      "optional": []
+      "optional": [],
+      "questions": {
+        "kind": "Is this occupied slot an ITEM or an ABILITY — the split that decides which of the two independent owner derivations, or the missing one, applies to it?",
+        "slot": "Which index within its handle array does this occupied slot sit at — item slots 0-24, ability slots 0-25, the position an inventory-layout reading needs?",
+        "className": "What is the exact class name of the item or ability in this slot, printed verbatim and never resolved to a Valve item key here (ADR-0015/SPEC-0035)?",
+        "cooldown": "How many seconds does this item or ability have LEFT on cooldown — VERIFIED as seconds remaining at 96.6% agreement (SPEC-0080 §A4), the number an availability rule reads to ask «is this ready right now»?",
+        "cooldownLength": "What TOTAL cooldown duration did the wire publish for this item or ability — a literal `0` here is a REAL reading, never «no cooldown» (SPEC-0080 §A2b)?",
+        "level": "What level is this ability, or what upgrade tier is this item, at this second — the input a build-progression reading needs beside its cooldown state?",
+        "manaCost": "What mana cost does this ability or item currently carry, the other half of «can this hero actually use it right now» beside its cooldown?",
+        "frozenCooldown": "Is this slot's cooldown currently FROZEN rather than counting down — a state that would make a naive countdown read wrong if not banked explicitly?",
+        "indefiniteCooldown": "Does this slot carry an INDEFINITE cooldown — a state distinct from a long finite one, that a numeric cooldown reading alone could not express?",
+        "playerOwnerId": "Which player owns this item — present on 174 of 178 item classes and NULL by construction on every ability slot, since no ability entity carries an owner property at all?"
+      }
     }
   }
 }

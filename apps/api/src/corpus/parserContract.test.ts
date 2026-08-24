@@ -39,6 +39,7 @@ interface StreamContract {
   goType: string;
   required: string[];
   optional: string[];
+  questions: Record<string, string>;
 }
 
 interface ParserContract {
@@ -874,6 +875,45 @@ describe("the parser contract", () => {
       };
       expect(repairKillerKind(death)).toBe(death);
     }
+  });
+
+  it("names the question every field answers", () => {
+    // The TS mirror of the Go half's TestEveryFieldNamesItsQuestion — D-16's
+    // enforcement. Every offender is collected rather than stopping at the
+    // first, matching the file's own assertion style, and the same four
+    // checks the Go side runs: totality, non-vacuity (25 bytes, trailing
+    // `?`), no orphan keys, and a 40-distinct floor across the whole
+    // contract (13 is what one sentence pasted per stream would produce).
+    const offenders: string[] = [];
+    const distinct = new Set<string>();
+    for (const [name, stream] of Object.entries(contract.streams)) {
+      const fields = [...stream.required, ...stream.optional];
+      const fieldSet = new Set(fields);
+      for (const field of fields) {
+        const question = stream.questions?.[field];
+        const trimmed = question?.trim() ?? "";
+        if (trimmed === "") {
+          offenders.push(`${name}.${field} has no question`);
+          continue;
+        }
+        if (!trimmed.endsWith("?")) {
+          offenders.push(`${name}.${field} is not phrased as a question`);
+        }
+        if (trimmed.length < 25) {
+          offenders.push(`${name}.${field} is too short to be one`);
+        }
+        distinct.add(trimmed);
+      }
+      for (const key of Object.keys(stream.questions ?? {})) {
+        if (!fieldSet.has(key)) {
+          offenders.push(
+            `${name}.${key} is an orphan question naming no field`,
+          );
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+    expect(distinct.size).toBeGreaterThanOrEqual(40);
   });
 
   it("describes a wire big enough to be the real one", () => {
