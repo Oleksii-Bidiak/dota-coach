@@ -354,7 +354,7 @@ binary «done».
       requirement does not pretend otherwise. _Source: D-14, D-15; SC1,
       SC3._
 
-- [ ] **READ-11**: `itemStates` is re-encoded to separate the STATIC slot
+- [x] **READ-11**: `itemStates` is re-encoded to separate the STATIC slot
       descriptor from the VOLATILE per-tick value, with the measured
       before/after payload STATED, and it lands BEFORE any new stream is
       banked. The window is now: `itemStates` is 83.4% of a 136 MB row and
@@ -503,7 +503,7 @@ creep and re-litigating closed decisions.
 | READ-08     | Phase 1.3 | Pending  |
 | READ-09     | Phase 1.3 | Complete |
 | READ-10     | Phase 1.3 | Pending  |
-| READ-11     | Phase 1.3 | Pending  |
+| READ-11     | Phase 1.3 | Complete |
 | READ-12     | Phase 1.3 | Pending  |
 | READ-13     | Phase 1.3 | Complete |
 | READ-14     | Phase 1.3 | Pending  |

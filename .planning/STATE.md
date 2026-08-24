@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-05-PLAN.md
-last_updated: "2026-08-24T12:33:30.354Z"
+stopped_at: Completed 01.3-06-PLAN.md
+last_updated: "2026-08-24T13:43:15.281Z"
 last_activity: 2026-08-24
 last_activity_desc: Phase 01.3 execution started
-state_head: 37d9b4d7f63fc1e37e2d3b61bd49a86a0388d74c
+state_head: 1190fdc3f080e675dd40a00b4b9be5e9e501c8ea
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 25
+  completed_plans: 27
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 6 of 17
+Plan: 7 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -103,6 +103,7 @@ _Updated after each plan completion_
 | Phase 01.3 P03 | ~65min | 3 tasks | 4 files |
 | Phase 01.3 P04 | ~50 min | 3 tasks | 13 files |
 | Phase 01.3 P05 | ~20 min | 2 tasks | 2 files |
+| Phase 01.3 P06 | ~60 min | 4 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -186,6 +187,9 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3]: 01.3-05: SPEC-0088's type table is set-equal (25=25) to docsFieldAudit.ts's ABSENT_BY_RECORD by assertion, not eyeball; every row (25 types + 16 fields) tagged inferred provenance since none has been measured yet; a field whose name-associated type is itself among the 25 inherits that type's class rather than carrying an independent mystery.
 - [Phase 01.3]: [Phase 01.3]: 01.3-05: hit the same &amp;-in-verify-script and DOTA_COMBATLOG_TYPES-enum-name-in-backticks false-positive classes Plan 01/02 already found -- fixed by rephrasing the ADR-style prose (never the audit gate) to avoid backticking the manta enum's own literal name.
 - [Phase 01.3]: [Phase 01.3]: 01.3-05: READ-15 marked Complete (this plan is the last of its two declaring siblings, 01.3-01 and 01.3-05, to finish); READ-05 and READ-08 stay Pending -- both are shared with later sibling plans (Plans 11/13/15) that have no SUMMARY yet, confirmed via requirements.ready-ids (1/3 ready).
+- [Phase 01.3]: [Phase 01.3]: 01.3-06 Task 1 (blocking-human checkpoint): founder answered `columns-and-descriptors` -- per-stream jsonb columns + static-descriptor/ref/delta encoding, the RECOMMENDED option and a confirmation of what ADR-0026 already recorded. Binds Plan 07's migration as well as this plan's encoding, per the plan's own instruction.
+- [Phase 01.3]: [Phase 01.3]: 01.3-06: itemStates re-encoded into SlotDescriptor (static, minted once per distinct tuple per hero) + SlotDelta (volatile, ref-keyed) -- measured on match 8916185554: itemStates 113.46 MB before, itemStates+itemStateDescriptors 43.71 MB after, a 61.5% reduction; stored column 15.78 MB -> 4.88 MB. All 16 on-disk replays re-banked at PARSER_VERSION 2026-08-24.item-state-descriptors, 0 failed, 0 deleted. READ-11 marked Complete.
+- [Phase 01.3]: [Phase 01.3]: 01.3-06: found and corrected a method error before trusting a number -- Task 4's own prose named octet_length(value::text) for the decompressed-bytes reading, which does not reproduce D-19's recorded figures (17% short on itemStates). pg_column_size(e.value) on the value extracted via jsonb_each, never cast to text, reproduces D-19 to within 0.005%; used identically for BEFORE and AFTER.
 
 ### Pending Todos
 
@@ -212,8 +216,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T12:33:30.117Z
-Stopped at: Completed 01.3-05-PLAN.md
+Last session: 2026-08-24T13:43:15.042Z
+Stopped at: Completed 01.3-06-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
