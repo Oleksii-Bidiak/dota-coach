@@ -569,7 +569,18 @@
         "must not be allowed to emit `health: 0, maxHealth: 0`. Measured on",
         "8916184747: 0 of 25,778 rows carry `level: 0` and 0 carry an empty",
         "`facetKey`, so the entity baseline supplies all four before the first",
-        "emit — a measurement, not an assumption."
+        "emit — a measurement, not an assumption.",
+        "",
+        "**Widened again 2026-08-24 (Plan 04, 01.3-04) with the mitigation",
+        "view's two missing inputs** — `m_flPhysicalArmorValue` and",
+        "`m_flMagicalResistanceValue` — on the SAME rows, on the identical",
+        "logic as the level-investment group above: they are per-hero,",
+        "per-second hero-entity state exactly like `m_iHealth`, and a stream",
+        "for two floats would duplicate the `heroId`/`timeSeconds` keys 25,778",
+        "rows already carry. Neither sets `resourcesSeen` either. Neither",
+        "carries a verdict — `docs/DATA-VERDICTS.md` holds no row for either",
+        "name, no unit, no percentage-versus-fraction reading, nothing about",
+        "what a sampled `-1` armour is."
       ],
       "goType": "parse.ResourceSample",
       "required": [
@@ -582,7 +593,9 @@
         "level",
         "xp",
         "abilityPoints",
-        "facetKey"
+        "facetKey",
+        "physicalArmor",
+        "magicalResistance"
       ],
       "optional": [],
       "questions": {
@@ -595,7 +608,9 @@
         "level": "What hero level had this hero reached at this second, the LEVEL half of the level-investment swing (Phase 1.1) riding these same rows?",
         "xp": "How much experience had this hero accumulated at this second — `0` at 0:00 is the real starting reading, never dropped as absent?",
         "abilityPoints": "How many unspent ability points did this hero hold at this second — `0` means every earned point was spent, the reading SPEC-0080 §D4 compares an availability rule against?",
-        "facetKey": "Which hero facet was selected, banked as the decimal digits of a uint64 STRING rather than a number, so a future value never silently overflows JavaScript's safe-integer range (SPEC-0066's lesson)?"
+        "facetKey": "Which hero facet was selected, banked as the decimal digits of a uint64 STRING rather than a number, so a future value never silently overflows JavaScript's safe-integer range (SPEC-0066's lesson)?",
+        "physicalArmor": "What was this hero's armor at the moment damage landed — one of the two missing inputs for the mitigation view («ШКОДУ ЗНИЖЕНО») that no combat-log field can answer directly, the pair 01.2-04 deferred on the founder's own defer ruling?",
+        "magicalResistance": "What was this hero's magic resistance at the moment damage landed — the other missing mitigation input, banked beside physicalArmor on the same row and on the same terms?"
       }
     },
     "itemState": {

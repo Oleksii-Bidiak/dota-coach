@@ -347,6 +347,19 @@ const resourceSamplesSchema = z.object({
         xp: z.number().optional(),
         abilityPoints: z.number().optional(),
         facetKey: z.string().optional(),
+        // Plan 04 (01.3-04, SPEC-0086 §4). The mitigation view's two missing
+        // inputs, on the SAME unbounded-and-optional treatment as the four
+        // above and for the same two reasons at once: nothing is BOUNDED
+        // because the dump samples `m_flPhysicalArmorValue = -1` on a hero
+        // class (`docs/generated/replay-schema.json`, CDOTA_Unit_Hero_Broodmother),
+        // so a `.nonnegative()` here would delete real rows from a corpus
+        // that cannot be re-parsed once the replay expires (ADR-0013); and
+        // both are `.optional()` because this schema reads the BANK, which
+        // holds rows from every parser version this repo has run, and rows
+        // banked before this bump can never gain the keys. No unit, no
+        // percentage-versus-fraction reading, no meaning claimed for either.
+        physicalArmor: z.number().optional(),
+        magicalResistance: z.number().optional(),
       }),
     )
     .optional(),

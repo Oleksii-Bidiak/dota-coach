@@ -538,6 +538,26 @@ export interface DerivedResourceSample {
    * `"0"` would be a wire reading of zero.
    */
   facetKey?: string;
+  /**
+   * `m_flPhysicalArmorValue` as the wire states it (Plan 04, 01.3-04). No unit
+   * is claimed, no percentage-versus-fraction reading, nothing about what a
+   * sampled `-1` is — this repo has twice read a field as the thing its name
+   * suggested and been wrong, on the same terms `value` above states.
+   *
+   * `undefined` is «banked before the parser read this» (the row's age); a
+   * wire `0` would be a real reading and must survive as itself. Present in
+   * `contract.json` `required` (a statement about the PARSER); optional here
+   * because this type also describes rows the BANK holds from every earlier
+   * parser version, and a `.dem` past ADR-0013's window can never be re-parsed
+   * to gain the key.
+   */
+  physicalArmor?: number;
+  /**
+   * `m_flMagicalResistanceValue`, the same treatment one property over. No
+   * unit, no meaning claimed for a sampled `25`. Same three-way absence
+   * contract as `physicalArmor`.
+   */
+  magicalResistance?: number;
 }
 
 /**

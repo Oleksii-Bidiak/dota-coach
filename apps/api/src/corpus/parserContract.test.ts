@@ -182,6 +182,13 @@ const sampleValues: Record<string, unknown> = {
   // of whole numbers would agree with a read edge that had quietly rounded it.
   mana: 137.5,
   maxMana: 824.0008,
+  // Plan 04 (01.3-04). The MEASURED pair from
+  // docs/generated/replay-schema.json's CDOTA_Unit_Hero_Broodmother sample.
+  // `-1` is deliberate in the SPEC-0050 dangerous `slot: 10` tradition: a
+  // non-negative bound sneaked into the schema later fails on this fixture
+  // instead of passing everywhere.
+  physicalArmor: -1,
+  magicalResistance: 25,
   // Phase 1.1 swing two. `level` is NOT here — `itemStateSlot` already
   // contributes it (`level: 1`, below), this map is keyed by FIELD NAME across
   // every stream, and a second `level:` would silently shadow it exactly as the

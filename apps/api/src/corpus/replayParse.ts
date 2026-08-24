@@ -56,6 +56,39 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-24.hero-armour-and-resistance` — the mitigation view's two
+ *   missing inputs (Plan 04, 01.3-04, SPEC-0086 §4), and the SECOND bump in
+ *   this list that adds NO stream: `m_flPhysicalArmorValue` and
+ *   `m_flMagicalResistanceValue` ride the `resourceSample` rows that already
+ *   existed, two more columns on the same 25,778 rows rather than a sixth
+ *   stream duplicating their `heroId`/`timeSeconds` keys.
+ *
+ *   Neither field carries a verdict — `docs/DATA-VERDICTS.md` gains no row
+ *   for either name, no unit, no percentage-versus-fraction reading, nothing
+ *   about what a sampled `-1` armour is. Both were grepped present on all TEN
+ *   `CDOTA_Unit_Hero_*` classes of `docs/generated/replay-schema.json` before
+ *   the read was written; none was recalled.
+ *
+ *   **Size note, arithmetic rather than measurement**: two `float64` columns
+ *   on ~25,800 rows a match is on the order of 50 bytes a row — roughly
+ *   1.3 MB a match and ~21 MB across the sixteen `.dem` on disk.
+ *
+ *   Measured at the bump, `pnpm replay:reparse-local` over the sixteen
+ *   `.dem` on disk: 16 of 16 matches re-parsed successfully, 16 of 16 banked
+ *   rows stamped with this version carry both `physicalArmor` and
+ *   `magicalResistance`; over match 8916184747's 25,778 `resourceSamples`
+ *   rows, `physicalArmor` ranges −2…2 across 5 distinct values and
+ *   `magicalResistance` sits at a single distinct value, 25, across all ten
+ *   heroes. Per-hero, EACH of the two properties holds exactly ONE distinct
+ *   value for the whole match — `physicalArmor` varies BY HERO (10 heroes,
+ *   {−2,−1,0,0,0,0,0,1,1,2}) but never WITHIN one hero's own 25,778-second
+ *   span. Stated as the measured fact it is, on this one match, and no
+ *   more: not a claim that either property is static by rule, and no
+ *   meaning attached to what a static-looking reading is worth.
+ *
+ *   Reachable only from a `.dem`, so the population is the replays still on
+ *   disk plus every future acquisition; `hasDerived` stays unextended and
+ *   `pnpm replay:reparse-local` is the door to the rows already held.
  * - `2026-08-21.hero-level-investment` — the hero's LEVEL INVESTMENT, and it is
  *   the first bump in this list that adds NO stream: `m_iCurrentLevel`,
  *   `m_iCurrentXP`, `m_iAbilityPoints` and `m_iHeroFacetKey` ride the
@@ -180,7 +213,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-21.hero-level-investment";
+export const PARSER_VERSION = "2026-08-24.hero-armour-and-resistance";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves

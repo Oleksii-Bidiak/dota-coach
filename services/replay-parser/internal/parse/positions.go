@@ -102,6 +102,15 @@ type heroTrack struct {
 	level, xp, abilityPoints int32
 	facetKey                 string
 
+	// Plan 04 (01.3-04, SPEC-0086 §4) — the mitigation view's two missing
+	// inputs, cached on exactly the same terms as the level-investment group
+	// above: an absent property leaves the previous reading untouched, and
+	// neither sets `resourcesSeen`. A row must never be created by an update
+	// that carried only these two — the parser would otherwise emit a health
+	// of zero it never observed, exactly the fabricated reading `resources.go`
+	// forbids in writing.
+	physicalArmor, magicalResistance float64
+
 	// Phase 1.1 Tier B. The hero's two handle ARRAYS, cached exactly as the
 	// resources above are — an absent property leaves the previous handle
 	// untouched — and resolved to entities only at emit time. Caching the
@@ -600,6 +609,19 @@ func (x *extractor) onHero(e entity) {
 	if facet, ok := getUint(e, "m_iHeroFacetKey"); ok {
 		x.track[p].facetKey = strconv.FormatUint(facet, 10)
 	}
+	// Plan 04 (01.3-04, SPEC-0086 §4) — mitigation's two floats, ABOVE the
+	// position gate for the same stated reason as every read since Tier A: an
+	// update carrying no cell has no new POSITION, which says nothing about
+	// whether it carried a new armour or resistance reading.
+	//
+	// Not one of these sets `resourcesSeen`: see `heroTrack` for why a
+	// level-only-shaped update must not be allowed to create a row.
+	if armor, ok := getFloat(e, "m_flPhysicalArmorValue"); ok {
+		x.track[p].physicalArmor = armor
+	}
+	if resistance, ok := getFloat(e, "m_flMagicalResistanceValue"); ok {
+		x.track[p].magicalResistance = resistance
+	}
 	// Phase 1.1 Tier B, ABOVE the position gate for the third time and the same
 	// stated reason: an update carrying no cell has no new POSITION, which says
 	// nothing about whether it carried a new inventory. Reading below the gate
@@ -828,6 +850,11 @@ func (x *extractor) maybeEmit() error {
 					XP:            t.xp,
 					AbilityPoints: t.abilityPoints,
 					FacetKey:      t.facetKey,
+					// Plan 04 (01.3-04). Carried on the row rather than
+					// gating it, on the same terms as the level-investment
+					// group above.
+					PhysicalArmor:     t.physicalArmor,
+					MagicalResistance: t.magicalResistance,
 				}); err != nil {
 					return err
 				}

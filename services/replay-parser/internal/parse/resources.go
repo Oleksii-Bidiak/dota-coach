@@ -78,6 +78,24 @@ type ResourceSample struct {
 	 * silently, for a whole corpus.
 	 */
 	FacetKey string `json:"facetKey"`
+	/**
+	 * `m_flPhysicalArmorValue`, read off the hero entity. Grepped present on
+	 * all TEN `CDOTA_Unit_Hero_*` classes of `docs/generated/replay-schema.json`
+	 * before this read was written, never recalled. Sampled `-1 (float32)` on
+	 * `CDOTA_Unit_Hero_Broodmother`.
+	 *
+	 * No unit is claimed, no percentage-versus-fraction reading, nothing about
+	 * what `-1` is. The field is banked and what it is WORTH is a measurement
+	 * nobody has taken — the same register `DerivedDamageEvent.value`'s own
+	 * warning uses in `packages/core/src/domain/replayDerived.ts`.
+	 */
+	PhysicalArmor float64 `json:"physicalArmor"`
+	/**
+	 * `m_flMagicalResistanceValue`, the same treatment one property over.
+	 * Grepped present on the same ten hero classes; sampled
+	 * `25 (float32)` on `CDOTA_Unit_Hero_Broodmother`. No unit, no meaning.
+	 */
+	MagicalResistance float64 `json:"magicalResistance"`
 }
 
 // The reads that fill this struct live in `onHero` (`positions.go`) rather than

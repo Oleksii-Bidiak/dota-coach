@@ -81,6 +81,13 @@ func fullHeroUpdate() fakeEntity {
 		"m_iCurrentXP":     int32(3620),
 		"m_iAbilityPoints": int32(1),
 		"m_iHeroFacetKey":  uint64(60129542144),
+		// Plan 04 (01.3-04). Genuine `float32` values, MEASURED on
+		// CDOTA_Unit_Hero_Broodmother in docs/generated/replay-schema.json —
+		// a fixture typed float64 would agree with a read that used the wrong
+		// coercion. `-1` is deliberate, in the SPEC-0050 `slot: 10` tradition:
+		// no meaning is claimed for it, and no bound may ever delete it.
+		"m_flPhysicalArmorValue":     float32(-1),
+		"m_flMagicalResistanceValue": float32(25),
 	})
 }
 
@@ -111,6 +118,9 @@ func TestOnHeroRecordsPositionAndResourcesFromOneUpdate(t *testing.T) {
 	if got.facetKey != "60129542144" {
 		t.Errorf("facetKey = %q, want %q — a uint64 read through the wrong "+
 			"coercion loses digits silently", got.facetKey, "60129542144")
+	}
+	if got.physicalArmor != -1 || got.magicalResistance != 25 {
+		t.Errorf("armour/resistance = %v/%v, want -1/25", got.physicalArmor, got.magicalResistance)
 	}
 }
 
@@ -222,6 +232,63 @@ func TestOnHeroTreatsLevelOneAndZeroPointsAsRealAndNeverCreatesARow(t *testing.T
 	}
 }
 
+// (b4) Plan 04 (01.3-04), the same pitfall one field group over again: an
+// update carrying ONLY the two mitigation floats, with no cell and no health,
+// still updates the cached armour and resistance. Reads placed below the
+// position gate would drop precisely the ticks that carry an armour or
+// resistance delta with nothing else attached.
+func TestOnHeroRecordsArmorAndResistanceOnAPositionQuietUpdate(t *testing.T) {
+	x := newResourceExtractor(t)
+	x.onHero(fullHeroUpdate())
+
+	// The delta: armour and resistance moved, nothing about position or health
+	// was sent.
+	x.onHero(heroUpdate(map[string]any{
+		"m_flPhysicalArmorValue":     float32(4.5),
+		"m_flMagicalResistanceValue": float32(30),
+	}))
+
+	got := x.track[0]
+	if got.physicalArmor != 4.5 {
+		t.Errorf("physicalArmor = %v after a position-quiet update, want 4.5 — "+
+			"the read is below the position early-return again", got.physicalArmor)
+	}
+	if got.magicalResistance != 30 {
+		t.Errorf("magicalResistance = %v after a position-quiet update, want 30",
+			got.magicalResistance)
+	}
+	// Health and the position are untouched — the delta carried neither.
+	if got.health != 1200 || got.maxHealth != 2200 {
+		t.Errorf("health = %d/%d, want the cached 1200/2200", got.health, got.maxHealth)
+	}
+	if got.x != 127.5 || got.y != 127 {
+		t.Errorf("position = (%v, %v), want the cached (127.5, 127)", got.x, got.y)
+	}
+}
+
+// (b5) The prohibition made executable: an update carrying ONLY the two
+// mitigation floats on a hero whose health the wire has never shown must NOT
+// set `resourcesSeen` — otherwise the parser would emit a row reading
+// `health: 0, maxHealth: 0`, a fabricated observation of exactly the kind
+// `resources.go` says this stream never produces.
+func TestOnHeroArmorOnlyUpdateNeverCreatesARow(t *testing.T) {
+	x := newResourceExtractor(t)
+
+	x.onHero(heroUpdate(map[string]any{
+		"m_flPhysicalArmorValue":     float32(-1),
+		"m_flMagicalResistanceValue": float32(25),
+	}))
+
+	got := x.track[0]
+	if got.physicalArmor != -1 || got.magicalResistance != 25 {
+		t.Errorf("armour/resistance = %v/%v, want -1/25", got.physicalArmor, got.magicalResistance)
+	}
+	if got.resourcesSeen {
+		t.Error("an armour/resistance-only update set resourcesSeen — the row " +
+			"gate now lets a hero with no observed health emit health: 0, maxHealth: 0")
+	}
+}
+
 // (c) The mirror, and the guard on the other half of the same edit: a hero
 // update carrying position and NO resource properties leaves the cached
 // resource values intact rather than zeroing them.
@@ -287,6 +354,11 @@ func aliveWithResources(x, y float64) heroTrack {
 	// which is why the assertion in (d) compares the STRING.
 	track.level, track.xp, track.abilityPoints = 7, 3620, 1
 	track.facetKey = "60129542144"
+	// Plan 04 (01.3-04), on the same shared-fixture logic: every emission test
+	// below carries the two mitigation floats rather than agreeing with an
+	// emitter that silently dropped them. The MEASURED pair from
+	// CDOTA_Unit_Hero_Broodmother.
+	track.physicalArmor, track.magicalResistance = -1, 25
 	return track
 }
 
@@ -315,6 +387,7 @@ func TestMaybeEmitSkipsASlotWhoseResourcesWereNeverObserved(t *testing.T) {
 			TimeSeconds: 0, HeroID: 14,
 			Health: 1200, MaxHealth: 2200, Mana: 300.5, MaxMana: 825,
 			Level: 7, XP: 3620, AbilityPoints: 1, FacetKey: "60129542144",
+			PhysicalArmor: -1, MagicalResistance: 25,
 		},
 	}
 	if len(got) != 1 || got[0] != want[0] {
