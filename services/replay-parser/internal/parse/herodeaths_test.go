@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -66,12 +67,12 @@ func TestNameClassificationMatchesTheContract(t *testing.T) {
 // `neutral_enraged_wildkin` team 4 ×1 and team 2 ×8).
 func TestClassifyKiller(t *testing.T) {
 	cases := []struct {
-		name       string
-		killer     string
-		team       uint32
-		isHero     bool
-		owner      int32
-		want       string
+		name   string
+		killer string
+		team   uint32
+		isHero bool
+		owner  int32
+		want   string
 	}{
 		{
 			name:   "a hero is a hero, whatever else is true",
@@ -197,7 +198,7 @@ func newHeroDeathCollector(deaths []HeroDeath, owned map[unitKey]int32) *creepCo
 func TestHeroDeathTakesItsOwnerFromTheAuditedJoin(t *testing.T) {
 	collector := newHeroDeathCollector(
 		[]HeroDeath{{
-			victimName: "npc_dota_hero_lion",
+			VictimUnit: "npc_dota_hero_lion",
 			KillerUnit: "npc_dota_neutral_mud_golem",
 			KillerTeam: 2,
 		}},
@@ -224,7 +225,7 @@ func TestHeroDeathTakesItsOwnerFromTheAuditedJoin(t *testing.T) {
 func TestAWildNeutralClaimsNoOwner(t *testing.T) {
 	collector := newHeroDeathCollector(
 		[]HeroDeath{{
-			victimName: "npc_dota_hero_lion",
+			VictimUnit: "npc_dota_hero_lion",
 			KillerUnit: "npc_dota_neutral_enraged_wildkin",
 			KillerTeam: neutralTeam,
 		}},
@@ -247,8 +248,8 @@ func TestAWildNeutralClaimsNoOwner(t *testing.T) {
 func TestAnUnnameableKillerStillEmitsAndAnUnknownVictimDoesNot(t *testing.T) {
 	collector := newHeroDeathCollector(
 		[]HeroDeath{
-			{victimName: "npc_dota_hero_lion", KillerUnit: "npc_dota_mystery", KillerTeam: 3},
-			{victimName: "npc_dota_hero_absent", KillerUnit: "npc_dota_hero_pudge", KillerTeam: 2},
+			{VictimUnit: "npc_dota_hero_lion", KillerUnit: "npc_dota_mystery", KillerTeam: 3},
+			{VictimUnit: "npc_dota_hero_absent", KillerUnit: "npc_dota_hero_pudge", KillerTeam: 2},
 		},
 		map[unitKey]int32{},
 	)
@@ -277,10 +278,10 @@ func TestAnUnnameableKillerStillEmitsAndAnUnknownVictimDoesNot(t *testing.T) {
 func TestAHeroKillerResolvesToItself(t *testing.T) {
 	collector := newHeroDeathCollector(
 		[]HeroDeath{{
-			victimName:   "npc_dota_hero_lion",
+			VictimUnit:   "npc_dota_hero_lion",
 			KillerUnit:   "npc_dota_hero_pudge",
 			KillerTeam:   2,
-			killerIsHero: true,
+			KillerIsHero: true,
 		}},
 		map[unitKey]int32{},
 	)
@@ -292,5 +293,65 @@ func TestAHeroKillerResolvesToItself(t *testing.T) {
 	death := collector.heroDeaths[0]
 	if death.KillerKind != killerHero || death.KillerHeroID != 14 {
 		t.Errorf("kind %q, killer %d — want hero 14", death.KillerKind, death.KillerHeroID)
+	}
+}
+
+// SPEC-0086 Task 1 (01.3-09). `is_attacker_hero` FALSE still produces a row —
+// the flag decides which STREAM a death joins (tested at the DEATH branch in
+// creeps.go), never whether a row exists once it has. `KillerIsHero` is the
+// promoted wire field and must read exactly what the log said.
+func TestANonHeroKillerStillProducesARowWithKillerIsHeroFalse(t *testing.T) {
+	collector := newHeroDeathCollector(
+		[]HeroDeath{{
+			VictimUnit:   "npc_dota_hero_lion",
+			KillerUnit:   "npc_dota_creep_badguys_melee",
+			KillerTeam:   3,
+			KillerIsHero: false,
+		}},
+		map[unitKey]int32{},
+	)
+	collector.attributeHeroDeaths(map[string]int32{"lion": 26})
+
+	var emitted []HeroDeath
+	if err := collector.flushHeroDeaths(func(d HeroDeath) error {
+		emitted = append(emitted, d)
+		return nil
+	}); err != nil {
+		t.Fatalf("flush: %v", err)
+	}
+	if len(emitted) != 1 {
+		t.Fatalf("emitted %d rows, want 1", len(emitted))
+	}
+	if emitted[0].KillerIsHero {
+		t.Errorf("killerIsHero = true, want false — the log never flagged this killer a hero")
+	}
+	if emitted[0].KillerKind != killerLaneCreep {
+		t.Errorf("kind = %q, want %q", emitted[0].KillerKind, killerLaneCreep)
+	}
+}
+
+// SPEC-0086 Task 1 (01.3-09). Ten of the 34 mapped fields are pointers because
+// the dump shows them on a SUBSET of the 4,265 entries — an absent
+// `inflictor_name` must marshal to an ABSENT `inflictor` key, never an empty
+// string, and a `long_range_kill` the wire sent as false must marshal to a
+// PRESENT `false`, never disappear. The two are the same rule read from
+// opposite sides, so one test carries both.
+func TestOptionalFieldsKeepAbsentApartFromFalse(t *testing.T) {
+	notLongRange := false
+	encoded, err := json.Marshal(HeroDeath{
+		VictimUnit: "npc_dota_hero_lion",
+		KillerUnit: "npc_dota_hero_pudge",
+		// Inflictor left nil: the wire sent no inflictor_name.
+		LongRangeKill: &notLongRange,
+	})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	line := string(encoded)
+	if strings.Contains(line, "inflictor") {
+		t.Fatalf("an absent inflictor_name must not appear at all: %s", line)
+	}
+	if !strings.Contains(line, `"longRangeKill":false`) {
+		t.Fatalf("a wire-false longRangeKill must be written as false, not dropped: %s", line)
 	}
 }

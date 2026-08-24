@@ -334,13 +334,53 @@ func (c *creepCollector) register() {
 			// Same pass, same clock: a second manta pass would double a
 			// per-match cost the acquisition loop pays once per replay.
 			if m.GetIsTargetHero() {
+				// SPEC-0086 Task 1 (01.3-09). Population only — every field this
+				// DEATH entry carries, in the struct's own victim/killer/blow/
+				// context order. The branch's condition and the two flags this
+				// file has warned about four times over (`is_attacker_hero`,
+				// `is_target_hero`) are still never consulted as a filter here —
+				// they are read once, above, to decide which STREAM a death joins,
+				// and are otherwise banked as data like everything else below.
 				c.heroDeaths = append(c.heroDeaths, HeroDeath{
 					TimeSeconds:  float64(m.GetTimestamp()) - c.clock.startTime,
 					ClockSeconds: c.clock.matchClock(),
-					KillerTeam:   m.GetAttackerTeam(),
-					KillerUnit:   c.name(m.GetAttackerName()),
-					victimName:   c.name(m.GetTargetName()),
-					killerIsHero: m.GetIsAttackerHero(),
+
+					VictimUnit:       c.name(m.GetTargetName()),
+					VictimTeam:       m.GetTargetTeam(),
+					VictimIsHero:     m.GetIsTargetHero(),
+					VictimIsIllusion: m.GetIsTargetIllusion(),
+					VictimIsBuilding: m.GetIsTargetBuilding(),
+
+					KillerTeam:       m.GetAttackerTeam(),
+					KillerUnit:       c.name(m.GetAttackerName()),
+					KillerIsHero:     m.GetIsAttackerHero(),
+					KillerIsIllusion: m.GetIsAttackerIllusion(),
+
+					Value:                m.GetValue(),
+					Health:               m.GetHealth(),
+					Networth:             m.GetNetworth(),
+					LastHits:             m.GetLastHits(),
+					DamageType:           m.GetDamageType(),
+					DamageCategory:       m.GetDamageCategory(),
+					DamageSource:         c.name(m.GetDamageSourceName()),
+					TargetSource:         c.name(m.GetTargetSourceName()),
+					Inflictor:            optionalName(m.InflictorName, c.name),
+					IsUltimateAbility:    copyBool(m.IsUltimateAbility),
+					SpellGeneratedAttack: copyBool(m.SpellGeneratedAttack),
+					LongRangeKill:        copyBool(m.LongRangeKill),
+
+					TargetIsSelf:        m.GetTargetIsSelf(),
+					AtNightTime:         m.GetAtNightTime(),
+					AttackerHasScepter:  m.GetAttackerHasScepter(),
+					WillReincarnate:     m.GetWillReincarnate(),
+					EventLocation:       m.GetEventLocation(),
+					VisibleToRadiant:    copyBool(m.IsVisibleRadiant),
+					VisibleToDire:       copyBool(m.IsVisibleDire),
+					NeutralCampTeam:     copyUint32(m.NeutralCampTeam),
+					NeutralCampType:     copyUint32(m.NeutralCampType),
+					BuildingType:        copyUint32(m.BuildingType),
+					TotalUnitDeathCount: copyUint32(m.TotalUnitDeathCount),
+					TimestampRaw:        float64(m.GetTimestampRaw()),
 				})
 				return nil
 			}

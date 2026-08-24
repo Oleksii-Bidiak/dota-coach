@@ -3,17 +3,103 @@ package parse
 import "strings"
 
 // HeroDeath is one hero death with its killer NAMED, including when the killer
-// is not a hero (SPEC-0041).
+// is not a hero (SPEC-0041), and — since SPEC-0086 Task 1 (01.3-09) — with
+// every one of the 35 fields `docs/generated/replay-schema.json`'s
+// `DOTA_COMBATLOG_DEATH` entry carries. 34 map to a json tag below; the 35th,
+// `type`, is the stream's own discriminator (`creeps.go` tests it before this
+// branch is even reached) and is never a struct field here.
 //
 // The gap it fills: `DeathEvent.killerHeroId` is simply ABSENT for such a
 // death, so `attributeDeaths` cannot tell "killed by the jungle" from "killer
 // unknown" and stays silent for both. No vendor can close it — STRATZ playback
 // carries `deathTimeRemainingSeconds` and no death events at all. Measured
 // across the banked corpus: 3,532 of 121,087 deaths (2.92%) carry no killer.
+//
+// **The dump field → json tag mapping, transcribed from
+// docs/generated/replay-schema.json's DOTA_COMBATLOG_DEATH object (4,265
+// entries, 35 field names) rather than recalled:**
+//
+//	type                    -> (the discriminator, excluded — never a field here)
+//	timestamp               -> TimeSeconds (minus the horn)
+//	timestamp_raw           -> TimestampRaw
+//	attacker_name           -> KillerUnit
+//	attacker_team           -> KillerTeam
+//	target_name             -> VictimUnit
+//	target_team             -> VictimTeam
+//	is_attacker_hero        -> KillerIsHero
+//	is_attacker_illusion    -> KillerIsIllusion
+//	is_target_hero          -> VictimIsHero
+//	is_target_illusion      -> VictimIsIllusion
+//	is_target_building      -> VictimIsBuilding
+//	target_is_self          -> TargetIsSelf
+//	damage_source_name      -> DamageSource
+//	target_source_name      -> TargetSource
+//	inflictor_name          -> Inflictor
+//	value                   -> Value
+//	health                  -> Health
+//	networth                -> Networth
+//	last_hits               -> LastHits
+//	damage_type             -> DamageType
+//	damage_category         -> DamageCategory
+//	event_location          -> EventLocation
+//	at_night_time           -> AtNightTime
+//	attacker_has_scepter    -> AttackerHasScepter
+//	will_reincarnate        -> WillReincarnate
+//	is_ultimate_ability     -> IsUltimateAbility
+//	spell_generated_attack  -> SpellGeneratedAttack
+//	is_visible_radiant      -> VisibleToRadiant
+//	is_visible_dire         -> VisibleToDire
+//	long_range_kill         -> LongRangeKill
+//	neutral_camp_team       -> NeutralCampTeam
+//	neutral_camp_type       -> NeutralCampType
+//	building_type           -> BuildingType
+//	total_unit_death_count  -> TotalUnitDeathCount
+//
+// **The presence rule** — why 18 of the 34 mapped fields are plain values and
+// the other 10 are pointers — is read off the dump's `setOn` counts against
+// the 4,265 entries on match 8916184747, the identical rule `damage.go`'s own
+// header states: set on EVERY entry ⇒ a plain value (booleans additionally
+// carry `omitempty`, so an unset one reads as false because the wire always
+// sends it); set on a SUBSET ⇒ a pointer, so an explicit false/0 stays
+// distinct from the wire saying nothing at all. The ten pointer fields and
+// their measured counts: `inflictor_name`, `is_ultimate_ability` and
+// `spell_generated_attack` at 1,169/4,265; `is_visible_radiant` at 3,883/4,265;
+// `is_visible_dire` at 3,910/4,265; `long_range_kill` at 236/4,265;
+// `neutral_camp_team` and `neutral_camp_type` at 459/4,265; `building_type` at
+// 26/4,265; `total_unit_death_count` at 17/4,265.
+//
+// **The two working fields this struct used to hide are now wire fields.**
+// `victimName` and `killerIsHero` were being resolved and then thrown away;
+// they are `VictimUnit` and `KillerIsHero` below, the honest form of "read".
+//
+// **Three fields carry a standing refusal to name a meaning no measurement
+// supports.** `Value` is NOT gold — `docs/DATA-VERDICTS.md` records 1.1%
+// agreement on 1,415 aligned events. `Networth` is NOT unspent gold, the same
+// mistake in its third costume (SPEC-0067). `EventLocation` is a `uint32`
+// nothing in this repo has measured — `CreepDeath` already banks it and no
+// verdict names it, so it is recorded here as the combat log's own location
+// field and nothing more: not a lane, not a region, not a coordinate, until
+// something measures it. `DamageType` and `DamageCategory` stay opaque on
+// SPEC-0056's record: both enums failed a pre-registered decode at the 99%
+// bar and `DamageCategory` alone holds 382 distinct values.
 type HeroDeath struct {
 	TimeSeconds  float64 `json:"timeSeconds"`
 	ClockSeconds int     `json:"clockSeconds"`
-	VictimHeroID int32   `json:"victimHeroId"`
+
+	// The victim.
+	VictimHeroID int32 `json:"victimHeroId"`
+	/** target_name: 4,265/4,265 — the log's own spelling of the victim. */
+	VictimUnit string `json:"victimUnit"`
+	/** target_team: 4,265/4,265. */
+	VictimTeam uint32 `json:"victimTeam"`
+	/** is_target_hero: 4,265/4,265 — the flag this stream's own branch tests. */
+	VictimIsHero bool `json:"victimIsHero,omitempty"`
+	/** is_target_illusion: 4,265/4,265. */
+	VictimIsIllusion bool `json:"victimIsIllusion,omitempty"`
+	/** is_target_building: 4,265/4,265 — this branch already excludes buildings. */
+	VictimIsBuilding bool `json:"victimIsBuilding,omitempty"`
+
+	// The killer.
 	/** One of the killerKind* constants below. */
 	KillerKind string `json:"killerKind"`
 	KillerTeam uint32 `json:"killerTeam"`
@@ -25,10 +111,69 @@ type HeroDeath struct {
 	 * neutral or a lane creep belongs to nobody.
 	 */
 	KillerHeroID int32 `json:"killerHeroId,omitempty"`
+	/** is_attacker_hero: 4,265/4,265 — promoted from a working field. */
+	KillerIsHero bool `json:"killerIsHero,omitempty"`
+	/** is_attacker_illusion: 4,265/4,265. */
+	KillerIsIllusion bool `json:"killerIsIllusion,omitempty"`
 
-	// Working state, never on the wire.
-	victimName   string
-	killerIsHero bool
+	// The blow.
+	/** NOT gold — see the type comment above. */
+	Value uint32 `json:"value"`
+	/** The victim's health at the entry, as the wire carries it. */
+	Health int32 `json:"health"`
+	/** NOT unspent gold — see the type comment above. */
+	Networth uint32 `json:"networth"`
+	/** The killing unit's running last-hit count at this entry. */
+	LastHits uint32 `json:"lastHits"`
+	/** Opaque — see the type comment above. Named nowhere, per SPEC-0056. */
+	DamageType uint32 `json:"damageType"`
+	/** Opaque, like DamageType. 382 distinct values measured (SPEC-0056). */
+	DamageCategory uint32 `json:"damageCategory"`
+	/** damage_source_name: 4,265/4,265 — the unit whose damage killed the hero. */
+	DamageSource string `json:"damageSource"`
+	/** target_source_name: 4,265/4,265. */
+	TargetSource string `json:"targetSource"`
+	/** inflictor_name: 1,169/4,265 — the ability or item, when one applies. */
+	Inflictor *string `json:"inflictor,omitempty"`
+	/** is_ultimate_ability: 1,169/4,265. */
+	IsUltimateAbility *bool `json:"isUltimateAbility,omitempty"`
+	/** spell_generated_attack: 1,169/4,265. */
+	SpellGeneratedAttack *bool `json:"spellGeneratedAttack,omitempty"`
+	/** long_range_kill: 236/4,265. */
+	LongRangeKill *bool `json:"longRangeKill,omitempty"`
+
+	// The context.
+	/** target_is_self: 4,265/4,265 — a self-inflicted death. */
+	TargetIsSelf bool `json:"targetIsSelf,omitempty"`
+	/** at_night_time: 4,265/4,265. */
+	AtNightTime bool `json:"atNightTime,omitempty"`
+	/** attacker_has_scepter: 4,265/4,265. */
+	AttackerHasScepter bool `json:"attackerHasScepter,omitempty"`
+	/** will_reincarnate: 4,265/4,265 — Aegis/Reincarnation still to come. */
+	WillReincarnate bool `json:"willReincarnate,omitempty"`
+	/**
+	 * event_location: 4,265/4,265. A `uint32` nothing in this repo has
+	 * measured — see the type comment above. Never called a lane, a region or
+	 * a coordinate.
+	 */
+	EventLocation uint32 `json:"eventLocation"`
+	/** is_visible_radiant: 3,883/4,265. */
+	VisibleToRadiant *bool `json:"visibleToRadiant,omitempty"`
+	/** is_visible_dire: 3,910/4,265. */
+	VisibleToDire *bool `json:"visibleToDire,omitempty"`
+	/** neutral_camp_team: 459/4,265. */
+	NeutralCampTeam *uint32 `json:"neutralCampTeam,omitempty"`
+	/** neutral_camp_type: 459/4,265. */
+	NeutralCampType *uint32 `json:"neutralCampType,omitempty"`
+	/** building_type: 26/4,265. Opaque, like DamageEvent.BuildingType. */
+	BuildingType *uint32 `json:"buildingType,omitempty"`
+	/** total_unit_death_count: 17/4,265. */
+	TotalUnitDeathCount *uint32 `json:"totalUnitDeathCount,omitempty"`
+	/**
+	 * timestamp_raw: 4,265/4,265 — the log's own unadjusted timestamp, kept
+	 * beside TimeSeconds the way every other stream keeps its raw reading.
+	 */
+	TimestampRaw float64 `json:"timestampRaw"`
 }
 
 // The closed set. Kept as strings rather than an int enum on purpose: the
@@ -66,6 +211,12 @@ const neutralUnitPrefix = "npc_dota_neutral_"
 // a dominated one carrying the identical name; the neutral prefix separates a
 // dominated camp creep from a hero's own summon; and only then does a resolved
 // owner make it a summon at all.
+//
+// SPEC-0086 Task 1 (01.3-09) widened HeroDeath's FIELDS and gave this function
+// no new INPUT and no new state to reach for. Same four parameters, same
+// switch, same six cases in the same order — if a later rule wants one of the
+// widened fields, that is a later change with its own reason, not a helpful
+// wiring-in here.
 func classify(killerName string, killerTeam uint32, isHero bool, owner int32) string {
 	switch {
 	case isHero:
@@ -150,15 +301,15 @@ func isStructure(name string) bool {
 func (c *creepCollector) attributeHeroDeaths(byName map[string]int32) {
 	for i := range c.heroDeaths {
 		death := &c.heroDeaths[i]
-		death.VictimHeroID = byName[normalizeUnitName(death.victimName)]
+		death.VictimHeroID = byName[normalizeUnitName(death.VictimUnit)]
 		owner := int32(0)
-		if death.killerIsHero {
+		if death.KillerIsHero {
 			owner = byName[normalizeUnitName(death.KillerUnit)]
 		} else if hero, ok := c.ownedBy[unitKey{death.KillerUnit, death.KillerTeam}]; ok {
 			owner = hero
 		}
 		death.KillerKind = classify(
-			death.KillerUnit, death.KillerTeam, death.killerIsHero, owner)
+			death.KillerUnit, death.KillerTeam, death.KillerIsHero, owner)
 		// A wild neutral and a lane creep belong to nobody, so the owner is
 		// dropped rather than reported as 0 — the field's absence is the claim.
 		if death.KillerKind == killerHero ||
