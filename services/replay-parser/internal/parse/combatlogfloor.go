@@ -774,3 +774,62 @@ func flushGameStates(events []GameStateEvent, emit func(GameStateEvent) error) e
 	}
 	return nil
 }
+
+// FloorSinks are the eleven SPEC-0086 read-floor emitters, arriving as ONE
+// struct parameter on Extract rather than eleven more positional callbacks.
+// Extract already carries twelve emit functions; twenty-three positional
+// `func(...) error` arguments at a single call site is not a readability
+// preference, it is a diff nobody can review. `withDefaults` fills every nil
+// field with a no-op — the same shape `main.go` already uses for every
+// unopened sink — so `Extract`'s body never has to nil-check a field of this
+// struct.
+type FloorSinks struct {
+	EmitHeal             func(HealEvent) error
+	EmitAbilityCast      func(AbilityCast) error
+	EmitAbilityTrigger   func(AbilityTrigger) error
+	EmitCriticalDamage   func(CriticalDamage) error
+	EmitPlayerStats      func(PlayerStatsEvent) error
+	EmitTeamBuildingKill func(TeamBuildingKill) error
+	EmitKillStreak       func(KillStreak) error
+	EmitMultiKill        func(MultiKill) error
+	EmitBuyback          func(Buyback) error
+	EmitFirstBlood       func(FirstBlood) error
+	EmitGameState        func(GameStateEvent) error
+}
+
+func (s FloorSinks) withDefaults() FloorSinks {
+	if s.EmitHeal == nil {
+		s.EmitHeal = func(HealEvent) error { return nil }
+	}
+	if s.EmitAbilityCast == nil {
+		s.EmitAbilityCast = func(AbilityCast) error { return nil }
+	}
+	if s.EmitAbilityTrigger == nil {
+		s.EmitAbilityTrigger = func(AbilityTrigger) error { return nil }
+	}
+	if s.EmitCriticalDamage == nil {
+		s.EmitCriticalDamage = func(CriticalDamage) error { return nil }
+	}
+	if s.EmitPlayerStats == nil {
+		s.EmitPlayerStats = func(PlayerStatsEvent) error { return nil }
+	}
+	if s.EmitTeamBuildingKill == nil {
+		s.EmitTeamBuildingKill = func(TeamBuildingKill) error { return nil }
+	}
+	if s.EmitKillStreak == nil {
+		s.EmitKillStreak = func(KillStreak) error { return nil }
+	}
+	if s.EmitMultiKill == nil {
+		s.EmitMultiKill = func(MultiKill) error { return nil }
+	}
+	if s.EmitBuyback == nil {
+		s.EmitBuyback = func(Buyback) error { return nil }
+	}
+	if s.EmitFirstBlood == nil {
+		s.EmitFirstBlood = func(FirstBlood) error { return nil }
+	}
+	if s.EmitGameState == nil {
+		s.EmitGameState = func(GameStateEvent) error { return nil }
+	}
+	return s
+}

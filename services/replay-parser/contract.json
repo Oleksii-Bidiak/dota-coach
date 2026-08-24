@@ -755,6 +755,428 @@
         "frozenCooldown": "Is this slot's cooldown currently FROZEN rather than counting down — a state that would make a naive countdown read wrong if not banked explicitly?",
         "indefiniteCooldown": "Does this slot carry an INDEFINITE cooldown — a state distinct from a long finite one, that a numeric cooldown reading alone could not express?"
       }
+    },
+    "heal": {
+      "$comment": [
+        "SPEC-0086, part 1 of the D-13 read floor. One `DOTA_COMBATLOG_HEAL`",
+        "entry, verbatim — 9,755 entries on the probe replay, 83% of the",
+        "floor's measured +16.0% payload cost. Every field was read from",
+        "`docs/generated/replay-schema.json` with node, never from memory:",
+        "the plain/pointer split below is that measurement (set on every",
+        "entry of this type => required; set on a subset => optional, so an",
+        "explicit false/0 stays distinct from absent).",
+        "",
+        "`value` is banked opaque under the wire's own name — it carries a",
+        "different fact on different combat-log types and no measurement in",
+        "this repo says which, the `DerivedCreepDeath.value` precedent",
+        "(NOT gold, 1.1% agreement) and the damageType/damageCategory",
+        "precedent (opaque, named nowhere).",
+        "",
+        "Never filtered on `attackerIsHero`/`isTargetHero` — both are banked",
+        "fields, consulted nowhere in the parser."
+      ],
+      "goType": "parse.HealEvent",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "targetUnit",
+        "targetTeam",
+        "targetSource",
+        "value",
+        "health",
+        "lastHits",
+        "networth"
+      ],
+      "optional": [
+        "attackerUnit",
+        "attackerHeroId",
+        "attackerTeam",
+        "attackerIsHero",
+        "attackerIsIllusion",
+        "targetHeroId",
+        "isTargetHero",
+        "isTargetIllusion",
+        "isTargetBuilding",
+        "targetIsSelf",
+        "damageSource",
+        "inflictor",
+        "healFromLifesteal",
+        "healFromRegen",
+        "isUltimateAbility",
+        "buildingType",
+        "visibleToRadiant",
+        "visibleToDire"
+      ],
+      "questions": {
+        "timeSeconds": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "clockSeconds": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "targetUnit": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "targetTeam": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "targetSource": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "value": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "health": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "lastHits": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "networth": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "attackerUnit": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "attackerHeroId": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "attackerTeam": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "attackerIsHero": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "attackerIsIllusion": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "targetHeroId": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "isTargetHero": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "isTargetIllusion": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "isTargetBuilding": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "targetIsSelf": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "damageSource": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "inflictor": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "healFromLifesteal": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "healFromRegen": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "isUltimateAbility": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "buildingType": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "visibleToRadiant": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?",
+        "visibleToDire": "Which heal SOURCE — lifesteal, regen, an active — kept this hero alive, and how much did each contribute?"
+      }
+    },
+    "abilityCast": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_ABILITY` entry — 1,459 on the",
+        "probe replay. Question: what did this hero actually DO with an",
+        "ability or item, as distinct from what they merely bought? The",
+        "foundation for microcontrol.",
+        "",
+        "Same plain/pointer split methodology as `heal`; `value` opaque under",
+        "the wire's own name."
+      ],
+      "goType": "parse.AbilityCast",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "attackerUnit",
+        "inflictor",
+        "abilityLevel",
+        "lastHits"
+      ],
+      "optional": [
+        "attackerHeroId",
+        "attackerIsHero",
+        "attackerIsIllusion",
+        "targetUnit",
+        "targetHeroId",
+        "isTargetHero",
+        "isTargetIllusion",
+        "targetIsSelf",
+        "isAbilityToggleOn",
+        "isAbilityToggleOff",
+        "usesCharges",
+        "health",
+        "value",
+        "visibleToRadiant",
+        "visibleToDire"
+      ],
+      "questions": {
+        "timeSeconds": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "clockSeconds": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "attackerUnit": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "inflictor": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "abilityLevel": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "lastHits": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "attackerHeroId": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "attackerIsHero": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "attackerIsIllusion": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "targetUnit": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "targetHeroId": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "isTargetHero": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "isTargetIllusion": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "targetIsSelf": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "isAbilityToggleOn": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "isAbilityToggleOff": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "usesCharges": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "health": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "value": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "visibleToRadiant": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?",
+        "visibleToDire": "What did this hero actually DO with an ability or item — which one, at what level, toggled on or off, spending a charge — as distinct from what they merely bought?"
+      }
+    },
+    "abilityTrigger": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_ABILITY_TRIGGER` entry — 12 on",
+        "the probe replay, the rarest of the eleven besides `firstBlood`.",
+        "Question: which passive or triggered effect fired, and when — the",
+        "procs a build's real power depends on, which a cast list alone",
+        "never shows?"
+      ],
+      "goType": "parse.AbilityTrigger",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "attackerUnit",
+        "inflictor",
+        "abilityLevel",
+        "lastHits",
+        "value"
+      ],
+      "optional": [
+        "attackerHeroId",
+        "attackerIsHero",
+        "attackerIsIllusion",
+        "targetUnit",
+        "targetHeroId",
+        "isTargetHero",
+        "isTargetIllusion",
+        "targetIsSelf",
+        "health",
+        "visibleToRadiant",
+        "visibleToDire"
+      ],
+      "questions": {
+        "timeSeconds": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "clockSeconds": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "attackerUnit": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "inflictor": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "abilityLevel": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "lastHits": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "value": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "attackerHeroId": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "attackerIsHero": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "attackerIsIllusion": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "targetUnit": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "targetHeroId": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "isTargetHero": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "isTargetIllusion": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "targetIsSelf": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "health": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "visibleToRadiant": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?",
+        "visibleToDire": "Which passive or triggered effect fired, and when — the procs a build's real power depends on, which a cast list alone never shows?"
+      }
+    },
+    "criticalDamage": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_CRITICAL_DAMAGE` entry — 71 on",
+        "the probe replay, and the only one of the eleven where every field is",
+        "set on every entry (no optional wire field at all — the two hero-id",
+        "columns below are DERIVED, not wire). Question: how much of this",
+        "hero's damage output came from crits, and from which source?"
+      ],
+      "goType": "parse.CriticalDamage",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "attackerUnit",
+        "attackerTeam",
+        "targetUnit",
+        "targetTeam",
+        "damageSource",
+        "targetSource",
+        "health",
+        "value"
+      ],
+      "optional": [
+        "attackerHeroId",
+        "attackerIsHero",
+        "attackerIsIllusion",
+        "targetHeroId",
+        "isTargetHero",
+        "isTargetIllusion",
+        "isTargetBuilding"
+      ],
+      "questions": {
+        "timeSeconds": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "clockSeconds": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "attackerUnit": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "attackerTeam": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "targetUnit": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "targetTeam": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "damageSource": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "targetSource": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "health": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "value": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "attackerHeroId": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "attackerIsHero": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "attackerIsIllusion": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "targetHeroId": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "isTargetHero": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "isTargetIllusion": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?",
+        "isTargetBuilding": "How much of this hero's damage output came from crits, and from which source (damage_source_name)?"
+      }
+    },
+    "playerStats": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_PLAYERSTATS` entry — 315 on",
+        "the probe replay, every field set on every entry. Question: how long",
+        "was this hero disabled — stunned, slowed — and how many observer",
+        "wards did they place? The raw source behind Dota Plus's ЕФЕКТИ tab,",
+        "presently unread anywhere in this codebase."
+      ],
+      "goType": "parse.PlayerStatsEvent",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "attackerUnit",
+        "damageSource",
+        "targetUnit",
+        "targetSource",
+        "lastHits",
+        "networth",
+        "obsWardsPlaced",
+        "slowDuration",
+        "stunDuration",
+        "value"
+      ],
+      "optional": ["attackerHeroId", "targetHeroId"],
+      "questions": {
+        "timeSeconds": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "clockSeconds": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "attackerUnit": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "damageSource": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "targetUnit": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "targetSource": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "lastHits": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "networth": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "obsWardsPlaced": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "slowDuration": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "stunDuration": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "value": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "attackerHeroId": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?",
+        "targetHeroId": "How long was this hero disabled — stunned, slowed — and how many observer wards did they place?"
+      }
+    },
+    "teamBuildingKill": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_TEAM_BUILDING_KILL` entry —",
+        "26 on the probe replay. No `attacker_name` field exists on this",
+        "type at all (measured) — only the attacking TEAM. Question: which",
+        "objective fell, when, and how many units died taking it — the scale",
+        "of the fight around an objective, not just its outcome?"
+      ],
+      "goType": "parse.TeamBuildingKill",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "attackerTeam",
+        "targetUnit",
+        "targetTeam",
+        "value"
+      ],
+      "optional": ["targetHeroId", "totalUnitDeathCount"],
+      "questions": {
+        "timeSeconds": "Which objective fell, when, and how many units died taking it (total_unit_death_count) — the scale of the fight around an objective, not just its outcome?",
+        "clockSeconds": "Which objective fell, when, and how many units died taking it (total_unit_death_count) — the scale of the fight around an objective, not just its outcome?",
+        "attackerTeam": "Which objective fell, when, and how many units died taking it (total_unit_death_count) — the scale of the fight around an objective, not just its outcome?",
+        "targetUnit": "Which objective fell, when, and how many units died taking it (total_unit_death_count) — the scale of the fight around an objective, not just its outcome?",
+        "targetTeam": "Which objective fell, when, and how many units died taking it (total_unit_death_count) — the scale of the fight around an objective, not just its outcome?",
+        "value": "Which objective fell, when, and how many units died taking it (total_unit_death_count) — the scale of the fight around an objective, not just its outcome?",
+        "targetHeroId": "Which objective fell, when, and how many units died taking it (total_unit_death_count) — the scale of the fight around an objective, not just its outcome?",
+        "totalUnitDeathCount": "Which objective fell, when, and how many units died taking it (total_unit_death_count) — the scale of the fight around an objective, not just its outcome?"
+      }
+    },
+    "killStreak": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_KILLSTREAK` entry — 42 on",
+        "the probe replay. Question: did this hero go on, or break, a kill",
+        "streak, and when — a momentum signal DEATH alone does not carry?"
+      ],
+      "goType": "parse.KillStreak",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "attackerUnit",
+        "targetUnit",
+        "value"
+      ],
+      "optional": ["attackerHeroId", "targetHeroId", "targetSource"],
+      "questions": {
+        "timeSeconds": "Did this hero go on, or break, a kill streak, and when — a momentum signal DEATH alone does not carry?",
+        "clockSeconds": "Did this hero go on, or break, a kill streak, and when — a momentum signal DEATH alone does not carry?",
+        "attackerUnit": "Did this hero go on, or break, a kill streak, and when — a momentum signal DEATH alone does not carry?",
+        "targetUnit": "Did this hero go on, or break, a kill streak, and when — a momentum signal DEATH alone does not carry?",
+        "value": "Did this hero go on, or break, a kill streak, and when — a momentum signal DEATH alone does not carry?",
+        "attackerHeroId": "Did this hero go on, or break, a kill streak, and when — a momentum signal DEATH alone does not carry?",
+        "targetHeroId": "Did this hero go on, or break, a kill streak, and when — a momentum signal DEATH alone does not carry?",
+        "targetSource": "Did this hero go on, or break, a kill streak, and when — a momentum signal DEATH alone does not carry?"
+      }
+    },
+    "multiKill": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_MULTIKILL` entry — 14 on the",
+        "probe replay, the same shape as `killStreak`. Question: did this",
+        "hero score a multikill, and how many kills did it carry — a",
+        "teamfight-execution signal distinct from a raw kill count?"
+      ],
+      "goType": "parse.MultiKill",
+      "required": [
+        "timeSeconds",
+        "clockSeconds",
+        "attackerUnit",
+        "targetUnit",
+        "value"
+      ],
+      "optional": ["attackerHeroId", "targetHeroId", "targetSource"],
+      "questions": {
+        "timeSeconds": "Did this hero score a multikill, and how many kills did it carry — a teamfight-execution signal distinct from a raw kill count?",
+        "clockSeconds": "Did this hero score a multikill, and how many kills did it carry — a teamfight-execution signal distinct from a raw kill count?",
+        "attackerUnit": "Did this hero score a multikill, and how many kills did it carry — a teamfight-execution signal distinct from a raw kill count?",
+        "targetUnit": "Did this hero score a multikill, and how many kills did it carry — a teamfight-execution signal distinct from a raw kill count?",
+        "value": "Did this hero score a multikill, and how many kills did it carry — a teamfight-execution signal distinct from a raw kill count?",
+        "attackerHeroId": "Did this hero score a multikill, and how many kills did it carry — a teamfight-execution signal distinct from a raw kill count?",
+        "targetHeroId": "Did this hero score a multikill, and how many kills did it carry — a teamfight-execution signal distinct from a raw kill count?",
+        "targetSource": "Did this hero score a multikill, and how many kills did it carry — a teamfight-execution signal distinct from a raw kill count?"
+      }
+    },
+    "buyback": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_BUYBACK` entry — 3 on the",
+        "probe replay, and the sparsest stream in the eleven: the dump",
+        "records no attacker/target name field at all for this type, so no",
+        "unit or hero id is carried. `value` is banked opaque — no",
+        "measurement here says whether it is a player slot, a gold cost or",
+        "something else. Question: when did this hero buy back, and at what",
+        "timing cost — a real macro decision with a real gold and tempo",
+        "cost, currently invisible?"
+      ],
+      "goType": "parse.Buyback",
+      "required": ["timeSeconds", "clockSeconds", "value"],
+      "optional": [],
+      "questions": {
+        "timeSeconds": "When did this hero buy back, and at what timing cost — a real macro decision with a real gold and tempo cost, currently invisible?",
+        "clockSeconds": "When did this hero buy back, and at what timing cost — a real macro decision with a real gold and tempo cost, currently invisible?",
+        "value": "When did this hero buy back, and at what timing cost — a real macro decision with a real gold and tempo cost, currently invisible?"
+      }
+    },
+    "firstBlood": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_FIRST_BLOOD` entry — 1 on",
+        "the probe replay (every match has exactly one). Only",
+        "`attacker_team` is observed for this type; no `value` and no",
+        "unit-name field appears in the dump at all. Question: who drew",
+        "first blood and when — the one opening tempo swing every game has",
+        "exactly once?"
+      ],
+      "goType": "parse.FirstBlood",
+      "required": ["timeSeconds", "clockSeconds", "attackerTeam"],
+      "optional": [],
+      "questions": {
+        "timeSeconds": "Who drew first blood and when — the one opening tempo swing every game has exactly once?",
+        "clockSeconds": "Who drew first blood and when — the one opening tempo swing every game has exactly once?",
+        "attackerTeam": "Who drew first blood and when — the one opening tempo swing every game has exactly once?"
+      }
+    },
+    "gameState": {
+      "$comment": [
+        "SPEC-0086, part 1. One `DOTA_COMBATLOG_GAME_STATE` entry — 10 on",
+        "the probe replay. Only `value` is observed for this type — the",
+        "game-state code itself, banked opaque, no enum decode claimed.",
+        "Question: what phase transition did the game just make, and when —",
+        "the clock anchor every other stream's timestamp needs to be read",
+        "against correctly?"
+      ],
+      "goType": "parse.GameStateEvent",
+      "required": ["timeSeconds", "clockSeconds", "value"],
+      "optional": [],
+      "questions": {
+        "timeSeconds": "What phase transition did the game just make, and when — the clock anchor every other stream's timestamp needs to be read against correctly?",
+        "clockSeconds": "What phase transition did the game just make, and when — the clock anchor every other stream's timestamp needs to be read against correctly?",
+        "value": "What phase transition did the game just make, and when — the clock anchor every other stream's timestamp needs to be read against correctly?"
+      }
     }
   }
 }

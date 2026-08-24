@@ -112,6 +112,24 @@ type creepCollector struct {
 	 */
 	damageEvents   []DamageEvent
 	modifierEvents []ModifierEvent
+	/**
+	 * SPEC-0086, D-13 part 1 (01.3-08). The eleven observed-but-unread
+	 * combat-log types, from the same pass. `HEAL` (~9,755 entries per
+	 * match) is in the same league as the streams already buffered above;
+	 * the other ten are ~2,000 entries between them, per the measured
+	 * per-type counts in combatlogfloor.go's package comment.
+	 */
+	heals             []HealEvent
+	abilityCasts      []AbilityCast
+	abilityTriggers   []AbilityTrigger
+	criticalDamage    []CriticalDamage
+	playerStats       []PlayerStatsEvent
+	teamBuildingKills []TeamBuildingKill
+	killStreaks       []KillStreak
+	multiKills        []MultiKill
+	buybacks          []Buyback
+	firstBloods       []FirstBlood
+	gameStates        []GameStateEvent
 }
 
 func (c *creepCollector) register() {
@@ -244,6 +262,55 @@ func (c *creepCollector) register() {
 					effectiveTicks:           c.clock.effectiveTicks(),
 					rawTimestamp:             float64(m.GetTimestamp()),
 				})
+				return nil
+			}
+			// SPEC-0086, D-13 part 1 (01.3-08). Eleven sibling branches, each
+			// testing the type and nothing else — no conjunction, no hero
+			// flag, no team test. combatlogfloor.go's package comment names
+			// the ONLY admissible source for every field each constructor
+			// reads: docs/generated/replay-schema.json.
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_HEAL {
+				c.heals = append(c.heals, newHealEvent(m, c.name, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_ABILITY {
+				c.abilityCasts = append(c.abilityCasts, newAbilityCast(m, c.name, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_ABILITY_TRIGGER {
+				c.abilityTriggers = append(c.abilityTriggers, newAbilityTrigger(m, c.name, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_CRITICAL_DAMAGE {
+				c.criticalDamage = append(c.criticalDamage, newCriticalDamage(m, c.name, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_PLAYERSTATS {
+				c.playerStats = append(c.playerStats, newPlayerStatsEvent(m, c.name, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_TEAM_BUILDING_KILL {
+				c.teamBuildingKills = append(c.teamBuildingKills, newTeamBuildingKill(m, c.name, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_KILLSTREAK {
+				c.killStreaks = append(c.killStreaks, newKillStreak(m, c.name, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_MULTIKILL {
+				c.multiKills = append(c.multiKills, newMultiKill(m, c.name, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_BUYBACK {
+				c.buybacks = append(c.buybacks, newBuyback(m, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_FIRST_BLOOD {
+				c.firstBloods = append(c.firstBloods, newFirstBlood(m, c.clock.effectiveTicks()))
+				return nil
+			}
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_GAME_STATE {
+				c.gameStates = append(c.gameStates, newGameStateEvent(m, c.clock.effectiveTicks()))
 				return nil
 			}
 			if m.GetType() != dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH {

@@ -89,6 +89,19 @@ func TestJSONTagsMatchTheContract(t *testing.T) {
 		// nested struct left out of this map is held in sync by nothing.
 		"itemStateDescriptor": reflect.TypeOf(parse.SlotDescriptor{}),
 		"itemStateDelta":      reflect.TypeOf(parse.SlotDelta{}),
+		// SPEC-0086, D-13 part 1 (01.3-08). The eleven observed-but-unread
+		// combat-log types.
+		"heal":             reflect.TypeOf(parse.HealEvent{}),
+		"abilityCast":      reflect.TypeOf(parse.AbilityCast{}),
+		"abilityTrigger":   reflect.TypeOf(parse.AbilityTrigger{}),
+		"criticalDamage":   reflect.TypeOf(parse.CriticalDamage{}),
+		"playerStats":      reflect.TypeOf(parse.PlayerStatsEvent{}),
+		"teamBuildingKill": reflect.TypeOf(parse.TeamBuildingKill{}),
+		"killStreak":       reflect.TypeOf(parse.KillStreak{}),
+		"multiKill":        reflect.TypeOf(parse.MultiKill{}),
+		"buyback":          reflect.TypeOf(parse.Buyback{}),
+		"firstBlood":       reflect.TypeOf(parse.FirstBlood{}),
+		"gameState":        reflect.TypeOf(parse.GameStateEvent{}),
 	}
 	if len(types) != len(c.Streams) {
 		t.Fatalf("contract names %d streams, this test covers %d", len(c.Streams), len(types))

@@ -7,6 +7,14 @@
 //	      [--ranks-out ranks.jsonl] [--gold-lost-out gold-lost.jsonl]
 //	      [--resources-out resources.jsonl] [--item-state-out item-state.jsonl]
 //	      [--item-state-descriptors-out item-state-descriptors.jsonl]
+//	      [--heal-out heal.jsonl] [--ability-out ability.jsonl]
+//	      [--ability-trigger-out ability-trigger.jsonl]
+//	      [--critical-damage-out critical-damage.jsonl]
+//	      [--player-stats-out player-stats.jsonl]
+//	      [--team-building-kill-out team-building-kill.jsonl]
+//	      [--killstreak-out killstreak.jsonl] [--multikill-out multikill.jsonl]
+//	      [--buyback-out buyback.jsonl] [--first-blood-out first-blood.jsonl]
+//	      [--game-state-out game-state.jsonl]
 //	replay-parser <file> --dump   # print the property names this build uses
 //	replay-parser <file> --dump-units[=ClassSubstring]   # who owns what
 //	replay-parser <file> --dump-gold                     # one line per GOLD entry
@@ -37,8 +45,16 @@
 // one row per DISTINCT (hero, slot, class, level, manaCost, cooldownLength,
 // owner) tuple, minted once and referenced by `ref` from every item-state
 // sample that needs it (SPEC-0085, 01.3-06). Passing --item-state-out without
-// this flag is refused: a sample's refs would resolve to nothing.
-// All eleven streams come out of ONE manta pass.
+// this flag is refused: a sample's refs would resolve to nothing, and with
+// --heal-out / --ability-out / --ability-trigger-out / --critical-damage-out /
+// --player-stats-out / --team-building-kill-out / --killstreak-out /
+// --multikill-out / --buyback-out / --first-blood-out / --game-state-out the
+// eleven SPEC-0086 read-floor combat-log types — `HEAL`, `ABILITY`,
+// `ABILITY_TRIGGER`, `CRITICAL_DAMAGE`, `PLAYERSTATS`, `TEAM_BUILDING_KILL`,
+// `KILLSTREAK`, `MULTIKILL`, `BUYBACK`, `FIRST_BLOOD`, `GAME_STATE` — every
+// field of each, banked and read by nobody yet (01.3-08).
+// All twenty-three streams (positions plus the twenty-two optional sinks
+// above) come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
 
@@ -55,10 +71,20 @@ import (
 	"dotacoach/replay-parser/internal/parse"
 )
 
+// floorPaths collects the eleven SPEC-0086 read-floor output paths into ONE
+// struct so `run`'s signature grows by ONE parameter rather than eleven — it
+// already carries twenty-three (01.3-08).
+type floorPaths struct {
+	healOut, abilityOut, abilityTriggerOut, criticalDamageOut string
+	playerStatsOut, teamBuildingKillOut, killStreakOut        string
+	multiKillOut, buybackOut, firstBloodOut, gameStateOut     string
+}
+
 func main() {
 	var file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, dumpUnits string
 	var damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut string
 	var itemStateDescriptorsOut string
+	var floor floorPaths
 	var census, cooldownFocus string
 	var hasCensus, censusLog, censusJSON bool
 	var dump, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool
@@ -210,6 +236,96 @@ func main() {
 			itemStateDescriptorsOut = args[i]
 		case strings.HasPrefix(a, "--item-state-descriptors-out="):
 			itemStateDescriptorsOut = strings.TrimPrefix(a, "--item-state-descriptors-out=")
+		// SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor flags, in
+		// both shapes the loop above already parses.
+		case a == "--heal-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.healOut = args[i]
+		case strings.HasPrefix(a, "--heal-out="):
+			floor.healOut = strings.TrimPrefix(a, "--heal-out=")
+		case a == "--ability-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.abilityOut = args[i]
+		case strings.HasPrefix(a, "--ability-out="):
+			floor.abilityOut = strings.TrimPrefix(a, "--ability-out=")
+		case a == "--ability-trigger-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.abilityTriggerOut = args[i]
+		case strings.HasPrefix(a, "--ability-trigger-out="):
+			floor.abilityTriggerOut = strings.TrimPrefix(a, "--ability-trigger-out=")
+		case a == "--critical-damage-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.criticalDamageOut = args[i]
+		case strings.HasPrefix(a, "--critical-damage-out="):
+			floor.criticalDamageOut = strings.TrimPrefix(a, "--critical-damage-out=")
+		case a == "--player-stats-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.playerStatsOut = args[i]
+		case strings.HasPrefix(a, "--player-stats-out="):
+			floor.playerStatsOut = strings.TrimPrefix(a, "--player-stats-out=")
+		case a == "--team-building-kill-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.teamBuildingKillOut = args[i]
+		case strings.HasPrefix(a, "--team-building-kill-out="):
+			floor.teamBuildingKillOut = strings.TrimPrefix(a, "--team-building-kill-out=")
+		case a == "--killstreak-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.killStreakOut = args[i]
+		case strings.HasPrefix(a, "--killstreak-out="):
+			floor.killStreakOut = strings.TrimPrefix(a, "--killstreak-out=")
+		case a == "--multikill-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.multiKillOut = args[i]
+		case strings.HasPrefix(a, "--multikill-out="):
+			floor.multiKillOut = strings.TrimPrefix(a, "--multikill-out=")
+		case a == "--buyback-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.buybackOut = args[i]
+		case strings.HasPrefix(a, "--buyback-out="):
+			floor.buybackOut = strings.TrimPrefix(a, "--buyback-out=")
+		case a == "--first-blood-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.firstBloodOut = args[i]
+		case strings.HasPrefix(a, "--first-blood-out="):
+			floor.firstBloodOut = strings.TrimPrefix(a, "--first-blood-out=")
+		case a == "--game-state-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			floor.gameStateOut = args[i]
+		case strings.HasPrefix(a, "--game-state-out="):
+			floor.gameStateOut = strings.TrimPrefix(a, "--game-state-out=")
 		case strings.HasPrefix(a, "-"):
 			usage()
 		case file == "":
@@ -221,7 +337,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, floor, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -264,7 +380,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut string, floor floorPaths, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -455,6 +571,57 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		}
 	}
 
+	// SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor sinks, opened
+	// through one table iterated once rather than eleven copy-pasted blocks.
+	// `floorEmitter` returns a nil emitter for an unopened sink;
+	// `parse.FloorSinks.withDefaults()` turns that nil into a no-op inside
+	// `Extract`, so main.go carries no "discarding is the default" block of
+	// its own for any of the eleven — unlike the ten streams above it, which
+	// predate `FloorSinks` and still guard themselves individually.
+	var heal, abilityCast, abilityTrigger, criticalDamage *jsonlSink
+	var playerStatsSink, teamBuildingKill, killStreak *jsonlSink
+	var multiKill, buyback, firstBlood, gameState *jsonlSink
+	floorSinkTable := []struct {
+		path  string
+		label string
+		dest  **jsonlSink
+	}{
+		{floor.healOut, "heal", &heal},
+		{floor.abilityOut, "ability casts", &abilityCast},
+		{floor.abilityTriggerOut, "ability triggers", &abilityTrigger},
+		{floor.criticalDamageOut, "critical damage", &criticalDamage},
+		{floor.playerStatsOut, "player stats", &playerStatsSink},
+		{floor.teamBuildingKillOut, "team building kills", &teamBuildingKill},
+		{floor.killStreakOut, "kill streaks", &killStreak},
+		{floor.multiKillOut, "multikills", &multiKill},
+		{floor.buybackOut, "buybacks", &buyback},
+		{floor.firstBloodOut, "first blood", &firstBlood},
+		{floor.gameStateOut, "game state", &gameState},
+	}
+	for _, entry := range floorSinkTable {
+		if entry.path == "" {
+			continue
+		}
+		sink, sinkErr := openSink(entry.path)
+		if sinkErr != nil {
+			return sinkErr
+		}
+		*entry.dest = sink
+	}
+	floorSinks := parse.FloorSinks{
+		EmitHeal:             floorEmitter[parse.HealEvent](heal),
+		EmitAbilityCast:      floorEmitter[parse.AbilityCast](abilityCast),
+		EmitAbilityTrigger:   floorEmitter[parse.AbilityTrigger](abilityTrigger),
+		EmitCriticalDamage:   floorEmitter[parse.CriticalDamage](criticalDamage),
+		EmitPlayerStats:      floorEmitter[parse.PlayerStatsEvent](playerStatsSink),
+		EmitTeamBuildingKill: floorEmitter[parse.TeamBuildingKill](teamBuildingKill),
+		EmitKillStreak:       floorEmitter[parse.KillStreak](killStreak),
+		EmitMultiKill:        floorEmitter[parse.MultiKill](multiKill),
+		EmitBuyback:          floorEmitter[parse.Buyback](buyback),
+		EmitFirstBlood:       floorEmitter[parse.FirstBlood](firstBlood),
+		EmitGameState:        floorEmitter[parse.GameStateEvent](gameState),
+	}
+
 	result, parseErr := parse.Extract(
 		reader,
 		func(s parse.Sample) error { return positions.encode(s) },
@@ -469,6 +636,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		emitResourceSample,
 		emitItemStateSample,
 		emitItemStateDescriptorSample,
+		floorSinks,
 	)
 	// Every sink closes whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -517,6 +685,18 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	if itemStateDescriptors != nil {
 		fmt.Fprintf(os.Stderr, "item-state descriptors: %d → %s\n",
 			itemStateDescriptors.lines, itemStateDescriptorsOut)
+	}
+	// SPEC-0086, D-13 part 1 (01.3-08). Same placement and the same reason as
+	// the entity-state streams above: the eleven read-floor streams are
+	// flushed before the parser reaches the creep-stream verdict, so
+	// reporting them after the withheld-stream branch would hide a stream
+	// that is actually there. One loop over the same table used to open them.
+	for _, entry := range floorSinkTable {
+		sink := *entry.dest
+		if sink == nil {
+			continue
+		}
+		fmt.Fprintf(os.Stderr, "%s: %d → %s\n", entry.label, sink.lines, entry.path)
 	}
 	// The join audit, on the same terms as the unresolved-buyer lines below:
 	// printed ALWAYS rather than only on disagreement, because «0 disagreed» is
@@ -596,4 +776,16 @@ func (s *jsonlSink) close() error {
 		return err
 	}
 	return s.file.Close()
+}
+
+// floorEmitter returns a typed emitter over a jsonlSink, or nil when the
+// stream was not opened. `parse.FloorSinks.withDefaults()` turns that nil
+// into a no-op inside `Extract` — the one generic helper that lets the
+// eleven typed assignments above stay one line each, since their function
+// types genuinely differ (01.3-08).
+func floorEmitter[T any](sink *jsonlSink) func(T) error {
+	if sink == nil {
+		return nil
+	}
+	return func(v T) error { return sink.encode(v) }
 }

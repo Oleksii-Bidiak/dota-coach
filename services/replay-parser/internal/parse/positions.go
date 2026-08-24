@@ -274,7 +274,9 @@ func Extract(
 	emitResourceSample func(ResourceSample) error,
 	emitItemStateSample func(ItemStateSample) error,
 	emitItemStateDescriptorSample func(SlotDescriptor) error,
+	floor FloorSinks,
 ) (Result, error) {
+	floor = floor.withDefaults()
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return Result{}, fmt.Errorf("manta: %w", err)
@@ -407,6 +409,52 @@ func Extract(
 	}
 	resolveModifierEvents(creeps.modifierEvents, byName, x.clockFromTicks, x.startTime)
 	if err := flushModifierEvents(creeps.modifierEvents, emitModifier); err != nil {
+		return result, err
+	}
+	// SPEC-0086, D-13 part 1 (01.3-08), on the same terms as the two streams
+	// above: whether a creep KILLER could be attributed says nothing about
+	// who healed, who cast, who bought back or when the game changed state,
+	// so an unresolvable creep attacker must not take these eleven unrelated
+	// streams down with it. None of the eleven drops an entry — an
+	// unattributable side keeps its unit name and loses only its hero id.
+	resolveFloorEvents(
+		creeps.heals, creeps.abilityCasts, creeps.abilityTriggers,
+		creeps.criticalDamage, creeps.playerStats, creeps.teamBuildingKills,
+		creeps.killStreaks, creeps.multiKills, creeps.buybacks,
+		creeps.firstBloods, creeps.gameStates,
+		byName, x.clockFromTicks, x.startTime,
+	)
+	if err := flushHealEvents(creeps.heals, floor.EmitHeal); err != nil {
+		return result, err
+	}
+	if err := flushAbilityCasts(creeps.abilityCasts, floor.EmitAbilityCast); err != nil {
+		return result, err
+	}
+	if err := flushAbilityTriggers(creeps.abilityTriggers, floor.EmitAbilityTrigger); err != nil {
+		return result, err
+	}
+	if err := flushCriticalDamage(creeps.criticalDamage, floor.EmitCriticalDamage); err != nil {
+		return result, err
+	}
+	if err := flushPlayerStatsEvents(creeps.playerStats, floor.EmitPlayerStats); err != nil {
+		return result, err
+	}
+	if err := flushTeamBuildingKills(creeps.teamBuildingKills, floor.EmitTeamBuildingKill); err != nil {
+		return result, err
+	}
+	if err := flushKillStreaks(creeps.killStreaks, floor.EmitKillStreak); err != nil {
+		return result, err
+	}
+	if err := flushMultiKills(creeps.multiKills, floor.EmitMultiKill); err != nil {
+		return result, err
+	}
+	if err := flushBuybacks(creeps.buybacks, floor.EmitBuyback); err != nil {
+		return result, err
+	}
+	if err := flushFirstBloods(creeps.firstBloods, floor.EmitFirstBlood); err != nil {
+		return result, err
+	}
+	if err := flushGameStates(creeps.gameStates, floor.EmitGameState); err != nil {
 		return result, err
 	}
 	// Only a killer the LOG CALLS A HERO can withhold the stream. Everything
