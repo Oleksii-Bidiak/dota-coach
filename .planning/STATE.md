@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-09-PLAN.md
-last_updated: "2026-08-24T18:16:37.439Z"
+stopped_at: Completed 01.3-10-PLAN.md
+last_updated: "2026-08-24T19:52:21.932Z"
 last_activity: 2026-08-24
 last_activity_desc: Phase 01.3 execution started
-state_head: afc4c645f6f24402c8051d84e41e3a5b4de53c9a
+state_head: 7b668b7094cc008dff8c9f5915f03851bec0254e
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 30
+  completed_plans: 31
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 10 of 17
+Plan: 11 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -107,6 +107,7 @@ _Updated after each plan completion_
 | Phase 01.3 P07 | ~85 min | 5 tasks | 41 files |
 | Phase 01.3 P08 | ~59 min | 4 tasks | 24 files |
 | Phase 01.3 P09 | 1h30m | 4 tasks | 29 files |
+| Phase 01.3 P10 | 1h32m | 5 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -202,6 +203,11 @@ Recent decisions affecting current work:
 - [Phase 01.3]: heroDeath widened 7->38 json tags: all booleans get omitempty regardless of dump presence rate (matching damage.go), not a presence-rate-only split
 - [Phase 01.3]: episode_version measured (not assumed) to stay at 3 after heroDeath widening + new ownedUnitSample stream, via structural proof-by-exhaustion + before/after capture diff
 - [Phase 01.3]: Two pre-existing bugs from 01.3-07's storage decomposition (episodesProbe.ts stale raw read; derivedPayload() jsonb-concat query OOM-killing Postgres) discovered but deliberately left unfixed, logged to WINDOWS.md as open
+- [Phase 01.3]: 01.3-10: Extract folds the census collector onto its own manta pass via a variadic ExtractOption (WithCensus) -- proven byte-identical against the standalone --census-json on two different replays, no call site edited. PARSER_VERSION unchanged.
+- [Phase 01.3]: 01.3-10: declared (45 types/82 fields) and read (18 types/63 fields, 0 unmapped) are GENERATED via reflection and an AST scan over the parser's own source, never transcribed -- the AST scanner's own enum-prefix constant was itself derived via reflection after a literal form tripped the plan's own no-transcribed-name check.
+- [Phase 01.3]: 01.3-10: the census collector's one structural blind spot (pointer-only field loop, blind to the single repeated field assist_players among 82) measured at exactly 1 of 82, fixed, and measured observed: 205,843 setOn across all 16 replays of build 6869, summed across DAMAGE/DEATH/FIRST_BLOOD/HEAL.
+- [Phase 01.3]: 01.3-10: sixteen-replay census pass (pnpm replay:reparse-local -- --census-only, 0 db connections) found NONE of D-17's 25 declared-but-unseen combat-log types on any replay of build 6869, including PHYSICAL_DAMAGE_PREVENTED and SPELL_ABSORB -- a real negative finding, no verdict written, handed to Plan 15 against SPEC-0088's pre-registered rule.
+- [Phase 01.3]: 01.3-10: READ-03 and READ-01 left Pending despite gsd-tools requirements ready-ids reporting READ-03 mechanically ready (all four frontmatter-declaring plans now summarized) -- this plan's own must_haves and Plan 17's own must_haves both state, in those words, that neither plan may report READ-03 satisfied on its own and that Plan 17 dispositions it at phase close reading the body clause-by-clause.
 
 ### Pending Todos
 
@@ -228,8 +234,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T18:16:37.176Z
-Stopped at: Completed 01.3-09-PLAN.md
+Last session: 2026-08-24T19:52:21.674Z
+Stopped at: Completed 01.3-10-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
