@@ -72,8 +72,18 @@ func (c *censusCollector) onEntity(e *manta.Entity, _ manta.EntityOp) error {
  * onCombatLogEntry records which fields the wire populates per entry type.
  *
  * `CMsgDOTACombatLogEntry` uses POINTER fields, so "set on the wire" is exactly
- * "not nil". A field set to zero counts as SET, deliberately: a zero somebody
- * wrote is a different fact from a field nobody sent, and this parser has been
+ * "not nil" — with exactly ONE exception, `AssistPlayers []int32`
+ * (`assist_players`), the single repeated field among the message's 82
+ * tagged fields (Task 2, 01.3-10). A pointer-only loop is structurally blind
+ * to it — not because Valve never sends it, but because our own reflection
+ * never looked, which is why it sat in D-17's never-observed list for a
+ * reason that was ours rather than Valve's. A non-nil, non-empty slice
+ * counts as SET on the same terms a non-nil pointer would; nil or empty does
+ * not. No other field in this struct has a non-pointer, non-scalar shape,
+ * so this is the one and only extra branch this loop needs.
+ *
+ * A field set to zero counts as SET, deliberately: a zero somebody wrote is
+ * a different fact from a field nobody sent, and this parser has been
  * bitten by exactly that distinction.
  */
 func (c *censusCollector) onCombatLogEntry(m *dota.CMsgDOTACombatLogEntry) error {
@@ -86,17 +96,30 @@ func (c *censusCollector) onCombatLogEntry(m *dota.CMsgDOTACombatLogEntry) error
 	value := reflect.ValueOf(m).Elem()
 	for i := 0; i < value.NumField(); i++ {
 		field := value.Type().Field(i)
-		if !field.IsExported() || value.Field(i).Kind() != reflect.Ptr {
+		if !field.IsExported() {
 			continue
 		}
-		if value.Field(i).IsNil() {
-			continue
-		}
-		name := protoName(field)
-		c.setCount[kind][name]++
-		if _, seen := c.sample[kind][name]; !seen {
-			c.sample[kind][name] = fmt.Sprintf("%v",
-				value.Field(i).Elem().Interface())
+		fieldValue := value.Field(i)
+		switch fieldValue.Kind() {
+		case reflect.Ptr:
+			if fieldValue.IsNil() {
+				continue
+			}
+			name := protoName(field)
+			c.setCount[kind][name]++
+			if _, seen := c.sample[kind][name]; !seen {
+				c.sample[kind][name] = fmt.Sprintf("%v", fieldValue.Elem().Interface())
+			}
+		case reflect.Slice:
+			// assist_players — see the function comment above.
+			if fieldValue.Len() == 0 {
+				continue
+			}
+			name := protoName(field)
+			c.setCount[kind][name]++
+			if _, seen := c.sample[kind][name]; !seen {
+				c.sample[kind][name] = fmt.Sprintf("%v", fieldValue.Interface())
+			}
 		}
 	}
 	return nil
@@ -123,6 +146,21 @@ type censusClassJSON struct {
 }
 
 /**
+ * censusDeclaredJSON is the `declared` column of the census (Task 2, 01.3-10,
+ * D-01) — a property of the PINNED LIBRARY, never of the replay, which is
+ * why it is recomputed on every run and never merged the way `observed`
+ * data is (apps/api/src/corpus/inventoryMerge.ts).
+ */
+type censusDeclaredJSON struct {
+	/** The vendored manta version this section was reflected out of. */
+	Manta string `json:"manta"`
+	/** Every DOTA_COMBATLOG_* name the pinned manta declares (today: 45). */
+	Types []string `json:"types"`
+	/** Every wire name of CMsgDOTACombatLogEntry's tagged fields (today: 82). */
+	Fields []string `json:"fields"`
+}
+
+/**
  * CensusDocument is the whole artifact. Generated; never hand-edited.
  *
  * Exported (Task 1, 01.3-10, D-10): both census entry points — the standalone
@@ -134,6 +172,7 @@ type censusClassJSON struct {
 type CensusDocument struct {
 	Comment   []string                     `json:"$comment"`
 	Source    censusSourceJSON             `json:"source"`
+	Declared  censusDeclaredJSON           `json:"declared"`
 	CombatLog map[string]censusLogTypeJSON `json:"combatLog"`
 	Entities  map[string]censusClassJSON   `json:"entities"`
 }
@@ -186,6 +225,10 @@ func BuildCensusDocument(
 			"`source.gameBuild` keys the accumulated inventory this document feeds",
 			"(docs/generated/replay-inventory-combatlog.json); 0 means the build",
 			"could not be determined and is written as 0 rather than guessed.",
+			"",
+			"`declared` is a property of the pinned LIBRARY, not of this replay —",
+			"it is recomputed on every run and never merged the way `observed`",
+			"data is.",
 		},
 		Source: censusSourceJSON{
 			Replay:    replay,
@@ -216,6 +259,12 @@ func BuildCensusDocument(
 			Updates:  census.updates,
 			Keys:     census.keys,
 		}
+	}
+
+	document.Declared = censusDeclaredJSON{
+		Manta:  MantaVersion(),
+		Types:  DeclaredCombatLogTypes(),
+		Fields: DeclaredCombatLogFields(),
 	}
 
 	return document

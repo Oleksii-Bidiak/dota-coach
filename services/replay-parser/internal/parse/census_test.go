@@ -94,6 +94,66 @@ func TestBuildCensusDocumentCarriesTheGameBuildVerbatim(t *testing.T) {
 	}
 }
 
+// Task 2 (01.3-10). The collector's one structural blind spot, made
+// executable: `AssistPlayers []int32` is the single repeated field among
+// CMsgDOTACombatLogEntry's 82 tagged fields, and a pointer-only loop can
+// never see it. A non-empty slice must count as SET on the same terms a
+// non-nil pointer would; a nil or empty one must not.
+func TestOnCombatLogEntryRecordsAssistPlayersWhenNonEmpty(t *testing.T) {
+	c := newCensusCollector()
+	nonEmpty := &dota.CMsgDOTACombatLogEntry{
+		Type:          dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH.Enum(),
+		AssistPlayers: []int32{1, 3},
+	}
+	if err := c.onCombatLogEntry(nonEmpty); err != nil {
+		t.Fatalf("onCombatLogEntry: %v", err)
+	}
+	kind := dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH.String()
+	if got := c.setCount[kind]["assist_players"]; got != 1 {
+		t.Errorf("setCount[DEATH][assist_players] = %d, want 1 (a non-empty slice must count as SET)", got)
+	}
+	if sample := c.sample[kind]["assist_players"]; sample == "" {
+		t.Errorf("no sample recorded for assist_players")
+	}
+
+	empty := &dota.CMsgDOTACombatLogEntry{
+		Type:          dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH.Enum(),
+		AssistPlayers: []int32{},
+	}
+	if err := c.onCombatLogEntry(empty); err != nil {
+		t.Fatalf("onCombatLogEntry: %v", err)
+	}
+	if got := c.setCount[kind]["assist_players"]; got != 1 {
+		t.Errorf("setCount[DEATH][assist_players] = %d after an EMPTY slice, want unchanged at 1", got)
+	}
+
+	nilSlice := &dota.CMsgDOTACombatLogEntry{
+		Type: dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH.Enum(),
+	}
+	if err := c.onCombatLogEntry(nilSlice); err != nil {
+		t.Fatalf("onCombatLogEntry: %v", err)
+	}
+	if got := c.setCount[kind]["assist_players"]; got != 1 {
+		t.Errorf("setCount[DEATH][assist_players] = %d after a NIL slice, want unchanged at 1", got)
+	}
+}
+
+// Task 2 (01.3-10, D-01). BuildCensusDocument's `declared` section is a
+// property of the pinned library — reflected, never transcribed — and today
+// that is 45 types and 82 fields (the D-01 measured basis).
+func TestBuildCensusDocumentDeclaredSectionIsReflected(t *testing.T) {
+	doc := BuildCensusDocument(newCensusCollector(), "x.dem", "raw", 1)
+	if len(doc.Declared.Types) != 45 {
+		t.Errorf("declared.types = %d, want 45", len(doc.Declared.Types))
+	}
+	if len(doc.Declared.Fields) != 82 {
+		t.Errorf("declared.fields = %d, want 82", len(doc.Declared.Fields))
+	}
+	if doc.Declared.Manta == "" {
+		t.Error("declared.manta is empty")
+	}
+}
+
 // WriteCensusDocument must produce valid, decodable JSON with the fields the
 // merge (Task 3, 01.3-10) reads — a smoke test at the Go level, cheaper than
 // the built-binary fold-equality proof this task's <verify> already runs.
