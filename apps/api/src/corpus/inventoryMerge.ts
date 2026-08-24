@@ -71,6 +71,8 @@
  * tag.
  */
 
+import { isPropertyRead } from "./entityReadSet";
+
 // --- the census this module consumes (the TS mirror of censusjson.go's Go
 // struct) --------------------------------------------------------------
 
@@ -113,9 +115,71 @@ export interface CensusDocument {
   source: CensusSource;
   declared: CensusDeclared;
   combatLog: Record<string, CensusLogType>;
-  // Any other key (`$comment`, `entities`, a future addition) is present on
-  // the real document and deliberately unread here.
+  /**
+   * `entities`/`sampling` are Task 1/2's additions (01.3-11, D-01/D-03) —
+   * ABSENT on a census built before those tasks existed, which is why they
+   * are optional here rather than required the way `combatLog` is. Layer
+   * 2's own merge (`mergeEntityObservation` below) refuses a census missing
+   * either, with a named error saying so, rather than silently treating a
+   * pre-Task-1 census as "zero entities observed".
+   */
+  entities?: Record<string, CensusClass>;
+  sampling?: CensusSampling;
+  // Any other key (`$comment`, a future addition) is present on the real
+  // document and deliberately unread here.
   [key: string]: unknown;
+}
+
+// --- LAYER 2: entities — the census's own shapes (Task 1/2, 01.3-11) --
+
+/**
+ * One entity property's D-08 statistical signature, as `censusjson.go`'s
+ * `censusPropertySignatureJSON` renders it (`presentOn`/`ofSamples` are a
+ * PAIR, never a precomputed percentage; `valueSet` and `distinctAtLeast` are
+ * mutually exclusive; `min`/`max` are present only when every observed
+ * value parsed as numeric). Also the shape of ONE build-row of the
+ * ACCUMULATED signature (`EntityPropertyBuildObservation` below) — the two
+ * differ only by the bookkeeping fields the merge adds (`build`, `replays`,
+ * `firstSeen`, `lastSeen`), so this interface is reused as the base of both
+ * rather than duplicated.
+ */
+export interface CensusPropertySignature {
+  presentOn: number;
+  ofSamples: number;
+  sample: string;
+  signatureMode: string;
+  valueSet?: string[];
+  distinctAtLeast?: number;
+  min?: number;
+  max?: number;
+  rangeUnavailable?: string;
+}
+
+/** One entity class, as `censusjson.go`'s `censusClassJSON` renders it. */
+export interface CensusClass {
+  entities: number;
+  updates: number;
+  keys: Record<string, string>;
+  properties: Record<string, CensusPropertySignature>;
+  keysSampled?: string[];
+  keysAdaptive?: string[];
+}
+
+/** The three key-union counts, `null` for a union THIS run's mode did not measure — never a zero. */
+export interface CensusKeyUnionCounts {
+  sampled: number | null;
+  adaptive: number | null;
+  exhaustive: number | null;
+}
+
+/** Task 2's sampling-step measurement block, as `censusjson.go`'s `censusSamplingJSON` renders it. */
+export interface CensusSampling {
+  censusSampleEvery: number;
+  mode: string;
+  keyUnion: CensusKeyUnionCounts;
+  scope: string;
+  elapsedSeconds: number;
+  replay: string;
 }
 
 // --- the accumulated (unrendered) observation state ---------------------
@@ -486,6 +550,609 @@ export function renderCombatLogInventory({
   };
 }
 
+// --- LAYER 2: entities — accumulate (Task 4, 01.3-11, D-01/D-02/D-03) -----
+
+/**
+ * `declared` for every entity class and every entity property (Task 4,
+ * 01.3-11, D-03) — the EXACT string, never a blank, never `null`, never an
+ * absent key. Unlike combat log's `declared` (a real boolean membership
+ * test against a reflected proto), the entity serializer's declared set is
+ * genuinely UNAVAILABLE: manta v1.5.0 keeps `class`/`serializer`/`field`
+ * unexported and `Entity.Map()` is the only public door. A blank would read
+ * as "we did not look"; this string reads as "we looked and the library
+ * does not expose it" — only one of those is true.
+ */
+export const ENTITY_DECLARED =
+  "unavailable — manta does not export the serializer";
+
+/** The two separate facts D-03 keeps apart, named beside `ENTITY_DECLARED`. */
+export const ENTITY_DECLARED_REASON =
+  "manta v1.5.0 keeps class, serializer and field unexported (class.go:14, " +
+  "serializer.go:8) and Entity.Map() is the only public door, so the " +
+  "serializer's declared set is genuinely out of reach — separately, the " +
+  "observed union below is bounded by OUR OWN sampling knob, which the " +
+  "sampling block measures.";
+
+/**
+ * Bounds how many distinct rendered values one property's MERGED value set
+ * may hold before the accumulate marks it overflowed, in
+ * `censusValueSetCap`'s (census.go) own register and at the SAME value (32)
+ * — a merge cannot un-overflow a property Task 1's single-replay signature
+ * already capped, and a property under the cap on every individual replay
+ * can still cross it once several replays' distinct values are unioned.
+ */
+const ENTITY_VALUE_SET_CAP = 32;
+
+/** One entity property's observation history for ONE game build. */
+export type EntityPropertyBuildObservation = CensusPropertySignature & {
+  build: number;
+  replays: number;
+  firstSeen: string;
+  lastSeen: string;
+};
+
+/** One entity class's observation history for ONE game build — the class-level analogue of `EntityPropertyBuildObservation`. */
+export interface EntityClassBuildObservation {
+  build: number;
+  replays: number;
+  entities: number;
+  updates: number;
+  /** The class's own sample count — every property's `ofSamples` denominator, summed the same way `entries`/`updates` are. */
+  samples: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+interface AccumulatedEntityClass {
+  byBuild: EntityClassBuildObservation[];
+  properties: Record<string, { byBuild: EntityPropertyBuildObservation[] }>;
+}
+
+/**
+ * `EntityObservedColumn` is entities' analogue of `ObservedColumn` — every
+ * class and every property EVER observed, by build, never erasing (rule 3).
+ * It carries no `declared`/`read`: `declared` is the constant
+ * `ENTITY_DECLARED` applied at render time (trivially "recomputed", since
+ * it never varies), and `read` is recomputed from `entityReadSet.ts`'s
+ * matcher at render time (rule 4).
+ */
+export interface EntityObservedColumn {
+  replays: LedgerEntry[];
+  classes: Record<string, AccumulatedEntityClass>;
+}
+
+function emptyEntityObservedColumn(): EntityObservedColumn {
+  return { replays: [], classes: {} };
+}
+
+/**
+ * Thrown when two replays of the SAME build disagree about which predicate
+ * produced a property's fill rate. A fill rate over 50 samples and one over
+ * 25,000 are different quantities wearing one name (D-03) — merging them
+ * would silently misstate both, so the merge refuses rather than picking
+ * one side. Not expected to fire in practice: every replay this artifact
+ * merges comes through the position pipeline's folded `--census-out` pass,
+ * which always runs the shipped default (`adaptive`, `positions.go`); this
+ * error exists for the day that stops being true.
+ */
+export class SignatureModeMismatchError extends Error {
+  constructor(
+    className: string,
+    propertyName: string,
+    existing: string,
+    incoming: string,
+  ) {
+    super(
+      `refusing to merge ${className}.${propertyName}: existing ` +
+        `signatureMode "${existing}" disagrees with incoming "${incoming}" — ` +
+        "a fill rate over one sample count is not comparable with a fill " +
+        "rate over another, and merging them would silently misstate both",
+    );
+    this.name = "SignatureModeMismatchError";
+  }
+}
+
+/** Splits a `sortedCounts`-rendered `"value=count"` entry back into its parts (`possession.go:776`'s own idiom, mirrored here for merging). */
+function parseValueSetEntry(entry: string): [string, number] {
+  const separator = entry.lastIndexOf("=");
+  if (separator < 0) return [entry, 1];
+  const value = entry.slice(0, separator);
+  const count = Number(entry.slice(separator + 1));
+  return [value, Number.isFinite(count) ? count : 1];
+}
+
+/** Renders a value→count map as `sortedCounts` does: sorted by VALUE, `"value=count"` per entry. */
+function renderValueSet(counts: Map<string, number>): string[] {
+  return [...counts.keys()]
+    .sort()
+    .map((value) => `${value}=${counts.get(value)}`);
+}
+
+/**
+ * Merges two signatures' value-set halves, additive and never-erasing
+ * (rule 1/3): every distinct value either side ever saw keeps its summed
+ * count, bounded at `ENTITY_VALUE_SET_CAP` the same way one replay's own
+ * signature is bounded at `censusValueSetCap`. Either side already
+ * overflowed ⇒ the merge stays overflowed — a merge cannot un-overflow a
+ * property, and the true distinct count is at least the larger of what
+ * either side already knows.
+ */
+function mergeValueSet(
+  existing:
+    Pick<CensusPropertySignature, "valueSet" | "distinctAtLeast"> | undefined,
+  incoming: Pick<CensusPropertySignature, "valueSet" | "distinctAtLeast">,
+): Pick<CensusPropertySignature, "valueSet" | "distinctAtLeast"> {
+  if (
+    existing?.distinctAtLeast !== undefined ||
+    incoming.distinctAtLeast !== undefined
+  ) {
+    const knownFloor = Math.max(
+      existing?.distinctAtLeast ?? existing?.valueSet?.length ?? 0,
+      incoming.distinctAtLeast ?? incoming.valueSet?.length ?? 0,
+    );
+    return { distinctAtLeast: knownFloor };
+  }
+  const counts = new Map<string, number>();
+  for (const entry of existing?.valueSet ?? []) {
+    const [value, count] = parseValueSetEntry(entry);
+    counts.set(value, (counts.get(value) ?? 0) + count);
+  }
+  for (const entry of incoming.valueSet ?? []) {
+    const [value, count] = parseValueSetEntry(entry);
+    counts.set(value, (counts.get(value) ?? 0) + count);
+  }
+  if (counts.size > ENTITY_VALUE_SET_CAP) {
+    return { distinctAtLeast: counts.size };
+  }
+  if (counts.size === 0) return {};
+  return { valueSet: renderValueSet(counts) };
+}
+
+/**
+ * Merges two signatures' range halves. One non-numeric value voids a
+ * SINGLE replay's range rather than being dropped (`censussignature.go`'s
+ * own rule); the merge applies the same force across replays — if EITHER
+ * side ever saw a non-numeric value for this property, the accumulated
+ * range is void too, and the reason travels with it.
+ */
+function mergeRange(
+  existing:
+    | Pick<CensusPropertySignature, "min" | "max" | "rangeUnavailable">
+    | undefined,
+  incoming: Pick<CensusPropertySignature, "min" | "max" | "rangeUnavailable">,
+): Pick<CensusPropertySignature, "min" | "max" | "rangeUnavailable"> {
+  const reason = existing?.rangeUnavailable ?? incoming.rangeUnavailable;
+  if (reason !== undefined) {
+    return { rangeUnavailable: reason };
+  }
+  if (existing?.min === undefined && incoming.min === undefined) return {};
+  const min =
+    existing?.min === undefined
+      ? incoming.min
+      : incoming.min === undefined
+        ? existing.min
+        : Math.min(existing.min, incoming.min);
+  const max =
+    existing?.max === undefined
+      ? incoming.max
+      : incoming.max === undefined
+        ? existing.max
+        : Math.max(existing.max, incoming.max);
+  return { min, max };
+}
+
+/**
+ * A class's own sample count (`census.samples` in Go, not re-exposed on
+ * `censusClassJSON` directly). Every property of one class shares the SAME
+ * `ofSamples` denominator (`renderPropertySignature`'s `ofSamples`
+ * parameter is `census.samples`, applied uniformly) — reading it off any
+ * one property is exact, and the max guards the edge case of an empty
+ * `properties` map (a class touched but never sampled).
+ */
+function classSampleCount(censusClass: CensusClass): number {
+  let max = 0;
+  for (const signature of Object.values(censusClass.properties)) {
+    if (signature.ofSamples > max) max = signature.ofSamples;
+  }
+  return max;
+}
+
+export interface EntityMergeInput {
+  previous: EntityObservedColumn | undefined;
+  census: CensusDocument;
+  /** `YYYY-MM-DD` — a parameter, never `new Date()` (rule 6). */
+  observedOn: string;
+}
+
+export interface EntityMergeResult {
+  merged: EntityObservedColumn;
+  alreadyMerged: boolean;
+}
+
+/**
+ * mergeEntityObservation — layer 2's merge (Task 4, 01.3-11). Same six
+ * rules `mergeCombatLogObservation` implements (module header), applied to
+ * the class→property nesting entity data carries instead of the flat
+ * type→field shape combat log uses. Shares that function's idempotency
+ * ledger SEPARATELY (this module's own `replays` list) — a replay merged
+ * into the combat-log artifact is not thereby merged into the entity one;
+ * the two layers are independent artifacts fed by the same census document.
+ */
+export function mergeEntityObservation({
+  previous,
+  census,
+  observedOn,
+}: EntityMergeInput): EntityMergeResult {
+  validateCensus(census);
+  if (census.entities === undefined || census.sampling === undefined) {
+    throw new CensusValidationError(
+      "entities or sampling is missing — was this census built by a " +
+        "parser older than Task 1/2 (01.3-11)?",
+    );
+  }
+  const { replay, gameBuild } = census.source;
+  if (gameBuild === 0) {
+    throw new UnkeyableObservationError(replay);
+  }
+
+  const base = previous ?? emptyEntityObservedColumn();
+  if (base.replays.some((entry) => entry.replay === replay)) {
+    // Rule 2 — idempotent by replay identity, same as the combat-log merge.
+    return { merged: base, alreadyMerged: true };
+  }
+
+  const classes: Record<string, AccumulatedEntityClass> = { ...base.classes };
+  for (const [className, censusClass] of Object.entries(census.entities)) {
+    const existingClass = classes[className] ?? {
+      byBuild: [],
+      properties: {},
+    };
+    const samples = classSampleCount(censusClass);
+    const byBuild = upsertBuildRow<EntityClassBuildObservation>(
+      existingClass.byBuild,
+      gameBuild,
+      observedOn,
+      (row) =>
+        row === undefined
+          ? {
+              build: gameBuild,
+              replays: 1,
+              entities: censusClass.entities,
+              updates: censusClass.updates,
+              samples,
+              firstSeen: observedOn,
+              lastSeen: observedOn,
+            }
+          : {
+              build: gameBuild,
+              replays: row.replays + 1,
+              entities: row.entities + censusClass.entities,
+              updates: row.updates + censusClass.updates,
+              samples: row.samples + samples,
+              firstSeen: row.firstSeen,
+              lastSeen: laterDate(row.lastSeen, observedOn),
+            },
+    );
+
+    const properties: Record<
+      string,
+      { byBuild: EntityPropertyBuildObservation[] }
+    > = { ...existingClass.properties };
+    for (const [propName, signature] of Object.entries(
+      censusClass.properties,
+    )) {
+      const existingRows = properties[propName]?.byBuild ?? [];
+      properties[propName] = {
+        byBuild: upsertBuildRow<EntityPropertyBuildObservation>(
+          existingRows,
+          gameBuild,
+          observedOn,
+          (row) => {
+            if (
+              row !== undefined &&
+              row.signatureMode !== signature.signatureMode
+            ) {
+              throw new SignatureModeMismatchError(
+                className,
+                propName,
+                row.signatureMode,
+                signature.signatureMode,
+              );
+            }
+            return {
+              build: gameBuild,
+              replays: (row?.replays ?? 0) + 1,
+              presentOn: (row?.presentOn ?? 0) + signature.presentOn,
+              ofSamples: (row?.ofSamples ?? 0) + signature.ofSamples,
+              signatureMode: signature.signatureMode,
+              sample: row?.sample ?? signature.sample,
+              ...mergeValueSet(row, signature),
+              ...mergeRange(row, signature),
+              firstSeen: row?.firstSeen ?? observedOn,
+              lastSeen:
+                row === undefined
+                  ? observedOn
+                  : laterDate(row.lastSeen, observedOn),
+            };
+          },
+        ),
+      };
+    }
+    classes[className] = { byBuild, properties };
+  }
+
+  const merged: EntityObservedColumn = {
+    replays: [
+      ...base.replays,
+      { replay, gameBuild, mergedAt: observedOn },
+    ].sort((a, b) => a.replay.localeCompare(b.replay)),
+    classes,
+  };
+  return { merged, alreadyMerged: false };
+}
+
+// --- LAYER 2: entities — render (Task 4, 01.3-11, D-01/D-04) --------------
+
+/**
+ * "full" (D-08's whole signature) for the classes the extractor already
+ * treats as Dota-domain gameplay state, "namesOnly" (names plus fill
+ * counts) for everything else — D-04's segregation, applied to layer 2.
+ *
+ * **Measured deviation from the plan's literal "CDOTA-prefixed" rule (Task
+ * 4, 01.3-11), using the size gate's own two named levers.** The plan text
+ * reads "a class whose name starts with CDOTA is Dota-domain"; measured on
+ * the probe replay (`8916184747.dem.bz2`, adaptive census, one replay),
+ * that rule marks 409 of 426 classes (96%) "full" — `CDOTA_Ability_*` (170
+ * classes, one per spell) and `CDOTA_Item_*` (178 classes, one per item)
+ * dominate, because Source 2 gives every individual ability and item its
+ * own entity class. Rendered at ONE replay's worth of accumulation, that
+ * produces a **31,579,177-byte (31.5 MB) artifact — over FIVE TIMES the 6
+ * MB halt bound before a single one of the other fifteen replays is even
+ * merged.** This is the "CDOTA-prefix ⇒ Dota-domain gameplay" assumption
+ * meeting the Source 2 entity-naming convention where per-ability and
+ * per-item classes vastly outnumber core gameplay-state classes — an
+ * instrument trap in this phase's own established pattern (see
+ * `01.3-08-PLAN.md`'s coverage-gate finding).
+ *
+ * The size-gate's own halt message names two levers: "narrow
+ * `signatureScope`, or lower `censusValueSetCap`". `censusValueSetCap` is
+ * Task 1's completed decision (`census.go`, set to 32 with its own
+ * fire-rate-free cost-knob justification) and is not revisited here.
+ * `signatureScope` is narrowed instead — see the SECOND measured finding
+ * below for why a PREFIX rule (even a narrowed one) still isn't enough.
+ *
+ * **Second measured finding: a hero-PREFIX rule still grows unboundedly
+ * across a multi-replay corpus.** The first narrowing (this comment's
+ * history) matched any `CDOTA_Unit_Hero_*` class — bounded on ONE replay
+ * (12 full classes, 3,594 pairs), but each of the sixteen on-disk replays
+ * is a DIFFERENT match with different hero picks: merging replay 1 (10
+ * heroes) then replay 2 (10 DIFFERENT heroes, only some overlapping) grew
+ * the full-signature population to 20 classes and 6.18 MB; **replay 3
+ * pushed a WRITE ATTEMPT to 7,941,777 bytes and the size gate correctly
+ * HALTED it** (`replay:reparse-local -- --census-only`, 2026-08-25 —
+ * `8916184798: FAILED — HALT: ... would be 7,941,777 bytes, over the
+ * 6,291,456-byte bound`), refusing the write exactly as designed rather
+ * than committing over the bound. Dota has ~126 heroes; a corpus of
+ * sixteen matches can plausibly touch most of them, so "any hero class" is
+ * not a bounded population the way "the three classes `censusMatches`
+ * treats as its default focus" reads at first — it is bounded PER REPLAY
+ * and unbounded ACROSS a corpus.
+ *
+ * **The fix: a CLOSED set, not a prefix.** `FULL_SIGNATURE_CLASSES` below
+ * is exactly the ten hero classes the exhaustive reference measurement
+ * itself covers (`EXHAUSTIVE_RUN_FOCUS`, `replayInventory.ts` —
+ * `CDOTA_Unit_Hero_Broodmother` through `..._Venomancer`, the probe
+ * replay's own roster) plus `CDOTA_PlayerResource`/`CDOTAGamerulesProxy` —
+ * twelve classes, forever, regardless of which heroes any later replay
+ * picks. This is not arbitrary: it is the SAME twelve a reader can
+ * cross-reference against the sampling block's own three-way key-union
+ * measurement, which is a stronger property than "whichever heroes
+ * happened to appear first." Every OTHER hero a later replay introduces
+ * gets `namesOnly` — still named and counted (D-04), just without the
+ * expensive signature halves — exactly like any other engine or
+ * ability/item class.
+ */
+export type EntitySignatureScope = "full" | "namesOnly";
+
+/**
+ * The twelve classes carrying the full D-08 signature — a CLOSED set (see
+ * this file's own comment above for why a prefix rule was tried and
+ * measured to grow unboundedly across a multi-replay corpus). The ten
+ * heroes are exactly `EXHAUSTIVE_RUN_FOCUS`'s own roster
+ * (`replayInventory.ts`) — the probe replay's ten hero classes, the SAME
+ * ones the sampling-step measurement covers.
+ */
+const FULL_SIGNATURE_CLASSES = new Set([
+  "CDOTA_PlayerResource",
+  "CDOTAGamerulesProxy",
+  "CDOTA_Unit_Hero_Broodmother",
+  "CDOTA_Unit_Hero_Centaur",
+  "CDOTA_Unit_Hero_DeathProphet",
+  "CDOTA_Unit_Hero_Hoodwink",
+  "CDOTA_Unit_Hero_PhantomAssassin",
+  "CDOTA_Unit_Hero_Pudge",
+  "CDOTA_Unit_Hero_SkeletonKing",
+  "CDOTA_Unit_Hero_Spectre",
+  "CDOTA_Unit_Hero_Techies",
+  "CDOTA_Unit_Hero_Venomancer",
+]);
+
+export function entityClassSignatureScope(
+  className: string,
+): EntitySignatureScope {
+  return FULL_SIGNATURE_CLASSES.has(className) ? "full" : "namesOnly";
+}
+
+export interface EntityPropertyInventoryEntry {
+  declared: string;
+  observed: { byBuild: EntityPropertyBuildObservation[] } | null;
+  read: boolean;
+}
+
+export interface EntityClassInventoryEntry {
+  declared: string;
+  observed: { byBuild: EntityClassBuildObservation[] } | null;
+  signatureScope: EntitySignatureScope;
+  /**
+   * Every property name ever observed on this class, sorted — present
+   * regardless of `signatureScope` (cheap: bare strings, no repeated
+   * per-row structure) so a `namesOnly` class stays "named and counted"
+   * (D-04) even though `properties` below is empty for it. See
+   * `renderEntityInventory`'s own comment for the measured byte-cost
+   * reasoning.
+   */
+  propertyNames: string[];
+  /** Populated ONLY for `signatureScope: "full"` classes — see `renderEntityInventory`. */
+  properties: Record<string, EntityPropertyInventoryEntry>;
+}
+
+export interface EntityInventory {
+  $comment: string[];
+  generatedOn: string;
+  declared: string;
+  declaredReason: string;
+  sampling: CensusSampling;
+  classes: Record<string, EntityClassInventoryEntry>;
+  observed: {
+    replays: LedgerEntry[];
+  };
+}
+
+export interface RenderEntityInput {
+  accumulated: EntityObservedColumn;
+  /**
+   * Every `m_`-prefixed key-path literal `extractEntityPropertyLiterals`
+   * found in the parser's own source (Task 3, 01.3-11) — I/O lives in the
+   * caller script; this module only reasons about the resulting strings.
+   */
+  readPatterns: readonly string[];
+  /** The exhaustive reference run's OWN `sampling` block, verbatim — the merge over 16 adaptive replays never measures `sampled`/`exhaustive`, so this field always comes from that separate, single-replay run. */
+  sampling: CensusSampling;
+  generatedOn: string;
+}
+
+/**
+ * renderEntityInventory joins layer 2's three columns (Task 4, 01.3-11,
+ * D-01). `declared` is the constant `ENTITY_DECLARED` on every row — D-03's
+ * whole point — and `read` is recomputed from `readPatterns` on every
+ * render (rule 4), never merged.
+ */
+export function renderEntityInventory({
+  accumulated,
+  readPatterns,
+  sampling,
+  generatedOn,
+}: RenderEntityInput): EntityInventory {
+  const classes: Record<string, EntityClassInventoryEntry> = {};
+  for (const className of Object.keys(accumulated.classes).sort()) {
+    const accClass = accumulated.classes[className];
+    if (accClass === undefined) continue;
+    const scope = entityClassSignatureScope(className);
+    const propNames = Object.keys(accClass.properties).sort();
+    const properties: Record<string, EntityPropertyInventoryEntry> = {};
+    // Measured 2026-08-25 (Task 4, 01.3-11): a per-property row carries the
+    // MANDATORY `declared` string (D-03, ~52 bytes, verified on every row
+    // that exists) plus its own `observed`/`read` structure — repeating
+    // that shape across the ~42,500 namesOnly-scope pairs a single replay
+    // already produces renders to 25.8 MB pretty / 13 MB minified, well
+    // over the 6 MB halt bound, from the MANDATORY per-row cost alone. A
+    // `namesOnly` class therefore carries its property NAMES (still named,
+    // still counted — D-04's "nothing dropped") without a per-property row
+    // for each: `propertyNames` below IS the "names plus" half of "names
+    // plus presentOn/ofSamples", and the class's OWN `observed` block
+    // already carries the class-level `updates`/`samples` aggregate. Only
+    // `full`-scope classes (the twelve `entityClassSignatureScope` now
+    // selects) get a per-property row.
+    if (scope === "full") {
+      for (const propName of propNames) {
+        const rows = accClass.properties[propName]?.byBuild ?? [];
+        properties[propName] = {
+          declared: ENTITY_DECLARED,
+          observed: { byBuild: rows },
+          read: isPropertyRead(propName, readPatterns),
+        };
+      }
+    }
+    classes[className] = {
+      declared: ENTITY_DECLARED,
+      observed: { byBuild: accClass.byBuild },
+      signatureScope: scope,
+      propertyNames: propNames,
+      properties,
+    };
+  }
+  return {
+    $comment: [
+      "GENERATED (Task 4, 01.3-11) by apps/api/src/corpus/inventoryMerge.ts.",
+      "Never hand-edited. Re-render with `pnpm replay:inventory`.",
+      "",
+      "Three columns per entity class and per property: `declared` x",
+      "`observed` (accumulated across every replay merged into this",
+      "artifact, keyed by game build, never erasing) x `read`",
+      "(derived from the parser's own source, apps/api/src/corpus/entityReadSet.ts).",
+      "",
+      `declared is the literal string "${ENTITY_DECLARED}" on every row —`,
+      "never a blank, never null. Unlike layer 1's declared column, this one",
+      "is not a real membership test: manta v1.5.0 keeps class/serializer/field",
+      "unexported and Entity.Map() is the only public door, so the",
+      "serializer's declared set is genuinely out of reach. See",
+      "`declaredReason` below for the two facts kept separate.",
+      "",
+      "read may UNDERSTATE what the parser reads and can never OVERSTATE it",
+      "(entityReadSet.ts's own TSDoc) — read: false is a prompt to check by",
+      "hand, never a proof of absence.",
+      "",
+      "signatureScope: `full` (fill rate, cardinality, range, one row per",
+      "property) for a CLOSED set of twelve classes — the same ten heroes",
+      "the sampling-step measurement covers, plus CDOTA_PlayerResource and",
+      "CDOTAGamerulesProxy; `namesOnly` (propertyNames only, no",
+      "per-property row) for every other class. TWO measured deviations",
+      "from the plan's literal text got here (01.3-11 Task 4): (1) a",
+      'literal "every CDOTA-prefixed class is full" rule marks 409 of 426',
+      "classes full and renders one replay to 31.5 MB (over 5x the 6 MB",
+      "bound), because Source 2 gives every ability/item its own class;",
+      '(2) narrowing to "any CDOTA_Unit_Hero_* class" still grows',
+      "unboundedly across a multi-replay corpus — replay 3 of 16 pushed a",
+      "write attempt to 7,941,777 bytes and the size gate correctly halted",
+      "it, because each replay is a different match with different hero",
+      "picks. A CLOSED set fixes both: bounded regardless of corpus size.",
+      "Nothing is dropped either way — propertyNames still names and",
+      "counts every namesOnly property.",
+      "",
+      "The sampling block is the ONE exhaustive reference run's own",
+      "measurement (Task 2, 01.3-11) — not derived from the merge below,",
+      "which only ever runs in adaptive mode.",
+      "",
+      "`observed: null` means: never observed on any replay merged into",
+      "this artifact. It is NOT a statement that the property does not",
+      'exist -- a name Valve stops sending becomes "last seen build N"',
+      "instead of silently vanishing (D-02, ADR-0013: replays die in under",
+      "57 days and cannot be re-acquired).",
+      "",
+      "Nothing here is given a MEANING. A bounded value set is a value set,",
+      "never an enum; a numeric range is a range, never a unit -- this",
+      "parser has twice read a field as the thing its name suggested and",
+      "been wrong (`value` on a death entry is not gold; `is_target_hero`",
+      "is false on a purchase whose target IS the buying hero).",
+      "",
+      "This file is an INVENTORY, not a licence: a property earns BANKING",
+      "by naming the question it answers first (D-16,",
+      'docs/REPLAY-INVENTORY.md § "The rule this section must not be read',
+      'as licensing").',
+    ],
+    generatedOn,
+    declared: ENTITY_DECLARED,
+    declaredReason: ENTITY_DECLARED_REASON,
+    sampling,
+    classes,
+    observed: {
+      replays: [...accumulated.replays].sort((a, b) =>
+        a.replay.localeCompare(b.replay),
+      ),
+    },
+  };
+}
+
 // --- the index scaffold (D-05) ----------------------------------------------
 
 export type InventoryLayerName = "combatLog" | "entities" | "messages";
@@ -528,8 +1195,24 @@ export interface InventoryLayerCounts {
   readFields: number;
 }
 
+/**
+ * Layer 2's own headline shape (Task 4, 01.3-11) — classes and
+ * class×property PAIRS rather than layer 1's types/fields, plus the
+ * exhaustive reference run's own three key-union counts, so the index
+ * carries the sampling-step measurement's headline without a reader having
+ * to open the full entities artifact.
+ */
+export interface EntityInventoryLayerCounts {
+  classes: number;
+  fullSignatureClasses: number;
+  pairs: number;
+  readPairs: number;
+  keyUnion: CensusKeyUnionCounts;
+}
+
 export type InventoryIndexRow =
   | ({ layer: InventoryLayerName; file: string } & InventoryLayerCounts)
+  | ({ layer: InventoryLayerName; file: string } & EntityInventoryLayerCounts)
   | { layer: InventoryLayerName; file: string; state: string };
 
 export interface InventoryIndex {
@@ -546,7 +1229,12 @@ export interface InventoryIndex {
  * unfinished layer must stay distinguishable from one nobody planned.
  */
 export function renderInventoryIndex(
-  summaries: Partial<Record<InventoryLayerName, InventoryLayerCounts>>,
+  summaries: Partial<
+    Record<
+      InventoryLayerName,
+      InventoryLayerCounts | EntityInventoryLayerCounts
+    >
+  >,
   generatedOn: string,
 ): InventoryIndex {
   const layers: InventoryIndexRow[] = INVENTORY_LAYERS.map(

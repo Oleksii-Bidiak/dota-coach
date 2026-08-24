@@ -380,3 +380,60 @@ func TestParseCensusKeyUnionModeRefusesAnUnrecognisedValue(t *testing.T) {
 		t.Error("an unrecognised value must be refused, not silently defaulted")
 	}
 }
+
+// Task 4 (01.3-11, D-03): an EMPTY focus is eligible unconditionally — the
+// zero value every caller except a scoped CensusJSON run gets, and it must
+// never accidentally filter anything.
+func TestEntityCensusEligibleWithNoFocusAcceptsEveryClass(t *testing.T) {
+	c := newCensusCollector(censusKeyUnionAdaptive)
+	for _, class := range []string{
+		"CDOTA_Unit_Hero_Pudge", "CDOTA_Item_BlinkDagger", "CBodyComponentDCG",
+	} {
+		if !c.entityCensusEligible(class) {
+			t.Errorf("%s: an unset focus must accept every class", class)
+		}
+	}
+}
+
+// A non-empty focus defers to censusMatches — the SAME rule CensusEntities'
+// depth section already filters its PRINTED output by, so a scoped
+// exhaustive collection and a scoped text dump agree on what "matches"
+// means.
+func TestEntityCensusEligibleWithFocusDefersToCensusMatches(t *testing.T) {
+	c := newCensusCollector(censusKeyUnionAdaptive)
+	c.focus = "CDOTA_Unit_Hero_"
+	if !c.entityCensusEligible("CDOTA_Unit_Hero_Pudge") {
+		t.Error("a hero class must be eligible under the hero-prefix focus")
+	}
+	if c.entityCensusEligible("CDOTA_Item_BlinkDagger") {
+		t.Error("an item class must NOT be eligible under the hero-prefix focus")
+	}
+	if c.entityCensusEligible("CBodyComponentDCG") {
+		t.Error("an engine class must NOT be eligible under the hero-prefix focus")
+	}
+}
+
+// The skip happens BEFORE observeEntity runs — a focused collector's
+// byClass map must never gain an entry for a class the focus refused, which
+// is the whole point of scoping an exhaustive pass (Map() is never called
+// on a refused class's entities at all).
+func TestEntityCensusEligibleGatesObservationWhenFocused(t *testing.T) {
+	c := newCensusCollector(censusKeyUnionExhaustive)
+	c.focus = "CDOTA_Unit_Hero_"
+	observe := func(class string) {
+		if !c.entityCensusEligible(class) {
+			return
+		}
+		c.observeEntity(class, 1, func() map[string]any {
+			return map[string]any{"m_iHealth": int32(600)}
+		})
+	}
+	observe("CDOTA_Unit_Hero_Pudge")
+	observe("CDOTA_Item_BlinkDagger")
+	if _, seen := c.byClass["CDOTA_Unit_Hero_Pudge"]; !seen {
+		t.Error("the focused class must be observed")
+	}
+	if _, seen := c.byClass["CDOTA_Item_BlinkDagger"]; seen {
+		t.Error("a class the focus refused must never reach observeEntity")
+	}
+}

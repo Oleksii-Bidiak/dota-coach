@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -6,12 +6,20 @@ import { parseArgs } from "node:util";
 
 import { sql } from "drizzle-orm";
 
+import { extractEntityPropertyLiterals } from "../corpus/entityReadSet";
+import { spawnGoParser } from "../corpus/goParserLauncher";
 import {
   mergeCombatLogObservation,
+  mergeEntityObservation,
   renderCombatLogInventory,
+  renderEntityInventory,
   renderInventoryIndex,
   type CensusDocument,
   type CombatLogInventory,
+  type EntityInventory,
+  type EntityInventoryLayerCounts,
+  type EntityObservedColumn,
+  type EntityPropertyBuildObservation,
   type InventoryColumnSet,
   type InventoryLayerCounts,
   type ObservedColumn,
@@ -23,25 +31,44 @@ import { loadEnv, loadEnvFiles } from "../env";
 
 /**
  * ```
- * pnpm replay:inventory                 # re-render from accumulated state
- * pnpm replay:inventory -- --summary    # print the headline, write nothing
+ * pnpm replay:inventory                     # re-render from accumulated state
+ * pnpm replay:inventory -- --summary        # print the headline, write nothing
+ * pnpm replay:inventory -- --measure-sampling
  * ```
  *
- * The re-render door and the summary door for LAYER 1 of the accumulating
- * replay inventory (Task 4, 01.3-10, D-01/D-02/D-05). **0 vendor calls.**
- * The accumulation itself needs no command — `createInventoryObserver`
- * below is what `replayReparseLocal.ts` and `replayAcquire.ts` fold onto
- * their own parses, so a replay walked by EITHER door contributes with no
- * second command anybody has to remember (D-10).
+ * The re-render door and the summary door for LAYERS 1 and 2 of the
+ * accumulating replay inventory (Task 4, 01.3-10/11, D-01/D-02/D-03/D-05).
+ * **0 vendor calls.** The accumulation itself needs no command —
+ * `createInventoryObserver` below is what `replayReparseLocal.ts` and
+ * `replayAcquire.ts` fold onto their own parses, so a replay walked by
+ * EITHER door contributes to BOTH layers with no second command anybody
+ * has to remember (D-10).
  *
- * `pnpm replay:inventory` re-renders `docs/generated/replay-inventory-combatlog.json`
- * from the accumulated observations ALREADY in it, against the CURRENT
- * `contract.json` § `reads` — the door that makes the `read` column follow
- * a contract change without a re-parse. It merges nothing and needs no
- * replay. **What it deliberately CANNOT refresh: `declared` travels with a
- * census**, so a manta bump is invisible here until something parses —
- * which is precisely the hole Plan 13's static CI leg is written to cover,
- * and naming it here is better than implying this re-render is complete.
+ * `pnpm replay:inventory` re-renders both artifacts from the accumulated
+ * observations ALREADY in them, against the CURRENT `contract.json` §
+ * `reads` (layer 1) and the CURRENT parser source (layer 2) — the door that
+ * makes the `read` column follow a source change without a re-parse. It
+ * merges nothing and needs no replay. **What it deliberately CANNOT
+ * refresh: `declared` travels with a census** (layer 1) and `sampling`
+ * travels with the exhaustive reference run (layer 2), so a manta bump or a
+ * fresh sampling measurement is invisible here until something re-parses or
+ * `--measure-sampling` runs — which is precisely the hole Plan 13's static
+ * CI leg is written to cover for layer 1, and naming it here is better than
+ * implying this re-render is complete.
+ *
+ * **`--measure-sampling` (Task 4, 01.3-11, D-03).** The ONE place the
+ * sampling-step measurement is taken: first the instrument control
+ * (an ADAPTIVE census over the probe replay, which must reproduce the ten
+ * hero classes and twenty combat-log types already known, or the run is
+ * VOID per SPEC-0087 § Verification protocol item 6), then the EXHAUSTIVE
+ * reference run over the SAME replay — millions of `Map()` calls, a
+ * MEASUREMENT mode, never a routine one. Writes the measured `sampling`
+ * block into the entities artifact and re-renders it from whatever is
+ * already accumulated; every ordinary parse afterward (via
+ * `createInventoryObserver`) carries that block forward UNCHANGED. Run this
+ * BEFORE `pnpm replay:reparse-local -- --census-only` on a fresh entities
+ * artifact — the observer skips entity accumulation entirely until a
+ * `sampling` block exists to carry forward (see `createInventoryObserver`).
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -50,8 +77,31 @@ const artifactPath = join(
   repoRoot,
   "docs/generated/replay-inventory-combatlog.json",
 );
+const entitiesArtifactPath = join(
+  repoRoot,
+  "docs/generated/replay-inventory-entities.json",
+);
 const indexPath = join(repoRoot, "docs/generated/replay-inventory-index.json");
 const contractPath = join(repoRoot, "services/replay-parser/contract.json");
+const parserDir = join(repoRoot, "services/replay-parser");
+const parseSourceDir = join(parserDir, "internal/parse");
+const replayDir = join(repoRoot, "data/replays");
+
+/**
+ * The probe replay — `source.replay` of the current dump, and the same one
+ * SPEC-0087 § Verification protocol item 6's instrument control names (ten
+ * hero classes, twenty observed combat-log types). Reused for BOTH the
+ * instrument control and the exhaustive reference run: "ONE replay" per the
+ * plan text, and this is the already-established choice.
+ */
+const PROBE_REPLAY = "8916184747.dem.bz2";
+
+/** The ten hero classes and twenty combat-log types the instrument control must reproduce (SPEC-0087 § Verification protocol item 6). */
+const EXPECTED_PROBE_HERO_CLASSES = 10;
+const EXPECTED_PROBE_COMBATLOG_TYPES = 20;
+
+/** 01.3-11 Task 4's own halt bound: a generated file that doubles the repository on every reparse is a cost this phase states rather than discovers. */
+const ENTITY_ARTIFACT_BYTE_BOUND = 6 * 1024 * 1024;
 
 interface ContractReadsShape {
   reads?: { combatLogTypes?: string[]; wireFields?: string[] };
@@ -111,6 +161,292 @@ function declaredFromArtifact(
       .filter(([, entry]) => entry.declared)
       .map(([name]) => name),
   };
+}
+
+// --- LAYER 2: entities (Task 4, 01.3-11, D-01/D-03) ------------------------
+
+async function readEntityArtifactIfPresent(): Promise<
+  EntityInventory | undefined
+> {
+  if (!existsSync(entitiesArtifactPath)) return undefined;
+  return JSON.parse(
+    await readFile(entitiesArtifactPath, "utf8"),
+  ) as EntityInventory;
+}
+
+/**
+ * Strips the rendered artifact's PER-ROW `declared`/`read` back to the bare
+ * accumulation `mergeEntityObservation`/`renderEntityInventory` operate on
+ * — the entity-layer analogue of `accumulatedFromArtifact` above.
+ * `namesOnly`-scope properties round-trip with only the fields the last
+ * render kept (presentOn/ofSamples/signatureMode) — by design (D-04): this
+ * layer never intended to accumulate a full value-set history for engine
+ * plumbing, so nothing is lost that the artifact ever claimed to hold.
+ */
+function entityAccumulatedFromArtifact(
+  artifact: EntityInventory | undefined,
+): EntityObservedColumn {
+  if (artifact === undefined) return { replays: [], classes: {} };
+  const classes: EntityObservedColumn["classes"] = {};
+  for (const [className, classEntry] of Object.entries(artifact.classes)) {
+    const properties: Record<
+      string,
+      { byBuild: EntityPropertyBuildObservation[] }
+    > = {};
+    for (const [propName, propEntry] of Object.entries(classEntry.properties)) {
+      if (propEntry.observed !== null) {
+        properties[propName] = { byBuild: propEntry.observed.byBuild };
+      }
+    }
+    // A `namesOnly` class's `properties` map is EMPTY by design (the
+    // size-gate deviation in `renderEntityInventory` — see its own
+    // comment); `propertyNames` is where those names actually live. Seed
+    // an EMPTY `byBuild` entry for every name not already covered above so
+    // the NAME survives the next merge (rule 3, never-erasing) even though
+    // its per-replay counts do not round-trip for a `namesOnly` class —
+    // this module never renders those counts anyway. Without this seed, a
+    // property observed only on an EARLIER replay and not on the CURRENT
+    // one would silently drop out of `propertyNames` on the next render.
+    for (const propName of classEntry.propertyNames) {
+      properties[propName] ??= { byBuild: [] };
+    }
+    classes[className] = {
+      byBuild: classEntry.observed?.byBuild ?? [],
+      properties,
+    };
+  }
+  return { replays: artifact.observed.replays, classes };
+}
+
+/**
+ * `extractEntityPropertyLiterals` (Task 3, 01.3-11) over every non-test Go
+ * source under `internal/parse` — the I/O half of the `read` column: the
+ * matcher itself stays pure, this is the caller reading the files it scans.
+ * Re-read on every render rather than cached, so the `read` column follows
+ * a source change without a re-parse (the same "recomputed, never merged"
+ * rule layer 1's `declared`/`read` already follow).
+ */
+function readEntityReadPatterns(): string[] {
+  const files = readdirSync(parseSourceDir).filter(
+    (name) => name.endsWith(".go") && !name.endsWith("_test.go"),
+  );
+  const all = new Set<string>();
+  for (const file of files) {
+    const source = readFileSync(join(parseSourceDir, file), "utf8");
+    for (const literal of extractEntityPropertyLiterals(source)) {
+      all.add(literal);
+    }
+  }
+  return [...all].sort();
+}
+
+function entityCountsOf(rendered: EntityInventory): EntityInventoryLayerCounts {
+  let pairs = 0;
+  let readPairs = 0;
+  let fullSignatureClasses = 0;
+  for (const cls of Object.values(rendered.classes)) {
+    if (cls.signatureScope === "full") fullSignatureClasses += 1;
+    for (const prop of Object.values(cls.properties)) {
+      pairs += 1;
+      if (prop.read) readPairs += 1;
+    }
+  }
+  return {
+    classes: Object.keys(rendered.classes).length,
+    fullSignatureClasses,
+    pairs,
+    readPairs,
+    keyUnion: rendered.sampling.keyUnion,
+  };
+}
+
+/**
+ * Written to a sibling temp path and renamed, like `writeJSONAtomic` below —
+ * but with the SIZE GATE this artifact alone carries (Task 4, 01.3-11): a
+ * HALT, not a note. 45,920 class×property pairs against a 31 MB `.git` is a
+ * cost this phase states rather than discovers; a file over the bound is
+ * refused rather than committed, naming the two levers an operator has
+ * (narrow `signatureScope`, or lower `censusValueSetCap`).
+ */
+async function writeEntityArtifactChecked(
+  rendered: EntityInventory,
+): Promise<void> {
+  const json = `${JSON.stringify(rendered, null, 2)}\n`;
+  const bytes = Buffer.byteLength(json, "utf8");
+  if (bytes > ENTITY_ARTIFACT_BYTE_BOUND) {
+    throw new Error(
+      `HALT: ${entitiesArtifactPath} would be ${bytes.toLocaleString("en-US")} ` +
+        `bytes, over the ${ENTITY_ARTIFACT_BYTE_BOUND.toLocaleString("en-US")}-byte ` +
+        "bound. Two levers, not taken by this run: narrow signatureScope " +
+        "further, or lower censusValueSetCap. Not written.",
+    );
+  }
+  await mkdir(dirname(entitiesArtifactPath), { recursive: true });
+  const tmp = `${entitiesArtifactPath}.tmp-${process.pid}`;
+  await writeFile(tmp, json, "utf8");
+  await rename(tmp, entitiesArtifactPath);
+}
+
+/**
+ * Spawns the parser in STANDALONE `--census-json` mode (never the folded
+ * `--census-out` pass, which always runs the shipped default `adaptive` —
+ * `positions.go`'s own note) — the only door to an `exhaustive` census, and
+ * also used for the instrument-control `adaptive` run so both come from the
+ * SAME code path `replaySchemaDump.ts` already uses (parsed before writing,
+ * so a truncated or non-JSON stdout fails here rather than landing as a
+ * corrupt artifact). `focus`, when given, is `--census-focus=<substring>`
+ * (Task 4, 01.3-11, D-03) — scopes ENTITY COLLECTION itself, not only what
+ * a text census prints.
+ */
+function runStandaloneCensusJSON(
+  demPath: string,
+  mode: "adaptive" | "exhaustive",
+  focus?: string,
+): Promise<CensusDocument> {
+  return new Promise((resolve, reject) => {
+    const args = [demPath, "--census-json", `--census-key-union=${mode}`];
+    if (focus !== undefined) args.push(`--census-focus=${focus}`);
+    const child = spawnGoParser(parserDir, args);
+    let stdout = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      stdout += chunk;
+    });
+    let stderr = "";
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk: string) => {
+      stderr += chunk;
+    });
+    child.on("close", (code) => {
+      if (code !== 0) {
+        reject(
+          new Error(
+            `replay-parser --census-json --census-key-union=${mode} exited ` +
+              `${code ?? "unknown"}: ${stderr.trim()}`,
+          ),
+        );
+        return;
+      }
+      if (stderr.trim() !== "") {
+        // printSamplingReport's stderr text half — an operator reading the
+        // run live, not an error; passed through rather than swallowed.
+        console.error(stderr.trim());
+      }
+      try {
+        resolve(JSON.parse(stdout) as CensusDocument);
+      } catch (error) {
+        reject(
+          new Error(
+            `could not parse --census-key-union=${mode} output as JSON: ` +
+              `${error instanceof Error ? error.message : String(error)}`,
+          ),
+        );
+      }
+    });
+  });
+}
+
+/**
+ * The exhaustive reference run's own scope (Task 4, 01.3-11, D-03) — the
+ * fallback `CensusJSON`'s doc comment names, MEASURED necessary rather than
+ * assumed: an UNSCOPED exhaustive pass over the probe replay (426 classes,
+ * `Map()` on every update of every entity) did not finish inside multiple
+ * hours of wall clock on the development machine, which is well past any
+ * reasonable operator's patience for a routine generation step. Scoped to
+ * the hero classes — "where the 272-versus-19 number lives" (the plan's own
+ * words) — the SAME run completes in minutes. This is not a downgrade of
+ * the measurement: the three key-union counts this scope produces are
+ * exactly comparable to each other (nested by construction, same pass), and
+ * `sampling.scope` in the artifact states plainly that they describe the
+ * hero classes, never the whole replay — a scoped number is never quoted as
+ * a whole-replay one.
+ */
+const EXHAUSTIVE_RUN_FOCUS = "CDOTA_Unit_Hero_";
+
+/**
+ * `--measure-sampling` (Task 4, 01.3-11, D-03) — the ONE place the
+ * sampling-step measurement is taken. See the module doc comment for the
+ * three-step order this function performs, in order: instrument control,
+ * exhaustive reference run, write + re-render.
+ */
+async function measureSampling(): Promise<void> {
+  const demPath = join(replayDir, PROBE_REPLAY);
+
+  console.log(
+    `instrument control: adaptive census over the probe replay (${PROBE_REPLAY}, unscoped)...`,
+  );
+  const adaptive = await runStandaloneCensusJSON(demPath, "adaptive");
+  const heroClasses = Object.keys(adaptive.entities ?? {}).filter((name) =>
+    name.startsWith("CDOTA_Unit_Hero_"),
+  );
+  const combatLogTypes = Object.keys(adaptive.combatLog);
+  if (
+    heroClasses.length !== EXPECTED_PROBE_HERO_CLASSES ||
+    combatLogTypes.length !== EXPECTED_PROBE_COMBATLOG_TYPES
+  ) {
+    // SPEC-0087 § Verification protocol item 6: any run that reports on the
+    // absent must first reproduce the present, or the run is VOID and
+    // reports nothing about the sampling gap.
+    throw new Error(
+      "instrument control FAILED — the run is VOID (SPEC-0087 § " +
+        "Verification protocol item 6): expected " +
+        `${EXPECTED_PROBE_HERO_CLASSES} hero classes / ` +
+        `${EXPECTED_PROBE_COMBATLOG_TYPES} combat-log types, observed ` +
+        `${heroClasses.length} / ${combatLogTypes.length} on ${PROBE_REPLAY}.`,
+    );
+  }
+  console.log(
+    `instrument control OK: ${heroClasses.length} hero classes, ` +
+      `${combatLogTypes.length} combat-log types reproduced.`,
+  );
+
+  console.log(
+    `exhaustive reference run over the probe replay, scoped to ` +
+      `"${EXHAUSTIVE_RUN_FOCUS}" — a MEASUREMENT mode (Map() on every ` +
+      "update of every matching entity); an UNSCOPED pass over all 426 " +
+      "classes did not finish within multiple hours and is not attempted " +
+      "here...",
+  );
+  const exhaustive = await runStandaloneCensusJSON(
+    demPath,
+    "exhaustive",
+    EXHAUSTIVE_RUN_FOCUS,
+  );
+  if (exhaustive.sampling === undefined) {
+    throw new Error(
+      "exhaustive census carries no sampling block — was the binary built " +
+        "before Task 2 (01.3-11)?",
+    );
+  }
+  console.log(
+    `exhaustive run: keyUnion=${JSON.stringify(exhaustive.sampling.keyUnion)} ` +
+      `elapsed=${exhaustive.sampling.elapsedSeconds}s scope=${exhaustive.sampling.scope}`,
+  );
+
+  const existing = await readEntityArtifactIfPresent();
+  const rendered = renderEntityInventory({
+    accumulated: entityAccumulatedFromArtifact(existing),
+    readPatterns: readEntityReadPatterns(),
+    sampling: exhaustive.sampling,
+    generatedOn: todayUTC(),
+  });
+  await writeEntityArtifactChecked(rendered);
+  const combatLogArtifact = await readArtifactIfPresent();
+  await writeJSONAtomic(
+    indexPath,
+    renderInventoryIndex(
+      combatLogArtifact === undefined
+        ? { entities: entityCountsOf(rendered) }
+        : {
+            combatLog: countsOf(combatLogArtifact),
+            entities: entityCountsOf(rendered),
+          },
+      todayUTC(),
+    ),
+  );
+  console.log(
+    `wrote ${entitiesArtifactPath} (${JSON.stringify(entityCountsOf(rendered))}) with the measured sampling block`,
+  );
 }
 
 function countsOf(rendered: CombatLogInventory): InventoryLayerCounts {
@@ -177,9 +513,50 @@ export function createInventoryObserver({
       generatedOn: today(),
     });
     await writeJSONAtomic(artifactPath, rendered);
+
+    // Task 4, 01.3-11, D-01/D-03/D-10: every replay this observer sees also
+    // feeds LAYER 2. Skipped only when no entities artifact exists yet —
+    // this observer's census is ALWAYS the adaptive folded pass
+    // (`positions.go`'s own note: it "always runs the shipped default"),
+    // never exhaustive, so it can never MEASURE the `sampling` block layer
+    // 2 requires; that block is written once by `--measure-sampling` and
+    // every ordinary merge afterward carries it forward untouched. Running
+    // `--measure-sampling` before the first `--census-only` pass on a fresh
+    // artifact is therefore the required order, not a suggestion — see the
+    // module doc comment.
+    let entityRendered: EntityInventory | undefined;
+    const existingEntities = await readEntityArtifactIfPresent();
+    if (existingEntities !== undefined) {
+      const { merged: entityMerged, alreadyMerged: entityAlreadyMerged } =
+        mergeEntityObservation({
+          previous: entityAccumulatedFromArtifact(existingEntities),
+          census: doc,
+          observedOn: today(),
+        });
+      entityRendered = renderEntityInventory({
+        accumulated: entityMerged,
+        readPatterns: readEntityReadPatterns(),
+        sampling: existingEntities.sampling,
+        generatedOn: today(),
+      });
+      await writeEntityArtifactChecked(entityRendered);
+      log(
+        `${demPath}: entities — ` +
+          (entityAlreadyMerged ? "already in the ledger" : "newly merged"),
+      );
+    }
+
     await writeJSONAtomic(
       indexPath,
-      renderInventoryIndex({ combatLog: countsOf(rendered) }, today()),
+      renderInventoryIndex(
+        entityRendered === undefined
+          ? { combatLog: countsOf(rendered) }
+          : {
+              combatLog: countsOf(rendered),
+              entities: entityCountsOf(entityRendered),
+            },
+        today(),
+      ),
     );
 
     log(
@@ -264,47 +641,100 @@ async function printCoveragePair(artifact: CombatLogInventory): Promise<void> {
   );
 }
 
+function printEntitySummary(artifact: EntityInventory): void {
+  const counts = entityCountsOf(artifact);
+  console.log(
+    `entities: classes ${counts.classes} (${counts.fullSignatureClasses} full-signature) / ` +
+      `pairs ${counts.pairs} / read ${counts.readPairs}`,
+  );
+  console.log(
+    `entities sampling: censusSampleEvery=${artifact.sampling.censusSampleEvery} ` +
+      `keyUnion=${JSON.stringify(artifact.sampling.keyUnion)} scope=${artifact.sampling.scope}`,
+  );
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({
     args: process.argv.slice(2).filter((arg) => arg !== "--"),
-    options: { summary: { type: "boolean" } },
+    options: {
+      summary: { type: "boolean" },
+      "measure-sampling": { type: "boolean" },
+    },
   });
 
+  if (values["measure-sampling"] === true) {
+    await measureSampling();
+    return;
+  }
+
   const artifact = await readArtifactIfPresent();
+  const entityArtifact = await readEntityArtifactIfPresent();
 
   if (values.summary === true) {
-    if (artifact === undefined) {
+    if (artifact === undefined && entityArtifact === undefined) {
       console.log(
         "No inventory artifact yet — run `pnpm replay:reparse-local` " +
           "(or `-- --census-only`) first.",
       );
       return;
     }
-    printSummary(artifact);
-    await printCoveragePair(artifact);
+    if (artifact !== undefined) {
+      printSummary(artifact);
+      await printCoveragePair(artifact);
+    }
+    if (entityArtifact !== undefined) {
+      printEntitySummary(entityArtifact);
+    } else {
+      console.log(
+        "entities: no artifact yet — run `pnpm replay:inventory -- " +
+          "--measure-sampling` then `pnpm replay:reparse-local -- --census-only`",
+      );
+    }
     return;
   }
 
-  if (artifact === undefined) {
+  if (artifact === undefined && entityArtifact === undefined) {
     console.log("No inventory artifact yet to re-render.");
     return;
   }
-  const rendered = renderCombatLogInventory({
-    accumulated: accumulatedFromArtifact(artifact),
-    declared: declaredFromArtifact(artifact),
-    read: await readContractReads(),
-    generatedOn: todayUTC(),
-  });
-  await writeJSONAtomic(artifactPath, rendered);
-  await writeJSONAtomic(
-    indexPath,
-    renderInventoryIndex({ combatLog: countsOf(rendered) }, todayUTC()),
-  );
-  console.log(
-    `re-rendered ${artifactPath} against the current contract.json § reads ` +
-      "(declared carries forward from the last census — a manta bump is " +
-      "invisible here until something parses)",
-  );
+
+  let rendered: CombatLogInventory | undefined;
+  if (artifact !== undefined) {
+    rendered = renderCombatLogInventory({
+      accumulated: accumulatedFromArtifact(artifact),
+      declared: declaredFromArtifact(artifact),
+      read: await readContractReads(),
+      generatedOn: todayUTC(),
+    });
+    await writeJSONAtomic(artifactPath, rendered);
+    console.log(
+      `re-rendered ${artifactPath} against the current contract.json § reads ` +
+        "(declared carries forward from the last census — a manta bump is " +
+        "invisible here until something parses)",
+    );
+  }
+
+  let entityRendered: EntityInventory | undefined;
+  if (entityArtifact !== undefined) {
+    entityRendered = renderEntityInventory({
+      accumulated: entityAccumulatedFromArtifact(entityArtifact),
+      readPatterns: readEntityReadPatterns(),
+      sampling: entityArtifact.sampling,
+      generatedOn: todayUTC(),
+    });
+    await writeEntityArtifactChecked(entityRendered);
+    console.log(
+      `re-rendered ${entitiesArtifactPath} against the current parser source ` +
+        "(declared/sampling carry forward from the last census — a manta " +
+        "bump or a fresh --measure-sampling run is invisible here)",
+    );
+  }
+
+  const summaries: Parameters<typeof renderInventoryIndex>[0] = {};
+  if (rendered !== undefined) summaries.combatLog = countsOf(rendered);
+  if (entityRendered !== undefined)
+    summaries.entities = entityCountsOf(entityRendered);
+  await writeJSONAtomic(indexPath, renderInventoryIndex(summaries, todayUTC()));
 }
 
 /**

@@ -19,7 +19,15 @@
     {
       "layer": "entities",
       "file": "docs/generated/replay-inventory-entities.json",
-      "state": "not yet emitted — see ADR-0025 § the three layers"
+      "classes": 1013,
+      "fullSignatureClasses": 12,
+      "pairs": 3594,
+      "readPairs": 781,
+      "keyUnion": {
+        "sampled": 272,
+        "adaptive": 272,
+        "exhaustive": 272
+      }
     },
     {
       "layer": "messages",

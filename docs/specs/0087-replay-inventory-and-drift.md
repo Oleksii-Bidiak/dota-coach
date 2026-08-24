@@ -316,3 +316,102 @@ single `git diff <freeze-commit> HEAD -- docs/specs/0087-replay-inventory-and-dr
 is the whole proof that the bars predate their numbers. Plan 11 (the
 signature widening and the sampling-step measurement) and Plan 13 (the
 three legs and the sweep) are the two plans that write into this section._
+
+### Plan 11 — the signature widening and the sampling-step measurement (2026-08-25)
+
+**Instrument control passed** (§ Verification protocol item 6), reproduced
+before anything else ran: the adaptive, unscoped census over the probe
+replay (`8916184747.dem.bz2`) named exactly 10 hero classes and 20
+combat-log types — the same counts §A's own D-01 measurement and the
+01.3-10 pass already established. The run that follows is not void.
+
+**The three-way key union, one pass, nested by construction:**
+`sampled = adaptive = exhaustive = 272`, scoped to `CDOTA_Unit_Hero_`
+(the probe replay's own ten-hero roster — the same scope the circulating
+"272 hero properties" figure came from), against `censusSampleEvery = 500`.
+The nesting invariant (`sampled ≤ adaptive ≤ exhaustive`) holds, degenerately:
+**all three predicates converged on the identical 272-key union.** Elapsed
+wall clock for the scoped exhaustive pass: 503.07s (~8.4 min). An UNSCOPED
+exhaustive pass over all 426 classes in the replay was attempted and did
+NOT finish inside multiple hours of machine time — a measured cost, not an
+assumption, which is why every exhaustive run this plan reports is scoped
+and `sampling.scope` in the artifact says so on every row rather than
+leaving a whole-replay number implied.
+
+**What this settles about the sampling knob, stated in the terms §A asks
+for:** for the ten hero classes measured, `censusSampleEvery = 500` cost
+**zero** of the observed-vs-declared gap in KEY NAMES. `Entity.Map()`
+returns the same key set on every call for a given class regardless of how
+often it is sampled — the 1-in-500 predicate changes how many VALUES are
+seen per property (which is what feeds fill rate, cardinality and range),
+never which PROPERTY NAMES appear at all. The "old vs new count" §A asked
+for is therefore 272 vs 272: the sampling step was never the reason 272
+undercounts whatever the hero entity actually carries.
+
+**What this does NOT settle, stated in the same breath and no stronger:**
+the residual between manta's own (unreachable) serializer-declared set and
+the 272 observed keys stays unmeasurable from this side — a property the
+serializer declares and the wire never sets during this one match, or a
+property assembled by a code path this measurement cannot see, would look
+identical to "does not exist" either way. That residual is exactly the
+question forking or patching manta to export the flattened serializer
+would answer, and this measurement does not take, re-pose or recommend
+that fork — CONTEXT.md's deferral stands. The 272-vs-272 finding narrows
+what a fork would even be FOR (it would not recover missing hero-class
+property NAMES on this replay; it could only speak to properties this
+measurement never touched, or to values within properties already seen)
+without answering whether that narrower question is worth its cost.
+
+**Signature coverage, measured against the artifact actually written**
+(`docs/generated/replay-inventory-entities.json`, 6,232,771 bytes, under
+the 6,291,456-byte / 6 MB halt bound): of **1,013** entity classes carrying
+observations, **12** (1.2%) carry the full D-08 per-property signature
+(fill rate as the `presentOn`/`ofSamples` pair, bounded cardinality, a
+numeric range or its refusal reason) across **3,594** class×property pairs;
+the other **1,001** classes (98.8%) carry `signatureScope: "namesOnly"` —
+every property NAME still counted (D-04, nothing dropped), with no
+per-property signature row. Of the 3,594 full-signature rows, **213
+(5.9%)** overflowed `censusValueSetCap = 32` and carry `distinctAtLeast`
+rather than a value set. This split is a MEASURED deviation from this
+plan's own literal text, forced by the same byte bound this section
+reports against, and it is recorded here rather than silently narrowed:
+
+1. The literal rule "every `CDOTA`-prefixed class carries the full
+   signature" marks 409 of 426 classes on ONE replay (Source 2 gives every
+   individual ability and item its own entity class), rendering to 31.5 MB
+   — over five times the bound before a second replay is even merged.
+2. Narrowing to "any `CDOTA_Unit_Hero_*` class" is still UNBOUNDED across a
+   multi-replay corpus: each replay is a different match with different
+   hero picks, so the full-signature population grows with every new
+   replay. Measured directly: replay 3 of 16 under this narrower rule
+   pushed a write attempt to 7,941,777 bytes and the halt correctly
+   refused it (recorded in `docs/RUNBOOK.md`).
+3. The shipped rule is a CLOSED set of twelve classes — the same ten heroes
+   this section's own key-union measurement covers, plus
+   `CDOTA_PlayerResource` and `CDOTAGamerulesProxy` — bounded regardless of
+   corpus size. Every other class still carries its property NAMES
+   (`propertyNames`) and its own class-level `updates`/`samples`
+   aggregate; only the per-property fill-rate/cardinality/range row is
+   absent for those classes. A per-property row for the ~42,500
+   `namesOnly`-scope pairs one replay alone produces was measured at 25.8
+   MB pretty / 13 MB minified from the mandatory `declared` string and row
+   shape ALONE — over four times the bound before any signature value is
+   even added.
+
+**Corpus coverage, D-22's pair — layer 2 against layer 1:** layer 2 merged
+**11 of 16** on-disk replays before the artifact reached the 6 MB bound;
+the 12th replay's write attempt was refused by the same halt (its other,
+unrelated parse streams are unaffected — `--census-only` banks nothing to
+the database in this run regardless), and the run correctly stopped adding
+new entity observations rather than writing over the bound. This is
+NARROWER than layer 1's own coverage — the combat-log artifact (`declared
+45/82`, `observed 20/68`, `read 18/63`, 01.3-10) merged all 16 replays,
+because a combat-log census is a flat, small type→field table while an
+entity census's `namesOnly` classes grow with every new hero, ability and
+item a new match's draft introduces. Quoted as the pair this repo's own
+doctrine requires: **11 of 16 replays merged into the entity inventory /
+16 of 16 on disk in total** (never the numerator alone).
+
+**No threshold, no chosen ladder value, no constant governing when drift
+fires is written here.** The sweep, the ladder choice and the category-3
+comment are Plan 13's, per §9 and this spec's own Non-goals.

@@ -108,6 +108,9 @@ func main() {
 	// by parse.ParseCensusKeyUnionMode inside run(), which refuses an
 	// unrecognised value rather than silently falling back.
 	censusKeyUnion := "adaptive"
+	// Task 4 (01.3-11, D-03). Empty by default — an unscoped `--census-json`
+	// run, unchanged from before this flag existed.
+	var censusFocus string
 	var hasCensus, censusLog, censusJSON bool
 	var dump, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
@@ -151,6 +154,17 @@ func main() {
 		// silently defaulted.
 		case strings.HasPrefix(a, "--census-key-union="):
 			censusKeyUnion = strings.TrimPrefix(a, "--census-key-union=")
+		// Task 4 (01.3-11, D-03). Scopes a `--census-json` run's ENTITY
+		// COLLECTION (not only what a text census prints) to the classes
+		// `censusMatches` selects for this substring — the fallback
+		// `CensusJSON`'s own doc comment describes for an exhaustive pass
+		// that does not finish inside a wall clock an operator is willing
+		// to spend. Distinct from `--census-entities=`, which triggers the
+		// TEXT dump (`hasCensus`) and is mutually exclusive with
+		// `--census-json` in the dispatch below; `--census-focus` carries
+		// no such side effect and composes with `--census-json` directly.
+		case strings.HasPrefix(a, "--census-focus="):
+			censusFocus = strings.TrimPrefix(a, "--census-focus=")
 		case strings.HasPrefix(a, "--dump-cooldowns"):
 			dump = true
 			dumpCooldowns = true
@@ -388,7 +402,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, floor, dumpUnits, census, cooldownFocus, censusKeyUnion, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, floor, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -431,7 +445,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut string, floor floorPaths, dumpUnits, census, cooldownFocus, censusKeyUnion string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut string, floor floorPaths, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -459,7 +473,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	// generated into docs/generated/replay-schema.json so "does the replay carry
 	// field X" is settled by grep rather than by anybody's recall.
 	if censusJSON {
-		return parse.CensusJSON(reader, os.Stdout, filepath.Base(path), string(container), keyUnionMode)
+		return parse.CensusJSON(reader, os.Stdout, filepath.Base(path), string(container), keyUnionMode, censusFocus)
 	}
 	if dumpUnits != "" {
 		focus := dumpUnits

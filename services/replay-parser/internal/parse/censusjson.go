@@ -35,6 +35,20 @@ type censusCollector struct {
 	// construction; censusKeyUnionAdaptive is the shipped default every
 	// existing caller passes.
 	mode censusKeyUnionMode
+	// focus is Task 4's addition (01.3-11, D-03) — an OPTIONAL class-name
+	// filter, unset ("") for every EXISTING caller and therefore a
+	// zero-cost, behavior-preserving field: `newCensusCollector`'s
+	// signature and every one of its existing call sites (including every
+	// test) are UNCHANGED. Set directly on the struct by `CensusJSON`
+	// alone, which is the one caller that can be asked to scope an
+	// EXHAUSTIVE pass — CensusJSON's own doc comment states the fallback
+	// this field exists to implement: "if the exhaustive pass on one
+	// replay does not finish inside a wall clock the operator is willing
+	// to spend, re-run it scoped ... to the CDOTA-prefixed classes". Uses
+	// `censusMatches`'s own matching rule (census.go) — the same one
+	// `CensusEntities`'s depth section already filters by — so a scoped
+	// exhaustive run and a scoped text dump agree on what "matches" means.
+	focus string
 }
 
 func newCensusCollector(mode censusKeyUnionMode) *censusCollector {
@@ -48,14 +62,38 @@ func newCensusCollector(mode censusKeyUnionMode) *censusCollector {
 }
 
 /**
+ * entityCensusEligible reports whether `class` should be observed under
+ * this collector's own focus filter (Task 4, 01.3-11, D-03) — split out of
+ * `onEntity` so the skip decision is testable without a `*manta.Entity`,
+ * the same reasoning `observeEntity`'s own extraction (Task 1) already
+ * follows. `c.focus == ""` (every caller except a scoped `CensusJSON` run)
+ * is eligible unconditionally — an unset focus must never accidentally
+ * filter anything.
+ */
+func (c *censusCollector) entityCensusEligible(class string) bool {
+	return c.focus == "" || censusMatches(class, c.focus)
+}
+
+/**
  * onEntity is a manta-facing SHIM (Task 1, 01.3-11) — the counting logic
  * lives in observeEntity below, which is reachable from a test with a
  * literal map and no manta entity anywhere. `e.Map` is passed as a METHOD
  * VALUE, not its result: the map is allocated only when observeEntity's own
  * sampling decision says this update is actually sampled.
+ *
+ * Task 4 (01.3-11, D-03): a non-empty `c.focus` skips every class
+ * `entityCensusEligible` refuses, BEFORE `observeEntity` runs — the one
+ * place an exhaustive pass's own cost (`Map()` on every update of every
+ * entity) can be bounded to the classes an operator actually asked about.
+ * `c.focus` is "" for every caller except a `CensusJSON` run explicitly
+ * given one, so this check is a no-op everywhere else.
  */
 func (c *censusCollector) onEntity(e *manta.Entity, _ manta.EntityOp) error {
-	c.observeEntity(e.GetClassName(), e.GetIndex(), e.Map)
+	class := e.GetClassName()
+	if !c.entityCensusEligible(class) {
+		return nil
+	}
+	c.observeEntity(class, e.GetIndex(), e.Map)
 	return nil
 }
 
@@ -609,19 +647,27 @@ func WriteCensusDocument(w io.Writer, doc CensusDocument) error {
  * `mode` is Task 2's addition (01.3-11, D-03): `censusKeyUnionExhaustive`
  * calls `Map()` on every entity update — millions per match, each
  * allocating — and is a MEASUREMENT mode, never one anything routine runs
- * in. If an exhaustive pass on one replay does not finish inside a wall
- * clock the operator is willing to spend, the documented fallback is to
- * re-run it narrower — `--census-entities=<substring>` first, to confirm
- * which classes are expensive, since this function itself always covers
- * every class in the replay (its `sampling.scope` is always "all classes").
+ * in. `focus` is Task 4's addition (01.3-11, D-03) implementing the
+ * fallback this function's own doc comment used to only describe without
+ * wiring: if an exhaustive pass on one replay does not finish inside a
+ * wall clock the operator is willing to spend, `focus` narrows COLLECTION
+ * itself (not only what a text census PRINTS) to the classes
+ * `censusMatches(class, focus)` selects — the CDOTA-prefixed hero classes
+ * plus `CDOTA_PlayerResource`/`CDOTAGamerulesProxy` when `focus` is empty,
+ * or any substring an operator names. `focus == ""` covers every class in
+ * the replay exactly as before (`sampling.scope` is then "all classes");
+ * this is the ONE new parameter this task adds to this function's
+ * signature, and every other caller of `newCensusCollector` is unaffected
+ * (`collector.focus` defaults to "" and nothing else sets it).
  */
-func CensusJSON(r io.Reader, w io.Writer, replay, container string, mode censusKeyUnionMode) error {
+func CensusJSON(r io.Reader, w io.Writer, replay, container string, mode censusKeyUnionMode, focus string) error {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return fmt.Errorf("manta: %w", err)
 	}
 
 	collector := newCensusCollector(mode)
+	collector.focus = focus
 	parser.OnEntity(collector.onEntity)
 	parser.Callbacks.OnCMsgDOTACombatLogEntry(collector.onCombatLogEntry)
 	started := time.Now()
@@ -639,7 +685,7 @@ func CensusJSON(r io.Reader, w io.Writer, replay, container string, mode censusK
 	// Read AFTER Start() returns — manta fills p.GameBuild from
 	// CSVCMsg_ServerInfo DURING the pass (class.go:48-63); reading it earlier
 	// yields 0 on every replay.
-	document := BuildCensusDocument(collector, replay, container, parser.GameBuild, "", elapsed)
+	document := BuildCensusDocument(collector, replay, container, parser.GameBuild, focus, elapsed)
 	printSamplingReport(os.Stderr, document.Sampling, collector)
 	return WriteCensusDocument(w, document)
 }

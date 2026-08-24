@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   CensusValidationError,
+  ENTITY_DECLARED,
   INVENTORY_LAYERS,
+  SignatureModeMismatchError,
   UnkeyableObservationError,
+  entityClassSignatureScope,
   mergeCombatLogObservation,
+  mergeEntityObservation,
   renderCombatLogInventory,
+  renderEntityInventory,
   renderInventoryIndex,
+  type CensusClass,
   type CensusDocument,
 } from "./inventoryMerge";
 
@@ -35,6 +41,56 @@ function census(overrides: Partial<CensusDocument> = {}): CensusDocument {
           health: { setOn: 90, sample: "0" },
         },
       },
+    },
+    ...overrides,
+  };
+}
+
+/** Entity-layer fixture, mirroring `census()` above but with `entities`/`sampling` populated (Task 4, 01.3-11). */
+function entityCensus(overrides: Partial<CensusDocument> = {}): CensusDocument {
+  return {
+    ...census(),
+    entities: {
+      CDOTA_Unit_Hero_Pudge: {
+        entities: 1,
+        updates: 500,
+        keys: { m_iHealth: "600 (int32)" },
+        properties: {
+          m_iHealth: {
+            presentOn: 3,
+            ofSamples: 5,
+            sample: "600",
+            signatureMode: "adaptive",
+            valueSet: ["100=1", "600=2"],
+            min: 100,
+            max: 600,
+          },
+        },
+      },
+      CBodyComponentDCG: {
+        entities: 1,
+        updates: 500,
+        keys: { m_cellX: "64 (uint32)" },
+        properties: {
+          m_cellX: {
+            presentOn: 5,
+            ofSamples: 5,
+            sample: "64",
+            signatureMode: "adaptive",
+            valueSet: ["64=5"],
+            min: 64,
+            max: 64,
+          },
+        },
+      },
+    },
+    sampling: {
+      censusSampleEvery: 500,
+      mode: "adaptive",
+      keyUnion: { sampled: null, adaptive: 2, exhaustive: null },
+      scope: "all classes",
+      elapsedSeconds: 1.2,
+      replay: "8916184747.dem.bz2",
     },
     ...overrides,
   };
@@ -225,7 +281,10 @@ describe("mergeCombatLogObservation", () => {
     const withExtraKey = {
       ...census(),
       $comment: ["a future field"],
-      entities: { CDOTA_PlayerResource: {} },
+      // `entities`/`sampling` are now real typed fields on CensusDocument
+      // (Task 1/2, 01.3-11) — using a genuinely UNKNOWN key here keeps this
+      // test's original intent (an extra key this merge does not read).
+      futureField: { CDOTA_PlayerResource: {} },
     };
     expect(() =>
       mergeCombatLogObservation({
@@ -322,6 +381,28 @@ describe("renderInventoryIndex", () => {
     expect(byLayer.messages).toHaveProperty("state");
   });
 
+  it("emits entities' own headline shape (classes/pairs/keyUnion) rather than layer 1's types/fields shape", () => {
+    const index = renderInventoryIndex(
+      {
+        entities: {
+          classes: 120,
+          fullSignatureClasses: 12,
+          pairs: 1400,
+          readPairs: 40,
+          keyUnion: { sampled: 300, adaptive: 900, exhaustive: 1200 },
+        },
+      },
+      "2026-08-24",
+    );
+    const entitiesRow = index.layers.find((row) => row.layer === "entities");
+    expect(entitiesRow).toMatchObject({
+      layer: "entities",
+      classes: 120,
+      pairs: 1400,
+      keyUnion: { sampled: 300, adaptive: 900, exhaustive: 1200 },
+    });
+  });
+
   it("INVENTORY_LAYERS declares all three layers with a file path each", () => {
     expect(INVENTORY_LAYERS.map((l) => l.layer)).toEqual([
       "combatLog",
@@ -333,3 +414,416 @@ describe("renderInventoryIndex", () => {
     }
   });
 });
+
+describe("mergeEntityObservation", () => {
+  it("refuses a census whose gameBuild is 0", () => {
+    const zero = entityCensus({
+      source: { replay: "x.dem", container: "raw", gameBuild: 0 },
+    });
+    expect(() =>
+      mergeEntityObservation({
+        previous: undefined,
+        census: zero,
+        observedOn: "2026-08-24",
+      }),
+    ).toThrow(UnkeyableObservationError);
+  });
+
+  it("refuses a census missing entities/sampling — older than Task 1/2", () => {
+    const preTask1 = census();
+    expect(() =>
+      mergeEntityObservation({
+        previous: undefined,
+        census: preTask1,
+        observedOn: "2026-08-24",
+      }),
+    ).toThrow(CensusValidationError);
+  });
+
+  it("merges a census into an empty artifact, keyed by class then property", () => {
+    const { merged, alreadyMerged } = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    expect(alreadyMerged).toBe(false);
+    expect(
+      merged.classes.CDOTA_Unit_Hero_Pudge?.properties.m_iHealth?.byBuild,
+    ).toEqual([
+      {
+        build: 6869,
+        replays: 1,
+        presentOn: 3,
+        ofSamples: 5,
+        signatureMode: "adaptive",
+        sample: "600",
+        valueSet: ["100=1", "600=2"],
+        min: 100,
+        max: 600,
+        firstSeen: "2026-08-24",
+        lastSeen: "2026-08-24",
+      },
+    ]);
+  });
+
+  it("is idempotent by replay identity — a re-merge of the same replay is a no-op", () => {
+    const first = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    const second = mergeEntityObservation({
+      previous: first.merged,
+      census: entityCensus(),
+      observedOn: "2026-09-01",
+    });
+    expect(second.alreadyMerged).toBe(true);
+    expect(second.merged).toEqual(first.merged);
+  });
+
+  it("sums presentOn/ofSamples across replays of the SAME build, additive and never-erasing", () => {
+    const first = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus({
+        source: {
+          replay: "a.dem.bz2",
+          container: "bzip2",
+          gameBuild: 6869,
+        },
+      }),
+      observedOn: "2026-08-24",
+    });
+    const second = mergeEntityObservation({
+      previous: first.merged,
+      census: entityCensus({
+        source: {
+          replay: "b.dem.bz2",
+          container: "bzip2",
+          gameBuild: 6869,
+        },
+      }),
+      observedOn: "2026-09-01",
+    });
+    const row =
+      second.merged.classes.CDOTA_Unit_Hero_Pudge?.properties.m_iHealth
+        ?.byBuild[0];
+    expect(row?.replays).toBe(2);
+    expect(row?.presentOn).toBe(6);
+    expect(row?.ofSamples).toBe(10);
+    // Value sets union additively: both replays saw "600" twice each and
+    // "100" once each.
+    expect(row?.valueSet).toEqual(["100=2", "600=4"]);
+    expect(row?.firstSeen).toBe("2026-08-24");
+    expect(row?.lastSeen).toBe("2026-09-01");
+  });
+
+  it("marks a merged value set overflowed once the UNION of both sides crosses the cap, even when neither side alone did", () => {
+    const many = (count: number, offset: number): string[] =>
+      Array.from({ length: count }, (_, i) => `v${i + offset}=1`);
+    const a = entityCensus({
+      source: { replay: "a.dem.bz2", container: "bzip2", gameBuild: 6869 },
+      entities: {
+        CDOTA_Unit_Hero_Pudge: {
+          entities: 1,
+          updates: 500,
+          keys: {},
+          properties: {
+            m_wideProp: {
+              presentOn: 20,
+              ofSamples: 20,
+              sample: "v0",
+              signatureMode: "adaptive",
+              valueSet: many(20, 0),
+            },
+          },
+        },
+      },
+    });
+    const b = entityCensus({
+      source: { replay: "b.dem.bz2", container: "bzip2", gameBuild: 6869 },
+      entities: {
+        CDOTA_Unit_Hero_Pudge: {
+          entities: 1,
+          updates: 500,
+          keys: {},
+          properties: {
+            m_wideProp: {
+              presentOn: 20,
+              ofSamples: 20,
+              sample: "v20",
+              signatureMode: "adaptive",
+              valueSet: many(20, 20),
+            },
+          },
+        },
+      },
+    });
+    const first = mergeEntityObservation({
+      previous: undefined,
+      census: a,
+      observedOn: "2026-08-24",
+    });
+    const second = mergeEntityObservation({
+      previous: first.merged,
+      census: b,
+      observedOn: "2026-09-01",
+    });
+    const row =
+      second.merged.classes.CDOTA_Unit_Hero_Pudge?.properties.m_wideProp
+        ?.byBuild[0];
+    expect(row?.valueSet).toBeUndefined();
+    expect(row?.distinctAtLeast).toBe(40);
+  });
+
+  it("voids the merged range once EITHER side saw a non-numeric value, rather than dropping it", () => {
+    const numeric = entityCensus({
+      source: { replay: "a.dem.bz2", container: "bzip2", gameBuild: 6869 },
+      entities: {
+        CDOTA_Unit_Hero_Pudge: {
+          entities: 1,
+          updates: 500,
+          keys: {},
+          properties: {
+            m_flSpeed: {
+              presentOn: 5,
+              ofSamples: 5,
+              sample: "300",
+              signatureMode: "adaptive",
+              valueSet: ["300=5"],
+              min: 300,
+              max: 300,
+            },
+          },
+        },
+      },
+    });
+    const nonNumeric = entityCensus({
+      source: { replay: "b.dem.bz2", container: "bzip2", gameBuild: 6869 },
+      entities: {
+        CDOTA_Unit_Hero_Pudge: {
+          entities: 1,
+          updates: 500,
+          keys: {},
+          properties: {
+            m_flSpeed: {
+              presentOn: 5,
+              ofSamples: 5,
+              sample: "true",
+              signatureMode: "adaptive",
+              valueSet: ["true=5"],
+              rangeUnavailable: "values are not all numeric",
+            },
+          },
+        },
+      },
+    });
+    const first = mergeEntityObservation({
+      previous: undefined,
+      census: numeric,
+      observedOn: "2026-08-24",
+    });
+    const second = mergeEntityObservation({
+      previous: first.merged,
+      census: nonNumeric,
+      observedOn: "2026-09-01",
+    });
+    const row =
+      second.merged.classes.CDOTA_Unit_Hero_Pudge?.properties.m_flSpeed
+        ?.byBuild[0];
+    expect(row?.min).toBeUndefined();
+    expect(row?.max).toBeUndefined();
+    expect(row?.rangeUnavailable).toBe("values are not all numeric");
+  });
+
+  it("refuses to merge two replays whose signatureMode disagrees for the same property", () => {
+    const adaptive = entityCensus();
+    const exhaustive: CensusDocument = {
+      ...entityCensus({
+        source: { replay: "b.dem.bz2", container: "bzip2", gameBuild: 6869 },
+      }),
+      entities: {
+        CDOTA_Unit_Hero_Pudge: {
+          entities: 1,
+          updates: 500,
+          keys: {},
+          properties: {
+            m_iHealth: {
+              presentOn: 3,
+              ofSamples: 5,
+              sample: "600",
+              signatureMode: "exhaustive",
+            },
+          },
+        },
+      },
+    };
+    const first = mergeEntityObservation({
+      previous: undefined,
+      census: adaptive,
+      observedOn: "2026-08-24",
+    });
+    expect(() =>
+      mergeEntityObservation({
+        previous: first.merged,
+        census: exhaustive,
+        observedOn: "2026-09-01",
+      }),
+    ).toThrow(SignatureModeMismatchError);
+  });
+});
+
+describe("entityClassSignatureScope", () => {
+  it("is 'full' for a hero class, PlayerResource and GamerulesProxy — the same three censusMatches already defaults to", () => {
+    expect(entityClassSignatureScope("CDOTA_Unit_Hero_Pudge")).toBe("full");
+    expect(entityClassSignatureScope("CDOTA_PlayerResource")).toBe("full");
+    expect(entityClassSignatureScope("CDOTAGamerulesProxy")).toBe("full");
+  });
+
+  it("is 'namesOnly' for engine plumbing and for the per-ability/per-item classes a blanket CDOTA-prefix rule would have wrongly marked full", () => {
+    expect(entityClassSignatureScope("CBodyComponentDCG")).toBe("namesOnly");
+    // Measured 2026-08-25 on the probe replay: a literal "starts with
+    // CDOTA" rule marks 409 of 426 classes full (170 CDOTA_Ability_*, 178
+    // CDOTA_Item_*) and renders to 31.5 MB from ONE replay alone — over 5x
+    // the 6 MB bound. These two are that population's own named examples.
+    expect(entityClassSignatureScope("CDOTA_Ability_StoneGaze")).toBe(
+      "namesOnly",
+    );
+    expect(entityClassSignatureScope("CDOTA_Item_BlinkDagger")).toBe(
+      "namesOnly",
+    );
+  });
+
+  it("is 'namesOnly' for a hero class OUTSIDE the closed twelve — a prefix rule would wrongly mark this 'full' too", () => {
+    // Measured 2026-08-25 (the SECOND size-gate finding): a hero-PREFIX
+    // rule (any CDOTA_Unit_Hero_*) still grows unboundedly across a
+    // multi-replay corpus — replay 3 of 16 pushed a write attempt to
+    // 7,941,777 bytes and the size gate correctly halted it. The fix is a
+    // CLOSED set of exactly the ten hero classes the exhaustive reference
+    // measurement covers, not a prefix. AntiMage is a real hero class and
+    // is deliberately NOT one of the ten.
+    expect(entityClassSignatureScope("CDOTA_Unit_Hero_AntiMage")).toBe(
+      "namesOnly",
+    );
+  });
+});
+
+describe("renderEntityInventory", () => {
+  it("carries the exact D-03 declared string on every class and every property row", () => {
+    const { merged } = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    const rendered = renderEntityInventory({
+      accumulated: merged,
+      readPatterns: ["m_iHealth"],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+    });
+    expect(rendered.declared).toBe(ENTITY_DECLARED);
+    for (const cls of Object.values(rendered.classes)) {
+      expect(cls.declared).toBe(ENTITY_DECLARED);
+      for (const prop of Object.values(cls.properties)) {
+        expect(prop.declared).toBe(ENTITY_DECLARED);
+      }
+    }
+  });
+
+  it("credits read only for property names the patterns match, and never by substring — checked on a full-scope class, the only scope that carries per-property rows", () => {
+    const { merged } = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    const rendered = renderEntityInventory({
+      accumulated: merged,
+      readPatterns: ["m_iHealth"],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+    });
+    expect(
+      rendered.classes.CDOTA_Unit_Hero_Pudge?.properties.m_iHealth?.read,
+    ).toBe(true);
+    // `CBodyComponentDCG` is `namesOnly` (doesn't match the narrowed
+    // full-scope set) — it carries the name but no per-property `read` row
+    // at all, per the size-gate deviation above.
+    expect(rendered.classes.CBodyComponentDCG?.properties).toEqual({});
+    expect(rendered.classes.CBodyComponentDCG?.propertyNames).toEqual([
+      "m_cellX",
+    ]);
+  });
+
+  it("keeps per-property rows only for full-scope classes; namesOnly classes carry propertyNames but no per-property rows (Task 4's measured size-gate deviation)", () => {
+    const { merged } = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    const rendered = renderEntityInventory({
+      accumulated: merged,
+      readPatterns: [],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+    });
+    const heroRow =
+      rendered.classes.CDOTA_Unit_Hero_Pudge?.properties.m_iHealth?.observed
+        ?.byBuild[0];
+    expect(heroRow?.valueSet).toEqual(["100=1", "600=2"]);
+    expect(heroRow?.min).toBe(100);
+    expect(rendered.classes.CDOTA_Unit_Hero_Pudge?.signatureScope).toBe("full");
+
+    // A `namesOnly` class (CBodyComponentDCG, doesn't match the narrowed
+    // full-scope set) carries no PER-PROPERTY row at all — a per-row
+    // `declared` string repeated across the ~42,500 pairs one replay's
+    // worth of the real corpus produces was measured at 25.8 MB pretty /
+    // 13 MB minified, over 4x the 6 MB bound from the MANDATORY row cost
+    // alone. `propertyNames` still names and counts every property (D-04:
+    // "nothing dropped") at a fraction of the byte cost.
+    expect(rendered.classes.CBodyComponentDCG?.properties).toEqual({});
+    expect(rendered.classes.CBodyComponentDCG?.propertyNames).toEqual([
+      "m_cellX",
+    ]);
+    expect(rendered.classes.CBodyComponentDCG?.signatureScope).toBe(
+      "namesOnly",
+    );
+    // The class's OWN aggregate counts (entities/updates/samples) still
+    // survive regardless of scope.
+    expect(rendered.classes.CBodyComponentDCG?.observed?.byBuild[0]).toEqual({
+      build: 6869,
+      replays: 1,
+      entities: 1,
+      updates: 500,
+      samples: 5,
+      firstSeen: "2026-08-24",
+      lastSeen: "2026-08-24",
+    });
+  });
+
+  it("observed is null for a class/property never merged (never fabricated as an empty row)", () => {
+    const emptyColumn = { replays: [], classes: {} };
+    const rendered = renderEntityInventory({
+      accumulated: emptyColumn,
+      readPatterns: [],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+    });
+    expect(Object.keys(rendered.classes)).toHaveLength(0);
+  });
+});
+
+/** Compile-time check that CensusClass's shape matches what the fixtures above build by hand. */
+const _typeCheck: CensusClass = {
+  entities: 1,
+  updates: 1,
+  keys: {},
+  properties: {},
+};
+void _typeCheck;
