@@ -365,6 +365,59 @@ const resourceSamplesSchema = z.object({
     .optional(),
 });
 
+/**
+ * SPEC-0085 (01.3-06). The STATIC half of the possession stream — one row per
+ * distinct (heroId, kind, slot, className, level, manaCost, cooldownLength,
+ * playerOwnerId) tuple, minted once by the parser and referenced by `ref`
+ * from every `itemStates` sample that needs it. Stored as its own top-level
+ * key on the `raw` jsonb, beside `itemStates`.
+ *
+ * Every state field is `z.number().nullable()` or `z.boolean().nullable()`,
+ * and the `.nullable()` is the entire point rather than defensive slack. The
+ * parser marshals «the wire said nothing» as an explicit `null` and a wire
+ * zero as `0`, and those are DIFFERENT ANSWERS — `.optional()` here would
+ * collapse the first into a missing key, which is what «never on the wire»
+ * means downstream, and a `.default(0)` would collapse it into the second and
+ * fabricate a reading.
+ *
+ * The field that makes this load-bearing is `cooldownLength`. SPEC-0080 §A2b
+ * measured that it publishes a literal `0` often and that 98.5% of that
+ * plan's ceiling misses sat against one; the shipped parse of 8916184747
+ * found 64 slot-seconds carrying `cooldownLength: 0` while `cooldown` was
+ * above 50 s. **A `0` length is a reading about an item on cooldown, never
+ * «this has no cooldown».** Nothing is bounded here for the same reason
+ * nothing is bounded above: what these keys are WORTH carries no verdict, and
+ * the only honest schema for an unmeasured field is one that keeps whatever
+ * the wire said.
+ */
+const itemStateDescriptorsSchema = z.object({
+  itemStateDescriptors: z
+    .array(
+      z.object({
+        ref: z.number(),
+        heroId: z.number(),
+        kind: z.string(),
+        slot: z.number(),
+        className: z.string(),
+        level: z.number().nullable(),
+        manaCost: z.number().nullable(),
+        cooldownLength: z.number().nullable(),
+        // `null` on EVERY ability slot, always — no ability entity carries
+        // an owner property of any kind. Not a gap in the parse: the
+        // ability leg of this join genuinely has one derivation where the
+        // item leg has two, and this null is where a reader meets that.
+        playerOwnerId: z.number().nullable(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * SPEC-0085 (01.3-06). The VOLATILE half of the possession stream — the
+ * per-tick values that DO change while a slot's static identity (see
+ * `itemStateDescriptorsSchema`) stays put. `ref` is the join key back to the
+ * descriptor written earlier in the same parse.
+ */
 const itemStatesSchema = z.object({
   itemStates: z
     .array(
@@ -373,39 +426,13 @@ const itemStatesSchema = z.object({
         heroId: z.number(),
         slots: z.array(
           z.object({
-            kind: z.string(),
-            slot: z.number(),
-            className: z.string(),
-            // Every state field is `z.number().nullable()` or
-            // `z.boolean().nullable()`, and the `.nullable()` is the entire
-            // point rather than defensive slack. The parser marshals «the wire
-            // said nothing» as an explicit `null` and a wire zero as `0`, and
-            // those are DIFFERENT ANSWERS — `.optional()` here would collapse
-            // the first into a missing key, which is what «never on the wire»
-            // means downstream, and a `.default(0)` would collapse it into the
-            // second and fabricate a reading.
-            //
-            // The field that makes this load-bearing is `cooldownLength`.
-            // SPEC-0080 §A2b measured that it publishes a literal `0` often and
-            // that 98.5% of that plan's ceiling misses sat against one; the
-            // shipped parse of 8916184747 found 64 slot-seconds carrying
-            // `cooldownLength: 0` while `cooldown` was above 50 s. **A `0`
-            // length is a reading about an item on cooldown, never «this has no
-            // cooldown».** Nothing is bounded here for the same reason nothing
-            // is bounded above: what these keys are WORTH carries no verdict,
-            // and the only honest schema for an unmeasured field is one that
-            // keeps whatever the wire said.
+            ref: z.number(),
+            // VERIFIED as seconds REMAINING (SPEC-0080 §A4, 96.6%
+            // agreement). `.nullable()` on the same terms as every field
+            // beside it: absence and a wire zero are different answers.
             cooldown: z.number().nullable(),
-            cooldownLength: z.number().nullable(),
-            level: z.number().nullable(),
-            manaCost: z.number().nullable(),
             frozenCooldown: z.boolean().nullable(),
             indefiniteCooldown: z.boolean().nullable(),
-            // `null` on EVERY ability slot, always — no ability entity carries
-            // an owner property of any kind. Not a gap in the parse: the
-            // ability leg of this join genuinely has one derivation where the
-            // item leg has two, and this null is where a reader meets that.
-            playerOwnerId: z.number().nullable(),
           }),
         ),
       }),
@@ -724,7 +751,17 @@ export function readDerivedResourceSamples(
 
 /**
  * Per-second hero possession and cooldown state as the parser banked it
- * (Phase 1.1 Tier B).
+ * (Phase 1.1 Tier B), RE-JOINED at this read edge into the same
+ * `DerivedItemStateSample[]` shape the pre-SPEC-0085 single-key wire produced.
+ *
+ * Since SPEC-0085 (01.3-06) the STORED payload carries this stream as two
+ * keys — `itemStateDescriptors` (the static half, minted once per distinct
+ * tuple) and `itemStates` (the volatile half, a `ref` per tick) — but the
+ * DOMAIN shape this function returns has not moved: `availabilityFactor`
+ * (`apps/api/src/corpus/episodeFacts.ts`) reads exactly the same six names —
+ * `row.slots`, `slot.kind`, `slot.playerOwnerId`, `slot.cooldown`,
+ * `slot.className`, `slot.slot` — it always has. This is a WIRE and STORAGE
+ * change, never a domain-type change.
  *
  * Same absence contract as every stream beside it, with two additions this one
  * turns on:
@@ -750,11 +787,97 @@ export function readDerivedItemStates(
   raw: unknown,
   matchId: number,
 ): DerivedItemStateSample[] | undefined {
-  const parsed = itemStatesSchema.safeParse(raw);
-  if (!parsed.success) {
-    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  // The legacy sniff, BEFORE the strict parse. A row banked with the
+  // pre-SPEC-0085 possession shape carries a slot object holding `className`
+  // rather than `ref`, and the strict schemas below would otherwise just
+  // silently strip every field they do not name and return empty-looking
+  // slots rather than surfacing the real problem. A DUAL-shape reader was
+  // considered and rejected: accepting both shapes hides a half-migrated
+  // corpus, which is the exact confusion `stream_manifest` (Plan 07) exists
+  // to end — so the old shape is refused by name instead.
+  if (payloadCarriesLegacyPossessionShape(raw)) {
+    throw new DerivedReplayShapeError(
+      matchId,
+      "row was banked with the pre-SPEC-0085 possession shape (a slot carries " +
+        "className rather than ref) — re-bank it with `pnpm replay:reparse-local`",
+    );
   }
-  return parsed.data.itemStates;
+
+  const parsedDescriptors = itemStateDescriptorsSchema.safeParse(raw);
+  if (!parsedDescriptors.success) {
+    throw new DerivedReplayShapeError(
+      matchId,
+      describe(parsedDescriptors.error.issues),
+    );
+  }
+  const parsedSamples = itemStatesSchema.safeParse(raw);
+  if (!parsedSamples.success) {
+    throw new DerivedReplayShapeError(
+      matchId,
+      describe(parsedSamples.error.issues),
+    );
+  }
+  const samples = parsedSamples.data.itemStates;
+  // `itemStateDescriptors` is not an eleventh stream in `readParsedReplay`'s
+  // ten-stream absence rule below — it is the OTHER HALF of this one. A
+  // payload with neither key, or with descriptors but no samples, returns
+  // `undefined` on the same terms as every sibling stream.
+  if (samples === undefined) return undefined;
+
+  const descriptorsByRef = new Map(
+    (parsedDescriptors.data.itemStateDescriptors ?? []).map((descriptor) => [
+      descriptor.ref,
+      descriptor,
+    ]),
+  );
+  return samples.map((sample) => ({
+    timeSeconds: sample.timeSeconds,
+    heroId: sample.heroId,
+    slots: sample.slots.map((delta) => {
+      const descriptor = descriptorsByRef.get(delta.ref);
+      if (descriptor === undefined) {
+        throw new DerivedReplayShapeError(
+          matchId,
+          `itemState slot at ${sample.timeSeconds}s for hero ${sample.heroId} ` +
+            `references ref ${delta.ref}, which no itemStateDescriptor names — ` +
+            "a dangling ref is corruption, not absence",
+        );
+      }
+      return {
+        kind: descriptor.kind,
+        slot: descriptor.slot,
+        className: descriptor.className,
+        cooldown: delta.cooldown,
+        cooldownLength: descriptor.cooldownLength,
+        level: descriptor.level,
+        manaCost: descriptor.manaCost,
+        frozenCooldown: delta.frozenCooldown,
+        indefiniteCooldown: delta.indefiniteCooldown,
+        playerOwnerId: descriptor.playerOwnerId,
+      };
+    }),
+  }));
+}
+
+/**
+ * Structural detection of a row banked BEFORE SPEC-0085 (01.3-06) — a slot
+ * object carrying `className` directly rather than a `ref` into a separate
+ * descriptor table. Checked on the shape rather than on `parser_version`
+ * (which lives in a different column this function is never given), so the
+ * refusal works from the payload alone.
+ */
+function payloadCarriesLegacyPossessionShape(raw: unknown): boolean {
+  if (typeof raw !== "object" || raw === null) return false;
+  const itemStates = (raw as Record<string, unknown>).itemStates;
+  if (!Array.isArray(itemStates) || itemStates.length === 0) return false;
+  const firstSample = itemStates[0];
+  if (typeof firstSample !== "object" || firstSample === null) return false;
+  const slots = (firstSample as Record<string, unknown>).slots;
+  if (!Array.isArray(slots) || slots.length === 0) return false;
+  const firstSlot = slots[0];
+  return (
+    typeof firstSlot === "object" && firstSlot !== null && !("ref" in firstSlot)
+  );
 }
 
 /**
@@ -773,7 +896,10 @@ export function readDerivedItemStates(
  * `itemStates` stay ABSENT when never written — "this parse never looked" must
  * not read as "nothing happened". All ten absent ⇒ `undefined`. Throws
  * `DerivedReplayShapeError` on a malformed row: the degradation policy belongs
- * to the caller.
+ * to the caller. `itemStateDescriptors` (SPEC-0085, 01.3-06) is not an
+ * eleventh stream in this rule — it is the other half of `itemStates`, and
+ * `readDerivedItemStates` already folds it in before this function ever sees
+ * the result.
  */
 export function readParsedReplay(
   raw: unknown,

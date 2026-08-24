@@ -11,7 +11,6 @@ import type {
   DerivedOwnedUnit,
   DerivedPlayerRank,
   DerivedPositionSample,
-  DerivedItemStateSample,
   DerivedResourceSample,
 } from "@dotacoach/core";
 
@@ -56,6 +55,30 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-24.item-state-descriptors` — SPEC-0085 (01.3-06). `itemStates`
+ *   re-encoded: the possession stream splits into a per-match DESCRIPTOR
+ *   table and a per-tick DELTA, with `kind`, `slot`, `className`,
+ *   `playerOwnerId`, `manaCost`, `cooldownLength` and `level` written once
+ *   per distinct tuple per hero instead of on every tick. **This is the
+ *   FIRST bump in this list where a row banked at the PREVIOUS version can
+ *   no longer be read at all** — the read edge (`readDerivedPlayback.ts`)
+ *   refuses the pre-SPEC-0085 shape with a `DerivedReplayShapeError` naming
+ *   `pnpm replay:reparse-local` by name, rather than silently accepting
+ *   both shapes.
+ *
+ *   Measured on the probe replay 8916184747, through the built parser
+ *   directly (both sinks, before any database row was touched): 537,028
+ *   slot entries (zero data loss against the previous version's own count),
+ *   zero dangling refs, 1,035 descriptors (one per ~519 slot entries, far
+ *   under the SPEC-0085 kill-rule budget), and **39.9 MB of combined
+ *   `itemStates` + `itemStateDescriptors` JSONL against the 105.7 MB the
+ *   entry below this one records for the old single-file shape — a 62.3%
+ *   reduction, measured before any row of the 2 GB table was touched.**
+ *
+ *   `hasDerived` stays unextended, so the population is unchanged from every
+ *   entry above it. `pnpm replay:reparse-local` reaches all sixteen rows
+ *   still carrying `itemStates` — the same sixteen every prior bump in this
+ *   list has reached, since the stream is still 16-of-1,178.
  * - `2026-08-24.hero-armour-and-resistance` — the mitigation view's two
  *   missing inputs (Plan 04, 01.3-04, SPEC-0086 §4), and the SECOND bump in
  *   this list that adds NO stream: `m_flPhysicalArmorValue` and
@@ -213,7 +236,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-24.hero-armour-and-resistance";
+export const PARSER_VERSION = "2026-08-24.item-state-descriptors";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -264,6 +287,46 @@ export async function runWithRetries<T>(
   throw last;
 }
 
+/**
+ * The raw WIRE shape of `itemStates` since SPEC-0085 (01.3-06) — the VOLATILE
+ * half only. Deliberately NOT `DerivedItemStateSample`: that type is the
+ * RE-JOINED domain view `readDerivedPlayback.ts` produces, and using it here
+ * would claim this raw JSONL line already carries `className`/`kind`/etc.,
+ * which it no longer does. This type describes what the parser actually
+ * writes to disk and what gets stored, verbatim, into the `raw` jsonb.
+ */
+interface ItemStateDeltaRaw {
+  ref: number;
+  cooldown: number | null;
+  frozenCooldown: boolean | null;
+  indefiniteCooldown: boolean | null;
+}
+
+interface ItemStateSampleRaw {
+  timeSeconds: number;
+  heroId: number;
+  slots: ItemStateDeltaRaw[];
+}
+
+/**
+ * The raw WIRE shape of `itemStateDescriptors` since SPEC-0085 (01.3-06) —
+ * the STATIC half, minted once per distinct tuple per hero. Read back and
+ * re-joined with `ItemStateDeltaRaw` at the read edge; this file only carries
+ * it from the parser's JSONL sink into the stored payload, unread and
+ * uninterpreted.
+ */
+interface ItemStateDescriptorRaw {
+  ref: number;
+  heroId: number;
+  kind: string;
+  slot: number;
+  className: string;
+  level: number | null;
+  manaCost: number | null;
+  cooldownLength: number | null;
+  playerOwnerId: number | null;
+}
+
 export function createGoReplayParser(
   moduleDir: string,
   outPathFor: (demPath: string) => string,
@@ -283,6 +346,10 @@ export function createGoReplayParser(
       const goldLostPath = `${positionsPath}.gold-lost`;
       const resourcesPath = `${positionsPath}.resources`;
       const itemStatePath = `${positionsPath}.item-state`;
+      // SPEC-0085 (01.3-06). The descriptor sink is REQUIRED whenever the
+      // sample sink is asked for — the Go binary itself refuses to run
+      // without it (main.go) — so the two paths are always passed together.
+      const itemStateDescriptorsPath = `${positionsPath}.item-state-descriptors`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
@@ -313,6 +380,8 @@ export function createGoReplayParser(
                 resourcesPath,
                 "--item-state-out",
                 itemStatePath,
+                "--item-state-descriptors-out",
+                itemStateDescriptorsPath,
               ],
               spawnParser,
             ),
@@ -370,16 +439,24 @@ export function createGoReplayParser(
         const resourceSamples =
           await readJsonl<DerivedResourceSample>(resourcesPath);
         // And once more for Phase 1.1 Tier B, on the same emit loop and the
-        // same terms — with one fact that has no precedent among its siblings:
-        // it is by far the WIDEST stream this parser writes. Match 8916184747
-        // banks 25,778 rows holding 537,028 slot entries, 105.7 MB of JSONL,
-        // because a row carries every occupied slot of BOTH handle arrays.
-        // Read whole rather than streamed, like every stream above it, so the
-        // memory cost of a parse now tracks inventory depth as well as match
-        // length. Measured 2026-08-22 and stated here rather than discovered
-        // later on a disk alert.
-        const itemStates =
-          await readJsonl<DerivedItemStateSample>(itemStatePath);
+        // same terms. SPEC-0085 (01.3-06) split this stream in two: the
+        // VOLATILE per-tick delta here, and the STATIC per-hero descriptor
+        // table beside it — the pair together replaced 105.7 MB of JSONL for
+        // one match (8916184747) with 39.9 MB, measured through the built
+        // parser before any row of the 2 GB table was touched (see the
+        // PARSER_VERSION changelog entry above). Read whole rather than
+        // streamed, like every stream above it, so the memory cost of a parse
+        // still tracks inventory depth as well as match length.
+        const itemStates = await readJsonl<ItemStateSampleRaw>(itemStatePath);
+        // The static half. Small by construction — a match holds at most a
+        // few hundred distinct (hero, slot, class, level, manaCost,
+        // cooldownLength, owner) tuples across its whole span — and it is
+        // stored VERBATIM, unread and uninterpreted, the way every stream
+        // above it is: this file only carries bytes from the parser's JSONL
+        // sink into the payload the database stores.
+        const itemStateDescriptors = await readJsonl<ItemStateDescriptorRaw>(
+          itemStateDescriptorsPath,
+        );
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
@@ -393,6 +470,7 @@ export function createGoReplayParser(
               goldLostSteps,
               resourceSamples,
               itemStates,
+              itemStateDescriptors,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
@@ -407,6 +485,7 @@ export function createGoReplayParser(
               goldLostSteps,
               resourceSamples,
               itemStates,
+              itemStateDescriptors,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -423,6 +502,7 @@ export function createGoReplayParser(
         await rm(goldLostPath, { force: true });
         await rm(resourcesPath, { force: true });
         await rm(itemStatePath, { force: true });
+        await rm(itemStateDescriptorsPath, { force: true });
       }
     },
   };

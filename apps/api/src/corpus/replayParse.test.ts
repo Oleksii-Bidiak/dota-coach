@@ -136,6 +136,7 @@ describe("createGoReplayParser", () => {
     goldLost = "",
     resources = "",
     itemState = "",
+    itemStateDescriptors = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -197,6 +198,16 @@ describe("createGoReplayParser", () => {
       itemState,
       "utf8",
     );
+    // SPEC-0085 (01.3-06). The static-descriptor half of the same stream —
+    // on the same terms as `itemState` beside it: the real parser always
+    // writes this file once `--item-state-descriptors-out` is passed, and it
+    // is REQUIRED whenever `itemState` is (the Go binary itself refuses to
+    // run without it).
+    await writeFile(
+      join(outDir, "positions.jsonl.item-state-descriptors"),
+      itemStateDescriptors,
+      "utf8",
+    );
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -256,6 +267,7 @@ describe("createGoReplayParser", () => {
       goldLostSteps: [],
       resourceSamples: [],
       itemStates: [],
+      itemStateDescriptors: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -302,23 +314,32 @@ describe("createGoReplayParser", () => {
       '{"timeSeconds":901,"heroId":8,"health":0,"maxHealth":2200,' +
         '"mana":0,"maxMana":824.0008}\n',
       // And one possession row carrying THIS stream's dangerous readings
-      // (Phase 1.1 Tier B). Two slots, and each is a value some plausible guard
-      // would delete on its own:
-      //   - the item's `cooldownLength: 0` is the MEASURED wire-0 case — a
-      //     Teleport Scroll 52.6 s from ready whose length the wire published
-      //     as a literal zero. Anything reading that 0 as «no cooldown» is
-      //     wrong about an item that is most of a minute away.
-      //   - the ability's `playerOwnerId: null` is not a gap: NO ability entity
-      //     carries an owner property, so a `?? 0` anywhere on this path would
-      //     credit every ability in every match to player slot 0.
+      // (Phase 1.1 Tier B), on the SPEC-0085 (01.3-06) wire shape: a `ref`
+      // per slot pointing at the descriptor fixture below rather than a
+      // full re-spelled snapshot. Two slots, and each still carries a value
+      // some plausible guard would delete on its own:
+      //   - the item's `cooldownLength: 0` (on its DESCRIPTOR, below) is the
+      //     MEASURED wire-0 case — a Teleport Scroll 52.6 s from ready whose
+      //     length the wire published as a literal zero. Anything reading
+      //     that 0 as «no cooldown» is wrong about an item that is most of a
+      //     minute away.
+      //   - the ability's `playerOwnerId: null` (on its DESCRIPTOR) is not a
+      //     gap: NO ability entity carries an owner property, so a `?? 0`
+      //     anywhere on this path would credit every ability in every match
+      //     to player slot 0.
       '{"timeSeconds":901,"heroId":8,"slots":[' +
-        '{"kind":"item","slot":15,"className":"CDOTA_Item_TeleportScroll",' +
-        '"cooldown":52.6,"cooldownLength":0,"level":1,"manaCost":75,' +
-        '"frozenCooldown":false,"indefiniteCooldown":false,"playerOwnerId":16},' +
-        '{"kind":"ability","slot":0,"className":"CDOTA_Ability_Pudge_Dismember",' +
-        '"cooldown":0,"cooldownLength":30,"level":2,"manaCost":150,' +
-        '"frozenCooldown":false,"indefiniteCooldown":false,"playerOwnerId":null}' +
+        '{"ref":0,"cooldown":52.6,"frozenCooldown":false,"indefiniteCooldown":false},' +
+        '{"ref":1,"cooldown":0,"frozenCooldown":false,"indefiniteCooldown":false}' +
         "]}\n",
+      // The static half the two `ref`s above point at (SPEC-0085, 01.3-06) —
+      // minted once, carrying the fields that no longer travel on the
+      // per-tick row.
+      '{"ref":0,"heroId":8,"kind":"item","slot":15,' +
+        '"className":"CDOTA_Item_TeleportScroll","level":1,"manaCost":75,' +
+        '"cooldownLength":0,"playerOwnerId":16}\n' +
+        '{"ref":1,"heroId":8,"kind":"ability","slot":0,' +
+        '"className":"CDOTA_Ability_Pudge_Dismember","level":2,"manaCost":150,' +
+        '"cooldownLength":30,"playerOwnerId":null}\n',
     );
     const parser = parserWith(() => {
       const child = new FakeParserProcess();
@@ -436,41 +457,55 @@ describe("createGoReplayParser", () => {
         },
       ],
       // Entity state a FOURTH time (Phase 1.1 Tier B), on the same flush loop
-      // and surviving the creep verdict for the same reason. The two readings
-      // that had to survive the whole path intact are the item slot's
-      // `cooldownLength: 0` — a wire zero on something 52.6 s from ready — and
-      // the ability slot's `playerOwnerId: null`, which is absence rather
-      // than player 0.
+      // and surviving the creep verdict for the same reason. SPEC-0085
+      // (01.3-06): this file is a raw pass-through, so what it stores is the
+      // WIRE shape the parser wrote — a `ref` per slot, and the static half
+      // (`cooldownLength: 0` on the item, `playerOwnerId: null` on the
+      // ability) lives on `itemStateDescriptors` instead. The re-join into
+      // the old ten-name slot shape happens at the READ edge
+      // (`readDerivedPlayback.ts`), not here.
       itemStates: [
         {
           timeSeconds: 901,
           heroId: 8,
           slots: [
             {
-              kind: "item",
-              slot: 15,
-              className: "CDOTA_Item_TeleportScroll",
+              ref: 0,
               cooldown: 52.6,
-              cooldownLength: 0,
-              level: 1,
-              manaCost: 75,
               frozenCooldown: false,
               indefiniteCooldown: false,
-              playerOwnerId: 16,
             },
             {
-              kind: "ability",
-              slot: 0,
-              className: "CDOTA_Ability_Pudge_Dismember",
+              ref: 1,
               cooldown: 0,
-              cooldownLength: 30,
-              level: 2,
-              manaCost: 150,
               frozenCooldown: false,
               indefiniteCooldown: false,
-              playerOwnerId: null,
             },
           ],
+        },
+      ],
+      itemStateDescriptors: [
+        {
+          ref: 0,
+          heroId: 8,
+          kind: "item",
+          slot: 15,
+          className: "CDOTA_Item_TeleportScroll",
+          level: 1,
+          manaCost: 75,
+          cooldownLength: 0,
+          playerOwnerId: 16,
+        },
+        {
+          ref: 1,
+          heroId: 8,
+          kind: "ability",
+          slot: 0,
+          className: "CDOTA_Ability_Pudge_Dismember",
+          level: 2,
+          manaCost: 150,
+          cooldownLength: 30,
+          playerOwnerId: null,
         },
       ],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",

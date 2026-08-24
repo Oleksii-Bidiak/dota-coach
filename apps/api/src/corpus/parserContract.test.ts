@@ -189,7 +189,7 @@ const sampleValues: Record<string, unknown> = {
   // instead of passing everywhere.
   physicalArmor: -1,
   magicalResistance: 25,
-  // Phase 1.1 swing two. `level` is NOT here — `itemStateSlot` already
+  // Phase 1.1 swing two. `level` is NOT here — `itemStateDescriptor` already
   // contributes it (`level: 1`, below), this map is keyed by FIELD NAME across
   // every stream, and a second `level:` would silently shadow it exactly as the
   // Tier B `slot: 15` once shadowed SPEC-0050's deliberately dangerous
@@ -210,11 +210,16 @@ const sampleValues: Record<string, unknown> = {
   // which is the SPEC-0066 mistake this column exists to avoid.
   facetKey: "60129542144",
   // Phase 1.1 Tier B. `slots` is the whole nested payload, and its element is
-  // pinned separately through the `itemStateSlot` contract entry below — a
-  // fixture here that invented its own shape would agree with a read path that
-  // had drifted from the Go struct, which is the exact failure this file
-  // exists to prevent.
+  // pinned separately through the `itemStateDescriptor`/`itemStateDelta`
+  // contract entries below (SPEC-0085, 01.3-06) — a fixture here that
+  // invented its own shape would agree with a read path that had drifted
+  // from the Go struct, which is the exact failure this file exists to
+  // prevent.
   slots: [],
+  // SPEC-0085 (01.3-06). The join key shared by `itemStateDescriptor` and
+  // `itemStateDelta` — a `SlotDelta.ref` names the `SlotDescriptor` carrying
+  // this same value.
+  ref: 3,
   kind: "item",
   // NO `slot` key here on purpose. `playerRank` already contributes one
   // (`slot: 10`, above), this map is keyed by FIELD NAME across every stream,
@@ -555,24 +560,32 @@ describe("the parser contract", () => {
   });
 
   it("carries every possession field through the read path, slots included", async () => {
-    // Phase 1.1 Tier B, and it asserts BOTH contract entries at once: the row
-    // shape (`itemState`) and the element shape (`itemStateSlot`). The second
-    // is the one that would otherwise be held in sync by nothing — the Go
-    // contract test reflects over top-level json tags only, so a renamed field
-    // inside `slots` compiles on both sides and is silently stripped by zod on
-    // read, into a corpus that cannot be re-acquired.
+    // SPEC-0085 (01.3-06), and it asserts THREE contract entries at once: the
+    // row shape (`itemState`), the STATIC half (`itemStateDescriptor`) and the
+    // VOLATILE half (`itemStateDelta`). The read edge RE-JOINS the latter two
+    // back into the exact ten-name slot shape the pre-SPEC-0085 wire produced
+    // directly — the Go contract test reflects over top-level json tags only,
+    // so a renamed field inside either half compiles on both sides and is
+    // silently stripped by zod on read, into a corpus that cannot be
+    // re-acquired.
     const { readDerivedItemStates } = await import("./readDerivedPlayback");
     const row = contract.streams.itemState!;
-    const slot = contract.streams.itemStateSlot!;
-    const slotFields = [...slot.required, ...slot.optional];
+    const descriptorStream = contract.streams.itemStateDescriptor!;
+    const deltaStream = contract.streams.itemStateDelta!;
+    const descriptorFields = [
+      ...descriptorStream.required,
+      ...descriptorStream.optional,
+    ];
+    const deltaFields = [...deltaStream.required, ...deltaStream.optional];
 
     const states = readDerivedItemStates(
       {
         positions: [],
+        itemStateDescriptors: [build(descriptorStream, descriptorFields)],
         itemStates: [
           {
             ...build(row, [...row.required, ...row.optional]),
-            slots: [build(slot, slotFields)],
+            slots: [build(deltaStream, deltaFields)],
           },
         ],
       },
@@ -581,7 +594,21 @@ describe("the parser contract", () => {
 
     expect(states).toHaveLength(1);
     expect(states?.[0]?.slots).toHaveLength(1);
-    for (const field of slotFields) {
+    // Every field the OLD single-key wire carried on a slot must still
+    // survive the re-join — this is the domain shape `availabilityFactor`
+    // reads and it did not move.
+    for (const field of [
+      "kind",
+      "slot",
+      "className",
+      "cooldown",
+      "cooldownLength",
+      "level",
+      "manaCost",
+      "frozenCooldown",
+      "indefiniteCooldown",
+      "playerOwnerId",
+    ]) {
       expect(states?.[0]?.slots?.[0]).toHaveProperty(
         field,
         sampleValues[field],
@@ -597,47 +624,58 @@ describe("the parser contract", () => {
     // slot-seconds carrying `cooldownLength: 0` while `cooldown` was above
     // 50 s. So a `0` LENGTH is a reading about an item on cooldown, never the
     // statement «this has no cooldown» — and `null` is a THIRD answer that must
-    // survive as itself.
+    // survive as itself. SPEC-0085 (01.3-06) moved `cooldownLength` onto the
+    // DESCRIPTOR; this test now exercises it on the wire shape the parser
+    // actually writes, through the read edge's re-join.
     //
     // A `.optional()` in the schema would collapse null into a missing key; a
     // `.default(0)` would collapse it into the reading. Both are tested here
     // because either would pass a test that only checked the happy path.
     const { readDerivedItemStates } = await import("./readDerivedPlayback");
-    const slot = (over: Record<string, unknown>) => ({
+    const descriptor = (over: Record<string, unknown>) => ({
+      heroId: 8,
       kind: "item",
       slot: 15,
       className: "CDOTA_Item_TeleportScroll",
-      cooldown: null,
-      cooldownLength: null,
       level: null,
       manaCost: null,
+      cooldownLength: null,
+      playerOwnerId: null,
+      ...over,
+    });
+    const delta = (over: Record<string, unknown>) => ({
+      cooldown: null,
       frozenCooldown: null,
       indefiniteCooldown: null,
-      playerOwnerId: null,
       ...over,
     });
 
     const states = readDerivedItemStates(
       {
         positions: [],
+        itemStateDescriptors: [
+          // On cooldown, and the wire said the LENGTH was 0.
+          descriptor({ ref: 0, cooldownLength: 0 }),
+          // The wire said nothing about either.
+          descriptor({ ref: 1 }),
+          // An ability slot: `playerOwnerId` is null by construction,
+          // because no ability entity carries an owner property at all.
+          descriptor({
+            ref: 2,
+            kind: "ability",
+            className: "CDOTA_Ability_Pudge_Dismember",
+            cooldownLength: 30,
+            playerOwnerId: null,
+          }),
+        ],
         itemStates: [
           {
             timeSeconds: 601,
             heroId: 8,
             slots: [
-              // On cooldown, and the wire said the LENGTH was 0.
-              slot({ cooldown: 52.64354705810547, cooldownLength: 0 }),
-              // The wire said nothing about either.
-              slot({}),
-              // An ability slot: `playerOwnerId` is null by construction,
-              // because no ability entity carries an owner property at all.
-              slot({
-                kind: "ability",
-                className: "CDOTA_Ability_Pudge_Dismember",
-                cooldown: 0,
-                cooldownLength: 30,
-                playerOwnerId: null,
-              }),
+              delta({ ref: 0, cooldown: 52.64354705810547 }),
+              delta({ ref: 1 }),
+              delta({ ref: 2, cooldown: 0 }),
             ],
           },
         ],
@@ -663,6 +701,106 @@ describe("the parser contract", () => {
     expect(
       readDerivedItemStates({ positions: [], itemStates: [] }, match.matchId),
     ).toEqual([]);
+  });
+
+  it("refuses a sample slot whose ref names no descriptor", async () => {
+    // SPEC-0085 (01.3-06). A dangling ref is CORRUPTION, not absence: reading
+    // it as an empty slot would silently drop the fact that something was
+    // there at all. The read edge throws rather than degrading.
+    const { readDerivedItemStates } = await import("./readDerivedPlayback");
+
+    expect(() =>
+      readDerivedItemStates(
+        {
+          positions: [],
+          itemStateDescriptors: [],
+          itemStates: [
+            {
+              timeSeconds: 601,
+              heroId: 8,
+              slots: [
+                {
+                  ref: 99,
+                  cooldown: null,
+                  frozenCooldown: null,
+                  indefiniteCooldown: null,
+                },
+              ],
+            },
+          ],
+        },
+        match.matchId,
+      ),
+    ).toThrow(/no itemStateDescriptor names/);
+  });
+
+  it("refuses a row banked with the pre-SPEC-0085 possession shape", async () => {
+    // The legacy sniff. A row from before this plan carries `className`
+    // directly on a slot rather than a `ref` — accepting it silently would
+    // hide a half-migrated corpus, the exact confusion `stream_manifest`
+    // (Plan 07) exists to end. The message names the fix by its `pnpm`
+    // command so an operator reading a thrown error knows what to run.
+    const { readDerivedItemStates } = await import("./readDerivedPlayback");
+
+    expect(() =>
+      readDerivedItemStates(
+        {
+          positions: [],
+          itemStates: [
+            {
+              timeSeconds: 601,
+              heroId: 8,
+              slots: [
+                {
+                  kind: "item",
+                  slot: 15,
+                  className: "CDOTA_Item_TeleportScroll",
+                  cooldown: null,
+                  cooldownLength: null,
+                  level: null,
+                  manaCost: null,
+                  frozenCooldown: null,
+                  indefiniteCooldown: null,
+                  playerOwnerId: null,
+                },
+              ],
+            },
+          ],
+        },
+        match.matchId,
+      ),
+    ).toThrow(/pnpm replay:reparse-local/);
+  });
+
+  it("returns undefined when descriptors are present but samples are not", async () => {
+    // SPEC-0085 (01.3-06). `itemStateDescriptors` is not an eleventh stream in
+    // the ten-stream absence rule — it is the other half of `itemStates`, and
+    // a payload that carries only the descriptor half must read the same as
+    // one that carries neither: "this parse never looked" must not read as
+    // "nothing happened".
+    const { readDerivedItemStates } = await import("./readDerivedPlayback");
+
+    expect(
+      readDerivedItemStates(
+        {
+          positions: [],
+          itemStateDescriptors: [
+            {
+              ref: 0,
+              heroId: 8,
+              kind: "item",
+              slot: 0,
+              className: "CDOTA_Item_TangoSingle",
+              level: null,
+              manaCost: null,
+              cooldownLength: null,
+              playerOwnerId: null,
+            },
+          ],
+        },
+        match.matchId,
+      ),
+    ).toBeUndefined();
   });
 
   it("keeps a hero at 0 health as 0, and an absent resource stream absent", async () => {
@@ -930,7 +1068,9 @@ describe("the parser contract", () => {
       ...stream.required,
       ...stream.optional,
     ]);
-    expect(Object.keys(contract.streams).length).toBe(13);
+    // SPEC-0085 (01.3-06): itemStateSlot (13th) was replaced by TWO entries,
+    // itemStateDescriptor and itemStateDelta.
+    expect(Object.keys(contract.streams).length).toBe(14);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

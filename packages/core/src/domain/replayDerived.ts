@@ -651,6 +651,18 @@ export interface DerivedSlotState {
  * not. Nothing may consume this stream until that second verdict exists —
  * `apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` enforces the
  * ordering rather than leaving it remembered.
+ *
+ * **Since SPEC-0085 (01.3-06) the WIRE and the STORED payload no longer carry
+ * this shape directly.** The parser splits a slot's STATIC fields (kind, slot,
+ * className, level, manaCost, cooldownLength, playerOwnerId) into a per-match
+ * descriptor table, minted once per distinct tuple, and carries only the
+ * VOLATILE fields (cooldown, frozenCooldown, indefiniteCooldown) plus a `ref`
+ * on each tick. This interface is the RE-JOINED view `readDerivedItemStates`
+ * (`apps/api/src/corpus/readDerivedPlayback.ts`) produces from the two — so a
+ * reader grepping the stored jsonb for `className` inside `itemStates.slots`
+ * will not find it there any more, and that is the encoding, not a gap. No
+ * field on this interface changed: the re-encoding is a wire and storage
+ * change only.
  */
 export interface DerivedItemStateSample {
   /** Match clock, 0:00 = the horn — the same integer second the positions carry. */
