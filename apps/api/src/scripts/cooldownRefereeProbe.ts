@@ -27,6 +27,7 @@ import {
   readDerivedResourceSamples,
 } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { rawResidueColumn } from "../db/derivedPayload";
 import { loadEnv, loadEnvFiles } from "../env";
 
 /**
@@ -315,12 +316,16 @@ interface BankedStreams {
 async function loadStreams(
   matchId: number,
 ): Promise<BankedStreams | undefined> {
+  // Column first, `raw`'s key as the legacy fallback (SPEC-0085, 01.3-07) —
+  // a decomposed row's stream may live in its own column rather than in
+  // `raw`, so each key is a `coalesce` of both shapes.
+  const rawColumn = rawResidueColumn();
   const rows = await db.execute<{ raw: unknown }>(sql`
     select jsonb_build_object(
-      'itemUses', raw->'itemUses',
-      'itemPurchases', raw->'itemPurchases',
-      'heroDeaths', raw->'heroDeaths',
-      'resourceSamples', raw->'resourceSamples'
+      'itemUses', coalesce(item_uses, ${rawColumn}->'itemUses'),
+      'itemPurchases', coalesce(item_purchases, ${rawColumn}->'itemPurchases'),
+      'heroDeaths', coalesce(hero_deaths, ${rawColumn}->'heroDeaths'),
+      'resourceSamples', coalesce(resource_samples, ${rawColumn}->'resourceSamples')
     ) as raw
     from match_replay_derived where match_id = ${matchId}
   `);
@@ -336,8 +341,10 @@ async function loadStreams(
 
 /** The damage stream alone, loaded only when §B.3 asks for it. */
 async function loadDamage(matchId: number): Promise<DerivedDamageEvent[]> {
+  // Column first, `raw`'s key as the legacy fallback (SPEC-0085, 01.3-07).
+  const rawColumn = rawResidueColumn();
   const rows = await db.execute<{ raw: unknown }>(sql`
-    select jsonb_build_object('damage', raw->'damage') as raw
+    select jsonb_build_object('damage', coalesce(damage, ${rawColumn}->'damage')) as raw
     from match_replay_derived where match_id = ${matchId}
   `);
   const raw = rows[0]?.raw;
@@ -1629,9 +1636,16 @@ async function runLevelInvestment(): Promise<void> {
     // ~1,100 banked episode matches that has no resource stream throws a
     // shape error instead of reading as absence. Same undefined-versus-null
     // trap SPEC-0073's referee counters hit.
+    // Column first, `raw`'s key as the legacy fallback (SPEC-0085, 01.3-07).
+    // `resourceSamples`' own fields are all `.optional()`, never
+    // `.nullable()` — nothing in this stream distinguishes a wire `null`
+    // from absence, so `jsonb_strip_nulls` here still only converts an
+    // ABSENT top-level key into JSON `null` back into a genuinely missing
+    // key, exactly as it did before this stream had a column of its own.
+    const rawColumn = rawResidueColumn();
     const derived = await db.execute<{ raw: unknown }>(sql`
       select jsonb_strip_nulls(
-        jsonb_build_object('resourceSamples', raw->'resourceSamples')
+        jsonb_build_object('resourceSamples', coalesce(resource_samples, ${rawColumn}->'resourceSamples'))
       ) as raw
       from match_replay_derived where match_id = ${matchId}
     `);

@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import type { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import { matchReplayDerived } from "../db/schema";
 
 /**
@@ -23,6 +24,10 @@ import { matchReplayDerived } from "../db/schema";
  * here. The pin now covers this file too, including a check that it never
  * grows a writer.
  *
+ * Since SPEC-0085 (01.3-07) the stored row carries one column per stream, so
+ * this reader composes them back into one payload with `derivedPayload()` —
+ * still a single read, still nothing more.
+ *
  * (The module paths it forbids are deliberately not spelled out above — the
  * pin is a substring search over the source, and naming them in prose would
  * trip it.)
@@ -42,7 +47,7 @@ export function createPostgresDerivedReplayReader(
   return {
     async getDerived(matchId) {
       const rows = await db
-        .select({ raw: matchReplayDerived.raw })
+        .select({ raw: derivedPayload() })
         .from(matchReplayDerived)
         .where(eq(matchReplayDerived.matchId, matchId))
         .limit(1);

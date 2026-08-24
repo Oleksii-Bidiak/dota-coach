@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import { matchReplayDerived, matches } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
@@ -92,7 +93,7 @@ try {
 
   for (const matchId of Object.keys(cache).map(Number)) {
     const [record] = await db
-      .select({ derived: matchReplayDerived.raw, matchRaw: matches.raw })
+      .select({ derived: derivedPayload(), matchRaw: matches.raw })
       .from(matchReplayDerived)
       .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
       .where(eq(matchReplayDerived.matchId, matchId))

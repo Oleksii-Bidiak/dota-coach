@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 
 import { readDerivedPlayback } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import { matchPlayback, matchReplayDerived, matches } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
@@ -150,7 +151,7 @@ try {
       matchId: matches.matchId,
       match: matches.raw,
       playback: matchPlayback.raw,
-      derived: matchReplayDerived.raw,
+      derived: derivedPayload(),
     })
     .from(matchReplayDerived)
     .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))

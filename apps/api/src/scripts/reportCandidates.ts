@@ -22,6 +22,7 @@ import { eq } from "drizzle-orm";
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import {
   corpusLabels,
   matches,
@@ -235,7 +236,7 @@ try {
       matchId: corpusLabels.matchId,
       raw: matches.raw,
       playbackRaw: matchPlayback.raw,
-      derivedRaw: matchReplayDerived.raw,
+      derivedRaw: derivedPayload(),
     })
     .from(corpusLabels)
     .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))

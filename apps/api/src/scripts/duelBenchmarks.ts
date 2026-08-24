@@ -114,8 +114,13 @@ try {
   // skip-or-count-unreadable decision the loop below already makes runs
   // unchanged). NODE_OPTIONS=--max-old-space-size=12288 was the workaround
   // this replaces.
-  const creepDeathsPresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'creepDeaths')`;
-  const positionsPresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'positions')`;
+  // Since SPEC-0085 (01.3-07) either stream may live in its own column
+  // rather than in `raw` — either shape counts as present. Table name
+  // written out (not the typed `matchReplayDerived.raw` reference) because
+  // this query joins `matches`, which also has a `raw` column, and an
+  // unqualified `raw` would be ambiguous.
+  const creepDeathsPresent = sql`(jsonb_exists(match_replay_derived.raw, 'creepDeaths') OR match_replay_derived.creep_deaths IS NOT NULL)`;
+  const positionsPresent = sql`(jsonb_exists(match_replay_derived.raw, 'positions') OR match_replay_derived.positions IS NOT NULL)`;
   const candidates = await db
     .select({ matchId: matchReplayDerived.matchId })
     .from(matchReplayDerived)
@@ -135,8 +140,11 @@ try {
     const matchId = Number(storedId);
     const [record] = await db
       .select({
-        creepDeaths: sql<unknown>`${matchReplayDerived.raw} -> 'creepDeaths'`,
-        positions: sql<unknown>`${matchReplayDerived.raw} -> 'positions'`,
+        // Column first, `raw`'s key as the legacy fallback (SPEC-0085,
+        // 01.3-07) — the per-key projection this tool already used. Table
+        // name spelled out for the same join-ambiguity reason as above.
+        creepDeaths: sql<unknown>`coalesce(match_replay_derived.creep_deaths, match_replay_derived.raw -> 'creepDeaths')`,
+        positions: sql<unknown>`coalesce(match_replay_derived.positions, match_replay_derived.raw -> 'positions')`,
         matchRaw: matches.raw,
       })
       .from(matchReplayDerived)

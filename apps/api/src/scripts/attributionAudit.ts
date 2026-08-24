@@ -80,7 +80,12 @@ try {
   // parser version), and this tool reads nothing off `matchReplayDerived.raw`
   // but `creepDeaths`. NODE_OPTIONS=--max-old-space-size=12288 was the
   // workaround this replaces.
-  const creepDeathsPresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'creepDeaths')`;
+  // Since SPEC-0085 (01.3-07) a decomposed row's creepDeaths may live in its
+  // own column rather than in `raw` — either shape counts as present. Table
+  // name written out (not the typed `matchReplayDerived.raw` reference)
+  // because this query joins `matches`, which also has a `raw` column, and
+  // an unqualified `raw` would be ambiguous.
+  const creepDeathsPresent = sql`(jsonb_exists(match_replay_derived.raw, 'creepDeaths') OR match_replay_derived.creep_deaths IS NOT NULL)`;
   const candidates = await db
     .select({ matchId: matchReplayDerived.matchId })
     .from(matchReplayDerived)
@@ -102,7 +107,11 @@ try {
     const matchId = Number(storedId);
     const [record] = await db
       .select({
-        creepDeaths: sql<unknown>`${matchReplayDerived.raw} -> 'creepDeaths'`,
+        // Column first, `raw`'s key as the legacy fallback — the per-key
+        // projection this tool already used, now coalesced across both
+        // storage shapes (SPEC-0085, 01.3-07) rather than the whole payload.
+        // Table name spelled out for the same join-ambiguity reason as above.
+        creepDeaths: sql<unknown>`coalesce(match_replay_derived.creep_deaths, match_replay_derived.raw -> 'creepDeaths')`,
         matchRaw: matches.raw,
       })
       .from(matchReplayDerived)

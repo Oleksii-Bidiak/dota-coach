@@ -84,7 +84,12 @@ try {
   // parser version), and this tool reads nothing off `matchReplayDerived.raw`
   // but `itemPurchases`. NODE_OPTIONS=--max-old-space-size=12288 was the
   // workaround this replaces.
-  const itemPurchasesPresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'itemPurchases')`;
+  // Since SPEC-0085 (01.3-07) a decomposed row's itemPurchases may live in
+  // its own column rather than in `raw` — either shape counts as present.
+  // Table name written out (not the typed `matchReplayDerived.raw`
+  // reference) because this query joins `matches`, which also has a `raw`
+  // column, and an unqualified `raw` would be ambiguous.
+  const itemPurchasesPresent = sql`(jsonb_exists(match_replay_derived.raw, 'itemPurchases') OR match_replay_derived.item_purchases IS NOT NULL)`;
   const candidates = await db
     .select({ matchId: matchReplayDerived.matchId })
     .from(matchReplayDerived)
@@ -105,7 +110,10 @@ try {
     const matchId = Number(storedId);
     const [record] = await db
       .select({
-        itemPurchases: sql<unknown>`${matchReplayDerived.raw} -> 'itemPurchases'`,
+        // Column first, `raw`'s key as the legacy fallback (SPEC-0085,
+        // 01.3-07) — the per-key projection this tool already used. Table
+        // name spelled out for the same join-ambiguity reason as above.
+        itemPurchases: sql<unknown>`coalesce(match_replay_derived.item_purchases, match_replay_derived.raw -> 'itemPurchases')`,
         matchRaw: matches.raw,
       })
       .from(matchReplayDerived)

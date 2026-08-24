@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
+import { derivedPayload } from "../db/derivedPayload";
 import type { createDb } from "../db";
 import {
   corpusLabels,
@@ -11,6 +12,11 @@ import {
 import { assertDerivedShape } from "./readDerivedPlayback";
 import { PARSER_VERSION } from "./replayParse";
 import type { ReplayAttemptStatus, ReplayStore } from "./replayStore";
+import {
+  buildStreamManifest,
+  DERIVED_STREAMS,
+  type DerivedStreamKey,
+} from "./streamManifest";
 
 /**
  * The single definition of "parsed", so nothing can hold a second opinion.
@@ -21,9 +27,72 @@ import type { ReplayAttemptStatus, ReplayStore } from "./replayStore";
  * ADR-0019 gate 1 exists to prevent. The comment inside `hasDerived` says this
  * predicate WILL be extended when the next stream lands, so leaving two copies
  * of it was a drift with a date on it rather than ordinary duplication.
+ *
+ * **Extended by SPEC-0085 (01.3-07) to learn the decomposed shape, in the
+ * SAME commit as the write path.** A row now reads "parsed" on any of four
+ * arms: the legacy `raw ?| array[...]` key test (unchanged, for rows banked
+ * before this migration); a non-null `creep_deaths` column (a decomposed row
+ * that carries the stream); the manifest naming `creepDeaths` even with a
+ * NULL column (the parser attempted the stream and this match had none); or
+ * the legacy `creepDeathsUnavailable` residue marker, which still lives in
+ * `raw` on every shape. **What this predicate costs when wrong, with the
+ * number:** a decomposed in-window row that reads as unparsed is re-queued
+ * by `planReplayAcquisition` for a download of about 56 MB, against a 20 GB
+ * total data budget and a vendor quota, every week, forever. SPEC-0085 §
+ * Scope licenses exactly this — the predicate learns WHERE to look; it does
+ * not learn a new meaning.
  */
 export const derivedIsComplete = () =>
-  sql`${matchReplayDerived.raw} ?| array['creepDeaths','creepDeathsUnavailable']`;
+  sql`(
+    ${matchReplayDerived.raw} ?| array['creepDeaths','creepDeathsUnavailable']
+    OR ${matchReplayDerived.creepDeaths} IS NOT NULL
+    OR coalesce((${matchReplayDerived.streamManifest} -> 'streams') ? 'creepDeaths', false)
+  )`;
+
+/**
+ * Splits a validated payload into its per-stream column values (SPEC-0085,
+ * 01.3-07). Every `DerivedStreamKey` gets an explicit entry — `null` when the
+ * payload does not carry that key — so a re-bank's `onConflictDoUpdate` can
+ * always overwrite a stale column rather than leaving one behind (the
+ * `fetchedAt` mistake this same module already records having made once, on
+ * a different column).
+ */
+function streamColumnValues(raw: unknown): Record<DerivedStreamKey, unknown> {
+  const payload = raw as Record<string, unknown>;
+  const values = {} as Record<DerivedStreamKey, unknown>;
+  for (const { key } of DERIVED_STREAMS) {
+    values[key] = key in payload ? payload[key] : null;
+  }
+  return values;
+}
+
+/**
+ * The residue that stays in `raw` after every registered stream is moved to
+ * its own column — `creepDeathsUnavailable` and anything not a known stream.
+ *
+ * A JS object cannot carry the same string key twice, so "a stream present
+ * in BOTH `raw` and its column" cannot arise from splitting one object this
+ * way — the language's own object model is the guarantee, not a runtime
+ * check on top of it. What CAN arise, and what the throw below guards
+ * against, is an ARRAY surviving under a key this parser version does not
+ * register: sweeping it silently into `raw` would recreate the exact
+ * un-decomposable blob this plan exists to end, on the very next stream a
+ * future parser bump adds.
+ */
+function residueOf(raw: unknown, matchId: number): Record<string, unknown> {
+  const payload = raw as Record<string, unknown>;
+  const residue: Record<string, unknown> = { ...payload };
+  for (const { key } of DERIVED_STREAMS) delete residue[key];
+  for (const [key, value] of Object.entries(residue)) {
+    if (Array.isArray(value)) {
+      throw new Error(
+        `putDerived for match ${matchId}: array under unregistered key "${key}" ` +
+          "— register it in DERIVED_STREAMS (streamManifest.ts) before it can be banked",
+      );
+    }
+  }
+  return residue;
+}
 
 /** Postgres adapter for the replay acquisition store (SPEC-0037). */
 export function createPostgresReplayStore(
@@ -102,15 +171,30 @@ export function createPostgresReplayStore(
     },
 
     async putDerived(matchId, raw) {
-      // Checked BEFORE the insert, not on read. `ReplayParser.parse` returns
-      // `unknown` and this port takes `unknown`, so until now a parser
-      // regression banked silently into a corpus whose replays expire — and
-      // surfaced one report at a time, long after re-acquisition stopped being
-      // possible. A throw here becomes a failed attempt that KEEPS the `.dem`.
+      // Checked BEFORE the insert, not on read, and BEFORE the split below —
+      // `ReplayParser.parse` returns `unknown` and this port takes `unknown`,
+      // so until now a parser regression banked silently into a corpus whose
+      // replays expire — and surfaced one report at a time, long after
+      // re-acquisition stopped being possible. A throw here becomes a failed
+      // attempt that KEEPS the `.dem`, on the WHOLE payload, before any
+      // stream is moved to its own column.
       assertDerivedShape(raw, matchId);
+      // SPEC-0085 (01.3-07): split the validated payload into its per-stream
+      // columns plus the `raw` residue, and stamp the manifest of what THIS
+      // parser version attempted — built from the version alone, never from
+      // the payload's own keys (D-20).
+      const streamValues = streamColumnValues(raw);
+      const residue = residueOf(raw, matchId);
+      const streamManifest = buildStreamManifest(PARSER_VERSION);
       await db
         .insert(matchReplayDerived)
-        .values({ matchId, raw, parserVersion: PARSER_VERSION })
+        .values({
+          matchId,
+          raw: residue,
+          parserVersion: PARSER_VERSION,
+          streamManifest,
+          ...streamValues,
+        })
         // Last write wins, changed from first-write-wins by SPEC-0037 §F. The
         // old rule rested on "re-parsing cannot happen anyway, the .dem is gone
         // by then", which §F made false by re-downloading. ADR-0006's
@@ -126,13 +210,24 @@ export function createPostgresReplayStore(
           // through every overwrite is not a stale value, it is a false one.
           // Caught on the 2026-08-08 re-parse, where freshly rewritten rows
           // still read two days old and the run looked stalled.
-          set: { raw, parserVersion: PARSER_VERSION, fetchedAt: new Date() },
+          //
+          // Every stream column is in this `set`, every time — a PARTIAL set
+          // on a re-bank would leave a stream that disappeared from a newer
+          // parse stale beside a fresh manifest that no longer claims it,
+          // which is the same class of bug as the `fetchedAt` mistake above.
+          set: {
+            raw: residue,
+            parserVersion: PARSER_VERSION,
+            fetchedAt: new Date(),
+            streamManifest,
+            ...streamValues,
+          },
         });
     },
 
     async getDerived(matchId) {
       const rows = await db
-        .select({ raw: matchReplayDerived.raw })
+        .select({ raw: derivedPayload() })
         .from(matchReplayDerived)
         .where(eq(matchReplayDerived.matchId, matchId))
         .limit(1);

@@ -29,6 +29,16 @@ import { z } from "zod";
  *
  * The roster comes from the cached match, not from the replay: a `.dem`
  * identifies heroes, and only the match payload knows the people behind them.
+ *
+ * **Since SPEC-0085 (01.3-07) the stored ROW and the payload these functions
+ * read are no longer the same object.** `match_replay_derived` now carries
+ * one nullable jsonb column per stream plus `raw` for the residue; the
+ * composition back into the single payload shape below happens in the
+ * SELECT (`apps/api/src/db/derivedPayload.ts`), before any function here
+ * ever sees the result. Every reader in this file still takes the COMPOSED
+ * payload and its signature has not moved — a reader grepping the stored
+ * `raw` column for `damage` on a recent row will not find it there, and that
+ * is the storage shape rather than a gap.
  */
 
 const derivedSchema = z.object({

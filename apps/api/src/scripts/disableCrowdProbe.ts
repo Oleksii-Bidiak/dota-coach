@@ -44,6 +44,7 @@ import {
 } from "../corpus/readDerivedPlayback";
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { createDb } from "../db";
+import { derivedPayload, rawResidueColumn } from "../db/derivedPayload";
 import { loadEnv, loadEnvFiles } from "../env";
 
 /**
@@ -153,11 +154,14 @@ interface DeathRecord {
   enemiesSampled: number;
 }
 
+// Since SPEC-0085 (01.3-07) a decomposed row's modifiers may live in its own
+// column rather than in `raw` — either shape counts as present.
+const modifiersRawColumn = rawResidueColumn();
 const rows = await db.execute<{ match_id: string; is_reference: boolean }>(
   sql`select match_id::text,
              (fetched_at < ${SPEC_0049_CUTOFF}::timestamptz) as is_reference
         from match_replay_derived
-       where jsonb_exists(raw, 'modifiers')
+       where (jsonb_exists(${modifiersRawColumn}, 'modifiers') OR modifiers IS NOT NULL)
        order by match_id`,
 );
 
@@ -211,9 +215,12 @@ for (const row of rows) {
   // The damage stream is by far the largest key of the row and nothing here
   // reads it, so it is dropped in SQL. A cost choice, and safe only because
   // the three readers below are called directly: no code in this file can
-  // mistake «not selected» for «not banked».
+  // mistake «not selected» for «not banked». Since SPEC-0085 (01.3-07) the
+  // payload is composed from its per-stream columns first (`derivedPayload()`)
+  // so a decomposed row's modifiers/heroDeaths/positions are visible here at
+  // all — `raw` alone no longer carries them.
   const derived = await db.execute<{ raw: unknown }>(
-    sql`select (raw - 'damage') as raw
+    sql`select (${derivedPayload()} - 'damage') as raw
           from match_replay_derived
          where match_id = ${matchId}`,
   );

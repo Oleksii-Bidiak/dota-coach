@@ -15,6 +15,7 @@ import { eq, isNotNull } from "drizzle-orm";
 import { alignByOrder } from "../corpus/creepAlignment";
 import { readDerivedCreepDeaths } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import { matchPlayback, matchReplayDerived } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
@@ -306,7 +307,7 @@ try {
   const rows = await db
     .select({
       matchId: matchReplayDerived.matchId,
-      derived: matchReplayDerived.raw,
+      derived: derivedPayload(),
       playback: matchPlayback.raw,
     })
     .from(matchReplayDerived)

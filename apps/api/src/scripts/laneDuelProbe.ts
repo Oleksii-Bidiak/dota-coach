@@ -22,6 +22,7 @@ import {
   readDerivedPlayback,
 } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import { matchReplayDerived, matches } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
@@ -163,7 +164,7 @@ try {
   const rows = await db
     .select({
       matchId: matchReplayDerived.matchId,
-      derived: matchReplayDerived.raw,
+      derived: derivedPayload(),
       matchRaw: matches.raw,
     })
     .from(matchReplayDerived)

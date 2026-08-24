@@ -17,6 +17,7 @@ import {
   readParsedReplay,
 } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import { matchReplayDerived, matches } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
@@ -111,7 +112,7 @@ try {
     let allShipped = 0;
     for (const id of Object.keys(cache).map(Number)) {
       const [row] = await db
-        .select({ derived: matchReplayDerived.raw, matchRaw: matches.raw })
+        .select({ derived: derivedPayload(), matchRaw: matches.raw })
         .from(matchReplayDerived)
         .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
         .where(eq(matchReplayDerived.matchId, id))
@@ -170,7 +171,7 @@ try {
     process.exit(0);
   }
   const [record] = await db
-    .select({ derived: matchReplayDerived.raw, matchRaw: matches.raw })
+    .select({ derived: derivedPayload(), matchRaw: matches.raw })
     .from(matchReplayDerived)
     .innerJoin(matches, eq(matches.matchId, matchReplayDerived.matchId))
     .where(eq(matchReplayDerived.matchId, matchId))

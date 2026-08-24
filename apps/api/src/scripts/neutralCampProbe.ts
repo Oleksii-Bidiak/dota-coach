@@ -2,6 +2,7 @@ import { regionAt } from "@dotacoach/core";
 
 import { readDerivedCreepDeaths } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import { matchReplayDerived } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
@@ -81,7 +82,7 @@ try {
   const rows = await db
     .select({
       matchId: matchReplayDerived.matchId,
-      derived: matchReplayDerived.raw,
+      derived: derivedPayload(),
     })
     .from(matchReplayDerived);
 

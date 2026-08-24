@@ -82,10 +82,10 @@ describe.skipIf(databaseUrl === undefined)("createPostgresReplayStore", () => {
     const second = await stored();
     expect(second?.fetchedAt.getTime()).toBeGreaterThan(backdated.getTime());
     // The payload really was replaced — otherwise a passing timestamp would be
-    // measuring nothing.
-    expect(
-      (second?.raw as { positions: { x: number }[] }).positions[0]?.x,
-    ).toBe(2);
+    // measuring nothing. Read off the `positions` COLUMN, not `raw`: since
+    // SPEC-0085 (01.3-07) `putDerived` splits every registered stream out of
+    // `raw` into its own column, so `raw` alone no longer carries `positions`.
+    expect((second?.positions as { x: number }[] | null)?.[0]?.x).toBe(2);
     expect(first?.matchId).toBe(second?.matchId);
   });
 
@@ -122,5 +122,64 @@ describe.skipIf(databaseUrl === undefined)("createPostgresReplayStore", () => {
     });
 
     expect(await store.hasDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+  });
+
+  // SPEC-0085 (01.3-07): the same four-arm predicate on the DECOMPOSED
+  // shape. Each case inserts directly (like the RESET case above), bypassing
+  // `putDerived`, because the REAL parser always attempts every registered
+  // stream and so always stamps a full manifest — these cases exist to pin
+  // `derivedIsComplete()`'s own SQL against column/manifest states a
+  // hand-written or partially-migrated row could still be in.
+
+  it("a decomposed positions-only row reads unfinished — same as the legacy shape", async () => {
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: {},
+      positions: [],
+    });
+    expect(await store.hasDerived(ALL_IDS)).toEqual(new Set());
+  });
+
+  it("a decomposed row with an EMPTY creepDeaths column reads parsed", async () => {
+    // A non-null column — even an empty array — is itself the "attempted"
+    // answer; no manifest is needed to say so.
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: {},
+      positions: [],
+      creepDeaths: [],
+    });
+    expect(await store.hasDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+  });
+
+  it("a decomposed row whose MANIFEST lists creepDeaths, with a NULL column, reads parsed", async () => {
+    // The parser looked and this match had no such event — the manifest is
+    // what makes that statement possible without a non-null column.
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: {},
+      positions: [],
+      streamManifest: {
+        parserVersion: "test-version",
+        streams: ["creepDeaths"],
+      },
+    });
+    expect(await store.hasDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+  });
+
+  it("a decomposed row whose raw RESIDUE holds creepDeathsUnavailable reads parsed", async () => {
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: { creepDeathsUnavailable: "npc_dota_lone_druid_bear1" },
+      positions: [],
+    });
+    expect(await store.hasDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+  });
+
+  it("round-trips putDerived -> getDerived to the payload that was written", async () => {
+    const written = row(3);
+    await store.putDerived(MATCH_ID, written);
+    const composed = await store.getDerived(MATCH_ID);
+    expect(composed).toEqual(written);
   });
 });

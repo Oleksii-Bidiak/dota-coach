@@ -24,6 +24,7 @@ import {
 } from "../corpus/readDerivedPlayback";
 import { corpusLabels } from "../db/schema";
 import { createDb } from "../db";
+import { rawResidueColumn } from "../db/derivedPayload";
 import { loadEnv, loadEnvFiles } from "../env";
 
 /**
@@ -157,12 +158,15 @@ try {
   onDisk = [];
 }
 
+const goldLostRawColumn = rawResidueColumn();
 const bankedRows = await db.execute<{ match_id: string }>(
   // Filtered in SQL. Reading every raw payload to discover which carry a stream
   // is what exhausted the heap on SPEC-0055's first run, and these payloads now
-  // carry ~28,000 damage entries each.
+  // carry ~28,000 damage entries each. Since SPEC-0085 (01.3-07) a decomposed
+  // row's goldLostSteps may live in its own column rather than in `raw` —
+  // either shape counts as present.
   sql`select match_id::text from match_replay_derived
-      where jsonb_exists(raw, 'goldLostSteps')
+      where (jsonb_exists(${goldLostRawColumn}, 'goldLostSteps') OR gold_lost_steps IS NOT NULL)
       order by match_id`,
 );
 

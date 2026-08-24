@@ -1,0 +1,104 @@
+import { sql, type SQL } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+
+import {
+  DERIVED_STREAMS,
+  type DerivedStreamKey,
+} from "../corpus/streamManifest";
+import { matchReplayDerived } from "./schema";
+
+/**
+ * The one composing SELECT (ADR-0026, SPEC-0085, 01.3-07 Task 3).
+ *
+ * Its location here — `apps/api/src/db/`, not beside `derivedIsComplete()`
+ * in `apps/api/src/corpus/postgresReplayStore.ts` — is FORCED, not chosen:
+ * `replayAcquisitionBoundary.test.ts` forbids `derivedReplayReader.ts` from
+ * naming any `corpus/replay*` module, and the composer must be importable
+ * from both the acquisition store and the read-only reader. Living in
+ * `src/db/` (a `.ts` filename that does not begin with `replay`, and a
+ * directory the boundary pin never scans) keeps it reachable from either
+ * side without tripping the pin.
+ */
+
+const COLUMN_BY_KEY: Record<DerivedStreamKey, AnyPgColumn> = {
+  positions: matchReplayDerived.positions,
+  creepDeaths: matchReplayDerived.creepDeaths,
+  heroDeaths: matchReplayDerived.heroDeaths,
+  ownedUnits: matchReplayDerived.ownedUnits,
+  itemPurchases: matchReplayDerived.itemPurchases,
+  itemUses: matchReplayDerived.itemUses,
+  damage: matchReplayDerived.damage,
+  modifiers: matchReplayDerived.modifiers,
+  playerRanks: matchReplayDerived.playerRanks,
+  goldLostSteps: matchReplayDerived.goldLostSteps,
+  resourceSamples: matchReplayDerived.resourceSamples,
+  itemStates: matchReplayDerived.itemStates,
+  itemStateDescriptors: matchReplayDerived.itemStateDescriptors,
+};
+
+/**
+ * Every `DerivedStreamKey` from `streamManifest.ts` paired with its drizzle
+ * column on `matchReplayDerived`. The arms of `derivedPayload()` below are
+ * built by REDUCING over this array — never thirteen hand-written arms — so
+ * a stream Plan 08/09 adds joins the composition by registering it in
+ * `DERIVED_STREAMS` alone.
+ */
+export const DERIVED_STREAM_COLUMNS = DERIVED_STREAMS.map((stream) => ({
+  key: stream.key,
+  column: COLUMN_BY_KEY[stream.key],
+}));
+
+/** The drizzle column for one stream — what a per-key projection selects. */
+export function derivedStreamColumn(key: DerivedStreamKey): AnyPgColumn {
+  return COLUMN_BY_KEY[key];
+}
+
+/**
+ * The bare `raw` residue column itself, for callers that need to project a
+ * specific key out of it as the legacy fallback beside `derivedStreamColumn`
+ * (the three literal-SQL scripts, SPEC-0085 01.3-07 Task 3). Exists so those
+ * callers never spell out the typed `matchReplayDerived` + dot + `raw`
+ * reference themselves — that literal text is exactly what confines the bare
+ * payload column to this file and to `postgresReplayStore.ts`.
+ */
+export function rawResidueColumn(): AnyPgColumn {
+  return matchReplayDerived.raw;
+}
+
+/**
+ * Reconstructs the whole derived payload — `raw` plus every non-null stream
+ * column, folded back into ONE jsonb object with the streams' original key
+ * names — so every existing `readDerived*` function keeps reading the exact
+ * shape it always has. `raw` holds the whole payload for a LEGACY row and
+ * only the non-stream residue for a DECOMPOSED one, so concatenating the two
+ * is correct on both shapes without the caller needing to know which one a
+ * given row is.
+ *
+ * **Why this is not `jsonb_build_object` wrapped in a null-stripping
+ * one-liner, and why that shorter function must never be reached for here.**
+ * `jsonb_strip_nulls` is RECURSIVE. Applied to a composed payload it would
+ * delete `cooldownLength: null` (and every other `.nullable()` field) out of
+ * EVERY slot descriptor, silently turning "the wire said nothing" into "the
+ * field is absent" — on the exact field Plan 06 made load-bearing: a literal
+ * wire zero there is a reading about an item ON cooldown (64 such
+ * slot-seconds in the parse of 8916184747), and stripping the null beside it
+ * would make the two indistinguishable from the read edge's point of view.
+ * The per-stream `case when ... is null then '{}' else jsonb_build_object(...)
+ * end` arms below strip only an ABSENT STREAM COLUMN (the whole array is
+ * unattempted or its residue lives in `raw`), never a null field INSIDE a
+ * present stream — that distinction is the entire reason this function is
+ * longer than the tempting one-liner.
+ *
+ * **What this does NOT buy.** A caller that needs the WHOLE payload still
+ * pays to read the whole payload — correctly; nothing here claims a
+ * whole-payload query got cheaper. The saving is for a caller that needs
+ * exactly ONE stream, and `derivedStreamColumn` is how such a caller takes
+ * it without paying for the other twelve.
+ */
+export function derivedPayload(): SQL<unknown> {
+  return DERIVED_STREAM_COLUMNS.reduce<SQL<unknown>>(
+    (composed, { key, column }) =>
+      sql`(${composed} || case when ${column} is null then '{}'::jsonb else jsonb_build_object(${key}, ${column}) end)`,
+    sql`${matchReplayDerived.raw}`,
+  );
+}

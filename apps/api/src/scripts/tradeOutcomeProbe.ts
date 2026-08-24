@@ -24,6 +24,7 @@ import {
   type TradeOutcomeCoverageRow,
 } from "../corpus/tradeOutcomeCoverage";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import {
   corpusLabels,
   matchEpisodeFacts,
@@ -201,11 +202,16 @@ async function selectBarMatchIds(): Promise<number[]> {
         "deathEvents",
       ),
       deathsCacheKeyKnown: anyPlayerStatsKeyPresent(matches.raw, "deathEvents"),
+      // Since SPEC-0085 (01.3-07) heroDeaths may live in its own column
+      // rather than in `raw` on a decomposed row — `derivedPayload()`
+      // composes both shapes back into one object first, so this predicate
+      // (and the manifest-first keyKnown one below) reads correctly on
+      // either.
       deathsDerivedPresent: jsonbArrayFieldNonEmpty(
-        matchReplayDerived.raw,
+        derivedPayload(),
         "heroDeaths",
       ),
-      deathsDerivedKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matchReplayDerived.raw}, '$.heroDeaths'), false)`,
+      deathsDerivedKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${derivedPayload()}, '$.heroDeaths'), false)`,
       episodesPresent: sql<boolean>`(${matchEpisodeFacts.matchId} IS NOT NULL)`,
       episodesKeyKnown: sql<boolean>`(${matchReplayDerived.matchId} IS NOT NULL)`,
       killEventsPresent: anyPlayerStatsArrayNonEmpty(matches.raw, "killEvents"),
@@ -219,10 +225,10 @@ async function selectBarMatchIds(): Promise<number[]> {
         "networthPerMinute",
       ),
       goldLostPresent: jsonbArrayFieldNonEmpty(
-        matchReplayDerived.raw,
+        derivedPayload(),
         "goldLostSteps",
       ),
-      goldLostKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matchReplayDerived.raw}, '$.goldLostSteps'), false)`,
+      goldLostKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${derivedPayload()}, '$.goldLostSteps'), false)`,
     })
     .from(corpusLabels)
     .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))
@@ -413,11 +419,16 @@ async function runCoverage(): Promise<void> {
       ),
       deathsCacheKeyKnown: anyPlayerStatsKeyPresent(matches.raw, "deathEvents"),
       // --- deaths: derived half (match_replay_derived.raw.heroDeaths) ------
+      // Since SPEC-0085 (01.3-07) heroDeaths may live in its own column
+      // rather than in `raw` on a decomposed row — `derivedPayload()`
+      // composes both shapes back into one object first, so this predicate
+      // (and the manifest-first keyKnown one below) reads correctly on
+      // either.
       deathsDerivedPresent: jsonbArrayFieldNonEmpty(
-        matchReplayDerived.raw,
+        derivedPayload(),
         "heroDeaths",
       ),
-      deathsDerivedKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matchReplayDerived.raw}, '$.heroDeaths'), false)`,
+      deathsDerivedKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${derivedPayload()}, '$.heroDeaths'), false)`,
       // --- episodes: a match_episode_facts row exists -----------------------
       // keyKnown is its OWN signal (2026-08-21 fix, D-12b): a match with a
       // match_replay_derived row (we looked — computeMatchEpisodes had
@@ -447,10 +458,10 @@ async function runCoverage(): Promise<void> {
       laneReportKeyKnown: sql<boolean>`jsonb_exists(${matches.raw}, 'laneReport')`,
       // --- goldLostSteps: match_replay_derived.raw.goldLostSteps (SPEC-0067)
       goldLostPresent: jsonbArrayFieldNonEmpty(
-        matchReplayDerived.raw,
+        derivedPayload(),
         "goldLostSteps",
       ),
-      goldLostKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${matchReplayDerived.raw}, '$.goldLostSteps'), false)`,
+      goldLostKeyKnown: sql<boolean>`coalesce(jsonb_path_exists(${derivedPayload()}, '$.goldLostSteps'), false)`,
     })
     .from(corpusLabels)
     .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))

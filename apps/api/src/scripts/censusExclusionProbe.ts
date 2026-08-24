@@ -22,6 +22,7 @@ import {
   readDerivedOwnedUnits,
 } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
+import { derivedPayload } from "../db/derivedPayload";
 import { matchReplayDerived, matches } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
@@ -550,8 +551,10 @@ const db = createDb(env.DATABASE_URL);
 try {
   // Filtered in SQL, not in JS: only rows carrying a damage stream are of any
   // use here, and reading all ~990 raw payloads to discover that is what
-  // exhausted the heap on the first run.
-  const damagePresent = sql`jsonb_exists(${matchReplayDerived.raw}, 'damage')`;
+  // exhausted the heap on the first run. Since SPEC-0085 (01.3-07) a
+  // decomposed row's damage may live in its own column rather than in `raw`,
+  // so the predicate checks both — either shape counts as present.
+  const damagePresent = sql`(jsonb_exists(raw, 'damage') OR damage IS NOT NULL)`;
   const ids = await db
     .select({ matchId: matchReplayDerived.matchId })
     .from(matchReplayDerived)
@@ -572,7 +575,7 @@ try {
     const matchId = Number(storedId);
     const [record] = await db
       .select({
-        derived: matchReplayDerived.raw,
+        derived: derivedPayload(),
         matchRaw: matches.raw,
       })
       .from(matchReplayDerived)
