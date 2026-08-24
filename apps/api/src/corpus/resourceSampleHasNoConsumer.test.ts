@@ -42,6 +42,15 @@ import { describe, expect, it } from "vitest";
  * `playerRankHasNoConsumer.test.ts`. A counter would say the stream is unused
  * today; a name nobody can reach says it stays that way, however the call would
  * be spelled.
+ *
+ * **SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams join the
+ * same pin, in the same file, for the same reason.** They are banked with a
+ * written question per field (D-16) and NO consumer: `Visible: NO` is
+ * declared in advance for this phase (ROADMAP), and the named consumers —
+ * the healing matrix, microcontrol, the damage/mitigation matrix — are
+ * deferred by `01.3-CONTEXT.md` until the inventory is complete. Retirement
+ * here is the same as above: a verdict in `docs/DATA-VERDICTS.md` and the
+ * matching row deleted from `STREAMS` in the same commit, never a date.
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -62,6 +71,62 @@ const STREAMS = [
     name: "possession stream (Tier B)",
     reader: "readDerivedItemStates",
     payloadKey: "itemStates",
+  },
+  // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams.
+  {
+    name: "heal stream",
+    reader: "readDerivedHeals",
+    payloadKey: "heals",
+  },
+  {
+    name: "ability-cast stream",
+    reader: "readDerivedAbilityCasts",
+    payloadKey: "abilityCasts",
+  },
+  {
+    name: "ability-trigger stream",
+    reader: "readDerivedAbilityTriggers",
+    payloadKey: "abilityTriggers",
+  },
+  {
+    name: "critical-damage stream",
+    reader: "readDerivedCriticalDamage",
+    payloadKey: "criticalDamage",
+  },
+  {
+    name: "player-stats stream",
+    reader: "readDerivedPlayerStats",
+    payloadKey: "playerStats",
+  },
+  {
+    name: "team-building-kill stream",
+    reader: "readDerivedTeamBuildingKills",
+    payloadKey: "teamBuildingKills",
+  },
+  {
+    name: "kill-streak stream",
+    reader: "readDerivedKillStreaks",
+    payloadKey: "killStreaks",
+  },
+  {
+    name: "multikill stream",
+    reader: "readDerivedMultiKills",
+    payloadKey: "multiKills",
+  },
+  {
+    name: "buyback stream",
+    reader: "readDerivedBuybacks",
+    payloadKey: "buybacks",
+  },
+  {
+    name: "first-blood stream",
+    reader: "readDerivedFirstBloods",
+    payloadKey: "firstBloods",
+  },
+  {
+    name: "game-state stream",
+    reader: "readDerivedGameStates",
+    payloadKey: "gameStates",
   },
 ] as const;
 

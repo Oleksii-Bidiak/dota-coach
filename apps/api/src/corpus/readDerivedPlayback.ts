@@ -12,6 +12,17 @@ import {
   type DerivedPlayerRank,
   type DerivedItemStateSample,
   type DerivedResourceSample,
+  type DerivedHealEvent,
+  type DerivedAbilityCast,
+  type DerivedAbilityTrigger,
+  type DerivedCriticalDamage,
+  type DerivedPlayerStatsEvent,
+  type DerivedTeamBuildingKill,
+  type DerivedKillStreak,
+  type DerivedMultiKill,
+  type DerivedBuyback,
+  type DerivedFirstBlood,
+  type DerivedGameStateEvent,
   type Match,
   type MatchPlayback,
   type ParsedReplay,
@@ -450,6 +461,246 @@ const itemStatesSchema = z.object({
     .optional(),
 });
 
+/**
+ * SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams. One
+ * `z.object` per stream, in the `itemUsesSchema` shape: wrapped
+ * `.array().optional()` so absent stays absent, and NOTHING bounded — no
+ * `.positive()`, no `.int()`, no `.nonnegative()` — for the reason every
+ * schema above states: a guard here would delete exactly the rows the
+ * stream exists to characterise, on a corpus that cannot be re-parsed once
+ * the replay expires (ADR-0013). Every optional Go field is `.optional()`
+ * here, because a zod object STRIPS what it does not name and a field left
+ * out disappears with no error anywhere.
+ */
+const healsSchema = z.object({
+  heals: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerUnit: z.string().optional(),
+        attackerHeroId: z.number().optional(),
+        attackerTeam: z.number().optional(),
+        isAttackerHero: z.boolean().optional(),
+        isAttackerIllusion: z.boolean().optional(),
+        targetUnit: z.string(),
+        targetHeroId: z.number().optional(),
+        targetTeam: z.number(),
+        isTargetHero: z.boolean().optional(),
+        isTargetIllusion: z.boolean().optional(),
+        isTargetBuilding: z.boolean().optional(),
+        targetIsSelf: z.boolean().optional(),
+        targetSource: z.string(),
+        damageSource: z.string().optional(),
+        inflictor: z.string().optional(),
+        healFromLifesteal: z.boolean().optional(),
+        healFromRegen: z.boolean().optional(),
+        value: z.number(),
+        health: z.number(),
+        lastHits: z.number(),
+        networth: z.number(),
+        isUltimateAbility: z.boolean().optional(),
+        buildingType: z.number().optional(),
+        visibleToRadiant: z.boolean().optional(),
+        visibleToDire: z.boolean().optional(),
+      }),
+    )
+    .optional(),
+});
+
+const abilityCastsSchema = z.object({
+  abilityCasts: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerUnit: z.string(),
+        attackerHeroId: z.number().optional(),
+        isAttackerHero: z.boolean().optional(),
+        isAttackerIllusion: z.boolean().optional(),
+        targetUnit: z.string().optional(),
+        targetHeroId: z.number().optional(),
+        isTargetHero: z.boolean().optional(),
+        isTargetIllusion: z.boolean().optional(),
+        targetIsSelf: z.boolean().optional(),
+        inflictor: z.string(),
+        abilityLevel: z.number(),
+        isAbilityToggleOn: z.boolean().optional(),
+        isAbilityToggleOff: z.boolean().optional(),
+        usesCharges: z.boolean().optional(),
+        health: z.number().optional(),
+        lastHits: z.number(),
+        value: z.number().optional(),
+        visibleToRadiant: z.boolean().optional(),
+        visibleToDire: z.boolean().optional(),
+      }),
+    )
+    .optional(),
+});
+
+const abilityTriggersSchema = z.object({
+  abilityTriggers: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerUnit: z.string(),
+        attackerHeroId: z.number().optional(),
+        isAttackerHero: z.boolean().optional(),
+        isAttackerIllusion: z.boolean().optional(),
+        targetUnit: z.string().optional(),
+        targetHeroId: z.number().optional(),
+        isTargetHero: z.boolean().optional(),
+        isTargetIllusion: z.boolean().optional(),
+        targetIsSelf: z.boolean().optional(),
+        inflictor: z.string(),
+        abilityLevel: z.number(),
+        health: z.number().optional(),
+        lastHits: z.number(),
+        value: z.number(),
+        visibleToRadiant: z.boolean().optional(),
+        visibleToDire: z.boolean().optional(),
+      }),
+    )
+    .optional(),
+});
+
+const criticalDamageSchema = z.object({
+  criticalDamage: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerUnit: z.string(),
+        attackerHeroId: z.number().optional(),
+        attackerTeam: z.number(),
+        isAttackerHero: z.boolean().optional(),
+        isAttackerIllusion: z.boolean().optional(),
+        targetUnit: z.string(),
+        targetHeroId: z.number().optional(),
+        targetTeam: z.number(),
+        isTargetHero: z.boolean().optional(),
+        isTargetIllusion: z.boolean().optional(),
+        isTargetBuilding: z.boolean().optional(),
+        damageSource: z.string(),
+        targetSource: z.string(),
+        health: z.number(),
+        value: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+const playerStatsSchema = z.object({
+  playerStats: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerUnit: z.string(),
+        attackerHeroId: z.number().optional(),
+        damageSource: z.string(),
+        targetUnit: z.string(),
+        targetHeroId: z.number().optional(),
+        targetSource: z.string(),
+        lastHits: z.number(),
+        networth: z.number(),
+        obsWardsPlaced: z.number(),
+        slowDuration: z.number(),
+        stunDuration: z.number(),
+        value: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+const teamBuildingKillsSchema = z.object({
+  teamBuildingKills: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerTeam: z.number(),
+        targetUnit: z.string(),
+        targetHeroId: z.number().optional(),
+        targetTeam: z.number(),
+        totalUnitDeathCount: z.number().optional(),
+        value: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+const killStreaksSchema = z.object({
+  killStreaks: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerUnit: z.string(),
+        attackerHeroId: z.number().optional(),
+        targetUnit: z.string(),
+        targetHeroId: z.number().optional(),
+        targetSource: z.string().optional(),
+        value: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+const multiKillsSchema = z.object({
+  multiKills: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerUnit: z.string(),
+        attackerHeroId: z.number().optional(),
+        targetUnit: z.string(),
+        targetHeroId: z.number().optional(),
+        targetSource: z.string().optional(),
+        value: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+const buybacksSchema = z.object({
+  buybacks: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        value: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+const firstBloodsSchema = z.object({
+  firstBloods: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        attackerTeam: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+const gameStatesSchema = z.object({
+  gameStates: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        value: z.number(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -503,6 +754,21 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     goldLostStepsSchema,
     resourceSamplesSchema,
     itemStatesSchema,
+    // SPEC-0086, D-13 part 1 (01.3-08). Registered here AND in
+    // apps/api/src/corpus/streamManifest.ts's DERIVED_STREAMS in the same
+    // commit — streamManifest.test.ts's cross-file pin reads this array's
+    // text and asserts the two name the same set.
+    healsSchema,
+    abilityCastsSchema,
+    abilityTriggersSchema,
+    criticalDamageSchema,
+    playerStatsSchema,
+    teamBuildingKillsSchema,
+    killStreaksSchema,
+    multiKillsSchema,
+    buybacksSchema,
+    firstBloodsSchema,
+    gameStatesSchema,
   ]) {
     const stream = schema.safeParse(raw);
     if (!stream.success) {
@@ -757,6 +1023,141 @@ export function readDerivedResourceSamples(
     throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
   }
   return parsed.data.resourceSamples;
+}
+
+/**
+ * SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor readers, in the
+ * `readDerivedItemUses` shape: safeParse, throw `DerivedReplayShapeError`
+ * with `describe(...)` on failure, return the parsed key. Same absence
+ * contract as every stream beside them — `undefined` for a row banked
+ * before this parser version, NOT backfilled, and an empty array is a real
+ * answer distinct from absence.
+ *
+ * No consumer reads any of these yet, by design:
+ * `resourceSampleHasNoConsumer.test.ts` enforces the ordering rather than
+ * leaving it remembered — the named consumers (the healing matrix,
+ * microcontrol, the damage/mitigation matrix) are deferred by CONTEXT.md
+ * until the inventory is complete.
+ */
+export function readDerivedHeals(
+  raw: unknown,
+  matchId: number,
+): DerivedHealEvent[] | undefined {
+  const parsed = healsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.heals;
+}
+
+export function readDerivedAbilityCasts(
+  raw: unknown,
+  matchId: number,
+): DerivedAbilityCast[] | undefined {
+  const parsed = abilityCastsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.abilityCasts;
+}
+
+export function readDerivedAbilityTriggers(
+  raw: unknown,
+  matchId: number,
+): DerivedAbilityTrigger[] | undefined {
+  const parsed = abilityTriggersSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.abilityTriggers;
+}
+
+export function readDerivedCriticalDamage(
+  raw: unknown,
+  matchId: number,
+): DerivedCriticalDamage[] | undefined {
+  const parsed = criticalDamageSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.criticalDamage;
+}
+
+export function readDerivedPlayerStats(
+  raw: unknown,
+  matchId: number,
+): DerivedPlayerStatsEvent[] | undefined {
+  const parsed = playerStatsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.playerStats;
+}
+
+export function readDerivedTeamBuildingKills(
+  raw: unknown,
+  matchId: number,
+): DerivedTeamBuildingKill[] | undefined {
+  const parsed = teamBuildingKillsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.teamBuildingKills;
+}
+
+export function readDerivedKillStreaks(
+  raw: unknown,
+  matchId: number,
+): DerivedKillStreak[] | undefined {
+  const parsed = killStreaksSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.killStreaks;
+}
+
+export function readDerivedMultiKills(
+  raw: unknown,
+  matchId: number,
+): DerivedMultiKill[] | undefined {
+  const parsed = multiKillsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.multiKills;
+}
+
+export function readDerivedBuybacks(
+  raw: unknown,
+  matchId: number,
+): DerivedBuyback[] | undefined {
+  const parsed = buybacksSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.buybacks;
+}
+
+export function readDerivedFirstBloods(
+  raw: unknown,
+  matchId: number,
+): DerivedFirstBlood[] | undefined {
+  const parsed = firstBloodsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.firstBloods;
+}
+
+export function readDerivedGameStates(
+  raw: unknown,
+  matchId: number,
+): DerivedGameStateEvent[] | undefined {
+  const parsed = gameStatesSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.gameStates;
 }
 
 /**

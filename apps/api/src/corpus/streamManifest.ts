@@ -56,6 +56,21 @@ export const DERIVED_STREAMS = [
   { key: "resourceSamples", column: "resourceSamples" },
   { key: "itemStates", column: "itemStates" },
   { key: "itemStateDescriptors", column: "itemStateDescriptors" },
+  // SPEC-0086, D-13 part 1 (01.3-08). The eleven observed-but-unread
+  // combat-log types — registered here, in a nullable column on
+  // matchReplayDerived, in a migration line and in assertDerivedShape's
+  // list, all in this one commit (Plan 07's checklist).
+  { key: "heals", column: "heals" },
+  { key: "abilityCasts", column: "abilityCasts" },
+  { key: "abilityTriggers", column: "abilityTriggers" },
+  { key: "criticalDamage", column: "criticalDamage" },
+  { key: "playerStats", column: "playerStats" },
+  { key: "teamBuildingKills", column: "teamBuildingKills" },
+  { key: "killStreaks", column: "killStreaks" },
+  { key: "multiKills", column: "multiKills" },
+  { key: "buybacks", column: "buybacks" },
+  { key: "firstBloods", column: "firstBloods" },
+  { key: "gameStates", column: "gameStates" },
 ] as const;
 
 export type DerivedStreamKey = (typeof DERIVED_STREAMS)[number]["key"];

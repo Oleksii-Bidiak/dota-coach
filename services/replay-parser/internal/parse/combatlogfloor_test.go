@@ -64,11 +64,11 @@ func TestFloorConstructorsPopulateEveryField(t *testing.T) {
 		if got.AttackerTeam == nil || *got.AttackerTeam != 2 {
 			t.Fatalf("AttackerTeam: %v", got.AttackerTeam)
 		}
-		if got.AttackerIsHero == nil || !*got.AttackerIsHero {
-			t.Fatalf("AttackerIsHero: %v", got.AttackerIsHero)
+		if got.IsAttackerHero == nil || !*got.IsAttackerHero {
+			t.Fatalf("IsAttackerHero: %v", got.IsAttackerHero)
 		}
-		if got.AttackerIsIllusion == nil || *got.AttackerIsIllusion {
-			t.Fatalf("AttackerIsIllusion: %v", got.AttackerIsIllusion)
+		if got.IsAttackerIllusion == nil || *got.IsAttackerIllusion {
+			t.Fatalf("IsAttackerIllusion: %v", got.IsAttackerIllusion)
 		}
 		if got.TargetUnit != "unit-3" {
 			t.Fatalf("TargetUnit: %q", got.TargetUnit)

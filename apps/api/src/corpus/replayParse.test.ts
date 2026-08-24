@@ -137,6 +137,20 @@ describe("createGoReplayParser", () => {
     resources = "",
     itemState = "",
     itemStateDescriptors = "",
+    // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams, on
+    // the same "written even when empty" terms as every stream above —
+    // the real parser always writes these once their flags are passed.
+    heal = "",
+    ability = "",
+    abilityTrigger = "",
+    criticalDamage = "",
+    playerStats = "",
+    teamBuildingKill = "",
+    killstreak = "",
+    multikill = "",
+    buyback = "",
+    firstBlood = "",
+    gameState = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -208,6 +222,50 @@ describe("createGoReplayParser", () => {
       itemStateDescriptors,
       "utf8",
     );
+    // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor files.
+    await writeFile(join(outDir, "positions.jsonl.heal"), heal, "utf8");
+    await writeFile(join(outDir, "positions.jsonl.ability"), ability, "utf8");
+    await writeFile(
+      join(outDir, "positions.jsonl.ability-trigger"),
+      abilityTrigger,
+      "utf8",
+    );
+    await writeFile(
+      join(outDir, "positions.jsonl.critical-damage"),
+      criticalDamage,
+      "utf8",
+    );
+    await writeFile(
+      join(outDir, "positions.jsonl.player-stats"),
+      playerStats,
+      "utf8",
+    );
+    await writeFile(
+      join(outDir, "positions.jsonl.team-building-kill"),
+      teamBuildingKill,
+      "utf8",
+    );
+    await writeFile(
+      join(outDir, "positions.jsonl.killstreak"),
+      killstreak,
+      "utf8",
+    );
+    await writeFile(
+      join(outDir, "positions.jsonl.multikill"),
+      multikill,
+      "utf8",
+    );
+    await writeFile(join(outDir, "positions.jsonl.buyback"), buyback, "utf8");
+    await writeFile(
+      join(outDir, "positions.jsonl.first-blood"),
+      firstBlood,
+      "utf8",
+    );
+    await writeFile(
+      join(outDir, "positions.jsonl.game-state"),
+      gameState,
+      "utf8",
+    );
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -268,6 +326,17 @@ describe("createGoReplayParser", () => {
       resourceSamples: [],
       itemStates: [],
       itemStateDescriptors: [],
+      heals: [],
+      abilityCasts: [],
+      abilityTriggers: [],
+      criticalDamage: [],
+      playerStats: [],
+      teamBuildingKills: [],
+      killStreaks: [],
+      multiKills: [],
+      buybacks: [],
+      firstBloods: [],
+      gameStates: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -508,6 +577,21 @@ describe("createGoReplayParser", () => {
           playerOwnerId: null,
         },
       ],
+      // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams
+      // survive the same withheld-creep-stream verdict on the same terms
+      // as every stream above: whether a creep KILLER could be attributed
+      // says nothing about who healed, cast, or bought back.
+      heals: [],
+      abilityCasts: [],
+      abilityTriggers: [],
+      criticalDamage: [],
+      playerStats: [],
+      teamBuildingKills: [],
+      killStreaks: [],
+      multiKills: [],
+      buybacks: [],
+      firstBloods: [],
+      gameStates: [],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });
   });

@@ -244,6 +244,25 @@ const sampleValues: Record<string, unknown> = {
   // player slot, so a fixture of 0 could not tell a present owner from an
   // absent one.
   playerOwnerId: 16,
+  // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams' fields
+  // not already covered by a shared name above.
+  healFromLifesteal: true,
+  healFromRegen: false,
+  abilityLevel: 3,
+  isAbilityToggleOn: true,
+  isAbilityToggleOff: false,
+  usesCharges: true,
+  obsWardsPlaced: 1,
+  totalUnitDeathCount: 4,
+  // The eleven's own attacker/target flags — literal Go-case of the wire
+  // name (`is_attacker_hero` -> `IsAttackerHero`), distinct from `damage`'s
+  // and `modifierEvent`'s pre-existing `attackerIsHero`/`targetIsHero`/etc.
+  // (a subject-first rename those two streams chose independently).
+  isAttackerHero: true,
+  isAttackerIllusion: false,
+  isTargetHero: true,
+  isTargetIllusion: false,
+  isTargetBuilding: false,
 };
 
 /** A death the parser could not place — the only input the repair reads. */
@@ -530,6 +549,197 @@ describe("the parser contract", () => {
     for (const field of fields) {
       expect(samples?.[0]).toHaveProperty(field, sampleValues[field]);
     }
+  });
+
+  it("carries every heal field through the read path", async () => {
+    // SPEC-0086, D-13 part 1 (01.3-08).
+    const { readDerivedHeals } = await import("./readDerivedPlayback");
+    const stream = contract.streams.heal!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedHeals(
+      { positions: [], heals: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every ability-cast field through the read path", async () => {
+    const { readDerivedAbilityCasts } = await import("./readDerivedPlayback");
+    const stream = contract.streams.abilityCast!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedAbilityCasts(
+      { positions: [], abilityCasts: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every ability-trigger field through the read path", async () => {
+    const { readDerivedAbilityTriggers } =
+      await import("./readDerivedPlayback");
+    const stream = contract.streams.abilityTrigger!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedAbilityTriggers(
+      { positions: [], abilityTriggers: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every critical-damage field through the read path", async () => {
+    const { readDerivedCriticalDamage } = await import("./readDerivedPlayback");
+    const stream = contract.streams.criticalDamage!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedCriticalDamage(
+      { positions: [], criticalDamage: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every player-stats field through the read path", async () => {
+    const { readDerivedPlayerStats } = await import("./readDerivedPlayback");
+    const stream = contract.streams.playerStats!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedPlayerStats(
+      { positions: [], playerStats: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every team-building-kill field through the read path", async () => {
+    const { readDerivedTeamBuildingKills } =
+      await import("./readDerivedPlayback");
+    const stream = contract.streams.teamBuildingKill!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedTeamBuildingKills(
+      { positions: [], teamBuildingKills: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every kill-streak field through the read path", async () => {
+    const { readDerivedKillStreaks } = await import("./readDerivedPlayback");
+    const stream = contract.streams.killStreak!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedKillStreaks(
+      { positions: [], killStreaks: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every multikill field through the read path", async () => {
+    const { readDerivedMultiKills } = await import("./readDerivedPlayback");
+    const stream = contract.streams.multiKill!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedMultiKills(
+      { positions: [], multiKills: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every buyback field through the read path", async () => {
+    const { readDerivedBuybacks } = await import("./readDerivedPlayback");
+    const stream = contract.streams.buyback!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedBuybacks(
+      { positions: [], buybacks: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every first-blood field through the read path", async () => {
+    const { readDerivedFirstBloods } = await import("./readDerivedPlayback");
+    const stream = contract.streams.firstBlood!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedFirstBloods(
+      { positions: [], firstBloods: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("carries every game-state field through the read path", async () => {
+    const { readDerivedGameStates } = await import("./readDerivedPlayback");
+    const stream = contract.streams.gameState!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const events = readDerivedGameStates(
+      { positions: [], gameStates: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(events).toHaveLength(1);
+    for (const field of fields) {
+      expect(events?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("keeps an absent heal stream absent rather than empty", async () => {
+    // SPEC-0086, D-13 part 1 (01.3-08). The absent-vs-empty distinction
+    // every floor stream carries — `undefined` for a row banked before this
+    // parser version, `[]` a real answer for a match where nobody healed.
+    const { readDerivedHeals } = await import("./readDerivedPlayback");
+
+    expect(readDerivedHeals({ positions: [] }, match.matchId)).toBeUndefined();
+    expect(
+      readDerivedHeals({ positions: [], heals: [] }, match.matchId),
+    ).toEqual([]);
   });
 
   it("names each fixture field exactly once", () => {
@@ -1069,8 +1279,11 @@ describe("the parser contract", () => {
       ...stream.optional,
     ]);
     // SPEC-0085 (01.3-06): itemStateSlot (13th) was replaced by TWO entries,
-    // itemStateDescriptor and itemStateDelta.
-    expect(Object.keys(contract.streams).length).toBe(14);
+    // itemStateDescriptor and itemStateDelta. SPEC-0086, D-13 part 1
+    // (01.3-08) then added the eleven read-floor streams (14 -> 25) — the
+    // hardcoded count has gone stale before and will again; update it here
+    // when it does, per the running note in this file's own history.
+    expect(Object.keys(contract.streams).length).toBe(25);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

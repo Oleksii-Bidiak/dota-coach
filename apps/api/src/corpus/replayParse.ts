@@ -12,6 +12,17 @@ import type {
   DerivedPlayerRank,
   DerivedPositionSample,
   DerivedResourceSample,
+  DerivedHealEvent,
+  DerivedAbilityCast,
+  DerivedAbilityTrigger,
+  DerivedCriticalDamage,
+  DerivedPlayerStatsEvent,
+  DerivedTeamBuildingKill,
+  DerivedKillStreak,
+  DerivedMultiKill,
+  DerivedBuyback,
+  DerivedFirstBlood,
+  DerivedGameStateEvent,
 } from "@dotacoach/core";
 
 import { spawnGoParser, type SpawnParser } from "./goParserLauncher";
@@ -55,6 +66,25 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-24.combatlog-floor-eleven` — SPEC-0086, D-13 part 1 (01.3-08).
+ *   (The plan drafted this bullet under `2026-08-25`; execution landed on
+ *   2026-08-24, so the string takes the real date rather than the drafted
+ *   one — the convention is date-prefixed, never a sequence number, so
+ *   there is nothing to keep synchronised between plan and code here.)
+ *   Eleven new streams and nothing else moves: `heals`, `abilityCasts`,
+ *   `abilityTriggers`, `criticalDamage`, `playerStats`, `teamBuildingKills`,
+ *   `killStreaks`, `multiKills`, `buybacks`, `firstBloods`, `gameStates` —
+ *   the eleven combat-log types this parser had been observing and never
+ *   reading. Measured on the probe replay (8916184747): 9,755 + 1,459 +
+ *   315 + 179 (the remaining eight combined) = 11,708 entries, **+16.0% of
+ *   this replay's combat-log entries, with `HEAL` alone 83% of that share**
+ *   — the D-13 prediction this bump makes falsifiable, per-type, in
+ *   `docs/specs/0086-the-read-floor.md` § Results.
+ *
+ *   `hasDerived` stays unextended, so no banked row is re-queued for a
+ *   download it does not need; `pnpm replay:reparse-local` is the door to
+ *   the sixteen `.dem` still on disk. No consumer reads any of the eleven —
+ *   `resourceSampleHasNoConsumer.test.ts` pins that.
  * - `2026-08-24.item-state-descriptors` — SPEC-0085 (01.3-06). `itemStates`
  *   re-encoded: the possession stream splits into a per-match DESCRIPTOR
  *   table and a per-tick DELTA, with `kind`, `slot`, `className`,
@@ -236,7 +266,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-24.item-state-descriptors";
+export const PARSER_VERSION = "2026-08-24.combatlog-floor-eleven";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -350,6 +380,18 @@ export function createGoReplayParser(
       // sample sink is asked for — the Go binary itself refuses to run
       // without it (main.go) — so the two paths are always passed together.
       const itemStateDescriptorsPath = `${positionsPath}.item-state-descriptors`;
+      // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor sinks.
+      const healPath = `${positionsPath}.heal`;
+      const abilityPath = `${positionsPath}.ability`;
+      const abilityTriggerPath = `${positionsPath}.ability-trigger`;
+      const criticalDamagePath = `${positionsPath}.critical-damage`;
+      const playerStatsPath = `${positionsPath}.player-stats`;
+      const teamBuildingKillPath = `${positionsPath}.team-building-kill`;
+      const killstreakPath = `${positionsPath}.killstreak`;
+      const multikillPath = `${positionsPath}.multikill`;
+      const buybackPath = `${positionsPath}.buyback`;
+      const firstBloodPath = `${positionsPath}.first-blood`;
+      const gameStatePath = `${positionsPath}.game-state`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
@@ -382,6 +424,28 @@ export function createGoReplayParser(
                 itemStatePath,
                 "--item-state-descriptors-out",
                 itemStateDescriptorsPath,
+                "--heal-out",
+                healPath,
+                "--ability-out",
+                abilityPath,
+                "--ability-trigger-out",
+                abilityTriggerPath,
+                "--critical-damage-out",
+                criticalDamagePath,
+                "--player-stats-out",
+                playerStatsPath,
+                "--team-building-kill-out",
+                teamBuildingKillPath,
+                "--killstreak-out",
+                killstreakPath,
+                "--multikill-out",
+                multikillPath,
+                "--buyback-out",
+                buybackPath,
+                "--first-blood-out",
+                firstBloodPath,
+                "--game-state-out",
+                gameStatePath,
               ],
               spawnParser,
             ),
@@ -457,6 +521,27 @@ export function createGoReplayParser(
         const itemStateDescriptors = await readJsonl<ItemStateDescriptorRaw>(
           itemStateDescriptorsPath,
         );
+        // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams,
+        // on the same terms as damage/modifiers above: whether a creep
+        // KILLER could be attributed says nothing about who healed, cast,
+        // bought back or when the game changed state, so none of these
+        // eleven is tied to the withheld-creep-stream branch below.
+        const heals = await readJsonl<DerivedHealEvent>(healPath);
+        const abilityCasts = await readJsonl<DerivedAbilityCast>(abilityPath);
+        const abilityTriggers =
+          await readJsonl<DerivedAbilityTrigger>(abilityTriggerPath);
+        const criticalDamage =
+          await readJsonl<DerivedCriticalDamage>(criticalDamagePath);
+        const playerStats =
+          await readJsonl<DerivedPlayerStatsEvent>(playerStatsPath);
+        const teamBuildingKills =
+          await readJsonl<DerivedTeamBuildingKill>(teamBuildingKillPath);
+        const killStreaks = await readJsonl<DerivedKillStreak>(killstreakPath);
+        const multiKills = await readJsonl<DerivedMultiKill>(multikillPath);
+        const buybacks = await readJsonl<DerivedBuyback>(buybackPath);
+        const firstBloods = await readJsonl<DerivedFirstBlood>(firstBloodPath);
+        const gameStates =
+          await readJsonl<DerivedGameStateEvent>(gameStatePath);
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
@@ -471,6 +556,17 @@ export function createGoReplayParser(
               resourceSamples,
               itemStates,
               itemStateDescriptors,
+              heals,
+              abilityCasts,
+              abilityTriggers,
+              criticalDamage,
+              playerStats,
+              teamBuildingKills,
+              killStreaks,
+              multiKills,
+              buybacks,
+              firstBloods,
+              gameStates,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
@@ -486,6 +582,17 @@ export function createGoReplayParser(
               resourceSamples,
               itemStates,
               itemStateDescriptors,
+              heals,
+              abilityCasts,
+              abilityTriggers,
+              criticalDamage,
+              playerStats,
+              teamBuildingKills,
+              killStreaks,
+              multiKills,
+              buybacks,
+              firstBloods,
+              gameStates,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -503,6 +610,17 @@ export function createGoReplayParser(
         await rm(resourcesPath, { force: true });
         await rm(itemStatePath, { force: true });
         await rm(itemStateDescriptorsPath, { force: true });
+        await rm(healPath, { force: true });
+        await rm(abilityPath, { force: true });
+        await rm(abilityTriggerPath, { force: true });
+        await rm(criticalDamagePath, { force: true });
+        await rm(playerStatsPath, { force: true });
+        await rm(teamBuildingKillPath, { force: true });
+        await rm(killstreakPath, { force: true });
+        await rm(multikillPath, { force: true });
+        await rm(buybackPath, { force: true });
+        await rm(firstBloodPath, { force: true });
+        await rm(gameStatePath, { force: true });
       }
     },
   };

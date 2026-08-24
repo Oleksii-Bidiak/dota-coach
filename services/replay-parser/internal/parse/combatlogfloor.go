@@ -66,9 +66,9 @@ type HealEvent struct {
 	/** attacker_team: 4811/9755. */
 	AttackerTeam *uint32 `json:"attackerTeam,omitempty"`
 	/** is_attacker_hero: 4811/9755. Banked as data, consulted nowhere. */
-	AttackerIsHero *bool `json:"attackerIsHero,omitempty"`
+	IsAttackerHero *bool `json:"isAttackerHero,omitempty"`
 	/** is_attacker_illusion: 4811/9755. */
-	AttackerIsIllusion *bool `json:"attackerIsIllusion,omitempty"`
+	IsAttackerIllusion *bool `json:"isAttackerIllusion,omitempty"`
 
 	/** target_name: 9755/9755 — the healed unit, always present. */
 	TargetUnit string `json:"targetUnit"`
@@ -123,9 +123,9 @@ type AbilityCast struct {
 	/** attacker_name: 1459/1459 — the caster, always present. */
 	AttackerUnit   string `json:"attackerUnit"`
 	AttackerHeroID *int32 `json:"attackerHeroId,omitempty"`
-	AttackerIsHero bool   `json:"attackerIsHero,omitempty"`
+	IsAttackerHero bool   `json:"isAttackerHero,omitempty"`
 	/** is_attacker_illusion: 1459/1459. */
-	AttackerIsIllusion bool `json:"attackerIsIllusion,omitempty"`
+	IsAttackerIllusion bool `json:"isAttackerIllusion,omitempty"`
 
 	/** target_name: 555/1459 — absent on a no-target cast (a toggle, a buff). */
 	TargetUnit   *string `json:"targetUnit,omitempty"`
@@ -175,8 +175,8 @@ type AbilityTrigger struct {
 	/** attacker_name: 12/12 — the unit the passive triggered on. */
 	AttackerUnit       string `json:"attackerUnit"`
 	AttackerHeroID     *int32 `json:"attackerHeroId,omitempty"`
-	AttackerIsHero     bool   `json:"attackerIsHero,omitempty"`
-	AttackerIsIllusion bool   `json:"attackerIsIllusion,omitempty"`
+	IsAttackerHero     bool   `json:"isAttackerHero,omitempty"`
+	IsAttackerIllusion bool   `json:"isAttackerIllusion,omitempty"`
 
 	/** target_name: 1/12. */
 	TargetUnit   *string `json:"targetUnit,omitempty"`
@@ -217,8 +217,8 @@ type CriticalDamage struct {
 	AttackerUnit       string `json:"attackerUnit"`
 	AttackerHeroID     *int32 `json:"attackerHeroId,omitempty"`
 	AttackerTeam       uint32 `json:"attackerTeam"`
-	AttackerIsHero     bool   `json:"attackerIsHero,omitempty"`
-	AttackerIsIllusion bool   `json:"attackerIsIllusion,omitempty"`
+	IsAttackerHero     bool   `json:"isAttackerHero,omitempty"`
+	IsAttackerIllusion bool   `json:"isAttackerIllusion,omitempty"`
 
 	TargetUnit       string `json:"targetUnit"`
 	TargetHeroID     *int32 `json:"targetHeroId,omitempty"`
@@ -401,8 +401,8 @@ func newHealEvent(m *dota.CMsgDOTACombatLogEntry, name func(uint32) string, tick
 	return HealEvent{
 		AttackerUnit:       optionalName(m.AttackerName, name),
 		AttackerTeam:       copyUint32(m.AttackerTeam),
-		AttackerIsHero:     copyBool(m.IsAttackerHero),
-		AttackerIsIllusion: copyBool(m.IsAttackerIllusion),
+		IsAttackerHero:     copyBool(m.IsAttackerHero),
+		IsAttackerIllusion: copyBool(m.IsAttackerIllusion),
 		TargetUnit:         name(m.GetTargetName()),
 		TargetTeam:         m.GetTargetTeam(),
 		IsTargetHero:       m.GetIsTargetHero(),
@@ -430,8 +430,8 @@ func newHealEvent(m *dota.CMsgDOTACombatLogEntry, name func(uint32) string, tick
 func newAbilityCast(m *dota.CMsgDOTACombatLogEntry, name func(uint32) string, ticks int64) AbilityCast {
 	return AbilityCast{
 		AttackerUnit:       name(m.GetAttackerName()),
-		AttackerIsHero:     m.GetIsAttackerHero(),
-		AttackerIsIllusion: m.GetIsAttackerIllusion(),
+		IsAttackerHero:     m.GetIsAttackerHero(),
+		IsAttackerIllusion: m.GetIsAttackerIllusion(),
 		TargetUnit:         optionalName(m.TargetName, name),
 		IsTargetHero:       copyBool(m.IsTargetHero),
 		IsTargetIllusion:   copyBool(m.IsTargetIllusion),
@@ -454,8 +454,8 @@ func newAbilityCast(m *dota.CMsgDOTACombatLogEntry, name func(uint32) string, ti
 func newAbilityTrigger(m *dota.CMsgDOTACombatLogEntry, name func(uint32) string, ticks int64) AbilityTrigger {
 	return AbilityTrigger{
 		AttackerUnit:       name(m.GetAttackerName()),
-		AttackerIsHero:     m.GetIsAttackerHero(),
-		AttackerIsIllusion: m.GetIsAttackerIllusion(),
+		IsAttackerHero:     m.GetIsAttackerHero(),
+		IsAttackerIllusion: m.GetIsAttackerIllusion(),
 		TargetUnit:         optionalName(m.TargetName, name),
 		IsTargetHero:       copyBool(m.IsTargetHero),
 		IsTargetIllusion:   copyBool(m.IsTargetIllusion),
@@ -476,8 +476,8 @@ func newCriticalDamage(m *dota.CMsgDOTACombatLogEntry, name func(uint32) string,
 	return CriticalDamage{
 		AttackerUnit:       name(m.GetAttackerName()),
 		AttackerTeam:       m.GetAttackerTeam(),
-		AttackerIsHero:     m.GetIsAttackerHero(),
-		AttackerIsIllusion: m.GetIsAttackerIllusion(),
+		IsAttackerHero:     m.GetIsAttackerHero(),
+		IsAttackerIllusion: m.GetIsAttackerIllusion(),
 		TargetUnit:         name(m.GetTargetName()),
 		TargetTeam:         m.GetTargetTeam(),
 		IsTargetHero:       m.GetIsTargetHero(),

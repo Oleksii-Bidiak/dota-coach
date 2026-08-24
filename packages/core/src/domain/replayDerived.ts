@@ -673,6 +673,286 @@ export interface DerivedItemStateSample {
   slots: DerivedSlotState[];
 }
 
+/**
+ * SPEC-0086, D-13 part 1 (01.3-08). The eleven observed-but-unread combat-log
+ * types that were the read gap's largest single closure — the eleven
+ * interfaces below and the `heals`…`gameStates` keys on `DerivedReplay`.
+ *
+ * Every field mirrors its Go struct in `combatlogfloor.go` field for field,
+ * optional exactly where the Go tag carries `omitempty` — the SAME measured
+ * rule `DerivedDamageEvent` states: a field the wire sets on every entry of
+ * its type is required and one it sets on a subset is optional, so an
+ * explicit `false`/`0` stays distinct from «the wire said nothing». `value`
+ * is banked opaque on every type that carries it — the `DerivedCreepDeath`
+ * precedent («NOT gold», 1.1% agreement) and the `damageType`/
+ * `damageCategory` precedent (opaque, named nowhere) apply here too, on a
+ * field that carries a DIFFERENT fact on each of these eleven types.
+ */
+
+/**
+ * One `HEAL` entry — 9,755 on the probe replay, 83% of the floor's measured
+ * +16.0% payload cost (D-13). Which heal SOURCE — lifesteal, regen, an
+ * active — kept this hero alive, and how much did each contribute? Separates
+ * `healFromLifesteal` from `healFromRegen` as distinct fields — the healing
+ * matrix Dota Plus sells, done finer.
+ */
+export interface DerivedHealEvent {
+  timeSeconds: number;
+  clockSeconds: number;
+  /** Absent on a heal with no attributed source (e.g. pure regen). */
+  attackerUnit?: string;
+  /** Absent when the unit is not a hero of this match. Never 0. */
+  attackerHeroId?: number;
+  attackerTeam?: number;
+  isAttackerHero?: boolean;
+  isAttackerIllusion?: boolean;
+  /** The healed unit — always present. */
+  targetUnit: string;
+  targetHeroId?: number;
+  targetTeam: number;
+  isTargetHero?: boolean;
+  isTargetIllusion?: boolean;
+  isTargetBuilding?: boolean;
+  targetIsSelf?: boolean;
+  /** The unit the heal is credited through — always present. */
+  targetSource: string;
+  damageSource?: string;
+  /** The heal ability or item, when one applies. */
+  inflictor?: string;
+  healFromLifesteal?: boolean;
+  healFromRegen?: boolean;
+  /** Opaque — see the module comment above on `value`. */
+  value: number;
+  /** The target's health AFTER the heal, as the wire carries it. */
+  health: number;
+  lastHits: number;
+  networth: number;
+  isUltimateAbility?: boolean;
+  /** Opaque, like `DerivedDamageEvent.buildingType`. */
+  buildingType?: number;
+  visibleToRadiant?: boolean;
+  visibleToDire?: boolean;
+}
+
+/**
+ * One `ABILITY` entry — 1,459 on the probe replay. What did this hero
+ * actually DO with an ability or item — which one, at what level, toggled on
+ * or off, spending a charge — as distinct from what they merely bought? The
+ * foundation for microcontrol.
+ */
+export interface DerivedAbilityCast {
+  timeSeconds: number;
+  clockSeconds: number;
+  /** The caster — always present. */
+  attackerUnit: string;
+  attackerHeroId?: number;
+  isAttackerHero?: boolean;
+  isAttackerIllusion?: boolean;
+  /** Absent on a no-target cast (a toggle, a buff). */
+  targetUnit?: string;
+  targetHeroId?: number;
+  isTargetHero?: boolean;
+  isTargetIllusion?: boolean;
+  targetIsSelf?: boolean;
+  /** The ability or item cast — always present. */
+  inflictor: string;
+  abilityLevel: number;
+  /** Present only on a toggle entry. */
+  isAbilityToggleOn?: boolean;
+  isAbilityToggleOff?: boolean;
+  /** Present only on a charge-based item or ability. */
+  usesCharges?: boolean;
+  /** The target's health after the cast, when there was a target. */
+  health?: number;
+  lastHits: number;
+  /** Opaque — see the module comment above on `value`. */
+  value?: number;
+  visibleToRadiant?: boolean;
+  visibleToDire?: boolean;
+}
+
+/**
+ * One `ABILITY_TRIGGER` entry — 12 on the probe replay, the rarest of the
+ * eleven besides `firstBlood`. Which passive or triggered effect fired, and
+ * when — the procs a build's real power depends on, which a cast list alone
+ * never shows?
+ */
+export interface DerivedAbilityTrigger {
+  timeSeconds: number;
+  clockSeconds: number;
+  attackerUnit: string;
+  attackerHeroId?: number;
+  isAttackerHero?: boolean;
+  isAttackerIllusion?: boolean;
+  targetUnit?: string;
+  targetHeroId?: number;
+  isTargetHero?: boolean;
+  isTargetIllusion?: boolean;
+  targetIsSelf?: boolean;
+  /** The passive or triggered effect — always present. */
+  inflictor: string;
+  abilityLevel: number;
+  health?: number;
+  lastHits: number;
+  /** Opaque — see the module comment above on `value`. */
+  value: number;
+  visibleToRadiant?: boolean;
+  visibleToDire?: boolean;
+}
+
+/**
+ * One `CRITICAL_DAMAGE` entry — 71 on the probe replay, the only one of the
+ * eleven where every field is set on every entry (measured: no optional wire
+ * field at all besides the two DERIVED hero-id columns). How much of this
+ * hero's damage output came from crits, and from which source
+ * (`damageSource`)?
+ */
+export interface DerivedCriticalDamage {
+  timeSeconds: number;
+  clockSeconds: number;
+  attackerUnit: string;
+  attackerHeroId?: number;
+  attackerTeam: number;
+  isAttackerHero?: boolean;
+  isAttackerIllusion?: boolean;
+  targetUnit: string;
+  targetHeroId?: number;
+  targetTeam: number;
+  isTargetHero?: boolean;
+  isTargetIllusion?: boolean;
+  isTargetBuilding?: boolean;
+  /** The attack the crit rode. */
+  damageSource: string;
+  targetSource: string;
+  health: number;
+  /** Opaque — see the module comment above on `value`. The crit's amount. */
+  value: number;
+}
+
+/**
+ * One `PLAYERSTATS` entry — 315 on the probe replay, every field set on
+ * every entry. How long was this hero disabled — stunned, slowed — and how
+ * many observer wards did they place? The raw source behind Dota Plus's
+ * ЕФЕКТИ tab, presently unread anywhere in this codebase.
+ */
+export interface DerivedPlayerStatsEvent {
+  timeSeconds: number;
+  clockSeconds: number;
+  /** The player this snapshot is about. */
+  attackerUnit: string;
+  attackerHeroId?: number;
+  damageSource: string;
+  targetUnit: string;
+  targetHeroId?: number;
+  targetSource: string;
+  lastHits: number;
+  networth: number;
+  obsWardsPlaced: number;
+  slowDuration: number;
+  stunDuration: number;
+  /** Opaque — see the module comment above on `value`. */
+  value: number;
+}
+
+/**
+ * One `TEAM_BUILDING_KILL` entry — 26 on the probe replay. No `attacker_name`
+ * field exists on this type at all (measured), so no attacker unit or hero
+ * id is carried — only the attacking TEAM. Which objective fell, when, and
+ * how many units died taking it (`totalUnitDeathCount`) — the scale of the
+ * fight around an objective, not just its outcome?
+ */
+export interface DerivedTeamBuildingKill {
+  timeSeconds: number;
+  clockSeconds: number;
+  attackerTeam: number;
+  /** The building — always present. */
+  targetUnit: string;
+  targetHeroId?: number;
+  targetTeam: number;
+  /** Absent when the building fell alone. */
+  totalUnitDeathCount?: number;
+  /** Opaque — see the module comment above on `value`. */
+  value: number;
+}
+
+/**
+ * One `KILLSTREAK` entry — 42 on the probe replay. Did this hero go on, or
+ * break, a kill streak, and when — a momentum signal `DEATH` alone does not
+ * carry?
+ */
+export interface DerivedKillStreak {
+  timeSeconds: number;
+  clockSeconds: number;
+  attackerUnit: string;
+  attackerHeroId?: number;
+  targetUnit: string;
+  targetHeroId?: number;
+  targetSource?: string;
+  /** Opaque — see the module comment above on `value`. The streak length. */
+  value: number;
+}
+
+/**
+ * One `MULTIKILL` entry — 14 on the probe replay, the same shape as
+ * `DerivedKillStreak`. Did this hero score a multikill, and how many kills
+ * did it carry — a teamfight-execution signal distinct from a raw kill
+ * count?
+ */
+export interface DerivedMultiKill {
+  timeSeconds: number;
+  clockSeconds: number;
+  attackerUnit: string;
+  attackerHeroId?: number;
+  targetUnit: string;
+  targetHeroId?: number;
+  targetSource?: string;
+  /** Opaque — see the module comment above on `value`. The multikill count. */
+  value: number;
+}
+
+/**
+ * One `BUYBACK` entry — 3 on the probe replay, and the sparsest of the
+ * eleven: the dump records no attacker/target name field at all for this
+ * type, so no unit or hero id is carried. When did this hero buy back, and
+ * at what timing cost — a real macro decision with a real gold and tempo
+ * cost, currently invisible?
+ */
+export interface DerivedBuyback {
+  timeSeconds: number;
+  clockSeconds: number;
+  /**
+   * Opaque — see the module comment above on `value`. No measurement here
+   * says whether this is a player slot, a gold cost or something else.
+   */
+  value: number;
+}
+
+/**
+ * One `FIRST_BLOOD` entry — 1 on the probe replay (every match has exactly
+ * one). Only `attackerTeam` is observed for this type; no `value` and no
+ * unit-name field appears in the dump at all. Who drew first blood and
+ * when — the one opening tempo swing every game has exactly once?
+ */
+export interface DerivedFirstBlood {
+  timeSeconds: number;
+  clockSeconds: number;
+  attackerTeam: number;
+}
+
+/**
+ * One `GAME_STATE` entry — 10 on the probe replay. Only `value` is observed
+ * for this type — the game-state code itself, banked opaque, no enum decode
+ * claimed. What phase transition did the game just make, and when — the
+ * clock anchor every other stream's timestamp needs to be read against
+ * correctly?
+ */
+export interface DerivedGameStateEvent {
+  timeSeconds: number;
+  clockSeconds: number;
+  /** Opaque — see the module comment above on `value`. */
+  value: number;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -786,6 +1066,26 @@ export interface DerivedReplay {
    * because that is where an operator meets it before a disk alert does.
    */
   itemStates?: DerivedItemStateSample[];
+  /**
+   * SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams, on the
+   * same forward-only terms as every stream above — absent on every row
+   * parsed before this version, NOT backfilled, `hasDerived` deliberately
+   * unextended, and `pnpm replay:reparse-local` is the door to the replays
+   * still on disk. Absent means "this row was banked before the parser
+   * learned this stream"; an empty array is a real answer (e.g. `buyback`
+   * on a match nobody bought back in) and the two must not collapse.
+   */
+  heals?: DerivedHealEvent[];
+  abilityCasts?: DerivedAbilityCast[];
+  abilityTriggers?: DerivedAbilityTrigger[];
+  criticalDamage?: DerivedCriticalDamage[];
+  playerStats?: DerivedPlayerStatsEvent[];
+  teamBuildingKills?: DerivedTeamBuildingKill[];
+  killStreaks?: DerivedKillStreak[];
+  multiKills?: DerivedMultiKill[];
+  buybacks?: DerivedBuyback[];
+  firstBloods?: DerivedFirstBlood[];
+  gameStates?: DerivedGameStateEvent[];
 }
 
 /**
