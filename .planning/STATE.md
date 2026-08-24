@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-04-PLAN.md
-last_updated: "2026-08-24T12:11:01.414Z"
+stopped_at: Completed 01.3-05-PLAN.md
+last_updated: "2026-08-24T12:33:30.354Z"
 last_activity: 2026-08-24
 last_activity_desc: Phase 01.3 execution started
-state_head: 31b959b1479f223b21cad98e445b963ed849cc6e
+state_head: 37d9b4d7f63fc1e37e2d3b61bd49a86a0388d74c
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 24
+  completed_plans: 25
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 5 of 17
+Plan: 6 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -102,6 +102,7 @@ _Updated after each plan completion_
 | Phase 01.3 P02 | ~15 min | 3 tasks | 3 files |
 | Phase 01.3 P03 | ~65min | 3 tasks | 4 files |
 | Phase 01.3 P04 | ~50 min | 3 tasks | 13 files |
+| Phase 01.3 P05 | ~20 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -181,6 +182,10 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3]: 01.3-04: m_flPhysicalArmorValue/m_flMagicalResistanceValue banked on resourceSample rows (ride existing rows, no new stream, PARSER_VERSION 2026-08-24.hero-armour-and-resistance). Measured over match 8916184747 after a full 16/16 replay:reparse-local: physicalArmor is constant WITHIN each hero across the whole match but varies BY HERO (-2..2 over 10 heroes); magicalResistance is constant at 25 across all ten heroes in this one match. No meaning claimed for either — docs/DATA-VERDICTS.md gains no row.
 - [Phase 01.3]: [Phase 01.3]: 01.3-04: Go test binaries (cmd/replay-parser and internal/parse) were refused by Smart App Control on this run across 4 attempts including plain go test -- go build and go vet stayed clean throughout. Recorded per the plan's own acceptance criteria: CI's ubuntu go job is the authoritative gate for this plan's Go-side test coverage.
 - [Phase 01.3]: [Phase 01.3]: 01.3-04: the plan's type=tracer feedback gate (checkpoint:human-verify after Task 1) was auto-approved rather than halting -- config workflow._auto_chain_active is false, but this execution runs as a single continuous sequential agent with no live human channel to answer a mid-plan checkpoint and an explicit full-plan-completion mandate. The tracer's own <verify> block (schema-dump exit 0, contract intact, docs audits green) was run and confirmed passing before continuing to Task 2, satisfying the gate's substance even though the formal stop did not occur.
+- [Phase 01.3]: [Phase 01.3]: 01.3-05: SPEC-0087 pre-registers the drift signature (5% specificity ceiling, 90% sensitivity floor, three-value candidate ladder per component, same-build placebo + synthetic injection + instrument controls, two kill rules) and SPEC-0088 pre-registers the verdict rule for the 25 unseen types and 16 unseen fields (universal/common/rare, conservative RARE default, per-class opportunity count K, trigger witness per row, m_fGameTime three-part standard for dead) -- both committed with empty Results before Plans 11/13/15 measure against them.
+- [Phase 01.3]: [Phase 01.3]: 01.3-05: SPEC-0088's type table is set-equal (25=25) to docsFieldAudit.ts's ABSENT_BY_RECORD by assertion, not eyeball; every row (25 types + 16 fields) tagged inferred provenance since none has been measured yet; a field whose name-associated type is itself among the 25 inherits that type's class rather than carrying an independent mystery.
+- [Phase 01.3]: [Phase 01.3]: 01.3-05: hit the same &amp;-in-verify-script and DOTA_COMBATLOG_TYPES-enum-name-in-backticks false-positive classes Plan 01/02 already found -- fixed by rephrasing the ADR-style prose (never the audit gate) to avoid backticking the manta enum's own literal name.
+- [Phase 01.3]: [Phase 01.3]: 01.3-05: READ-15 marked Complete (this plan is the last of its two declaring siblings, 01.3-01 and 01.3-05, to finish); READ-05 and READ-08 stay Pending -- both are shared with later sibling plans (Plans 11/13/15) that have no SUMMARY yet, confirmed via requirements.ready-ids (1/3 ready).
 
 ### Pending Todos
 
@@ -207,8 +212,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T12:11:01.182Z
-Stopped at: Completed 01.3-04-PLAN.md
+Last session: 2026-08-24T12:33:30.117Z
+Stopped at: Completed 01.3-05-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

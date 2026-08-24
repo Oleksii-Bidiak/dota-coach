@@ -386,7 +386,7 @@ report:candidates`, and is expected to be ZERO by construction: this
       delta means something changed that should not have. _Source: ROADMAP
       Phase 1.3 SC6; `.claude/rules/analysis-quality.md`._
 
-- [ ] **READ-15**: Two ADRs (① the read model, ② storage) plus a spec per
+- [x] **READ-15**: Two ADRs (① the read model, ② storage) plus a spec per
       implementation slice exist and PRECEDE their code, provable by
       commit order; ADRs are append-only. The `pnpm docs:field-audit`
       ordering trap is resolved deliberately and the choice is recorded —
@@ -507,7 +507,7 @@ creep and re-litigating closed decisions.
 | READ-12     | Phase 1.3 | Pending  |
 | READ-13     | Phase 1.3 | Complete |
 | READ-14     | Phase 1.3 | Pending  |
-| READ-15     | Phase 1.3 | Pending  |
+| READ-15     | Phase 1.3 | Complete |
 | DEPLOY-01   | Phase 2   | Pending  |
 | DEPLOY-02   | Phase 2   | Pending  |
 | MECH-01     | Phase 3   | Pending  |
