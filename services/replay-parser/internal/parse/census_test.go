@@ -1,6 +1,8 @@
 package parse
 
 import (
+	"bytes"
+	"encoding/json"
 	"reflect"
 	"testing"
 
@@ -64,5 +66,54 @@ func TestCensusFocusIsACaseInsensitiveSubstring(t *testing.T) {
 	}
 	if censusMatches("CDOTA_Unit_Hero_Pudge", "Item") {
 		t.Error("focus should not match unrelated classes")
+	}
+}
+
+// Task 1 (01.3-10, D-10/D-02). BuildCensusDocument is the value both census
+// entry points share; this pins that source.gameBuild round-trips through it
+// exactly, and that a 0 is written as 0 rather than defaulted — the merge
+// (apps/api/src/corpus/inventoryMerge.ts) refuses a zero-keyed observation,
+// so a wrong key here would poison every row keyed by it.
+func TestBuildCensusDocumentCarriesTheGameBuildVerbatim(t *testing.T) {
+	collector := newCensusCollector()
+	collector.entries["DOTA_COMBATLOG_DEATH"] = 1
+	collector.setCount["DOTA_COMBATLOG_DEATH"] = map[string]int{"value": 1}
+	collector.sample["DOTA_COMBATLOG_DEATH"] = map[string]string{"value": "42"}
+
+	doc := BuildCensusDocument(collector, "8916184747.dem.bz2", "bzip2", 6869)
+	if doc.Source.GameBuild != 6869 {
+		t.Errorf("gameBuild = %d, want 6869", doc.Source.GameBuild)
+	}
+	if doc.Source.Replay != "8916184747.dem.bz2" || doc.Source.Container != "bzip2" {
+		t.Errorf("source = %+v, want replay/container carried verbatim", doc.Source)
+	}
+
+	zero := BuildCensusDocument(collector, "x.dem", "raw", 0)
+	if zero.Source.GameBuild != 0 {
+		t.Errorf("gameBuild = %d, want 0 written as 0, never defaulted", zero.Source.GameBuild)
+	}
+}
+
+// WriteCensusDocument must produce valid, decodable JSON with the fields the
+// merge (Task 3, 01.3-10) reads — a smoke test at the Go level, cheaper than
+// the built-binary fold-equality proof this task's <verify> already runs.
+func TestWriteCensusDocumentProducesValidJSON(t *testing.T) {
+	collector := newCensusCollector()
+	doc := BuildCensusDocument(collector, "x.dem", "raw", 100)
+
+	var buf bytes.Buffer
+	if err := WriteCensusDocument(&buf, doc); err != nil {
+		t.Fatalf("WriteCensusDocument: %v", err)
+	}
+	var decoded map[string]any
+	if err := json.Unmarshal(buf.Bytes(), &decoded); err != nil {
+		t.Fatalf("decoding the written document: %v", err)
+	}
+	source, ok := decoded["source"].(map[string]any)
+	if !ok {
+		t.Fatalf("no source object in the written document: %v", decoded)
+	}
+	if source["gameBuild"] != float64(100) {
+		t.Errorf("written gameBuild = %v, want 100", source["gameBuild"])
 	}
 }

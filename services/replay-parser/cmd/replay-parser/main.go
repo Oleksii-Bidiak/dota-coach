@@ -8,6 +8,7 @@
 //	      [--resources-out resources.jsonl] [--item-state-out item-state.jsonl]
 //	      [--item-state-descriptors-out item-state-descriptors.jsonl]
 //	      [--owned-unit-samples-out owned-unit-samples.jsonl]
+//	      [--census-out census.json]
 //	      [--heal-out heal.jsonl] [--ability-out ability.jsonl]
 //	      [--ability-trigger-out ability-trigger.jsonl]
 //	      [--critical-damage-out critical-damage.jsonl]
@@ -60,8 +61,12 @@
 // eleven SPEC-0086 read-floor combat-log types — `HEAL`, `ABILITY`,
 // `ABILITY_TRIGGER`, `CRITICAL_DAMAGE`, `PLAYERSTATS`, `TEAM_BUILDING_KILL`,
 // `KILLSTREAK`, `MULTIKILL`, `BUYBACK`, `FIRST_BLOOD`, `GAME_STATE` — every
-// field of each, banked and read by nobody yet (01.3-08).
-// All twenty-three streams (positions plus the twenty-two optional sinks
+// field of each, banked and read by nobody yet (01.3-08). And with
+// --census-out the same document --census-json prints, folded onto this
+// SAME pass instead of a second read of the stream (Task 1, 01.3-10, D-10)
+// — the accumulated inventory this feeds is
+// docs/generated/replay-inventory-combatlog.json.
+// All twenty-four streams (positions plus the twenty-three optional sinks
 // above) come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
@@ -93,6 +98,9 @@ func main() {
 	var damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut string
 	var itemStateDescriptorsOut string
 	var ownedUnitSamplesOut string
+	// Task 1 (01.3-10, D-10). The folded census sink, sibling of the other
+	// --*-out flags; --census-json (the standalone dump) is untouched.
+	var censusOut string
 	var floor floorPaths
 	var census, cooldownFocus string
 	var hasCensus, censusLog, censusJSON bool
@@ -255,6 +263,15 @@ func main() {
 			ownedUnitSamplesOut = args[i]
 		case strings.HasPrefix(a, "--owned-unit-samples-out="):
 			ownedUnitSamplesOut = strings.TrimPrefix(a, "--owned-unit-samples-out=")
+		// Task 1 (01.3-10, D-10). Parsed exactly like --item-state-out.
+		case a == "--census-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			censusOut = args[i]
+		case strings.HasPrefix(a, "--census-out="):
+			censusOut = strings.TrimPrefix(a, "--census-out=")
 		// SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor flags, in
 		// both shapes the loop above already parses.
 		case a == "--heal-out":
@@ -356,7 +373,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, floor, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, floor, dumpUnits, census, cooldownFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -399,7 +416,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut string, floor floorPaths, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut string, floor floorPaths, dumpUnits, census, cooldownFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -600,6 +617,21 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		emitOwnedUnitSample = func(s parse.OwnedUnitSample) error { return ownedUnitSamples.encode(s) }
 	}
 
+	// Task 1 (01.3-10, D-10). The folded census sink, opened through the
+	// same `opened` discipline as every sink above so a later sink's
+	// failure still closes it. WriteCensusDocument writes ONE indented JSON
+	// object rather than JSONL, so `census.writer` (the buffered writer,
+	// not `.encode`) is what Extract's WithCensus option is given.
+	var extractOpts []parse.ExtractOption
+	var censusSink *jsonlSink
+	if censusOut != "" {
+		if censusSink, err = openSink(censusOut); err != nil {
+			return err
+		}
+		extractOpts = append(extractOpts,
+			parse.WithCensus(censusSink.writer, filepath.Base(path), string(container)))
+	}
+
 	// SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor sinks, opened
 	// through one table iterated once rather than eleven copy-pasted blocks.
 	// `floorEmitter` returns a nil emitter for an unopened sink;
@@ -667,6 +699,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 		emitItemStateDescriptorSample,
 		emitOwnedUnitSample,
 		floorSinks,
+		extractOpts...,
 	)
 	// Every sink closes whatever the parse did — the first error wins, so a
 	// parse failure is never masked by a flush that also failed.
@@ -722,6 +755,13 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	if ownedUnitSamples != nil {
 		fmt.Fprintf(os.Stderr, "owned-unit samples: %d → %s\n",
 			ownedUnitSamples.lines, ownedUnitSamplesOut)
+	}
+	// Task 1 (01.3-10, D-10). Same placement and the same reason as the
+	// entity-state streams above: the census is written inline with the
+	// positions (right after parser.Start() returns), long before the
+	// parser reaches the creep-stream verdict.
+	if censusSink != nil {
+		fmt.Fprintf(os.Stderr, "census: %s\n", censusOut)
 	}
 	// SPEC-0086, D-13 part 1 (01.3-08). Same placement and the same reason as
 	// the entity-state streams above: the eleven read-floor streams are

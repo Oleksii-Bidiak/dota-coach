@@ -70,6 +70,40 @@ type Result struct {
 	PossessionJoin *PossessionJoin `json:"possessionJoin,omitempty"`
 }
 
+// extractOptions holds Extract's OPTIONAL behavior — today, just the census
+// writer (Task 1, 01.3-10, D-10). Unexported: callers configure it only
+// through the ExtractOption constructors below, never by field access.
+type extractOptions struct {
+	census          io.Writer
+	censusReplay    string
+	censusContainer string
+}
+
+// ExtractOption configures Extract's optional behavior. A func rather than a
+// struct literal so `Extract` can grow a trailing `opts ...ExtractOption`
+// parameter — variadic, so every EXISTING call site and every existing test
+// compiles unchanged, which is the property that makes the fold reviewable
+// against a thirteen-parameter signature (Task 1, 01.3-10).
+type ExtractOption func(*extractOptions)
+
+// WithCensus registers the census collector on the SAME parser.Start() pass
+// Extract already runs, instead of a second read over the replay stream
+// (Task 1, 01.3-10, D-10 — "a replay stream cannot be read twice",
+// censusjson.go's own docstring). The document is built and written to w
+// AFTER parser.Start() returns, whenever Start() itself returned nil —
+// INCLUDING when the creep stream is later withheld: the census describes
+// what the WIRE carried, while the creep verdict is a statement about OUR
+// attribution, and withholding the census on exactly the matches whose
+// ownership was ambiguous would bias the accumulated inventory toward the
+// matches this parser already understands.
+func WithCensus(w io.Writer, replay, container string) ExtractOption {
+	return func(o *extractOptions) {
+		o.census = w
+		o.censusReplay = replay
+		o.censusContainer = container
+	}
+}
+
 type heroTrack struct {
 	x, y  float64
 	alive bool
@@ -269,6 +303,12 @@ func (x *extractor) verifyHandleDecoding() error {
 // The Result is returned even when the error is non-nil: a withheld creep
 // stream still leaves the ownership census true, and it is the evidence for
 // WHY the stream was withheld.
+//
+// opts is where WithCensus rides (Task 1, 01.3-10, D-10): passing it folds
+// the census collector onto this SAME pass, so a caller that already banks a
+// replay also feeds the accumulated inventory with no second read of the
+// stream. Every existing call site compiles unchanged — the option list is
+// empty by default and nothing is allocated for a caller that does not ask.
 func Extract(
 	r io.Reader,
 	emitSample func(Sample) error,
@@ -285,7 +325,12 @@ func Extract(
 	emitItemStateDescriptorSample func(SlotDescriptor) error,
 	emitOwnedUnitSample func(OwnedUnitSample) error,
 	floor FloorSinks,
+	opts ...ExtractOption,
 ) (Result, error) {
+	options := &extractOptions{}
+	for _, opt := range opts {
+		opt(options)
+	}
 	floor = floor.withDefaults()
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
@@ -316,6 +361,17 @@ func Extract(
 		for slot := range x.track[p].abilityHandles {
 			x.track[p].abilityHandles[slot] = invalidHandle
 		}
+	}
+	// Task 1 (01.3-10, D-10). Registered alongside the other callbacks below
+	// on this SAME parser instance — creeps.register() already demonstrates
+	// that several OnCMsgDOTACombatLogEntry handlers coexist on one parser.
+	// No collector is allocated and no callback registered when no census
+	// writer is configured, so a caller that did not ask pays nothing.
+	var census *censusCollector
+	if options.census != nil {
+		census = newCensusCollector()
+		parser.OnEntity(census.onEntity)
+		parser.Callbacks.OnCMsgDOTACombatLogEntry(census.onCombatLogEntry)
 	}
 	creeps := &creepCollector{parser: parser, clock: x}
 	creeps.register()
@@ -351,6 +407,21 @@ func Extract(
 		// withheld creep stream leaves the POSITIONS complete, while a failed
 		// Start leaves a truncated position stream that must not be banked.
 		return Result{}, err
+	}
+	// Task 1 (01.3-10, D-10). Written whenever Start() itself returned nil —
+	// including on every refusal branch below (verifyHandleDecoding,
+	// fallbackSamples, ErrCreepDeathsUnavailable): the census describes what
+	// the WIRE carried, not whether OUR attribution succeeded, and biasing
+	// the accumulated inventory away from exactly the matches whose
+	// ownership was ambiguous would be the opposite of what an inventory is
+	// for. A census write error is returned and never swallowed, but comes
+	// AFTER the (nil) parse error above so a parse failure is never masked.
+	if census != nil {
+		document := BuildCensusDocument(
+			census, options.censusReplay, options.censusContainer, parser.GameBuild)
+		if err := WriteCensusDocument(options.census, document); err != nil {
+			return Result{}, err
+		}
 	}
 	result := Result{OwnedUnits: x.ownership.resolve(x.selectedIndex, x.heroID)}
 	// Phase 1.1 Tier B, and it is taken HERE — before the two refusal branches
