@@ -228,3 +228,82 @@ member and therefore cannot move the coaching-rate or mechanism-rate.
 _Empty at approval, by design. Every verdict this spec's implementing plans
 produce is appended below this line, under a per-section heading, by the plan
 that measured it. Nothing above this line moves after approval._
+
+### Part 1: the eleven observed-but-unread combat-log types (01.3-08)
+
+**Measured 2026-08-24, 0 vendor calls.** Method, re-runnable: `pnpm
+replay:reparse-local` over the sixteen `.dem` files still on disk (ADR-0013's
+<57-day window), banking all eleven streams at `PARSER_VERSION =
+"2026-08-24.combatlog-floor-eleven"` (16 re-parsed, 0 failed, 0 deleted).
+Per-stream entry counts read one row at a time via `jsonb_array_length(<stream
+column>)` against the decomposed per-stream columns (SPEC-0085, 01.3-07) —
+never a bulk select of every payload, per the `damageEnumProbe.ts` doctrine.
+`pnpm replay:reparse-local -- --dry-run` reproduces the same sixteen files.
+
+**The prediction, restated verbatim from this spec's `## Problem / why` and
+CONTEXT.md D-13:** all eleven unread types together are **+16.0% of entries**,
+and `HEAL` alone is **83% of that**. `ABILITY` is 1,459 entries per match,
+`PLAYERSTATS` 315, and the remaining eight are **179 entries per match
+COMBINED**.
+
+**Measured, on the probe replay (8916184747) alone**
+(`docs/generated/replay-schema.json`, the same source the prediction was
+computed from):
+
+- Eleven-type sum: **11,708** entries.
+- Total already-read (the nine types read before this plan): **73,369**
+  entries. Total across ALL observed combat-log types: 85,077.
+- Eleven as a share of the nine already read: 11,708 / 73,369 = **15.96% ≈
+  +16.0%** — **the prediction HOLDS**, to the first decimal.
+- `HEAL` share of the eleven: 9,755 / 11,708 = **83.32% ≈ 83%** — **the
+  prediction HOLDS**.
+- `ABILITY` 1,459, `PLAYERSTATS` 315, and the remaining eight
+  (`ABILITY_TRIGGER` 12 + `CRITICAL_DAMAGE` 71 + `TEAM_BUILDING_KILL` 26 +
+  `KILLSTREAK` 42 + `MULTIKILL` 14 + `BUYBACK` 3 + `FIRST_BLOOD` 1 +
+  `GAME_STATE` 10 = **179**) — every one of these figures matches the
+  prediction EXACTLY, because D-13's own numbers were themselves measured on
+  this identical probe replay. No divergence to report on the probe replay.
+
+**Per-type entry counts, summed across all sixteen re-parsed replays** (read
+from the database, one stream at a time, never the run's own log), with
+D-22's coverage pair — every one of the eleven reaches all sixteen reachable
+rows and none of the other 1,162 permanently-frozen rows, so `banked` and
+`bankedAny` coincide for every one of them:
+
+| Type                 | Entries (16 replays) | D-22 coverage pair                                                  |
+| -------------------- | -------------------- | ------------------------------------------------------------------- |
+| `HEAL`               | 129,236              | 16 of 1,178 rows banked heals / 1,178 of 1,178 in total             |
+| `ABILITY`            | 27,320               | 16 of 1,178 rows banked abilityCasts / 1,178 of 1,178 in total      |
+| `ABILITY_TRIGGER`    | 1,432                | 16 of 1,178 rows banked abilityTriggers / 1,178 of 1,178 in total   |
+| `CRITICAL_DAMAGE`    | 643                  | 16 of 1,178 rows banked criticalDamage / 1,178 of 1,178 in total    |
+| `PLAYERSTATS`        | 5,962                | 16 of 1,178 rows banked playerStats / 1,178 of 1,178 in total       |
+| `TEAM_BUILDING_KILL` | 416                  | 16 of 1,178 rows banked teamBuildingKills / 1,178 of 1,178 in total |
+| `KILLSTREAK`         | 495                  | 16 of 1,178 rows banked killStreaks / 1,178 of 1,178 in total       |
+| `MULTIKILL`          | 215                  | 16 of 1,178 rows banked multiKills / 1,178 of 1,178 in total        |
+| `BUYBACK`            | 49                   | 16 of 1,178 rows banked buybacks / 1,178 of 1,178 in total          |
+| `FIRST_BLOOD`        | 16                   | 16 of 1,178 rows banked firstBloods / 1,178 of 1,178 in total       |
+| `GAME_STATE`         | 139                  | 16 of 1,178 rows banked gameStates / 1,178 of 1,178 in total        |
+
+Grand total across all eleven, all sixteen replays: **165,923 entries**.
+
+**Zero-entry types, recorded rather than hidden** (SPEC-0086's own acceptance
+criteria ask for exactly this): no type produced zero entries on ALL sixteen
+replays — every one of the eleven fired on at least 10 of the 16. On a
+per-replay basis: `criticalDamage` produced 0 entries on 2 of 16 replays
+(8916184791, 8916185426); `abilityTriggers` produced 0 on 6 of 16
+(8916184798, 8916184904, 8916185088, 8916185131, 8916185367, 8916185554);
+`buybacks` produced 0 on 2 of 16 (8916184791, 8916184908). The remaining
+eight types produced at least one entry on every one of the sixteen.
+
+**A finding, not a divergence:** the per-replay entry counts vary far more
+than the probe replay alone would suggest — `heals` ranges 3,414 to 13,454
+across the sixteen (a ~4x spread), and `abilityTriggers` ranges 0 to 468. The
++16.0% / 83% prediction was computed from ONE match and this section
+confirms it holds on that one match; it says nothing about the SPREAD across
+matches, which this table now makes visible for the first time.
+
+**What Plan 09 still owes this section:** the `heroDeath` widening (7 → 35
+fields) and the time-aware `ownedUnit` (`ownedUnitSample`) half of
+SPEC-0086's four-part scope (parts 2–4). This plan (08) closes only part 1 —
+the eleven combat-log types — and parts 2–4 remain unwritten below this line
+until Plan 09 measures them.

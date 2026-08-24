@@ -116,6 +116,27 @@ export const matchReplayDerived = pgTable("match_replay_derived", {
   itemStates: jsonb("item_states"),
   itemStateDescriptors: jsonb("item_state_descriptors"),
   /**
+   * SPEC-0086, D-13 part 1 (01.3-08). Eleven MORE nullable per-stream jsonb
+   * columns, on the identical convention the thirteen above already state —
+   * NULL means "banked before this column existed" (a true and useful
+   * statement, never missing data), additive only: no existing column is
+   * altered and `raw` is untouched. These are the eleven observed-but-unread
+   * combat-log types this plan closes: `HEAL`, `ABILITY`, `ABILITY_TRIGGER`,
+   * `CRITICAL_DAMAGE`, `PLAYERSTATS`, `TEAM_BUILDING_KILL`, `KILLSTREAK`,
+   * `MULTIKILL`, `BUYBACK`, `FIRST_BLOOD`, `GAME_STATE`.
+   */
+  heal: jsonb("heal"),
+  abilityCast: jsonb("ability_cast"),
+  abilityTrigger: jsonb("ability_trigger"),
+  criticalDamage: jsonb("critical_damage"),
+  playerStats: jsonb("player_stats"),
+  teamBuildingKill: jsonb("team_building_kill"),
+  killStreak: jsonb("kill_streak"),
+  multiKill: jsonb("multi_kill"),
+  buyback: jsonb("buyback"),
+  firstBlood: jsonb("first_blood"),
+  gameState: jsonb("game_state"),
+  /**
    * The stream manifest (ADR-0026, SPEC-0085, 01.3-07).
    *
    * 1. **What it is** — the list of stream keys the WRITING parser version

@@ -34,6 +34,25 @@ const COLUMN_BY_KEY: Record<DerivedStreamKey, AnyPgColumn> = {
   resourceSamples: matchReplayDerived.resourceSamples,
   itemStates: matchReplayDerived.itemStates,
   itemStateDescriptors: matchReplayDerived.itemStateDescriptors,
+  // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams —
+  // registered here in the SAME commit as their schema column and their
+  // migration, per Plan 07's own checklist. The KEY (left side) is the
+  // plural payload/array key every other layer uses (contract.json, the
+  // zod schema, the TS domain type); the drizzle PROPERTY it points at
+  // (right side) is singular, matching the singular DB column name the
+  // artifacts table fixes (`heal`, `ability_cast`, ...) — the one place
+  // in this stack where the two deliberately differ.
+  heals: matchReplayDerived.heal,
+  abilityCasts: matchReplayDerived.abilityCast,
+  abilityTriggers: matchReplayDerived.abilityTrigger,
+  criticalDamage: matchReplayDerived.criticalDamage,
+  playerStats: matchReplayDerived.playerStats,
+  teamBuildingKills: matchReplayDerived.teamBuildingKill,
+  killStreaks: matchReplayDerived.killStreak,
+  multiKills: matchReplayDerived.multiKill,
+  buybacks: matchReplayDerived.buyback,
+  firstBloods: matchReplayDerived.firstBlood,
+  gameStates: matchReplayDerived.gameState,
 };
 
 /**

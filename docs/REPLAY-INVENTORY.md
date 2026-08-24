@@ -654,31 +654,42 @@ that is the edge SPEC-0055 §B failed to build.
 > measurement he asked for. Everything below is `grep`/`node` over
 > `docs/generated/replay-schema.json` and `services/replay-parser/contract.json`, 0 vendor calls.
 
-| Layer | The replay carries | The parser reads | Never read |
-| ----- | -----------------: | ---------------: | ---------: |
-| Combat-log event TYPES | 20 | 9 | **11** |
-| Hero-entity properties (`CDOTA_Unit_Hero_*`, 10 classes) | 272 | 19 | **253** |
-| Entity classes | 426 | a handful | — |
-| Class×property pairs across the dump | 45,920 | 43 property NAMES | — |
+| Layer                                                    | The replay carries |                           The parser reads | Never read |
+| -------------------------------------------------------- | -----------------: | -----------------------------------------: | ---------: |
+| Combat-log event TYPES                                   |                 20 | **20** (01.3-08, `combatlog-floor-eleven`) |      **0** |
+| Hero-entity properties (`CDOTA_Unit_Hero_*`, 10 classes) |                272 |                                         19 |    **253** |
+| Entity classes                                           |                426 |                                  a handful |          — |
+| Class×property pairs across the dump                     |             45,920 |                          43 property NAMES |          — |
 
-**Read today (9):** `DAMAGE`, `DEATH`, `GOLD`, `ITEM`, `MODIFIER_ADD`, `MODIFIER_REMOVE`,
-`MODIFIER_STACK_EVENT`, `PURCHASE`, `XP`.
+**Read today (20):** `DAMAGE`, `DEATH`, `GOLD`, `ITEM`, `MODIFIER_ADD`, `MODIFIER_REMOVE`,
+`MODIFIER_STACK_EVENT`, `PURCHASE`, `XP`, and — since `PARSER_VERSION =
+"2026-08-24.combatlog-floor-eleven"` (01.3-08, SPEC-0086 part 1, measured
+2026-08-24) — `HEAL`, `ABILITY`, `ABILITY_TRIGGER`, `CRITICAL_DAMAGE`,
+`PLAYERSTATS`, `TEAM_BUILDING_KILL`, `KILLSTREAK`, `MULTIKILL`, `BUYBACK`,
+`FIRST_BLOOD`, `GAME_STATE`. The combat-log TYPE gap is closed; **nobody reads
+the eleven yet** — `resourceSampleHasNoConsumer.test.ts` pins that,
+deliberately, until a named consumer is scoped.
 
-### The eleven unread event types, and what each one is the foundation for
+### The eleven now-read event types, and what each one is the foundation for
 
-| Event type | Fields | What it would answer |
-| ---------- | -----: | -------------------- |
-| **`HEAL`** | 26 | The healing matrix Dota Plus sells (`08-details-healing-sources.jpg`) — and BETTER, because it separates `heal_from_lifesteal` from `heal_from_regen` as distinct fields. Currently **nothing** reads it. |
-| **`ABILITY`** | 20 | Every cast, with `ability_level`, `is_ability_toggle_on`/`off`, `uses_charges`, `inflictor_name`, `target_name`. This is the foundation for MICROCONTROL and for «how items and abilities were USED», as distinct from bought. |
-| **`ABILITY_TRIGGER`** | 17 | Procs — passive and triggered effects firing. |
-| **`CRITICAL_DAMAGE`** | 16 | Crits, with `damage_source_name`. Named nowhere in the codebase. |
-| **`PLAYERSTATS`** | 13 | Carries `stun_duration`, `slow_duration`, `obs_wards_placed`. **This is the raw source behind Dota Plus's ЕФЕКТИ tab** (`04-effects-disable-durations.jpg`), and it is unread. |
-| **`TEAM_BUILDING_KILL`** | 8 | Objectives, with `total_unit_death_count`. |
-| **`KILLSTREAK`** | 7 | Streaks. |
-| **`MULTIKILL`** | 7 | Multikills. |
-| **`BUYBACK`** | 4 | Buyback timing — a real macro decision with a real cost. |
-| **`FIRST_BLOOD`** | 4 | First blood. |
-| **`GAME_STATE`** | 4 | Game-state transitions. |
+Read at `PARSER_VERSION = "2026-08-24.combatlog-floor-eleven"`, measured over
+the sixteen `.dem` files on disk (not the one-replay dump these field counts
+still come from) — `docs/specs/0086-the-read-floor.md` § Results holds the
+full per-type entry counts across all sixteen.
+
+| Event type               | Fields | Measured entries (16 replays, 2026-08-24) | What it answers                                                                                                                                                                                                        |
+| ------------------------ | -----: | ----------------------------------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`HEAL`**               |     26 |                                   129,236 | The healing matrix Dota Plus sells (`08-details-healing-sources.jpg`) — and BETTER, because it separates `heal_from_lifesteal` from `heal_from_regen` as distinct fields.                                              |
+| **`ABILITY`**            |     20 |                                    27,320 | Every cast, with `ability_level`, `is_ability_toggle_on`/`off`, `uses_charges`, `inflictor_name`, `target_name`. The foundation for MICROCONTROL and for «how items and abilities were USED», as distinct from bought. |
+| **`ABILITY_TRIGGER`**    |     17 |                                     1,432 | Procs — passive and triggered effects firing.                                                                                                                                                                          |
+| **`CRITICAL_DAMAGE`**    |     16 |                                       643 | Crits, with `damage_source_name`.                                                                                                                                                                                      |
+| **`PLAYERSTATS`**        |     13 |                                     5,962 | Carries `stun_duration`, `slow_duration`, `obs_wards_placed`. **The raw source behind Dota Plus's ЕФЕКТИ tab** (`04-effects-disable-durations.jpg`).                                                                   |
+| **`TEAM_BUILDING_KILL`** |      8 |                                       416 | Objectives, with `total_unit_death_count`.                                                                                                                                                                             |
+| **`KILLSTREAK`**         |      7 |                                       495 | Streaks.                                                                                                                                                                                                               |
+| **`MULTIKILL`**          |      7 |                                       215 | Multikills.                                                                                                                                                                                                            |
+| **`BUYBACK`**            |      4 |                                        49 | Buyback timing — a real macro decision with a real cost.                                                                                                                                                               |
+| **`FIRST_BLOOD`**        |      4 |                                        16 | First blood.                                                                                                                                                                                                           |
+| **`GAME_STATE`**         |      4 |                                       139 | Game-state transitions.                                                                                                                                                                                                |
 
 ### The streams that ARE read, but thinly
 
