@@ -626,4 +626,83 @@ describe("createGoReplayParser", () => {
       parser.parse("/data/replays/8925566573.dem.bz2"),
     ).rejects.toThrow("not a demo file");
   });
+
+  // Task 1/4 (01.3-10, D-10). observeCensus is the fold's seam: undefined
+  // means byte-for-byte the same behaviour as before this parameter
+  // existed; supplied means the flag is passed, the file is read, and the
+  // callback receives it — but the returned payload never carries a census
+  // key, because putDerived would silently bank an OBJECT under an
+  // unregistered key with nothing failing.
+  describe("observeCensus", () => {
+    it("does not pass --census-out when no callback is supplied", async () => {
+      await writeStreams('{"timeSeconds":0,"heroId":8,"x":1,"y":2}\n', "");
+      let capturedArgs: string[] = [];
+      const parser = createGoReplayParser(
+        "/services/replay-parser",
+        () => join(outDir, "positions.jsonl"),
+        () => {},
+        (moduleDir, args) => {
+          capturedArgs = args;
+          const child = new FakeParserProcess();
+          queueMicrotask(() => child.succeed("owned-units: []\n"));
+          return child as unknown as ReturnType<SpawnParser>;
+        },
+        // observeCensus deliberately omitted
+      );
+
+      await parser.parse("/data/replays/8925566573.dem.bz2");
+
+      expect(capturedArgs).not.toContain("--census-out");
+    });
+
+    it("passes --census-out, hands the callback the parsed document, and never puts census on the returned payload", async () => {
+      await writeStreams('{"timeSeconds":0,"heroId":8,"x":1,"y":2}\n', "");
+      const censusDoc = {
+        source: {
+          replay: "8925566573.dem.bz2",
+          container: "bzip2",
+          gameBuild: 6869,
+        },
+        declared: { manta: "v1.5.0", types: [], fields: [] },
+        combatLog: {},
+      };
+      let capturedArgs: string[] = [];
+      const observed: { census: unknown; demPath: string }[] = [];
+      const parser = createGoReplayParser(
+        "/services/replay-parser",
+        () => join(outDir, "positions.jsonl"),
+        () => {},
+        (moduleDir, args) => {
+          capturedArgs = args;
+          const child = new FakeParserProcess();
+          queueMicrotask(async () => {
+            // The real parser writes the census file itself; the fake
+            // stands in for that write before signalling success.
+            await writeFile(
+              join(outDir, "positions.jsonl.census"),
+              JSON.stringify(censusDoc),
+              "utf8",
+            );
+            child.succeed("owned-units: []\n");
+          });
+          return child as unknown as ReturnType<SpawnParser>;
+        },
+        (census, demPath) => {
+          observed.push({ census, demPath });
+        },
+      );
+
+      const derived = await parser.parse("/data/replays/8925566573.dem.bz2");
+
+      expect(capturedArgs).toContain("--census-out");
+      expect(observed).toHaveLength(1);
+      expect(observed[0]?.census).toEqual(censusDoc);
+      expect(observed[0]?.demPath).toBe("/data/replays/8925566573.dem.bz2");
+      // The returned payload's key set is exactly what it was before this
+      // parameter existed — no "census" key anywhere on it.
+      expect(Object.keys(derived as Record<string, unknown>)).not.toContain(
+        "census",
+      );
+    });
+  });
 });

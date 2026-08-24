@@ -384,6 +384,20 @@ export function createGoReplayParser(
   outPathFor: (demPath: string) => string,
   log: (message: string) => void = () => {},
   spawnParser?: SpawnParser,
+  /**
+   * Task 1/4 (01.3-10, D-10). Folds the census collector onto this SAME
+   * parse instead of a second read of the replay stream. Handed a CALLBACK
+   * rather than added to the payload `parse()` returns, deliberately:
+   * `putDerived` (postgresReplayStore.ts) throws only on an ARRAY under a
+   * key it does not register in `DERIVED_STREAMS` and sweeps everything
+   * else into `raw` residue with nothing failing — a census on the payload
+   * is an OBJECT, so it would be silently banked into
+   * `match_replay_derived` on every ordinary parse. When undefined,
+   * `--census-out` is not passed and behaviour is byte-for-byte what it was
+   * before this parameter existed — no flag, no file, no callback — which
+   * is the property that keeps this change reviewable.
+   */
+  observeCensus?: (census: unknown, demPath: string) => Promise<void> | void,
 ): ReplayParser {
   return {
     async parse(demPath) {
@@ -405,6 +419,10 @@ export function createGoReplayParser(
       // SPEC-0086 Task 2 (01.3-09). The time-aware ownership stream, on the
       // resource/item-state sinks' own per-second terms.
       const ownedUnitSamplesPath = `${positionsPath}.owned-unit-samples`;
+      // Task 1/4 (01.3-10, D-10). The folded census sink. Always computed
+      // (a bare path string costs nothing) but only PASSED to the parser
+      // when observeCensus is supplied — see the flag construction below.
+      const censusPath = `${positionsPath}.census`;
       // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor sinks.
       const healPath = `${positionsPath}.heal`;
       const abilityPath = `${positionsPath}.ability`;
@@ -451,6 +469,12 @@ export function createGoReplayParser(
                 itemStateDescriptorsPath,
                 "--owned-unit-samples-out",
                 ownedUnitSamplesPath,
+                // Task 1/4 (01.3-10, D-10). Only passed when a caller
+                // supplied observeCensus — a caller that did not ask pays
+                // nothing: no flag, no file written, no callback invoked.
+                ...(observeCensus === undefined
+                  ? []
+                  : ["--census-out", censusPath]),
                 "--heal-out",
                 healPath,
                 "--ability-out",
@@ -575,6 +599,14 @@ export function createGoReplayParser(
         const firstBloods = await readJsonl<DerivedFirstBlood>(firstBloodPath);
         const gameStates =
           await readJsonl<DerivedGameStateEvent>(gameStatePath);
+        // Task 1/4 (01.3-10, D-10). Read and handed to the CALLBACK, AFTER
+        // every other stream and BEFORE the payload is returned — and
+        // deliberately NEVER added as a key on the object this function
+        // returns; see the observeCensus parameter's own comment for why.
+        if (observeCensus !== undefined) {
+          const censusRaw = await readFile(censusPath, "utf8");
+          await observeCensus(JSON.parse(censusRaw) as unknown, demPath);
+        }
         return markers.creepDeathsUnavailable === undefined
           ? {
               positions,
@@ -646,6 +678,7 @@ export function createGoReplayParser(
         await rm(itemStatePath, { force: true });
         await rm(itemStateDescriptorsPath, { force: true });
         await rm(ownedUnitSamplesPath, { force: true });
+        await rm(censusPath, { force: true });
         await rm(healPath, { force: true });
         await rm(abilityPath, { force: true });
         await rm(abilityTriggerPath, { force: true });

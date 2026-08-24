@@ -22,6 +22,7 @@ import {
 } from "../corpus/replayAcquire";
 import { createHttpReplayDownloader } from "../corpus/replayDownload";
 import { createGoReplayParser } from "../corpus/replayParse";
+import { createInventoryObserver } from "./replayInventory";
 import {
   planReplayAcquisition,
   replayAcquisitionCohorts,
@@ -206,7 +207,17 @@ async function run(
       // exactly like a slow transfer, and telling those apart is what the
       // per-match line exists for.
       downloader: createHttpReplayDownloader(fetch, { log }),
-      parser: createGoReplayParser(parserModule, (dem) => `${dem}.jsonl`, log),
+      // Task 4 (01.3-10, D-10). One argument: the inventory observer, so a
+      // weekly acquisition contributes to the accumulated inventory
+      // without a second command — it spends no additional vendor call
+      // because the walk was already happening.
+      parser: createGoReplayParser(
+        parserModule,
+        (dem) => `${dem}.jsonl`,
+        log,
+        undefined,
+        createInventoryObserver({ log }),
+      ),
       files: {
         pathFor: (matchId) => join(replayDir, `${matchId}.dem.bz2`),
         remove: (path) => rm(path, { force: true }),

@@ -12,10 +12,12 @@ import { createDb } from "../db";
 import { derivedStreamColumn, rawResidueColumn } from "../db/derivedPayload";
 import { matchReplayDerived } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
+import { createInventoryObserver } from "./replayInventory";
 
 /**
  * ```
  * pnpm replay:reparse-local [-- --dry-run]
+ * pnpm replay:reparse-local -- --census-only [--dry-run]
  * ```
  *
  * Re-parses the `.dem` files ALREADY on disk and re-banks their rows. **0
@@ -36,13 +38,29 @@ import { loadEnv, loadEnvFiles } from "../env";
  * answer `unreachable` from this network — deleting them to save disk would
  * trade an asset we cannot re-obtain for space the budget is not short of.
  *
+ * **`--census-only` (Task 4, 01.3-10, D-10).** Walks every replay and feeds
+ * the accumulated inventory WITHOUT opening a database connection and
+ * WITHOUT calling `putDerived`/`clearAttempt` — no row rewritten, no
+ * `PARSER_VERSION` bump needed, because folding a second OUTPUT onto the
+ * pass does not change a byte of what the parser BANKS. A re-bank of
+ * sixteen 21 MB rows taken in order to obtain a READ is a mass mutation of
+ * the only copy of the parse; the inventory needs the walk, not the write.
+ *
+ * When `--census-only` is NOT set, the parser is STILL constructed with the
+ * observer, so an ordinary re-parse feeds the inventory too — D-10's "no
+ * separate command anybody has to remember".
+ *
  * Sequential and unbudgeted: nothing here leaves the machine, so there is no
  * quota to spend and no reason to burst. A parse is ~2 minutes of CPU.
  */
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
-  options: { "dry-run": { type: "boolean" } },
+  options: {
+    "dry-run": { type: "boolean" },
+    "census-only": { type: "boolean" },
+  },
 });
+const censusOnly = values["census-only"] === true;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "../../../..");
@@ -53,28 +71,47 @@ const files = readdirSync(replayDir)
   .sort();
 
 console.log(
-  `${files.length} replay(s) on disk, target parser version ${PARSER_VERSION}`,
+  `${files.length} replay(s) on disk, target parser version ${PARSER_VERSION}` +
+    (censusOnly
+      ? " (--census-only: no database connection will be opened)"
+      : ""),
 );
 if (values["dry-run"] === true) {
-  for (const file of files) console.log(`  would re-parse ${file}`);
+  for (const file of files)
+    console.log(`  would ${censusOnly ? "census" : "re-parse"} ${file}`);
   console.log("\nDry run: nothing parsed, nothing written.");
   process.exit(0);
 }
 
-loadEnvFiles();
-const env = loadEnv(process.env);
-if (env.DATABASE_URL === undefined) {
-  console.error("DATABASE_URL is not set — there is nowhere to bank the rows");
-  process.exit(2);
+let db: ReturnType<typeof createDb> | undefined;
+let store: ReturnType<typeof createPostgresReplayStore> | undefined;
+if (!censusOnly) {
+  loadEnvFiles();
+  const env = loadEnv(process.env);
+  if (env.DATABASE_URL === undefined) {
+    console.error(
+      "DATABASE_URL is not set — there is nowhere to bank the rows",
+    );
+    process.exit(2);
+  }
+  db = createDb(env.DATABASE_URL);
+  store = createPostgresReplayStore(db);
 }
-const db = createDb(env.DATABASE_URL);
-const store = createPostgresReplayStore(db);
+
+const observer = createInventoryObserver({
+  log: (message) => console.log(`    ${message}`),
+});
+
 // Same intermediate-file convention as the acquisition loop, so the JSONL
 // lands beside the replay and is removed by the parser's own `finally`.
+// The observer is passed UNCONDITIONALLY (D-10): a replay walked by either
+// door contributes to the inventory with no second command to remember.
 const parser = createGoReplayParser(
   join(repoRoot, "services/replay-parser"),
   (demPath) => `${demPath}.jsonl`,
   (message) => console.log(`    ${message}`),
+  undefined,
+  observer,
 );
 
 /** Every array on the payload, by name, so an empty stream is visible. */
@@ -141,6 +178,7 @@ async function printCoveragePairs(
 
 let parsed = 0;
 let failed = 0;
+let observed = 0;
 for (const file of files) {
   // A file name is `<matchId>.dem.bz2`; anything else is not ours to bank.
   const matchId = Number(file.split(".")[0]);
@@ -150,10 +188,16 @@ for (const file of files) {
   }
   try {
     const derived = await parser.parse(join(replayDir, file));
+    observed += 1;
+    if (censusOnly) {
+      parsed += 1;
+      console.log(`  ${matchId}: walked (census-only, no database touched)`);
+      continue;
+    }
     // `putDerived` validates the shape before writing and stamps
     // PARSER_VERSION, so a parser regression fails here rather than banking.
-    await store.putDerived(matchId, derived);
-    await store.clearAttempt(matchId);
+    await store?.putDerived(matchId, derived);
+    await store?.clearAttempt(matchId);
     parsed += 1;
     // The stream sizes, because "banked" alone is what a run that quietly
     // wrote empty arrays would also print. A shape check proves well-formed,
@@ -168,7 +212,12 @@ for (const file of files) {
   }
 }
 
-await printCoveragePairs(db);
+if (db !== undefined) {
+  await printCoveragePairs(db);
+}
 
-console.log(`\nre-parsed ${parsed}, failed ${failed}, deleted 0`);
+console.log(
+  `\nre-parsed ${parsed}, observed ${observed} (fed to the combat-log ` +
+    `inventory), failed ${failed}, deleted 0`,
+);
 process.exit(failed > 0 ? 1 : 0);
