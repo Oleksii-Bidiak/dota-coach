@@ -137,6 +137,9 @@ describe("createGoReplayParser", () => {
     resources = "",
     itemState = "",
     itemStateDescriptors = "",
+    // SPEC-0086 Task 2 (01.3-09). The time-aware ownership stream, off the
+    // same per-second cadence as `resources`/`itemState` above.
+    ownedUnitSamples = "",
     // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams, on
     // the same "written even when empty" terms as every stream above —
     // the real parser always writes these once their flags are passed.
@@ -220,6 +223,14 @@ describe("createGoReplayParser", () => {
     await writeFile(
       join(outDir, "positions.jsonl.item-state-descriptors"),
       itemStateDescriptors,
+      "utf8",
+    );
+    // SPEC-0086 Task 2 (01.3-09). Written even when empty, on
+    // `resources`/`itemState`'s own terms — the real parser always writes
+    // this file once `--owned-unit-samples-out` is passed.
+    await writeFile(
+      join(outDir, "positions.jsonl.owned-unit-samples"),
+      ownedUnitSamples,
       "utf8",
     );
     // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor files.
@@ -326,6 +337,7 @@ describe("createGoReplayParser", () => {
       resourceSamples: [],
       itemStates: [],
       itemStateDescriptors: [],
+      ownedUnitSamples: [],
       heals: [],
       abilityCasts: [],
       abilityTriggers: [],
@@ -577,6 +589,10 @@ describe("createGoReplayParser", () => {
           playerOwnerId: null,
         },
       ],
+      // SPEC-0086 Task 2 (01.3-09). Emitted from the SAME position flush
+      // loop as `resourceSamples`/`itemStates` above, so it survives the
+      // withheld-creep-stream verdict on the same terms.
+      ownedUnitSamples: [],
       // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams
       // survive the same withheld-creep-stream verdict on the same terms
       // as every stream above: whether a creep KILLER could be attributed

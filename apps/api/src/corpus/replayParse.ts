@@ -9,6 +9,7 @@ import type {
   DerivedModifierEvent,
   DerivedHeroDeath,
   DerivedOwnedUnit,
+  DerivedOwnedUnitSample,
   DerivedPlayerRank,
   DerivedPositionSample,
   DerivedResourceSample,
@@ -66,6 +67,27 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-24.death-fields-and-owned-units` — SPEC-0086 Tasks 1–3 (01.3-09),
+ *   parts 2 and 3 of the read floor. Two changes:
+ *
+ *   `heroDeath` widens from 7 to 38 json tags — every one of the 35 fields
+ *   `DOTA_COMBATLOG_DEATH` carries is now read (34 mapped, `type` excluded
+ *   as the discriminator). `classify()` is provably unchanged: same four
+ *   parameters, same six cases in the same order.
+ *
+ *   `ownedUnitSample` is a NEW per-second stream — which specific unit, by
+ *   identity, a hero owned at a given second, beside the aggregate
+ *   `ownedUnits` census this does not replace. Measured on the probe replay
+ *   (8916184747): 43,336 rows, 4.36 MB — under the 10 MB sanity bound, and
+ *   small against the 2.01 MB `positions` stream it rides the same flush
+ *   loop as.
+ *
+ *   `hasDerived` stays UNEXTENDED for both, on this list's own convention —
+ *   the `stream_manifest` column (Plan 07, 01.3-07) is what answers "did
+ *   this parser version attempt this stream" now, not a key-existence test
+ *   here. `pnpm replay:reparse-local` reaches the sixteen `.dem` still on
+ *   disk and nothing else. No consumer reads `ownedUnitSample`:
+ *   `ownedUnitSampleHasNoConsumer.test.ts` pins that.
  * - `2026-08-24.combatlog-floor-eleven` — SPEC-0086, D-13 part 1 (01.3-08).
  *   (The plan drafted this bullet under `2026-08-25`; execution landed on
  *   2026-08-24, so the string takes the real date rather than the drafted
@@ -266,7 +288,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-24.combatlog-floor-eleven";
+export const PARSER_VERSION = "2026-08-24.death-fields-and-owned-units";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -380,6 +402,9 @@ export function createGoReplayParser(
       // sample sink is asked for — the Go binary itself refuses to run
       // without it (main.go) — so the two paths are always passed together.
       const itemStateDescriptorsPath = `${positionsPath}.item-state-descriptors`;
+      // SPEC-0086 Task 2 (01.3-09). The time-aware ownership stream, on the
+      // resource/item-state sinks' own per-second terms.
+      const ownedUnitSamplesPath = `${positionsPath}.owned-unit-samples`;
       // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor sinks.
       const healPath = `${positionsPath}.heal`;
       const abilityPath = `${positionsPath}.ability`;
@@ -424,6 +449,8 @@ export function createGoReplayParser(
                 itemStatePath,
                 "--item-state-descriptors-out",
                 itemStateDescriptorsPath,
+                "--owned-unit-samples-out",
+                ownedUnitSamplesPath,
                 "--heal-out",
                 healPath,
                 "--ability-out",
@@ -521,6 +548,12 @@ export function createGoReplayParser(
         const itemStateDescriptors = await readJsonl<ItemStateDescriptorRaw>(
           itemStateDescriptorsPath,
         );
+        // SPEC-0086 Task 2 (01.3-09). Emitted from the SAME position flush
+        // loop as the resource/item-state streams above, so it is complete
+        // on exactly the matches whose positions are — withheld creep
+        // stream or not.
+        const ownedUnitSamples =
+          await readJsonl<DerivedOwnedUnitSample>(ownedUnitSamplesPath);
         // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams,
         // on the same terms as damage/modifiers above: whether a creep
         // KILLER could be attributed says nothing about who healed, cast,
@@ -556,6 +589,7 @@ export function createGoReplayParser(
               resourceSamples,
               itemStates,
               itemStateDescriptors,
+              ownedUnitSamples,
               heals,
               abilityCasts,
               abilityTriggers,
@@ -582,6 +616,7 @@ export function createGoReplayParser(
               resourceSamples,
               itemStates,
               itemStateDescriptors,
+              ownedUnitSamples,
               heals,
               abilityCasts,
               abilityTriggers,
@@ -610,6 +645,7 @@ export function createGoReplayParser(
         await rm(resourcesPath, { force: true });
         await rm(itemStatePath, { force: true });
         await rm(itemStateDescriptorsPath, { force: true });
+        await rm(ownedUnitSamplesPath, { force: true });
         await rm(healPath, { force: true });
         await rm(abilityPath, { force: true });
         await rm(abilityTriggerPath, { force: true });

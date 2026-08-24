@@ -30,6 +30,16 @@ describe("buildStreamManifest — D-20: attempted, never non-empty", () => {
     const manifest = buildStreamManifest("v1");
     expect(manifest.parserVersion).toBe("v1");
   });
+
+  it("SPEC-0086 Task 2/3 (01.3-09): a match that owned nothing still lists ownedUnitSamples", () => {
+    // D-20's point restated for the newest stream: the manifest records what
+    // this parser version ATTEMPTED, never what came out non-empty, and it
+    // is built with no payload to consult in the first place.
+    const manifest = buildStreamManifest(
+      "2026-08-24.death-fields-and-owned-units",
+    );
+    expect(manifest.streams).toContain("ownedUnitSamples");
+  });
 });
 
 describe("readStreamManifest — banked before this column existed", () => {

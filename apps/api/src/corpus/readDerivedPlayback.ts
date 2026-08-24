@@ -8,6 +8,7 @@ import {
   type DerivedItemUse,
   type DerivedModifierEvent,
   type DerivedOwnedUnit,
+  type DerivedOwnedUnitSample,
   type DerivedGoldLostStep,
   type DerivedPlayerRank,
   type DerivedItemStateSample,
@@ -87,6 +88,27 @@ const creepDeathsSchema = z.object({
     .optional(),
 });
 
+/**
+ * SPEC-0086 Task 3 (01.3-09). Every one of the 31 fields Task 1's parser
+ * change added to `heroDeath` is `.optional()` here, and UNBOUNDED — no
+ * `.int()`, no `.nonnegative()`, no `.min()` — for the same two reasons
+ * `resourceSamplesSchema` above states: a bound on an unmeasured field
+ * deletes exactly the rows a later probe exists to characterise, and this
+ * schema reads the BANK rather than the parser.
+ *
+ * `pnpm replay:reparse-local` reaches 16 of 1,178 `heroDeaths`-carrying rows;
+ * the other 1,162 are past ADR-0013's <57-day window forever, 473 of them
+ * carry hero-death rows and all 473 have episode facts. Requiring even one
+ * new field here would throw a `DerivedReplayShapeError` on every consumer
+ * of every one of those matches.
+ *
+ * This is the OPPOSITE choice from the one Plan 06 (01.3-06) made for
+ * `itemStates`, and the two are not inconsistent: that stream is carried by
+ * 16 rows, every one of them re-parseable, so refusing the old shape cost
+ * nothing and bought a loud half-migration signal. `heroDeaths` is carried
+ * by hundreds of rows nobody can ever re-parse — refusing the old shape here
+ * would break the validation population the whole knowledge base rests on.
+ */
 const heroDeathsSchema = z.object({
   heroDeaths: z
     .array(
@@ -112,6 +134,75 @@ const heroDeathsSchema = z.object({
         // Optional, and listed rather than left out — a zod object STRIPS keys
         // it does not name, and this is the field the whole spec is for.
         killerHeroId: z.number().optional(),
+        // SPEC-0086 Task 3 (01.3-09) — the 31 widened fields, all optional
+        // and unbounded, for the same two reasons `resourceSamplesSchema`
+        // above states: a bound on an unmeasured field deletes exactly the
+        // rows a later probe exists to characterise, and this schema reads
+        // the BANK rather than the parser. `pnpm replay:reparse-local`
+        // reaches 16 of 1,178 `heroDeaths`-carrying rows; the other 1,162
+        // are past ADR-0013's <57-day window forever, and 473 of them carry
+        // hero-death rows with episode facts on every one. Requiring even
+        // one new field would throw a `DerivedReplayShapeError` on every
+        // consumer of every one of those matches — the OPPOSITE choice from
+        // the one Plan 06 (01.3-06) made for `itemStates`, whose 16 carrying
+        // rows are ALL re-parseable, so refusing its old shape cost nothing.
+        victimUnit: z.string().optional(),
+        victimTeam: z.number().optional(),
+        victimIsHero: z.boolean().optional(),
+        victimIsIllusion: z.boolean().optional(),
+        victimIsBuilding: z.boolean().optional(),
+        killerIsHero: z.boolean().optional(),
+        killerIsIllusion: z.boolean().optional(),
+        targetIsSelf: z.boolean().optional(),
+        damageSource: z.string().optional(),
+        targetSource: z.string().optional(),
+        inflictor: z.string().optional(),
+        value: z.number().optional(),
+        health: z.number().optional(),
+        networth: z.number().optional(),
+        lastHits: z.number().optional(),
+        // Opaque integers, like DamageEvent's own pair (SPEC-0056).
+        damageType: z.number().optional(),
+        damageCategory: z.number().optional(),
+        eventLocation: z.number().optional(),
+        atNightTime: z.boolean().optional(),
+        attackerHasScepter: z.boolean().optional(),
+        willReincarnate: z.boolean().optional(),
+        isUltimateAbility: z.boolean().optional(),
+        spellGeneratedAttack: z.boolean().optional(),
+        longRangeKill: z.boolean().optional(),
+        // The fog pair, on damageSchema's own terms.
+        visibleToRadiant: z.boolean().optional(),
+        visibleToDire: z.boolean().optional(),
+        neutralCampTeam: z.number().optional(),
+        neutralCampType: z.number().optional(),
+        buildingType: z.number().optional(),
+        totalUnitDeathCount: z.number().optional(),
+        timestampRaw: z.number().optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * SPEC-0086 Task 3 (01.3-09). The time-aware sibling of `ownedUnitsSchema`,
+ * on `resourceSamplesSchema`'s exact absence contract: `undefined` = a row
+ * parsed before this stream existed, and an EMPTY array is a real answer —
+ * a hero who owned nothing at any observed second, distinct from a parse
+ * that never looked.
+ */
+const ownedUnitSamplesSchema = z.object({
+  ownedUnitSamples: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        ownerHeroId: z.number(),
+        class: z.string(),
+        // Optional AND listed, for the reason every sibling schema in this
+        // file carries the same note: a zod object strips keys it does not
+        // name.
+        label: z.string().optional(),
+        unitId: z.number(),
       }),
     )
     .optional(),
@@ -769,6 +860,11 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     buybacksSchema,
     firstBloodsSchema,
     gameStatesSchema,
+    // SPEC-0086 Task 3 (01.3-09). Registered here AND in
+    // apps/api/src/corpus/streamManifest.ts's DERIVED_STREAMS in the same
+    // commit — streamManifest.test.ts's cross-file pin reads this array's
+    // text and asserts the two name the same set.
+    ownedUnitSamplesSchema,
   ]) {
     const stream = schema.safeParse(raw);
     if (!stream.success) {
@@ -1023,6 +1119,32 @@ export function readDerivedResourceSamples(
     throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
   }
   return parsed.data.resourceSamples;
+}
+
+/**
+ * The TIME-AWARE ownership stream of a stored row (SPEC-0086 Task 2,
+ * 01.3-09) — one row per unit an alive hero owned at a given second, beside
+ * the aggregate `readDerivedOwnedUnits` above (which this does not replace).
+ *
+ * Same absence contract as `readDerivedResourceSamples`: `undefined` for a
+ * row parsed before this stream existed. An EMPTY array is a real answer —
+ * a hero who owned nothing at every second this parse observed him alive —
+ * and the two must not collapse into one.
+ *
+ * No consumer reads this yet, by design: `ownedUnitSampleHasNoConsumer.test.ts`
+ * enforces the ordering. The named consumers — dominated-creep impact, the
+ * damage/mitigation matrix — are deferred by CONTEXT.md until "і тільки
+ * після цього планувати наступний крок".
+ */
+export function readDerivedOwnedUnitSamples(
+  raw: unknown,
+  matchId: number,
+): DerivedOwnedUnitSample[] | undefined {
+  const parsed = ownedUnitSamplesSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.ownedUnitSamples;
 }
 
 /**
@@ -1326,6 +1448,13 @@ export function readParsedReplay(
   const goldLostSteps = readDerivedGoldLostSteps(raw, match.matchId);
   const resourceSamples = readDerivedResourceSamples(raw, match.matchId);
   const itemStates = readDerivedItemStates(raw, match.matchId);
+  // SPEC-0086 Task 3 (01.3-09). Stays ABSENT when never written, on
+  // itemStates's own terms — this does not add a consumer:
+  // `ownedUnitSampleHasNoConsumer.test.ts` scans routes, services and
+  // analysis, none of which read `ParsedReplay.ownedUnitSamples`, on the
+  // exact precedent `resourceSamples`/`playerRanks` already set inside this
+  // same composition.
+  const ownedUnitSamples = readDerivedOwnedUnitSamples(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
@@ -1336,7 +1465,8 @@ export function readParsedReplay(
     playerRanks === undefined &&
     goldLostSteps === undefined &&
     resourceSamples === undefined &&
-    itemStates === undefined
+    itemStates === undefined &&
+    ownedUnitSamples === undefined
   ) {
     return undefined;
   }
@@ -1352,5 +1482,6 @@ export function readParsedReplay(
     ...(goldLostSteps === undefined ? {} : { goldLostSteps }),
     ...(resourceSamples === undefined ? {} : { resourceSamples }),
     ...(itemStates === undefined ? {} : { itemStates }),
+    ...(ownedUnitSamples === undefined ? {} : { ownedUnitSamples }),
   };
 }

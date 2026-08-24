@@ -71,6 +71,12 @@ export const DERIVED_STREAMS = [
   { key: "buybacks", column: "buybacks" },
   { key: "firstBloods", column: "firstBloods" },
   { key: "gameStates", column: "gameStates" },
+  // SPEC-0086 Task 2/3 (01.3-09). The ONE new stream this plan registers.
+  // `heroDeaths` above gains 31 FIELDS in this same plan and is deliberately
+  // NOT re-registered here — it already has an entry and a column; a second
+  // one would give one stream two homes with nothing failing until somebody
+  // read the empty one.
+  { key: "ownedUnitSamples", column: "ownedUnitSamples" },
 ] as const;
 
 export type DerivedStreamKey = (typeof DERIVED_STREAMS)[number]["key"];

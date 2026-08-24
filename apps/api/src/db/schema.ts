@@ -136,6 +136,7 @@ export const matchReplayDerived = pgTable("match_replay_derived", {
   buyback: jsonb("buyback"),
   firstBlood: jsonb("first_blood"),
   gameState: jsonb("game_state"),
+  ownedUnitSamples: jsonb("owned_unit_samples"),
   /**
    * The stream manifest (ADR-0026, SPEC-0085, 01.3-07).
    *

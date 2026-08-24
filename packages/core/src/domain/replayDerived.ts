@@ -62,6 +62,21 @@ export type KillerKind =
  * banked corpus: **3,532 of 121,087 deaths (2.92%)** carry no killer, and 245
  * of the founder's 1,119 matches with deaths hold at least one of his own.
  */
+/**
+ * SPEC-0086 Task 3 (01.3-09). The 31 fields Task 1's parser change added,
+ * every one `.optional()` — the read edge reads the BANK, which holds 473
+ * `heroDeaths`-carrying rows past ADR-0013's <57-day window that can never
+ * gain a field a re-parse would otherwise add. Each field mirrors its Go
+ * struct tag in `herodeaths.go` name for name; the three standing refusals
+ * from that file's own doc comment travel here unchanged: `value` is NOT
+ * gold (`docs/DATA-VERDICTS.md`, 1.1% agreement on 1,415 aligned events),
+ * `networth` is NOT unspent gold (the same mistake in its third costume,
+ * SPEC-0067), and `eventLocation` is the combat log's own location field
+ * with no measured meaning — never a lane, a region or a coordinate.
+ * `damageType`/`damageCategory` stay opaque on SPEC-0056's record, on
+ * `DerivedDamageEvent`'s own precedent above.
+ */
+
 export interface DerivedHeroDeath {
   /** Match clock, 0:00 = the horn — same convention as every other stream. */
   timeSeconds: number;
@@ -81,6 +96,62 @@ export interface DerivedHeroDeath {
    * stream already refuses to make.
    */
   killerHeroId?: number;
+  /** target_name — the combat log's own spelling of the victim. */
+  victimUnit?: string;
+  victimTeam?: number;
+  /** is_target_hero — the flag this stream's own branch already tests. */
+  victimIsHero?: boolean;
+  victimIsIllusion?: boolean;
+  /** Banked as data on a stream that already excludes buildings by branch. */
+  victimIsBuilding?: boolean;
+  /** is_attacker_hero — promoted from a working-only field in the parser. */
+  killerIsHero?: boolean;
+  killerIsIllusion?: boolean;
+  /** A self-inflicted death — the hero died to their own damage. */
+  targetIsSelf?: boolean;
+  /** Which unit's damage — hero, summon, building — actually killed this hero. */
+  damageSource?: string;
+  targetSource?: string;
+  /** The ability or item that delivered the killing blow, when one applies. */
+  inflictor?: string;
+  /** NOT gold — see this interface's own comment above. */
+  value?: number;
+  /** The victim's health at the entry, as the wire carries it. */
+  health?: number;
+  /** NOT unspent gold — see this interface's own comment above. */
+  networth?: number;
+  /** The killing unit's running last-hit count at this entry. */
+  lastHits?: number;
+  /** Opaque — see this interface's own comment above. Named nowhere. */
+  damageType?: number;
+  /** Opaque, like `damageType`. 382 distinct values measured (SPEC-0056). */
+  damageCategory?: number;
+  /**
+   * The combat log's own location field. NOTHING in this repo has measured
+   * what it means — `DerivedCreepDeath` already banks it and no verdict
+   * names it. Never a lane, a region or a coordinate until something
+   * measures it.
+   */
+  eventLocation?: number;
+  atNightTime?: boolean;
+  attackerHasScepter?: boolean;
+  /** Whether Aegis/Reincarnation will bring the hero back from this death. */
+  willReincarnate?: boolean;
+  isUltimateAbility?: boolean;
+  spellGeneratedAttack?: boolean;
+  /** A positioning-failure signature distinct from a close-range trade. */
+  longRangeKill?: boolean;
+  /** Fog, per side, at the instant of the death. */
+  visibleToRadiant?: boolean;
+  visibleToDire?: boolean;
+  neutralCampTeam?: number;
+  neutralCampType?: number;
+  /** Opaque, like `DerivedDamageEvent.buildingType`. */
+  buildingType?: number;
+  /** How many units, not just the hero, died in this same event. */
+  totalUnitDeathCount?: number;
+  /** The combat log's own unadjusted timestamp, beside the horn-adjusted clock. */
+  timestampRaw?: number;
 }
 
 export interface DerivedCreepDeath {
@@ -153,6 +224,35 @@ export interface DerivedOwnedUnit {
   ownerHeroId: number;
   /** Distinct entities of this class the hero owned across the match. */
   instances: number;
+}
+
+/**
+ * One hero-second of TIME-AWARE ownership (SPEC-0086 Task 2, 01.3-09) — the
+ * sibling `DerivedOwnedUnit` above cannot answer: that interface says «across
+ * the whole match», this says «at this second», and neither supersedes the
+ * other — both are banked.
+ *
+ * Emitted from the same per-second flush loop as `DerivedPositionSample` and
+ * the resource stream, inside the same corpse-rejection guard, so a dead
+ * hero never carries a row. The ABSENCE of a row for a hero-second means
+ * that hero owned nothing at that second, and is readable only against the
+ * positional row of the same second — a dead hero has neither.
+ *
+ * `unitId` is stable WITHIN one parse only — it is the parser's entity
+ * index shifted left 32 bits with the serial in the low bits, and Source 2
+ * recycles an index once an entity is destroyed. It is meaningless across
+ * two different parses of the same replay, let alone across replays.
+ */
+export interface DerivedOwnedUnitSample {
+  /** Match clock, 0:00 = the horn — the same integer second the positions carry. */
+  timeSeconds: number;
+  ownerHeroId: number;
+  /** Source 2 entity class, on `DerivedOwnedUnit.class`'s own terms. */
+  class: string;
+  /** The wire's own word for the unit, on `DerivedOwnedUnit.label`'s own terms. */
+  label?: string;
+  /** Stable within this parse only — see the type comment above. */
+  unitId: number;
 }
 
 /**
@@ -1086,6 +1186,14 @@ export interface DerivedReplay {
   buybacks?: DerivedBuyback[];
   firstBloods?: DerivedFirstBlood[];
   gameStates?: DerivedGameStateEvent[];
+  /**
+   * SPEC-0086 Task 2 (01.3-09). The time-aware sibling of `ownedUnits`, on
+   * `itemStates`'s own forward-only terms — absent on every row parsed
+   * before this version, NOT backfilled, `hasDerived` deliberately
+   * unextended. An empty array is a real answer (a hero who owned nothing
+   * at every observed second), distinct from a parse that never looked.
+   */
+  ownedUnitSamples?: DerivedOwnedUnitSample[];
 }
 
 /**
@@ -1170,6 +1278,15 @@ export interface ParsedReplay {
    * all. A test pins that nothing reads this.
    */
   itemStates?: readonly DerivedItemStateSample[];
+  /**
+   * Time-aware ownership (SPEC-0086 Task 2, 01.3-09), on `itemStates`'s own
+   * absence terms: absent when the parse never looked, `[]` when it looked
+   * and the hero owned nothing at any observed second. **No detector, report
+   * or benchmark may read it** — the named consumers (dominated-creep
+   * impact, the damage/mitigation matrix) are deferred by CONTEXT.md until
+   * the read floor is complete. A test pins that nothing does.
+   */
+  ownedUnitSamples?: readonly DerivedOwnedUnitSample[];
 }
 
 /**

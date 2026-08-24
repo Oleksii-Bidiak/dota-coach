@@ -53,6 +53,9 @@ const COLUMN_BY_KEY: Record<DerivedStreamKey, AnyPgColumn> = {
   buybacks: matchReplayDerived.buyback,
   firstBloods: matchReplayDerived.firstBlood,
   gameStates: matchReplayDerived.gameState,
+  // SPEC-0086 Task 2/3 (01.3-09). The one new stream this plan registers —
+  // key and column coincide here, unlike the eleven above.
+  ownedUnitSamples: matchReplayDerived.ownedUnitSamples,
 };
 
 /**

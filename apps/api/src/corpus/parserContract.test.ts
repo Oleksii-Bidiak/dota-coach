@@ -87,6 +87,36 @@ const sampleValues: Record<string, unknown> = {
   killerTeam: 2,
   killerUnit: "npc_dota_neutral_mud_golem",
   killerHeroId: 58,
+  // SPEC-0086 Task 1 (01.3-09). heroDeath's 31 widened fields not already
+  // covered by a shared name above.
+  victimUnit: "npc_dota_hero_skeleton_king",
+  // Deliberately different from killerTeam (2), so a swapped-field bug
+  // would fail this generic round trip instead of passing by coincidence.
+  victimTeam: 3,
+  victimIsHero: true,
+  victimIsIllusion: false,
+  victimIsBuilding: false,
+  // Paired with the fixture's own `killerKind: "dominated-neutral"` below —
+  // the log never flags a dominated neutral's killer a hero.
+  killerIsHero: false,
+  killerIsIllusion: false,
+  // The rarer, more informative reading: most deaths do NOT reincarnate, so
+  // `true` is the value a stray `?? false` would fail to distinguish.
+  willReincarnate: true,
+  // The log's own unadjusted timestamp, deliberately not equal to
+  // `timeSeconds` (601) — the two are related but not identical once the
+  // horn offset is applied, and a fixture where they matched would agree
+  // with a read path that had quietly aliased one field to the other.
+  timestampRaw: 601.933349609375,
+  // SPEC-0086 Task 2/3 (01.3-09). ownedUnitSample's fields not already
+  // covered by a shared name above.
+  ownerHeroId: 8,
+  class: "CDOTA_Unit_SpiritBear",
+  label: "spirit_bear",
+  // (40 << 32) | 1 — an entity index/serial pair well past int32 range, so
+  // a read path that had quietly narrowed the wire's number would fail this
+  // fixture rather than pass on a small, unrepresentative one.
+  unitId: 171_798_691_841,
   // SPEC-0044: the item is a Valve key and the USER comes from a different wire
   // field than a purchase's buyer, which is the whole reason this stream is
   // separate rather than a flag on the other one.
@@ -347,6 +377,112 @@ describe("the parser contract", () => {
     for (const field of fields) {
       expect(deaths?.[0]).toHaveProperty(field, sampleValues[field]);
     }
+  });
+
+  it("reads a legacy 7-key heroDeath row without throwing, and yields undefined for a new field", async () => {
+    // The frozen 1,162 made executable. 473 of them carry hero-death rows,
+    // all with episode facts, and none of their replays can ever be
+    // re-parsed — the ORIGINAL seven-tag shape must keep reading forever.
+    const { readDerivedHeroDeaths } = await import("./readDerivedPlayback");
+
+    const deaths = readDerivedHeroDeaths(
+      {
+        positions: [],
+        heroDeaths: [
+          {
+            timeSeconds: 601,
+            clockSeconds: 601,
+            victimHeroId: 26,
+            killerKind: "dominated-neutral",
+            killerTeam: 2,
+            killerUnit: "npc_dota_neutral_mud_golem",
+            killerHeroId: 58,
+          },
+        ],
+      },
+      match.matchId,
+    );
+
+    expect(deaths).toHaveLength(1);
+    expect(deaths?.[0]?.victimHeroId).toBe(26);
+    expect(deaths?.[0]?.killerHeroId).toBe(58);
+    // Every one of the 31 widened fields is undefined on a legacy row — not
+    // a thrown DerivedReplayShapeError, and not a fabricated default.
+    for (const field of [
+      "victimUnit",
+      "victimTeam",
+      "victimIsHero",
+      "victimIsIllusion",
+      "victimIsBuilding",
+      "killerIsHero",
+      "killerIsIllusion",
+      "targetIsSelf",
+      "damageSource",
+      "targetSource",
+      "inflictor",
+      "value",
+      "health",
+      "networth",
+      "lastHits",
+      "damageType",
+      "damageCategory",
+      "eventLocation",
+      "atNightTime",
+      "attackerHasScepter",
+      "willReincarnate",
+      "isUltimateAbility",
+      "spellGeneratedAttack",
+      "longRangeKill",
+      "visibleToRadiant",
+      "visibleToDire",
+      "neutralCampTeam",
+      "neutralCampType",
+      "buildingType",
+      "totalUnitDeathCount",
+      "timestampRaw",
+    ] as const) {
+      expect(
+        (deaths?.[0] as unknown as Record<string, unknown>)[field],
+        `legacy row unexpectedly carries ${field}`,
+      ).toBeUndefined();
+    }
+  });
+
+  it("carries every owned-unit-sample field through the read path", async () => {
+    // SPEC-0086 Task 2/3 (01.3-09). The time-aware sibling of ownedUnit.
+    const { readDerivedOwnedUnitSamples } =
+      await import("./readDerivedPlayback");
+    const stream = contract.streams.ownedUnitSample!;
+    const fields = [...stream.required, ...stream.optional];
+
+    const samples = readDerivedOwnedUnitSamples(
+      { positions: [], ownedUnitSamples: [build(stream, fields)] },
+      match.matchId,
+    );
+
+    expect(samples).toHaveLength(1);
+    for (const field of fields) {
+      expect(samples?.[0]).toHaveProperty(field, sampleValues[field]);
+    }
+  });
+
+  it("keeps an absent owned-unit-sample stream absent, and an empty one empty", async () => {
+    // SPEC-0086 Task 2/3 (01.3-09), on readDerivedResourceSamples's own
+    // absence contract: `undefined` = a row parsed before this stream
+    // existed, `[]` = a real answer — a hero who owned nothing at every
+    // observed second.
+    const { readDerivedOwnedUnitSamples } =
+      await import("./readDerivedPlayback");
+
+    expect(
+      readDerivedOwnedUnitSamples({ positions: [] }, match.matchId),
+    ).toBeUndefined();
+    expect(
+      readDerivedOwnedUnitSamples(
+        { positions: [], ownedUnitSamples: [] },
+        match.matchId,
+      ),
+    ).toEqual([]);
   });
 
   it("carries every item-use field through the read path", async () => {
@@ -1280,10 +1416,11 @@ describe("the parser contract", () => {
     ]);
     // SPEC-0085 (01.3-06): itemStateSlot (13th) was replaced by TWO entries,
     // itemStateDescriptor and itemStateDelta. SPEC-0086, D-13 part 1
-    // (01.3-08) then added the eleven read-floor streams (14 -> 25) — the
+    // (01.3-08) then added the eleven read-floor streams (14 -> 25).
+    // SPEC-0086 Task 2/3 (01.3-09) added ownedUnitSample (25 -> 26) — the
     // hardcoded count has gone stale before and will again; update it here
     // when it does, per the running note in this file's own history.
-    expect(Object.keys(contract.streams).length).toBe(25);
+    expect(Object.keys(contract.streams).length).toBe(26);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });
