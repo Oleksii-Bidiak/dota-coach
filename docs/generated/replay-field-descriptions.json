@@ -988,7 +988,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The ability or item's current level at the moment of the cast/use — a required field on the abilityCast/abilityTrigger streams.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json abilityCast/abilityTrigger streams required-field lists"
     },
     "armor_debuff_modifier": {
       "layer": "combatLog",
@@ -996,35 +999,50 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this modifier is an armor debuff — one of the modifierEvent state-vocabulary flags.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
     },
     "assist_player0": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `assist_player0` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). Superseded in this proto generation by the repeated `assist_players` field (field 40), which IS observed (205,843 setOn, 16/16 replays) — the four scalar slots below are the OLDER shape. No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.assist_player0 (declared: true, observed: null)"
     },
     "assist_player1": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `assist_player1` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.assist_player1 (declared: true, observed: null)"
     },
     "assist_player2": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `assist_player2` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.assist_player2 (declared: true, observed: null)"
     },
     "assist_player3": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `assist_player3` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.assist_player3 (declared: true, observed: null)"
     },
     "assist_players": {
       "layer": "combatLog",
@@ -1032,7 +1050,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The repeated (array) list of assisting player slots — SPEC-0088's own pre-Plan-10 blind spot, now OBSERVED: 205,843 `setOn` across 16/16 replays. Supersedes the four scalar `assist_player0..3` slots.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"assist_players / inflictor_is_stolen_ability\" (205,843 setOn, SPEC-0088)"
     },
     "at_night_time": {
       "layer": "combatLog",
@@ -1040,7 +1061,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether it was night in-game at the instant of the entry — one of the booleans the damage stream always sends (28,098/28,098).",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
     },
     "attacker_has_scepter": {
       "layer": "combatLog",
@@ -1048,14 +1072,20 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the attacking hero possessed Aghanim's Scepter at the instant of the entry — one of the booleans the damage stream always sends (28,098/28,098).",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
     },
     "attacker_hero_level": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "RARE-classified declared field (SPEC-0088 §Results); its witness — any hero-vs-hero `damage` row carrying an attacker hero id — is trivially available and clears the pre-registered opportunity bar by five orders of magnitude (408,718 opportunities, 16/16 replays), yet the field itself is 0/16: declared and not sent by build 6869.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"attacker_hero_level / target_hero_level\" (408,718 opportunities, SPEC-0088)"
     },
     "attacker_name": {
       "layer": "combatLog",
@@ -1063,7 +1093,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The combat log's own spelling of the entry's ATTACKER/SOURCE unit — on a DEATH entry, `attacker_name` is the killing unit; on an ITEM (use) entry it is the USER, the mirror of a purchase's buyer, which sits in `target_name` instead.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json heroDeath stream $comment (attacker_name -> killerUnit); itemUse stream $comment"
     },
     "attacker_team": {
       "layer": "combatLog",
@@ -1071,7 +1104,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The attacking unit's team id, as the wire's own required field on the damage/creepDeath/teamBuildingKill/firstBlood streams.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage/teamBuildingKill/firstBlood streams' required-field lists"
     },
     "aura_modifier": {
       "layer": "combatLog",
@@ -1079,7 +1115,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this modifier is an aura (applied passively by proximity rather than a direct cast) — one of the modifierEvent state-vocabulary flags.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
     },
     "building_type": {
       "layer": "combatLog",
@@ -1087,7 +1126,12 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Opaque like `damage_type`/`damage_category` — present on only 26 of 4,265 heroDeath entries (a building-kill is rare relative to a hero death) and no decode has been attempted against it.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.buildingType doc comment (\"Opaque, like DerivedDamageEvent.buildingType\")",
+      "opaque": true,
+      "opacityEvidence": "no decode attempted; low presence count (26/4,265) makes any future attempt low-powered"
     },
     "damage_category": {
       "layer": "combatLog",
@@ -1095,7 +1139,12 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The `damage_type` sibling, same opaque status. Not even a small enum: 382 distinct values across the corpus, two of which cover 99.79% — the negative precedent SPEC-0090 §C's enum ceiling is set against.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"damageCategory\" (382 values, SPEC-0056)",
+      "opaque": true,
+      "opacityEvidence": "382 distinct values, far above any defensible enum ceiling"
     },
     "damage_source_name": {
       "layer": "combatLog",
@@ -1103,7 +1152,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Names the OWNING hero on every entry it appears on — an illusion's damage credits its OWNER, not the illusion itself. Verified against Valve's own damage counter: 123 of 160 rows matched exactly (the 37 misses are a separate, unrelated finding — SPEC-0058's `damageSource` read the same field successfully afterward).",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md verified row \"damage_source_name on DAMAGE\" (123/160, SPEC-0055 -> SPEC-0058)"
     },
     "damage_type": {
       "layer": "combatLog",
@@ -1111,7 +1163,12 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "A bare `*uint32` in manta's protos with no enum type and no `String()` method — unlike `type`, which prints a real `DOTA_COMBATLOG_*` name. A decode was ATTEMPTED and FAILED: `pnpm probe:damage-enum` over 6,236,597 banked entries put the plain-attack referee's agreement at 98.00%, under the pre-committed 99% bar (BKB grants resistance, not immunity, on 7.41e, so nothing vanished cleanly to bind against).",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"both damage-type enums\" (SPEC-0056, 98.00%/97.38% vs 99% bar)",
+      "opaque": true,
+      "opacityEvidence": "measured and still numbers — not undecoded because nobody tried, but because the decode was tried and missed its bar"
     },
     "event_location": {
       "layer": "combatLog",
@@ -1119,7 +1176,12 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The combat log's own location field. Present and banked (the creepDeath and heroDeath/damage streams all carry it), but its CONTENT has never been measured by this repo — not a lane, a region or a coordinate until something measures it.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.eventLocation doc comment",
+      "opaque": true,
+      "opacityEvidence": "banked as a uint32; no measurement in this repo names what its values mean"
     },
     "gold_reason": {
       "layer": "combatLog",
@@ -1127,14 +1189,22 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "An undecoded enum — absent from manta's own vendored protos entirely (no `.proto` message names it), so there is no wire type to even start a decode from.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"gold_reason\"",
+      "opaque": true,
+      "opacityEvidence": "absent from the vendored proto — not merely unread, structurally undecodable without a new proto source"
     },
     "gpm": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `gpm` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.gpm (declared: true, observed: null)"
     },
     "heal_from_lifesteal": {
       "layer": "combatLog",
@@ -1142,7 +1212,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this HEAL entry's health came from lifesteal — one of three named heal sources (lifesteal, regen, an active) the heal stream exists to distinguish.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json heal stream questions.healFromLifesteal"
     },
     "heal_from_regen": {
       "layer": "combatLog",
@@ -1150,7 +1223,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this HEAL entry's health came from passive regeneration — the regen-source mirror of `heal_from_lifesteal`.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json heal stream questions.healFromRegen"
     },
     "health": {
       "layer": "combatLog",
@@ -1158,7 +1234,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The target's health AFTER the entry was applied.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDamageEvent.health doc comment"
     },
     "hidden_modifier": {
       "layer": "combatLog",
@@ -1166,7 +1245,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the modifier is hidden from the in-game UI — one of the modifierEvent state-vocabulary flags (\"stunned, silenced, rooted, invisible, and for how long\").",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
     },
     "inflictor_is_stolen_ability": {
       "layer": "combatLog",
@@ -1174,7 +1256,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the inflictor is a stolen ability (e.g. Rubick's Spell Steal) — OBSERVED, but only on the one replay in the 16-replay corpus that happened to carry a Rubick pick (290 `setOn`, 1/16 replays) — a field this plan's own must-haves did not name in advance.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"assist_players / inflictor_is_stolen_ability\" (290 setOn, 1/16 replays, SPEC-0088)"
     },
     "inflictor_name": {
       "layer": "combatLog",
@@ -1182,7 +1267,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The ability or item that caused the entry, when one applies — absent on a plain attack. Measured on the damage stream: present on 18,608 of 28,098 damage entries carrying it null and the remainder carrying a name (i.e. roughly a third of all damage is ability/item-sourced).",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDamageEvent.inflictor doc comment (18,608/28,098)"
     },
     "invisibility_modifier": {
       "layer": "combatLog",
@@ -1190,7 +1278,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this modifier grants invisibility — one of the modifierEvent state-vocabulary flags.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
     },
     "is_ability_toggle_off": {
       "layer": "combatLog",
@@ -1198,7 +1289,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The OFF-toggle mirror of `is_ability_toggle_on` — same measured toggle-flooding behaviour on attribute items (`item_power_treads`).",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"An ITEM entry is not a use — toggles are in there\""
     },
     "is_ability_toggle_on": {
       "layer": "combatLog",
@@ -1206,7 +1300,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this ITEM/ABILITY entry is a toggle turning ON rather than a genuine activation — measured directly: `item_power_treads`'s p90 of 81 uses and maximum of 420 (against a real activated item's ceiling of 14) is attribute toggling counted through this same entry type, not real activation.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"An ITEM entry is not a use — toggles are in there\" (item_power_treads p90 81, max 420)"
     },
     "is_attacker_hero": {
       "layer": "combatLog",
@@ -1214,7 +1311,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the wire considers the attacking unit a hero. **Known trap: trusting this as a filter cost 76 hero-matches their summon last-hits** — the flag is banked as data and consulted NOWHERE in the parser for exactly that reason (a hero's summon killing a creep reads `is_attacker_hero: false`, which a naive filter would drop).",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage stream $comment (\"the first cost 76 hero-matches their summon last-hits\")"
     },
     "is_attacker_illusion": {
       "layer": "combatLog",
@@ -1222,14 +1322,20 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the attacking unit is an illusion rather than the real hero — measured on 28,098 of 28,098 damage entries (a plain boolean the wire always sends, never absent).",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
     },
     "is_heal_save": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `is_heal_save` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.is_heal_save (declared: true, observed: null)"
     },
     "is_target_building": {
       "layer": "combatLog",
@@ -1237,7 +1343,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the target is a building (tower, barracks, ancient) rather than a unit — one of the booleans the wire always sends on the damage stream (28,098/28,098).",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
     },
     "is_target_hero": {
       "layer": "combatLog",
@@ -1245,7 +1354,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the wire considers the entry's target a hero. **False on a purchase whose target IS the buying hero** — measured on match 8934399513, pinned by `TestPurchasesSurviveTheTargetHeroFlag` in the parser's own test suite. Never filtered on for DEATH/DAMAGE either: the flag is banked as data and consulted nowhere in the parser.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"is_target_hero\"; services/replay-parser/contract.json itemPurchase stream $comment"
     },
     "is_target_illusion": {
       "layer": "combatLog",
@@ -1253,7 +1365,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the target unit is an illusion rather than the real hero — the target-side mirror of `is_attacker_illusion`, same measured presence (28,098/28,098 on the damage stream).",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
     },
     "is_ultimate_ability": {
       "layer": "combatLog",
@@ -1261,7 +1376,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the inflictor (when one applies) is the acting hero's ultimate ability.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.isUltimateAbility field; services/replay-parser/contract.json abilityCast stream required-field list"
     },
     "is_visible_dire": {
       "layer": "combatLog",
@@ -1269,7 +1387,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Fog state per the DIRE side at the instant of the entry — never sent as an explicit `false`: absence is the ONLY \"not visible\" reading (a pointer field, not a plain boolean with omitempty). Measured present on 3,910 of 4,265 heroDeath entries and 26,455 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test — the Dota client itself lets any replay viewer toggle full fog visibility.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"visibleToRadiant/Dire\"; services/replay-parser/contract.json damage/heroDeath streams $comment (measured pointer counts)"
     },
     "is_visible_radiant": {
       "layer": "combatLog",
@@ -1277,14 +1398,20 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Fog state per the RADIANT side at the instant of the entry — the Radiant-side mirror of `is_visible_dire`, same never-false-only-absent reading. Measured present on 3,883 of 4,265 heroDeath entries and 23,383 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"visibleToRadiant/Dire\"; services/replay-parser/contract.json damage/heroDeath streams $comment (measured pointer counts)"
     },
     "kill_eater_event": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `kill_eater_event` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.kill_eater_event (declared: true, observed: null)"
     },
     "last_hits": {
       "layer": "combatLog",
@@ -1292,7 +1419,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The credited unit's running last-hit counter AT this entry — Valve's own accumulator, read verbatim rather than re-derived from raw kills.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json creepDeath stream questions.lastHits"
     },
     "location_x": {
       "layer": "combatLog",
@@ -1300,7 +1430,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Numeric map coordinate — but its presence is entry-type dependent, a correction to an earlier withdrawn finding: on a DEATH entry it is NOT set at all (not zero — absent), while on GOLD and XP entries it IS set on every entry and carries a real world coordinate (e.g. -6700.0, inside the map's own playable range under the parser's world/128+127 transform).",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"Correction: the combat log is not position-less\""
     },
     "location_y": {
       "layer": "combatLog",
@@ -1308,7 +1441,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The Y-axis mirror of `location_x` — same entry-type-dependent presence: absent on DEATH entries, set with a real coordinate on GOLD and XP entries.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"Correction: the combat log is not position-less\""
     },
     "long_range_kill": {
       "layer": "combatLog",
@@ -1316,7 +1452,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "A positioning-failure signature distinct from an ordinary close-range trade — present on 236 of 4,265 heroDeath entries.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.longRangeKill doc comment; services/replay-parser/contract.json heroDeath stream measured pointer counts (236/4,265)"
     },
     "modifier_ability": {
       "layer": "combatLog",
@@ -1324,7 +1463,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "A numeric identifier for the ability behind the modifier — banked as a number, present on the modifierEvent stream's optional fields.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
     },
     "modifier_duration": {
       "layer": "combatLog",
@@ -1332,7 +1474,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The applied duration of the modifier as the wire states it — but `-1` appears in this field on some entries and this repo has not decoded what `-1` means; no consumer may treat it as a length.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"-1 appears in modifierDuration and slowDuration\")"
     },
     "modifier_elapsed_duration": {
       "layer": "combatLog",
@@ -1340,7 +1485,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "How long the modifier actually lasted, read directly off the wire on every REMOVE entry (5,277 of 5,277) — no ADD-to-REMOVE join needed.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"set on all 5,277 REMOVE entries\")"
     },
     "modifier_hidden": {
       "layer": "combatLog",
@@ -1348,7 +1496,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "A second hidden-state flag alongside `hidden_modifier` on the modifierEvent stream — this repo has not measured whether the two are redundant or distinguish a different hidden state.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list (both hiddenModifier and modifierHidden)"
     },
     "modifier_purge_ability": {
       "layer": "combatLog",
@@ -1356,7 +1507,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "A numeric identifier for the ability that purged this modifier, when a purge applies.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
     },
     "modifier_purge_npc": {
       "layer": "combatLog",
@@ -1364,7 +1518,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "A numeric identifier for the unit that purged this modifier, when a purge applies.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
     },
     "modifier_purged": {
       "layer": "combatLog",
@@ -1372,7 +1529,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this modifier was purged (removed by an external cleanse) rather than expiring or being removed normally.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
     },
     "modifier_purged_duration": {
       "layer": "combatLog",
@@ -1380,7 +1540,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "How much of the modifier's duration remained at the moment it was purged.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
     },
     "motion_controller_modifier": {
       "layer": "combatLog",
@@ -1388,7 +1551,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this modifier is a motion controller (a root/leash/forced-move style effect) — one of the modifierEvent state-vocabulary flags.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
     },
     "networth": {
       "layer": "combatLog",
@@ -1396,7 +1562,12 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Banked under the wire's own name. **NOT unspent gold** — the same misreading in its third costume: `value` on a death entry was the first (1.1% agreement), a DAMAGE entry's `networth` field was the second, and this combat-log `networth` field is explicitly flagged as the same trap by SPEC-0067's own note.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"networth on a DAMAGE entry\" (SPEC-0067 trap note)",
+      "opaque": true,
+      "opacityEvidence": "no measurement in this repo has decoded what this field holds, only what it does NOT hold"
     },
     "neutral_camp_team": {
       "layer": "combatLog",
@@ -1404,7 +1575,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Which team's jungle the neutral camp (when the entry involves one) belongs to — a pointer field, present on 459 of 4,265 heroDeath entries (a hero dying to/near a jungle camp is the minority case).",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.neutralCampTeam field; services/replay-parser/contract.json heroDeath stream measured pointer counts (459/4,265)"
     },
     "neutral_camp_type": {
       "layer": "combatLog",
@@ -1412,7 +1586,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Which neutral camp, when the entry involves one, the identity a jungle-farming or camp-stacking analysis needs — present at the same rate as `neutral_camp_team` (459/4,265 heroDeath entries).",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json creepDeath stream questions.neutralCampType; heroDeath stream measured pointer counts (459/4,265)"
     },
     "no_physical_damage_modifier": {
       "layer": "combatLog",
@@ -1420,7 +1597,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this modifier suppresses physical damage — one of the modifierEvent state-vocabulary flags.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
     },
     "obs_wards_placed": {
       "layer": "combatLog",
@@ -1428,14 +1608,20 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "How many observer wards the credited hero had placed as of this entry — the playerStats stream's own required field, set on all 315 PLAYERSTATS entries (the raw source behind Dota Plus's ЕФЕКТИ tab, presently unread anywhere in this codebase beyond the bank).",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json playerStats stream questions.obsWardsPlaced (315/315 entries)"
     },
     "regenerated_health": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `regenerated_health` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.regenerated_health (declared: true, observed: null)"
     },
     "root_modifier": {
       "layer": "combatLog",
@@ -1443,14 +1629,20 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this modifier carries root — one of the modifierEvent state-vocabulary flags.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
     },
     "rune_type": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `rune_type` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.rune_type (declared: true, observed: null)"
     },
     "silence_modifier": {
       "layer": "combatLog",
@@ -1458,7 +1650,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether this modifier carries silence — one of the modifierEvent state-vocabulary flags.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary — stunned, silenced, rooted, invisible\")"
     },
     "slow_duration": {
       "layer": "combatLog",
@@ -1466,14 +1661,20 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The applied slow length, when the entry carries one — same `-1` anomaly as `stun_duration`/`modifier_duration`; no consumer may treat `-1` as a length.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"-1 appears in modifierDuration and slowDuration\")"
     },
     "spell_evaded": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `spell_evaded` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.spell_evaded (declared: true, observed: null)"
     },
     "spell_generated_attack": {
       "layer": "combatLog",
@@ -1481,7 +1682,12 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the entry is an attack generated by a spell rather than an auto-attack — banked, but **never observed explicitly `false`** on this corpus, so it is unclear whether the wire ever sends a negative reading or the field is write-only-on-true.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"spellGeneratedAttack\" (SPEC-0056, \"never explicitly false\")",
+      "opaque": true,
+      "opacityEvidence": "never observed false — whether that means \"always true when present\" or an undersampled corpus is undecided"
     },
     "stack_count": {
       "layer": "combatLog",
@@ -1489,7 +1695,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "How many stacks of the modifier are active as of this entry — the modifierEvent stream's own required field.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream required-field list"
     },
     "stun_duration": {
       "layer": "combatLog",
@@ -1497,14 +1706,20 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The applied stun length, when the entry carries one — but, like `modifier_duration`, `-1` appears in this field on some entries and no consumer may treat `-1` as a length.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"-1 appears in modifierDuration and slowDuration\")"
     },
     "target_hero_level": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The target-side mirror of `attacker_hero_level` — same RARE classification and verdict, 202,985 opportunities, 0/16.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"attacker_hero_level / target_hero_level\" (202,985 opportunities, SPEC-0088)"
     },
     "target_is_self": {
       "layer": "combatLog",
@@ -1512,7 +1727,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the entry's target is the same unit as its attacker/source — a self-cast or self-heal flag, banked on the damage/heal/modifier streams as one of the always-sent booleans.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage stream $comment; heal stream required-field shape"
     },
     "target_name": {
       "layer": "combatLog",
@@ -1520,7 +1738,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The combat log's own spelling of the entry's TARGET unit — and which role that target plays SWAPS by entry type: on a DEATH/DAMAGE/HEAL entry it is the victim; on a PURCHASE entry it is the BUYER (the log spells one fact in opposite fields on sibling types); on a MODIFIER_ADD/REMOVE/STACK entry it is the modifier's BEARER.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json heroDeath stream $comment (dump field -> json tag table); modifierEvent stream $comment (bearer/source swap)"
     },
     "target_source_name": {
       "layer": "combatLog",
@@ -1528,7 +1749,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The combat log's OWNER field for the entry's target — the target-side mirror of `damage_source_name`, which is verified to name the owning hero on every entry it appears on.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md verified row \"damage_source_name on DAMAGE\"; services/replay-parser/contract.json damage stream required-field list (targetSource)"
     },
     "target_team": {
       "layer": "combatLog",
@@ -1536,7 +1760,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The target unit's team id, the wire's own required field on the damage/heroDeath streams.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json damage/heroDeath streams' required-field lists"
     },
     "timestamp": {
       "layer": "combatLog",
@@ -1544,7 +1771,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The combat log's own float match-clock reading for the entry, before horn adjustment — carried NEXT TO the parser's own pause-corrected clock because which one IS the match clock is itself a measurement (max divergence 1.00s on a 124-match corpus, which is flooring since one side is an integer second).",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedCreepDeath.clockSeconds doc comment (the two-clocks measurement)"
     },
     "timestamp_raw": {
       "layer": "combatLog",
@@ -1552,7 +1782,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The combat log's own UNADJUSTED timestamp, beside the horn-adjusted `timestamp`/clock fields this parser also carries.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedHeroDeath.timestampRaw field comment"
     },
     "total_unit_death_count": {
       "layer": "combatLog",
@@ -1560,14 +1793,20 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "How many units, not just the credited hero, died in this same event — rare: present on only 17 of 4,265 heroDeath entries.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.totalUnitDeathCount doc comment; services/replay-parser/contract.json heroDeath stream measured pointer counts (17/4,265)"
     },
     "tracked_stat_id": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `tracked_stat_id` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.tracked_stat_id (declared: true, observed: null)"
     },
     "type": {
       "layer": "combatLog",
@@ -1575,7 +1814,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The entry's own `DOTA_COMBATLOG_TYPES` discriminator — which of the combat log's ~45 declared event kinds (DAMAGE, DEATH, PURCHASE, ITEM, ABILITY, HEAL, …) this row is. Our own parser branches on this field before reading any other field on the entry — it is the ONLY field the wire prints as a name (`DOTA_COMBATLOG_DAMAGE`) rather than a bare number, unlike `damage_type`/`damage_category`.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDamageEvent doc comment (the type-vs-opaque-enum contrast)"
     },
     "unit_status_label": {
       "layer": "combatLog",
@@ -1583,7 +1825,12 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Opaque in a second, worse way than the two damage enums: it may be an index into THIS REPLAY's own name table, which would make it replay-local and meaningless compared across replays. Banked because a `.dem` gives no second chance; do not consume before this is measured.",
+      "provenance": "measured",
+      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"unitStatusLabel is opaque in a second, worse way\")",
+      "opaque": true,
+      "opacityEvidence": "possibly a replay-local name-table index; unmeasured, do not compare across replays"
     },
     "uses_charges": {
       "layer": "combatLog",
@@ -1591,7 +1838,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the killing ability/item is a charge-based one (e.g. Bottle, Aghanim's Blessing charges) — mirrored field-for-field from the parser's own `herodeaths.go` struct tag.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedHeroDeath doc comment (SPEC-0086 Task 3, field-for-field mirror of herodeaths.go)"
     },
     "value": {
       "layer": "combatLog",
@@ -1599,7 +1849,12 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "What the entry reports — and its meaning SWAPS by entry type. On a DEATH/CREEP_DEATH entry it is NOT gold: measured at 1.1% agreement against STRATZ's own bounty over 1,415 aligned events, and it varies 4-111 on the SAME unit whose vendor bounty is a steady 38 (SPEC-0042). On a PURCHASE entry it is an index into THIS replay's own name table — our parser reads it as `item`, Valve's own key, never a number (SPEC-0042; emitting the raw int would repeat the DEATH-entry mistake, since replay-local index 43 is `item_branches` while STRATZ's global item id 43 is a sentry ward). On other entry types (HEAL, ABILITY, ABILITY_TRIGGER, BUYBACK, GAME_STATE) it is banked opaque under the wire's own name — no measurement in this repo says what it holds there.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md corpse row \"value on a death entry\" (1.1% agreement, 1,415 events); services/replay-parser/contract.json itemPurchase stream $comment (the index-not-gold correction)",
+      "opaque": true,
+      "opacityEvidence": "swaps meaning by DOTA_COMBATLOG_TYPES; no single decode covers every entry type it appears on"
     },
     "will_reincarnate": {
       "layer": "combatLog",
@@ -1607,7 +1862,10 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether Aegis or a Reincarnation-type effect will bring the hero back from this specific death.",
+      "provenance": "measured",
+      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.willReincarnate doc comment"
     },
     "xp_reason": {
       "layer": "combatLog",
@@ -1615,14 +1873,22 @@
       "lastSeenBuild": 6869,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared as a bare `uint32` in `CMsgDOTACombatLogEntry` (field 26) with no enum type attached — the SAME undecoded-enum shape as `gold_reason`, though `xp_reason` has not itself been independently measured; the analogy is structural (same wire type, same lack of a manta enum), not a citation of its own decode attempt.",
+      "provenance": "measured",
+      "evidence": "github.com/dotabuff/manta v1.5.0 dota/dota_shared_enums.proto:815 (optional uint32 xp_reason = 26, no enum type declared)",
+      "opaque": true,
+      "opacityEvidence": "bare uint32 with no enum type; no decode has been attempted specifically against this field"
     },
     "xpm": {
       "layer": "combatLog",
       "observedOn": 0,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `xpm` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json fields.xpm (declared: true, observed: null)"
     },
     "m_angInitialAngles": {
       "layer": "entities",
@@ -1695,7 +1961,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether the item/ability is in an activated (toggled-on) state. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bAFK": {
       "layer": "entities",
@@ -1710,7 +1978,12 @@
             "count": 28880
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_bAlertable": {
       "layer": "entities",
@@ -1777,7 +2050,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether the ability is being cast via its alternate-cast binding. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bAlternateHeroGridsEnabled": {
       "layer": "entities",
@@ -1831,7 +2106,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether the ability's auto-cast toggle is currently on. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bAutoCourierAutoBurst": {
       "layer": "entities",
@@ -2347,7 +2624,10 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the entity's cooldown is currently frozen (e.g. by a cooldown-pausing effect) — one of the six keys read off every item and ability entity, and one of the `opt*` fields SPEC-0080 §A found necessary to marshal ABSENCE as an explicit null rather than collapsing it into a zero.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md Part 2 table; docs/DATA-VERDICTS.md row \"m_fCooldown / m_flCooldownLength\" (opt* absence-vs-zero rule)"
     },
     "m_bFSMStashAfter": {
       "layer": "entities",
@@ -2436,7 +2716,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether this ability was granted by the hero's selected facet rather than being present on every facet. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bGravityDisabled": {
       "layer": "entities",
@@ -2533,7 +2815,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether this ability is hidden from the ability bar / UI. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bHideBlacklistedHeroes": {
       "layer": "entities",
@@ -2614,7 +2898,10 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Whether the entity is in an indefinite (never-expiring until a trigger) cooldown state — one of the six keys read off every item and ability entity.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md Part 2 table (\"READ since 2026-08-22\")"
     },
     "m_bInitialized": {
       "layer": "entities",
@@ -3309,7 +3596,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether this item entity is a recipe component rather than a finished item. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bRecipeConsumesCharges": {
       "layer": "entities",
@@ -3523,7 +3812,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether this ability CAN be stolen by an effect like Rubick's Spell Steal. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bStolen": {
       "layer": "entities",
@@ -3532,7 +3823,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether this ability was acquired via a steal effect (e.g. Rubick's Spell Steal) rather than being the unit's own native ability. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bStolenScepter": {
       "layer": "entities",
@@ -3670,7 +3963,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests the current on/off state of a toggleable item or ability — the same shape `is_ability_toggle_on`/`is_ability_toggle_off` name on the combat log, but this is a DIFFERENT (entity-state) field with no cross-check performed between the two. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bUpgradedWithTome": {
       "layer": "entities",
@@ -3679,7 +3974,9 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The field's name suggests whether this ability's level was raised using a Tome of Knowledge rather than a normal skill point. No source among the four permitted inputs states this; the reading is unverified.",
+      "provenance": "inferred"
     },
     "m_bUpgradeRecommended": {
       "layer": "entities",
@@ -4081,7 +4378,12 @@
             "count": 4946
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_eLiveSpectatorTeam": {
       "layer": "entities",
@@ -4367,7 +4669,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "One of six keys read off every item and ability entity. VERIFIED as seconds REMAINING (SPEC-0080 §A): 96.6% agreement (2,604/2,696) against a ready-tick referee where the two named alternatives (absolute-ready-tick, elapsed-since-use) are dead at ZERO agreement. Recorded OPAQUE here per SPEC-0090 §D regardless of that verified reading, as the pair's retirement path: `m_flCooldownLength`'s own meaning is NOT settled the same way, and describing the pair together risks the pair being read as equally solved. `m_fCooldown`'s own reading may be cited from the SPEC-0080 verdict directly.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_fCooldown / m_flCooldownLength\" (A1 99.0%, A4 96.6%); docs/REPLAY-INVENTORY.md Part 2 table",
+      "opaque": true,
+      "opacityEvidence": "retirement path: SPEC-0080 already resolved m_fCooldown itself (seconds remaining); this entry stays opaque only as the PAIR's shared retirement note per SPEC-0090 §D"
     },
     "m_fEffects": {
       "layer": "entities",
@@ -4432,7 +4739,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_fHeroStatueCycle": {
       "layer": "entities",
@@ -4615,7 +4927,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The cooldown's total duration — but a wire `0` here is a READING, never \"no cooldown\": SPEC-0080 §A2b measured that 98.5% of its ceiling misses sat against a wire-0 length, and this build's own parse found 64 slot-seconds carrying a literal `cooldownLength: 0` while `cooldown` (the REMAINING side) was above 50 s. §A2b's own reading MISSED its 0.99 threshold at 94.0% (6,684,278/7,108,050). The BKB-specific referee anchors it at 95 s (`data/mechanics-snapshot.json`, patch 7.41e, 2026-07-30) — the retirement path this pair still owes: whether the value is remaining-time, absolute-ready-time or last-started must be refereed against that known case before either of this pair enters any future spec as a settled meaning.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_fCooldown / m_flCooldownLength\" (A2b 94.0% miss, 98.5% against wire-0); data/mechanics-snapshot.json (BKB 95s)",
+      "opaque": true,
+      "opacityEvidence": "A2b's own ceiling MISSED its 0.99 bar; a wire-0 length must never be read as \"no cooldown\" — the open retirement path SPEC-0090 §D names"
     },
     "m_flCreateTime": {
       "layer": "entities",
@@ -5177,7 +5494,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_flHeroMinimapIconScale": {
       "layer": "entities",
@@ -5354,7 +5676,12 @@
             "count": 1
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_flLastCommsTime": {
       "layer": "entities",
@@ -5528,7 +5855,12 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 39 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "The hero's own current mana, sampled once per second while alive. In bounds on 100.0% of 373,119 rows (`mana == 0` a real reading on 1.7%), but a CORPSE for the one job it was wanted for: as a referee for a KNOWN item-use expenditure it fired its own pre-registered kill rule — the mana drop after a logged use only clears its datafeed cost on 64.8% (1,962/3,026) of qualifying uses against a 0.75 bar. By SPEC-0080's silence rule this closes the whole \"he had a stun, it was up, and he had the mana\" shape, not just the mana half.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_flMana as 'and he had the mana'\" (64.8%, 1,962/3,026 vs 0.75 bar)",
+      "opaque": true,
+      "opacityEvidence": "cannot referee a known mana expenditure at one-second sampling against this datafeed — which side is wrong is undecided"
     },
     "m_flManaRegen": {
       "layer": "entities",
@@ -5569,7 +5901,10 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 91 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "The hero's own maximum mana at the sampled second — the denominator for `m_flMana`, same 100.0% in-bounds standing over 373,119 rows.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\""
     },
     "m_flMaxspeed": {
       "layer": "entities",
@@ -6357,7 +6692,12 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 37 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_flTime": {
       "layer": "entities",
@@ -6496,7 +6836,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_flUnfilteredFrameTime": {
       "layer": "entities",
@@ -6556,7 +6901,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_fRevealRadius": {
       "layer": "entities",
@@ -6580,7 +6930,10 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "A per-player stun-duration accumulator on CDOTA_DataRadiant/Dire — confirmed PRESENT on all five sampled players across all 16 replays on disk, but its content beyond presence has not been independently measured against a known stun total.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (\"m_iRankTier is present in every one, and so are m_iGoldLostToDeath, m_fStuns\")"
     },
     "m_glowColorOverride": {
       "layer": "entities",
@@ -6775,7 +7128,12 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "A handle to the player's own courier entity — listed among the \"role and items\" group, not read by our parser.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed, unread — a handle value, not yet resolved to anything"
     },
     "m_hCourierStateEntity": {
       "layer": "entities",
@@ -6960,7 +7318,12 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 776 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "A hero's item inventory as 25 handle slots (`m_hItems.0000`..`0024`, fixed arity across all ten hero classes of the probe replay). PROVEN (not merely resolved) as a possession join: the handle's resolution agrees with the item entity's own `GetSerial()` on 100.0% (537,028/537,028), AND the item entity's own `m_iPlayerOwnerID` independently agrees with the hero slot on 99.8% (137,284/137,556) — two derivations sharing no arithmetic, unlike SPEC-0055's control. `16777215` marks an empty slot.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_hItems handle -> item entity\" (100.0% resolution, 99.8% ownership); docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\"",
+      "opaque": true,
+      "opacityEvidence": "the mechanical classifier's truncatedValueSet reading (>32 distinct handles observed) is correct — the handle VALUES are opaque identifiers by design; only the RESOLUTION+OWNERSHIP join, not the raw value, is verified"
     },
     "m_hKillCamUnit": {
       "layer": "entities",
@@ -7299,7 +7662,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iAbilityPoints": {
       "layer": "entities",
@@ -7346,7 +7714,10 @@
             "count": 10
           }
         ]
-      }
+      },
+      "description": "Skill points EARNED and not yet SPENT — the one field in the level group that is a CHOICE rather than a proxy for match state. It separates a death from a random alive second of the same victim by 6.1 pp (19.4% vs 13.3%, re-measured on 742 evaluable deaths). Licensed to be measured and reported as a fact; NOT licensed as a prescription (the level group's own control is unreadable).",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_iAbilityPoints\" (19.4% vs 13.3%, 6.1 pp); docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\""
     },
     "m_iAccountID": {
       "layer": "entities",
@@ -7423,7 +7794,12 @@
         "kind": "opaque",
         "reason": "cardinalityAboveCeiling",
         "evidence": "35 distinct values observed, above the 32-value ceiling (SPEC-0090 §C) — the damageCategory-shaped case (382 values, SPEC-0056)"
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_iAttackCapabilities": {
       "layer": "entities",
@@ -7798,7 +8174,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iBountyRunes": {
       "layer": "entities",
@@ -7845,7 +8226,12 @@
             "count": 402
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_iBroadcasterChannel": {
       "layer": "entities",
@@ -7884,7 +8270,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iCampsStacked": {
       "layer": "entities",
@@ -7893,7 +8284,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Reads 0 for every player on the one match measured — plausibly true for that match's bracket (Guardian-Crusader), plausibly dead. One match cannot tell either way.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"Traps measured in the same run, before anyone built on them\"",
+      "opaque": true,
+      "opacityEvidence": "0x10 on the one match measured; undecidable on this sample whether the field is dead or the match had no stacks"
     },
     "m_iCDModePickBanOrder": {
       "layer": "entities",
@@ -7917,7 +8313,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iClaimedMissCount": {
       "layer": "entities",
@@ -7926,7 +8327,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iCMModePickBanOrder": {
       "layer": "entities",
@@ -7950,7 +8356,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iCommandsIssued": {
       "layer": "entities",
@@ -7959,7 +8370,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iConnected": {
       "layer": "entities",
@@ -8008,7 +8424,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iCourierKills": {
       "layer": "entities",
@@ -8017,7 +8438,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iCreepDenyGold": {
       "layer": "entities",
@@ -8026,7 +8452,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iCreepKillGold": {
       "layer": "entities",
@@ -8035,7 +8466,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iCreepsStacked": {
       "layer": "entities",
@@ -8044,7 +8480,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iCurrentCharges": {
       "layer": "entities",
@@ -8184,7 +8625,10 @@
             "count": 98
           }
         ]
-      }
+      },
+      "description": "**Ambiguous by class — this leaf name means TWO different things.** On a `CDOTA_Unit_Hero_*` class it is the hero's current EXPERIENCE LEVEL, VERIFIED on the one axis that could have falsified it cheaply: within a hero, a level never drops (372,959/372,959, 100.0%, over consecutive same-hero pairs; range 1-30, 0 of 25,778 rows carry level 0). What this verdict does NOT license is a lesson — the control that would referee \"outlevelled by the enemy\" could not be read at all (0/742 in either stratum, D3 unreadable).",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_iCurrentLevel / m_iCurrentXP\"; docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\""
     },
     "m_iCurrentXP": {
       "layer": "entities",
@@ -8195,7 +8639,10 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 42 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "The hero's current experience total, sampled alongside `m_iCurrentLevel`. VERIFIED the same way: experience never falls within a hero (372,959/372,959, 100.0%); range 0-64,400 on the probe replay.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_iCurrentLevel / m_iCurrentXP\"; docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\""
     },
     "m_iCurShop": {
       "layer": "entities",
@@ -8413,7 +8860,12 @@
             "count": 1376
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_iDenyCount": {
       "layer": "entities",
@@ -8422,7 +8874,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iDesiredFOV": {
       "layer": "entities",
@@ -8733,7 +9190,10 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The gold a death cost, Valve's own accounting on `CDOTA_DataRadiant`/`CDOTA_DataDire`. VERIFIED: steps pair with hero deaths of the SAME hero, seating proven by swap (99.2%, 1,289/1,299 vs the swapped seating's 9.4%), residual 0.000 s p50. The only one of ~1,285 keys on this class this repo has independently validated.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_iGoldLostToDeath\"; docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\""
     },
     "m_iGoldSpentOnBuybacks": {
       "layer": "entities",
@@ -8742,7 +9202,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iGoldSpentOnConsumables": {
       "layer": "entities",
@@ -8751,7 +9216,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iGoldSpentOnItems": {
       "layer": "entities",
@@ -8760,7 +9230,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iGoldSpentOnSupport": {
       "layer": "entities",
@@ -8769,7 +9244,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iGoodRadarCharges": {
       "layer": "entities",
@@ -8818,7 +9298,10 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 35 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "The hero's own current health, sampled once per second while the hero is alive. VERIFIED (SPEC-0080 §B): every one of 373,119 banked rows satisfies 0 <= health <= maxHealth (100.0%), and the health fraction at a victim's last living sample separates from a randomly drawn ALIVE second of the same hero in the same match by 88.0 pp ±1.1 pp — a strong death-STATE signal. That SAME near-constancy also DISQUALIFIES it as a between-deaths discriminator: 96.3% of deaths sit at or under half the bar, so it separates \"dead\" from \"alive\" far better than it separates one death from another.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_iHealth / m_iMaxHealth\"; docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\""
     },
     "m_iHeroFacetKey": {
       "layer": "entities",
@@ -8857,7 +9340,12 @@
             "count": 1667
           }
         ]
-      }
+      },
+      "description": "Present on all ten hero classes, one distinct value per hero, banked as the decimal DIGITS of the uint64 (never as a JS number — SPEC-0066's BigInt lesson applied before it cost anything). **It names NOTHING**: the 7.41e datafeed carries zero `special_bonus_*` entries and the dump's twelve `CDOTA_Ability_Special_Bonus_*` classes are all generic, so no key->facet-name correspondence exists to write down, and a hand-written one is banned (ADR-0015). The mechanical shape classifier's `bitmaskCandidate` suggestion for this field is a KNOWN misfire on this small a corpus — a handful of large, essentially arbitrary uint64 keys will often show SOME bit co-occurrence by chance; this entry's real content is OPAQUE-by-design, not a decoded flag structure.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_iHeroFacetKey\"; docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\"",
+      "opaque": true,
+      "opacityEvidence": "no key->name correspondence exists at 7.41e; talents are never named from this field (talentsAreNeverNamed.test.ts)"
     },
     "m_iHeroKillGold": {
       "layer": "entities",
@@ -8866,7 +9354,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iHeroKills": {
       "layer": "entities",
@@ -8920,7 +9413,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iInitialCharges": {
       "layer": "entities",
@@ -9146,7 +9644,12 @@
             "count": 255
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_iLastHitCount": {
       "layer": "entities",
@@ -9155,7 +9658,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iLastHitMultikill": {
       "layer": "entities",
@@ -9173,7 +9681,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iLastKillerTeam": {
       "layer": "entities",
@@ -9201,7 +9714,10 @@
             "count": 786
           }
         ]
-      }
+      },
+      "description": "Immortal-bracket leaderboard rank, per `m_vecPlayerData` slot — explicitly NOT read by our extractor (SPEC-0050 non-goals). Reads -1 on the one match measured, which has no Immortal player.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (\"m_iPlayerSteamID and m_iLeaderboardRank stay unread\")"
     },
     "m_iLevel": {
       "layer": "entities",
@@ -9336,7 +9852,10 @@
             "count": 818
           }
         ]
-      }
+      },
+      "description": "**Ambiguous by class — this leaf name means TWO different things.** On a `CDOTA_Ability_*`/`CDOTA_Item_*` class it is the ability/item's OWN level (one of the six keys read off every item/ability entity, REPLAY-INVENTORY Part 2). On `CDOTA_PlayerResource`'s `m_vecPlayerTeamData` it is the PLAYER's hero level — a second, unread copy of the same fact `resourceSample`'s own `m_iCurrentLevel` already carries and independently verifies. Neither reading is banked from this leaf name today; the ability/item reading is banked from the FULL PATH, and the player-level reading is unread.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md Part 2 table (\"READ since 2026-08-22\"); docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)"
     },
     "m_iLotusesTaken": {
       "layer": "entities",
@@ -9345,7 +9864,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iManaCost": {
       "layer": "entities",
@@ -9354,7 +9878,10 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "An ability/item entity's own mana cost — one of the six keys read off every item and ability entity.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md Part 2 table (\"READ since 2026-08-22: cooldown state + its OWNER\")"
     },
     "m_iMaxHealth": {
       "layer": "entities",
@@ -9365,7 +9892,10 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 75 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "The hero's own maximum health at the sampled second — the denominator `m_iHealth`'s fraction is read against. Same VERIFIED standing as `m_iHealth` (100.0% in-bounds over 373,119 rows).",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_iHealth / m_iMaxHealth\"; docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\""
     },
     "m_iMinimapDebugGridState": {
       "layer": "entities",
@@ -9404,7 +9934,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iMostConnected": {
       "layer": "entities",
@@ -9479,7 +10014,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iNetTimeOfDay": {
       "layer": "entities",
@@ -9499,7 +10039,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "The player's own total net-worth counter on CDOTA_DataRadiant/Dire — listed among the \"totals\" group, NOT read by our parser and never independently measured. **Not the same field as the combat log's own `networth`**, which IS proven NOT to be unspent gold — the two share a name fragment and nothing else has been checked between them.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed, unread; explicitly distinguished from the DIFFERENT and separately-measured combat-log networth field"
     },
     "m_iNeutralKillGold": {
       "layer": "entities",
@@ -9508,7 +10053,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iNeutralTokensFound": {
       "layer": "entities",
@@ -9517,7 +10067,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iNightTimeVisionRange": {
       "layer": "entities",
@@ -9541,7 +10096,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's vision keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iOtherGold": {
       "layer": "entities",
@@ -9550,7 +10110,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iOutpostsCaptured": {
       "layer": "entities",
@@ -9577,7 +10142,12 @@
             "count": 5
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_iParity": {
       "layer": "entities",
@@ -9757,7 +10327,10 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "An item entity's own owner-slot encoding — present on 174 of 178 item classes (the 4 without it are ground drops, runes and rune spawners, not inventory). This build publishes it as TWICE the hero slot (0=slot0, 2=slot1, ..., 18=slot9), one-to-one across all ten slots — measured off the data, never assumed. Agrees with the hero's own `m_hItems` slot on 99.8% (137,284/137,556) — the SECOND, independent derivation that PROVES the item-possession join rather than merely resolving a handle.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md row \"m_hItems handle -> item entity\" (99.8% ownership, doubled-slot encoding); docs/REPLAY-INVENTORY.md Part 2 table (\"READ since 2026-08-22: cooldown state + its OWNER\")"
     },
     "m_iPlayerSteamID": {
       "layer": "entities",
@@ -9904,7 +10477,10 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "The player's own Steam64 id, per `m_vecPlayerData` slot — explicitly NOT read by our extractor (SPEC-0050 non-goals; a personally identifying field this repo deliberately leaves alone).",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (\"m_iPlayerSteamID and m_iLeaderboardRank stay unread\")"
     },
     "m_iPlayerTeam": {
       "layer": "entities",
@@ -9978,7 +10554,12 @@
             "count": 1
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_iPrimaryAttribute": {
       "layer": "entities",
@@ -10068,7 +10649,10 @@
             "count": 206
           }
         ]
-      }
+      },
+      "description": "The two-digit medal x10 + stars encoding `bracketFromRankTier` already accepts from OpenDota and STRATZ. Present in every one of 16 replays on disk. `m_iRankTier = 0` happens to REAL players, not only the empty seat (match 8916184747 index 0006) — 0 means \"no rank on record\", never a medal, and `bracketFromRankTier` already returns undefined for it. The player-data array has 11 slots, not 10; index 0010 is on the wire in only 2 of 16 replays.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\""
     },
     "m_iReapplyProvisionParity": {
       "layer": "entities",
@@ -10112,7 +10696,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iRespawnSeconds": {
       "layer": "entities",
@@ -10123,7 +10712,12 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 35 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_iRoshanGold": {
       "layer": "entities",
@@ -10132,7 +10726,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iRoshanKills": {
       "layer": "entities",
@@ -10141,7 +10740,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iRunePickups": {
       "layer": "entities",
@@ -10150,7 +10754,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iRuneType": {
       "layer": "entities",
@@ -10195,7 +10804,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's vision keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iSharability": {
       "layer": "entities",
@@ -10213,7 +10827,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iShopPanel": {
       "layer": "entities",
@@ -10240,7 +10859,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's role-and-items keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iSpecialAbility": {
       "layer": "entities",
@@ -10310,7 +10934,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "0 for most players in the one match measured, 2 for one — a role detection CANDIDATE and not yet evidence: 0 may mean \"unassigned\" rather than \"position 0\", and a signal silent on most players fixes nothing. Needs the same treatment `position_est` already got (measured against our own role detection over the corpus, against a bar written first) before it enters any spec.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"Traps measured in the same run, before anyone built on them\"",
+      "opaque": true,
+      "opacityEvidence": "mostly 0 on the one match measured; undecided whether 0 means unassigned or a real position"
     },
     "m_iStartingTeam": {
       "layer": "entities",
@@ -10476,7 +11105,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iszPlayerName": {
       "layer": "entities",
@@ -10570,7 +11204,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iTotalAbilityPoints": {
       "layer": "entities",
@@ -10729,7 +11368,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iTotalEarnedXP": {
       "layer": "entities",
@@ -10738,7 +11382,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iTowerKills": {
       "layer": "entities",
@@ -10747,7 +11396,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iTPScrollsPurchased": {
       "layer": "entities",
@@ -10756,7 +11410,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "**Does NOT count TP-scroll purchases.** On match 8916184791 the combat log records 16 scroll purchases by 8 different heroes, and this counter reads 0 for all ten players. Whatever it counts, it is not that — TP-purchase questions must come from the combat log's own PURCHASE stream (SPEC-0042), never from this field.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"Traps measured in the same run, before anyone built on them\"",
+      "opaque": true,
+      "opacityEvidence": "reads 0 for all ten players against 16 real logged purchases — a measured corpse, not merely unread"
     },
     "m_iUnitNameIndex": {
       "layer": "entities",
@@ -10819,7 +11478,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iUproarStatus": {
       "layer": "entities",
@@ -10846,7 +11510,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iWardsDestroyed": {
       "layer": "entities",
@@ -10855,7 +11524,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's vision keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iWardsPurchased": {
       "layer": "entities",
@@ -10864,7 +11538,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's vision keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iWatchersTaken": {
       "layer": "entities",
@@ -10873,7 +11552,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_DataRadiant / CDOTA_DataDire — the largest find\"",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured — the same standing m_iTPScrollsPurchased had before it was measured and found dead"
     },
     "m_iWaterRunes": {
       "layer": "entities",
@@ -10900,7 +11584,12 @@
             "count": 414
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_iXPBounty": {
       "layer": "entities",
@@ -12453,7 +13142,12 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "**A DIFFERENT property from `m_iHeroFacetKey` despite the near-identical name** — sits on 344 `CDOTA_Ability_*`/`CDOTA_Item_*` classes and on ZERO hero units. Reading this spelling on a hero banks an empty column with a clean exit code; the hero's own facet key is `m_iHeroFacetKey` (the `i` prefix, not `n`).",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\" (\"m_nHeroFacetKey is a DIFFERENT property... on ZERO hero units\")",
+      "opaque": true,
+      "opacityEvidence": "content unmeasured on the 344 ability/item classes it DOES sit on; the spelling trap is the measured fact"
     },
     "m_nHeroPickState": {
       "layer": "entities",
@@ -13509,7 +14203,12 @@
             "count": 28880
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_nSelectedHeroID": {
       "layer": "entities",
@@ -15544,7 +16243,12 @@
             "count": 2729
           }
         ]
-      }
+      },
+      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "provenance": "measured",
+      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
+      "opaque": true,
+      "opacityEvidence": "listed in the census, never independently measured"
     },
     "m_unRandomSeed": {
       "layer": "entities",
@@ -15799,7 +16503,12 @@
             "count": 72320
           }
         ]
-      }
+      },
+      "description": "A hero's ability/item-slot array — 26 slots as a UNION over ten heroes (not a fixed arity; seven stop at 0023, Centaur reaches 0024, only Hoodwink and Techies reach 0025). The RESOLUTION is PROVEN the same way as `m_hItems` (100.0%, 537,028/537,028 handle-vs-GetSerial()), but the OWNERSHIP leg is UNFALSIFIED, not verified: no ability entity carries an owner property of any kind (searched exhaustively across all 170 `CDOTA_Ability_*` classes). A consumer may say \"the hero's ability array named this entity\"; it may NOT say \"the hero owned this ability\" as a measured fact. The mechanical classifier's `bitmaskCandidate` suggestion for this field is a shape artifact of aggregating many handle values across 12 classes, not a decoded flag structure.",
+      "provenance": "measured",
+      "evidence": "docs/DATA-VERDICTS.md § UNFALSIFIED row \"m_vecAbilities handle -> ability entity\"; docs/REPLAY-INVENTORY.md § \"CDOTA_Unit_Hero_* — what a hero HAD, not only where they stood\"",
+      "opaque": true,
+      "opacityEvidence": "handle values are opaque identifiers by design; the resolution is proven, ownership is unfalsified"
     },
     "m_vecBoundsMax": {
       "layer": "entities",

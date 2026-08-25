@@ -351,4 +351,52 @@ data.
 
 ## Results
 
-_Filled in the same commit as the first coverage number — not before._
+Filled 2026-08-25, in the same commit as the first authored batch (Plan 16
+Task 3) — `pnpm replay:describe --coverage`, 0 vendor calls:
+
+- **Priority set (the whole combat log + entity properties observed on a
+  `CDOTA`-prefixed class): 183 of 896 rows banked / 183 of 896 in total.**
+- **Whole denominator (both layers, every distinct name): 183 of 964 rows
+  banked / 183 of 964 in total.**
+- By provenance tag: `measured` 173, `inferred` 10, `datafeed` 0, `proto` 0.
+- By mechanical shape: `unresolvedOnThisSignature` 483, `enumCandidate` 335,
+  `referenceCandidate` 68, `opaque` 45, `bitmaskCandidate` 33, `scalar` 0.
+
+**Findings, honestly reported rather than smoothed:**
+
+- **`proto` fired zero times.** `CMsgDOTACombatLogEntry` (the pinned manta
+  v1.5.0 proto, `dota/dota_shared_enums.proto`) carries NO per-field doc
+  comments at all — every one of its 82 fields is a bare
+  `optional <type> <name> = <n>;` declaration. §B's `proto` evidence shape
+  requires transcribed comment text, which does not exist here, so the tag
+  was never usable for this batch. This is itself the kind of thing D-15
+  exists to surface: a field's proto declaration confirms its wire TYPE, not
+  its MEANING, and conflating the two is exactly the third misreading this
+  spec's `## Problem / why` names.
+- **`datafeed` also fired zero times.** `data/mechanics-snapshot.json`
+  carries ability/item constants (cooldowns, costs), not combat-log or
+  general entity-property semantics — it entered §D's `m_fCooldown`/
+  `m_flCooldownLength` retirement note as a REFEREE for a future decode, not
+  as this batch's own evidence source.
+- **The `inferred` count (10) is a floor, not a ceiling.** It covers a small,
+  deliberately chosen set of ability/item boolean flags
+  (`m_bActivated`, `m_bToggleState`, `m_bStolen`, …) where no permitted input
+  spoke and the honest reading is a name-suggested guess, marked unverified.
+  Hundreds of remaining names in the priority set carry no description at
+  all rather than a padded `inferred` entry — leaving a name UNDESCRIBED is
+  preferred over describing it from nothing just to raise the tag count.
+- **Two mechanical shape verdicts are known to mislead on this small a
+  corpus and are named explicitly in their entries**: `m_iHeroFacetKey` and
+  `m_vecAbilities` both mechanically read as `bitmaskCandidate` (a handful of
+  large, near-arbitrary integers will often show bit co-occurrence by
+  chance on 16 replays), but their AUTHORED descriptions override the
+  mechanical suggestion with the DATA-VERDICTS-sourced truth (facet keys name
+  nothing; the ability array's ownership leg is unfalsified) — the worked
+  example SPEC-0090 §C's own "Candidate, never a decoded meaning" framing
+  exists for.
+- The mechanical bitmask predicate itself needed a density guard, added
+  after the first live run: `m_iCurrentLevel` (93% density) and
+  `m_iRankTier` (24%) both mechanically satisfied the raw
+  "witnessed-a-combination" test before the guard — neither is a real flag
+  field. See `packages/core/src/domain/fieldShape.ts`'s own doc comment on
+  `BITMASK_DENSITY_CEILING`.
