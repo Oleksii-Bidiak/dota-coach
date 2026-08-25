@@ -1,6 +1,14 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+import {
+  auditFieldClaims,
+  collectClaims,
+  formatAuditReport,
+} from "../corpus/docsFieldClaims";
+import type { ClaimPatterns, ExistenceLookup } from "../corpus/docsFieldClaims";
 
 /**
  * ```
@@ -22,9 +30,33 @@ import { fileURLToPath } from "node:url";
  * of scope: our own column and property names share that shape, so including
  * them would drown a real finding in our own vocabulary. A narrow check that
  * fires honestly beats a broad one nobody trusts.
+ *
+ * **`apps/api/src/corpus/docsFieldClaims.ts` (Plan 14 Task 1, D-06) owns the
+ * decision logic** — this file stays the thin I/O shell: read the dump, build
+ * the `properties`/`types` existence sets, read the three document
+ * directories, call the module, print, exit. `HISTORICAL` and
+ * `ABSENT_BY_RECORD` stay HERE — they are the record, and the record's home
+ * is the file the rule names.
+ *
+ * **`--root <dir>` (Plan 14 Task 1).** With no flag this resolves the repo
+ * root exactly as it always has, from `import.meta.url`. `pnpm docs:field-audit`
+ * passes no flag. The seam exists so `docsFieldAudit.test.ts` can point this
+ * same script at a throwaway fixture tree — a gate nobody has WATCHED fail is
+ * a gate nobody knows works — and the resolved root prints on every run, flag
+ * or no flag, so a fixture run can never be mistaken for a repo run.
  */
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = join(here, "../../../..");
+
+const { values } = parseArgs({
+  args: process.argv.slice(2).filter((arg) => arg !== "--"),
+  options: { root: { type: "string" } },
+});
+
+const repoRoot =
+  values.root !== undefined ? resolve(values.root) : join(here, "../../../..");
+
+console.log(`root ${repoRoot}`);
+
 const dumpPath = join(repoRoot, "docs/generated/replay-schema.json");
 
 /**
@@ -139,6 +171,7 @@ if (!existsSync(dumpPath)) {
 type Dump = {
   combatLog: Record<string, unknown>;
   entities: Record<string, { keys: Record<string, string> }>;
+  source?: { replay?: string };
 };
 const dump = JSON.parse(readFileSync(dumpPath, "utf8")) as Dump;
 
@@ -154,30 +187,19 @@ for (const entityClass of Object.values(dump.entities)) {
 }
 const types = new Set(Object.keys(dump.combatLog));
 
-// The falsifiable half of ABSENT_BY_RECORD: a name recorded as absent that the
-// dump now CARRIES makes a doc's negative claim false, and the whole point of
-// this script is that such a thing never passes quietly.
-//
-// Until this check, "carries" was read from `properties` alone — the
-// entity-property set. A `DOTA_COMBATLOG_*` type entry filed here could
-// reappear in `types` (the combat-log type set) with nothing failing: an
-// `ABSENT_BY_RECORD` entry whose resurrection cannot be detected is an
-// allowlist wearing a falsifiable name. Consulting both sets closes that
-// asymmetry BEFORE the 25 declared-but-unseen types below are recorded —
-// adding 25 entries to a check that only looked at `m_*` properties would be
-// the silent weakening 01.3-CONTEXT.md D-24 forbids, performed on this
-// phase's own gate.
-const resurrected = Object.keys(ABSENT_BY_RECORD).filter(
-  (name) => properties.has(name) || types.has(name),
-);
-if (resurrected.length > 0) {
-  console.error(
-    `\nABSENT_BY_RECORD names the dump NOW CARRIES: ${resurrected.join(", ")}` +
-      "\nA doc says these do not exist and the dump disagrees. Fix the doc " +
-      "and drop the entry — do not widen the allowlist.",
-  );
-  process.exit(1);
-}
+const PATTERNS: ClaimPatterns = {
+  property: /^m_[A-Za-z0-9_]+$/,
+  type: /^DOTA_COMBATLOG_[A-Z_]+$/,
+};
+
+// The one-replay dump has no `declared` column of its own — a name either
+// showed up in it (`observed`) or did not (`absent`). The third answer,
+// `declaredOnly`, is Task 3's — it activates once this script reads the
+// accumulated three-column inventory instead of this dump.
+const existence: ExistenceLookup = (name, kind) => {
+  const has = kind === "property" ? properties.has(name) : types.has(name);
+  return has ? "observed" : "absent";
+};
 
 const docFiles: string[] = [];
 for (const dir of ["docs", "docs/specs", "docs/adr"]) {
@@ -186,41 +208,45 @@ for (const dir of ["docs", "docs/specs", "docs/adr"]) {
   }
 }
 
-const findings = new Map<string, Set<string>>();
-let claims = 0;
-for (const relative of docFiles) {
-  const text = readFileSync(join(repoRoot, relative), "utf8");
-  for (const match of text.matchAll(/`([^`\n]+)`/g)) {
-    const name = match[1];
-    // `noUncheckedIndexedAccess`: a group that did not participate is undefined.
-    if (name === undefined) continue;
-    const isProperty = /^m_[A-Za-z0-9_]+$/.test(name);
-    const isType = /^DOTA_COMBATLOG_[A-Z_]+$/.test(name);
-    if (!isProperty && !isType) continue;
-    claims++;
-    if (name in HISTORICAL || name in ABSENT_BY_RECORD) continue;
-    if (isProperty ? properties.has(name) : types.has(name)) continue;
-    const seen = findings.get(name) ?? new Set<string>();
-    seen.add(relative);
-    findings.set(name, seen);
-  }
+const sources = docFiles.map((relative) => ({
+  path: relative,
+  text: readFileSync(join(repoRoot, relative), "utf8"),
+}));
+
+const claims = collectClaims({ sources, patterns: PATTERNS });
+
+const result = auditFieldClaims({
+  claims,
+  sourceCount: docFiles.length,
+  patterns: PATTERNS,
+  existence,
+  historical: HISTORICAL,
+  absentByRecord: ABSENT_BY_RECORD,
+});
+
+// The falsifiable half of ABSENT_BY_RECORD: a name recorded as absent that the
+// dump now CARRIES makes a doc's negative claim false, and the whole point of
+// this script is that such a thing never passes quietly. Printed and exited
+// BEFORE the summary line — exactly as before this file was split, so the
+// resurrection message is the only thing on the wire in this case.
+if (result.resurrected.length > 0) {
+  console.error(
+    `\nABSENT_BY_RECORD names the dump NOW CARRIES: ${result.resurrected.join(", ")}` +
+      "\nA doc says these do not exist and the dump disagrees. Fix the doc " +
+      "and drop the entry — do not widen the allowlist.",
+  );
+  process.exit(1);
 }
 
-console.log(
-  `${docFiles.length} docs, ${claims} replay-field claims, ` +
-    `dump ${(dump as { source?: { replay?: string } }).source?.replay ?? "?"}`,
-);
-if (findings.size === 0) {
-  console.log("No doc names a field the dump does not carry.");
+const lines = formatAuditReport(result, {
+  sourceLabel: `dump ${dump.source?.replay ?? "?"}`,
+  root: repoRoot,
+});
+
+if (result.findings.size === 0) {
+  for (const line of lines) console.log(line);
   process.exit(0);
 }
-console.error(`\n${findings.size} name(s) not in the dump:`);
-for (const [name, files] of [...findings].sort()) {
-  console.error(`  ${name}\n      ${[...files].join(", ")}`);
-}
-console.error(
-  "\nEither the dump is stale (re-run `pnpm replay:schema-dump`), or the doc " +
-    "names a field that does not exist. A field the game USED to network goes " +
-    "in HISTORICAL with its reason — never silently.",
-);
+console.log(lines[0]);
+for (const line of lines.slice(1)) console.error(line);
 process.exit(1);

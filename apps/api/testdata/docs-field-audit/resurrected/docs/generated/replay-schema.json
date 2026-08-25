@@ -1,0 +1,14 @@
+{
+  "source": { "replay": "fixture-resurrected.dem.bz2" },
+  "combatLog": {
+    "DOTA_COMBATLOG_DAMAGE": { "keys": {} }
+  },
+  "entities": {
+    "CDOTA_Unit_Hero_Pudge": {
+      "keys": {
+        "m_iHealth": "int32",
+        "m_hAbilities.0000": "handle"
+      }
+    }
+  }
+}
