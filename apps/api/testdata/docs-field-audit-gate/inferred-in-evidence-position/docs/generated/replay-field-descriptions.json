@@ -1,0 +1,11 @@
+{
+  "everSeenNames": ["m_bFixtureFlag"],
+  "fields": {
+    "m_bFixtureFlag": {
+      "layer": "entities",
+      "observedOn": 1,
+      "description": "The field name suggests a fixture-only flag. No source states this; the reading is unverified.",
+      "provenance": "inferred"
+    }
+  }
+}

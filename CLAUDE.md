@@ -162,6 +162,7 @@ pnpm docs:field-audit     # every replay-field claim in docs/ checked against
                           # declared-only name cited unmarked. 0 vendor calls.
                           # Re-run 2026-08-25: 134 docs, 618 claims, zero
                           # invented fields
+pnpm replay:describe [-- --coverage]  # SPEC-0090 field descriptions (Plan 16) — mints/refreshes docs/generated/replay-field-descriptions.json from the inventory, authors nothing itself, halts on an unbacked provenance tag; --coverage prints the rate. 0 vendor calls
 pnpm replay:reparse-local [-- --dry-run]
                           # re-parse the `.dem` files ALREADY on disk and
                           # re-bank their rows: 0 vendor calls, 0 transfer, and

@@ -9,6 +9,7 @@ import {
   formatAuditReport,
 } from "../corpus/docsFieldClaims";
 import type { ClaimPatterns, ExistenceLookup } from "../corpus/docsFieldClaims";
+import { findInferredCitations } from "./inferredCitations";
 
 /**
  * ```
@@ -35,7 +36,7 @@ import type { ClaimPatterns, ExistenceLookup } from "../corpus/docsFieldClaims";
  * them would drown a real finding in our own vocabulary. A narrow check that
  * fires honestly beats a broad one nobody trusts.
  *
- * **Two fatal failure modes (D-06).** «Exists» now means `declared OR
+ * **Three fatal failure modes.** (D-06) «Exists» means `declared OR
  * observed`: a doc may name a declared-but-never-observed combat-log type.
  * What it may NOT do is present that name as available without saying so —
  * a claim whose existence answer is `declaredOnly` and whose containing
@@ -44,7 +45,15 @@ import type { ClaimPatterns, ExistenceLookup } from "../corpus/docsFieldClaims";
  * existence finding it sits beside. Entity PROPERTIES have no declared
  * column of their own (layer 2's `declared` is D-03's fixed string) and so
  * can never answer `declaredOnly` — the second failure mode is structurally
- * impossible for `m_*` names, by construction, not by omission.
+ * impossible for `m_*` names, by construction, not by omission. (SPEC-0090
+ * §F, Plan 16) A THIRD mode: a name whose `docs/generated/replay-field-descriptions.json`
+ * entry carries `provenance: "inferred"` — a reading no permitted input
+ * backed — cited inside one of `inferredCitations.ts`'s five frozen
+ * evidence positions is fatal too, printed under its own header. An
+ * unverified reading may be MENTIONED anywhere in a doc; it may not be
+ * LEANED ON in an evidence position. If the descriptions artifact does not
+ * exist yet, this third check prints that it did NOT run and lets the rest
+ * of the gate proceed — never a silent pass.
  *
  * **`apps/api/src/corpus/docsFieldClaims.ts` (D-06) owns the decision
  * logic** — this file stays the thin I/O shell: read the inventory, build
@@ -340,5 +349,58 @@ if (result.findings.size > 0) {
   for (const line of lines.slice(1)) console.error(line);
   process.exit(1);
 }
+
+// The THIRD fatal mode (SPEC-0090 §F, Plan 16 Task 4): an `inferred`
+// description — a name no permitted input backed, carrying only a
+// name-suggested reading — cited inside one of the five frozen evidence
+// positions. Reuses the SAME `sources` this run already read (never a
+// second directory walk) and the SAME two token regexes above. If the
+// descriptions artifact does not exist yet, this check did NOT run — that
+// is printed explicitly, never a silent pass, and the rest of the gate
+// still proceeds.
+const descriptionsPath = join(
+  repoRoot,
+  "docs/generated/replay-field-descriptions.json",
+);
+if (existsSync(descriptionsPath)) {
+  type DescriptionsArtifact = {
+    fields: Record<string, { provenance?: string }>;
+  };
+  const descriptions = JSON.parse(
+    readFileSync(descriptionsPath, "utf8"),
+  ) as DescriptionsArtifact;
+  const inferredNames = new Set<string>();
+  for (const [name, entry] of Object.entries(descriptions.fields)) {
+    if (entry.provenance === "inferred") inferredNames.add(name);
+  }
+
+  const citationFindings = sources.flatMap((source) =>
+    findInferredCitations(source.text, source.path, inferredNames),
+  );
+
+  if (citationFindings.length > 0) {
+    console.error(
+      `\n${citationFindings.length} inferred description(s) cited as evidence:`,
+    );
+    for (const finding of citationFindings) {
+      console.error(
+        `  ${finding.name}\n      ${finding.path} (${finding.position})`,
+      );
+    }
+    console.error(
+      "\nAn unverified reading may be MENTIONED in a doc — it may not be " +
+        "LEANED ON as evidence. Fix: describe the field from one of SPEC-0090 " +
+        "§A's four permitted inputs, or stop citing it in this position. Never " +
+        "edit this gate.",
+    );
+    process.exit(1);
+  }
+} else {
+  console.log(
+    `\n${descriptionsPath} is missing — the inferred-citation check did NOT ` +
+      "run. Run `pnpm replay:describe` first (SPEC-0090).",
+  );
+}
+
 for (const line of lines) console.log(line);
 process.exit(0);
