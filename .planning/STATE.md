@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-12-PLAN.md
-last_updated: "2026-08-25T07:52:39.691Z"
+stopped_at: Completed 01.3-13-PLAN.md
+last_updated: "2026-08-25T09:41:40.694Z"
 last_activity: 2026-08-25
 last_activity_desc: Phase 01.3 execution started
-state_head: 7daa95fbfdfd29ee5ba69e630363e221d76b7f87
+state_head: 6b821af6b25e1f7e97feec5c073ba7bcf561cca1
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 33
+  completed_plans: 34
   percent: 11
 ---
 
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 13 of 17
+Plan: 14 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
-Status: Executing Phase 01.3
+Status: Ready to execute
 
 **Phase 1.2 closed 7/7 on 2026-08-23.** Gates at close: code review **2 Critical + 3 Warning, all five fixed** (`b73a751`, `c9c8d6b`, `194d8c9`, `71db110`, `1035396`); regression gate **PASSED on a forced zero-cache run**, 6/6 packages; verification **`gaps_found` — 5/7 must-haves** (`01.2-VERIFICATION.md`), both gaps ruled on by the founder — **REPORT-02 stays OPEN** until the corpus clears the 100-slot necessity floor its measurement missed at 34/19,840 (nothing owed to code; a `pnpm probe:death-events` re-run is owed after any acquisition wave), **REPORT-05 accepted as a GAP** («05 — прогалина»), mobile-first named-and-unmet rather than read off SC3's weaker «no NEW web-only barrier». Floor at close: coaching **432/1,633 (26.5%)** / covered **139/195 (71.3%)**; mechanism **258/1,633 (15.8%)**; §1 **165 (10.1%)**.
 
@@ -110,6 +110,7 @@ _Updated after each plan completion_
 | Phase 01.3 P10 | 1h32m                                    | 5 tasks | 22 files |
 | Phase 01.3 P11 | ~2h (across 3 sessions)                  | 4 tasks | 14 files |
 | Phase 01.3 P12 | ~1h55m                                   | 3 tasks | 21 files |
+| Phase 01.3 P13 | ~2h40m | 4 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -216,6 +217,11 @@ Recent decisions affecting current work:
 - [Phase 01.3]: 01.3-12: 282 message-callback registrations code-generated via internal/gen/messages (AST over manta's callbacks.go) -- 281 distinct types, 7 families summing to 282, read 2/282 (OnCMsgDOTACombatLogEntry, OnCSVCMsg_CreateStringTable); TestMessagesGenIsUpToDate demonstrated failing on a corrupted file before being trusted.
 - [Phase 01.3]: 01.3-12: layer 3 (messages) emitted -- docs/generated/replay-inventory-messages.json, 371,371 bytes under the 2MB budget, ~0.97x wall clock (under the 5x budget); gameEvents inventoried as its own runtime-declared sibling section (declared 364/observed 2/read 0), never folded into the 282; nothing banked.
 - [Phase 01.3]: 01.3-12: two plan-instrument bugs found in the plan's own verify text (array-shaped index.layers assumed object-keyed; /[Gg]enerated/ regex does not match the all-caps GENERATED convention this repo uses) -- adapted on the check side in replayInventoryIndex.test.ts, never by weakening the artifact, per the phase's established doctrine.
+- [Phase 01.3]: [Phase 01.3]: 01.3-13: declared.go aggregates combatlogdeclared.go's existing derivation (Plan 10 pre-emptively unified it) rather than adding a second reflection -- the ONE exported declared set both the CI baseline test and censusjson.go's declared column consume.
+- [Phase 01.3]: [Phase 01.3]: 01.3-13: D-08 signature (fill rate/value-set/range) scoped to entity properties only -- combat-log and message fields carry no comparable per-name ofSamples denominator in the accumulated shape, so those layers get NAMES-only drift by measured necessity.
+- [Phase 01.3]: [Phase 01.3]: 01.3-13: sweep over 240 same-build pairs (16-replay corpus) produced a MIXED kill-rule outcome -- MIN_SIGNATURE_FILL_RATE_DELTA_PP=2 ships (0.024% same-build fire rate); value-set novelty and range span multiple are DISABLED (every ladder candidate fired 3-6x over the 5% ceiling, structural to handle-typed fields across different matches).
+- [Phase 01.3]: [Phase 01.3]: 01.3-13: pnpm replay:drift -- --dry-run genuinely halts (exits non-zero) against the real 16-replay corpus -- entities/messages artifacts cover only 11/16 and 1/16 replays (Plan 11/12's known byte-bound/scope gaps), so live drift correctly reports real appeared-drift. This is the mechanism working, not a bug; documented as a Plan-Instrument Finding in 01.3-13-SUMMARY.md.
+- [Phase 01.3]: [Phase 01.3]: 01.3-13: READ-05 marked Complete -- last of its three declaring siblings (01.3-05, 01.3-11, 01.3-13) to finish, confirmed via requirements.ready-ids (1/1 ready).
 
 ### Pending Todos
 
@@ -242,8 +248,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-25T07:52:39.388Z
-Stopped at: Completed 01.3-12-PLAN.md
+Last session: 2026-08-25T09:41:40.416Z
+Stopped at: Completed 01.3-13-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

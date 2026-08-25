@@ -298,7 +298,7 @@ binary «done».
       coverage reported as «X of 127 heroes, Y of 8 brackets». _Source:
       D-23; SC1._
 
-- [ ] **READ-05**: Drift is detected in three legs and firing HALTS with a
+- [x] **READ-05**: Drift is detected in three legs and firing HALTS with a
       recorded acknowledgement rather than failing the build: static (CI,
       declared set vs the pinned manta), live (every newly parsed replay
       censused against the accumulated artifact), and patch identity
@@ -497,7 +497,7 @@ creep and re-litigating closed decisions.
 | READ-02     | Phase 1.3 | Complete |
 | READ-03     | Phase 1.3 | Pending  |
 | READ-04     | Phase 1.3 | Pending  |
-| READ-05     | Phase 1.3 | Pending  |
+| READ-05     | Phase 1.3 | Complete |
 | READ-06     | Phase 1.3 | Pending  |
 | READ-07     | Phase 1.3 | Complete |
 | READ-08     | Phase 1.3 | Pending  |
