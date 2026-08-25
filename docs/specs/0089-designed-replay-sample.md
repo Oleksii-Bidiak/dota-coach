@@ -10,9 +10,11 @@
   lesson: one commit earlier the same command answers the wrong hash, the
   authoring commit rather than the approval point), and every task after
   this one may fill the Results section (below) and nothing above it.
-- **Frozen at:** commit `<pending — re-derive after the approval commit
-exists, per the instructions above; never write a hash before the commit
-that produces it>`
+- **Frozen at:** commit `f5a53a5` — re-derived with
+  `git log --oneline -1 -- docs/specs/0089-designed-replay-sample.md` after
+  that commit existed. `git diff f5a53a5 -- docs/specs/0089-designed-replay-sample.md`
+  is the standing proof that nothing above the Results section moved after
+  approval.
 - **Owner:** founder
 - **Related:** SPEC-0088 (the verdict rule this sample's inventory run feeds),
   SPEC-0087 (the drift mechanism this sample is orthogonal to), ADR-0013
