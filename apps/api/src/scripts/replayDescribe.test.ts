@@ -1,0 +1,174 @@
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, it } from "vitest";
+
+/**
+ * Spawns the REAL `replayDescribe.ts` script against a per-test COPY of a
+ * fixture tree, in a fresh temp directory ("Write `replayDescribe.test.ts`
+ * against fixture inventory files in a TEMP directory" — `01.3-16-PLAN.md`
+ * Task 2) — never a direct run against the checked-in testdata, since this
+ * script WRITES an artifact and a direct run would dirty a fixture on every
+ * test pass.
+ */
+const here = dirname(fileURLToPath(import.meta.url));
+const scriptPath = join(here, "replayDescribe.ts");
+const testdataRoot = join(here, "../../testdata/replay-describe");
+
+const require = createRequire(import.meta.url);
+const tsxPackageJsonPath = require.resolve("tsx/package.json");
+const tsxPackageJson = require(tsxPackageJsonPath) as { bin: string };
+const tsxCliPath = join(dirname(tsxPackageJsonPath), tsxPackageJson.bin);
+
+const tempDirs: string[] = [];
+
+function copyFixture(caseName: string): string {
+  const dir = mkdtempSync(join(tmpdir(), `replay-describe-${caseName}-`));
+  cpSync(join(testdataRoot, caseName), dir, { recursive: true });
+  tempDirs.push(dir);
+  return dir;
+}
+
+function runDescribeAt(
+  root: string,
+  extraArgs: string[] = [],
+): { status: number | null; output: string } {
+  const result = spawnSync(
+    process.execPath,
+    [tsxCliPath, scriptPath, "--root", root, ...extraArgs],
+    { encoding: "utf8" },
+  );
+  return {
+    status: result.status,
+    output: `${result.stdout}\n${result.stderr}`,
+  };
+}
+
+function descriptionsPath(root: string): string {
+  return join(root, "docs/generated/replay-field-descriptions.json");
+}
+
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe("replayDescribe.ts (real process)", () => {
+  it("mints an entry per distinct name from the index-named layer files", () => {
+    const root = copyFixture("basic-mint");
+    const { status, output } = runDescribeAt(root);
+    expect(status).toBe(0);
+    expect(output).toContain("2 names minted");
+    const written = JSON.parse(
+      readFileSync(descriptionsPath(root), "utf8"),
+    ) as { fields: Record<string, unknown> };
+    expect(Object.keys(written.fields).sort()).toEqual([
+      "m_iTestFlags",
+      "test_field",
+    ]);
+  });
+
+  it("the merge preserves authored prose byte-for-byte while refreshing machine-derived shape", () => {
+    const root = copyFixture("merge-preserves-authored");
+    const { status } = runDescribeAt(root);
+    expect(status).toBe(0);
+    const written = JSON.parse(
+      readFileSync(descriptionsPath(root), "utf8"),
+    ) as {
+      fields: Record<
+        string,
+        {
+          description?: string;
+          provenance?: string;
+          evidence?: unknown;
+          observedOn: number;
+          shapeCandidate: { kind: string };
+        }
+      >;
+    };
+    const entry = written.fields.test_field;
+    expect(entry).toBeDefined();
+    // Authored fields preserved byte-for-byte.
+    expect(entry?.description).toBe("A test field, authored by a human.");
+    expect(entry?.provenance).toBe("measured");
+    expect(entry?.evidence).toBe("cited from a test fixture");
+    // Machine-derived fields refreshed from the current inventory.
+    expect(entry?.observedOn).toBe(42);
+    expect(entry?.shapeCandidate.kind).toBe("unresolvedOnThisSignature");
+  });
+
+  it("a fifth provenance tag halts non-zero, naming the entry", () => {
+    const root = copyFixture("fifth-tag-halts");
+    const { status, output } = runDescribeAt(root);
+    expect(status).not.toBe(0);
+    expect(output).toContain("test_field");
+    expect(output).toContain("guessed");
+  });
+
+  it("a measured tag with no evidence field halts non-zero, naming the entry", () => {
+    const root = copyFixture("measured-no-evidence-halts");
+    const { status, output } = runDescribeAt(root);
+    expect(status).not.toBe(0);
+    expect(output).toContain("test_field");
+    expect(output).toContain("no evidence field");
+  });
+
+  it("an inferred tag carrying evidence halts non-zero, naming the entry", () => {
+    const root = copyFixture("inferred-with-evidence-halts");
+    const { status, output } = runDescribeAt(root);
+    expect(status).not.toBe(0);
+    expect(output).toContain("test_field");
+    expect(output).toContain("carries an evidence field");
+  });
+
+  it("a name absent from every layer file halts non-zero, naming the entry", () => {
+    const root = copyFixture("invented-name-halts");
+    const { status, output } = runDescribeAt(root);
+    expect(status).not.toBe(0);
+    expect(output).toContain("m_iNeverExistedAnywhere");
+    expect(output).toContain("never in any layer file");
+  });
+
+  it("a name that left the inventory is retained with its last-seen build, never deleted", () => {
+    const root = copyFixture("retained-name-kept");
+    const { status } = runDescribeAt(root);
+    expect(status).toBe(0);
+    const written = JSON.parse(
+      readFileSync(descriptionsPath(root), "utf8"),
+    ) as {
+      fields: Record<
+        string,
+        {
+          lastSeenBuild?: number;
+          description?: string;
+          retainedSinceMissingFromInventory?: boolean;
+        }
+      >;
+    };
+    const retained = written.fields.old_gone_field;
+    expect(retained).toBeDefined();
+    expect(retained?.lastSeenBuild).toBe(999);
+    expect(retained?.description).toBe(
+      "A field that has since left the inventory.",
+    );
+    expect(retained?.retainedSinceMissingFromInventory).toBe(true);
+    // The names still in the inventory are ALSO present — retention adds, never replaces.
+    expect(written.fields.test_field).toBeDefined();
+    expect(written.fields.m_iTestFlags).toBeDefined();
+  });
+
+  it("--coverage prints two counts and does not write the artifact", () => {
+    const root = copyFixture("basic-mint");
+    const { status, output } = runDescribeAt(root, ["--coverage"]);
+    expect(status).toBe(0);
+    expect(output).toContain("priority:");
+    expect(output).toContain("total:");
+    expect(output).toMatch(/RATE/);
+    expect(existsSync(descriptionsPath(root))).toBe(false);
+  });
+});

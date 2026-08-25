@@ -1,0 +1,17 @@
+{
+  "generatedOn": "2026-08-01",
+  "inventoryIndex": "docs/generated/replay-inventory-index.json",
+  "mantaVersion": "v1.5.0",
+  "excludedLayers": { "messages": "test fixture" },
+  "everSeenNames": ["test_field", "m_iTestFlags", "old_gone_field"],
+  "fields": {
+    "old_gone_field": {
+      "layer": "combatLog",
+      "observedOn": 7,
+      "lastSeenBuild": 999,
+      "description": "A field that has since left the inventory.",
+      "provenance": "measured",
+      "evidence": "cited from an earlier run"
+    }
+  }
+}

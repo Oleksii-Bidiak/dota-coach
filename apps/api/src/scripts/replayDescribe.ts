@@ -1,0 +1,620 @@
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+import {
+  describeFieldShape,
+  FIELD_SHAPE_ENUM_CEILING,
+  type FieldShapeVerdict,
+  type FieldValueProfile,
+  type ObservedValueCount,
+} from "@dotacoach/core";
+
+import { formatCoveragePair } from "../corpus/streamManifest";
+
+/**
+ * ```
+ * pnpm replay:describe [-- --coverage]
+ * ```
+ *
+ * SPEC-0090 — mints an entry per DISTINCT NAME across the accumulated
+ * inventory's layers 1 (combat-log fields) and 2 (entity properties),
+ * derives its mechanical shape via `describeFieldShape` (`@dotacoach/core`),
+ * validates every AUTHORED entry's evidence against SPEC-0090 §B, and writes
+ * `docs/generated/replay-field-descriptions.json`. **Zero vendor calls** —
+ * reads `docs/generated/replay-inventory-index.json` and the layer files it
+ * names off disk, nothing else. **This tool AUTHORS NOTHING**: it mints
+ * entries, refreshes machine-derived shape, validates evidence, and prints a
+ * rate. A `description`/`provenance` field is written ONLY by a human
+ * editing the artifact between runs — a generator that could write a
+ * description could write a wrong one at ~4,002x scale (SPEC-0090 §A).
+ *
+ * The FOUR permitted inputs (SPEC-0090 §A) are: Valve's proto comments, the
+ * banked `data/mechanics-snapshot.json`, our own parser code, and the
+ * generated value profile this script itself derives via `describeFieldShape`.
+ * Nothing here ever fetches a vendor or opens a `.dem`.
+ *
+ * Layer 3 (network messages) is EXCLUDED from this run — its own existence
+ * census is far behind layers 1/2 (SPEC-0090 Scope) — and the exclusion is
+ * written into the artifact's own header so it is never a silent omission.
+ */
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = join(HERE, "../../../..");
+
+const INDEX_PATH = join(
+  REPO_ROOT,
+  "docs/generated/replay-inventory-index.json",
+);
+const OUTPUT_PATH = join(
+  REPO_ROOT,
+  "docs/generated/replay-field-descriptions.json",
+);
+
+const LAYER3_EXCLUSION_REASON =
+  "layer 3's own existence census (docs/generated/replay-inventory-messages.json) " +
+  "reads 63 of 282 declared callbacks observed and 0 read — far behind layers " +
+  "1/2's own progress; describing content this repo has not yet confirmed it " +
+  "reads would be exactly the guess SPEC-0090 exists to prevent (SPEC-0090 Scope)";
+
+function fail(message: string): never {
+  console.error(message);
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------- args
+
+const { values } = parseArgs({
+  args: process.argv.slice(2).filter((arg) => arg !== "--"),
+  options: {
+    coverage: { type: "boolean", default: false },
+    root: { type: "string" },
+  },
+});
+
+const repoRoot = values.root !== undefined ? resolve(values.root) : REPO_ROOT;
+const indexPath =
+  values.root !== undefined
+    ? join(repoRoot, "docs/generated/replay-inventory-index.json")
+    : INDEX_PATH;
+const outputPath =
+  values.root !== undefined
+    ? join(repoRoot, "docs/generated/replay-field-descriptions.json")
+    : OUTPUT_PATH;
+
+// ------------------------------------------------------------- index + layers
+
+interface InventoryIndexLayer {
+  layer: string;
+  file: string;
+}
+interface InventoryIndex {
+  generatedOn: string;
+  mantaVersion: string;
+  layers: InventoryIndexLayer[];
+}
+
+if (!existsSync(indexPath)) {
+  fail(
+    `${indexPath} is missing — run \`pnpm replay:reparse-local -- --census-only\` ` +
+      "(or `pnpm replay:inventory` if the accumulated state already exists) first.",
+  );
+}
+const index = JSON.parse(readFileSync(indexPath, "utf8")) as InventoryIndex;
+
+function layerFile(layerName: string): string | undefined {
+  return index.layers.find((l) => l.layer === layerName)?.file;
+}
+
+const combatLogFile = layerFile("combatLog");
+const entitiesFile = layerFile("entities");
+if (combatLogFile === undefined || entitiesFile === undefined) {
+  fail(
+    `${indexPath} does not name both a combatLog and an entities layer — ` +
+      "run the inventory generator first.",
+  );
+}
+const combatLogPath = join(repoRoot, combatLogFile);
+const entitiesPath = join(repoRoot, entitiesFile);
+if (!existsSync(combatLogPath) || !existsSync(entitiesPath)) {
+  fail(
+    `A layer file the index names is missing on disk (${combatLogPath} / ` +
+      `${entitiesPath}) — the index and the layer files have drifted; re-run ` +
+      "the inventory generator.",
+  );
+}
+
+// -------------------------------------------------------- layer 1: combat log
+
+interface CombatLogFieldRow {
+  declared: boolean;
+  observed: { byBuild: { build: number; setOn: number }[] } | null;
+}
+interface CombatLogInventory {
+  fields: Record<string, CombatLogFieldRow>;
+}
+const combatLogInventory = JSON.parse(
+  readFileSync(combatLogPath, "utf8"),
+) as CombatLogInventory;
+
+interface MintedName {
+  layer: "combatLog" | "entities";
+  /**
+   * combat-log fields: total `setOn` observations summed across every
+   * banked build. entity properties: the number of DISTINCT entity classes
+   * this name was observed on. The plan's own authoring text asked for
+   * "the number of combat-log TYPES a field appears on" — the layer-1
+   * artifact carries no per-type breakdown for fields today (only a
+   * cross-type `setOn` total), so this substitutes the closest real number
+   * the artifact actually supports rather than inventing a count nothing
+   * measured (a plan-instrument finding, recorded in the plan's SUMMARY).
+   */
+  observedOn: number;
+  lastSeenBuild?: number;
+  observedOnCdotaClass?: boolean;
+  profile: FieldValueProfile;
+}
+
+const minted = new Map<string, MintedName>();
+
+for (const [name, row] of Object.entries(combatLogInventory.fields)) {
+  const byBuild = row.observed?.byBuild ?? [];
+  const observedOn = byBuild.reduce((sum, b) => sum + b.setOn, 0);
+  const lastSeenBuild = byBuild.reduce<number | undefined>(
+    (max, b) => (max === undefined || b.build > max ? b.build : max),
+    undefined,
+  );
+  // Layer 1's own artifact carries no per-value profile today (only setOn
+  // counts) — the shape verdict is therefore `unresolvedOnThisSignature` for
+  // every combat-log field, a designed outcome per SPEC-0090 §C refusal
+  // branch 2, not a bug in this generator.
+  minted.set(name, {
+    layer: "combatLog",
+    observedOn,
+    lastSeenBuild,
+    profile: {},
+  });
+}
+
+// -------------------------------------------------------- layer 2: entities
+
+/** One build's own value profile for a property signature — the census's
+ * per-build row (`censusjson.go`'s `censusPropertySignatureJSON`), the SAME
+ * shape a class's own `observed.byBuild[]` uses one level up. */
+interface EntityPropertySignatureBuild {
+  presentOn: number;
+  ofSamples: number;
+  valueSet?: string[];
+  distinctAtLeast?: number;
+  min?: number;
+  max?: number;
+  rangeUnavailable?: string;
+}
+interface EntityPropertySignature {
+  observed?: { byBuild: EntityPropertySignatureBuild[] };
+}
+interface EntityClass {
+  observed?: { byBuild: { build: number }[] };
+  signatureScope: string;
+  propertyNames: string[];
+  properties: Record<string, EntityPropertySignature>;
+}
+interface EntityInventory {
+  classes: Record<string, EntityClass>;
+}
+const entityInventory = JSON.parse(
+  readFileSync(entitiesPath, "utf8"),
+) as EntityInventory;
+
+/** Every `m_`-prefixed segment of a dotted property path — mirrors
+ * `docsFieldAudit.ts`'s own `properties` Set builder exactly, so a name this
+ * generator mints is a name the audit can also recognise as a valid claim. */
+function m_segmentsOf(path: string): string[] {
+  return path.split(".").filter((segment) => segment.startsWith("m_"));
+}
+
+/** The RIGHTMOST `m_`-prefixed segment of a dotted path — the one segment a
+ * full-signature class's own `properties` entry (keyed by the FULL path)
+ * actually describes the VALUE of. An intermediate segment (an array
+ * container, e.g. `m_vecDataTeam` in `m_vecDataTeam.0000.m_iGoldLostToDeath`)
+ * never receives a value profile from a path it merely contains. */
+function terminalM_SegmentOf(path: string): string | undefined {
+  const segments = m_segmentsOf(path);
+  return segments.at(-1);
+}
+
+interface ValueSetAccumulator {
+  counts: Map<string, number>;
+  truncated: boolean;
+  maxDistinctAtLeast: number;
+  min?: number;
+  max?: number;
+  rangeUnavailable?: string;
+}
+
+function newAccumulator(): ValueSetAccumulator {
+  return { counts: new Map(), truncated: false, maxDistinctAtLeast: 0 };
+}
+
+function parseValueSetEntry(entry: string): ObservedValueCount {
+  const separator = entry.lastIndexOf("=");
+  if (separator < 0) return { value: entry, count: 1 };
+  const value = entry.slice(0, separator);
+  const countText = entry.slice(separator + 1);
+  const count = Number.parseInt(countText, 10);
+  return { value, count: Number.isFinite(count) ? count : 1 };
+}
+
+/**
+ * The census nests a property's own value profile one level deeper than a
+ * first read of the artifact suggests: `properties[path].observed.byBuild[]`,
+ * the SAME per-build shape a class's own `observed.byBuild[]` uses one level
+ * up — never flat fields directly on `properties[path]`. Verified by direct
+ * inspection of the real artifact before this was written (a plan-instrument
+ * finding, recorded in this plan's SUMMARY): the first implementation
+ * assumed the flat shape and silently produced `unresolvedOnThisSignature`
+ * for every entity property, including `m_iHealth` on ten hero classes with
+ * a real, populated `valueSet`.
+ */
+function accumulate(
+  acc: ValueSetAccumulator,
+  sig: EntityPropertySignature,
+): void {
+  for (const build of sig.observed?.byBuild ?? []) {
+    if (build.distinctAtLeast !== undefined) {
+      acc.truncated = true;
+      acc.maxDistinctAtLeast = Math.max(
+        acc.maxDistinctAtLeast,
+        build.distinctAtLeast,
+      );
+    }
+    for (const entry of build.valueSet ?? []) {
+      const { value, count } = parseValueSetEntry(entry);
+      acc.counts.set(value, (acc.counts.get(value) ?? 0) + count);
+    }
+    if (build.min !== undefined) {
+      acc.min =
+        acc.min === undefined ? build.min : Math.min(acc.min, build.min);
+    }
+    if (build.max !== undefined) {
+      acc.max =
+        acc.max === undefined ? build.max : Math.max(acc.max, build.max);
+    }
+    if (build.rangeUnavailable !== undefined) {
+      acc.rangeUnavailable = build.rangeUnavailable;
+    }
+  }
+}
+
+function accumulatorToProfile(acc: ValueSetAccumulator): FieldValueProfile {
+  if (acc.truncated) {
+    return {
+      distinctAtLeast: Math.max(acc.maxDistinctAtLeast, acc.counts.size),
+      min: acc.min,
+      max: acc.max,
+      rangeUnavailable: acc.rangeUnavailable,
+    };
+  }
+  if (acc.counts.size > 0) {
+    const valueCounts: ObservedValueCount[] = [...acc.counts.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([value, count]) => ({ value, count }));
+    return {
+      valueCounts,
+      min: acc.min,
+      max: acc.max,
+      rangeUnavailable: acc.rangeUnavailable,
+    };
+  }
+  return { min: acc.min, max: acc.max, rangeUnavailable: acc.rangeUnavailable };
+}
+
+/** Source 2's `CHandle<T>` naming convention — an `m_h` prefix followed by an
+ * uppercase letter. A wire-STRUCTURE fact the SDK itself enforces on every
+ * handle-typed property, never a guess about what a specific handle points
+ * at (SPEC-0090 §A input #3 — our own parser's SDK). */
+function looksLikeHandleByConvention(name: string): boolean {
+  return /^m_h[A-Z]/.test(name);
+}
+
+const entityClassCount = new Map<string, number>();
+const entityObservedOnCdota = new Map<string, boolean>();
+const entityLastSeenBuild = new Map<string, number>();
+const entityAccumulators = new Map<string, ValueSetAccumulator>();
+
+for (const [className, cls] of Object.entries(entityInventory.classes)) {
+  const isCdota = className.startsWith("CDOTA");
+  const classMaxBuild = (cls.observed?.byBuild ?? []).reduce<
+    number | undefined
+  >(
+    (max, b) => (max === undefined || b.build > max ? b.build : max),
+    undefined,
+  );
+  const namesOnThisClass = new Set<string>();
+  for (const path of cls.propertyNames) {
+    for (const segment of m_segmentsOf(path)) namesOnThisClass.add(segment);
+  }
+  for (const name of namesOnThisClass) {
+    entityClassCount.set(name, (entityClassCount.get(name) ?? 0) + 1);
+    if (isCdota) entityObservedOnCdota.set(name, true);
+    if (classMaxBuild !== undefined) {
+      const prior = entityLastSeenBuild.get(name);
+      if (prior === undefined || classMaxBuild > prior) {
+        entityLastSeenBuild.set(name, classMaxBuild);
+      }
+    }
+  }
+  // Attribute each full-path signature's value profile to its TERMINAL
+  // segment only — an intermediate array-container segment never gets a
+  // meaning-bearing profile from a path it merely contains.
+  for (const [path, sig] of Object.entries(cls.properties)) {
+    const terminal = terminalM_SegmentOf(path);
+    if (terminal === undefined) continue;
+    const acc = entityAccumulators.get(terminal) ?? newAccumulator();
+    accumulate(acc, sig);
+    entityAccumulators.set(terminal, acc);
+  }
+}
+
+for (const name of entityClassCount.keys()) {
+  const acc = entityAccumulators.get(name);
+  const profile = acc === undefined ? {} : accumulatorToProfile(acc);
+  if (looksLikeHandleByConvention(name))
+    profile.looksLikeHandleByConvention = true;
+  minted.set(name, {
+    layer: "entities",
+    observedOn: entityClassCount.get(name) ?? 0,
+    lastSeenBuild: entityLastSeenBuild.get(name),
+    observedOnCdotaClass: entityObservedOnCdota.get(name) ?? false,
+    profile,
+  });
+}
+
+// -------------------------------------------------------------- shape derive
+
+const shapeByName = new Map<string, FieldShapeVerdict>();
+for (const [name, entry] of minted) {
+  shapeByName.set(name, describeFieldShape(entry.profile));
+}
+
+// ---------------------------------------------------------- merge with disk
+
+const PROVENANCE_TAGS = ["measured", "datafeed", "proto", "inferred"] as const;
+type ProvenanceTag = (typeof PROVENANCE_TAGS)[number];
+
+interface DescribedFields {
+  $comment?: string[];
+  generatedOn: string;
+  inventoryIndex: string;
+  mantaVersion: string;
+  excludedLayers: Record<string, string>;
+  everSeenNames: string[];
+  fields: Record<string, DescriptionEntry>;
+}
+
+interface DescriptionEntry {
+  layer: "combatLog" | "entities";
+  observedOn: number;
+  lastSeenBuild?: number;
+  observedOnCdotaClass?: boolean;
+  shapeCandidate: FieldShapeVerdict;
+  description?: string;
+  provenance?: ProvenanceTag;
+  evidence?: unknown;
+  opaque?: boolean;
+  opacityEvidence?: unknown;
+  retainedSinceMissingFromInventory?: boolean;
+}
+
+let existing: DescribedFields | undefined;
+if (existsSync(outputPath)) {
+  existing = JSON.parse(readFileSync(outputPath, "utf8")) as DescribedFields;
+}
+
+const everSeenNames = new Set<string>(existing?.everSeenNames ?? []);
+for (const name of minted.keys()) everSeenNames.add(name);
+
+if (existing !== undefined) {
+  for (const name of Object.keys(existing.fields)) {
+    if (!minted.has(name) && !everSeenNames.has(name)) {
+      fail(
+        `${name} is in the artifact but was never in any layer file this ` +
+          "generator has ever seen — the description layer must never invent " +
+          "a name. Remove the entry, or confirm it is a legitimate retained " +
+          "name (SPEC-0090 §A key link).",
+      );
+    }
+  }
+}
+
+const merged: Record<string, DescriptionEntry> = {};
+
+for (const [name, minted_] of minted) {
+  const priorEntry = existing?.fields[name];
+  merged[name] = {
+    layer: minted_.layer,
+    observedOn: minted_.observedOn,
+    lastSeenBuild: minted_.lastSeenBuild,
+    observedOnCdotaClass: minted_.observedOnCdotaClass,
+    shapeCandidate: shapeByName.get(name) ?? {
+      kind: "unresolvedOnThisSignature",
+    },
+    description: priorEntry?.description,
+    provenance: priorEntry?.provenance,
+    evidence: priorEntry?.evidence,
+    opaque: priorEntry?.opaque,
+    opacityEvidence: priorEntry?.opacityEvidence,
+  };
+}
+
+// Retain names that left the CURRENT union but were seen by a prior run —
+// D-02's accumulate-never-erase discipline applied to this artifact. Never
+// refreshed (no fresh minted_ data exists), but never deleted either.
+if (existing !== undefined) {
+  for (const [name, priorEntry] of Object.entries(existing.fields)) {
+    if (minted.has(name)) continue;
+    merged[name] = { ...priorEntry, retainedSinceMissingFromInventory: true };
+  }
+}
+
+// -------------------------------------------------------------- §B validate
+
+function evidenceHalt(name: string, message: string): never {
+  fail(`${name}: ${message}`);
+}
+
+for (const [name, entry] of Object.entries(merged)) {
+  if (entry.provenance === undefined) continue; // minted, undescribed — not yet graded
+  if (!PROVENANCE_TAGS.includes(entry.provenance)) {
+    evidenceHalt(
+      name,
+      `provenance "${entry.provenance}" is not one of the four permitted tags ` +
+        "(measured, datafeed, proto, inferred) — SPEC-0090 §A/§B.",
+    );
+  }
+  if (entry.description === undefined || entry.description.trim() === "") {
+    evidenceHalt(name, "carries a provenance tag but no description text.");
+  }
+  if (entry.provenance === "inferred") {
+    if (entry.evidence !== undefined) {
+      evidenceHalt(
+        name,
+        "is tagged inferred and carries an evidence field — inferred entries " +
+          "carry NO evidence by definition (SPEC-0090 §B).",
+      );
+    }
+    if (!/unverified/i.test(entry.description)) {
+      evidenceHalt(
+        name,
+        "is tagged inferred and its description does not state in words that " +
+          "the reading is unverified (SPEC-0090 §B).",
+      );
+    }
+  } else if (entry.evidence === undefined) {
+    evidenceHalt(
+      name,
+      `is tagged "${entry.provenance}" but carries no evidence field — every ` +
+        "non-inferred tag requires its own evidence shape (SPEC-0090 §B).",
+    );
+  }
+}
+
+// -------------------------------------------------------------------- write
+
+function assertNoNulByte(json: string): void {
+  if (json.includes(String.fromCharCode(0))) {
+    fail(
+      `${outputPath} would contain a NUL byte — git would treat it as binary. ` +
+        "Not written.",
+    );
+  }
+}
+
+function priorityGroup(entry: DescriptionEntry): 0 | 1 | 2 {
+  if (entry.layer === "combatLog") return 0; // §E priority 1: the whole combat log
+  if (entry.observedOnCdotaClass === true) return 1; // §E priority 2: CDOTA-prefixed classes
+  return 2; // §E priority 3: the remainder
+}
+
+function mergedEntry(name: string): DescriptionEntry {
+  const entry = merged[name];
+  if (entry === undefined)
+    throw new Error(`unreachable: ${name} not in merged`);
+  return entry;
+}
+
+const orderedNames = Object.keys(merged).sort((a, b) => {
+  const groupDiff =
+    priorityGroup(mergedEntry(a)) - priorityGroup(mergedEntry(b));
+  if (groupDiff !== 0) return groupDiff;
+  return a.localeCompare(b);
+});
+
+const orderedFields: Record<string, DescriptionEntry> = {};
+for (const name of orderedNames) orderedFields[name] = mergedEntry(name);
+
+function writeArtifact(): void {
+  const rendered: DescribedFields = {
+    $comment: [
+      "GENERATED + MERGED (SPEC-0090, Plan 16) — `pnpm replay:describe`.",
+      "Machine-derived fields (layer, observedOn, lastSeenBuild,",
+      "observedOnCdotaClass, shapeCandidate) are refreshed on every run.",
+      "Authored fields (description, provenance, evidence, opaque,",
+      "opacityEvidence) are preserved byte-for-byte across runs — this tool",
+      "AUTHORS NOTHING. `everSeenNames` accumulates forever (never shrinks) so",
+      "a name that leaves the current inventory is RETAINED rather than",
+      "silently dropped.",
+    ],
+    generatedOn: new Date().toISOString().slice(0, 10),
+    inventoryIndex: "docs/generated/replay-inventory-index.json",
+    mantaVersion: index.mantaVersion,
+    excludedLayers: { messages: LAYER3_EXCLUSION_REASON },
+    everSeenNames: [...everSeenNames].sort(),
+    fields: orderedFields,
+  };
+  const json = `${JSON.stringify(rendered, null, 2)}\n`;
+  assertNoNulByte(json);
+  mkdirSync(dirname(outputPath), { recursive: true });
+  const tmp = `${outputPath}.tmp-${process.pid}`;
+  writeFileSync(tmp, json, "utf8");
+  renameSync(tmp, outputPath);
+}
+
+// ----------------------------------------------------------------- coverage
+
+function describedCount(names: string[]): number {
+  return names.filter((n) => merged[n]?.provenance !== undefined).length;
+}
+
+if (values.coverage === true) {
+  const allNames = Object.keys(merged);
+  const prioritySet = allNames.filter(
+    (n) => priorityGroup(mergedEntry(n)) <= 1,
+  );
+  const priorityPair = formatCoveragePair({
+    stream: "priority set (combat log + CDOTA-prefixed entity classes)",
+    banked: describedCount(prioritySet),
+    bankedAny: describedCount(prioritySet),
+    population: prioritySet.length,
+  });
+  const totalPair = formatCoveragePair({
+    stream: "all layer 1/2 names",
+    banked: describedCount(allNames),
+    bankedAny: describedCount(allNames),
+    population: allNames.length,
+  });
+  const byTag: Record<string, number> = {};
+  const byVerdict: Record<string, number> = {};
+  for (const entry of Object.values(merged)) {
+    if (entry.provenance !== undefined) {
+      byTag[entry.provenance] = (byTag[entry.provenance] ?? 0) + 1;
+    }
+    byVerdict[entry.shapeCandidate.kind] =
+      (byVerdict[entry.shapeCandidate.kind] ?? 0) + 1;
+  }
+  console.log(`priority: ${priorityPair}`);
+  console.log(`total:    ${totalPair}`);
+  console.log(`by tag:    ${JSON.stringify(byTag)}`);
+  console.log(`by shape:  ${JSON.stringify(byVerdict)}`);
+  console.log(
+    "This is a RATE, not a completion — description coverage of " +
+      `~${allNames.length} names cannot close in one phase (SPEC-0090 §G, D-14).`,
+  );
+  process.exit(0);
+}
+
+writeArtifact();
+console.log(
+  `wrote ${outputPath} — ${orderedNames.length} names minted ` +
+    `(${describedCount(orderedNames)} described so far). Enum ceiling ` +
+    `${FIELD_SHAPE_ENUM_CEILING} (SPEC-0090 §C). Run with --coverage to print ` +
+    "the rate.",
+);
+process.exit(0);

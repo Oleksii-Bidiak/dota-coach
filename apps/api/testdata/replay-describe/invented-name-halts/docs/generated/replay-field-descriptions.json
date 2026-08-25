@@ -1,0 +1,15 @@
+{
+  "generatedOn": "2026-08-01",
+  "inventoryIndex": "docs/generated/replay-inventory-index.json",
+  "mantaVersion": "v1.5.0",
+  "excludedLayers": { "messages": "test fixture" },
+  "everSeenNames": ["test_field", "m_iTestFlags"],
+  "fields": {
+    "m_iNeverExistedAnywhere": {
+      "layer": "entities",
+      "observedOn": 1,
+      "description": "A name no layer file ever carried.",
+      "provenance": "inferred"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "classes": {
+    "CDOTA_Unit_Hero_Test": {
+      "observed": { "byBuild": [{ "build": 1 }] },
+      "signatureScope": "full",
+      "propertyNames": ["m_iTestFlags"],
+      "properties": {
+        "m_iTestFlags": {
+          "declared": "unavailable",
+          "observed": {
+            "byBuild": [
+              { "build": 1, "presentOn": 2, "ofSamples": 2, "valueSet": ["4=1", "260=1"] }
+            ]
+          },
+          "read": false
+        }
+      }
+    }
+  }
+}

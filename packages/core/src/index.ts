@@ -23,6 +23,7 @@ export * from "./domain/heroIcons";
 export * from "./domain/heroNames";
 export * from "./domain/fights";
 export * from "./domain/roomTeamLayer";
+export * from "./domain/fieldShape";
 export * from "./analysis/phases";
 export * from "./analysis/benchmark";
 export * from "./analysis/detectors";

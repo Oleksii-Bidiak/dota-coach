@@ -1,0 +1,8 @@
+{
+  "generatedOn": "2026-08-01",
+  "mantaVersion": "v1.5.0",
+  "layers": [
+    { "layer": "combatLog", "file": "docs/generated/replay-inventory-combatlog.json" },
+    { "layer": "entities", "file": "docs/generated/replay-inventory-entities.json" }
+  ]
+}
