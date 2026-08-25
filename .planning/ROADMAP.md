@@ -71,7 +71,7 @@ The declaration is the `**Visible:**` line in each phase entry below.
 - [ ] **Phase 1.2: The Report Worth Returning To** (INSERTED 2026-08-22) - Fix the three defects that make the report untrustworthy, then rebuild its information architecture mobile-first and platform-neutral
       **Visible:** YES — the report itself, which IS the product. First real use of the visibility rule above.
 
-- [ ] **Phase 1.3: The Complete Read** (INSERTED 2026-08-23) - Read everything the replay carries that answers a named question, make the inventory a generated and enforced source of truth, and redesign storage so the payload stops being a crash risk
+- [x] **Phase 1.3: The Complete Read** (INSERTED 2026-08-23) - Read everything the replay carries that answers a named question, make the inventory a generated and enforced source of truth, and redesign storage so the payload stops being a crash risk (completed 2026-08-25)
       **Visible:** NO — and declared so in advance, which is the point. The founder chose this shape with the cost stated to him («жодної видимої зміни… максимальний удар по payload»), because conclusions drawn on a fraction of the data «майже нівелює більшість роботи». The visible consequence lands in the phase AFTER this one, and this roadmap now says so rather than discovering it retroactively the way Phase 1.1 did.
 
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
@@ -391,7 +391,7 @@ mitigation matrix, the healing matrix, microcontrol, dominated-creep impact, met
 builds, hero/item/talent compatibility, a retention dashboard, and SPEC-0084's damage-type decode
 (approved, frozen `e9f012f`, unstarted).
 
-**Plans:** 17/17 plans executed in 13 waves. Plan 06's `itemStates` re-encoding is a HARD
+**Plans:** 18/17 plans complete
 
 - [x] 01.3-01-PLAN.md
 - [x] 01.3-02-PLAN.md

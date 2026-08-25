@@ -1,19 +1,19 @@
 ---
 gsd_state_version: 1.0
-current_phase: 01.3
-current_phase_name: The Complete Read (INSERTED 2026-08-23)
-status: verifying
-stopped_at: Completed 01.3-17-PLAN.md
-last_updated: "2026-08-25T14:01:09.145Z"
+current_phase: 1.2
+current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
+status: planning
+stopped_at: Phase 01.3 complete, ready to plan Phase 1.2
+last_updated: "2026-08-25T15:19:12.719Z"
 last_activity: 2026-08-25
-last_activity_desc: Phase 01.3 execution started
-state_head: d872ea5b83022108fa3d99443b9fac52d8d30b5d
+last_activity_desc: Phase 01.3 complete, transitioned to Phase 1.2
+state_head: 11209957ebb697f85dc82d16ece9b5abcace465b
 progress:
   total_phases: 9
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 38
   completed_plans: 38
-  percent: 11
+  percent: 22
 ---
 
 # Project State
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 17 of 17
+Phase: 1.2 — The Report Worth Returning To (INSERTED 2026-08-22)
+Plan: Not started
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
-Status: Phase complete — ready for verification
+Status: Ready to plan
 
 **Phase 1.2 closed 7/7 on 2026-08-23.** Gates at close: code review **2 Critical + 3 Warning, all five fixed** (`b73a751`, `c9c8d6b`, `194d8c9`, `71db110`, `1035396`); regression gate **PASSED on a forced zero-cache run**, 6/6 packages; verification **`gaps_found` — 5/7 must-haves** (`01.2-VERIFICATION.md`), both gaps ruled on by the founder — **REPORT-02 stays OPEN** until the corpus clears the 100-slot necessity floor its measurement missed at 34/19,840 (nothing owed to code; a `pnpm probe:death-events` re-run is owed after any acquisition wave), **REPORT-05 accepted as a GAP** («05 — прогалина»), mobile-first named-and-unmet rather than read off SC3's weaker «no NEW web-only barrier». Floor at close: coaching **432/1,633 (26.5%)** / covered **139/195 (71.3%)**; mechanism **258/1,633 (15.8%)**; §1 **165 (10.1%)**.
 
@@ -55,7 +55,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-25 — Phase 01.3 execution started
+Last activity: 2026-08-25 — Phase 01.3 complete, transitioned to Phase 1.2
 
 Progress: [█░░░░░░░░░] 11%
 
@@ -63,7 +63,7 @@ Progress: [█░░░░░░░░░] 11%
 
 **Velocity:**
 
-- Total plans completed: 7
+- Total plans completed: 25
 - Average duration: N/A
 - Total execution time: 0 hours
 
@@ -72,6 +72,7 @@ Progress: [█░░░░░░░░░] 11%
 | Phase | Plans | Total | Avg/Plan |
 | ----- | ----- | ----- | -------- |
 | 1     | 7     | -     | -        |
+| 01.3 | 18 | - | - |
 
 **Recent Trend:**
 
@@ -264,7 +265,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-08-25T14:01:08.882Z
-Stopped at: Completed 01.3-17-PLAN.md
+Stopped at: Phase 01.3 complete, ready to plan Phase 1.2
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
