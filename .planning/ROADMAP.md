@@ -438,22 +438,27 @@ own number, never an adjective** (`01.3-17-PLAN.md` Task 3):
 1. **CLOSED.** The inventory is generated and is the source. Four generated artifacts exist —
    `docs/generated/replay-inventory-{combatlog,entities,messages,index}.json` — three layer
    files split by layer plus a generated index, cross-pinned by `replayInventoryIndex.test.ts`.
+
 2. **CLOSED.** `pnpm replay:drift` (three legs: static CI, live census-vs-artifact,
    patch-identity) HALTS on real, measured drift against the current 16-replay corpus and
    requires `--acknowledge` to clear — verified live, not merely wired.
+
 3. **CLOSED.** All eleven observed-but-unread combat-log types are read; the remaining 25
    declared-but-unseen types each carry a verdict in
    `docs/specs/0088-declared-but-unseen-verdicts.md` § Results, none silent.
+
 4. **CLOSED for what shipped.** Every field this phase banked (the eleven floor types,
    `heroDeath`'s widening, `ownedUnitSample`, the armour/resistance pair) carries its own
    written question in `contract.json` (READ-09). The remaining 253 hero-entity properties
    and the wider 45,920 class×property universe stay UNBANKED by the same rule — named, not
    silently skipped.
+
 5. **CLOSED.** Per-stream jsonb columns + `stream_manifest` replace the single Tier-B blob;
    `itemStates` re-encoded (−61.5% measured); the three OOM tools stream under the default
    heap. Broken window 2 (`.planning/WINDOWS.md` id 2) is substantially mitigated by the
    decomposition, though a narrower, related risk remains open (`.planning/WINDOWS.md` id 5,
    `derivedPayload()`'s full-composed-row read) — named there, not claimed fixed here.
+
 6. **CLOSED, delta ZERO.** Same-session `pnpm report:candidates` before/after: coaching
    432/1,633 (26.5%) / 139/195 (71.3%) covered; mechanism 258/1,633 (15.8%) / 128/195 (65.6%)
    covered — byte-identical to Plan 01's BEFORE reading on every figure, by-source line, and

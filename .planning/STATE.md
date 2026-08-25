@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
-status: executing
-stopped_at: Completed 01.3-16-PLAN.md
-last_updated: "2026-08-25T13:25:34.911Z"
+status: verifying
+stopped_at: Completed 01.3-17-PLAN.md
+last_updated: "2026-08-25T14:01:09.145Z"
 last_activity: 2026-08-25
 last_activity_desc: Phase 01.3 execution started
-state_head: 9d7ebc5a297b1dde3f6ba5213d589ee09d2d501e
+state_head: d872ea5b83022108fa3d99443b9fac52d8d30b5d
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 37
+  completed_plans: 38
   percent: 11
 ---
 
@@ -31,7 +31,7 @@ Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
 Plan: 17 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
-Status: Ready to execute
+Status: Phase complete — ready for verification
 
 **Phase 1.2 closed 7/7 on 2026-08-23.** Gates at close: code review **2 Critical + 3 Warning, all five fixed** (`b73a751`, `c9c8d6b`, `194d8c9`, `71db110`, `1035396`); regression gate **PASSED on a forced zero-cache run**, 6/6 packages; verification **`gaps_found` — 5/7 must-haves** (`01.2-VERIFICATION.md`), both gaps ruled on by the founder — **REPORT-02 stays OPEN** until the corpus clears the 100-slot necessity floor its measurement missed at 34/19,840 (nothing owed to code; a `pnpm probe:death-events` re-run is owed after any acquisition wave), **REPORT-05 accepted as a GAP** («05 — прогалина»), mobile-first named-and-unmet rather than read off SC3's weaker «no NEW web-only barrier». Floor at close: coaching **432/1,633 (26.5%)** / covered **139/195 (71.3%)**; mechanism **258/1,633 (15.8%)**; §1 **165 (10.1%)**.
 
@@ -114,6 +114,7 @@ _Updated after each plan completion_
 | Phase 01.3 P14 | ~2h30m | 3 tasks | 37 files |
 | Phase 01.3 P15 | 67min | 5 tasks | 20 files |
 | Phase 01.3 P16 | 70min | 4 tasks | 52 files |
+| Phase 01.3 P17 | ~3h20m | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -233,6 +234,9 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3]: 01.3-15: SPEC-0088's 25 type + 16 field verdicts read against already-banked witnesses wherever one exists (entity-layer class counts, resourceSamples.level transitions, itemUses, damage-row hero ids) rather than a new detector file -- 5 rows resolved this way, far exceeding their required opportunity counts (PICKUP_RUNE 493, HERO_LEVELUP 3312, UNIT_TELEPORTED 1381, attacker/target_hero_level 408718/202985); every other row honestly reads "unresolvable on this sample" per SC's anti-bend clause, licensed and expected, not a failure. READ-04 and READ-08 both marked Complete.
 - [Phase 01.3]: SPEC-0090 ships with the field description layer in the same plan: four permitted inputs, per-tag evidence shape, mechanical depth classifier, and a docs:field-audit third fatal mode that fails on an inferred description cited as evidence.
 - [Phase 01.3]: Combat log closed (82/82 fields described); 91 Dota-domain entity properties described from measured evidence; coverage 183/964, an honest starting rate, never reported complete.
+- [Phase 01.3]: [Phase 01.3] 01.3-17: Phase closed. Criterion 6 delta ZERO on all four figures, same-session pnpm report:candidates against Plan 01's BEFORE (1,633 analyzed both times, by-source and section-1 identical). All fifteen READ-01...READ-15 dispositioned Complete by reading each body clause-by-clause against sixteen plans' evidence -- READ-03 (both halves: launcher reuse D-11a Plan 04, single-pass census fold D-10 Plan 10) and READ-14 (this plan's own Task 1) were the two ids this plan itself closed; the other thirteen independently re-verified against their own bodies rather than trusted from a prior mark.
+- [Phase 01.3]: [Phase 01.3] 01.3-17: three plan-instrument findings in this plan's own embedded verify text, none affecting any disposition -- the BEFORE-half check requires the literal "coaching-rate" substring while 01.3-01-SUMMARY.md correctly wrote "coaching" (substance present, four pairs and by-source line all there); the footer-date check's "_Last updated:_ 2026-08-24" matches neither REQUIREMENTS.md's own single-underscore convention nor the true 2026-08-25 execution date; the READ-13/RUNBOOK check is a raw substring test that cannot tell an instructed step from a regression-guard warning naming any recurrence a bug (the one remaining mention sits inside that warning, never in a bash code block). All three resolved by verifying substance and documenting, per this phase's own established doctrine, never by halting wrongly or weakening a gate.
+- [Phase 01.3]: [Phase 01.3] 01.3-17: three open items carried forward honestly rather than smoothed over at phase close -- the entity-layer census covers 11 of 16 replays (Plan 11's own 6 MB byte bound); description coverage stands at 183 of 964 minted names (~19.0%), an honest starting rate D-14 says cannot close in one phase; SPEC-0089's designed sample (101/127 heroes predicted) never reached the corpus because the founder-approved 9-match acquisition was defeated net-zero by hasDerived's reuse-avoidance guard. All three filed in docs/BACKLOG.md; none blocks any of the six ROADMAP Success Criteria, all six of which closed with a stated number.
 
 ### Pending Todos
 
@@ -259,8 +263,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-25T13:25:34.611Z
-Stopped at: Completed 01.3-16-PLAN.md
+Last session: 2026-08-25T14:01:08.882Z
+Stopped at: Completed 01.3-17-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
