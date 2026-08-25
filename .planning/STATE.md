@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-11-PLAN.md
-last_updated: "2026-08-24T22:35:42.294Z"
-last_activity: 2026-08-24
+stopped_at: Completed 01.3-12-PLAN.md
+last_updated: "2026-08-25T07:52:39.691Z"
+last_activity: 2026-08-25
 last_activity_desc: Phase 01.3 execution started
-state_head: 21412b296be1b65a5c38325978a3b9717fd7acb9
+state_head: 7daa95fbfdfd29ee5ba69e630363e221d76b7f87
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 32
+  completed_plans: 33
   percent: 11
 ---
 
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 12 of 17
+Plan: 13 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
-Status: Ready to execute
+Status: Executing Phase 01.3
 
 **Phase 1.2 closed 7/7 on 2026-08-23.** Gates at close: code review **2 Critical + 3 Warning, all five fixed** (`b73a751`, `c9c8d6b`, `194d8c9`, `71db110`, `1035396`); regression gate **PASSED on a forced zero-cache run**, 6/6 packages; verification **`gaps_found` — 5/7 must-haves** (`01.2-VERIFICATION.md`), both gaps ruled on by the founder — **REPORT-02 stays OPEN** until the corpus clears the 100-slot necessity floor its measurement missed at 34/19,840 (nothing owed to code; a `pnpm probe:death-events` re-run is owed after any acquisition wave), **REPORT-05 accepted as a GAP** («05 — прогалина»), mobile-first named-and-unmet rather than read off SC3's weaker «no NEW web-only barrier». Floor at close: coaching **432/1,633 (26.5%)** / covered **139/195 (71.3%)**; mechanism **258/1,633 (15.8%)**; §1 **165 (10.1%)**.
 
@@ -55,7 +55,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-24 — Phase 01.3 execution started
+Last activity: 2026-08-25 — Phase 01.3 execution started
 
 Progress: [█░░░░░░░░░] 11%
 
@@ -98,17 +98,18 @@ _Updated after each plan completion_
 | Phase 01.2 P03 | 22 min                                   | 3 tasks | 11 files |
 | Phase 01.2 P06 | ~15 min                                  | 3 tasks | 9 files  |
 | Phase 01.2 P07 | ~2h 10min                                | 3 tasks | 15 files |
-| Phase 01.3 P01 | ~25 min | 3 tasks | 4 files |
-| Phase 01.3 P02 | ~15 min | 3 tasks | 3 files |
-| Phase 01.3 P03 | ~65min | 3 tasks | 4 files |
-| Phase 01.3 P04 | ~50 min | 3 tasks | 13 files |
-| Phase 01.3 P05 | ~20 min | 2 tasks | 2 files |
-| Phase 01.3 P06 | ~60 min | 4 tasks | 13 files |
-| Phase 01.3 P07 | ~85 min | 5 tasks | 41 files |
-| Phase 01.3 P08 | ~59 min | 4 tasks | 24 files |
-| Phase 01.3 P09 | 1h30m | 4 tasks | 29 files |
-| Phase 01.3 P10 | 1h32m | 5 tasks | 22 files |
-| Phase 01.3 P11 | ~2h (across 3 sessions) | 4 tasks | 14 files |
+| Phase 01.3 P01 | ~25 min                                  | 3 tasks | 4 files  |
+| Phase 01.3 P02 | ~15 min                                  | 3 tasks | 3 files  |
+| Phase 01.3 P03 | ~65min                                   | 3 tasks | 4 files  |
+| Phase 01.3 P04 | ~50 min                                  | 3 tasks | 13 files |
+| Phase 01.3 P05 | ~20 min                                  | 2 tasks | 2 files  |
+| Phase 01.3 P06 | ~60 min                                  | 4 tasks | 13 files |
+| Phase 01.3 P07 | ~85 min                                  | 5 tasks | 41 files |
+| Phase 01.3 P08 | ~59 min                                  | 4 tasks | 24 files |
+| Phase 01.3 P09 | 1h30m                                    | 4 tasks | 29 files |
+| Phase 01.3 P10 | 1h32m                                    | 5 tasks | 22 files |
+| Phase 01.3 P11 | ~2h (across 3 sessions)                  | 4 tasks | 14 files |
+| Phase 01.3 P12 | ~1h55m                                   | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -212,6 +213,9 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3]: 01.3-11: signatureScope narrowed TWICE from the plan's literal text to a CLOSED twelve-class set (ten probe-replay heroes + CDOTA_PlayerResource + CDOTAGamerulesProxy) — a literal CDOTA-prefix rule renders one replay to 31.5 MB (5x the 6 MB bound); a CDOTA_Unit_Hero_* prefix rule is still unbounded across a multi-replay corpus (replay 3 of 16 pushed a write attempt to 7,941,777 bytes). namesOnly classes carry no per-property presentOn/ofSamples at all, only class-level aggregates — measured necessary at ~25.8 MB pretty for the mandatory per-row shape alone across ~42,500 namesOnly pairs.
 - [Phase 01.3]: [Phase 01.3]: 01.3-11: the sampling-step measurement — sampled = adaptive = exhaustive = 272 on the probe replay's ten hero classes, censusSampleEvery=500 cost the entity KEY-NAME gap nothing (Entity.Map() returns the same key set regardless of sampling density). The residual between manta's unreachable declared set and 272 stays unmeasurable without forking manta; no fork decision taken, CONTEXT.md's deferral stands.
 - [Phase 01.3]: [Phase 01.3]: 01.3-11 was interrupted twice — an accidental user kill mid-Task-3 (da557fe, 905211e predate it), then a second executor that finished Task 4's substantive work but stalled without committing, waiting on a nonexistent background-task notification (39f1a8e is its one landed commit). A third session waited out a LEGITIMATE background census-reparse process (verified via process inspection, not assumed), completed the missing SPEC-0087 Results append, deleted a throwaway scratch script (__manualEntitySeed.mts), and ran the full gate set before committing Task 4 (772678e). Layer 2 merged 11 of 16 on-disk replays before its own 6 MB halt correctly refused the rest; report:candidates delta ZERO against the Plan 10 baseline.
+- [Phase 01.3]: 01.3-12: 282 message-callback registrations code-generated via internal/gen/messages (AST over manta's callbacks.go) -- 281 distinct types, 7 families summing to 282, read 2/282 (OnCMsgDOTACombatLogEntry, OnCSVCMsg_CreateStringTable); TestMessagesGenIsUpToDate demonstrated failing on a corrupted file before being trusted.
+- [Phase 01.3]: 01.3-12: layer 3 (messages) emitted -- docs/generated/replay-inventory-messages.json, 371,371 bytes under the 2MB budget, ~0.97x wall clock (under the 5x budget); gameEvents inventoried as its own runtime-declared sibling section (declared 364/observed 2/read 0), never folded into the 282; nothing banked.
+- [Phase 01.3]: 01.3-12: two plan-instrument bugs found in the plan's own verify text (array-shaped index.layers assumed object-keyed; /[Gg]enerated/ regex does not match the all-caps GENERATED convention this repo uses) -- adapted on the check side in replayInventoryIndex.test.ts, never by weakening the artifact, per the phase's established doctrine.
 
 ### Pending Todos
 
@@ -238,8 +242,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-24T22:35:42.021Z
-Stopped at: Completed 01.3-11-PLAN.md
+Last session: 2026-08-25T07:52:39.388Z
+Stopped at: Completed 01.3-12-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

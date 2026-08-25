@@ -264,7 +264,7 @@ coverage are two different completenesses, counted separately (D-14): READ-01
 can close in full while READ-10 reports a rate that keeps rising rather than a
 binary «done».
 
-- [ ] **READ-01**: The inventory is GENERATED and carries three columns per
+- [x] **READ-01**: The inventory is GENERATED and carries three columns per
       type and per field: `declared` (the proto) × `observed` (accumulating,
       keyed by game BUILD, with counts and the date and replay count it was
       last seen on) × `read` (`contract.json`). For entity properties the
@@ -275,7 +275,7 @@ binary «done».
       artifact is SPLIT by layer into three files plus a generated index.
       _Source: D-01, D-02, D-03, D-05; ROADMAP Phase 1.3 SC1._
 
-- [ ] **READ-02**: The THIRD layer (demo/net messages and game events) is
+- [x] **READ-02**: The THIRD layer (demo/net messages and game events) is
       inventoried in full, types AND fields, at parity with the other two
       layers, with engine-plumbing messages SEGREGATED from Dota-domain ones
       rather than dropped, and the 282 registrations code-generated from
@@ -493,8 +493,8 @@ creep and re-litigating closed decisions.
 | REPORT-05   | Phase 1.2 | Pending  |
 | REPORT-06   | Phase 1.2 | Complete |
 | REPORT-07   | Phase 1.2 | Complete |
-| READ-01     | Phase 1.3 | Pending  |
-| READ-02     | Phase 1.3 | Pending  |
+| READ-01     | Phase 1.3 | Complete |
+| READ-02     | Phase 1.3 | Complete |
 | READ-03     | Phase 1.3 | Pending  |
 | READ-04     | Phase 1.3 | Pending  |
 | READ-05     | Phase 1.3 | Pending  |
