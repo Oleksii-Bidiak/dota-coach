@@ -24,10 +24,12 @@ import {
   type EntityObservedColumn,
   type EntityPropertyBuildObservation,
   type InventoryColumnSet,
+  type InventoryIndex,
   type InventoryLayerCounts,
   type MessageInventory,
   type MessageObservedColumn,
   type ObservedColumn,
+  type PatchRecord,
 } from "../corpus/inventoryMerge";
 import { formatCoveragePair } from "../corpus/streamManifest";
 import { createDb } from "../db";
@@ -78,23 +80,26 @@ import { loadEnv, loadEnvFiles } from "../env";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "../../../..");
-const artifactPath = join(
+export const artifactPath = join(
   repoRoot,
   "docs/generated/replay-inventory-combatlog.json",
 );
-const entitiesArtifactPath = join(
+export const entitiesArtifactPath = join(
   repoRoot,
   "docs/generated/replay-inventory-entities.json",
 );
-const messagesArtifactPath = join(
+export const messagesArtifactPath = join(
   repoRoot,
   "docs/generated/replay-inventory-messages.json",
 );
-const indexPath = join(repoRoot, "docs/generated/replay-inventory-index.json");
+export const indexPath = join(
+  repoRoot,
+  "docs/generated/replay-inventory-index.json",
+);
 const contractPath = join(repoRoot, "services/replay-parser/contract.json");
-const parserDir = join(repoRoot, "services/replay-parser");
+export const parserDir = join(repoRoot, "services/replay-parser");
 const parseSourceDir = join(parserDir, "internal/parse");
-const replayDir = join(repoRoot, "data/replays");
+export const replayDir = join(repoRoot, "data/replays");
 
 /**
  * The probe replay — `source.replay` of the current dump, and the same one
@@ -116,7 +121,7 @@ interface ContractReadsShape {
   reads?: { combatLogTypes?: string[]; wireFields?: string[] };
 }
 
-async function readContractReads(): Promise<InventoryColumnSet> {
+export async function readContractReads(): Promise<InventoryColumnSet> {
   const contract = JSON.parse(
     await readFile(contractPath, "utf8"),
   ) as ContractReadsShape;
@@ -126,11 +131,36 @@ async function readContractReads(): Promise<InventoryColumnSet> {
   };
 }
 
-async function readArtifactIfPresent(): Promise<
+/**
+ * D-11's patch record — CARRIED THROUGH on every re-render the same way
+ * `acknowledgements` is (rule 4-style: not this module's to compute, only
+ * to preserve). Without this, an ordinary `pnpm replay:inventory` re-render
+ * — triggered by `--measure-sampling`, `--emit-messages`, or a plain
+ * re-render — would silently DROP the patch-identity leg's own recorded
+ * baseline the next time it ran, since `renderInventoryIndex` builds a
+ * fresh index object from scratch on every call.
+ */
+export async function readExistingPatchRecord(): Promise<
+  PatchRecord | undefined
+> {
+  if (!existsSync(indexPath)) return undefined;
+  const index = JSON.parse(await readFile(indexPath, "utf8")) as InventoryIndex;
+  return index.patch;
+}
+
+export async function readArtifactIfPresent(): Promise<
   CombatLogInventory | undefined
 > {
   if (!existsSync(artifactPath)) return undefined;
-  return JSON.parse(await readFile(artifactPath, "utf8")) as CombatLogInventory;
+  const parsed = JSON.parse(
+    await readFile(artifactPath, "utf8"),
+  ) as CombatLogInventory;
+  // Bug fix (Rule 1, Plan 13, 01.3-13): a file rendered before Task 2 added
+  // `acknowledgements` carries no such key at all — normalize to `[]` at
+  // the read boundary rather than let every caller crash on
+  // `undefined is not iterable`.
+  parsed.acknowledgements ??= [];
+  return parsed;
 }
 
 /**
@@ -141,7 +171,7 @@ async function readArtifactIfPresent(): Promise<
  * discarding them here — they are regenerated from the arguments passed to
  * `renderCombatLogInventory` immediately after.
  */
-function accumulatedFromArtifact(
+export function accumulatedFromArtifact(
   artifact: CombatLogInventory | undefined,
 ): ObservedColumn {
   if (artifact === undefined) return { replays: [], types: {}, fields: {} };
@@ -159,7 +189,7 @@ function accumulatedFromArtifact(
 }
 
 /** Every declared name carried by the artifact's LAST render (D-16's own comment on what a re-render cannot refresh). */
-function declaredFromArtifact(
+export function declaredFromArtifact(
   artifact: CombatLogInventory,
 ): InventoryColumnSet {
   return {
@@ -174,13 +204,16 @@ function declaredFromArtifact(
 
 // --- LAYER 2: entities (Task 4, 01.3-11, D-01/D-03) ------------------------
 
-async function readEntityArtifactIfPresent(): Promise<
+export async function readEntityArtifactIfPresent(): Promise<
   EntityInventory | undefined
 > {
   if (!existsSync(entitiesArtifactPath)) return undefined;
-  return JSON.parse(
+  const parsed = JSON.parse(
     await readFile(entitiesArtifactPath, "utf8"),
   ) as EntityInventory;
+  // See readArtifactIfPresent's own comment (Rule 1, Plan 13, 01.3-13).
+  parsed.acknowledgements ??= [];
+  return parsed;
 }
 
 /**
@@ -192,7 +225,7 @@ async function readEntityArtifactIfPresent(): Promise<
  * layer never intended to accumulate a full value-set history for engine
  * plumbing, so nothing is lost that the artifact ever claimed to hold.
  */
-function entityAccumulatedFromArtifact(
+export function entityAccumulatedFromArtifact(
   artifact: EntityInventory | undefined,
 ): EntityObservedColumn {
   if (artifact === undefined) return { replays: [], classes: {} };
@@ -235,7 +268,7 @@ function entityAccumulatedFromArtifact(
  * a source change without a re-parse (the same "recomputed, never merged"
  * rule layer 1's `declared`/`read` already follow).
  */
-function readEntityReadPatterns(): string[] {
+export function readEntityReadPatterns(): string[] {
   const files = readdirSync(parseSourceDir).filter(
     (name) => name.endsWith(".go") && !name.endsWith("_test.go"),
   );
@@ -249,7 +282,9 @@ function readEntityReadPatterns(): string[] {
   return [...all].sort();
 }
 
-function entityCountsOf(rendered: EntityInventory): EntityInventoryLayerCounts {
+export function entityCountsOf(
+  rendered: EntityInventory,
+): EntityInventoryLayerCounts {
   let pairs = 0;
   let readPairs = 0;
   let fullSignatureClasses = 0;
@@ -283,7 +318,7 @@ function entityCountsOf(rendered: EntityInventory): EntityInventoryLayerCounts {
  * refused rather than committed, naming the two levers an operator has
  * (narrow `signatureScope`, or lower `censusValueSetCap`).
  */
-async function writeEntityArtifactChecked(
+export async function writeEntityArtifactChecked(
   rendered: EntityInventory,
 ): Promise<void> {
   const json = `${JSON.stringify(rendered, null, 2)}\n`;
@@ -316,13 +351,16 @@ async function writeEntityArtifactChecked(
  */
 const MESSAGES_ARTIFACT_BYTE_BOUND = 2 * 1024 * 1024;
 
-async function readMessagesArtifactIfPresent(): Promise<
+export async function readMessagesArtifactIfPresent(): Promise<
   MessageInventory | undefined
 > {
   if (!existsSync(messagesArtifactPath)) return undefined;
-  return JSON.parse(
+  const parsed = JSON.parse(
     await readFile(messagesArtifactPath, "utf8"),
   ) as MessageInventory;
+  // See readArtifactIfPresent's own comment (Rule 1, Plan 13, 01.3-13).
+  parsed.acknowledgements ??= [];
+  return parsed;
 }
 
 /**
@@ -331,7 +369,7 @@ async function readMessagesArtifactIfPresent(): Promise<
  * on — layer 3's analogue of `accumulatedFromArtifact`/
  * `entityAccumulatedFromArtifact` above.
  */
-function messagesAccumulatedFromArtifact(
+export function messagesAccumulatedFromArtifact(
   artifact: MessageInventory | undefined,
 ): MessageObservedColumn {
   if (artifact === undefined) {
@@ -381,7 +419,7 @@ function messagesAccumulatedFromArtifact(
  * at the budget this plan's own "Two decisions taken here" section states
  * (`MESSAGES_ARTIFACT_BYTE_BOUND`).
  */
-async function writeMessagesArtifactChecked(
+export async function writeMessagesArtifactChecked(
   rendered: MessageInventory,
 ): Promise<void> {
   const json = `${JSON.stringify(rendered, null, 2)}\n`;
@@ -479,7 +517,12 @@ async function emitMessages(replayName: string): Promise<void> {
     summaries.entities = entityCountsOf(entityArtifact);
   await writeJSONAtomic(
     indexPath,
-    renderInventoryIndex(summaries, todayUTC(), rendered.manta),
+    renderInventoryIndex(
+      summaries,
+      todayUTC(),
+      rendered.manta,
+      await readExistingPatchRecord(),
+    ),
   );
 }
 
@@ -496,7 +539,7 @@ async function emitMessages(replayName: string): Promise<void> {
  * `--census-messages` — layer 3, opt-in, OFF by default (`undefined`
  * behaves exactly as before this parameter existed).
  */
-function runStandaloneCensusJSON(
+export function runStandaloneCensusJSON(
   demPath: string,
   mode: "adaptive" | "exhaustive",
   focus?: string,
@@ -642,6 +685,8 @@ async function measureSampling(): Promise<void> {
             entities: entityCountsOf(rendered),
           },
       todayUTC(),
+      undefined,
+      await readExistingPatchRecord(),
     ),
   );
   console.log(
@@ -649,7 +694,7 @@ async function measureSampling(): Promise<void> {
   );
 }
 
-function countsOf(rendered: CombatLogInventory): InventoryLayerCounts {
+export function countsOf(rendered: CombatLogInventory): InventoryLayerCounts {
   const types = Object.values(rendered.types);
   const fields = Object.values(rendered.fields);
   return {
@@ -667,14 +712,17 @@ function countsOf(rendered: CombatLogInventory): InventoryLayerCounts {
  * git, and an interrupted acquisition run must not leave a truncated JSON
  * where the inventory used to be.
  */
-async function writeJSONAtomic(path: string, value: unknown): Promise<void> {
+export async function writeJSONAtomic(
+  path: string,
+  value: unknown,
+): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   const tmp = `${path}.tmp-${process.pid}`;
   await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, "utf8");
   await rename(tmp, path);
 }
 
-function todayUTC(): string {
+export function todayUTC(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
@@ -756,6 +804,8 @@ export function createInventoryObserver({
               entities: entityCountsOf(entityRendered),
             },
         today(),
+        undefined,
+        await readExistingPatchRecord(),
       ),
     );
 
@@ -980,7 +1030,12 @@ async function main(): Promise<void> {
     summaries.messages = messageCountsOf(messagesRendered);
   await writeJSONAtomic(
     indexPath,
-    renderInventoryIndex(summaries, todayUTC(), messagesRendered?.manta),
+    renderInventoryIndex(
+      summaries,
+      todayUTC(),
+      messagesRendered?.manta,
+      await readExistingPatchRecord(),
+    ),
   );
 }
 

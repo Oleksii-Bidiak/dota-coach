@@ -14,6 +14,7 @@ import {
   renderInventoryIndex,
   type CensusClass,
   type CensusDocument,
+  type InventoryAcknowledgement,
 } from "./inventoryMerge";
 
 /**
@@ -354,6 +355,73 @@ describe("renderCombatLogInventory", () => {
     const row = second.merged.types.DOTA_COMBATLOG_DEATH?.byBuild[0];
     expect(row?.firstSeen).toBe("2026-08-24");
     expect(row?.lastSeen).toBe("2026-09-01");
+  });
+
+  it("carries D-09's acknowledgements through unchanged (Task 2, 01.3-13) — no default renders an empty ledger, not a missing key", () => {
+    const { merged } = mergeCombatLogObservation({
+      previous: undefined,
+      census: census(),
+      observedOn: "2026-08-24",
+    });
+    const withoutAcks = renderCombatLogInventory({
+      accumulated: merged,
+      declared: { types: [], fields: [] },
+      read: { types: [], fields: [] },
+      generatedOn: "2026-08-24",
+    });
+    expect(withoutAcks.acknowledgements).toEqual([]);
+
+    const ack: InventoryAcknowledgement = {
+      build: 6869,
+      layer: "combatLog",
+      appeared: ["DOTA_COMBATLOG_GOLD"],
+      disappeared: [],
+      signatureRows: [],
+      date: "2026-08-24",
+      reason: "manta build 6869 started emitting GOLD",
+    };
+    const withAcks = renderCombatLogInventory({
+      accumulated: merged,
+      declared: { types: [], fields: [] },
+      read: { types: [], fields: [] },
+      generatedOn: "2026-08-24",
+      acknowledgements: [ack],
+    });
+    expect(withAcks.acknowledgements).toEqual([ack]);
+  });
+
+  it("sorts the acknowledgements ledger deterministically by build/layer/date/reason (rule 5)", () => {
+    const { merged } = mergeCombatLogObservation({
+      previous: undefined,
+      census: census(),
+      observedOn: "2026-08-24",
+    });
+    const later: InventoryAcknowledgement = {
+      build: 6900,
+      layer: "combatLog",
+      appeared: [],
+      disappeared: ["DOTA_COMBATLOG_HEAL"],
+      signatureRows: [],
+      date: "2026-09-01",
+      reason: "b",
+    };
+    const earlier: InventoryAcknowledgement = {
+      build: 6869,
+      layer: "combatLog",
+      appeared: ["DOTA_COMBATLOG_GOLD"],
+      disappeared: [],
+      signatureRows: [],
+      date: "2026-08-24",
+      reason: "a",
+    };
+    const rendered = renderCombatLogInventory({
+      accumulated: merged,
+      declared: { types: [], fields: [] },
+      read: { types: [], fields: [] },
+      generatedOn: "2026-08-24",
+      acknowledgements: [later, earlier],
+    });
+    expect(rendered.acknowledgements).toEqual([earlier, later]);
   });
 });
 
@@ -818,6 +886,38 @@ describe("renderEntityInventory", () => {
       generatedOn: "2026-08-24",
     });
     expect(Object.keys(rendered.classes)).toHaveLength(0);
+  });
+
+  it("carries D-09's acknowledgements through unchanged (Task 2, 01.3-13)", () => {
+    const emptyColumn = { replays: [], classes: {} };
+    const sampling = entityCensus().sampling as NonNullable<
+      CensusDocument["sampling"]
+    >;
+    const withoutAcks = renderEntityInventory({
+      accumulated: emptyColumn,
+      readPatterns: [],
+      sampling,
+      generatedOn: "2026-08-24",
+    });
+    expect(withoutAcks.acknowledgements).toEqual([]);
+
+    const ack: InventoryAcknowledgement = {
+      build: 6869,
+      layer: "entities",
+      appeared: [],
+      disappeared: [],
+      signatureRows: ["CDOTA_PlayerResource.m_foo"],
+      date: "2026-08-24",
+      reason: "measured signature move, expected",
+    };
+    const withAcks = renderEntityInventory({
+      accumulated: emptyColumn,
+      readPatterns: [],
+      sampling,
+      generatedOn: "2026-08-24",
+      acknowledgements: [ack],
+    });
+    expect(withAcks.acknowledgements).toEqual([ack]);
   });
 });
 

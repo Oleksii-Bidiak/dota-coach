@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   mergeMessageObservation,
+  renderMessageInventory,
   type CensusDocument,
+  type InventoryAcknowledgement,
   type MessageInventory,
 } from "../corpus/inventoryMerge";
 
@@ -289,5 +291,34 @@ describe("mergeMessageObservation — D-02 accumulation", () => {
         observedOn: "2026-08-25",
       }),
     ).toThrow(/refusing to merge/);
+  });
+
+  it("renderMessageInventory carries D-09's acknowledgements through unchanged (Task 2, 01.3-13)", () => {
+    const { merged } = mergeMessageObservation({
+      previous: undefined,
+      census: census(),
+      observedOn: "2026-08-25",
+    });
+    const withoutAcks = renderMessageInventory({
+      accumulated: merged,
+      generatedOn: "2026-08-25",
+    });
+    expect(withoutAcks.acknowledgements).toEqual([]);
+
+    const ack: InventoryAcknowledgement = {
+      build: 7000,
+      layer: "messages",
+      appeared: ["OnCDOTAUserMsg_ChatMessage"],
+      disappeared: [],
+      signatureRows: [],
+      date: "2026-08-25",
+      reason: "callback observed for the first time, expected",
+    };
+    const withAcks = renderMessageInventory({
+      accumulated: merged,
+      generatedOn: "2026-08-25",
+      acknowledgements: [ack],
+    });
+    expect(withAcks.acknowledgements).toEqual([ack]);
   });
 });

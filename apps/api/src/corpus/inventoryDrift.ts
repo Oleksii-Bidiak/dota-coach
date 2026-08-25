@@ -797,7 +797,24 @@ function messagesDrift(
  * (throws `DriftInputError`) rather than silently reporting "everything
  * disappeared" when the requested layer's census section is missing or
  * empty (SPEC-0087's instrument control).
+ *
+ * Overloaded on a LITERAL `layer` so a caller passing `layer: "combatLog"`
+ * (etc.) directly in the input object gets the precisely narrowed
+ * `DriftReport` variant back — no runtime narrowing (`if (report.layer ===
+ * ...)`) needed at every call site for what is already known statically.
  */
+export function compareInventoryDrift(
+  input: CompareInventoryDriftInput & { layer: "combatLog" },
+): Extract<DriftReport, { layer: "combatLog" }>;
+export function compareInventoryDrift(
+  input: CompareInventoryDriftInput & { layer: "entities" },
+): Extract<DriftReport, { layer: "entities" }>;
+export function compareInventoryDrift(
+  input: CompareInventoryDriftInput & { layer: "messages" },
+): Extract<DriftReport, { layer: "messages" }>;
+export function compareInventoryDrift(
+  input: CompareInventoryDriftInput,
+): DriftReport;
 export function compareInventoryDrift(
   input: CompareInventoryDriftInput,
 ): DriftReport {

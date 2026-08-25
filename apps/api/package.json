@@ -21,6 +21,7 @@
     "replay:reparse-local": "tsx src/scripts/replayReparseLocal.ts",
     "replay:schema-dump": "tsx src/scripts/replaySchemaDump.ts",
     "replay:inventory": "tsx src/scripts/replayInventory.ts",
+    "replay:drift": "tsx src/scripts/replayDriftCheck.ts",
     "docs:field-audit": "tsx src/scripts/docsFieldAudit.ts",
     "docs:path-audit": "tsx src/scripts/docsPathAudit.ts",
     "replay:reach": "tsx src/scripts/replayReach.ts",

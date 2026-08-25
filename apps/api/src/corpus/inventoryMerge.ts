@@ -1808,11 +1808,27 @@ export type InventoryIndexRow =
   | ({ layer: InventoryLayerName; file: string } & MessageInventoryLayerCounts)
   | { layer: InventoryLayerName; file: string; state: string };
 
+/**
+ * PatchRecord is D-11's patch-identity leg (Task 3, 01.3-13) — the newest
+ * Valve datafeed patch STRING recorded at the generation time of the index
+ * carrying it, compared string-for-string against a freshly fetched patch
+ * list on the NEXT `pnpm replay:drift` run. Absent until the first run
+ * establishes it (D-11: "if the index carries no recorded patch string
+ * yet, record the current one and say plainly that this run established
+ * the baseline and checked nothing").
+ */
+export interface PatchRecord {
+  number: string;
+  recordedOn: string;
+}
+
 export interface InventoryIndex {
   $comment: string[];
   generatedOn: string;
   /** Named so a reader (and a test) can confirm which manta version the DECLARED columns above came from without opening a layer file. */
   mantaVersion?: string;
+  /** D-11's patch-identity leg — see `PatchRecord`. */
+  patch?: PatchRecord;
   layers: InventoryIndexRow[];
 }
 
@@ -1879,6 +1895,13 @@ export function renderInventoryIndex(
   >,
   generatedOn: string,
   mantaVersion?: string,
+  /**
+   * D-11's patch record — CARRIED THROUGH by the caller from the previous
+   * index (the same "recomputed elsewhere, threaded through here" pattern
+   * `acknowledgements` follows), never invented in this function. `undefined`
+   * until the first `pnpm replay:drift` run establishes it.
+   */
+  patch?: PatchRecord,
 ): InventoryIndex {
   const layers: InventoryIndexRow[] = INVENTORY_LAYERS.map(
     ({ layer, file }) => {
@@ -1899,9 +1922,17 @@ export function renderInventoryIndex(
       "all three inventory layers, computed from the layer files themselves.",
       "A layer with no artifact yet carries an explicit `state` string",
       "rather than being omitted from this list.",
+      "",
+      "`patch`: D-11's patch-identity leg. The newest Valve datafeed patch",
+      "STRING at the time this index was generated, recorded side by side",
+      "with the build integers each layer's own observed rows carry — the",
+      "two are NEVER joined (RESEARCH Open Question 1 stays open by",
+      "decision, not by oversight). Compared string-for-string on the next",
+      "`pnpm replay:drift` run.",
     ],
     generatedOn,
     ...(mantaVersion !== undefined ? { mantaVersion } : {}),
+    ...(patch !== undefined ? { patch } : {}),
     layers,
   };
 }
