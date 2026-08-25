@@ -8,6 +8,7 @@ require (
 	github.com/paralin/go-dota2 v0.0.0-20260713114403-669c0672b1a2
 	github.com/paralin/go-steam v0.0.0-20260627095526-9a903700fc88
 	github.com/sirupsen/logrus v1.9.5-0.20260629095817-a23d315dfebb
+	google.golang.org/protobuf v1.36.11
 )
 
 require (
@@ -18,5 +19,4 @@ require (
 	github.com/golang/snappy v0.0.3 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	golang.org/x/sys v0.44.0 // indirect
-	google.golang.org/protobuf v1.36.11 // indirect
 )
