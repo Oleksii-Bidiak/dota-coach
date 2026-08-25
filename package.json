@@ -23,6 +23,7 @@
     "playback:capture": "pnpm --filter @dotacoach/api playback:capture",
     "replay:acquire": "pnpm --filter @dotacoach/api replay:acquire",
     "replay:reparse-local": "pnpm --filter @dotacoach/api replay:reparse-local",
+    "replay:sample-select": "pnpm --filter @dotacoach/api replay:sample-select",
     "replay:schema-dump": "pnpm --filter @dotacoach/api replay:schema-dump",
     "replay:inventory": "pnpm --filter @dotacoach/api replay:inventory",
     "replay:drift": "pnpm --filter @dotacoach/api replay:drift",

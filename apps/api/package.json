@@ -19,6 +19,7 @@
     "playback:capture": "tsx src/scripts/playbackCapture.ts",
     "replay:acquire": "tsx src/scripts/replayAcquire.ts",
     "replay:reparse-local": "tsx src/scripts/replayReparseLocal.ts",
+    "replay:sample-select": "tsx src/scripts/replaySampleSelect.ts",
     "replay:schema-dump": "tsx src/scripts/replaySchemaDump.ts",
     "replay:inventory": "tsx src/scripts/replayInventory.ts",
     "replay:drift": "tsx src/scripts/replayDriftCheck.ts",
