@@ -125,6 +125,15 @@ export interface CensusDocument {
    */
   entities?: Record<string, CensusClass>;
   sampling?: CensusSampling;
+  /**
+   * `messages` is Task 2's addition (01.3-12, D-04) — layer 3, ABSENT
+   * unless the Go census was run with `--census-messages`. Layer 3's own
+   * merge (`mergeMessageObservation` below) refuses a census missing it,
+   * with a named error, rather than silently treating an ordinary census
+   * as "zero messages observed" — an ordinary census never registers the
+   * 282 callbacks at all, so its silence is not a fact about the replay.
+   */
+  messages?: CensusMessages;
   // Any other key (`$comment`, a future addition) is present on the real
   // document and deliberately unread here.
   [key: string]: unknown;
@@ -180,6 +189,54 @@ export interface CensusSampling {
   scope: string;
   elapsedSeconds: number;
   replay: string;
+}
+
+// --- LAYER 3: messages — the census's own shapes (Task 2, 01.3-12) --------
+
+/** One declared field of one message type, as `messagecensus.go`'s `declaredMessageFieldJSON` renders it — reflected, never a replay property. */
+export interface CensusDeclaredMessageField {
+  kind: string;
+  cardinality: string;
+  message?: string;
+}
+
+/** One field path's observation on ONE replay — the same shape `CensusFieldObservation` already carries. */
+export type CensusMessageFieldObservation = CensusFieldObservation;
+
+/** One callback's declared+observed halves on ONE replay, as `messagecensus.go`'s `censusMessageCallbackJSON` renders it. */
+export interface CensusMessageCallback {
+  message: string;
+  enum: string;
+  family: string;
+  domain: boolean;
+  read: boolean;
+  declared: Record<string, CensusDeclaredMessageField>;
+  occurrences: number;
+  sampledOccurrences?: number;
+  fields: Record<string, CensusMessageFieldObservation>;
+}
+
+/** One game event's runtime-declared shape, as `messagecensus.go`'s `censusGameEventTypeJSON` renders it. */
+export interface CensusGameEventType {
+  eventId: number;
+  keys: { name: string; wireType: number }[];
+}
+
+/** The game-event section on ONE replay, as `messagecensus.go`'s `censusGameEventsJSON` renders it. */
+export interface CensusGameEvents {
+  declared: {
+    note: string;
+    events: Record<string, CensusGameEventType>;
+  };
+  observed: Record<string, number>;
+  read: string[];
+}
+
+/** Layer 3's whole section on ONE replay, as `messagecensus.go`'s `censusMessagesJSON` renders it. */
+export interface CensusMessages {
+  manta: string;
+  callbacks: Record<string, CensusMessageCallback>;
+  gameEvents: CensusGameEvents;
 }
 
 // --- the accumulated (unrendered) observation state ---------------------
@@ -1153,6 +1210,416 @@ export function renderEntityInventory({
   };
 }
 
+// --- LAYER 3: messages — accumulate (Task 2, 01.3-12, D-01/D-02/D-04) -----
+
+/**
+ * One callback's observation history for ONE game build — the layer-3
+ * analogue of `TypeBuildObservation`. `sampledOccurrences` is present only
+ * when the census that produced this row carried it (the pre-registered
+ * budget cap engaged) — omitted, never zero, on the shipped uncapped
+ * default.
+ */
+export interface MessageCallbackBuildObservation {
+  build: number;
+  replays: number;
+  occurrences: number;
+  sampledOccurrences?: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+/** One game event's fire-count history for ONE game build. */
+export interface GameEventBuildObservation {
+  build: number;
+  replays: number;
+  fires: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+interface AccumulatedMessageCallback {
+  // The "declared" half (message/enum/family/domain/read/declared) is
+  // RECOMPUTED from the incoming census on every successful merge (rule
+  // 4) — never itself accumulated. It carries forward untouched across a
+  // re-render that merges no new replay, the same way layer 1/2 already
+  // do, because every field of DeclaredMessages this repo's own generator
+  // renders is a property of the pinned library and the parser's own
+  // source, never of any one replay.
+  message: string;
+  enum: string;
+  family: string;
+  domain: boolean;
+  read: boolean;
+  declared: Record<string, CensusDeclaredMessageField>;
+  // The "observed" half — ACCUMULATED, build-keyed, never erasing (rules
+  // 1-3). A callback with occurrences: 0 on a given census contributes NO
+  // byBuild row for that census — occurrences: 0 means "declared, not
+  // observed on THIS replay", the same distinction `observed: null` makes
+  // for a callback never observed on ANY merged replay.
+  byBuild: MessageCallbackBuildObservation[];
+  /**
+   * Per-field-path accumulation, flat (not build-split) — a deliberate
+   * simplification from layer 1/2's per-build field history: nothing in
+   * this plan's acceptance criteria or verify gates needs a field's
+   * fill-rate broken out BY BUILD, only that it survive accumulation
+   * (rules 1/3) and never expand into a second merge algorithm. `setOn`
+   * sums across every replay this callback was ever merged from;
+   * `sample` keeps the FIRST value ever seen, on `renderPropertySignature`'s
+   * own "first sample" idiom.
+   */
+  fields: Record<string, { setOn: number; sample: string }>;
+}
+
+interface AccumulatedGameEvent {
+  // eventId/keys are RECOMPUTED from the latest census that declared this
+  // event (rule 4) — a manta/build change could in principle alter a
+  // key's wire type, and the latest reading is the one worth trusting;
+  // the NAME itself is what rule 3 protects from erasure, via this map's
+  // own key.
+  eventId: number;
+  keys: { name: string; wireType: number }[];
+  byBuild: GameEventBuildObservation[];
+}
+
+/**
+ * MessageObservedColumn is layer 3's ACCUMULATED, UNRENDERED state —
+ * entities' `EntityObservedColumn` own shape, widened for messages' two
+ * sections (callbacks, game events) and the two library-level facts
+ * (`manta`, `gameEventsRead`) that travel with the LATEST merged census
+ * rather than being accumulated themselves.
+ */
+export interface MessageObservedColumn {
+  replays: LedgerEntry[];
+  /** The manta version the LATEST merged census was rendered from (rule 4: recomputed, never accumulated). */
+  manta: string;
+  /** `GameEventNamesRead` as the LATEST merged census reported it (rule 4). Empty today — nothing in this repo registers a handler. */
+  gameEventsRead: string[];
+  callbacks: Record<string, AccumulatedMessageCallback>;
+  gameEvents: Record<string, AccumulatedGameEvent>;
+}
+
+function emptyMessageObservedColumn(): MessageObservedColumn {
+  return {
+    replays: [],
+    manta: "",
+    gameEventsRead: [],
+    callbacks: {},
+    gameEvents: {},
+  };
+}
+
+export interface MessageMergeInput {
+  previous: MessageObservedColumn | undefined;
+  census: CensusDocument;
+  /** `YYYY-MM-DD` — a parameter, never `new Date()` (rule 6). */
+  observedOn: string;
+}
+
+export interface MessageMergeResult {
+  merged: MessageObservedColumn;
+  alreadyMerged: boolean;
+}
+
+/**
+ * mergeMessageObservation — layer 3's merge (Task 2, 01.3-12). Same six
+ * rules `mergeCombatLogObservation`/`mergeEntityObservation` implement
+ * (module header), applied to the callback→field and event→build shapes
+ * `messagecensus.go` produces. Refuses a census with no `messages`
+ * section — an ORDINARY census (built without `--census-messages`) never
+ * registers the 282 callbacks at all, so its silence on this section is
+ * not a fact about the replay and must not be merged as "zero messages
+ * observed".
+ */
+export function mergeMessageObservation({
+  previous,
+  census,
+  observedOn,
+}: MessageMergeInput): MessageMergeResult {
+  validateCensus(census);
+  if (census.messages === undefined) {
+    throw new CensusValidationError(
+      "messages is missing — was this census built without --census-messages?",
+    );
+  }
+  const { replay, gameBuild } = census.source;
+  if (gameBuild === 0) {
+    throw new UnkeyableObservationError(replay);
+  }
+
+  const base = previous ?? emptyMessageObservedColumn();
+  if (base.replays.some((entry) => entry.replay === replay)) {
+    // Rule 2 — idempotent by replay identity, same as layers 1/2.
+    return { merged: base, alreadyMerged: true };
+  }
+
+  const callbacks: Record<string, AccumulatedMessageCallback> = {
+    ...base.callbacks,
+  };
+  for (const [callback, row] of Object.entries(census.messages.callbacks)) {
+    const existing = callbacks[callback];
+    const fields: Record<string, { setOn: number; sample: string }> = {
+      ...existing?.fields,
+    };
+    for (const [path, observation] of Object.entries(row.fields)) {
+      const prior = fields[path];
+      fields[path] = {
+        setOn: (prior?.setOn ?? 0) + observation.setOn,
+        sample: prior?.sample ?? observation.sample,
+      };
+    }
+
+    let byBuild = existing?.byBuild ?? [];
+    if (row.occurrences > 0) {
+      byBuild = upsertBuildRow<MessageCallbackBuildObservation>(
+        byBuild,
+        gameBuild,
+        observedOn,
+        (prevRow) => {
+          const sampled =
+            row.sampledOccurrences === undefined
+              ? prevRow?.sampledOccurrences
+              : (prevRow?.sampledOccurrences ?? 0) + row.sampledOccurrences;
+          return {
+            build: gameBuild,
+            replays: (prevRow?.replays ?? 0) + 1,
+            occurrences: (prevRow?.occurrences ?? 0) + row.occurrences,
+            ...(sampled !== undefined ? { sampledOccurrences: sampled } : {}),
+            firstSeen: prevRow?.firstSeen ?? observedOn,
+            lastSeen:
+              prevRow === undefined
+                ? observedOn
+                : laterDate(prevRow.lastSeen, observedOn),
+          };
+        },
+      );
+    }
+
+    callbacks[callback] = {
+      message: row.message,
+      enum: row.enum,
+      family: row.family,
+      domain: row.domain,
+      read: row.read,
+      declared: row.declared,
+      byBuild,
+      fields,
+    };
+  }
+
+  const gameEvents: Record<string, AccumulatedGameEvent> = {
+    ...base.gameEvents,
+  };
+  for (const [name, declaration] of Object.entries(
+    census.messages.gameEvents.declared.events,
+  )) {
+    const existing = gameEvents[name];
+    const fires = census.messages.gameEvents.observed[name] ?? 0;
+    let byBuild = existing?.byBuild ?? [];
+    if (fires > 0) {
+      byBuild = upsertBuildRow<GameEventBuildObservation>(
+        byBuild,
+        gameBuild,
+        observedOn,
+        (prevRow) =>
+          prevRow === undefined
+            ? {
+                build: gameBuild,
+                replays: 1,
+                fires,
+                firstSeen: observedOn,
+                lastSeen: observedOn,
+              }
+            : {
+                build: gameBuild,
+                replays: prevRow.replays + 1,
+                fires: prevRow.fires + fires,
+                firstSeen: prevRow.firstSeen,
+                lastSeen: laterDate(prevRow.lastSeen, observedOn),
+              },
+      );
+    }
+    gameEvents[name] = {
+      eventId: declaration.eventId,
+      keys: declaration.keys,
+      byBuild,
+    };
+  }
+
+  const merged: MessageObservedColumn = {
+    replays: [
+      ...base.replays,
+      { replay, gameBuild, mergedAt: observedOn },
+    ].sort((a, b) => a.replay.localeCompare(b.replay)),
+    manta: census.messages.manta,
+    gameEventsRead: [...census.messages.gameEvents.read].sort(),
+    callbacks,
+    gameEvents,
+  };
+  return { merged, alreadyMerged: false };
+}
+
+// --- LAYER 3: messages — render (Task 2, 01.3-12, D-01/D-04) --------------
+
+export interface MessageInventoryEntry {
+  message: string;
+  enum: string;
+  family: string;
+  domain: boolean;
+  read: boolean;
+  declared: Record<string, CensusDeclaredMessageField>;
+  observed: { byBuild: MessageCallbackBuildObservation[] } | null;
+  fields: Record<string, { setOn: number; sample: string }>;
+}
+
+export interface GameEventInventoryEntry {
+  eventId: number;
+  keys: { name: string; wireType: number }[];
+  observed: { byBuild: GameEventBuildObservation[] } | null;
+}
+
+export interface MessageInventory {
+  $comment: string[];
+  generatedOn: string;
+  manta: string;
+  messages: Record<string, MessageInventoryEntry>;
+  gameEvents: {
+    declared: {
+      note: string;
+      events: Record<
+        string,
+        { eventId: number; keys: { name: string; wireType: number }[] }
+      >;
+    };
+    observed: Record<string, { byBuild: GameEventBuildObservation[] }>;
+    read: string[];
+  };
+  observed: {
+    replays: LedgerEntry[];
+  };
+}
+
+export interface RenderMessageInput {
+  accumulated: MessageObservedColumn;
+  /** `YYYY-MM-DD` — the render's own clock, separate from any merge's `observedOn`. */
+  generatedOn: string;
+}
+
+/**
+ * renderMessageInventory joins layer 3's three columns (Task 2, 01.3-12,
+ * D-01/D-04). `message`/`enum`/`family`/`domain`/`read`/`declared` are
+ * RECOMPUTED here from whatever the accumulate step last saw (rule 4);
+ * `observed` is the accumulated, build-keyed history, `null` for a
+ * callback declared but never observed on any merged replay — the same
+ * distinction `observed: null` carries in layers 1 and 2.
+ */
+export function renderMessageInventory({
+  accumulated,
+  generatedOn,
+}: RenderMessageInput): MessageInventory {
+  const messages: Record<string, MessageInventoryEntry> = {};
+  for (const callback of Object.keys(accumulated.callbacks).sort()) {
+    const row = accumulated.callbacks[callback];
+    if (row === undefined) continue;
+    messages[callback] = {
+      message: row.message,
+      enum: row.enum,
+      family: row.family,
+      domain: row.domain,
+      read: row.read,
+      declared: row.declared,
+      observed: row.byBuild.length === 0 ? null : { byBuild: row.byBuild },
+      fields: row.fields,
+    };
+  }
+
+  const declaredEvents: Record<
+    string,
+    { eventId: number; keys: { name: string; wireType: number }[] }
+  > = {};
+  const observedEvents: Record<
+    string,
+    { byBuild: GameEventBuildObservation[] }
+  > = {};
+  for (const name of Object.keys(accumulated.gameEvents).sort()) {
+    const event = accumulated.gameEvents[name];
+    if (event === undefined) continue;
+    declaredEvents[name] = { eventId: event.eventId, keys: event.keys };
+    if (event.byBuild.length > 0) {
+      observedEvents[name] = { byBuild: event.byBuild };
+    }
+  }
+
+  return {
+    $comment: [
+      "GENERATED (Task 2, 01.3-12) by apps/api/src/corpus/inventoryMerge.ts.",
+      "Never hand-edited. Re-render with `pnpm replay:inventory -- --emit-messages`.",
+      "",
+      "Three columns per CALLBACK (never per message TYPE — 282 callbacks",
+      "share only 281 distinct types, see OnCDemoSignonPacket/OnCDemoPacket)",
+      "and per field: `declared` (the pinned manta proto, reflected — no",
+      "replay needed, present for ALL 282 rows including the ones no",
+      "replay ever carried) x `observed` (accumulated across every replay",
+      "merged into this artifact, keyed by game build, never erasing) x",
+      "`read` (derived from the parser's own source,",
+      "internal/gen/messages.ScanReadSites).",
+      "",
+      "`family`/`domain` are the D-04 segregation: `family` is the",
+      "declaring enum manta itself names in its own doc comment; `domain`",
+      'is `family === "EDotaUserMessages"` and nothing else — a LABEL,',
+      "never a filter. Engine plumbing is kept, never dropped.",
+      "",
+      "`gameEvents` is the OnGameEvent mechanism, inventoried as its own",
+      "sibling section rather than folded into the 282 — its `declared`",
+      "column is a RUNTIME one (the replay's own",
+      "CMsgSource1LegacyGameEventList descriptor table), a different kind",
+      "of declaration than the proto membership test the 282 callbacks",
+      "above use, and it accumulates as a union across every merged",
+      "replay, never erasing an event a later replay's descriptor table",
+      "omits.",
+      "",
+      "`observed: null` means: never observed on any replay merged into",
+      "this artifact. It is NOT a statement that the callback or event",
+      "does not exist -- a name Valve stops sending becomes silent rather",
+      "than deleted (D-02, ADR-0013: replays die in under 57 days and",
+      "cannot be re-acquired).",
+      "",
+      "Nothing here is given a MEANING. Names, counts, builds and dates --",
+      "the standing rule this parser has been bitten by twice already",
+      "(`value` on a death entry is not gold; `is_target_hero` is false on",
+      "a purchase whose target IS the buying hero). A game-event key's",
+      "WIRE TYPE stays an integer, never manta's own unexported label.",
+      "",
+      "Nothing from this layer is BANKED: no contract.json entry, no zod",
+      "schema, no packages/core type, no DERIVED_STREAMS entry, no",
+      "database column, no migration, no PARSER_VERSION bump. This phase",
+      "inventories layer 3 and stops there.",
+    ],
+    generatedOn,
+    manta: accumulated.manta,
+    messages,
+    gameEvents: {
+      declared: {
+        note:
+          "declared AT RUNTIME by a replay's own CMsgSource1LegacyGameEventList " +
+          "descriptor table — the proto itself declares NO game-event names at " +
+          'all; this is D-03\'s "unavailable" convention applied a second time, ' +
+          "to a different kind of declaration than the proto membership test the " +
+          "282 callbacks above use. The union below accumulates across every " +
+          "merged replay and never erases an event a later replay's descriptor " +
+          "table omits.",
+        events: declaredEvents,
+      },
+      observed: observedEvents,
+      read: accumulated.gameEventsRead,
+    },
+    observed: {
+      replays: [...accumulated.replays].sort((a, b) =>
+        a.replay.localeCompare(b.replay),
+      ),
+    },
+  };
+}
+
 // --- the index scaffold (D-05) ----------------------------------------------
 
 export type InventoryLayerName = "combatLog" | "entities" | "messages";
@@ -1210,15 +1677,86 @@ export interface EntityInventoryLayerCounts {
   keyUnion: CensusKeyUnionCounts;
 }
 
+/**
+ * Layer 3's own headline shape (Task 2, 01.3-12) — declared/observed/read
+ * callback counts at parity with layer 1's types, plus the by-family
+ * distribution and domain/engine split D-04's segregation produces, plus
+ * the game-event mechanism's own three counts so the index states, in one
+ * place, how much of `OnGameEvent` the corpus has ever seen fire.
+ */
+export interface MessageInventoryLayerCounts {
+  declaredCallbacks: number;
+  declaredMessageTypes: number;
+  declaredFieldTotal: number;
+  observedCallbacks: number;
+  readCallbacks: number;
+  byFamily: Record<string, number>;
+  domain: number;
+  engine: number;
+  gameEvents: {
+    declared: number;
+    observed: number;
+    read: number;
+  };
+}
+
 export type InventoryIndexRow =
   | ({ layer: InventoryLayerName; file: string } & InventoryLayerCounts)
   | ({ layer: InventoryLayerName; file: string } & EntityInventoryLayerCounts)
+  | ({ layer: InventoryLayerName; file: string } & MessageInventoryLayerCounts)
   | { layer: InventoryLayerName; file: string; state: string };
 
 export interface InventoryIndex {
   $comment: string[];
   generatedOn: string;
+  /** Named so a reader (and a test) can confirm which manta version the DECLARED columns above came from without opening a layer file. */
+  mantaVersion?: string;
   layers: InventoryIndexRow[];
+}
+
+/**
+ * messageCountsOf reduces a rendered MessageInventory into its
+ * MessageInventoryLayerCounts headline — the layer-3 analogue of
+ * `entityCountsOf`/`countsOf` (apps/api/src/scripts/replayInventory.ts),
+ * kept here beside the type it summarizes rather than duplicated at each
+ * call site.
+ */
+export function messageCountsOf(
+  rendered: MessageInventory,
+): MessageInventoryLayerCounts {
+  const rows = Object.values(rendered.messages);
+  const byFamily: Record<string, number> = {};
+  let domain = 0;
+  let engine = 0;
+  let observedCallbacks = 0;
+  let readCallbacks = 0;
+  let declaredFieldTotal = 0;
+  const messageTypes = new Set<string>();
+  for (const row of rows) {
+    byFamily[row.family] = (byFamily[row.family] ?? 0) + 1;
+    if (row.domain) domain += 1;
+    else engine += 1;
+    if (row.observed !== null) observedCallbacks += 1;
+    if (row.read) readCallbacks += 1;
+    declaredFieldTotal += Object.keys(row.declared).length;
+    messageTypes.add(row.message);
+  }
+  const gameEventRows = Object.values(rendered.gameEvents.declared.events);
+  return {
+    declaredCallbacks: rows.length,
+    declaredMessageTypes: messageTypes.size,
+    declaredFieldTotal,
+    observedCallbacks,
+    readCallbacks,
+    byFamily,
+    domain,
+    engine,
+    gameEvents: {
+      declared: gameEventRows.length,
+      observed: Object.keys(rendered.gameEvents.observed).length,
+      read: rendered.gameEvents.read.length,
+    },
+  };
 }
 
 /**
@@ -1232,10 +1770,13 @@ export function renderInventoryIndex(
   summaries: Partial<
     Record<
       InventoryLayerName,
-      InventoryLayerCounts | EntityInventoryLayerCounts
+      | InventoryLayerCounts
+      | EntityInventoryLayerCounts
+      | MessageInventoryLayerCounts
     >
   >,
   generatedOn: string,
+  mantaVersion?: string,
 ): InventoryIndex {
   const layers: InventoryIndexRow[] = INVENTORY_LAYERS.map(
     ({ layer, file }) => {
@@ -1252,11 +1793,13 @@ export function renderInventoryIndex(
   );
   return {
     $comment: [
-      "GENERATED (Task 3, 01.3-10, D-05) — the summary numbers across all",
-      "three inventory layers. A layer with no artifact yet carries an",
-      "explicit `state` string rather than being omitted from this list.",
+      "GENERATED (Task 3, 01.3-10/12, D-05) — the summary numbers across",
+      "all three inventory layers, computed from the layer files themselves.",
+      "A layer with no artifact yet carries an explicit `state` string",
+      "rather than being omitted from this list.",
     ],
     generatedOn,
+    ...(mantaVersion !== undefined ? { mantaVersion } : {}),
     layers,
   };
 }

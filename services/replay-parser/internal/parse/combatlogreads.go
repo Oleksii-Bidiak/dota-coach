@@ -61,6 +61,14 @@ var InventoryAndDumpFiles = map[string]string{
 	"units.go": "DumpUnits — an operator dump; reads DOTA_COMBATLOG_UNIT_SUMMONED, " +
 		"which reaches no banked row, which is exactly why a naive whole-directory " +
 		"scan over-reports the read column by this one type",
+	"messages.go": "the layer-3 (Task 2, 01.3-12) hand-written surface — MessageSink/" +
+		"DeclaredMessage/RegisterAllMessageCallbacks — no combat-log reads of its own",
+	"messagecensus.go": "the layer-3 census collector itself (Task 2, 01.3-12) — reads " +
+		"net/demo/game messages via protoreflect, not *dota.CMsgDOTACombatLogEntry; " +
+		"no combat-log reads of its own",
+	"messages_gen.go": "the GENERATED 282-row message-callback table (Task 1, 01.3-12) — " +
+		"no combat-log reads at all, and this scanner must not read it either " +
+		"(internal/gen/messages.ScanReadSites excludes it by name for the same reason)",
 }
 
 // combatLogTypesEnumPrefix is the prefix Go's protoc-gen-go plugin gives

@@ -716,17 +716,18 @@ pnpm replay:reparse-local -- --census-only              # 0 з'єднань із
 ### Переглянути накопичений інвентар combat-log'а (з 01.3-10)
 
 ```bash
-pnpm replay:inventory                 # перерендерити з накопиченого стану (обидва шари)
-pnpm replay:inventory -- --summary    # заголовок обох шарів, нічого не пише
+pnpm replay:inventory                 # перерендерити з накопиченого стану (усі наявні шари)
+pnpm replay:inventory -- --summary    # заголовок усіх наявних шарів, нічого не пише
 ```
 
 Артефакти: `docs/generated/replay-inventory-combatlog.json` (шар 1 —
 `declared` × `observed` × `read` для 45 типів combat-log і 82 полів
 `CMsgDOTACombatLogEntry`, накопичено за шістнадцять реплеїв, ключовано за
 game build), `docs/generated/replay-inventory-entities.json` (шар 2 — див.
-нижче), `docs/generated/replay-inventory-index.json` (зведення по всіх трьох
-шарах — шар 3 «messages» ще не випущений, каже про це рядком стану). **0
-викликів вендора.**
+нижче), `docs/generated/replay-inventory-messages.json` (шар 3 — див. нижче),
+`docs/generated/replay-inventory-index.json` (зведення по всіх трьох шарах,
+**відкривати першим** — усі числа читаються з трьох файлів вище, жодне не
+переказане вручну). **0 викликів вендора.**
 
 **Одне, чого перерендер БЕЗ реплею не може оновити: `declared` подорожує
 разом із census (шар 1) і `sampling` подорожує разом з вимірюванням
@@ -809,7 +810,65 @@ pnpm replay:reparse-local -- --census-only   # той самий прохід, �
 якщо перевищено 6 МБ — 45 920 пар клас×властивість проти 31 МБ `.git` це
 ціна, яку ця фаза називає, а не виявляє випадково.
 
-### Подивитись, що саме забанковано з урону (з 2026-08-11)
+### Шар 3 — повідомлення (messages), з 01.3-12
+
+`docs/generated/replay-inventory-messages.json` — та сама трьохколонкова
+модель, застосована до 282 реєстрацій callback'ів manta (демо/net/svc/user
+messages), і окремо — до механізму `OnGameEvent`. **0 викликів вендора; читає
+лише `.dem`, вже присутній на диску.**
+
+**282 реєстрації — не написані руками, а ЗГЕНЕРОВАНІ** з власного
+`callbacks.go` бібліотеки manta (`internal/gen/messages`, Task 1, 01.3-12):
+manta не має спільної точки диспетчеризації для цього шару —
+`callByDemoType` перемикається по неекспортованому `int32` — тож ручний
+список із 282 рядків згнив би при першому ж оновленні manta.
+`TestMessagesGenIsUpToDate` перерендерює з module cache і побайтово звіряє з
+закомміченим `internal/parse/messages_gen.go` у тому самому CI `go`-завданні,
+що вже запускає `go test ./...`.
+
+**`family`/`domain` — сегрегація, а не фільтр (D-04).** Кожен рядок несе
+`family` — саме той enum, що його ВЛАСНИЙ doc-коментар manta називає над
+кожною реєстрацією (`// OnCDemoStop registers a callback EDemoCommands_DEM_Stop`),
+і похідний булевий `domain` (`family === "EDotaUserMessages"`). Сума лічильників
+за родинами дорівнює 282 — перевіряється, а не обіцяється прозою.
+Виміряно на manta v1.5.0: `EDotaUserMessages` 161, `EBaseUserMessages` 39,
+`SVC_Messages` 30, `EDemoCommands` 19, `EBaseGameEvents` 15, `NET_Messages` 12,
+`EBaseEntityMessages` 6.
+
+**`declared` тут — СПРАВЖНІй membership test** (на відміну від шару 2):
+`ProtoReflect().Descriptor().Fields()` називає кожне оголошене поле для ВСІХ
+282 рядків, включно з тими, яких жоден реплей ще не поніс — саме це і купує
+паритет із шаром 1.
+
+**`OnGameEvent` — окремий механізм, не складений у 282.** Секція `gameEvents`
+у артефакті: `declared` тут — це рядок, що ЯВНО каже, що оголошення прийшло
+ЗІ ЗАПИСУ ПІД ЧАС ВИКОНАННЯ (`CMsgSource1LegacyGameEventList`, власна
+дескрипторна таблиця реплею), бо сам протокол не оголошує жодної назви
+ігрової події взагалі — друга «unavailable»-подібна умовність (D-03),
+застосована вдруге, до іншого роду оголошення. Тип ключа лишається ЦІЛИМ
+числом — ніколи не мапиться на неекспортовану таблицю назв manta
+(`gameEventTypeNames`), бо це була б саме та рукописна таблиця, яку забороняє
+ADR-0015.
+
+**Опційно, вимкнено за замовчуванням.** Реєстрація 282 callback'ів коштує
+unmarshal-плюс-reflect на КОЖНОМУ net-повідомленні реплею — прапорець
+`--census-messages` (`cmd/replay-parser`, поруч із `--census-json`) вмикає
+її лише на явний запит; шлях `Extract`/`--census-out`, яким живиться звичайний
+перепарс, її НІКОЛИ не встановлює.
+
+```bash
+pnpm replay:inventory -- --emit-messages                  # пробний реплей за замовчуванням
+pnpm replay:inventory -- --emit-messages --replay <file>  # інший реплей на диску
+```
+
+Один прохід `--census-json --census-messages` по пробному реплею
+(`8916184747.dem.bz2` за замовчуванням), злитий у накопичений стан через ТОЙ
+САМИЙ помічник злиття, що й шари 1/2 (D-02: ключовано за game build, ніколи
+не стирає). Друкує бюджетну перевірку (wall clock з прапорцем і без нього,
+розмір записаного файла) — виміряно 2026-08-25 на пробному реплеї: ~0.97×
+(у межах бюджету 5×), артефакт 371 371 байт проти межі 2 МБ. Якщо колись межа
+буде перевищена, `messageSampleFirstN` (`messagecensus.go`) — попереджений
+важіль, ще не задіяний.
 
 ```bash
 pnpm damage:summary -- --match <matchId>   # 0 викликів вендора

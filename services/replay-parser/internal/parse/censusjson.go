@@ -404,6 +404,16 @@ type CensusDocument struct {
 	// Sampling is Task 2's addition (01.3-11, D-03) — the sampling-step
 	// measurement, absent from a document built before this task existed.
 	Sampling censusSamplingJSON `json:"sampling"`
+	/**
+	 * Messages is Task 2's addition (01.3-12, D-04) — layer 3, nil unless
+	 * THIS run was asked to include it (see CensusJSON's includeMessages
+	 * parameter). Registering 282 message callbacks costs an unmarshal-plus-
+	 * reflect on every net message in the replay, which nothing on the
+	 * Extract production path may pay for data this phase banks nothing
+	 * from — see cmd/replay-parser/main.go's --census-messages flag, the
+	 * one opt-in door.
+	 */
+	Messages *censusMessagesJSON `json:"messages,omitempty"`
 }
 
 /**
@@ -659,8 +669,22 @@ func WriteCensusDocument(w io.Writer, doc CensusDocument) error {
  * this is the ONE new parameter this task adds to this function's
  * signature, and every other caller of `newCensusCollector` is unaffected
  * (`collector.focus` defaults to "" and nothing else sets it).
+ *
+ * `includeMessages` is Task 2's addition (01.3-12, D-04) — layer 3, opt-in
+ * and OFF by default. When true, the 282 generated message-callback
+ * registrations plus the two game-event registrations are wired onto the
+ * SAME `parser.Start()` call this function already runs (D-10's "one read
+ * of the stream", extended to a third layer); when false, nothing changes
+ * from before this parameter existed. `cmd/replay-parser/main.go`'s
+ * `--census-messages` flag is the one caller that ever passes true; the
+ * folded `--census-out` path (`WithCensus`, positions.go) never does —
+ * Extract's production path must not pay unmarshal-plus-reflect on every
+ * net message in the replay for data this phase banks nothing from.
  */
-func CensusJSON(r io.Reader, w io.Writer, replay, container string, mode censusKeyUnionMode, focus string) error {
+func CensusJSON(
+	r io.Reader, w io.Writer, replay, container string, mode censusKeyUnionMode,
+	focus string, includeMessages bool,
+) error {
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return fmt.Errorf("manta: %w", err)
@@ -670,6 +694,13 @@ func CensusJSON(r io.Reader, w io.Writer, replay, container string, mode censusK
 	collector.focus = focus
 	parser.OnEntity(collector.onEntity)
 	parser.Callbacks.OnCMsgDOTACombatLogEntry(collector.onCombatLogEntry)
+
+	var messages *messageCensus
+	if includeMessages {
+		messages = newMessageCensus(0) // 0 == uncapped, the shipped default
+		registerMessageCensus(parser.Callbacks, messages)
+	}
+
 	started := time.Now()
 	if err := parser.Start(); err != nil {
 		return err
@@ -686,6 +717,14 @@ func CensusJSON(r io.Reader, w io.Writer, replay, container string, mode censusK
 	// CSVCMsg_ServerInfo DURING the pass (class.go:48-63); reading it earlier
 	// yields 0 on every replay.
 	document := BuildCensusDocument(collector, replay, container, parser.GameBuild, focus, elapsed)
+	// Task 2 (01.3-12, D-04): attached AFTER BuildCensusDocument returns,
+	// never as one of its parameters — BuildCensusDocument is shared with
+	// positions.go's folded --census-out path, which must never carry
+	// messages (Extract's production path sets includeMessages nowhere).
+	if messages != nil {
+		built := buildMessagesDocument(messages)
+		document.Messages = &built
+	}
 	printSamplingReport(os.Stderr, document.Sampling, collector)
 	return WriteCensusDocument(w, document)
 }

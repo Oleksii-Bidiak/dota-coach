@@ -111,6 +111,10 @@ func main() {
 	// Task 4 (01.3-11, D-03). Empty by default — an unscoped `--census-json`
 	// run, unchanged from before this flag existed.
 	var censusFocus string
+	// Task 2 (01.3-12, D-04). Opt-in layer 3, OFF by default — composes
+	// with --census-json exactly like --census-focus (no side effect of
+	// its own, mutually exclusive with nothing).
+	var censusMessages bool
 	var hasCensus, censusLog, censusJSON bool
 	var dump, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool
 	// Parsed by hand: the spec pins `replay-parser <file> --out x.jsonl`,
@@ -165,6 +169,13 @@ func main() {
 		// no such side effect and composes with `--census-json` directly.
 		case strings.HasPrefix(a, "--census-focus="):
 			censusFocus = strings.TrimPrefix(a, "--census-focus=")
+		// Task 2 (01.3-12, D-04). Layer 3, opt-in and OFF by default: when
+		// set, registers manta's 282 message callbacks plus the two
+		// game-event registrations on the SAME --census-json pass. Never
+		// set on Extract's production path (no --census-out equivalent
+		// exists for this flag, deliberately).
+		case a == "--census-messages":
+			censusMessages = true
 		case strings.HasPrefix(a, "--dump-cooldowns"):
 			dump = true
 			dumpCooldowns = true
@@ -402,7 +413,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, floor, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, floor, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus, dump, hasCensus, censusLog, censusJSON, censusMessages, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -445,7 +456,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut string, floor floorPaths, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus string, dump, hasCensus, censusLog, censusJSON, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut string, floor floorPaths, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus string, dump, hasCensus, censusLog, censusJSON, censusMessages, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -473,7 +484,7 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	// generated into docs/generated/replay-schema.json so "does the replay carry
 	// field X" is settled by grep rather than by anybody's recall.
 	if censusJSON {
-		return parse.CensusJSON(reader, os.Stdout, filepath.Base(path), string(container), keyUnionMode, censusFocus)
+		return parse.CensusJSON(reader, os.Stdout, filepath.Base(path), string(container), keyUnionMode, censusFocus, censusMessages)
 	}
 	if dumpUnits != "" {
 		focus := dumpUnits

@@ -11,9 +11,12 @@ import { spawnGoParser } from "../corpus/goParserLauncher";
 import {
   mergeCombatLogObservation,
   mergeEntityObservation,
+  mergeMessageObservation,
+  messageCountsOf,
   renderCombatLogInventory,
   renderEntityInventory,
   renderInventoryIndex,
+  renderMessageInventory,
   type CensusDocument,
   type CombatLogInventory,
   type EntityInventory,
@@ -22,6 +25,8 @@ import {
   type EntityPropertyBuildObservation,
   type InventoryColumnSet,
   type InventoryLayerCounts,
+  type MessageInventory,
+  type MessageObservedColumn,
   type ObservedColumn,
 } from "../corpus/inventoryMerge";
 import { formatCoveragePair } from "../corpus/streamManifest";
@@ -80,6 +85,10 @@ const artifactPath = join(
 const entitiesArtifactPath = join(
   repoRoot,
   "docs/generated/replay-inventory-entities.json",
+);
+const messagesArtifactPath = join(
+  repoRoot,
+  "docs/generated/replay-inventory-messages.json",
 );
 const indexPath = join(repoRoot, "docs/generated/replay-inventory-index.json");
 const contractPath = join(repoRoot, "services/replay-parser/contract.json");
@@ -287,6 +296,187 @@ async function writeEntityArtifactChecked(
   await rename(tmp, entitiesArtifactPath);
 }
 
+// --- LAYER 3: messages (Task 2, 01.3-12, D-01/D-02/D-04) ------------------
+
+/**
+ * The pre-registered budget this plan's own "Two decisions taken here"
+ * section states: the emitted file may not exceed 2 MB before a sampling
+ * cap (`messageSampleFirstN`) is introduced. Measured on the probe replay
+ * (Task 2, 01.3-12): a single-replay pass renders to well under this bound
+ * (~200 KB for the raw per-replay census section; the accumulated,
+ * rendered artifact is smaller still, since it carries one row per
+ * CALLBACK rather than per occurrence) — no cap was needed and none is
+ * introduced.
+ */
+const MESSAGES_ARTIFACT_BYTE_BOUND = 2 * 1024 * 1024;
+
+async function readMessagesArtifactIfPresent(): Promise<
+  MessageInventory | undefined
+> {
+  if (!existsSync(messagesArtifactPath)) return undefined;
+  return JSON.parse(
+    await readFile(messagesArtifactPath, "utf8"),
+  ) as MessageInventory;
+}
+
+/**
+ * Strips the rendered artifact's PER-ROW `declared`/`read` back to the bare
+ * accumulation `mergeMessageObservation`/`renderMessageInventory` operate
+ * on — layer 3's analogue of `accumulatedFromArtifact`/
+ * `entityAccumulatedFromArtifact` above.
+ */
+function messagesAccumulatedFromArtifact(
+  artifact: MessageInventory | undefined,
+): MessageObservedColumn {
+  if (artifact === undefined) {
+    return {
+      replays: [],
+      manta: "",
+      gameEventsRead: [],
+      callbacks: {},
+      gameEvents: {},
+    };
+  }
+  const callbacks: MessageObservedColumn["callbacks"] = {};
+  for (const [callback, entry] of Object.entries(artifact.messages)) {
+    callbacks[callback] = {
+      message: entry.message,
+      enum: entry.enum,
+      family: entry.family,
+      domain: entry.domain,
+      read: entry.read,
+      declared: entry.declared,
+      byBuild: entry.observed?.byBuild ?? [],
+      fields: entry.fields,
+    };
+  }
+  const gameEvents: MessageObservedColumn["gameEvents"] = {};
+  for (const [name, entry] of Object.entries(
+    artifact.gameEvents.declared.events,
+  )) {
+    gameEvents[name] = {
+      eventId: entry.eventId,
+      keys: entry.keys,
+      byBuild: artifact.gameEvents.observed[name]?.byBuild ?? [],
+    };
+  }
+  return {
+    replays: artifact.observed.replays,
+    manta: artifact.manta,
+    gameEventsRead: artifact.gameEvents.read,
+    callbacks,
+    gameEvents,
+  };
+}
+
+/**
+ * Written to a sibling temp path and renamed, with the SAME halt-not-note
+ * size gate the entities artifact carries (`writeEntityArtifactChecked`),
+ * at the budget this plan's own "Two decisions taken here" section states
+ * (`MESSAGES_ARTIFACT_BYTE_BOUND`).
+ */
+async function writeMessagesArtifactChecked(
+  rendered: MessageInventory,
+): Promise<void> {
+  const json = `${JSON.stringify(rendered, null, 2)}\n`;
+  const bytes = Buffer.byteLength(json, "utf8");
+  if (bytes > MESSAGES_ARTIFACT_BYTE_BOUND) {
+    throw new Error(
+      `HALT: ${messagesArtifactPath} would be ${bytes.toLocaleString("en-US")} ` +
+        `bytes, over the ${MESSAGES_ARTIFACT_BYTE_BOUND.toLocaleString("en-US")}-byte ` +
+        "bound. Introduce messageSampleFirstN (messagecensus.go) and " +
+        "re-measure. Not written.",
+    );
+  }
+  await mkdir(dirname(messagesArtifactPath), { recursive: true });
+  const tmp = `${messagesArtifactPath}.tmp-${process.pid}`;
+  await writeFile(tmp, json, "utf8");
+  await rename(tmp, messagesArtifactPath);
+}
+
+/**
+ * `pnpm replay:inventory -- --emit-messages` (Task 2, 01.3-12) — the ONE
+ * place layer 3 is emitted, mirroring `--measure-sampling`'s own shape: a
+ * single standalone `--census-json --census-messages` pass over the probe
+ * replay (or `--replay <file>` for a different on-disk replay), merged
+ * into whatever the artifact already accumulates, rendered, written. The
+ * budget check (wall clock with/without the flag, and the emitted file's
+ * size) is printed so the SUMMARY can quote it rather than assume it.
+ */
+async function emitMessages(replayName: string): Promise<void> {
+  const demPath = join(replayDir, replayName);
+
+  const withoutStart = Date.now();
+  await runStandaloneCensusJSON(demPath, "adaptive");
+  const withoutMs = Date.now() - withoutStart;
+
+  const withStart = Date.now();
+  const census = await runStandaloneCensusJSON(
+    demPath,
+    "adaptive",
+    undefined,
+    true,
+  );
+  const withMs = Date.now() - withStart;
+
+  if (census.messages === undefined) {
+    throw new Error(
+      "census carries no messages section — was the binary built before " +
+        "Task 2 (01.3-12)?",
+    );
+  }
+  console.log(
+    `budget: without --census-messages ${withoutMs}ms, with it ${withMs}ms ` +
+      `(${(withMs / Math.max(withoutMs, 1)).toFixed(2)}x)`,
+  );
+
+  const existing = await readMessagesArtifactIfPresent();
+  const { merged, alreadyMerged } = mergeMessageObservation({
+    previous: messagesAccumulatedFromArtifact(existing),
+    census,
+    observedOn: todayUTC(),
+  });
+  const rendered = renderMessageInventory({
+    accumulated: merged,
+    generatedOn: todayUTC(),
+  });
+  await writeMessagesArtifactChecked(rendered);
+  const bytes = Buffer.byteLength(
+    `${JSON.stringify(rendered, null, 2)}\n`,
+    "utf8",
+  );
+  console.log(
+    `wrote ${messagesArtifactPath} (${bytes.toLocaleString("en-US")} bytes, ` +
+      `${MESSAGES_ARTIFACT_BYTE_BOUND.toLocaleString("en-US")}-byte bound) — ` +
+      (alreadyMerged ? "already in the ledger" : "newly merged"),
+  );
+
+  const counts = messageCountsOf(rendered);
+  console.log(
+    `messages: ${counts.declaredCallbacks} declared callbacks (` +
+      `${counts.declaredMessageTypes} distinct types), ${counts.observedCallbacks} ` +
+      `observed, ${counts.readCallbacks} read; domain ${counts.domain} / engine ` +
+      `${counts.engine}; gameEvents declared ${counts.gameEvents.declared} / ` +
+      `observed ${counts.gameEvents.observed} / read ${counts.gameEvents.read}`,
+  );
+
+  const [combatLogArtifact, entityArtifact] = await Promise.all([
+    readArtifactIfPresent(),
+    readEntityArtifactIfPresent(),
+  ]);
+  const summaries: Parameters<typeof renderInventoryIndex>[0] = {
+    messages: counts,
+  };
+  if (combatLogArtifact !== undefined)
+    summaries.combatLog = countsOf(combatLogArtifact);
+  if (entityArtifact !== undefined)
+    summaries.entities = entityCountsOf(entityArtifact);
+  await writeJSONAtomic(
+    indexPath,
+    renderInventoryIndex(summaries, todayUTC(), rendered.manta),
+  );
+}
+
 /**
  * Spawns the parser in STANDALONE `--census-json` mode (never the folded
  * `--census-out` pass, which always runs the shipped default `adaptive` —
@@ -296,16 +486,20 @@ async function writeEntityArtifactChecked(
  * so a truncated or non-JSON stdout fails here rather than landing as a
  * corrupt artifact). `focus`, when given, is `--census-focus=<substring>`
  * (Task 4, 01.3-11, D-03) — scopes ENTITY COLLECTION itself, not only what
- * a text census prints.
+ * a text census prints. `includeMessages` (Task 2, 01.3-12, D-04) passes
+ * `--census-messages` — layer 3, opt-in, OFF by default (`undefined`
+ * behaves exactly as before this parameter existed).
  */
 function runStandaloneCensusJSON(
   demPath: string,
   mode: "adaptive" | "exhaustive",
   focus?: string,
+  includeMessages?: boolean,
 ): Promise<CensusDocument> {
   return new Promise((resolve, reject) => {
     const args = [demPath, "--census-json", `--census-key-union=${mode}`];
     if (focus !== undefined) args.push(`--census-focus=${focus}`);
+    if (includeMessages === true) args.push("--census-messages");
     const child = spawnGoParser(parserDir, args);
     let stdout = "";
     child.stdout.setEncoding("utf8");
@@ -659,6 +853,8 @@ async function main(): Promise<void> {
     options: {
       summary: { type: "boolean" },
       "measure-sampling": { type: "boolean" },
+      "emit-messages": { type: "boolean" },
+      replay: { type: "string" },
     },
   });
 
@@ -667,11 +863,21 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (values["emit-messages"] === true) {
+    await emitMessages(values.replay ?? PROBE_REPLAY);
+    return;
+  }
+
   const artifact = await readArtifactIfPresent();
   const entityArtifact = await readEntityArtifactIfPresent();
+  const messagesArtifact = await readMessagesArtifactIfPresent();
 
   if (values.summary === true) {
-    if (artifact === undefined && entityArtifact === undefined) {
+    if (
+      artifact === undefined &&
+      entityArtifact === undefined &&
+      messagesArtifact === undefined
+    ) {
       console.log(
         "No inventory artifact yet — run `pnpm replay:reparse-local` " +
           "(or `-- --census-only`) first.",
@@ -690,10 +896,27 @@ async function main(): Promise<void> {
           "--measure-sampling` then `pnpm replay:reparse-local -- --census-only`",
       );
     }
+    if (messagesArtifact !== undefined) {
+      const counts = messageCountsOf(messagesArtifact);
+      console.log(
+        `messages: declared ${counts.declaredCallbacks} / observed ` +
+          `${counts.observedCallbacks} / read ${counts.readCallbacks}; ` +
+          `gameEvents declared ${counts.gameEvents.declared} / observed ` +
+          `${counts.gameEvents.observed} / read ${counts.gameEvents.read}`,
+      );
+    } else {
+      console.log(
+        "messages: no artifact yet — run `pnpm replay:inventory -- --emit-messages`",
+      );
+    }
     return;
   }
 
-  if (artifact === undefined && entityArtifact === undefined) {
+  if (
+    artifact === undefined &&
+    entityArtifact === undefined &&
+    messagesArtifact === undefined
+  ) {
     console.log("No inventory artifact yet to re-render.");
     return;
   }
@@ -730,11 +953,29 @@ async function main(): Promise<void> {
     );
   }
 
+  let messagesRendered: MessageInventory | undefined;
+  if (messagesArtifact !== undefined) {
+    messagesRendered = renderMessageInventory({
+      accumulated: messagesAccumulatedFromArtifact(messagesArtifact),
+      generatedOn: todayUTC(),
+    });
+    await writeMessagesArtifactChecked(messagesRendered);
+    console.log(
+      `re-rendered ${messagesArtifactPath} (declared/family/domain/read carry ` +
+        "forward from the last --emit-messages census)",
+    );
+  }
+
   const summaries: Parameters<typeof renderInventoryIndex>[0] = {};
   if (rendered !== undefined) summaries.combatLog = countsOf(rendered);
   if (entityRendered !== undefined)
     summaries.entities = entityCountsOf(entityRendered);
-  await writeJSONAtomic(indexPath, renderInventoryIndex(summaries, todayUTC()));
+  if (messagesRendered !== undefined)
+    summaries.messages = messageCountsOf(messagesRendered);
+  await writeJSONAtomic(
+    indexPath,
+    renderInventoryIndex(summaries, todayUTC(), messagesRendered?.manta),
+  );
 }
 
 /**

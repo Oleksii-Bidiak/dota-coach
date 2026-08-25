@@ -1,10 +1,12 @@
 {
   "$comment": [
-    "GENERATED (Task 3, 01.3-10, D-05) — the summary numbers across all",
-    "three inventory layers. A layer with no artifact yet carries an",
-    "explicit `state` string rather than being omitted from this list."
+    "GENERATED (Task 3, 01.3-10/12, D-05) — the summary numbers across",
+    "all three inventory layers, computed from the layer files themselves.",
+    "A layer with no artifact yet carries an explicit `state` string",
+    "rather than being omitted from this list."
   ],
-  "generatedOn": "2026-08-24",
+  "generatedOn": "2026-08-25",
+  "mantaVersion": "v1.5.0",
   "layers": [
     {
       "layer": "combatLog",
@@ -32,7 +34,27 @@
     {
       "layer": "messages",
       "file": "docs/generated/replay-inventory-messages.json",
-      "state": "not yet emitted — see ADR-0025 § the three layers"
+      "declaredCallbacks": 282,
+      "declaredMessageTypes": 281,
+      "declaredFieldTotal": 1075,
+      "observedCallbacks": 63,
+      "readCallbacks": 2,
+      "byFamily": {
+        "EDotaUserMessages": 161,
+        "EDemoCommands": 19,
+        "EBaseEntityMessages": 6,
+        "EBaseGameEvents": 15,
+        "NET_Messages": 12,
+        "SVC_Messages": 30,
+        "EBaseUserMessages": 39
+      },
+      "domain": 161,
+      "engine": 121,
+      "gameEvents": {
+        "declared": 364,
+        "observed": 2,
+        "read": 0
+      }
     }
   ]
 }
