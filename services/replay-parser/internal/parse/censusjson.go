@@ -569,10 +569,15 @@ func BuildCensusDocument(
 		document.Entities[class] = entry
 	}
 
+	// declared.go's Declared() is the ONE exported derivation (Plan 13,
+	// 01.3-13, D-07/D-09) — this is the single call site that populates the
+	// census document's `declared` column, so a repo asking "what does the
+	// proto declare" has exactly one answer.
+	ds := Declared()
 	document.Declared = censusDeclaredJSON{
-		Manta:  MantaVersion(),
-		Types:  DeclaredCombatLogTypes(),
-		Fields: DeclaredCombatLogFields(),
+		Manta:  ds.Manta,
+		Types:  ds.Types,
+		Fields: ds.Fields,
 	}
 
 	document.Sampling = censusSamplingJSON{

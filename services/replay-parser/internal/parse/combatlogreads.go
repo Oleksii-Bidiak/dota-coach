@@ -55,6 +55,9 @@ var InventoryAndDumpFiles = map[string]string{
 	"combatlog.go": "DumpCombatLog/DumpGold — operator dumps, bank nothing",
 	"combatlogdeclared.go": "the DECLARED column, reflected out of the pinned library — " +
 		"no combat-log reads of its own",
+	"declared.go": "the ONE aggregation of combatlogdeclared.go's declared-set derivation " +
+		"(Plan 13, 01.3-13) plus the static drift baseline's own JSON shape — no combat-log " +
+		"reads of its own",
 	"combatlogreads.go": "this file — the READ-column SCANNER itself. Scanning is not reading; " +
 		"it never touches a live replay stream",
 	"cooldowns.go": "DumpCooldowns — an operator dump, banks nothing",
