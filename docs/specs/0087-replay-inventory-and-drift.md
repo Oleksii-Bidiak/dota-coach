@@ -415,3 +415,122 @@ doctrine requires: **11 of 16 replays merged into the entity inventory /
 **No threshold, no chosen ladder value, no constant governing when drift
 fires is written here.** The sweep, the ladder choice and the category-3
 comment are Plan 13's, per §9 and this spec's own Non-goals.
+
+### Plan 13 — the three drift legs, the sweep, and the constant (2026-08-25)
+
+**Instrument control passed** (§ Verification protocol item 6), reproduced
+before the sweep ran: the FIRST census in the sweep's own pass over the
+probe replay (`8916184747.dem.bz2`) named exactly 10 hero classes and 20
+combat-log types — the same counts Plan 11's own instrument control and the
+01.3-10 pass already established. The sweep that follows is not void.
+
+**The three legs all ship.** STATIC (`TestDeclaredSetMatchesBaseline`,
+`services/replay-parser/internal/parse`) runs in the existing ubuntu `go`
+CI job; watched to fail against a corrupted in-memory baseline
+(`DOTA_COMBATLOG_DAMAGE` removed) and confirmed to name the added type and
+the regeneration command before being restored. LIVE
+(`apps/api/src/corpus/inventoryDrift.ts` + `pnpm replay:drift`) compares
+NAMES for every layer plus the full D-08 signature for entity properties.
+PATCH IDENTITY (`pnpm replay:drift` Leg A) reads `fetchPatchList()` only,
+compares the newest patch STRING against the one recorded at generation
+time, and spends nothing (`createValveDatafeedClient`'s own header:
+"not under `STRATZ_DAILY_CALL_BUDGET`"; verified against the client's
+source before use — no budget path is reached).
+
+**Control 1 — the same-build placebo, run over the full corpus, not a
+subset.** 16 on-disk replays, all build 6869 (D-23's one tight numeric
+cluster) → 240 ORDERED pairs (previous = a synthetic single-replay
+artifact built from replay _i_'s own census via `mergeEntityObservation` +
+`renderEntityInventory`; incoming = replay _j_'s raw census, i≠j). 249,500
+full-signature comparisons per axis (196,680 after excluding refused range
+rows; 248,204 after excluding overflowed value-set rows). Per §7 ("the
+referee is not a subset"), every full-signature class×property pair ran,
+sparse and rarely-set fields included — no "stable fields only" filter.
+
+**Fill-rate delta — every candidate on the ladder clears the 5% ceiling:**
+
+| Candidate | Fired / total | Fire rate |
+| --------- | ------------- | --------- |
+| 2pp       | 60 / 249,500  | 0.024%    |
+| 5pp       | 56 / 249,500  | 0.022%    |
+| 15pp      | 0 / 249,500   | 0.000%    |
+
+**Value-set novelty — every candidate FAILS the 5% ceiling, by a wide
+margin:**
+
+| Candidate | Fired / total    | Fire rate |
+| --------- | ---------------- | --------- |
+| 0.05      | 66,932 / 248,204 | 26.967%   |
+| 0.15      | 65,321 / 248,204 | 26.317%   |
+| 0.40      | 58,447 / 248,204 | 23.548%   |
+
+**Range span multiple — every candidate ALSO fails the 5% ceiling:**
+
+| Candidate | Fired / total    | Fire rate |
+| --------- | ---------------- | --------- |
+| 1.5x      | 41,084 / 196,680 | 20.889%   |
+| 3x        | 35,702 / 196,680 | 18.152%   |
+| 8x        | 32,725 / 196,680 | 16.639%   |
+
+**Control 2 — synthetic injection, per axis, against `compareSignatureRow`
+directly (no replay needed — a known perturbation on a synthetic
+signature).** Every candidate on every axis caught BOTH a large injection
+(a 100pp fill-rate drop-to-zero; a 100pp halve; a 20-of-32 value-set
+novelty injection; a 100x range-span growth) and stayed SILENT on an
+injection below the smallest candidate (a 1pp fill-rate move; a 1-of-32
+value-set novelty injection, 3.125% — under the 5% smallest candidate; a
+1.05x range-span growth — under the 1.5x smallest candidate). The
+discrimination clause holds for all three axes; it is fill-rate's Control 1
+result, not Control 2, that decides which axes ship.
+
+**Kill rule 1 applied, per signature component — a mixed result, and the
+Results are recorded for ALL three axes, not only the winner:**
+
+- **Fill-rate delta SHIPS at 2pp** — the tightest candidate that clears the
+  ceiling, which is also the one producing the LOWEST same-build fire rate
+  (0.024%, vs 15pp's 0.000% — 15pp is tighter on paper but only because it
+  is nearly unreachable; 2pp is chosen for maximum sensitivity margin while
+  still clearing the ceiling by over 200x).
+- **Value-set novelty is DISABLED** — no candidate clears the ceiling; its
+  best candidate (0.40) still fires 4.7x over 5%.
+- **Range span multiple is DISABLED** — no candidate clears the ceiling;
+  its best candidate (8x) still fires 3.3x over 5%.
+
+**Kill rule 2 (the mechanism as a whole) does NOT fire** — at least one
+axis (fill-rate) clears the ceiling, so the signature half ships in part
+rather than falling back to names-only entirely. The two disabled axes
+still COMPUTE and REPORT their pair (evidence for a human reading a fired
+row), they simply never GATE a halt — `Number.POSITIVE_INFINITY` is the
+disabling sentinel (`inventoryDrift.ts`'s own comment on
+`DISABLED_SIGNATURE_THRESHOLD`).
+
+**Why value-set and range failed, named rather than left as a bare
+number:** the full-signature population is dominated by HANDLE-typed
+(`m_hItems`, `m_hOwnerEntity`, `m_nEntityId`, `m_hTransientCastItem`, …)
+and table-index-typed (`m_pEntity.m_nameStringTableIndex`) fields whose
+concrete VALUES are inherently match-specific. Two different matches of
+the IDENTICAL build produce near-disjoint value sets and wildly different
+numeric ranges by construction — exactly the false-positive-by-
+construction the same-build placebo exists to catch, and exactly why
+SPEC-0087 pre-registered a control rather than trusting a threshold on
+reputation.
+
+**The shipped constant, in `MIN_DARK_SECONDS`'s own register** (both rates,
+both as measured count pairs, population named):
+`inventoryDrift.ts`'s `MIN_SIGNATURE_FILL_RATE_DELTA_PP = 2` — "fires on
+60/249,500 (0.024%) of same-build entity-property comparisons, where the
+rejected 15pp candidate fires on 0/249,500 (0.000%)."
+`DISABLED_SIGNATURE_THRESHOLD = Number.POSITIVE_INFINITY` covers both
+killed axes, each with its own two-rate comment beside its definition.
+
+**Where the verdict lands (§ Verification protocol item 10):** this is a
+DEDUCTIVE-lane-adjacent but still STATISTICAL-basis result (a same-build
+corpus control, not a mechanics referee) — `docs/DATA-VERDICTS.md` is not
+updated by this plan; the same-build placebo and the synthetic-injection
+control are reusable and are recorded here, in SPEC-0087, as their
+canonical home per this spec's own §10 instruction for THIS spec's
+controls.
+
+**`pnpm report:candidates` criterion-6 check:** this plan ships no
+`LessonSource` member and no detector — expected delta ZERO against
+Plan 01's BEFORE figures. Recorded in `01.3-13-SUMMARY.md`.

@@ -148,6 +148,52 @@ export interface DriftThresholds {
   rangeSpanMultiple: number;
 }
 
+/**
+ * MIN_SIGNATURE_FILL_RATE_DELTA_PP — the ONE signature component that
+ * SHIPS (Task 4, 01.3-13). SPEC-0087's pre-registered ladder for this axis
+ * is {2, 5, 15} (percentage points); the sweep (240 ordered same-build
+ * pairs across the 16-replay corpus, 249,500 full-signature comparisons)
+ * cleared BOTH the specificity ceiling (<=5%) and the sensitivity floor
+ * (a 100pp drop-to-zero and a 50pp halve both fired; a 1pp sub-smallest
+ * injection stayed silent) at EVERY candidate on the ladder:
+ *
+ *   2pp fires on 60/249,500 (0.024%), where 15pp fires on 0/249,500 (0.000%).
+ *
+ * 2pp SHIPS — the tightest candidate that still clears the ceiling, which
+ * maximises sensitivity margin (`MIN_DARK_SECONDS`'s own register: state the
+ * rate the shipped value produces AND the rate a rejected value produced).
+ * Full ladder, every value's fire rate: SPEC-0087 `## Results`, "Plan 13".
+ */
+export const MIN_SIGNATURE_FILL_RATE_DELTA_PP = 2;
+
+/**
+ * Value-set novelty and range-span-multiple are DISABLED — SPEC-0087 kill
+ * rule 1, Task 4, 01.3-13. EVERY candidate on BOTH pre-registered ladders
+ * failed the 5% specificity ceiling, measured on the SAME 240-pair
+ * same-build corpus:
+ *
+ *   value-set novelty fired on 23.5%-27.0% of comparisons (58,447-66,932 of
+ *   248,204) across {0.05, 0.15, 0.40} — its BEST candidate (0.40) still 4.7x
+ *   over the ceiling; range span multiple fired on 16.6%-20.9%
+ *   (32,725-41,084 of 196,680) across {1.5, 3, 8} — its BEST candidate (8x)
+ *   still 3.3x over the ceiling.
+ *
+ * The cause is structural, not a calibration miss: most full-signature
+ * properties are HANDLE-typed (`m_hItems`, `m_hOwnerEntity`, `m_nEntityId`,
+ * ...) or table-index-typed (`m_pEntity.m_nameStringTableIndex`) fields
+ * whose concrete VALUES are inherently match-specific — two matches of the
+ * IDENTICAL build produce near-disjoint value sets and wildly different
+ * ranges by construction, which is exactly the false-positive-by-
+ * construction the same-build placebo exists to catch. Per kill rule 1,
+ * these two components do NOT ship: `compareValueSet`/`compareRange` still
+ * compute and report the PAIR (evidence for a human), but the drift report
+ * never GATES on them — `Number.POSITIVE_INFINITY` is the disabling
+ * sentinel a finite fraction or span multiple can never reach. This is
+ * category 3's "fallback trap" clause honoured on purpose: an unreachable
+ * bar, not a silently generous default.
+ */
+export const DISABLED_SIGNATURE_THRESHOLD = Number.POSITIVE_INFINITY;
+
 interface FillRatePair {
   presentOn: number;
   ofSamples: number;

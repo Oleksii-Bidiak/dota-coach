@@ -8,7 +8,9 @@ import { createValveDatafeedClient } from "@dotacoach/dota-client";
 import {
   applyAcknowledgements,
   compareInventoryDrift,
+  DISABLED_SIGNATURE_THRESHOLD,
   DriftInputError,
+  MIN_SIGNATURE_FILL_RATE_DELTA_PP,
   type DriftThresholds,
   type ModeMismatch,
   type NameDriftReport,
@@ -102,18 +104,20 @@ const REQUESTED_REPLAYS = args.values.replay;
 const ACKNOWLEDGE_REASON = args.values.acknowledge;
 
 /**
- * SPEC-0087's pre-registered ladder holds THREE candidates per component;
- * this plan's own Task 4 runs the sweep and lands the winning value as a
- * NAMED CONSTANT in `inventoryDrift.ts` with its category-3 comment. Task 3
- * (this file) ships BEFORE that sweep exists, so it uses the LADDER'S OWN
- * middle value on each axis as a neutral placeholder — never invented, and
- * never the value that ships. Task 4 replaces this block with the winning
- * constant.
+ * The shipped thresholds (Task 4, 01.3-13, SPEC-0087). Fill-rate delta is
+ * the ONE signature component that cleared both the specificity ceiling
+ * and the sensitivity floor on the pre-registered ladder sweep; value-set
+ * novelty and range-span-multiple are DISABLED (kill rule 1 — every
+ * candidate on both ladders fired on 16%-27% of the same-build placebo,
+ * 3-6x over the 5% ceiling). Both constants' full derivation and
+ * category-3 two-rate comment live beside their definitions in
+ * `inventoryDrift.ts`; SPEC-0087 `## Results` § "Plan 13" carries the
+ * whole ladder.
  */
-const PLACEHOLDER_THRESHOLDS: DriftThresholds = {
-  fillRateDeltaPp: 5,
-  valueSetNoveltyFraction: 0.15,
-  rangeSpanMultiple: 3,
+const THRESHOLDS: DriftThresholds = {
+  fillRateDeltaPp: MIN_SIGNATURE_FILL_RATE_DELTA_PP,
+  valueSetNoveltyFraction: DISABLED_SIGNATURE_THRESHOLD,
+  rangeSpanMultiple: DISABLED_SIGNATURE_THRESHOLD,
 };
 
 // --- Leg A: patch identity (D-11) — runs FIRST, needs neither a replay nor a database ---
@@ -505,7 +509,7 @@ function foldCombatLog(
       previous: artifact,
       census,
       build,
-      thresholds: PLACEHOLDER_THRESHOLDS,
+      thresholds: THRESHOLDS,
       acknowledgements: [],
     });
     foldNames(agg.namespaces.types!, report.names.types);
@@ -533,7 +537,7 @@ function foldEntities(
       previous: artifact,
       census,
       build,
-      thresholds: PLACEHOLDER_THRESHOLDS,
+      thresholds: THRESHOLDS,
       acknowledgements: [],
     });
     foldNames(agg.namespaces.classes!, report.names.classes);
@@ -573,7 +577,7 @@ function foldMessages(
       previous: artifact,
       census,
       build,
-      thresholds: PLACEHOLDER_THRESHOLDS,
+      thresholds: THRESHOLDS,
       acknowledgements: [],
     });
     foldNames(agg.namespaces.callbacks!, report.names.callbacks);
