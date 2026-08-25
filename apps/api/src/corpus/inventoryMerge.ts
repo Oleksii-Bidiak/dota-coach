@@ -1663,15 +1663,22 @@ export interface InventoryLayerCounts {
 }
 
 /**
- * Layer 2's own headline shape (Task 4, 01.3-11) — classes and
+ * Layer 2's own headline shape (Task 4, 01.3-11; `declared`/
+ * `distinctPropertyNames` added Task 3, 01.3-12) — classes and
  * class×property PAIRS rather than layer 1's types/fields, plus the
- * exhaustive reference run's own three key-union counts, so the index
- * carries the sampling-step measurement's headline without a reader having
- * to open the full entities artifact.
+ * exhaustive reference run's own three key-union counts (the "old vs new"
+ * comparison 01.3-11's own SUMMARY names — sampled vs exhaustive, measured
+ * 272 vs 272), so the index carries the sampling-step measurement's
+ * headline without a reader having to open the full entities artifact.
+ * `declared` is D-03's own sentence, verbatim — a STRING, never a number,
+ * because layer 2's declared column is not a real membership test the way
+ * layer 1's and layer 3's are.
  */
 export interface EntityInventoryLayerCounts {
+  declared: string;
   classes: number;
   fullSignatureClasses: number;
+  distinctPropertyNames: number;
   pairs: number;
   readPairs: number;
   keyUnion: CensusKeyUnionCounts;

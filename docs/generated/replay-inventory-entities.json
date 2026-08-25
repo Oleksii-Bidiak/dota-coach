@@ -57,7 +57,7 @@
     "docs/REPLAY-INVENTORY.md § \"The rule this section must not be read",
     "as licensing\")."
   ],
-  "generatedOn": "2026-08-24",
+  "generatedOn": "2026-08-25",
   "declared": "unavailable — manta does not export the serializer",
   "declaredReason": "manta v1.5.0 keeps class, serializer and field unexported (class.go:14, serializer.go:8) and Entity.Map() is the only public door, so the serializer's declared set is genuinely out of reach — separately, the observed union below is bounded by OUR OWN sampling knob, which the sampling block measures.",
   "sampling": {

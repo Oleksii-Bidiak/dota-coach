@@ -385,8 +385,10 @@ describe("renderInventoryIndex", () => {
     const index = renderInventoryIndex(
       {
         entities: {
+          declared: ENTITY_DECLARED,
           classes: 120,
           fullSignatureClasses: 12,
+          distinctPropertyNames: 250,
           pairs: 1400,
           readPairs: 40,
           keyUnion: { sampled: 300, adaptive: 900, exhaustive: 1200 },

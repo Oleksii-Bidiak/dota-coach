@@ -253,16 +253,22 @@ function entityCountsOf(rendered: EntityInventory): EntityInventoryLayerCounts {
   let pairs = 0;
   let readPairs = 0;
   let fullSignatureClasses = 0;
+  const distinctPropertyNames = new Set<string>();
   for (const cls of Object.values(rendered.classes)) {
     if (cls.signatureScope === "full") fullSignatureClasses += 1;
+    for (const name of cls.propertyNames) {
+      distinctPropertyNames.add(name);
+    }
     for (const prop of Object.values(cls.properties)) {
       pairs += 1;
       if (prop.read) readPairs += 1;
     }
   }
   return {
+    declared: rendered.declared,
     classes: Object.keys(rendered.classes).length,
     fullSignatureClasses,
+    distinctPropertyNames: distinctPropertyNames.size,
     pairs,
     readPairs,
     keyUnion: rendered.sampling.keyUnion,

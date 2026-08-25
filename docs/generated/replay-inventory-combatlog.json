@@ -20,7 +20,7 @@
     "a purchase whose target IS the buying hero). Meanings are",
     "SPEC-0090's, behind a provenance tag."
   ],
-  "generatedOn": "2026-08-24",
+  "generatedOn": "2026-08-25",
   "types": {
     "DOTA_COMBATLOG_ABILITY": {
       "declared": true,
