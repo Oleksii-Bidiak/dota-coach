@@ -139,6 +139,57 @@ export interface CensusDocument {
   [key: string]: unknown;
 }
 
+// --- D-09: the acknowledgement ledger, shared by all three renderers -------
+
+/**
+ * InventoryAcknowledgement is D-09's recorded halt, carried on every layer
+ * artifact's own top-level `acknowledgements` key (Task 2, 01.3-13) —
+ * copied deliberately from `ABSENT_BY_RECORD`'s own shape
+ * (`apps/api/src/scripts/docsFieldAudit.ts`): a reason-bearing record that
+ * FAILS when the world it describes changes back. It applies ONLY to the
+ * exact set difference it names (the build it was recorded at, the layer,
+ * the appeared/disappeared names, and the signature rows — composite
+ * `"ClassName.propertyName"` keys — it covers), never as a blanket
+ * allowlist. `inventoryDrift.ts`'s `verifyAcknowledgement` is the
+ * falsifiability check: an acknowledgement whose named difference no longer
+ * matches the CURRENT drift is STALE and fails, the same way
+ * `ABSENT_BY_RECORD` fails when the dump the acknowledgement described
+ * starts carrying the name again.
+ *
+ * Defined here (not in `inventoryDrift.ts`) because the ARTIFACT — this
+ * module's own `CombatLogInventory`/`EntityInventory`/`MessageInventory` —
+ * is what carries the ledger; `inventoryDrift.ts` is built on TOP of this
+ * module and imports this type from here, never the reverse (a circular
+ * import between the two).
+ */
+export interface InventoryAcknowledgement {
+  build: number;
+  layer: InventoryLayerName;
+  appeared: string[];
+  disappeared: string[];
+  signatureRows: string[];
+  date: string;
+  reason: string;
+}
+
+/**
+ * sortedAcknowledgements orders a ledger deterministically (rule 5 — two
+ * runs over the same accumulated state produce byte-identical JSON) — by
+ * build, then layer, then date, then reason, so a real change in the
+ * ledger is a real diff, never a reordering.
+ */
+function sortedAcknowledgements(
+  acknowledgements: readonly InventoryAcknowledgement[],
+): InventoryAcknowledgement[] {
+  return [...acknowledgements].sort(
+    (a, b) =>
+      a.build - b.build ||
+      a.layer.localeCompare(b.layer) ||
+      a.date.localeCompare(b.date) ||
+      a.reason.localeCompare(b.reason),
+  );
+}
+
 // --- LAYER 2: entities — the census's own shapes (Task 1/2, 01.3-11) --
 
 /**
@@ -512,6 +563,14 @@ export interface RenderInput {
   read: InventoryColumnSet;
   /** `YYYY-MM-DD` — the render's own clock, separate from any merge's `observedOn`. */
   generatedOn: string;
+  /**
+   * D-09's recorded halts (Task 2, 01.3-13) — CARRIED THROUGH from
+   * whatever the caller read off the previous artifact, never invented
+   * here. Optional/defaulted to `[]` so every pre-existing call site (a
+   * fresh first render, or one that has not yet started writing
+   * acknowledgements) keeps working unchanged.
+   */
+  acknowledgements?: readonly InventoryAcknowledgement[];
 }
 
 export interface InventoryEntry<Row> {
@@ -528,6 +587,8 @@ export interface CombatLogInventory {
   observed: {
     replays: LedgerEntry[];
   };
+  /** D-09's recorded-halt ledger — see `InventoryAcknowledgement`. */
+  acknowledgements: InventoryAcknowledgement[];
 }
 
 function unionSorted(a: readonly string[], b: readonly string[]): string[] {
@@ -545,6 +606,7 @@ export function renderCombatLogInventory({
   declared,
   read,
   generatedOn,
+  acknowledgements = [],
 }: RenderInput): CombatLogInventory {
   const typeNames = unionSorted(declared.types, Object.keys(accumulated.types));
   const fieldNames = unionSorted(
@@ -595,6 +657,13 @@ export function renderCombatLogInventory({
       "(`value` on a death entry is not gold; `is_target_hero` is false on",
       "a purchase whose target IS the buying hero). Meanings are",
       "SPEC-0090's, behind a provenance tag.",
+      "",
+      "acknowledgements: D-09's recorded halts. An entry applies ONLY to",
+      "the exact set difference it names (build, appeared, disappeared,",
+      "signature rows) and FAILS the drift check (inventoryDrift.ts) the",
+      "moment that difference stops matching -- the same falsifiability",
+      "ABSENT_BY_RECORD already carries",
+      "(apps/api/src/scripts/docsFieldAudit.ts).",
     ],
     generatedOn,
     types,
@@ -604,6 +673,7 @@ export function renderCombatLogInventory({
         a.replay.localeCompare(b.replay),
       ),
     },
+    acknowledgements: sortedAcknowledgements(acknowledgements),
   };
 }
 
@@ -1073,6 +1143,8 @@ export interface EntityInventory {
   observed: {
     replays: LedgerEntry[];
   };
+  /** D-09's recorded-halt ledger — see `InventoryAcknowledgement`. */
+  acknowledgements: InventoryAcknowledgement[];
 }
 
 export interface RenderEntityInput {
@@ -1086,6 +1158,8 @@ export interface RenderEntityInput {
   /** The exhaustive reference run's OWN `sampling` block, verbatim — the merge over 16 adaptive replays never measures `sampled`/`exhaustive`, so this field always comes from that separate, single-replay run. */
   sampling: CensusSampling;
   generatedOn: string;
+  /** D-09's recorded halts, carried through — see `RenderInput.acknowledgements`. */
+  acknowledgements?: readonly InventoryAcknowledgement[];
 }
 
 /**
@@ -1099,6 +1173,7 @@ export function renderEntityInventory({
   readPatterns,
   sampling,
   generatedOn,
+  acknowledgements = [],
 }: RenderEntityInput): EntityInventory {
   const classes: Record<string, EntityClassInventoryEntry> = {};
   for (const className of Object.keys(accumulated.classes).sort()) {
@@ -1196,6 +1271,13 @@ export function renderEntityInventory({
       "by naming the question it answers first (D-16,",
       'docs/REPLAY-INVENTORY.md § "The rule this section must not be read',
       'as licensing").',
+      "",
+      "acknowledgements: D-09's recorded halts. An entry applies ONLY to",
+      "the exact set difference it names (build, appeared, disappeared,",
+      'signature rows -- "ClassName.propertyName" keys) and FAILS the drift',
+      "check (inventoryDrift.ts) the moment that difference stops matching",
+      "-- the same falsifiability ABSENT_BY_RECORD already carries",
+      "(apps/api/src/scripts/docsFieldAudit.ts).",
     ],
     generatedOn,
     declared: ENTITY_DECLARED,
@@ -1207,6 +1289,7 @@ export function renderEntityInventory({
         a.replay.localeCompare(b.replay),
       ),
     },
+    acknowledgements: sortedAcknowledgements(acknowledgements),
   };
 }
 
@@ -1496,12 +1579,16 @@ export interface MessageInventory {
   observed: {
     replays: LedgerEntry[];
   };
+  /** D-09's recorded-halt ledger — see `InventoryAcknowledgement`. */
+  acknowledgements: InventoryAcknowledgement[];
 }
 
 export interface RenderMessageInput {
   accumulated: MessageObservedColumn;
   /** `YYYY-MM-DD` — the render's own clock, separate from any merge's `observedOn`. */
   generatedOn: string;
+  /** D-09's recorded halts, carried through — see `RenderInput.acknowledgements`. */
+  acknowledgements?: readonly InventoryAcknowledgement[];
 }
 
 /**
@@ -1515,6 +1602,7 @@ export interface RenderMessageInput {
 export function renderMessageInventory({
   accumulated,
   generatedOn,
+  acknowledgements = [],
 }: RenderMessageInput): MessageInventory {
   const messages: Record<string, MessageInventoryEntry> = {};
   for (const callback of Object.keys(accumulated.callbacks).sort()) {
@@ -1593,6 +1681,12 @@ export function renderMessageInventory({
       "schema, no packages/core type, no DERIVED_STREAMS entry, no",
       "database column, no migration, no PARSER_VERSION bump. This phase",
       "inventories layer 3 and stops there.",
+      "",
+      "acknowledgements: D-09's recorded halts. An entry applies ONLY to",
+      "the exact set difference it names and FAILS the drift check",
+      "(inventoryDrift.ts) the moment that difference stops matching -- the",
+      "same falsifiability ABSENT_BY_RECORD already carries",
+      "(apps/api/src/scripts/docsFieldAudit.ts).",
     ],
     generatedOn,
     manta: accumulated.manta,
@@ -1617,6 +1711,7 @@ export function renderMessageInventory({
         a.replay.localeCompare(b.replay),
       ),
     },
+    acknowledgements: sortedAcknowledgements(acknowledgements),
   };
 }
 
