@@ -2434,6 +2434,28 @@ archive migration this section's own rule calls for is left to the next
 session that edits this file, per this plan's own scoped-`Edit`-only
 instruction.**
 
+- [x] **[2026-08-25, Phase 1.3 SC5 gap closure — CR-01, found at phase close and
+      closed the same day]** The phase-close code review and verification pass
+      independently found the same undisclosed regression: SPEC-0085's storage
+      decomposition (migrations 0017-0019) moved every registered stream out of
+      `match_replay_derived.raw` into its own jsonb column, and six call sites
+      across five scripts (`deathStateProbe.ts`, `rankAgreementProbe.ts`,
+      `itemMatchupProbe.ts`, `saveItemWindowProbe.ts` twice, and the
+      already-logged `episodesProbe.ts`, `.planning/WINDOWS.md` id 4) still
+      tested `raw` with the pre-decomposition predicate — silently matching
+      zero/near-zero rows for any match parsed by the current parser, with no
+      error. Fixed by routing each through the pattern already proven in this
+      phase's own diff (`disableCrowdProbe.ts`); verified live against the
+      corpus that every fixed predicate now finds the same 16 additional
+      matches the old predicate silently missed (e.g. `playerRanks` 188 → 204).
+      A pin test (`rawStreamKeyPin.test.ts`) derives its forbidden-key list from
+      `streamManifest.ts` and was watched to fail before landing. `WINDOWS.md`
+      ids 4, 7-10 closed; id 5 (the pre-existing, unrelated `derivedPayload()`
+      OOM on damage-heavy rows) stays open — reproduced live during this fix's
+      own verification (match 8916184791, signal 9, WAL auto-recovery, zero
+      data lost), confirming it blocks a full-corpus `--coverage` run of
+      `episodesProbe.ts` but is not introduced or worsened by this fix.
+      Commits: `c6bf45c`, `523ff21`, `fd055e3`.
 - [x] **[2026-08-25, Phase 1.3 CLOSED — all six ROADMAP success criteria
       closed, all fifteen READ requirements Complete.** `.planning/ROADMAP.md`
       § Phase 1.3 and `.planning/REQUIREMENTS.md` § Traceability carry the

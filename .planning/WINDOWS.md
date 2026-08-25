@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 4
+open_count: 3
 waived_count: 0
-fixed_count: 2
-total_count: 6
-last_updated: 2026-08-25T11:36:49.766Z
+fixed_count: 7
+total_count: 10
+last_updated: 2026-08-25T15:05:53.123Z
 ---
 
 # Broken Windows Ledger
@@ -18,9 +18,13 @@ last_updated: 2026-08-25T11:36:49.766Z
 | 1 | 01.1 | unrun-verify | apps/api/src/scripts/replayReparseLocal.ts |  | replay:reparse-local reached 13 of 16 (not the required 16/0) — Windows Application Control blocks the freshly linked Go parser; 3 matches hold pre-bump resourceSamples rows (288 episodes, 0.3%) | fixed |  | 2026-08-22T09:15:03.053Z | 2026-08-22T10:09:59.764Z |
 | 2 | 01.1 | unmet-truth | apps/api/src/corpus/replayParse.ts |  | Tier B payload crashes Postgres: match_replay_derived is 337 MB over 16 matches (~21 MB/row jsonb) and the backend died mid-reparse with 'terminating connection because of crash of another server process'. Retries carried the run to a correct final state, so this is survivable, not data loss - but Plan 04's PROJECTED payload cost is now a MEASURED backend crash, and it scales with every acquisition wave. | open |  | 2026-08-22T10:10:36.090Z |  |
 | 3 | 01.2 | unrun-verify | apps/api/src/scripts/reportCandidates.ts |  | pnpm report:candidates could not run this session (local Postgres unreachable, ECONNREFUSED 127.0.0.1:5433); floor delta is expected/guaranteed ZERO by construction (zero packages/core files touched across 01.2-06's three commits — confirmed via git diff --stat 15fac5a HEAD), but the quantitative re-run against the last known reading (01.2-03-SUMMARY.md: coaching-rate 432/1633, mechanism 258/1633) is deferred to Plan 07's phase-close re-run. | fixed |  | 2026-08-23T09:04:07.565Z | 2026-08-23T11:26:25.714Z |
-| 4 | 01.3 | deviation | apps/api/src/scripts/episodesProbe.ts |  | Reads match_replay_derived via a bare 'select raw' predating SPEC-0085's storage decomposition (01.3-07) -- silently reads every decomposed row as no-positions. Not fixed here (out of this plan's scope); this plan's own corroboration used a safe per-column throwaway workaround instead. | open |  | 2026-08-24T18:04:38.348Z |  |
+| 4 | 01.3 | deviation | apps/api/src/scripts/episodesProbe.ts |  | Reads match_replay_derived via a bare 'select raw' predating SPEC-0085's storage decomposition (01.3-07) -- silently reads every decomposed row as no-positions. Not fixed here (out of this plan's scope); this plan's own corroboration used a safe per-column throwaway workaround instead. | fixed |  | 2026-08-24T18:04:38.348Z | 2026-08-25T15:05:13.018Z |
 | 5 | 01.3 | deviation | apps/api/src/db/derivedPayload.ts |  | derivedPayload()'s single jsonb_build_object concatenation across all 25 stream columns OOM-killed the Postgres container (signal 9) three times in a row on this machine reading one row for match 8916184791/8916185131 -- auto-recovered via WAL replay each time, zero data lost, but a real crash risk for any future caller (route/service) reading a full composed payload. | open |  | 2026-08-24T18:04:38.681Z |  |
 | 6 | 01.3 | deviation | apps/api/src/scripts/replayInventory.ts |  | measureSampling()'s own renderInventoryIndex call (same file, ~line 680) carries the identical bug shape fixed in createInventoryObserver at 01.3-15 Task 3: no messages summary, mantaVersion hardcoded undefined. Not fixed -- out of the path Task 3 runs (only --measure-sampling triggers it, a rare one-time operation per docs/RUNBOOK.md, not the weekly replay:reparse-local route). | open |  | 2026-08-25T11:36:49.766Z |  |
+| 7 | 01.3 | deviation | apps/api/src/scripts/deathStateProbe.ts |  | CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): line 138 tested raw ? 'modifiers', predating the storage decomposition (migrations 0017-0019) -- silently matched zero/near-zero rows for any match parsed by the current parser. Found by the phase-close review and closed same-day via the 01.3 gap-closure task (routed through jsonb_exists(rawResidueColumn(),'modifiers') OR derivedStreamColumn('modifiers') IS NOT NULL, disableCrowdProbe.ts's pattern). | fixed |  | 2026-08-25T15:05:29.223Z | 2026-08-25T15:05:52.086Z |
+| 8 | 01.3 | deviation | apps/api/src/scripts/rankAgreementProbe.ts |  | CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): line 90 tested raw ? 'playerRanks', predating the storage decomposition -- same defect as the deathStateProbe.ts sibling. Found by the phase-close review and closed same-day via the 01.3 gap-closure task. | fixed |  | 2026-08-25T15:05:38.989Z | 2026-08-25T15:05:52.427Z |
+| 9 | 01.3 | deviation | apps/api/src/scripts/itemMatchupProbe.ts |  | CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): lines 228-229 tested raw ?\| array['itemPurchases','itemUses','modifiers'], predating the storage decomposition -- same defect. Found by the phase-close review and closed same-day via the 01.3 gap-closure task. | fixed |  | 2026-08-25T15:05:39.325Z | 2026-08-25T15:05:52.771Z |
+| 10 | 01.3 | deviation | apps/api/src/scripts/saveItemWindowProbe.ts |  | CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): lines 208-209 and 800-801 (two call sites) tested raw ?& array[...], predating the storage decomposition -- same defect. Found by the phase-close review and closed same-day via the 01.3 gap-closure task. | fixed |  | 2026-08-25T15:05:39.650Z | 2026-08-25T15:05:53.123Z |
 
 ````json
 [
@@ -67,10 +71,10 @@ last_updated: 2026-08-25T11:36:49.766Z
     "file": "apps/api/src/scripts/episodesProbe.ts",
     "line": null,
     "description": "Reads match_replay_derived via a bare 'select raw' predating SPEC-0085's storage decomposition (01.3-07) -- silently reads every decomposed row as no-positions. Not fixed here (out of this plan's scope); this plan's own corroboration used a safe per-column throwaway workaround instead.",
-    "status": "open",
+    "status": "fixed",
     "reason": "",
     "recorded_at": "2026-08-24T18:04:38.348Z",
-    "resolved_at": null
+    "resolved_at": "2026-08-25T15:05:13.018Z"
   },
   {
     "id": 5,
@@ -95,6 +99,54 @@ last_updated: 2026-08-25T11:36:49.766Z
     "reason": "",
     "recorded_at": "2026-08-25T11:36:49.766Z",
     "resolved_at": null
+  },
+  {
+    "id": 7,
+    "kind": "deviation",
+    "phase": "01.3",
+    "file": "apps/api/src/scripts/deathStateProbe.ts",
+    "line": null,
+    "description": "CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): line 138 tested raw ? 'modifiers', predating the storage decomposition (migrations 0017-0019) -- silently matched zero/near-zero rows for any match parsed by the current parser. Found by the phase-close review and closed same-day via the 01.3 gap-closure task (routed through jsonb_exists(rawResidueColumn(),'modifiers') OR derivedStreamColumn('modifiers') IS NOT NULL, disableCrowdProbe.ts's pattern).",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-08-25T15:05:29.223Z",
+    "resolved_at": "2026-08-25T15:05:52.086Z"
+  },
+  {
+    "id": 8,
+    "kind": "deviation",
+    "phase": "01.3",
+    "file": "apps/api/src/scripts/rankAgreementProbe.ts",
+    "line": null,
+    "description": "CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): line 90 tested raw ? 'playerRanks', predating the storage decomposition -- same defect as the deathStateProbe.ts sibling. Found by the phase-close review and closed same-day via the 01.3 gap-closure task.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-08-25T15:05:38.989Z",
+    "resolved_at": "2026-08-25T15:05:52.427Z"
+  },
+  {
+    "id": 9,
+    "kind": "deviation",
+    "phase": "01.3",
+    "file": "apps/api/src/scripts/itemMatchupProbe.ts",
+    "line": null,
+    "description": "CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): lines 228-229 tested raw ?| array['itemPurchases','itemUses','modifiers'], predating the storage decomposition -- same defect. Found by the phase-close review and closed same-day via the 01.3 gap-closure task.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-08-25T15:05:39.325Z",
+    "resolved_at": "2026-08-25T15:05:52.771Z"
+  },
+  {
+    "id": 10,
+    "kind": "deviation",
+    "phase": "01.3",
+    "file": "apps/api/src/scripts/saveItemWindowProbe.ts",
+    "line": null,
+    "description": "CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): lines 208-209 and 800-801 (two call sites) tested raw ?& array[...], predating the storage decomposition -- same defect. Found by the phase-close review and closed same-day via the 01.3 gap-closure task.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-08-25T15:05:39.650Z",
+    "resolved_at": "2026-08-25T15:05:53.123Z"
   }
 ]
 ````

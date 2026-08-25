@@ -453,11 +453,26 @@ own number, never an adjective** (`01.3-17-PLAN.md` Task 3):
    and the wider 45,920 class×property universe stay UNBANKED by the same rule — named, not
    silently skipped.
 
-5. **CLOSED.** Per-stream jsonb columns + `stream_manifest` replace the single Tier-B blob;
+5. **CLOSED, after an undisclosed regression was found at phase close and fixed the same
+   day.** Per-stream jsonb columns + `stream_manifest` replace the single Tier-B blob;
    `itemStates` re-encoded (−61.5% measured); the three OOM tools stream under the default
    heap. Broken window 2 (`.planning/WINDOWS.md` id 2) is substantially mitigated by the
    decomposition, though a narrower, related risk remains open (`.planning/WINDOWS.md` id 5,
    `derivedPayload()`'s full-composed-row read) — named there, not claimed fixed here.
+   **The miss, named rather than smoothed over:** the phase-close code review (`01.3-REVIEW.md`
+   CR-01) and the independent verification pass (`01.3-VERIFICATION.md`) each found the SAME
+   undisclosed defect — six call sites across five scripts (`deathStateProbe.ts`,
+   `rankAgreementProbe.ts`, `itemMatchupProbe.ts`, `saveItemWindowProbe.ts` twice, and the
+   already-logged `episodesProbe.ts`, `.planning/WINDOWS.md` id 4) still tested `raw` for a
+   stream key with the pre-decomposition predicate, silently returning zero/near-zero rows for
+   any match parsed by the current parser — none of this phase's 17 plans caught it or
+   disclosed it. Closed the same day by a gap-closure task, verified live against the corpus
+   (every fixed predicate recovers the same 16 matches the old one silently missed) and pinned
+   by `rawStreamKeyPin.test.ts` (forbidden-key list derived from `streamManifest.ts`, watched
+   to fail before landing). Commits `c6bf45c`, `523ff21`, `fd055e3`;
+   `01.3-GAP-SUMMARY.md` has the full account, including that
+   `.planning/WINDOWS.md` id 5's OOM was reproduced live during this fix's own verification and
+   stays open.
 
 6. **CLOSED, delta ZERO.** Same-session `pnpm report:candidates` before/after: coaching
    432/1,633 (26.5%) / 139/195 (71.3%) covered; mechanism 258/1,633 (15.8%) / 128/195 (65.6%)
