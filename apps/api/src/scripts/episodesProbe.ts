@@ -22,6 +22,7 @@ import {
   unionDisabledSecondsBefore,
 } from "../corpus/disableIntervals";
 import { ACTIVATABLE_ITEMS } from "../corpus/activatableItems";
+import { createPostgresDerivedReplayReader } from "../corpus/derivedReplayReader";
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
 import { matchEpisodeFacts } from "../db/schema";
@@ -59,6 +60,7 @@ if (env.DATABASE_URL === undefined) {
   process.exit(1);
 }
 const db = createDb(env.DATABASE_URL);
+const replays = createPostgresDerivedReplayReader(db);
 
 // --- shared assembly ---------------------------------------------------------
 
@@ -79,10 +81,13 @@ async function assembleMatch(
   if (cachedRaw === undefined) return "no-cached-match";
   const match = mapStratzMatch(cachedRaw);
 
-  const derivedRows = await db.execute<{ raw: unknown }>(
-    sql`select raw from match_replay_derived where match_id = ${matchId} limit 1`,
-  );
-  const derivedRaw = derivedRows[0]?.raw;
+  // Since SPEC-0085 (01.3-07) `match_replay_derived` carries one column per
+  // stream plus `raw` for the residue; `getDerived` composes them back into
+  // one payload (`derivedPayload()`) before `readParsedReplay` ever sees the
+  // result — a bare `select raw` here would silently read a decomposed row
+  // as no-positions (.planning/WINDOWS.md id 4, CR-01's already-logged twin
+  // of the four sibling defects this same wave fixed).
+  const derivedRaw = await replays.getDerived(matchId);
   const parsed =
     derivedRaw === undefined ? undefined : readParsedReplay(derivedRaw, match);
 
