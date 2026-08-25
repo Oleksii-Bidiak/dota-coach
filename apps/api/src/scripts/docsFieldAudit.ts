@@ -15,14 +15,18 @@ import type { ClaimPatterns, ExistenceLookup } from "../corpus/docsFieldClaims";
  * pnpm docs:field-audit
  * ```
  *
- * Checks every replay-field claim in `docs/` against
- * `docs/generated/replay-schema.json`. **0 vendor calls**, reads two things off
- * disk.
+ * Checks every replay-field claim in `docs/` against the accumulated
+ * three-column inventory (D-01/D-02/D-06, ADR-0025) —
+ * `docs/generated/replay-inventory-combatlog.json` for `DOTA_COMBATLOG_*`
+ * types and `docs/generated/replay-inventory-entities.json` for `m_*`
+ * properties. **0 vendor calls**, reads two things off disk. No longer reads
+ * `docs/generated/replay-schema.json` — that one-replay dump is not this
+ * gate's authority any more (`01.3-14-PLAN.md`).
  *
- * **Why this exists as a command and not as a habit.** CLAUDE.md now carries the
- * rule «нема в дампі = не існує», and a rule with nothing to enforce it is the
- * mistake `.claude/rules/frontend.md` documents about itself: the colour rule
- * was true for a month, broken in a dozen places, and only became real when
+ * **Why this exists as a command and not as a habit.** CLAUDE.md's «Generated
+ * facts are not written facts» rule needs a gate or it is the mistake
+ * `.claude/rules/frontend.md` documents about itself: the colour rule was
+ * true for a month, broken in a dozen places, and only became real when
  * `designTokens.test.ts` could fail. This is that test for field names.
  *
  * It audits only the UNAMBIGUOUS claims — `m_*` entity properties and
@@ -31,18 +35,34 @@ import type { ClaimPatterns, ExistenceLookup } from "../corpus/docsFieldClaims";
  * them would drown a real finding in our own vocabulary. A narrow check that
  * fires honestly beats a broad one nobody trusts.
  *
- * **`apps/api/src/corpus/docsFieldClaims.ts` (Plan 14 Task 1, D-06) owns the
- * decision logic** — this file stays the thin I/O shell: read the dump, build
- * the `properties`/`types` existence sets, read the three document
+ * **Two fatal failure modes (D-06).** «Exists» now means `declared OR
+ * observed`: a doc may name a declared-but-never-observed combat-log type.
+ * What it may NOT do is present that name as available without saying so —
+ * a claim whose existence answer is `declaredOnly` and whose containing
+ * block does not carry the literal `declared-only` is an AVAILABILITY
+ * VIOLATION, printed under its own header and just as fatal as the
+ * existence finding it sits beside. Entity PROPERTIES have no declared
+ * column of their own (layer 2's `declared` is D-03's fixed string) and so
+ * can never answer `declaredOnly` — the second failure mode is structurally
+ * impossible for `m_*` names, by construction, not by omission.
+ *
+ * **`apps/api/src/corpus/docsFieldClaims.ts` (D-06) owns the decision
+ * logic** — this file stays the thin I/O shell: read the inventory, build
+ * the `properties`/`types` existence lookups, read the three document
  * directories, call the module, print, exit. `HISTORICAL` and
  * `ABSENT_BY_RECORD` stay HERE — they are the record, and the record's home
- * is the file the rule names.
+ * is the file the rule names. `ABSENT_BY_RECORD`'s resurrection check now
+ * consults the accumulated inventory rather than one replay, so it is
+ * falsifiable against every replay this repo has ever merged; its skip
+ * bypasses the EXISTENCE check only, never the availability check — a
+ * recorded-absent name cited without the marker still fails the second
+ * mode, or the 25 entries would become 25 exemptions from it.
  *
- * **`--root <dir>` (Plan 14 Task 1).** With no flag this resolves the repo
- * root exactly as it always has, from `import.meta.url`. `pnpm docs:field-audit`
- * passes no flag. The seam exists so `docsFieldAudit.test.ts` can point this
- * same script at a throwaway fixture tree — a gate nobody has WATCHED fail is
- * a gate nobody knows works — and the resolved root prints on every run, flag
+ * **`--root <dir>`.** With no flag this resolves the repo root exactly as
+ * it always has, from `import.meta.url`. `pnpm docs:field-audit` passes no
+ * flag. The seam exists so `docsFieldAudit.test.ts` can point this same
+ * script at a throwaway fixture tree — a gate nobody has WATCHED fail is a
+ * gate nobody knows works — and the resolved root prints on every run, flag
  * or no flag, so a fixture run can never be mistaken for a repo run.
  */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -57,13 +77,20 @@ const repoRoot =
 
 console.log(`root ${repoRoot}`);
 
-const dumpPath = join(repoRoot, "docs/generated/replay-schema.json");
+const combatLogInventoryPath = join(
+  repoRoot,
+  "docs/generated/replay-inventory-combatlog.json",
+);
+const entityInventoryPath = join(
+  repoRoot,
+  "docs/generated/replay-inventory-entities.json",
+);
 
 /**
- * Names that are absent from the dump and correctly so — a doc naming a field
- * the game USED to network is history, not a defect, and ADRs are append-only
- * by design. Each entry states what makes it historical, because an allowlist
- * without reasons is how a real miss gets hidden in one.
+ * Names that are absent from the inventory and correctly so — a doc naming a
+ * field the game USED to network is history, not a defect, and ADRs are
+ * append-only by design. Each entry states what makes it historical, because
+ * an allowlist without reasons is how a real miss gets hidden in one.
  */
 const HISTORICAL: Record<string, string> = {
   m_fGameTime:
@@ -75,16 +102,21 @@ const HISTORICAL: Record<string, string> = {
  * Names a doc spells in order to say they do NOT exist — a different claim from
  * HISTORICAL above, and it needs its own home rather than a borrowed one.
  *
- * «Нема в дампі = не існує» is only a checkable rule if a doc is allowed to
- * write down WHICH name it checked and found missing. Without this category the
- * audit gives a doc two bad options: fail the gate for telling the truth, or
- * hide inside HISTORICAL under a reason that is false. The map's own comment
- * above says why the second is worse.
+ * «Нема в інвентарі = не існує» is only a checkable rule if a doc is allowed
+ * to write down WHICH name it checked and found missing. Without this
+ * category the audit gives a doc two bad options: fail the gate for telling
+ * the truth, or hide inside HISTORICAL under a reason that is false. The
+ * map's own comment above says why the second is worse.
  *
  * **Entries here are falsifiable, unlike an ordinary allowlist.** The check
- * below FAILS if the dump ever starts carrying one of these names, because at
- * that moment the doc's negative claim has become wrong and silence is exactly
- * the failure this file exists to prevent.
+ * below FAILS if the accumulated inventory ever starts REPORTING one of
+ * these names OBSERVED, because at that moment the doc's negative claim has
+ * become wrong and silence is exactly the failure this file exists to
+ * prevent. The skip these entries buy is narrower than it looks: it bypasses
+ * the EXISTENCE check only. A recorded-absent `DOTA_COMBATLOG_*` name that
+ * the inventory reports `declaredOnly` still needs the `declared-only`
+ * marker wherever a doc cites it — see `auditFieldClaims`'s own doc comment
+ * for why (D-06, `01.3-14-PLAN.md` Task 3 Part 3).
  */
 /**
  * Shared reason for the 25 declared-but-unseen `DOTA_COMBATLOG_*` types below.
@@ -161,44 +193,93 @@ const ABSENT_BY_RECORD: Record<string, string> = {
   DOTA_COMBATLOG_STAT_TRACKER_PLAYER: DECLARED_BUT_UNOBSERVED_REASON,
 };
 
-if (!existsSync(dumpPath)) {
+// No fallback to the old one-replay dump — a gate that silently downgrades
+// its own evidence is the failure this phase is about (D-06, Task 3
+// precondition). Each halt names the command that produces its artifact.
+if (!existsSync(combatLogInventoryPath)) {
   console.error(
-    `${dumpPath} is missing — run \`pnpm replay:schema-dump\` first.`,
+    `${combatLogInventoryPath} is missing — run ` +
+      "`pnpm replay:reparse-local -- --census-only` (or `pnpm replay:inventory` " +
+      "if the accumulated state already exists) first.",
+  );
+  process.exit(1);
+}
+if (!existsSync(entityInventoryPath)) {
+  console.error(
+    `${entityInventoryPath} is missing — run ` +
+      "`pnpm replay:reparse-local -- --census-only` (or `pnpm replay:inventory` " +
+      "if the accumulated state already exists) first.",
   );
   process.exit(1);
 }
 
-type Dump = {
-  combatLog: Record<string, unknown>;
-  entities: Record<string, { keys: Record<string, string> }>;
-  source?: { replay?: string };
+/**
+ * Layer 1's own row shape (`apps/api/src/corpus/inventoryMerge.ts`
+ * `renderCombatLogInventory`) — `declared` is a real boolean here (unlike
+ * layer 2's fixed D-03 string), and `observed` is either `null` ("never
+ * observed on any replay merged into this artifact") or a non-null object.
+ * Read narrowly: this script asks only whether each column is present, and
+ * types nothing it does not need.
+ */
+type CombatLogInventory = {
+  types: Record<string, { declared: boolean; observed: unknown }>;
 };
-const dump = JSON.parse(readFileSync(dumpPath, "utf8")) as Dump;
+const combatLogInventory = JSON.parse(
+  readFileSync(combatLogInventoryPath, "utf8"),
+) as CombatLogInventory;
+
+/**
+ * Layer 2's own row shape (`renderEntityInventory`) — every class carries
+ * `propertyNames`, the FULL set of property paths observed on it, regardless
+ * of `signatureScope` (`namesOnly` classes carry names with no per-property
+ * signature; `full` classes carry both). `distinctPropertyNames` in
+ * `docs/generated/replay-inventory-index.json` is computed the same way
+ * (`entityCountsOf` in `replayInventory.ts`) — reading only `classes[*].properties[*]`
+ * keys would silently narrow the union to full-signature classes alone (12
+ * of 1,013), dropping thousands of real, observed property names that live
+ * ONLY on `namesOnly` classes and turning them into false "not in the
+ * inventory" findings. `properties` itself is unread here for that reason.
+ */
+type EntityInventory = {
+  classes: Record<string, { propertyNames: string[] }>;
+};
+const entityInventory = JSON.parse(
+  readFileSync(entityInventoryPath, "utf8"),
+) as EntityInventory;
 
 const properties = new Set<string>();
-for (const entityClass of Object.values(dump.entities)) {
-  for (const key of Object.keys(entityClass.keys)) {
+for (const entityClass of Object.values(entityInventory.classes)) {
+  for (const path of entityClass.propertyNames) {
     // Keys arrive as paths (`m_vecDataTeam.0000.m_iGoldLostToDeath`), so every
     // `m_` segment counts as present — a doc naming the leaf is not wrong.
-    for (const segment of key.split(".")) {
+    for (const segment of path.split(".")) {
       if (segment.startsWith("m_")) properties.add(segment);
     }
   }
 }
-const types = new Set(Object.keys(dump.combatLog));
 
 const PATTERNS: ClaimPatterns = {
   property: /^m_[A-Za-z0-9_]+$/,
   type: /^DOTA_COMBATLOG_[A-Z_]+$/,
 };
 
-// The one-replay dump has no `declared` column of its own — a name either
-// showed up in it (`observed`) or did not (`absent`). The third answer,
-// `declaredOnly`, is Task 3's — it activates once this script reads the
-// accumulated three-column inventory instead of this dump.
+/**
+ * `declared OR observed` (D-06). A combat-log TYPE row can answer all three
+ * — `observed` when its `observed` column is not null (regardless of its
+ * `declared` flag: D-02's never-erase rule means a type the pinned manta no
+ * longer declares but the accumulated artifact once saw still answers
+ * `observed`), `declaredOnly` when `declared` is true and `observed` is
+ * null, `absent` when it has no row at all. An entity PROPERTY has no
+ * declared arm — layer 2's `declared` is D-03's fixed string, not a
+ * per-property column — so it can only ever answer `observed` or `absent`.
+ */
 const existence: ExistenceLookup = (name, kind) => {
-  const has = kind === "property" ? properties.has(name) : types.has(name);
-  return has ? "observed" : "absent";
+  if (kind === "property") return properties.has(name) ? "observed" : "absent";
+  const row = combatLogInventory.types[name];
+  if (row === undefined) return "absent";
+  if (row.observed !== null) return "observed";
+  if (row.declared === true) return "declaredOnly";
+  return "absent";
 };
 
 const docFiles: string[] = [];
@@ -224,29 +305,40 @@ const result = auditFieldClaims({
   absentByRecord: ABSENT_BY_RECORD,
 });
 
-// The falsifiable half of ABSENT_BY_RECORD: a name recorded as absent that the
-// dump now CARRIES makes a doc's negative claim false, and the whole point of
-// this script is that such a thing never passes quietly. Printed and exited
-// BEFORE the summary line — exactly as before this file was split, so the
-// resurrection message is the only thing on the wire in this case.
+// The falsifiable half of ABSENT_BY_RECORD: a name recorded as absent that
+// the inventory now reports OBSERVED makes a doc's negative claim false, and
+// the whole point of this script is that such a thing never passes quietly.
+// Printed and exited BEFORE the summary line, exactly as before this file
+// read a different source, so the resurrection message is the only thing on
+// the wire in this case.
 if (result.resurrected.length > 0) {
   console.error(
-    `\nABSENT_BY_RECORD names the dump NOW CARRIES: ${result.resurrected.join(", ")}` +
-      "\nA doc says these do not exist and the dump disagrees. Fix the doc " +
+    `\nABSENT_BY_RECORD names the inventory NOW REPORTS OBSERVED: ${result.resurrected.join(", ")}` +
+      "\nA doc says these do not exist and the inventory disagrees. Fix the doc " +
       "and drop the entry — do not widen the allowlist.",
   );
   process.exit(1);
 }
 
 const lines = formatAuditReport(result, {
-  sourceLabel: `dump ${dump.source?.replay ?? "?"}`,
+  sourceLabel:
+    "inventory docs/generated/replay-inventory-{combatlog,entities}.json",
   root: repoRoot,
 });
 
-if (result.findings.size === 0) {
-  for (const line of lines) console.log(line);
-  process.exit(0);
+// Two independent fatal modes (D-06) — checked and exited separately so
+// each keeps its own message rather than being folded into one combined
+// halt. Availability first: passing off "declared" as "available" is the
+// failure this phase widened existence to be able to catch at all.
+if (result.violations.size > 0) {
+  console.log(lines[0]);
+  for (const line of lines.slice(1)) console.error(line);
+  process.exit(1);
 }
-console.log(lines[0]);
-for (const line of lines.slice(1)) console.error(line);
-process.exit(1);
+if (result.findings.size > 0) {
+  console.log(lines[0]);
+  for (const line of lines.slice(1)) console.error(line);
+  process.exit(1);
+}
+for (const line of lines) console.log(line);
+process.exit(0);

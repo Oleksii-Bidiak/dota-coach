@@ -109,6 +109,29 @@ function existenceOf(
   };
 }
 
+/**
+ * Builds a three-way `ExistenceLookup` — the Task 3 shape, where a TYPE
+ * name may additionally answer `declaredOnly`. Properties stay two-way
+ * (`observed`/`absent`) — the same asymmetry the real `existence` closure
+ * in `docsFieldAudit.ts` implements, since layer 2 has no declared column.
+ */
+function threeWayExistenceOf(params: {
+  observedProperties?: Iterable<string>;
+  observedTypes?: Iterable<string>;
+  declaredOnlyTypes?: Iterable<string>;
+}): ExistenceLookup {
+  const properties = new Set(params.observedProperties ?? []);
+  const observedTypes = new Set(params.observedTypes ?? []);
+  const declaredOnlyTypes = new Set(params.declaredOnlyTypes ?? []);
+  return (name, kind) => {
+    if (kind === "property")
+      return properties.has(name) ? "observed" : "absent";
+    if (observedTypes.has(name)) return "observed";
+    if (declaredOnlyTypes.has(name)) return "declaredOnly";
+    return "absent";
+  };
+}
+
 describe("auditFieldClaims", () => {
   it("a name in HISTORICAL produces no finding", () => {
     const claims = collectClaims({
@@ -209,12 +232,205 @@ describe("auditFieldClaims", () => {
     expect(result.claimCount).toBe(2);
     expect(result.findings.size).toBe(0);
   });
+
+  it("declared-only exists — no finding, even though it is not observed", () => {
+    const claims = collectClaims({
+      sources: [
+        { path: "docs/a.md", text: "`DOTA_COMBATLOG_LOCATION` declared-only." },
+      ],
+      patterns: PATTERNS,
+    });
+    const result = auditFieldClaims({
+      claims,
+      sourceCount: 1,
+      patterns: PATTERNS,
+      existence: threeWayExistenceOf({
+        declaredOnlyTypes: ["DOTA_COMBATLOG_LOCATION"],
+      }),
+      historical: {},
+      absentByRecord: {},
+    });
+    expect(result.findings.size).toBe(0);
+  });
+
+  it("declared-only unmarked is a violation", () => {
+    const claims = collectClaims({
+      sources: [
+        { path: "docs/a.md", text: "The `DOTA_COMBATLOG_LOCATION` type." },
+      ],
+      patterns: PATTERNS,
+    });
+    const result = auditFieldClaims({
+      claims,
+      sourceCount: 1,
+      patterns: PATTERNS,
+      existence: threeWayExistenceOf({
+        declaredOnlyTypes: ["DOTA_COMBATLOG_LOCATION"],
+      }),
+      historical: {},
+      absentByRecord: {},
+    });
+    expect(result.findings.size).toBe(0);
+    expect(result.violations.get("DOTA_COMBATLOG_LOCATION")).toEqual([
+      "docs/a.md",
+    ]);
+  });
+
+  it("declared-only marked in the same paragraph is not a violation", () => {
+    const claims = collectClaims({
+      sources: [
+        {
+          path: "docs/a.md",
+          text: "The `DOTA_COMBATLOG_LOCATION` type is declared-only.",
+        },
+      ],
+      patterns: PATTERNS,
+    });
+    const result = auditFieldClaims({
+      claims,
+      sourceCount: 1,
+      patterns: PATTERNS,
+      existence: threeWayExistenceOf({
+        declaredOnlyTypes: ["DOTA_COMBATLOG_LOCATION"],
+      }),
+      historical: {},
+      absentByRecord: {},
+    });
+    expect(result.violations.size).toBe(0);
+  });
+
+  it("declared-only marked in the same table row is not a violation", () => {
+    const claims = collectClaims({
+      sources: [
+        {
+          path: "docs/a.md",
+          text: "| `DOTA_COMBATLOG_LOCATION` | declared-only |",
+        },
+      ],
+      patterns: PATTERNS,
+    });
+    const result = auditFieldClaims({
+      claims,
+      sourceCount: 1,
+      patterns: PATTERNS,
+      existence: threeWayExistenceOf({
+        declaredOnlyTypes: ["DOTA_COMBATLOG_LOCATION"],
+      }),
+      historical: {},
+      absentByRecord: {},
+    });
+    expect(result.violations.size).toBe(0);
+  });
+
+  it("declared-only marked in a DIFFERENT row of the same table IS a violation", () => {
+    const text = [
+      "| Type | Note |",
+      "| `DOTA_COMBATLOG_LOCATION` | see next row |",
+      "| n/a | declared-only |",
+    ].join("\n");
+    const claims = collectClaims({
+      sources: [{ path: "docs/a.md", text }],
+      patterns: PATTERNS,
+    });
+    const result = auditFieldClaims({
+      claims,
+      sourceCount: 1,
+      patterns: PATTERNS,
+      existence: threeWayExistenceOf({
+        declaredOnlyTypes: ["DOTA_COMBATLOG_LOCATION"],
+      }),
+      historical: {},
+      absentByRecord: {},
+    });
+    expect(result.violations.get("DOTA_COMBATLOG_LOCATION")).toEqual([
+      "docs/a.md",
+    ]);
+  });
+
+  it("the marker match is case-insensitive", () => {
+    const claims = collectClaims({
+      sources: [
+        {
+          path: "docs/a.md",
+          text: "The `DOTA_COMBATLOG_LOCATION` type is DECLARED-ONLY.",
+        },
+      ],
+      patterns: PATTERNS,
+    });
+    const result = auditFieldClaims({
+      claims,
+      sourceCount: 1,
+      patterns: PATTERNS,
+      existence: threeWayExistenceOf({
+        declaredOnlyTypes: ["DOTA_COMBATLOG_LOCATION"],
+      }),
+      historical: {},
+      absentByRecord: {},
+    });
+    expect(result.violations.size).toBe(0);
+  });
+
+  it("ABSENT_BY_RECORD suppresses a finding but NOT a violation — the skip bypasses existence only", () => {
+    const claims = collectClaims({
+      sources: [
+        {
+          path: "docs/a.md",
+          text: "The `DOTA_COMBATLOG_LOCATION` type carries the location.",
+        },
+      ],
+      patterns: PATTERNS,
+    });
+    const result = auditFieldClaims({
+      claims,
+      sourceCount: 1,
+      patterns: PATTERNS,
+      existence: threeWayExistenceOf({
+        declaredOnlyTypes: ["DOTA_COMBATLOG_LOCATION"],
+      }),
+      historical: {},
+      absentByRecord: { DOTA_COMBATLOG_LOCATION: "declared but not observed" },
+    });
+    expect(result.findings.size).toBe(0);
+    expect(result.violations.get("DOTA_COMBATLOG_LOCATION")).toEqual([
+      "docs/a.md",
+    ]);
+  });
+
+  it("ABSENT_BY_RECORD plus the marker is clean — no finding, no violation", () => {
+    const claims = collectClaims({
+      sources: [
+        {
+          path: "docs/a.md",
+          text: "The `DOTA_COMBATLOG_LOCATION` type, declared-only.",
+        },
+      ],
+      patterns: PATTERNS,
+    });
+    const result = auditFieldClaims({
+      claims,
+      sourceCount: 1,
+      patterns: PATTERNS,
+      existence: threeWayExistenceOf({
+        declaredOnlyTypes: ["DOTA_COMBATLOG_LOCATION"],
+      }),
+      historical: {},
+      absentByRecord: { DOTA_COMBATLOG_LOCATION: "declared but not observed" },
+    });
+    expect(result.findings.size).toBe(0);
+    expect(result.violations.size).toBe(0);
+  });
 });
 
 describe("formatAuditReport", () => {
   it("renders the summary line and the success sentence when there are no findings", () => {
     const lines = formatAuditReport(
-      { findings: new Map(), resurrected: [], docCount: 5, claimCount: 9 },
+      {
+        findings: new Map(),
+        violations: new Map(),
+        resurrected: [],
+        docCount: 5,
+        claimCount: 9,
+      },
       { sourceLabel: "dump probe.dem.bz2", root: "/repo" },
     );
     expect(lines[0]).toBe(
@@ -228,7 +444,13 @@ describe("formatAuditReport", () => {
       ["m_iInvented", ["docs/a.md", "docs/b.md"]],
     ]);
     const lines = formatAuditReport(
-      { findings, resurrected: [], docCount: 5, claimCount: 9 },
+      {
+        findings,
+        violations: new Map(),
+        resurrected: [],
+        docCount: 5,
+        claimCount: 9,
+      },
       { sourceLabel: "dump probe.dem.bz2", root: "/repo" },
     );
     expect(
@@ -239,6 +461,64 @@ describe("formatAuditReport", () => {
         (line) =>
           line.includes("m_iInvented") && line.includes("docs/a.md, docs/b.md"),
       ),
+    ).toBe(true);
+  });
+
+  it("renders the availability-violation header distinctly from the findings header", () => {
+    const violations = new Map<string, string[]>([
+      ["DOTA_COMBATLOG_LOCATION", ["docs/a.md"]],
+    ]);
+    const lines = formatAuditReport(
+      {
+        findings: new Map(),
+        violations,
+        resurrected: [],
+        docCount: 5,
+        claimCount: 9,
+      },
+      { sourceLabel: "inventory combatlog+entities", root: "/repo" },
+    );
+    expect(
+      lines.some((line) =>
+        line.includes("declared-only name(s) cited as available:"),
+      ),
+    ).toBe(true);
+    expect(
+      lines.some((line) => line.includes("name(s) not in the dump:")),
+    ).toBe(false);
+    expect(
+      lines.some(
+        (line) =>
+          line.includes("DOTA_COMBATLOG_LOCATION") &&
+          line.includes("docs/a.md"),
+      ),
+    ).toBe(true);
+  });
+
+  it("renders BOTH headers when violations and findings coexist", () => {
+    const violations = new Map<string, string[]>([
+      ["DOTA_COMBATLOG_LOCATION", ["docs/a.md"]],
+    ]);
+    const findings = new Map<string, string[]>([
+      ["m_iInvented", ["docs/b.md"]],
+    ]);
+    const lines = formatAuditReport(
+      {
+        findings,
+        violations,
+        resurrected: [],
+        docCount: 5,
+        claimCount: 9,
+      },
+      { sourceLabel: "inventory combatlog+entities", root: "/repo" },
+    );
+    expect(
+      lines.some((line) =>
+        line.includes("declared-only name(s) cited as available:"),
+      ),
+    ).toBe(true);
+    expect(
+      lines.some((line) => line.includes("name(s) not in the dump:")),
     ).toBe(true);
   });
 });

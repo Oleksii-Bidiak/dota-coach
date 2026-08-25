@@ -1,0 +1,8 @@
+{
+  "types": {
+    "DOTA_COMBATLOG_DAMAGE": {
+      "declared": true,
+      "observed": { "byBuild": [{ "build": 1, "replays": 1 }] }
+    }
+  }
+}

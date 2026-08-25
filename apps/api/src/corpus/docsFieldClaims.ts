@@ -153,14 +153,17 @@ function computeBlocksWithLineMap(text: string): {
  *
  * `absent` — neither declared nor observed: the correct doc answer is "not
  * in the inventory". `observed` — some replay this repo has parsed carried
- * it; a doc may cite it as available. `declaredOnly` — Task 3 of Plan 14
- * only: the pinned proto names it, no replay this repo holds has ever sent
- * it; a doc may NAME it but may not present it as available.
+ * it; a doc may cite it as available. `declaredOnly` — the pinned proto
+ * names it, no replay this repo holds has ever sent it; a doc may NAME it
+ * but may not present it as available (D-06, `01.3-14-PLAN.md` Task 3).
  *
- * In Task 1 the only caller-producible answers are `absent` and `observed`
- * — the one-replay dump has no declared column of its own for either
- * combat-log types or entity properties — and the third arm exists here so
- * this type does not have to change again when Task 3 activates it.
+ * Since Task 3, `docsFieldAudit.ts` reads the accumulated three-column
+ * inventory (`docs/generated/replay-inventory-combatlog.json` for combat-log
+ * TYPES) and can produce all three answers there; entity PROPERTIES have no
+ * declared column of their own (layer 2's `declared` is D-03's fixed string,
+ * "unavailable — manta does not export the serializer") and so can only ever
+ * answer `absent` or `observed` — never `declaredOnly`. Both facts live in
+ * `docsFieldAudit.ts`'s own `existence` closure, not in this type.
  */
 export type ExistenceAnswer = "absent" | "observed" | "declaredOnly";
 
@@ -179,9 +182,32 @@ export interface AuditFieldClaimsParams {
   absentByRecord: Record<string, string>;
 }
 
+/**
+ * The literal marker a document uses to say "I name this on purpose,
+ * knowing it is declared-only" (D-06, `01.3-14-PLAN.md` planner assumption
+ * 1). Matched case-insensitively, as a plain substring of the claim's own
+ * `block` — no verb list, no natural-language inference. Exported so
+ * `docsFieldAudit.ts` and this module's tests read the identical literal
+ * rather than two copies that could drift.
+ */
+export const DECLARED_ONLY_MARKER = "declared-only";
+
+function blockCarriesMarker(block: string): boolean {
+  return block.toLowerCase().includes(DECLARED_ONLY_MARKER);
+}
+
 export interface AuditFieldClaimsResult {
   /** Name -> sorted list of document paths naming it, for every claim answering `absent`. */
   findings: Map<string, string[]>;
+  /**
+   * Name -> sorted list of document paths naming it, for every claim
+   * answering `declaredOnly` whose containing block does NOT carry the
+   * `declared-only` marker (Task 3, `01.3-14-PLAN.md` Part 2) — passing off
+   * "the proto declares this" as "the replay carries this". Always empty
+   * when every caller-producible `ExistenceAnswer` is `absent`/`observed`
+   * (Task 1's shape).
+   */
+  violations: Map<string, string[]>;
   /** Sorted `absentByRecord` names the source of truth now reports `observed`. */
   resurrected: string[];
   docCount: number;
@@ -195,12 +221,12 @@ export interface AuditFieldClaimsResult {
  * (Task 3, all three answers) without its own signature changing.
  *
  * `historical` and `absentByRecord` suppress the `absent` FINDING for a
- * name they cover — they do not suppress anything else. A future caller
- * that also checks `declaredOnly` (Task 3) must not read this suppression
- * as blanket: a name in `absentByRecord` that separately answers
- * `declaredOnly` is not silenced by this function at all, because this
- * function does not compute an availability violation in Task 1's shape —
- * see Task 3's extension of this same function for that check.
+ * name they cover — and ONLY that. A claim whose existence answer is
+ * `declaredOnly` is checked for the marker regardless of `historical`/
+ * `absentByRecord` membership (Task 3 Part 3, D-06): the skip bypasses the
+ * EXISTENCE check alone, never the availability check, or the 25
+ * `ABSENT_BY_RECORD` combat-log types would become 25 exemptions from the
+ * new failure mode — inside the phase's own gate, on the phase's own list.
  */
 export function auditFieldClaims(
   params: AuditFieldClaimsParams,
@@ -223,23 +249,38 @@ export function auditFieldClaims(
   resurrected.sort();
 
   const findingSets = new Map<string, Set<string>>();
+  const violationSets = new Map<string, Set<string>>();
   for (const claim of claims) {
+    const answer = existence(claim.name, claim.kind);
+
+    if (answer === "declaredOnly") {
+      if (blockCarriesMarker(claim.block)) continue;
+      const seen = violationSets.get(claim.name) ?? new Set<string>();
+      seen.add(claim.path);
+      violationSets.set(claim.name, seen);
+      continue;
+    }
+
     if (claim.name in historical || claim.name in absentByRecord) continue;
-    if (existence(claim.name, claim.kind) !== "absent") continue;
+    if (answer !== "absent") continue;
     const seen = findingSets.get(claim.name) ?? new Set<string>();
     seen.add(claim.path);
     findingSets.set(claim.name, seen);
   }
-  const findings = new Map<string, string[]>();
-  const sortedNames = [...findingSets.keys()].sort();
-  for (const name of sortedNames) {
-    const paths = findingSets.get(name);
-    if (paths === undefined) continue;
-    findings.set(name, [...paths].sort());
-  }
+
+  const sortInto = (sets: Map<string, Set<string>>): Map<string, string[]> => {
+    const sorted = new Map<string, string[]>();
+    for (const name of [...sets.keys()].sort()) {
+      const paths = sets.get(name);
+      if (paths === undefined) continue;
+      sorted.set(name, [...paths].sort());
+    }
+    return sorted;
+  };
 
   return {
-    findings,
+    findings: sortInto(findingSets),
+    violations: sortInto(violationSets),
     resurrected,
     docCount: sourceCount,
     claimCount: claims.length,
@@ -256,10 +297,14 @@ export interface AuditReportMeta {
 
 /**
  * The printed lines, as an array of strings, so a test can assert a
- * message without spawning anything. Renders today's literals unchanged:
- * the summary line, "No doc names a field the dump does not carry.", the
- * "N name(s) not in the dump:" header, the per-name indented doc list, and
- * the closing paragraph about a stale dump versus a nonexistent field.
+ * message without spawning anything. Renders the ORIGINAL literals
+ * unchanged: the summary line, "No doc names a field the dump does not
+ * carry.", the "N name(s) not in the dump:" header, the per-name indented
+ * doc list, and the closing paragraph about a stale dump versus a
+ * nonexistent field. Since Task 3 it ALSO renders the availability-violation
+ * section, under its own header — worded so its message is never mistaken
+ * for the existence header's, exactly what a reader (and a test) needs to
+ * tell the two failure modes apart.
  *
  * Does NOT render the resurrection message — that message prints (and the
  * process exits) before any document is even read, and stays inline in
@@ -273,18 +318,42 @@ export function formatAuditReport(
     `${result.docCount} docs, ${result.claimCount} replay-field claims, ` +
       `${meta.sourceLabel}, root ${meta.root}`,
   ];
-  if (result.findings.size === 0) {
+  const hasViolations = result.violations.size > 0;
+  const hasFindings = result.findings.size > 0;
+
+  if (!hasViolations && !hasFindings) {
     lines.push("No doc names a field the dump does not carry.");
     return lines;
   }
-  lines.push(`\n${result.findings.size} name(s) not in the dump:`);
-  for (const [name, paths] of result.findings) {
-    lines.push(`  ${name}\n      ${paths.join(", ")}`);
+
+  if (hasViolations) {
+    lines.push(
+      `\n${result.violations.size} declared-only name(s) cited as available:`,
+    );
+    for (const [name, paths] of result.violations) {
+      lines.push(`  ${name}\n      ${paths.join(", ")}`);
+    }
+    lines.push(
+      "\nThe pinned manta proto declares each of these names; no replay merged " +
+        "into the accumulated inventory has ever carried one. A doc may NAME a " +
+        `declared-only field or type, marked "${DECLARED_ONLY_MARKER}" in the ` +
+        "same block or table row — it may not present it as available. Mark the " +
+        "block, or correct the sentence if it genuinely claims the replay carries " +
+        "the name.",
+    );
   }
-  lines.push(
-    "\nEither the dump is stale (re-run `pnpm replay:schema-dump`), or the doc " +
-      "names a field that does not exist. A field the game USED to network goes " +
-      "in HISTORICAL with its reason — never silently.",
-  );
+
+  if (hasFindings) {
+    lines.push(`\n${result.findings.size} name(s) not in the dump:`);
+    for (const [name, paths] of result.findings) {
+      lines.push(`  ${name}\n      ${paths.join(", ")}`);
+    }
+    lines.push(
+      "\nEither the inventory is stale (re-run `pnpm replay:reparse-local`), or " +
+        "the doc names a field that does not exist. A field the game USED to " +
+        "network goes in HISTORICAL with its reason — never silently.",
+    );
+  }
+
   return lines;
 }
