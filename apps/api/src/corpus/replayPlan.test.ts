@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { CaptureEntitlement } from "../entitlements/entitlementStore";
 import { HIGH_MMR_COHORT } from "./highMmrIngest";
 import {
+  EXPLICIT_MATCH_LIST_COHORT,
   planReplayAcquisition,
   replayAcquisitionCohorts,
   REPLAY_WINDOW_DAYS,
@@ -183,6 +184,107 @@ describe("planReplayAcquisition", () => {
       COHORT,
     ]);
     expect(plan.queued).toBe(3);
+  });
+});
+
+describe("planReplayAcquisition — the `--match` door (SPEC-0089, 01.3-15)", () => {
+  it("filters an explicit id list by window, exactly as a cohort's own candidates are", async () => {
+    const store = createMemoryReplayStore([
+      candidate(101, REPLAY_WINDOW_DAYS - 1),
+      candidate(102, REPLAY_WINDOW_DAYS + 1), // aged out
+    ]);
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [101, 102] },
+    );
+
+    expect(plan.cohorts).toHaveLength(1);
+    expect(plan.cohorts[0]).toMatchObject({
+      cohort: EXPLICIT_MATCH_LIST_COHORT,
+      candidates: 1,
+      queue: [101],
+    });
+  });
+
+  it("drops an id with no cached row at all, rather than throwing", async () => {
+    const store = createMemoryReplayStore([candidate(101, 5)]);
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [101, 999] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({ candidates: 1, queue: [101] });
+  });
+
+  it("skips an already-parsed id rather than re-queuing it for download", async () => {
+    const store = createMemoryReplayStore([
+      candidate(101, 10),
+      candidate(102, 5),
+    ]);
+    await store.putDerived(101, { positions: [], creepDeaths: [] });
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [101, 102] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({
+      candidates: 2,
+      alreadyParsed: 1,
+      queue: [102],
+    });
+  });
+
+  it("counts a terminal attempt as permanent loss, same as a cohort candidate would", async () => {
+    const store = createMemoryReplayStore([
+      candidate(101, 30),
+      candidate(102, 5),
+    ]);
+    store.attempts.set(101, "expired");
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [101, 102] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({
+      permanentlyLost: 1,
+      queue: [102],
+    });
+  });
+
+  it("PRESERVES the caller's order — Chen-first — instead of re-sorting oldest-first", async () => {
+    // 103 is the YOUNGEST of the three but listed first — the SPEC-0089 §G
+    // shape: the family match goes first even though it is not the oldest.
+    const store = createMemoryReplayStore([
+      candidate(101, 40),
+      candidate(102, 20),
+      candidate(103, 3),
+    ]);
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [103, 101, 102] },
+    );
+
+    expect(plan.cohorts[0]?.queue).toEqual([103, 101, 102]);
+  });
+
+  it("bypasses cohort listing entirely — `cohorts` is ignored when `matchIds` is given", async () => {
+    const store = createMemoryReplayStore([
+      candidate(101, 5, "account:1"),
+      candidate(999, 5, COHORT), // would be a candidate of COHORT, but unrequested
+    ]);
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [COHORT], matchIds: [101] },
+    );
+
+    expect(plan.cohorts).toHaveLength(1);
+    expect(plan.cohorts[0]).toMatchObject({ candidates: 1, queue: [101] });
   });
 });
 

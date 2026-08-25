@@ -122,6 +122,24 @@ export function createPostgresReplayStore(
       return rows.map((row) => row.matchId);
     },
 
+    async matchesInWindow(matchIds, sinceEpochSeconds) {
+      if (matchIds.length === 0) return new Set<number>();
+      // Plain `matches`, no `corpus_labels` join — the `--match` door (SPEC-
+      // 0089) supplies ids directly, not through a cohort, and this is the
+      // same window predicate `listCandidates` applies, without the join
+      // that predicate needs only to resolve a cohort's members.
+      const rows = await db
+        .select({ matchId: matches.matchId })
+        .from(matches)
+        .where(
+          and(
+            inArray(matches.matchId, matchIds),
+            sql`(${matches.raw}->>'startDateTime')::bigint >= ${sinceEpochSeconds}`,
+          ),
+        );
+      return new Set(rows.map((row) => row.matchId));
+    },
+
     async hasDerived(matchIds) {
       if (matchIds.length === 0) return new Set<number>();
       const rows = await db

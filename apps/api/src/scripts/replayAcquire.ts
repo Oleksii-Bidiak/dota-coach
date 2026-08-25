@@ -39,6 +39,7 @@ import { createPostgresEntitlementStore } from "../entitlements/postgresEntitlem
  * pnpm replay:acquire -- --entitled --dry-run
  * pnpm replay:acquire -- --account <steam32> --dry-run
  * pnpm replay:acquire -- --cohort public:DIVINE --dry-run
+ * pnpm replay:acquire -- --match 123,456 --dry-run
  * ```
  *
  * **`--entitled` covers only SUBSCRIBED accounts** (SPEC-0036) plus the
@@ -52,6 +53,14 @@ import { createPostgresEntitlementStore } from "../entitlements/postgresEntitlem
  * people's finished matches, which is the same read-only post-match activity
  * as our own (fair play green), and they are what makes a bracket comparison
  * possible instead of a hardcoded threshold.
+ *
+ * **`--match <id[,id…]>`** (SPEC-0089, 01.3-15) acquires a NAMED list rather
+ * than a cohort — what `pnpm replay:sample-select` designs. Repeatable and
+ * comma-separated ids combine; every other guard still applies (in-window,
+ * already-parsed, terminal attempts), but the ORDER given on the command line
+ * is PRESERVED rather than re-sorted oldest-first, so a Chen-first queue
+ * (SPEC-0089 §G) stays Chen-first. `requireKnownCohort` is never consulted
+ * for this path — a match id is not a cohort name.
  *
  * Operator CLI (SPEC-0037 §A) — **never an endpoint**, and that is a fair-play
  * boundary rather than a layering preference: a request-path download would be
@@ -73,6 +82,7 @@ const { values } = parseArgs({
     account: { type: "string" },
     entitled: { type: "boolean" },
     cohort: { type: "string" },
+    match: { type: "string", multiple: true },
     "max-matches": { type: "string" },
     "dry-run": { type: "boolean" },
   },
@@ -87,15 +97,40 @@ const fail = (message: string): never => {
   process.exit(1);
 };
 
+/**
+ * `--match` accepts repeated flags and/or comma-separated ids, and PRESERVES
+ * the order it was given — see the file header comment on why re-sorting
+ * here would undo SPEC-0089 §G's Chen-first ordering.
+ */
+function parseMatchIds(raw: string[]): number[] {
+  const ids: number[] = [];
+  for (const chunk of raw) {
+    for (const piece of chunk.split(",")) {
+      const trimmed = piece.trim();
+      if (trimmed === "") continue;
+      const id = Number(trimmed);
+      if (!Number.isInteger(id) || id <= 0) {
+        fail(`--match contains a non-numeric id: "${trimmed}"`);
+      }
+      ids.push(id);
+    }
+  }
+  if (ids.length === 0) fail("--match requires at least one match id");
+  return ids;
+}
+
 const isEntitledRun = values.entitled === true;
+const matchIds =
+  values.match === undefined ? undefined : parseMatchIds(values.match);
 const modes = [
   values.account !== undefined,
   isEntitledRun,
   values.cohort !== undefined,
+  matchIds !== undefined,
 ].filter(Boolean).length;
 if (modes !== 1) {
   fail(
-    "Pick exactly one mode: --account <steam32> | --entitled | --cohort <name>",
+    "Pick exactly one mode: --account <steam32> | --entitled | --cohort <name> | --match <id[,id...]>",
   );
 }
 
@@ -157,24 +192,31 @@ try {
     await measureDataUsage(db, { repoRoot }),
   );
 
-  const cohorts = isEntitledRun
-    ? replayAcquisitionCohorts(
-        await createPostgresEntitlementStore(db).list(),
-        Date.now(),
-      )
-    : values.cohort === undefined
-      ? [accountCohort(steamAccountId)]
-      : [await requireKnownCohort(values.cohort)];
+  // `--match` bypasses cohort listing entirely (SPEC-0089, 01.3-15) —
+  // `requireKnownCohort` is never consulted on this branch, because a match
+  // id is not a cohort name and the designed sample never labelled one.
+  const cohorts =
+    matchIds !== undefined
+      ? []
+      : isEntitledRun
+        ? replayAcquisitionCohorts(
+            await createPostgresEntitlementStore(db).list(),
+            Date.now(),
+          )
+        : values.cohort === undefined
+          ? [accountCohort(steamAccountId)]
+          : [await requireKnownCohort(values.cohort)];
+  const request = matchIds !== undefined ? { cohorts, matchIds } : { cohorts };
   const replays = createPostgresReplayStore(db);
 
   if (dryRun) {
-    print(await planReplayAcquisition({ replays }, { cohorts }));
+    print(await planReplayAcquisition({ replays }, request));
     printBudget(usage);
   } else {
     // The order is the contract: the disk gate comes BEFORE anything that
     // could download. A dry run never reaches it — it reports instead.
     guardDataBudget(usage);
-    printSummary(await run(replays, cohorts));
+    printSummary(await run(replays, request));
   }
 } catch (error) {
   if (error instanceof DataBudgetExceededError) fail(error.message);
@@ -187,7 +229,7 @@ try {
  * "decide, then do" rather than as one long block. */
 async function run(
   replays: ReturnType<typeof createPostgresReplayStore>,
-  cohorts: string[],
+  request: { cohorts: string[]; matchIds?: number[] },
 ): Promise<ReplayAcquisitionSummary> {
   // The parser is invoked through `go run` rather than as a built binary —
   // see createGoReplayParser for the Smart App Control measurement behind that.
@@ -228,7 +270,7 @@ async function run(
       budget: createPostgresCallBudget(db, vendorCaps(env)),
       log,
     },
-    { cohorts, maxMatches },
+    { ...request, maxMatches },
   );
 }
 

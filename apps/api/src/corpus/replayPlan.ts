@@ -93,49 +93,115 @@ export interface ReplayPlanDeps {
 }
 
 /**
+ * The synthetic "cohort" name a `--match` request reports under (01.3-15,
+ * SPEC-0089's designed sample). Not a real corpus cohort — `requireKnownCohort`
+ * in the CLI is never consulted for this path — but every consumer of
+ * `ReplayCohortPlan` (the printer, the summary) already keys off `.cohort`,
+ * so a named placeholder reuses that shape instead of inventing a second one.
+ */
+export const EXPLICIT_MATCH_LIST_COHORT = "match-list";
+
+/**
+ * Plans an explicit id list (SPEC-0089 §G) rather than a cohort's own
+ * candidates. Applies every guard `listCandidates`'s callers get — the
+ * in-window filter, `hasDerived`, terminal attempts — but does NOT re-sort
+ * the survivors: the caller's own order is preserved on purpose, because
+ * SPEC-0089 §G's Chen-first ordering is a deliberate departure from
+ * oldest-first that a re-sort here would silently undo.
+ */
+async function planExplicitMatchIds(
+  deps: ReplayPlanDeps,
+  matchIds: number[],
+  since: number,
+): Promise<ReplayCohortPlan> {
+  const inWindow = await deps.replays.matchesInWindow(matchIds, since);
+  // Preserves the caller's order — filtering, never sorting.
+  const candidates = matchIds.filter((id) => inWindow.has(id));
+  const parsed = await deps.replays.hasDerived(candidates);
+  const attempts = await deps.replays.lastAttempts(candidates);
+
+  const plan: ReplayCohortPlan = {
+    cohort: EXPLICIT_MATCH_LIST_COHORT,
+    candidates: candidates.length,
+    alreadyParsed: 0,
+    permanentlyLost: 0,
+    unreachable: 0,
+    retrying: 0,
+    queue: [],
+  };
+
+  for (const matchId of candidates) {
+    if (parsed.has(matchId)) {
+      plan.alreadyParsed += 1;
+      continue;
+    }
+    const attempt = attempts.get(matchId);
+    if (attempt !== undefined && isTerminalAttempt(attempt)) {
+      if (attempt === "unreachable") plan.unreachable += 1;
+      else plan.permanentlyLost += 1;
+      continue;
+    }
+    if (attempt !== undefined) plan.retrying += 1;
+    plan.queue.push(matchId);
+  }
+  return plan;
+}
+
+/**
  * What a run WOULD do, without doing any of it. Shared by `--dry-run` and (in
  * the acquisition loop that follows) by the run itself, so the plan an
  * operator reads and the work that happens cannot describe different things.
+ *
+ * `matchIds`, when present, BYPASSES cohort listing entirely (01.3-15's
+ * `--match` door) — `cohorts` is ignored on that branch. A designed sample is
+ * a list of match ids, not a cohort, and `planExplicitMatchIds` applies the
+ * same window/parsed/terminal guards without re-deriving a cohort membership
+ * these ids never had.
  */
 export async function planReplayAcquisition(
   deps: ReplayPlanDeps,
-  request: { cohorts: string[] },
+  request: { cohorts: string[]; matchIds?: number[] },
 ): Promise<ReplayAcquisitionPlan> {
   const now = deps.now ?? (() => Date.now());
   const since = Math.floor(now() / 1000) - REPLAY_WINDOW_DAYS * 24 * 60 * 60;
 
   const cohorts: ReplayCohortPlan[] = [];
-  for (const cohort of request.cohorts) {
-    const candidates = await deps.replays.listCandidates(cohort, since);
-    const parsed = await deps.replays.hasDerived(candidates);
-    const attempts = await deps.replays.lastAttempts(candidates);
 
-    const plan: ReplayCohortPlan = {
-      cohort,
-      candidates: candidates.length,
-      alreadyParsed: 0,
-      permanentlyLost: 0,
-      unreachable: 0,
-      retrying: 0,
-      queue: [],
-    };
+  if (request.matchIds !== undefined) {
+    cohorts.push(await planExplicitMatchIds(deps, request.matchIds, since));
+  } else {
+    for (const cohort of request.cohorts) {
+      const candidates = await deps.replays.listCandidates(cohort, since);
+      const parsed = await deps.replays.hasDerived(candidates);
+      const attempts = await deps.replays.lastAttempts(candidates);
 
-    for (const matchId of candidates) {
-      if (parsed.has(matchId)) {
-        plan.alreadyParsed += 1;
-        continue;
+      const plan: ReplayCohortPlan = {
+        cohort,
+        candidates: candidates.length,
+        alreadyParsed: 0,
+        permanentlyLost: 0,
+        unreachable: 0,
+        retrying: 0,
+        queue: [],
+      };
+
+      for (const matchId of candidates) {
+        if (parsed.has(matchId)) {
+          plan.alreadyParsed += 1;
+          continue;
+        }
+        const attempt = attempts.get(matchId);
+        if (attempt !== undefined && isTerminalAttempt(attempt)) {
+          // Both leave the pool; only one of them means the file is gone.
+          if (attempt === "unreachable") plan.unreachable += 1;
+          else plan.permanentlyLost += 1;
+          continue;
+        }
+        if (attempt !== undefined) plan.retrying += 1;
+        plan.queue.push(matchId);
       }
-      const attempt = attempts.get(matchId);
-      if (attempt !== undefined && isTerminalAttempt(attempt)) {
-        // Both leave the pool; only one of them means the file is gone.
-        if (attempt === "unreachable") plan.unreachable += 1;
-        else plan.permanentlyLost += 1;
-        continue;
-      }
-      if (attempt !== undefined) plan.retrying += 1;
-      plan.queue.push(matchId);
+      cohorts.push(plan);
     }
-    cohorts.push(plan);
   }
 
   return {

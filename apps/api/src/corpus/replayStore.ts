@@ -64,6 +64,19 @@ export interface ReplayStore {
    */
   listCandidates(cohort: string, sinceEpochSeconds: number): Promise<number[]>;
   /**
+   * Of `matchIds`, the ones whose cached `startDateTime` is still at or after
+   * `sinceEpochSeconds` — the same in-window predicate `listCandidates`
+   * applies, but for an EXPLICIT id list rather than a cohort (01.3-15 Task
+   * 5, the `--match` door SPEC-0089's designed sample is acquired through).
+   * An id with no cached row at all (never ingested) is simply absent from
+   * the result, exactly as a cohort candidate without `startDateTime` is
+   * "simply not a candidate" — see `listCandidates`'s own comment.
+   */
+  matchesInWindow(
+    matchIds: number[],
+    sinceEpochSeconds: number,
+  ): Promise<Set<number>>;
+  /**
    * Of `matchIds`, the ones already parsed **by a parser that extracted
    * everything today's one does**. Existence only — never pulls the ~500 kB
    * jsonb to answer "have it?".
@@ -196,6 +209,22 @@ export function createMemoryReplayStore(
           )
           .map((row) => row.matchId),
       );
+    },
+
+    matchesInWindow(matchIds, sinceEpochSeconds) {
+      // Any cohort row for the id answers — the window question is about the
+      // match, not about which cohort happened to label it, and a designed
+      // sample's ids were never labelled with a cohort of their own to begin
+      // with (mirrors the Postgres adapter's plain `matches` lookup).
+      const byId = new Map(candidates.map((row) => [row.matchId, row]));
+      const inWindow = new Set<number>();
+      for (const matchId of matchIds) {
+        const row = byId.get(matchId);
+        if (row !== undefined && row.startEpochSeconds >= sinceEpochSeconds) {
+          inWindow.add(matchId);
+        }
+      }
+      return Promise.resolve(inWindow);
     },
 
     hasDerived(matchIds) {
