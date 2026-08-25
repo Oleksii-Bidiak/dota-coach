@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-13-PLAN.md
-last_updated: "2026-08-25T09:41:40.694Z"
+stopped_at: Completed 01.3-14-PLAN.md
+last_updated: "2026-08-25T10:28:32.967Z"
 last_activity: 2026-08-25
 last_activity_desc: Phase 01.3 execution started
-state_head: 6b821af6b25e1f7e97feec5c073ba7bcf561cca1
+state_head: de7fa4827df35b4ee5736fdd0d580eada4d54262
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 34
+  completed_plans: 35
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 14 of 17
+Plan: 15 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -111,6 +111,7 @@ _Updated after each plan completion_
 | Phase 01.3 P11 | ~2h (across 3 sessions)                  | 4 tasks | 14 files |
 | Phase 01.3 P12 | ~1h55m                                   | 3 tasks | 21 files |
 | Phase 01.3 P13 | ~2h40m | 4 tasks | 17 files |
+| Phase 01.3 P14 | ~2h30m | 3 tasks | 37 files |
 
 ## Accumulated Context
 
@@ -222,6 +223,9 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3]: 01.3-13: sweep over 240 same-build pairs (16-replay corpus) produced a MIXED kill-rule outcome -- MIN_SIGNATURE_FILL_RATE_DELTA_PP=2 ships (0.024% same-build fire rate); value-set novelty and range span multiple are DISABLED (every ladder candidate fired 3-6x over the 5% ceiling, structural to handle-typed fields across different matches).
 - [Phase 01.3]: [Phase 01.3]: 01.3-13: pnpm replay:drift -- --dry-run genuinely halts (exits non-zero) against the real 16-replay corpus -- entities/messages artifacts cover only 11/16 and 1/16 replays (Plan 11/12's known byte-bound/scope gaps), so live drift correctly reports real appeared-drift. This is the mechanism working, not a bug; documented as a Plan-Instrument Finding in 01.3-13-SUMMARY.md.
 - [Phase 01.3]: [Phase 01.3]: 01.3-13: READ-05 marked Complete -- last of its three declaring siblings (01.3-05, 01.3-11, 01.3-13) to finish, confirmed via requirements.ready-ids (1/1 ready).
+- [Phase 01.3]: 01.3-14: property existence built from layer 2's propertyNames UNION across all 1,013 classes, not the plan's literal properties[*] keys — properties[*] is populated only for 12 full-signature classes (union 1,323 names); propertyNames covers all 1,013 classes (union 4,136, matching the index's own distinctPropertyNames). The plan's literal text would have made 68 real, currently-cited m_* names (m_fCooldown, m_iNetWorth, m_flCooldownLength among them) spuriously fail the audit.
+- [Phase 01.3]: 01.3-14: existence = declared OR observed, reading the accumulated three-column inventory instead of the one-replay dump; ABSENT_BY_RECORD skip narrowed to bypass the existence check only, never the new availability check — Without the narrowing, the 25 ABSENT_BY_RECORD combat-log types would become 25 exemptions from the new failure mode -- watched to fail by reintroducing the pre-Task-3 blanket skip and confirming both a unit test and a real-process fixture test went red.
+- [Phase 01.3]: 01.3-14: CLAUDE.md's Generated-facts rule rewritten in the SAME commit as the semantics that implement it, across all three of its homes, with net growth exactly 8 lines (327 to 335) — FAIR PLAY verified byte-identical to HEAD, every top-level heading unchanged; scoped Edit only, never Write. Plan 01 deliberately deferred this edit to the plan implementing the semantics, per the repo's own documentation rule.
 
 ### Pending Todos
 
@@ -248,8 +252,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-25T09:41:40.416Z
-Stopped at: Completed 01.3-13-PLAN.md
+Last session: 2026-08-25T10:28:32.707Z
+Stopped at: Completed 01.3-14-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

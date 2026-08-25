@@ -309,7 +309,7 @@ binary «done».
       the rate the rejected value produced. _Source: D-07, D-08, D-09,
       D-11; SC2._
 
-- [ ] **READ-06**: «Exists» means `declared OR observed`, and every doc must
+- [x] **READ-06**: «Exists» means `declared OR observed`, and every doc must
       say WHICH: naming a declared-but-never-sent type is allowed, claiming
       the replay carries it is not. `ABSENT_BY_RECORD` keeps its
       falsifiability across the change and gains coverage of
@@ -498,7 +498,7 @@ creep and re-litigating closed decisions.
 | READ-03     | Phase 1.3 | Pending  |
 | READ-04     | Phase 1.3 | Pending  |
 | READ-05     | Phase 1.3 | Complete |
-| READ-06     | Phase 1.3 | Pending  |
+| READ-06     | Phase 1.3 | Complete |
 | READ-07     | Phase 1.3 | Complete |
 | READ-08     | Phase 1.3 | Pending  |
 | READ-09     | Phase 1.3 | Complete |
