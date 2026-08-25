@@ -342,7 +342,7 @@ binary «done».
       question is physically impossible rather than merely discouraged.
       _Source: D-16; SC4._
 
-- [ ] **READ-10**: Every distinct field name carries a prose DESCRIPTION
+- [x] **READ-10**: Every distinct field name carries a prose DESCRIPTION
       with a machine-checkable PROVENANCE tag drawn from exactly four
       permitted inputs (Valve's proto comments, the datafeed, our own
       parser code, the generated value profile). Where none of them says
@@ -502,7 +502,7 @@ creep and re-litigating closed decisions.
 | READ-07     | Phase 1.3 | Complete |
 | READ-08     | Phase 1.3 | Complete |
 | READ-09     | Phase 1.3 | Complete |
-| READ-10     | Phase 1.3 | Pending  |
+| READ-10     | Phase 1.3 | Complete |
 | READ-11     | Phase 1.3 | Complete |
 | READ-12     | Phase 1.3 | Complete |
 | READ-13     | Phase 1.3 | Complete |

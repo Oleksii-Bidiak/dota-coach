@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-15-PLAN.md
-last_updated: "2026-08-25T12:17:01.873Z"
+stopped_at: Completed 01.3-16-PLAN.md
+last_updated: "2026-08-25T13:25:34.911Z"
 last_activity: 2026-08-25
 last_activity_desc: Phase 01.3 execution started
-state_head: e96428c84768818520b67bbc0e286cbe2e73d613
+state_head: 9d7ebc5a297b1dde3f6ba5213d589ee09d2d501e
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 36
+  completed_plans: 37
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 16 of 17
+Plan: 17 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -113,6 +113,7 @@ _Updated after each plan completion_
 | Phase 01.3 P13 | ~2h40m | 4 tasks | 17 files |
 | Phase 01.3 P14 | ~2h30m | 3 tasks | 37 files |
 | Phase 01.3 P15 | 67min | 5 tasks | 20 files |
+| Phase 01.3 P16 | 70min | 4 tasks | 52 files |
 
 ## Accumulated Context
 
@@ -230,6 +231,8 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3]: 01.3-15 Task 4 (blocking-human checkpoint): founder answered `acquire-designed-sample` (Chen-first, 9 match ids) -- the designed sample beat the on-disk sixteen by 22 heroes (101 vs 79) and the random control by 30 (101 vs 71); acquire-families-only was degenerate this run (zero unmet families) so the real choice was 9 replays or nothing. The answer binds only Task 5's acquisition half -- the D-17 verdicts are written on whatever sample exists, on all three branches.
 - [Phase 01.3]: [Phase 01.3]: 01.3-15: the --match acquisition door keeps hasDerived's reuse-avoidance guard exactly as instructed, even though respecting it made the approved 9-match acquisition yield 0 net new replays (8 of 9 already carried a stale derived row from an unrelated, weeks-old wave; the 9th is terminally unreachable) -- overriding the guard is an architectural change to what "parsed" means for the whole weekly routine, outside this task's scope, and reported as a finding (docs/DATA-VERDICTS.md corpse row) rather than routed around.
 - [Phase 01.3]: [Phase 01.3]: 01.3-15: SPEC-0088's 25 type + 16 field verdicts read against already-banked witnesses wherever one exists (entity-layer class counts, resourceSamples.level transitions, itemUses, damage-row hero ids) rather than a new detector file -- 5 rows resolved this way, far exceeding their required opportunity counts (PICKUP_RUNE 493, HERO_LEVELUP 3312, UNIT_TELEPORTED 1381, attacker/target_hero_level 408718/202985); every other row honestly reads "unresolvable on this sample" per SC's anti-bend clause, licensed and expected, not a failure. READ-04 and READ-08 both marked Complete.
+- [Phase 01.3]: SPEC-0090 ships with the field description layer in the same plan: four permitted inputs, per-tag evidence shape, mechanical depth classifier, and a docs:field-audit third fatal mode that fails on an inferred description cited as evidence.
+- [Phase 01.3]: Combat log closed (82/82 fields described); 91 Dota-domain entity properties described from measured evidence; coverage 183/964, an honest starting rate, never reported complete.
 
 ### Pending Todos
 
@@ -256,8 +259,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-25T12:17:01.611Z
-Stopped at: Completed 01.3-15-PLAN.md
+Last session: 2026-08-25T13:25:34.611Z
+Stopped at: Completed 01.3-16-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
