@@ -164,7 +164,8 @@ could not express before.
   this phase took.** `pnpm docs:field-audit` was green before this phase at
   128 docs / 545 replay-field claims, under OBSERVED-ONLY semantics — so the
   moment this ADR (or any spec in `docs/`) wrote a name like
-  `DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED`, the gate would fail. Two legal
+  `DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED` — declared-only, never claimed
+  as carried — the gate would fail. Two legal
   orders existed: land the three-column semantics in code before writing any
   document naming the 25, or record the 25 as falsifiable `ABSENT_BY_RECORD`
   entries first. **This phase took the second order deliberately** — Plan 01
