@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.3
 current_phase_name: The Complete Read (INSERTED 2026-08-23)
 status: executing
-stopped_at: Completed 01.3-14-PLAN.md
-last_updated: "2026-08-25T10:28:32.967Z"
+stopped_at: Completed 01.3-15-PLAN.md
+last_updated: "2026-08-25T12:17:01.873Z"
 last_activity: 2026-08-25
 last_activity_desc: Phase 01.3 execution started
-state_head: de7fa4827df35b4ee5736fdd0d580eada4d54262
+state_head: e96428c84768818520b67bbc0e286cbe2e73d613
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 38
-  completed_plans: 35
+  completed_plans: 36
   percent: 11
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.3 (The Complete Read (INSERTED 2026-08-23)) — EXECUTING
-Plan: 15 of 17
+Plan: 16 of 17
 from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
 2026-08-23»)
 Status: Ready to execute
@@ -112,6 +112,7 @@ _Updated after each plan completion_
 | Phase 01.3 P12 | ~1h55m                                   | 3 tasks | 21 files |
 | Phase 01.3 P13 | ~2h40m | 4 tasks | 17 files |
 | Phase 01.3 P14 | ~2h30m | 3 tasks | 37 files |
+| Phase 01.3 P15 | 67min | 5 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -226,6 +227,9 @@ Recent decisions affecting current work:
 - [Phase 01.3]: 01.3-14: property existence built from layer 2's propertyNames UNION across all 1,013 classes, not the plan's literal properties[*] keys — properties[*] is populated only for 12 full-signature classes (union 1,323 names); propertyNames covers all 1,013 classes (union 4,136, matching the index's own distinctPropertyNames). The plan's literal text would have made 68 real, currently-cited m_* names (m_fCooldown, m_iNetWorth, m_flCooldownLength among them) spuriously fail the audit.
 - [Phase 01.3]: 01.3-14: existence = declared OR observed, reading the accumulated three-column inventory instead of the one-replay dump; ABSENT_BY_RECORD skip narrowed to bypass the existence check only, never the new availability check — Without the narrowing, the 25 ABSENT_BY_RECORD combat-log types would become 25 exemptions from the new failure mode -- watched to fail by reintroducing the pre-Task-3 blanket skip and confirming both a unit test and a real-process fixture test went red.
 - [Phase 01.3]: 01.3-14: CLAUDE.md's Generated-facts rule rewritten in the SAME commit as the semantics that implement it, across all three of its homes, with net growth exactly 8 lines (327 to 335) — FAIR PLAY verified byte-identical to HEAD, every top-level heading unchanged; scoped Edit only, never Write. Plan 01 deliberately deferred this edit to the plan implementing the semantics, per the repo's own documentation rule.
+- [Phase 01.3]: [Phase 01.3]: 01.3-15 Task 4 (blocking-human checkpoint): founder answered `acquire-designed-sample` (Chen-first, 9 match ids) -- the designed sample beat the on-disk sixteen by 22 heroes (101 vs 79) and the random control by 30 (101 vs 71); acquire-families-only was degenerate this run (zero unmet families) so the real choice was 9 replays or nothing. The answer binds only Task 5's acquisition half -- the D-17 verdicts are written on whatever sample exists, on all three branches.
+- [Phase 01.3]: [Phase 01.3]: 01.3-15: the --match acquisition door keeps hasDerived's reuse-avoidance guard exactly as instructed, even though respecting it made the approved 9-match acquisition yield 0 net new replays (8 of 9 already carried a stale derived row from an unrelated, weeks-old wave; the 9th is terminally unreachable) -- overriding the guard is an architectural change to what "parsed" means for the whole weekly routine, outside this task's scope, and reported as a finding (docs/DATA-VERDICTS.md corpse row) rather than routed around.
+- [Phase 01.3]: [Phase 01.3]: 01.3-15: SPEC-0088's 25 type + 16 field verdicts read against already-banked witnesses wherever one exists (entity-layer class counts, resourceSamples.level transitions, itemUses, damage-row hero ids) rather than a new detector file -- 5 rows resolved this way, far exceeding their required opportunity counts (PICKUP_RUNE 493, HERO_LEVELUP 3312, UNIT_TELEPORTED 1381, attacker/target_hero_level 408718/202985); every other row honestly reads "unresolvable on this sample" per SC's anti-bend clause, licensed and expected, not a failure. READ-04 and READ-08 both marked Complete.
 
 ### Pending Todos
 
@@ -252,8 +256,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-25T10:28:32.707Z
-Stopped at: Completed 01.3-14-PLAN.md
+Last session: 2026-08-25T12:17:01.611Z
+Stopped at: Completed 01.3-15-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

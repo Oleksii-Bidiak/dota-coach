@@ -289,7 +289,7 @@ binary «done».
       with no second read and no separate command. _Source: D-10, D-11a;
       SC1._
 
-- [ ] **READ-04**: The inventory runs on a DESIGNED sample: greedy by
+- [x] **READ-04**: The inventory runs on a DESIGNED sample: greedy by
       coverage over the cached corpus at 0 vendor calls and 0 parses, with
       the founder's named families (summoners, dominators, illusionists —
       searched by ITEM as well as by hero, because Helm of the Dominator
@@ -328,7 +328,7 @@ binary «done».
       eleven together are +16.0% of entries and `HEAL` alone is 83% of
       that. _Source: D-13; SC3._
 
-- [ ] **READ-08**: Each of the 25 declared-but-never-observed types and the
+- [x] **READ-08**: Each of the 25 declared-but-never-observed types and the
       16 never-observed declared fields carries a verdict written against a
       rule pre-registered BEFORE any number exists: a universal / common /
       rare classification per type with a different threshold per class,
@@ -496,11 +496,11 @@ creep and re-litigating closed decisions.
 | READ-01     | Phase 1.3 | Complete |
 | READ-02     | Phase 1.3 | Complete |
 | READ-03     | Phase 1.3 | Pending  |
-| READ-04     | Phase 1.3 | Pending  |
+| READ-04     | Phase 1.3 | Complete |
 | READ-05     | Phase 1.3 | Complete |
 | READ-06     | Phase 1.3 | Complete |
 | READ-07     | Phase 1.3 | Complete |
-| READ-08     | Phase 1.3 | Pending  |
+| READ-08     | Phase 1.3 | Complete |
 | READ-09     | Phase 1.3 | Complete |
 | READ-10     | Phase 1.3 | Pending  |
 | READ-11     | Phase 1.3 | Complete |
