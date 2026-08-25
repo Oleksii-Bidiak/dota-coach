@@ -4,10 +4,9 @@ current_phase: 1.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: planning
 stopped_at: Phase 01.3 complete, ready to plan Phase 1.2
-last_updated: "2026-08-25T15:19:12.719Z"
+last_updated: "2026-08-25T16:03:54.471Z"
 last_activity: 2026-08-25
-last_activity_desc: Phase 01.3 complete, transitioned to Phase 1.2
-state_head: 11209957ebb697f85dc82d16ece9b5abcace465b
+state_head: 0f0e995ea4234f6a4dc05576ab20e1859d222d3b
 progress:
   total_phases: 9
   completed_phases: 2
@@ -55,7 +54,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-25 — Phase 01.3 complete, transitioned to Phase 1.2
+Last activity: 2026-08-25
 
 Progress: [█░░░░░░░░░] 11%
 
