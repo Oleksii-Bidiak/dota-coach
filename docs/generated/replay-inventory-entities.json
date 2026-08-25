@@ -55,7 +55,14 @@
     "This file is an INVENTORY, not a licence: a property earns BANKING",
     "by naming the question it answers first (D-16,",
     "docs/REPLAY-INVENTORY.md § \"The rule this section must not be read",
-    "as licensing\")."
+    "as licensing\").",
+    "",
+    "acknowledgements: D-09's recorded halts. An entry applies ONLY to",
+    "the exact set difference it names (build, appeared, disappeared,",
+    "signature rows -- \"ClassName.propertyName\" keys) and FAILS the drift",
+    "check (inventoryDrift.ts) the moment that difference stops matching",
+    "-- the same falsifiability ABSENT_BY_RECORD already carries",
+    "(apps/api/src/scripts/docsFieldAudit.ts)."
   ],
   "generatedOn": "2026-08-25",
   "declared": "unavailable — manta does not export the serializer",
@@ -207531,5 +207538,6 @@
         "mergedAt": "2026-08-24"
       }
     ]
-  }
+  },
+  "acknowledgements": []
 }

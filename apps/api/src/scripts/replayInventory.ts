@@ -794,17 +794,37 @@ export function createInventoryObserver({
       );
     }
 
+    // D-01/D-02/D-04, fixed 01.3-15 Task 3: this observer runs on EVERY
+    // `replay:reparse-local` pass (the weekly operator routine per
+    // docs/RUNBOOK.md § 1c), and `renderInventoryIndex` treats an OMITTED
+    // layer key as "not yet emitted" — so leaving `messages` out here, as
+    // this call did before this fix, silently WIPED the messages row from
+    // the index on every ordinary re-parse even though
+    // `replay-inventory-messages.json` itself stayed completely intact.
+    // Read it the same way `emitMessages`'s own writer already does (above)
+    // so a layer this observer does not itself produce still survives the
+    // index it writes.
+    const messagesArtifact = await readMessagesArtifactIfPresent();
+    const indexSummaries: Parameters<typeof renderInventoryIndex>[0] = {
+      combatLog: countsOf(rendered),
+    };
+    if (entityRendered !== undefined) {
+      indexSummaries.entities = entityCountsOf(entityRendered);
+    }
+    if (messagesArtifact !== undefined) {
+      indexSummaries.messages = messageCountsOf(messagesArtifact);
+    }
+
     await writeJSONAtomic(
       indexPath,
       renderInventoryIndex(
-        entityRendered === undefined
-          ? { combatLog: countsOf(rendered) }
-          : {
-              combatLog: countsOf(rendered),
-              entities: entityCountsOf(entityRendered),
-            },
+        indexSummaries,
         today(),
-        undefined,
+        // Same fix, same root cause: this call passed a literal `undefined`
+        // for the manta version too, dropping it from the index on every
+        // ordinary re-parse. `doc.declared.manta` is the census this very
+        // observation came from, so it is the version its own row is about.
+        doc.declared.manta,
         await readExistingPatchRecord(),
       ),
     );

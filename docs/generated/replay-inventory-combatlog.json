@@ -18,7 +18,14 @@
     "the standing rule this parser has been bitten by twice already",
     "(`value` on a death entry is not gold; `is_target_hero` is false on",
     "a purchase whose target IS the buying hero). Meanings are",
-    "SPEC-0090's, behind a provenance tag."
+    "SPEC-0090's, behind a provenance tag.",
+    "",
+    "acknowledgements: D-09's recorded halts. An entry applies ONLY to",
+    "the exact set difference it names (build, appeared, disappeared,",
+    "signature rows) and FAILS the drift check (inventoryDrift.ts) the",
+    "moment that difference stops matching -- the same falsifiability",
+    "ABSENT_BY_RECORD already carries",
+    "(apps/api/src/scripts/docsFieldAudit.ts)."
   ],
   "generatedOn": "2026-08-25",
   "types": {
@@ -1623,5 +1630,6 @@
         "mergedAt": "2026-08-24"
       }
     ]
-  }
+  },
+  "acknowledgements": []
 }
