@@ -391,7 +391,7 @@ mitigation matrix, the healing matrix, microcontrol, dominated-creep impact, met
 builds, hero/item/talent compatibility, a retention dashboard, and SPEC-0084's damage-type decode
 (approved, frozen `e9f012f`, unstarted).
 
-**Plans:** 16/17 plans executed in 13 waves. Plan 06's `itemStates` re-encoding is a HARD
+**Plans:** 17/17 plans executed in 13 waves. Plan 06's `itemStates` re-encoding is a HARD
 
 - [x] 01.3-01-PLAN.md
 - [x] 01.3-02-PLAN.md
@@ -409,7 +409,7 @@ builds, hero/item/talent compatibility, a retention dashboard, and SPEC-0084's d
 - [x] 01.3-14-PLAN.md
 - [x] 01.3-15-PLAN.md
 - [x] 01.3-16-PLAN.md
-- [ ] 01.3-17-PLAN.md
+- [x] 01.3-17-PLAN.md
 
 ordering constraint that precedes Plans 08 and 09 — otherwise the phase would
 bank new streams into the very payload shape it came to fix (D-18).
@@ -431,6 +431,43 @@ bank new streams into the very payload shape it came to fix (D-18).
 - [ ] `01.3-15-PLAN.md` — wave 11 · the designed sample selected (`replaySampleSelect.ts`) and run, answering the 25 types' verdicts against SPEC-0088
 - [ ] `01.3-16-PLAN.md` — wave 12 · the field description layer — provenance-tagged prose per distinct field name, `pnpm replay:describe --coverage`
 - [ ] `01.3-17-PLAN.md` — wave 13 · phase close on its own numbers: the criterion-6 floor delta, requirement dispositions read clause-by-clause, RUNBOOK synced to every changed CLI
+
+**Phase 1.3 closed 2026-08-25, all six Success Criteria CLOSED, verdict quoted with its
+own number, never an adjective** (`01.3-17-PLAN.md` Task 3):
+
+1. **CLOSED.** The inventory is generated and is the source. Four generated artifacts exist —
+   `docs/generated/replay-inventory-{combatlog,entities,messages,index}.json` — three layer
+   files split by layer plus a generated index, cross-pinned by `replayInventoryIndex.test.ts`.
+2. **CLOSED.** `pnpm replay:drift` (three legs: static CI, live census-vs-artifact,
+   patch-identity) HALTS on real, measured drift against the current 16-replay corpus and
+   requires `--acknowledge` to clear — verified live, not merely wired.
+3. **CLOSED.** All eleven observed-but-unread combat-log types are read; the remaining 25
+   declared-but-unseen types each carry a verdict in
+   `docs/specs/0088-declared-but-unseen-verdicts.md` § Results, none silent.
+4. **CLOSED for what shipped.** Every field this phase banked (the eleven floor types,
+   `heroDeath`'s widening, `ownedUnitSample`, the armour/resistance pair) carries its own
+   written question in `contract.json` (READ-09). The remaining 253 hero-entity properties
+   and the wider 45,920 class×property universe stay UNBANKED by the same rule — named, not
+   silently skipped.
+5. **CLOSED.** Per-stream jsonb columns + `stream_manifest` replace the single Tier-B blob;
+   `itemStates` re-encoded (−61.5% measured); the three OOM tools stream under the default
+   heap. Broken window 2 (`.planning/WINDOWS.md` id 2) is substantially mitigated by the
+   decomposition, though a narrower, related risk remains open (`.planning/WINDOWS.md` id 5,
+   `derivedPayload()`'s full-composed-row read) — named there, not claimed fixed here.
+6. **CLOSED, delta ZERO.** Same-session `pnpm report:candidates` before/after: coaching
+   432/1,633 (26.5%) / 139/195 (71.3%) covered; mechanism 258/1,633 (15.8%) / 128/195 (65.6%)
+   covered — byte-identical to Plan 01's BEFORE reading on every figure, by-source line, and
+   §1. Predicted and confirmed: this phase shipped no `LessonSource` member and no detector.
+
+**What did NOT close, named plainly.** The entity-layer census (layer 2, SC1/SC4) covers 11
+of 16 on-disk replays, not 16 — Plan 11's own 6 MB per-artifact byte bound, a documented
+ceiling. Description coverage (D-14, a SEPARATE completeness from existence) stands at 183 of
+964 minted names (~19.0%), an honest starting rate the requirement itself says cannot close
+in one phase. SPEC-0089's designed sample (READ-04) was approved by the founder for
+acquisition but the `hasDerived` reuse-avoidance guard defeated it net-zero — the 22/30-hero
+coverage gain it predicted was never realised in the corpus (`docs/BACKLOG.md` § Parser-version
+drift). None of these three block any Success Criterion above; each is filed as its own open
+line so it is not mistaken for closed.
 
 ### Phase 2: Deploy & Security Readiness
 

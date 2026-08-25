@@ -661,6 +661,75 @@ that is the edge SPEC-0055 §B failed to build.
 | Entity classes                                           |                426 |                                  a handful |          — |
 | Class×property pairs across the dump                     |             45,920 |                          43 property NAMES |          — |
 
+### Measured again, 2026-08-25 — after Phase 1.3 closed
+
+**The table above is stale by construction and is left in place, not rewritten** — this
+file's own standing rule (below) is that a dated number is superseded, never edited in
+place. Two of its cells were already touched in-line by sibling plans while Phase 1.3 was
+executing (the combat-log row's "parser reads" figure, corrected here to the number the
+GENERATED artifact actually carries); this block is the honest, complete restatement Task 3
+of `01.3-17-PLAN.md` owes, sourced from `docs/generated/replay-inventory-index.json` and its
+three layer files rather than hand-recounted.
+
+| Layer                                                           |                                                    Declared |                                 Observed |                                                                             Read | Never observed |
+| --------------------------------------------------------------- | ----------------------------------------------------------: | ---------------------------------------: | -------------------------------------------------------------------------------: | -------------: |
+| Combat-log event TYPES                                          |                                                          45 |                                       20 |                                                                           **18** |             25 |
+| Combat-log fields (across all 20 observed types)                |                                                          82 |                                       68 |                                                                               63 |             14 |
+| Entity classes (all layers, not just heroes)                    | "unavailable — manta does not export the serializer" (D-03) |                                    1,013 |                                                 12 carry the full D-08 signature |              — |
+| Entity class×property pairs (the twelve full-signature classes) |                                                           — |                                    3,594 | 781 (34 distinct base property names, `m_hItems`/`m_vecAbilities` array-indexed) |              — |
+| Message-callback registrations (layer 3, code-generated)        |                                                         282 | 63 (via `--census-messages`, one replay) |                    2 (`OnCMsgDOTACombatLogEntry`, `OnCSVCMsg_CreateStringTable`) |              — |
+| `OnGameEvent` names (layer 3, runtime-declared per replay)      |                                                         364 |                                        2 |                                                                                0 |            362 |
+
+**Which criteria closed.** SC1 (generated inventory, three columns, split by layer plus an
+index) — CLOSED: `docs/generated/replay-inventory-{combatlog,entities,messages,index}.json`
+exist, generated, cross-pinned by tests. SC2 (a drift mechanism that fails instead of
+silently drifting) — CLOSED: `pnpm replay:drift` halts on real, measured drift against the
+current 16-replay corpus (see RUNBOOK.md § «Перевірка дрейфу»). SC3 (every unread type either
+read or carries a written reason) — CLOSED: the eleven read-floor types are read; the
+remaining 25 declared-but-unseen types each carry a verdict in
+`docs/specs/0088-declared-but-unseen-verdicts.md` § Results, pre-registered before any
+number existed. SC4 (entity-property selection made by question) — CLOSED for everything
+banked this phase: every field added (the eleven floor types, `heroDeath`'s widening,
+`ownedUnitSample`, the armour/resistance pair) carries its own written question in
+`contract.json`; the still-unread 253 hero-entity properties and the wider 45,920
+class×property universe remain UNBANKED by the same rule, not banked-without-a-question.
+SC5 (storage redesign closing broken window 2) — CLOSED: per-stream jsonb columns +
+`stream_manifest`, `itemStates` re-encoded (−61.5%), the three OOM tools stream under the
+default heap. SC6 (floor delta stated, both halves, expected zero) — CLOSED: same-session
+delta ZERO on all four figures (`01.3-17-SUMMARY.md`).
+
+**What did NOT close.** The entity-layer census (layer 2) covers **11 of 16** on-disk
+replays, not 16 — Plan 11's own 6 MB per-artifact byte bound halted before the last five,
+a documented, honest ceiling rather than a silent gap (see `docs/BACKLOG.md` § Fillers).
+Description coverage (a SEPARATE completeness from existence, D-14) stands at **183 of 964**
+minted names (~19.0%) — the whole combat log closed, a first Dota-domain batch described,
+the rest an honest, rising rate, never a completion claim (`docs/specs/0090-field-description-layer.md`).
+Plan 15's designed sample (SPEC-0089, 101 of 127 heroes / 7 of 8 brackets predicted) was
+APPROVED by the founder for acquisition but yielded **zero net new census coverage** — 8 of
+the 9 named match ids already carried a stale `matchReplayDerived` row from an unrelated,
+weeks-old wave and were skipped by `hasDerived`'s reuse-avoidance guard; the 9th is
+terminally unreachable. The census that would have closed the 22/30-hero gap never ran; see
+`docs/BACKLOG.md` head row 4 for the open line.
+
+**The mitigation-shaped declared types — MEASURED, not assumed.** `PHYSICAL_DAMAGE_PREVENTED`
+and `SPELL_ABSORB` were named in SPEC-0088 §F as the two types whose NAME suggests they might
+answer «хто і як резистив». Measured, not assumed: **0 of 16 replays of build 6869** ever
+fired either type (Plan 10's sixteen-replay census pass, corroborated by Plan 15's designed
+sample carrying no new census coverage). This closes the question at the TYPE-EXISTENCE
+level for the current corpus — neither type has fired once — without closing it
+PERMANENTLY: the corpus is one build, and the founder's own reopening path (a different
+referee, never a subset of «attacks») stays open per SPEC-0084. `damage` still carries no
+mitigation FIELD; «хто і як резистив» remains a DERIVATION, not a read, exactly as the
+section below already states.
+
+**Existence questions now route to `docs/generated/replay-inventory-index.json`, not this
+prose table** — the ADR-0025 read model (`declared` × `observed` × `read`, keyed by game
+build) is the generated, falsifiable source `pnpm docs:field-audit` reads from since Plan 14.
+Description questions route to `docs/generated/replay-field-descriptions.json`
+(`pnpm replay:describe -- --coverage`), a rate that keeps rising, reported separately from
+existence per D-14 — never averaged, never rounded up to "complete" by a high existence
+number.
+
 **Read today (20):** `DAMAGE`, `DEATH`, `GOLD`, `ITEM`, `MODIFIER_ADD`, `MODIFIER_REMOVE`,
 `MODIFIER_STACK_EVENT`, `PURCHASE`, `XP`, and — since `PARSER_VERSION =
 "2026-08-24.combatlog-floor-eleven"` (01.3-08, SPEC-0086 part 1, measured
