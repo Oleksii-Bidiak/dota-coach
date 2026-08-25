@@ -13,6 +13,7 @@ import { createPostgresDerivedReplayReader } from "../corpus/derivedReplayReader
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { corpusLabels } from "../db/schema";
 import { createDb } from "../db";
+import { derivedStreamColumn, rawResidueColumn } from "../db/derivedPayload";
 import { loadEnv, loadEnvFiles } from "../env";
 
 /**
@@ -86,8 +87,12 @@ const db = createDb(env.DATABASE_URL);
 const cache = createPostgresVendorCache(db);
 const replays = createPostgresDerivedReplayReader(db);
 
+// Since SPEC-0085 (01.3-07) a decomposed row's playerRanks may live in its
+// own column rather than in `raw` — either shape counts as present (CR-01
+// fix, the same pattern `disableCrowdProbe.ts` already uses).
+const playerRanksPresent = sql`(jsonb_exists(${rawResidueColumn()}, 'playerRanks') OR ${derivedStreamColumn("playerRanks")} IS NOT NULL)`;
 const rows = await db.execute<{ match_id: string }>(
-  sql`select match_id::text from match_replay_derived where raw ? 'playerRanks'`,
+  sql`select match_id::text from match_replay_derived where ${playerRanksPresent}`,
 );
 console.log(`${rows.length} banked match(es) carry the rank stream\n`);
 

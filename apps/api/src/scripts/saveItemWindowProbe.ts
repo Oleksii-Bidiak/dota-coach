@@ -28,6 +28,7 @@ import {
 } from "../corpus/saveItemWindow";
 import { corpusLabels } from "../db/schema";
 import { createDb } from "../db";
+import { derivedStreamColumn, rawResidueColumn } from "../db/derivedPayload";
 import { loadEnv, loadEnvFiles } from "../env";
 
 /**
@@ -204,9 +205,19 @@ for (const row of labelRows) {
   cohortsOf.set(row.matchId, list);
 }
 
+// Since SPEC-0085 (01.3-07) a decomposed row's streams may live in their own
+// columns rather than in `raw` — either shape counts as present (CR-01 fix,
+// the same pattern `disableCrowdProbe.ts` already uses), ANDed per stream on
+// the same terms the old `?&` array test intended. `rawColumn` and the two
+// item-stream predicates are reused by pass two below, which adds its own
+// two.
+const rawColumn = rawResidueColumn();
+const itemPurchasesPresent = sql`(jsonb_exists(${rawColumn}, 'itemPurchases') OR ${derivedStreamColumn("itemPurchases")} IS NOT NULL)`;
+const itemUsesPresent = sql`(jsonb_exists(${rawColumn}, 'itemUses') OR ${derivedStreamColumn("itemUses")} IS NOT NULL)`;
+
 const passOneRows = await db.execute<{ match_id: string }>(
   sql`select match_id::text from match_replay_derived
-      where raw ?& array['itemPurchases','itemUses']
+      where ${itemPurchasesPresent} AND ${itemUsesPresent}
       order by match_id`,
 );
 
@@ -796,9 +807,15 @@ const passTwoCohorts = new Map<string, number>();
  */
 let ownedWindows = 0;
 
+// Two more presence predicates, on the same `rawColumn` pass one already
+// resolved above — the pass-two population adds `damage` and `heroDeaths` to
+// the same `itemPurchases`/`itemUses` AND the old `?&` array test intended.
+const damagePresent = sql`(jsonb_exists(${rawColumn}, 'damage') OR ${derivedStreamColumn("damage")} IS NOT NULL)`;
+const heroDeathsPresent = sql`(jsonb_exists(${rawColumn}, 'heroDeaths') OR ${derivedStreamColumn("heroDeaths")} IS NOT NULL)`;
+
 const passTwoRows = await db.execute<{ match_id: string }>(
   sql`select match_id::text from match_replay_derived
-      where raw ?& array['itemPurchases','itemUses','damage','heroDeaths']
+      where ${itemPurchasesPresent} AND ${itemUsesPresent} AND ${damagePresent} AND ${heroDeathsPresent}
       order by match_id`,
 );
 
