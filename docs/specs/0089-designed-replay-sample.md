@@ -289,3 +289,90 @@ produces is appended below this line in the same commit as the number
 itself. Nothing above this line moves after approval, so a single
 `git diff <freeze-commit> HEAD -- docs/specs/0089-designed-replay-sample.md`
 is the whole proof that the constants and predicates predate their output._
+
+---
+
+### Measured by `pnpm replay:sample-select`, 01.3-15 Task 2 (2026-08-25)
+
+**The run's own denominators, stated where they differ from §A's snapshot.**
+The in-window pool measured **1,376** matches (§A recorded 1,396 on
+2026-08-23; the 20-match shrink is natural window attrition — no
+`corpus:ingest` ran between the two measurements, by this phase's own
+0-vendor-call rule, so the pool's oldest edge kept advancing while nothing
+new arrived). Hero denominator: **127** — unchanged from §A. Bracket
+denominator: the fixed **8**.
+
+**Which constant bound: the CEILING — exactly as §B's falsifiable
+prediction called it.** `MAX_GREEDY_MATCHES = 12` picks were exhausted
+while every candidate the greedy considered was still adding new heroes;
+the stopping rule (`MIN_NEW_HEROES_PER_MATCH = 3`) never fired. The pool is
+not more redundant than measured.
+
+**The twelve selected matches, in pick order, each with the heroes it
+newly covered:**
+
+| #   | Match id   | New heroes | On disk?   | Bracket  |
+| --- | ---------- | ---------- | ---------- | -------- |
+| 1   | 8916184747 | +10        | on disk    | guardian |
+| 2   | 8916184844 | +10        | on disk    | crusader |
+| 3   | 8873552376 | +10        | to acquire | legend   |
+| 4   | 8902986771 | +10        | to acquire | archon   |
+| 5   | 8916185424 | +10        | to acquire | ancient  |
+| 6   | 8916185426 | +9         | on disk    | herald   |
+| 7   | 8941414349 | +9         | to acquire | divine   |
+| 8   | 8916185263 | +8         | to acquire | legend   |
+| 9   | 8916184905 | +7         | to acquire | crusader |
+| 10  | 8916185531 | +7         | to acquire | legend   |
+| 11  | 8936605246 | +6         | to acquire | guardian |
+| 12  | 8936605923 | +5         | to acquire | herald   |
+
+All twelve picks are `reason: "greedy"` — none of the three families needed
+a forced pick (see below), so the sample's total size stayed at exactly
+the ceiling rather than growing past it.
+
+**Achieved coverage: 101 of 127 heroes, 7 of 8 brackets** (missing bracket:
+immortal — no immortal-bracket match ranked into the top 12 by the greedy's
+own tie-break order; the pool itself carries immortal-bracket matches, they
+simply were not needed to cover a new hero).
+
+**Greedy vs random control (§ Verification protocol, criterion 3):**
+greedy **101 of 127 heroes** / a fixed-seed (seed 89) random sample of the
+SAME size (12) drew **71 of 127 heroes**. Greedy beats random by 30 heroes
+— it is not merely sorting.
+
+**§ Verification protocol, criterion 1/2 — the bar and the kill rule.** The
+on-disk 16 replays' OWN hero coverage, measured directly from their
+`matches.raw` payloads regardless of the acquisition window (several of the
+16 have already aged past the 57-day window and would refuse
+re-acquisition, but stay free to re-parse): **79 of 127 heroes** across all 16. The designed sample's 101 heroes beats this bar by 22 heroes.
+**The kill rule did NOT fire.** The greedy is buying real coverage the
+on-disk 16 do not already carry.
+
+**On-disk / to-acquire split: 3 / 9.** Three of the twelve picks
+(8916184747, 8916184844, 8916185426) are already on disk; the other nine
+would need acquiring.
+
+**Corpus coverage pair (D-22, `formatCoveragePair`):** `1,141 of 1,376 rows
+banked positions / 1,141 of 1,376 in total` — most of that is STRATZ
+playback-derived coverage (SPEC-0026), not the local parser; it is printed
+as background corpus health, not as evidence about the 16 on-disk `.dem`
+files specifically.
+
+**§C — the family rosters, with basis (all three ALREADY covered by the
+greedy's own top pick, match 8916184747 — no family needed a forced
+pick):**
+
+- **summoners** — covered by match 8916184747, hero **venomancer**
+  (`venomancer_snakebite`), matched text `"summons"` (desc field).
+- **dominators** — covered by match 8916184747, item
+  **item_helm_of_the_dominator** (id 164), matched text `"dominator"`
+  (name field, normalised).
+- **illusionists** — covered by match 8916184747, hero **spectre**
+  (`spectre_haunt`), matched text `"Creates a spectral nemesis to haunt all
+enemy Heroes.<br><br>Haunt illusions"` (desc field).
+
+No family reads «unmet» on this run. The datafeed's own patch travels with
+this roster: patch `7.41e`, taken `2026-07-30` — a fact about that patch,
+per `.claude/rules/analysis-quality.md` category 2.
+
+**Reproduce:** `pnpm replay:sample-select` (0 vendor calls, 0 parses).
