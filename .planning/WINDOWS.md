@@ -176,3 +176,26 @@ last_updated: 2026-08-29T11:42:38.644Z
   }
 ]
 ````
+
+## Correction — entry 12's cause statement (2026-08-29, orchestrator)
+
+Entry 12 above records that a "stream-column-mapping bug ... consumed both `.dem`
+via a non-throwing but incomplete `putDerived`". The OUTCOME is right — both
+`.dem` were consumed, and 01.4-08 recovered both ids from a fresh download. The
+CAUSE is not supported by the table and must not be cited.
+
+Measured corpus-wide after 01.4-08 closed: **18** rows carry a non-null `heal`,
+and **0** rows have a `stream_manifest` claiming heal while the column is NULL.
+The sixteen public rows were banked 2026-08-24 17:37-17:39Z at
+`2026-08-24.death-fields-and-owned-units` — after `b14afcf` introduced the
+divergent `{ key: "heals", column: "heals" }` entries — carrying real arrays
+(9,755 / 3,418 / 6,158 / 8,576 heal events) with an EMPTY `raw` residue. Empty
+residue means `heals` was registered, stripped by `residueOf`, and still reached
+the `heal` column: the pre-fix write worked. Older rows read NULL because they
+predate the column, which is `unattempted`, not loss.
+
+The code change (`DERIVED_STREAMS.column` now holding real Drizzle property
+names, `streamColumnValues` reading it) is correct hardening and stands. Why
+01.4-07 read NULL was never established; a read keyed by payload name rather
+than column is an unverified hypothesis. Full statement: `STATE.md` § Decisions
+and `01.4-07-SUMMARY.md`'s correction block.
