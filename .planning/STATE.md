@@ -1,18 +1,18 @@
 ---
 gsd_state_version: 1.0
-current_phase: 1.4
+current_phase: 01.4
 current_phase_name: The Own-Corpus Door (INSERTED 2026-08-25)
 status: executing
-stopped_at: Phases 1.4/1.5/1.6 cut into the ROADMAP; ready to plan Phase 1.4
-last_updated: "2026-08-29T10:00:35.281Z"
+stopped_at: Completed 01.4-01-PLAN.md
+last_updated: "2026-08-29T10:29:08.149Z"
 last_activity: 2026-08-29
-last_activity_desc: Phase 1.4 planning complete
-state_head: 216ee4fe293ff76e54480faa75624304b3ba4357
+last_activity_desc: Phase 01.4 execution started
+state_head: be796c19fad40fabeffb0086110d0a71a6fffdeb
 progress:
   total_phases: 12
-  completed_phases: 3
+  completed_phases: 2
   total_plans: 44
-  completed_plans: 38
+  completed_plans: 39
   percent: 17
 ---
 
@@ -27,9 +27,9 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 1.4 (The Own-Corpus Door (INSERTED 2026-08-25)) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
+Phase: 01.4 (The Own-Corpus Door (INSERTED 2026-08-25)) — EXECUTING
+Plan: 2 of 6
+Status: Executing Phase 01.4
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -67,9 +67,9 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-29 — Phase 1.4 planning complete
+Last activity: 2026-08-29 — Phase 01.4 execution started
 
-Progress: [██░░░░░░░░] 25%
+Progress: [██░░░░░░░░] 17%
 
 ## Performance Metrics
 
@@ -84,7 +84,7 @@ Progress: [██░░░░░░░░] 25%
 | Phase | Plans | Total | Avg/Plan |
 | ----- | ----- | ----- | -------- |
 | 1     | 7     | -     | -        |
-| 01.3 | 18 | - | - |
+| 01.3  | 18    | -     | -        |
 
 **Recent Trend:**
 
@@ -123,11 +123,12 @@ _Updated after each plan completion_
 | Phase 01.3 P10 | 1h32m                                    | 5 tasks | 22 files |
 | Phase 01.3 P11 | ~2h (across 3 sessions)                  | 4 tasks | 14 files |
 | Phase 01.3 P12 | ~1h55m                                   | 3 tasks | 21 files |
-| Phase 01.3 P13 | ~2h40m | 4 tasks | 17 files |
-| Phase 01.3 P14 | ~2h30m | 3 tasks | 37 files |
-| Phase 01.3 P15 | 67min | 5 tasks | 20 files |
-| Phase 01.3 P16 | 70min | 4 tasks | 52 files |
-| Phase 01.3 P17 | ~3h20m | 3 tasks | 5 files |
+| Phase 01.3 P13 | ~2h40m                                   | 4 tasks | 17 files |
+| Phase 01.3 P14 | ~2h30m                                   | 3 tasks | 37 files |
+| Phase 01.3 P15 | 67min                                    | 5 tasks | 20 files |
+| Phase 01.3 P16 | 70min                                    | 4 tasks | 52 files |
+| Phase 01.3 P17 | ~3h20m                                   | 3 tasks | 5 files  |
+| Phase 01.4 P01 | ~15min                                   | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -239,7 +240,7 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3]: 01.3-13: sweep over 240 same-build pairs (16-replay corpus) produced a MIXED kill-rule outcome -- MIN_SIGNATURE_FILL_RATE_DELTA_PP=2 ships (0.024% same-build fire rate); value-set novelty and range span multiple are DISABLED (every ladder candidate fired 3-6x over the 5% ceiling, structural to handle-typed fields across different matches).
 - [Phase 01.3]: [Phase 01.3]: 01.3-13: pnpm replay:drift -- --dry-run genuinely halts (exits non-zero) against the real 16-replay corpus -- entities/messages artifacts cover only 11/16 and 1/16 replays (Plan 11/12's known byte-bound/scope gaps), so live drift correctly reports real appeared-drift. This is the mechanism working, not a bug; documented as a Plan-Instrument Finding in 01.3-13-SUMMARY.md.
 - [Phase 01.3]: [Phase 01.3]: 01.3-13: READ-05 marked Complete -- last of its three declaring siblings (01.3-05, 01.3-11, 01.3-13) to finish, confirmed via requirements.ready-ids (1/1 ready).
-- [Phase 01.3]: 01.3-14: property existence built from layer 2's propertyNames UNION across all 1,013 classes, not the plan's literal properties[*] keys — properties[*] is populated only for 12 full-signature classes (union 1,323 names); propertyNames covers all 1,013 classes (union 4,136, matching the index's own distinctPropertyNames). The plan's literal text would have made 68 real, currently-cited m_* names (m_fCooldown, m_iNetWorth, m_flCooldownLength among them) spuriously fail the audit.
+- [Phase 01.3]: 01.3-14: property existence built from layer 2's propertyNames UNION across all 1,013 classes, not the plan's literal properties[_] keys — properties[_] is populated only for 12 full-signature classes (union 1,323 names); propertyNames covers all 1,013 classes (union 4,136, matching the index's own distinctPropertyNames). The plan's literal text would have made 68 real, currently-cited m_* names (m_fCooldown, m_iNetWorth, m_flCooldownLength among them) spuriously fail the audit.
 - [Phase 01.3]: 01.3-14: existence = declared OR observed, reading the accumulated three-column inventory instead of the one-replay dump; ABSENT_BY_RECORD skip narrowed to bypass the existence check only, never the new availability check — Without the narrowing, the 25 ABSENT_BY_RECORD combat-log types would become 25 exemptions from the new failure mode -- watched to fail by reintroducing the pre-Task-3 blanket skip and confirming both a unit test and a real-process fixture test went red.
 - [Phase 01.3]: 01.3-14: CLAUDE.md's Generated-facts rule rewritten in the SAME commit as the semantics that implement it, across all three of its homes, with net growth exactly 8 lines (327 to 335) — FAIR PLAY verified byte-identical to HEAD, every top-level heading unchanged; scoped Edit only, never Write. Plan 01 deliberately deferred this edit to the plan implementing the semantics, per the repo's own documentation rule.
 - [Phase 01.3]: [Phase 01.3]: 01.3-15 Task 4 (blocking-human checkpoint): founder answered `acquire-designed-sample` (Chen-first, 9 match ids) -- the designed sample beat the on-disk sixteen by 22 heroes (101 vs 79) and the random control by 30 (101 vs 71); acquire-families-only was degenerate this run (zero unmet families) so the real choice was 9 replays or nothing. The answer binds only Task 5's acquisition half -- the D-17 verdicts are written on whatever sample exists, on all three branches.
@@ -256,6 +257,9 @@ Recent decisions affecting current work:
 - [Post-01.3]: **The own-corpus door is a SEPARATE path, never a loosened `hasDerived`** (founder: «згоден»). The guard defeated his own approved 9-match acquisition net-zero on 2026-08-25 (`01.3-15-SUMMARY.md`), but it is what protects the weekly loop — so Phase 1.4 adds an explicit-id door and must prove the guard's behaviour byte-unchanged on every other path. Topping up the remaining ~109 in-window matches, oldest-first before they expire, is an OPERATIONAL run after 1.4 confirms the data is what he wanted — not a phase (founder: «погоджуюсь»).
 - [Post-01.3]: **30 matches, not 170 — and Windows named as a risk in advance by the founder himself**: «давай 30 останніх, заодно оцінимо, чи ми матимемо бажане. також потірбно взяти до уваги windows, який може заблокувати go скрипт». Hence Phase 1.4's criterion 3: `goParserLauncher.ts`'s build-first-then-smoke-test choice is preserved and no launch mode is hardcoded in either caller. Smart App Control's verdict already inverted once (2026-08-05 → 2026-08-22) and he has decided to KEEP it ON, so Go suites run containerised.
 - [Post-01.3]: Fair play restated by the founder unprompted the moment Dota Plus entered the conversation: «ніяких оверлеїв я не навязую, все чесно» — post-match statistics only. Dota Plus's live in-match half stays permanently out of scope; ADR-0027 §7 leaves the invariant untouched, and Phase 1.5 inherits it.
+- [Phase 01.4]: 01.4-01: staleDerived takes only matchIds, no version parameter — the store owns PARSER_VERSION exactly as derivedIsComplete() owns 'parsed', keeping the parser module's transitive imports out of the pure planner (replayPlan.ts).
+- [Phase 01.4]: 01.4-01: refreshStale threaded ONLY into planExplicitMatchIds — the cohort branch of planReplayAcquisition is structurally untouched (D-02), verified via git diff rather than review discipline.
+- [Phase 01.4]: 01.4-01: --refresh-stale validated by a second, separate CLI guard after the existing mode-exclusivity check — a modifier of --match, not a sixth mode.
 
 ### Pending Todos
 
@@ -282,8 +286,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-25T18:40:00.000Z
-Stopped at: Phases 1.4/1.5/1.6 cut into the ROADMAP; ready to plan Phase 1.4
+Last session: 2026-08-29T10:29:07.722Z
+Stopped at: Completed 01.4-01-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
