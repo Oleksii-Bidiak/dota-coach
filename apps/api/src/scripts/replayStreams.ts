@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { HERO_NAMES } from "@dotacoach/core";
 
@@ -31,6 +31,21 @@ import { loadEnv, loadEnvFiles } from "../env";
  * Dota Plus ЕФЕКТИ) — per hero, from a single banked row. **0 vendor calls,
  * structurally**: this file opens no vendor client, no downloader and no
  * call budget, so it cannot spend one.
+ *
+ * **DAMAGE (SPEC-0092, 01.4-09), added on the founder's SC4 answer** — the
+ * hero-to-hero matrix, by-what-means breakdown, by-type counts and
+ * resistance (both paths) he asked for. It is deliberately NOT built the
+ * same way as HEAL/ABILITY/PLAYERSTATS above: `damage` (46,866 events on
+ * the founder's own match) and `modifiers` (393,258) are an order of
+ * magnitude bigger than any of the three small streams, so this section
+ * never pulls either array into Node — every number below is a targeted
+ * `jsonb_array_elements` + `GROUP BY`/window-function SQL aggregate,
+ * scoped to `match_id = ${matchId}` alone, with one narrow per-event
+ * exception (the resistance computation, restricted server-side to events
+ * on heroes who held a BKB in THIS match). **`value` is never rendered as a
+ * damage amount and `damageType` is never named beyond what SPEC-0092's
+ * probe earned** — see the section's own printed note and
+ * `docs/DATA-VERDICTS.md` for why.
  *
  * **Why this does NOT call `createPostgresReplayStore(db).getDerived(matchId)`,
  * even though that is the wiring this plan's own text describes.** `getDerived`
@@ -101,6 +116,9 @@ const isCurrent = row.parserVersion === PARSER_VERSION;
 
 const pad = (value: number, width: number): string =>
   String(value).padStart(width);
+
+/** Thousands-separated, for the DAMAGE section's larger corpus-scale counts. */
+const num = (value: number): string => value.toLocaleString("en-US");
 
 /**
  * `null` in the column becomes the array the manifest says was attempted
@@ -356,6 +374,262 @@ if (playerStats === undefined) {
     `  note: "value" is carried on this stream but is documented OPAQUE ` +
       `(packages/core/src/domain/replayDerived.ts) — not printed above.`,
   );
+}
+console.log();
+
+// ---- DAMAGE (SPEC-0092, 01.4-09) ----
+console.log("DAMAGE");
+const damagePresenceRows = await db.execute<{ present: boolean }>(sql`
+  select damage is not null as present
+  from match_replay_derived where match_id = ${matchId} limit 1
+`);
+if (damagePresenceRows[0]?.present !== true) {
+  if (manifest?.streams.includes("damage")) {
+    console.log("  0 damage events in this row.");
+  } else {
+    printMissing("DAMAGE");
+  }
+} else {
+  console.log(
+    "  SPEC-0092 verdicts (docs/DATA-VERDICTS.md) govern every number below: " +
+      "`value` failed BOTH verification referees and is NEVER rendered as a " +
+      "damage amount — everything here is an EVENT COUNT. `damageType` is " +
+      "named ONLY where its own referee cleared a pre-registered bar.",
+  );
+  console.log();
+
+  // The crossing: who dealt to whom, and (read column-wise) who received from
+  // whom — one query answers both directions of "перетин даних".
+  const heroHeroRows = await db.execute<{
+    attacker: number;
+    target: number;
+    n: string;
+  }>(sql`
+    select (elem->>'attackerHeroId')::int as attacker, (elem->>'targetHeroId')::int as target, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where match_id = ${matchId} and elem->>'attackerHeroId' is not null and elem->>'targetHeroId' is not null
+    group by attacker, target
+  `);
+  const heroIds = [
+    ...new Set(heroHeroRows.flatMap((r) => [r.attacker, r.target])),
+  ].sort((a, b) => a - b);
+  const countOf = new Map<string, number>();
+  for (const r of heroHeroRows)
+    countOf.set(`${r.attacker}|${r.target}`, Number(r.n));
+  const dealtTotal = new Map<number, number>();
+  const receivedTotal = new Map<number, number>();
+  for (const attacker of heroIds) {
+    for (const target of heroIds) {
+      const n = countOf.get(`${attacker}|${target}`) ?? 0;
+      dealtTotal.set(attacker, (dealtTotal.get(attacker) ?? 0) + n);
+      receivedTotal.set(target, (receivedTotal.get(target) ?? 0) + n);
+    }
+  }
+  console.log(
+    `  Hero-to-hero event counts (${heroIds.length} heroes; rows = dealt-by, columns = received-by):`,
+  );
+  console.log(
+    "    " +
+      "".padEnd(18) +
+      heroIds.map((h) => pad(h, 6)).join("") +
+      "dealt".padStart(8),
+  );
+  for (const attacker of heroIds) {
+    const cells = heroIds
+      .map((target) => pad(countOf.get(`${attacker}|${target}`) ?? 0, 6))
+      .join("");
+    console.log(
+      `    ${heroName(attacker).padEnd(18)}${cells}${pad(dealtTotal.get(attacker) ?? 0, 8)}`,
+    );
+  }
+  console.log(
+    "    " +
+      "received:".padEnd(18) +
+      heroIds.map((h) => pad(receivedTotal.get(h) ?? 0, 6)).join(""),
+  );
+  console.log();
+
+  // By what means — top inflictors per hero, auto-attack (no inflictor)
+  // distinguished from a named ability/item, across ALL of that hero's
+  // damage output (not restricted to hero targets).
+  const inflictorRows = await db.execute<{
+    attacker: number;
+    inflictor: string | null;
+    n: string;
+  }>(sql`
+    select (elem->>'attackerHeroId')::int as attacker, elem->>'inflictor' as inflictor, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where match_id = ${matchId} and elem->>'attackerHeroId' is not null
+    group by attacker, inflictor
+    order by attacker, n desc
+  `);
+  const byAttacker = new Map<number, { inflictor: string; n: number }[]>();
+  for (const r of inflictorRows) {
+    const list = byAttacker.get(r.attacker) ?? [];
+    list.push({ inflictor: r.inflictor ?? "(auto-attack)", n: Number(r.n) });
+    byAttacker.set(r.attacker, list);
+  }
+  console.log("  By what means (top-5 inflictors per hero, all targets):");
+  for (const attacker of [...byAttacker.keys()].sort((a, b) => a - b)) {
+    const top = (byAttacker.get(attacker) ?? []).slice(0, 5);
+    console.log(
+      `    ${heroName(attacker).padEnd(18)} ` +
+        top.map((t) => `${t.inflictor} x${t.n}`).join(", "),
+    );
+  }
+  console.log();
+
+  // By type — named only where SPEC-0092's probe cleared a pre-registered bar.
+  const typeRows = await db.execute<{ dtype: number; n: string }>(sql`
+    select (elem->>'damageType')::int as dtype, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where match_id = ${matchId} and elem->>'attackerHeroId' is not null and elem->>'targetHeroId' is not null
+    group by dtype order by n desc
+  `);
+  console.log("  By type (hero-on-hero events only):");
+  for (const r of typeRows) {
+    const label =
+      r.dtype === 0
+        ? "NAMED pure/reflected — SPEC-0092 B3c vanish leg, PASS"
+        : "unnamed — see docs/DATA-VERDICTS.md (SPEC-0092 killed its naming leg)";
+    console.log(`    type ${r.dtype}: ${num(Number(r.n))} events — ${label}`);
+  }
+  console.log();
+
+  // Resistance, both paths — WHY (a BKB window active on the target) and HOW
+  // MUCH (the gap between claimed value and the observed HP drop). Windows
+  // are built the same way SPEC-0056/0092 already proved: add→remove pairs
+  // on `modifierAbility = 'item_black_king_bar'`, scoped to this match only.
+  const bkbModRows = await db.execute<{
+    bearer_hero_id: number | null;
+    event: string;
+    t: string;
+    elapsed: string | null;
+  }>(sql`
+    select (elem->>'bearerHeroId')::int as bearer_hero_id, elem->>'event' as event,
+           elem->>'timeSeconds' as t, elem->>'modifierElapsedDuration' as elapsed
+    from match_replay_derived, jsonb_array_elements(modifiers) elem
+    where match_id = ${matchId} and elem->>'modifierAbility' = 'item_black_king_bar'
+    order by t
+  `);
+  const windows: { heroId: number; start: number; end: number }[] = [];
+  const pendingBkb = new Map<number, { start: number }[]>();
+  for (const row of bkbModRows) {
+    if (row.bearer_hero_id === null) continue;
+    const t = Number(row.t);
+    if (row.event === "add") {
+      const queue = pendingBkb.get(row.bearer_hero_id) ?? [];
+      queue.push({ start: t });
+      pendingBkb.set(row.bearer_hero_id, queue);
+    } else if (row.event === "remove") {
+      const open = pendingBkb.get(row.bearer_hero_id)?.shift();
+      if (open === undefined) continue;
+      const elapsed = row.elapsed === null ? undefined : Number(row.elapsed);
+      windows.push({
+        heroId: row.bearer_hero_id,
+        start: open.start,
+        end: elapsed === undefined ? t : open.start + elapsed,
+      });
+    }
+  }
+  console.log(
+    `  Resistance, path 1 (WHY — modifier active): ${windows.length} BKB window(s) this match` +
+      (windows.length === 0
+        ? " — no bearer to test."
+        : ` across ${new Set(windows.map((w) => w.heroId)).size} hero(es).`),
+  );
+  if (windows.length > 0) {
+    const windowsByHero = new Map<number, typeof windows>();
+    for (const w of windows) {
+      const list = windowsByHero.get(w.heroId) ?? [];
+      list.push(w);
+      windowsByHero.set(w.heroId, list);
+    }
+    const bearerHeroIdList = sql.join(
+      [...windowsByHero.keys()].map((id) => sql`${id}`),
+      sql`, `,
+    );
+    type GapRow = {
+      target_hero_id: number;
+      ord: string;
+      t: string;
+      health: string;
+      value: string;
+      target_unit: string;
+    };
+    const gapRows = await db.execute<GapRow>(sql`
+      select (elem->>'targetHeroId')::int as target_hero_id, ord::text as ord,
+             elem->>'timeSeconds' as t, elem->>'health' as health,
+             elem->>'value' as value, elem->>'targetUnit' as target_unit
+      from match_replay_derived, jsonb_array_elements(damage) with ordinality as t(elem, ord)
+      where match_id = ${matchId} and elem->>'targetHeroId' is not null
+        and (elem->>'targetHeroId')::int in (${bearerHeroIdList})
+      order by target_unit, ord
+    `);
+    const byUnit = new Map<string, GapRow[]>();
+    for (const row of gapRows) {
+      const list = byUnit.get(row.target_unit) ?? [];
+      list.push(row);
+      byUnit.set(row.target_unit, list);
+    }
+    const gap = new Map<
+      number,
+      {
+        insideN: number;
+        insideGap: number;
+        outsideN: number;
+        outsideGap: number;
+      }
+    >();
+    for (const list of byUnit.values()) {
+      for (let i = 1; i < list.length; i++) {
+        const prev = list[i - 1];
+        const cur = list[i];
+        if (prev === undefined || cur === undefined) continue;
+        const hpDelta = Number(prev.health) - Number(cur.health);
+        const value = Number(cur.value);
+        const gapPresent = value > hpDelta * 1.15;
+        const t = Number(cur.t);
+        const inWindow = (windowsByHero.get(cur.target_hero_id) ?? []).some(
+          (w) => t >= w.start && t <= w.end,
+        );
+        const cell = gap.get(cur.target_hero_id) ?? {
+          insideN: 0,
+          insideGap: 0,
+          outsideN: 0,
+          outsideGap: 0,
+        };
+        if (inWindow) {
+          cell.insideN++;
+          if (gapPresent) cell.insideGap++;
+        } else {
+          cell.outsideN++;
+          if (gapPresent) cell.outsideGap++;
+        }
+        gap.set(cur.target_hero_id, cell);
+      }
+    }
+    console.log(
+      "  Resistance, path 2 (HOW MUCH — value exceeds the observed HP drop), by bearer:",
+    );
+    for (const [heroId, cell] of [...gap.entries()].sort(
+      (a, b) => a[0] - b[0],
+    )) {
+      const insideRate =
+        cell.insideN === 0 ? 0 : (100 * cell.insideGap) / cell.insideN;
+      const outsideRate =
+        cell.outsideN === 0 ? 0 : (100 * cell.outsideGap) / cell.outsideN;
+      console.log(
+        `    ${heroName(heroId).padEnd(18)} inside-BKB gap-rate=${insideRate.toFixed(1)}% (n=${cell.insideN})  ` +
+          `outside gap-rate=${outsideRate.toFixed(1)}% (n=${cell.outsideN})`,
+      );
+    }
+    console.log(
+      "  Per SPEC-0092 (Claim C, KILL, wrong direction on this corpus): the two " +
+        "paths do NOT corroborate each other here — shown as the raw disagreement " +
+        'above, never asserted as "mitigation happened".',
+    );
+  }
 }
 console.log();
 
