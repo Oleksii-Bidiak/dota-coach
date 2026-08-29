@@ -154,6 +154,18 @@ pnpm replay:acquire -- --account <steam32> | --cohort <name> | --entitled | --ma
                           # whose derived row is stale (a different
                           # parser_version than today's) — it works ONLY with
                           # --match, fails loud otherwise, and re-downloads
+pnpm replay:horizon -- --account <steam32> | --cohort <name> [--limit N]
+                          # SC5 (01.4-06) — counts what is LEFT of a cohort's
+                          # in-window replay corpus, oldest first, per-row
+                          # expiry countdown, 0 vendor calls, re-runnable.
+                          # Read-only — no vendor client, no downloader, no
+                          # writer. Prints counts as pairs with denominators,
+                          # horizon buckets (24h/3d/7d/later), the next match
+                          # to die, and a price (hours/GB/OpenDota calls)
+                          # built from this phase's own measured throughput
+                          # and storage — never a fresh single estimate. Run
+                          # BEFORE replay:acquire: a match that leaves the
+                          # window cannot be re-requested (ADR-0013)
 pnpm replay:schema-dump [-- --replay <file.dem.bz2>]
                           # regenerate docs/generated/replay-schema.json — one
                           # replay's combat-log fields and entity properties,
