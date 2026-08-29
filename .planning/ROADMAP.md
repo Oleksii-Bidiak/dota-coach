@@ -528,7 +528,10 @@ line so it is not mistaken for closed.
 4. **The founder looks at his own match's newly-read streams and says whether they carry what he wanted.** A NO is a result: it redirects Phase 1.5's scope rather than being absorbed as a detail.
 5. The remaining in-window matches are counted with their expiry horizon named, oldest-first — those are the ones a stopped run loses forever (ADR-0013). Acquiring them is an operational run, not a phase (founder ruling, 2026-08-25: «погоджуюсь»).
 
-**Plans**: 2/6 plans executed (5 waves)
+**Plans**: 3/7 plans executed (5 waves)
+
+- [x] 01.4-07-PLAN.md
+
 **Wave 1**
 
 - [x] 01.4-01-PLAN.md — SPEC-0091 and the `--refresh-stale` door, end to end: a `staleDerived` port method, its Postgres and memory implementations, `refreshStale` threaded to `planExplicitMatchIds` only, and D-02's fail-loud mode guard (wave 1, SC1)
