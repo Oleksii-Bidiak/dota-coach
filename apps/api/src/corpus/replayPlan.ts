@@ -113,12 +113,18 @@ async function planExplicitMatchIds(
   deps: ReplayPlanDeps,
   matchIds: number[],
   since: number,
+  refreshStale: boolean,
 ): Promise<ReplayCohortPlan> {
   const inWindow = await deps.replays.matchesInWindow(matchIds, since);
   // Preserves the caller's order — filtering, never sorting.
   const candidates = matchIds.filter((id) => inWindow.has(id));
   const parsed = await deps.replays.hasDerived(candidates);
   const attempts = await deps.replays.lastAttempts(candidates);
+  // Only called when the flag is set (SPEC-0091, 01.4-01) — the unflagged
+  // path costs exactly what it costs today, zero extra query included.
+  const stale = refreshStale
+    ? await deps.replays.staleDerived(candidates)
+    : new Set<number>();
 
   const plan: ReplayCohortPlan = {
     cohort: EXPLICIT_MATCH_LIST_COHORT,
@@ -131,7 +137,7 @@ async function planExplicitMatchIds(
   };
 
   for (const matchId of candidates) {
-    if (parsed.has(matchId)) {
+    if (parsed.has(matchId) && !stale.has(matchId)) {
       plan.alreadyParsed += 1;
       continue;
     }
@@ -157,10 +163,15 @@ async function planExplicitMatchIds(
  * a list of match ids, not a cohort, and `planExplicitMatchIds` applies the
  * same window/parsed/terminal guards without re-deriving a cohort membership
  * these ids never had.
+ *
+ * `refreshStale`, when present, is threaded ONLY to `planExplicitMatchIds`
+ * (SPEC-0091, 01.4-01 — D-02) — the cohort branch below is never touched by
+ * it, structurally rather than by discipline: the two branches already share
+ * nothing but `ReplayCohortPlan`'s output shape.
  */
 export async function planReplayAcquisition(
   deps: ReplayPlanDeps,
-  request: { cohorts: string[]; matchIds?: number[] },
+  request: { cohorts: string[]; matchIds?: number[]; refreshStale?: boolean },
 ): Promise<ReplayAcquisitionPlan> {
   const now = deps.now ?? (() => Date.now());
   const since = Math.floor(now() / 1000) - REPLAY_WINDOW_DAYS * 24 * 60 * 60;
@@ -168,7 +179,14 @@ export async function planReplayAcquisition(
   const cohorts: ReplayCohortPlan[] = [];
 
   if (request.matchIds !== undefined) {
-    cohorts.push(await planExplicitMatchIds(deps, request.matchIds, since));
+    cohorts.push(
+      await planExplicitMatchIds(
+        deps,
+        request.matchIds,
+        since,
+        request.refreshStale === true,
+      ),
+    );
   } else {
     for (const cohort of request.cohorts) {
       const candidates = await deps.replays.listCandidates(cohort, since);

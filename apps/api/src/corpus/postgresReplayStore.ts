@@ -50,6 +50,20 @@ export const derivedIsComplete = () =>
   )`;
 
 /**
+ * A SIBLING question to `derivedIsComplete()`, never a second opinion on it
+ * (SPEC-0091, 01.4-01): "was this row written by the parser we run TODAY",
+ * not "was this match EVER successfully parsed". `IS DISTINCT FROM` rather
+ * than `!=` on purpose — `!=` against a NULL `parser_version` returns NULL
+ * and silently drops the row from a `WHERE` clause, and 68 rows in the live
+ * table hold exactly that NULL (banked before the column existed). Exact
+ * string inequality only, never an ordering comparison: the version is an
+ * authoring-date label matched by equality, not a sort key
+ * (`replayParse.ts:178-183`).
+ */
+export const derivedIsStale = () =>
+  sql`${matchReplayDerived.parserVersion} IS DISTINCT FROM ${PARSER_VERSION}`;
+
+/**
  * Splits a validated payload into its per-stream column values (SPEC-0085,
  * 01.3-07). Every `DerivedStreamKey` gets an explicit entry — `null` when the
  * payload does not carry that key — so a re-bank's `onConflictDoUpdate` can
@@ -168,6 +182,17 @@ export function createPostgresReplayStore(
             // keep the positions, let the planner see an unfinished row.
             derivedIsComplete(),
           ),
+        );
+      return new Set(rows.map((row) => row.matchId));
+    },
+
+    async staleDerived(matchIds) {
+      if (matchIds.length === 0) return new Set<number>();
+      const rows = await db
+        .select({ matchId: matchReplayDerived.matchId })
+        .from(matchReplayDerived)
+        .where(
+          and(inArray(matchReplayDerived.matchId, matchIds), derivedIsStale()),
         );
       return new Set(rows.map((row) => row.matchId));
     },

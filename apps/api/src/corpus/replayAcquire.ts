@@ -110,7 +110,12 @@ const emptySummary = (): ReplayAcquisitionSummary => ({
 
 export async function acquireReplays(
   deps: ReplayAcquireDeps,
-  request: { cohorts: string[]; matchIds?: number[]; maxMatches?: number },
+  request: {
+    cohorts: string[];
+    matchIds?: number[];
+    maxMatches?: number;
+    refreshStale?: boolean;
+  },
 ): Promise<ReplayAcquisitionSummary> {
   const plan = await planReplayAcquisition(deps, request);
   const summary = emptySummary();

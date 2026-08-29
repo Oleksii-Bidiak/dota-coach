@@ -85,6 +85,7 @@ const { values } = parseArgs({
     match: { type: "string", multiple: true },
     "max-matches": { type: "string" },
     "dry-run": { type: "boolean" },
+    "refresh-stale": { type: "boolean" },
   },
 });
 
@@ -132,6 +133,14 @@ if (modes !== 1) {
   fail(
     "Pick exactly one mode: --account <steam32> | --entitled | --cohort <name> | --match <id[,id...]>",
   );
+}
+
+// A MODIFIER of --match, not a fifth mode — it makes no sense standing alone,
+// so this is a second guard rather than a fifth entry in the `modes` count
+// above (SPEC-0091, 01.4-01 — D-02).
+const refreshStale = values["refresh-stale"] === true;
+if (refreshStale && matchIds === undefined) {
+  fail("--refresh-stale is valid only with --match <id[,id...]>");
 }
 
 const steamAccountId = Number(values.account);
@@ -206,7 +215,8 @@ try {
         : values.cohort === undefined
           ? [accountCohort(steamAccountId)]
           : [await requireKnownCohort(values.cohort)];
-  const request = matchIds !== undefined ? { cohorts, matchIds } : { cohorts };
+  const request =
+    matchIds !== undefined ? { cohorts, matchIds, refreshStale } : { cohorts };
   const replays = createPostgresReplayStore(db);
 
   if (dryRun) {
@@ -229,11 +239,15 @@ try {
  * "decide, then do" rather than as one long block. */
 async function run(
   replays: ReturnType<typeof createPostgresReplayStore>,
-  request: { cohorts: string[]; matchIds?: number[] },
+  request: {
+    cohorts: string[];
+    matchIds?: number[];
+    refreshStale?: boolean;
+  },
 ): Promise<ReplayAcquisitionSummary> {
-  // The parser is invoked through `go run` rather than as a built binary —
-  // see createGoReplayParser for the Smart App Control measurement behind that.
-  // So what has to exist is the module, and `go` on PATH.
+  // The launch mode (built binary vs `go run`) is decided by measurement in
+  // goParserLauncher.ts — this script has no opinion about it. What has to
+  // exist is the module, and `go` on PATH.
   const parserModule = join(repoRoot, "services/replay-parser");
   if (!existsSync(join(parserModule, "go.mod"))) {
     fail(`replay-parser module not found at ${parserModule}`);

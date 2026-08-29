@@ -9,6 +9,7 @@
  */
 
 import { assertDerivedShape } from "./readDerivedPlayback";
+import { PARSER_VERSION } from "./replayParse";
 
 /**
  * How the last acquisition attempt ended. `expired` is TERMINAL: the CDN
@@ -89,6 +90,26 @@ export interface ReplayStore {
    */
   hasDerived(matchIds: number[]): Promise<Set<number>>;
   /**
+   * Of `matchIds`, the ones that HAVE a derived row whose `parser_version`
+   * differs from the version this code runs today (SPEC-0091, 01.4-01) — a
+   * DIFFERENT question from `hasDerived`'s ("was this match EVER successfully
+   * parsed"), never a second opinion on it. An id with NO derived row at all
+   * is absent from the result, not stale — that is `hasDerived`'s business.
+   *
+   * Exact STRING INEQUALITY only, never an ordering comparison: the version is
+   * an authoring-date label stamped onto banked rows and matched by equality,
+   * not a sort key (`replayParse.ts:178-183` — the current value deliberately
+   * reads chronologically earlier than one it already superseded once). A NULL
+   * `parser_version` counts as stale, the same way an absent stream in a
+   * decomposed row reads as unattempted.
+   *
+   * Deliberately no version parameter: the store owns the CURRENT version,
+   * exactly as `derivedIsComplete()` owns the definition of "parsed" — which
+   * keeps `PARSER_VERSION`, and through it `node:fs/promises` and
+   * `goParserLauncher`'s transitive imports, out of `replayPlan.ts`.
+   */
+  staleDerived(matchIds: number[]): Promise<Set<number>>;
+  /**
    * The last recorded outcome per match, for the ones that have one. A Map
    * rather than a Set of terminals because the run summary has to distinguish
    * "gone forever" from "will be retried" — collapsing them would hide
@@ -151,15 +172,22 @@ export function createMemoryReplayStore(
   derived: Map<number, unknown>;
   attempts: Map<number, ReplayAttemptStatus>;
   clusters: Map<number, number>;
+  derivedVersions: Map<number, string>;
 } {
   const derived = new Map<number, unknown>();
   const attempts = new Map<number, ReplayAttemptStatus>();
   const clusters = new Map<number, number>();
+  // The version each putDerived call stamped — mirrors the Postgres adapter's
+  // parser_version column, so a memory-store test can only produce a STALE
+  // row the way production does: by writing an older version directly, never
+  // by putDerived behaving differently (SPEC-0091, 01.4-01).
+  const derivedVersions = new Map<number, string>();
 
   return {
     derived,
     attempts,
     clusters,
+    derivedVersions,
 
     observeCluster(matchId, cluster) {
       // First write wins, mirroring the Postgres adapter's DO NOTHING.
@@ -178,6 +206,11 @@ export function createMemoryReplayStore(
       // acquisition tests pass on behaviour production does not have.
       assertDerivedShape(raw, matchId);
       derived.set(matchId, raw);
+      // Mirrors the Postgres adapter's unconditional parser_version stamp on
+      // every write (putDerived is last-write-wins) — a memory adapter that
+      // stamped a different version, or none, would let a test pass on
+      // behaviour production does not have.
+      derivedVersions.set(matchId, PARSER_VERSION);
     },
 
     getDerived(matchId) {
@@ -237,6 +270,20 @@ export function createMemoryReplayStore(
         ("creepDeaths" in raw || "creepDeathsUnavailable" in raw);
       return Promise.resolve(
         new Set(matchIds.filter((id) => complete(derived.get(id)))),
+      );
+    },
+
+    staleDerived(matchIds) {
+      // Of the ids present in `derived` (a derived row exists), the ones
+      // whose stamped version is not today's — a missing `derivedVersions`
+      // entry counts as stale, mirroring a NULL parser_version column.
+      return Promise.resolve(
+        new Set(
+          matchIds.filter(
+            (id) =>
+              derived.has(id) && derivedVersions.get(id) !== PARSER_VERSION,
+          ),
+        ),
       );
     },
 
