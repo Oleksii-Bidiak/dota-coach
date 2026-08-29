@@ -1,6 +1,9 @@
 # Spec: `damageType` as a pinned constant, and one heal-corrected retry of `value`
 
-- **Status:** draft — bars and kill rules only, zero measurements in this file
+- **Status:** implemented 2026-08-29 — bars measured, verdicts recorded in
+  `docs/DATA-VERDICTS.md`, `apps/api/src/corpus/damageTypeTable.ts` pinned,
+  `replay:streams` match-totals still pending (Task 4, this plan's
+  checkpoint).
 - **Owner:** founder
 - **Related:** SPEC-0092 (the verification-protocol spec this one AMENDS, never
   overwrites — its Results section and its four `docs/DATA-VERDICTS.md` rows
@@ -323,22 +326,22 @@ in this document before that point is a defect in this spec, not a result.
 
 ## Acceptance criteria (testable)
 
-- [ ] `pnpm probe:damage-semantics -- --type-table` exists, runs with 0
+- [x] `pnpm probe:damage-semantics -- --type-table` exists, runs with 0
       vendor calls, measures D1/D2/D3 against the bars above, and prints
       PASS/DISQUALIFIED/UNDECIDABLE with its number for each.
-- [ ] `pnpm probe:damage-semantics -- --value-retry` exists, runs with 0
+- [x] `pnpm probe:damage-semantics -- --value-retry` exists, runs with 0
       vendor calls, aggregates in SQL, and measures A1 (re-run)/A2′/the
       directional check/the control against the bars above over the
       43-match heal-and-damage population (denominator stated explicitly).
-- [ ] `apps/api/src/corpus/damageTypeTable.ts` carries one entry per
+- [x] `apps/api/src/corpus/damageTypeTable.ts` carries one entry per
       observed `damageType` value; every named entry carries a non-empty
       mechanical authority and a patch stamp; every unnamed entry carries a
       non-empty reason. A unit test fails on an unstamped or unauthored
       entry.
-- [ ] Both verdicts (Claim D per value, Claim A′) land in
+- [x] Both verdicts (Claim D per value, Claim A′) land in
       `docs/DATA-VERDICTS.md` — the existing SPEC-0092 rows AMENDED (never
       deleted), in the same commits as the probe reports.
-- [ ] `pnpm docs:field-audit` green.
+- [x] `pnpm docs:field-audit` green.
 
 ## Fair-play check
 
@@ -378,8 +381,69 @@ here is live-adjacent, per the same reasoning SPEC-0092 already recorded.
       are three DISTINCT, non-overlapping inflictor populations (no
       inflictor / `item_dagon` / `pudge_meat_hook`), none a subset of
       another; A2′ operates on the SAME population A1 and the control use.
-- [ ] **The verdict lands in `docs/DATA-VERDICTS.md`** (Tasks 2/3, same
+- [x] **The verdict lands in `docs/DATA-VERDICTS.md`** (Tasks 2/3, same
       commit as each probe report) — amending the four SPEC-0092 rows.
+
+## Measured outcome (Tasks 2/3, run 2026-08-29)
+
+### Claim D — `pnpm probe:damage-semantics -- --type-table`
+
+| case                        | verdict          | number                                                                                                                |
+| --------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| D1 auto-attack ⇒ physical   | **PASS**         | n=694,045; plurality dtype 1 at 97.55% (clears 95% primary bar outright); excl. type-0, 99.77% of 678,616             |
+| D2 `item_dagon` ⇒ magical   | **UNDECIDABLE**  | n=16 — below the 20-event floor                                                                                       |
+| D3 `pudge_meat_hook` ⇒ pure | **DISQUALIFIED** | n=733; plurality dtype 4 at 86.22% (632/733) — under the 99% bar; consistent with SPEC-0092's own pilot MIXED finding |
+| type `0` (carried over)     | PASS (unchanged) | SPEC-0092 §B3c — 3.44% ≤ 5% bar                                                                                       |
+
+**Value 1 (physical) is now a NAMED constant**, pinned via D1 rather than a
+corpus-wide percentage. Values `2` and `4` remain unnamed (UNDECIDABLE and
+DISQUALIFIED respectively) — both acceptable, permanent outcomes per this
+spec's own naming rule. `apps/api/src/corpus/damageTypeTable.ts` carries all
+four values, `validateDamageTypeTable()` enforced by tests.
+
+### Claim A′ — `pnpm probe:damage-semantics -- --value-retry`
+
+Population: 43 matches (hero-on-hero, current parser, heal stream present),
+n=341,017 consecutive damage pairs.
+
+| leg                                  | verdict            | number                                                                                    |
+| ------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------- |
+| A1 vendor (re-run, unchanged)        | **KILL**           | median 1.064, 49.12% in-band, n=452                                                       |
+| A2′ heal-corrected HP-delta          | **KILL**           | 33.19% agree (bar ≥90%), 66.16% value>correctedHpDelta, n=341,017                         |
+| A′ directional check (informational) | **KILL** (refuted) | one-sided share dropped 14.40pp from SPEC-0092's 80.56% — a hair under the required ≥15pp |
+| A′ control (re-run, unchanged)       | PASS               | real 49.12%, shuffled 20.70%, gap 28.42pp                                                 |
+
+**Combined A′ verdict: KILL.** The heal correction moved the numbers in the
+predicted direction (this population's own uncorrected re-run: 32.38% agree
+/ 73.16% one-sided → corrected: 33.19% agree / 66.16% one-sided, a real
+6.99pp move) but nowhere near enough to clear the 90% bar, and the
+directional check — comparing against SPEC-0092's original 80.56% baseline —
+missed its own ≥15pp bar by 0.60pp. **The question is CLOSED per this
+spec's own kill rule**: `value` on a DAMAGE entry stays permanently
+UNRENDERED as an amount. Both the naive and the heal-corrected referees
+failed; no third instrument is licensed.
+
+**Implementation note, recorded because it cost real debugging time.** The
+first working version of the A2′ query (heal-corrected HP-delta) hung for
+10+ minutes before being cancelled, TWICE, despite an isolated `EXPLAIN`-free
+timing test of the identical SQL completing in 3-7 seconds. Root cause,
+found via `EXPLAIN` on the exact failing shape: `jsonb_array_elements()`
+gives the planner no way to estimate its true row count, so every
+downstream CTE is estimated at ~100-200 rows — which led Postgres to plan
+the final `dmg_rows LEFT JOIN heal_sums` as a **Nested Loop whose inner
+HashAggregate it believed would execute ONCE** (since it thought the outer
+side had ~1 row) but which Postgres re-executes from scratch for **every**
+outer row when there is no Materialize node — here, ~250,000+ times. Fixed
+with `SET LOCAL enable_nestloop = off` inside the same transaction as `SET
+LOCAL work_mem = '256MB'` (needed separately, for the sort), which forces a
+Merge/Hash join instead — confirmed via `EXPLAIN` (plan changes from
+"Nested Loop → HashAggregate" to "Merge Left Join → Sort → HashAggregate",
+the aggregate computed once) and by timing (10+ minutes, never observed to
+finish, → under 10 seconds). Neither Postgres memory nor the container was
+ever at risk during the slow runs (peak ~726MB against a 5.8GB limit,
+CPU-bound not memory-bound) — this was a correctness-of-plan issue, not an
+OOM issue, but it is exactly the class of trap the "aggregate in SQL, never
+in Node" convention can hide if the plan itself goes wrong.
 
 ## Non-goals / future
 

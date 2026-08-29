@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 
 import type { MechanicSnapshot } from "@dotacoach/core";
 
+import { PARSER_VERSION } from "../corpus/replayParse";
 import { createDb } from "../db";
 import { loadEnv, loadEnvFiles } from "../env";
 
@@ -13,6 +14,7 @@ import { loadEnv, loadEnvFiles } from "../env";
  * ```
  * pnpm probe:damage-semantics
  * pnpm probe:damage-semantics -- --type-table   # SPEC-0093 Claim D pins
+ * pnpm probe:damage-semantics -- --value-retry  # SPEC-0093 Claim A' — the ONE value retry
  * ```
  *
  * SPEC-0092 (default mode, unchanged). **0 vendor calls.** Measures Claims A
@@ -49,6 +51,20 @@ import { loadEnv, loadEnvFiles } from "../env";
  * **Concurrent acquisition note.** A sibling wave is adding rows to
  * `match_replay_derived` while this probe may run; the denominator is
  * captured once at the top of the run and printed, never assumed stable.
+ *
+ * **`--value-retry` (SPEC-0093 Claim A', 01.4-10).** The ONE retry `value`
+ * earned, licensed by the defect SPEC-0092's own Claim A corpse row named on
+ * itself: the HP-delta referee (A2) treats two consecutive DAMAGE entries on
+ * a target as one hit's before/after, but a heal landing between them raises
+ * health first, understating the second hit's true cost. The correction —
+ * subtract HEAL-stream events landing on the same `targetUnit` between two
+ * consecutive DAMAGE entries before computing the delta — is now computable
+ * because the heal stream is banked on all 43 current-parser matches, which
+ * it was not when SPEC-0092 ran. Referee A1 and the shuffle control are
+ * UNCHANGED algorithms, re-run on this retry's own population (current
+ * parser + heal stream present) for a fair comparison; SPEC-0092's own
+ * numbers are explicitly NOT the bar for this retry (SPEC-0093's own table
+ * is). One attempt only — if A2' still fails, the question closes.
  */
 
 loadEnvFiles();
@@ -261,6 +277,328 @@ async function runTypeTablePins(): Promise<void> {
 
   console.log("\n## Claim D summary\n");
   console.log("| case | verdict |");
+  console.log("| --- | --- |");
+  for (const v of verdicts) console.log(`| ${v.claim} | ${v.verdict} |`);
+}
+
+/**
+ * SPEC-0093 Claim A' — the heal-corrected `value` retry. Referee A1 and the
+ * shuffle control are UNCHANGED algorithms, re-run on this retry's own
+ * population; A2' is the one new instrument.
+ */
+async function runValueRetry(): Promise<void> {
+  console.log("# SPEC-0093 Claim A' — value, heal-corrected retry\n");
+  console.log("pnpm probe:damage-semantics -- --value-retry, 0 vendor calls.");
+  console.log(
+    `Aggregated in SQL throughout — no per-match array crosses into Node.\n`,
+  );
+
+  const popRows = await db.execute<{ n: string }>(sql`
+    select count(*) as n from match_replay_derived
+    where parser_version = ${PARSER_VERSION} and damage is not null and heal is not null
+  `);
+  const denom = asNum(popRows[0]?.n);
+  console.log(
+    `Population: ${num(denom)} matches carrying BOTH \`damage\` and \`heal\` from the ` +
+      `CURRENT parser (${PARSER_VERSION}) — narrower than SPEC-0092's 36-match Claim A ` +
+      `population (any decomposed \`damage\` column, any parser version), because the ` +
+      `correction needs a heal stream from the SAME run it corrects. SPEC-0092's own ` +
+      `numbers are NOT the bar for this retry (SPEC-0093's own table is) — reported ` +
+      `beside the new ones for comparison only.\n`,
+  );
+
+  // ------------------------------------------------- Referee A1 (unchanged), re-run
+  console.log(
+    "## Referee A1 — vendor cross-check (re-run, unchanged algorithm)\n",
+  );
+  const perHero = await db.execute<{
+    match_id: string;
+    hero_id: number;
+    team: number;
+    our_sum: string;
+    n: string;
+  }>(sql`
+    select match_id::text, (elem->>'attackerHeroId')::int as hero_id,
+           (elem->>'attackerTeam')::int as team,
+           sum((elem->>'value')::numeric) as our_sum, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where damage is not null and heal is not null and parser_version = ${PARSER_VERSION}
+      and (elem->>'attackerHeroId') is not null and (elem->>'targetHeroId') is not null
+    group by match_id, hero_id, team
+  `);
+  const vendorRows = await db.execute<{
+    match_id: string;
+    hero_id: number;
+    hero_damage: string | null;
+  }>(sql`
+    select m.match_id::text, (p->>'heroId')::int as hero_id, p->>'heroDamage' as hero_damage
+    from matches m, jsonb_array_elements(m.raw->'players') p
+    where m.match_id in (
+      select match_id from match_replay_derived
+      where parser_version = ${PARSER_VERSION} and damage is not null and heal is not null
+    )
+  `);
+  const vendorByKey = new Map<string, number>();
+  for (const row of vendorRows) {
+    if (row.hero_damage === null) continue;
+    vendorByKey.set(`${row.match_id}|${row.hero_id}`, Number(row.hero_damage));
+  }
+  const ratios: number[] = [];
+  let inBand = 0;
+  let preMitAbove = 0;
+  const teamRoster = new Map<string, Map<number, number[]>>();
+  for (const row of perHero) {
+    const key = `${row.match_id}|${row.hero_id}`;
+    const heroDamage = vendorByKey.get(key);
+    if (heroDamage === undefined || heroDamage === 0) continue;
+    const ratio = asNum(row.our_sum) / heroDamage;
+    ratios.push(ratio);
+    if (ratio >= 0.85 && ratio <= 1.15) inBand++;
+    if (ratio >= 1.0) preMitAbove++;
+    const byTeam = teamRoster.get(row.match_id) ?? new Map<number, number[]>();
+    const heroes = byTeam.get(row.team) ?? [];
+    heroes.push(row.hero_id);
+    byTeam.set(row.team, heroes);
+    teamRoster.set(row.match_id, byTeam);
+  }
+  ratios.sort((a, b) => a - b);
+  const median =
+    ratios.length === 0 ? 0 : (ratios[Math.floor(ratios.length / 2)] ?? 0);
+  const inBandShare = ratios.length === 0 ? 0 : inBand / ratios.length;
+  const preMitShare = ratios.length === 0 ? 0 : preMitAbove / ratios.length;
+  const a1Pass = median >= 0.95 && median <= 1.05 && inBandShare >= 0.8;
+  const a1PreMit = median >= 1.1 && preMitShare >= 0.8;
+  record({
+    claim: "A1 vendor cross-check (re-run, retry population)",
+    bar: "median ratio in [0.95,1.05] & ≥80% in [0.85,1.15]",
+    measured: `median ${median.toFixed(3)}, ${pct(inBand, ratios.length)} in-band, ${pct(preMitAbove, ratios.length)} ≥1.00, n=${num(ratios.length)} (SPEC-0092: median 1.043, 50.13% in-band, n=375)`,
+    verdict: a1Pass ? "PASS" : "KILL",
+  });
+  if (!a1Pass && a1PreMit) {
+    console.log(
+      "  (reads as PRE-MITIGATION: systematically above heroDamage, one direction)",
+    );
+  }
+
+  // -------------------------------------------- Control (unchanged), re-run
+  const perEventForShuffle = await db.execute<{
+    match_id: string;
+    team: number;
+    value: string;
+  }>(sql`
+    select match_id::text, (elem->>'attackerTeam')::int as team, elem->>'value' as value
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where damage is not null and heal is not null and parser_version = ${PARSER_VERSION}
+      and (elem->>'attackerHeroId') is not null and (elem->>'targetHeroId') is not null
+  `);
+  const shuffleRng = mulberry32(SHUFFLE_SEED);
+  const shuffledSums = new Map<string, number>();
+  const byMatchTeam = new Map<string, { value: number }[]>();
+  for (const row of perEventForShuffle) {
+    const k = `${row.match_id}|${row.team}`;
+    const list = byMatchTeam.get(k) ?? [];
+    list.push({ value: Number(row.value) });
+    byMatchTeam.set(k, list);
+  }
+  for (const [key, events] of byMatchTeam) {
+    const parts = key.split("|");
+    const matchId = parts[0] ?? "";
+    const teamStr = parts[1] ?? "";
+    const roster = teamRoster.get(matchId)?.get(Number(teamStr));
+    if (roster === undefined || roster.length === 0) continue;
+    const cycled = events.map((_, i) => i % roster.length);
+    const assignments = shuffledIndex(cycled, shuffleRng);
+    events.forEach((event, i) => {
+      const slot = assignments[i] ?? 0;
+      const heroId = roster[slot];
+      if (heroId === undefined) return;
+      const sumKey = `${matchId}|${heroId}`;
+      shuffledSums.set(sumKey, (shuffledSums.get(sumKey) ?? 0) + event.value);
+    });
+  }
+  let shuffledInBand = 0;
+  let shuffledN = 0;
+  for (const [key, ourSum] of shuffledSums) {
+    const heroDamage = vendorByKey.get(key);
+    if (heroDamage === undefined || heroDamage === 0) continue;
+    shuffledN++;
+    const ratio = ourSum / heroDamage;
+    if (ratio >= 0.85 && ratio <= 1.15) shuffledInBand++;
+  }
+  const shuffledInBandShare = shuffledN === 0 ? 0 : shuffledInBand / shuffledN;
+  const aControlGap = (inBandShare - shuffledInBandShare) * 100;
+  record({
+    claim: "A' control — attacker↔target shuffle (re-run, retry population)",
+    bar: "shuffled in-band rate ≥20pp below real",
+    measured: `real ${pct(inBand, ratios.length)}, shuffled ${pct(shuffledInBand, shuffledN)}, gap ${aControlGap.toFixed(2)}pp — seed ${SHUFFLE_SEED}`,
+    verdict: aControlGap >= 20 ? "PASS" : "KILL",
+  });
+
+  // ------------------------------------------- Referee A2' — heal-corrected
+  console.log(
+    "\n## Referee A2' — heal-corrected internal HP-delta (the new instrument)\n",
+  );
+  // A transaction (not a bare db.execute) so both SET LOCALs below land on
+  // the SAME session as the query they are meant for.
+  //
+  // work_mem: the query moves roughly 800,000 unioned damage+heal rows
+  // through a sort; at Postgres's 4MB default that sort spills to disk
+  // repeatedly (measured: pgsql_tmp files growing past 150MB).
+  //
+  // enable_nestloop: the REAL bottleneck, found via EXPLAIN after work_mem
+  // alone still left this hanging 10+ minutes. `jsonb_array_elements()` has
+  // no way to report its true row count to the planner, so every CTE above
+  // it is estimated at ~100-200 rows — cascading into the final
+  // `dmg_rows LEFT JOIN heal_sums` being planned as a Nested Loop whose
+  // inner HashAggregate the planner believed would run ONCE (est. 1 row on
+  // the outer side) but which Postgres re-executes from scratch for EVERY
+  // outer row when there is no Materialize node — here, ~250,000+ times.
+  // Forcing a Merge/Hash join (verified via EXPLAIN: the plan changes from
+  // "Nested Loop -> HashAggregate" to "Merge Left Join -> Sort ->
+  // HashAggregate", the aggregate computed ONCE) took this from 10+ minutes
+  // (cancelled, never observed to finish) to under 10 seconds.
+  const a2Rows = await db.transaction(async (tx) => {
+    await tx.execute(sql`set local work_mem = '256MB'`);
+    await tx.execute(sql`set local enable_nestloop = off`);
+    return tx.execute<{
+      n: string;
+      agree_uncorrected: string;
+      above_uncorrected: string;
+      agree_corrected: string;
+      above_corrected: string;
+      below_corrected: string;
+    }>(sql`
+    with dmg as (
+      select match_id, elem->>'targetUnit' as target_unit,
+             (elem->>'timeSeconds')::numeric as t,
+             (elem->>'health')::numeric as health,
+             (elem->>'value')::numeric as value,
+             (elem->>'targetHeroId')::int as target_hero_id,
+             'damage'::text as kind
+      from match_replay_derived, jsonb_array_elements(damage) elem
+      where damage is not null and heal is not null and parser_version = ${PARSER_VERSION}
+        and (elem->>'attackerHeroId') is not null and (elem->>'targetHeroId') is not null
+    ),
+    heals as (
+      -- Restricted to hero targets too: only a heal landing on a HERO can
+      -- ever fall between two hero-on-hero damage entries on that same hero,
+      -- so a non-hero-target heal (self-heal on a summoned unit, etc.) can
+      -- never join to anything in dmg_rows below. Filtering it out here
+      -- shrinks the union materially instead of carrying it through the
+      -- whole sort only to be discarded by an unmatched join key.
+      select match_id, elem->>'targetUnit' as target_unit,
+             (elem->>'timeSeconds')::numeric as t,
+             null::numeric as health,
+             (elem->>'value')::numeric as value,
+             null::int as target_hero_id,
+             'heal'::text as kind
+      from match_replay_derived, jsonb_array_elements(heal) elem
+      where damage is not null and heal is not null and parser_version = ${PARSER_VERSION}
+        and (elem->>'targetHeroId') is not null
+    ),
+    -- Tie-break at equal t: 'damage' sorts before 'heal' alphabetically, so a
+    -- heal landing at the EXACT same instant as a damage tick on the same
+    -- target is never credited to the interval ENDING at that same tick --
+    -- the conservative reading, stated here rather than left to sort stability.
+    combined as (
+      select * from dmg
+      union all
+      select * from heals
+    ),
+    -- A FILTER clause on a window aggregate disables Postgres's
+    -- moving-aggregate optimization, which turns a growing UNBOUNDED
+    -- PRECEDING frame into an O(n^2) recompute-from-scratch scan per row
+    -- (measured: an earlier FILTER-based version of this cumulative count
+    -- took 25+ minutes and had to be cancelled). sum(case ...) has no
+    -- FILTER, so it stays O(n) per partition.
+    grouped as materialized (
+      select *,
+        sum(case when kind = 'damage' then 1 else 0 end) over (
+          partition by match_id, target_unit order by t, kind
+          rows between unbounded preceding and current row
+        ) as dmg_group
+      from combined
+    ),
+    heal_sums as (
+      select match_id, target_unit, dmg_group, sum(value) as heal_between
+      from grouped
+      where kind = 'heal'
+      group by match_id, target_unit, dmg_group
+    ),
+    dmg_rows as (
+      select match_id, target_unit, target_hero_id, t, health, value, dmg_group,
+        lag(health) over (partition by match_id, target_unit order by t, kind) as prev_health
+      from grouped
+      where kind = 'damage'
+    )
+    select
+      count(*) filter (where d.prev_health is not null and d.target_hero_id is not null) as n,
+      count(*) filter (where d.prev_health is not null and d.target_hero_id is not null
+        and abs(d.value - (d.prev_health - d.health)) <= greatest(1, 0.05 * d.value)) as agree_uncorrected,
+      count(*) filter (where d.prev_health is not null and d.target_hero_id is not null
+        and d.value > (d.prev_health - d.health)) as above_uncorrected,
+      count(*) filter (where d.prev_health is not null and d.target_hero_id is not null
+        and abs(d.value - ((d.prev_health - d.health) + coalesce(hs.heal_between, 0))) <= greatest(1, 0.05 * d.value)) as agree_corrected,
+      count(*) filter (where d.prev_health is not null and d.target_hero_id is not null
+        and d.value > ((d.prev_health - d.health) + coalesce(hs.heal_between, 0))) as above_corrected,
+      count(*) filter (where d.prev_health is not null and d.target_hero_id is not null
+        and d.value < ((d.prev_health - d.health) + coalesce(hs.heal_between, 0))) as below_corrected
+    from dmg_rows d
+    left join heal_sums hs
+      on hs.match_id = d.match_id and hs.target_unit = d.target_unit and hs.dmg_group = d.dmg_group - 1
+  `);
+  });
+  const a2n = asNum(a2Rows[0]?.n);
+  const agreeUncorrected = asNum(a2Rows[0]?.agree_uncorrected);
+  const aboveUncorrected = asNum(a2Rows[0]?.above_uncorrected);
+  const agreeCorrected = asNum(a2Rows[0]?.agree_corrected);
+  const aboveCorrected = asNum(a2Rows[0]?.above_corrected);
+  const belowCorrected = asNum(a2Rows[0]?.below_corrected);
+  const agreeCorrectedShare = a2n === 0 ? 0 : agreeCorrected / a2n;
+  const aboveCorrectedShare = a2n === 0 ? 0 : aboveCorrected / a2n;
+  const a2PrimePass = agreeCorrectedShare >= 0.9;
+
+  console.log(
+    `  same-population UNCORRECTED re-run: ${pct(agreeUncorrected, a2n)} agree, ` +
+      `${pct(aboveUncorrected, a2n)} value>hpDelta, n=${num(a2n)} ` +
+      `(SPEC-0092: 34.66% agree, 80.56% value>hpDelta, n=441,068)\n`,
+  );
+  record({
+    claim: "A2' heal-corrected HP-delta",
+    bar: "≥90% agree within 5%/1HP",
+    measured: `${pct(agreeCorrected, a2n)} agree, ${pct(aboveCorrected, a2n)} value>correctedHpDelta, ${pct(belowCorrected, a2n)} value<correctedHpDelta, n=${num(a2n)}`,
+    verdict: a2PrimePass ? "PASS" : "KILL",
+  });
+
+  const oneSidedDrop = 80.56 - aboveCorrectedShare * 100;
+  const directionalRefuted = oneSidedDrop < 15;
+  record({
+    claim:
+      "A' directional check (heal-contamination hypothesis, informational)",
+    bar: "corrected one-sided share falls ≥15pp from SPEC-0092's 80.56%",
+    measured: `corrected one-sided share ${pct(aboveCorrected, a2n)}, drop ${oneSidedDrop.toFixed(2)}pp`,
+    verdict: directionalRefuted ? "KILL" : "PASS",
+  });
+  if (directionalRefuted) {
+    console.log(
+      "  -> the heal-contamination EXPLANATION is itself refuted by this drop " +
+        "(does not fall ≥15pp) — reported distinct from A2''s own PASS/KILL above.\n",
+    );
+  }
+
+  const combinedVerdict =
+    a1Pass && a2PrimePass && aControlGap >= 20 ? "PASS" : "KILL";
+  console.log(`\nClaim A' combined verdict: **${combinedVerdict}**`);
+  if (combinedVerdict === "KILL") {
+    console.log(
+      "`value` stays permanently UNRENDERED as a damage amount on a DAMAGE " +
+        "entry. This is the ONE retry SPEC-0093 licensed; no third instrument " +
+        "is licensed by that spec's own kill rule.\n",
+    );
+  }
+
+  console.log("\n## Claim A' summary\n");
+  console.log("| claim | verdict |");
   console.log("| --- | --- |");
   for (const v of verdicts) console.log(`| ${v.claim} | ${v.verdict} |`);
 }
@@ -840,12 +1178,15 @@ const { values: cliArgs } = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
   options: {
     "type-table": { type: "boolean", default: false },
+    "value-retry": { type: "boolean", default: false },
   },
 });
 
 try {
   if (cliArgs["type-table"] === true) {
     await runTypeTablePins();
+  } else if (cliArgs["value-retry"] === true) {
+    await runValueRetry();
   } else {
     await runFullReport();
   }
