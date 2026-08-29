@@ -2387,6 +2387,32 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       moves, which is the failure mode SPEC-0060 itself names about
       `App.tsx`-as-text. A single build-based test would cover both. The cost
       to weigh before doing it: it puts a real `vite build` inside `pnpm test`.
+- [ ] **[filler] Three probes bypass the Go-parser launcher and may not run
+      at all today** (found 2026-08-29, `01.4-02`, while pinning
+      `goParserLauncher.ts`'s build-then-smoke-test chooser as a testable
+      property). `apps/api/src/scripts/goldEntryProbe.ts`,
+      `apps/api/src/scripts/censusExclusionProbe.ts` and
+      `apps/api/src/scripts/cooldownRefereeProbe.ts` each spawn the Go
+      toolchain directly instead of going through
+      `apps/api/src/corpus/goParserLauncher.ts`, and are recorded, with their
+      reasons, in the hand-maintained `KNOWN_DIRECT_GO_SPAWNS` allowlist in
+      `apps/api/src/corpus/parserLaunchMode.test.ts`: each is a one-off probe
+      on a closed route, written before the launcher existed, outside the
+      acquisition and parse paths criterion 3 names, and two of the three
+      (`goldEntryProbe.ts`, `censusExclusionProbe.ts`) read a synchronous,
+      fully-buffered `spawnSync` result the launcher's piped-async
+      `SpawnParser` API does not provide, so converting them is not a
+      drop-in swap. ALL THREE — not one — carry a comment stating the
+      pre-inversion Smart App Control verdict as a standing fact: that
+      `go run` is unblocked while a freshly built binary is refused. That
+      verdict has since INVERTED — `goParserLauncher.ts:28` measured, on
+      2026-08-22, that `go run` is now refused 16/16, at `fork/exec`, on the
+      same machine — and all three of these probes spawn EXCLUSIVELY
+      through `go run`, with no fallback. So they may not run at all today.
+      Stated as the unverified claim it is, not a verdict: nobody has run
+      any of the three since the 2026-08-22 inversion, and this line does
+      not assert they are broken. The task this line asks for is a run of
+      each, not a rewrite.
 - [ ] **[filler] Phase-1 e2e test over the real UI** (the ROADMAP Phase-1
       leftover, owed since the phase closed): the playwright rig exists
       (`pnpm test:e2e`) but nothing drives the real report flow end to end.

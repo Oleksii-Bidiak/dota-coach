@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -27,10 +27,11 @@ import { BUILT_PARSER_RELATIVE, PARSER_USAGE_MARKER } from "./goParserLauncher";
  * `PARSER_USAGE_MARKER` rather than trusting a clean link, still caches the
  * verdict privately, and exposes no way for a caller to force one.
  *
- * Part B (added by the next task in this same plan) — no CALLER, anywhere
- * under `apps/api/src/corpus` or `apps/api/src/scripts`, has grown a second,
- * hand-written opinion about which mode to use. That caller set is DERIVED
- * from the directory rather than written down, the same technique
+ * Part B — no CALLER, anywhere under `apps/api/src/corpus` or
+ * `apps/api/src/scripts`, has grown a second, hand-written opinion about
+ * which mode to use. That caller set — and the set of files that spawn the
+ * Go toolchain directly instead of asking the chooser — is DERIVED from the
+ * directory rather than written down, the same technique
  * `replayAcquisitionBoundary.test.ts` uses for HTTP routes: a rule that lives
  * only in a document is a rule that gets refactored away by someone who
  * never read it.
@@ -111,6 +112,155 @@ describe("the parser launch mode", () => {
       // Cross-platform: `join(".bin", "replay-parser.exe")` uses the host's
       // path separator, so only the leading segment is asserted.
       expect(BUILT_PARSER_RELATIVE.startsWith(".bin")).toBe(true);
+    });
+  });
+
+  describe("Part B — no caller hardcodes a mode, and the debt is recorded honestly", () => {
+    const corpusDir = resolve(process.cwd(), "src/corpus");
+    const scriptsDir = resolve(process.cwd(), "src/scripts");
+    const LAUNCHER_FILE = "goParserLauncher.ts";
+
+    /**
+     * Line-oriented, not a real parser — good enough because every doc
+     * comment and prose aside in this codebase already puts `*` or `//` at
+     * the start of its line. Without this, `goParserLauncher.ts`'s own
+     * header (which discusses both launch modes at length) and the prose
+     * several probes carry about which mode they use would turn this pin
+     * into one that fires on EXPLANATION rather than on code — which would
+     * teach the next author to delete the explanation, not the hardcoding.
+     */
+    function stripComments(source: string): string {
+      return source.replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+    }
+
+    interface ScannedFile {
+      /** e.g. `"corpus/replayParse.ts"` or `"scripts/goldEntryProbe.ts"`. */
+      path: string;
+      strippedSource: string;
+    }
+
+    function scanDirectory(dir: string, prefix: string): ScannedFile[] {
+      return readdirSync(dir)
+        .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
+        .filter((file) => file !== LAUNCHER_FILE)
+        .map((file) => ({
+          path: `${prefix}/${file}`,
+          strippedSource: stripComments(
+            readFileSync(resolve(dir, file), "utf8"),
+          ),
+        }));
+    }
+
+    // WALKED, never written down: `01.4-RESEARCH.md` §5 names two callers
+    // and the directory holds five, and this phase adds more `scripts/`
+    // files after that research was written. A file this phase adds later
+    // is read here without anyone remembering to add it.
+    const allFiles: ScannedFile[] = [
+      ...scanDirectory(corpusDir, "corpus"),
+      ...scanDirectory(scriptsDir, "scripts"),
+    ];
+
+    /**
+     * The launcher module, its exported spawn function, or the
+     * `createGoReplayParser` factory (`replayParse.ts`) that wraps it for
+     * `replayAcquire.ts` / `replayReparseLocal.ts`. A file naming any of
+     * these is a caller that must not ALSO hold an opinion about which mode
+     * to use.
+     */
+    const LAUNCHER_NAMES = [
+      "goParserLauncher",
+      "spawnGoParser",
+      "createGoReplayParser",
+    ];
+
+    const callers = allFiles.filter(({ strippedSource }) =>
+      LAUNCHER_NAMES.some((name) => strippedSource.includes(name)),
+    );
+
+    it("names every real caller — five today (replayParse, replayAcquire, replayReparseLocal, replayInventory, replaySchemaDump), not the two RESEARCH §5 named", () => {
+      expect(callers.map((c) => c.path).sort()).toEqual(
+        [
+          "corpus/replayParse.ts",
+          "scripts/replayAcquire.ts",
+          "scripts/replayInventory.ts",
+          "scripts/replayReparseLocal.ts",
+          "scripts/replaySchemaDump.ts",
+        ].sort(),
+      );
+    });
+
+    it("no caller hardcodes a launch mode as a string literal", () => {
+      // Quoted, not bare: the launcher's own union type and cached values
+      // are the only legitimate holders of these two literals. Bare "built"
+      // would false-fire on ordinary English ("was the binary built before").
+      const LAUNCH_MODE_LITERALS = ['"built"', '"go-run"'];
+      const offenders = callers.flatMap(({ path, strippedSource }) =>
+        LAUNCH_MODE_LITERALS.filter((mode) =>
+          strippedSource.includes(mode),
+        ).map((mode) => `${path} contains ${mode}`),
+      );
+      expect(offenders).toEqual([]);
+    });
+
+    /**
+     * Pre-existing files that spawn the Go toolchain DIRECTLY, bypassing
+     * `goParserLauncher.ts` entirely, found while grounding this plan and
+     * NOT hidden. All three are one-off probes on closed routes, written
+     * before the launcher existed, outside the acquisition and parse paths
+     * criterion 3 names — and each carries its own comment stating the
+     * PRE-INVERSION Smart App Control verdict as a standing fact:
+     * `goldEntryProbe.ts:109-110`, `censusExclusionProbe.ts:231-233` and
+     * `cooldownRefereeProbe.ts:255-257` all say, in effect, "go run, not a
+     * built binary — Smart App Control refuses freshly built ones".
+     *
+     * That verdict has since INVERTED. `goParserLauncher.ts:28` measured, on
+     * 2026-08-22, that `go run` is now refused 16/16, at `fork/exec`, on the
+     * same machine — and all three of these probes spawn EXCLUSIVELY
+     * through `go run`, with no fallback. So they may not run at all today.
+     * That is recorded as the UNVERIFIED claim it is — nobody has run any of
+     * the three since the inversion — in `docs/BACKLOG.md`, not asserted
+     * here as fact.
+     */
+    const KNOWN_DIRECT_GO_SPAWNS = [
+      "scripts/goldEntryProbe.ts",
+      "scripts/censusExclusionProbe.ts",
+      "scripts/cooldownRefereeProbe.ts",
+    ];
+
+    // A `spawn`/`spawnSync` call whose first argument is the toolchain
+    // binary itself (`"go"`) or a command string beginning with it
+    // (`` `go run ...` ``), allowing for the multi-line argument formatting
+    // this repo uses between the call and its first argument.
+    const DIRECT_GO_SPAWN_PATTERN = /\bspawn(?:Sync)?\(\s*(?:"go"|`go run\b)/;
+
+    const directSpawnOffenders = allFiles
+      .filter(({ strippedSource }) =>
+        DIRECT_GO_SPAWN_PATTERN.test(strippedSource),
+      )
+      .map(({ path }) => path);
+
+    it("no file outside the allowlist spawns the Go toolchain directly — EQUAL, not a subset", () => {
+      // Equality, not `toContain`/subset: a NEW offender must go red, and so
+      // must a FIXED one — an allowlist that silently accepts a repaired
+      // file is an allowlist that has stopped meaning anything.
+      expect([...directSpawnOffenders].sort()).toEqual(
+        [...KNOWN_DIRECT_GO_SPAWNS].sort(),
+      );
+    });
+
+    it("every allowlisted probe still exists on disk — the exemption cannot silently rot", () => {
+      for (const relative of KNOWN_DIRECT_GO_SPAWNS) {
+        expect(existsSync(resolve(process.cwd(), "src", relative))).toBe(true);
+      }
+    });
+
+    it("reads enough files that this pin could actually fail — a renamed directory must not go quietly green", () => {
+      // Without this, a moved/renamed `corpus/` or `scripts/` directory
+      // would turn every assertion above into a vacuous truth over an empty
+      // array — exactly what `replayAcquisitionBoundary.test.ts:131-135`
+      // guards against, in its own words.
+      expect(callers.length).toBeGreaterThanOrEqual(4);
+      expect(allFiles.length).toBeGreaterThan(20);
     });
   });
 });
