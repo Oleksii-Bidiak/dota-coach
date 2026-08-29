@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-current_phase: 1.2
-current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
-status: planning
+current_phase: 01.2
+current_phase_name: the-report-worth-returning-to-inserted-2026-08-22
+status: executing
 stopped_at: Phase 01.4 complete, ready to plan Phase 1.2
-last_updated: "2026-08-29T20:03:05.092Z"
+last_updated: "2026-08-29T23:35:00.989Z"
 last_activity: 2026-08-29
 last_activity_desc: Phase 01.4 complete, transitioned to Phase 1.2
-state_head: 3cc09a468226f7bca4179936c5862cddbeb13a8a
+state_head: 90ab602660dade053f0ff2495d3ab6fa89995ce8
 progress:
   total_phases: 12
   completed_phases: 3
-  total_plans: 50
+  total_plans: 53
   completed_plans: 50
   percent: 25
 ---
@@ -27,9 +27,9 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 1.2 — The Report Worth Returning To (INSERTED 2026-08-22)
+Phase: 01.2 (the-report-worth-returning-to-inserted-2026-08-22) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,

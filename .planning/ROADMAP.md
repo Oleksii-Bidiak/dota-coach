@@ -292,15 +292,9 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
 **The SHELL defects** — header, personal cabinet, pagination, filtering, footer, the misplaced feedback box with no submit button, the «вікно» concept that shows 10 of 1,638 matches — are real and banked in `docs/BACKLOG.md` row 8, but they are a separate wave. The report is what the founder attacked hardest and what the product IS.
 
 **Plans:** 7/7 plans executed, in 4 waves. **Ordering is an INTEGRITY constraint, not a convenience**: the `deathEvents` guard (Plans 01–02) lands before the laning trade-context work (Plan 03), because a detector calibrated against corrupted death counts is wrong in a way that passes its own tests, and before the chronology verification (Plan 07), because `composeRoomTeamLayer` reads the same field.
+**Wave 1**
 
 - [x] 01.2-01-PLAN.md
-- [x] 01.2-02-PLAN.md
-- [x] 01.2-03-PLAN.md
-- [x] 01.2-04-PLAN.md
-- [x] 01.2-05-PLAN.md
-- [x] 01.2-06-PLAN.md
-- [x] 01.2-07-PLAN.md
-
 - [ ] `01.2-01-PLAN.md` — wave 1 · tracer: drop the self-attributed death entries the vendor's own `deaths` scalar says are extra; mint REPORT-01…07; pre-register the length arm's bar
 - [ ] `01.2-02-PLAN.md` — wave 2 · measure the array shape corpus-wide (0 vendor calls), ship or refuse the length arm against that frozen bar, pin `TeamChronology` against the defect
 - [ ] `01.2-03-PLAN.md` — wave 3 · the laning cs@10 trade-blindness, third hit of the class: a pre-registered bar with a placebo-window control, then a context branch or the `945feda` withdrawal, on BOTH `laningLastHits` and `laneCsDiff`
@@ -308,6 +302,21 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
 - [ ] `01.2-05-PLAN.md` — wave 2 · the founder decides the target information architecture in front of the already-built `#/design` lens, then it becomes SPEC-0083 and is frozen
 - [ ] `01.2-06-PLAN.md` — wave 3 · rebuild the report to SPEC-0083: bands, findings that open in place, a phone-first base layout, scroll reset on a view change
 - [ ] `01.2-07-PLAN.md` — wave 4 · founder-scoped `packages/ui` extraction, «Хронологія» verified end to end, every REPORT id's disposition read from its own body
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 01.2-02-PLAN.md
+- [x] 01.2-04-PLAN.md
+- [x] 01.2-05-PLAN.md
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [x] 01.2-03-PLAN.md
+- [x] 01.2-06-PLAN.md
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [x] 01.2-07-PLAN.md
 
 **Gap closure (planned 2026-08-30, `--gaps`).** `01.2-VERIFICATION.md` closed the phase at 5/7 must-haves with two gaps, REPORT-02 and REPORT-05. The founder's 2026-08-30 directive splits them: REPORT-02 gets **zero code** and is formalized as an accepted non-completion citing `docs/specs/0081-death-events-shape.md` § Results; REPORT-05 is **the only real work**, and the phone layout is its own layout rather than a breakpoint. Measured this session over the canonical design channel and shaping the plans: the phone layout does not exist in the canon either — `Match.dc.html` carries zero `@media` rules and a 1080 px container — so it is DRAWN, not transcribed, and drawn from the main session because the design channel is absent in every executor.
 
