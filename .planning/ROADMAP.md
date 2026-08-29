@@ -309,6 +309,12 @@ Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly al
 - [ ] `01.2-06-PLAN.md` — wave 3 · rebuild the report to SPEC-0083: bands, findings that open in place, a phone-first base layout, scroll reset on a view change
 - [ ] `01.2-07-PLAN.md` — wave 4 · founder-scoped `packages/ui` extraction, «Хронологія» verified end to end, every REPORT id's disposition read from its own body
 
+**Gap closure (planned 2026-08-30, `--gaps`).** `01.2-VERIFICATION.md` closed the phase at 5/7 must-haves with two gaps, REPORT-02 and REPORT-05. The founder's 2026-08-30 directive splits them: REPORT-02 gets **zero code** and is formalized as an accepted non-completion citing `docs/specs/0081-death-events-shape.md` § Results; REPORT-05 is **the only real work**, and the phone layout is its own layout rather than a breakpoint. Measured this session over the canonical design channel and shaping the plans: the phone layout does not exist in the canon either — `Match.dc.html` carries zero `@media` rules and a 1080 px container — so it is DRAWN, not transcribed, and drawn from the main session because the design channel is absent in every executor.
+
+- [ ] `01.2-08-PLAN.md` — wave 1 · REPORT-02 closed as an accepted non-completion, documentation only: the 2026-08-23 and 2026-08-30 rulings reconciled in writing and append-only, the measurement refreshed or its staleness named, and the standing `pnpm probe:death-events` obligation given an operational home in `docs/RUNBOOK.md` §1
+- [ ] `01.2-09-PLAN.md` — wave 1 · the phone report DRAWN against the canon and ruled on by the founder, answering all three questions SPEC-0083 § Mobile contract names UNDESIGNED; the answers written into the spec as an implementable contract, and the ROADMAP's design inventory corrected against the project's own README
+- [ ] `01.2-10-PLAN.md` — wave 2 · the phone report BUILT as its own named layout selected by one root parameter, with the viewport measured in a single web-only wrapper, walkable at 375 px on `#/design` without a database, and REPORT-05's disposition read from its own body
+
 ### Phase 1.3: The Complete Read (INSERTED 2026-08-23)
 
 **Goal**: The product stops reasoning on a fraction of the data it already owns. Everything the
@@ -545,20 +551,20 @@ line so it is not mistaken for closed.
 
 - [x] 01.4-01-PLAN.md — SPEC-0091 and the `--refresh-stale` door, end to end: a `staleDerived` port method, its Postgres and memory implementations, `refreshStale` threaded to `planExplicitMatchIds` only, and D-02's fail-loud mode guard (wave 1, SC1)
 
-**Wave 2** *(blocked on Wave 1 completion)*
+**Wave 2** _(blocked on Wave 1 completion)_
 
 - [x] 01.4-03-PLAN.md — the urgent two: `8879647795` and `8879735392`, acquired through the new door before criterion 2's thirty, verified by direct query (wave 2, D-01)
 
-**Wave 3** *(blocked on Wave 2 completion)*
+**Wave 3** _(blocked on Wave 2 completion)_
 
 - [x] 01.4-04-PLAN.md — the thirty most recent in-window account matches, acquired in bounded sequential batches and closed with `landed + terminal = 30` from the database (wave 3, SC2)
 - [x] 01.4-05-PLAN.md — `pnpm replay:streams`, the 0-vendor-call stream dump, and the founder's verdict on his own match's HEAL/ABILITY/PLAYERSTATS — a NO is a result (wave 3, SC4 / D-03)
 
-**Wave 4** *(blocked on Wave 3 completion)*
+**Wave 4** _(blocked on Wave 3 completion)_
 
 - [x] 01.4-06-PLAN.md — `pnpm replay:horizon`, the oldest-first expiry report, plus the `acquire-designed-sample` corpse row's follow-up (wave 4, SC5)
 
-**Wave 5** *(blocked on Wave 4 completion)*
+**Wave 5** _(blocked on Wave 4 completion)_
 
 - [x] 01.4-02-PLAN.md — the launch-mode grep-pin: the build-then-smoke-test chooser asserted intact, a directory-derived caller scan, and an honest allowlist for the three pre-existing direct-spawn probes — recorded with the full debt, that all three spawn only through `go run`, measured refused 16/16 on 2026-08-22, so they may not run at all today (wave 5 — LAST, so its directory scan covers the files Plans 01/05/06 add, and so nothing unrelated stands between the tracer and D-01's expiring ids; SC3)
 
