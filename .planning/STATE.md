@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.4
 current_phase_name: The Own-Corpus Door (INSERTED 2026-08-25)
 status: executing
-stopped_at: Completed 01.4-08-PLAN.md — both D-01 ids landed on fixed writer, recovery chain closed
-last_updated: "2026-08-29T11:46:05.539Z"
+stopped_at: 01.4-04 batch 1 of 2 complete (eleven expiring matches landed, halted -- batch 2/thirty-most-recent still outstanding)
+last_updated: "2026-08-29T13:41:02.886Z"
 last_activity: 2026-08-29
 last_activity_desc: Phase 01.4 execution started
-state_head: 1c19760aff3229851e265dcce391904af20df9d1
+state_head: 12b16fe7942a8fe327dafa4ec9ee3f9d01479402
 progress:
   total_phases: 12
   completed_phases: 2
-  total_plans: 46
-  completed_plans: 42
+  total_plans: 47
+  completed_plans: 44
   percent: 17
 ---
 
@@ -268,6 +268,7 @@ Recent decisions affecting current work:
 - [Phase 01.4]: 01.4-07: streamColumnValues() now keys its putDerived write by the schema `column` rather than the payload `key`, and DERIVED_STREAMS.column carries the real Drizzle property names for the nine divergent streams (heals→heal, abilityCasts→abilityCast, …). Correct hardening, pinned by a live round-trip test. **CORRECTED 2026-08-29 (orchestrator, against the table): the accompanying claim that this had been "silently NULLing 9 of 24 streams since SPEC-0086" IS NOT SUPPORTED and must not be cited.** Measured corpus-wide: 18 rows carry a non-null `heal`, and rows whose `stream_manifest` claims heal while the column is NULL number **ZERO**. The 16 public rows were banked 2026-08-24 17:37–17:39Z at `2026-08-24.death-fields-and-owned-units` — i.e. AFTER b14afcf introduced the divergent entries — and carry real arrays (9,755 / 3,418 / 6,158 / 8,576 heal events) with an EMPTY `raw` residue, which means `heals` was registered, stripped from residue, and still reached the column: the pre-fix path wrote `heal` correctly. Rows at older parser_versions read NULL because they predate the column, which is `unattempted`, not loss. No row in this corpus is missing a stream it should have. Why 01.4-07 read NULL was not established (a read keyed by payload name rather than column is the plausible candidate, unverified).
 - [Phase 01.4]: 01.4-07: did NOT trigger a redownload for the two D-01 ids after their .dem was found consumed by the pre-fix run, despite ~7-9h of window remaining — This plan's own gate explicitly instructs STOP and report if a download starts; the premise it was written under (0 vendor calls, both .dem retained) was falsified by the newly-found bug, so a founder decision is needed rather than a unilateral redownload
 - [Phase 01.4]: 01.4-08: Both D-01 ids (8879647795, 8879735392) landed on the first acquisition pass through the fully-fixed door -- parser_version=2026-08-29.stream-column-mapping with heal/ability_cast/player_stats all non-null, verified by direct SQL query. WK eval golden-set case preserved. The three-plan recovery chain (01.4-03 census HALT -> 01.4-07 stream-column bug -> 01.4-08 recovery) is closed; WINDOWS.md entries 11 and 12 marked fixed.
+- [Phase 01.4]: 01.4-04 (BATCH 1 OF 2, PARTIAL): eleven expiring matches landed on the current parser via founder reordering (D-01 shape) -- criterion 2's thirty-most-recent remain entirely untouched, SUMMARY marked status: halted — Orchestrator dispatch carried an explicit founder amendment: drain the eleven matches expiring within three days before satisfying criterion 2 as literally worded. All 11 landed clean (parser_version=2026-08-29.stream-column-mapping, heal/ability_cast/player_stats all non-null), zero failures, ~64s/match measured throughput. Batch 2 (the actual thirty-most-recent, deriving and closing from criterion 2's own SQL) is still owed.
 
 ### Pending Todos
 
@@ -287,6 +288,7 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - ~~CRITICAL, TIME-SENSITIVE (01.4-07): 8879647795 and 8879735392 unlanded again~~ **CLOSED 2026-08-29 11:47Z by 01.4-08.** Both landed on the first pass, verified from the table by the orchestrator: `parser_version = 2026-08-29.stream-column-mapping`, `heal`/`ability_cast`/`player_stats` all non-null. WK eval golden-set case preserved with ~7h30m of window unspent.
 - OPEN (01.4-07, orchestrator 2026-08-29): the `PARSER_VERSION` bump to `2026-08-29.stream-column-mapping` was made to force a corrective re-bank of rows that the table shows were never corrupted (see the corrected 01.4-07 decision entry above). Its live cost is that all 16 healthy public rows now read STALE, so `--refresh-stale`, Plan 04's counts and Plan 06's `replay:horizon` will treat a healthy corpus as needing re-acquisition. Not data loss; it inflates this phase's own numbers and buys a 16-replay re-parse (0 vendor calls — the `.dem` are on disk). Founder chose 2026-08-29 to keep the bump and correct the record rather than revert it. Decide before quoting any staleness count from this phase.
 - OPEN (orchestrator, 2026-08-29 11:47Z): `pnpm damage:summary -- --match <id>` OOM-killed the Postgres backend (signal 9, auto-recovered via WAL redo, no data loss) on a fully-populated row. The query reassembles the whole payload by concatenating every jsonb column, and rows are materially larger now that the streams land. This is `STATE.md`'s own "Broken window 2" reaching a second consumer. Plan 05's `replay:streams` must read per-column, never via a payload re-join, or it will kill the database in front of the founder.
+- 01.4-04 is PARTIAL (batch 1 of 2, status: halted). Batch 2 -- deriving the thirty most recent in-window account matches from criterion 2's own SQL, acquiring them, and closing landed+terminal=30 from that same query -- is still outstanding and must be dispatched separately before Plan 05/06 or SC2 can be treated as satisfied. Measured throughput this batch (~64s/match) suggests batch 2 prices far cheaper in wall-clock than the RUNBOOK's ~10 min/match estimate.
 
 ## Deferred Items
 
@@ -298,8 +300,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-29T11:46:05.103Z
-Stopped at: Completed 01.4-08-PLAN.md — both D-01 ids landed on fixed writer, recovery chain closed
+Last session: 2026-08-29T13:41:02.301Z
+Stopped at: 01.4-04 batch 1 of 2 complete (eleven expiring matches landed, halted -- batch 2/thirty-most-recent still outstanding)
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
