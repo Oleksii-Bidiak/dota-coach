@@ -1,0 +1,394 @@
+# Spec: `damageType` as a pinned constant, and one heal-corrected retry of `value`
+
+- **Status:** draft — bars and kill rules only, zero measurements in this file
+- **Owner:** founder
+- **Related:** SPEC-0092 (the verification-protocol spec this one AMENDS, never
+  overwrites — its Results section and its four `docs/DATA-VERDICTS.md` rows
+  stand as true results about the WRONG INSTRUMENT), SPEC-0056 (the first
+  failed `damageType` decode, referenced not repeated), `01.4-09-SUMMARY.md`
+  (the founder's SC4 checkpoint that produced the three instructions this
+  spec answers), `services/replay-parser/internal/parse/damage.go:73-79`
+  (the parser's own statement that the wire carries no enum name),
+  `.claude/rules/analysis-quality.md` §"Relative beats absolute" category 2
+  and §"Deductive lane".
+
+## Problem / why
+
+Presented with SPEC-0092's rendered DAMAGE output, the founder replied,
+quoted verbatim:
+
+> «damageType у реплеї — просто число 1/2 - який суддя? по реплею не видно,
+> що це за тип шкоди і не можна змапити його і записати його в патч, щоб
+> більше не виникало питань? Дотиснути value. також треба, щоб і була
+> статистика не тільки по епізодам, а і по матчу вцілому»
+
+Three instructions, and this spec answers the first two (the third — match
+totals — is a rendering change with no verification protocol of its own,
+handled directly in Task 4):
+
+1. **`damageType` is a CONSTANT, not a corpus statistic.** SPEC-0092 ran
+   417,396 no-inflictor events through a 99%-agreement HYPOTHESIS TEST and
+   got 97.76% — correctly refusing to name anything, because a percentage
+   over a heterogeneous, corpus-wide population is not how a game constant
+   gets its name. It is rigorous work with the WRONG INSTRUMENT for an enum:
+   `damageType` does not vary by patch, by corpus, or by re-running the
+   query — it is set once, by Valve's own game rules, for every event a
+   given ability or item ever produces. **This spec replaces "does the whole
+   population agree at 99%?" with "does ONE mechanically unambiguous case
+   carry this integer, with no exception the rules of the game permit?"** —
+   auto-attack (physical is the ONLY damage a plain attack can deal),
+   `item_dagon` (its own datafeed clause says "magical damage", no
+   qualifier), `pudge_meat_hook` (pure damage, the same class of authority
+   as auto-attack — a rule of the game, not a corpus finding, and NOT itself
+   present as a field in `data/mechanics-snapshot.json`'s ability entry:
+   confirmed, no `desc` text or `specialValues` key names a damage type
+   there). Each candidate is pinned or disqualified on its OWN narrow
+   population, never averaged into a 400,000-event aggregate that mixes it
+   with mechanics it has nothing to do with.
+2. **`value` gets one retry, licensed by the defect SPEC-0092's OWN probe
+   named on itself** (§Results, Claim A corpse row): the HP-delta referee
+   (A2) treats two consecutive DAMAGE entries on a target as one hit's
+   before/after, but a heal landing between them raises health first, so the
+   second entry's measured drop UNDERSTATES that hit's true cost — inflating
+   `value > hpDelta` on 80.56% of pairs without `value` itself being
+   pre-mitigation. The HEAL stream is now banked on all 43 current-parser
+   matches (it was not the referee's input before), which is what makes this
+   a genuinely NEW instrument rather than a third run of the same one hoping
+   for a kinder number.
+3. Match-level totals — Task 4, no protocol needed (a rendering addition, not
+   a new claim about a field).
+
+## Scope
+
+- **In scope:** Claim D (`damageType` naming cases D1/D2/D3, their bars,
+  their disqualification rules, reconciliation with SPEC-0092's already-named
+  type `0`); Claim A′ (the heal-corrected retry of Claim A's Referee A2,
+  Referee A1 and the control re-run unchanged alongside it); the table and
+  probe changes those two claims license in Task 2/3.
+- **Out of scope:** re-litigating SPEC-0092's Claim B legs B1/B2/B3
+  verbatim (their numbers stand; Claim D is a DIFFERENT test, not a rerun of
+  theirs with a softer bar); `damageCategory`'s 382-value tail (still
+  untouched, still a BACKLOG row); Claim C (mitigation via two paths) — its
+  KILL stands, nothing here retries it; any detector, report insight or
+  user-facing prose built on a PASS here (Phase 1.5+ work, gated on these
+  verdicts landing, not assumed by writing this spec).
+
+## Behaviour (the contract)
+
+### Claim D — `damageType` is a constant, nameable from unambiguous cases
+
+**The instrument change, stated once.** SPEC-0092's Claim B legs asked "does
+a LARGE, HETEROGENEOUS population agree with a hypothesis at a statistical
+bar?" — the right question for validating an uncertain claim, the wrong one
+for reading a constant a well-understood set of game rules already fixes.
+Claim D asks a narrower, different question per case: "does THIS SPECIFIC
+inflictor's own (much smaller) population carry one value, with no
+mechanical branch that would explain a split?" A case whose own population
+splits meaningfully is not "the type is ambiguous" — it is "this candidate
+was the wrong witness", and the case is disqualified, not the integer. The
+integer stays available to a future, different case.
+
+#### D1 — auto-attack (no inflictor) ⇒ physical
+
+**Population:** the SAME no-inflictor damage-event population SPEC-0092's
+B1 leg measured (decomposed-column corpus, `inflictor is null`) — reused
+verbatim for direct comparability, not redefined.
+
+**Authority:** no named Dota mechanic makes a plain attack (no ability, no
+item credited) deal magical or pure damage. This is a rule of the game,
+independent of any patch number — the SAME authority SPEC-0092's own B1 leg
+already cited, carried over here as the mechanical premise, not the
+statistical bar.
+
+**Floor:** ≥10,000 events (trivially cleared on this population; stated for
+form, per this repo's own convention of never measuring an empty floor).
+
+**Primary bar:** the plurality value's share of the FULL no-inflictor
+population is **≥95%** ⇒ that value is NAMED physical.
+
+**Reconciliation check (always computed and reported, independent of
+whether the primary bar clears):** the plurality value's share of the
+no-inflictor population **excluding events whose `damageType` already
+carries the value SPEC-0092 named `0` (pure/reflected)**. Pre-registered
+hypothesis: some of the ~2-3 percentage points SPEC-0092 could not close in
+its own 97.76% figure are NOT a dispute about attacks at all — they are a
+DIFFERENT mechanic (a plausible candidate: Blade Mail's reflected damage,
+itself already independently named `0` by SPEC-0092's vanish leg) sharing
+the same "no inflictor" bucket because reflected damage is not "cast" by
+anyone either. If removing the already-explained confound clears **≥99.5%**,
+physical is named via this reconciled reading instead, and the report states
+type `0`'s own share of the full no-inflictor population next to it, so the
+hypothesis is checked, not merely asserted.
+
+**Kill rule (disqualifies the CASE, not the integer):** primary bar <95%
+AND reconciled bar <99.5% ⇒ D1 is disqualified. The plurality value is NOT
+named "physical" via the auto-attack route; it stays available to a future,
+different case.
+
+#### D2 — `item_dagon` ⇒ magical
+
+**Population:** damage events whose `inflictor = 'item_dagon'`.
+
+**Authority:** the item's own datafeed clause (`data/mechanics-snapshot.json`,
+read live, never hardcoded) states, unconditionally: _"Emits a powerful
+burst of magical damage upon a targeted enemy unit."_ No qualifier, no
+"unless" — unlike BKB's own clause, which carries an explicit exception
+(resistance, not immunity) for magical damage. Dagon offers no mechanical
+branch that could make one of its own casts anything but magical.
+
+**Floor:** ≥20 events (a single-target nuke item bought inconsistently
+across a 43-match corpus is expected to be rare; stated honestly rather than
+padded). **<20 ⇒ UNDECIDABLE** — not a kill, not a name, the third
+`DATA-VERDICTS.md` category, per this file's own established precedent
+(SPEC-0092 B3c's `VANISH_MIN_OUTSIDE` floor).
+
+**Bar (floor cleared):** the plurality value's share ≥**99%** (near-total —
+the mechanic permits no branch, so any meaningful split is a data problem,
+not a rare legitimate exception) ⇒ NAME that value magical.
+
+**Kill rule:** floor cleared AND share <99% ⇒ D2 is disqualified — the
+item's authority is not in question, but this candidate's OWN data does not
+support using it as the witness.
+
+#### D3 — `pudge_meat_hook` ⇒ pure
+
+**Population:** damage events whose `inflictor = 'pudge_meat_hook'`.
+
+**Authority:** a long-documented, public Dota mechanic (Meat Hook deals pure
+damage to a hooked hero, unaffected by armor or magic resistance) — the same
+CLASS of authority as D1's auto-attack rule: a fact about the game's rules,
+not a corpus finding, and not itself a field this repo's datafeed snapshot
+carries (confirmed: `pudge_meat_hook`'s `desc` text and `specialValues` name
+no damage type; its `distance_to_damage`/`min_distance_damage` values scale
+the RAW hit, consistent with — but not proof of — an unmitigated damage
+type). **This case is pre-registered already carrying a headwind**:
+SPEC-0092's own pilot evidence found `pudge_meat_hook` split 28 events under
+type `4` against 3 under type `0` on a single match (90.3% plurality) — well
+under the bar below — and its B3c vanish leg missed its 5% threshold by a
+hair (5.65% vs 5%, n=5,308 outside). D3 is measured anyway, on the FULL
+43-match population rather than one match's pilot sample, because the
+pre-registered rule is procedure, not a foregone conclusion — but a
+disqualification here is the EXPECTED, informative outcome, not a surprise.
+
+**Floor:** ≥20 events. **<20 ⇒ UNDECIDABLE.**
+
+**Bar (floor cleared):** plurality share ≥**99%** ⇒ NAME that value pure
+(if the plurality value is `0`, this CORROBORATES SPEC-0092's existing name
+rather than re-deriving it; if it is a genuinely different value, e.g. `4`,
+that is a new, reportable finding, never forced to agree with `0`).
+
+**Kill rule:** floor cleared AND share <99% ⇒ D3 is disqualified.
+
+#### Reconciliation with SPEC-0092's already-passed type `0` verdict
+
+Type `0` = pure/reflected is **carried over as-is** from SPEC-0092 §B3c (the
+vanish leg: inside 567 vs an outside-scaled 5% bar of 823.5, 3.44% ≤ 5%) —
+**not re-derived by D1/D2/D3.** None of the three cases above re-tests it.
+
+If a D-case's own measurement implies something inconsistent with "type `0`
+= pure/reflected" (for instance, if D3 clears its bar at plurality value `0`
+with an authority text that reads as a DIFFERENT mechanic than "pure", or if
+D1's reconciliation check finds type `0`'s share in the no-inflictor
+population behaving in a way that contradicts the vanish finding), the
+disagreement is reported explicitly in the constant table AND in
+`docs/DATA-VERDICTS.md` — **both numbers stand side by side; neither is
+silently preferred.**
+
+#### Naming rule (one table, so Task 2 has a single page to check against)
+
+| case                    | population                    | floor                  | bar                                               | disqualifies (not kills the integer) |
+| ----------------------- | ----------------------------- | ---------------------- | ------------------------------------------------- | ------------------------------------ |
+| D1 auto-attack          | no-inflictor damage events    | ≥10,000                | plurality ≥95% OR (excl. type-0 plurality ≥99.5%) | neither bar clears                   |
+| D2 `item_dagon`         | `inflictor='item_dagon'`      | ≥20 (else UNDECIDABLE) | plurality ≥99%                                    | floor cleared, share <99%            |
+| D3 `pudge_meat_hook`    | `inflictor='pudge_meat_hook'` | ≥20 (else UNDECIDABLE) | plurality ≥99%                                    | floor cleared, share <99%            |
+| type `0` (carried over) | —                             | —                      | SPEC-0092 §B3c (already PASSED)                   | not re-tested here                   |
+
+A value with no case above naming it — including one whose only candidate
+case was disqualified or undecidable — **stays a bare integer, permanently
+and acceptably**, per this repo's own standing rule (SPEC-0092's own naming
+table, restated here rather than reinvented).
+
+#### Escalation, named before it is needed
+
+If a case above is UNDECIDABLE (below its floor) and no other bank-derived
+case exists for that value, the route is a **demo-lobby verification
+protocol** under `docs/protocols/` (pattern: `docs/protocols/tower-aggro.md`,
+`docs/protocols/assassinate-los.md`) — a controlled cast of the candidate
+ability/item at a target with a KNOWN, controllable BKB state, reading the
+Dota client's own displayed damage number and cross-checking it against the
+mitigation the item's own datafeed clause predicts (physical: unaffected by
+BKB; magical: reduced by `spell_reduce`%; pure/reflected: fully blocked) —
+the same discrimination BKB already gave SPEC-0092's B3 legs at corpus
+scale, run instead as one controlled instance. **`item_dagon` (D2) is the
+case most likely to need this**: a single-target nuke bought inconsistently
+across a 43-match corpus may not clear its own 20-event floor, and unlike
+`pudge_meat_hook` its clause is already unconditional, so ONE controlled
+cast — no corpus dependency at all — would settle it outright.
+
+### Claim A′ — `value` corrected for intervening heals
+
+**Population:** hero-on-hero damage events (`attackerHeroId` AND
+`targetHeroId` present), scoped to matches carrying the CURRENT parser's
+`heal` stream alongside `damage` — **43 matches** at authoring time (a
+narrower population than SPEC-0092's Claim A, which used all 36
+decomposed-`damage` matches regardless of heal-stream presence; this
+retry's correction is meaningless without a heal stream from the SAME
+parser run, so the narrower, honestly-stated denominator is a scope choice,
+not an oversight).
+
+**The instrument change, in one paragraph.** For each pair of consecutive
+`DAMAGE`-stream entries on the same `targetUnit`, subtract every
+`HEAL`-stream event landing on that SAME `targetUnit` with a `timeSeconds`
+strictly between the two entries' times from the naive health-delta
+computation, before comparing it against the later entry's claimed `value`.
+A heal between two hits RAISES health first; not accounting for it makes the
+SECOND hit's measured drop look smaller than it was, which is exactly the
+one-sided `value > hpDelta` shape SPEC-0092 recorded on 80.56% of pairs.
+
+**Referee A1 — vendor cross-check. UNCHANGED algorithm and bars**, re-run
+over THIS retry's 43-match population for a fair three-way comparison
+alongside A2′ and the control (SPEC-0092's own numbers, 36 matches, stand on
+their own record and are NOT overwritten):
+
+- PASS band (post-mitigation): median ratio ∈ [0.95, 1.05] AND ≥80% of
+  hero-match rows in [0.85, 1.15].
+- Pre-mitigation band: median ratio ≥1.10 AND ≥80% of rows ≥1.00.
+- Kill rule: anything else (scattered, or a band this spec did not
+  anticipate).
+
+**Referee A2′ — heal-corrected internal HP-delta (the new instrument):**
+
+- `healsBetween` = sum of `value` over `HEAL`-stream entries on the SAME
+  `targetUnit`, with `timeSeconds` strictly between the prior and current
+  `DAMAGE` entry's `timeSeconds` (same match).
+- `correctedHpDelta = (prevHealth − curHealth) + healsBetween`.
+- `agrees = |value − correctedHpDelta| ≤ max(1, 0.05 × value)` — the SAME
+  5%-relative/1-HP-floor tolerance SPEC-0092's A2 used; only the delta
+  computation changed, so the DEFINITION of agreement did not move.
+- **PASS bar:** ≥90% of consecutive pairs on hero targets agree — reused
+  verbatim from SPEC-0092's A2, because the claim is unchanged, only its
+  referee's blind spot is fixed.
+- **Kill rule:** <90% agree.
+
+**Directional corroboration check (informational, does not gate A2′'s own
+verdict, but is pre-registered so it cannot be read after the fact):** the
+share of pairs where `value > correctedHpDelta` beyond tolerance. SPEC-0092
+measured 80.56% one-sided on the UNCORRECTED delta. If the heal-contamination
+mechanism is the real explanation, this share should drop substantially once
+heals are subtracted out. **Pre-registered check: if the corrected one-sided
+share does not fall by at least 15 percentage points (i.e. stays ≥65.56%),
+the heal-contamination EXPLANATION is itself refuted** — reported explicitly,
+distinct from whatever A2′'s own PASS/KILL comes out to, because "the
+correction changed nothing" and "the correction fixed it but not enough to
+clear 90%" are different findings and this repo's own rule is to report both
+rather than average them into one number.
+
+**Control — attacker↔target shuffle. UNCHANGED algorithm**, re-run over the
+retry's population: shuffled in-band rate must sit ≥20pp below the real
+run's for the referee to be trusted as measuring real attribution (SPEC-0092
+bar, reused verbatim).
+
+**Combined A′ verdict — the SAME combination rule as SPEC-0092's Claim A:**
+`value` is named and rendered as "damage dealt" ONLY if A1 (re-run), A2′ AND
+the control ALL clear their bars. **SPEC-0092's own numbers (median 1.043,
+50.13% in-band, 34.66% agreement, 27.36pp control gap) are explicitly NOT
+the bar for this retry** — they are the PRIOR result, reported beside the
+new one for comparison, never substituted for a pre-registered threshold.
+
+**Kill rule for the whole retry — ONE ATTEMPT, no third instrument.** If
+A2′ still fails to clear ≥90% agreement, the question CLOSES: `value` stays
+permanently unrendered as a damage amount on a DAMAGE entry, and the
+`docs/DATA-VERDICTS.md` corpse row is UPDATED (not replaced) to record a
+SECOND, methodologically distinct failure — the naive referee AND the
+heal-corrected referee both failed to clear the bar, which is stronger
+evidence of opacity than either failure alone, not a defeat. No plausible
+third instrument is licensed by this spec; a future attempt needs a
+genuinely different mechanism to point at, the way the heal stream was a
+genuinely different mechanism from SPEC-0092's own first attempt.
+
+## Bars & kill rules — one table, so Tasks 2/3 have a single page to check against
+
+| claim / leg                      | bar                                               | kill rule                                                                            |
+| -------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| D1 auto-attack ⇒ physical        | plurality ≥95% OR (excl. type-0 plurality) ≥99.5% | neither clears ⇒ disqualified, integer unnamed via this route                        |
+| D2 `item_dagon` ⇒ magical        | floor ≥20; plurality ≥99%                         | <20 ⇒ UNDECIDABLE; floor cleared & <99% ⇒ disqualified                               |
+| D3 `pudge_meat_hook` ⇒ pure      | floor ≥20; plurality ≥99%                         | <20 ⇒ UNDECIDABLE; floor cleared & <99% ⇒ disqualified                               |
+| A1 vendor (re-run, unchanged)    | median ∈[0.95,1.05], ≥80% in [0.85,1.15]          | pre-mitigation band or scattered ⇒ opaque                                            |
+| A2′ heal-corrected HP-delta      | ≥90% agree within 5%/1HP                          | <90% ⇒ opaque — CLOSES the question, no third attempt                                |
+| A′ directional check (info only) | one-sided share falls ≥15pp from 80.56%           | does not fall ⇒ heal-contamination explanation itself refuted (reported, not gating) |
+| A′ control (re-run, unchanged)   | shuffled in-band rate ≥20pp below real            | not ⇒ downgrade whole A′ verdict to KILL                                             |
+
+Nothing in this table may be edited once Task 2/3 begin measuring. A number
+in this document before that point is a defect in this spec, not a result.
+
+## Acceptance criteria (testable)
+
+- [ ] `pnpm probe:damage-semantics -- --type-table` exists, runs with 0
+      vendor calls, measures D1/D2/D3 against the bars above, and prints
+      PASS/DISQUALIFIED/UNDECIDABLE with its number for each.
+- [ ] `pnpm probe:damage-semantics -- --value-retry` exists, runs with 0
+      vendor calls, aggregates in SQL, and measures A1 (re-run)/A2′/the
+      directional check/the control against the bars above over the
+      43-match heal-and-damage population (denominator stated explicitly).
+- [ ] `apps/api/src/corpus/damageTypeTable.ts` carries one entry per
+      observed `damageType` value; every named entry carries a non-empty
+      mechanical authority and a patch stamp; every unnamed entry carries a
+      non-empty reason. A unit test fails on an unstamped or unauthored
+      entry.
+- [ ] Both verdicts (Claim D per value, Claim A′) land in
+      `docs/DATA-VERDICTS.md` — the existing SPEC-0092 rows AMENDED (never
+      deleted), in the same commits as the probe reports.
+- [ ] `pnpm docs:field-audit` green.
+
+## Fair-play check
+
+Green. Post-match only: reads the operator's own banked `matches.raw`,
+`match_replay_derived` rows (`damage`, `heal`) and the
+`data/mechanics-snapshot.json` datafeed snapshot. 0 vendor calls. Nothing
+here is live-adjacent, per the same reasoning SPEC-0092 already recorded.
+
+## Data & dependencies
+
+- `match_replay_derived.damage` / `.heal` (jsonb columns) — the
+  decomposed-column population, scoped to `parser_version` = the CURRENT
+  parser for Claim A′ (the heal stream must come from the same run as the
+  damage stream it corrects), and unscoped by parser version for Claim D
+  (a `damageType` integer's meaning does not depend on which parser wrote
+  the row — only its PRESENCE does).
+- `matches.raw.players[].heroId` / `.heroDamage` — cached STRATZ payload,
+  already banked, 0 vendor calls (Referee A1).
+- `data/mechanics-snapshot.json` → `items.item_dagon.desc`,
+  `items.item_black_king_bar.desc` / `.specialValues.spell_reduce` (read
+  live, never hardcoded, per SPEC-0056/0092's own rule) — patch `7.41e` at
+  authoring time.
+- Before this spec: `docs/DATA-VERDICTS.md` already carries the four
+  SPEC-0092 rows this spec's Tasks 2/3 AMEND — read them first; none is
+  deleted, all four are extended with this spec's own outcome appended.
+
+## Verification protocol (per `docs/specs/TEMPLATE.md`)
+
+- [x] **Bar and kill rule pre-registered** — the two tables above, written
+      before Task 2/3 run and frozen for the remainder of this plan.
+- [x] **At least one control per claim** — Claim D: the D1 reconciliation
+      check functions as a control against "the auto-attack case is really
+      contaminated by a different mechanic, not genuinely ambiguous" (a
+      feasibility/explanation check, per the Deductive lane). Claim A′:
+      the attacker↔target shuffle, reused unchanged from SPEC-0092.
+- [x] **The referee is not a subset of the population under test** — D1/D2/D3
+      are three DISTINCT, non-overlapping inflictor populations (no
+      inflictor / `item_dagon` / `pudge_meat_hook`), none a subset of
+      another; A2′ operates on the SAME population A1 and the control use.
+- [ ] **The verdict lands in `docs/DATA-VERDICTS.md`** (Tasks 2/3, same
+      commit as each probe report) — amending the four SPEC-0092 rows.
+
+## Non-goals / future
+
+Re-litigating SPEC-0092's B1/B2/B3 legs with a softer bar (Claim D is a
+DIFFERENT test on DIFFERENT, narrower populations, not a rerun). Naming
+`damageCategory` (still untouched, still a BACKLOG row). Any detector,
+report insight, or user-facing prose built on a PASS verdict from this spec
+(Phase 1.5+ work). Writing the demo-lobby protocol file itself for the
+escalation route named above — that is future work gated on a founder
+session, not authored speculatively here. A third attempt at Claim A under
+any instrument — explicitly foreclosed by this spec's own kill rule if A2′
+fails.
