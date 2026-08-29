@@ -96,6 +96,30 @@ complaint. Recorded verbatim because it re-aims the queue, not because it is a d
 | W-3 | **Хронологія: «подробиці моменту не скролиться, при великій кількості епізодів картка лишається зверху»**         | NEW DEFECT. Phase 1.2 did not touch it and no test covers it. Expanding an episode deep in a long list leaves the detail card pinned at the top instead of bringing it into view. Adjacent to but NOT the same as `useScrollResetOnRoute` (SPEC-0083 / `01.2-06`), which resets on a route-IDENTITY change; this is intra-view scroll-into-view on expand.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | **open, unowned**                                                          |
 | W-4 | «Подробиці — Для цього матчу потік шкоди не забанковано… парсер почав його писати 11.08.2026 і назад не заповнює» | The message is HONEST and correct. **The SCALE was never measured until now and is worse than the wording implies: `account:1088267496` carries a banked damage stream on 12 of 1,633 matches — 0.7%.** Corpus-wide `match_replay_derived` holds 204/1,178 rows with `damage`; public cohorts run 14–19% (HERALD_GUARDIAN 59/310, CRUSADER_ARCHON 45/311, DIVINE 43/311, LEGEND_ANCIENT 45/305); **high-mmr is 0/300**. So «Подробиці» is empty on ~99% of the matches he actually opens. Measured 2026-08-23 by direct query, 0 vendor calls. **Re-measured 2026-08-25 (01.3-17, D-22 pair via `formatCoveragePair`): 204 of 1,178 rows banked `damage` / 1,178 of 1,178 in total** — corpus-wide coverage is UNCHANGED by Phase 1.3 (this phase widened WHAT a replay yields, not HOW MANY replays carry the `damage` stream; that needs new acquisition, per the Parser-version-drift row above). | **open — the binding constraint on the damage view is COVERAGE, not type** |
 
+### ⏳ Entity-inventory size policy — undecided by founder ruling (SPEC-0091, 01.4-07, 2026-08-29)
+
+**Not a tuning task — a D-06 field-authority decision, deliberately left
+open.** 01.4-03 measured `writeEntityArtifactChecked`'s HALT firing at
+6,977,464 / 7,157,661 bytes against a 6,291,456-byte
+`ENTITY_ARTIFACT_BYTE_BOUND` — 58,237 bytes of headroom (0.9%) at discovery,
+close enough that the next replay to reach the census on ANY acquisition path
+can retrigger it. 01.4-07 decoupled the symptom (a census failure no longer
+aborts the acquisition it rides along with — see SPEC-0091 § Results) but
+deliberately did NOT touch either of the HALT's own two named levers:
+
+- **Raise `ENTITY_ARTIFACT_BYTE_BOUND`** (`apps/api/src/scripts/replayInventory.ts`)
+  — lets the artifact grow past 6 MB.
+- **Narrow `signatureScope` or lower `censusValueSetCap`** (`services/replay-parser/internal/parse/census.go`)
+  — samples less per class/property, shrinking what future replays contribute.
+
+Either changes what `docs/generated/replay-inventory-entities.json` records as
+`observed` for every replay merged from here forward — under CLAUDE.md's D-06
+("Generated facts are not written facts") that is a change to the field
+AUTHORITY the whole `docs:field-audit` gate rests on, not a size knob. Decide
+this unhurried, separately from any acquisition run; until it is decided, the
+artifact stays over its bound and every acquisition logs the non-fatal HALT
+(RUNBOOK § "census observer failed, derived row banked anyway").
+
 ### FOUNDER SEQUENCING 2026-08-23, and the tension it must be read against
 
 Asked to aim the next phase, he answered: **«Хочу бачити подробиці як в dota plus, тому це

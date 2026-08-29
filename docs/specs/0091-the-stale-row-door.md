@@ -201,6 +201,71 @@ touches.
 
 ## Results
 
-_Empty at approval. This plan (01.4-01) builds and tests the door only —
-Plans 03 and 04 run the acquisitions this spec's kill rule gates, and their own
-numbers land here or in their own SUMMARY, per this phase's own D-01 ordering._
+**01.4-03 — the door's first real run: the acquisition machinery worked, an
+UNRELATED coupling did not.** Both D-01 ids (`8879647795`, `8879735392`)
+downloaded successfully and every stream read (positions through
+`ownedUnitSamples`) — but `parse()` never reached `putDerived`, because
+`observeCensus` (`createGoReplayParser`'s fifth argument,
+`apps/api/src/corpus/replayParse.ts:606-609` at the time) awaited
+`writeEntityArtifactChecked` (`apps/api/src/scripts/replayInventory.ts:321-338`)
+UNGUARDED, and that call threw `HALT` — `docs/generated/replay-inventory-entities.json`
+would have grown to 6,977,464 / 7,157,661 bytes against its 6,291,456-byte
+bound, **58,237 bytes of headroom (0.9%) at discovery**. Both replays were
+downloaded, parsed, and then discarded — the exact loss this door exists to
+prevent, caused by a documentation side-effect (`createInventoryObserver`,
+wired in unconditionally at `apps/api/src/scripts/replayAcquire.ts:275`), not
+by the window/CDN/salt machinery this spec governs.
+
+**Founder ruling, 2026-08-29: decouple, do not retune.** Raising
+`ENTITY_ARTIFACT_BYTE_BOUND` or narrowing `signatureScope`/`censusValueSetCap`
+(the HALT's own two named levers) would have "fixed" the symptom by changing
+what the entity inventory records as `observed` — under CLAUDE.md's D-06
+("Generated facts are not written facts") that is a change to the field
+AUTHORITY, not a size tweak, and not a decision this door's own plan may make
+unhurried. The chosen fix instead severs the coupling: a documentation
+artifact regenerable at 0 vendor calls (`pnpm replay:inventory`) must never be
+able to abort the acquisition of a replay that cannot be re-requested once
+ADR-0013's 57-day window closes.
+
+**The resulting contract (01.4-07 Task 1).** `observeCensus`'s call site now
+guards the read, the parse and the callback in one `try`: a throw is logged
+through the parser's own `log` — naming the match/dem, stating the derived row
+was banked ANYWAY, and carrying the original `HALT` text (its own two levers)
+verbatim — and never rethrown, never marked on the returned payload. Pinned by
+a test that resolves rather than rejects on a throwing observer, asserts the
+payload is byte-for-byte what the undefined-observer path produces, and
+asserts the failure was logged; reverted and watched red, restored and watched
+green. `pnpm replay:inventory` and `replay:reparse-local --census-only` are
+UNCHANGED — they still HALT loudly where the artifact IS the product; only the
+acquisition path, where the artifact is a side effect, is decoupled.
+
+**A SECOND, unrelated defect surfaced re-running the two ids (01.4-07
+Task 2).** With the census guard in place, `pnpm replay:acquire -- --match
+8879647795,8879735392 --refresh-stale` reused both `.dem.bz2` (0 vendor
+calls), logged the SAME `HALT` non-fatally as designed, and reported `parsed:
+2, deleted: 2` — but a direct read of `match_replay_derived` showed only 15 of
+24 registered stream columns populated: `heal`, `ability_cast`,
+`ability_trigger`, `team_building_kill`, `kill_streak`, `multi_kill`,
+`buyback`, `first_blood` and `game_state` were all `NULL` despite
+`stream_manifest` correctly naming all nine as attempted. Cause:
+`streamColumnValues()` (`apps/api/src/corpus/postgresReplayStore.ts`) built
+its write object keyed by the PAYLOAD key `DERIVED_STREAMS` registers
+(`heals`), not by the `matchReplayDerived` schema property the value belongs
+to (`heal`) — the two diverge on nine of the eleven SPEC-0086 streams, and
+Drizzle silently drops an unrecognised property rather than rejecting it.
+Fixed (`streamManifest.ts`'s `column` field corrected; `streamColumnValues`
+now keys by `column`), pinned with a live round-trip test proven red before
+the fix, and `PARSER_VERSION` bumped to `2026-08-29.stream-column-mapping` so
+`staleDerived` correctly re-queues every row banked at
+`2026-08-24.combatlog-floor-eleven` or later.
+
+**Consequence for THESE two ids, per this spec's own "database is the
+authority" rule: the door's delivery bar (§ Verification protocol) is NOT yet
+met.** `parseAndStore` deletes a `.dem` only after `putDerived` SUCCEEDS
+(`replayAcquire.ts:341`), and the (buggy-but-non-throwing) write above
+counted as success — both `.dem.bz2` are now gone from `data/replays/`.
+Completing the landing for these two specific ids therefore requires a fresh
+download, which is outside what a 0-vendor-call re-bank can do and was
+explicitly out of this plan's authorized scope to trigger unattended. See
+`01.4-07-SUMMARY.md` for the measured window remaining and the decision this
+leaves for the founder.
