@@ -1,16 +1,20 @@
 # Spec: `damageType` as a pinned constant, and one heal-corrected retry of `value`
 
-- **Status:** implemented 2026-08-29 — bars measured, verdicts recorded in
-  `docs/DATA-VERDICTS.md`, `apps/api/src/corpus/damageTypeTable.ts` pinned,
-  `replay:streams` match-totals still pending (Task 4, this plan's
-  checkpoint).
+- **Status:** AMENDED 2026-08-29 by 01.4-11 — both of 01.4-10's own verdicts
+  on this spec (D2 UNDECIDABLE, Claim A′ KILL) were WRONG-INSTRUMENT
+  closures, corrected below (D2 now PASSES via its own corrected witness;
+  Claim A″, a new deterministic instrument, proves `value` where the three
+  prior statistical referees could not). `replay:streams` now renders
+  amounts (01.4-11 Task 3).
 - **Owner:** founder
 - **Related:** SPEC-0092 (the verification-protocol spec this one AMENDS, never
   overwrites — its Results section and its four `docs/DATA-VERDICTS.md` rows
   stand as true results about the WRONG INSTRUMENT), SPEC-0056 (the first
   failed `damageType` decode, referenced not repeated), `01.4-09-SUMMARY.md`
   (the founder's SC4 checkpoint that produced the three instructions this
-  spec answers), `services/replay-parser/internal/parse/damage.go:73-79`
+  spec answers), `01.4-10-SUMMARY.md` (this spec's own first author, whose D2
+  and Claim A′ verdicts 01.4-11 corrects — AMENDED not replaced, both prior
+  numbers stay on the record), `services/replay-parser/internal/parse/damage.go:73-79`
   (the parser's own statement that the wire carries no enum name),
   `.claude/rules/analysis-quality.md` §"Relative beats absolute" category 2
   and §"Deductive lane".
@@ -445,6 +449,121 @@ CPU-bound not memory-bound) — this was a correctness-of-plan issue, not an
 OOM issue, but it is exactly the class of trap the "aggregate in SQL, never
 in Node" convention can hide if the plan itself goes wrong.
 
+## Amendment (01.4-11, pre-registered 2026-08-29): Claim A″ — `value` via a fixed-damage witness
+
+**Zero measurements exist below this line at the time this section is
+committed.** Frozen before `--value-fixed-damage` runs, the same
+commit-before-result discipline this spec has used throughout (Claim D's
+bars were frozen before any D-case ran; Claim A′'s bar was frozen before
+A2′ ran; this is that same order, for a third instrument).
+
+### Why this is licensed — a genuinely NEW instrument, not a third run
+
+Claim A′ closed with an explicit rule: no third instrument is licensed
+absent "a genuinely different MECHANISM to point at." A1, A2 and A2′ are
+all STATISTICAL referees — each asks "does an aggregate over many noisy
+events agree with another aggregate, within a percentage band?" A
+percentage-based referee cannot, even in principle, distinguish "the field
+is exactly right" from "the field is close by chance" — which is plausibly
+why three independent statistical attempts (SPEC-0092's A1/A2, this spec's
+own A2′) all failed to clear their bars.
+
+Claim A″ is DETERMINISTIC, not statistical: `item_dagon` and its four
+upgrade tiers each cast a FIXED, LISTED, UNCONDITIONAL burst of magical
+damage — "Emits a powerful burst of magical damage upon a targeted enemy
+unit," Damage: 400/500/600/700/800, no qualifier anywhere in the item's own
+datafeed clause (`data/mechanics-snapshot.json`, read live, patch 7.41e at
+authoring time). This converts the question from "do two aggregates agree
+at a bar?" into "does a known number appear, exactly?" — a test a SINGLE
+event can answer, because the prediction is a number, not a range.
+
+### Population
+
+Both sub-populations are scoped to `inflictor` ∈ the Dagon witness family
+Task 1's D2 fix already derives (`tieredItemWitnesses(snapshot,
+"item_dagon")` — `item_dagon`, `item_dagon_2` .. `item_dagon_5`).
+
+- **(i) the deterministic exact-match test** — `targetUnit` ∈
+  {`npc_dota_neutral_centaur_khan`, `npc_dota_neutral_grown_frog`}, two
+  neutral creep types Dota's own published base creep stats list at 0%
+  magic resistance. This is taken as this claim's working premise (a GAME
+  CONSTANT, category 2 of `.claude/rules/analysis-quality.md` "Relative
+  beats absolute"), external to this repo's own corpus — the founder's own
+  paste of Dagon's item text is the authority for the ITEM side; Dota's
+  published base stats are the authority for the CREEP side.
+
+  **Pre-registered exclusion, stated for a mechanical reason before any
+  event is read**: an event whose own recorded `health` (after the hit) is
+  `0` is EXCLUDED from the exact-match population. A killing blow's true
+  raw damage is capped by the target's remaining HP — Dota cannot deal
+  more "damage dealt" than a unit had HP to lose — so a killing blow can
+  never certify agreement OR disagreement with a raw, uncapped constant;
+  including it would conflate "the raw ability under-performed" with "the
+  target simply ran out of health," which is a DIFFERENT, uncontested fact
+  about combat, not evidence about `value`'s semantics. Excluded events
+  are still reported, individually, labelled as excluded and why — never
+  silently dropped.
+
+- **(ii) the informational mitigation reading** — `targetHeroId` is
+  present (a hero target), same lethal-hit exclusion applied for the same
+  reason. Reports `value / listedDamage` per event and its mean/median,
+  compared informationally against the 25% base hero magic-resistance
+  prediction (`ratio ≈ 0.75`). **Informational only — does not gate this
+  claim's PASS/KILL**, per the same framing SPEC-0092's own Claim C used
+  for its two-path mitigation reading. Heroes carry varying ACTUAL magic
+  resistance (items, talents) beyond the 25% base, so an exact 0.75 is not
+  expected; this reading exists to show the reduction sits in the right
+  neighbourhood, not to pin a second constant.
+
+### Bar, kill rule — population (i), PER WITNESS TIER (not pooled)
+
+Each of the five Dagon tiers is its OWN case against population (i)'s
+non-lethal events on the two named neutrals — the SAME "disqualifies the
+CASE, not the field" logic Claim D already established for D1/D2/D3 in
+this same spec, applied here per tier rather than per candidate inflictor.
+
+**Floor (per tier):** ≥1 non-lethal event on the two named neutrals. Below
+that, UNDECIDABLE for that tier — a mechanical-certainty test needs no
+statistical power, but it needs at least one instance to check.
+
+**Bar (per tier, floor cleared):** EVERY non-lethal event for that tier
+matches its listed constant EXACTLY (tolerance ZERO — mechanical
+certainty, never a percentage band) ⇒ that tier PASSES.
+
+**Kill rule (per tier, floor cleared):** ANY non-lethal event for that
+tier disagrees with the constant ⇒ that tier is DISQUALIFIED. A
+disqualified tier does not retroactively disqualify a DIFFERENT tier's own
+clean population — exactly as a disqualified D-case in Claim D above
+leaves the integer available to a different case.
+
+**Reporting rule, pre-registered so a mechanical-certainty test is never
+smoothed into a rate:** every event in population (i) — agreeing,
+disagreeing, AND excluded — is printed individually (match id, tier,
+target, observed value, listed constant, agree/disagree/excluded-lethal).
+Never aggregated into a percentage, per this spec's own instruction that
+"the exact-match evidence is shown per witness, not aggregated away."
+
+### Combined A″ verdict
+
+**PASS** (licenses rendering `value` as a damage amount, corpus-wide,
+subject to the DoT-skew caveat already shipped) if AT LEAST ONE tier
+clears its own bar outright with zero exceptions on its own tested,
+non-lethal population. A DIFFERENT tier disqualifying itself on the SAME
+neutral-target population is reported honestly beside the passing tier(s)
+as an open, unresolved finding about THAT tier/target pairing — not
+smoothed over, not treated as invalidating the passing tier's own,
+independently-clean result. **KILL** only if every tier is either
+UNDECIDABLE or DISQUALIFIED (no tier clears the bar outright).
+
+This is a deliberately asymmetric rule relative to Claim A/A′'s
+"ALL legs must pass" combination — because Claim A″ tests a MECHANICAL
+CERTAINTY (a fixed constant either appears exactly or it does not), not a
+statistical aggregate where a single leg's failure can hide inside noise
+elsewhere. One tier's zero-exception exact match is, on its own, a
+complete and decisive answer to "can `value` be exactly right" — a
+DIFFERENT tier's own disagreement is a fact about THAT tier/target
+combination, not a retraction of the first tier's own clean evidence.
+
 ## Non-goals / future
 
 Re-litigating SPEC-0092's B1/B2/B3 legs with a softer bar (Claim D is a
@@ -453,6 +572,11 @@ DIFFERENT test on DIFFERENT, narrower populations, not a rerun). Naming
 report insight, or user-facing prose built on a PASS verdict from this spec
 (Phase 1.5+ work). Writing the demo-lobby protocol file itself for the
 escalation route named above — that is future work gated on a founder
-session, not authored speculatively here. A third attempt at Claim A under
-any instrument — explicitly foreclosed by this spec's own kill rule if A2′
-fails.
+session, not authored speculatively here. A third STATISTICAL attempt at
+Claim A under any percentage-based instrument — explicitly foreclosed by
+this spec's own kill rule if A2′ fails (Claim A″ above is licensed
+precisely because it is NOT that — a deterministic instrument, not a
+fourth statistical one). Explaining WHY a disqualified tier in Claim A″
+disagrees (e.g. whether a specific neutral creep type's magic resistance
+changes over the course of a match) — named as an open question if found,
+not chased to a conclusion here.
