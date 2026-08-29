@@ -396,6 +396,12 @@ export function createGoReplayParser(
    * `--census-out` is not passed and behaviour is byte-for-byte what it was
    * before this parameter existed — no flag, no file, no callback — which
    * is the property that keeps this change reviewable.
+   *
+   * A throwing observer is logged and ignored (01.4-07): the inventory it
+   * feeds is regenerable at 0 vendor calls (`pnpm replay:inventory`) while
+   * the replay it observed is not (ADR-0013), so a census failure must never
+   * be able to discard a fully-downloaded, fully-parsed payload — the exact
+   * loss 01.4-03 measured on two irreplaceable ids.
    */
   observeCensus?: (census: unknown, demPath: string) => Promise<void> | void,
 ): ReplayParser {
@@ -603,9 +609,28 @@ export function createGoReplayParser(
         // every other stream and BEFORE the payload is returned — and
         // deliberately NEVER added as a key on the object this function
         // returns; see the observeCensus parameter's own comment for why.
+        //
+        // Task 1 (01.4-07). Guarded end to end — the read, the parse, and
+        // the callback itself all sit inside the same try, because every
+        // one of them is still "the census going wrong", never "the replay
+        // going wrong". 01.4-03 measured this exact throw (the entity
+        // inventory's 6 MB byte bound) discarding two fully-parsed,
+        // fully-downloaded replays before `putDerived` was ever reached.
+        // The census is a side effect; the payload below is the product,
+        // and a side effect must never be able to destroy the thing it
+        // rides along with. Deliberately NOT widened to cover any stream
+        // read above this line — a failure reading positions/deaths/damage
+        // is a real parse defect and must still fail loud.
         if (observeCensus !== undefined) {
-          const censusRaw = await readFile(censusPath, "utf8");
-          await observeCensus(JSON.parse(censusRaw) as unknown, demPath);
+          try {
+            const censusRaw = await readFile(censusPath, "utf8");
+            await observeCensus(JSON.parse(censusRaw) as unknown, demPath);
+          } catch (error) {
+            log(
+              `${demPath}: census observer failed, derived row banked ` +
+                `anyway — ${error instanceof Error ? error.message : String(error)}`,
+            );
+          }
         }
         return markers.creepDeathsUnavailable === undefined
           ? {

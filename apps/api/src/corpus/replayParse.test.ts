@@ -704,5 +704,93 @@ describe("createGoReplayParser", () => {
         "census",
       );
     });
+
+    // Task 1 (01.4-07). The regression this plan exists to prevent: 01.4-03
+    // measured a throwing observer (the entity inventory's 6 MB byte bound)
+    // discard two fully-downloaded, fully-parsed replays because the throw
+    // propagated out of parse() before putDerived was ever reached.
+    it("logs and swallows a throwing observer — parse() resolves with the byte-for-byte unchanged payload", async () => {
+      await writeStreams('{"timeSeconds":0,"heroId":8,"x":1,"y":2}\n', "");
+      const censusDoc = {
+        source: {
+          replay: "8925566573.dem.bz2",
+          container: "bzip2",
+          gameBuild: 6869,
+        },
+        declared: { manta: "v1.5.0", types: [], fields: [] },
+        combatLog: {},
+      };
+      const logs: string[] = [];
+      const haltMessage =
+        "HALT: docs/generated/replay-inventory-entities.json would be " +
+        "6,977,464 bytes, over the 6,291,456-byte bound. Two levers, not " +
+        "taken by this run: narrow signatureScope further, or lower " +
+        "censusValueSetCap. Not written.";
+      const parser = createGoReplayParser(
+        "/services/replay-parser",
+        () => join(outDir, "positions.jsonl"),
+        (message) => logs.push(message),
+        () => {
+          const child = new FakeParserProcess();
+          queueMicrotask(async () => {
+            // The real parser writes the census file itself, exactly as in
+            // the passing-observer case above — the failure this test pins
+            // happens strictly AFTER a good census file exists.
+            await writeFile(
+              join(outDir, "positions.jsonl.census"),
+              JSON.stringify(censusDoc),
+              "utf8",
+            );
+            child.succeed("owned-units: []\n");
+          });
+          return child as unknown as ReturnType<SpawnParser>;
+        },
+        () => {
+          throw new Error(haltMessage);
+        },
+      );
+
+      // (1) parse() RESOLVES rather than rejecting.
+      const derived = await parser.parse("/data/replays/8925566573.dem.bz2");
+
+      // (2) the payload is byte-for-byte what the undefined-observer path
+      // produces on the SAME fixture (the "does not kill a parse that
+      // finishes in time" case above) — the guard drops nothing.
+      expect(derived).toEqual({
+        positions: [{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }],
+        ownedUnits: [],
+        heroDeaths: [],
+        itemPurchases: [],
+        itemUses: [],
+        damage: [],
+        modifiers: [],
+        playerRanks: [],
+        goldLostSteps: [],
+        resourceSamples: [],
+        itemStates: [],
+        itemStateDescriptors: [],
+        ownedUnitSamples: [],
+        heals: [],
+        abilityCasts: [],
+        abilityTriggers: [],
+        criticalDamage: [],
+        playerStats: [],
+        teamBuildingKills: [],
+        killStreaks: [],
+        multiKills: [],
+        buybacks: [],
+        firstBloods: [],
+        gameStates: [],
+        creepDeaths: [],
+      });
+
+      // (3) the failure was logged — the match/dem named, "banked anyway"
+      // stated, and the original HALT text (its own two named levers)
+      // carried through verbatim so the guidance still reaches the operator.
+      expect(logs).toHaveLength(1);
+      expect(logs[0]).toContain("/data/replays/8925566573.dem.bz2");
+      expect(logs[0]).toContain("banked anyway");
+      expect(logs[0]).toContain(haltMessage);
+    });
   });
 });
