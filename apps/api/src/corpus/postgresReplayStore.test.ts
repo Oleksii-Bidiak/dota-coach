@@ -182,4 +182,43 @@ describe.skipIf(databaseUrl === undefined)("createPostgresReplayStore", () => {
     const composed = await store.getDerived(MATCH_ID);
     expect(composed).toEqual(written);
   });
+
+  // SPEC-0091 (01.4-01): staleDerived is a SIBLING question to hasDerived,
+  // never a second opinion on it — these four cases pin the new predicate
+  // against the real database without touching a single case above.
+
+  it("hasDerived and staleDerived DISAGREE on a row banked by an older parser — that disagreement IS the door", async () => {
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: {},
+      positions: [],
+      creepDeaths: [],
+      parserVersion: "some-old-parser-version",
+    });
+
+    expect(await store.hasDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+    expect(await store.staleDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+  });
+
+  it("putDerived's stamp of the CURRENT version reads as not stale", async () => {
+    await store.putDerived(MATCH_ID, row(1));
+
+    expect(await store.staleDerived(ALL_IDS)).toEqual(new Set());
+  });
+
+  it("a NULL parser_version reads as stale — IS DISTINCT FROM treats NULL as different, and 68 live rows hold exactly that", async () => {
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: {},
+      positions: [],
+      creepDeaths: [],
+      // parserVersion intentionally omitted — the column stays NULL.
+    });
+
+    expect(await store.staleDerived(ALL_IDS)).toEqual(new Set([MATCH_ID]));
+  });
+
+  it("staleDerived([]) returns an empty set", async () => {
+    expect(await store.staleDerived([])).toEqual(new Set());
+  });
 });

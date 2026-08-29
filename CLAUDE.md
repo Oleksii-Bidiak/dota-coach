@@ -137,7 +137,7 @@ pnpm playback:capture -- --account <steam32> | --high-mmr [--max-calls N] [--dry
                           # account in drain order, etalon last; oldest matches
                           # first, because those are the ones a stopped run
                           # loses forever
-pnpm replay:acquire -- --account <steam32> | --cohort <name> | --entitled
+pnpm replay:acquire -- --account <steam32> | --cohort <name> | --entitled | --match <id[,id...]>
                           # replay acquisition (SPEC-0037) — operator CLI,
                           # never a route (grep-pinned). Run WEEKLY: replays
                           # die in <57 days and cannot be re-requested. Run it
@@ -147,7 +147,13 @@ pnpm replay:acquire -- --account <steam32> | --cohort <name> | --entitled
                           # today and its "0 queued" is indistinguishable from
                           # a covered cohort (measured 2026-08-06). --cohort
                           # reaches the public rank-band samples, which is what
-                          # a bracket comparison needs
+                          # a bracket comparison needs. --match <id[,id...]>
+                          # (SPEC-0089) acquires a NAMED id list instead of a
+                          # cohort, order preserved. --refresh-stale
+                          # (SPEC-0091) is the only way to re-acquire a match
+                          # whose derived row is stale (a different
+                          # parser_version than today's) — it works ONLY with
+                          # --match, fails loud otherwise, and re-downloads
 pnpm replay:schema-dump [-- --replay <file.dem.bz2>]
                           # regenerate docs/generated/replay-schema.json — one
                           # replay's combat-log fields and entity properties,
@@ -170,8 +176,11 @@ pnpm replay:reparse-local [-- --dry-run]
                           # the parser — `replay:acquire` skips any match that
                           # already has a derived row, so a replay on disk whose
                           # row came from an older parser is unreachable by the
-                          # weekly loop forever. Run it after a PARSER_VERSION
-                          # bump, on whatever is still on disk
+                          # weekly loop forever, UNLESS --refresh-stale
+                          # (SPEC-0091) is given with an explicit --match list —
+                          # that is the one exception, and it re-downloads
+                          # rather than reading the local file. Run it after a
+                          # PARSER_VERSION bump, on whatever is still on disk
 pnpm replay:reach [-- --cohort <prefix>] [--since-days N]
                           # replay REACH as a rate (SPEC-0052 §C, ADR-0019
                           # gate 1) — one row per match, keyed by band, region
