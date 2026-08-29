@@ -206,18 +206,27 @@ pnpm replay:streams -- --match <matchId>
                           # ABILITY (microcontrol — how items/abilities were
                           # actually USED, cast/toggle/charge counts),
                           # PLAYERSTATS (stunDuration/slowDuration behind Dota
-                          # Plus ЕФЕКТИ) and DAMAGE (SPEC-0092, 01.4-09 — the
-                          # founder's SC4 follow-up: hero-to-hero event-count
-                          # matrix both directions, top inflictors per hero,
-                          # by-type counts, resistance from both paths). 0
-                          # vendor calls, reads the bank only. DAMAGE renders
-                          # EVENT COUNTS, never a damage amount — `value`
-                          # failed both verification referees (SPEC-0092,
+                          # Plus ЕФЕКТИ), DAMAGE (SPEC-0092/0093 — hero-to-hero
+                          # event-count matrix both directions, top inflictors
+                          # per hero, by-type counts, resistance from both
+                          # paths) and MATCH TOTALS (SPEC-0093, 01.4-10 — the
+                          # founder's third instruction: per-hero/per-team
+                          # rollups ADDITIONAL to the per-event views, with a
+                          # DoT-skew caveat grounded in the match's own top
+                          # inflictor). 0 vendor calls, reads the bank only.
+                          # Every number is an EVENT COUNT, never a damage
+                          # amount — `value` failed both the original AND a
+                          # heal-corrected retry (SPEC-0092/0093,
                           # docs/DATA-VERDICTS.md) and is never printed as
-                          # "damage dealt"; `damageType` is named only for
-                          # value 0 (pure/reflected) — 1/2/4 print as bare
-                          # integers. A row banked by an OLDER parser carries
-                          # none of these columns; the header names the row's
+                          # "damage dealt". `damageType` is a PINNED CONSTANT
+                          # (apps/api/src/corpus/damageTypeTable.ts), not a
+                          # corpus statistic: value 0 (pure/reflected) and now
+                          # value 1 (physical, SPEC-0093 Claim D) are NAMED;
+                          # 2/4 print as bare integers, one UNDECIDABLE
+                          # (item_dagon below its sample floor), one
+                          # DISQUALIFIED (pudge_meat_hook's own data splits).
+                          # A row banked by an OLDER parser carries none of
+                          # these columns; the header names the row's
                           # parser_version and, when stale, points at `pnpm
                           # replay:acquire -- --match <id> --refresh-stale`
                           # as the fix

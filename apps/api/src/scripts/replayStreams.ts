@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 
 import { HERO_NAMES } from "@dotacoach/core";
 
+import { damageTypeName } from "../corpus/damageTypeTable";
 import {
   readDerivedAbilityCasts,
   readDerivedHeals,
@@ -46,6 +47,19 @@ import { loadEnv, loadEnvFiles } from "../env";
  * damage amount and `damageType` is never named beyond what SPEC-0092's
  * probe earned** — see the section's own printed note and
  * `docs/DATA-VERDICTS.md` for why.
+ *
+ * **MATCH TOTALS (SPEC-0093, 01.4-10), added on the founder's third
+ * instruction** («треба, щоб і була статистика не тільки по епізодам, а і по
+ * матчу вцілому») — per-hero and per-team rollups ADDITIONAL to the
+ * hero-to-hero/by-means/by-type views above, never a replacement. Damage
+ * type `1` is now rendered by NAME (`physical`, SPEC-0093 Claim D, pinned
+ * against the auto-attack mechanic rather than a corpus percentage) beside
+ * type `0` (`pure/reflected`, carried over from SPEC-0092); types `2` and
+ * `4` stay bare integers. Every number here is still an EVENT COUNT, never a
+ * damage amount — Claim A′'s heal-corrected retry (SPEC-0093) also killed,
+ * so `value` remains permanently unrendered as an amount. The section states
+ * the DoT-skew caveat next to its own counts, using THIS match's actual
+ * inflictor breakdown rather than a generic warning.
  *
  * **Why this does NOT call `createPostgresReplayStore(db).getDerived(matchId)`,
  * even though that is the wiring this plan's own text describes.** `getDerived`
@@ -479,7 +493,7 @@ if (damagePresenceRows[0]?.present !== true) {
   }
   console.log();
 
-  // By type — named only where SPEC-0092's probe cleared a pre-registered bar.
+  // By type — named only where SPEC-0092/0093's probes cleared a pre-registered bar.
   const typeRows = await db.execute<{ dtype: number; n: string }>(sql`
     select (elem->>'damageType')::int as dtype, count(*) as n
     from match_replay_derived, jsonb_array_elements(damage) elem
@@ -488,10 +502,11 @@ if (damagePresenceRows[0]?.present !== true) {
   `);
   console.log("  By type (hero-on-hero events only):");
   for (const r of typeRows) {
+    const name = damageTypeName(r.dtype);
     const label =
-      r.dtype === 0
-        ? "NAMED pure/reflected — SPEC-0092 B3c vanish leg, PASS"
-        : "unnamed — see docs/DATA-VERDICTS.md (SPEC-0092 killed its naming leg)";
+      name === undefined
+        ? "unnamed — see docs/DATA-VERDICTS.md / apps/api/src/corpus/damageTypeTable.ts"
+        : `NAMED ${name} — apps/api/src/corpus/damageTypeTable.ts`;
     console.log(`    type ${r.dtype}: ${num(Number(r.n))} events — ${label}`);
   }
   console.log();
@@ -630,6 +645,134 @@ if (damagePresenceRows[0]?.present !== true) {
         'above, never asserted as "mitigation happened".',
     );
   }
+}
+console.log();
+
+// ---- MATCH TOTALS (SPEC-0093, 01.4-10) ----
+console.log("MATCH TOTALS");
+if (damagePresenceRows[0]?.present !== true) {
+  console.log(
+    "  no damage stream in this row — MATCH TOTALS needs the same data DAMAGE above needs.",
+  );
+} else {
+  console.log(
+    "  Per the founder's own instruction («не тільки по епізодам, а і по матчу " +
+      "вцілому») — the whole game as ONE summary, ADDITIONAL to the per-event " +
+      "views above, never a replacement. Still EVENT COUNTS, never a damage " +
+      "amount: SPEC-0093's heal-corrected retry (Claim A′) also killed `value`, " +
+      "so no number below claims to be damage dealt.\n",
+  );
+
+  // Dealt: every event this hero's attacks produced, ANY target (hero, creep,
+  // building, illusion) — broader than the hero-on-hero-only views above.
+  const dealtRows = await db.execute<{
+    hero_id: number;
+    team: number;
+    dtype: number;
+    n: string;
+  }>(sql`
+    select (elem->>'attackerHeroId')::int as hero_id, (elem->>'attackerTeam')::int as team,
+           (elem->>'damageType')::int as dtype, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where match_id = ${matchId} and elem->>'attackerHeroId' is not null
+    group by hero_id, team, dtype
+  `);
+  // Received: every event landing on this hero, ANY source.
+  const receivedRows = await db.execute<{
+    hero_id: number;
+    team: number;
+    dtype: number;
+    n: string;
+  }>(sql`
+    select (elem->>'targetHeroId')::int as hero_id, (elem->>'targetTeam')::int as team,
+           (elem->>'damageType')::int as dtype, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where match_id = ${matchId} and elem->>'targetHeroId' is not null
+    group by hero_id, team, dtype
+  `);
+
+  const dealtByHero = new Map<number, number>();
+  const dealtByTeam = new Map<number, number>();
+  const dealtByType = new Map<number, number>();
+  const heroTeam = new Map<number, number>();
+  for (const r of dealtRows) {
+    const n = Number(r.n);
+    dealtByHero.set(r.hero_id, (dealtByHero.get(r.hero_id) ?? 0) + n);
+    dealtByTeam.set(r.team, (dealtByTeam.get(r.team) ?? 0) + n);
+    dealtByType.set(r.dtype, (dealtByType.get(r.dtype) ?? 0) + n);
+    heroTeam.set(r.hero_id, r.team);
+  }
+  const receivedByHero = new Map<number, number>();
+  const receivedByTeam = new Map<number, number>();
+  const receivedByType = new Map<number, number>();
+  for (const r of receivedRows) {
+    const n = Number(r.n);
+    receivedByHero.set(r.hero_id, (receivedByHero.get(r.hero_id) ?? 0) + n);
+    receivedByTeam.set(r.team, (receivedByTeam.get(r.team) ?? 0) + n);
+    receivedByType.set(r.dtype, (receivedByType.get(r.dtype) ?? 0) + n);
+    heroTeam.set(r.hero_id, r.team);
+  }
+
+  console.log(
+    "  Per hero (ANY target/source, not restricted to hero-on-hero):",
+  );
+  for (const heroId of [...heroTeam.keys()].sort((a, b) => a - b)) {
+    console.log(
+      `    ${heroName(heroId).padEnd(18)} dealt=${pad(dealtByHero.get(heroId) ?? 0, 7)}  received=${pad(receivedByHero.get(heroId) ?? 0, 7)}`,
+    );
+  }
+  console.log();
+
+  console.log("  Per team (sum of that team's five heroes):");
+  for (const team of [...new Set(heroTeam.values())].sort((a, b) => a - b)) {
+    console.log(
+      `    team ${team}: dealt=${num(dealtByTeam.get(team) ?? 0)}  received=${num(receivedByTeam.get(team) ?? 0)}`,
+    );
+  }
+  console.log();
+
+  console.log(
+    "  By type, whole match (ANY target/source — broader than the hero-on-hero table above):",
+  );
+  const allTypes = [
+    ...new Set([...dealtByType.keys(), ...receivedByType.keys()]),
+  ].sort((a, b) => a - b);
+  for (const dtype of allTypes) {
+    const name = damageTypeName(dtype);
+    const label = name === undefined ? "unnamed" : `NAMED ${name}`;
+    console.log(
+      `    type ${dtype} (${label}): dealt=${num(dealtByType.get(dtype) ?? 0)}  received=${num(receivedByType.get(dtype) ?? 0)}`,
+    );
+  }
+  console.log();
+
+  // DoT-skew caveat, grounded in THIS match's own top single-inflictor count
+  // (a fresh, match-scoped query — the "By what means" tally above is scoped
+  // to hero-on-hero targets only and lives inside that section's own block).
+  const topInflictorRows = await db.execute<{
+    attacker: number;
+    inflictor: string | null;
+    n: string;
+  }>(sql`
+    select (elem->>'attackerHeroId')::int as attacker, elem->>'inflictor' as inflictor, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where match_id = ${matchId} and elem->>'attackerHeroId' is not null and elem->>'inflictor' is not null
+    group by attacker, inflictor
+    order by n desc
+    limit 1
+  `);
+  const topInflictorOverall = topInflictorRows[0];
+  console.log(
+    "  Event counts are NOT a proxy for impact. A channelled/DoT ability " +
+      "(pudge_rot, immolation, flame_guard, …) ticks many times per cast, " +
+      "inflating its caster's count without meaning that many discrete hits " +
+      "landed" +
+      (topInflictorOverall === undefined
+        ? "."
+        : ` — in THIS match, the single largest inflictor is ${topInflictorOverall.inflictor} ` +
+          `(${heroName(topInflictorOverall.attacker)}) at ${num(Number(topInflictorOverall.n))} events, ` +
+          "which may be one such multi-tick source rather than that many separate hits."),
+  );
 }
 console.log();
 
