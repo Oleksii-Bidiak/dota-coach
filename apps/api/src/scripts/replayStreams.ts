@@ -43,23 +43,34 @@ import { loadEnv, loadEnvFiles } from "../env";
  * `jsonb_array_elements` + `GROUP BY`/window-function SQL aggregate,
  * scoped to `match_id = ${matchId}` alone, with one narrow per-event
  * exception (the resistance computation, restricted server-side to events
- * on heroes who held a BKB in THIS match). **`value` is never rendered as a
- * damage amount and `damageType` is never named beyond what SPEC-0092's
- * probe earned** — see the section's own printed note and
- * `docs/DATA-VERDICTS.md` for why.
+ * on heroes who held a BKB in THIS match).
  *
- * **MATCH TOTALS (SPEC-0093, 01.4-10), added on the founder's third
+ * **`value` renders as an AMOUNT since 01.4-11 (SPEC-0093 Claim A″)** —
+ * event counts stay too, amounts never replace them. Claim A″'s
+ * DETERMINISTIC fixed-damage witness (`item_dagon`'s own listed,
+ * unconditional damage constant, reproduced EXACTLY on independently-known
+ * zero-magic-resistance neutral targets, zero exceptions across two tiers)
+ * PROVED `value` as post-mitigation damage dealt where three prior
+ * statistical referees (SPEC-0092's A1/A2, SPEC-0093's A2′) could not —
+ * see `docs/DATA-VERDICTS.md` for the full record. Amounts are labelled
+ * **post-mitigation, as landed** everywhere they print, and the hero-to-hero
+ * AMOUNTS table sits beside — never in place of — the event-count matrix.
+ * `damageType` is named ONLY where its own referee cleared a pre-registered
+ * bar — see the section's own printed note and `docs/DATA-VERDICTS.md`.
+ *
+ * **MATCH TOTALS (SPEC-0093, 01.4-10/01.4-11), added on the founder's third
  * instruction** («треба, щоб і була статистика не тільки по епізодам, а і по
  * матчу вцілому») — per-hero and per-team rollups ADDITIONAL to the
  * hero-to-hero/by-means/by-type views above, never a replacement. Damage
- * type `1` is now rendered by NAME (`physical`, SPEC-0093 Claim D, pinned
- * against the auto-attack mechanic rather than a corpus percentage) beside
- * type `0` (`pure/reflected`, carried over from SPEC-0092); types `2` and
- * `4` stay bare integers. Every number here is still an EVENT COUNT, never a
- * damage amount — Claim A′'s heal-corrected retry (SPEC-0093) also killed,
- * so `value` remains permanently unrendered as an amount. The section states
- * the DoT-skew caveat next to its own counts, using THIS match's actual
- * inflictor breakdown rather than a generic warning.
+ * types `0` (`pure/reflected`), `1` (`physical`) and, since 01.4-11, `2`
+ * (`magical`, SPEC-0093 Claim D, corrected witness — all five Dagon tiers,
+ * not just the base name) are rendered by NAME; type `4` stays a bare
+ * integer (D3 disqualified, MIXED evidence — nothing here settles it).
+ * Amounts (post-mitigation, as landed) render alongside every count, since
+ * 01.4-11's Claim A″ proof — counts stay too, for the DoT-skew reason below.
+ * The section states the DoT-skew caveat next to its own COUNTS (a fact
+ * about counts, unaffected by amounts now also printing), using THIS
+ * match's actual inflictor breakdown rather than a generic warning.
  *
  * **Why this does NOT call `createPostgresReplayStore(db).getDerived(matchId)`,
  * even though that is the wiring this plan's own text describes.** `getDerived`
@@ -405,21 +416,24 @@ if (damagePresenceRows[0]?.present !== true) {
   }
 } else {
   console.log(
-    "  SPEC-0092 verdicts (docs/DATA-VERDICTS.md) govern every number below: " +
-      "`value` failed BOTH verification referees and is NEVER rendered as a " +
-      "damage amount — everything here is an EVENT COUNT. `damageType` is " +
-      "named ONLY where its own referee cleared a pre-registered bar.",
+    "  `value` renders as an AMOUNT since 01.4-11 (SPEC-0093 Claim A'', " +
+      "docs/DATA-VERDICTS.md) — labelled post-mitigation, as landed, " +
+      "alongside every event count below, never replacing it. `damageType` " +
+      "is named ONLY where its own referee cleared a pre-registered bar.",
   );
   console.log();
 
   // The crossing: who dealt to whom, and (read column-wise) who received from
-  // whom — one query answers both directions of "перетин даних".
+  // whom — one query answers both directions of "перетин даних". Counts AND
+  // amounts in one pass — the same GROUP BY, no extra query needed.
   const heroHeroRows = await db.execute<{
     attacker: number;
     target: number;
     n: string;
+    amount: string;
   }>(sql`
-    select (elem->>'attackerHeroId')::int as attacker, (elem->>'targetHeroId')::int as target, count(*) as n
+    select (elem->>'attackerHeroId')::int as attacker, (elem->>'targetHeroId')::int as target,
+           count(*) as n, sum((elem->>'value')::numeric) as amount
     from match_replay_derived, jsonb_array_elements(damage) elem
     where match_id = ${matchId} and elem->>'attackerHeroId' is not null and elem->>'targetHeroId' is not null
     group by attacker, target
@@ -428,15 +442,29 @@ if (damagePresenceRows[0]?.present !== true) {
     ...new Set(heroHeroRows.flatMap((r) => [r.attacker, r.target])),
   ].sort((a, b) => a - b);
   const countOf = new Map<string, number>();
-  for (const r of heroHeroRows)
+  const amountOf = new Map<string, number>();
+  for (const r of heroHeroRows) {
     countOf.set(`${r.attacker}|${r.target}`, Number(r.n));
+    amountOf.set(`${r.attacker}|${r.target}`, Number(r.amount));
+  }
   const dealtTotal = new Map<number, number>();
   const receivedTotal = new Map<number, number>();
+  const dealtAmountTotal = new Map<number, number>();
+  const receivedAmountTotal = new Map<number, number>();
   for (const attacker of heroIds) {
     for (const target of heroIds) {
       const n = countOf.get(`${attacker}|${target}`) ?? 0;
+      const amount = amountOf.get(`${attacker}|${target}`) ?? 0;
       dealtTotal.set(attacker, (dealtTotal.get(attacker) ?? 0) + n);
       receivedTotal.set(target, (receivedTotal.get(target) ?? 0) + n);
+      dealtAmountTotal.set(
+        attacker,
+        (dealtAmountTotal.get(attacker) ?? 0) + amount,
+      );
+      receivedAmountTotal.set(
+        target,
+        (receivedAmountTotal.get(target) ?? 0) + amount,
+      );
     }
   }
   console.log(
@@ -460,6 +488,31 @@ if (damagePresenceRows[0]?.present !== true) {
     "    " +
       "received:".padEnd(18) +
       heroIds.map((h) => pad(receivedTotal.get(h) ?? 0, 6)).join(""),
+  );
+  console.log();
+
+  console.log(
+    `  Hero-to-hero AMOUNTS, post-mitigation as landed (${heroIds.length} heroes; ` +
+      "rows = dealt-by, columns = received-by — same population as the count matrix above):",
+  );
+  console.log(
+    "    " +
+      "".padEnd(18) +
+      heroIds.map((h) => pad(h, 8)).join("") +
+      "dealt".padStart(10),
+  );
+  for (const attacker of heroIds) {
+    const cells = heroIds
+      .map((target) => pad(amountOf.get(`${attacker}|${target}`) ?? 0, 8))
+      .join("");
+    console.log(
+      `    ${heroName(attacker).padEnd(18)}${cells}${pad(dealtAmountTotal.get(attacker) ?? 0, 10)}`,
+    );
+  }
+  console.log(
+    "    " +
+      "received:".padEnd(18) +
+      heroIds.map((h) => pad(receivedAmountTotal.get(h) ?? 0, 8)).join(""),
   );
   console.log();
 
@@ -648,7 +701,7 @@ if (damagePresenceRows[0]?.present !== true) {
 }
 console.log();
 
-// ---- MATCH TOTALS (SPEC-0093, 01.4-10) ----
+// ---- MATCH TOTALS (SPEC-0093, 01.4-10/01.4-11) ----
 console.log("MATCH TOTALS");
 if (damagePresenceRows[0]?.present !== true) {
   console.log(
@@ -658,21 +711,23 @@ if (damagePresenceRows[0]?.present !== true) {
   console.log(
     "  Per the founder's own instruction («не тільки по епізодам, а і по матчу " +
       "вцілому») — the whole game as ONE summary, ADDITIONAL to the per-event " +
-      "views above, never a replacement. Still EVENT COUNTS, never a damage " +
-      "amount: SPEC-0093's heal-corrected retry (Claim A′) also killed `value`, " +
-      "so no number below claims to be damage dealt.\n",
+      "views above, never a replacement. Event counts AND damage amounts " +
+      "(post-mitigation, as landed — proven via SPEC-0093 Claim A'', 01.4-11) " +
+      "print together below; amounts never replace counts.\n",
   );
 
   // Dealt: every event this hero's attacks produced, ANY target (hero, creep,
   // building, illusion) — broader than the hero-on-hero-only views above.
+  // Counts AND amounts in one pass.
   const dealtRows = await db.execute<{
     hero_id: number;
     team: number;
     dtype: number;
     n: string;
+    amount: string;
   }>(sql`
     select (elem->>'attackerHeroId')::int as hero_id, (elem->>'attackerTeam')::int as team,
-           (elem->>'damageType')::int as dtype, count(*) as n
+           (elem->>'damageType')::int as dtype, count(*) as n, sum((elem->>'value')::numeric) as amount
     from match_replay_derived, jsonb_array_elements(damage) elem
     where match_id = ${matchId} and elem->>'attackerHeroId' is not null
     group by hero_id, team, dtype
@@ -683,9 +738,10 @@ if (damagePresenceRows[0]?.present !== true) {
     team: number;
     dtype: number;
     n: string;
+    amount: string;
   }>(sql`
     select (elem->>'targetHeroId')::int as hero_id, (elem->>'targetTeam')::int as team,
-           (elem->>'damageType')::int as dtype, count(*) as n
+           (elem->>'damageType')::int as dtype, count(*) as n, sum((elem->>'value')::numeric) as amount
     from match_replay_derived, jsonb_array_elements(damage) elem
     where match_id = ${matchId} and elem->>'targetHeroId' is not null
     group by hero_id, team, dtype
@@ -694,45 +750,83 @@ if (damagePresenceRows[0]?.present !== true) {
   const dealtByHero = new Map<number, number>();
   const dealtByTeam = new Map<number, number>();
   const dealtByType = new Map<number, number>();
+  const dealtAmountByHero = new Map<number, number>();
+  const dealtAmountByTeam = new Map<number, number>();
+  const dealtAmountByType = new Map<number, number>();
   const heroTeam = new Map<number, number>();
   for (const r of dealtRows) {
     const n = Number(r.n);
+    const amount = Number(r.amount);
     dealtByHero.set(r.hero_id, (dealtByHero.get(r.hero_id) ?? 0) + n);
     dealtByTeam.set(r.team, (dealtByTeam.get(r.team) ?? 0) + n);
     dealtByType.set(r.dtype, (dealtByType.get(r.dtype) ?? 0) + n);
+    dealtAmountByHero.set(
+      r.hero_id,
+      (dealtAmountByHero.get(r.hero_id) ?? 0) + amount,
+    );
+    dealtAmountByTeam.set(
+      r.team,
+      (dealtAmountByTeam.get(r.team) ?? 0) + amount,
+    );
+    dealtAmountByType.set(
+      r.dtype,
+      (dealtAmountByType.get(r.dtype) ?? 0) + amount,
+    );
     heroTeam.set(r.hero_id, r.team);
   }
   const receivedByHero = new Map<number, number>();
   const receivedByTeam = new Map<number, number>();
   const receivedByType = new Map<number, number>();
+  const receivedAmountByHero = new Map<number, number>();
+  const receivedAmountByTeam = new Map<number, number>();
+  const receivedAmountByType = new Map<number, number>();
   for (const r of receivedRows) {
     const n = Number(r.n);
+    const amount = Number(r.amount);
     receivedByHero.set(r.hero_id, (receivedByHero.get(r.hero_id) ?? 0) + n);
     receivedByTeam.set(r.team, (receivedByTeam.get(r.team) ?? 0) + n);
     receivedByType.set(r.dtype, (receivedByType.get(r.dtype) ?? 0) + n);
+    receivedAmountByHero.set(
+      r.hero_id,
+      (receivedAmountByHero.get(r.hero_id) ?? 0) + amount,
+    );
+    receivedAmountByTeam.set(
+      r.team,
+      (receivedAmountByTeam.get(r.team) ?? 0) + amount,
+    );
+    receivedAmountByType.set(
+      r.dtype,
+      (receivedAmountByType.get(r.dtype) ?? 0) + amount,
+    );
     heroTeam.set(r.hero_id, r.team);
   }
 
   console.log(
-    "  Per hero (ANY target/source, not restricted to hero-on-hero):",
+    "  Per hero (ANY target/source, not restricted to hero-on-hero) — " +
+      "events, then amount dealt/received post-mitigation as landed:",
   );
   for (const heroId of [...heroTeam.keys()].sort((a, b) => a - b)) {
     console.log(
-      `    ${heroName(heroId).padEnd(18)} dealt=${pad(dealtByHero.get(heroId) ?? 0, 7)}  received=${pad(receivedByHero.get(heroId) ?? 0, 7)}`,
-    );
-  }
-  console.log();
-
-  console.log("  Per team (sum of that team's five heroes):");
-  for (const team of [...new Set(heroTeam.values())].sort((a, b) => a - b)) {
-    console.log(
-      `    team ${team}: dealt=${num(dealtByTeam.get(team) ?? 0)}  received=${num(receivedByTeam.get(team) ?? 0)}`,
+      `    ${heroName(heroId).padEnd(18)} dealt=${pad(dealtByHero.get(heroId) ?? 0, 7)} (${num(dealtAmountByHero.get(heroId) ?? 0)})  ` +
+        `received=${pad(receivedByHero.get(heroId) ?? 0, 7)} (${num(receivedAmountByHero.get(heroId) ?? 0)})`,
     );
   }
   console.log();
 
   console.log(
-    "  By type, whole match (ANY target/source — broader than the hero-on-hero table above):",
+    "  Per team (sum of that team's five heroes) — events, then amount:",
+  );
+  for (const team of [...new Set(heroTeam.values())].sort((a, b) => a - b)) {
+    console.log(
+      `    team ${team}: dealt=${num(dealtByTeam.get(team) ?? 0)} (${num(dealtAmountByTeam.get(team) ?? 0)})  ` +
+        `received=${num(receivedByTeam.get(team) ?? 0)} (${num(receivedAmountByTeam.get(team) ?? 0)})`,
+    );
+  }
+  console.log();
+
+  console.log(
+    "  By type, whole match (ANY target/source — broader than the hero-on-hero table above) " +
+      "— events, then amount:",
   );
   const allTypes = [
     ...new Set([...dealtByType.keys(), ...receivedByType.keys()]),
@@ -741,7 +835,8 @@ if (damagePresenceRows[0]?.present !== true) {
     const name = damageTypeName(dtype);
     const label = name === undefined ? "unnamed" : `NAMED ${name}`;
     console.log(
-      `    type ${dtype} (${label}): dealt=${num(dealtByType.get(dtype) ?? 0)}  received=${num(receivedByType.get(dtype) ?? 0)}`,
+      `    type ${dtype} (${label}): dealt=${num(dealtByType.get(dtype) ?? 0)} (${num(dealtAmountByType.get(dtype) ?? 0)})  ` +
+        `received=${num(receivedByType.get(dtype) ?? 0)} (${num(receivedAmountByType.get(dtype) ?? 0)})`,
     );
   }
   console.log();
@@ -771,7 +866,12 @@ if (damagePresenceRows[0]?.present !== true) {
         ? "."
         : ` — in THIS match, the single largest inflictor is ${topInflictorOverall.inflictor} ` +
           `(${heroName(topInflictorOverall.attacker)}) at ${num(Number(topInflictorOverall.n))} events, ` +
-          "which may be one such multi-tick source rather than that many separate hits."),
+          "which may be one such multi-tick source rather than that many separate hits.") +
+      " This warning is about COUNTS specifically and stays true even now that " +
+      "amounts also print above: a high tick count still does not mean that " +
+      "many separate hits landed, though the AMOUNT beside it does sum every " +
+      "tick's own post-mitigation damage correctly regardless of how many " +
+      "ticks produced it.",
   );
 }
 console.log();
