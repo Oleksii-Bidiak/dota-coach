@@ -74,6 +74,15 @@ The declaration is the `**Visible:**` line in each phase entry below.
 - [x] **Phase 1.3: The Complete Read** (INSERTED 2026-08-23) - Read everything the replay carries that answers a named question, make the inventory a generated and enforced source of truth, and redesign storage so the payload stops being a crash risk (completed 2026-08-25)
       **Visible:** NO — and declared so in advance, which is the point. The founder chose this shape with the cost stated to him («жодної видимої зміни… максимальний удар по payload»), because conclusions drawn on a fraction of the data «майже нівелює більшість роботи». The visible consequence lands in the phase AFTER this one, and this roadmap now says so rather than discovering it retroactively the way Phase 1.1 did.
 
+- [ ] **Phase 1.4: The Own-Corpus Door** (INSERTED 2026-08-25) - Open a door to re-parse matches whose derived row is stale but whose replay is still reachable, and put the founder's 30 most recent matches on the current parser
+      **Visible:** NO, declared in advance — a precondition, not a feature. Measured 2026-08-25: **0 of his matches carry the current parser**, so the streams Phase 1.3 made readable (`HEAL`, `ABILITY`, `PLAYERSTATS`) exist on 16 `public:HERALD_GUARDIAN` matches and on none of his own. Everything below is talking about someone else's games until this closes.
+
+- [ ] **Phase 1.5: ПОДРОБИЦІ and ЕФЕКТИ** (INSERTED 2026-08-25) - Compute the damage, mitigation, healing and control-duration evidence layer, and render it as a browsable per-match surface
+      **Visible:** YES — the big table the founder wants to poke at after a game. Deliberately ordered BEFORE the dialogue: a table is a deterministic render of computed data with no LLM in the path, so a thin evidence layer becomes visible here rather than after a conversational surface is built on top of it.
+
+- [ ] **Phase 1.6: The Dialogue** (INSERTED 2026-08-25) - Replace the fixed report with a dialogue over computed findings (ADR-0027), add cross-match player patterns, and answer the founder's ten questions
+      **Visible:** YES — and it is the first surface where the product answers a question it was not asked in advance.
+
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
 
@@ -488,6 +497,82 @@ acquisition but the `hasDerived` reuse-avoidance guard defeated it net-zero — 
 coverage gain it predicted was never realised in the corpus (`docs/BACKLOG.md` § Parser-version
 drift). None of these three block any Success Criterion above; each is filed as its own open
 line so it is not mistaken for closed.
+
+### Phase 1.4: The Own-Corpus Door (INSERTED 2026-08-25)
+
+**Goal**: The founder's own recent matches carry the streams Phase 1.3 made readable, reached through a door that does not exist today and without weakening the guard that protects the weekly loop.
+
+**Depends on**: Phase 1.3 (the read floor and the current `PARSER_VERSION`).
+
+**Requirements**: TBD
+
+**Visible**: NO, declared in advance. It is a precondition: without it, Phases 1.5 and 1.6 render and discuss `public:HERALD_GUARDIAN` games.
+
+**The measured problem** (2026-08-25, direct query, 0 vendor calls):
+
+| Layer                                                     | His matches | Feeds                               |
+| --------------------------------------------------------- | ----------- | ----------------------------------- |
+| Vendor scalars (`players[].stats`)                        | 1,633       | cross-match patterns, whole history |
+| Vendor time-series (`radiantNetworthLeads`, `laneReport`) | 1,154       | per-minute curves, lane outcomes    |
+| Replay-derived, any parser version                        | 170         | episode-level findings              |
+| Replay-derived on the CURRENT parser                      | **0**       | ПОДРОБИЦІ / ЕФЕКТИ content          |
+| Still inside the 57-day replay window                     | 139         | what can still be recovered         |
+
+`hasDerived` skips any match that already has a derived row, so his 170 stale-parser matches are unreachable by `replay:acquire`; `replay:reparse-local` needs a `.dem` that is not on disk. The same guard defeated the founder-approved 9-match acquisition on 2026-08-25 (net zero, `01.3-15-SUMMARY.md`).
+
+**Success Criteria** (what must be TRUE):
+
+1. A door re-parses an EXPLICIT list of match ids whose derived row is stale — as a separate, named path, **never by loosening `hasDerived` for the weekly loop** (founder ruling, 2026-08-25: «згоден»). The guard's behaviour on every other path is byte-unchanged, proven by test.
+2. The 30 most recent in-window account matches carry the current `parser_version` with `HEAL`, `ABILITY` and `PLAYERSTATS` present — verified by direct query against the database, never from a run's own claim.
+3. `goParserLauncher.ts`'s build-first-then-smoke-test choice is preserved. No launch mode is hardcoded anywhere, in either caller. SAC's verdict inverted once already (2026-08-05 → 2026-08-22); code that assumes one mode is one policy refresh from a dead parser.
+4. **The founder looks at his own match's newly-read streams and says whether they carry what he wanted.** A NO is a result: it redirects Phase 1.5's scope rather than being absorbed as a detail.
+5. The remaining in-window matches are counted with their expiry horizon named, oldest-first — those are the ones a stopped run loses forever (ADR-0013). Acquiring them is an operational run, not a phase (founder ruling, 2026-08-25: «погоджуюсь»).
+
+**Plans**: TBD
+
+### Phase 1.5: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
+
+**Goal**: The damage, mitigation, healing and control-duration evidence exists as computed findings, and is browsable for one match — the layer that later sits under every dialogue answer.
+
+**Depends on**: Phase 1.4 (without it the surface renders someone else's matches).
+
+**Requirements**: TBD
+
+**Visible**: YES — the table the founder wants to poke at after a game (founder ruling, 2026-08-25, recorded in ADR-0027 §5a: «і там, і там»).
+
+**Why before the dialogue.** A table is a deterministic render of computed data with no LLM in the path. If the evidence layer is thin, that is visible HERE, before a conversational surface is built on top of it — and a chat cannot curate, so discovering thinness there is far more expensive.
+
+**The boundary this phase must not cross.** `.planning/reference/screens/README.md` §3, corrected by the founder on 2026-08-20: «Matching it is not a plan.» ПОДРОБИЦІ and ЕФЕКТИ are paid Valve features drawn with the game's own data inside the client. They ship here because the evidence layer is computed for the dialogue anyway and the table is a second rendering of the same payloads — **not** because the product competes on them. The differentiator stays where §4 of that file puts it: why a fight was lost, what preceded a death, what to change.
+
+**Success Criteria** (what must be TRUE):
+
+1. Four finders exist as pure functions over banked streams, no LLM in any path: damage by ability / per target / over time; mitigation attributed by source; healing by source; disable and buff durations per hero pair.
+2. A surface renders them for one match, and **every number on it traces to a banked row** — the renderer computes nothing of its own, proven by test.
+3. Per-stream coverage is stated honestly through `formatCoveragePair`, the single renderer — how many corpus matches can answer each question, never one flattering figure.
+4. A table never occupies the place where a refusal belongs (ADR-0027 §5). Where a stream is absent, the surface says so rather than rendering an empty chart.
+5. If any table needs a finder the dialogue does not, it is recorded as such — that table has stopped being a second rendering and must clear README §3 on its own (ADR-0027 §5a).
+
+**Plans**: TBD
+
+### Phase 1.6: The Dialogue (INSERTED 2026-08-25)
+
+**Goal**: The reader can ask, and the product answers from computed findings — or says plainly that it did not measure that.
+
+**Depends on**: Phase 1.5 (the evidence layer is what answers), ADR-0027 (accepted 2026-08-25).
+
+**Requirements**: TBD
+
+**Visible**: YES — the first surface that answers a question nobody chose in advance.
+
+**Success Criteria** (what must be TRUE):
+
+1. A turn runs ADR-0027's four steps with a CLOSED intent union extended only by commit; an unmappable question resolves to `unsupported`, and the resolver never invents a member.
+2. Exactly three answer classes exist — direct, adjacent, refusal. The adjacent preamble is written in code, never generated, and the gate fails an adjacent answer that lacks it.
+3. The model receives a findings payload and never `matches.raw` or the composed derived payload — enforcement by withholding, pinned by a test, per the `narratableInsights()` precedent.
+4. Cross-match player patterns ship as finders over VENDOR data (1,633 scalars / 1,154 time-series), not over replay data — the pattern half covers the whole history precisely because it does not depend on replays that expired.
+5. **The founder asks ten real questions.** Direct rate and refusal rate are quoted as a pair (ADR-0027 §4a); the answers are scored on being specific, correct, and honest about the unknown — never on how the surface looks. A high refusal rate does not kill the concept; it says the ORDER was wrong and returns the work to finders.
+
+**Plans**: TBD
 
 ### Phase 2: Deploy & Security Readiness
 

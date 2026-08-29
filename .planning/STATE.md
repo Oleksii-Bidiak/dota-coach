@@ -1,18 +1,18 @@
 ---
 gsd_state_version: 1.0
-current_phase: 1.2
-current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
+current_phase: 1.4
+current_phase_name: The Own-Corpus Door (INSERTED 2026-08-25)
 status: planning
-stopped_at: Phase 01.3 complete, ready to plan Phase 1.2
-last_updated: "2026-08-25T16:03:54.471Z"
+stopped_at: Phases 1.4/1.5/1.6 cut into the ROADMAP; ready to plan Phase 1.4
+last_updated: "2026-08-25T18:40:00.000Z"
 last_activity: 2026-08-25
 state_head: 0f0e995ea4234f6a4dc05576ab20e1859d222d3b
 progress:
-  total_phases: 9
-  completed_phases: 2
+  total_phases: 12
+  completed_phases: 3
   total_plans: 38
   completed_plans: 38
-  percent: 22
+  percent: 25
 ---
 
 # Project State
@@ -22,15 +22,27 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01.3 — The Complete Read (INSERTED 2026-08-23)
+**Current focus:** Phase 01.4 — The Own-Corpus Door (INSERTED 2026-08-25)
 
 ## Current Position
 
-Phase: 1.2 — The Report Worth Returning To (INSERTED 2026-08-22)
+Phase: 1.4 — The Own-Corpus Door (INSERTED 2026-08-25)
 Plan: Not started
-from the read-gap table in `docs/REPLAY-INVENTORY.md` § «The READ GAP, measured
-2026-08-23»)
 Status: Ready to plan
+
+**Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
+**Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
+1.6 The Dialogue — on the founder's «нарізай» and «працюємо». Phase 1.2 stays
+formally open (REPORT-02 held OPEN by his ruling, REPORT-05 accepted as a gap);
+it is not the next thing to plan, and `/gsd:plan-phase 1.2 --gaps` would plan
+against an empty set.
+
+**The fact that ordered them, measured 2026-08-25 at 0 vendor calls:** of the
+founder's 1,633 matches, **0** carry the current `PARSER_VERSION`. Every stream
+Phase 1.3 made readable (`HEAL`, `ABILITY`, `PLAYERSTATS`) exists on 16
+`public:HERALD_GUARDIAN` matches and on none of his own. 170 carry a derived row
+from an older parser; 139 are still inside ADR-0013's 57-day window. Until 1.4
+closes, everything downstream discusses somebody else's games.
 
 **Phase 1.2 closed 7/7 on 2026-08-23.** Gates at close: code review **2 Critical + 3 Warning, all five fixed** (`b73a751`, `c9c8d6b`, `194d8c9`, `71db110`, `1035396`); regression gate **PASSED on a forced zero-cache run**, 6/6 packages; verification **`gaps_found` — 5/7 must-haves** (`01.2-VERIFICATION.md`), both gaps ruled on by the founder — **REPORT-02 stays OPEN** until the corpus clears the 100-slot necessity floor its measurement missed at 34/19,840 (nothing owed to code; a `pnpm probe:death-events` re-run is owed after any acquisition wave), **REPORT-05 accepted as a GAP** («05 — прогалина»), mobile-first named-and-unmet rather than read off SC3's weaker «no NEW web-only barrier». Floor at close: coaching **432/1,633 (26.5%)** / covered **139/195 (71.3%)**; mechanism **258/1,633 (15.8%)**; §1 **165 (10.1%)**.
 
@@ -56,7 +68,7 @@ Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown`
 
 Last activity: 2026-08-25
 
-Progress: [█░░░░░░░░░] 11%
+Progress: [██░░░░░░░░] 25%
 
 ## Performance Metrics
 
@@ -237,6 +249,12 @@ Recent decisions affecting current work:
 - [Phase 01.3]: [Phase 01.3] 01.3-17: Phase closed. Criterion 6 delta ZERO on all four figures, same-session pnpm report:candidates against Plan 01's BEFORE (1,633 analyzed both times, by-source and section-1 identical). All fifteen READ-01...READ-15 dispositioned Complete by reading each body clause-by-clause against sixteen plans' evidence -- READ-03 (both halves: launcher reuse D-11a Plan 04, single-pass census fold D-10 Plan 10) and READ-14 (this plan's own Task 1) were the two ids this plan itself closed; the other thirteen independently re-verified against their own bodies rather than trusted from a prior mark.
 - [Phase 01.3]: [Phase 01.3] 01.3-17: three plan-instrument findings in this plan's own embedded verify text, none affecting any disposition -- the BEFORE-half check requires the literal "coaching-rate" substring while 01.3-01-SUMMARY.md correctly wrote "coaching" (substance present, four pairs and by-source line all there); the footer-date check's "_Last updated:_ 2026-08-24" matches neither REQUIREMENTS.md's own single-underscore convention nor the true 2026-08-25 execution date; the READ-13/RUNBOOK check is a raw substring test that cannot tell an instructed step from a regression-guard warning naming any recurrence a bug (the one remaining mention sits inside that warning, never in a bash code block). All three resolved by verifying substance and documenting, per this phase's own established doctrine, never by halting wrongly or weakening a gate.
 - [Phase 01.3]: [Phase 01.3] 01.3-17: three open items carried forward honestly rather than smoothed over at phase close -- the entity-layer census covers 11 of 16 replays (Plan 11's own 6 MB byte bound); description coverage stands at 183 of 964 minted names (~19.0%), an honest starting rate D-14 says cannot close in one phase; SPEC-0089's designed sample (101/127 heroes predicted) never reached the corpus because the founder-approved 9-match acquisition was defeated net-zero by hasDerived's reuse-avoidance guard. All three filed in docs/BACKLOG.md; none blocks any of the six ROADMAP Success Criteria, all six of which closed with a stated number.
+- [Post-01.3]: **The `[Post-1.2]` sequencing item above is RESOLVED — «і там, і там».** Asked whether ПОДРОБИЦІ/ЕФЕКТИ are worth building as browsable tables or only as an evidence layer under a dialogue, the founder ruled BOTH: «мені самому цікаво в клієнті доти після гри потикати у великій таблиці і подивитись. а у діалозі ці факти будуть під рукою». Recorded in ADR-0027 §5a, cut as Phase 1.5. `.planning/reference/screens/README.md` §3's «Matching it is not a plan» is NOT overturned — the tables ship because the evidence layer is computed for the dialogue anyway and the table is a SECOND RENDERING of the same payloads. A table that needs a finder the dialogue does not has stopped being that, and must clear §3 on its own.
+- [Post-01.3]: **ADR-0027 accepted (`efd1f32`): the report becomes a dialogue.** The founder called the current report concept «контраргументоманою і дуже слабкою» and named the coaching-rate hollow — «більшість зводиться до "помирай менше"… немає конкретики в конкретних випадках. лише це в купі із виявленими патернами гравця щось дасть». Four-step turn with only step 3 generative; a CLOSED intent union an unmappable question resolves to `unsupported` against; exactly three answer classes (direct / adjacent / refusal, the adjacent preamble written in CODE, never generated); enforcement by WITHHOLDING rather than instruction, per the `narratableInsights()` precedent where 6 of 12 narratives wove IMP into a causal claim despite an explicit prompt rule. Metric = DIRECT rate quoted as a PAIR with the refusal rate. Step 1 runs on the local model already configured (`LLM_PROVIDER=local`), by his ruling «поки та, що є зараз».
+- [Post-01.3]: **Phase order 1.4 → 1.5 → 1.6 is a risk decision, not taste.** Tables (1.5) go BEFORE the dialogue (1.6) because a table is a deterministic render of computed data with no LLM in the path: a thin evidence layer becomes visible THERE, rather than after a conversational surface has been built on top of it — and a chat cannot curate, so discovering thinness inside one is far more expensive.
+- [Post-01.3]: **The own-corpus door is a SEPARATE path, never a loosened `hasDerived`** (founder: «згоден»). The guard defeated his own approved 9-match acquisition net-zero on 2026-08-25 (`01.3-15-SUMMARY.md`), but it is what protects the weekly loop — so Phase 1.4 adds an explicit-id door and must prove the guard's behaviour byte-unchanged on every other path. Topping up the remaining ~109 in-window matches, oldest-first before they expire, is an OPERATIONAL run after 1.4 confirms the data is what he wanted — not a phase (founder: «погоджуюсь»).
+- [Post-01.3]: **30 matches, not 170 — and Windows named as a risk in advance by the founder himself**: «давай 30 останніх, заодно оцінимо, чи ми матимемо бажане. також потірбно взяти до уваги windows, який може заблокувати go скрипт». Hence Phase 1.4's criterion 3: `goParserLauncher.ts`'s build-first-then-smoke-test choice is preserved and no launch mode is hardcoded in either caller. Smart App Control's verdict already inverted once (2026-08-05 → 2026-08-22) and he has decided to KEEP it ON, so Go suites run containerised.
+- [Post-01.3]: Fair play restated by the founder unprompted the moment Dota Plus entered the conversation: «ніяких оверлеїв я не навязую, все чесно» — post-match statistics only. Dota Plus's live in-match half stays permanently out of scope; ADR-0027 §7 leaves the invariant untouched, and Phase 1.5 inherits it.
 
 ### Pending Todos
 
@@ -263,8 +281,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-25T14:01:08.882Z
-Stopped at: Phase 01.3 complete, ready to plan Phase 1.2
+Last session: 2026-08-25T18:40:00.000Z
+Stopped at: Phases 1.4/1.5/1.6 cut into the ROADMAP; ready to plan Phase 1.4
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
