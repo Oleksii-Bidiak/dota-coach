@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.4
 current_phase_name: The Own-Corpus Door (INSERTED 2026-08-25)
 status: executing
-stopped_at: Completed 01.4-07-PLAN.md — census decoupled, a second stream-column bug found+fixed, two D-01 ids unlanded again pending founder redownload decision (time-sensitive)
-last_updated: "2026-08-29T11:29:53.767Z"
+stopped_at: Completed 01.4-08-PLAN.md — both D-01 ids landed on fixed writer, recovery chain closed
+last_updated: "2026-08-29T11:46:05.539Z"
 last_activity: 2026-08-29
 last_activity_desc: Phase 01.4 execution started
-state_head: 084eed3b71ce90961a337fffad9fed8e1c57db0c
+state_head: 1c19760aff3229851e265dcce391904af20df9d1
 progress:
   total_phases: 12
   completed_phases: 2
-  total_plans: 45
-  completed_plans: 41
+  total_plans: 46
+  completed_plans: 42
   percent: 17
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.4 (The Own-Corpus Door (INSERTED 2026-08-25)) — EXECUTING
-Plan: 4 of 6
+Plan: 5 of 6
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -131,6 +131,7 @@ _Updated after each plan completion_
 | Phase 01.4 P01 | ~15min                                   | 3 tasks | 10 files |
 | Phase 01.4 P03 | ~11 min | 2 tasks | 1 files |
 | Phase 01.4 P07 | ~27 min | 3 tasks | 8 files |
+| Phase 01.4 P08 | ~8 min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -266,6 +267,7 @@ Recent decisions affecting current work:
 - [Phase 01.4]: 01.4-07: census observer decoupled from acquisition (fix, not retune) — a documentation side effect can no longer discard an irreplaceable replay — Founder ruling 2026-08-29: decouple rather than retune ENTITY_ARTIFACT_BYTE_BOUND/signatureScope/censusValueSetCap, since either lever is a D-06 field-authority change, not a size tweak
 - [Phase 01.4]: 01.4-07: found and fixed a SECOND, corpus-wide bug — streamColumnValues() wrote 9 of 24 derived streams to a nonexistent column, silently NULLing heal/ability_cast/ability_trigger/team_building_kill/kill_streak/multi_kill/buyback/first_blood/game_state since SPEC-0086 shipped (01.3-08/09) — Discovered reading the landing verdict from the database per this plan's own governing rule; fixed under deviation Rule 1, pinned with a live round-trip test proven red-then-green, PARSER_VERSION bumped so staleDerived re-queues every affected row
 - [Phase 01.4]: 01.4-07: did NOT trigger a redownload for the two D-01 ids after their .dem was found consumed by the pre-fix run, despite ~7-9h of window remaining — This plan's own gate explicitly instructs STOP and report if a download starts; the premise it was written under (0 vendor calls, both .dem retained) was falsified by the newly-found bug, so a founder decision is needed rather than a unilateral redownload
+- [Phase 01.4]: 01.4-08: Both D-01 ids (8879647795, 8879735392) landed on the first acquisition pass through the fully-fixed door -- parser_version=2026-08-29.stream-column-mapping with heal/ability_cast/player_stats all non-null, verified by direct SQL query. WK eval golden-set case preserved. The three-plan recovery chain (01.4-03 census HALT -> 01.4-07 stream-column bug -> 01.4-08 recovery) is closed; WINDOWS.md entries 11 and 12 marked fixed.
 
 ### Pending Todos
 
@@ -294,8 +296,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-29T11:29:53.340Z
-Stopped at: Completed 01.4-07-PLAN.md — census decoupled, a second stream-column bug found+fixed, two D-01 ids unlanded again pending founder redownload decision (time-sensitive)
+Last session: 2026-08-29T11:46:05.103Z
+Stopped at: Completed 01.4-08-PLAN.md — both D-01 ids landed on fixed writer, recovery chain closed
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

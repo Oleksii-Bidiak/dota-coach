@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 5
+open_count: 3
 waived_count: 0
-fixed_count: 7
+fixed_count: 9
 total_count: 12
-last_updated: 2026-08-29T11:26:52.860Z
+last_updated: 2026-08-29T11:42:38.644Z
 ---
 
 # Broken Windows Ledger
@@ -25,8 +25,8 @@ last_updated: 2026-08-29T11:26:52.860Z
 | 8 | 01.3 | deviation | apps/api/src/scripts/rankAgreementProbe.ts |  | CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): line 90 tested raw ? 'playerRanks', predating the storage decomposition -- same defect as the deathStateProbe.ts sibling. Found by the phase-close review and closed same-day via the 01.3 gap-closure task. | fixed |  | 2026-08-25T15:05:38.989Z | 2026-08-25T15:05:52.427Z |
 | 9 | 01.3 | deviation | apps/api/src/scripts/itemMatchupProbe.ts |  | CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): lines 228-229 tested raw ?\| array['itemPurchases','itemUses','modifiers'], predating the storage decomposition -- same defect. Found by the phase-close review and closed same-day via the 01.3 gap-closure task. | fixed |  | 2026-08-25T15:05:39.325Z | 2026-08-25T15:05:52.771Z |
 | 10 | 01.3 | deviation | apps/api/src/scripts/saveItemWindowProbe.ts |  | CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): lines 208-209 and 800-801 (two call sites) tested raw ?& array[...], predating the storage decomposition -- same defect. Found by the phase-close review and closed same-day via the 01.3 gap-closure task. | fixed |  | 2026-08-25T15:05:39.650Z | 2026-08-25T15:05:53.123Z |
-| 11 | 01.4 | deviation | .planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-03-SUMMARY.md |  | 01.4-03: neither expiring match (8879647795, 8879735392) landed -- entity-inventory census 6MB HALT blocks putDerived for any new replay; plan's own landed+terminal=2 check FAILS (0+0<2); founder decision needed before ~8-9h window closes | open |  | 2026-08-29T10:45:33.643Z |  |
-| 12 | 01.4 | unmet-truth | .planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-07-PLAN.md |  | must_haves truth 6 unmet: 8879647795/8879735392 not re-banked at 0 vendor calls — a separate stream-column-mapping bug (fixed, PARSER_VERSION bumped) consumed both .dem via a non-throwing but incomplete putDerived before it was found; both .dem now gone; completing the landing requires a fresh download, explicitly not triggered per this plan's own STOP-and-report gate. Window closes ~2026-08-29T19:12Z/20:17Z. | open |  | 2026-08-29T11:26:52.860Z |  |
+| 11 | 01.4 | deviation | .planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-03-SUMMARY.md |  | 01.4-03: neither expiring match (8879647795, 8879735392) landed -- entity-inventory census 6MB HALT blocks putDerived for any new replay; plan's own landed+terminal=2 check FAILS (0+0<2); founder decision needed before ~8-9h window closes | fixed |  | 2026-08-29T10:45:33.643Z | 2026-08-29T11:42:38.644Z |
+| 12 | 01.4 | unmet-truth | .planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-07-PLAN.md |  | must_haves truth 6 unmet: 8879647795/8879735392 not re-banked at 0 vendor calls — a separate stream-column-mapping bug (fixed, PARSER_VERSION bumped) consumed both .dem via a non-throwing but incomplete putDerived before it was found; both .dem now gone; completing the landing requires a fresh download, explicitly not triggered per this plan's own STOP-and-report gate. Window closes ~2026-08-29T19:12Z/20:17Z. | fixed |  | 2026-08-29T11:26:52.860Z | 2026-08-29T11:42:01.697Z |
 
 ````json
 [
@@ -157,10 +157,10 @@ last_updated: 2026-08-29T11:26:52.860Z
     "file": ".planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-03-SUMMARY.md",
     "line": null,
     "description": "01.4-03: neither expiring match (8879647795, 8879735392) landed -- entity-inventory census 6MB HALT blocks putDerived for any new replay; plan's own landed+terminal=2 check FAILS (0+0<2); founder decision needed before ~8-9h window closes",
-    "status": "open",
+    "status": "fixed",
     "reason": "",
     "recorded_at": "2026-08-29T10:45:33.643Z",
-    "resolved_at": null
+    "resolved_at": "2026-08-29T11:42:38.644Z"
   },
   {
     "id": 12,
@@ -169,10 +169,10 @@ last_updated: 2026-08-29T11:26:52.860Z
     "file": ".planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-07-PLAN.md",
     "line": null,
     "description": "must_haves truth 6 unmet: 8879647795/8879735392 not re-banked at 0 vendor calls — a separate stream-column-mapping bug (fixed, PARSER_VERSION bumped) consumed both .dem via a non-throwing but incomplete putDerived before it was found; both .dem now gone; completing the landing requires a fresh download, explicitly not triggered per this plan's own STOP-and-report gate. Window closes ~2026-08-29T19:12Z/20:17Z.",
-    "status": "open",
+    "status": "fixed",
     "reason": "",
     "recorded_at": "2026-08-29T11:26:52.860Z",
-    "resolved_at": null
+    "resolved_at": "2026-08-29T11:42:01.697Z"
   }
 ]
 ````
