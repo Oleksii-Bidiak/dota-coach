@@ -82,6 +82,38 @@ The full table, the SPEC-0057 verdict record and the sitting notes moved to
 any future queue: **one owner per wave for BOTH `detectors.ts` files, and
 one migration-bearing item per wave.**
 
+## The replay audit the founder has asked for repeatedly — OPEN, never actually done
+
+- [ ] **⭐ Map EVERY field the replay carries, and what each could be worth. Not another single-field probe.**
+      Asked for across several sessions and narrowed to a one-field probe every time. His
+      words, 2026-08-30: «а я вже яку сесію прошу перевірити усі ключі і дані, що дає
+      реплей... аудит даних від реплеїв і аналіз, як їх можна обробляти для досягнення мети».
+      **Measured 2026-08-30, which is why this row exists:** `docs/REPLAY-INVENTORY.md`
+      describes **37 of 82 combat-log fields (45%) and 2 of 45 event types (4%)**. The
+      generated inventory knows the names; nothing says what 45 of them MEAN.
+      Unnamed, and squarely on the feature list he keeps naming:
+      `assist_players` (who assisted a kill), `attacker_hero_level`, `gpm`,
+      `event_location`, `inflictor_is_stolen_ability` (Rubick), `attacker_has_scepter`,
+      `building_type`, `hidden_modifier`, `attacker_team`, `assist_player0..3`.
+      **Two obligations, and the second is the one that keeps getting dropped:**
+      (1) the audit — everything the replay carries, not what we currently read;
+      (2) the analysis — what each field could be processed INTO, against the project goal
+      («витягати із ігор максимум знань»: right / wrong / what could have been done and its
+      consequences — and not only about himself: allies, enemies, PAIRS of players, teams).
+      **Read the RAW payload, never a mapped type.** No zod schema on the replay path carries
+      `passthrough()`, `.strict()` or `catchall` — verified 2026-08-30, zero matches — so
+      every schema STRIPS unknown keys silently. A mapped type can only ever show what we
+      already knew, which is how a field nobody has read stays invisible. Caught by the
+      founder's own session, 2026-08-30 (see ADR-0028 Follow-up 1, same finding from the
+      other direction: the mapper was the limit, not the feed).
+      Entity properties carry no declared column at all (manta does not export the
+      serializer), so `m_*` names stay observed-only — and the entity inventory is currently
+      FROZEN (see the storage rows below), which caps what this audit can say about entities
+      until that is resolved.
+      Each field in the analysis half must name its data tier
+      (`.claude/rules/analysis-quality.md`, the insight ladder) and WHO it describes — the
+      player, an ally, an enemy, a pair, a team.
+
 ## Storage & operations — open (raised 2026-08-30, after the 125/125 run)
 
 - [ ] **⚠ P0-for-beta — storage does not scale past a handful of accounts. Needs an ADR, not a patch.**
