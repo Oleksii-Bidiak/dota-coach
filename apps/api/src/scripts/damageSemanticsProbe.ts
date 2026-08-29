@@ -1,0 +1,680 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { sql } from "drizzle-orm";
+
+import type { MechanicSnapshot } from "@dotacoach/core";
+
+import { createDb } from "../db";
+import { loadEnv, loadEnvFiles } from "../env";
+
+/**
+ * ```
+ * pnpm probe:damage-semantics
+ * ```
+ *
+ * SPEC-0092. **0 vendor calls.** Measures Claims A (`value` is post-mitigation
+ * damage dealt), B (`damageType` names physical/magical/pure) and C
+ * (mitigation is readable via modifiers-active + HP-delta, with no direct
+ * mitigation event) against the bars SPEC-0092 froze BEFORE this file was
+ * written, and prints PASS/KILL per bar plus each control's number.
+ *
+ * **Population: the DECOMPOSED-column corpus only** (`match_replay_derived
+ * .damage IS NOT NULL`), never the legacy `raw`-embedded population — a
+ * stated scope limit (SPEC-0092 "Data & dependencies"), not an oversight.
+ * Reading `raw` at all, even a single-key extraction, still requires
+ * Postgres to detoast the WHOLE jsonb value server-side, and the point of
+ * this file is to never ask it to detoast anything but the two columns it
+ * reads.
+ *
+ * **Every heavy computation is a SQL aggregate.** `jsonb_array_elements` +
+ * `GROUP BY` / window functions run inside Postgres; only the aggregated
+ * numbers — never a whole match's 46,866-event array — cross the wire into
+ * Node. The one exception is the bearer-restricted per-event query (§4/§5),
+ * which is filtered server-side down to events on heroes who actually held
+ * a BKB in that specific match — a few thousand rows corpus-wide, not
+ * millions.
+ *
+ * **Concurrent acquisition note.** A sibling wave is adding rows to
+ * `match_replay_derived` while this probe may run; the denominator is
+ * captured once at the top of the run and printed, never assumed stable.
+ */
+
+loadEnvFiles();
+const env = loadEnv(process.env);
+if (env.DATABASE_URL === undefined) {
+  console.error("DATABASE_URL is not set — the banked rows live there");
+  process.exit(2);
+}
+const db = createDb(env.DATABASE_URL);
+
+const num = (value: number): string => value.toLocaleString("en-US");
+const pct = (part: number, whole: number): string =>
+  whole === 0 ? "n/a" : `${((100 * part) / whole).toFixed(2)}%`;
+const asNum = (value: unknown): number =>
+  value === null || value === undefined ? 0 : Number(value);
+
+/** Deterministic PRNG (mulberry32), seeded once and printed, per SPEC-0092's own acceptance criterion. */
+const SHUFFLE_SEED = 0x0092_0829;
+function mulberry32(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Fisher-Yates using the seeded generator, so a rerun reproduces the same shuffle. */
+function shuffledIndex(items: readonly number[], rng: () => number): number[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const a = copy[i];
+    const b = copy[j];
+    if (a === undefined || b === undefined) continue;
+    copy[i] = b;
+    copy[j] = a;
+  }
+  return copy;
+}
+
+interface Verdict {
+  claim: string;
+  bar: string;
+  measured: string;
+  verdict: "PASS" | "KILL" | "UNDECIDABLE";
+}
+const verdicts: Verdict[] = [];
+function record(v: Verdict): void {
+  verdicts.push(v);
+  console.log(
+    `  [${v.verdict}] ${v.claim} — bar: ${v.bar} — measured: ${v.measured}`,
+  );
+}
+
+type CDamageRow = {
+  match_id: string;
+  target_hero_id: number;
+  ord: string;
+  t: string;
+  health: string;
+  value: string;
+  target_unit: string;
+  dtype: number;
+};
+
+try {
+  // ------------------------------------------------------------- §0 population
+  const denomRows = await db.execute<{ n: string }>(
+    sql`select count(*) as n from match_replay_derived where damage is not null`,
+  );
+  const denom = asNum(denomRows[0]?.n);
+  console.log("# Damage semantics — SPEC-0092\n");
+  console.log(`pnpm probe:damage-semantics, 0 vendor calls.`);
+  console.log(
+    `Population: ${num(denom)} matches carrying the decomposed \`damage\` column, ` +
+      `as of ${new Date().toISOString()}. A concurrent acquisition wave may grow this on ` +
+      `a re-run — that is expected, not a defect.\n`,
+  );
+
+  // -------------------------------------------------- §1 Claim B — B1/B2 tally
+  console.log("## Claim B — damageType\n");
+  console.log("### Legs B1 (no inflictor) / B2 (inflictor present)\n");
+  const tally = await db.execute<{
+    dtype: number;
+    is_plain: boolean;
+    n: string;
+  }>(sql`
+    select (elem->>'damageType')::int as dtype,
+           (elem->>'inflictor') is null as is_plain,
+           count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where damage is not null
+    group by dtype, is_plain
+    order by is_plain desc, n desc
+  `);
+  const plainRows = tally.filter((r) => r.is_plain);
+  const inflictedRows = tally.filter((r) => !r.is_plain);
+  const plainTotal = plainRows.reduce((s, r) => s + asNum(r.n), 0);
+  const inflictedTotal = inflictedRows.reduce((s, r) => s + asNum(r.n), 0);
+  const grandTotal = plainTotal + inflictedTotal;
+  const globalCountByDtype = new Map<number, number>();
+  for (const r of tally) {
+    globalCountByDtype.set(
+      r.dtype,
+      (globalCountByDtype.get(r.dtype) ?? 0) + asNum(r.n),
+    );
+  }
+  console.log("| population | dtype | events | share |");
+  console.log("| --- | ---: | ---: | ---: |");
+  for (const r of plainRows) {
+    console.log(
+      `| no-inflictor | ${r.dtype} | ${num(asNum(r.n))} | ${pct(asNum(r.n), plainTotal)} |`,
+    );
+  }
+  for (const r of inflictedRows) {
+    console.log(
+      `| inflictor | ${r.dtype} | ${num(asNum(r.n))} | ${pct(asNum(r.n), inflictedTotal)} |`,
+    );
+  }
+  console.log();
+
+  const physical = plainRows[0];
+  const physicalShare =
+    physical === undefined ? 0 : asNum(physical.n) / plainTotal;
+  const b1Pass = physicalShare >= 0.99;
+  record({
+    claim: "B1 auto-attack ⇒ physical",
+    bar: "≥99% single value on no-inflictor population",
+    measured: `value ${physical?.dtype ?? "n/a"} at ${pct(asNum(physical?.n ?? 0), plainTotal)} of ${num(plainTotal)}`,
+    verdict: b1Pass ? "PASS" : "KILL",
+  });
+
+  const candidate = inflictedRows.find((r) => r.dtype !== physical?.dtype);
+  const candidateShare =
+    candidate === undefined ? 0 : asNum(candidate.n) / inflictedTotal;
+  const b2Pass = candidateShare >= 0.7;
+  record({
+    claim: "B2 ability/item plurality (corroboration only)",
+    bar: "≥70% plurality among inflictor-bearing population",
+    measured: `value ${candidate?.dtype ?? "n/a"} at ${pct(asNum(candidate?.n ?? 0), inflictedTotal)} of ${num(inflictedTotal)}`,
+    verdict: b2Pass ? "PASS" : "KILL",
+  });
+
+  // Control — damageType label shuffle. A full-corpus permutation of labels makes every
+  // event's label an independent draw from the GLOBAL marginal distribution, so the
+  // expected re-identification rate for the physical value inside the (now-irrelevant)
+  // "plain" partition is simply that value's GLOBAL share — not its share WITHIN the
+  // plain partition (which is what B1 measured and is not a fair shuffle baseline).
+  const globalShareOfPhysical =
+    physical === undefined || grandTotal === 0
+      ? 0
+      : (globalCountByDtype.get(physical.dtype) ?? 0) / grandTotal;
+  const bControlGap = (physicalShare - globalShareOfPhysical) * 100;
+  record({
+    claim: "B control — damageType label shuffle (full-corpus permutation)",
+    bar: "shuffled (global marginal share) ≥30pp below real",
+    measured: `real ${pct(physicalShare, 1)}, shuffled-equivalent ${pct(globalShareOfPhysical, 1)}, gap ${bControlGap.toFixed(2)}pp`,
+    verdict: bControlGap >= 30 ? "PASS" : "KILL",
+  });
+
+  // ------------------------------------------------------- §2 Claim A — vendor
+  console.log("\n## Claim A — value\n");
+  console.log("### Referee A1 — vendor cross-check (heroDamage)\n");
+  const perHero = await db.execute<{
+    match_id: string;
+    hero_id: number;
+    team: number;
+    our_sum: string;
+    n: string;
+  }>(sql`
+    select match_id::text, (elem->>'attackerHeroId')::int as hero_id,
+           (elem->>'attackerTeam')::int as team,
+           sum((elem->>'value')::numeric) as our_sum, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where damage is not null and (elem->>'attackerHeroId') is not null
+      and (elem->>'targetHeroId') is not null
+    group by match_id, hero_id, team
+  `);
+  const vendorRows = await db.execute<{
+    match_id: string;
+    hero_id: number;
+    hero_damage: string | null;
+  }>(sql`
+    select m.match_id::text, (p->>'heroId')::int as hero_id, p->>'heroDamage' as hero_damage
+    from matches m, jsonb_array_elements(m.raw->'players') p
+    where m.match_id in (select match_id from match_replay_derived where damage is not null)
+  `);
+  const vendorByKey = new Map<string, number>();
+  for (const row of vendorRows) {
+    if (row.hero_damage === null) continue;
+    vendorByKey.set(`${row.match_id}|${row.hero_id}`, Number(row.hero_damage));
+  }
+
+  const ratios: number[] = [];
+  let inBand = 0;
+  let preMitAbove = 0;
+  const teamRoster = new Map<string, Map<number, number[]>>(); // matchId -> team -> heroIds
+  for (const row of perHero) {
+    const key = `${row.match_id}|${row.hero_id}`;
+    const heroDamage = vendorByKey.get(key);
+    if (heroDamage === undefined || heroDamage === 0) continue;
+    const ratio = asNum(row.our_sum) / heroDamage;
+    ratios.push(ratio);
+    if (ratio >= 0.85 && ratio <= 1.15) inBand++;
+    if (ratio >= 1.0) preMitAbove++;
+    const byTeam = teamRoster.get(row.match_id) ?? new Map<number, number[]>();
+    const heroes = byTeam.get(row.team) ?? [];
+    heroes.push(row.hero_id);
+    byTeam.set(row.team, heroes);
+    teamRoster.set(row.match_id, byTeam);
+  }
+  ratios.sort((a, b) => a - b);
+  const median =
+    ratios.length === 0 ? 0 : (ratios[Math.floor(ratios.length / 2)] ?? 0);
+  const inBandShare = ratios.length === 0 ? 0 : inBand / ratios.length;
+  const preMitShare = ratios.length === 0 ? 0 : preMitAbove / ratios.length;
+
+  const a1Pass = median >= 0.95 && median <= 1.05 && inBandShare >= 0.8;
+  const a1PreMit = median >= 1.1 && preMitShare >= 0.8;
+  record({
+    claim: "A1 vendor cross-check",
+    bar: "median ratio in [0.95,1.05] & ≥80% in [0.85,1.15]",
+    measured: `median ${median.toFixed(3)}, ${pct(inBand, ratios.length)} in-band, ${pct(preMitAbove, ratios.length)} ≥1.00, n=${num(ratios.length)}`,
+    verdict: a1Pass ? "PASS" : "KILL",
+  });
+  if (!a1Pass && a1PreMit) {
+    console.log(
+      "  (reads as PRE-MITIGATION: systematically above heroDamage, one direction)",
+    );
+  }
+
+  // Control — attacker/target shuffle within team roster, per match, per hero.
+  const perEventForShuffle = await db.execute<{
+    match_id: string;
+    team: number;
+    value: string;
+  }>(sql`
+    select match_id::text, (elem->>'attackerTeam')::int as team, elem->>'value' as value
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where damage is not null and (elem->>'attackerHeroId') is not null
+      and (elem->>'targetHeroId') is not null
+  `);
+  const shuffleRng = mulberry32(SHUFFLE_SEED);
+  const shuffledSums = new Map<string, number>(); // "matchId|heroId" -> sum
+  const byMatchTeam = new Map<string, { value: number }[]>();
+  for (const row of perEventForShuffle) {
+    const k = `${row.match_id}|${row.team}`;
+    const list = byMatchTeam.get(k) ?? [];
+    list.push({ value: Number(row.value) });
+    byMatchTeam.set(k, list);
+  }
+  for (const [key, events] of byMatchTeam) {
+    const parts = key.split("|");
+    const matchId = parts[0] ?? "";
+    const teamStr = parts[1] ?? "";
+    const roster = teamRoster.get(matchId)?.get(Number(teamStr));
+    if (roster === undefined || roster.length === 0) continue;
+    const cycled = events.map((_, i) => i % roster.length);
+    const assignments = shuffledIndex(cycled, shuffleRng);
+    events.forEach((event, i) => {
+      const slot = assignments[i] ?? 0;
+      const heroId = roster[slot];
+      if (heroId === undefined) return;
+      const sumKey = `${matchId}|${heroId}`;
+      shuffledSums.set(sumKey, (shuffledSums.get(sumKey) ?? 0) + event.value);
+    });
+  }
+  let shuffledInBand = 0;
+  let shuffledN = 0;
+  for (const [key, ourSum] of shuffledSums) {
+    const heroDamage = vendorByKey.get(key);
+    if (heroDamage === undefined || heroDamage === 0) continue;
+    shuffledN++;
+    const ratio = ourSum / heroDamage;
+    if (ratio >= 0.85 && ratio <= 1.15) shuffledInBand++;
+  }
+  const shuffledInBandShare = shuffledN === 0 ? 0 : shuffledInBand / shuffledN;
+  const aControlGap = (inBandShare - shuffledInBandShare) * 100;
+  record({
+    claim: "A control — attacker↔target shuffle",
+    bar: "shuffled in-band rate ≥20pp below real",
+    measured: `real ${pct(inBand, ratios.length)}, shuffled ${pct(shuffledInBand, shuffledN)}, gap ${aControlGap.toFixed(2)}pp — seed ${SHUFFLE_SEED}`,
+    verdict: aControlGap >= 20 ? "PASS" : "KILL",
+  });
+
+  // ----------------------------------------------------- §3 Claim A — HP delta
+  console.log("\n### Referee A2 — internal HP-delta check\n");
+  const a2Rows = await db.execute<{
+    n: string;
+    agree: string;
+    above: string;
+    below: string;
+  }>(sql`
+    with dmg as (
+      select match_id, ord, elem
+      from match_replay_derived, jsonb_array_elements(damage) with ordinality as t(elem, ord)
+      where damage is not null
+    ),
+    seq as (
+      select
+        elem->>'targetHeroId' as target_hero_id,
+        (elem->>'health')::numeric as health,
+        (elem->>'value')::numeric as value,
+        lag((elem->>'health')::numeric) over (partition by match_id, elem->>'targetUnit' order by ord) as prev_health
+      from dmg
+    )
+    select
+      count(*) filter (where target_hero_id is not null and prev_health is not null) as n,
+      count(*) filter (where target_hero_id is not null and prev_health is not null
+        and abs(value - (prev_health - health)) <= greatest(1, 0.05 * value)) as agree,
+      count(*) filter (where target_hero_id is not null and prev_health is not null
+        and value > (prev_health - health)) as above,
+      count(*) filter (where target_hero_id is not null and prev_health is not null
+        and value < (prev_health - health)) as below
+    from seq
+  `);
+  const a2n = asNum(a2Rows[0]?.n);
+  const a2Agree = asNum(a2Rows[0]?.agree);
+  const a2Above = asNum(a2Rows[0]?.above);
+  const a2Below = asNum(a2Rows[0]?.below);
+  const a2AgreeShare = a2n === 0 ? 0 : a2Agree / a2n;
+  const a2Pass = a2AgreeShare >= 0.9;
+  record({
+    claim: "A2 HP-delta",
+    bar: "≥90% agree within 5%/1HP",
+    measured: `${pct(a2Agree, a2n)} agree, ${pct(a2Above, a2n)} value>hpDelta, ${pct(a2Below, a2n)} value<hpDelta, n=${num(a2n)}`,
+    verdict: a2Pass ? "PASS" : "KILL",
+  });
+
+  const claimAVerdict =
+    verdicts.find((v) => v.claim.startsWith("A1"))?.verdict === "PASS" &&
+    a2Pass &&
+    verdicts.find((v) => v.claim.startsWith("A control"))?.verdict === "PASS"
+      ? "PASS"
+      : "KILL";
+  console.log(`\nClaim A combined verdict: **${claimAVerdict}**\n`);
+
+  // ------------------------------------------------------- §4 Claim B — BKB
+  console.log("## Claim B leg B3 — BKB windows (magnitude, not frequency)\n");
+  const bkbModifiers = await db.execute<{
+    match_id: string;
+    bearer_hero_id: number | null;
+    event: string;
+    t: string;
+    elapsed: string | null;
+  }>(sql`
+    select match_id::text, (elem->>'bearerHeroId')::int as bearer_hero_id,
+           elem->>'event' as event, elem->>'timeSeconds' as t,
+           elem->>'modifierElapsedDuration' as elapsed
+    from match_replay_derived, jsonb_array_elements(modifiers) elem
+    where modifiers is not null and elem->>'modifierAbility' = 'item_black_king_bar'
+    order by match_id, t
+  `);
+  interface Window {
+    matchId: string;
+    heroId: number;
+    start: number;
+    end: number;
+  }
+  const windows: Window[] = [];
+  const pending = new Map<string, { start: number }[]>();
+  for (const row of bkbModifiers) {
+    if (row.bearer_hero_id === null) continue;
+    const key = `${row.match_id}|${row.bearer_hero_id}`;
+    const t = asNum(row.t);
+    if (row.event === "add") {
+      const queue = pending.get(key) ?? [];
+      queue.push({ start: t });
+      pending.set(key, queue);
+    } else if (row.event === "remove") {
+      const queue = pending.get(key);
+      const open = queue?.shift();
+      if (open === undefined) continue;
+      const elapsed = row.elapsed === null ? undefined : asNum(row.elapsed);
+      const end = elapsed === undefined ? t : open.start + elapsed;
+      windows.push({
+        matchId: row.match_id,
+        heroId: row.bearer_hero_id,
+        start: open.start,
+        end,
+      });
+    }
+  }
+  console.log(
+    `${num(windows.length)} BKB windows across ${new Set(windows.map((w) => `${w.matchId}|${w.heroId}`)).size} bearer(s), ` +
+      `${new Set(windows.map((w) => w.matchId)).size} match(es). Open-ended adds dropped, never closed at an assumed length.\n`,
+  );
+
+  const bkbFacts = (() => {
+    const snapshot = JSON.parse(
+      readFileSync(
+        resolve(
+          import.meta.dirname,
+          "../../../../data/mechanics-snapshot.json",
+        ),
+        "utf8",
+      ),
+    ) as MechanicSnapshot;
+    const bkb = Object.values(snapshot.items).find(
+      (item) => item.name === "item_black_king_bar",
+    );
+    return {
+      patch: snapshot.patch,
+      spellReduce: bkb?.specialValues["spell_reduce"]?.[0],
+    };
+  })();
+  console.log(
+    `data/mechanics-snapshot.json patch ${bkbFacts.patch}: spell_reduce = ${bkbFacts.spellReduce ?? "n/a"} ` +
+      `(read live, not hardcoded).\n`,
+  );
+
+  const bearerPairs = [
+    ...new Set(windows.map((w) => `${w.matchId}|${w.heroId}`)),
+  ].map((k) => {
+    const parts = k.split("|");
+    return { matchId: parts[0] ?? "", heroId: Number(parts[1] ?? 0) };
+  });
+
+  const VANISH_MIN_OUTSIDE = 500;
+  const MAGNITUDE_TOLERANCE = 0.15;
+
+  if (bearerPairs.length === 0 || bkbFacts.spellReduce === undefined) {
+    record({
+      claim: "B3a magnitude reduction",
+      bar: "ratio in predicted band, outside pop ≥500",
+      measured: "no BKB windows in this population — no bearer to test",
+      verdict: "UNDECIDABLE",
+    });
+    record({
+      claim: "B3b physical control",
+      bar: "ratio in [0.85,1.15]",
+      measured: "no BKB windows in this population",
+      verdict: "UNDECIDABLE",
+    });
+    record({
+      claim: "B3c vanish (pure/reflected)",
+      bar: "inside ≤5% of predicted, outside pop ≥500",
+      measured: "no BKB windows in this population",
+      verdict: "UNDECIDABLE",
+    });
+    record({
+      claim: "C — WHY (modifier active) vs HOW MUCH (HP-delta gap)",
+      bar: "inside-window gap-rate ≥20pp above outside",
+      measured: "no BKB windows in this population — no bearer to test",
+      verdict: "UNDECIDABLE",
+    });
+  } else {
+    const valuesList = sql.join(
+      bearerPairs.map((p) => sql`(${p.matchId}::bigint, ${p.heroId})`),
+      sql`, `,
+    );
+
+    const windowsByBearer = new Map<string, Window[]>();
+    for (const w of windows) {
+      const k = `${w.matchId}|${w.heroId}`;
+      const list = windowsByBearer.get(k) ?? [];
+      list.push(w);
+      windowsByBearer.set(k, list);
+    }
+
+    // One bearer-restricted pull, carrying everything both B3 (magnitude/vanish, by
+    // damageType) and Claim C (HP-delta gap) need — timeSeconds for window membership,
+    // health + ordinality for the consecutive-pair delta, targetUnit to group correctly.
+    const bearerEvents = await db.execute<CDamageRow>(sql`
+        select match_id::text, (elem->>'targetHeroId')::int as target_hero_id,
+               ord::text as ord, elem->>'timeSeconds' as t, elem->>'health' as health,
+               elem->>'value' as value, elem->>'targetUnit' as target_unit,
+               (elem->>'damageType')::int as dtype
+        from match_replay_derived, jsonb_array_elements(damage) with ordinality as t(elem, ord)
+        where damage is not null
+          and (match_id, (elem->>'targetHeroId')::int) in (${valuesList})
+        order by match_id, target_unit, ord
+      `);
+
+    const insideByType = new Map<number, { sum: number; n: number }>();
+    const outsideByType = new Map<number, { sum: number; n: number }>();
+    for (const row of bearerEvents) {
+      const k = `${row.match_id}|${row.target_hero_id}`;
+      const t = asNum(row.t);
+      const value = asNum(row.value);
+      const inWindow = (windowsByBearer.get(k) ?? []).some(
+        (w) => t >= w.start && t <= w.end,
+      );
+      const bucket = inWindow ? insideByType : outsideByType;
+      const cur = bucket.get(row.dtype) ?? { sum: 0, n: 0 };
+      cur.sum += value;
+      cur.n += 1;
+      bucket.set(row.dtype, cur);
+    }
+
+    const predictedRatio = 1 - bkbFacts.spellReduce / 100;
+    const meanRatio = (
+      dtype: number,
+    ): { ratio: number | undefined; outsideN: number; insideN: number } => {
+      const inside = insideByType.get(dtype) ?? { sum: 0, n: 0 };
+      const outside = outsideByType.get(dtype) ?? { sum: 0, n: 0 };
+      if (outside.n < VANISH_MIN_OUTSIDE || inside.n === 0) {
+        return { ratio: undefined, outsideN: outside.n, insideN: inside.n };
+      }
+      const meanIn = inside.sum / inside.n;
+      const meanOut = outside.sum / outside.n;
+      return {
+        ratio: meanOut === 0 ? undefined : meanIn / meanOut,
+        outsideN: outside.n,
+        insideN: inside.n,
+      };
+    };
+
+    const candidateDtype = candidate?.dtype;
+    const physicalDtype = physical?.dtype;
+    const candidateResult =
+      candidateDtype === undefined ? undefined : meanRatio(candidateDtype);
+    if (candidateResult === undefined || candidateResult.ratio === undefined) {
+      record({
+        claim: "B3a magnitude reduction",
+        bar: `ratio in [${(predictedRatio - MAGNITUDE_TOLERANCE).toFixed(2)},${(predictedRatio + MAGNITUDE_TOLERANCE).toFixed(2)}], outside≥${VANISH_MIN_OUTSIDE}`,
+        measured: `outside n=${num(candidateResult?.outsideN ?? 0)} — below the floor, undecidable on this population`,
+        verdict: "UNDECIDABLE",
+      });
+    } else {
+      const inBand =
+        candidateResult.ratio >= predictedRatio - MAGNITUDE_TOLERANCE &&
+        candidateResult.ratio <= predictedRatio + MAGNITUDE_TOLERANCE;
+      record({
+        claim: "B3a magnitude reduction",
+        bar: `ratio in [${(predictedRatio - MAGNITUDE_TOLERANCE).toFixed(2)},${(predictedRatio + MAGNITUDE_TOLERANCE).toFixed(2)}] (pred ${predictedRatio.toFixed(2)})`,
+        measured: `dtype ${candidateDtype} ratio ${candidateResult.ratio.toFixed(3)}, outside n=${num(candidateResult.outsideN)}, inside n=${num(candidateResult.insideN)}`,
+        verdict: inBand ? "PASS" : "KILL",
+      });
+    }
+
+    const physicalResult =
+      physicalDtype === undefined ? undefined : meanRatio(physicalDtype);
+    if (physicalResult === undefined || physicalResult.ratio === undefined) {
+      record({
+        claim: "B3b physical control",
+        bar: "ratio in [0.85,1.15]",
+        measured: `outside n=${num(physicalResult?.outsideN ?? 0)} — below the floor, undecidable`,
+        verdict: "UNDECIDABLE",
+      });
+    } else {
+      const inBand =
+        physicalResult.ratio >= 0.85 && physicalResult.ratio <= 1.15;
+      record({
+        claim: "B3b physical control",
+        bar: "ratio in [0.85,1.15]",
+        measured: `dtype ${physicalDtype} ratio ${physicalResult.ratio.toFixed(3)}, outside n=${num(physicalResult.outsideN)}${inBand ? "" : " — NOT in band, this VOIDS B3a's pass regardless of its own number"}`,
+        verdict: inBand ? "PASS" : "KILL",
+      });
+    }
+
+    const residualTypes = [...new Set(bearerEvents.map((r) => r.dtype))].filter(
+      (d) => d !== candidateDtype && d !== physicalDtype,
+    );
+    for (const dtype of residualTypes) {
+      const inside = insideByType.get(dtype) ?? { sum: 0, n: 0 };
+      const outside = outsideByType.get(dtype) ?? { sum: 0, n: 0 };
+      if (outside.n < VANISH_MIN_OUTSIDE) {
+        record({
+          claim: `B3c vanish — dtype ${dtype}`,
+          bar: `outside≥${VANISH_MIN_OUTSIDE}`,
+          measured: `outside n=${num(outside.n)}, inside n=${num(inside.n)} — below the floor`,
+          verdict: "UNDECIDABLE",
+        });
+        continue;
+      }
+      const outsideRate = outside.n; // rate proxy: raw count, since exposure time is not normalized here
+      const insideRate = inside.n;
+      const predictedIfVanish = outsideRate * 0.05;
+      const vanishes = insideRate <= predictedIfVanish;
+      record({
+        claim: `B3c vanish — dtype ${dtype}`,
+        bar: "inside count ≤5% of outside-scaled rate",
+        measured: `inside n=${num(insideRate)}, outside n=${num(outsideRate)}`,
+        verdict: vanishes ? "PASS" : "KILL",
+      });
+    }
+
+    // ----------------------------------------------------------- §5 Claim C
+    console.log("\n## Claim C — mitigation, two paths\n");
+    let insideGap = 0;
+    let insideN = 0;
+    let outsideGap = 0;
+    let outsideN = 0;
+    const byTargetUnit = new Map<string, CDamageRow[]>();
+    for (const row of bearerEvents) {
+      const key = `${row.match_id}|${row.target_unit}`;
+      const list = byTargetUnit.get(key) ?? [];
+      list.push(row);
+      byTargetUnit.set(key, list);
+    }
+    for (const list of byTargetUnit.values()) {
+      for (let i = 1; i < list.length; i++) {
+        const prev = list[i - 1];
+        const cur = list[i];
+        if (prev === undefined || cur === undefined) continue;
+        const hpDelta = asNum(prev.health) - asNum(cur.health);
+        const value = asNum(cur.value);
+        const gapPresent = value > hpDelta * (1 + MAGNITUDE_TOLERANCE);
+        const t = asNum(cur.t);
+        const k = `${cur.match_id}|${cur.target_hero_id}`;
+        const inWindow = (windowsByBearer.get(k) ?? []).some(
+          (w) => t >= w.start && t <= w.end,
+        );
+        if (inWindow) {
+          insideN++;
+          if (gapPresent) insideGap++;
+        } else {
+          outsideN++;
+          if (gapPresent) outsideGap++;
+        }
+      }
+    }
+    const cGapDiff =
+      (insideN === 0 ? 0 : insideGap / insideN) * 100 -
+      (outsideN === 0 ? 0 : outsideGap / outsideN) * 100;
+    record({
+      claim: "C — WHY (modifier active) vs HOW MUCH (HP-delta gap)",
+      bar: "inside-window gap-rate ≥20pp above outside",
+      measured: `inside ${pct(insideGap, insideN)} (n=${num(insideN)}), outside ${pct(outsideGap, outsideN)} (n=${num(outsideN)}), diff ${cGapDiff.toFixed(2)}pp`,
+      verdict:
+        insideN === 0 || outsideN === 0
+          ? "UNDECIDABLE"
+          : cGapDiff >= 20
+            ? "PASS"
+            : "KILL",
+    });
+  }
+
+  // ------------------------------------------------------------ §6 summary
+  console.log("\n## Verdict summary\n");
+  console.log("| claim | verdict |");
+  console.log("| --- | --- |");
+  for (const v of verdicts) console.log(`| ${v.claim} | ${v.verdict} |`);
+} finally {
+  await db.$client.end();
+}

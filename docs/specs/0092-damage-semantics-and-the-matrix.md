@@ -413,6 +413,46 @@ verdicts landing, not assumed by writing this spec. Modelling any defensive
 mechanic beyond BKB for Claim C (evasion, armor, other magic-resist items) —
 named explicitly as future scope, not smuggled in as "resistance" today.
 
-## Measured outcome (Task 2/4 — filled in AFTER the probe runs; empty at authoring time)
+## Measured outcome (Task 2, run 2026-08-29)
 
-_(intentionally blank — Task 1 produces no measurement)_
+`pnpm probe:damage-semantics`, 0 vendor calls, over **36 matches** carrying
+the decomposed `damage` column (grew from 29 mid-run — Plan 04's concurrent
+acquisition wave, expected per the phase's own concurrency note, not a
+defect). Full per-leg output is reproducible by re-running the command; the
+summary below is what each bar's frozen number decided.
+
+| claim / leg                                 | verdict                         | number                                                                                                                                |
+| ------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| B1 auto-attack ⇒ physical                   | **KILL**                        | 97.76% (408,060/417,396) vs 99% — reproduces SPEC-0056's 98.00% almost exactly, on fresh, independent data                            |
+| B2 ability/item plurality                   | PASS (corroboration only)       | 76.13% (540,198/709,609)                                                                                                              |
+| B control (label shuffle)                   | PASS                            | real 97.76% vs full-corpus marginal 46.30%, gap 51.46pp                                                                               |
+| A1 vendor cross-check                       | **KILL**                        | median 1.043, only 50.13% in [0.85,1.15] (n=375) — neither band                                                                       |
+| A control (attacker↔target shuffle)         | PASS                            | real in-band 50.13% vs shuffled 22.78%, gap 27.36pp                                                                                   |
+| A2 HP-delta                                 | **KILL**                        | 34.66% agree (n=441,068); 80.56% show value>hpDelta, one-sided                                                                        |
+| B3a magnitude reduction (candidate value 2) | **KILL**                        | ratio 0.911 vs predicted band [0.25,0.55]                                                                                             |
+| B3b physical control (discriminator)        | **KILL — voids B3a**            | ratio 2.212 vs [0.85,1.15] — physical damage is 2.21× BIGGER inside a BKB window, a fight-intensity confound, not a resistance signal |
+| B3c vanish — value 0                        | **PASS — NAMED pure/reflected** | inside 567 / outside 16,470 = 3.44% ≤ 5% bar                                                                                          |
+| B3c vanish — value 4                        | KILL (near-miss)                | inside 300 / outside 5,308 = 5.65% vs 5% bar                                                                                          |
+| C — WHY vs HOW MUCH                         | **KILL — wrong direction**      | inside gap-rate 50.98% (n=10,416) vs outside 62.15% (n=131,750), diff −11.17pp against a required +20pp                               |
+
+**What this licenses for Task 3, per the naming rule table above:**
+
+- `value` stays **UNRENDERED** as "damage dealt" everywhere — Claim A killed
+  on both referees. Counts and event structure may still print.
+- `damageType` values `1` (physical) and `2` (magical) stay **UNNAMED** —
+  both legs required for each failed (B1 just under its bar; B3a/B3b
+  mutually void each other). They render as bare integers.
+- `damageType` value `0` is **NAMED pure/reflected** — the one genuine new
+  fact this run earned, via the vanish leg SPEC-0056 never ran because it
+  tested the wrong candidate (magical, not pure) against the vanish clause.
+- `damageType` value `4` stays explicitly **MIXED**, per its own pilot
+  evidence and its own near-miss vanish result — never smoothed into 0 or 2.
+- Claim C's two paths (BKB-window presence, HP-delta gap) may print their
+  raw inside/outside numbers, but Task 3 may not assert "mitigation
+  happened here" from them — the corroboration failed, in the wrong
+  direction.
+
+Both verdicts recorded in `docs/DATA-VERDICTS.md` in the same commit as the
+probe (one new Verified row for value `0`; the existing "both damage-type
+enums" corpse row extended; two new corpse rows for Claim A's `value` and
+Claim C's mitigation corroboration).

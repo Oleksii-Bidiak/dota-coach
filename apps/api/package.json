@@ -88,7 +88,8 @@
     "probe:gold-lost": "tsx src/scripts/goldLostProbe.ts",
     "probe:trade-outcome": "tsx src/scripts/tradeOutcomeProbe.ts",
     "probe:death-events": "tsx src/scripts/deathEventsProbe.ts",
-    "probe:laning-trade": "tsx src/scripts/laningTradeProbe.ts"
+    "probe:laning-trade": "tsx src/scripts/laningTradeProbe.ts",
+    "probe:damage-semantics": "tsx src/scripts/damageSemanticsProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",
