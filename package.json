@@ -31,6 +31,7 @@
     "docs:field-audit": "pnpm --filter @dotacoach/api docs:field-audit",
     "docs:path-audit": "pnpm --filter @dotacoach/api docs:path-audit",
     "replay:reach": "pnpm --filter @dotacoach/api replay:reach",
+    "replay:horizon": "pnpm --filter @dotacoach/api replay:horizon",
     "damage:summary": "pnpm --filter @dotacoach/api damage:summary",
     "replay:streams": "pnpm --filter @dotacoach/api replay:streams",
     "probe:death-state": "pnpm --filter @dotacoach/api probe:death-state",
