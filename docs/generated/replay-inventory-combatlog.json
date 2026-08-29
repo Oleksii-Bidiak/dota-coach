@@ -27,12 +27,19 @@
     "ABSENT_BY_RECORD already carries",
     "(apps/api/src/scripts/docsFieldAudit.ts)."
   ],
-  "generatedOn": "2026-08-25",
+  "generatedOn": "2026-08-29",
   "types": {
     "DOTA_COMBATLOG_ABILITY": {
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 4283,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -48,6 +55,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 26,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 10,
@@ -89,6 +103,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 17,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 14,
             "entries": 49,
@@ -103,6 +124,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 258,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 14,
@@ -119,6 +147,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 100665,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 512963,
@@ -133,6 +168,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 10373,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -159,6 +201,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 2,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 16,
@@ -173,6 +222,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 17,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -189,6 +245,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 6885,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 43096,
@@ -203,6 +266,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 21729,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -234,6 +304,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 2855,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 14370,
@@ -248,6 +325,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 80,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -284,6 +368,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 27637,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 169482,
@@ -298,6 +389,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 27498,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -314,6 +412,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 25340,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 135981,
@@ -328,6 +433,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 28,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -364,6 +476,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 1031,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 5962,
@@ -378,6 +497,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "entries": 1120,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -414,6 +540,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 63,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 416,
@@ -444,6 +577,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "entries": 11241,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "entries": 65016,
@@ -461,6 +601,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 7164,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 43122,
@@ -475,6 +622,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 238,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -511,6 +665,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 41222,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 205843,
@@ -526,6 +687,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 111038,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 572984,
@@ -540,6 +708,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 111038,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -561,6 +736,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 219043,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1201928,
@@ -575,6 +757,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 210805,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -591,6 +780,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 8936,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 53486,
@@ -605,6 +801,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 9307,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -621,6 +824,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 111038,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 572984,
@@ -635,6 +845,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 208346,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -651,6 +868,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 111038,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 572984,
@@ -666,6 +890,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 10373,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 60021,
@@ -680,6 +911,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 6885,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -701,6 +939,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 21729,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 129236,
@@ -715,6 +960,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 21729,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -731,6 +983,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 215214,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1191269,
@@ -745,6 +1004,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 80475,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -776,6 +1042,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 174887,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 896430,
@@ -790,6 +1063,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 774,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -806,6 +1086,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 392,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 12,
             "setOn": 1711,
@@ -820,6 +1107,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 392,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 12,
@@ -836,6 +1130,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 217904,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1195256,
@@ -850,6 +1151,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 217904,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -871,6 +1179,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 133025,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 702863,
@@ -885,6 +1200,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 215214,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -901,6 +1223,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 215214,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1191269,
@@ -915,6 +1244,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 87173,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -931,6 +1267,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 198326,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1049908,
@@ -945,6 +1288,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 188612,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -966,6 +1316,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 140962,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 751304,
@@ -980,6 +1337,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 18126,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -996,6 +1360,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 18126,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 108112,
@@ -1010,6 +1381,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 380,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1026,6 +1404,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 75695,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 424457,
@@ -1040,6 +1425,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 47044,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1056,6 +1448,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 27498,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 168641,
@@ -1070,6 +1469,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 80475,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1086,6 +1492,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 90,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 896,
@@ -1100,6 +1513,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 90,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1116,6 +1536,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 27498,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 168641,
@@ -1130,6 +1557,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 90,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1146,6 +1580,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 1616,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 17095,
@@ -1160,6 +1601,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 134918,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1176,6 +1624,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 6291,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 43593,
@@ -1190,6 +1645,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 6291,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1206,6 +1668,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 1,
+            "setOn": 83,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 10,
             "setOn": 226,
@@ -1220,6 +1689,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 1031,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1241,6 +1717,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 110,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1314,
@@ -1261,6 +1744,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 438,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 3298,
@@ -1275,6 +1765,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 5658,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1296,6 +1793,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 75423,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 324679,
@@ -1311,6 +1815,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 80475,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 474104,
@@ -1325,6 +1836,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 3125,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1346,6 +1864,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 220406,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1219446,
@@ -1360,6 +1885,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 235662,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1376,6 +1908,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 134164,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 709535,
@@ -1390,6 +1929,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 213563,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1406,6 +1952,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 241148,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1342821,
@@ -1421,6 +1974,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 241148,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1342821,
@@ -1435,6 +1995,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 69,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1456,6 +2023,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 241148,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 1342821,
@@ -1470,6 +2044,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 5868,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1486,6 +2067,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 118,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 14,
             "setOn": 1281,
@@ -1500,6 +2088,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 234400,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1516,6 +2111,13 @@
       "observed": {
         "byBuild": [
           {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 10373,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
+          {
             "build": 6869,
             "replays": 16,
             "setOn": 60021,
@@ -1530,6 +2132,13 @@
       "declared": true,
       "observed": {
         "byBuild": [
+          {
+            "build": 6850,
+            "replays": 2,
+            "setOn": 11241,
+            "firstSeen": "2026-08-29",
+            "lastSeen": "2026-08-29"
+          },
           {
             "build": 6869,
             "replays": 16,
@@ -1549,6 +2158,16 @@
   },
   "observed": {
     "replays": [
+      {
+        "replay": "8879647795.dem.bz2",
+        "gameBuild": 6850,
+        "mergedAt": "2026-08-29"
+      },
+      {
+        "replay": "8879735392.dem.bz2",
+        "gameBuild": 6850,
+        "mergedAt": "2026-08-29"
+      },
       {
         "replay": "8916184747.dem.bz2",
         "gameBuild": 6869,
