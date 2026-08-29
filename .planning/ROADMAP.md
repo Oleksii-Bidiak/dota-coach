@@ -528,7 +528,9 @@ line so it is not mistaken for closed.
 4. **The founder looks at his own match's newly-read streams and says whether they carry what he wanted.** A NO is a result: it redirects Phase 1.5's scope rather than being absorbed as a detail.
 5. The remaining in-window matches are counted with their expiry horizon named, oldest-first — those are the ones a stopped run loses forever (ADR-0013). Acquiring them is an operational run, not a phase (founder ruling, 2026-08-25: «погоджуюсь»).
 
-**Plans**: 4/8 plans executed (5 waves)
+**Plans**: 6/9 plans executed (5 waves)
+
+- [ ] 01.4-09-PLAN.md
 
 - [x] 01.4-08-PLAN.md
 
@@ -544,8 +546,8 @@ line so it is not mistaken for closed.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01.4-04-PLAN.md — the thirty most recent in-window account matches, acquired in bounded sequential batches and closed with `landed + terminal = 30` from the database (wave 3, SC2)
-- [ ] 01.4-05-PLAN.md — `pnpm replay:streams`, the 0-vendor-call stream dump, and the founder's verdict on his own match's HEAL/ABILITY/PLAYERSTATS — a NO is a result (wave 3, SC4 / D-03)
+- [x] 01.4-04-PLAN.md — the thirty most recent in-window account matches, acquired in bounded sequential batches and closed with `landed + terminal = 30` from the database (wave 3, SC2)
+- [x] 01.4-05-PLAN.md — `pnpm replay:streams`, the 0-vendor-call stream dump, and the founder's verdict on his own match's HEAL/ABILITY/PLAYERSTATS — a NO is a result (wave 3, SC4 / D-03)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 

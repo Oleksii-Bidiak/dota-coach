@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 current_phase: 01.4
 current_phase_name: The Own-Corpus Door (INSERTED 2026-08-25)
 status: executing
-stopped_at: 01.4-04 batch 1 of 2 complete (eleven expiring matches landed, halted -- batch 2/thirty-most-recent still outstanding)
-last_updated: "2026-08-29T13:41:02.886Z"
+stopped_at: Completed 01.4-04-PLAN.md (both batches -- SC2 closed)
+last_updated: "2026-08-29T14:15:16.573Z"
 last_activity: 2026-08-29
 last_activity_desc: Phase 01.4 execution started
-state_head: 12b16fe7942a8fe327dafa4ec9ee3f9d01479402
+state_head: 8ce8bfb458afd1f5b5a106d5c613a6693775e389
 progress:
   total_phases: 12
   completed_phases: 2
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.4 (The Own-Corpus Door (INSERTED 2026-08-25)) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -132,6 +132,7 @@ _Updated after each plan completion_
 | Phase 01.4 P03 | ~11 min                                  | 2 tasks | 1 files  |
 | Phase 01.4 P07 | ~27 min                                  | 3 tasks | 8 files  |
 | Phase 01.4 P08 | ~8 min                                   | 2 tasks | 1 files  |
+| Phase 01.4 P04 | ~14m19s acquisition span (batch 2/thirty), plus ~11m46s batch 1 (prior dispatch) | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -269,6 +270,8 @@ Recent decisions affecting current work:
 - [Phase 01.4]: 01.4-07: did NOT trigger a redownload for the two D-01 ids after their .dem was found consumed by the pre-fix run, despite ~7-9h of window remaining — This plan's own gate explicitly instructs STOP and report if a download starts; the premise it was written under (0 vendor calls, both .dem retained) was falsified by the newly-found bug, so a founder decision is needed rather than a unilateral redownload
 - [Phase 01.4]: 01.4-08: Both D-01 ids (8879647795, 8879735392) landed on the first acquisition pass through the fully-fixed door -- parser_version=2026-08-29.stream-column-mapping with heal/ability_cast/player_stats all non-null, verified by direct SQL query. WK eval golden-set case preserved. The three-plan recovery chain (01.4-03 census HALT -> 01.4-07 stream-column bug -> 01.4-08 recovery) is closed; WINDOWS.md entries 11 and 12 marked fixed.
 - [Phase 01.4]: 01.4-04 (BATCH 1 OF 2, PARTIAL): eleven expiring matches landed on the current parser via founder reordering (D-01 shape) -- criterion 2's thirty-most-recent remain entirely untouched, SUMMARY marked status: halted — Orchestrator dispatch carried an explicit founder amendment: drain the eleven matches expiring within three days before satisfying criterion 2 as literally worded. All 11 landed clean (parser_version=2026-08-29.stream-column-mapping, heal/ability_cast/player_stats all non-null), zero failures, ~64s/match measured throughput. Batch 2 (the actual thirty-most-recent, deriving and closing from criterion 2's own SQL) is still owed.
+- [Phase 01.4]: 01.4-04 (BATCH 2 OF 2, CLOSING): criterion 2's thirty most recent in-window matches derived fresh from 01.4-RESEARCH.md's own SQL and acquired in three bounded sequential batches -- all 30 landed on the current parser (heal/ability_cast/player_stats all non-null), closing triple landed=30/terminal=0/total=30 read directly from the database. SC2 is now MET. Combined with batch 1's eleven and Plan 03's two, 43 of the founder's matches now carry the current parser version. Plan 04 flipped to status: complete; roadmap.update-plan-progress run.
+- [Phase 01.4]: Measured throughput ~28.6 s/match (span/n, 30 matches in 14m18.685s) is markedly faster than batch 1's own ~64.2 s/match (same convention, 11 matches in 11m46s) and the RUNBOOK's ~10 min/match planning estimate -- worth using for Plan 06's pricing of the remaining ~84 in-window matches. Per-row storage on this larger 30-row sample (avg ~7.97 MB, range 4.93-16.53 MB) is wider and higher than batch 1's 11-row sample (avg ~7.2 MB, range 4.8-11.6 MB).
 
 ### Pending Todos
 
@@ -300,8 +303,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-29T13:41:02.301Z
-Stopped at: 01.4-04 batch 1 of 2 complete (eleven expiring matches landed, halted -- batch 2/thirty-most-recent still outstanding)
+Last session: 2026-08-29T14:15:16.074Z
+Stopped at: Completed 01.4-04-PLAN.md (both batches -- SC2 closed)
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
