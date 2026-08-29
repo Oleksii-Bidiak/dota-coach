@@ -183,6 +183,38 @@ describe.skipIf(databaseUrl === undefined)("createPostgresReplayStore", () => {
     expect(composed).toEqual(written);
   });
 
+  // 01.4-07 Task 2. The regression this test exists to pin: `heals` is the
+  // PAYLOAD key `assertDerivedShape`/the parser/every domain type uses, but
+  // `matchReplayDerived.heal` is the singular column property it is stored
+  // under — one of nine such divergences (`derivedPayload.ts`'s
+  // `COLUMN_BY_KEY` names all nine). `streamColumnValues` used to key its
+  // write-side object by the PAYLOAD key, which Drizzle silently dropped
+  // (an unrecognised property, not a type error) rather than writing —
+  // banking `NULL` into `heal` on every match that ever carried a heal
+  // event. This round-trip fails on that defect and passes once
+  // `streamColumnValues` is keyed by `column`.
+  it("round-trips a stream whose payload key and schema column diverge (heals -> heal)", async () => {
+    const written = {
+      ...row(4),
+      heals: [
+        {
+          timeSeconds: 601,
+          clockSeconds: 601,
+          targetUnit: "npc_dota_hero_juggernaut",
+          targetTeam: 2,
+          targetSource: "npc_dota_hero_juggernaut",
+          value: 40,
+          health: 400,
+          lastHits: 0,
+          networth: 9750,
+        },
+      ],
+    };
+    await store.putDerived(MATCH_ID, written);
+    const composed = await store.getDerived(MATCH_ID);
+    expect(composed).toEqual(written);
+  });
+
   // SPEC-0091 (01.4-01): staleDerived is a SIBLING question to hasDerived,
   // never a second opinion on it — these four cases pin the new predicate
   // against the real database without touching a single case above.

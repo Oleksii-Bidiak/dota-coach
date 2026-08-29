@@ -67,6 +67,23 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-08-29.stream-column-mapping` — 01.4-07 Task 2. Not a parser change
+ *   at all: the Go binary's JSONL output is byte-for-byte unchanged. What
+ *   changed is `postgresReplayStore.ts`'s `streamColumnValues()`, which built
+ *   its `.values()`/`.set()` object keyed by the PAYLOAD key (`heals`)
+ *   instead of the `matchReplayDerived` PROPERTY name (`heal`) — the two
+ *   diverge on nine of the eleven SPEC-0086 streams. Drizzle silently drops a
+ *   property it does not recognise rather than rejecting it, so every write
+ *   since those streams shipped (01.3-08/09) banked `NULL` into `heal`,
+ *   `ability_cast`, `ability_trigger`, `team_building_kill`, `kill_streak`,
+ *   `multi_kill`, `buyback`, `first_blood` and `game_state` regardless of
+ *   what the parser actually produced — with `stream_manifest` still
+ *   (correctly) naming all nine as attempted, since the manifest is built
+ *   from the version alone and never consulted the broken write. Bumped per
+ *   this constant's own third case above ("a different value for the same
+ *   input") — the input is identical, the STORED value is not. `hasDerived`
+ *   stays unextended; `staleDerived`/`--refresh-stale` is the door back in
+ *   for every row banked at `2026-08-24.combatlog-floor-eleven` or later.
  * - `2026-08-24.death-fields-and-owned-units` — SPEC-0086 Tasks 1–3 (01.3-09),
  *   parts 2 and 3 of the read floor. Two changes:
  *
@@ -288,7 +305,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-24.death-fields-and-owned-units";
+export const PARSER_VERSION = "2026-08-29.stream-column-mapping";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves

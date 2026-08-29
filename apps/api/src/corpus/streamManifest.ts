@@ -60,17 +60,30 @@ export const DERIVED_STREAMS = [
   // combat-log types — registered here, in a nullable column on
   // matchReplayDerived, in a migration line and in assertDerivedShape's
   // list, all in this one commit (Plan 07's checklist).
-  { key: "heals", column: "heals" },
-  { key: "abilityCasts", column: "abilityCasts" },
-  { key: "abilityTriggers", column: "abilityTriggers" },
+  //
+  // Task 2 (01.4-07). `column` corrected to the ACTUAL singular
+  // `matchReplayDerived` property name for the nine entries where it
+  // silently diverges from `key` — `apps/api/src/db/schema.ts`'s own
+  // `heal`/`ability_cast`/etc. columns, and `derivedPayload.ts`'s
+  // hand-written `COLUMN_BY_KEY` map already documented this divergence
+  // and got it right on the READ side. This array's `column` field had
+  // been copy-pasted equal to `key` instead, which cost nothing as long as
+  // nothing consumed it — until `streamColumnValues` (postgresReplayStore.ts)
+  // started keying its `.values()`/`.set()` object by this field. The
+  // exact "day they diverge" the field's own doc comment (above) warned
+  // about: found 01.4-07 Task 2, on the first real re-bank of a match
+  // carrying these streams to reach `putDerived` end to end.
+  { key: "heals", column: "heal" },
+  { key: "abilityCasts", column: "abilityCast" },
+  { key: "abilityTriggers", column: "abilityTrigger" },
   { key: "criticalDamage", column: "criticalDamage" },
   { key: "playerStats", column: "playerStats" },
-  { key: "teamBuildingKills", column: "teamBuildingKills" },
-  { key: "killStreaks", column: "killStreaks" },
-  { key: "multiKills", column: "multiKills" },
-  { key: "buybacks", column: "buybacks" },
-  { key: "firstBloods", column: "firstBloods" },
-  { key: "gameStates", column: "gameStates" },
+  { key: "teamBuildingKills", column: "teamBuildingKill" },
+  { key: "killStreaks", column: "killStreak" },
+  { key: "multiKills", column: "multiKill" },
+  { key: "buybacks", column: "buyback" },
+  { key: "firstBloods", column: "firstBlood" },
+  { key: "gameStates", column: "gameState" },
   // SPEC-0086 Task 2/3 (01.3-09). The ONE new stream this plan registers.
   // `heroDeaths` above gains 31 FIELDS in this same plan and is deliberately
   // NOT re-registered here — it already has an entry and a column; a second
@@ -80,6 +93,14 @@ export const DERIVED_STREAMS = [
 ] as const;
 
 export type DerivedStreamKey = (typeof DERIVED_STREAMS)[number]["key"];
+
+/**
+ * The `matchReplayDerived` TS property name for one stream — what a caller
+ * building a `.values()`/`.set()` object for that table must key by, never
+ * `DerivedStreamKey` (Task 2, 01.4-07). The two coincide for most entries and
+ * silently diverge for nine.
+ */
+export type DerivedColumnKey = (typeof DERIVED_STREAMS)[number]["column"];
 
 /** The key list alone — what `buildStreamManifest` writes into every row. */
 export const ATTEMPTED_STREAMS: readonly DerivedStreamKey[] =

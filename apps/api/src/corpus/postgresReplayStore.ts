@@ -15,7 +15,7 @@ import type { ReplayAttemptStatus, ReplayStore } from "./replayStore";
 import {
   buildStreamManifest,
   DERIVED_STREAMS,
-  type DerivedStreamKey,
+  type DerivedColumnKey,
 } from "./streamManifest";
 
 /**
@@ -65,17 +65,32 @@ export const derivedIsStale = () =>
 
 /**
  * Splits a validated payload into its per-stream column values (SPEC-0085,
- * 01.3-07). Every `DerivedStreamKey` gets an explicit entry — `null` when the
- * payload does not carry that key — so a re-bank's `onConflictDoUpdate` can
- * always overwrite a stale column rather than leaving one behind (the
- * `fetchedAt` mistake this same module already records having made once, on
- * a different column).
+ * 01.3-07). Every `DerivedColumnKey` gets an explicit entry — `null` when the
+ * payload does not carry that stream's key — so a re-bank's
+ * `onConflictDoUpdate` can always overwrite a stale column rather than
+ * leaving one behind (the `fetchedAt` mistake this same module already
+ * records having made once, on a different column).
+ *
+ * **Keyed by `column`, never by `key` (fixed 01.4-07 Task 2).** The payload
+ * is read by its `key` (`heals`) but the output object must be keyed by the
+ * `matchReplayDerived` TS property the value belongs to (`heal`) — the two
+ * diverge on nine streams (`derivedPayload.ts`'s `COLUMN_BY_KEY` already
+ * handles this correctly on the READ side). Keying by `key` instead silently
+ * built an object with properties `.insert()`/`.onConflictDoUpdate()` do not
+ * recognise, which Drizzle drops rather than rejects: no error anywhere, and
+ * the real column got its table default (`NULL`) on every write. Measured
+ * live on the first real re-bank to reach `putDerived` carrying these
+ * streams: `heal`, `abilityCast`, `abilityTrigger`, `teamBuildingKill`,
+ * `killStreak`, `multiKill`, `buyback`, `firstBlood` and `gameState` were
+ * NULL on both rows despite `stream_manifest` correctly naming all nine as
+ * attempted — every prior re-bank of a match carrying these streams
+ * (SPEC-0086, 01.3-08/09) has the identical defect.
  */
-function streamColumnValues(raw: unknown): Record<DerivedStreamKey, unknown> {
+function streamColumnValues(raw: unknown): Record<DerivedColumnKey, unknown> {
   const payload = raw as Record<string, unknown>;
-  const values = {} as Record<DerivedStreamKey, unknown>;
-  for (const { key } of DERIVED_STREAMS) {
-    values[key] = key in payload ? payload[key] : null;
+  const values = {} as Record<DerivedColumnKey, unknown>;
+  for (const { key, column } of DERIVED_STREAMS) {
+    values[column] = key in payload ? payload[key] : null;
   }
   return values;
 }
