@@ -81,6 +81,64 @@ The full table, the SPEC-0057 verdict record and the sitting notes moved to
 any future queue: **one owner per wave for BOTH `detectors.ts` files, and
 one migration-bearing item per wave.**
 
+## Storage & operations — open (raised 2026-08-30, after the 125/125 run)
+
+- [ ] **⚠ P0-for-beta — storage does not scale past a handful of accounts. Needs an ADR, not a patch.**
+      Measured 2026-08-30 on 77 current-parser rows: **8.0 MB per match**, of which
+      `item_states` 3.17 MB (39%), `modifiers` 1.82 MB (22%), `damage` 1.55 MB (19%),
+      `positions` 0.44 MB (5%), `heal` 0.26 MB (3%). `match_replay_derived` is
+      **2,022 MB — 94% of the whole database**.
+      The number that frames the decision: **`match_episode_facts` is 26 MB, derived from
+      those 2,022 MB. A ratio of 78:1.** The product reads the facts; the raw streams exist
+      so a NEW detector can re-derive them from old matches — which is only valuable because
+      a replay outside its 57-day window can never be re-downloaded (ADR-0013).
+      Projection at ~10 games/week/account, ×2.1 for backups: 1 account ≈ 8.5 GB/yr,
+      10 ≈ 89 GB/yr, **100 ≈ 880 GB/yr and cumulative**. That is a hosting bill that grows
+      monthly, not a disk that fills once.
+      **Do not reach for compression first:** TOAST already gets a damage event down to
+      ~33 bytes, so a binary format buys ~2×, not 10×. The lever is TIERING — how long raw
+      streams are kept, for whom, and what is lost the day they are dropped.
+      **Do not reach for "drop `item_states`" either:** it is 39% of the payload and it IS
+      read — `apps/api/src/corpus/episodeFacts.ts` builds episode facts on it, and
+      `episode-rule` is the only teaching source that has moved the product floor
+      (18 of 18 shipped rules).
+      _Raised by the founder 2026-08-30, unprompted, on exactly the right axis: «поки ж є
+      тільки 1 акаунт, а якщо 10? 100?»_
+
+- [ ] **Backup policy protects worse than it looks — retention by COUNT is the wrong axis.**
+      `backups/` is 4.4 GB. Measured 2026-08-30, the seven kept dumps are dated
+      Aug 12, Aug 15, and **five from Aug 24 within a six-hour span**. The "keep the 7
+      newest" rule therefore spent 3.5 GB on near-duplicates of one afternoon and discarded
+      everything between Aug 15 and Aug 24. On 2026-08-30, after a day of heavy writes, the
+      NEWEST backup was five days stale.
+      Retention by age (or by change) gives real coverage for less. Cheap fix, and it
+      IMPROVES protection rather than trading it away — which is why it should not wait on
+      the tiering ADR above, though it scales with it (each dump is ~30% of the DB, so the
+      backup directory is a ~2.1× multiplier on whatever tiering decides).
+      SPEC-0037 ⚠ Q4 owns `pnpm db:backup`.
+
+- [ ] **The entity inventory is frozen and says so nowhere.**
+      `docs/generated/replay-inventory-entities.json` has been stuck at 6,233,219 bytes
+      since 2026-08-25 14:56, against `ENTITY_ARTIFACT_BYTE_BOUND` = 6,291,456 — it landed
+      at **99.1% of its own ceiling**, so every replay since has been correctly refused by
+      the size gate. All 84 matches of the 2026-08-30 run logged `census observer failed,
+      derived row banked anyway` (the non-fatal guard from 01.4-07 working as designed).
+      Under D-06 the inventory is the authority on «is field X in the replay?», and for
+      ENTITIES that answer now describes the corpus as of 2026-08-25 while the bank has
+      grown by 84 matches. **The combat-log half is healthy** and updated 2026-08-29.
+      _Severity, stated honestly:_ a frozen inventory is a SUBSET of what is now observable,
+      so `pnpm docs:field-audit` becomes MORE conservative, not less — it can block a true
+      claim about a newly-observed field, but it cannot admit an invented one. The defect is
+      that the staleness has **no signal of its own**: it sinks into a log line and the audit
+      stays green.
+      Both levers the halt names are already spent: `censusValueSetCap` = 32 was settled by
+      01.3-11 Task 1, and `signatureScope` is already narrowed to a closed 12-class set
+      (`FULL_SIGNATURE_CLASSES`, `inventoryMerge.ts:1092`) after two failed prefix rules.
+      The growth now crossing the bound comes from the namesOnly class POPULATION, which
+      grows with every new match — so this recurs on every future wave, it is not a one-off.
+      Choosing between "raise the bound" and "limit what accumulates" is ADR-level; the
+      executing agent correctly refused to change a lever mid-run.
+
 ## Data & probe rows — open (what the closed queues left behind)
 
 ### ⚠ FOUNDER WALKTHROUGH 2026-08-23 (post-Phase-1.2, first eyes on the rebuilt report)
