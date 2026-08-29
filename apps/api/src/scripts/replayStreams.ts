@@ -70,7 +70,11 @@ import { loadEnv, loadEnvFiles } from "../env";
  * 01.4-11's Claim A″ proof — counts stay too, for the DoT-skew reason below.
  * The section states the DoT-skew caveat next to its own COUNTS (a fact
  * about counts, unaffected by amounts now also printing), using THIS
- * match's actual inflictor breakdown rather than a generic warning.
+ * match's actual inflictor breakdown rather than a generic warning. A
+ * sibling caveat about AMOUNTS sits right beside it (01.4-12, SPEC-0093
+ * §Correction): a kill CAPS the amount at the target's remaining health, so
+ * a summed total under-states what a fixed-damage source would have dealt —
+ * "damage dealt", never hero damage output or potential damage.
  *
  * **Why this does NOT call `createPostgresReplayStore(db).getDerived(matchId)`,
  * even though that is the wiring this plan's own text describes.** `getDerived`
@@ -420,6 +424,14 @@ if (damagePresenceRows[0]?.present !== true) {
       "docs/DATA-VERDICTS.md) — labelled post-mitigation, as landed, " +
       "alongside every event count below, never replacing it. `damageType` " +
       "is named ONLY where its own referee cleared a pre-registered bar.",
+  );
+  console.log(
+    "  note (01.4-12): on a kill, the amount is CAPPED at the target's " +
+      "remaining health — a killing blow can never show more than the " +
+      "target had left to lose, so a SUM of amounts under-states what a " +
+      "fixed-damage source would have dealt against a healthier target. " +
+      'Read a total here as "damage dealt", never as hero damage output ' +
+      "or potential damage (SPEC-0093 §Correction, 01.4-12).",
   );
   console.log();
 
@@ -872,6 +884,13 @@ if (damagePresenceRows[0]?.present !== true) {
       "many separate hits landed, though the AMOUNT beside it does sum every " +
       "tick's own post-mitigation damage correctly regardless of how many " +
       "ticks produced it.",
+  );
+  console.log(
+    "  A sibling misreading, about AMOUNTS this time (01.4-12): on a kill, the " +
+      "amount is CAPPED at the target's remaining health, so a SUM of amounts " +
+      "under-states what a fixed-damage source would have dealt against a " +
+      "healthier target — read a total as damage dealt, never as hero damage " +
+      "output or potential damage (SPEC-0093 §Correction, 01.4-12).",
   );
 }
 console.log();
