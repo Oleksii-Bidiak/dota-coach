@@ -528,7 +528,7 @@ line so it is not mistaken for closed.
 4. **The founder looks at his own match's newly-read streams and says whether they carry what he wanted.** A NO is a result: it redirects Phase 1.5's scope rather than being absorbed as a detail.
 5. The remaining in-window matches are counted with their expiry horizon named, oldest-first — those are the ones a stopped run loses forever (ADR-0013). Acquiring them is an operational run, not a phase (founder ruling, 2026-08-25: «погоджуюсь»).
 
-**Plans**: 10/12 plans executed (5 waves)
+**Plans**: 11/12 plans executed (5 waves)
 
 - [x] 01.4-12-PLAN.md
 
@@ -556,7 +556,7 @@ line so it is not mistaken for closed.
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 01.4-06-PLAN.md — `pnpm replay:horizon`, the oldest-first expiry report, plus the `acquire-designed-sample` corpse row's follow-up (wave 4, SC5)
+- [x] 01.4-06-PLAN.md — `pnpm replay:horizon`, the oldest-first expiry report, plus the `acquire-designed-sample` corpse row's follow-up (wave 4, SC5)
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
