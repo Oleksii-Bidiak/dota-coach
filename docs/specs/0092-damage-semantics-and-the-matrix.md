@@ -1,6 +1,8 @@
 # Spec: damage semantics — proving `value` and `damageType` before rendering either
 
-- **Status:** draft
+- **Status:** implemented 2026-08-29 — bars measured, verdicts recorded,
+  `replay:streams` DAMAGE section shipped gated on them. Founder verdict on
+  the rendered output (Task 4 checkpoint) still pending.
 - **Owner:** founder
 - **Related:** SPEC-0045/0046 (the damage stream itself), SPEC-0056 (the prior,
   FAILED `damageType` decode this spec builds on and must not repeat verbatim),
@@ -330,20 +332,23 @@ before Task 2 runs is a defect in this spec, not a result.
 
 ## Acceptance criteria (testable)
 
-- [ ] `pnpm probe:damage-semantics` exists, runs with 0 vendor calls, and
+- [x] `pnpm probe:damage-semantics` exists, runs with 0 vendor calls, and
       re-runs to the same numbers (deterministic — the shuffle controls use
-      a fixed, printed seed).
-- [ ] Every bar above is measured and printed as PASS or KILL, with its
+      a fixed, printed seed). **Caveat, stated rather than hidden:** the
+      corpus itself grows mid-run (Plan 04's concurrent acquisition), so a
+      re-run's exact numbers move with the denominator — the ALGORITHM is
+      deterministic for a fixed input, the input is not fixed today.
+- [x] Every bar above is measured and printed as PASS or KILL, with its
       number, against every match carrying the decomposed `damage` column
       (denominator stated explicitly, since a concurrent acquisition wave is
-      growing it while this plan runs).
-- [ ] Both verdicts (Claim A, Claim B per named value, Claim C) land in
+      growing it while this plan runs). Measured 2026-08-29 over 36 matches.
+- [x] Both verdicts (Claim A, Claim B per named value, Claim C) land in
       `docs/DATA-VERDICTS.md` in the house format, pass or corpse, in the
       same commit as the probe report.
-- [ ] `replay:streams`'s DAMAGE section (Task 3) names a unit or a type ONLY
+- [x] `replay:streams`'s DAMAGE section (Task 3) names a unit or a type ONLY
       where this spec's bars were cleared; everywhere else it renders raw
       counts/structure with a note pointing at the DATA-VERDICTS row.
-- [ ] `pnpm docs:field-audit` green — every `DOTA_COMBATLOG_*` name above is
+- [x] `pnpm docs:field-audit` green — every `DOTA_COMBATLOG_*` name above is
       in the inventory, and the four declared-only names carry the literal
       `declared-only` marker wherever cited.
 
@@ -401,8 +406,9 @@ MANA_DAMAGE` (declared-only).
       (no inflictor) and B2 (inflictor present) are COMPLEMENTARY
       partitions, not one a subset of the other (unlike SPEC-0056's own
       referee 2, which WAS a subset of referee 1 and is not repeated here).
-- [ ] **The verdict lands in `docs/DATA-VERDICTS.md`** (Task 2, same commit
-      as the probe report) — pending.
+- [x] **The verdict lands in `docs/DATA-VERDICTS.md`** (Task 2, same commit
+      as the probe report) — done: one new Verified row, one extended
+      corpse row, two new corpse rows.
 
 ## Non-goals / future
 

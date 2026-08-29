@@ -201,17 +201,26 @@ pnpm damage:summary -- --match <matchId>
                           # SPEC-0073 a match ROOM serves the same view to
                           # token guests
 pnpm replay:streams -- --match <matchId>
-                          # the three streams Phase 1.3 added and Phase 1.4's
-                          # door landed (D-03/SC4), per hero: HEAL (healing
-                          # matrix), ABILITY (microcontrol — how items/abilities
-                          # were actually USED, cast/toggle/charge counts) and
+                          # the streams Phase 1.3 added and Phase 1.4's door
+                          # landed (D-03/SC4), per hero: HEAL (healing matrix),
+                          # ABILITY (microcontrol — how items/abilities were
+                          # actually USED, cast/toggle/charge counts),
                           # PLAYERSTATS (stunDuration/slowDuration behind Dota
-                          # Plus ЕФЕКТИ) — 0 vendor calls, reads the bank only,
-                          # never the vendor cache. A row banked by an OLDER
-                          # parser carries none of these three columns; the
-                          # header names the row's parser_version and, when
-                          # stale, points at `pnpm replay:acquire -- --match
-                          # <id> --refresh-stale` as the fix
+                          # Plus ЕФЕКТИ) and DAMAGE (SPEC-0092, 01.4-09 — the
+                          # founder's SC4 follow-up: hero-to-hero event-count
+                          # matrix both directions, top inflictors per hero,
+                          # by-type counts, resistance from both paths). 0
+                          # vendor calls, reads the bank only. DAMAGE renders
+                          # EVENT COUNTS, never a damage amount — `value`
+                          # failed both verification referees (SPEC-0092,
+                          # docs/DATA-VERDICTS.md) and is never printed as
+                          # "damage dealt"; `damageType` is named only for
+                          # value 0 (pure/reflected) — 1/2/4 print as bare
+                          # integers. A row banked by an OLDER parser carries
+                          # none of these columns; the header names the row's
+                          # parser_version and, when stale, points at `pnpm
+                          # replay:acquire -- --match <id> --refresh-stale`
+                          # as the fix
 pnpm probe:episodes -- --match <id> | --coverage [--write]
                           # death-episode facts (SPEC-0068, ADR-0020): one
                           # match factor-by-factor, or per-factor coverage over
