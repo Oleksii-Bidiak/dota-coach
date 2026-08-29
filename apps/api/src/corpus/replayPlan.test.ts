@@ -286,6 +286,82 @@ describe("planReplayAcquisition — the `--match` door (SPEC-0089, 01.3-15)", ()
     expect(plan.cohorts).toHaveLength(1);
     expect(plan.cohorts[0]).toMatchObject({ candidates: 1, queue: [101] });
   });
+
+  it("re-queues a stale-but-present id when refreshStale is set (SPEC-0091, 01.4-01)", async () => {
+    const store = createMemoryReplayStore([candidate(101, 10)]);
+    await store.putDerived(101, { positions: [], creepDeaths: [] });
+    // Simulates a row written by an EARLIER parser version — putDerived
+    // always stamps the current one, so the fixture backdates it directly.
+    store.derivedVersions.set(101, "some-older-parser-version");
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [101], refreshStale: true },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({ alreadyParsed: 0, queue: [101] });
+  });
+
+  it("keeps a stale-but-present id `alreadyParsed` when refreshStale is absent — the default path is byte-identical to today", async () => {
+    const store = createMemoryReplayStore([candidate(101, 10)]);
+    await store.putDerived(101, { positions: [], creepDeaths: [] });
+    store.derivedVersions.set(101, "some-older-parser-version");
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [101] },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({ alreadyParsed: 1, queue: [] });
+  });
+
+  it("leaves a CURRENT row alone even with refreshStale set — the flag re-queues stale rows, not every row", async () => {
+    const store = createMemoryReplayStore([candidate(101, 10)]);
+    // putDerived stamps today's PARSER_VERSION — this row is already current.
+    await store.putDerived(101, { positions: [], creepDeaths: [] });
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [101], refreshStale: true },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({ alreadyParsed: 1, queue: [] });
+  });
+
+  it("counts a stale id with a terminal attempt as a loss, not a queue slot, even with refreshStale set", async () => {
+    const store = createMemoryReplayStore([candidate(101, 30)]);
+    await store.putDerived(101, { positions: [], creepDeaths: [] });
+    store.derivedVersions.set(101, "some-older-parser-version");
+    store.attempts.set(101, "expired");
+
+    const plan = await planReplayAcquisition(
+      { replays: store, now: () => NOW_MS },
+      { cohorts: [], matchIds: [101], refreshStale: true },
+    );
+
+    expect(plan.cohorts[0]).toMatchObject({
+      alreadyParsed: 0,
+      permanentlyLost: 1,
+      queue: [],
+    });
+  });
+
+  it("never calls staleDerived on a cohort request, even with refreshStale set — D-02's byte-unchanged guard", async () => {
+    const store = createMemoryReplayStore([candidate(101, 10)]);
+    const throwingStore = {
+      ...store,
+      staleDerived(): Promise<Set<number>> {
+        throw new Error("staleDerived must never be called on the cohort path");
+      },
+    };
+
+    const plan = await planReplayAcquisition(
+      { replays: throwingStore, now: () => NOW_MS },
+      { cohorts: [COHORT], refreshStale: true },
+    );
+
+    expect(plan.cohorts[0]?.candidates).toBe(1);
+  });
 });
 
 describe("replayAcquisitionCohorts", () => {
