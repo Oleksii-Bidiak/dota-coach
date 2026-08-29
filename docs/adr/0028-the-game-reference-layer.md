@@ -297,13 +297,9 @@ than left to inference, because the layer touches the game installation:
 
 ## Follow-ups (each with its trigger)
 
-1. **Pre-registered check, before any rung-2 work:** does ANY rung-1 endpoint
-   declare a per-ability damage type — under any key, on the ability record or
-   elsewhere? Our zod schemas drop unknown keys silently, so the check reads
-   the RAW payload (the `probe:valve-feed` pattern), not the mapped type. Only
-   a documented negative opens rung 2. **This ADR asserts no answer**; the
-   only measured statement here is that the SNAPSHOT has none, which is a
-   statement about our mapping as much as about the feed.
+1. ~~**Pre-registered check, before any rung-2 work:** does ANY rung-1
+   endpoint declare a per-ability damage type — under any key, on the ability
+   record or elsewhere?~~ **RUN 2026-08-30 — result below.**
 2. **`fair-play-reviewer` pass on rung 2**, before the first line of it —
    inherited unchanged from ADR-0015.
 3. **The feature contract: SPEC-0094**, covering the reader, the citation
@@ -359,3 +355,81 @@ a positive answer there kills rung 2 for a cheaper reason than the lab does.
 If the lab ships first, rung 2 is **struck rather than built**, and this ADR
 is amended in place with that fact — no supersession, because none of the
 other seven decisions change.
+
+## Follow-up 1 — RESULT (run 2026-08-30, 0 budgeted vendor calls)
+
+**The answer is that our MAPPING was the limiting factor, not the feed.** Run
+against the raw payload for all **127 heroes / 734 abilities**, plus
+`itemlist` and two item records, reading the payload before zod rather than
+the mapped type.
+
+**What the raw ability record carries that our schema silently drops:**
+`type`, `damage`, `damages`, `flags`, `max_level`, `cast_points`,
+`cast_ranges`, `channel_times`, `durations`, `notes_loc`, `lore_loc`,
+`scepter_loc`, `shard_loc`, `facets_loc`, `target_team`, `target_type`,
+`is_item`, `item_quality`, `item_neutral_tier`, `item_stock_max`,
+`item_stock_time`, `ability_has_scepter`, `ability_has_shard`,
+`ability_is_granted_by_scepter`, `ability_is_granted_by_shard`,
+`ability_is_innate`. Each `special_values` entry additionally carries
+`is_percentage`, `heading_loc`, `bonuses`, `facet_bonus`, `required_facet`,
+`values_scepter`, `values_shard` — we read `name` and `values_float` only.
+
+**No key literally named for damage type exists.** `damage_type`,
+`damagetype`, `dmg_type`, `damage_class`, `dmgtype`: ABSENT from every raw
+payload read. The only keys ending in `type` are `type` and `target_type`.
+
+**`type` is excluded, not named.** Across ten abilities whose damage type
+Dota's own rules settle, `type` is `[1,0,0,1]` on the magical ones and
+`[1,0,1,0]` on the physical ones — no separation. In those same ten it is 1
+on exactly the five ultimates and 0 on the five non-ultimates, so it reads as
+ability class. Enough to exclude it here; not enough to name it, and it is
+not named.
+
+**`damage` is a strong candidate that did NOT clear its pre-registered bar.**
+Bar written before the numbers: ≥99% agreement with the referee and ≥20
+witnesses; kill below either. Referee: an ability whose own description names
+exactly one damage type. Measured — 37 of 734 abilities settled by prose;
+agreement **magical 63.6% (14/22), physical 42.9% (3/7), pure 75.0% (6/8)**.
+**KILL as written. Nothing is named.**
+
+**The kill is a wrong-instrument closure and the instrument is named.** The
+prose referee matches «magical damage» anywhere in a description, including
+clauses about RESISTING or AMPLIFYING it: 8 of the 22 magical witnesses are
+abilities that deal no damage at all (`pugna_decrepify`,
+`necrolyte_ghost_shroud`, `elder_titan_natural_order`, `oracle_fates_edict`,
+`skywrath_mage_shield_of_the_scion`, `huskar_blood_magic`,
+`leshrac_greater_lightning_storm`, `phoenix_dying_light`) — and the feed's own
+amount array agrees with `damage = 0` on every one of them. Per the rule this
+repo added after 01.4-11, that is recorded as a defective instrument, never
+re-read as a pass. **A corrected referee is a NEW pre-registered attempt in
+SPEC-0094, not a re-reading of these numbers.**
+
+**One leg did clear a bar, on two independent keys of the same record.**
+`damage = 0` on **329 of 734** abilities, and **0 of those 329** carry a
+non-zero `damages` amount array — 329/329, no exceptions. So `damage` is an
+enum whose `0` means «deals no damage», established without touching the
+prose. Observed value set: `0: 329, 1: 80, 2: 294, 4: 31`. **Note the
+collision and do not resolve it by assumption:** the replay's own `damageType`
+also uses `{0,1,2,4}`, and `damageTypeTable.ts` names `0` THERE as
+pure/reflected. The two enums cannot both be right about `0`; which is which
+is a SPEC-0094 question with its own referee, not an inference to make here.
+
+**A second finding, unasked for and consequential: talents are on rung 1.**
+Every one of the 127 heroes carries a hero-level `talents` array of exactly 8
+entries with `id`, internal `name` (`special_bonus_*`) and a localized
+`name_loc`; our mapper reads neither key. This **falsifies evidence leg 1 of
+`apps/api/src/corpus/talentsAreNeverNamed.test.ts`** («The datafeed carries no
+talents at all … there is no sanctioned name to use») — that leg was a
+statement about our snapshot, not about the feed. The test's operative ban
+survives on its other three legs (the replay's `Special_Bonus_*` classes are
+generic; a hand-written table is banned three times over; the item-index
+precedent), and **nothing here licenses naming a talent from a replay index**
+— the join from a replay-side observation to a feed talent id is unverified
+and out of scope. `facets` is present as a key and EMPTY on all 127 heroes,
+consistent with 7.41 shipping none.
+
+**Consequence for rung 2:** not struck, but no longer the obvious next step.
+Rung 1 declares a per-ability candidate a corrected referee may settle for
+free, so the `fair-play-reviewer` pass is not scheduled until that referee has
+run. **Consequence for SPEC-0094:** its first task is widening the mapper —
+every finding above was reachable only because the check read past it.
