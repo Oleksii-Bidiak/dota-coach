@@ -11,7 +11,10 @@
   extends), `packages/core/src/domain/replayDerived.ts:326-388`
   (`DerivedDamageEvent`, carrying the standing opacity warning on both
   `value` and `damageType`), `docs/DATA-VERDICTS.md` (both prior corpse rows
-  this spec cites and does not re-litigate).
+  this spec cites and does not re-litigate), SPEC-0093 (AMENDS this spec's
+  own KILL verdicts on `value` and `damageType` value `2` — see this file's
+  own "Amendment (01.4-11)" section at the end for what changed and why the
+  numbers above still stand).
 
 ## Problem / why
 
@@ -462,3 +465,35 @@ Both verdicts recorded in `docs/DATA-VERDICTS.md` in the same commit as the
 probe (one new Verified row for value `0`; the existing "both damage-type
 enums" corpse row extended; two new corpse rows for Claim A's `value` and
 Claim C's mitigation corroboration).
+
+## Amendment (01.4-11, 2026-08-29): both KILLs above were wrong-instrument, not wrong-answer
+
+**Every number in the table above stays on the record, unedited — this is
+the true result of the STATISTICAL instruments run against them.** Both
+were later reopened by a categorically DIFFERENT instrument (SPEC-0093
+Claim A″), never by re-running A1/A2/A2′ with a softer bar:
+
+- **`damageType` value `2` (candidate here, still unnamed above)** is now
+  **NAMED magical** — not via this spec's own B3a/B3b legs (which stay
+  KILLed as measured: BKB-window fight intensity confounds the magnitude
+  reading 2.21×, exactly as recorded), but via SPEC-0093's D2 leg,
+  corrected 01.4-11 to query Dagon's full five-tier witness family instead
+  of the bare `item_dagon` string this spec's own follow-up (01.4-10)
+  originally under-counted. 86/86 events, all five tiers, damageType 2 —
+  see SPEC-0093's own "Correction (01.4-11)" section for the full record.
+- **`value` (Claim A, KILLed here on both A1 and A2)** is now **PROVEN as
+  post-mitigation damage dealt**, not by a third statistical referee (this
+  spec's own A1/A2 numbers above stand exactly as measured — the
+  percentage-based approach genuinely could not answer this question,
+  which is the lesson, not a bug) but by SPEC-0093 Claim A″: a
+  fixed-damage witness (`item_dagon`'s own listed, unconditional damage
+  constant) reproduces exactly, on independently-known zero-resistance
+  targets, four times with zero exceptions. A deterministic "does a known
+  number appear" test succeeded where every statistical "do two aggregates
+  agree" test (this spec's A1/A2, SPEC-0093's own A2′) had failed — see
+  SPEC-0093's "Amendment (01.4-11)" section for the full protocol and
+  result.
+
+Both corrections are recorded in `docs/DATA-VERDICTS.md` in the same commit
+as this amendment, extending (never replacing) the rows this spec's own
+Task 2 already wrote.

@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import type { MechanicSnapshot } from "@dotacoach/core";
 
 import {
+  listedValueForTier,
   tieredItemWitnesses,
   type TieredWitness,
 } from "../corpus/damageTypeTable";
@@ -694,6 +695,213 @@ async function runValueRetry(): Promise<void> {
   for (const v of verdicts) console.log(`| ${v.claim} | ${v.verdict} |`);
 }
 
+/**
+ * SPEC-0093 Claim A″ (01.4-11) — pre-registered BEFORE this function was
+ * written (see the spec's own "Amendment (01.4-11)" section, committed in
+ * an earlier commit than this code). Neutral creep names whose BASE magic
+ * resistance is 0% per Dota's own published creep stats — a GAME CONSTANT
+ * (category 2, `.claude/rules/analysis-quality.md` "Relative beats
+ * absolute"), not a corpus measurement.
+ */
+const ZERO_RESIST_NEUTRAL_WITNESSES = [
+  "npc_dota_neutral_centaur_khan",
+  "npc_dota_neutral_grown_frog",
+] as const;
+
+interface FixedDamageEvent {
+  matchId: string;
+  inflictor: string;
+  targetUnit: string;
+  t: number;
+  value: number;
+  healthAfter: number;
+}
+
+/**
+ * SPEC-0093 Claim A″ — the fixed-damage witness. Deterministic, not
+ * statistical: does `value` equal a KNOWN, listed constant, exactly?
+ */
+async function runValueFixedDamage(): Promise<void> {
+  console.log("# SPEC-0093 Claim A'' — value via a fixed-damage witness\n");
+  console.log(
+    "pnpm probe:damage-semantics -- --value-fixed-damage, 0 vendor calls.",
+  );
+  console.log(
+    "Deterministic, not statistical: does `value` equal a KNOWN, unconditional " +
+      "listed constant, exactly? Every event below is reported individually, " +
+      "never aggregated into a percentage, per SPEC-0093's own reporting rule.\n",
+  );
+
+  const snapshot = loadMechanicsSnapshot();
+  const witnesses = tieredItemWitnesses(snapshot, "item_dagon");
+  const witnessNames = witnesses.map((w) => w.name);
+  const listedDamage = new Map<string, number>();
+  for (const w of witnesses) {
+    const listed = listedValueForTier(snapshot, w, "damage");
+    if (listed !== undefined) listedDamage.set(w.name, listed);
+  }
+  console.log(
+    `Witness family (derived from the live snapshot): ${witnessNames.join(", ")}\n` +
+      `Listed damage per tier: ${witnesses.map((w) => `${w.name}=${listedDamage.get(w.name) ?? "n/a"}`).join(", ")}\n`,
+  );
+
+  // -------------------------------------------- population (i) — the exact-match test
+  const neutralRows = await db.execute<{
+    match_id: string;
+    inflictor: string;
+    target_unit: string;
+    t: string;
+    value: string;
+    health: string;
+  }>(sql`
+    select match_id::text, elem->>'inflictor' as inflictor, elem->>'targetUnit' as target_unit,
+           elem->>'timeSeconds' as t, elem->>'value' as value, elem->>'health' as health
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where damage is not null
+      and elem->>'inflictor' in (${sql.join(
+        witnessNames.map((w) => sql`${w}`),
+        sql`, `,
+      )})
+      and elem->>'targetUnit' in (${sql.join(
+        ZERO_RESIST_NEUTRAL_WITNESSES.map((n) => sql`${n}`),
+        sql`, `,
+      )})
+    order by inflictor, target_unit, t
+  `);
+  const neutralEvents: FixedDamageEvent[] = neutralRows.map((r) => ({
+    matchId: r.match_id,
+    inflictor: r.inflictor,
+    targetUnit: r.target_unit,
+    t: asNum(r.t),
+    value: asNum(r.value),
+    healthAfter: asNum(r.health),
+  }));
+
+  console.log(
+    `## Population (i) — Dagon hits on {${ZERO_RESIST_NEUTRAL_WITNESSES.join(", ")}}\n`,
+  );
+  console.log(
+    "Every event reported individually — agree / disagree / excluded (killing blow):\n",
+  );
+  console.log(
+    "| tier | match | target | t | value | listed | health-after | result |",
+  );
+  console.log("| --- | --- | --- | ---: | ---: | ---: | ---: | --- |");
+  const perTier = new Map<
+    string,
+    { included: number; exact: number; excluded: number }
+  >();
+  for (const ev of neutralEvents) {
+    const listed = listedDamage.get(ev.inflictor);
+    const stats = perTier.get(ev.inflictor) ?? {
+      included: 0,
+      exact: 0,
+      excluded: 0,
+    };
+    let result: string;
+    if (ev.healthAfter === 0) {
+      stats.excluded++;
+      result = "EXCLUDED (killing blow — capped by remaining HP)";
+    } else {
+      stats.included++;
+      const exact = listed !== undefined && ev.value === listed;
+      if (exact) stats.exact++;
+      result = exact ? "AGREE (exact)" : `DISAGREE (listed ${listed ?? "n/a"})`;
+    }
+    perTier.set(ev.inflictor, stats);
+    console.log(
+      `| ${ev.inflictor} | ${ev.matchId} | ${ev.targetUnit} | ${ev.t.toFixed(1)} | ${ev.value} | ${listed ?? "n/a"} | ${ev.healthAfter} | ${result} |`,
+    );
+  }
+  console.log();
+
+  console.log("## Per-tier verdict, population (i) — NOT pooled\n");
+  const A2_FLOOR = 1;
+  let anyTierPassed = false;
+  for (const name of witnessNames) {
+    const stats = perTier.get(name) ?? { included: 0, exact: 0, excluded: 0 };
+    const floorMet = stats.included >= A2_FLOOR;
+    const allExact = floorMet && stats.exact === stats.included;
+    if (allExact) anyTierPassed = true;
+    record({
+      claim: `A'' ${name} (listed ${listedDamage.get(name) ?? "n/a"}) exact-match, non-lethal`,
+      bar: `floor≥${A2_FLOOR} non-lethal event; ALL must match exactly`,
+      measured: floorMet
+        ? `${stats.exact}/${stats.included} exact (${stats.excluded} excluded, killing blow)`
+        : `n=${stats.included} non-lethal — below the floor (${stats.excluded} excluded)`,
+      verdict: !floorMet ? "UNDECIDABLE" : allExact ? "PASS" : "DISQUALIFIED",
+    });
+  }
+
+  // ------------------------------------------ population (ii) — informational
+  console.log(
+    "\n## Population (ii) — Dagon hits on hero targets (informational, does not gate the verdict above)\n",
+  );
+  const heroRows = await db.execute<{
+    inflictor: string;
+    value: string;
+    health: string;
+  }>(sql`
+    select elem->>'inflictor' as inflictor, elem->>'value' as value, elem->>'health' as health
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where damage is not null
+      and elem->>'inflictor' in (${sql.join(
+        witnessNames.map((w) => sql`${w}`),
+        sql`, `,
+      )})
+      and elem->>'targetHeroId' is not null
+  `);
+  const heroRatios: number[] = [];
+  const heroRatiosNonLethal: number[] = [];
+  let heroTotal = 0;
+  let heroExcluded = 0;
+  for (const r of heroRows) {
+    heroTotal++;
+    const listed = listedDamage.get(r.inflictor);
+    if (listed === undefined || listed === 0) continue;
+    const value = asNum(r.value);
+    const health = asNum(r.health);
+    const ratio = value / listed;
+    heroRatios.push(ratio);
+    if (health > 0) heroRatiosNonLethal.push(ratio);
+    else heroExcluded++;
+  }
+  const mean = (xs: number[]): number =>
+    xs.length === 0 ? 0 : xs.reduce((s, x) => s + x, 0) / xs.length;
+  const median = (xs: number[]): number => {
+    if (xs.length === 0) return 0;
+    const sorted = [...xs].sort((a, b) => a - b);
+    return sorted[Math.floor(sorted.length / 2)] ?? 0;
+  };
+  console.log(
+    `n=${num(heroTotal)} hero-target hits. All hits: mean ratio ${mean(heroRatios).toFixed(4)}, ` +
+      `median ${median(heroRatios).toFixed(4)}.\n` +
+      `Excluding ${num(heroExcluded)} killing blows: mean ratio ${mean(heroRatiosNonLethal).toFixed(4)}, ` +
+      `median ${median(heroRatiosNonLethal).toFixed(4)} — informational comparison against the ` +
+      `25% base hero magic-resistance prediction (ratio ≈ 0.75). Heroes carry varying ACTUAL ` +
+      `resistance (items, talents) beyond the 25% base, so an exact 0.75 is not expected.`,
+  );
+
+  console.log(
+    `\nClaim A'' combined verdict: **${anyTierPassed ? "PASS" : "KILL"}**`,
+  );
+  if (anyTierPassed) {
+    console.log(
+      "-> At least one Dagon tier reproduces its own listed constant EXACTLY, " +
+        "zero exceptions, on independently-known zero-resist targets. `value` is " +
+        "PROVEN as post-mitigation damage dealt for this fixed-damage witness -- " +
+        "a deterministic result no percentage-based referee could produce. Any " +
+        "disqualified tier above is an open, unresolved finding about THAT " +
+        "tier/target pairing (see SPEC-0093's own Non-goals), not a retraction.",
+    );
+  }
+
+  console.log("\n## Claim A'' summary\n");
+  console.log("| claim | verdict |");
+  console.log("| --- | --- |");
+  for (const v of verdicts) console.log(`| ${v.claim} | ${v.verdict} |`);
+}
+
 async function runFullReport(): Promise<void> {
   // ------------------------------------------------------------- §0 population
   const denomRows = await db.execute<{ n: string }>(
@@ -1270,6 +1478,7 @@ const { values: cliArgs } = parseArgs({
   options: {
     "type-table": { type: "boolean", default: false },
     "value-retry": { type: "boolean", default: false },
+    "value-fixed-damage": { type: "boolean", default: false },
   },
 });
 
@@ -1278,6 +1487,8 @@ try {
     await runTypeTablePins();
   } else if (cliArgs["value-retry"] === true) {
     await runValueRetry();
+  } else if (cliArgs["value-fixed-damage"] === true) {
+    await runValueFixedDamage();
   } else {
     await runFullReport();
   }

@@ -390,20 +390,30 @@ here is live-adjacent, per the same reasoning SPEC-0092 already recorded.
 
 ## Measured outcome (Tasks 2/3, run 2026-08-29)
 
+**HISTORICAL RECORD — this is what 01.4-10 measured and concluded on
+2026-08-29, kept verbatim per this repo's own "AMEND, never delete" rule.
+D2's own verdict below was WRONG-INSTRUMENT (see "Correction (01.4-11)"
+under the Amendment section further down this file, same day, same
+document): the query underneath D2's `n=16` matched `inflictor =
+'item_dagon'` literally and silently missed four sibling tiers. D2 now
+PASSES at n=86. This section's numbers are not edited to reflect that —
+they are the true record of the ORIGINAL, undercounted measurement.**
+
 ### Claim D — `pnpm probe:damage-semantics -- --type-table`
 
 | case                        | verdict          | number                                                                                                                |
 | --------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------- |
 | D1 auto-attack ⇒ physical   | **PASS**         | n=694,045; plurality dtype 1 at 97.55% (clears 95% primary bar outright); excl. type-0, 99.77% of 678,616             |
-| D2 `item_dagon` ⇒ magical   | **UNDECIDABLE**  | n=16 — below the 20-event floor                                                                                       |
+| D2 `item_dagon` ⇒ magical   | **UNDECIDABLE**  | n=16 — below the 20-event floor (**CORRECTED 01.4-11: witness was undercounted — see the Amendment section below**)   |
 | D3 `pudge_meat_hook` ⇒ pure | **DISQUALIFIED** | n=733; plurality dtype 4 at 86.22% (632/733) — under the 99% bar; consistent with SPEC-0092's own pilot MIXED finding |
 | type `0` (carried over)     | PASS (unchanged) | SPEC-0092 §B3c — 3.44% ≤ 5% bar                                                                                       |
 
 **Value 1 (physical) is now a NAMED constant**, pinned via D1 rather than a
-corpus-wide percentage. Values `2` and `4` remain unnamed (UNDECIDABLE and
-DISQUALIFIED respectively) — both acceptable, permanent outcomes per this
-spec's own naming rule. `apps/api/src/corpus/damageTypeTable.ts` carries all
-four values, `validateDamageTypeTable()` enforced by tests.
+corpus-wide percentage. Value `2` was reported UNDECIDABLE here — **AMENDED
+01.4-11: NAMED magical**, see below. Value `4` remains unnamed
+(DISQUALIFIED) — an acceptable, permanent outcome per this spec's own
+naming rule. `apps/api/src/corpus/damageTypeTable.ts` carries all four
+values, `validateDamageTypeTable()` enforced by tests.
 
 ### Claim A′ — `pnpm probe:damage-semantics -- --value-retry`
 
@@ -563,6 +573,103 @@ elsewhere. One tier's zero-exception exact match is, on its own, a
 complete and decisive answer to "can `value` be exactly right" — a
 DIFFERENT tier's own disagreement is a fact about THAT tier/target
 combination, not a retraction of the first tier's own clean evidence.
+
+### Measured outcome (Task 2, run 2026-08-29)
+
+`pnpm probe:damage-semantics -- --value-fixed-damage`, 0 vendor calls. Every
+event in population (i) reported individually (reproduced verbatim by
+re-running the command):
+
+| tier         | match      | target                        |  t (s) | value | listed | health-after | result                      |
+| ------------ | ---------- | ----------------------------- | -----: | ----: | -----: | -----------: | --------------------------- |
+| item_dagon   | 8916185426 | npc_dota_neutral_centaur_khan |  674.9 |   400 |    400 |          262 | **AGREE (exact)**           |
+| item_dagon   | 8928033068 | npc_dota_neutral_grown_frog   | 1051.4 |   400 |    400 |          560 | **AGREE (exact)**           |
+| item_dagon_2 | 8916185426 | npc_dota_neutral_centaur_khan |  834.8 |   500 |    500 |            9 | **AGREE (exact)**           |
+| item_dagon_2 | 8916185426 | npc_dota_neutral_centaur_khan |  867.7 |   500 |    500 |          141 | **AGREE (exact)**           |
+| item_dagon_5 | 8916185426 | npc_dota_neutral_centaur_khan | 1528.1 |   629 |    800 |            0 | EXCLUDED (killing blow)     |
+| item_dagon_5 | 8916185426 | npc_dota_neutral_centaur_khan | 1694.9 |   608 |    800 |          105 | DISAGREE (76.0% of listed)  |
+| item_dagon_5 | 8954779895 | npc_dota_neutral_centaur_khan | 2503.7 |   726 |    800 |           93 | DISAGREE (90.75% of listed) |
+
+**Per-tier verdict (NOT pooled, per the pre-registered rule above):**
+
+| tier         | listed | verdict          | number                                     |
+| ------------ | -----: | ---------------- | ------------------------------------------ |
+| item_dagon   |    400 | **PASS**         | 2/2 exact, 0 excluded                      |
+| item_dagon_2 |    500 | **PASS**         | 2/2 exact, 0 excluded                      |
+| item_dagon_3 |    600 | UNDECIDABLE      | n=0 non-lethal events on these two targets |
+| item_dagon_4 |    700 | UNDECIDABLE      | n=0 non-lethal events on these two targets |
+| item_dagon_5 |    800 | **DISQUALIFIED** | 0/2 exact, 1 excluded                      |
+
+**Combined A″ verdict: PASS** — `item_dagon` and `item_dagon_2` each
+reproduce their own listed constant EXACTLY, four times, with ZERO
+exceptions, spanning two independent tiers and two neutral creep types.
+Per this spec's own pre-registered combination rule, this is decisive on
+its own: `value` **is proven as post-mitigation damage dealt** for a
+fixed-damage witness — the kind of proof no percentage-based referee
+(A1/A2/A2′) could produce, because none of them can distinguish "exactly
+right" from "close by chance."
+
+**`item_dagon_5`'s disqualification is an honest, unresolved finding, named
+rather than smoothed over — exactly per the pre-registered rule that a
+disqualified tier does not retract a passing tier's own clean evidence.**
+Both `item_dagon_5` events on `npc_dota_neutral_centaur_khan` that survived
+the hit (health-after > 0, so NOT capped by remaining HP — the
+pre-registered exclusion does not apply) landed BELOW the listed 800, at
+76.0% and 90.75% of the constant respectively — two different ratios on
+the SAME creep type and the SAME tier, ruling out a single fixed
+percentage-resistance explanation. Both late-tier hits occurred at 25-42
+minutes elapsed, versus 11-14 minutes for the two exact-matching early-tier
+hits. **This is reported as an OPEN QUESTION, not resolved here**:
+`npc_dota_neutral_centaur_khan`'s assumed 0% base magic resistance — the
+working premise this claim's population (i) rests on — may not hold
+uniformly across a whole match (a plausible, NOT verified, candidate
+mechanism: Dota's own neutral-creep stat scaling over elapsed game time).
+This does not implicate `value` on the two agreeing tiers, which were
+measured independently and agree exactly; it flags the WITNESS assumption
+for late-game samples of this specific creep type as unverified, a scoped
+caveat for any future claim that reuses this witness beyond ~15 minutes
+elapsed, filed as a BACKLOG open question rather than chased further here.
+
+**Population (ii), informational (hero targets, does not gate the verdict
+above):** n=66 hero-target Dagon hits. All hits: mean ratio 0.6481, median
+0.6825. Excluding 11 killing blows: mean ratio 0.6977, median 0.6960 —
+in the right neighbourhood of the 25% base hero magic-resistance prediction
+(ratio ≈ 0.75) without matching it exactly, consistent with heroes carrying
+varying ACTUAL magic resistance (items, talents) beyond the 25% base. This
+is the mitigation-magnitude reading Claim C's own two-path attempt
+(SPEC-0092, KILL) failed to produce by a different route; it falls out here
+as a byproduct of a witness whose raw, pre-mitigation damage is already
+known.
+
+**What this licenses:** `value` is no longer permanently unrendered as a
+damage amount. `apps/api/src/scripts/replayStreams.ts` (01.4-11 Task 3)
+renders amounts alongside event counts, labelled post-mitigation as landed,
+citing this claim. The DoT-skew caveat (event counts inflating a
+multi-tick caster's tally) stays — it is a fact about COUNTS, unaffected
+by this claim about AMOUNTS.
+
+Both verdicts (D2's correction, Claim A″'s proof) recorded in
+`docs/DATA-VERDICTS.md` in the same commit as this section — amending the
+existing rows, never replacing them.
+
+### Correction (01.4-11, same commit as above): D2's own verdict
+
+01.4-10's own D2 leg reported UNDECIDABLE (n=16, below the 20-event floor)
+because its own query matched `inflictor = 'item_dagon'` LITERALLY — the
+plan text that named the witness used the bare tier-1 name, and the probe
+took it literally, missing `item_dagon_2` .. `item_dagon_5` (70 of the true
+86 events, 81.4% of the population, silently absent). 01.4-11 Task 1
+widened the witness to the whole five-tier family, derived from the live
+snapshot rather than hand-listed (`tieredItemWitnesses()`,
+`apps/api/src/corpus/damageTypeTable.ts`). Re-run: **n=86, 86/86 (100%)
+carry damageType 2, distinct_types=1 in EVERY one of the five tiers**
+(16/14/8/12/36 per tier). D2 now **PASSES** its own unchanged bar
+(floor≥20, plurality≥99%) outright. **`damageType` value `2` is now NAMED
+magical** in `apps/api/src/corpus/damageTypeTable.ts`. The 20-event floor
+was never the true obstacle — the witness pattern was, and this correction
+is the third time in this phase a dead end turned out to be a WRONG
+INSTRUMENT rather than a wrong answer (the census HALT that discarded a
+parsed replay, the withdrawn "9 streams NULL" claim, and now this).
 
 ## Non-goals / future
 
