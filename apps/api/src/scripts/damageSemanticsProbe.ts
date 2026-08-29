@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { parseArgs } from "node:util";
 
 import { sql } from "drizzle-orm";
 
@@ -11,13 +12,23 @@ import { loadEnv, loadEnvFiles } from "../env";
 /**
  * ```
  * pnpm probe:damage-semantics
+ * pnpm probe:damage-semantics -- --type-table   # SPEC-0093 Claim D pins
  * ```
  *
- * SPEC-0092. **0 vendor calls.** Measures Claims A (`value` is post-mitigation
- * damage dealt), B (`damageType` names physical/magical/pure) and C
- * (mitigation is readable via modifiers-active + HP-delta, with no direct
- * mitigation event) against the bars SPEC-0092 froze BEFORE this file was
- * written, and prints PASS/KILL per bar plus each control's number.
+ * SPEC-0092 (default mode, unchanged). **0 vendor calls.** Measures Claims A
+ * (`value` is post-mitigation damage dealt), B (`damageType` names
+ * physical/magical/pure) and C (mitigation is readable via modifiers-active +
+ * HP-delta, with no direct mitigation event) against the bars SPEC-0092 froze
+ * BEFORE this file was written, and prints PASS/KILL per bar plus each
+ * control's number.
+ *
+ * **`--type-table` (SPEC-0093 Claim D, 01.4-10).** A DIFFERENT instrument for
+ * `damageType`, added on the founder's own instruction that a damage type is
+ * a CONSTANT — pinned once against unambiguous mechanical cases (auto-attack
+ * ⇒ physical, `item_dagon` ⇒ magical, `pudge_meat_hook` ⇒ pure), never
+ * re-measured as a corpus-wide agreement percentage the way Claim B's B1/B2
+ * legs above did. This is a PIN, not a survey: each case is checked against
+ * its own frozen bar and must re-run to the same answer.
  *
  * **Population: the DECOMPOSED-column corpus only** (`match_replay_derived
  * .damage IS NOT NULL`), never the legacy `raw`-embedded population — a
@@ -85,7 +96,7 @@ interface Verdict {
   claim: string;
   bar: string;
   measured: string;
-  verdict: "PASS" | "KILL" | "UNDECIDABLE";
+  verdict: "PASS" | "KILL" | "UNDECIDABLE" | "DISQUALIFIED";
 }
 const verdicts: Verdict[] = [];
 function record(v: Verdict): void {
@@ -106,7 +117,155 @@ type CDamageRow = {
   dtype: number;
 };
 
-try {
+/** Loaded once, lazily — SPEC-0093's Claim D pins need the patch stamp and
+ * two item clauses (`item_dagon`, already loaded separately for BKB below by
+ * the pre-existing §4 logic, which this does not touch). */
+function loadMechanicsSnapshot(): MechanicSnapshot {
+  return JSON.parse(
+    readFileSync(
+      resolve(import.meta.dirname, "../../../../data/mechanics-snapshot.json"),
+      "utf8",
+    ),
+  ) as MechanicSnapshot;
+}
+
+/** One D-case's own inflictor-scoped tally, sorted by count descending. */
+async function inflictorTally(
+  inflictor: string | null,
+): Promise<{ dtype: number; n: number }[]> {
+  const rows =
+    inflictor === null
+      ? await db.execute<{ dtype: number; n: string }>(sql`
+          select (elem->>'damageType')::int as dtype, count(*) as n
+          from match_replay_derived, jsonb_array_elements(damage) elem
+          where damage is not null and (elem->>'inflictor') is null
+          group by dtype order by n desc
+        `)
+      : await db.execute<{ dtype: number; n: string }>(sql`
+          select (elem->>'damageType')::int as dtype, count(*) as n
+          from match_replay_derived, jsonb_array_elements(damage) elem
+          where damage is not null and elem->>'inflictor' = ${inflictor}
+          group by dtype order by n desc
+        `);
+  return rows
+    .map((r) => ({ dtype: r.dtype, n: asNum(r.n) }))
+    .sort((a, b) => b.n - a.n);
+}
+
+/**
+ * SPEC-0093 Claim D — the damage-type constant pins. Each case is checked
+ * against its OWN narrow population, never averaged into Claim B's
+ * corpus-wide aggregate above. Frozen bars, from SPEC-0093's own table.
+ */
+async function runTypeTablePins(): Promise<void> {
+  console.log("# SPEC-0093 Claim D — damage-type constant pins\n");
+  console.log("pnpm probe:damage-semantics -- --type-table, 0 vendor calls.");
+  console.log(
+    "Each case below is checked against ITS OWN narrow inflictor population — " +
+      "never the corpus-wide aggregate Claim B's B1/B2 legs used above.\n",
+  );
+
+  const snapshot = loadMechanicsSnapshot();
+  console.log(`data/mechanics-snapshot.json patch ${snapshot.patch}.\n`);
+
+  const TYPE_ZERO = 0; // SPEC-0092 §B3c — already NAMED pure/reflected, carried over, not re-derived here.
+
+  // ---------------------------------------------- D1 — auto-attack ⇒ physical
+  const d1 = await inflictorTally(null);
+  const d1Total = d1.reduce((s, r) => s + r.n, 0);
+  const d1Top = d1[0];
+  const d1TopShare =
+    d1Top === undefined || d1Total === 0 ? 0 : d1Top.n / d1Total;
+  const d1FloorMet = d1Total >= 10_000;
+  const d1Type0Count = d1.find((r) => r.dtype === TYPE_ZERO)?.n ?? 0;
+  const d1TotalExcl0 = d1Total - d1Type0Count;
+  const d1TopExcl0 = d1.filter((r) => r.dtype !== TYPE_ZERO)[0];
+  const d1TopExcl0Share =
+    d1TopExcl0 === undefined || d1TotalExcl0 === 0
+      ? 0
+      : d1TopExcl0.n / d1TotalExcl0;
+  const d1PrimaryPass = d1TopShare >= 0.95;
+  const d1ReconciledPass = d1TopExcl0Share >= 0.995;
+  record({
+    claim: "D1 auto-attack ⇒ physical",
+    bar: "floor≥10,000; plurality≥95% OR (excl. type-0) plurality≥99.5%",
+    measured:
+      `n=${num(d1Total)}, plurality dtype ${d1Top?.dtype ?? "n/a"} at ${pct(d1Top?.n ?? 0, d1Total)}; ` +
+      `type-0 share of population ${pct(d1Type0Count, d1Total)}; excl. type-0, plurality dtype ` +
+      `${d1TopExcl0?.dtype ?? "n/a"} at ${pct(d1TopExcl0?.n ?? 0, d1TotalExcl0)} of ${num(d1TotalExcl0)}`,
+    verdict: !d1FloorMet
+      ? "UNDECIDABLE"
+      : d1PrimaryPass || d1ReconciledPass
+        ? "PASS"
+        : "DISQUALIFIED",
+  });
+  if (
+    d1FloorMet &&
+    (d1PrimaryPass || d1ReconciledPass) &&
+    d1Top !== undefined
+  ) {
+    console.log(
+      `  -> dtype ${d1Top.dtype} NAMED physical (D1${d1PrimaryPass ? "" : ", reconciled reading"}).\n`,
+    );
+  } else {
+    console.log(
+      `  -> D1 disqualified; no value named via the auto-attack route.\n`,
+    );
+  }
+
+  // -------------------------------------------------- D2 — item_dagon ⇒ magical
+  const D2_FLOOR = 20;
+  const D_BAR = 0.99;
+  const d2 = await inflictorTally("item_dagon");
+  const d2Total = d2.reduce((s, r) => s + r.n, 0);
+  const d2Top = d2[0];
+  const d2Share = d2Top === undefined || d2Total === 0 ? 0 : d2Top.n / d2Total;
+  const d2Undecidable = d2Total < D2_FLOOR;
+  const d2Pass = !d2Undecidable && d2Share >= D_BAR;
+  const dagonDesc = Object.values(snapshot.items).find(
+    (item) => item.name === "item_dagon",
+  )?.desc;
+  record({
+    claim: "D2 item_dagon ⇒ magical",
+    bar: `floor≥${D2_FLOOR}; plurality≥${pct(D_BAR, 1)}`,
+    measured: d2Undecidable
+      ? `n=${num(d2Total)} — below the floor, undecidable on this population`
+      : `n=${num(d2Total)}, plurality dtype ${d2Top?.dtype ?? "n/a"} at ${pct(d2Top?.n ?? 0, d2Total)}`,
+    verdict: d2Undecidable ? "UNDECIDABLE" : d2Pass ? "PASS" : "DISQUALIFIED",
+  });
+  console.log(
+    `  authority (datafeed, read live): ${dagonDesc ?? "(item_dagon not found in snapshot)"}\n`,
+  );
+
+  // --------------------------------------------- D3 — pudge_meat_hook ⇒ pure
+  const D3_FLOOR = 20;
+  const d3 = await inflictorTally("pudge_meat_hook");
+  const d3Total = d3.reduce((s, r) => s + r.n, 0);
+  const d3Top = d3[0];
+  const d3Share = d3Top === undefined || d3Total === 0 ? 0 : d3Top.n / d3Total;
+  const d3Undecidable = d3Total < D3_FLOOR;
+  const d3Pass = !d3Undecidable && d3Share >= D_BAR;
+  record({
+    claim: "D3 pudge_meat_hook ⇒ pure",
+    bar: `floor≥${D3_FLOOR}; plurality≥${pct(D_BAR, 1)}`,
+    measured: d3Undecidable
+      ? `n=${num(d3Total)} — below the floor, undecidable on this population`
+      : `n=${num(d3Total)}, plurality dtype ${d3Top?.dtype ?? "n/a"} at ${pct(d3Top?.n ?? 0, d3Total)}, full split: ` +
+        d3.map((r) => `dtype ${r.dtype}=${num(r.n)}`).join(", "),
+    verdict: d3Undecidable ? "UNDECIDABLE" : d3Pass ? "PASS" : "DISQUALIFIED",
+  });
+  console.log(
+    "  authority: public, long-documented Dota mechanic (pure damage to a hooked hero) — " +
+      "not itself a field in data/mechanics-snapshot.json's pudge_meat_hook entry.\n",
+  );
+
+  console.log("\n## Claim D summary\n");
+  console.log("| case | verdict |");
+  console.log("| --- | --- |");
+  for (const v of verdicts) console.log(`| ${v.claim} | ${v.verdict} |`);
+}
+
+async function runFullReport(): Promise<void> {
   // ------------------------------------------------------------- §0 population
   const denomRows = await db.execute<{ n: string }>(
     sql`select count(*) as n from match_replay_derived where damage is not null`,
@@ -675,6 +834,21 @@ try {
   console.log("| claim | verdict |");
   console.log("| --- | --- |");
   for (const v of verdicts) console.log(`| ${v.claim} | ${v.verdict} |`);
+}
+
+const { values: cliArgs } = parseArgs({
+  args: process.argv.slice(2).filter((arg) => arg !== "--"),
+  options: {
+    "type-table": { type: "boolean", default: false },
+  },
+});
+
+try {
+  if (cliArgs["type-table"] === true) {
+    await runTypeTablePins();
+  } else {
+    await runFullReport();
+  }
 } finally {
   await db.$client.end();
 }
