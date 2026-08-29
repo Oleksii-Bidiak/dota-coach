@@ -2,17 +2,18 @@
 gsd_state_version: 1.0
 current_phase: 1.4
 current_phase_name: The Own-Corpus Door (INSERTED 2026-08-25)
-status: planning
+status: executing
 stopped_at: Phases 1.4/1.5/1.6 cut into the ROADMAP; ready to plan Phase 1.4
-last_updated: "2026-08-25T18:40:00.000Z"
-last_activity: 2026-08-25
-state_head: 0f0e995ea4234f6a4dc05576ab20e1859d222d3b
+last_updated: "2026-08-29T10:00:35.281Z"
+last_activity: 2026-08-29
+last_activity_desc: Phase 1.4 planning complete
+state_head: 216ee4fe293ff76e54480faa75624304b3ba4357
 progress:
   total_phases: 12
   completed_phases: 3
-  total_plans: 38
+  total_plans: 44
   completed_plans: 38
-  percent: 25
+  percent: 17
 ---
 
 # Project State
@@ -26,9 +27,9 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 1.4 — The Own-Corpus Door (INSERTED 2026-08-25)
+Phase: 1.4 (The Own-Corpus Door (INSERTED 2026-08-25)) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -66,7 +67,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-25
+Last activity: 2026-08-29 — Phase 1.4 planning complete
 
 Progress: [██░░░░░░░░] 25%
 

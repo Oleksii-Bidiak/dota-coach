@@ -529,13 +529,26 @@ line so it is not mistaken for closed.
 5. The remaining in-window matches are counted with their expiry horizon named, oldest-first — those are the ones a stopped run loses forever (ADR-0013). Acquiring them is an operational run, not a phase (founder ruling, 2026-08-25: «погоджуюсь»).
 
 **Plans**: 6 plans (5 waves)
+**Wave 1**
 
 - [ ] 01.4-01-PLAN.md — SPEC-0091 and the `--refresh-stale` door, end to end: a `staleDerived` port method, its Postgres and memory implementations, `refreshStale` threaded to `planExplicitMatchIds` only, and D-02's fail-loud mode guard (wave 1, SC1)
-- [ ] 01.4-02-PLAN.md — the launch-mode grep-pin: the build-then-smoke-test chooser asserted intact, a directory-derived caller scan, and an honest allowlist for the three pre-existing direct-spawn probes — recorded with the full debt, that all three spawn only through `go run`, measured refused 16/16 on 2026-08-22, so they may not run at all today (wave 5 — LAST, so its directory scan covers the files Plans 01/05/06 add, and so nothing unrelated stands between the tracer and D-01's expiring ids; SC3)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 01.4-03-PLAN.md — the urgent two: `8879647795` and `8879735392`, acquired through the new door before criterion 2's thirty, verified by direct query (wave 2, D-01)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 01.4-04-PLAN.md — the thirty most recent in-window account matches, acquired in bounded sequential batches and closed with `landed + terminal = 30` from the database (wave 3, SC2)
 - [ ] 01.4-05-PLAN.md — `pnpm replay:streams`, the 0-vendor-call stream dump, and the founder's verdict on his own match's HEAL/ABILITY/PLAYERSTATS — a NO is a result (wave 3, SC4 / D-03)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 01.4-06-PLAN.md — `pnpm replay:horizon`, the oldest-first expiry report, plus the `acquire-designed-sample` corpse row's follow-up (wave 4, SC5)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 01.4-02-PLAN.md — the launch-mode grep-pin: the build-then-smoke-test chooser asserted intact, a directory-derived caller scan, and an honest allowlist for the three pre-existing direct-spawn probes — recorded with the full debt, that all three spawn only through `go run`, measured refused 16/16 on 2026-08-22, so they may not run at all today (wave 5 — LAST, so its directory scan covers the files Plans 01/05/06 add, and so nothing unrelated stands between the tracer and D-01's expiring ids; SC3)
 
 ### Phase 1.5: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 
