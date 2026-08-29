@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.4
 current_phase_name: The Own-Corpus Door (INSERTED 2026-08-25)
 status: verifying
-stopped_at: Completed 01.4-06-PLAN.md
-last_updated: "2026-08-29T18:38:18.785Z"
+stopped_at: Completed 01.4-02-PLAN.md
+last_updated: "2026-08-29T18:55:39.184Z"
 last_activity: 2026-08-29
 last_activity_desc: Phase 01.4 execution started
-state_head: 64d455506ab94ffbca4f92ea4bc830918208c4e2
+state_head: c57a79bd9530052c368b39e122bfbec6abb90b4e
 progress:
   total_phases: 12
   completed_phases: 2
   total_plans: 50
-  completed_plans: 49
+  completed_plans: 50
   percent: 17
 ---
 
@@ -136,6 +136,7 @@ _Updated after each plan completion_
 | Phase 01.4 P11 | ~2h40min | 3 tasks | 7 files |
 | Phase 01.4 P12 | 18 min | 2 tasks | 4 files |
 | Phase 01.4 P06 | ~14 min | 3 tasks | 6 files |
+| Phase 01.4 P02 | 20 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -280,6 +281,7 @@ Recent decisions affecting current work:
 - [Phase 01.4]: value on a DAMAGE entry is capped at the target's remaining health on a kill (0/6 deaths reproduce the listed constant, exceptionlessly); a value sum may be called damage dealt to X, never hero damage output or potential damage — Widened SPEC-0093 Claim A'' to every neutral target hit by Dagon, partitioned by survived/died, closing 01.4-11's own open anomaly (item_dagon_5 disagreeing on centaur_khan) by identifying the disagreeing survivors as magic-resistant neutrals rather than a mystery
 - [Phase 01.4]: targetUnit on the DAMAGE stream is a creep TYPE name, not a per-instance identifier -- a lag()-based prior-health cross-check keyed on it can alias two different concurrent or respawned creeps of the same type — Discovered while building an informational cross-check for the DIED population; demoted to informational rather than gating, since the load-bearing claim (0/6 reproduce the listed constant) does not depend on it
 - [Phase 01.4]: [Phase 01.4] 01.4-06: pnpm replay:horizon ships as the SC5 report -- 43/127 in-window, 43/1633 whole-corpus current-parser, priced at a MEASURED 28.6-64.2 s/match range (never a new single constant); acquire-designed-sample corpse row closed with a follow-up (43/43 named ids eventually landed across 01.4-03/07/08/04, 0 terminal) without editing the corpse row's own physical line, since any edit trips the plan's git-diff-additive check
+- [Phase 01.4]: 01.4-02: matched launch-mode literals as quoted tokens, not bare words, to avoid false-firing on ordinary English ("was the binary built before"). — Verified replayInventory.ts contains the bare word 'built' twice in console-message prose; a bare-word offender match would have false-flagged it.
 
 ### Pending Todos
 
@@ -311,8 +313,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-29T18:38:18.341Z
-Stopped at: Completed 01.4-06-PLAN.md
+Last session: 2026-08-29T18:55:38.737Z
+Stopped at: Completed 01.4-02-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

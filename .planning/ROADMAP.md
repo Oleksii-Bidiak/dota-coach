@@ -528,7 +528,7 @@ line so it is not mistaken for closed.
 4. **The founder looks at his own match's newly-read streams and says whether they carry what he wanted.** A NO is a result: it redirects Phase 1.5's scope rather than being absorbed as a detail.
 5. The remaining in-window matches are counted with their expiry horizon named, oldest-first — those are the ones a stopped run loses forever (ADR-0013). Acquiring them is an operational run, not a phase (founder ruling, 2026-08-25: «погоджуюсь»).
 
-**Plans**: 11/12 plans executed (5 waves)
+**Plans**: 12/12 plans executed (5 waves)
 
 - [x] 01.4-12-PLAN.md
 
@@ -560,7 +560,7 @@ line so it is not mistaken for closed.
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 01.4-02-PLAN.md — the launch-mode grep-pin: the build-then-smoke-test chooser asserted intact, a directory-derived caller scan, and an honest allowlist for the three pre-existing direct-spawn probes — recorded with the full debt, that all three spawn only through `go run`, measured refused 16/16 on 2026-08-22, so they may not run at all today (wave 5 — LAST, so its directory scan covers the files Plans 01/05/06 add, and so nothing unrelated stands between the tracer and D-01's expiring ids; SC3)
+- [x] 01.4-02-PLAN.md — the launch-mode grep-pin: the build-then-smoke-test chooser asserted intact, a directory-derived caller scan, and an honest allowlist for the three pre-existing direct-spawn probes — recorded with the full debt, that all three spawn only through `go run`, measured refused 16/16 on 2026-08-22, so they may not run at all today (wave 5 — LAST, so its directory scan covers the files Plans 01/05/06 add, and so nothing unrelated stands between the tracer and D-01's expiring ids; SC3)
 
 ### Phase 1.5: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 
