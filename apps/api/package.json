@@ -28,6 +28,7 @@
     "docs:path-audit": "tsx src/scripts/docsPathAudit.ts",
     "replay:reach": "tsx src/scripts/replayReach.ts",
     "damage:summary": "tsx src/scripts/damageSummary.ts",
+    "replay:streams": "tsx src/scripts/replayStreams.ts",
     "probe:death-state": "tsx src/scripts/deathStateProbe.ts",
     "probe:disable-crowd": "tsx src/scripts/disableCrowdProbe.ts",
     "probe:rank-agreement": "tsx src/scripts/rankAgreementProbe.ts",
