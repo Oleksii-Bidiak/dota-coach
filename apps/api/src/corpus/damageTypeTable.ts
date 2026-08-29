@@ -61,6 +61,68 @@ export interface DamageTypeEntry {
   readonly source: string;
 }
 
+/**
+ * One tier of a Valve-named tiered item/ability FAMILY (Dagon, Aghanim's
+ * Scepter, Refresher, ...) — `tier` 1 is the bare base name, `tier` N is
+ * the `_N` suffix, matching Valve's own naming convention.
+ */
+export interface TieredWitness {
+  readonly name: string;
+  readonly tier: number;
+}
+
+/**
+ * SPEC-0093 01.4-11 Task 1 — the fix for the defect class this plan exists
+ * to correct. 01.4-10's own D2 leg queried `inflictor = 'item_dagon'`
+ * LITERALLY, because the plan text that named the witness used the bare
+ * name — and missed `item_dagon_2` .. `item_dagon_5` entirely (16 of the
+ * true 86 events, 18.6%), landing D2 UNDECIDABLE on a floor it had
+ * actually cleared four times over. **Derived from the live snapshot,
+ * never hand-listed**, so the NEXT tiered item (any Valve name matching
+ * `base` or `base_N`) is caught by construction rather than by remembering
+ * to update a witness list — the regression this function's own test
+ * exists to prove.
+ */
+export function tieredItemWitnesses(
+  snapshot: MechanicSnapshot,
+  baseName: string,
+): readonly TieredWitness[] {
+  const escaped = baseName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`^${escaped}(?:_([0-9]+))?$`);
+  const seen = new Set<string>();
+  const witnesses: TieredWitness[] = [];
+  for (const item of Object.values(snapshot.items)) {
+    if (seen.has(item.name)) continue;
+    const match = pattern.exec(item.name);
+    if (match === null) continue;
+    seen.add(item.name);
+    const tier = match[1] === undefined ? 1 : Number(match[1]);
+    witnesses.push({ name: item.name, tier });
+  }
+  return witnesses.sort((a, b) => a.tier - b.tier);
+}
+
+/**
+ * The datafeed's own listed value for ONE tier of a tiered item, read from
+ * a `specialValues` array at that tier's own index (tier 1 = index 0).
+ * Every Dagon tier's own JSON entry carries the IDENTICAL five-element
+ * `damage` array (`[400,500,600,700,800]`) — a tooltip artifact showing the
+ * whole upgrade path on every tier's own card, confirmed by inspecting all
+ * five entries directly (2026-08-29) — so the item ACTUALLY dealing damage
+ * at tier N is read at index `N-1`, per the item's own upgrade mechanic,
+ * not by re-reading the whole array as if it varied per tier.
+ */
+export function listedValueForTier(
+  snapshot: MechanicSnapshot,
+  witness: TieredWitness,
+  specialValueKey: string,
+): number | undefined {
+  const item = Object.values(snapshot.items).find(
+    (i) => i.name === witness.name,
+  );
+  return item?.specialValues[specialValueKey]?.[witness.tier - 1];
+}
+
 export const DAMAGE_TYPE_TABLE: readonly DamageTypeEntry[] = [
   {
     value: 0,
@@ -82,12 +144,12 @@ export const DAMAGE_TYPE_TABLE: readonly DamageTypeEntry[] = [
   },
   {
     value: 2,
-    name: null,
+    name: "magical",
     authority:
-      "UNDECIDABLE via D2 (item_dagon ⇒ magical): item_dagon's own datafeed clause is unconditional ('Emits a powerful burst of magical damage', no qualifier) but only 16 events exist across the 43-match corpus — below the 20-event floor SPEC-0093 pre-registered. No corpus-derived case names this value. Escalation: a single controlled demo-lobby cast of item_dagon (docs/protocols/) would settle it with zero corpus dependency, since the item's own clause needs no sample size to interpret.",
+      "D2 (item_dagon ⇒ magical), CORRECTED 01.4-11: 01.4-10's own probe queried inflictor = 'item_dagon' LITERALLY and undercounted — the witness is Dagon's whole five-tier family (item_dagon, item_dagon_2 .. item_dagon_5), all five sharing the SAME unconditional datafeed clause ('Emits a powerful burst of magical damage upon a targeted enemy unit', no qualifier). Widened to the full family: n=86 across all five tiers (16/14/8/12/36 per tier), 86/86 (100%) carry damageType 2, distinct_types = 1 in EVERY tier — clears the 99% bar outright, the 20-event floor was never the true obstacle. Escalation route (a demo-lobby cast) is no longer needed.",
     patch: "7.41e",
     source:
-      "SPEC-0093 §Claim D, D2 (01.4-10) / `pnpm probe:damage-semantics -- --type-table`",
+      "SPEC-0093 §Claim D, D2 (01.4-10, UNDECIDABLE) CORRECTED by 01.4-11 Task 1 (PASS) / `pnpm probe:damage-semantics -- --type-table`",
   },
   {
     value: 4,

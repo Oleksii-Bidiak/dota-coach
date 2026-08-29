@@ -6,6 +6,10 @@ import { sql } from "drizzle-orm";
 
 import type { MechanicSnapshot } from "@dotacoach/core";
 
+import {
+  tieredItemWitnesses,
+  type TieredWitness,
+} from "../corpus/damageTypeTable";
 import { PARSER_VERSION } from "../corpus/replayParse";
 import { createDb } from "../db";
 import { loadEnv, loadEnvFiles } from "../env";
@@ -13,8 +17,9 @@ import { loadEnv, loadEnvFiles } from "../env";
 /**
  * ```
  * pnpm probe:damage-semantics
- * pnpm probe:damage-semantics -- --type-table   # SPEC-0093 Claim D pins
- * pnpm probe:damage-semantics -- --value-retry  # SPEC-0093 Claim A' — the ONE value retry
+ * pnpm probe:damage-semantics -- --type-table          # SPEC-0093 Claim D pins
+ * pnpm probe:damage-semantics -- --value-retry         # SPEC-0093 Claim A' — the ONE value retry
+ * pnpm probe:damage-semantics -- --value-fixed-damage  # SPEC-0093 Claim A'' (01.4-11) — the fixed-damage witness
  * ```
  *
  * SPEC-0092 (default mode, unchanged). **0 vendor calls.** Measures Claims A
@@ -64,7 +69,25 @@ import { loadEnv, loadEnvFiles } from "../env";
  * UNCHANGED algorithms, re-run on this retry's own population (current
  * parser + heal stream present) for a fair comparison; SPEC-0092's own
  * numbers are explicitly NOT the bar for this retry (SPEC-0093's own table
- * is). One attempt only — if A2' still fails, the question closes.
+ * is). This attempt (Claim A') failed its own kill rule — see the
+ * `--value-fixed-damage` mode below for the genuinely NEW instrument that
+ * reopened the question by a different route, per SPEC-0093's own amendment
+ * (01.4-11).
+ *
+ * **`--value-fixed-damage` (SPEC-0093 Claim A'', 01.4-11).** The instrument
+ * Claim A' explicitly did NOT license — not a third run of the same
+ * statistical referee, but a categorically DIFFERENT one: does `value` equal
+ * a KNOWN, listed damage constant on a target whose magic resistance is
+ * independently known? Dagon (`item_dagon` .. `item_dagon_5`) lists an
+ * unconditional, per-tier constant (400/500/600/700/800) in its own datafeed
+ * clause; two neutral creep types (`npc_dota_neutral_centaur_khan`,
+ * `npc_dota_neutral_grown_frog`) carry 0% base magic resistance per Dota's
+ * own creep stat sheet (a game constant, not a corpus measurement — analysis-
+ * quality.md "Relative beats absolute" category 2). This converts the
+ * question from "do two noisy aggregates agree at a statistical bar?" into
+ * "does a known number appear, exactly?" — a test no percentage-based
+ * referee (A1/A2/A2') could ever pass or fail this cleanly, because a
+ * percentage cannot distinguish "exactly right" from "close by chance".
  */
 
 loadEnvFiles();
@@ -145,12 +168,21 @@ function loadMechanicsSnapshot(): MechanicSnapshot {
   ) as MechanicSnapshot;
 }
 
-/** One D-case's own inflictor-scoped tally, sorted by count descending. */
+/**
+ * One D-case's own inflictor-scoped tally, sorted by count descending.
+ *
+ * SPEC-0093 01.4-11 Task 1 fix: `inflictor` now accepts a LIST — 01.4-10's
+ * own D2 leg called this with the bare string `"item_dagon"`, which is
+ * exactly the defect this plan corrects (it silently missed
+ * `item_dagon_2` .. `item_dagon_5`, 70 of the true 86 events). A single
+ * name still works (wrapped in a one-element list) for D3's un-tiered
+ * `pudge_meat_hook` witness.
+ */
 async function inflictorTally(
-  inflictor: string | null,
+  inflictors: readonly string[] | null,
 ): Promise<{ dtype: number; n: number }[]> {
   const rows =
-    inflictor === null
+    inflictors === null
       ? await db.execute<{ dtype: number; n: string }>(sql`
           select (elem->>'damageType')::int as dtype, count(*) as n
           from match_replay_derived, jsonb_array_elements(damage) elem
@@ -160,12 +192,43 @@ async function inflictorTally(
       : await db.execute<{ dtype: number; n: string }>(sql`
           select (elem->>'damageType')::int as dtype, count(*) as n
           from match_replay_derived, jsonb_array_elements(damage) elem
-          where damage is not null and elem->>'inflictor' = ${inflictor}
+          where damage is not null and elem->>'inflictor' in (${sql.join(
+            inflictors.map((i) => sql`${i}`),
+            sql`, `,
+          )})
           group by dtype order by n desc
         `);
   return rows
     .map((r) => ({ dtype: r.dtype, n: asNum(r.n) }))
     .sort((a, b) => b.n - a.n);
+}
+
+/**
+ * The per-WITNESS breakdown (one row per tier), so a tiered family's D2-style
+ * leg can report per-tier counts — the exact "Report the per-tier counts"
+ * acceptance criterion this plan's Task 1 states. Never aggregated away.
+ */
+async function perWitnessTally(
+  inflictors: readonly string[],
+): Promise<{ inflictor: string; dtype: number; n: number }[]> {
+  const rows = await db.execute<{
+    inflictor: string;
+    dtype: number;
+    n: string;
+  }>(sql`
+    select elem->>'inflictor' as inflictor, (elem->>'damageType')::int as dtype, count(*) as n
+    from match_replay_derived, jsonb_array_elements(damage) elem
+    where damage is not null and elem->>'inflictor' in (${sql.join(
+      inflictors.map((i) => sql`${i}`),
+      sql`, `,
+    )})
+    group by inflictor, dtype
+  `);
+  return rows.map((r) => ({
+    inflictor: r.inflictor,
+    dtype: r.dtype,
+    n: asNum(r.n),
+  }));
 }
 
 /**
@@ -230,9 +293,22 @@ async function runTypeTablePins(): Promise<void> {
   }
 
   // -------------------------------------------------- D2 — item_dagon ⇒ magical
+  // CORRECTED 01.4-11 Task 1: 01.4-10's own leg queried inflictor =
+  // 'item_dagon' LITERALLY (the plan text named the witness that way and the
+  // probe matched it verbatim), missing item_dagon_2 .. item_dagon_5 — the
+  // exact defect class "a witness pattern silently matching fewer rows than
+  // the mechanic covers" this plan's own acceptance criterion names. The
+  // witness is derived from the LIVE snapshot, not hand-listed, so the next
+  // tiered item is caught by construction (see damageTypeTable.test.ts's own
+  // regression on a synthetic 3-tier family).
   const D2_FLOOR = 20;
   const D_BAR = 0.99;
-  const d2 = await inflictorTally("item_dagon");
+  const dagonWitnesses: readonly TieredWitness[] = tieredItemWitnesses(
+    snapshot,
+    "item_dagon",
+  );
+  const dagonWitnessNames = dagonWitnesses.map((w) => w.name);
+  const d2 = await inflictorTally(dagonWitnessNames);
   const d2Total = d2.reduce((s, r) => s + r.n, 0);
   const d2Top = d2[0];
   const d2Share = d2Top === undefined || d2Total === 0 ? 0 : d2Top.n / d2Total;
@@ -242,7 +318,7 @@ async function runTypeTablePins(): Promise<void> {
     (item) => item.name === "item_dagon",
   )?.desc;
   record({
-    claim: "D2 item_dagon ⇒ magical",
+    claim: "D2 item_dagon (all 5 tiers) ⇒ magical",
     bar: `floor≥${D2_FLOOR}; plurality≥${pct(D_BAR, 1)}`,
     measured: d2Undecidable
       ? `n=${num(d2Total)} — below the floor, undecidable on this population`
@@ -250,12 +326,27 @@ async function runTypeTablePins(): Promise<void> {
     verdict: d2Undecidable ? "UNDECIDABLE" : d2Pass ? "PASS" : "DISQUALIFIED",
   });
   console.log(
-    `  authority (datafeed, read live): ${dagonDesc ?? "(item_dagon not found in snapshot)"}\n`,
+    `  authority (datafeed, read live): ${dagonDesc ?? "(item_dagon not found in snapshot)"}`,
   );
+  console.log(
+    `  witnesses (derived from the live snapshot, not hand-listed): ${dagonWitnessNames.join(", ")}`,
+  );
+  const d2PerTier = await perWitnessTally(dagonWitnessNames);
+  console.log("  per-tier counts — the acceptance criterion for this leg:");
+  for (const name of dagonWitnessNames) {
+    const rowsForTier = d2PerTier.filter((r) => r.inflictor === name);
+    const tierTotal = rowsForTier.reduce((s, r) => s + r.n, 0);
+    const type2 = rowsForTier.find((r) => r.dtype === 2)?.n ?? 0;
+    const distinctTypes = rowsForTier.length;
+    console.log(
+      `    ${name.padEnd(14)} ${num(tierTotal)} events — ${num(type2)} type 2 — distinct_types ${distinctTypes}`,
+    );
+  }
+  console.log();
 
   // --------------------------------------------- D3 — pudge_meat_hook ⇒ pure
   const D3_FLOOR = 20;
-  const d3 = await inflictorTally("pudge_meat_hook");
+  const d3 = await inflictorTally(["pudge_meat_hook"]);
   const d3Total = d3.reduce((s, r) => s + r.n, 0);
   const d3Top = d3[0];
   const d3Share = d3Top === undefined || d3Total === 0 ? 0 : d3Top.n / d3Total;
