@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.4
 current_phase_name: The Own-Corpus Door (INSERTED 2026-08-25)
 status: executing
-stopped_at: Completed 01.4-01-PLAN.md
-last_updated: "2026-08-29T10:29:08.149Z"
+stopped_at: Completed 01.4-03-PLAN.md — zero landings, critical entity-census blocker found
+last_updated: "2026-08-29T10:45:11.801Z"
 last_activity: 2026-08-29
 last_activity_desc: Phase 01.4 execution started
-state_head: be796c19fad40fabeffb0086110d0a71a6fffdeb
+state_head: bbc81b4a749807a3ddfa9be3939e9b770562b178
 progress:
   total_phases: 12
   completed_phases: 2
   total_plans: 44
-  completed_plans: 39
+  completed_plans: 40
   percent: 17
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.4 (The Own-Corpus Door (INSERTED 2026-08-25)) — EXECUTING
-Plan: 2 of 6
-Status: Executing Phase 01.4
+Plan: 3 of 6
+Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -129,6 +129,7 @@ _Updated after each plan completion_
 | Phase 01.3 P16 | 70min                                    | 4 tasks | 52 files |
 | Phase 01.3 P17 | ~3h20m                                   | 3 tasks | 5 files  |
 | Phase 01.4 P01 | ~15min                                   | 3 tasks | 10 files |
+| Phase 01.4 P03 | ~11 min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -260,6 +261,7 @@ Recent decisions affecting current work:
 - [Phase 01.4]: 01.4-01: staleDerived takes only matchIds, no version parameter — the store owns PARSER_VERSION exactly as derivedIsComplete() owns 'parsed', keeping the parser module's transitive imports out of the pure planner (replayPlan.ts).
 - [Phase 01.4]: 01.4-01: refreshStale threaded ONLY into planExplicitMatchIds — the cohort branch of planReplayAcquisition is structurally untouched (D-02), verified via git diff rather than review discipline.
 - [Phase 01.4]: 01.4-01: --refresh-stale validated by a second, separate CLI guard after the existing mode-exclusivity check — a modifier of --match, not a sixth mode.
+- [Phase 01.4]: [Phase 01.4]: 01.4-03: the door's first real run (8879647795, 8879735392) hit a NEW, previously-unexercised blocker unrelated to window/CDN/salt — writeEntityArtifactChecked's 6 MB entity-inventory census bound (01.3-11) throws inside parse(), before putDerived, blocking the write. Confirmed deterministic (byte-identical overflow on a 0-vendor-call retry). Not fixed (files_modified: [] by design) -- reported as a critical finding for Plan 04+.
 
 ### Pending Todos
 
@@ -275,6 +277,7 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - ~~3 of 16 replays (8916185426, 8916185530, 8916185554) could not be re-parsed at PARSER_VERSION 2026-08-21.hero-level-investment — Windows Application Control blocks the freshly linked Go binary on this machine. 288 episodes (0.3%) hold pre-bump rows. Re-run pnpm replay:reparse-local when the policy relents; the .dem are still on disk but expire in <57 days.~~ **CLEARED 2026-08-22 by `b976649` — this blocker was FALSE from the moment that commit landed, and stood here for a day after it.** The diagnosis was incomplete, not wrong: Smart App Control's verdict is not stable across time and had inverted since the 2026-08-05 note — `go run` is now refused 16/16 while a `go build` binary runs fine, and `go run` was the one mode the parser used. `replayParse.ts` now builds, smoke-tests and falls back, after which all three re-parsed. **The database, not a claim:** `parser_version = 2026-08-21.hero-level-investment` on **16 rows**; `jsonb_path_exists(raw, '$.resourceSamples[0].level')` true on **16/16**. The struck text stays because a blocker that silently stops applying is indistinguishable from one that was never real.
 - **Broken window 2 — OPEN, and now IN SCOPE of Phase 1.3 by founder ruling.** The Tier-B replay payload is **~21 MB per jsonb row, 337 MB over 16 matches**, and it crashed the Postgres backend mid-reparse (retries carried that run to a correct final state, so it is survivable — but it scales with every acquisition wave, and the payload grows ~105.7 MB per match). Phase 1.3 closes it with a storage redesign that makes adding a stream ordinary; this is criterion 5, not a follow-up.
 - Postgres on `127.0.0.1:5433` — up at last check, but it was DOWN for most of Phase 1.2. Verify before any probe or re-parse rather than reading a connection error as a data verdict.
+- 01.4-03: replay:acquire's real (non-dry-run) path is now BLOCKED for any new .dem whose entity census merge would push docs/generated/replay-inventory-entities.json over its 6 MB bound (writeEntityArtifactChecked, 01.3-11) -- the throw happens inside parse(), before putDerived, so no new match can land via this door until code changes (raise the bound, narrow signatureScope/censusValueSetCap, or decouple the census observer from the acquisition write). Time-critical: 8879647795 and 8879735392 (incl. the frozen WK eval golden-set case) are retained on disk (data/replays/) with ~8-9h of their 57-day window left as of 2026-08-29 10:41 UTC; re-running the same command will reuse them at 0 vendor calls once a fix lands, but the window will close first without one. Plan 04's thirty-match run will hit the identical wall.
 
 ## Deferred Items
 
@@ -286,8 +289,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-29T10:29:07.722Z
-Stopped at: Completed 01.4-01-PLAN.md
+Last session: 2026-08-29T10:45:11.353Z
+Stopped at: Completed 01.4-03-PLAN.md — zero landings, critical entity-census blocker found
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
