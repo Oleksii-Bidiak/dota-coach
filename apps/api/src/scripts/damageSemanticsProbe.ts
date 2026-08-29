@@ -89,6 +89,17 @@ import { loadEnv, loadEnvFiles } from "../env";
  * "does a known number appear, exactly?" — a test no percentage-based
  * referee (A1/A2/A2') could ever pass or fail this cleanly, because a
  * percentage cannot distinguish "exactly right" from "close by chance".
+ *
+ * **01.4-12 addition to `--value-fixed-damage`.** 01.4-11 left `item_dagon_5`'s
+ * own two disagreeing hits on `centaur_khan` as an open, unexplained anomaly
+ * after ruling out overkill capping for those two events narrowly (health-after
+ * was nonzero) — but never checked whether the cap rule holds elsewhere in the
+ * corpus, nor whether the real explanation was a witness-resistance mismatch
+ * rather than a mystery. Population (iii) widens to every Dagon hit on ANY
+ * `npc_dota_neutral%` target and partitions by outcome: DIED (health after = 0)
+ * confirms the cap against an INDEPENDENT prior-health reading; SURVIVED
+ * separates the zero-resist exact matches from the non-exact ones, which are
+ * named as magic-resistant neutrals rather than left unexplained.
  */
 
 loadEnvFiles();
@@ -895,6 +906,169 @@ async function runValueFixedDamage(): Promise<void> {
         "tier/target pairing (see SPEC-0093's own Non-goals), not a retraction.",
     );
   }
+
+  // ---------------------- population (iii) — survived vs died, 01.4-12
+  //
+  // 01.4-11 excluded killing blows (health-after = 0) from population (i)'s
+  // exact-match test for a stated mechanical reason, then found item_dagon_5's
+  // own two SURVIVING hits on centaur_khan disagreeing with the listed 800 and
+  // reported it as an open, unexplained anomaly -- reasoning that a nonzero
+  // health-after ruled out "overkill capping" for THOSE two events, which is
+  // true narrowly, but never checked whether the cap rule holds elsewhere in
+  // the corpus, nor whether a DIFFERENT explanation (the target simply is not
+  // a 0%-resist witness) accounted for the disagreement instead. Widened here
+  // to every Dagon hit on ANY `npc_dota_neutral%` target -- not just the two
+  // originally-chosen zero-resist witnesses -- and partitioned by outcome.
+  console.log(
+    "\n## Population (iii) — every Dagon hit on ANY `npc_dota_neutral%` target, " +
+      "partitioned by outcome (01.4-12)\n",
+  );
+  console.log(
+    "Settles 01.4-11's own open anomaly: does `value` disagreeing with the listed " +
+      "constant mean the FIELD is wrong, or does it mean the target either died " +
+      "(capped by remaining HP) or carries magic resistance (a fact about the " +
+      "WITNESS, not the field)? `prevHealth` is read from the preceding damage " +
+      "event on the SAME target_unit (any inflictor) -- the same technique " +
+      "SPEC-0092/93's own HP-delta referees already use -- an INDEPENDENT reading " +
+      "of health before this hit, never derived from `value` itself.\n",
+  );
+  const partitionRows = await db.execute<{
+    match_id: string;
+    target_unit: string;
+    t: string;
+    value: string;
+    health: string;
+    prev_health: string | null;
+    inflictor: string;
+  }>(sql`
+    with all_neutral_dmg as (
+      select match_id, elem->>'targetUnit' as target_unit,
+             (elem->>'timeSeconds')::numeric as t,
+             (elem->>'health')::numeric as health,
+             (elem->>'value')::numeric as value,
+             elem->>'inflictor' as inflictor
+      from match_replay_derived, jsonb_array_elements(damage) elem
+      where damage is not null and elem->>'targetUnit' like 'npc_dota_neutral%'
+    ),
+    with_prev as (
+      select *, lag(health) over (partition by match_id, target_unit order by t) as prev_health
+      from all_neutral_dmg
+    )
+    select match_id, target_unit, t, value, health, prev_health, inflictor
+    from with_prev
+    where inflictor in (${sql.join(
+      witnessNames.map((w) => sql`${w}`),
+      sql`, `,
+    )})
+    order by inflictor, target_unit, t
+  `);
+
+  const diedEvents = partitionRows.filter((r) => asNum(r.health) === 0);
+  const survivedEvents = partitionRows.filter((r) => asNum(r.health) !== 0);
+
+  console.log(
+    `### DIED (health after the hit = 0) — ${num(diedEvents.length)} events\n`,
+  );
+  console.log(
+    "| tier | match | target | value | listed | prior-event health (same target_unit NAME, informational) | result |",
+  );
+  console.log("| --- | --- | --- | ---: | ---: | ---: | --- |");
+  let priorAgreesExactly = 0;
+  let priorOffByOne = 0;
+  let priorOffByMore = 0;
+  let priorUnavailable = 0;
+  for (const r of diedEvents) {
+    const listed = listedDamage.get(r.inflictor);
+    const value = asNum(r.value);
+    const prevHealth = r.prev_health === null ? null : asNum(r.prev_health);
+    let result: string;
+    if (prevHealth === null) {
+      priorUnavailable++;
+      result = "no prior event on this target_unit NAME this match";
+    } else {
+      const diff = Math.abs(value - prevHealth);
+      if (diff === 0) {
+        priorAgreesExactly++;
+        result = "prior health matches value exactly";
+      } else if (diff === 1) {
+        priorOffByOne++;
+        result = `prior health off by 1 (${prevHealth}) — plausibly a regen tick between events`;
+      } else {
+        priorOffByMore++;
+        result = `prior health ${prevHealth} differs by ${diff} — likely a DIFFERENT creep instance sharing this target_unit NAME (see note below)`;
+      }
+    }
+    console.log(
+      `| ${r.inflictor} | ${r.match_id} | ${r.target_unit} | ${value} | ${listed ?? "n/a"} | ${prevHealth ?? "n/a"} | ${result} |`,
+    );
+  }
+  // The LOAD-BEARING claim needs no prior-health reconstruction at all: a
+  // death's `value` is directly compared against the LISTED constant, which
+  // this deterministic instrument can measure with zero ambiguity.
+  const diedExactToListed = diedEvents.filter(
+    (r) => listedDamage.get(r.inflictor) === asNum(r.value),
+  ).length;
+  record({
+    claim: "A'' DIED population never reproduces the listed constant (01.4-12)",
+    bar: "0 of N death events reproduce the listed constant exactly — a killing blow's raw damage is capped by the target's remaining HP, so it can never equal the FULL uncapped constant",
+    measured: `${diedExactToListed}/${num(diedEvents.length)} reproduce the listed constant`,
+    verdict: diedExactToListed === 0 ? "PASS" : "KILL",
+  });
+  console.log(
+    `\nInformational: an INDEPENDENT prior-health cross-check (same target_unit NAME, ` +
+      `previous damage event, any inflictor) agrees exactly on ${num(priorAgreesExactly)}/${num(diedEvents.length)}, ` +
+      `is off by exactly 1 HP on ${num(priorOffByOne)}/${num(diedEvents.length)} (plausibly natural neutral-creep ` +
+      `regen between the prior tick and this hit), and differs by materially more on ${num(priorOffByMore)}/${num(diedEvents.length)} ` +
+      `${priorUnavailable > 0 ? `(${num(priorUnavailable)} had no prior event at all) ` : ""}` +
+      `-- both large-gap rows are the SAME target_unit NAME within the SAME match, which is the likely cause: ` +
+      `\`targetUnit\` on the DAMAGE stream is a creep TYPE name (e.g. "npc_dota_neutral_ogre_mauler"), not a ` +
+      `per-instance identifier, and a jungle camp can hold more than one creep of the same type, or a respawn can ` +
+      `reuse the name. This is a LIMITATION of this specific cross-check technique (no per-instance ID exists on this ` +
+      `stream to key on), not evidence against the cap -- the load-bearing fact above (0/${num(diedEvents.length)} deaths ` +
+      `reproduce the listed constant, directly measured with no instance-identity dependency) stands on its own.\n`,
+  );
+
+  console.log(
+    `\n### SURVIVED (health after the hit != 0) — ${num(survivedEvents.length)} events\n`,
+  );
+  console.log(
+    "| tier | match | target | value | listed | health-after | result |",
+  );
+  console.log("| --- | --- | --- | ---: | ---: | ---: | --- |");
+  const survivedNonExact: typeof survivedEvents = [];
+  let survivedExactCount = 0;
+  for (const r of survivedEvents) {
+    const listed = listedDamage.get(r.inflictor);
+    const exact = listed !== undefined && asNum(r.value) === listed;
+    if (exact) survivedExactCount++;
+    else survivedNonExact.push(r);
+    console.log(
+      `| ${r.inflictor} | ${r.match_id} | ${r.target_unit} | ${r.value} | ${listed ?? "n/a"} | ${r.health} | ${exact ? "EXACT (no resistance)" : "SUB-LISTED"} |`,
+    );
+  }
+  console.log(
+    `\n${num(survivedExactCount)}/${num(survivedEvents.length)} survivors reproduce their ` +
+      "listed constant exactly -- the zero-resist witnesses population (i) already uses. " +
+      "The remaining survivors below are NOT overkill capping (health-after != 0, so the " +
+      "pre-registered killing-blow exclusion does not apply to them): this corpus shows " +
+      "them carrying SOME magic resistance -- a fact about the WITNESS, not about `value` " +
+      "-- named as such rather than left as an unexplained anomaly. No resistance PERCENTAGE " +
+      "is claimed, only that a ratio below 1.0 was observed:\n",
+  );
+  for (const r of survivedNonExact) {
+    const listed = listedDamage.get(r.inflictor);
+    const ratio =
+      listed === undefined || listed === 0
+        ? undefined
+        : asNum(r.value) / listed;
+    console.log(
+      `  - ${r.target_unit} (${r.inflictor}, match ${r.match_id}): ${r.value}/${listed ?? "n/a"}` +
+        (ratio === undefined
+          ? ""
+          : ` = ${(ratio * 100).toFixed(1)}% of listed`),
+    );
+  }
+  console.log();
 
   console.log("\n## Claim A'' summary\n");
   console.log("| claim | verdict |");

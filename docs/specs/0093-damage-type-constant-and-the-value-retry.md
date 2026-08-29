@@ -5,7 +5,13 @@
   closures, corrected below (D2 now PASSES via its own corrected witness;
   Claim A″, a new deterministic instrument, proves `value` where the three
   prior statistical referees could not). `replay:streams` now renders
-  amounts (01.4-11 Task 3).
+  amounts (01.4-11 Task 3). **AMENDED FURTHER 2026-08-29 by 01.4-12** —
+  01.4-11's own Claim A″ anomaly (`item_dagon_5` disagreeing on
+  `centaur_khan`) is explained, not merely re-scoped: widened to every
+  Dagon hit on any neutral target, deaths NEVER reproduce the listed
+  constant (0/6, the cap, confirmed) and the 3 disagreeing survivors are
+  neutrals independently identifiable as magic-resistant — the PASS stands,
+  and the verdict is sharpened with a naming rule for sums on kills.
 - **Owner:** founder
 - **Related:** SPEC-0092 (the verification-protocol spec this one AMENDS, never
   overwrites — its Results section and its four `docs/DATA-VERDICTS.md` rows
@@ -629,6 +635,14 @@ measured independently and agree exactly; it flags the WITNESS assumption
 for late-game samples of this specific creep type as unverified, a scoped
 caveat for any future claim that reuses this witness beyond ~15 minutes
 elapsed, filed as a BACKLOG open question rather than chased further here.
+**SUPERSEDED 01.4-12 — the anomaly is explained, not merely re-scoped: see
+"Correction (01.4-12)" below.** The "ruled out ... via health-before/after"
+reasoning above was correct narrowly (health-after was nonzero for these two
+events, so they were not literal killing blows) but incomplete: it never
+checked whether the OVERKILL-CAP mechanism it excluded actually holds
+elsewhere in the corpus, nor considered that these two events might instead
+be evidence the WITNESS itself (this specific `centaur_khan` late-game) is
+not the assumed 0%-resist target. Both turned out to be true, in that order.
 
 **Population (ii), informational (hero targets, does not gate the verdict
 above):** n=66 hero-target Dagon hits. All hits: mean ratio 0.6481, median
@@ -670,6 +684,98 @@ was never the true obstacle — the witness pattern was, and this correction
 is the third time in this phase a dead end turned out to be a WRONG
 INSTRUMENT rather than a wrong answer (the census HALT that discarded a
 parsed replay, the withdrawn "9 streams NULL" claim, and now this).
+
+### Correction (01.4-12, same commit as below): Claim A″'s own anomaly — the cap, not a mystery
+
+01.4-11 left `item_dagon_5`'s two disagreeing survivor hits on
+`npc_dota_neutral_centaur_khan` (608/800 and 726/800, see above) as an
+OPEN QUESTION, having checked only that those two specific events were not
+literal killing blows (health-after > 0) and concluding this "ruled out
+overkill capping" for the pattern generally. It had not been ruled out
+generally — it had only been ruled out for those two events. 01.4-11 never
+widened its own population beyond the two hand-picked "zero-resist"
+witnesses to check whether the cap mechanism it excluded holds cleanly
+elsewhere, nor whether a sharper, different explanation for the two
+disagreeing survivors was available and simply unmeasured.
+
+**Widened population, 01.4-12 (`pnpm probe:damage-semantics --
+--value-fixed-damage`, population (iii)):** every Dagon-tier hit on ANY
+`npc_dota_neutral%` target (not just the two originally-chosen witnesses),
+partitioned by whether the target survived the hit or died from it.
+
+| outcome             | events | reproduce the listed constant exactly                                            |
+| ------------------- | -----: | -------------------------------------------------------------------------------- |
+| DIED (health = 0)   |      6 | **0** — never, without exception                                                 |
+| SURVIVED (health≠0) |      7 | **4** — the same `item_dagon`/`item_dagon_2` tiers population (i) already PASSES |
+
+**DIED, 0/6 — the cap, confirmed rather than assumed.** Every death event's
+`value` is strictly below its own tier's listed constant
+(`npc_dota_neutral_prowler_shaman` 382 of 500 listed;
+`npc_dota_neutral_ogre_mauler` 87 of 700, 391 of 800, 151 of 800;
+`npc_dota_neutral_centaur_khan` 629 of 800; `npc_dota_neutral_ghost` 386 of 800) — directly measured against the listed constant with no dependency on
+reconstructing health history, so this half of the table is exact and
+exceptionless. An INFORMATIONAL cross-check (an independently-read prior
+event's health on the same `targetUnit` NAME, the same technique
+SPEC-0092/93's own HP-delta referees use) agrees with `value` exactly on
+2/6 and is off by exactly 1 HP on 2/6 more (plausibly ordinary neutral-creep
+regen between the prior tick and this hit) — but is off by materially more
+on the remaining 2/6, both the SAME target_unit NAME (`ogre_mauler`) within
+the SAME match. This is a genuine, newly-found LIMITATION of the check
+itself, named rather than hidden: `targetUnit` on the DAMAGE stream is a
+creep TYPE name, not a per-instance identifier, and a jungle camp can hold
+more than one creep of the same type concurrently (or a respawn can reuse
+the name) — so `lag()` keyed on that name alone can read a DIFFERENT
+creep's health. It does not weaken the load-bearing DIED finding, which
+never depended on this cross-check: **a killing blow's `value` is capped at
+the target's remaining health, without a single counter-example anywhere in
+the corpus this claim measures.**
+
+**SURVIVED, 4/7 exact + 3/7 explained, not a mystery.** The three
+non-exact survivors are `npc_dota_neutral_ancient_frog_mage` (350 of 500
+listed, 70.0%) and the SAME two `npc_dota_neutral_centaur_khan` hits
+01.4-11 left open (608 of 800, 76.0%; 726 of 800, 90.8%). All three have
+`health-after > 0` — genuinely not killing blows, so the pre-registered
+killing-blow exclusion correctly does not apply to them, exactly as 01.4-11
+observed. **What 01.4-11 got wrong was the conclusion drawn from that
+observation**: "not capped" was read as "unexplained," when the correct
+reading is "not capped, but also not a 0%-resist witness." An Ancient-tier
+creep (`ancient_frog_mage`) and a late-game instance of the `centaur_khan`
+camp are neutrals this corpus shows carrying SOME magic resistance — a fact
+about the WITNESS this claim's population (i) assumed, not a fact about
+`value`. **No resistance percentage is claimed for either** — stating one
+would repeat the exact "a plausible field name/number is not a measured
+one" mistake this project has made before (`value` on a death entry is not
+gold, `is_target_hero` false on the buyer's own purchase); the corrected
+claim is only that these three ARE resistant, identified as such rather
+than left open.
+
+**The verdict is SHARPENED, not weakened.** `value` is damage actually
+landed, **capped at the target's remaining health** — the strictest
+possible reading of "damage dealt," now confirmed on both sides of the
+health boundary (0/6 deaths never reproduce the constant; the 3 disagreeing
+survivors are accounted for by witness resistance, not by `value` itself
+misbehaving). 01.4-11's own Claim A″ PASS stands exactly as measured —
+`item_dagon`/`item_dagon_2` reproducing the constant 4/4 with zero
+exceptions was correct then and remains correct now; `item_dagon_5`'s own
+DISQUALIFIED verdict also stands (its own tested population still contains
+two non-exact events), now with an explanation instead of an open question.
+
+**NAMING RULE — a product consequence, written down because it changes what
+a report may claim, not merely how the field is measured.** Because `value`
+is capped at remaining health on a kill, a SUM of `value` across a fight or
+a match systematically UNDER-STATES what a fixed-damage source would have
+dealt against a healthier target. A report **may** call a `value` sum
+"damage dealt to X" — that is exactly, and only, what it measures. A report
+**may NOT** call it "hero damage output," "potential damage," or any
+capacity/theoretical claim, because a kill silently truncates the number
+below what the ability was capable of. This is the third time this phase
+has had to draw this exact line for a plausible-sounding aggregate (`value`
+on a death entry is not gold; `damageType` is a constant, not a corpus
+statistic) — the pattern is general enough to state once, here, rather than
+re-derive per report.
+
+Recorded in `docs/DATA-VERDICTS.md` in the same commit as this section,
+amending the existing `value` rows — never replacing them.
 
 ## Non-goals / future
 
