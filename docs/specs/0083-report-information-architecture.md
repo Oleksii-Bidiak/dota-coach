@@ -180,33 +180,113 @@ goal).
 
 ### Mobile contract (a phone report, not a narrowed desktop one)
 
-The founder's 2026-08-22 ruling is explicit: «звіт після гри часто читають з
-телефона… це різні дизайни, а не різні брекпойнти» — mobile-first, stated
-per band rather than as a breakpoint note:
+The founder's 2026-08-22 ruling — «звіт після гри часто читають з телефона…
+це різні дизайни, а не різні брекпойнти» — is now a RULED design
+(`01.2-09-SUMMARY.md`, 2026-08-30, ruling `approve`), not three open
+questions. A phone artboard for the «Звіт» view was drawn against the canon
+and, after the ruling, written back to the canonical «DotaCoach — Screens»
+project (`2bda625e-ea42-49a7-9413-1010b4111926`) as `Match Phone.dc.html`,
+under `finalize_plan` — so the canon holds an approved design, not a draft
+he later changed.
 
-- **Stat strip — the one band with existing evidence.** The adopted lens
-  already carries a phone fallback transcribed from the design:
-  `grid-cols-2 sm:grid-cols-4`. Below the Tailwind `sm` breakpoint the strip
-  shows 2 columns; at or above it, 4 columns. This is preserved as the
-  contract. (Column COUNT is independent of CELL count — see band 1; a
-  2-cell report on a wide viewport simply fills half the 4-column grid.)
-- **Verdict narrative truncation on phone — UNDESIGNED.** No artifact read
-  this session (the in-repo transcription, or the ROADMAP's own citations of
-  the four Claude Design source files) specifies whether the narrative
-  paragraph truncates on a phone width. Named honestly as a gap rather than
-  guessed at; see `## Non-goals / future`.
-- **Episodes band collapse-by-default on phone — UNDESIGNED as a band-level
-  behaviour.** The 2D reconstruction affordance is already collapsed by
-  default on every viewport (today's code, unconditional on width); whether
-  the episode CARD LIST itself should collapse into a summary specifically
-  on a phone width has no answer in any artifact read this session. Named as
-  a gap, not decided here.
-- **The genuinely phone-first VISUAL pass the founder's ruling asks for —
-  beyond the one breakpoint fallback above — is undesigned.** No artifact
-  read this session draws a report that is shaped differently for a phone
-  rather than merely narrower. This is the honest state of the material, not
-  an oversight; see `## Non-goals / future` for what Plan 06 should ship
-  instead.
+**That artboard is the record of the decision, not a verification surface.**
+`DesignSync`'s complete method set is `list_projects, get_project,
+list_files, get_file, create_project, finalize_plan, write_files,
+delete_files, register_assets, unregister_assets, report_validate` — no
+`render_preview`, no comment round-trip. This corrects, on the record, the
+capability description `.planning/REQUIREMENTS.md`'s 2026-08-23 REPORT-05
+note carries: that note names a `claude-design` MCP bridge offering
+`render_preview` and a comment round-trip, and that server did not connect
+this session either. Phone-width visual adequacy is therefore verified by
+the founder's own walkthrough — already listed in `01.2-VERIFICATION.md`
+under `human_verification` — plus the in-repo assertions this contract's own
+acceptance criteria name below.
+
+**Mechanism.** The report resolves to one of TWO NAMED LAYOUTS — `phone` and
+`wide` — selected by ONE parameter at the report's root, never by a set of
+Tailwind breakpoint prefixes. This is the mechanism half of «різні дизайни, а
+не різні брекпойнти», and the half a breakpoint prefix could never deliver:
+a viewport parameter is something React Native can supply later, a Tailwind
+`sm:` class is not.
+
+**Boundary.** The boundary does not move — it stays the one `AppShell`
+already uses, `sm:` = 40rem = 640px — and the predicate is
+INCLUSIVE-ABOVE: a width of exactly 640px resolves to `wide`.
+
+**Pre-measurement state.** Before a width is known — first paint, or a test
+environment where `window.matchMedia` is undefined — the layout resolves to
+`wide`, and the resolver must not throw when `matchMedia` is absent.
+
+**Band order.** IDENTICAL in both layouts — verdict → notices →
+player-story → findings → episodes → focus. Founder-confirmed at the same
+ruling («Однаковий порядок в обох (припущення плану)» — the plan's own
+assumption, confirmed rather than merely left unopposed). A report whose
+content order changes with viewport is a report two people cannot discuss.
+
+**Band 1 — verdict.** The headline stays SERIF at the `verdict` role (34px)
+on phone; it does not drop to `verdict-min` and does not switch to grotesk.
+`packages/ui/src/theme.css` (~line 84) states the constraint this sits under:
+the serif floor is 26px (`verdict-min`) — below it a verdict switches to the
+grotesk at 600, never to smaller serif, because the serif loses its stroke
+contrast and starts reading as a caption. 34px sits comfortably above that
+floor, so no grotesk switch is needed on phone and `verdict-min` is not
+press-ganged into a responsive step it does not hold in the canon. Measure:
+narrower on phone (16ch) than `wide`'s existing `max-w-[24ch]`. The band's
+printed section label (`SectionHeading level="sub"`) is dropped on `phone`
+while the region keeps its accessible name (`aria-label`) — so the fold is
+not eaten by 11px of chrome a screen reader still hears.
+
+Narrative — on BOTH layouts it runs its full length: never truncated, never
+line-clamped, no «показати більше» affordance. It is the only prose that
+explains the verdict; hiding the sentence the reader came for behind a tap
+saves a scroll at the cost of the point. **The measure that was actually
+missing sits on the WIDE side, not the phone side**: the canon caps the
+narrative at 62ch; the shipped `VerdictBand` caps it at nothing today, so on
+the 1080px container it runs to roughly 120ch. The phone at 375px is already
+about 38ch. So `wide` gains a `max-w-[62ch]` measure it does not have today;
+phone needed no new truncation behaviour here — the desktop was wrong.
+
+**Band 2 — notices** (no-rank / thin-report / `macro.data-coverage`
+`Callout`s): UNCHANGED on both layouts — already single-column,
+single-purpose blocks with nothing to reflow. (Placement directly under the
+verdict band, rather than at the canon's bottom, is unchanged
+shipped-and-verified REPORT-03 behaviour and is not revisited here.)
+
+**Band 3 — player-story:** UNCHANGED on both layouts, same reason as band 2.
+
+**Band 4 — findings:** denser card padding on `phone`. Additionally, a
+`minor`/detail finding renders its title and evidence STACKED on `phone`
+rather than side by side on a shared baseline as `wide` does — at 375px a
+shared-baseline row tore the two phrases apart from each other. The
+coaching insight's «Чому»/«Дія» block stays FULL on both layouts and is
+never collapsed: it is the only content that discharges «урок або
+мовчання».
+
+**Band 5 — episodes:** the episode CARD LIST does not collapse on `phone`.
+Episode rules are the only teaching source that has moved the product's
+floor (covered mechanism-rate 51.9% → 64.7%,
+`.claude/rules/analysis-quality.md`), so collapsing them behind a tap would
+hide the best content on the device the report is actually read on. The one
+genuinely phone-shaped change is DENSITY: each episode's measured-factor
+digest — today `parts.join(" · ")` in `EpisodeRow`
+(`apps/web/src/components/ReportView.tsx`) — renders as a STACKED list of
+facts on `phone` rather than one middle-dot-joined run-on line, so a
+five-factor digest reads as five facts instead of four wrapped lines. The 2D
+reconstruction affordance stays collapsed on every viewport, unchanged from
+this spec's own band-5 contract above.
+
+**Band 6 — focus:** UNCHANGED beyond measure — it has been one line since
+SPEC-0070.
+
+**Framing.** These deltas are deliberately MODEST, and this contract says so
+rather than oversell: a post-match report is a single-column reading
+surface, so an honest phone design differs in measure, chrome and density
+rather than in a rearranged grid. What distinguishes this from a second
+`grid-cols-2 sm:grid-cols-4`-shaped interim is the MECHANISM — a named
+layout the code selects, versus a CSS breakpoint prefix — which is the half
+a prefix could never deliver. The founder approved knowing the precedent
+(the stat-strip interim below in `## Non-goals / future`) and having been
+shown it explicitly before ruling.
 
 ### The `packages/ui` boundary (a rule, for Plan 07 — not a judgment call)
 
@@ -239,7 +319,19 @@ split, not a new one.
 - [x] An expanded `kind: "observation"` finding (no `lesson`) shows an explicit sentence stating there is no mechanism and therefore no prescription — it does not render blank space and does not render lesson-shaped text.
 - [x] When `report.episodes` is a non-empty array, the episodes band still renders as today's `aria-label={t.regionEpisodes}` region with the SPEC-0070 digest and pattern chip unchanged; the 2D reconstruction expand affordance is untouched by this spec.
 - [x] When present, the focus line still renders as `aria-label={t.nextGameFocus}`, unchanged from today's one-line SPEC-0070/0078 contract.
-- [x] Below the Tailwind `sm` breakpoint the stat strip shows 2 columns; at or above it, 4 columns — the one phone rule with existing evidence in the adopted lens, asserted by the rendered class list rather than by emulating a viewport.
+- [ ] **RESTATED 2026-08-30 (`01.2-09`, founder ruling `approve`) — mechanism changes from a breakpoint prefix to the layout parameter.** Superseded text, kept for audit rather than deleted: "Below the Tailwind `sm` breakpoint the stat strip shows 2 columns; at or above it, 4 columns — the one phone rule with existing evidence in the adopted lens, asserted by the rendered class list rather than by emulating a viewport" shipped in Plans 06/07 against a real `sm:` breakpoint and ticked `[x]` honestly at the time. The contract now requires the SAME two column counts (2 on `phone`, 4 on `wide`) selected by the § Mobile contract `layout` parameter this contract's other bands use, never by the `sm:` prefix — so this line unchecks until `01.2-10` reimplements it against the new mechanism. Asserted by rendering with each named `layout` value and reading the component's per-layout branch in source for its column count, never by emulating a viewport.
+- [ ] The report accepts a `layout: "phone" | "wide"` parameter at its root and every band's phone-vs-wide behaviour below is driven by that single parameter — asserted by a source read confirming no NEW `sm:`/`md:`/`lg:` Tailwind prefix is introduced by this contract's implementation, and by unit tests rendering the report under each named `layout` value directly, never by viewport emulation.
+- [ ] The layout-resolution function returns `"wide"` for widths ≥640px and `"phone"` for widths <640px (inclusive-above at the boundary), and returns `"wide"` without throwing when `window.matchMedia` is `undefined` — asserted by unit tests calling the function directly with 639, 640, 641, and with `matchMedia` deleted from the test environment.
+- [ ] The six bands render in the same order — verdict, notices, player-story, findings, episodes, focus — under both named `layout` values — asserted by reading the band regions' document order via `getAllByRole("region")` / `getAllByRole("heading")` in one test exercising both values.
+- [ ] On `phone`, the verdict band's printed section heading (`SectionHeading`) is absent while its `aria-label` (matching `t.regionVerdict`) is unchanged — asserted by `getByRole("region", { name: ... })` succeeding and `queryByRole("heading", { name: t.regionVerdict })` returning `null`, on `phone` only.
+- [ ] On both layouts, the narrative renders in full — the same string passed in, with no truncation, ellipsis, or "показати більше" control — asserted by exact text-content equality (`getByText`) between the input `narrative` and the rendered node, using a fixture narrative longer than 120 characters.
+- [ ] On `wide`, the narrative's container carries the ~62ch measure this contract introduces — asserted by a source read of the `wide`-branch class composition, since a rendered character-width measure cannot be asserted through an accessible query.
+- [ ] On `phone`, a `minor`/detail finding's title and evidence render as two stacked block-level nodes rather than a shared-baseline row — asserted by a source read of the `phone`-branch composition (layout geometry cannot be asserted through jsdom's accessible tree).
+- [ ] The coaching insight's «Чому»/«Дія» headings and their text render on BOTH layouts inside every expanded coaching finding, never collapsed — asserted by `getByText(labels.why)` / `getByText(labels.action)` succeeding on both named `layout` values (unchanged from `InsightCard`'s existing contract).
+- [ ] On `phone`, the episode card list renders one item per `report.episodes` entry — no collapse into a summary count — asserted by `getAllByRole("listitem")` returning the same count on both named `layout` values.
+- [ ] On `phone`, an episode's measured-factor digest renders as separate text nodes per factor rather than one `" · "`-joined string; on `wide` the joined string is unchanged — asserted by `queryByText` failing to find the joined string and succeeding for each individual factor's own text, on `phone` only.
+- [ ] The notices, player-story and focus bands render unchanged under both named `layout` values — asserted by a source read confirming no `layout`-conditional branch touches these three bands, plus each band's existing `aria-label` accessible-query assertion passing under both values unmodified.
+- [ ] The phone report's visual adequacy at 375px — spacing, hierarchy, whether it reads as a phone-shaped design rather than a squeezed desktop layout — is checkable only by eye; no automated test asserts it. Verified via the founder's own walkthrough, already listed under `01.2-VERIFICATION.md`'s `human_verification` block.
 - [x] A component moved to `packages/ui` under this spec's boundary rule must not import `window`, `document`, or an i18n hook, and must not accept a `packages/core` domain type as a prop — `apps/web/src/designTokens.test.ts` and the equivalent platform-neutrality guard both stay green. _[2026-08-23, Plan 07: now verified against `InsightCard`, `VerdictBand`, `FindingsBand` and `StatStrip` — none imports `@dotacoach/core`, calls `useUiStrings()`, or references a platform API.]_
 - [x] Switching the match page's view (`report` ↔ `timeline` ↔ `breakdown`) does not preserve the previous view's scroll offset — the newly rendered view shows its own top content first.
 
@@ -327,12 +419,15 @@ halves, per `.claude/rules/analysis-quality.md`.
   episodes band above keeps the reconstruction affordance exactly as it is
   today.
 - **A genuinely phone-first VISUAL pass**, beyond the one breakpoint
-  fallback the adopted lens already carries (`grid-cols-2 sm:grid-cols-4` on
-  the stat strip), is undesigned. The founder's own ruling is explicit that
-  «звіт після гри часто читають з телефона… це різні дизайни, а не різні
-  брекпойнти» — and no artifact read this session draws that different
-  design. Plan 06 ships the breakpoint fallback as an honest INTERIM, never
-  a claim that mobile-first is satisfied.
+  fallback Plan 06 shipped (`grid-cols-2 sm:grid-cols-4` on the stat strip,
+  an honest INTERIM at the time it shipped, never a claim that mobile-first
+  was satisfied) — this was previously an open gap here. **RESOLVED
+  2026-08-30** (`01.2-09`, founder ruling `approve`): the phone-first pass
+  is now specified band by band in § "Mobile contract" above, drawn against
+  the canon and ruled on by the founder rather than generated fresh a third
+  time. This bullet stays in place to record where the gap was and when it
+  closed, rather than silently disappearing — see § Mobile contract for the
+  contract itself.
 - **The whole Tier-2 shell** (header, особистий кабінет, pagination,
   filtering, footer, the misplaced feedback box) — `docs/BACKLOG.md` row 8
   is its only home, by founder decision.

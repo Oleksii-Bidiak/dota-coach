@@ -228,14 +228,29 @@ Plans:
 
 Phase 1.2's largest apparent unknown — «rebuilt into WHAT?» — is mostly already answered, in a place the planner cannot see: the **Claude Design project «DotaCoach — Screens»** (`2bda625e-ea42-49a7-9413-1010b4111926`), with its design system at `1dddff03-01c8-4698-9ef1-4c261f43555c`. These are NOT in the repo. `docs/BACKLOG.md` row 8 has said since 2026-08-18 that they were never implemented; that is still true.
 
-| artifact                          |     size | what it holds                                                                               |
-| --------------------------------- | -------: | ------------------------------------------------------------------------------------------- |
-| `Match.dc.html`                   | 80,961 B | the match screen — the largest artifact in the project                                      |
-| `study-Report-Directions.dc.html` | 28,557 B | report directions, incl. the canonical «Хронологія матчу» UI row 8 records as «never taken» |
-| `sketch-Overview.dc.html`         | 19,817 B | overview surface — «NOT implemented (Overview also not computed)»                           |
-| `sketch-Match-Room.dc.html`       | 18,448 B | room sketch — read against the 2026-08-22 re-scope, since the room now only SHARES          |
-| `ux-audit.md`                     |  4,227 B | numbered UX directions with measurements                                                    |
-| `cleanup-checklist.md`            |  6,587 B | —                                                                                           |
+| artifact                          | status  |                      size | what it holds                                                                                                                                                           |
+| --------------------------------- | ------- | ------------------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Shell.dc.html`                   | live    | not measured this session | shell chrome — rail, surfaces row, 1080 container (README, «Структура макетів (перемальовано 2026-08-13)»)                                                              |
+| `Match.dc.html`                   | live    |                  80,961 B | the match screen — the largest artifact in the project                                                                                                                  |
+| `Entry and Matches.dc.html`       | live    | not measured this session | entry surface + match list                                                                                                                                              |
+| `Progress and Focus.dc.html`      | live    | not measured this session | progress/focus surface                                                                                                                                                  |
+| `Subscription.dc.html`            | live    | not measured this session | subscription surface                                                                                                                                                    |
+| `Match Phone.dc.html`             | live    | not measured this session | the phone «Звіт» artboard drawn and ruled 2026-08-30 (`01.2-09`, founder ruling `approve`) — see `docs/specs/0083-report-information-architecture.md` § Mobile contract |
+| `study-Report-Directions.dc.html` | archive |                  28,557 B | report directions, incl. the canonical «Хронологія матчу» — README's own «Архів (не чинні екрани, лишені як референс)»; direction 1c was taken into «Хронологія»        |
+| `sketch-Overview.dc.html`         | archive |                  19,817 B | overview surface — README's own «Архів (не чинні екрани, лишені як референс)»; «NOT implemented (Overview also not computed)»                                           |
+| `sketch-Match-Room.dc.html`       | archive |                  18,448 B | room sketch — README's own «Архів (не чинні екрани, лишені як референс)»; read against the 2026-08-22 re-scope, since the room now only SHARES                          |
+| `ux-audit.md`                     | doc     |                   4,227 B | numbered UX directions with measurements                                                                                                                                |
+| `cleanup-checklist.md`            | doc     |                   6,587 B | —                                                                                                                                                                       |
+
+**Corrected 2026-08-30 (`01.2-09-PLAN.md` Task 3), against the canonical
+project's own `README.md` («Структура макетів (перемальовано 2026-08-13)»)
+rather than this ROADMAP's prior citation of it.** The table above previously
+cited two of the three ARCHIVED files (`study-Report-Directions.dc.html`,
+`sketch-Overview.dc.html`) as live material and named none of the four other
+live surfaces (`Shell`, `Entry and Matches`, `Progress and Focus`,
+`Subscription`) at all. The `status` column now reads directly off the
+README's own live/archive split rather than being inferred from which files
+this ROADMAP happened to cite before.
 
 **`ux-audit.md` (2026-08-12) already answers questions this phase was about to re-ask.** Its own framing is «напрями для екранів, НЕ вимоги; продукт вирішується в коді й спеках» — so it is a seed, not a contract, and it does not override anything decided since. But it holds four things that bear directly on the criteria above:
 
