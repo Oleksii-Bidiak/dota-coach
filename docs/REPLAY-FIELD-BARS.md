@@ -443,3 +443,111 @@ elimination) — is the weak class, and it comes to exactly 51 names:
 **Enforcement.** No later task in this phase may edit this block. A name
 that leaves it, or a `count` that drops below 51, is a scope narrowing, and
 `01.7-07`'s partition test fails on it.
+
+## The entity census widening (D-23)
+
+D-22 put 929 entity families in scope, but 491 of them live in classes whose
+`properties` object is `{}` — nothing banked for a referee to judge, because
+`docs/generated/replay-inventory-entities.json` marks only twelve classes
+`signatureScope: "full"` and everything else `namesOnly` (names plus fill
+counts, no per-property signature — `apps/api/src/corpus/inventoryMerge.ts`'s
+own `entityClassSignatureScope`). Measuring the other 438 families against 11
+replays while calling the result a verdict would be D-04's own defect
+committed fresh instead of inherited. This section fixes the budget, the
+tier order and the kill rule BEFORE `01.7-04` runs a single class through the
+census — the same discipline this file already keeps for every bar above.
+
+**The tier order and its rationale.** `docs/generated/replay-inventory-entities.json`
+today names 1,013 classes total: 12 `signatureScope: "full"` and 1,001
+`namesOnly`. Grouped by name prefix, MEASURED against the live artifact
+rather than assumed: `CDOTA_Ability*` 535, `CDOTA_Item*` 331, `CDOTA_Unit_*`
+72, `CDOTA_BaseNPC*` 20, `CDOTA_NPC*` 6, and 37 singleton classes
+(`CDOTAPlayerController`, `CDOTAPlayerPawn`, `CDOTATeam`,
+`CDOTA_NeutralSpawner`, `CDOTA_RoshanSpawner`, `CDOTAFogOfWarTempViewers`,
+`CDOTA_Data{Radiant,Dire,Spectator,CustomTeam}`, and the rest) —
+535+331+72+20+6+37 = 1,001, exactly. **Measured correction to this section's
+own draft framing:** the 72 `CDOTA_Unit_*` classes are NOT all non-hero —
+56 of the 72 are hero classes outside the closed ten
+(`CDOTA_Unit_Hero_AntiMage`, `CDOTA_Unit_Hero_Axe`, and 54 more, each a hero
+that appeared in a DIFFERENT one of the 11 replays already merged than the
+ten `entityClassSignatureScope` currently closes over); only 16 are genuine
+non-hero units (`CDOTA_Unit_Courier`, `CDOTA_Unit_Roshan`,
+`CDOTA_Unit_Broodmother_Spiderling`, and 13 more — couriers, creeps, wards,
+summons). Both populations are still a FIXED, ENUMERATED set captured from
+the artifact at commit time, never a live prefix — the bound the file's own
+`FULL_SIGNATURE_CLASSES` comment already established stays intact regardless
+of which names populate it. Order the tiers by product value first and by
+risk second:
+
+- **T1** — `CDOTA_Unit_*` (72, corrected above). Couriers, creeps, wards,
+  summons and the other-hero classes; the founder's «вплив задомінованих
+  кріпів» is recorded as «критично необхідно» and this is where the
+  non-hero sixteen of it live.
+- **T2** — `CDOTA_BaseNPC*` + `CDOTA_NPC*` (26) plus the 37 singletons (63
+  total), including the spawners and the player controller/pawn/team
+  classes.
+- **T3** — `CDOTA_Item*` (331).
+- **T4** — `CDOTA_Ability*` (535).
+
+T3/T4 are the two tiers most likely to hit either ceiling below — they are
+individually larger than the T1/T2 combined, and reaching T2 is already a
+large widening (935 of 1,001 `namesOnly` classes remain namesOnly after T1+T2
+alone if T3/T4 never run).
+
+**The budget.** A per-tier wall-clock ceiling of **45 minutes** and a
+whole-task ceiling of **4 hours**, both on this machine, stated with the two
+measured anchors they are set against:
+
+- the hero-scoped exhaustive run took **503.07 s**
+  (`sampling.elapsedSeconds` in `docs/generated/replay-inventory-entities.json`,
+  ten classes, `apps/api/src/scripts/replayInventory.ts`'s
+  `EXHAUSTIVE_RUN_FOCUS`/`measureSampling`);
+- the UNSCOPED exhaustive pass over one replay's 426 classes "did not finish
+  inside multiple hours of wall clock on the development machine, which is
+  well past any reasonable operator's patience for a routine generation
+  step" (`apps/api/src/scripts/replayInventory.ts:592-606`, quoted verbatim).
+
+45 minutes is ~5.4x the ten-class anchor scaled to T1's 72 classes by naïve
+linear extrapolation (503.07 s x 7.2 ≈ 60 min), generous enough that a tier
+whose per-entity update rate resembles the hero anchor can still finish, and
+bounded well short of "multiple hours."
+
+**A second, independent stop condition on SIZE.**
+`docs/generated/replay-inventory-entities.json` is 5.94 MB today with 12
+full-signature classes (`apps/api/src/scripts/replayInventory.ts`'s
+`ENTITY_ARTIFACT_BYTE_BOUND`, previously 6 MB — see below). This section sets
+a hard ceiling of **60 MB** on that artifact; `ENTITY_ARTIFACT_BYTE_BOUND` is
+raised from 6 MB to 60 MB to match, since the widening this section
+authorizes is a PERMANENT change to what the artifact carries, not a
+one-off exception — every future `pnpm replay:reparse-local`/`replay:acquire`
+must keep writing successfully once T1+ lands, not halt on the OLD 6 MB
+bound the very next ordinary parse. A tier that would cross 60 MB stops
+BEFORE writing, because a git-committed artifact that large is its own
+defect regardless of how fast it was produced.
+
+**The kill rule (D-23's own words, made operational).** A tier that exceeds
+either ceiling stops and reports the classes it reached. The families it did
+not reach are recorded as `undecidable` with
+`evidence.refereeAttempted = "entity census widening, tier Tn"`,
+`evidence.rung = 1`, `evidence.number` = the measured stopping point verbatim
+(elapsed seconds, classes reached over classes attempted, bytes), and
+`evidence.recordedIn` = this section (`docs/REPLAY-FIELD-BARS.md § The
+entity census widening (D-23)`). They are never silently dropped and never
+marked absent. A stop is a RESULT under D-07, not a failure — `01.7-04`
+Task 2 exits 0 on a sanctioned stop, and the stop line is copied verbatim
+into this section (below, when one occurs) so it survives the terminal
+session that produced it.
+
+**The one thing that must NOT change.** `censusMatches`'s DEFAULT branch in
+`services/replay-parser/internal/parse/census.go` (the `focus == ""` case,
+returning the three original conditions: `CDOTA_Unit_Hero_*` prefix,
+`CDOTA_PlayerResource`, `CDOTAGamerulesProxy`) stays exactly as it is,
+because with no explicit `focus` it is the SAME path every ordinary
+`replay:acquire` / `replay:reparse-local` parse uses to decide `full` vs
+`namesOnly` at the TEXT-CENSUS layer, and it is what `census_test.go` pins.
+Widening it would re-price every future parse for a one-off reference run.
+The widening is done by calling the census repeatedly with a NEW, purely
+ADDITIVE `focus` value — a `"list:"`-prefixed, comma-separated EXACT class
+name list (`censusMatches`'s new alternate branch, `01.7-04`) — and merging;
+`focus == ""` and every plain-substring `focus` an existing caller passes
+are byte-identical to before this task.
