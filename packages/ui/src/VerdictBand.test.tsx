@@ -93,6 +93,45 @@ describe("VerdictBand", () => {
     expect(within(phoneRegion).queryByText("undefined")).toBeNull();
   });
 
+  it("renders the narrative in full on both layouts — no truncation, ever (SPEC-0083 § Mobile contract)", () => {
+    const longNarrative =
+      "Ти грав на перемогу до кінця — 4 вбивства і 19 асистів за 52 хвилини. " +
+      "Головне спостереження: лінія по крипах була програна ще до 10 хвилини, " +
+      "і темп решти гри так і не був відіграний назад повністю.";
+    expect(longNarrative.length).toBeGreaterThan(120);
+
+    const { unmount } = render(
+      <VerdictBand
+        layout="wide"
+        label="Вердикт"
+        matchHeaderText="Матч 123"
+        narrative={longNarrative}
+        cells={[]}
+      />,
+    );
+    expect(
+      within(screen.getByRole("region", { name: "Вердикт" })).getByText(
+        longNarrative,
+      ),
+    ).toBeInTheDocument();
+    unmount();
+
+    render(
+      <VerdictBand
+        layout="phone"
+        label="Вердикт"
+        matchHeaderText="Матч 123"
+        narrative={longNarrative}
+        cells={[]}
+      />,
+    );
+    expect(
+      within(screen.getByRole("region", { name: "Вердикт" })).getByText(
+        longNarrative,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("renders the stat strip cells it is given, on either layout", () => {
     render(
       <VerdictBand

@@ -795,6 +795,32 @@ describe("ReportView — the phone layout (SPEC-0083 § Mobile contract, Task 2)
     ).toBeInTheDocument();
   });
 
+  it("renders one episode card per report.episodes entry on phone — no collapse into a summary count", () => {
+    const twoEpisodeReport: Report = {
+      ...phoneReport,
+      episodes: [
+        ...phoneReport.episodes!,
+        {
+          clockSeconds: 400,
+          preHorn: false,
+          enemiesSameRegion: 1,
+          alliesSameRegion: 2,
+          firedRuleIds: [],
+          partial: true,
+        },
+      ],
+    };
+    mockViewport("phone");
+    render(<ReportView report={twoEpisodeReport} />);
+    const region = screen.getByRole("complementary", {
+      name: "Епізоди матчу",
+    });
+    // One clock per episode CARD — not `getAllByRole("listitem")`, which
+    // would also count the phone digest's own per-factor `<li>` items
+    // nested inside each card.
+    expect(within(region).getAllByText(/^\d{1,2}:\d{2}$/)).toHaveLength(2);
+  });
+
   it("stacks an episode's measured-factor digest into separate facts on phone, instead of one joined line", () => {
     mockViewport("phone");
     render(<ReportView report={phoneReport} />);
