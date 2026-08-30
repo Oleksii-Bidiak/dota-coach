@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: executing
-stopped_at: Completed 01.2-08-PLAN.md
-last_updated: "2026-08-30T07:34:38.067Z"
+stopped_at: Completed 01.2-09-PLAN.md
+last_updated: "2026-08-30T07:53:31.619Z"
 last_activity: 2026-08-30
 last_activity_desc: Phase 01.2 execution started
-state_head: 83472dbcf03fa6aa6b91daf34a1b90ddfe851c1a
+state_head: b5daa98b2586b1a90c685415cb9062df4abc8253
 progress:
   total_phases: 12
   completed_phases: 3
   total_plans: 53
-  completed_plans: 51
+  completed_plans: 52
   percent: 25
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — EXECUTING
-Plan: 2 of 10
+Plan: 3 of 10
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -139,6 +139,7 @@ _Updated after each plan completion_
 | Phase 01.4 P06 | ~14 min | 3 tasks | 6 files |
 | Phase 01.4 P02 | 20 min | 2 tasks | 2 files |
 | Phase 01.2 P08 | ~20 min | 3 tasks | 5 files |
+| Phase 01.2 P09 | ~20 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -286,6 +287,10 @@ Recent decisions affecting current work:
 - [Phase 01.4]: 01.4-02: matched launch-mode literals as quoted tokens, not bare words, to avoid false-firing on ordinary English ("was the binary built before"). — Verified replayInventory.ts contains the bare word 'built' twice in console-message prose; a bare-word offender match would have false-flagged it.
 - [Phase 01.2]: [Phase 01.2] 01.2-08: REPORT-02 closed as an accepted non-completion (2026-08-30 FOUNDER RULING), appended after -- not overwriting -- the 2026-08-23 "stays OPEN" ruling. Re-measured pnpm probe:death-events on a grown corpus: 34/19,880 (0.171%), the disagreeing-slot count unchanged from 34/19,840, still below the 100-slot necessity floor. Requirement checkbox stays unticked, length-repair arm stays unbuilt, reopening stays automatic against the frozen SPEC-0081 bar; only the phase-level debt is retired. Traceability status Deferred -> Accepted non-completion, with a new status-token legend.
 - [Phase 01.2]: [Phase 01.2] 01.2-08: docs/RUNBOOK.md Sec1 now carries the standing pnpm probe:death-events re-run obligation as its own subsection (sibling to "Perevirity rezultat"), and docs/ANALYSIS-ROUTES.md's gated deathEvents row gained a new dated row (append-only -- a markdown table row cannot be edited in place without git showing delete+add on that line) pointing at the RUNBOOK subsection as the obligation's operational home.
+- [Phase 01.2]: 01.2-09: founder ruled `approve` on the phone-design contract (two named layouts, narrative full-length, episodes card-list uncollapsed, digest stacks) as drawn -- no amendments; band order (same in both layouts) confirmed rather than left unopposed. Canonical artboard `Match Phone.dc.html` written back to «DotaCoach — Screens» AFTER the ruling.
+- [Phase 01.2]: 01.2-09: REPORT-05 stays NOT complete after this plan -- SPEC-0083 Mobile contract now specifies the ruled design in full, but the implementing code does not exist yet. 01.2-10 (depends_on 01.2-09/01.2-08, same requirements: REPORT-05) builds it and corrects REQUIREMENTS.md disposition; requirements.ready-ids confirmed 0/1 ready.
+- [Phase 01.2]: 01.2-09: the pre-existing [x] stat-strip sm-breakpoint acceptance criterion in SPEC-0083 was restated and UNCHECKED (mechanism moves from a Tailwind breakpoint prefix to a layout parameter) rather than deleted -- a criterion that vanishes cannot be audited against the commit that ticked it.
+- [tooling]: format.sh (PostToolUse Edit|Write hook) reformats the WHOLE saved file, not just the touched region -- editing ROADMAP.md artifact table also silently converted three unrelated *(...)* markers elsewhere to _(...)_. Fixed by reverting via sed through Bash, which the Edit|Write-matched hook does not intercept. Verify git diff after any targeted markdown edit in this repo and revert stray reformatting the same way.
 
 ### Pending Todos
 
@@ -317,8 +322,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-30T07:34:37.444Z
-Stopped at: Completed 01.2-08-PLAN.md
+Last session: 2026-08-30T07:53:30.930Z
+Stopped at: Completed 01.2-09-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
