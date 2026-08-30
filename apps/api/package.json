@@ -7,7 +7,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsup",
     "build:smoke": "tsup && tsx src/scripts/buildSmoke.ts",
-    "lint": "eslint .",
+    "lint": "eslint . && pnpm docs:meaning-audit",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "benchmarks:warm": "tsx src/scripts/warmBenchmarks.ts",

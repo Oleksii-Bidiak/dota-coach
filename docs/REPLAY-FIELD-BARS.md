@@ -29,6 +29,16 @@ never by the most convenient one:
    actual downstream claim, never spent to settle a fact rungs 1–2 could
    have settled for free.
 
+**The ordering consequence of `pnpm docs:meaning-audit` running inside
+`pnpm lint` (D-14, wired in `01.7-03`).** From that commit forward, `pnpm
+lint` fails whenever a group declared below in the coverage ledger holds a
+name with no meaning or no route decision. Every later plan in this phase
+therefore adds its own group to the ledger in the SAME task that finishes
+that group's records — never before minting the records, and never as a
+separate follow-up task. Adding a group before its records exist would fail
+every `pnpm lint` run in this repo until the records land; adding it after
+would let an unrecorded name pass unnoticed for however long the gap lasts.
+
 ## Coverage ledger
 
 The fenced block below is the ONLY machine-parsed region of this file — the
