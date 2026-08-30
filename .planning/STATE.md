@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-02-PLAN.md
-last_updated: "2026-08-30T23:08:00.402Z"
+stopped_at: Completed 01.7-03-PLAN.md
+last_updated: "2026-08-30T23:35:42.058Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: b9a81b85d62a930eeaf2402bab0f39cd75002b9a
+state_head: 83f4e2a670526ae8f442aa0dd0bf133605ea9a17
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 55
+  completed_plans: 56
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 3 of 15
+Plan: 4 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -144,6 +144,7 @@ _Updated after each plan completion_
 | Phase 01.2 P10 | 46min | 3 tasks | 14 files |
 | Phase 01.7 P01 | ~75min | 3 tasks | 46 files |
 | Phase 01.7 P02 | ~26min (interrupted, resumed) | 3 tasks | 7 files |
+| Phase 01.7 P03 | ~25min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -301,6 +302,9 @@ Recent decisions affecting current work:
 - [Phase 01.7]: [Phase 01.7]: 01.7-02 Task 1 (blocking-human): founder ruled the closed subject enum at SIX members (player/ally/enemy/pair/team/neutral), accepting the recommended option; m_pGameRules.* (139 families) maps to neutral. Recorded verbatim with date in docs/REPLAY-FIELD-BARS.md.
 - [Phase 01.7]: [Phase 01.7]: 01.7-02: the message-layer sizing number is 457, not 524 -- the family-collapse rule applied to the message layer's 524 distinct leaf paths is a measured NO-OP (524 raw -> 524 families), and 67 of those inherit combat-log verdicts via OnCMsgDOTACombatLogEntry, leaving 457 as what layer-3 tasks are actually sized on.
 - [Phase 01.7]: [Phase 01.7]: 01.7-02 was interrupted mid-Task-2 by an infrastructure failure (API ENOTFOUND) after the RED test commit landed but before the GREEN commit; resumed and completed in a follow-on session with the on-disk GREEN implementation independently re-verified before committing.
+- [Phase 01.7]: [Phase 01.7]: 01.7-03: D-16 build drift scanned GLOBALLY across the whole descriptions artifact, never scoped to coveredGroups — a name arriving in a new Valve build is a fact about the whole inventory. Verified safe on the live repo: max lastSeenBuild across DESCRIBED entries equals max lastSeenBuild overall (6907==6907), so the check fires 0 times today.
+- [Phase 01.7]: [Phase 01.7]: 01.7-03: pnpm docs:meaning-audit wired into apps/api's pnpm lint (eslint . && pnpm docs:meaning-audit) — no prior pattern existed, since the sibling gate docs:field-audit was never wired into lint either. Measured cost: gate alone ~1.2s, well under the sibling's 3.25s baseline; full pnpm lint wall-clock unchanged (turbo absorbs it in parallel). docs:field-audit wiring left as an open recommendation, not folded in silently.
+- [Phase 01.7]: [Phase 01.7]: 01.7-03: Task 1 and Task 3's implementation landed in one commit (d2186d9) rather than two — Task 3's per-group described/undecidable/layer reporting is a direct extension of the same GroupCoverage type Task 1's build-drift fixtures needed. Both tasks independently verified against their own acceptance criteria after the fact; Task 2's lint-wiring commit (38743b4) stands alone as planned.
 
 ### Pending Todos
 
@@ -336,8 +340,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-30T23:07:59.650Z
-Stopped at: Completed 01.7-02-PLAN.md
+Last session: 2026-08-30T23:35:23.395Z
+Stopped at: Completed 01.7-03-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
