@@ -9,7 +9,7 @@
     "a name that leaves the current inventory is RETAINED rather than",
     "silently dropped."
   ],
-  "generatedOn": "2026-08-25",
+  "generatedOn": "2026-08-30",
   "inventoryIndex": "docs/generated/replay-inventory-index.json",
   "mantaVersion": "v1.5.0",
   "excludedLayers": {
@@ -984,8 +984,8 @@
   "fields": {
     "ability_level": {
       "layer": "combatLog",
-      "observedOn": 43122,
-      "lastSeenBuild": 6869,
+      "observedOn": 462893,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -995,14 +995,24 @@
     },
     "armor_debuff_modifier": {
       "layer": "combatLog",
-      "observedOn": 3722,
-      "lastSeenBuild": 6869,
+      "observedOn": 36219,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this modifier is an armor debuff — one of the modifierEvent state-vocabulary flags.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
+      "description": "Rung-1 witness test (data/mechanics-snapshot.json, 10 armor-reduction abilities/items): TRUE on only 13.0% (5,205/39,946) of its own witness rows against a 95% bar — undecidable, not verified as an armor debuff.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list)",
+        "rung": 1,
+        "number": "13.0% (5,205/39,946) TRUE on own witnesses vs a 95% bar; 100.0% (8,428/8,428) FALSE on the no_physical_damage_modifier counter",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11)."
     },
     "assist_player0": {
       "layer": "combatLog",
@@ -1046,8 +1056,8 @@
     },
     "assist_players": {
       "layer": "combatLog",
-      "observedOn": 205843,
-      "lastSeenBuild": 6869,
+      "observedOn": 1734749,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1057,8 +1067,8 @@
     },
     "at_night_time": {
       "layer": "combatLog",
-      "observedOn": 572984,
-      "lastSeenBuild": 6869,
+      "observedOn": 4998097,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1068,8 +1078,8 @@
     },
     "attacker_has_scepter": {
       "layer": "combatLog",
-      "observedOn": 572984,
-      "lastSeenBuild": 6869,
+      "observedOn": 4998097,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1089,8 +1099,8 @@
     },
     "attacker_name": {
       "layer": "combatLog",
-      "observedOn": 1201928,
-      "lastSeenBuild": 6869,
+      "observedOn": 10723768,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1100,8 +1110,8 @@
     },
     "attacker_team": {
       "layer": "combatLog",
-      "observedOn": 1152566,
-      "lastSeenBuild": 6869,
+      "observedOn": 10202794,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1111,19 +1121,29 @@
     },
     "aura_modifier": {
       "layer": "combatLog",
-      "observedOn": 53486,
-      "lastSeenBuild": 6869,
+      "observedOn": 484657,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this modifier is an aura (applied passively by proximity rather than a direct cast) — one of the modifierEvent state-vocabulary flags.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
+      "description": "Rung-1 witness test (data/mechanics-snapshot.json, 43 aura-carrying abilities/items): TRUE on 26.3% (200,268/762,600) of its own witness rows against a 95% bar — undecidable, not verified as an aura.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list)",
+        "rung": 1,
+        "number": "26.3% (200,268/762,600) TRUE on own witnesses vs a 95% bar; 100.0% (4,590/4,590) FALSE on the invisibility_modifier counter",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11)."
     },
     "building_type": {
       "layer": "combatLog",
-      "observedOn": 68049,
-      "lastSeenBuild": 6869,
+      "observedOn": 543020,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1135,8 +1155,8 @@
     },
     "damage_category": {
       "layer": "combatLog",
-      "observedOn": 572984,
-      "lastSeenBuild": 6869,
+      "observedOn": 4998097,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1148,8 +1168,8 @@
     },
     "damage_source_name": {
       "layer": "combatLog",
-      "observedOn": 1133415,
-      "lastSeenBuild": 6869,
+      "observedOn": 10037168,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1159,8 +1179,8 @@
     },
     "damage_type": {
       "layer": "combatLog",
-      "observedOn": 572984,
-      "lastSeenBuild": 6869,
+      "observedOn": 4998097,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1172,8 +1192,8 @@
     },
     "event_location": {
       "layer": "combatLog",
-      "observedOn": 60021,
-      "lastSeenBuild": 6869,
+      "observedOn": 534807,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1185,8 +1205,8 @@
     },
     "gold_reason": {
       "layer": "combatLog",
-      "observedOn": 43096,
-      "lastSeenBuild": 6869,
+      "observedOn": 393473,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1208,8 +1228,8 @@
     },
     "heal_from_lifesteal": {
       "layer": "combatLog",
-      "observedOn": 129236,
-      "lastSeenBuild": 6869,
+      "observedOn": 1005370,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1219,8 +1239,8 @@
     },
     "heal_from_regen": {
       "layer": "combatLog",
-      "observedOn": 129236,
-      "lastSeenBuild": 6869,
+      "observedOn": 1005370,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1230,8 +1250,8 @@
     },
     "health": {
       "layer": "combatLog",
-      "observedOn": 1191269,
-      "lastSeenBuild": 6869,
+      "observedOn": 10503461,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1241,19 +1261,29 @@
     },
     "hidden_modifier": {
       "layer": "combatLog",
-      "observedOn": 474104,
-      "lastSeenBuild": 6869,
+      "observedOn": 4371984,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the modifier is hidden from the in-game UI — one of the modifierEvent state-vocabulary flags (\"stunned, silenced, rooted, invisible, and for how long\").",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
+      "description": "No witness list could be built from data/mechanics-snapshot.json for this state — nothing in the datafeed names which abilities are hidden from the in-game UI, so this is undecidable by construction (0/0 rows).",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-vocabulary (rung 1: no closed witness list could be built for this state)",
+        "rung": 1,
+        "number": "0/0 — no witness list buildable from the datafeed",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11)."
     },
     "inflictor_is_stolen_ability": {
       "layer": "combatLog",
-      "observedOn": 290,
-      "lastSeenBuild": 6869,
+      "observedOn": 12869,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1263,8 +1293,8 @@
     },
     "inflictor_name": {
       "layer": "combatLog",
-      "observedOn": 896430,
-      "lastSeenBuild": 6869,
+      "observedOn": 8199995,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1274,19 +1304,29 @@
     },
     "invisibility_modifier": {
       "layer": "combatLog",
-      "observedOn": 3130,
-      "lastSeenBuild": 6869,
+      "observedOn": 28593,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this modifier grants invisibility — one of the modifierEvent state-vocabulary flags.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
+      "description": "Rung-1 witness test (data/mechanics-snapshot.json, 8 invisibility-granting abilities/items): TRUE on only 2.9% (134/4,590) of its own witness rows against a 95% bar — undecidable, not verified as invisibility-granting.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list)",
+        "rung": 1,
+        "number": "2.9% (134/4,590) TRUE on own witnesses vs a 95% bar; 99.9% (761,716/762,600) FALSE on the aura_modifier counter",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11)."
     },
     "is_ability_toggle_off": {
       "layer": "combatLog",
-      "observedOn": 1711,
-      "lastSeenBuild": 6869,
+      "observedOn": 15166,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1296,8 +1336,8 @@
     },
     "is_ability_toggle_on": {
       "layer": "combatLog",
-      "observedOn": 1711,
-      "lastSeenBuild": 6869,
+      "observedOn": 15166,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1307,8 +1347,8 @@
     },
     "is_attacker_hero": {
       "layer": "combatLog",
-      "observedOn": 1195256,
-      "lastSeenBuild": 6869,
+      "observedOn": 10661767,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1318,8 +1358,8 @@
     },
     "is_attacker_illusion": {
       "layer": "combatLog",
-      "observedOn": 1195256,
-      "lastSeenBuild": 6869,
+      "observedOn": 10661767,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1339,8 +1379,8 @@
     },
     "is_target_building": {
       "layer": "combatLog",
-      "observedOn": 702863,
-      "lastSeenBuild": 6869,
+      "observedOn": 6009543,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1350,8 +1390,8 @@
     },
     "is_target_hero": {
       "layer": "combatLog",
-      "observedOn": 1191269,
-      "lastSeenBuild": 6869,
+      "observedOn": 10503461,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1361,8 +1401,8 @@
     },
     "is_target_illusion": {
       "layer": "combatLog",
-      "observedOn": 1191269,
-      "lastSeenBuild": 6869,
+      "observedOn": 10503461,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1372,8 +1412,8 @@
     },
     "is_ultimate_ability": {
       "layer": "combatLog",
-      "observedOn": 379088,
-      "lastSeenBuild": 6869,
+      "observedOn": 3363905,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1383,8 +1423,8 @@
     },
     "is_visible_dire": {
       "layer": "combatLog",
-      "observedOn": 1049908,
-      "lastSeenBuild": 6869,
+      "observedOn": 9306213,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1394,8 +1434,8 @@
     },
     "is_visible_radiant": {
       "layer": "combatLog",
-      "observedOn": 1042725,
-      "lastSeenBuild": 6869,
+      "observedOn": 9243754,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1415,8 +1455,8 @@
     },
     "last_hits": {
       "layer": "combatLog",
-      "observedOn": 751304,
-      "lastSeenBuild": 6869,
+      "observedOn": 6522272,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1426,8 +1466,8 @@
     },
     "location_x": {
       "layer": "combatLog",
-      "observedOn": 108112,
-      "lastSeenBuild": 6869,
+      "observedOn": 984453,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1437,8 +1477,8 @@
     },
     "location_y": {
       "layer": "combatLog",
-      "observedOn": 108112,
-      "lastSeenBuild": 6869,
+      "observedOn": 984453,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1448,8 +1488,8 @@
     },
     "long_range_kill": {
       "layer": "combatLog",
-      "observedOn": 1747,
-      "lastSeenBuild": 6869,
+      "observedOn": 21782,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1459,8 +1499,8 @@
     },
     "modifier_ability": {
       "layer": "combatLog",
-      "observedOn": 424457,
-      "lastSeenBuild": 6869,
+      "observedOn": 4005549,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1470,8 +1510,8 @@
     },
     "modifier_duration": {
       "layer": "combatLog",
-      "observedOn": 298920,
-      "lastSeenBuild": 6869,
+      "observedOn": 2531854,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1481,8 +1521,8 @@
     },
     "modifier_elapsed_duration": {
       "layer": "combatLog",
-      "observedOn": 168641,
-      "lastSeenBuild": 6869,
+      "observedOn": 1584956,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1492,8 +1532,8 @@
     },
     "modifier_hidden": {
       "layer": "combatLog",
-      "observedOn": 474104,
-      "lastSeenBuild": 6869,
+      "observedOn": 4371984,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1503,8 +1543,8 @@
     },
     "modifier_purge_ability": {
       "layer": "combatLog",
-      "observedOn": 896,
-      "lastSeenBuild": 6869,
+      "observedOn": 9924,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1514,8 +1554,8 @@
     },
     "modifier_purge_npc": {
       "layer": "combatLog",
-      "observedOn": 896,
-      "lastSeenBuild": 6869,
+      "observedOn": 9924,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1525,8 +1565,8 @@
     },
     "modifier_purged": {
       "layer": "combatLog",
-      "observedOn": 168641,
-      "lastSeenBuild": 6869,
+      "observedOn": 1584956,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1536,8 +1576,8 @@
     },
     "modifier_purged_duration": {
       "layer": "combatLog",
-      "observedOn": 900,
-      "lastSeenBuild": 6869,
+      "observedOn": 9946,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1547,19 +1587,29 @@
     },
     "motion_controller_modifier": {
       "layer": "combatLog",
-      "observedOn": 17095,
-      "lastSeenBuild": 6869,
+      "observedOn": 163867,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this modifier is a motion controller (a root/leash/forced-move style effect) — one of the modifierEvent state-vocabulary flags.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
+      "description": "Rung-1 witness test (data/mechanics-snapshot.json, 8 hex/cyclone/toss/leash-text abilities/items): TRUE on 63.4% (1,530/2,413) of its own witness rows — clears neither half of the 95%/95% bar — undecidable, not verified as motion-controller.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list)",
+        "rung": 1,
+        "number": "63.4% (1,530/2,413) TRUE on own witnesses vs a 95% bar; 100.0% (5,804/5,804) FALSE on the silence_modifier counter",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11)."
     },
     "networth": {
       "layer": "combatLog",
-      "observedOn": 715510,
-      "lastSeenBuild": 6869,
+      "observedOn": 6128291,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1571,8 +1621,8 @@
     },
     "neutral_camp_team": {
       "layer": "combatLog",
-      "observedOn": 43593,
-      "lastSeenBuild": 6869,
+      "observedOn": 437530,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1582,8 +1632,8 @@
     },
     "neutral_camp_type": {
       "layer": "combatLog",
-      "observedOn": 43593,
-      "lastSeenBuild": 6869,
+      "observedOn": 437530,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1593,19 +1643,29 @@
     },
     "no_physical_damage_modifier": {
       "layer": "combatLog",
-      "observedOn": 226,
-      "lastSeenBuild": 6869,
+      "observedOn": 2717,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this modifier suppresses physical damage — one of the modifierEvent state-vocabulary flags.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
+      "description": "Rung-1 witness test (data/mechanics-snapshot.json, 13 disarm-text abilities/items): TRUE on 0.0% (0/8,428) of its own witness rows against a 95% bar — undecidable, not verified as physical-damage-suppressing.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list)",
+        "rung": 1,
+        "number": "0.0% (0/8,428) TRUE on own witnesses vs a 95% bar; 100.0% (39,946/39,946) FALSE on the armor_debuff_modifier counter",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11)."
     },
     "obs_wards_placed": {
       "layer": "combatLog",
-      "observedOn": 5962,
-      "lastSeenBuild": 6869,
+      "observedOn": 55912,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1625,14 +1685,24 @@
     },
     "root_modifier": {
       "layer": "combatLog",
-      "observedOn": 1314,
-      "lastSeenBuild": 6869,
+      "observedOn": 10587,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this modifier carries root — one of the modifierEvent state-vocabulary flags.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary\")"
+      "description": "Rung-1 witness test (data/mechanics-snapshot.json, 8 root-duration abilities/items): TRUE on 0.0% (0/7,296) of its own witness rows against a 95% bar — undecidable, not verified as root-carrying.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list)",
+        "rung": 1,
+        "number": "0.0% (0/7,296) TRUE on own witnesses vs a 95% bar; 100.0% (5,804/5,804) FALSE on the silence_modifier counter",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11)."
     },
     "rune_type": {
       "layer": "combatLog",
@@ -1646,19 +1716,29 @@
     },
     "silence_modifier": {
       "layer": "combatLog",
-      "observedOn": 3298,
-      "lastSeenBuild": 6869,
+      "observedOn": 23991,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this modifier carries silence — one of the modifierEvent state-vocabulary flags.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"the state vocabulary — stunned, silenced, rooted, invisible\")"
+      "description": "Rung-1 witness test (data/mechanics-snapshot.json, 15 silence-duration abilities/items): TRUE on only 4.8% (276/5,804) of its own witness rows against a 95% bar — undecidable, not verified as silence-carrying.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list)",
+        "rung": 1,
+        "number": "4.8% (276/5,804) TRUE on own witnesses vs a 95% bar; 100.0% (7,296/7,296) FALSE on the root_modifier counter",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11)."
     },
     "slow_duration": {
       "layer": "combatLog",
-      "observedOn": 34147,
-      "lastSeenBuild": 6869,
+      "observedOn": 367717,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1678,8 +1758,8 @@
     },
     "spell_generated_attack": {
       "layer": "combatLog",
-      "observedOn": 324679,
-      "lastSeenBuild": 6869,
+      "observedOn": 2933045,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1691,8 +1771,8 @@
     },
     "stack_count": {
       "layer": "combatLog",
-      "observedOn": 474104,
-      "lastSeenBuild": 6869,
+      "observedOn": 4371984,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1702,8 +1782,8 @@
     },
     "stun_duration": {
       "layer": "combatLog",
-      "observedOn": 16494,
-      "lastSeenBuild": 6869,
+      "observedOn": 148386,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1723,8 +1803,8 @@
     },
     "target_is_self": {
       "layer": "combatLog",
-      "observedOn": 1219446,
-      "lastSeenBuild": 6869,
+      "observedOn": 10838344,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1734,8 +1814,8 @@
     },
     "target_name": {
       "layer": "combatLog",
-      "observedOn": 1313797,
-      "lastSeenBuild": 6869,
+      "observedOn": 11622604,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1745,8 +1825,8 @@
     },
     "target_source_name": {
       "layer": "combatLog",
-      "observedOn": 709535,
-      "lastSeenBuild": 6869,
+      "observedOn": 6071544,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1756,8 +1836,8 @@
     },
     "target_team": {
       "layer": "combatLog",
-      "observedOn": 1177383,
-      "lastSeenBuild": 6869,
+      "observedOn": 10385304,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1767,8 +1847,8 @@
     },
     "timestamp": {
       "layer": "combatLog",
-      "observedOn": 1342821,
-      "lastSeenBuild": 6869,
+      "observedOn": 11965652,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1778,8 +1858,8 @@
     },
     "timestamp_raw": {
       "layer": "combatLog",
-      "observedOn": 1342821,
-      "lastSeenBuild": 6869,
+      "observedOn": 11965652,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1789,8 +1869,8 @@
     },
     "total_unit_death_count": {
       "layer": "combatLog",
-      "observedOn": 478,
-      "lastSeenBuild": 6869,
+      "observedOn": 4208,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1810,8 +1890,8 @@
     },
     "type": {
       "layer": "combatLog",
-      "observedOn": 1342821,
-      "lastSeenBuild": 6869,
+      "observedOn": 11965652,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1821,8 +1901,8 @@
     },
     "unit_status_label": {
       "layer": "combatLog",
-      "observedOn": 32941,
-      "lastSeenBuild": 6869,
+      "observedOn": 284273,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1834,8 +1914,8 @@
     },
     "uses_charges": {
       "layer": "combatLog",
-      "observedOn": 1281,
-      "lastSeenBuild": 6869,
+      "observedOn": 12432,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1845,8 +1925,8 @@
     },
     "value": {
       "layer": "combatLog",
-      "observedOn": 1302826,
-      "lastSeenBuild": 6869,
+      "observedOn": 11524375,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1858,8 +1938,8 @@
     },
     "will_reincarnate": {
       "layer": "combatLog",
-      "observedOn": 60021,
-      "lastSeenBuild": 6869,
+      "observedOn": 534807,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
@@ -1869,8 +1949,8 @@
     },
     "xp_reason": {
       "layer": "combatLog",
-      "observedOn": 65016,
-      "lastSeenBuild": 6869,
+      "observedOn": 590980,
+      "lastSeenBuild": 6907,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
