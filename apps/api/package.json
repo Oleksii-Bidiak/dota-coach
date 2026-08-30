@@ -61,6 +61,7 @@
     "item:benchmarks": "tsx src/scripts/itemBenchmarks.ts",
     "probe:attribution": "tsx src/scripts/attributionAudit.ts",
     "probe:neutral-camps": "tsx src/scripts/neutralCampProbe.ts",
+    "probe:modifier-vocabulary": "tsx src/scripts/modifierVocabularyProbe.ts",
     "probe:neutral-species": "tsx src/scripts/neutralSpeciesProbe.ts",
     "probe:killer-join": "tsx src/scripts/killerJoinProbe.ts",
     "probe:ownership-join": "tsx src/scripts/ownershipJoinProbe.ts",
