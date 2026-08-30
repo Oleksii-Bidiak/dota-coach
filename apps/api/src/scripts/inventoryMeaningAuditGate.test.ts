@@ -90,4 +90,25 @@ describe("inventoryMeaningAudit.ts — the gate (real process, watched to fail)"
     expect(output).toMatch(/^root /m);
     expect(output).toContain(join(here, "../../../.."));
   });
+
+  // D-16 (01.7-03) — the build-drift mode: a name arriving in a build newer
+  // than every DESCRIBED entry goes RED until an acknowledgement names it.
+  it("a name arriving in a new build with no acknowledgement exits non-zero, naming the build and the name", () => {
+    const { status, output } = runAuditAt("new-build-unacknowledged");
+    expect(status).not.toBe(0);
+    expect(output).toContain("6999");
+    expect(output).toContain("new_valve_field");
+    expect(output).toContain("unacknowledgedNewBuildName");
+  });
+
+  it("the SAME new-build name with a matching acknowledgement exits 0 — the discriminating pair", () => {
+    const { status } = runAuditAt("new-build-acknowledged");
+    expect(status).toBe(0);
+  });
+
+  it("an acknowledgement naming a difference that no longer matches exits non-zero, containing the literal 'stale'", () => {
+    const { status, output } = runAuditAt("stale-acknowledgement");
+    expect(status).not.toBe(0);
+    expect(output).toContain("stale");
+  });
 });

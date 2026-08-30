@@ -10,6 +10,7 @@ import {
   type CoveredGroup,
   type DescriptionEntry,
 } from "../corpus/inventoryMeaningAudit";
+import type { InventoryAcknowledgement } from "../corpus/inventoryMerge";
 
 /**
  * ```
@@ -39,6 +40,18 @@ import {
  * **`--root <dir>`.** With no flag this resolves the repo root exactly as
  * `docsFieldAudit.ts` does, from `import.meta.url`. The seam exists so this
  * script's own gate test can spawn it against a throwaway fixture tree.
+ *
+ * **D-16 (01.7-03).** Also reads each layer file's own top-level
+ * `acknowledgements` key (absent -> treated as `[]`, so the minimal fixture
+ * trees this gate already has need no edit) and merges them across layers
+ * before handing them to `auditMeanings` — see that module's own D-16
+ * comment for the falsifiability check this reuses.
+ *
+ * **`--json` (01.7-03, Task 3).** Emits ONE JSON object on stdout — no
+ * `root`/`read`/`covered groups` lines, no `formatMeaningReport` text — for
+ * the D-17 table generator (`01.7-08`) to consume. Exit-code semantics are
+ * unchanged: `--json` only changes what is PRINTED, never whether the gate
+ * fires.
  */
 
 function fail(message: string): never {
@@ -50,13 +63,24 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
-  options: { root: { type: "string" } },
+  options: {
+    root: { type: "string" },
+    json: { type: "boolean", default: false },
+  },
 });
+
+const jsonMode = values.json === true;
+
+/** Suppressed entirely in `--json` mode — the D-17 consumer wants exactly
+ * one parseable object on stdout, nothing else. */
+function log(message: string): void {
+  if (!jsonMode) console.log(message);
+}
 
 const repoRoot =
   values.root !== undefined ? resolve(values.root) : join(here, "../../../..");
 
-console.log(`root ${repoRoot}`);
+log(`root ${repoRoot}`);
 
 const COMBATLOG_REL = "docs/generated/replay-inventory-combatlog.json";
 const ENTITIES_REL = "docs/generated/replay-inventory-entities.json";
@@ -103,15 +127,16 @@ if (!existsSync(ledgerPath)) {
   );
 }
 
-console.log(`read ${COMBATLOG_REL} (${combatLogPath})`);
-console.log(`read ${ENTITIES_REL} (${entitiesPath})`);
-console.log(`read ${MESSAGES_REL} (${messagesPath})`);
-console.log(`read ${DESCRIPTIONS_REL} (${descriptionsPath})`);
-console.log(`read ${LEDGER_REL} (${ledgerPath})`);
+log(`read ${COMBATLOG_REL} (${combatLogPath})`);
+log(`read ${ENTITIES_REL} (${entitiesPath})`);
+log(`read ${MESSAGES_REL} (${messagesPath})`);
+log(`read ${DESCRIPTIONS_REL} (${descriptionsPath})`);
+log(`read ${LEDGER_REL} (${ledgerPath})`);
 
 interface CombatLogInventory {
   fields: Record<string, unknown>;
   types: Record<string, unknown>;
+  acknowledgements?: InventoryAcknowledgement[];
 }
 const combatLogInventory = JSON.parse(
   readFileSync(combatLogPath, "utf8"),
@@ -119,16 +144,23 @@ const combatLogInventory = JSON.parse(
 
 interface EntityInventory {
   classes: Record<string, { propertyNames: string[] }>;
+  acknowledgements?: InventoryAcknowledgement[];
 }
 const entityInventory = JSON.parse(
   readFileSync(entitiesPath, "utf8"),
 ) as EntityInventory;
 
-// Parsed for its presence and shape only — no covered group draws on the
-// message layer's own name universe yet (D-22/D-23's message-layer work is
-// a later plan in this phase). Read now so a missing/malformed messages
-// artifact is caught here rather than silently ignored.
-JSON.parse(readFileSync(messagesPath, "utf8"));
+interface MessageInventory {
+  acknowledgements?: InventoryAcknowledgement[];
+}
+// Parsed for its presence and shape (plus D-16's acknowledgements) — no
+// covered group draws on the message layer's own name universe yet
+// (D-22/D-23's message-layer work is a later plan in this phase). Read now
+// so a missing/malformed messages artifact is caught here rather than
+// silently ignored.
+const messageInventory = JSON.parse(
+  readFileSync(messagesPath, "utf8"),
+) as MessageInventory;
 
 const inventoryNames = new Set<string>();
 for (const name of Object.keys(combatLogInventory.fields)) {
@@ -145,6 +177,14 @@ for (const entityClass of Object.values(entityInventory.classes)) {
   }
 }
 
+// D-16 — every acknowledgement row across every layer file, merged. A
+// missing key (every fixture tree that predates D-16) reads as `[]`.
+const acknowledgements: InventoryAcknowledgement[] = [
+  ...(combatLogInventory.acknowledgements ?? []),
+  ...(entityInventory.acknowledgements ?? []),
+  ...(messageInventory.acknowledgements ?? []),
+];
+
 interface DescriptionsArtifact {
   fields: Record<string, DescriptionEntry>;
 }
@@ -159,19 +199,33 @@ try {
   fail((error as Error).message);
 }
 
-console.log(`covered groups: ${coveredGroups.length}`);
+log(`covered groups: ${coveredGroups.length}`);
+log(`acknowledgements in force: ${acknowledgements.length}`);
 
 const report = auditMeanings({
   inventoryNames,
   descriptionFields: descriptions.fields,
   coveredGroups,
+  acknowledgements,
 });
 
-for (const line of formatMeaningReport(report)) console.log(line);
+if (jsonMode) {
+  console.log(
+    JSON.stringify({
+      described: report.overallDescribedCount,
+      undecidable: report.overallUndecidableCount,
+      inventoryTotal: report.inventoryNameTotal,
+      groups: report.byGroup,
+    }),
+  );
+} else {
+  for (const line of formatMeaningReport(report)) console.log(line);
+}
 
 if (
   report.forwardViolations.length > 0 ||
-  report.ratchetViolations.length > 0
+  report.ratchetViolations.length > 0 ||
+  report.buildDriftViolations.length > 0
 ) {
   process.exit(1);
 }

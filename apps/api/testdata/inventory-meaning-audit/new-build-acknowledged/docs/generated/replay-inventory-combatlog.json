@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "armor_debuff_modifier": {},
+    "aura_modifier": {},
+    "hidden_modifier": {},
+    "invisibility_modifier": {},
+    "motion_controller_modifier": {},
+    "no_physical_damage_modifier": {},
+    "root_modifier": {},
+    "silence_modifier": {},
+    "new_valve_field": {}
+  },
+  "types": {},
+  "acknowledgements": [
+    {
+      "build": 6999,
+      "layer": "combatLog",
+      "appeared": ["new_valve_field"],
+      "disappeared": [],
+      "signatureRows": [],
+      "date": "2026-08-31",
+      "reason": "known Valve build bump; referee pending, tracked for a future plan in this phase"
+    }
+  ]
+}

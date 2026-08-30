@@ -36,7 +36,14 @@ describe("auditMeanings — forward violations", () => {
     expect(report.forwardViolations).toEqual([]);
     expect(report.ratchetViolations).toEqual([]);
     expect(report.byGroup).toEqual([
-      { group: GROUP.group, covered: 1, total: 1 },
+      {
+        group: GROUP.group,
+        layer: GROUP.layer,
+        described: 0,
+        undecidable: 1,
+        covered: 1,
+        total: 1,
+      },
     ]);
   });
 
@@ -148,6 +155,122 @@ describe("auditMeanings — forward violations", () => {
       coveredGroups: [GROUP],
     });
     expect(report.ratchetViolations).toEqual([]);
+  });
+
+  it("a 100%-undecidable input produces zero forward, ratchet or build-drift violations — no opacity ceiling exists", () => {
+    const report = auditMeanings({
+      inventoryNames: new Set(["field_a"]),
+      descriptionFields: { field_a: VALID_UNDECIDABLE },
+      coveredGroups: [GROUP],
+    });
+    expect(report.undecidableCount).toBe(report.totalGraded);
+    expect(report.forwardViolations).toEqual([]);
+    expect(report.ratchetViolations).toEqual([]);
+    expect(report.buildDriftViolations).toEqual([]);
+  });
+});
+
+describe("auditMeanings — D-16 build drift", () => {
+  const DESCRIBED_AT_BUILD_100: DescriptionEntry = {
+    ...VALID_UNDECIDABLE,
+    lastSeenBuild: 100,
+  };
+
+  it("an unacknowledged name arriving in a build newer than every described entry is a violation naming the build and the name", () => {
+    const report = auditMeanings({
+      inventoryNames: new Set(["field_a", "new_field"]),
+      descriptionFields: {
+        field_a: DESCRIBED_AT_BUILD_100,
+        new_field: { lastSeenBuild: 200 }, // no provenance — not yet graded
+      },
+      coveredGroups: [GROUP],
+    });
+    expect(report.buildDriftViolations).toHaveLength(1);
+    expect(report.buildDriftViolations[0]?.kind).toBe(
+      "unacknowledgedNewBuildName",
+    );
+    expect(report.buildDriftViolations[0]?.message).toContain("200");
+    expect(report.buildDriftViolations[0]?.message).toContain("new_field");
+  });
+
+  it("the same input with a matching acknowledgement exits clean", () => {
+    const report = auditMeanings({
+      inventoryNames: new Set(["field_a", "new_field"]),
+      descriptionFields: {
+        field_a: DESCRIBED_AT_BUILD_100,
+        new_field: { lastSeenBuild: 200 },
+      },
+      coveredGroups: [GROUP],
+      acknowledgements: [
+        {
+          build: 200,
+          layer: "combatLog",
+          appeared: ["new_field"],
+          disappeared: [],
+          signatureRows: [],
+          date: "2026-08-31",
+          reason: "known Valve build bump, referee pending",
+        },
+      ],
+    });
+    expect(report.buildDriftViolations).toEqual([]);
+  });
+
+  it("an acknowledgement naming a name that is no longer new returns stale — the pause self-falsifies", () => {
+    const report = auditMeanings({
+      inventoryNames: new Set(["field_a"]),
+      descriptionFields: { field_a: DESCRIBED_AT_BUILD_100 },
+      coveredGroups: [GROUP],
+      acknowledgements: [
+        {
+          build: 150,
+          layer: "combatLog",
+          appeared: ["a_name_no_longer_new"],
+          disappeared: [],
+          signatureRows: [],
+          date: "2026-08-31",
+          reason: "was true once",
+        },
+      ],
+    });
+    expect(report.buildDriftViolations).toHaveLength(1);
+    expect(report.buildDriftViolations[0]?.kind).toBe("stale");
+    expect(report.buildDriftViolations[0]?.message).toContain("stale");
+  });
+
+  it("an acknowledgement with a blank reason returns reasonless, checked BEFORE staleness", () => {
+    const report = auditMeanings({
+      inventoryNames: new Set(["field_a"]),
+      descriptionFields: { field_a: DESCRIBED_AT_BUILD_100 },
+      coveredGroups: [GROUP],
+      acknowledgements: [
+        {
+          build: 150,
+          layer: "combatLog",
+          // also names a difference that no longer matches (would be
+          // "stale" on its own) — the blank reason must win the ordering.
+          appeared: ["a_name_no_longer_new"],
+          disappeared: [],
+          signatureRows: [],
+          date: "2026-08-31",
+          reason: "   ",
+        },
+      ],
+    });
+    expect(report.buildDriftViolations).toHaveLength(1);
+    expect(report.buildDriftViolations[0]?.kind).toBe("reasonless");
+  });
+
+  it("no described entry carries a lastSeenBuild — nothing is graded as build drift yet", () => {
+    const report = auditMeanings({
+      inventoryNames: new Set(["field_a", "new_field"]),
+      descriptionFields: {
+        field_a: VALID_UNDECIDABLE, // no lastSeenBuild
+        new_field: { lastSeenBuild: 200 },
+      },
+      coveredGroups: [GROUP],
+    });
+    expect(report.buildDriftViolations).toEqual([]);
   });
 });
 

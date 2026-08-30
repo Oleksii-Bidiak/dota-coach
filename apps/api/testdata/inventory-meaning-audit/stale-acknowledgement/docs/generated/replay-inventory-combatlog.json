@@ -1,0 +1,24 @@
+{
+  "fields": {
+    "armor_debuff_modifier": {},
+    "aura_modifier": {},
+    "hidden_modifier": {},
+    "invisibility_modifier": {},
+    "motion_controller_modifier": {},
+    "no_physical_damage_modifier": {},
+    "root_modifier": {},
+    "silence_modifier": {}
+  },
+  "types": {},
+  "acknowledgements": [
+    {
+      "build": 6907,
+      "layer": "combatLog",
+      "appeared": ["ghost_field"],
+      "disappeared": [],
+      "signatureRows": [],
+      "date": "2026-08-20",
+      "reason": "recorded against a difference that has since gone away"
+    }
+  ]
+}

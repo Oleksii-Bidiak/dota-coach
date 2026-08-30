@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "armor_debuff_modifier": {},
+    "aura_modifier": {},
+    "hidden_modifier": {},
+    "invisibility_modifier": {},
+    "motion_controller_modifier": {},
+    "no_physical_damage_modifier": {},
+    "root_modifier": {},
+    "silence_modifier": {},
+    "new_valve_field": {}
+  },
+  "types": {}
+}

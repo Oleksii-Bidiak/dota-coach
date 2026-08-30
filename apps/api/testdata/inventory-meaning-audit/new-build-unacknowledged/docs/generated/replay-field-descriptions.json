@@ -1,0 +1,111 @@
+{
+  "fields": {
+    "armor_debuff_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "lastSeenBuild": 6907,
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "13.0% (5205/39946)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "aura_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "lastSeenBuild": 6907,
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "26.3% (200268/762600)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "hidden_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "lastSeenBuild": 6907,
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "0/0 — no witness list buildable",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "invisibility_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "lastSeenBuild": 6907,
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "2.9% (134/4590)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "motion_controller_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "lastSeenBuild": 6907,
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "63.4% (1530/2413)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "no_physical_damage_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "lastSeenBuild": 6907,
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "0.0% (0/8428)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "root_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "lastSeenBuild": 6907,
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "0.0% (0/7296)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "silence_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "lastSeenBuild": 6907,
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "4.8% (276/5804)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "new_valve_field": {
+      "lastSeenBuild": 6999
+    }
+  }
+}

@@ -15,7 +15,26 @@
  * group's `names` array changes NOTHING this module reports: the per-group
  * loop below never iterates `descriptionFields`'s own keys for its
  * numerator/denominator, only `group.names`.
+ *
+ * **D-16 (01.7-03) — build drift.** A name whose `lastSeenBuild` (a MACHINE
+ * field `replayDescribe.ts` refreshes on every run — see
+ * `apps/api/src/scripts/replayDescribe.ts`) exceeds the highest build any
+ * DESCRIBED entry in the whole artifact carries, and which has no meaning
+ * yet, is a new-build arrival: it goes RED unless an
+ * `InventoryAcknowledgement` row names it in `appeared` and that row still
+ * verifies as `matching`. This reuses `apps/api/src/corpus/inventoryDrift.ts`'s
+ * `applyAcknowledgements` — the same three-verdict falsifiability check
+ * `pnpm replay:drift` already runs — rather than re-deriving a parallel
+ * acknowledgement shape (the exact lesson `.claude/rules/frontend.md`
+ * records about its own colour rule: a rule with nothing to fail is the
+ * mistake).
  */
+
+import {
+  applyAcknowledgements,
+  type AcknowledgementApplication,
+} from "./inventoryDrift";
+import type { InventoryAcknowledgement } from "./inventoryMerge";
 
 /** One group from `docs/REPLAY-FIELD-BARS.md` § Coverage ledger's fenced
  * JSON block, exactly as authored there. */
@@ -47,6 +66,10 @@ export interface DescriptionEntry {
   tier?: number | null;
   subject?: string;
   subjectNote?: string;
+  /** D-16 — the machine field `replayDescribe.ts` refreshes on every run:
+   * the highest build integer this name has ever been observed on. Absent
+   * on an entry the generator has never minted from a fresh census. */
+  lastSeenBuild?: number;
 }
 
 export type MeaningVerdict =
@@ -55,7 +78,8 @@ export type MeaningVerdict =
   | "missingMeaning"
   | "missingRouteDecision"
   | "malformedUndecidable"
-  | "tier4WithoutRule";
+  | "tier4WithoutRule"
+  | "unacknowledgedNewBuildName";
 
 export interface NameVerdict {
   name: string;
@@ -69,8 +93,27 @@ export interface RatchetViolation {
   names: string[];
 }
 
+/** D-16 — a build-drift problem: either a name that arrived in a build
+ * newer than any DESCRIBED entry carries and has no matching acknowledgement
+ * ("unacknowledgedNewBuildName"), or an acknowledgement row that has stopped
+ * verifying against the current set of candidates ("stale"/"reasonless",
+ * `apps/api/src/corpus/inventoryDrift.ts`'s own `AcknowledgementVerdict`
+ * vocabulary — reused, not re-derived). */
+export interface BuildDriftViolation {
+  kind: "unacknowledgedNewBuildName" | "stale" | "reasonless";
+  message: string;
+}
+
+/** D-18 (01.7-03) — per-group breakdown for the analysis-table sittings.
+ * `described` and `undecidable` are MUTUALLY EXCLUSIVE (a name is either a
+ * concrete verdict or an honest refusal, never both) and both are counted
+ * against the SAME `total` — never a bare number. `covered` is kept for the
+ * pre-01.7-03 callers (`described + undecidable`). */
 export interface GroupCoverage {
   group: string;
+  layer: string;
+  described: number;
+  undecidable: number;
   covered: number;
   total: number;
 }
@@ -79,9 +122,20 @@ export interface MeaningAuditReport {
   perName: NameVerdict[];
   forwardViolations: NameVerdict[];
   ratchetViolations: RatchetViolation[];
+  buildDriftViolations: BuildDriftViolation[];
   byGroup: GroupCoverage[];
   undecidableCount: number;
   totalGraded: number;
+  /** D-18 — whole-artifact figures, NEVER scoped to `coveredGroups`: every
+   * name the descriptions artifact has ever minted carries an opinion on
+   * this pair. `overallDescribedCount` follows this repo's existing
+   * `describedCount` convention (`replayDescribe.ts`) — ANY provenance tag,
+   * `"undecidable"` included — so `overallUndecidableCount` is a SUBSET of
+   * it, never a sibling bucket. This is a RATE, printed for the D-18
+   * sittings to read, never a gate (D-07). */
+  overallDescribedCount: number;
+  overallUndecidableCount: number;
+  inventoryNameTotal: number;
 }
 
 export interface AuditMeaningsInput {
@@ -93,6 +147,12 @@ export interface AuditMeaningsInput {
   inventoryNames: ReadonlySet<string>;
   descriptionFields: Record<string, DescriptionEntry>;
   coveredGroups: CoveredGroup[];
+  /** D-16 — every acknowledgement row carried by the inventory layer files
+   * (`docs/generated/replay-inventory-{combatlog,entities,messages}.json`'s
+   * own top-level `acknowledgements` key), merged across layers. Optional
+   * and defaults to none, so a caller that predates D-16 (every existing
+   * test in this file) keeps working unchanged. */
+  acknowledgements?: readonly InventoryAcknowledgement[];
 }
 
 /**
@@ -179,6 +239,41 @@ function firstTier4RouteWithoutRule(
   return undefined;
 }
 
+/** D-16 — the highest `lastSeenBuild` among entries that already carry a
+ * meaning (any provenance tag). `undefined` when no entry has been graded
+ * yet, so a fresh artifact never treats every minted name as build drift. */
+function highestDescribedBuild(
+  descriptionFields: Record<string, DescriptionEntry>,
+): number | undefined {
+  let highest: number | undefined;
+  for (const entry of Object.values(descriptionFields)) {
+    if (entry.provenance === undefined) continue;
+    if (typeof entry.lastSeenBuild !== "number") continue;
+    if (highest === undefined || entry.lastSeenBuild > highest) {
+      highest = entry.lastSeenBuild;
+    }
+  }
+  return highest;
+}
+
+/** D-16 — every ungraded name whose own `lastSeenBuild` exceeds the highest
+ * build any graded entry carries: a name that arrived after the last time
+ * anyone looked. */
+function buildDriftCandidates(
+  descriptionFields: Record<string, DescriptionEntry>,
+  baseline: number | undefined,
+): Map<string, number> {
+  const candidates = new Map<string, number>();
+  if (baseline === undefined) return candidates;
+  for (const [name, entry] of Object.entries(descriptionFields)) {
+    if (entry.provenance !== undefined) continue; // already has a meaning
+    if (typeof entry.lastSeenBuild !== "number") continue;
+    if (entry.lastSeenBuild > baseline)
+      candidates.set(name, entry.lastSeenBuild);
+  }
+  return candidates;
+}
+
 export function auditMeanings(input: AuditMeaningsInput): MeaningAuditReport {
   const perName: NameVerdict[] = [];
   const forwardViolations: NameVerdict[] = [];
@@ -187,7 +282,8 @@ export function auditMeanings(input: AuditMeaningsInput): MeaningAuditReport {
   let totalGraded = 0;
 
   for (const group of input.coveredGroups) {
-    let covered = 0;
+    let described = 0;
+    let groupUndecidable = 0;
     for (const name of group.names) {
       totalGraded += 1;
       const entry = input.descriptionFields[name] as
@@ -230,14 +326,25 @@ export function auditMeanings(input: AuditMeaningsInput): MeaningAuditReport {
         reason,
       };
       perName.push(nameVerdict);
-      if (verdict === "undecidable") undecidableCount += 1;
+      if (verdict === "undecidable") {
+        undecidableCount += 1;
+        groupUndecidable += 1;
+      }
+      if (verdict === "described") described += 1;
       if (verdict === "described" || verdict === "undecidable") {
-        covered += 1;
+        // covered — see below
       } else {
         forwardViolations.push(nameVerdict);
       }
     }
-    byGroup.push({ group: group.group, covered, total: group.names.length });
+    byGroup.push({
+      group: group.group,
+      layer: group.layer,
+      described,
+      undecidable: groupUndecidable,
+      covered: described + groupUndecidable,
+      total: group.names.length,
+    });
   }
 
   // The ratchet (D-14): any RECORDED name (carries a provenance tag) whose
@@ -259,13 +366,69 @@ export function auditMeanings(input: AuditMeaningsInput): MeaningAuditReport {
     ...namesByUndeclaredFamily.entries(),
   ].map(([family, names]) => ({ family, names }));
 
+  // D-16 — build drift: a name arriving after the last graded build goes
+  // RED unless an acknowledgement names it and still verifies.
+  const buildDriftViolations: BuildDriftViolation[] = [];
+  const baseline = highestDescribedBuild(input.descriptionFields);
+  const candidates = buildDriftCandidates(input.descriptionFields, baseline);
+  const acknowledgements = input.acknowledgements ?? [];
+  const applied: AcknowledgementApplication = applyAcknowledgements(
+    {
+      appeared: [...candidates.keys()],
+      disappeared: [],
+      firedSignatureRows: [],
+    },
+    acknowledgements,
+  );
+  for (const name of applied.remainingAppeared) {
+    buildDriftViolations.push({
+      kind: "unacknowledgedNewBuildName",
+      message:
+        `unacknowledgedNewBuildName: "${name}" first seen in build ` +
+        `${candidates.get(name) ?? "?"}, carries no meaning yet, and no ` +
+        'acknowledgement names it in "appeared" ' +
+        "(docs/REPLAY-FIELD-BARS.md).",
+    });
+  }
+  for (const ack of applied.stale) {
+    buildDriftViolations.push({
+      kind: "stale",
+      message:
+        `acknowledgement is stale: build ${ack.build} named ` +
+        `${JSON.stringify(ack.appeared)} in "appeared" (reason: ` +
+        `"${ack.reason}"), but that difference no longer matches — the ` +
+        "pause cannot become permanent.",
+    });
+  }
+  for (const ack of applied.reasonless) {
+    buildDriftViolations.push({
+      kind: "reasonless",
+      message:
+        `acknowledgement is reasonless: build ${ack.build} carries a ` +
+        "blank reason — a record with no reason records nothing.",
+    });
+  }
+
+  // D-18 — whole-artifact figures, never scoped to `coveredGroups`.
+  let overallDescribedCount = 0;
+  let overallUndecidableCount = 0;
+  for (const entry of Object.values(input.descriptionFields)) {
+    if (entry.provenance === undefined) continue;
+    overallDescribedCount += 1;
+    if (entry.provenance === "undecidable") overallUndecidableCount += 1;
+  }
+
   return {
     perName,
     forwardViolations,
     ratchetViolations,
+    buildDriftViolations,
     byGroup,
     undecidableCount,
     totalGraded,
+    overallDescribedCount,
+    overallUndecidableCount,
+    inventoryNameTotal: input.inventoryNames.size,
   };
 }
 
@@ -299,5 +462,33 @@ export function formatMeaningReport(report: MeaningAuditReport): string[] {
       );
     }
   }
+  if (report.buildDriftViolations.length > 0) {
+    lines.push(
+      `${report.buildDriftViolations.length} build-drift violation(s) (D-16):`,
+    );
+    for (const violation of report.buildDriftViolations) {
+      lines.push(`  ${violation.message}`);
+    }
+  }
+
+  // D-18 (01.7-03) — per-group breakdown for the analysis-table sittings.
+  // Every number is printed as a PAIR with the group's own total, never bare.
+  for (const group of report.byGroup) {
+    lines.push(
+      `${group.group} | ${group.layer} | described ${group.described}/${group.total} | ` +
+        `undecidable ${group.undecidable}/${group.total} | total ${group.total}`,
+    );
+  }
+  lines.push(
+    `meaning: ${report.overallDescribedCount}/${report.inventoryNameTotal} of ` +
+      "the whole inventory carry a meaning; undecidable: " +
+      `${report.overallUndecidableCount}/${report.overallDescribedCount} of those`,
+  );
+  lines.push(
+    "This is a RATE, not a completion or a gate — D-07 deliberately leaves " +
+      "how often a field may honestly resist its referee unbounded, because " +
+      "capping it would punish an accurate measurement of real opacity " +
+      "instead of a wrong one.",
+  );
   return lines;
 }
