@@ -250,6 +250,13 @@ export function ReportView({
           `undefined` rather than rendering `undefined` text or the coverage
           note's own title — `VerdictBand` already handles that. */}
       <VerdictBand
+        // TEMPORARY bridge (Plan 10 Task 1 → Task 2): `layout` became a
+        // required prop the moment `packages/ui`'s `VerdictBand`/`StatStrip`
+        // gained SPEC-0083's named layout parameter, so this call site must
+        // supply SOME value to keep the workspace typechecking between the
+        // two tasks. Task 2 replaces this literal with `useReportLayout()`'s
+        // real, web-measured value.
+        layout="wide"
         label={t.regionVerdict}
         matchHeaderText={t.matchHeader(
           report.matchId,

@@ -54,6 +54,7 @@ export {
 } from "./QuizQuestionCard";
 export { Quote, type QuoteProps } from "./Quote";
 export { Radio, type RadioProps } from "./Radio";
+export type { ReportLayout } from "./reportLayout";
 export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
 export { Select, type SelectOption, type SelectProps } from "./Select";
 export { StatCell, type StatCellProps, type StatCellTone } from "./StatCell";
