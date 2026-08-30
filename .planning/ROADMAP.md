@@ -83,6 +83,9 @@ The declaration is the `**Visible:**` line in each phase entry below.
 - [ ] **Phase 1.6: The Dialogue** (INSERTED 2026-08-25) - Replace the fixed report with a dialogue over computed findings (ADR-0027), add cross-match player patterns, and answer the founder's ten questions
       **Visible:** YES — and it is the first surface where the product answers a question it was not asked in advance.
 
+- [ ] **Phase 1.7: Replay Field Audit** (INSERTED 2026-08-30) - Describe every field the replay carries, measured rather than guessed, and what each can be processed into against the project goal
+      **Visible:** NO, declared in advance — a described inventory, an analysis table and a gate that keeps them honest. Nothing changes on a screen; what changes is what Phases 1.5 and 1.6 have to compute FROM. Planned BEFORE 1.5 (see the Order line in its entry) — the decimal is 1.7 only because 1.5 and 1.6 were already reserved.
+
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
 
@@ -640,6 +643,65 @@ line so it is not mistaken for closed.
 5. **The founder asks ten real questions.** Direct rate and refusal rate are quoted as a pair (ADR-0027 §4a); the answers are scored on being specific, correct, and honest about the unknown — never on how the surface looks. A high refusal rate does not kill the concept; it says the ORDER was wrong and returns the work to finders.
 
 **Plans**: TBD
+
+### Phase 1.7: Replay Field Audit (INSERTED 2026-08-30)
+
+**Goal**: Every field the replay carries has a MEANING that was measured rather than guessed, and an analysis of what it can be processed INTO against the project goal — each one naming its data tier and WHO it describes.
+
+**Depends on**: Phase 1.3 (the generated inventory is the field authority since D-06) and Phase 1.4 (without it the audit characterises `public:HERALD_GUARDIAN` payloads, not his own).
+
+**Order**: planned BEFORE Phase 1.5. The number is 1.7 only because 1.5 and 1.6 were already reserved when this was inserted; the `Depends on` line is what orders it, not the decimal. It runs first because it decides what the evidence layer has to compute FROM — building the surface first is how the last three attempts each collapsed into a single-field probe.
+
+**Requirements**: TBD
+
+**Visible**: NO, declared in advance — the deliverable is a described inventory, an analysis table and a gate that keeps them honest. Nothing changes on any screen. What it changes is the input to Phases 1.5 and 1.6, which are the phases that show something.
+
+**Why this phase exists — his words, and the measurement that finally backed them.** Asked across several sessions and narrowed to a one-field probe every time: «а я вже яку сесію прошу перевірити усі ключі і дані, що дає реплей... аудит даних від реплеїв і аналіз, як їх можна обробляти для досягнення мети» (2026-08-30). Measured the same day: `docs/REPLAY-INVENTORY.md` describes **37 of 82 combat-log fields (45%) and 2 of 45 event types (4%)**. The generated inventory knows the NAMES; nothing says what 45 of them MEAN. Unnamed and squarely on the feature list he keeps naming: `assist_players`, `attacker_hero_level`, `gpm`, `event_location`, `inflictor_is_stolen_ability` (Rubick), `attacker_has_scepter`, `building_type`, `hidden_modifier`, `attacker_team`, `assist_player0..3`.
+
+**Two obligations, and the second is the one that keeps getting dropped**: (1) the audit — everything the replay carries, not what we currently read; (2) the analysis — what each field could be processed into against «витягати із ігор максимум знань»: right / wrong / **what could have been done and its consequences** — and **not only about himself**: allies, enemies, PAIRS of players, teams.
+
+**The trap that makes a mapped read worthless here.** No zod schema on the replay path carries `passthrough()`, `.strict()` or `catchall` — verified 2026-08-30, zero matches — so every schema STRIPS unknown keys silently. A mapped type can only ever show what we already knew, which is exactly how a field nobody has read stays invisible. Same finding from the other direction in ADR-0028 Follow-up 1: the mapper was the limit, not the feed.
+
+**Success Criteria** (what must be TRUE):
+
+1. Every combat-log field name and event type in `docs/generated/replay-inventory-*.json` resolves to either a described meaning or an explicit `undecidable` record naming what was measured and why it did not settle. Enforced as an INVARIANT by a tool reading the generated inventory (outside the write zone) against the docs — the mirror of `pnpm docs:field-audit`, which today only checks the other direction (no doc may claim a field the inventory lacks). Not a coverage counter over a file this phase writes.
+2. **Every meaning traces to a MEASUREMENT over banked rows, never to the field's name.** This parser has twice read a field as the thing its name suggested and been wrong (`value` on a death entry is not gold — 1.1% agreement; `is_target_hero` false on a purchase whose target IS the buyer). A name that reads like the answer is a claim to check; agreeing with it is the defect this phase exists to prevent.
+3. The audit half reads the **RAW payload**, pinned by test — because every replay-path schema strips unknown keys, a mapped read cannot discover an unread field by construction.
+4. Each described field carries what it can be processed INTO, its **data tier** (`.claude/rules/analysis-quality.md`, the insight ladder) and **WHO it describes** — the player, an ally, an enemy, a PAIR of players, a team. A field with no processing route is recorded as having none; an empty cell is a finding, not an omission.
+5. What the FROZEN entity inventory caps is stated in numbers rather than skipped: how many `m_*` names the audit could and could not speak to, and what unfreezing would cost. Entity properties carry no declared column at all (manta does not export the serializer), so they stay observed-only.
+6. **The founder reads the analysis table and names the routes worth building.** At least one leaves this phase as a spec or a BACKLOG row with its bar pre-registered. The deliverable is knowledge, so his verdict is the gate — and a «нічого цінного» is a result that redirects Phase 1.5, not a failure to absorb quietly.
+
+**Plans**: 15 plans, one per wave — the write surface is a single generated artifact plus one
+`package.json` pair, so the waves are sequential by construction rather than by choice.
+
+Plans:
+
+- [ ] 01.7-01-PLAN.md — TRACER: the bars ledger, one combat-log family measured end to end, and the new gate
+- [ ] 01.7-02-PLAN.md — the FAMILY as the unit: the collapse module + pinning test, `pnpm replay:families`, SPEC-0090 amended, the `subject` enum ruled
+- [ ] 01.7-03-PLAN.md — the gate hardened (new-build drift, acknowledgement reuse) and wired into `pnpm lint` with a measured cost
+- [ ] 01.7-04-PLAN.md — the entity census widened in named tiers under a pre-registered budget, printing what each tier cost
+- [ ] 01.7-05-PLAN.md — combat log: the `modifierEvent` duration and purge/identity families re-refereed
+- [ ] 01.7-06-PLAN.md — combat log: the damage booleans, the death/heal/ability/creep group, and `event_location` measured on its content
+- [ ] 01.7-07-PLAN.md — SC3's raw-payload pin, the population restatement, the `damage_type` correction and one deductive attempt on `damage_category`
+- [ ] 01.7-08-PLAN.md — the generated analysis table + filtering CLI, then SITTING 1 (combat log)
+- [ ] 01.7-09-PLAN.md — entities: the 139 `m_pGameRules` families, on the entity-layer batch bar
+- [ ] 01.7-10-PLAN.md — entities: the 87 `CDOTA_PlayerResource` families, behind a measured slot→player join
+- [ ] 01.7-11-PLAN.md — entities: the hero-unit families, and the guarded batch close of everything the census could not reach
+- [ ] 01.7-12-PLAN.md — SITTING 2 (entity families) and pre-registered bars for the picked routes only
+- [ ] 01.7-13-PLAN.md — messages: layer-3 minting, the inherited 67, and the client's own post-match scoreboard payload
+- [ ] 01.7-14-PLAN.md — messages: the remaining callbacks, the game-events layer, and total gate coverage
+- [ ] 01.7-15-PLAN.md — `REPLAY-INVENTORY.md` trimmed to narrative, SITTING 3, D-19's output and the closing numbers
+
+**Success criteria coverage** (no `AUDIT-*` requirement IDs exist on disk; plans map to the six criteria above):
+
+| Criterion | Plans that satisfy it |
+| --------- | --------------------- |
+| 1 — every name resolves to a meaning or a numbered `undecidable`, enforced as an invariant | 01, 03, 05, 06, 07, 09, 10, 11, 13, 14 |
+| 2 — every meaning traces to a measurement, never to the field's name | 01, 05, 06, 07, 09, 10, 11, 13, 14 |
+| 3 — the audit half reads the RAW payload, pinned by test | 07 |
+| 4 — each described field carries its processing route, data tier and subject | 01, 02, 08, and every authoring plan |
+| 5 — the frozen entity inventory's cap stated in numbers | 04, 11, 12 |
+| 6 — the founder reads the table and names the routes worth building | 08, 12, 15 |
 
 ### Phase 2: Deploy & Security Readiness
 
