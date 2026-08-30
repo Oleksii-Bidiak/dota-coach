@@ -12,7 +12,6 @@ import type {
 
 import { readDerivedModifiers } from "../corpus/readDerivedPlayback";
 import { createDb } from "../db";
-import { matchReplayDerived } from "../db/schema";
 import { loadEnv, loadEnvFiles } from "../env";
 
 /**
