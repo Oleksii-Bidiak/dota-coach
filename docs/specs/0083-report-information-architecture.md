@@ -254,13 +254,32 @@ shipped-and-verified REPORT-03 behaviour and is not revisited here.)
 
 **Band 3 — player-story:** UNCHANGED on both layouts, same reason as band 2.
 
-**Band 4 — findings:** denser card padding on `phone`. Additionally, a
-`minor`/detail finding renders its title and evidence STACKED on `phone`
-rather than side by side on a shared baseline as `wide` does — at 375px a
-shared-baseline row tore the two phrases apart from each other. The
-coaching insight's «Чому»/«Дія» block stays FULL on both layouts and is
-never collapsed: it is the only content that discharges «урок або
-мовчання».
+**Band 4 — findings:** denser card padding on `phone`, carried by
+`InsightCard`'s existing `compact` axis (`findingsCompact = isThin || layout
+=== "phone"` in `ReportView.tsx`) rather than by a second layout axis inside
+the component. A finding's title and evidence render STACKED as two
+block-level nodes — **in BOTH layouts, unconditionally.** The coaching
+insight's «Чому»/«Дія» block stays FULL on both layouts and is never
+collapsed: it is the only content that discharges «урок або мовчання».
+
+_[CORRECTED 2026-08-30, founder ruling «приймаю прогалину». This clause
+previously specified stacking on `phone` "rather than side by side on a
+shared baseline as `wide` does". That was written from the CANON
+(`Match.dc.html` composes its seven detail rows with
+`align-items:baseline`) rather than from the shipped component, and the
+shipped component never adopted it: `InsightCard.tsx` has been `flex-col`
+in every mode it has ever had. So the clause described a delta from a
+`wide` composition that does not exist, and Plan 10 could not implement a
+difference between "stacked" and a thing that was never built — it
+recorded the criterion `UNMET` instead of ticking it, which was the right
+call. The correction is to the CONTRACT, not to the code: the phone side
+was already what this contract wants. **The canon's shared-baseline detail
+row is hereby recorded as an unadopted canon detail, not a debt** — it is
+available to a future desktop-composition decision and nothing in this
+spec owes it. This is a spec defect introduced by `01.2-09` Task 3, which
+wrote § Mobile contract from the canon; the lesson is that a contract
+clause phrased as a DELTA must name the composition it differs from and
+verify that composition exists in code, not in the design.]_
 
 **Band 5 — episodes:** the episode CARD LIST does not collapse on `phone`.
 Episode rules are the only teaching source that has moved the product's
@@ -326,7 +345,7 @@ split, not a new one.
 - [x] On `phone`, the verdict band's printed section heading (`SectionHeading`) is absent while its `aria-label` (matching `t.regionVerdict`) is unchanged — asserted by `getByRole("region", { name: ... })` succeeding and `queryByRole("heading", { name: t.regionVerdict })` returning `null`, on `phone` only. _[2026-08-30, Plan 10 Task 1: MET — `VerdictBand.test.tsx`'s phone case asserts exactly this pair.]_
 - [x] On both layouts, the narrative renders in full — the same string passed in, with no truncation, ellipsis, or "показати більше" control — asserted by exact text-content equality (`getByText`) between the input `narrative` and the rendered node, using a fixture narrative longer than 120 characters. _[2026-08-30, Plan 10 Task 1: MET — `VerdictBand.test.tsx` renders a 197-character fixture narrative (self-checked with `expect(...).toBeGreaterThan(120)` rather than a hand-counted comment) on both `phone` and `wide` and asserts `getByText` finds the exact string on each.]_
 - [x] On `wide`, the narrative's container carries the ~62ch measure this contract introduces — asserted by a source read of the `wide`-branch class composition, since a rendered character-width measure cannot be asserted through an accessible query. _[2026-08-30, Plan 10 Task 1: MET — `VerdictBand.tsx`'s narrative `<p>` carries `max-w-[62ch]` on the `wide` branch and no width class on `phone`, matching this contract's own "phone needed no new truncation behaviour" reading.]_
-- [ ] **UNMET, 2026-08-30 (Plan 10 Task 2) — the file this criterion depends on is outside this plan's scope.** On `phone`, a `minor`/detail finding's title and evidence should render as two stacked block-level nodes rather than a shared-baseline row. `InsightCard.tsx` (`packages/ui`) — the ONLY file that renders a finding's title and evidence — is not in `01.2-10-PLAN.md`'s `files_modified` and was correctly not touched. Reading it: title (`<h3>`) and evidence (`<p>`) are ALREADY two stacked block-level nodes in `flex-col` composition, in EVERY mode the component has ever had (`compact` or not) — there has never been a shared-baseline row in the shipped component to move away FROM, on any viewport. This plan's own `findingsCompact = isThin || layout === "phone"` (`ReportView.tsx`) makes cards denser on `phone` (smaller padding, a smaller grotesk title) via the EXISTING `compact` axis, per this plan's own explicit instruction not to add a second axis to `InsightCard` — but density is not the same property as row-vs-stack composition, and no `phone`-branch exists inside `InsightCard.tsx` for a source read to find. Closing this needs an edit to `InsightCard.tsx` itself (introducing an actual shared-baseline `wide` composition to differ FROM), which is its own, separate plan.
+- [x] **RESOLVED 2026-08-30 by founder ruling «приймаю прогалину» — the CRITERION was wrong, not the code; see § Mobile contract band 4's dated correction.** As now stated, a finding's title and evidence render as two stacked block-level nodes in BOTH layouts, which `InsightCard.tsx` already does unconditionally — asserted by the existing `InsightCard` tests plus the phone-layout finding cases in `ReportView.test.tsx`, both green. The canon's shared-baseline detail row is recorded as an unadopted canon detail, not a debt, and no follow-up plan is owed. Superseded text, kept for audit rather than deleted, together with the reading that produced the ruling: _"**UNMET, 2026-08-30 (Plan 10 Task 2) — the file this criterion depends on is outside this plan's scope.** On `phone`, a `minor`/detail finding's title and evidence should render as two stacked block-level nodes rather than a shared-baseline row. `InsightCard.tsx` (`packages/ui`) — the ONLY file that renders a finding's title and evidence — is not in `01.2-10-PLAN.md`'s `files_modified` and was correctly not touched. Reading it: title (`<h3>`) and evidence (`<p>`) are ALREADY two stacked block-level nodes in `flex-col` composition, in EVERY mode the component has ever had (`compact` or not) — there has never been a shared-baseline row in the shipped component to move away FROM, on any viewport. This plan's own `findingsCompact = isThin || layout === "phone"` (`ReportView.tsx`) makes cards denser on `phone` (smaller padding, a smaller grotesk title) via the EXISTING `compact` axis, per this plan's own explicit instruction not to add a second axis to `InsightCard` — but density is not the same property as row-vs-stack composition, and no `phone`-branch exists inside `InsightCard.tsx` for a source read to find. Closing this needs an edit to `InsightCard.tsx` itself (introducing an actual shared-baseline `wide` composition to differ FROM), which is its own, separate plan."_ — the founder ruled instead that no such plan is owed, and the clause was corrected to match the code that already shipped.
 - [x] The coaching insight's «Чому»/«Дія» headings and their text render on BOTH layouts inside every expanded coaching finding, never collapsed — asserted by `getByText(labels.why)` / `getByText(labels.action)` succeeding on both named `layout` values (unchanged from `InsightCard`'s existing contract). _[2026-08-30, Plan 10 Task 2: MET — the pre-existing wide-layout assertion plus a new phone-layout case in `ReportView.test.tsx` both assert the same two headings and their text.]_
 - [x] On `phone`, the episode card list renders one item per `report.episodes` entry — no collapse into a summary count. _[2026-08-30, Plan 10 Task 2: MET, with the instrument corrected. `getAllByRole("listitem")` as originally written would ALSO count each episode card's own phone-digest `<li>` items (one per measured factor, added by this same plan) nested inside it, over-counting relative to the number of episodes. `ReportView.test.tsx` instead counts one mono clock span per episode card — a text-based, per-card marker unaffected by the nested digest — and asserts it equals `report.episodes.length` on `phone`.]_
 - [x] On `phone`, an episode's measured-factor digest renders as separate text nodes per factor rather than one `" · "`-joined string; on `wide` the joined string is unchanged — asserted by `queryByText` failing to find the joined string and succeeding for each individual factor's own text, on `phone` only. _[2026-08-30, Plan 10 Task 2: MET — `ReportView.test.tsx` asserts exactly this pair, plus the unchanged wide case.]_
