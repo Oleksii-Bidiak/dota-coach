@@ -189,7 +189,7 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       recorded); that confirmation is a distinct, still-outstanding step from
       this body's own textual clauses.]_
 
-- [ ] **REPORT-05**: Report components identified as movable (no
+- [x] **REPORT-05**: Report components identified as movable (no
       `window`/`document`, no web-only charting library) land in
       `packages/ui`; components needing a web-only wrapper are named and
       wrapped rather than blocked; the mobile design is evaluated as its own
@@ -228,6 +228,69 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       transcription.** Design work against the canonical artifacts must
       therefore be driven from the main session, never delegated to an
       executor.]_
+      _[2026-08-30, `01.2-10-PLAN.md` Task 3: COMPLETE, read clause by
+      clause against what shipped across Plans 07, 09 and 10. **Clause 1**
+      (movable components land in `packages/ui`) — MET since Plan 07,
+      unchanged. **Clause 2** (a web-only wrapper is named and wrapped
+      rather than blocked) — MET since Plan 07 (`ReportView.tsx`,
+      `FindingRow`); Plan 10 adds a SECOND instance of the same pattern,
+      `apps/web/src/useReportLayout.ts`, the one place in the whole
+      workspace that reads `window.matchMedia`. **Clause 3** (the mobile
+      design is evaluated as its own layout, not a breakpoint reflow) — the
+      clause this ruling held open as «прогалина» — is now MET: Plan 09
+      ruled the band-by-band design (SPEC-0083 § Mobile contract, ruling
+      `approve`) and Plan 10 shipped its mechanism — `ReportLayout`
+      (`"phone" | "wide"`, `packages/ui/src/reportLayout.ts`), resolved once by
+      `useReportLayout()` and threaded through `VerdictBand`, `StatStrip` and
+      `ReportView`'s episode digest — with the `sm:grid-cols-4` breakpoint
+      fallback this clause originally named REMOVED, not merely
+      supplemented. Zero new Tailwind responsive prefix was introduced;
+      `docs/specs/0083-report-information-architecture.md`'s acceptance
+      criteria for this mechanism are ticked with their evidence in the same
+      commit as this ruling. **One property named in this clause's own
+      framing stays outside code entirely and is stated here rather than
+      folded into the checkbox above, exactly as `01.2-04`'s REPORT-04
+      ruling already did for its own live walkthrough**: whether the phone
+      report genuinely READS as a phone-shaped design — spacing, hierarchy,
+      density — at 375px is checkable only by eye, and the founder's own
+      walkthrough (`01.2-VERIFICATION.md`'s `human_verification` block) has
+      not run in any session of this phase, blocked by the same unreachable
+      local Postgres `01.2-04`'s ruling named. That is a DISTINCT,
+      still-outstanding step from this body's own textual clauses, not a
+      fourth clause the body itself states — the body asks for a "phone-
+      shaped layout DECISION", which now exists and is ruled, built and
+      tested; it does not ask this requirement to hold open until a human
+      has looked at it, any more than REPORT-04's did. Plan 10 narrowed the
+      cost of that remaining step to zero:
+      `apps/web/src/design/DesignPreview.tsx`'s new "Живий звіт" lens renders the REAL
+      `ReportView` on `FROZEN_REPORT` with no fetch, so the walkthrough is
+      now performable on `#/design` with no database running at all — a
+      README's away, not a deploy's away.
+      **Channel-capability correction, append-only (Plan 10 Task 3).** The
+      2026-08-23 FOUNDER RULING block directly above describes a
+      `claude-design` MCP bridge exposing `render_preview` (a screenshot-
+      able serve URL) and a `list_comments`/`ack_comments` round-trip.
+      Measured 2026-08-30: that MCP server does NOT connect
+      (`FIRST_PARTY_AUTH_REJECTED`), in the main session as much as in any
+      executor, and the channel actually authorized for this work —
+      `DesignSync` — exposes a different, smaller method set entirely:
+      `list_projects, get_project, list_files, get_file, create_project,
+      finalize_plan, write_files, delete_files, register_assets,
+      unregister_assets, report_validate`. Neither `render_preview` nor a
+      comment round-trip exists on it. The 2026-08-23 sentence is NOT
+      deleted — a note that vanished cannot teach a future reader why the
+      correction was needed — but its capability claim is corrected here,
+      on the record, with the measurement stated: the phone artboard CAN be
+      written back to the canonical project (and was — `Match Phone.dc.html`,
+      `01.2-09-SUMMARY.md`) and CANNOT be rendered or
+      screenshotted through the channel by any session, orchestrator or
+      executor. Consequence for future work, stated plainly because it is
+      the part a later plan would otherwise get wrong: no plan may write an
+      acceptance criterion promising a bridge-rendered phone screenshot: as
+      long as the visual outcome must be judged, the founder's own
+      walkthrough — now reachable at zero infrastructure cost via `#/design`
+      — is the verification path, not a channel capability that does not
+      exist.]_
 
 - [x] **REPORT-06**: `TeamChronology`
       (`apps/web/src/components/teamChronology.tsx`) survives the rebuild
@@ -519,7 +582,7 @@ creep and re-litigating closed decisions.
 | REPORT-02   | Phase 1.2 | Accepted non-completion |
 | REPORT-03   | Phase 1.2 | Complete                |
 | REPORT-04   | Phase 1.2 | Complete                |
-| REPORT-05   | Phase 1.2 | Pending                 |
+| REPORT-05   | Phase 1.2 | Complete                |
 | REPORT-06   | Phase 1.2 | Complete                |
 | REPORT-07   | Phase 1.2 | Complete                |
 | READ-01     | Phase 1.3 | Complete                |
@@ -581,3 +644,4 @@ _Last updated: 2026-08-23 — Phase 1.2 dispositions set by `01.2-07-PLAN.md` Ta
 _Last updated: 2026-08-23 — READ-01…READ-15 minted for Phase 1.3, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 31 → 46._
 _Last updated: 2026-08-25 — Phase 1.3 dispositions set by `01.3-17-PLAN.md` Task 2, reading each body clause-by-clause against what shipped across Plans 01–16 (never off a plan's own `requirements:` frontmatter): READ-01 Complete (three-layer generated inventory + index, Plans 10/11/12); READ-02 Complete (layer 3 at parity, 282 registrations code-generated, engine plumbing segregated, Plan 12); READ-03 Complete (both halves — `goParserLauncher.ts` reuse, D-11a, Plan 04; the single-pass census fold, D-10, Plan 10 — proven byte-identical against the standalone census twice; the weekly `replay:acquire`/`replay:reparse-local` doors now feed the inventory with no second command); READ-04 Complete (SPEC-0089's designed sample reports 101/127 heroes, 7/8 brackets, Plan 15 — the founder APPROVED acquiring the 9-match sample, but `hasDerived`'s reuse-avoidance guard defeated it net-zero, an open architectural gap recorded in `docs/BACKLOG.md` rather than smoothed into a refusal); READ-05 Complete (three drift legs halt with acknowledgement, MIN_SIGNATURE_FILL_RATE_DELTA_PP=2 ships with its two-rate comment, Plan 13); READ-06 Complete (`declared OR observed`, the second failure mode, `CLAUDE.md` rewritten in the same commit as `docsFieldAudit.ts` — `de7fa48`, Plan 14); READ-07 Complete (all four D-13 floor items — eleven types Plan 08, `heroDeath` widened and `ownedUnitSample` time-aware Plan 09, the armour/resistance pair Plan 04); READ-08 Complete (all 25 types + 16 fields verdicted against SPEC-0088's pre-registered rule, zero resurrections, Plan 15); READ-09 Complete (every `contract.json` field questioned, red-checked in both languages, Plan 04); READ-10 Complete (SPEC-0090, 964 minted / 183 described as a stated rate, a third `docs:field-audit` fatal mode fencing `inferred` citations, Plan 16); READ-11 Complete (`itemStates` re-encoded, 113.46→43.71 MB measured, landed before Plans 07–09 banked new streams, Plan 06); READ-12 Complete (`stream_manifest` records attempted streams, NULL pre-column, `formatCoveragePair` the one renderer, the 1,162 frozen rows untouched, Plan 07); READ-13 Complete (three OOM tools stream under the default heap, byte-identical to the flagged baseline; `docs/RUNBOOK.md`'s one remaining literal mention of the flag is a regression-guard warning naming any recurrence a bug, not an instructional step — a plan-instrument false positive in this plan's own mechanical substring check, documented in `01.3-17-SUMMARY.md`, Plan 03); READ-14 Complete (this plan's own Task 1 — same-session before/after `pnpm report:candidates`, delta ZERO on all four figures, by-source and §1 identical, 1,633 analyzed both times); READ-15 Complete (ADR-0025 + ADR-0026, a spec per implementation slice, each preceding its code by commit order, the D-24 ordering trap resolved deliberately and recorded, Plans 01/02/05). Coverage unchanged at 46; no id added or removed._
 _Last updated: 2026-08-30 — REPORT-02's 2026-08-23 FOUNDER RULING (holding the requirement open pending corpus growth) is reconciled, not overwritten, by a new 2026-08-30 FOUNDER RULING ("ACCEPTED NON-COMPLETION"), citing `docs/specs/0081-death-events-shape.md` § Results re-measured the same day at 34/19,880 (0.171%), still below the 100-slot necessity floor (`01.2-08-PLAN.md` Task 1). The requirement's checkbox stays unticked and the length-repair arm stays unbuilt; only the phase-level debt is retired. Traceability status `Deferred` → `Accepted non-completion`; a status-token legend added beneath the table. Coverage unchanged at 46; no id added or removed._
+_Last updated: 2026-08-30 — REPORT-05 set Complete by `01.2-10-PLAN.md` Task 3, reading its body clause by clause against Plans 07/09/10: extraction and the web-only-wrapper naming stay MET from Plan 07; the "mobile design evaluated as its own layout" clause the 2026-08-23 ruling held open as «прогалина» is now MET — Plan 09's ruled band-by-band contract (SPEC-0083 § Mobile contract) shipped as code in Plan 10 (`ReportLayout`, `useReportLayout()`, the `sm:grid-cols-4` fallback REMOVED). The founder's own phone-width walkthrough has not run this phase (blocked by the same unreachable Postgres REPORT-04's ruling named) and is recorded as a distinct, still-outstanding step from the body's own textual clauses, exactly as REPORT-04's own ruling already treated its live walkthrough — not a fourth clause the body itself states. The 2026-08-23 FOUNDER RULING's channel-capability description (a `claude-design` MCP bridge with `render_preview` and a comment round-trip) is corrected append-only: that server does not connect (`FIRST_PARTY_AUTH_REJECTED`), and the authorized `DesignSync` channel exposes neither capability — no future plan may promise a bridge-rendered screenshot. Traceability status `Pending` → `Complete`. Coverage unchanged at 46; no id added or removed._

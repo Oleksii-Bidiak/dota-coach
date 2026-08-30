@@ -43,6 +43,17 @@ package exists, so it constrains everything here.
   if one is ever marked stale. A future migration follows this shape: move
   the file, invert its `packages/core`/`useUiStrings()` dependencies into the
   caller, add it to `IN_USE` (never `UNUSED`) in the same commit.
+- **A viewport-dependent decision is a NAMED PARAMETER, never a media query or
+  a responsive utility prefix** (Phase 1.2 Plan 10, 2026-08-30, SPEC-0083 §
+  Mobile contract). A media query is a platform API this package already bans
+  (`window.matchMedia`); a Tailwind `sm:`/`md:`/`lg:` prefix means nothing off
+  the web, so it is exactly as unportable as the platform API it pretends not
+  to be. `ReportLayout` (`"phone" | "wide"`, `src/reportLayout.ts`) is the
+  first instance: `VerdictBand` and `StatStrip` take it as a required prop and
+  branch on its two named values, and the ONE place in the whole workspace
+  that resolves an actual viewport into that value is
+  `apps/web/src/useReportLayout.ts` — every component here only ever receives
+  the already-resolved result.
 
 ## The token layer (SPEC-0059)
 
