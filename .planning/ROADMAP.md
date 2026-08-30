@@ -675,21 +675,64 @@ line so it is not mistaken for closed.
 `package.json` pair, so the waves are sequential by construction rather than by choice.
 
 Plans:
+**Wave 1**
 
 - [ ] 01.7-01-PLAN.md — TRACER: the bars ledger, one combat-log family measured end to end, and the new gate
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 01.7-02-PLAN.md — the FAMILY as the unit: the collapse module + pinning test, `pnpm replay:families`, SPEC-0090 amended, the `subject` enum ruled
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 01.7-03-PLAN.md — the gate hardened (new-build drift, acknowledgement reuse) and wired into `pnpm lint` with a measured cost
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 01.7-04-PLAN.md — the entity census widened in named tiers under a pre-registered budget, printing what each tier cost
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
 - [ ] 01.7-05-PLAN.md — combat log: the `modifierEvent` duration and purge/identity families re-refereed
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
 - [ ] 01.7-06-PLAN.md — combat log: the damage booleans, the death/heal/ability/creep group, and `event_location` measured on its content
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
 - [ ] 01.7-07-PLAN.md — SC3's raw-payload pin, the population restatement, the `damage_type` correction and one deductive attempt on `damage_category`
+
+**Wave 8** *(blocked on Wave 7 completion)*
+
 - [ ] 01.7-08-PLAN.md — the generated analysis table + filtering CLI, then SITTING 1 (combat log)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+
 - [ ] 01.7-09-PLAN.md — entities: the 139 `m_pGameRules` families, on the entity-layer batch bar
+
+**Wave 10** *(blocked on Wave 9 completion)*
+
 - [ ] 01.7-10-PLAN.md — entities: the 87 `CDOTA_PlayerResource` families, behind a measured slot→player join
+
+**Wave 11** *(blocked on Wave 10 completion)*
+
 - [ ] 01.7-11-PLAN.md — entities: the hero-unit families, and the guarded batch close of everything the census could not reach
+
+**Wave 12** *(blocked on Wave 11 completion)*
+
 - [ ] 01.7-12-PLAN.md — SITTING 2 (entity families) and pre-registered bars for the picked routes only
+
+**Wave 13** *(blocked on Wave 12 completion)*
+
 - [ ] 01.7-13-PLAN.md — messages: layer-3 minting, the inherited 67, and the client's own post-match scoreboard payload
+
+**Wave 14** *(blocked on Wave 13 completion)*
+
 - [ ] 01.7-14-PLAN.md — messages: the remaining callbacks, the game-events layer, and total gate coverage
+
+**Wave 15** *(blocked on Wave 14 completion)*
+
 - [ ] 01.7-15-PLAN.md — `REPLAY-INVENTORY.md` trimmed to narrative, SITTING 3, D-19's output and the closing numbers
 
 **Success criteria coverage** (no `AUDIT-*` requirement IDs exist on disk; plans map to the six criteria above):
