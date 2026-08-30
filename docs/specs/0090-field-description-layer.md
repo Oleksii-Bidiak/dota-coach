@@ -31,29 +31,102 @@ multiplier impossible, not to make the descriptions pretty.
 
 ## Scope
 
-- In scope: layers 1 (combat-log fields) and 2 (entity properties) of the
-  accumulated inventory (`docs/generated/replay-inventory-index.json` and the
-  layer files it names). The unit is the DISTINCT NAME, not the class×property
-  pair — the same `m_iHealth` observed on hundreds of entity classes is ONE
-  fact, not hundreds, and the same combat-log field observed on many entry
-  types is ONE fact. D-14's own measurement at CONTEXT-authoring time: 45,920
-  class×property pairs collapse to 3,936 distinct entity property names, plus
-  66 combat-log field names, for **~4,002 distinct names** across the two
-  layers. Both counts move as the corpus grows — the live count the generator
-  reads at any given run may differ from this approximate figure, and that is
+- In scope: layers 1 (combat-log fields), 2 (entity properties), and — as of
+  `01.7-02`, see below — 3 (network messages) of the accumulated inventory
+  (`docs/generated/replay-inventory-index.json` and the layer files it names).
+  The unit is the DISTINCT NAME, not the class×property pair — the same
+  `m_iHealth` observed on hundreds of entity classes is ONE fact, not hundreds,
+  and the same combat-log field observed on many entry types is ONE fact.
+  D-14's own measurement at CONTEXT-authoring time: 45,920 class×property
+  pairs collapse to 3,936 distinct entity property names, plus 66 combat-log
+  field names, for **~4,002 distinct names** across the original two layers.
+  Both counts move as the corpus grows — the live count the generator reads
+  at any given run may differ from this approximate figure, and that is
   expected: D-14's own honest split says DESCRIPTION coverage is a rate that
   keeps rising, never a number frozen at plan-authoring time.
-- **Layer 3 (network messages) is EXCLUDED from this phase's scope, and the
-  reason is recorded in the generated artifact's own header rather than left
-  as a silent omission**: layer 3's own census (`docs/generated/replay-inventory-messages.json`)
-  reads 63 of 282 declared callbacks observed and 0 read — its own existence
-  work is far behind layers 1/2, and describing content this repo has not
-  yet even confirmed it reads would be exactly the guess this spec exists to
-  prevent. Layer 3 descriptions are a future phase's work, not this one's.
+- **The unit is refined one step further as of `01.7-02` (D-02): the FAMILY,
+  not the individual name.** `collapseToFamily` in
+  `apps/api/src/corpus/entityFamilyCollapse.ts` is the implementation — every
+  name differing from another only by a numeric per-instance index
+  (`m_vecPlayerData.0000.*`, `m_vecPlayerData.0001.*`, …) collapses to one
+  family key, and every member of that family INHERITS the one verdict a
+  referee settles for it, rather than getting its own separate measurement.
+  Every graded record names its `family` explicitly (see the authored-keys
+  subsection below), so the substitution is visible in the artifact rather
+  than hidden.
+- **Layer 3 (network messages) is now IN SCOPE, from `01.7-02` forward
+  (D-01, D-22) — struck here from the exclusion this spec originally wrote.**
+  D-01: measuring all three layers in one phase is the founder's own standing
+  requirement, not an option this phase chose to expand into. D-22 corrects
+  the counting: layer 3 is measured at LEAF-PATH granularity — 524 distinct
+  sampled leaf paths across the accumulated
+  `docs/generated/replay-inventory-messages.json` — never at callback
+  granularity (63 declared callbacks observed of 282), because the same 63
+  callbacks already carry those 524 leaf paths with sample values banked.
+  `pnpm replay:families` (`01.7-02`) applies the family-collapse rule to that
+  leaf-path union and finds it a measured NO-OP (524 raw names → 524
+  families — no message leaf path carries a per-instance numeric index); the
+  figure this phase's message-layer tasks are actually SIZED on is the
+  NON-INHERITED remainder the same census prints: 67 of those 524 leaf paths
+  sit under `OnCMsgDOTACombatLogEntry` and are combat-log field names that
+  inherit layer 1's own verdicts rather than needing a fresh one, leaving
+  **457** leaf paths as layer 3's own sizing number.
+  `apps/api/src/scripts/replayDescribe.ts`'s `LAYER3_EXCLUSION_REASON`
+  constant is the code that states the now-superseded exclusion; it names the
+  code that MUST be removed, along with the early-return it guards, when
+  layer-3 minting itself lands (`01.7-13`) — until that plan lands, this spec
+  and that constant would otherwise silently disagree, which is exactly the
+  drift this note exists to prevent.
 - Out of scope: any consumer of a description (no detector, no report insight,
   no `LessonSource` member), any banked column, any `PARSER_VERSION` bump, any
   migration, any GDPR-manifest change (no new `PgTable` is introduced — no new
   table means no manifest is owed).
+
+### The five authored keys added by `01.7-01`/`01.7-02`
+
+Every graded entry of `docs/generated/replay-field-descriptions.json` may also
+carry five AUTHORED keys, alongside the four this spec originally defined
+(`description`, `provenance`, `evidence`, `opaque`/`opacityEvidence`). Full
+shapes and worked examples: `docs/REPLAY-FIELD-BARS.md` § "The record shapes".
+
+- **`family`** — the family key this name inherits its verdict from (D-02).
+  Equal to the name itself when the name is its own family (no sibling shares
+  its referee).
+- **`routes`** — an ARRAY OF OBJECTS `{ id, statement, tier, rule, status }`,
+  never a bare string list. `tier` is a property of the ROUTE (D-12), one of
+  `1 | 2 | 3 | 4`; `rule` is REQUIRED and non-empty whenever `tier === 4` — a
+  tier-4 route asserts a counterfactual ("you should have X"), which
+  `.claude/rules/analysis-quality.md`'s insight ladder permits only behind an
+  explicit rule or higher-bracket comparison, and a tier-4 route naming no
+  rule is exactly the gap `pnpm docs:meaning-audit` (D-15) fails on. `status`
+  is one of `candidate | pre-registered | shipped-elsewhere`. **`routes: []`
+  is a valid, cheap answer** and REQUIRES a non-empty `subjectNote` (D-11/D-15)
+  explaining why no route was written for this name — the gate demands a
+  DECISION about a route, not a route itself.
+- **Entry-level `tier`** — the HIGHEST tier reached by any of the entry's own
+  routes, or `null` when `routes` is empty. This is DERIVED from the routes
+  array on write, never asserted independently of it (D-12).
+- **`subject`** — a CLOSED enum. Ruled by the founder on 2026-08-31 (`01.7-02`
+  Task 1, D-13), recorded verbatim in `docs/REPLAY-FIELD-BARS.md` §
+  "The record shapes": **six members** — `player | ally | enemy | pair | team
+| neutral`. `m_pGameRules.*` (139 families, the entities layer's single
+  largest group) takes `neutral`, and every `neutral` record explains itself
+  in `subjectNote`.
+- **`subjectNote`** — free text, REQUIRED non-empty on every record (D-13's
+  precision half) — the enum keeps the count countable, the note keeps the
+  precision the enum alone would lose.
+
+### The fifth provenance tag: `undecidable`
+
+`provenance: "undecidable"` (added `01.7-01`) pairs with an `evidence` object
+of exactly four non-empty fields: `refereeAttempted`, `rung`, `number`,
+`recordedIn`. D-07's reason: writing `undecidable` must cost exactly as much
+as the probe or census run that failed to settle the family — it is never a
+free alternative to describing something properly, and never cheaper than the
+`measured`/`datafeed`/`proto` tags it sits beside. A record missing any of the
+four fields is a gate failure, never a cheap close. Full shape and the two
+ways `recordedIn` resolves to a real anchor: `docs/REPLAY-FIELD-BARS.md` §
+"The record shapes".
 
 ## Behaviour (the contract)
 
@@ -339,9 +412,11 @@ data.
 
 ## Non-goals / future
 
-- Layer-3 (network message) descriptions — a future phase's work, once
-  layer 3's own existence census is far enough along that describing its
-  content would not be describing an unmeasured guess.
+- **Authoring layer-3 (network message) descriptions themselves** — layer 3
+  is now IN SCOPE as of `01.7-02` (see § Scope above), but its records are
+  MINTED by `01.7-13`, not by this spec's original 01.3 authoring pass. This
+  bullet marks that the authoring work is not yet done; it no longer means
+  layer 3 is excluded from scope.
 - Any consumer of a description — no report insight, no detector threshold,
   no `LessonSource` member reads this artifact. That is future work, gated on
   its own spec and its own verification protocol, should it ever happen.
@@ -400,3 +475,20 @@ Task 3) — `pnpm replay:describe --coverage`, 0 vendor calls:
   "witnessed-a-combination" test before the guard — neither is a real flag
   field. See `packages/core/src/domain/fieldShape.ts`'s own doc comment on
   `BITMASK_DENSITY_CEILING`.
+
+**Amended 2026-08-31, `01.7-02`:** the layer-3 exclusion above is struck (D-01,
+D-22) and the unit is narrowed a second time, from the distinct name to the
+FAMILY (D-02, `collapseToFamily` in `apps/api/src/corpus/entityFamilyCollapse.ts`).
+`pnpm replay:families` (`01.7-02`) censused all three layers with denominators:
+combat-log fields 68/82 observed (families 82/82, no-op); combat-log types
+20/45 observed; entities across the 12 `signatureScope: "full"` classes 1,323
+raw names → 438 families; entities across all 1,013 classes 4,136 raw names →
+929 families (491 of those families exist only in `namesOnly` classes with no
+per-property detail banked); messages 524 distinct leaf paths → 524 families
+(measured NO-OP), of which 67 sit under `OnCMsgDOTACombatLogEntry` and inherit
+layer 1's own verdicts, leaving **457** as the message-layer's own sizing
+number; game events 2/364 observed. The founder's `subject` enum ruling (six
+members — `player | ally | enemy | pair | team | neutral`) is recorded in
+`docs/REPLAY-FIELD-BARS.md` § "The record shapes" and cited from the new
+authored-keys subsection above. No description was authored by this plan —
+Task 3 is a census and a scope/schema amendment, not an authoring pass.

@@ -24,6 +24,7 @@
     "replay:inventory": "tsx src/scripts/replayInventory.ts",
     "replay:drift": "tsx src/scripts/replayDriftCheck.ts",
     "replay:describe": "tsx src/scripts/replayDescribe.ts",
+    "replay:families": "tsx src/scripts/familyCensus.ts",
     "docs:field-audit": "tsx src/scripts/docsFieldAudit.ts",
     "docs:meaning-audit": "tsx src/scripts/inventoryMeaningAudit.ts",
     "docs:path-audit": "tsx src/scripts/docsPathAudit.ts",

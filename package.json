@@ -28,6 +28,7 @@
     "replay:inventory": "pnpm --filter @dotacoach/api replay:inventory",
     "replay:drift": "pnpm --filter @dotacoach/api replay:drift",
     "replay:describe": "pnpm --filter @dotacoach/api replay:describe",
+    "replay:families": "pnpm --filter @dotacoach/api replay:families",
     "docs:field-audit": "pnpm --filter @dotacoach/api docs:field-audit",
     "docs:meaning-audit": "pnpm --filter @dotacoach/api docs:meaning-audit",
     "docs:path-audit": "pnpm --filter @dotacoach/api docs:path-audit",
