@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.2
 current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: executing
-stopped_at: Completed 01.2-09-PLAN.md
-last_updated: "2026-08-30T07:53:31.619Z"
+stopped_at: Completed 01.2-10-PLAN.md
+last_updated: "2026-08-30T08:28:22.956Z"
 last_activity: 2026-08-30
 last_activity_desc: Phase 01.2 execution started
-state_head: b5daa98b2586b1a90c685415cb9062df4abc8253
+state_head: e8ac524a48592e7d428a0360099ac8bb1464cf97
 progress:
   total_phases: 12
   completed_phases: 3
   total_plans: 53
-  completed_plans: 52
+  completed_plans: 53
   percent: 25
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — EXECUTING
-Plan: 3 of 10
+Plan: 4 of 10
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -140,6 +140,7 @@ _Updated after each plan completion_
 | Phase 01.4 P02 | 20 min | 2 tasks | 2 files |
 | Phase 01.2 P08 | ~20 min | 3 tasks | 5 files |
 | Phase 01.2 P09 | ~20 min | 3 tasks | 3 files |
+| Phase 01.2 P10 | 46min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -291,6 +292,7 @@ Recent decisions affecting current work:
 - [Phase 01.2]: 01.2-09: REPORT-05 stays NOT complete after this plan -- SPEC-0083 Mobile contract now specifies the ruled design in full, but the implementing code does not exist yet. 01.2-10 (depends_on 01.2-09/01.2-08, same requirements: REPORT-05) builds it and corrects REQUIREMENTS.md disposition; requirements.ready-ids confirmed 0/1 ready.
 - [Phase 01.2]: 01.2-09: the pre-existing [x] stat-strip sm-breakpoint acceptance criterion in SPEC-0083 was restated and UNCHECKED (mechanism moves from a Tailwind breakpoint prefix to a layout parameter) rather than deleted -- a criterion that vanishes cannot be audited against the commit that ticked it.
 - [tooling]: format.sh (PostToolUse Edit|Write hook) reformats the WHOLE saved file, not just the touched region -- editing ROADMAP.md artifact table also silently converted three unrelated *(...)* markers elsewhere to _(...)_. Fixed by reverting via sed through Bash, which the Edit|Write-matched hook does not intercept. Verify git diff after any targeted markdown edit in this repo and revert stray reformatting the same way.
+- [Phase 01.2]: REPORT-05 set Complete: ReportLayout mechanism shipped (01.2-10), founder's phone-width walkthrough recorded as a distinct outstanding step, not a body clause — Mirrors REPORT-04's own 2026-08-23 ruling, which already treated its live walkthrough as separate from its body's textual clauses
 
 ### Pending Todos
 
@@ -322,8 +324,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-30T07:53:30.930Z
-Stopped at: Completed 01.2-09-PLAN.md
+Last session: 2026-08-30T08:28:22.330Z
+Stopped at: Completed 01.2-10-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
