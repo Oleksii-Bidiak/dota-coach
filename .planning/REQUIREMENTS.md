@@ -129,6 +129,35 @@ selfAttributedCount` entries — so a hero-keyed framing («Tinker: wrong array
       any acquisition wave, and the reopening is automatic — no new spec, no
       new bar, the frozen one in `docs/specs/0081-death-events-shape.md`
       still applies. Do not re-litigate the refusal on a smaller corpus.]_
+      _[2026-08-30, FOUNDER RULING: ACCEPTED NON-COMPLETION. «REPORT-02 не
+      закривати роботою. Її відмовила наперед записана планка (34/19840 =
+      0.171% проти порогу 100), і це процес, що спрацював, а не борг.
+      Оформити як прийняте невиконання з посиланням на docs/specs/0081 §
+      Results.» — cited by path, `docs/specs/0081-death-events-shape.md` §
+      Results. This reconciles with, and does not overwrite, the 2026-08-23
+      ruling directly above: **accepted non-completion is not
+      accepted-as-complete.** Four things stay exactly as the 2026-08-23
+      ruling left them — the requirement stays UNMET, its checkbox above
+      stays unticked; the length-repair arm stays UNBUILT, no predicate,
+      branch or helper was added to
+      `packages/dota-client/src/stratz/map.ts`; the reopening on ordinary
+      corpus growth stays AUTOMATIC against the same frozen bar, no new spec
+      and no new bar; and the standing re-run of `pnpm probe:death-events`
+      after any acquisition wave stays OWED. What changes is the one thing
+      the 2026-08-23 ruling left open: it is no longer a debt PHASE 1.2
+      owes, so this phase may seal over it while the obligation itself
+      continues forward, unowed by any phase in particular. The number this
+      disposition rests on: re-measured 2026-08-30 (`01.2-08-PLAN.md` Task 1) against the corpus as it stands today — **34/19,880 (0.171%)**
+      disagreeing player-slots, still below the 100-slot necessity floor,
+      unchanged from the 34/19,840 reading of 2026-08-22 despite the corpus
+      growing by 4 matches and 40 player-slots
+      (`docs/specs/0081-death-events-shape.md` § Results). The necessity
+      floor is NOT cleared on this re-measurement; no repair is reopened or
+      owed to a future phase either. The pre-registered bar refused the
+      repair, and that is a process that worked, not a debt — the same
+      class of outcome this repo has already banked for SPEC-0053,
+      SPEC-0065 and SPEC-0066, each of which closed on its own kill rule
+      rather than on a shipped fix.]_
 
 - [x] **REPORT-03**: The `macro.data-coverage` finding
       (`packages/core/src/i18n/analyze.ts:111-112`, `noGapsTitle`/
@@ -475,54 +504,66 @@ creep and re-litigating closed decisions.
 
 ## Traceability
 
-| Requirement | Phase     | Status   |
-| ----------- | --------- | -------- |
-| SOURCE-01   | Phase 1   | Complete |
-| SOURCE-02   | Phase 1   | Complete |
-| SOURCE-03   | Phase 1   | Complete |
-| AVAIL-01    | Phase 1.1 | Complete |
-| AVAIL-02    | Phase 1.1 | Complete |
-| AVAIL-03    | Phase 1.1 | Complete |
-| AVAIL-04    | Phase 1.1 | Complete |
-| AVAIL-05    | Phase 1.1 | Pending  |
-| AVAIL-06    | Phase 1.1 | Complete |
-| REPORT-01   | Phase 1.2 | Complete |
-| REPORT-02   | Phase 1.2 | Deferred |
-| REPORT-03   | Phase 1.2 | Complete |
-| REPORT-04   | Phase 1.2 | Complete |
-| REPORT-05   | Phase 1.2 | Pending  |
-| REPORT-06   | Phase 1.2 | Complete |
-| REPORT-07   | Phase 1.2 | Complete |
-| READ-01     | Phase 1.3 | Complete |
-| READ-02     | Phase 1.3 | Complete |
-| READ-03     | Phase 1.3 | Complete |
-| READ-04     | Phase 1.3 | Complete |
-| READ-05     | Phase 1.3 | Complete |
-| READ-06     | Phase 1.3 | Complete |
-| READ-07     | Phase 1.3 | Complete |
-| READ-08     | Phase 1.3 | Complete |
-| READ-09     | Phase 1.3 | Complete |
-| READ-10     | Phase 1.3 | Complete |
-| READ-11     | Phase 1.3 | Complete |
-| READ-12     | Phase 1.3 | Complete |
-| READ-13     | Phase 1.3 | Complete |
-| READ-14     | Phase 1.3 | Complete |
-| READ-15     | Phase 1.3 | Complete |
-| DEPLOY-01   | Phase 2   | Pending  |
-| DEPLOY-02   | Phase 2   | Pending  |
-| MECH-01     | Phase 3   | Pending  |
-| MECH-02     | Phase 3   | Pending  |
-| MECH-03     | Phase 3   | Pending  |
-| VEND-01     | Phase 4   | Pending  |
-| VEND-02     | Phase 4   | Pending  |
-| VEND-03     | Phase 4   | Pending  |
-| VEND-04     | Phase 4   | Pending  |
-| VEND-05     | Phase 4   | Pending  |
-| BRAND-01    | Phase 5   | Pending  |
-| GATE-01     | Phase 5   | Pending  |
-| GATE-02     | Phase 5   | Pending  |
-| BETA-01     | Phase 6   | Pending  |
-| BETA-02     | Phase 6   | Pending  |
+| Requirement | Phase     | Status                  |
+| ----------- | --------- | ----------------------- |
+| SOURCE-01   | Phase 1   | Complete                |
+| SOURCE-02   | Phase 1   | Complete                |
+| SOURCE-03   | Phase 1   | Complete                |
+| AVAIL-01    | Phase 1.1 | Complete                |
+| AVAIL-02    | Phase 1.1 | Complete                |
+| AVAIL-03    | Phase 1.1 | Complete                |
+| AVAIL-04    | Phase 1.1 | Complete                |
+| AVAIL-05    | Phase 1.1 | Pending                 |
+| AVAIL-06    | Phase 1.1 | Complete                |
+| REPORT-01   | Phase 1.2 | Complete                |
+| REPORT-02   | Phase 1.2 | Accepted non-completion |
+| REPORT-03   | Phase 1.2 | Complete                |
+| REPORT-04   | Phase 1.2 | Complete                |
+| REPORT-05   | Phase 1.2 | Pending                 |
+| REPORT-06   | Phase 1.2 | Complete                |
+| REPORT-07   | Phase 1.2 | Complete                |
+| READ-01     | Phase 1.3 | Complete                |
+| READ-02     | Phase 1.3 | Complete                |
+| READ-03     | Phase 1.3 | Complete                |
+| READ-04     | Phase 1.3 | Complete                |
+| READ-05     | Phase 1.3 | Complete                |
+| READ-06     | Phase 1.3 | Complete                |
+| READ-07     | Phase 1.3 | Complete                |
+| READ-08     | Phase 1.3 | Complete                |
+| READ-09     | Phase 1.3 | Complete                |
+| READ-10     | Phase 1.3 | Complete                |
+| READ-11     | Phase 1.3 | Complete                |
+| READ-12     | Phase 1.3 | Complete                |
+| READ-13     | Phase 1.3 | Complete                |
+| READ-14     | Phase 1.3 | Complete                |
+| READ-15     | Phase 1.3 | Complete                |
+| DEPLOY-01   | Phase 2   | Pending                 |
+| DEPLOY-02   | Phase 2   | Pending                 |
+| MECH-01     | Phase 3   | Pending                 |
+| MECH-02     | Phase 3   | Pending                 |
+| MECH-03     | Phase 3   | Pending                 |
+| VEND-01     | Phase 4   | Pending                 |
+| VEND-02     | Phase 4   | Pending                 |
+| VEND-03     | Phase 4   | Pending                 |
+| VEND-04     | Phase 4   | Pending                 |
+| VEND-05     | Phase 4   | Pending                 |
+| BRAND-01    | Phase 5   | Pending                 |
+| GATE-01     | Phase 5   | Pending                 |
+| GATE-02     | Phase 5   | Pending                 |
+| BETA-01     | Phase 6   | Pending                 |
+| BETA-02     | Phase 6   | Pending                 |
+
+**Status legend** (the non-standard tokens this table uses, one clause each):
+
+- **Pending** — not yet started, or started but not yet satisfying its body.
+- **Deferred** — measured and not shipped, and still read as owed; the gap
+  stays open for a future phase to close.
+- **Accepted non-completion** — measured and refused under a pre-registered
+  kill rule, and the founder has ruled the refusal is not a debt any phase
+  owes. Distinct from `Deferred`: nothing is owed until the refused
+  measurement's own reopening condition fires on its own (see REPORT-02's
+  2026-08-30 ruling above for the worked example). Distinct from `Complete`:
+  the requirement's body is still unmet and its checkbox stays unticked.
 
 **Coverage:**
 
@@ -539,3 +580,4 @@ _Last updated: 2026-08-22 — REPORT-01…REPORT-07 minted for Phase 1.2, whose 
 _Last updated: 2026-08-23 — Phase 1.2 dispositions set by `01.2-07-PLAN.md` Task 3, reading each body clause-by-clause against what shipped across Plans 01–07: REPORT-01/03/04/06/07 Complete, REPORT-02 Deferred (self-attribution shipped, length-mismatch refused under its own necessity floor), REPORT-05 Pending (extraction complete under the founder's `full` token, the mobile-as-own-layout clause still undesigned). Coverage unchanged at 31; no id added or removed._
 _Last updated: 2026-08-23 — READ-01…READ-15 minted for Phase 1.3, whose ROADMAP entry carried `Requirements: TBD` because its ids are derived at planning time; coverage 31 → 46._
 _Last updated: 2026-08-25 — Phase 1.3 dispositions set by `01.3-17-PLAN.md` Task 2, reading each body clause-by-clause against what shipped across Plans 01–16 (never off a plan's own `requirements:` frontmatter): READ-01 Complete (three-layer generated inventory + index, Plans 10/11/12); READ-02 Complete (layer 3 at parity, 282 registrations code-generated, engine plumbing segregated, Plan 12); READ-03 Complete (both halves — `goParserLauncher.ts` reuse, D-11a, Plan 04; the single-pass census fold, D-10, Plan 10 — proven byte-identical against the standalone census twice; the weekly `replay:acquire`/`replay:reparse-local` doors now feed the inventory with no second command); READ-04 Complete (SPEC-0089's designed sample reports 101/127 heroes, 7/8 brackets, Plan 15 — the founder APPROVED acquiring the 9-match sample, but `hasDerived`'s reuse-avoidance guard defeated it net-zero, an open architectural gap recorded in `docs/BACKLOG.md` rather than smoothed into a refusal); READ-05 Complete (three drift legs halt with acknowledgement, MIN_SIGNATURE_FILL_RATE_DELTA_PP=2 ships with its two-rate comment, Plan 13); READ-06 Complete (`declared OR observed`, the second failure mode, `CLAUDE.md` rewritten in the same commit as `docsFieldAudit.ts` — `de7fa48`, Plan 14); READ-07 Complete (all four D-13 floor items — eleven types Plan 08, `heroDeath` widened and `ownedUnitSample` time-aware Plan 09, the armour/resistance pair Plan 04); READ-08 Complete (all 25 types + 16 fields verdicted against SPEC-0088's pre-registered rule, zero resurrections, Plan 15); READ-09 Complete (every `contract.json` field questioned, red-checked in both languages, Plan 04); READ-10 Complete (SPEC-0090, 964 minted / 183 described as a stated rate, a third `docs:field-audit` fatal mode fencing `inferred` citations, Plan 16); READ-11 Complete (`itemStates` re-encoded, 113.46→43.71 MB measured, landed before Plans 07–09 banked new streams, Plan 06); READ-12 Complete (`stream_manifest` records attempted streams, NULL pre-column, `formatCoveragePair` the one renderer, the 1,162 frozen rows untouched, Plan 07); READ-13 Complete (three OOM tools stream under the default heap, byte-identical to the flagged baseline; `docs/RUNBOOK.md`'s one remaining literal mention of the flag is a regression-guard warning naming any recurrence a bug, not an instructional step — a plan-instrument false positive in this plan's own mechanical substring check, documented in `01.3-17-SUMMARY.md`, Plan 03); READ-14 Complete (this plan's own Task 1 — same-session before/after `pnpm report:candidates`, delta ZERO on all four figures, by-source and §1 identical, 1,633 analyzed both times); READ-15 Complete (ADR-0025 + ADR-0026, a spec per implementation slice, each preceding its code by commit order, the D-24 ordering trap resolved deliberately and recorded, Plans 01/02/05). Coverage unchanged at 46; no id added or removed._
+_Last updated: 2026-08-30 — REPORT-02's 2026-08-23 FOUNDER RULING (holding the requirement open pending corpus growth) is reconciled, not overwritten, by a new 2026-08-30 FOUNDER RULING ("ACCEPTED NON-COMPLETION"), citing `docs/specs/0081-death-events-shape.md` § Results re-measured the same day at 34/19,880 (0.171%), still below the 100-slot necessity floor (`01.2-08-PLAN.md` Task 1). The requirement's checkbox stays unticked and the length-repair arm stays unbuilt; only the phase-level debt is retired. Traceability status `Deferred` → `Accepted non-completion`; a status-token legend added beneath the table. Coverage unchanged at 46; no id added or removed._
