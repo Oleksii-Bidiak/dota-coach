@@ -150,13 +150,35 @@ array on write, never asserted independently of it — a field is tier 3 at
 the input regardless (every replay field is), so a tier column that could
 disagree with its own routes would measure nothing (D-12).
 
-**`subject`.** A CLOSED enum. The final member list is ruled at `01.7-02`
-Task 1; until then this file records the recommended six —
-`player | ally | enemy | pair | team | neutral` — marked **PROVISIONAL
-until 01.7-02 Task 1** so the eventual ruling is visible here as an edit,
-never assumed silently. A name describing no side of the match (e.g. a
-`m_pGameRules.*` global flag) takes the `neutral` member and explains why in
-`subjectNote`.
+**`subject`.** A CLOSED enum. Ruled by the founder on 2026-08-31 (`01.7-02`
+Task 1) as **six members**: `player`, `ally`, `enemy`, `pair`, `team`,
+`neutral`.
+
+```
+type SubjectTag =
+  | 'player'    // про самого гравця
+  | 'ally'      // про союзника
+  | 'enemy'     // про ворога
+  | 'pair'      // про ПАРУ гравців
+  | 'team'      // про команду
+  | 'neutral'   // ні про яку сторону — вимагає subjectNote
+
+// m_pGameRules.* (139 родин) -> 'neutral'
+```
+
+Founder's own framing, recorded verbatim: «п'ять із ROADMAP плюс рівно один
+нейтральний catch-all; хто бере `neutral`, зобов'язаний пояснити себе у
+`subjectNote`, тож лічильник «про інших людей» лишається чистим».
+
+The accepted cost, recorded honestly rather than hidden: «про матч як ціле»
+(рахунок, годинник, стан гри) and «про об'єкт без сторони» (кріпи, руни,
+Рошан) share the single `neutral` member and cannot be counted apart —
+widening the enum later is cheap, and that is the trade the founder accepted
+against D-13's own reversibility rating (costly to narrow after rows exist).
+
+A name describing no side of the match (e.g. a `m_pGameRules.*` global flag
+— 139 families, the single largest entity group) takes the `neutral` member
+and explains why in `subjectNote`.
 
 **`subjectNote`.** Free text, REQUIRED non-empty on every record (D-13's
 precision half) — the enum keeps the count countable, the note keeps the
