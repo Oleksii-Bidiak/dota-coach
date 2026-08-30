@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import type { CoachInsight, Report } from "@dotacoach/core";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { renderWithProviders } from "../test/renderWithProviders";
@@ -633,19 +633,26 @@ describe("ReportView — the coverage note lives in its own slot, not the lesson
 
 describe("ReportView — mobile-first base layout (SPEC-0083, Task 2)", () => {
   /**
-   * The mechanical half of "mobile-first": every responsive-prefixed utility
-   * (`sm:`/`md:`/`lg:`/`xl:`) must sit beside an UNPREFIXED value for the same
-   * CSS property in the same class list — the unprefixed value is the phone
-   * layout, and a prefix may only ADD the wider variant, never carry it alone.
-   * jsdom cannot render a real viewport, so this reads the SOURCE text rather
-   * than emulating a width — which is exactly what SPEC-0083's own acceptance
-   * criterion asks for ("asserted by the rendered class list rather than by
-   * emulating a viewport"). The genuinely VISUAL judgement — whether the
-   * result actually reads as a phone-first design — is a human check, taken
-   * or pending per `01.2-06-SUMMARY.md`, never something this test can stand
-   * in for.
+   * SUPERSEDED, 2026-08-30 (`01.2-10`, SPEC-0083 § Mobile contract) — kept
+   * rather than deleted, per this repo's own convention of pinning a gap
+   * with a comment instead of hiding it. This case's premise was the
+   * breakpoint-prefix mechanism: every `sm:`/`md:`/`lg:`/`xl:` utility must
+   * sit beside an unprefixed counterpart for the same property. That
+   * mechanism is now replaced by `ReportLayout` — one named parameter,
+   * resolved once by `useReportLayout()` and passed down, never a
+   * responsive prefix inside this file. The assertion below still holds
+   * (this file never carried a `sm:`/`md:`/`lg:`/`xl:` class of its own —
+   * those lived in `packages/ui`'s `VerdictBand`/`StatStrip`, which Task 1
+   * of `01.2-10` already migrated off the prefix mechanism too), so it
+   * passes vacuously now: a real regression (a NEW responsive prefix
+   * reintroduced into this file) would still fail it. jsdom cannot render a
+   * real viewport, so this reads the SOURCE text rather than emulating a
+   * width. The genuinely VISUAL judgement — whether the result actually
+   * reads as a phone-shaped design — is the founder's own walkthrough
+   * (`01.2-VERIFICATION.md`'s `human_verification` block), never something
+   * this test can stand in for.
    */
-  it("gives every responsive class an unprefixed phone-first counterpart", () => {
+  it("carries no responsive Tailwind prefix of its own — the phone mechanism moved to ReportLayout", () => {
     const source = readFileSync(
       resolve(process.cwd(), "src/components/ReportView.tsx"),
       "utf8",
@@ -679,15 +686,137 @@ describe("ReportView — mobile-first base layout (SPEC-0083, Task 2)", () => {
   });
 
   it("keeps every band addressable regardless of the stat-strip column count", () => {
-    // No structural phone/desktop prop exists (SPEC-0083 names the genuine
-    // phone-first visual pass as UNDESIGNED beyond the stat-strip breakpoint
-    // fallback) — so the same aria-labelled regions from Task 1 must hold
-    // whether the strip would render 2 or 4 columns. Two reports, one with a
-    // single stat cell and one with three, both keep every band reachable.
+    // A real structural `ReportLayout` prop now drives the stat-strip
+    // column count (SPEC-0083 § Mobile contract, `01.2-10`) — this case
+    // predates it and originally noted that no such prop existed yet and
+    // that the genuine phone-first pass was UNDESIGNED; both are now false.
+    // The assertion itself is unaffected: the same aria-labelled regions
+    // must hold whether the strip renders 2 columns (phone) or 4 (wide).
+    // Explicit per-layout coverage lives in the new describe block below.
     render(<ReportView report={report} />);
     expect(screen.getByRole("region", { name: "Вердикт" })).toBeInTheDocument();
     expect(
       screen.getByRole("region", { name: "Розбір · за важливістю" }),
+    ).toBeInTheDocument();
+  });
+});
+
+/**
+ * Mocks the module boundary `useReportLayout()` itself reads
+ * (`window.matchMedia`), never the hook — a component test mocks what it
+ * depends on, not the transport (`.claude/rules/frontend.md`). Mirrors the
+ * pattern already proven in this repo at `apps/web/src/theme.test.tsx`.
+ */
+function mockViewport(layout: "phone" | "wide") {
+  window.matchMedia = ((query: string) => ({
+    matches: layout === "wide",
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+}
+
+describe("ReportView — the phone layout (SPEC-0083 § Mobile contract, Task 2)", () => {
+  const originalMatchMedia = window.matchMedia;
+
+  afterEach(() => {
+    // Other describe blocks in this file render with no mock at all, relying
+    // on jsdom's own default (`matchMedia` undefined ⇒ `"wide"`, SPEC-0083's
+    // own pre-measurement default) — this restores exactly that.
+    window.matchMedia = originalMatchMedia;
+  });
+
+  const phoneReport: Report = {
+    ...report,
+    episodes: [
+      {
+        clockSeconds: 700,
+        preHorn: false,
+        enemiesSameRegion: 3,
+        alliesSameRegion: 0,
+        goldLost: 240,
+        downtimeSeconds: 30,
+        unfarmedGoldEstimate: 300,
+        firedRuleIds: ["episode:slark:outnumbered-brawl"],
+        partial: true,
+      },
+    ],
+  };
+
+  it("keeps every band addressable and every finding title reachable under the phone layout — the phone changes presentation, never content", () => {
+    mockViewport("phone");
+    render(<ReportView report={phoneReport} />);
+    expect(screen.getByRole("region", { name: "Вердикт" })).toBeInTheDocument();
+    const findingsRegion = screen.getByRole("region", {
+      name: "Розбір · за важливістю",
+    });
+    expect(findingsRegion).toBeInTheDocument();
+    expect(
+      screen.getByRole("complementary", { name: "Епізоди матчу" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Фокус на наступну гру")).toBeInTheDocument();
+    // Both finding titles from `report`'s own fixture, still reachable —
+    // scoped to the findings region since "Deaths fed the enemy's tempo"
+    // also appears as the verdict band's own headline (same text, different
+    // band, by design — SPEC-0083's own highest-severity-insight rule).
+    expect(
+      within(findingsRegion).getByText("Strong lane economy"),
+    ).toBeInTheDocument();
+    expect(
+      within(findingsRegion).getByText("Deaths fed the enemy's tempo"),
+    ).toBeInTheDocument();
+  });
+
+  it("still shows both lesson headings and lesson bodies on a coaching finding under the phone layout — «урок або мовчання» is not a wide-viewport feature", () => {
+    mockViewport("phone");
+    render(<ReportView report={phoneReport} />);
+    const region = screen.getByRole("region", {
+      name: "Розбір · за важливістю",
+    });
+    const row = rowFor(region, "Deaths fed the enemy's tempo");
+    expect(within(row).getByText("Чому це сталось")).toBeInTheDocument();
+    expect(within(row).getByText("Що змінити")).toBeInTheDocument();
+    const coaching = phoneReport.insights.find((i) => i.id === "macro.deaths")!;
+    expect(within(row).getByText(coaching.lesson!.why)).toBeInTheDocument();
+    expect(within(row).getByText(coaching.lesson!.action)).toBeInTheDocument();
+  });
+
+  it("still shows the explicit no-mechanism sentence on an observation finding under the phone layout", () => {
+    mockViewport("phone");
+    render(<ReportView report={phoneReport} />);
+    const region = screen.getByRole("region", {
+      name: "Розбір · за важливістю",
+    });
+    const row = rowFor(region, "Strong lane economy");
+    expect(
+      within(row).getByText(
+        "Спостереження — механізму немає, тож припису теж немає.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("stacks an episode's measured-factor digest into separate facts on phone, instead of one joined line", () => {
+    mockViewport("phone");
+    render(<ReportView report={phoneReport} />);
+    const region = screen.getByRole("complementary", {
+      name: "Епізоди матчу",
+    });
+    // The joined line no longer exists as ONE text node...
+    expect(within(region).queryByText(/ворогів поруч: 3 ·/)).toBeNull();
+    // ...but each fact is still present as its own reachable text.
+    expect(within(region).getByText(/ворогів поруч: 3/)).toBeInTheDocument();
+    expect(within(region).getByText(/−240 золота/)).toBeInTheDocument();
+    expect(within(region).getByText(/~300 недофарму/)).toBeInTheDocument();
+  });
+
+  it("keeps an episode's measured-factor digest as one middle-dot-joined line on wide — unchanged from SPEC-0070", () => {
+    mockViewport("wide");
+    render(<ReportView report={phoneReport} />);
+    const region = screen.getByRole("complementary", {
+      name: "Епізоди матчу",
+    });
+    expect(
+      within(region).getByText(/ворогів поруч: 3 · .*−240 золота/),
     ).toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ import type { CoachInsight } from "@dotacoach/core";
 import { Card, SectionHeading } from "@dotacoach/ui";
 import { useState } from "react";
 
+import { ReportView } from "../components/ReportView";
 import { DesignShell } from "./DesignShell";
 import "./preview.css";
 import { FROZEN_REPORT, FROZEN_TIMELINE, type TimelineMoment } from "./fixture";
@@ -159,6 +160,26 @@ function ReportLens() {
 }
 
 /**
+ * The REAL `ReportView` component — not a transcription — rendered on
+ * `FROZEN_REPORT` with no `steamAccountId`, so no reconstruction fetch is
+ * ever attempted and no provider is needed here.
+ *
+ * This exists for one reason: the founder's own live walkthrough of the
+ * rebuilt report (SPEC-0083, REPORT-04/REPORT-05) has been blocked by an
+ * unreachable local Postgres in every session of this phase —
+ * `01.2-VERIFICATION.md` still lists it under `human_verification` — while
+ * this preview runs on frozen data with ZERO fetch. So narrowing the
+ * browser on `#/design` and selecting this lens exercises the real
+ * `ReportLayout` mechanism (SPEC-0083 § Mobile contract) at any width, with
+ * no database running at all. Distinct from `ReportLens` above, which stays
+ * the hand-drawn design transcription it has always been — this lens is the
+ * shipped component itself.
+ */
+function LiveReportLens() {
+  return <ReportView report={FROZEN_REPORT} />;
+}
+
+/**
  * The timeline lens — direction 1c. The findings do not change; only where they
  * sit. Every moment here comes from an insight's own `timestamps`, which is what
  * keeps it a lens rather than a second set of facts.
@@ -226,6 +247,7 @@ function PendingLens({ name, note }: { name: string; note: string }) {
 
 const LENSES = [
   { id: "report", label: "Звіт" },
+  { id: "report-live", label: "Живий звіт" },
   { id: "timeline", label: "Хронологія" },
   { id: "overview", label: "Подробиці" },
   { id: "frames", label: "Стоп-кадри" },
@@ -252,6 +274,7 @@ export function DesignPreview() {
       onLensChange={setLens}
     >
       {lens === "report" && <ReportLens />}
+      {lens === "report-live" && <LiveReportLens />}
       {lens === "timeline" && <TimelineLens />}
       {lens === "overview" && (
         <PendingLens

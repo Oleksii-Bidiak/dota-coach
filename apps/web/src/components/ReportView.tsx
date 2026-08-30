@@ -15,6 +15,7 @@ import {
   type ChipTone,
   FindingsBand,
   InsightCard,
+  type ReportLayout,
   SectionHeading,
   type StatCellProps,
   VerdictBand,
@@ -23,6 +24,7 @@ import { useState } from "react";
 
 import { EpisodeReconstructionView } from "./EpisodeReconstructionView";
 import { useUiStrings, type UiStrings } from "../i18n";
+import { useReportLayout } from "../useReportLayout";
 
 /** The id `coverageNote()` (analyze.ts:809-851) attaches to its `Finding`. */
 const COVERAGE_INSIGHT_ID = "macro.data-coverage";
@@ -215,6 +217,18 @@ export function ReportView({
   // on, not by a count that changes depending on whether this component
   // decided to filter the note out first.
   const isThin = report.insights.length < MIN_INSIGHTS;
+  // The ONE call to `useReportLayout()` in this component (SPEC-0083 §
+  // Mobile contract) — the value is passed down to every band that needs
+  // it, never re-measured by a band itself. A band reading this hook on its
+  // own would make the report's layout un-overridable, which both the
+  // `#/design` lens and every test in this file depend on being able to do.
+  const layout = useReportLayout();
+  // Findings density (SPEC-0083 § Mobile contract, Band 4): denser card
+  // padding on `phone`, expressed through the EXISTING `compact` axis
+  // (`InsightCard`/`FindingsBand` already carry it for the thin-report
+  // state) rather than a second one — a thin report on a phone stays just
+  // as compact as a thin report anywhere else, it does not un-compact.
+  const findingsCompact = isThin || layout === "phone";
   const hasNoBracket = report.bracket === undefined;
   // A statement about the report's OWN completeness — not a lesson, not a
   // fact about the match — so it renders in the notice band above the
@@ -250,13 +264,7 @@ export function ReportView({
           `undefined` rather than rendering `undefined` text or the coverage
           note's own title — `VerdictBand` already handles that. */}
       <VerdictBand
-        // TEMPORARY bridge (Plan 10 Task 1 → Task 2): `layout` became a
-        // required prop the moment `packages/ui`'s `VerdictBand`/`StatStrip`
-        // gained SPEC-0083's named layout parameter, so this call site must
-        // supply SOME value to keep the workspace typechecking between the
-        // two tasks. Task 2 replaces this literal with `useReportLayout()`'s
-        // real, web-measured value.
-        layout="wide"
+        layout={layout}
         label={t.regionVerdict}
         matchHeaderText={t.matchHeader(
           report.matchId,
@@ -293,15 +301,26 @@ export function ReportView({
         label={t.regionFindings}
         isEmpty={insights.length === 0}
         emptyText={t.emptyInsights}
-        compact={isThin}
+        compact={findingsCompact}
       >
         {insights.map((insight) => (
-          <FindingRow key={insight.id} insight={insight} compact={isThin} />
+          <FindingRow
+            key={insight.id}
+            insight={insight}
+            compact={findingsCompact}
+          />
         ))}
       </FindingsBand>
       {report.episodes !== undefined && report.episodes.length > 0 && (
         <aside aria-label={t.regionEpisodes}>
           <SectionHeading level="sub">{t.episodesHeading}</SectionHeading>
+          {/* The episode CARD LIST itself never collapses on `phone`
+              (SPEC-0083 § Mobile contract, Band 5) — episode rules are the
+              only teaching source that has moved the product's floor
+              (`.claude/rules/analysis-quality.md`), so hiding them behind a
+              tap would bury the best content on the device the report is
+              actually read on. Only the per-episode DIGEST below changes
+              shape by layout. */}
           <ul className="mt-2 flex flex-col gap-2">
             {report.episodes.map((episode) => (
               <EpisodeRow
@@ -310,6 +329,7 @@ export function ReportView({
                 matchId={report.matchId}
                 steamAccountId={steamAccountId ?? null}
                 roomToken={roomToken}
+                layout={layout}
               />
             ))}
           </ul>
@@ -352,17 +372,26 @@ export function ReportView({
  * Since SPEC-0072 the card also opens into the 2D reconstruction — collapsed
  * by default (four maps animating unprompted is noise), fetched once per
  * match on the first expand.
+ *
+ * `layout` (SPEC-0083 § Mobile contract, Band 5) changes only the DIGEST's
+ * shape: on `phone` each measured factor renders as its own readable list
+ * item (a five-factor episode used to read as four wrapped lines of one
+ * middle-dot-joined run-on); on `wide` it stays the single joined line it
+ * has been since SPEC-0070. The card list itself does not collapse on
+ * either layout.
  */
 function EpisodeRow({
   episode,
   matchId,
   steamAccountId,
   roomToken,
+  layout,
 }: {
   episode: ReportEpisode;
   matchId: number;
   steamAccountId: number | null;
   roomToken?: string;
+  layout: ReportLayout;
 }) {
   const t = useUiStrings();
   const [expanded, setExpanded] = useState(false);
@@ -407,9 +436,19 @@ function EpisodeRow({
             <Chip tone="attention">{t.episodePattern}</Chip>
           )}
         </div>
-        {parts.length > 0 && (
-          <p className="mt-1 text-sm text-body">{parts.join(" · ")}</p>
-        )}
+        {parts.length > 0 &&
+          (layout === "phone" ? (
+            <ul className="mt-1 flex flex-col gap-0.5 text-sm text-body">
+              {/* `parts` is a plain string array rebuilt fresh from the same
+                  episode on every render, with no identity of its own beyond
+                  its own text — the index is a stable, honest key here. */}
+              {parts.map((part, index) => (
+                <li key={index}>{part}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-sm text-body">{parts.join(" · ")}</p>
+          ))}
         {steamAccountId !== null && (
           <div className="mt-2">
             <Button
