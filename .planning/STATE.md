@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Phase 1.7 context gathered
-last_updated: "2026-08-30T14:04:56.713Z"
-last_activity: 2026-08-30
-last_activity_desc: Phase 01.2 complete, transitioned to Phase 01.3
-state_head: 27d193a5ea29afab1804ce79a68d17337a5ec267
+stopped_at: Completed 01.7-01-PLAN.md
+last_updated: "2026-08-30T22:13:44.107Z"
+last_activity: 2026-08-31
+last_activity_desc: Phase 01.7 execution started
+state_head: 6c8a7875a883126ad316cbe5709520fde2e7404a
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 53
+  completed_plans: 54
   percent: 31
 ---
 
@@ -23,12 +23,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01.2 — The Report Worth Returning To (INSERTED 2026-08-22)
+**Current focus:** Phase 01.7 — Replay Field Audit (INSERTED 2026-08-30)
 
 ## Current Position
 
-Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — READY TO EXECUTE
-Plan: Not started
+Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
+Plan: 2 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -67,9 +67,9 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-30 — Phase 01.2 complete, transitioned to Phase 01.3
+Last activity: 2026-08-31 — Phase 01.7 execution started
 
-Progress: [███░░░░░░░] 25%
+Progress: [███░░░░░░░] 31%
 
 ## Performance Metrics
 
@@ -142,6 +142,7 @@ _Updated after each plan completion_
 | Phase 01.2 P08 | ~20 min | 3 tasks | 5 files |
 | Phase 01.2 P09 | ~20 min | 3 tasks | 3 files |
 | Phase 01.2 P10 | 46min | 3 tasks | 14 files |
+| Phase 01.7 P01 | ~75min | 3 tasks | 46 files |
 
 ## Accumulated Context
 
@@ -294,6 +295,8 @@ Recent decisions affecting current work:
 - [Phase 01.2]: 01.2-09: the pre-existing [x] stat-strip sm-breakpoint acceptance criterion in SPEC-0083 was restated and UNCHECKED (mechanism moves from a Tailwind breakpoint prefix to a layout parameter) rather than deleted -- a criterion that vanishes cannot be audited against the commit that ticked it.
 - [tooling]: format.sh (PostToolUse Edit|Write hook) reformats the WHOLE saved file, not just the touched region -- editing ROADMAP.md artifact table also silently converted three unrelated *(...)* markers elsewhere to _(...)_. Fixed by reverting via sed through Bash, which the Edit|Write-matched hook does not intercept. Verify git diff after any targeted markdown edit in this repo and revert stray reformatting the same way.
 - [Phase 01.2]: REPORT-05 set Complete: ReportLayout mechanism shipped (01.2-10), founder's phone-width walkthrough recorded as a distinct outstanding step, not a body clause — Mirrors REPORT-04's own 2026-08-23 ruling, which already treated its live walkthrough as separate from its body's textual clauses
+- [Phase 01.7]: [Phase 01.7] 01.7-01: modifierEvent.stateBooleans tracer family — all 8 booleans measured undecidable, not verified. Rung-1 witness matching (ability-name substring against data/mechanics-snapshot.json specialValues/desc text) missed the pre-registered 95%/95% bar on all 7 witness-testable booleans; hidden_modifier has no buildable witness list. The swapped-witness control passed cleanly on all 4 pairs, ruling out a contaminated pairing — the diagnosed cause is a coarse instrument (matching a sibling modifier of the same ability, not the specific state-carrying sub-modifier), not meaningless fields. Banked as one docs/DATA-VERDICTS.md Corpses row; all 8 member records authored provenance: undecidable with D-07-shaped evidence.
+- [Phase 01.7]: [Phase 01.7] 01.7-01: docs:meaning-audit's coverage denominator for a covered group is that group's own frozen names array from docs/REPLAY-FIELD-BARS.md's ledger, never a count derived from replay-field-descriptions.json's own key set — the self-invalidation guard, pinned by the inflated-artifact fixture (50 invented, inventory-absent entries move no printed coverage number).
 
 ### Pending Todos
 
@@ -329,9 +332,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-30T11:09:49.077Z
-Stopped at: Phase 1.7 context gathered
-Resume file: .planning/phases/01.7-replay-field-audit/01.7-CONTEXT.md
+Last session: 2026-08-30T22:13:42.567Z
+Stopped at: Completed 01.7-01-PLAN.md
+Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
 its **Critical Anti-Patterns table is still live** — above all the `blocking` row:

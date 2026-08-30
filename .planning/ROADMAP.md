@@ -671,13 +671,13 @@ line so it is not mistaken for closed.
 5. What the FROZEN entity inventory caps is stated in numbers rather than skipped: how many `m_*` names the audit could and could not speak to, and what unfreezing would cost. Entity properties carry no declared column at all (manta does not export the serializer), so they stay observed-only.
 6. **The founder reads the analysis table and names the routes worth building.** At least one leaves this phase as a spec or a BACKLOG row with its bar pre-registered. The deliverable is knowledge, so his verdict is the gate — and a «нічого цінного» is a result that redirects Phase 1.5, not a failure to absorb quietly.
 
-**Plans**: 15 plans, one per wave — the write surface is a single generated artifact plus one
+**Plans**: 1/15 plans executed, one per wave — the write surface is a single generated artifact plus one
 `package.json` pair, so the waves are sequential by construction rather than by choice.
 
 Plans:
 **Wave 1**
 
-- [ ] 01.7-01-PLAN.md — TRACER: the bars ledger, one combat-log family measured end to end, and the new gate
+- [x] 01.7-01-PLAN.md — TRACER: the bars ledger, one combat-log family measured end to end, and the new gate
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
