@@ -10,7 +10,22 @@
       "observedOn": 1,
       "description": "A test field, authored by a human.",
       "provenance": "measured",
-      "evidence": "cited from a test fixture"
+      "evidence": "cited from a test fixture",
+      "family": "test_field",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "A test field with no route decided."
+    },
+    "m_iTestFlags": {
+      "description": "Undecidable — no witness list could be built from the datafeed for this test fixture's own bit.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary, rung 1 (test fixture)",
+        "rung": 1,
+        "number": "0/0 — no witness list buildable in this fixture",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
     }
   }
 }

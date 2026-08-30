@@ -386,8 +386,47 @@ for (const [name, entry] of minted) {
 
 // ---------------------------------------------------------- merge with disk
 
-const PROVENANCE_TAGS = ["measured", "datafeed", "proto", "inferred"] as const;
+const PROVENANCE_TAGS = [
+  "measured",
+  "datafeed",
+  "proto",
+  "inferred",
+  "undecidable",
+] as const;
 type ProvenanceTag = (typeof PROVENANCE_TAGS)[number];
+
+/**
+ * D-10 (01.7-01) — a candidate or pre-registered analysis route for a name.
+ * `tier` is per-ROUTE (D-12): every replay field is tier 3 at the input, so a
+ * route is what actually reaches tier 4, and only when it names a `rule` —
+ * the referee a tier-4 counterfactual owes under `.claude/rules/analysis-quality.md`.
+ */
+interface RouteDecision {
+  id: string;
+  statement: string;
+  tier: 1 | 2 | 3 | 4;
+  rule?: string;
+  status: "candidate" | "pre-registered" | "shipped-elsewhere";
+}
+
+/**
+ * D-13 — a closed enum plus the free-text `subjectNote` beside every entry
+ * that carries one. PROVISIONAL until `01.7-02` Task 1 rules the final member
+ * list (`docs/REPLAY-FIELD-BARS.md` § The record shapes).
+ */
+type SubjectTag = "player" | "ally" | "enemy" | "pair" | "team" | "neutral";
+
+/**
+ * D-07 — the four fields an `undecidable` record's `evidence` must carry,
+ * all non-empty, so writing `undecidable` is never cheaper than naming the
+ * referee attempted and the number it produced.
+ */
+interface UndecidableEvidence {
+  refereeAttempted: string;
+  rung: 1 | 2 | 3;
+  number: string;
+  recordedIn: string;
+}
 
 interface DescribedFields {
   $comment?: string[];
@@ -411,6 +450,20 @@ interface DescriptionEntry {
   opaque?: boolean;
   opacityEvidence?: unknown;
   retainedSinceMissingFromInventory?: boolean;
+  /** D-02 — the family key this name inherits its verdict from; equal to the
+   * name itself when the name is its own family. */
+  family?: string;
+  /** D-11 — a candidate route for every name; `routes: []` is a valid,
+   * cheap answer and requires a non-empty `subjectNote` explaining why. */
+  routes?: RouteDecision[];
+  /** D-12 — the HIGHEST tier reached by any of this entry's own routes, or
+   * `null` when `routes` is empty. Derived on write by the human author,
+   * never contradicting the routes. */
+  tier?: 1 | 2 | 3 | 4 | null;
+  /** D-13 — the closed subject enum. */
+  subject?: SubjectTag;
+  /** D-13 — free text, REQUIRED non-empty whenever `routes` is present. */
+  subjectNote?: string;
 }
 
 let existing: DescribedFields | undefined;
@@ -451,6 +504,14 @@ for (const [name, minted_] of minted) {
     evidence: priorEntry?.evidence,
     opaque: priorEntry?.opaque,
     opacityEvidence: priorEntry?.opacityEvidence,
+    // D-10 (01.7-01) — FIVE explicit copy lines, no spread. Omitting any one
+    // of these makes the very next `pnpm replay:describe` silently delete
+    // that hand-authored value with no error printed.
+    family: priorEntry?.family,
+    routes: priorEntry?.routes,
+    tier: priorEntry?.tier,
+    subject: priorEntry?.subject,
+    subjectNote: priorEntry?.subjectNote,
   };
 }
 
@@ -497,12 +558,72 @@ for (const [name, entry] of Object.entries(merged)) {
           "the reading is unverified (SPEC-0090 §B).",
       );
     }
+  } else if (entry.provenance === "undecidable") {
+    // D-07 (01.7-01): writing `undecidable` must never be cheaper than
+    // naming the referee attempted and the number it produced. All four
+    // fields non-empty, or the entry halts naming which one is missing.
+    const evidence = entry.evidence as Partial<UndecidableEvidence> | undefined;
+    if (evidence === undefined || typeof evidence !== "object") {
+      evidenceHalt(
+        name,
+        "is tagged undecidable but carries no evidence object — D-07 " +
+          "requires { refereeAttempted, rung, number, recordedIn }, all non-empty.",
+      );
+    }
+    if (evidence.rung === undefined) {
+      evidenceHalt(
+        name,
+        "is tagged undecidable but its evidence.rung is missing — D-07 " +
+          "requires the referee-ladder rung (1, 2 or 3) that was attempted.",
+      );
+    }
+    for (const field of ["refereeAttempted", "number", "recordedIn"] as const) {
+      const value = evidence[field];
+      if (value === undefined || value.trim() === "") {
+        evidenceHalt(
+          name,
+          `is tagged undecidable but its evidence.${field} is missing or blank ` +
+            "— D-07: writing undecidable must never be cheaper than naming " +
+            "the referee attempted and the number it produced.",
+        );
+      }
+    }
   } else if (entry.evidence === undefined) {
     evidenceHalt(
       name,
       `is tagged "${entry.provenance}" but carries no evidence field — every ` +
         "non-inferred tag requires its own evidence shape (SPEC-0090 §B).",
     );
+  }
+
+  // D-15 (01.7-01), rule (a): a tier-4 route with no named rule halts — a
+  // tier-4 counterfactual with nothing to referee it is exactly the gap the
+  // gate exists to fail on.
+  if (entry.routes !== undefined) {
+    for (const route of entry.routes) {
+      if (
+        route.tier === 4 &&
+        (route.rule === undefined || route.rule.trim() === "")
+      ) {
+        evidenceHalt(
+          name,
+          `carries a tier-4 route "${route.id}" with no rule — a tier-4 route ` +
+            "requires a named referee rule (the insight ladder, " +
+            ".claude/rules/analysis-quality.md).",
+        );
+      }
+    }
+    // D-15, rule (b): a `routes` decision (including `routes: []`) with no
+    // subjectNote halts — the gate demands a DECISION about a route, and an
+    // empty routes array is only a valid decision when it explains itself.
+    if (entry.subjectNote === undefined || entry.subjectNote.trim() === "") {
+      evidenceHalt(
+        name,
+        "carries a routes decision but no subjectNote — every routes " +
+          "decision (including an empty routes: []) requires a non-empty " +
+          "subjectNote (D-11/D-15).",
+      );
+    }
   }
 }
 

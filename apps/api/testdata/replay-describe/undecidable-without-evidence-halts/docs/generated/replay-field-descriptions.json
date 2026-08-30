@@ -1,0 +1,13 @@
+{
+  "generatedOn": "2026-08-01",
+  "inventoryIndex": "docs/generated/replay-inventory-index.json",
+  "mantaVersion": "v1.5.0",
+  "excludedLayers": { "messages": "test fixture" },
+  "everSeenNames": ["test_field", "m_iTestFlags"],
+  "fields": {
+    "test_field": {
+      "description": "Undecidable — a test fixture with no evidence object.",
+      "provenance": "undecidable"
+    }
+  }
+}

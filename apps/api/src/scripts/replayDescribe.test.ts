@@ -88,6 +88,11 @@ describe("replayDescribe.ts (real process)", () => {
           evidence?: unknown;
           observedOn: number;
           shapeCandidate: { kind: string };
+          family?: string;
+          routes?: unknown[];
+          tier?: number | null;
+          subject?: string;
+          subjectNote?: string;
         }
       >;
     };
@@ -97,9 +102,47 @@ describe("replayDescribe.ts (real process)", () => {
     expect(entry?.description).toBe("A test field, authored by a human.");
     expect(entry?.provenance).toBe("measured");
     expect(entry?.evidence).toBe("cited from a test fixture");
+    // D-10 (01.7-01) — the five new authored keys survive the same
+    // byte-for-byte discipline as the original three.
+    expect(entry?.family).toBe("test_field");
+    expect(entry?.routes).toEqual([]);
+    expect(entry?.tier).toBeNull();
+    expect(entry?.subject).toBe("player");
+    expect(entry?.subjectNote).toBe("A test field with no route decided.");
     // Machine-derived fields refreshed from the current inventory.
     expect(entry?.observedOn).toBe(42);
     expect(entry?.shapeCandidate.kind).toBe("unresolvedOnThisSignature");
+
+    // A complete `undecidable` entry sitting alongside it survives too —
+    // proving the merge does not treat "undecidable" as a special case that
+    // needs its own preservation path.
+    const undecidableEntry = written.fields.m_iTestFlags;
+    expect(undecidableEntry?.provenance).toBe("undecidable");
+    expect(undecidableEntry?.evidence).toEqual({
+      refereeAttempted: "probe:modifier-vocabulary, rung 1 (test fixture)",
+      rung: 1,
+      number: "0/0 — no witness list buildable in this fixture",
+      recordedIn:
+        "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused",
+    });
+  });
+
+  it("an undecidable entry with no evidence object halts non-zero, naming the entry", () => {
+    const root = copyFixture("undecidable-without-evidence-halts");
+    const { status, output } = runDescribeAt(root);
+    expect(status).not.toBe(0);
+    expect(output).toContain("test_field");
+    expect(output).toContain("undecidable");
+    expect(output).toContain("no evidence object");
+  });
+
+  it("a tier-4 route with a blank rule halts non-zero, naming the entry", () => {
+    const root = copyFixture("tier4-route-no-rule-halts");
+    const { status, output } = runDescribeAt(root);
+    expect(status).not.toBe(0);
+    expect(output).toContain("test_field");
+    expect(output).toContain("tier-4 route");
+    expect(output).toContain("unrefereed-tier4-route");
   });
 
   it("a fifth provenance tag halts non-zero, naming the entry", () => {
