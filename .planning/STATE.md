@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-01-PLAN.md
-last_updated: "2026-08-30T22:13:44.107Z"
+stopped_at: Completed 01.7-02-PLAN.md
+last_updated: "2026-08-30T23:08:00.402Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: 6c8a7875a883126ad316cbe5709520fde2e7404a
+state_head: b9a81b85d62a930eeaf2402bab0f39cd75002b9a
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 54
+  completed_plans: 55
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 2 of 15
+Plan: 3 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -143,6 +143,7 @@ _Updated after each plan completion_
 | Phase 01.2 P09 | ~20 min | 3 tasks | 3 files |
 | Phase 01.2 P10 | 46min | 3 tasks | 14 files |
 | Phase 01.7 P01 | ~75min | 3 tasks | 46 files |
+| Phase 01.7 P02 | ~26min (interrupted, resumed) | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -297,6 +298,9 @@ Recent decisions affecting current work:
 - [Phase 01.2]: REPORT-05 set Complete: ReportLayout mechanism shipped (01.2-10), founder's phone-width walkthrough recorded as a distinct outstanding step, not a body clause — Mirrors REPORT-04's own 2026-08-23 ruling, which already treated its live walkthrough as separate from its body's textual clauses
 - [Phase 01.7]: [Phase 01.7] 01.7-01: modifierEvent.stateBooleans tracer family — all 8 booleans measured undecidable, not verified. Rung-1 witness matching (ability-name substring against data/mechanics-snapshot.json specialValues/desc text) missed the pre-registered 95%/95% bar on all 7 witness-testable booleans; hidden_modifier has no buildable witness list. The swapped-witness control passed cleanly on all 4 pairs, ruling out a contaminated pairing — the diagnosed cause is a coarse instrument (matching a sibling modifier of the same ability, not the specific state-carrying sub-modifier), not meaningless fields. Banked as one docs/DATA-VERDICTS.md Corpses row; all 8 member records authored provenance: undecidable with D-07-shaped evidence.
 - [Phase 01.7]: [Phase 01.7] 01.7-01: docs:meaning-audit's coverage denominator for a covered group is that group's own frozen names array from docs/REPLAY-FIELD-BARS.md's ledger, never a count derived from replay-field-descriptions.json's own key set — the self-invalidation guard, pinned by the inflated-artifact fixture (50 invented, inventory-absent entries move no printed coverage number).
+- [Phase 01.7]: [Phase 01.7]: 01.7-02 Task 1 (blocking-human): founder ruled the closed subject enum at SIX members (player/ally/enemy/pair/team/neutral), accepting the recommended option; m_pGameRules.* (139 families) maps to neutral. Recorded verbatim with date in docs/REPLAY-FIELD-BARS.md.
+- [Phase 01.7]: [Phase 01.7]: 01.7-02: the message-layer sizing number is 457, not 524 -- the family-collapse rule applied to the message layer's 524 distinct leaf paths is a measured NO-OP (524 raw -> 524 families), and 67 of those inherit combat-log verdicts via OnCMsgDOTACombatLogEntry, leaving 457 as what layer-3 tasks are actually sized on.
+- [Phase 01.7]: [Phase 01.7]: 01.7-02 was interrupted mid-Task-2 by an infrastructure failure (API ENOTFOUND) after the RED test commit landed but before the GREEN commit; resumed and completed in a follow-on session with the on-disk GREEN implementation independently re-verified before committing.
 
 ### Pending Todos
 
@@ -332,8 +336,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-30T22:13:42.567Z
-Stopped at: Completed 01.7-01-PLAN.md
+Last session: 2026-08-30T23:07:59.650Z
+Stopped at: Completed 01.7-02-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
