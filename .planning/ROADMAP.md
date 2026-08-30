@@ -68,7 +68,7 @@ The declaration is the `**Visible:**` line in each phase entry below.
 - [x] **Phase 1.1: The Availability Layer** (INSERTED 2026-08-21) - Widen the closed episode-rule condition vocabulary from «what happened» to «what was available», so swing two has a vocabulary to be expressed in (completed 2026-08-22 — vocabulary 13→17 knobs and banked; BOTH rule routes closed on their own pre-registered bars, SC4 struck in place by founder ruling, AVAIL-05 stays Pending)
       **Visible:** NONE — 0 commits in `apps/web`/`packages/ui`. Correct for the goal (both rule routes closed on their bars), but it was never stated in advance. This phase is why the rule above exists. Declared retroactively 2026-08-22.
 
-- [ ] **Phase 1.2: The Report Worth Returning To** (INSERTED 2026-08-22) - Fix the three defects that make the report untrustworthy, then rebuild its information architecture mobile-first and platform-neutral
+- [x] **Phase 1.2: The Report Worth Returning To** (INSERTED 2026-08-22) - Fix the three defects that make the report untrustworthy, then rebuild its information architecture mobile-first and platform-neutral (completed 2026-08-30)
       **Visible:** YES — the report itself, which IS the product. First real use of the visibility rule above.
 
 - [x] **Phase 1.3: The Complete Read** (INSERTED 2026-08-23) - Read everything the replay carries that answers a named question, make the inventory a generated and enforced source of truth, and redesign storage so the payload stops being a crash risk (completed 2026-08-25)
@@ -306,7 +306,7 @@ this ROADMAP happened to cite before.
 
 **The SHELL defects** — header, personal cabinet, pagination, filtering, footer, the misplaced feedback box with no submit button, the «вікно» concept that shows 10 of 1,638 matches — are real and banked in `docs/BACKLOG.md` row 8, but they are a separate wave. The report is what the founder attacked hardest and what the product IS.
 
-**Plans:** 10/10 plans executed, in 4 waves. **Ordering is an INTEGRITY constraint, not a convenience**: the `deathEvents` guard (Plans 01–02) lands before the laning trade-context work (Plan 03), because a detector calibrated against corrupted death counts is wrong in a way that passes its own tests, and before the chronology verification (Plan 07), because `composeRoomTeamLayer` reads the same field.
+**Plans:** 10/10 plans complete
 
 - [x] 01.2-08-PLAN.md
 - [x] 01.2-09-PLAN.md
