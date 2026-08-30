@@ -819,4 +819,38 @@ describe("ReportView — the phone layout (SPEC-0083 § Mobile contract, Task 2)
       within(region).getByText(/ворогів поруч: 3 · .*−240 золота/),
     ).toBeInTheDocument();
   });
+
+  it("renders the six bands in the same document order under both named layout values", () => {
+    // A visible-text order check — the accessible-query equivalent of
+    // reading the bands' document order (`.claude/rules/frontend.md`: text
+    // is an allowed assertion basis; a CSS/DOM-structure query is not). No
+    // branch in this file is conditioned on `layout` for ORDER, only for
+    // presentation within a band — this pins that fact against a future
+    // edit that might reorder one.
+    const orderReport: Report = {
+      ...phoneReport,
+      bracket: undefined,
+      playerStory: "Певно, слабший суперник.",
+    };
+    const markers = [
+      "Template narrative for the card-split component test.", // band 1: verdict
+      "На акаунті немає рангу", // band 2: notices (no-rank Callout)
+      "Певно, слабший суперник.", // band 3: player-story
+      "Розбір · за важливістю", // band 4: findings (region label)
+      "Епізоди", // band 5: episodes (heading)
+      "Finish with at most 5 deaths next game.", // band 6: focus
+    ];
+    for (const layout of ["phone", "wide"] as const) {
+      mockViewport(layout);
+      const { container, unmount } = render(
+        <ReportView report={orderReport} />,
+      );
+      const text = container.textContent ?? "";
+      const positions = markers.map((marker) => text.indexOf(marker));
+      expect(positions.every((position) => position !== -1)).toBe(true);
+      const sorted = [...positions].sort((a, b) => a - b);
+      expect(positions).toEqual(sorted);
+      unmount();
+    }
+  });
 });
