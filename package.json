@@ -29,6 +29,7 @@
     "replay:drift": "pnpm --filter @dotacoach/api replay:drift",
     "replay:describe": "pnpm --filter @dotacoach/api replay:describe",
     "docs:field-audit": "pnpm --filter @dotacoach/api docs:field-audit",
+    "docs:meaning-audit": "pnpm --filter @dotacoach/api docs:meaning-audit",
     "docs:path-audit": "pnpm --filter @dotacoach/api docs:path-audit",
     "replay:reach": "pnpm --filter @dotacoach/api replay:reach",
     "replay:horizon": "pnpm --filter @dotacoach/api replay:horizon",

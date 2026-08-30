@@ -1,0 +1,400 @@
+{
+  "fields": {
+    "armor_debuff_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "13.0% (5205/39946)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "aura_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "26.3% (200268/762600)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "hidden_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "0/0 — no witness list buildable",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "invisibility_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "2.9% (134/4590)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "motion_controller_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "63.4% (1530/2413)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "no_physical_damage_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "0.0% (0/8428)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "root_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "0.0% (0/7296)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "silence_modifier": {
+      "provenance": "undecidable",
+      "family": "modifierEvent.stateBooleans",
+      "routes": [],
+      "subjectNote": "fixture",
+      "evidence": {
+        "refereeAttempted": "probe:modifier-vocabulary",
+        "rung": 1,
+        "number": "4.8% (276/5804)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      }
+    },
+    "fake_invented_field_0": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_1": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_2": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_3": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_4": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_5": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_6": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_7": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_8": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_9": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_10": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_11": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_12": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_13": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_14": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_15": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_16": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_17": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_18": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_19": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_20": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_21": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_22": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_23": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_24": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_25": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_26": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_27": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_28": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_29": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_30": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_31": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_32": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_33": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_34": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_35": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_36": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_37": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_38": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_39": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_40": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_41": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_42": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_43": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_44": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_45": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_46": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_47": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_48": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    },
+    "fake_invented_field_49": {
+      "provenance": "measured",
+      "routes": [],
+      "subjectNote": "fixture — invented, absent from the inventory",
+      "evidence": "a fabricated citation, never real"
+    }
+  }
+}
