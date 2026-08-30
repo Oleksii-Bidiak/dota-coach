@@ -1,18 +1,18 @@
 ---
 gsd_state_version: 1.0
 current_phase: 01.2
-current_phase_name: the-report-worth-returning-to-inserted-2026-08-22
+current_phase_name: The Report Worth Returning To (INSERTED 2026-08-22)
 status: executing
-stopped_at: Phase 01.4 complete, ready to plan Phase 1.2
-last_updated: "2026-08-29T23:35:00.989Z"
-last_activity: 2026-08-29
-last_activity_desc: Phase 01.4 complete, transitioned to Phase 1.2
-state_head: 90ab602660dade053f0ff2495d3ab6fa89995ce8
+stopped_at: Completed 01.2-08-PLAN.md
+last_updated: "2026-08-30T07:34:38.067Z"
+last_activity: 2026-08-30
+last_activity_desc: Phase 01.2 execution started
+state_head: 83472dbcf03fa6aa6b91daf34a1b90ddfe851c1a
 progress:
   total_phases: 12
   completed_phases: 3
   total_plans: 53
-  completed_plans: 50
+  completed_plans: 51
   percent: 25
 ---
 
@@ -23,12 +23,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01.4 — The Own-Corpus Door (INSERTED 2026-08-25)
+**Current focus:** Phase 01.2 — The Report Worth Returning To (INSERTED 2026-08-22)
 
 ## Current Position
 
-Phase: 01.2 (the-report-worth-returning-to-inserted-2026-08-22) — READY TO EXECUTE
-Plan: Not started
+Phase: 01.2 (The Report Worth Returning To (INSERTED 2026-08-22)) — EXECUTING
+Plan: 2 of 10
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -67,9 +67,9 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-29 — Phase 01.4 complete, transitioned to Phase 1.2
+Last activity: 2026-08-30 — Phase 01.2 execution started
 
-Progress: [██░░░░░░░░] 17%
+Progress: [███░░░░░░░] 25%
 
 ## Performance Metrics
 
@@ -138,6 +138,7 @@ _Updated after each plan completion_
 | Phase 01.4 P12 | 18 min | 2 tasks | 4 files |
 | Phase 01.4 P06 | ~14 min | 3 tasks | 6 files |
 | Phase 01.4 P02 | 20 min | 2 tasks | 2 files |
+| Phase 01.2 P08 | ~20 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -283,6 +284,8 @@ Recent decisions affecting current work:
 - [Phase 01.4]: targetUnit on the DAMAGE stream is a creep TYPE name, not a per-instance identifier -- a lag()-based prior-health cross-check keyed on it can alias two different concurrent or respawned creeps of the same type — Discovered while building an informational cross-check for the DIED population; demoted to informational rather than gating, since the load-bearing claim (0/6 reproduce the listed constant) does not depend on it
 - [Phase 01.4]: [Phase 01.4] 01.4-06: pnpm replay:horizon ships as the SC5 report -- 43/127 in-window, 43/1633 whole-corpus current-parser, priced at a MEASURED 28.6-64.2 s/match range (never a new single constant); acquire-designed-sample corpse row closed with a follow-up (43/43 named ids eventually landed across 01.4-03/07/08/04, 0 terminal) without editing the corpse row's own physical line, since any edit trips the plan's git-diff-additive check
 - [Phase 01.4]: 01.4-02: matched launch-mode literals as quoted tokens, not bare words, to avoid false-firing on ordinary English ("was the binary built before"). — Verified replayInventory.ts contains the bare word 'built' twice in console-message prose; a bare-word offender match would have false-flagged it.
+- [Phase 01.2]: [Phase 01.2] 01.2-08: REPORT-02 closed as an accepted non-completion (2026-08-30 FOUNDER RULING), appended after -- not overwriting -- the 2026-08-23 "stays OPEN" ruling. Re-measured pnpm probe:death-events on a grown corpus: 34/19,880 (0.171%), the disagreeing-slot count unchanged from 34/19,840, still below the 100-slot necessity floor. Requirement checkbox stays unticked, length-repair arm stays unbuilt, reopening stays automatic against the frozen SPEC-0081 bar; only the phase-level debt is retired. Traceability status Deferred -> Accepted non-completion, with a new status-token legend.
+- [Phase 01.2]: [Phase 01.2] 01.2-08: docs/RUNBOOK.md Sec1 now carries the standing pnpm probe:death-events re-run obligation as its own subsection (sibling to "Perevirity rezultat"), and docs/ANALYSIS-ROUTES.md's gated deathEvents row gained a new dated row (append-only -- a markdown table row cannot be edited in place without git showing delete+add on that line) pointing at the RUNBOOK subsection as the obligation's operational home.
 
 ### Pending Todos
 
@@ -314,8 +317,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-29T18:55:38.737Z
-Stopped at: Phase 01.4 complete, ready to plan Phase 1.2
+Last session: 2026-08-30T07:34:37.444Z
+Stopped at: Completed 01.2-08-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
