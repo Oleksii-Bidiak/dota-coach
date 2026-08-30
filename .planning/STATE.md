@@ -1,19 +1,19 @@
 ---
 gsd_state_version: 1.0
-current_phase: 01.3
-current_phase_name: The Complete Read (INSERTED 2026-08-23)
+current_phase: 01.7
+current_phase_name: Replay Field Audit
 status: planning
-stopped_at: Phase 01.2 complete, ready to plan Phase 01.3
-last_updated: "2026-08-30T09:19:49.397Z"
+stopped_at: Phase 1.7 context gathered
+last_updated: "2026-08-30T11:09:50.005Z"
 last_activity: 2026-08-30
 last_activity_desc: Phase 01.2 complete, transitioned to Phase 01.3
-state_head: 169fc5b070c67b6c21698a5ad4f393d9e0ee4957
+state_head: 61078ca26386e725e4781a1bb894c85e339ef24d
 progress:
-  total_phases: 12
+  total_phases: 13
   completed_phases: 4
   total_plans: 53
   completed_plans: 53
-  percent: 33
+  percent: 31
 ---
 
 # Project State
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 01.3 — The Complete Read (INSERTED 2026-08-23)
+Phase: 01.7 — Replay Field Audit (INSERTED 2026-08-30)
 Plan: Not started
 Status: Ready to plan
 
@@ -315,6 +315,10 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - OPEN (orchestrator, 2026-08-29 11:47Z): `pnpm damage:summary -- --match <id>` OOM-killed the Postgres backend (signal 9, auto-recovered via WAL redo, no data loss) on a fully-populated row. The query reassembles the whole payload by concatenating every jsonb column, and rows are materially larger now that the streams land. This is `STATE.md`'s own "Broken window 2" reaching a second consumer. Plan 05's `replay:streams` must read per-column, never via a payload re-join, or it will kill the database in front of the founder.
 - 01.4-04 is PARTIAL (batch 1 of 2, status: halted). Batch 2 -- deriving the thirty most recent in-window account matches from criterion 2's own SQL, acquiring them, and closing landed+terminal=30 from that same query -- is still outstanding and must be dispatched separately before Plan 05/06 or SC2 can be treated as satisfied. Measured throughput this batch (~64s/match) suggests batch 2 prices far cheaper in wall-clock than the RUNBOOK's ~10 min/match estimate.
 
+### Roadmap Evolution
+
+- Phase 1.7 inserted after Phase 1: Replay Field Audit — the founder's repeatedly-deferred audit of every replay field plus what each can be processed into (docs/BACKLOG.md, 'The replay audit the founder has asked for repeatedly'). Placed in the 1.x stream by his ruling; planned BEFORE 1.5, decimal 1.7 only because 1.5/1.6 were reserved. (URGENT)
+
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close, most recent first:
@@ -325,9 +329,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-30T08:28:22.330Z
-Stopped at: Phase 01.2 complete, ready to plan Phase 01.3
-Resume file: None
+Last session: 2026-08-30T11:09:49.077Z
+Stopped at: Phase 1.7 context gathered
+Resume file: .planning/phases/01.7-replay-field-audit/01.7-CONTEXT.md
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
 its **Critical Anti-Patterns table is still live** — above all the `blocking` row:
