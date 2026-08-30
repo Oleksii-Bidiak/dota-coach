@@ -272,3 +272,34 @@ self-attribution arm (Plan 01) stands alone, and the remaining non-closing
 population stays visible in the report as it is today. `docs/DATA-VERDICTS.md`
 and `docs/ANALYSIS-ROUTES.md` are updated in the same commit as this
 Results section, per this spec's own Verification protocol checklist.
+
+**Re-measured for the 2026-08-30 ruling** — `pnpm probe:death-events`,
+0 vendor calls, re-run against the corpus as it stands today (grown by one
+acquisition wave since the 2026-08-22 reading, above): **19,880 player-slots
+carrying `stats.deathEvents`, across 3,179 matches examined** (was 19,840
+player-slots / 3,175 matches on 2026-08-22). The three frozen clauses, each
+read against the SAME bar this file froze before any number existed:
+
+- **§ Usefulness ceiling (≤ 2.0% of player-slots) — PASS.** **34/19,880
+  (0.171%)** player-slots still disagree with `deaths` in length after the
+  self-attribution arm has run — the identical numerator as 2026-08-22, over
+  a very slightly larger denominator. 0.171% ≤ 2.0%.
+- **§ Necessity floor (≥ 100 disagreeing player-slots) — FAIL.** 34 < 100,
+  unchanged from 2026-08-22.
+- **§ Control — `lastHitsPerMinute.length === floor(durationSeconds / 60)` —
+  PASS.** 19,880/19,880 (100.000%) exact, 0.000% disagreement, well under the
+  < 0.5% kill threshold.
+- **Hero distribution reproduces**: Tinker (34) still carries 1,485 of 1,843
+  non-closing self-attributed entries (80.575%), the same numerator and
+  within 2 points of `docs/BACKLOG.md`'s cited 79.1%.
+
+**Verdict: unchanged, and stronger.** The disagreeing-slot count did not move
+at all (34 = 34) while the corpus grew by 4 matches and 40 player-slots — the
+necessity floor's refusal now holds on a strictly larger population than the
+one that first produced it, which is evidence the refusal is a property of
+the defect's true rarity rather than an artifact of an under-sized corpus.
+The pre-registered bar is not amended; this paragraph only re-reads the same
+three frozen clauses against fresh numbers. The self-attribution arm (Plan 01) continues to stand alone as REPORT-02's satisfying fix for the length
+arm's population, and `.planning/REQUIREMENTS.md`'s 2026-08-30 ruling quotes
+this pair (34/19,880) as the number the accepted-non-completion disposition
+rests on.
