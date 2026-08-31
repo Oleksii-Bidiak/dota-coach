@@ -2882,3 +2882,165 @@ comparing slot `i`'s converted identity against the roster's own slot
 `(i+1) mod 10` rather than its own slot — is the control this route
 inherits; it already showed 0/130 (0.0%) agreement, ruling out a
 position-invariant false match before this route was ever proposed.
+
+## The message-layer bar
+
+Written BEFORE `pnpm probe:message-samples` (`01.7-13`) ever runs, on the
+SAME discipline as every bar above (D-06). Reuses the five shapes and the
+minimums the entity-layer batch bar (`§ "The entity-layer batch bar
+(01.7-09)"`) already defines — `constant`, `enumerated`, `counter`,
+`continuous`, `clock-coupled`, **>=100 samples** and **>=5 replays** — with
+the SAME shape-is-not-a-meaning prohibition: a shape statement is a
+statement about the DATA, never a MEANING, and a message family may be
+given a MEANING beyond its shape only when a named INDEPENDENT referee ties
+it to something else. The replay count is read from the MESSAGE layer's own
+population (`docs/generated/replay-inventory-messages.json`'s
+`observed.replays.length`), never the combat-log or entities layer's.
+
+**Structural finding 1, measured before any family is classified: the
+message-layer census currently holds exactly ONE replay.**
+`docs/generated/replay-inventory-messages.json`'s own `observed.replays` is
+`[{ "replay": "8916184747.dem.bz2", "gameBuild": 6869, "mergedAt":
+"2026-08-25" }]` — one entry. Every one of `OnCDOTAMatchMetadataFile`'s 120
+fields carries `setOn: 1` (measured directly against the live artifact,
+zero exceptions). **1 replay is below the 5-replay minimum this run is held
+to, so EVERY family in this run is expected to land `undecidable` on the
+replay-count leg alone** — a pre-registered EXPECTATION, on the SAME
+precedent `hero.resources` (`01.7-11`) used for its own 4-replay ceiling,
+just a starker version of it. This is a fact about the CENSUS'S current
+population, not a fact about any one field's own worth — a future
+`pnpm replay:inventory -- --emit-messages` run against a wider corpus can
+lift it without touching this bar's own numbers.
+
+**Structural finding 2, measured before any family is classified: the
+message-layer census carries no per-instance keying at all.** Unlike the
+entities layer's per-CLASS value-count histogram (which at least separates
+samples by class), a message field's own row in the census is `{ setOn,
+sample }` — ONE accumulated occurrence count and ONE representative example
+value, merged across whatever callback occurrences the census encountered.
+It carries **no per-player, per-team or per-match key** — the `sample`
+string for `metadata.teams.players.stun_duration` is whichever one player's
+value the merge happened to keep, with no way to know which. **A rung-1 tie
+that needs "this SPECIFIC player's scoreboard value vs an independently
+known figure for the SAME player, in the SAME match" is therefore
+UNBUILDABLE from this artifact as it exists today** — the message-layer
+analogue of the entity-layer batch bar's own "no per-tick timestamp axis
+survives the merge" finding (`§ "The entity-layer batch bar (01.7-09)"`).
+Neither structural finding is a bug in `01.7-13`'s own work; both are
+pre-registered here, before a single family is classified, so a future
+reader does not mistake "every scoreboard family came back undecidable" for
+a failure to try.
+
+**The message-specific rung-1 referee, stated as a test criterion for a
+future, wider census — UNBUILDABLE this run for the reason above.** When the
+message-layer census is eventually widened to carry per-match, per-player
+sample logs (a real widening this plan does not attempt), a scoreboard
+family may be given a MEANING when its value agrees with an independently
+known figure for the SAME player and match, at **>=90%** two-sided
+agreement with a stated denominator (the count of (player, match) pairs
+where both sides resolve) — reusing the SAME agreement-with-a-denominator
+discipline every combat-log bar above already keeps. Three named ties, for
+the day this becomes buildable: `net_worth_rank` against the banked gold
+stream's own per-player ranking for that match; `camps_stacked` against the
+banked neutral-camp combat-log events credited to that player; a per-player
+`stun_duration` against the combat log's own per-event `stunDuration`
+summed for that player across the match. `01.7-13` does not attempt any of
+the three — each stays `undecidable` naming this exact limitation, its
+`setOn`/replay counts, and this section as `recordedIn`.
+
+**The name-collision clause, mandatory.** A message leaf path sharing its
+RIGHTMOST dotted segment (its bare leaf name) with a combat-log field name
+may NEVER inherit that field's meaning unless it is one of the 67 paths
+observed under the `OnCMsgDOTACombatLogEntry` callback (`§ "The record
+shapes"`'s own inheritance rule, `01.7-13` Task 1). Measured directly
+against `OnCDOTAMatchMetadataFile`'s own 120 fields: **four** leaf-name
+collisions with a combat-log field name, none of them under
+`OnCMsgDOTACombatLogEntry` — `metadata.teams.players.stun_duration` (leaf
+`stun_duration`), `metadata.mvp_data.mvps.accolades.type` (leaf `type`),
+`metadata.teams.players.auto_style_criteria.value` (leaf `value`),
+`metadata.teams.players.inventory_snapshot.last_hits` (leaf `last_hits`).
+**`stun_duration` is the named case**: the scoreboard's per-player,
+whole-match total is a DIFFERENT quantity from the combat log's per-event
+disable length, and the two are measured SEPARATELY — per Structural
+finding 2 above, THIS run cannot compute their agreement number at all (no
+per-player scoreboard sample survives the census merge to compare against),
+so the collision is recorded with a `0/0` agreement pair rather than a
+fabricated one, naming this section as the reason. The same treatment
+applies to the other three: `type`/`value`/`last_hits` are measured against
+their own combat-log namesakes' meanings, never assumed equal, and land
+`0/0` for the identical structural reason.
+
+**The `avg_gpm_x16` block.** The `_x16` suffix is a scaling CLAIM, not a
+fact read off the name (`.claude/rules/analysis-quality.md` § "Relative
+beats absolute" names this exact trap class). The test: does the sampled
+value divided by 16 agree with the banked gold stream's own GPM for the
+same player and match? **UNBUILDABLE this run**, for the identical
+Structural-finding-2 reason — the census carries one representative
+`avg_gpm_x16` sample (`690` for `8916184747.dem.bz2`) with no player
+attached to compare against a real per-player GPM figure. Recorded
+`undecidable` with `0/0` and this section as `recordedIn`, rather than
+divided by 16 and reported as if it meant something.
+
+**Sub-bars for `OnCDOTAMatchMetadataFile`**, one `## Bars` row each, grouped
+by what the path describes (D-13's per-record `subject` split follows the
+SAME grouping, never a blanket `player`):
+
+- **The per-player score family** — `farm_score`, `fight_score`,
+  `push_score`, `support_score`. `subject: "enemy"` (the individual-identity
+  default this phase already established for `playerResource`/hero-unit
+  per-player facts, `§ "The record shapes"`).
+- **The per-player counters family** — `camps_stacked`, `wards_dewarded`,
+  `couriers_killed`, `rapiers_purchased`, plus the sibling counters sharing
+  the SAME per-player, whole-match-total shape (`aegis_snatched`,
+  `rampages`, `triple_kills`, `observer_wards_placed`,
+  `sentry_wards_placed`, `support_gold_spent`, `win_streak`,
+  `best_win_streak`, `lane_selection_flags`, `rank_mmr_boost_type`,
+  `hero_xp`, `featured_hero_sticker_index`, `featured_hero_sticker_quality`,
+  `player_slot`, `team_slot`, `team_number`, `game_player_id`). `subject:
+"enemy"`.
+- **The ranking family** — `net_worth_rank`, `avg_gpm_x16` and kin
+  (`avg_xpm_x16`, `avg_kills_x16`, `avg_assists_x16`, `avg_deaths_x16`,
+  `best_gpm_x16`, `best_xpm_x16`, `best_kills_x16`, `best_assists_x16`,
+  `avg_stats_calibrated`). **The `_x16` suffix on every `avg_*_x16`/
+  `best_*_x16` member is the SAME assumed-scaling trap `avg_gpm_x16`'s own
+  block names — none may be described as "divided by 16" without the SAME
+  per-player tie the block above already found unbuildable.** `subject:
+"enemy"`.
+- **The MVP/accolade family** — `metadata.mvp_data`,
+  `metadata.mvp_data.mvps`, `metadata.mvp_data.mvps.accolades`,
+  `metadata.mvp_data.mvps.accolades.detail_value`,
+  `metadata.mvp_data.mvps.accolades.type` (the named `type` collision above),
+  `metadata.mvp_data.mvps.player_slot`. `subject: "enemy"` — identifies one
+  specific player's own award.
+- **The matchmaking-stats family** — `metadata.matchmaking_stats`,
+  `metadata.matchmaking_stats.average_queue_time`,
+  `metadata.matchmaking_stats.behavior_score_variance`,
+  `metadata.matchmaking_stats.maximum_queue_time`. `subject: "neutral"` —
+  describes the match's own matchmaking process, no side of the match
+  (`§ "The record shapes"`'s `neutral` catch-all, the same discipline
+  `m_pGameRules.*` already uses).
+- **A residual**, covering: the match-wide container fields (`match_id`,
+  `metadata`, `metadata.lobby_id`, `metadata.primary_event_id`,
+  `metadata.primary_event_id_for_display`, `metadata.report_until_time`,
+  `version` — `subject: "neutral"`); the per-team container fields
+  (`metadata.teams`, `metadata.teams.dota_team`,
+  `metadata.teams.graph_experience`, `metadata.teams.graph_gold_earned`,
+  `metadata.teams.graph_net_worth` — `subject: "team"`); the team-wide
+  kill-feed (`metadata.teams.kills` and its four leaf fields, including the
+  killer/victim `player_slot` pair — `subject: "pair"`, a killer-victim
+  relationship between two named players); and every remaining nested
+  per-player structure (`ability_upgrades`, `auto_style_criteria.*`
+  including the named `value` collision, `contract_progress.*`,
+  `event_data.*`, `graph_hero_damage`, `graph_net_worth`, `guild_ids`,
+  `inventory_snapshot.*` including the named `last_hits` collision,
+  `items.*`, `kills.*`, `level_up_times`, `overworld_rewards.*`,
+  `victory_prediction.*` — `subject: "enemy"`, per-player detail with no
+  rung-1 referee attempted this run).
+
+**The kill rule.** A family whose samples are below the pre-registered
+minimum (100 samples / 5 replays — every one of the 120 fails on the
+replay leg alone, per Structural finding 1), or whose meaning has no
+independent referee buildable from this census (every one, per Structural
+finding 2), gets a shape-only record or an `undecidable` naming this probe,
+its `setOn` count, and the 1-replay population — never stretched into a
+meaning the data cannot support.
