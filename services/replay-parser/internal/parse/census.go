@@ -379,13 +379,39 @@ func protoName(field reflect.StructField) string {
 
 /** The three the extractor already depends on, when the caller names none. */
 func censusMatches(class, focus string) bool {
-	if focus != "" {
-		return strings.Contains(
-			strings.ToLower(class), strings.ToLower(focus))
+	if focus == "" {
+		return strings.HasPrefix(class, "CDOTA_Unit_Hero_") ||
+			class == "CDOTA_PlayerResource" ||
+			class == "CDOTAGamerulesProxy"
 	}
-	return strings.HasPrefix(class, "CDOTA_Unit_Hero_") ||
-		class == "CDOTA_PlayerResource" ||
-		class == "CDOTAGamerulesProxy"
+	// The entity census widening's alternate matching mode (01.7-04, D-23):
+	// a "list:" prefix names EXACT class names, comma-separated, never a
+	// substring — the mechanism a tier whose membership cannot be expressed
+	// as one contiguous substring needs (e.g. "every CDOTA_Unit_ class this
+	// artifact already names", which a plain "CDOTA_Unit_" substring would
+	// also match against an unbounded future hero roster). Purely
+	// ADDITIVE: the focus == "" branch above is untouched (see
+	// census_test.go), and no EXISTING caller ever passes a value
+	// beginning with "list:", so every other focus stays the plain
+	// substring match below.
+	if rest, ok := strings.CutPrefix(focus, "list:"); ok {
+		return censusMatchesList(class, rest)
+	}
+	return strings.Contains(
+		strings.ToLower(class), strings.ToLower(focus))
+}
+
+// censusMatchesList is censusMatches's "list:" branch, split out so it is
+// testable on its own terms: EXACT membership in a comma-separated set,
+// case-sensitive (class names are not user-typed here — they come from a
+// prior census run's own output), never a prefix or substring match.
+func censusMatchesList(class, csv string) bool {
+	for _, name := range strings.Split(csv, ",") {
+		if class == name {
+			return true
+		}
+	}
+	return false
 }
 
 func censusFocusLabel(focus string) string {

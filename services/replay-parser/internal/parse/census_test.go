@@ -413,6 +413,49 @@ func TestEntityCensusEligibleWithFocusDefersToCensusMatches(t *testing.T) {
 	}
 }
 
+// Task 4 (01.7-04, D-23): the entity census widening's alternate matching
+// mode — a "list:" prefix selects EXACT membership in a comma-separated
+// set, never a substring/prefix match. Purely ADDITIVE: see
+// TestCensusMatchesDefaultBranchUnchangedByListMode below for the pin that
+// censusMatches(class, "") still returns exactly the three original
+// conditions.
+func TestCensusMatchesListModeIsExactMembershipNotSubstring(t *testing.T) {
+	list := "list:CDOTA_Unit_Courier,CDOTA_Unit_Roshan"
+	if !censusMatches("CDOTA_Unit_Courier", list) {
+		t.Error("an exact member of the list must match")
+	}
+	if !censusMatches("CDOTA_Unit_Roshan", list) {
+		t.Error("the second exact member of the list must also match")
+	}
+	if censusMatches("CDOTA_Unit_CourierExtra", list) {
+		t.Error("list mode must be EXACT membership, never a substring/prefix match")
+	}
+	if censusMatches("CDOTA_Unit_Fountain", list) {
+		t.Error("a class outside the list must not match")
+	}
+}
+
+// The default branch (focus == "") is byte-identical to before this task —
+// the three original conditions, verbatim (the acceptance criterion this
+// pins: `git diff` must show the default branch unchanged).
+func TestCensusMatchesDefaultBranchUnchangedByListMode(t *testing.T) {
+	for _, class := range []string{
+		"CDOTA_Unit_Hero_Pudge", "CDOTA_PlayerResource", "CDOTAGamerulesProxy",
+	} {
+		if !censusMatches(class, "") {
+			t.Errorf("%s should still be in the default focus", class)
+		}
+	}
+	if censusMatches("CDOTA_Item_BlinkDagger", "") {
+		t.Error("default focus should stay narrow")
+	}
+	// A "list:" value naming a hero must NOT leak into the default branch —
+	// the two branches are mutually exclusive on focus == "" vs focus != "".
+	if censusMatches("CDOTA_Item_BlinkDagger", "list:CDOTA_Unit_Hero_Pudge") {
+		t.Error("list mode must not fall back to the default three conditions")
+	}
+}
+
 // The skip happens BEFORE observeEntity runs — a focused collector's
 // byClass map must never gain an entry for a class the focus refused, which
 // is the whole point of scoping an exhaustive pass (Map() is never called

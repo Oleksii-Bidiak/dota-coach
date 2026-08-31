@@ -9,6 +9,7 @@ import { sql } from "drizzle-orm";
 import { extractEntityPropertyLiterals } from "../corpus/entityReadSet";
 import { spawnGoParser } from "../corpus/goParserLauncher";
 import {
+  currentFullSignatureClasses,
   mergeCombatLogObservation,
   mergeEntityObservation,
   mergeMessageObservation,
@@ -114,8 +115,18 @@ const PROBE_REPLAY = "8916184747.dem.bz2";
 const EXPECTED_PROBE_HERO_CLASSES = 10;
 const EXPECTED_PROBE_COMBATLOG_TYPES = 20;
 
-/** 01.3-11 Task 4's own halt bound: a generated file that doubles the repository on every reparse is a cost this phase states rather than discovers. */
-const ENTITY_ARTIFACT_BYTE_BOUND = 6 * 1024 * 1024;
+/**
+ * 01.3-11 Task 4's own halt bound: a generated file that doubles the
+ * repository on every reparse is a cost this phase states rather than
+ * discovers. Raised from 6 MB to 60 MB by 01.7-04 (D-23) to match the
+ * entity census widening's own pre-registered artifact ceiling
+ * (docs/REPLAY-FIELD-BARS.md § The entity census widening (D-23)) — the
+ * widening is a PERMANENT change to what this artifact carries, so every
+ * ordinary `replay:reparse-local`/`replay:acquire` parse after it lands
+ * must keep writing successfully against the NEW bound, not halt on the
+ * old one the very next time this function runs.
+ */
+export const ENTITY_ARTIFACT_BYTE_BOUND = 60 * 1024 * 1024;
 
 interface ContractReadsShape {
   reads?: { combatLogTypes?: string[]; wireFields?: string[] };
@@ -672,6 +683,7 @@ async function measureSampling(): Promise<void> {
     readPatterns: readEntityReadPatterns(),
     sampling: exhaustive.sampling,
     generatedOn: todayUTC(),
+    extraFullSignatureClasses: currentFullSignatureClasses(existing),
   });
   await writeEntityArtifactChecked(rendered);
   const combatLogArtifact = await readArtifactIfPresent();
@@ -786,6 +798,8 @@ export function createInventoryObserver({
         readPatterns: readEntityReadPatterns(),
         sampling: existingEntities.sampling,
         generatedOn: today(),
+        extraFullSignatureClasses:
+          currentFullSignatureClasses(existingEntities),
       });
       await writeEntityArtifactChecked(entityRendered);
       log(
@@ -1020,6 +1034,7 @@ async function main(): Promise<void> {
       readPatterns: readEntityReadPatterns(),
       sampling: entityArtifact.sampling,
       generatedOn: todayUTC(),
+      extraFullSignatureClasses: currentFullSignatureClasses(entityArtifact),
     });
     await writeEntityArtifactChecked(entityRendered);
     console.log(

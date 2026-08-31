@@ -177,10 +177,11 @@ describe("the parser launch mode", () => {
       LAUNCHER_NAMES.some((name) => strippedSource.includes(name)),
     );
 
-    it("names every real caller — five today (replayParse, replayAcquire, replayReparseLocal, replayInventory, replaySchemaDump), not the two RESEARCH §5 named", () => {
+    it("names every real caller — six today (replayParse, replayAcquire, replayReparseLocal, replayInventory, replaySchemaDump, entityCensusWiden — 01.7-04), not the two RESEARCH §5 named", () => {
       expect(callers.map((c) => c.path).sort()).toEqual(
         [
           "corpus/replayParse.ts",
+          "scripts/entityCensusWiden.ts",
           "scripts/replayAcquire.ts",
           "scripts/replayInventory.ts",
           "scripts/replayReparseLocal.ts",

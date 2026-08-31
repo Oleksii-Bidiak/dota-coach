@@ -29,6 +29,7 @@
     "replay:drift": "pnpm --filter @dotacoach/api replay:drift",
     "replay:describe": "pnpm --filter @dotacoach/api replay:describe",
     "replay:families": "pnpm --filter @dotacoach/api replay:families",
+    "replay:census-widen": "pnpm --filter @dotacoach/api replay:census-widen",
     "docs:field-audit": "pnpm --filter @dotacoach/api docs:field-audit",
     "docs:meaning-audit": "pnpm --filter @dotacoach/api docs:meaning-audit",
     "docs:path-audit": "pnpm --filter @dotacoach/api docs:path-audit",

@@ -1104,10 +1104,43 @@ const FULL_SIGNATURE_CLASSES = new Set([
   "CDOTA_Unit_Hero_Venomancer",
 ]);
 
+/**
+ * `extra` is the entity census widening's own door (01.7-04, D-23) into this
+ * otherwise-closed function — a SECOND closed set, additive to
+ * `FULL_SIGNATURE_CLASSES`, supplied by the CALLER rather than hardcoded
+ * here. `renderEntityInventory` is what actually persists a widened class:
+ * once it renders a class `full`, `entityCountsOf`'s own re-read of THAT
+ * artifact reports it `full` again, so every caller of `renderEntityInventory`
+ * (`replayInventory.ts`'s `createInventoryObserver`/`measureSampling`/`main`)
+ * passes `currentFullSignatureClasses(existingArtifact)` as `extra` — a
+ * self-referential ratchet, never a live prefix rule, so a class widened
+ * once by `entityCensusWiden.ts` stays `full` on every ordinary re-render
+ * afterward without this function's own closed set ever growing.
+ */
 export function entityClassSignatureScope(
   className: string,
+  extra?: ReadonlySet<string>,
 ): EntitySignatureScope {
-  return FULL_SIGNATURE_CLASSES.has(className) ? "full" : "namesOnly";
+  return FULL_SIGNATURE_CLASSES.has(className) ||
+    (extra?.has(className) ?? false)
+    ? "full"
+    : "namesOnly";
+}
+
+/**
+ * Every class the LAST render of `artifact` already marked
+ * `signatureScope: "full"` — the read half of the ratchet
+ * `entityClassSignatureScope`'s `extra` parameter implements. Returns `[]`
+ * for `undefined` (no artifact yet) rather than throwing, since every
+ * caller already has its own "no artifact" branch.
+ */
+export function currentFullSignatureClasses(
+  artifact: EntityInventory | undefined,
+): string[] {
+  if (artifact === undefined) return [];
+  return Object.entries(artifact.classes)
+    .filter(([, entry]) => entry.signatureScope === "full")
+    .map(([name]) => name);
 }
 
 export interface EntityPropertyInventoryEntry {
@@ -1160,6 +1193,17 @@ export interface RenderEntityInput {
   generatedOn: string;
   /** D-09's recorded halts, carried through — see `RenderInput.acknowledgements`. */
   acknowledgements?: readonly InventoryAcknowledgement[];
+  /**
+   * The entity census widening's own door (01.7-04, D-23) — every class name
+   * that should ALSO render `signatureScope: "full"` beyond the closed
+   * twelve, additive to `FULL_SIGNATURE_CLASSES`. Every call site in this
+   * repo passes `currentFullSignatureClasses(existingArtifact)` so a class
+   * widened once stays widened on every later render — see
+   * `entityClassSignatureScope`'s own doc comment for the ratchet this
+   * implements. Defaults to `[]`, so every call site written before this
+   * parameter existed is byte-identical.
+   */
+  extraFullSignatureClasses?: readonly string[];
 }
 
 /**
@@ -1174,12 +1218,14 @@ export function renderEntityInventory({
   sampling,
   generatedOn,
   acknowledgements = [],
+  extraFullSignatureClasses = [],
 }: RenderEntityInput): EntityInventory {
+  const extraFullSet = new Set(extraFullSignatureClasses);
   const classes: Record<string, EntityClassInventoryEntry> = {};
   for (const className of Object.keys(accumulated.classes).sort()) {
     const accClass = accumulated.classes[className];
     if (accClass === undefined) continue;
-    const scope = entityClassSignatureScope(className);
+    const scope = entityClassSignatureScope(className, extraFullSet);
     const propNames = Object.keys(accClass.properties).sort();
     const properties: Record<string, EntityPropertyInventoryEntry> = {};
     // Measured 2026-08-25 (Task 4, 01.3-11): a per-property row carries the
@@ -1250,6 +1296,12 @@ export function renderEntityInventory({
       "picks. A CLOSED set fixes both: bounded regardless of corpus size.",
       "Nothing is dropped either way — propertyNames still names and",
       "counts every namesOnly property.",
+      "",
+      "The entity census widening (01.7-04, D-23) can grow the full-scope",
+      "population beyond these twelve, in named tiers under a pre-registered",
+      "budget (docs/REPLAY-FIELD-BARS.md § The entity census widening",
+      "(D-23)). A class widened this way stays full on every later render —",
+      "see entityClassSignatureScope's own doc comment for the ratchet.",
       "",
       "The sampling block is the ONE exhaustive reference run's own",
       "measurement (Task 2, 01.3-11) — not derived from the merge below,",

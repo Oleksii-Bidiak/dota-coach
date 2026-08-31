@@ -551,3 +551,22 @@ ADDITIVE `focus` value — a `"list:"`-prefixed, comma-separated EXACT class
 name list (`censusMatches`'s new alternate branch, `01.7-04`) — and merging;
 `focus == ""` and every plain-substring `focus` an existing caller passes
 are byte-identical to before this task.
+
+**2026-08-31:** TIER STOPPED — budget exceeded: instrument unavailable (the census could not run at all: replay-parser --census-json --census-key-union=adaptive exited 1: fork/exec C:\Users\jioii\AppData\Local\go-build\a4\a45107eaa41a2784643c8a020f212dfad044e415c3923190a0583db442b8f22e-d\replay-parser.exe: An Application Control policy has blocked this file.). Unreached: T1 (CDOTA_Unit_* (couriers, creeps, wards, summons, other-hero classes)); T2 (CDOTA_BaseNPC*/CDOTA_NPC* + engine/spawner singletons); T3 (CDOTA_Item*); T4 (CDOTA_Ability*).
+
+Confirmed via THREE independent launch attempts on this machine, this
+session: `spawnGoParser`'s own built-binary path (`go build` +
+`.bin/replay-parser.exe --help`, Permission denied / exit 126), the SAME
+built binary invoked from PowerShell (`ApplicationFailedException:
+An Application Control policy has blocked this file`), and `go run`
+directly (blocked at `fork/exec`, independent of `GOTMPDIR`). This matches
+`docs/RUNBOOK.md` § "An Application Control policy has blocked this file"
+and its own standing rule: SAC's verdict is measured, never assumed, and
+is NOT stable across time — a later run on this same machine may find it
+cleared. Per `docs/RUNBOOK.md`'s own instruction, SAC is not disabled to
+work around this (disabling it is one-way and irreversible). No tier ran;
+`docs/generated/replay-inventory-entities.json` is unchanged by this
+plan's Task 2 (still 12 full-signature classes, 11 replays) — the numbers
+`01.7-04` Task 3 states are therefore measured against THAT population,
+with the widening's own cost recorded here as `not measured` rather than
+estimated from a run that never started.

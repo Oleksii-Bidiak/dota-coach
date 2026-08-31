@@ -6,6 +6,7 @@ import {
   INVENTORY_LAYERS,
   SignatureModeMismatchError,
   UnkeyableObservationError,
+  currentFullSignatureClasses,
   entityClassSignatureScope,
   mergeCombatLogObservation,
   mergeEntityObservation,
@@ -772,6 +773,97 @@ describe("entityClassSignatureScope", () => {
     // measurement covers, not a prefix. AntiMage is a real hero class and
     // is deliberately NOT one of the ten.
     expect(entityClassSignatureScope("CDOTA_Unit_Hero_AntiMage")).toBe(
+      "namesOnly",
+    );
+  });
+
+  it("is 'full' for a class named in the widening's own `extra` set (01.7-04, D-23), and stays 'namesOnly' when omitted", () => {
+    const extra = new Set(["CDOTA_Unit_Courier"]);
+    expect(entityClassSignatureScope("CDOTA_Unit_Courier", extra)).toBe("full");
+    expect(entityClassSignatureScope("CDOTA_Unit_Courier")).toBe("namesOnly");
+    // A class outside the extra set stays namesOnly even when one is given.
+    expect(entityClassSignatureScope("CDOTA_Unit_Roshan", extra)).toBe(
+      "namesOnly",
+    );
+  });
+});
+
+describe("currentFullSignatureClasses", () => {
+  it("returns [] for an undefined artifact (no artifact yet)", () => {
+    expect(currentFullSignatureClasses(undefined)).toEqual([]);
+  });
+
+  it("names every class the LAST render marked full, regardless of why", () => {
+    const { merged } = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    const rendered = renderEntityInventory({
+      accumulated: merged,
+      readPatterns: [],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+      extraFullSignatureClasses: ["CBodyComponentDCG"],
+    });
+    // CDOTA_Unit_Hero_Pudge is in the closed twelve; CBodyComponentDCG was
+    // widened via `extra` — both come back from a re-read of the render.
+    expect(currentFullSignatureClasses(rendered).sort()).toEqual([
+      "CBodyComponentDCG",
+      "CDOTA_Unit_Hero_Pudge",
+    ]);
+  });
+});
+
+describe("renderEntityInventory — the entity census widening's ratchet (01.7-04, D-23)", () => {
+  it("keeps a per-property row for a class named in extraFullSignatureClasses, exactly like the closed twelve", () => {
+    const { merged } = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    const rendered = renderEntityInventory({
+      accumulated: merged,
+      readPatterns: [],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+      extraFullSignatureClasses: ["CBodyComponentDCG"],
+    });
+    expect(rendered.classes.CBodyComponentDCG?.signatureScope).toBe("full");
+    expect(
+      rendered.classes.CBodyComponentDCG?.properties.m_cellX,
+    ).toBeDefined();
+  });
+
+  it("defaults to [] — every call site written before this parameter existed renders byte-identically", () => {
+    const { merged } = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    const withoutExtra = renderEntityInventory({
+      accumulated: merged,
+      readPatterns: [],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+    });
+    const withEmptyExtra = renderEntityInventory({
+      accumulated: merged,
+      readPatterns: [],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+      extraFullSignatureClasses: [],
+    });
+    expect(withoutExtra).toEqual(withEmptyExtra);
+    expect(withoutExtra.classes.CBodyComponentDCG?.signatureScope).toBe(
       "namesOnly",
     );
   });
