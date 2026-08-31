@@ -4357,3 +4357,166 @@ Whole artifact, `pnpm lint`'s own `docs:meaning-audit` step, verbatim:
 tier-3 names, 219 sit in the messages layer and 1 in the gameEvents layer
 (`dota_chase_hero`) — the remaining 15 are combatLog/entities routes already
 bar'd or backlogged at Sittings 1 and 2.
+
+## Sitting 3 — messages and game events (D-18)
+
+**Date:** 2026-08-31.
+
+The founder read the "Reading pack — messages and game events (before sitting
+3)" section above (messages 524/524 described, 487/524 undecidable, 305/524
+no-route; gameEvents 364/364 described, 364/364 undecidable, 363/364
+no-route; the recomputed «не лише про себе» 622/1945; the structural reason —
+1 replay in the message-layer census, no per-instance keying) and the same
+route menu presented at the checkpoint: four client-scoreboard candidates and
+nine decision/communication candidates, all tier 3, all `undecidable` for the
+same structural reason.
+
+### Q1 — the client scoreboard (`OnCDOTAMatchMetadataFile`)
+
+**Ruling: BACKLOG all four.** He took the recommendation. His selected
+option text, quoted verbatim:
+
+> «Жодного референта не існує при однореплейному переписі — бар зараз був би
+> числом, вигаданим наперед (та сама пастка, якої ти уник на сидінні 2 з
+> парою опору). Коли Фаза 1.5/1.6 розширить парсер до справжнього потоку —
+> вони вже записані й готові до виміру.»
+
+- Route: `role-balance-view` (fields: `farm_score`, `fight_score`, `push_score`, `support_score`)
+- What it teaches (pre-existing candidate text, not his own words): "A per-player farm/fight/push/support role-balance view — the Dota client's own scoring of how a player split their game between these four dimensions, currently unreachable by this product on any other stream."
+- Disposition: BACKLOG row
+
+- Route: `support-utility-view` (fields: `camps_stacked`, `wards_dewarded`, `couriers_killed`, `rapiers_purchased`, and 17 more)
+- What it teaches (pre-existing candidate text, not his own words): "A per-player support-utility view built from camps_stacked/wards_dewarded/couriers_killed/observer_wards_placed/sentry_wards_placed — a support's own contribution, currently only partially reachable via combat-log ward/camp events."
+- Disposition: BACKLOG row
+
+- Route: `relative-performance-view` (fields: `net_worth_rank`, `avg_gpm_x16`, and 9 more)
+- What it teaches (pre-existing candidate text, not his own words): "A per-player relative-performance view (net_worth_rank against the other nine players, avg/best GPM/XPM/kills/assists/deaths against the player's own history) — reachable once a rung-1 or rung-2 tie exists for the *_x16 scaling claim."
+- Disposition: BACKLOG row
+
+- Route: `mvp-accolade-view` (field group: `metadata.mvp_data.mvps.*`)
+- What it teaches (pre-existing candidate text, not his own words): "A per-match MVP/accolade callout naming which player earned the award and why — content this product has no other source for."
+- Disposition: BACKLOG row
+
+Zero `not worth building` here — he did not kill any of the four.
+
+### Q2 — decisions and communication (nine routes)
+
+**Ruling: BACKLOG all nine, EQUALLY — no priority ordering within the group.**
+
+**He REJECTED the executor's recommendation to prioritise three of the
+nine** (`ping-communication-view`, `unit-order-decision-view`,
+`chat-announcement-view`) over the other six. The option he selected
+instead, quoted verbatim:
+
+> «Без пріоритезації всередині групи. Простіше й чесніше, якщо вважаєш, що
+> розставляти пріоритети до того, як парсер взагалі зможе це банкувати, —
+> передчасно.»
+
+Recorded here explicitly because it is a REJECTION, not silence: the nine
+routes below carry the SAME disposition at the SAME priority — no ordering,
+no "suggested first", no table sort is smuggled back into this ledger from
+the declined recommendation.
+
+- Route: `ping-communication-view` (fields: `msg:location_ping` and 11 more)
+- What it teaches (pre-existing candidate text, not his own words): "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream."
+- Disposition: BACKLOG row
+
+- Route: `unit-order-decision-view` (fields: `msg:order_type`, `msg:last_order_latency`, and 9 more)
+- What it teaches (pre-existing candidate text, not his own words): "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream."
+- Disposition: BACKLOG row
+
+- Route: `chat-announcement-view` (fields: `msg:playerid_1`..`msg:playerid_6`, and 3 more)
+- What it teaches (pre-existing candidate text, not his own words): "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here."
+- Disposition: BACKLOG row
+
+- Route: `courier-death-view` (fields: `msg:killer_player_id`, `msg:owning_player_id`, and 6 more)
+- What it teaches (pre-existing candidate text, not his own words): "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source."
+- Disposition: BACKLOG row
+
+- Route: `gesture-speech-view` (fields: `msg:add_gesture`, `msg:speech`, and 29 more)
+- What it teaches (pre-existing candidate text, not his own words): "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it."
+- Disposition: BACKLOG row
+
+- Route: `projection-ability-cast-view` (fields: `msg:ability_id`, `msg:caster_ent_index`, and 5 more)
+- What it teaches (pre-existing candidate text, not his own words): "A per-cast caster-to-victim targeting record for server-tracked projection abilities (e.g. a channelled disable naming its own victim) — reachable once tied to the banked ability-cast stream for the SAME cast."
+- Disposition: BACKLOG row
+
+- Route: `projectile-flight-view` (fields: `msg:source`, `msg:target`, and 35 more)
+- What it teaches (pre-existing candidate text, not his own words): "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable."
+- Disposition: BACKLOG row
+
+- Route: `hero-chase-callout-view` (field: `gameEvent:dota_chase_hero`)
+- What it teaches (pre-existing candidate text, not his own words): "A per-event chase/near-death callout between two named players (target1playerid/target2playerid, eventtype/priority/highlight) — the closest artifact this product has to a 'clutch moment' HUD cue; unreachable today since nothing reads game events (0/364 read)."
+- Disposition: BACKLOG row
+
+- Route: `misc-gameplay-event-log-view` (51 fields across kill-effect/minimap-ping/cooldown-share/item-find/blood-impact callbacks)
+- What it teaches (pre-existing candidate text, not his own words): "A catch-all per-event gameplay log (kill effects, minimap pings, cooldown shares, item finds, blood-impact/animation ticks) — each event type would need its own scoping before becoming a real, individually-routed view."
+- Disposition: BACKLOG row
+
+### Q3 — is anything here worth a rung-3 custom lab?
+
+**Ruling: NOTHING from this layer.** He took the executor's assessment: the
+obstacle is the INSTRUMENT (the message-layer census carries no
+per-instance data — Structural findings 1 and 2, `§ "The message-layer
+bar"`), not a mechanical ambiguity a controlled scenario could resolve. The
+fix is parser work (widening messages from a census to a real banked
+stream), not a scripted lab measurement. No family enters the rung-3 queue
+from this sitting.
+
+### Q4 — is the phase enough to plan Phase 1.5 from?
+
+**Ruling: NO — «Ні — треба ще одна робота».**
+
+**He did NOT take the executor's recommendation here.** The executor
+recommended "so, this is enough" («так, цього достатньо»). He chose the
+alternative option instead, quoted verbatim:
+
+> «Якщо вважаєш, що без розширення messages-парсера до справжнього потоку
+> планувати 1.5 неможливо — тобто це має стати ПЕРШИМ завданням 1.5, а не
+> одним із багатьох.»
+
+**Recorded precisely, because both an overstatement and an understatement
+would misrepresent it.** This ruling is a PRECONDITION on Phase 1.5's
+planning, not a verdict on the phase's own worth and not a retraction of
+anything already earned:
+
+- It does **NOT** retract D-19 or the five bars already pre-registered
+  across Sittings 1 and 2 (`purge-attribution`,
+  `buff-debuff-source-attribution`, `structure-damage-attribution`,
+  `ultimate-kill-attribution`, `playerResource-live-hero-pick`) — all five
+  remain ready to implement on VERIFIED fields, untouched by this ruling.
+- It does **NOT** mean the phase failed — 14 plans of real measurement
+  across three layers (combat log 127/127, entities 929/929 families,
+  messages+game events 888/888 names) stand as delivered.
+- It **DOES** mean Phase 1.5's own planning session cannot proceed as
+  though the messages layer were finished. The precondition: **extending
+  the messages parser from a census to a real banked per-instance stream —
+  the same shape of work Phase 1.3 did for HEAL/ABILITY/PLAYERSTATS — must
+  be Phase 1.5's FIRST task, not one item among many.** Recorded as a named
+  precondition in `.planning/ROADMAP.md` § Phase 1.5 (Task 3, below), so
+  the phase does not close with a roadmap that still implies 1.5 can start
+  anywhere.
+
+### Two debts recorded honestly, not hidden
+
+- **`pnpm replay:fields --layer` does not accept `gameEvents`** as a value
+  — the validator (`apps/api/src/scripts/replayFieldQuery.ts`'s
+  `VALID_LAYERS`) predates the fourth layer `01.7-14` minted. Filed as a
+  `docs/BACKLOG.md` row (Task 3, below), not left only in a SUMMARY.
+- **`docs/DATA-VERDICTS.md` has no row for the game-events layer or the
+  container/pointer-segment group**, despite `01.7-11`'s own precedent of
+  one row per batch-mint action. Recorded here as a DELIBERATE, documented
+  decision, not an oversight: neither omission is required by any
+  acceptance criterion in this plan or `01.7-14`'s, and expanding scope to
+  add un-requested rows during a closing pass is the exact scope growth
+  CLAUDE.md's "Surgical changes" rule and this phase's own D-19 discipline
+  both warn against. If a future session wants those rows, `01.7-11`'s own
+  two batch-mint sections are the template to copy.
+
+### Redirection
+
+None beyond the Phase 1.5 precondition recorded under Q4 above, which is
+itself the redirection this sitting produces — the phase's own criterion 6
+names a «нічого цінного» result as a legitimate outcome; this is not that
+(D-19 is satisfied by the five bars already earned), but it IS a real
+redirection of HOW Phase 1.5 must be planned.
