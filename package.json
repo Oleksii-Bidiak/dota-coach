@@ -108,7 +108,8 @@
     "probe:damage-semantics": "pnpm --filter @dotacoach/api probe:damage-semantics",
     "probe:entity-shapes": "pnpm --filter @dotacoach/api probe:entity-shapes",
     "probe:player-resource": "pnpm --filter @dotacoach/api probe:player-resource",
-    "probe:hero-entity": "pnpm --filter @dotacoach/api probe:hero-entity"
+    "probe:hero-entity": "pnpm --filter @dotacoach/api probe:hero-entity",
+    "replay:mint-undecidable": "pnpm --filter @dotacoach/api replay:mint-undecidable"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

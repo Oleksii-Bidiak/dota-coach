@@ -42,45 +42,57 @@ const FULL_FLAGS: MintFlags = {
   note: "A family with no banked detail cannot be routed.",
 };
 
+function omitting(flag: keyof MintFlags): MintFlags {
+  const clone: MintFlags = { ...FULL_FLAGS };
+  delete clone[flag];
+  return clone;
+}
+
 describe("validateFlags", () => {
   it("accepts a fully populated flag set", () => {
     expect(validateFlags(FULL_FLAGS)).toEqual({ ok: true, rung: 1 });
   });
 
   it("refuses and names --referee when missing", () => {
-    const { referee: _referee, ...rest } = FULL_FLAGS;
-    expect(validateFlags(rest)).toEqual({
+    expect(validateFlags(omitting("referee"))).toEqual({
       ok: false,
       missingFlag: "--referee",
     });
   });
 
   it("refuses and names --rung when missing", () => {
-    const { rung: _rung, ...rest } = FULL_FLAGS;
-    expect(validateFlags(rest)).toEqual({ ok: false, missingFlag: "--rung" });
+    expect(validateFlags(omitting("rung"))).toEqual({
+      ok: false,
+      missingFlag: "--rung",
+    });
   });
 
   it("refuses and names --number when missing", () => {
-    const { number: _number, ...rest } = FULL_FLAGS;
-    expect(validateFlags(rest)).toEqual({ ok: false, missingFlag: "--number" });
+    expect(validateFlags(omitting("number"))).toEqual({
+      ok: false,
+      missingFlag: "--number",
+    });
   });
 
   it("refuses and names --recorded-in when missing", () => {
-    const { recordedIn: _recordedIn, ...rest } = FULL_FLAGS;
-    expect(validateFlags(rest)).toEqual({
+    expect(validateFlags(omitting("recordedIn"))).toEqual({
       ok: false,
       missingFlag: "--recorded-in",
     });
   });
 
   it("refuses and names --scope when missing", () => {
-    const { scope: _scope, ...rest } = FULL_FLAGS;
-    expect(validateFlags(rest)).toEqual({ ok: false, missingFlag: "--scope" });
+    expect(validateFlags(omitting("scope"))).toEqual({
+      ok: false,
+      missingFlag: "--scope",
+    });
   });
 
   it("refuses and names --note when missing", () => {
-    const { note: _note, ...rest } = FULL_FLAGS;
-    expect(validateFlags(rest)).toEqual({ ok: false, missingFlag: "--note" });
+    expect(validateFlags(omitting("note"))).toEqual({
+      ok: false,
+      missingFlag: "--note",
+    });
   });
 
   it("refuses a rung outside 1|2|3", () => {
