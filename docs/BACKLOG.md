@@ -82,50 +82,16 @@ The full table, the SPEC-0057 verdict record and the sitting notes moved to
 any future queue: **one owner per wave for BOTH `detectors.ts` files, and
 one migration-bearing item per wave.**
 
-## The replay audit the founder has asked for repeatedly — OPEN, never actually done
-
-- [ ] **⭐ Map EVERY field the replay carries, and what each could be worth. Not another single-field probe.**
-      Asked for across several sessions and narrowed to a one-field probe every time. His
-      words, 2026-08-30: «а я вже яку сесію прошу перевірити усі ключі і дані, що дає
-      реплей... аудит даних від реплеїв і аналіз, як їх можна обробляти для досягнення мети».
-      **Measured 2026-08-30, which is why this row exists:** `docs/REPLAY-INVENTORY.md`
-      describes **37 of 82 combat-log fields (45%) and 2 of 45 event types (4%)**. The
-      generated inventory knows the names; nothing says what 45 of them MEAN.
-      Unnamed, and squarely on the feature list he keeps naming:
-      `assist_players` (who assisted a kill), `attacker_hero_level`, `gpm`,
-      `event_location`, `inflictor_is_stolen_ability` (Rubick), `attacker_has_scepter`,
-      `building_type`, `hidden_modifier`, `attacker_team`, `assist_player0..3`.
-      **Two obligations, and the second is the one that keeps getting dropped:**
-      (1) the audit — everything the replay carries, not what we currently read;
-      (2) the analysis — what each field could be processed INTO, against the project goal
-      («витягати із ігор максимум знань»: right / wrong / what could have been done and its
-      consequences — and not only about himself: allies, enemies, PAIRS of players, teams).
-      **Read the RAW payload, never a mapped type.** No zod schema on the replay path carries
-      `passthrough()`, `.strict()` or `catchall` — verified 2026-08-30, zero matches — so
-      every schema STRIPS unknown keys silently. A mapped type can only ever show what we
-      already knew, which is how a field nobody has read stays invisible. Caught by the
-      founder's own session, 2026-08-30 (see ADR-0028 Follow-up 1, same finding from the
-      other direction: the mapper was the limit, not the feed).
-      Entity properties carry no declared column at all (manta does not export the
-      serializer), so `m_*` names stay observed-only — and the entity inventory is currently
-      FROZEN (see the storage rows below), which caps what this audit can say about entities
-      until that is resolved.
-      Each field in the analysis half must name its data tier
-      (`.claude/rules/analysis-quality.md`, the insight ladder) and WHO it describes — the
-      player, an ally, an enemy, a pair, a team.
-      **This row now has a home: Phase 1.7 «Replay Field Audit» in `.planning/ROADMAP.md`**
-      (inserted 2026-08-30 on the founder's ruling, planned BEFORE Phase 1.5 — its decimal is
-      1.7 only because 1.5 and 1.6 were already reserved). This row stays as the source of the
-      requirement and closes when that phase does.
-
 ## Phase 1.7 sittings — routes backlogged, not built, not killed (D-18/D-19)
 
-Six routes the founder marked `BACKLOG row` across Sitting 1 (combat log,
-2026-08-31) and Sitting 2 (entity families, 2026-08-31) — worth remembering
-without committing a bar now. Full verdict text, his own words, and every
-route he instead picked for `pre-register a bar now` or `not worth building`
-live in `docs/REPLAY-FIELD-BARS.md` § "Sitting 1 — combat log (D-18)" and §
-"Sitting 2 — entity families (D-18)".
+Nineteen routes the founder marked `BACKLOG row` across Sitting 1 (combat
+log, 2026-08-31), Sitting 2 (entity families, 2026-08-31) and Sitting 3
+(messages and game events, 2026-08-31, the phase's closing sitting) — worth
+remembering without committing a bar now. Full verdict text, his own words,
+and every route he instead picked for `pre-register a bar now` or
+`not worth building` live in `docs/REPLAY-FIELD-BARS.md` § "Sitting 1 —
+combat log (D-18)", § "Sitting 2 — entity families (D-18)" and § "Sitting 3
+— messages and game events (D-18)".
 
 - [ ] **`scepter-timing-in-fight`** — attribute a fight's outcome to a hero's
       Scepter-upgraded ability once their own purchase timestamp confirms
@@ -165,6 +131,79 @@ live in `docs/REPLAY-FIELD-BARS.md` § "Sitting 1 — combat log (D-18)" and §
       lab, ADR-0021) is the only door left open; he declined to fund it at
       Sitting 2 (`docs/REPLAY-FIELD-BARS.md` § "Sitting 2 — entity families
       (D-18)", Q3+Q4).
+
+**Thirteen more, Sitting 3 (2026-08-31, the phase's closing sitting) — all
+`undecidable` for the SAME structural reason: the message-layer census holds
+one replay and no per-instance keying, so no referee is buildable from it
+today. All thirteen carry the SAME priority — the founder REJECTED a
+three-way split the executor recommended (`docs/REPLAY-FIELD-BARS.md` §
+"Sitting 3 — messages and game events (D-18)", Q2) — and none is buildable
+until Phase 1.5's own precondition (widening the messages parser from a
+census to a real banked stream) lands.**
+
+- [ ] **`role-balance-view`** — the Dota client's own farm/fight/push/support
+      scoring per player. Fields: `farm_score`, `fight_score`, `push_score`,
+      `support_score` (messages layer, tier 3), `undecidable`. Backlogged at
+      Sitting 3.
+- [ ] **`support-utility-view`** — a support's own contribution (stacks,
+      deward, courier kills, wards, rapiers). Fields: `camps_stacked`,
+      `wards_dewarded`, `couriers_killed`, `rapiers_purchased`, and 17 more
+      (messages layer, tier 3), `undecidable`. Backlogged at Sitting 3.
+- [ ] **`relative-performance-view`** — net worth rank and avg/best
+      GPM/XPM/kills/assists/deaths against the player's own history. Fields:
+      `net_worth_rank`, `avg_gpm_x16`, and 9 more (messages layer, tier 3),
+      `undecidable` — additionally gated on the unresolved `_x16` scaling
+      claim. Backlogged at Sitting 3.
+- [ ] **`mvp-accolade-view`** — which player earned the match MVP award and
+      why. Fields: `metadata.mvp_data.mvps.*` (messages layer, tier 3),
+      `undecidable`. Backlogged at Sitting 3.
+- [ ] **`ping-communication-view`** — where and when a player pinged the map,
+      and what kind of ping — a proxy for map awareness and communication.
+      Field group: `msg:location_ping` and 11 more (messages layer, tier 3),
+      `undecidable`. Backlogged at Sitting 3.
+- [ ] **`unit-order-decision-view`** — a per-player unit-order stream
+      (move/attack/hold, target selection, queueing, ping) — the closest
+      artifact this product has to one player's own micro decision-making.
+      Field group: `msg:order_type`, `msg:last_order_latency`, and 9 more
+      (messages layer, tier 3), `undecidable`. Backlogged at Sitting 3.
+- [ ] **`chat-announcement-view`** — a team-wide chat/kill-streak
+      announcement naming up to six involved player slots. Field group:
+      `msg:playerid_1`..`msg:playerid_6`, and 3 more (messages layer, tier
+      3), `undecidable`. Backlogged at Sitting 3.
+- [ ] **`courier-death-view`** — who killed a courier and who owned it — a
+      decision-relevant event with no other banked source. Fields:
+      `msg:killer_player_id`, `msg:owning_player_id`, and 6 more (messages
+      layer, tier 3), `undecidable`. Backlogged at Sitting 3.
+- [ ] **`gesture-speech-view`** — a per-unit animation/gesture/speech-event
+      view (voice lines, attack/cast animations). Field group:
+      `msg:add_gesture`, `msg:speech`, and 29 more (messages layer, tier 3),
+      `undecidable`. Backlogged at Sitting 3.
+- [ ] **`projection-ability-cast-view`** — a per-cast caster-to-victim
+      targeting record for server-tracked projection abilities. Field
+      group: `msg:ability_id`, `msg:caster_ent_index`, and 5 more (messages
+      layer, tier 3), `undecidable`. Backlogged at Sitting 3.
+- [ ] **`projectile-flight-view`** — a per-cast projectile flight view
+      (source, target, speed, dodgeability). Field group: `msg:source`,
+      `msg:target`, and 35 more (messages layer, tier 3), `undecidable`.
+      Backlogged at Sitting 3.
+- [ ] **`hero-chase-callout-view`** — a per-event chase/near-death callout
+      between two named players — the closest artifact this product has to
+      a "clutch moment" HUD cue. Field: `gameEvent:dota_chase_hero`
+      (gameEvents layer, tier 3), `undecidable`. Backlogged at Sitting 3.
+- [ ] **`misc-gameplay-event-log-view`** — a catch-all per-event gameplay
+      log (kill effects, minimap pings, cooldown shares, item finds,
+      blood-impact/animation ticks); each event type would need its own
+      scoping before becoming a real, individually-routed view. 51 fields
+      (messages layer, tier 3), `undecidable`. Backlogged at Sitting 3.
+
+- [ ] **`pnpm replay:fields --layer` does not accept `gameEvents`** — found
+      while assembling Sitting 3's reading pack: the CLI's `VALID_LAYERS`
+      list (`apps/api/src/scripts/replayFieldQuery.ts`) still reads
+      `["combatLog", "entities", "messages"]`, never widened when `01.7-14`
+      minted `gameEvents` as a fourth layer. The whole-artifact summary line
+      (`pnpm replay:fields`, no flags) already reports gameEvents figures
+      correctly; only the `--layer gameEvents` filter itself is unreachable.
+      Fix: add `"gameEvents"` to `VALID_LAYERS`.
 
 ## Storage & operations — open (raised 2026-08-30, after the 125/125 run)
 
