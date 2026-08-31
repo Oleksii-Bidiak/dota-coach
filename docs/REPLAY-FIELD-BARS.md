@@ -4211,3 +4211,47 @@ value profile. The 362 declared-only are closed by ONE batch referee attempt
 (the existence census), never 362 individual measurements — the SAME
 batch-undecidable contract (`§ "The batch-undecidable contract"`) governs this
 invocation exactly as it governed `01.7-11`'s own two batch closes.
+
+## The container/pointer-segment names (01.7-14, Rule 2 deviation)
+
+A genuine gap this plan's own must-have ("every name in all three generated
+inventories appears in a covered group") surfaced while closing Task 3,
+found by direct measurement rather than assumed from the plan's own task
+count — the SAME class of discovery `01.7-11` made for its own "374 unscoped
+full-signature classes."
+
+**15 entity-layer names carry ZERO value profile of their own and were never
+independently authored by any 01.7 plan**: `m_pEntity`, `m_TempViewerInfo`,
+`m_pGameRules`, `m_pCameraServices`, `m_pMovementServices`, `m_pGraphManager`,
+`m_vecNeutralItemsTierInfo`, `m_vecDataTeam`, `m_vecTrackedTeleports`,
+`m_vecPlayerData`, `m_vecPlayerTeamData`, `m_vecRenderAttributes`,
+`m_CompendiumChallengeInfo`, `m_PlayerQueryIDs`, `m_SpeechBubbles`. Confirmed
+directly against `docs/generated/replay-field-descriptions.json`: every one
+carries `shapeCandidate: { "kind": "unresolvedOnThisSignature" }` and an
+`observedOn` count that is a CLASS count (how many classes carry it as a
+dotted-path SEGMENT), never a value-sample count. **None of these fifteen is
+ever a class's own TERMINAL leaf property** — each is an INTERMEDIATE
+container/pointer segment within a longer dotted path on some OTHER class
+(e.g. `m_pGameRules.m_nGameState`, where `m_pGameRules` itself points at a
+`CDOTAGamerulesProxy` instance already covered, leaf by leaf, under
+`entities:gameRules`) — `replayDescribe.ts`'s own "every m_-prefixed segment
+is named and counted even without a value profile" rule (D-04) mints them,
+but no entity-layer plan (`01.7-09`/`01.7-10`/`01.7-11`) individually
+authored the CONTAINER NAME ITSELF, only its child leaves.
+
+**Closed via the SAME guarded batch minter, a referee honestly distinct from
+`namesOnly-unreachable` and `unscopedFullSignature`** (neither citation would
+be true here: these names are not `namesOnly` classes, and they are not
+full-signature classes at all — they are SEGMENTS, not classes). The referee
+named is a STRUCTURAL-POSITION check: for each of these 15 names, the fact
+recorded is "this name is never a class's own terminal leaf property, only an
+intermediate container/pointer segment — no value profile exists in this
+artifact to classify or route," checked once against the live artifact rather
+than assumed. `subject: "neutral"` — a pure structural pointer names no side
+of the match.
+
+**The kill rule.** All 15 are closed by ONE batch referee attempt (the
+structural-position check), never 15 individual measurements — the SAME
+batch-undecidable contract (`§ "The batch-undecidable contract"`) governs
+this invocation exactly as it governed `01.7-11`'s own two batch closes and
+this plan's own game-events Part B.
