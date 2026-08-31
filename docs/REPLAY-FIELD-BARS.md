@@ -1375,6 +1375,44 @@ of defence on top of that rule, not the mechanism itself.
         "msg:velocity.x",
         "msg:velocity.y"
       ]
+    },
+    {
+      "group": "messages:unitEvents",
+      "layer": "messages",
+      "since": "01.7-14",
+      "names": [
+        "msg:add_gesture",
+        "msg:add_gesture.activity",
+        "msg:add_gesture.fade_in",
+        "msg:add_gesture.fade_out",
+        "msg:add_gesture.playback_rate",
+        "msg:add_gesture.sequence_variant",
+        "msg:add_gesture.slot",
+        "msg:entity_index",
+        "msg:fade_gesture",
+        "msg:fade_gesture.activity",
+        "msg:msg_type",
+        "msg:remove_gesture",
+        "msg:remove_gesture.activity",
+        "msg:speech",
+        "msg:speech.flags",
+        "msg:speech.muteable",
+        "msg:speech.recipient_type",
+        "msg:speech.response",
+        "msg:speech.response_type",
+        "msg:speech.speech_concept",
+        "msg:speech_match_on_client",
+        "msg:speech_match_on_client.randomseed",
+        "msg:speech_match_on_client.recipient_type",
+        "msg:speech_match_on_client.responsequery",
+        "msg:speech_match_on_client.responsequery.facts",
+        "msg:speech_match_on_client.responsequery.facts.key",
+        "msg:speech_match_on_client.responsequery.facts.val_int_numeric",
+        "msg:speech_match_on_client.responsequery.facts.val_string",
+        "msg:speech_match_on_client.responsequery.facts.val_stringtable_index",
+        "msg:speech_match_on_client.responsequery.facts.valtype",
+        "msg:speech_match_on_client.speech_concept"
+      ]
     }
   ]
 }

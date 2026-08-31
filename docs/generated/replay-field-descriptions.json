@@ -35590,7 +35590,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 10401 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "10401 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:add_gesture",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:add_gesture.activity": {
       "layer": "messages",
@@ -35600,7 +35620,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 10401 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "10401 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:add_gesture.activity",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:add_gesture.fade_in": {
       "layer": "messages",
@@ -35610,7 +35650,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 3874 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "3874 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:add_gesture.fade_in",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:add_gesture.fade_out": {
       "layer": "messages",
@@ -35620,7 +35680,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 3690 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "3690 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:add_gesture.fade_out",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:add_gesture.playback_rate": {
       "layer": "messages",
@@ -35630,7 +35710,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 10401 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "10401 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:add_gesture.playback_rate",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:add_gesture.sequence_variant": {
       "layer": "messages",
@@ -35640,7 +35740,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 10401 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "10401 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:add_gesture.sequence_variant",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:add_gesture.slot": {
       "layer": "messages",
@@ -35650,7 +35770,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 10401 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "10401 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:add_gesture.slot",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:addon_name": {
       "layer": "messages",
@@ -36524,7 +36664,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 20139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "20139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:entity_index",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:entityfiltername": {
       "layer": "messages",
@@ -36642,7 +36802,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 109 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "109 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:fade_gesture",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:fade_gesture.activity": {
       "layer": "messages",
@@ -36652,7 +36832,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 109 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "109 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:fade_gesture.activity",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:flags": {
       "layer": "messages",
@@ -41418,7 +41618,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 20139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "20139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:msg_type",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:msgs": {
       "layer": "messages",
@@ -42215,7 +42435,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 7341 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "7341 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:remove_gesture",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:remove_gesture.activity": {
       "layer": "messages",
@@ -42225,7 +42465,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 7341 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "7341 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:remove_gesture.activity",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:root_modifier": {
       "layer": "messages",
@@ -42741,7 +43001,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 361 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "361 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client": {
       "layer": "messages",
@@ -42751,7 +43031,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 351 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "351 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.randomseed": {
       "layer": "messages",
@@ -42761,7 +43061,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 351 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "351 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.randomseed",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.recipient_type": {
       "layer": "messages",
@@ -42771,7 +43091,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 351 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "351 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.recipient_type",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.responsequery": {
       "layer": "messages",
@@ -42781,7 +43121,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 351 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "351 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.responsequery",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.responsequery.facts": {
       "layer": "messages",
@@ -42791,7 +43151,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 351 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "351 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.responsequery.facts",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.responsequery.facts.key": {
       "layer": "messages",
@@ -42801,7 +43181,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 351 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "351 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.responsequery.facts.key",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.responsequery.facts.val_int_numeric": {
       "layer": "messages",
@@ -42811,7 +43211,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 7 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "7 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.responsequery.facts.val_int_numeric",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.responsequery.facts.val_string": {
       "layer": "messages",
@@ -42821,7 +43241,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 3 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "3 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.responsequery.facts.val_string",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.responsequery.facts.val_stringtable_index": {
       "layer": "messages",
@@ -42831,7 +43271,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 341 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "341 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.responsequery.facts.val_stringtable_index",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.responsequery.facts.valtype": {
       "layer": "messages",
@@ -42841,7 +43301,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 351 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "351 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.responsequery.facts.valtype",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech_match_on_client.speech_concept": {
       "layer": "messages",
@@ -42851,7 +43331,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 351 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "351 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech_match_on_client.speech_concept",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech.flags": {
       "layer": "messages",
@@ -42861,7 +43361,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 87 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "87 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech.flags",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech.muteable": {
       "layer": "messages",
@@ -42871,7 +43391,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 361 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "361 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech.muteable",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech.recipient_type": {
       "layer": "messages",
@@ -42881,7 +43421,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 361 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "361 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech.recipient_type",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech.response": {
       "layer": "messages",
@@ -42891,7 +43451,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 361 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "361 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech.response",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech.response_type": {
       "layer": "messages",
@@ -42901,7 +43481,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 361 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "361 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech.response_type",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:speech.speech_concept": {
       "layer": "messages",
@@ -42911,7 +43511,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_UnitEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 361 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.unitEvents group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "361 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:speech.speech_concept",
+      "routes": [
+        {
+          "id": "gesture-speech-view",
+          "statement": "A per-unit animation/gesture/speech-event view (voice lines, attack/cast animations) — currently unreachable by this product on any other stream; buildable once per-instance keying exists to tie a gesture to the ability/attack event that triggered it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER unit's (entity_index) own animation/gesture/speech event — enemy per the individual-identity default (D-13). No rung-1 tie to the banked entity/combat-log streams is buildable this run for the identical Structural-finding-2 reason as every other message family."
     },
     "msg:spell_generated_attack": {
       "layer": "messages",
